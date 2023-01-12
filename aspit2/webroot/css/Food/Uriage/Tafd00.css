@@ -102,6 +102,11 @@
     text-align: center;
 }
 
+#description_operating_income,
+#description_marginal_profit {
+    width: 440px;
+}
+
 /*endregion*/
 
 /*region loadHistoryLayer用 */

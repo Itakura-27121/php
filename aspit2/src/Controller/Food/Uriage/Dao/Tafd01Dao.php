@@ -140,7 +140,7 @@ SQL;
      */
     public function deleteInsertSaleChannelHyo(array $data): int
     {
-        //SQL構築
+
         $sql = <<<SQL
 DELETE FROM [dbo].[M_販売チャネル]
  WHERE [dbo].[M_販売チャネル].[企業CD] = :kigyoCode
@@ -192,6 +192,80 @@ SQL;
             $stmt = NULL;
         }
         return $rowCount;
+    }
+
+    /**
+     * メニューマスタ関連の存在チェック処理。
+     *
+     * @param array $data [
+     *                    kigyoCode             = ﾛｸﾞｵﾝ企業CD
+     *                    selectSaleChannelCode = 販売チャネルCD
+     *                    ]
+     * @param array $ngSaleChannelCode
+     * @return array
+     */
+    public function selectExistMenuMaster(array $data, array $ngSaleChannelCode): array
+    {
+        $ngData = [];
+        //存在チェックするテーブル
+        $existCheckTables = [
+            [
+                'tableName'        => '[VM_ﾒﾆｭｰ_項目追加]',
+                'column'           => '業態CD AS 区分,ﾒﾆｭｰCD AS コード,ﾒﾆｭｰ名称 AS 名称,販売チャネルCD',
+                'order'            => '業態CD,ﾒﾆｭｰCD',
+                'displayTableName' => 'メニューマスタ',
+                'displayKubunName' => '業態CD',
+            ],
+            [
+                'tableName'        => '[VM_店舗ﾒﾆｭｰ_項目追加]',
+                'column'           => '店舗CD AS 区分,ﾒﾆｭｰCD AS コード,ﾒﾆｭｰ名称 AS 名称,販売チャネルCD',
+                'order'            => '店舗CD,ﾒﾆｭｰCD',
+                'displayTableName' => '店舗メニューマスタ',
+                'displayKubunName' => '店舗CD',
+            ],
+            [
+                'tableName'        => '[VM_ﾒﾆｭｰ部門_項目追加]',
+                'column'           => '業態CD AS 区分,ﾒﾆｭｰ部門CD AS コード,ﾒﾆｭｰ部門名称 AS 名称,販売チャネルCD',
+                'order'            => '業態CD,ﾒﾆｭｰ部門CD',
+                'displayTableName' => 'メニュー部門マスタ',
+                'displayKubunName' => '業態CD',
+            ],
+            [
+                'tableName'        => '[VM_店舗ﾒﾆｭｰ部門_項目追加]',
+                'column'           => '店舗CD AS 区分,ﾒﾆｭｰ部門CD AS コード,ﾒﾆｭｰ部門名称 AS 名称,販売チャネルCD',
+                'order'            => '店舗CD,ﾒﾆｭｰ部門CD',
+                'displayTableName' => '店舗メニュー部門マスタ',
+                'displayKubunName' => '店舗CD',
+            ],
+            [
+                'tableName'        => '[VM_ﾒﾆｭｰｸﾞﾙｰﾌﾟ_項目追加]',
+                'column'           => '業態CD AS 区分,ﾒﾆｭｰｸﾞﾙｰﾌﾟCD AS コード,ﾒﾆｭｰｸﾞﾙｰﾌﾟ名称 AS 名称,販売チャネルCD',
+                'order'            => '業態CD,ﾒﾆｭｰｸﾞﾙｰﾌﾟCD',
+                'displayTableName' => 'メニューグループマスタ',
+                'displayKubunName' => '業態CD',
+            ],
+        ];
+
+        foreach ($existCheckTables as $existCheckTable) {
+            //SQL構築
+            $sql = ' SELECT ' . $existCheckTable['column'] . ' FROM ' . $existCheckTable['tableName'];
+            $sql .= ' WHERE [企業CD] = :kigyoCode AND [販売チャネルCD] IN (' . implode(",", $ngSaleChannelCode) . ')';
+            $sql .= ' ORDER BY ' . $existCheckTable['order'] . ' ,販売チャネルCD ';
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
+            //複数項目取得
+            $selectData = $stmt->selectArrayData();
+            if ($selectData) {
+                $ngData[] = [
+                    'table'      => $existCheckTable['displayTableName'],
+                    'kubunName'  => $existCheckTable['displayKubunName'],
+                    'selectData' => $selectData,
+                ];
+            }
+        }
+        return $ngData;
     }
 
     //endregion

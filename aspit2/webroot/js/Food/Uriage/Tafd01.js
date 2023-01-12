@@ -83,6 +83,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#meisaiSaleChannelHyo input", function () {
         isModified_meisaiSaleChannelHyoForm = true;
     });
+    //データフォーム：削除チェックボックス制御
+    $(document).on("change", "#saleChannelSettingTable input[class=sub-deleteCheckbox]", asChangeDeleteCheckbox);
 
     return true;
 }
@@ -267,29 +269,32 @@ function afValidateMeisaiSaleChannelHyoForm() {
         var $saleChannelCode = $("#saleChannelCode_" + xIdx);
         var $saleChannelName = $("#saleChannelName_" + xIdx);
         var $provisionalSalesCommissionRate = $("#provisionalSalesCommissionRate_" + xIdx);
+        var $deleteCheckbox = $("#deleteCheckbox_" + xIdx);
 
-        //販売チャネル名
-        //   ::禁則文字チェック,カンマ除去,必須チェック
-        if (!aspit.validateNotEmpty($saleChannelName, "販売チャネル名", {"removeComma": true})) {
-            return false;
-        }
-        //   ::全角文字数チェック
-        if (!aspit.validateMaxLength($saleChannelName, "販売チャネル名", 20)) {
-            return false;
-        }
+        if (!$deleteCheckbox.prop("checked")) {
+            //販売チャネル名
+            //   ::禁則文字チェック,カンマ除去,必須チェック
+            if (!aspit.validateNotEmpty($saleChannelName, "販売チャネル名", {"removeComma": true})) {
+                return false;
+            }
+            //   ::全角文字数チェック
+            if (!aspit.validateMaxLength($saleChannelName, "販売チャネル名", 20)) {
+                return false;
+            }
 
-        //暫定販売手数料率
-        //   ::必須チェック
-        if (!aspit.validateNotEmpty($provisionalSalesCommissionRate, "暫定販売手数料率")) {
-            return false;
-        }
-        //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
-        if (!aspit.validateNumeric($provisionalSalesCommissionRate, "暫定販売手数料率", 3, 2, 0, 100)) {
-            return false;
-        }
+            //暫定販売手数料率
+            //   ::必須チェック
+            if (!aspit.validateNotEmpty($provisionalSalesCommissionRate, "暫定販売手数料率")) {
+                return false;
+            }
+            //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
+            if (!aspit.validateNumeric($provisionalSalesCommissionRate, "暫定販売手数料率", 3, 2, 0, 100)) {
+                return false;
+            }
 
-        //重複チェックのために行追加されたデータを保持
-        arraySaleChannelCode.push($saleChannelCode.val());
+            //重複チェックのために行追加されたデータを保持
+            arraySaleChannelCode.push($saleChannelCode.val());
+        }
     }
 
     //行追加されたデータの入力チェック
@@ -298,44 +303,48 @@ function afValidateMeisaiSaleChannelHyoForm() {
         var $addSaleChannelCode = $("#addSaleChannelCode_" + addIdx);
         var $addSaleChannelName = $("#addSaleChannelName_" + addIdx);
         var $addProvisionalSalesCommissionRate = $("#addProvisionalSalesCommissionRate_" + addIdx);
+        var $addDeleteCheckbox = $("#addDeleteCheckbox_" + addIdx);
 
-        //販売チャネルコード
-        //   ::必須チェック
-        if (!aspit.validateNotEmpty($addSaleChannelCode, "販売チャネルコード")) {
-            return false;
-        }
-        //   ::数値チェック(整数チェック,正数チェック,桁数チェック)
-        if (!aspit.validateNumeric($addSaleChannelCode, "販売チャネルコード", 4, 0, 1)) {
-            return false;
-        }
+        if (!$addDeleteCheckbox.prop("checked")) {
+            //販売チャネルコード
+            //   ::必須チェック
+            if (!aspit.validateNotEmpty($addSaleChannelCode, "販売チャネルコード")) {
+                return false;
+            }
+            //   ::数値チェック(整数チェック,正数チェック,桁数チェック)
+            if (!aspit.validateNumeric($addSaleChannelCode, "販売チャネルコード", 4, 0, 1)) {
+                return false;
+            }
 
-        //  ::重複チェック（同一販売チャネルコードが存在する場合NG）
-        if ($.inArray($addSaleChannelCode.val(), arraySaleChannelCode) > -1 && $addSaleChannelCode.val() !== "") {
-            alert("販売チャネルコードが重複しています。");
-            $addSaleChannelCode.focus();
-            return false;
-        }
-        //  販売チャネルコードの値を重複検査用Arrayに追加
-        arraySaleChannelCode.push($addSaleChannelCode.val());
+            $addSaleChannelCode.val($addSaleChannelCode.val() - 0);　//0排除のため
+            //  ::重複チェック（同一販売チャネルコードが存在する場合NG）
+            if ($.inArray($addSaleChannelCode.val(), arraySaleChannelCode) > -1 && $addSaleChannelCode.val() !== "") {
+                alert("販売チャネルコードが重複しています。");
+                $addSaleChannelCode.focus();
+                return false;
+            }
+            //  販売チャネルコードの値を重複検査用Arrayに追加
+            arraySaleChannelCode.push($addSaleChannelCode.val());
 
-        //販売チャネル名
-        //   ::禁則文字チェック,カンマ除去,必須チェック
-        if (!aspit.validateNotEmpty($addSaleChannelName, "販売チャネル名", {"removeComma": true})) {
-            return false;
-        }
-        //   ::禁則文字チェック,カンマ除去,全角文字数チェック
-        if (!aspit.validateMaxLength($addSaleChannelName, "販売チャネル名", 20)) {
-            return false;
-        }
+            //販売チャネル名
+            //   ::禁則文字チェック,カンマ除去,必須チェック
+            if (!aspit.validateNotEmpty($addSaleChannelName, "販売チャネル名", {"removeComma": true})) {
+                return false;
+            }
+            //   ::禁則文字チェック,カンマ除去,全角文字数チェック
+            if (!aspit.validateMaxLength($addSaleChannelName, "販売チャネル名", 20)) {
+                return false;
+            }
 
-        //暫定販売手数料率
-        //   ::必須チェック
-        if (!aspit.validateNotEmpty($addProvisionalSalesCommissionRate, "暫定販売手数料率")) {
-            return false;
-        }
-        //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
-        if (!aspit.validateNumeric($addProvisionalSalesCommissionRate, "暫定販売手数料率", 3, 2, 0, 100)) {
-            return false;
+            //暫定販売手数料率
+            //   ::必須チェック
+            if (!aspit.validateNotEmpty($addProvisionalSalesCommissionRate, "暫定販売手数料率")) {
+                return false;
+            }
+            //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
+            if (!aspit.validateNumeric($addProvisionalSalesCommissionRate, "暫定販売手数料率", 3, 2, 0, 100)) {
+                return false;
+            }
         }
     }
     //チェックOK
@@ -378,6 +387,18 @@ function asUpdateData(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * 削除チェックボックスの変更時処理。
+ */
+function asChangeDeleteCheckbox() {
+    //テキストボックスの活性・非活性制御
+    if ($(this).prop("checked")) {
+        $(this).parent().parent().find(".text-saleChannelHyo").prop("disabled", true);
+    } else {
+        $(this).parent().parent().find(".text-saleChannelHyo").prop("disabled", false);
+    }
 }
 
 //endregion

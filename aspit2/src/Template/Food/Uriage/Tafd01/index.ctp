@@ -80,7 +80,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->text(' addProvisionalSalesCommissionRate_0', 6, ['id' => 'addProvisionalSalesCommissionRate_0', 'class' => 'sub-provisionalSalesCommissionRate text-saleChannelHyo text-provisional-sales-commission-rate', 'val' => '0.00']); ?>
                 </td>
                 <td class="delete-checkbox">
-                    <?= $this->Form->checkbox('addDeleteCheckbox_0', ['class' => 'sub-deleteCheckbox', 'checked' => false]); ?>
+                    <?= $this->Form->checkbox('addDeleteCheckbox_0', ['id' => 'deleteCheckbox_0', 'class' => 'sub-deleteCheckbox', 'checked' => false]); ?>
                 </td>
             </tr>
         <?php else: ?>
@@ -98,7 +98,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('provisionalSalesCommissionRate_' . $key, 6, ['id' => 'provisionalSalesCommissionRate_' . $key, 'class' => 'text-saleChannelHyo text-provisional-sales-commission-rate', 'val' => $row['暫定販売手数料率'] == NULL ? '0.00' : number_format($row['暫定販売手数料率'], 2)]); ?>
                     </td>
                     <td class="delete-checkbox">
-                        <?= $this->Form->checkbox('deleteCheckbox_' . $key, ['checked' => false]); ?>
+                        <?= $this->Form->checkbox('deleteCheckbox_' . $key, ['id' => 'deleteCheckbox_' . $key, 'class' => 'sub-deleteCheckbox', 'checked' => false]); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
