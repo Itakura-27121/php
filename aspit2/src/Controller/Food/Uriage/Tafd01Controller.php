@@ -10,7 +10,6 @@ namespace App\Controller\Food\Uriage;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitException;
-use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitUriageController;
 use App\Controller\Food\Uriage\Dao\Tafd01Dao;
@@ -108,6 +107,47 @@ class Tafd01Controller extends BaseAspitUriageController
             $this->transaction(function () use ($dao, $data) {
                 $addRowCount = (int)$data['addRowCount'];
                 $selectCount = (int)$data['selectCount'];
+                $checkSaleChannelCode = [];
+                $ngMessage = [];
+                $errorMessage = [];
+
+                //元々登録されていたデータの削除があるか確認する
+                for ($i = 0; $i < $selectCount; $i++) {
+                    $data['selectSaleChannelCode'] = $data['saleChannelCode_' . $i];
+                    $data['selectDeleteCheckbox'] = $data['deleteCheckbox_' . $i];
+                    if ($data['selectDeleteCheckbox'] === "1") {
+                        $checkSaleChannelCode[] = $data['saleChannelCode_' . $i];
+                    }
+                }
+
+                //削除データがある場合、メニューマスタ存在チェック
+                if ($checkSaleChannelCode) {
+                    $ngData = $dao->selectExistMenuMaster($data, $checkSaleChannelCode);
+                    //メニューマスタに存在した場合、エラーメッセージ作成
+                    if ($ngData) {
+                        $selectSaleChannelCode = [];
+                        foreach ($ngData as $ngDataList) {
+                            $ngMessage[] = '';
+                            $ngMessage[] = '■' . $ngDataList['table'];
+                            $kubunCode = '';
+                            foreach ($ngDataList['selectData'] as $selectDataList) {
+                                if ($selectDataList['区分'] <> $kubunCode) {
+                                    $ngMessage[] = '';
+                                    $ngMessage[] = $ngDataList['kubunName'] . ' : ' . $selectDataList['区分'];
+                                }
+                                $ngMessage[] = $selectDataList['コード'] . ' : ' . $selectDataList['名称'];//.' 販売チャネルCD：'.$selectDataList['販売チャネルCD'];
+                                $kubunCode = $selectDataList['区分'];
+                                //メニューマスタ存在した販売チャネルCD取得
+                                $selectSaleChannelCode[] = $selectDataList['販売チャネルCD'];
+                            }
+                        }
+                        $errorMessage[] = '販売チャネルCD：' . implode(",", array_unique($selectSaleChannelCode)) . 'は';
+                        $errorMessage[] = '以下マスタで使用されているため削除できません。';
+                        $errorMessage[] = implode("\n", $ngMessage);
+                        throw new AspitException(implode("\n", $errorMessage), CODE_UPDATED);
+                    }
+                }
+
                 //☆行追加された個数(行数)分ループ
                 for ($i = 0; $i < $addRowCount; $i++) {
                     $data['addSaleChannelCode'] = $data['addSaleChannelCode_' . $i];
