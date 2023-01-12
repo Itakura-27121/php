@@ -90,7 +90,7 @@ class Tafd02Controller extends BaseAspitUriageController
                 ];
             }
             $analysisReportOutputItems += [
-                '20000' => '固定費',
+                '20000' => '家賃',
                 '30000' => '減価償却費',
                 '40000' => '諸経費',
             ];
