@@ -8,10 +8,10 @@ namespace App\Controller\Food\Uriage\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\ParameterInfoList;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\AspitItem;
-
 
 /**
  * 「販売チャネル別利益管理　販売チャネル設定」画面のDAOクラス。
@@ -246,15 +246,27 @@ SQL;
             ],
         ];
 
+        //パラメータリスト作成
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('kigyoCode', $data['kigyoCode']);
+        $parameterList = [];
+        for ($idx = 0; $idx < count($ngSaleChannelCode); $idx++) {
+            $parameter = 'ngSaleChannelCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+            $parameterList[] = ':' . $parameter;
+            $parameterInfoList->addIntValue($parameter, $ngSaleChannelCode[$idx]);
+        }
+
         foreach ($existCheckTables as $existCheckTable) {
+
             //SQL構築
             $sql = ' SELECT ' . $existCheckTable['column'] . ' FROM ' . $existCheckTable['tableName'];
-            $sql .= ' WHERE [企業CD] = :kigyoCode AND [販売チャネルCD] IN (' . implode(",", $ngSaleChannelCode) . ')';
+            $sql .= ' WHERE [企業CD] = :kigyoCode ';
+            $sql .= ' AND [販売チャネルCD] IN (' . implode(',', $parameterList) . ')';
             $sql .= ' ORDER BY ' . $existCheckTable['order'] . ' ,販売チャネルCD ';
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
+            $stmt->bindParameterInfoList($parameterInfoList);
             //複数項目取得
             $selectData = $stmt->selectArrayData();
             if ($selectData) {
