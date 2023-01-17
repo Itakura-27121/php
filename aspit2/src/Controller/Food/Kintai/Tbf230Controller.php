@@ -45,7 +45,6 @@ use Cake\Http\Response;
  * @version  Rev 21.7.27  【保守対応】 No.263 打刻がされない（help-6879） by 鈴木
  * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  * @version  Rev 22.12.06 【保守対応】V2A9-468 日付切替のポップアップが表示されない不具合(help-8720) by 松尾
- * @version  Rev 23.01.16 V2A9-450 レスポンス向上対応 第2フェーズ by 田坂
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
@@ -774,7 +773,6 @@ class Tbf230Controller extends BaseAspitKintaiController
             $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
             $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->logger->error('Tbf230Controller->getTimeRecorderDisplayJsonData：dao->selectTimeRecorderDisplayData：' . $e);
-            $this->logger->error('Tbf230Controller->getTimeRecorderDisplayJsonData：$request：' . print_r($request, true));
         }
 
         //返却形式をJSON指定
