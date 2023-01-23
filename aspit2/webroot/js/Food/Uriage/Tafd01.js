@@ -287,12 +287,13 @@ function afValidateMeisaiSaleChannelHyoForm() {
             if (!aspit.validateNotEmpty($provisionalSalesCommissionRate, "暫定販売手数料率")) {
                 return false;
             }
-            var setProvisionalSalesCommissionRate=$provisionalSalesCommissionRate.val();　//入力値保管
+            var xProvisionalSalesCommissionRate = $provisionalSalesCommissionRate.val();　//入力値保管
             //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
             if (!aspit.validateNumeric($provisionalSalesCommissionRate, "暫定販売手数料率", 3, 2, 0, 100)) {
-                $provisionalSalesCommissionRate.val(setProvisionalSalesCommissionRate);//入力値を戻す
+                $provisionalSalesCommissionRate.val(xProvisionalSalesCommissionRate);//入力値を戻す
                 return false;
             }
+            $provisionalSalesCommissionRate.val(xProvisionalSalesCommissionRate);//入力値を戻す
 
             //重複チェックのために行追加されたデータを保持
             arraySaleChannelCode.push($saleChannelCode.val());
@@ -343,10 +344,13 @@ function afValidateMeisaiSaleChannelHyoForm() {
             if (!aspit.validateNotEmpty($addProvisionalSalesCommissionRate, "暫定販売手数料率")) {
                 return false;
             }
+            var xAddProvisionalSalesCommissionRate = $addProvisionalSalesCommissionRate.val();　//入力値保管
             //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
             if (!aspit.validateNumeric($addProvisionalSalesCommissionRate, "暫定販売手数料率", 3, 2, 0, 100)) {
+                $addProvisionalSalesCommissionRate.val(xAddProvisionalSalesCommissionRate);//入力値を戻す
                 return false;
             }
+            $addProvisionalSalesCommissionRate.val(xAddProvisionalSalesCommissionRate);//入力値を戻す
         }
     }
     //チェックOK
