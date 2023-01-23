@@ -287,8 +287,10 @@ function afValidateMeisaiSaleChannelHyoForm() {
             if (!aspit.validateNotEmpty($provisionalSalesCommissionRate, "暫定販売手数料率")) {
                 return false;
             }
+            var setProvisionalSalesCommissionRate=$provisionalSalesCommissionRate.val();　//入力値保管
             //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
             if (!aspit.validateNumeric($provisionalSalesCommissionRate, "暫定販売手数料率", 3, 2, 0, 100)) {
+                $provisionalSalesCommissionRate.val(setProvisionalSalesCommissionRate);//入力値を戻す
                 return false;
             }
 
