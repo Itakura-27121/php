@@ -41,7 +41,8 @@
 
 /*販売チャネル設定(明細部のテキスト幅指定)*/
 .text-saleChannelHyo {
-    width: 93%;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 /*販売チャネルコード(テキスト部)*/
