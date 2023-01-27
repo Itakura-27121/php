@@ -211,7 +211,6 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?= $this->AspitFood->hidden('isAspit', ['id' => 'isAspit', 'value' => $isAspit ? '1' : '0']) ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd01Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd01', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd02Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd02', '_base' => false])]); ?>

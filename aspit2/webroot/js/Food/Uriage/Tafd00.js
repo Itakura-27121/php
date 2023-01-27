@@ -413,9 +413,9 @@ function afValidateSearchForm() {
     switch (targetdateMethod) {
         case "0":
             //管理者のみ
-            if ($("#isAspit").val() === "1") {
+            if (isAspit) {
                 //年度指定
-                targetdateFromPrefix = "targetYear_Y";
+                targetdateFromPrefix = "targetYear";
                 if (!aspit.validateDateByPrefix(targetdateFromPrefix, "対象期間")) {
                     return false;
                 }
