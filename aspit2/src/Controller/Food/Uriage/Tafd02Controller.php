@@ -9,7 +9,10 @@ namespace App\Controller\Food\Uriage;
 //インポート
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\UnauthorizedAccessException;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitUriageController;
@@ -60,6 +63,10 @@ class Tafd02Controller extends BaseAspitUriageController
      */
     public function index()
     {
+        // 本部以外のユーザの場合、メッセージ部に表示して終了
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
+            throw new UnauthorizedAccessException(AspitPath::getMenuUrl(self::getAspitSession()->workUserType()));
+        }
         $this->logger->operation('販売チャネル別利益管理　科目設定初期表示');
         $this->logger->debug('Tafd02Controller->index：販売チャネル別利益管理　科目設定初期表示');
 
