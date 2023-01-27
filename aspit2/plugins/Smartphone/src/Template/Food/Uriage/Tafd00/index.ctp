@@ -77,8 +77,10 @@ use App\View\AspitFoodView;
             <tr>
                 <td>
                     <div id="targetNendo" class="display-none">
-                        <?= $this->AspitFood->numberselect('targetYear', range($searchFormData['minYear'], $searchFormData['maxYear']), ['id' => 'idTargetYear', 'val' => $searchFormData['nowYear']]); ?>
+                        <?= $this->AspitFood->numberselect('targetYear_Y', range($searchFormData['minYear'], $searchFormData['maxYear']), ['id' => 'idTargetYear', 'val' => $searchFormData['nowYear']]); ?>
                         <label for="shimeY_input">年度</label>
+                        <?= $this->AspitFood->hidden('targetYear_M', ['val' => '01']); ?>
+                        <?= $this->AspitFood->hidden('targetYear_D', ['val' => '01']); ?>
                     </div>
                     <div id="targetGetsudo">
                         <?= $this->AspitFood->nengetsu('targetMonthFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['nowGetsudo'], ['getsudo' => 'true']); ?>
@@ -193,7 +195,7 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
-
+<?= $this->AspitFood->hidden('isAspit', ['id' => 'isAspit', 'value' => $isAspit ? '1' : '0']) ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd01Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd01', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd02Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd02', '_base' => false])]); ?>

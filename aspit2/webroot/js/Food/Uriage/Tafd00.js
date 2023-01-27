@@ -412,11 +412,13 @@ function afValidateSearchForm() {
     var targetdateMethod = $(searchForm.dateMethod).filter(":checked").val();
     switch (targetdateMethod) {
         case "0":
-            //年度指定
-            targetdateFromPrefix = "targetYear";
-
-            if (!aspit.validateDateByPrefix(targetdateFromPrefix, "対象期間")) {
-                return false;
+            //管理者のみ
+            if ($("#isAspit").val() === "1") {
+                //年度指定
+                targetdateFromPrefix = "targetYear_Y";
+                if (!aspit.validateDateByPrefix(targetdateFromPrefix, "対象期間")) {
+                    return false;
+                }
             }
             break;
         case "1":
