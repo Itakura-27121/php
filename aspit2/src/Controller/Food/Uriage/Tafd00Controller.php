@@ -36,7 +36,7 @@ class Tafd00Controller extends BaseAspitUriageController
     /** 画面Revision。 */
     const REVISION = '22.8.6';
     /** 表示件数初期値。 */
-    const PAGE_LIMIT_DEFAULT = 10;
+    const PAGE_LIMIT_DEFAULT = 20;
     /** 帳票履歴表示日数　直近3日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion
@@ -153,6 +153,7 @@ class Tafd00Controller extends BaseAspitUriageController
         ];
         $dao = new Tafd00Dao($this);
         $pagingData = new PagingItem();
+        $pagingData->limit = self::PAGE_LIMIT_DEFAULT;
         $pageCode = '';
         $detailList = [];
         $pageList = [];
