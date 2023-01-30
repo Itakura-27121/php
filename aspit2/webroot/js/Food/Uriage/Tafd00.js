@@ -585,7 +585,7 @@ function asScroll_loadMeisai() {
     if (aspit.isSmartphone()) {
         var $window = $(window);
         if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
+            if (($(".list-area").height() * $(scrollForm.limit).val()) - $window.height() <= $window.scrollTop()) {
                 //画面下端への到達時
                 var randomTimeout = Math.random() * 10 + 1;
                 setTimeout(function () {
