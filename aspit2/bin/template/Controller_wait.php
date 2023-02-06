@@ -17,8 +17,6 @@
             'resultMessage' => '',
         ];
 
-        //返却形式をJSON指定
-        $this->response->type('json');
-        //結果返却
+        //・JSON形式で結果返却
         $this->set($result);
     }

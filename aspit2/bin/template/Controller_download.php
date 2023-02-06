@@ -6,7 +6,7 @@
      *
      * @return Response|null ダウンロードレスポンス
      */
-    public function {methodName}()
+    public function {methodName}(): ?Response
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('{ActionName}');
@@ -56,7 +56,7 @@
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;
         } catch (Exception $e) {
-            $this->logger->error('{ProgramId}Controller->{methodName}：ダウンロード失敗：' . strval($e));
+            $this->logger->error('{ProgramId}Controller->{methodName}：ダウンロード失敗：' . $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;

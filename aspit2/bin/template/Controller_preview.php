@@ -15,7 +15,7 @@
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new {ProgramId}Dao($this);
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         //TODO: 業務要件に応じて実装してください。
         try {
@@ -31,7 +31,6 @@
             $fileName = '';
 
             //・JSON形式で結果返却
-            $this->response->type('json');
             $this->set(compact('resultCode', 'resultMessage', 'batchId', 'fileName'));
             return;
         }
@@ -39,6 +38,5 @@
         $result = $this->requestPdf('sample_2.xml', $pdfSql);
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set($result);
     }

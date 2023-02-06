@@ -13,10 +13,15 @@
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new {ProgramId}Dao($this);
+        $downloadLogList = [];
+        $downloadCriteriaList = [];
+        $uploadLogList = [];
+        $previewLogList = [];
+        $previewCriteriaList = [];
         $downloadKeepDays = {ProgramId}Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
         $limitCount = {ProgramId}Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $previewKeepDays = {ProgramId}Controller::PREVIEW_HISTORY_KEEP_DAYS;
-        $openTimestamp = date_create_immutable('now')->getTimestamp();
+        $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
 
         try {

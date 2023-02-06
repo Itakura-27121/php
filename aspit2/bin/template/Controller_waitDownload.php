@@ -52,6 +52,5 @@
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }

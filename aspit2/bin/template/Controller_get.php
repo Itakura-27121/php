@@ -19,10 +19,9 @@
             $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('{ProgramId}Controller->{methodName}：{ActionName}エラー', $e);
-            $databaseTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('databaseTime'));
     }
