@@ -22,8 +22,8 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $searchFormData
  * @var array         $settingList
+ * @var int           $pageLimit
  * @version  {History}
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -77,6 +77,7 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
+    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -112,7 +113,7 @@ use App\View\AspitFoodView;
                             <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
                         </span>
                 <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30, []); ?> ＊
+                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
                 </td>
             </tr>
         <?php endif; ?>
@@ -121,7 +122,7 @@ use App\View\AspitFoodView;
                 表示件数
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
+                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                 件
             </td>
         </tr>
@@ -181,7 +182,7 @@ use App\View\AspitFoodView;
     </div>
     <div class="description-text">
         最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create('now')->format(DateTimeUtility::DATE_TIME); ?>時点では、
+        <?= date_create()->format(DateTimeUtility::DATE_TIME); ?>時点では、
         最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
     </div>
 </div>
@@ -196,5 +197,6 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
+<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 {gotoForms}
 {downloadForms}

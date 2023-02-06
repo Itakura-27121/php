@@ -40,6 +40,8 @@
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
 {addJsUrlParameter}
+            //TODO: 注）以下の定数は共通側で準備されます
+            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定

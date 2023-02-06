@@ -27,19 +27,19 @@
             $settingList = $dao->selectSettingList();
 
             //・トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData, $settingList) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $settingList) {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
-                //・ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
+                //・ワークデータを登録
+                //TODO: 抽出条件を[W_バッチ連携抽出条件]等に登録してexe側でワーク登録するパターンもよくあるので要件に合わせて実装
+                $this->logger->debug('Spl020Controller->kickExeDownload：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData);
                 //・ダウンロードログテーブルに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
-
-                return [$batchSqlId, $shoriId];
+                return $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
             }, $dao->getConnectionNo());
 
-            //・ダウンロード用サンプルバッチを起動： SPL070/SPL070.exe 処理ID バッチSQLID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId . ' ' . $batchSqlId;
+            //・ダウンロード用サンプルバッチを起動： SPL070/SPL070.exe 処理ID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId;
             $this->logger->debug('{ProgramId}Controller->{methodName}：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -58,6 +58,5 @@
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
     }

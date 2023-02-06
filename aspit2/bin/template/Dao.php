@@ -66,7 +66,7 @@ class {ProgramId}Dao extends BaseAspitFoodDao
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistTenpoList(array $criteria)
+    public function selectExistTenpoList(array $criteria): bool
     {
         //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
@@ -185,26 +185,6 @@ SQL;
     }
 
     /**
-     * [Z_バッチ実行SQL]へのワークテーブル登録SQL登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return string [Z_バッチ実行SQL].[処理ID]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertBatchSql_ForInsertWork(string $createDateTime, array $criteria): string
-    {
-        //事前削除
-        $this->deleteWorkTable($createDateTime);
-        //検索条件をバッチ実行SQLに保存し、処理IDを返す
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $criteria);
-        $dao = new ZBatchSqlDao($this->info);
-        return $dao->insertBatchSql($this->programId, $stmt);
-    }
-
-    /**
      * ワークテーブル事前削除
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
@@ -215,11 +195,10 @@ SQL;
     private function deleteWorkTable(string $createDateTime)
     {
         //SQL構築
-        //TODO: （※DELETE文はなぜかdbo.から始めないと警告になる）
         $sql = <<<SQL
-DELETE FROM [dbo].[WZ_PHPプロトタイプ用]
- WHERE [dbo].[WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [dbo].[WZ_PHPプロトタイプ用].[AspitID] = :aspitId
+DELETE FROM [WZ_PHPプロトタイプ用]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -240,23 +219,6 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertWorkByCriteria(string $createDateTime, array $criteria): int
-    {
-        //TODO: insertBatchSql_ForInsertWork()が要らない場合は、getStmt_insertWorkByCriteria()の処理をここに展開してください。
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $criteria);
-        return $stmt->executeSql();
-    }
-
-    /**
-     * insertWorkTable()用のステートメントを返却する。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return AspitStatementForBatch ステートメント
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function getStmt_insertWorkByCriteria(string $createDateTime, array $criteria): AspitStatementForBatch
     {
         //SQL構築
         $sql = <<<SQL
@@ -352,26 +314,21 @@ SQL;
         }
 
         //プリペアドステートメント
-        //TODO: insertBatchSql_ForInsertWork()が要らない場合は、prepareForBatch()の代わりにprepare()を使ってください。
-        $stmt = $this->prepareForBatch($sql);
+        $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
-
-        //バインド済みステートメントを返す
-        return $stmt;
+        return $stmt->executeSql();
     }
 
     /**
      * ワークテーブルの行番号更新処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
+     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
      *
      * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param string $sortKey        並び替えの第一項目（初回ワーク作成時は省略）
-     * @param string $sortSequence   $sortKeyの並び替え方向（初回ワーク作成時は省略）
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkRowNumber(string $createDateTime, string $sortKey = '', string $sortSequence = ''): int
+    private function updateWorkRowNumber(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -391,18 +348,13 @@ UPDATE [WZ_PHPプロトタイプ用] SET
  AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
  AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
 SQL;
-        if ($sortKey && $sortSequence) {
-            $search = 'ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]';
-            $replace = "ORDER BY {$sortKey} {$sortSequence}, [WZ_PHPプロトタイプ用].[プロトタイプCD]";
-            $sql = str_replace($search, $replace, $sql);
-        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -548,7 +500,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecord(array $requestData, string $updateDateTime)
+    public function updateRecord(array $requestData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -657,7 +609,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime)
+    public function insertRecord(array $requestData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1133,7 +1085,7 @@ SQL;
      * @return string [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadStatus($shoriId): string
+    public function selectDownloadStatus(string $shoriId): string
     {
         $dao = new LDownloadLogDao($this->info);
         return $dao->selectDownloadStatus($shoriId);
@@ -1150,7 +1102,7 @@ SQL;
      * @param string $shoriId [L_ダウンロードログF].[処理ID]
      * @return int 更新行数
      */
-    public function updateDownloadLogStatus_ProcessingToFailed($shoriId): int
+    public function updateDownloadLogStatus_ProcessingToFailed(string $shoriId): int
     {
         $dao = new LDownloadLogDao($this->info);
         return $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
@@ -1252,7 +1204,7 @@ SQL;
      * @return string [L_アップロードログF].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUploadLogStatus($shoriId)
+    public function selectUploadLogStatus(string $shoriId): string
     {
         //SQL構築
         $sql = 'SELECT [処理ｽﾃｰﾀｽ] FROM [L_アップロードログF] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
@@ -1278,7 +1230,7 @@ SQL;
      * @param string $shoriId [L_アップロードログF].[処理ID]
      * @return int 更新行数
      */
-    public function updateUploadLogStatus_ProcessingToFailed($shoriId)
+    public function updateUploadLogStatus_ProcessingToFailed(string $shoriId): int
     {
         try {
             //SQL構築
@@ -1364,7 +1316,7 @@ SELECT TOP 100
  ORDER BY ログ.[実行日時] DESC
 SQL;
         $aspitSession = $this->getAspitSession();
-        $sql = str_replace('TOP 100', "TOP {$limitCount}", $sql);
+        $sql = str_replace('TOP 100', "TOP $limitCount", $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
             $sql = str_replace('AND ログ.[ログオン利用者区分] = :logonUserType', '', $sql);

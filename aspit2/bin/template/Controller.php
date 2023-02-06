@@ -30,7 +30,7 @@ use Exception;
  * URL:/ASPIT_BASE/food/{category}/{programId}/ と対応。
  *
  * TODO: コード生成後最初にやるべきこと
- * TODO: １．説明コメントの基本情報の修正（RevisionのＸＸを修正者名に）
+ * TODO: １．masterブランチでないことの確認
  * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
  * TODO: ３．masterブランチへのマージ
  * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
@@ -40,7 +40,7 @@ use Exception;
  * TODO: ２．{ProgramId}Controller->initialize() の整備（詳細設計を確認してください）
  * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
  *
- * TODO: 以降は、以下の手順での作業を推奨します
+ * TODO: 以降は、以下の手順での作業を「推奨」します
  * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
  * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
  * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
@@ -67,6 +67,8 @@ class {ProgramId}Controller extends BaseAspit{Category}Controller
     const REVISION = 'YY.M.D';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
+    const FIRST_LOAD_COUNT = 50;
     //TODO: 不要な場合は削除してください
     /** ダウンロード履歴表示日数　直近3日 */
     const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
@@ -76,6 +78,7 @@ class {ProgramId}Controller extends BaseAspit{Category}Controller
     //TODO: 不要な場合は削除してください
     /** 帳票履歴表示日数　直近7日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 7;
+    //TODO: 使わない定数は削除すること
     //endregion
 
     /** @var string FCMode。 */
@@ -114,7 +117,7 @@ class {ProgramId}Controller extends BaseAspit{Category}Controller
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event)
+    public function beforeRender(Event $event): ?Response
     {
         //・テーマを指定 TODO: 不要な場合は削除してください
         //RequireSmartphone//if ($this->isSmartphone()) {
@@ -151,11 +154,13 @@ class {ProgramId}Controller extends BaseAspit{Category}Controller
      */
     public function getFCMode(): string
     {
+        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         if ($this->fcMode === NULL) {
+            //TODO: 引数依存の場合
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: 仕入先ログオンの場合は以下のような固定記述で良い
+        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
         //TODO: return FcMode::NORMAL;
     }
 
@@ -167,6 +172,7 @@ class {ProgramId}Controller extends BaseAspit{Category}Controller
      */
     public function getTenpoKubun(): string
     {
+        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -179,7 +185,8 @@ class {ProgramId}Controller extends BaseAspit{Category}Controller
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
+            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
             //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
             //$dao = new MKigyoDao($this);
             //try {

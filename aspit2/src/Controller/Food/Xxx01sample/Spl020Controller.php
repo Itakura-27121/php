@@ -30,15 +30,17 @@ use Exception;
  * URL:/ASPIT_BASE/food/xxx01sample/spl020/ と対応。
  *
  * TODO: コード生成後最初にやるべきこと
- * TODO: １．説明コメントの基本情報の修正（RevisionのＸＸを修正者名に）
- * TODO: ２．バージョン管理登録（１以外の修正なしにlocal_devにチェックインを実施し、さらにserver_devにマージしてください）
+ * TODO: １．masterブランチでないことの確認
+ * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
+ * TODO: ３．masterブランチへのマージ
+ * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
  *
  * TODO: 次にやるべきこと
  * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
  * TODO: ２．Spl020Controller->initialize() の整備（詳細設計を確認してください）
  * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
  *
- * TODO: 以降は、以下の手順での作業を推奨します
+ * TODO: 以降は、以下の手順での作業を「推奨」します
  * TODO: ・「CTPファイル＆CSSファイルだけを修正し、CTPファイルに書いたダミー値で見た目だけ作成」→チェックイン
  * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正」→チェックイン
  * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装→チェックイン
@@ -71,12 +73,15 @@ class Spl020Controller extends BaseAspitXxx01sampleController
     const REVISION = 'YY.M.D';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
+    const FIRST_LOAD_COUNT = 50;
     /** ダウンロード履歴表示日数　直近3日 */
     const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
     /** アップロード履歴表示件数　直近100件 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 100;
     /** プレビュー履歴表示日数　直近7日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 7;
+    //TODO: 使わない定数は削除すること
     //endregion
 
     /** @var string FCMode。 */
@@ -129,9 +134,12 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Spl020Dao($this);
-            $searchFormData = [
-                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
-            ];
+            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
+            if ($this->isSmartphone()) {
+                $pageLimit = self::FIRST_LOAD_COUNT;
+            } else {
+                $pageLimit = self::PAGE_LIMIT_DEFAULT;
+            }
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -165,13 +173,14 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             $this->addJsUrlParameter('URL_UPLOAD_FORM', 'spl020', 'uploadForm');
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'spl020', 'waitUpload');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'spl020', 'loadHistoryLayer');
-
+            //TODO: 注）以下の定数は共通側で準備されます
+            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
             $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('settingList', 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Spl020Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -199,11 +208,10 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Spl020Controller->getDatabaseTime：現在日時取得処理エラー', $e);
-            $databaseTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('databaseTime'));
     }
 
@@ -232,7 +240,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
 
         try {
             if ($createDateTime === '') {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
@@ -348,7 +356,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateRecords($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
@@ -368,7 +376,6 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
@@ -426,7 +433,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->insertRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
@@ -440,7 +447,6 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
@@ -472,22 +478,22 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             $settingList = $dao->selectSettingList();
 
             //・トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData, $settingList) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $settingList) {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
-                //・ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
+                //・ワークデータを登録
+                //TODO: 抽出条件を[W_バッチ連携抽出条件]等に登録してexe側でワーク登録するパターンもよくあるので要件に合わせて実装
+                $this->logger->debug('Spl020Controller->kickExePreview：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData);
                 //・プレビューログテーブルに保存
-                $shoriId = $dao->insertPreviewLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
-
-                return [$batchSqlId, $shoriId];
+                return $dao->insertPreviewLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
             }, $dao->getConnectionNo());
 
             //帳票出力形式の設定値取得
             list($formatPage, $formatDate, $formatTime) = $dao->selectConfigurePdfData();
 
-            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 帳票出力モード 処理ID バッチSQLID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $batchSqlId . ' ' . $formatPage . ' ' . $formatDate . ' ' . $formatTime;
+            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 帳票出力モード 処理ID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $formatPage . ' ' . $formatDate . ' ' . $formatTime;
             $this->logger->debug('Spl020Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -506,7 +512,6 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'batchId', 'shoriId'));
     }
 
@@ -563,7 +568,6 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
 
@@ -597,19 +601,19 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             $settingList = $dao->selectSettingList();
 
             //・トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData, $settingList) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $settingList) {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
-                //・ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
+                //・ワークデータを登録
+                //TODO: 抽出条件を[W_バッチ連携抽出条件]等に登録してexe側でワーク登録するパターンもよくあるので要件に合わせて実装
+                $this->logger->debug('Spl020Controller->kickExeDownload：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData);
                 //・ダウンロードログテーブルに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
-
-                return [$batchSqlId, $shoriId];
+                return $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
             }, $dao->getConnectionNo());
 
-            //・ダウンロード用サンプルバッチを起動： SPL070/SPL070.exe 処理ID バッチSQLID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId . ' ' . $batchSqlId;
+            //・ダウンロード用サンプルバッチを起動： SPL070/SPL070.exe 処理ID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId;
             $this->logger->debug('Spl020Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -628,7 +632,6 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
     }
 
@@ -685,7 +688,6 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
 
@@ -838,7 +840,6 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
 
@@ -856,10 +857,15 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Spl020Dao($this);
+        $downloadLogList = [];
+        $downloadCriteriaList = [];
+        $uploadLogList = [];
+        $previewLogList = [];
+        $previewCriteriaList = [];
         $downloadKeepDays = Spl020Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
         $limitCount = Spl020Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $previewKeepDays = Spl020Controller::PREVIEW_HISTORY_KEEP_DAYS;
-        $openTimestamp = date_create_immutable('now')->getTimestamp();
+        $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
 
         try {
@@ -928,7 +934,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
      *
      * @return Response|null ダウンロードレスポンス
      */
-    public function downloadFile()
+    public function downloadFile(): ?Response
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('指定ファイルのダウンロード');
@@ -978,7 +984,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;
         } catch (Exception $e) {
-            $this->logger->error('Spl020Controller->downloadFile：ダウンロード失敗：' . strval($e));
+            $this->logger->error('Spl020Controller->downloadFile：ダウンロード失敗：' . $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;
@@ -992,7 +998,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event)
+    public function beforeRender(Event $event): ?Response
     {
         //・テーマを指定 TODO: 不要な場合は削除してください
         if ($this->isSmartphone()) {
@@ -1029,11 +1035,13 @@ class Spl020Controller extends BaseAspitXxx01sampleController
      */
     public function getFCMode(): string
     {
+        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         if ($this->fcMode === NULL) {
+            //TODO: 引数依存の場合
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: 仕入先ログオンの場合は以下のような固定記述で良い
+        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
         //TODO: return FcMode::NORMAL;
     }
 
@@ -1045,6 +1053,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
      */
     public function getTenpoKubun(): string
     {
+        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -1057,7 +1066,8 @@ class Spl020Controller extends BaseAspitXxx01sampleController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
+            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
             //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
             //$dao = new MKigyoDao($this);
             //try {

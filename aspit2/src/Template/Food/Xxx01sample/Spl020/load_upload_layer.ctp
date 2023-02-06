@@ -14,7 +14,7 @@ use App\View\AspitFoodView;
 //TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
 ?>
 
-<div id="layerContainer_loadUploadLayer" class="base-color-border">
+<div id="layerContainer_loadUploadLayer">
     <div class="flexbox-space-between">
         <div class="title-main">アップロード</div>
         <div>
@@ -29,5 +29,5 @@ use App\View\AspitFoodView;
             <span id="messageText_loadUploadLayer" class="notice-message"></span>
         </div>
     </div>
-    <iframe id="iframeUpload" name="iframeUpload" scrolling="no"></iframe>
+    <iframe id="iframeUpload" name="iframeUpload"></iframe>
 </div>

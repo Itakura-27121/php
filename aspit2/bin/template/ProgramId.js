@@ -97,6 +97,12 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
+    aspit.setCalenderCallChangeEvent();
+    /* TODO: カレンダーから年月日を取得する例
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
+    targetDate = aspit.getDateObj("targetDate", "年月日", "");
+    */
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -187,6 +193,7 @@ function asInitialize(vResetFlg) {
     //TODO:         });
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
+    //TODO:     aspit.closeLoadingWait();
     aspit.closeLoadingWait();
 }
 

@@ -31,8 +31,6 @@
             $this->logger->error('{ProgramId}Controller->{methodName}：削除処理', $e);
         }
 
-        //返却形式をJSON指定
-        $this->response->type('json');
-        //結果返却
+        //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }

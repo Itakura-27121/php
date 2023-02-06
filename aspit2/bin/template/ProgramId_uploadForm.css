@@ -2,6 +2,7 @@
 /*region {methodName}用 */
 #iframeUploadBody {
     background-color: white;
+    overflow: hidden;
 }
 
 #detailTable_{methodName} {

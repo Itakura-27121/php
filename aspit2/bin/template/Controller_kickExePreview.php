@@ -27,22 +27,22 @@
             $settingList = $dao->selectSettingList();
 
             //・トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData, $settingList) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $settingList) {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
-                //・ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
+                //・ワークデータを登録
+                //TODO: 抽出条件を[W_バッチ連携抽出条件]等に登録してexe側でワーク登録するパターンもよくあるので要件に合わせて実装
+                $this->logger->debug('Spl020Controller->kickExePreview：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData);
                 //・プレビューログテーブルに保存
-                $shoriId = $dao->insertPreviewLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
-
-                return [$batchSqlId, $shoriId];
+                return $dao->insertPreviewLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
             }, $dao->getConnectionNo());
 
             //帳票出力形式の設定値取得
             list($formatPage, $formatDate, $formatTime) = $dao->selectConfigurePdfData();
 
-            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 帳票出力モード 処理ID バッチSQLID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $batchSqlId . ' ' . $formatPage . ' ' . $formatDate . ' ' . $formatTime;
+            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 帳票出力モード 処理ID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $formatPage . ' ' . $formatDate . ' ' . $formatTime;
             $this->logger->debug('{ProgramId}Controller->{methodName}：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -61,6 +61,5 @@
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
     }

@@ -24,7 +24,7 @@
             
             //トランザクション処理
             list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 
                 //ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
                 $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
@@ -54,8 +54,6 @@
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
-        //返却形式をJSON指定
-        $this->response->type('json');
-        //結果返却
+        //・JSON形式で結果返却
         $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
     }
