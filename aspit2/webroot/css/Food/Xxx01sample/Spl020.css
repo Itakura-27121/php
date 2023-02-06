@@ -133,6 +133,7 @@
 /*region uploadForm用 */
 #iframeUploadBody {
     background-color: white;
+    overflow: hidden;
 }
 
 #detailTable_uploadForm {

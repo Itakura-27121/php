@@ -24,6 +24,7 @@ use App\View\AspitFoodView;
  * @version Rev YY.M.D   No.YY_nnn ＸＸＸＸＸ 新規作成 by ＸＸ
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+//TODO: 一般的な画面では、ダウンロード・アップロード・帳票の履歴が全て必要になることはありません。必要なもの以外は削除してください。
 //TODO: ※履歴レイヤが複数存在するパターンは想定されていません。
 //TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
 
@@ -44,7 +45,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
 };
 ?>
 
-<div id="layerContainer_loadHistoryLayer" class="base-color-border">
+<div id="layerContainer_loadHistoryLayer">
     <div class="flexbox-space-between">
         <div class="title-main">履歴レイヤのサンプル（loadHistoryLayer）</div>
         <div>

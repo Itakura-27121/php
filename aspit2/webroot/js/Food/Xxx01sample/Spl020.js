@@ -212,6 +212,12 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
+    aspit.setCalenderCallChangeEvent();
+    /* TODO: カレンダーから年月日を取得する例
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
+    targetDate = aspit.getDateObj("targetDate", "年月日", "");
+    */
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
