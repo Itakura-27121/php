@@ -251,6 +251,13 @@ class LogonController extends BaseAspitController
             $start = strpos($userAgent, 'Edge');
             $len = 5; //「Edge」＋「/」
             $text .= substr($userAgent, $start + $len);
+            $supported = TRUE;
+        } else if (strContains($userAgent, 'Edg')) {
+            $text = 'Microsoft Edge ';
+            $start = strpos($userAgent, 'Edg');
+            $len = 4; //「Edg」＋「/」
+            $text .= substr($userAgent, $start + $len);
+            $supported = TRUE;
         } else if (strContains($userAgent, 'MSIE') || strContains($userAgent, 'Trident')) {
             $text = 'Internet Explorer ';
             $start = strpos($userAgent, 'MSIE');
@@ -300,6 +307,7 @@ class LogonController extends BaseAspitController
                 $len = strpos($userAgent, 'Chrome') ? 7 : 6; //「Chrome」＋「/」
                 $end = strpos($userAgent, ' ', $start);
                 $text .= substr($userAgent, $start + $len, $end - $start - $len);
+                $supported = TRUE;
             } else {
                 $text = 'Safari ';
                 if ($this->isPc()) {
@@ -352,6 +360,9 @@ class LogonController extends BaseAspitController
     	}
     	
     	if(strpos($userAgent, 'Edge')){
+    		return 'Edge';
+    	}
+  		if(strpos($userAgent, 'Edg')){
     		return 'Edge';
     	}
     	if(strpos($userAgent, 'Trident/7')){
