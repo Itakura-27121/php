@@ -1,5 +1,6 @@
 $(function() {
 	//リスト→詳細画面
+	
 	$('.meisiaButton').on('click', function() {
 		window.open('',
 				'faqSubWin',
@@ -10,4 +11,23 @@ $(function() {
 		$('input[name="hidToukouNo"]').val($(this).data('value'));
 		$('#frmFaqMeisai').submit();
 	});
+	
+	
+    $('.btn-info').on('click', function() {
+
+        $(this).prop("disabled", true);
+    
+	    timer_button = this;
+ 	
+        // ボタン操作不可 1秒後に更新
+        setTimeout(function() {
+			$(timer_button).prop("disabled", false);
+			$(timer_button).closest('form').submit();
+
+        }, 1500);
+                   
+    });
+	
+	
+	
 });

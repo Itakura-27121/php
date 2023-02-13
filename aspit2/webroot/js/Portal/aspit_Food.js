@@ -330,7 +330,6 @@ if (typeof(window.Aspit) !== "undefined") {
         //ウィンドウスクロールイベントに処理紐づけ
         // MEMO：コマンド部は当面固定する。
         var $commandAnchor = $("#commandAnchor");
-        $commandAnchor.addClass("fixed");
         // var commandAnchorTop = $commandAnchor.offset().top;
         $("#contents1").scroll(function(evt) {
             var scrollTop = jQuery("#contents1").scrollTop();
@@ -398,6 +397,28 @@ if (typeof(window.Aspit) !== "undefined") {
                 }
             }
         });
+        $("#Content").scroll(function(evt) {
+            var scrollTop = jQuery("#Content").scrollTop();
+            // if (scrollTop > commandAnchorTop) {
+            //     $commandAnchor.addClass("fixed");
+            // } else {
+            //     $commandAnchor.removeClass("fixed");
+            // }
+            if (_scrollBlockOffset) {
+                if (scrollTop <= 0) {
+                    $idScrollBlock.hide();
+                    _scrollBlockOffset = null;
+                }
+            } else {
+                if (scrollTop > 0) {
+                    _scrollBlockOffset = {
+                        top: $(window).height() - $idScrollBlock.height() - 15,
+                        left: $(window).width() - $idScrollBlock.width() - 15
+                    };
+                    $idScrollBlock.css(_scrollBlockOffset).show();
+                }
+            }
+        });
         $(window).scroll(function () {
             var scrollTop = jQuery(window).scrollTop();
             // if (scrollTop > commandAnchorTop) {
@@ -440,7 +461,12 @@ if (typeof(window.Aspit) !== "undefined") {
                 contents3.scrollTop = 0;
                 contents3.scrollLeft = 0;
             }
+            if($("#Content").length){
+            	Content.scrollTop = 0;
+            	Content.scrollLeft = 0;
+            }
             $('body,html').scrollTop(0);
+            $('body,html').scrollLeft(0);
         });
     };
 

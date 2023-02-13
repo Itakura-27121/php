@@ -56,7 +56,7 @@ $this->end();
 							<label for="emailInput">投稿日</label>
 						</td>
 						<td>
-							<?= StringUtility::formatYMDWjp(date('Y/m/d')) ?>
+							<?= StringUtility::formatYMDWjp(h($this->request->getData('hidToukouDay') ?? date('Y/m/d')))?>
 						</td>
 					</tr>
 					<tr>

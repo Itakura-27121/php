@@ -9,6 +9,10 @@ use App\Common\Utility\AspitPath;
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=992" />
 
+ <?= $this->Html->meta(['link' => '/img/icon/Favicon_apple.png', 'rel' => 'apple-touch-icon', 'type' => 'image/png']) . PHP_EOL; ?>
+ <?= $this->Html->meta('favicon.ico', '/img/icon/Favicon_default.ico', ['type' => 'icon']) . PHP_EOL; ?>
+
+
 <title><?= $browserTitle ?></title>
 <!-- システム共通CSS -->
 <?= $this->Html->css('Portal/common/bootstrap.css'); ?>
@@ -60,7 +64,6 @@ use App\Common\Utility\AspitPath;
 <!-- その他個別設定 -->
 <?= $this->fetch('script') ?>
 
-<link rel="icon" href="./common/img/Aspit.ico" type="image/x-icon" />
 </head>
 <body>
 	<div id="contents1"  onclick="">

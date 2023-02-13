@@ -162,6 +162,17 @@ $(function() {
 		
 		$($(this).data('target-form')).submit();
 	});
+
+	// 経営情報ポップアップ処理
+	$('.firstview-link').click(function(){
+		if(subwindow != null){
+			subwindow.close();
+		}
+		subwindow = window.open($(this).attr('href'),
+				'subWindow',
+				'toolbar=no,menubar=no,status=no,scrollbars=yes,resizable=yes');
+		return false;
+	});
 });
 
 // 最初のモーダル通知を表示する

@@ -330,6 +330,26 @@ $(function () {
 		return false;
 	});
 	
+
+	// クイックビューポップアップ処理
+	$('.firstview-link').click(function(){
+		if($(this).data('is-android')){
+			window.open("", 'subWindow').close();
+			window.open($(this).attr('href'),
+						'subWindow',
+						'toolbar=no,menubar=no,status=no,scrollbars=yes,resizable=yes');
+		}else{
+			if(subwindow != null){
+				subwindow.close();
+			}
+			subwindow = window.open($(this).attr('href'),
+					'subWindow',
+					'toolbar=no,menubar=no,status=no,scrollbars=yes,resizable=yes');
+		}
+		
+		return false;
+	});
+	
 	// collapse内のリンククリック時に開閉しないようにする処理
 	$('.panel-heading a:not(.collapse-button), .panel-heading span.badge').on('click', function(e){
 		e.stopPropagation();

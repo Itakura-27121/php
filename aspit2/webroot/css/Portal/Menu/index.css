@@ -1,0 +1,163 @@
+#header {
+	height: 170px;
+	overflow-x: hidden;
+}
+
+#header1 {
+	width: 100%;
+	overflow-x: auto;
+}
+
+#contents1 {
+	position: relative;
+}
+
+#requestContainer {
+	min-width: 0px;
+	margin-left: 30px;
+	margin-right: 30px;
+	margin-top: 0;
+	padding: 1px 15px;
+	min-width: 950px;
+	background-color: transparent;
+	box-shadow: none;
+}
+
+#requestContainer h1 {
+	font-size: 22px;
+	margin-left: -45px;
+	margin-right: -45px;
+	padding-left: 45px;
+	padding-right: 45px;
+	padding-top: 5px;
+	padding-bottom: 5px;
+	background-color: rgb(0, 76, 151);
+	color: white;
+	font-weight: bolder;
+	margin-top: 0;
+}
+
+#requestContainer h2 {
+	font-size: 18px;
+}
+
+.btn-wrap {
+	width: 22%;
+	display: inline-block;
+}
+
+.btn-menu {
+	width: 80%;
+	font-size: 14px;
+	margin-bottom: 16px;
+	padding: 10px 4px;
+	white-space: normal;
+	max-width: 270px;
+	font-weight: bolder;
+}
+
+.btn-menu:hover,
+.btn-menu:active,
+.btn-menu:active:hover,
+.btn-menu:focus {
+	background-color: rgb(255, 204, 204);
+	color: black;
+	border-color: black;
+}
+
+.btn-area-dummy {
+	width: 22%;
+	height: 40px;
+	margin-bottom: 16px;
+	display: inline-block;
+}
+
+.module-container {
+	margin-bottom: 34px;
+}
+.module-div {
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+
+.module-button-container {
+	height: 45px;
+	margin: 0;
+	margin-top: 0px;
+	white-space: nowrap;
+	background-color: rgb(102, 112, 121);
+	margin-bottom: 0;
+	font-size: 0;
+}
+
+.module-button-container li {
+	padding: 0;
+	background-color: rgb(240, 240, 240);
+	border-right: 1px solid rgb(128, 138, 147);
+}
+
+.btn-module {
+	height: 45px;
+	width: 165px;
+	display: block;
+	color: white;
+	background-color: rgb(102, 112, 121);
+	font-size: 18px;
+	padding-top: 12px;
+	padding-bottom: 12px;
+	margin-bottom: 20px;
+	text-align: center;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.btn-module:focus, .btn-module:hover {
+	text-decoration: none;
+	color: white;
+	opacity: 0.75;
+}
+
+.inline-block {
+	display: inline-block !important;
+}
+
+.modal table th {
+	color: white;
+	background-color: rgb(224, 84, 80);
+}
+
+.u-select {
+	margin-left: -45px;
+	margin-right: -45px;
+	padding-left: 45px;
+	padding-right: 45px;
+	background: #D5F1FF;
+}
+
+.menu-group {
+	padding-left: 1em;
+}
+
+.btn-menu>div {
+	display: table;
+	width: 100%;
+	height: 100%;
+}
+
+.btn-menu>div>span {
+	display: table-cell;
+	vertical-align: middle;
+}
+
+.com-searchd select{
+	width: 80%;
+}
+
+table.com-searchd {
+	width: calc(100% - 30px);
+	margin-left: 15px;
+}
+
+.modal .btn {
+	padding: 14px 21px;
+}

@@ -63,7 +63,7 @@ $this->end();
 						<label for="updateDate">投稿日</label>
 					</td>
 					<td>
-						<label for="updateDate"><?= StringUtility::formatYMDWjp(date('Y/m/d')) ?></label>
+						<label for="updateDate"><?= StringUtility::formatYMDWjp(h($data['hidToukouDay'] ?? date('Y/m/d')))?></label>
 					</td>
 				</tr>
 				<tr>
@@ -157,7 +157,7 @@ $this->end();
 						<label for="keisaiDate">掲載期間</label>
 					</td>
 					<td>
-						<label for="keisaiDate"><?= $data['fromDate'] ?> ～ <?= $data['toDate'] ?>
+						<label for="keisaiDate"><?= $data['fromDate'] ?> ～ <?= $data['toDate'] ?></label>
 					</td>
 				</tr>
 				<?php if(!empty($data ['selLimit_Y'])): ?>

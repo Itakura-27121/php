@@ -19,6 +19,7 @@ use App\Common\Enum\UserType;
  *
  * @category DataAccessObject
  * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 山口
+ * @version  Rev 18.12.25  障害対応（企業店舗・SVで他企業への企業指定投稿が見える） by 河野
  */
 class InfDao extends BaseAspitPortalDao
 {
@@ -116,8 +117,13 @@ class InfDao extends BaseAspitPortalDao
 		If (intval($logonUserType) <> intval(self::CON_ASPIT)) {
 			if($logonUserType != UserType::TENPO && $logonUserType != UserType::SVR){
 				$stmt->bindStrValue('logonUserType_1', $logonUserType);
-				$stmt->bindStrValue('logonComCode_1', $logonComCode);
+				//Rev 18.12.25 del ++
+				//$stmt->bindStrValue('logonComCode_1', $logonComCode);
+				//Rev 18.12.25 del --
 			}
+			//Rev 18.12.25 add ++
+			$stmt->bindStrValue('logonComCode_1', $logonComCode);
+			//Rev 18.12.25 add --
 			$stmt->bindStrValue('logonComCode_2', $logonComCode);
 			$stmt->bindStrValue('logonUserId_2', $logonUserId);
 			$stmt->bindStrValue('logonComCode_3', $logonComCode);
@@ -168,8 +174,13 @@ class InfDao extends BaseAspitPortalDao
 		If (intval($logonUserType) <> intval(self::CON_ASPIT)) {
 			if($logonUserType != UserType::TENPO && $logonUserType != UserType::SVR){
 				$stmt->bindStrValue('logonUserType_1', $logonUserType);
-				$stmt->bindStrValue('logonComCode_1', $logonComCode);
+				//Rev 18.12.25 del ++
+				//$stmt->bindStrValue('logonComCode_1', $logonComCode);
+				//Rev 18.12.25 del --
 			}
+			//Rev 18.12.25 add ++
+			$stmt->bindStrValue('logonComCode_1', $logonComCode);
+			//Rev 18.12.25 add --
 			$stmt->bindStrValue('logonUserType_2', $logonUserType);
 			$stmt->bindStrValue('logonComCode_2', $logonComCode);
 			$stmt->bindStrValue('logonUserId_2', $logonUserId);
@@ -205,15 +216,25 @@ class InfDao extends BaseAspitPortalDao
 		$sql .= '	FROM [MP_お知らせ]  ';
 		$sql .= '	LEFT JOIN [M_お知らせ投稿先]  ';
 		$sql .= '	ON [MP_お知らせ].[投稿番号] = [M_お知らせ投稿先].[投稿番号] ';
+		//Rev 18.12.25 add ++
+		$sql .= '	WHERE [MP_お知らせ].[投稿対象区分] = 3  ';
+		$sql .= '	  AND [M_お知らせ投稿先].[企業CD] = :logonComCode_1 ';
+		//Rev 18.12.25 add --
 		if ($xintComType == 4 || $xintComType == 5) {
 			//セッションの利用者区分が４：店舗区分の場合
-			$sql .= '	WHERE [MP_お知らせ].[投稿対象区分] = 3  ';
+			//Rev 18.12.25 del ++
+			//$sql .= '	WHERE [MP_お知らせ].[投稿対象区分] = 3  ';
+			//Rev 18.12.25 del --
 			$sql .= '	  AND [M_お知らせ投稿先].[企業区分] = 3 ';
 		} else {
 			//それ以外の場合
-			$sql .= '	WHERE [MP_お知らせ].[投稿対象区分] = 3 ';
+			//Rev 18.12.25 del ++
+			//$sql .= '	WHERE [MP_お知らせ].[投稿対象区分] = 3 ';
+			//Rev 18.12.25 del --
 			$sql .= '	  AND [M_お知らせ投稿先].[企業区分] = :logonUserType_1 ';
-			$sql .= '	  AND [M_お知らせ投稿先].[企業CD] = :logonComCode_1 ';
+			//Rev 18.12.25 del ++
+			//$sql .= '	  AND [M_お知らせ投稿先].[企業CD] = :logonComCode_1 ';
+			//Rev 18.12.25 del --
 		}
 		$sql .= 'UNION  ';
 		$sql .= '	SELECT [M_お知らせ投稿先].[投稿番号]  ';
@@ -691,8 +712,13 @@ class InfDao extends BaseAspitPortalDao
 		If (intval($logonUserType) <> intval(self::CON_ASPIT)) {
 			if($logonUserType != UserType::TENPO && $logonUserType != UserType::SVR){
 				$stmt->bindStrValue('logonUserType_1', $logonUserType);
-				$stmt->bindStrValue('logonComCode_1', $logonComCode);
+				//Rev 18.12.25 del ++
+				//$stmt->bindStrValue('logonComCode_1', $logonComCode);
+				//Rev 18.12.25 del --
 			}
+			//Rev 18.12.25 add ++
+			$stmt->bindStrValue('logonComCode_1', $logonComCode);
+			//Rev 18.12.25 add --
 			$stmt->bindStrValue('logonComCode_2', $logonComCode);
 			$stmt->bindStrValue('logonUserId_2', $logonUserId);
 			$stmt->bindStrValue('logonComCode_3', $logonComCode);
