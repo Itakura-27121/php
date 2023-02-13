@@ -1,0 +1,18 @@
+div.nop {
+    margin-bottom: 30px;
+}
+
+
+/* ダウンロードボタンの位置 */
+div.main_inner .contents_inner .btn_area ul li .li_margin_left {
+    margin-left: -70%;
+}
+
+div.main_inner .contents_inner .btn_area ul li  .btn_download {
+    left: calc(50% - 45px);
+}
+
+
+div.main_inner .contents_inner .btn_area {
+    margin-left: -70%;
+}

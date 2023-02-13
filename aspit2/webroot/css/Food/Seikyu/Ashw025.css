@@ -1,0 +1,77 @@
+
+
+/* フッター部の合計ﾃｰﾌﾞﾙ用ｽﾀｲﾙ */
+/* tdを無理やりthのように見せる */
+div.main_inner .contents_inner .list_area table tbody tr:first-child th {
+  border-top: 1px solid #D4D4D4;
+}
+div.main_inner .contents_inner .list_area table tbody tr th {
+  background-color: #cbcbcb;
+}
+
+/* フッター部の列位置調整のため空白列を用意(背景色を白色、上罫線を白色にする) */
+div.main_inner .contents_inner .list_area table tbody tr th.th_bgc_white {
+  background-color: white;
+}
+div.main_inner .contents_inner .list_area table tbody tr:first-child th.th_bdt_0 {
+  border-top: 0px;
+}
+
+.table_input dd.item1 .flex {
+  display: flex;
+}
+
+
+.table_input dd.item1 p {
+  display: inline-block;
+  line-height: 31px;
+}
+
+.seikyu_used_sum {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+div.main_inner .contents_inner .seikyu_used_sum table {
+  width: 100%;
+  border-spacing: 0;
+}
+
+div.main_inner .contents_inner .seikyu_used_sum table thead tr th,
+div.main_inner .contents_inner .seikyu_used_sum table tbody tr td {
+  border-left: 1px solid #D4D4D4;
+  border-bottom: 1px solid #D4D4D4;
+  padding: 10px 5px;
+}
+
+div.main_inner .contents_inner .seikyu_used_sum table tbody tr .space {
+  background-color: #fff;
+  border-bottom: none;
+  border-left: none;
+}
+
+div.main_inner .contents_inner .seikyu_used_sum table tbody tr th {
+  border-left: 1px solid #D4D4D4;
+  border-bottom: 1px solid #D4D4D4;
+  padding: 10px 5px;
+  background-color: #cbcbcb;
+}
+
+
+div.main_inner .contents_inner .seikyu_used_sum table thead tr:first-child th {
+  border-top: 1px solid #D4D4D4;
+}
+
+div.main_inner .contents_inner .seikyu_used_sum table thead tr th:last-child,
+div.main_inner .contents_inner .seikyu_used_sum table tbody tr td:last-child {
+  border-right: 1px solid #D4D4D4;
+}
+
+div.main_inner .contents_inner .seikyu_used_sum table thead tr th {
+  background-color: #cbcbcb;
+}
+
+div.main_inner .contents_inner .seikyu_used_sum table tbody tr.odd {
+  background-color: #F5F5F5;
+}

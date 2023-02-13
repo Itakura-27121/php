@@ -1,0 +1,421 @@
+div.nop {
+    margin-bottom: 30px;
+}
+div.main_inner .contents_inner .data_conditions_area {
+    margin-bottom: 30px;
+}
+div.nodata {
+    margin: 30px;
+    text-align: center;
+    color: red;
+    font-weight: bold;
+}
+
+/* ADD Tainaka START*/
+.li_blank {
+  width: 80px;
+}
+
+#upfile_area .fil_UploadNormal {
+  padding: 3px;
+  position: relative;
+  height: 35px;
+}
+/* ADD Tainaka END*/
+
+
+/* ADD Horiwaki START*/
+.num {
+  text-align: right;
+}
+/* ADD Horiwaki END*/
+
+/* ADD Tainaka 22/08/08 START*/
+.label_Meisho {
+  line-height: 31px;
+}
+
+dl.table_input.nolabel dd.item1 .flex {
+  display: flex;
+}
+
+.table_label {
+  transform: translateX(-2px);
+}
+
+dl.table_input dd.item1 .flex .table_label .table_thead {
+  background: #cbcbcb;
+  padding-left: 10px;
+  line-height: 31px;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_thead2 {
+  background: #cbcbcb;
+  padding-left: 10px;
+  height: 64px;
+}
+
+dl.table_input dd.item1 .txt_area2.font_size2 {
+  font-size: 2em;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_body .table_tr .txt {
+  width: 100%;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_body .table_tr td.td_div {
+  background: #f3f3f3;
+  border: solid 1px #A5A5A5;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_body .table_tr td.td_div .txt_left{
+  padding-left: 5px;
+}
+
+.table_margin {
+  margin-top: 8px;
+}
+
+.txt_left {
+  text-align: left;
+}
+.txt_center {
+  text-align: center;
+}
+.txt_right {
+  text-align: right;
+}
+.font_bold {
+  font-weight: bold;
+}
+/* ADD Tainaka 22/08/08 END*/
+
+/* ダイアログ関連 */
+.overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  width: 100%;
+  height: 100%;
+  z-index: 300;
+}
+
+.ui-dialog {
+position: fixed;
+}
+
+/* ダイアログの×ボタン非表示 */
+button.ui-dialog-titlebar-close {
+display: none;
+}
+
+.modal_window_temp,
+.modal_window_tantousha,
+.modal_window_release {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #fff;
+  z-index: 301;
+  padding: 2rem;
+}
+
+.modal_window_temp {
+  width: 80%;
+  height: 190px;
+}
+
+.modal_window_tantousha {
+  width: 600px;
+  height: 150px;
+}
+
+.modal_window_release {
+  width: 600px;
+  height: 250px;
+}
+
+.modal_window_release form,
+.modal_window_tantousha form {
+  display: flex;
+  flex-flow: column;
+  padding: 10px;
+}
+
+.modal_window_release form input[type="checkbox"],
+.modal_window_tantousha form input[type="checkbox"]
+{
+  position: relative;
+  top:2px;
+}
+
+.modal_btn {
+  display: flex;
+  justify-content: center;
+  padding-top: 20px;
+}
+
+.modal_window_temp .file_data_area temp_object_list .filedata
+{
+  font-size: 1em;
+  font-weight: bold;
+  height: 25px;
+  padding: 5px 0px;
+  display: flex;
+}
+.modal_window_temp .file_data_area temp_object_list .filedata span.filedata_name
+{
+  padding-left: 8px;
+  padding-top: 4px;
+}
+
+.modal_btn_del {
+  width: 43px;
+  height: 23px;
+  border-radius: 5px;
+  font-size: 1em;
+  font-weight: bold;
+  /* letter-spacing: .1em; */
+  background: #dad7d7;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid;
+}
+
+.modal_btn_del:hover {
+  background: #999898;
+}
+
+.modal_confirm{
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* PDFプレビューモーダルダイアログ */
+.modal_window_pdf {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 1000px;
+  height: 780px;
+  background-color: #fff;
+  z-index: 301;
+  padding: 2rem;
+}
+
+/* 閉じるボタン */
+.btn_close {
+  margin-right: 10px;
+  width: 90px;
+  height: 30px;
+  border-radius: 5px;
+  font-size: 1em;
+  font-weight: bold;
+  letter-spacing: .1em;
+  background: #808080;
+  color: #fff;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.checkbox_input_confirm {
+  margin: 0;
+  width: 0;
+  opacity: 0;
+}
+
+.checkbox_input_confirm:checked + .checkbox_dummy_input_confirm {
+  background-color: #7FFF00;
+}
+
+tbody.odd tr:nth-child(odd) {
+  background-color: #F5F5F5;
+}
+
+
+.label_area {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+
+}
+
+.statuslabel {
+  width: 150px;
+  margin-left: auto;
+  font-size: 1.5em;
+  font-weight: bold;
+  color: white;
+  text-align: center;
+  padding: 5px 20px;
+}
+
+
+#hakkoShiryou1 {
+  display: flex;
+}
+
+.hakkoShiryou label,
+.shiryou label{
+  display: block;
+  margin-bottom: 5px;
+}
+
+
+#hakkoShiryou1 a.btn {
+  margin-left: 15px;
+}
+
+.spaceHeight {
+  height: 30px;
+}
+
+#btn_area_commit {
+  justify-content: center;
+}
+
+#btn_area_commit ul li:first-child {
+  margin-right: 50px;
+}
+
+/* .seikyu_shounin_area {
+  display: flex;
+}
+
+
+.seikyu_data {
+  width: 70%;
+
+} */
+
+.shoninrootdiv {
+  position: absolute;
+  width: 500px;
+  margin-left: -500px;
+  margin-top: 60px;
+}
+
+.shoninroottag {
+  width: 50px;
+  border: solid 1px gray;
+  background-color: lightgray;
+  margin-top: -50px;
+  padding: 5px;
+  text-align: center;
+}
+
+.activeTag {
+  background-color: darkorange;
+}
+
+.shoninroottag:hover {
+  background-color: darkorange;
+}
+
+div.syonin_comment {
+  display: inline-block;
+  background-image: url('../../../img/food/seikyu/comenticon.png');
+  background-size: 25px;
+  height: 25px;
+  width: 25px;
+  cursor: pointer;
+}
+
+.tooltip_syonin_comment_border.jBox-closeButton-box:before {
+  width: 28px;
+  height: 28px;
+  background: #202020;
+}
+
+.tooltip_syonin_comment_border .jBox-container,
+.tooltip_syonin_comment_border .jBox-pointer:after {
+  border: 2px solid #202020;
+}
+
+.modal_window_release dd,
+.modal_window_tantousha dd {
+  min-height: 30px;
+}
+
+.modal_window_release_flex {
+  display: flex;
+  align-items: center;
+}
+.modal_window_release_flex_margin {
+    margin-left: 20px;
+}
+
+.modal_checkbox_label{
+  margin-top: 10px;
+  margin-bottom: 5px;
+}
+
+/* 各登録ボタン非活性時 */
+.btn_gray {
+  width: 90px;
+  height: 30px;
+  border-radius: 5px;
+  font-size: 1em;
+  font-weight: bold;
+  letter-spacing: .1em;
+  background: #808080;
+  color: #fff;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 各登録ボタン活性時 */
+.transition {
+  transition: 0.3s;
+}
+
+/* ui-dialogを最前面に設定 */
+.ui-dialog { z-index: 1000 !important ;}
+
+/* PDFプレビュー用 */
+.pdf_preview_div{
+  width: 800px;
+  height: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  border: 1px solid #808080;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pdf_preview_div embed{
+  width: 100%;
+  height: 100%;
+}
+
+.link{
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: #0033cc;
+}
+.link:hover{
+  text-decoration: underline;
+  color: #002080;
+}

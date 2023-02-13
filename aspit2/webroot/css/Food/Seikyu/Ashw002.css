@@ -1,0 +1,95 @@
+div.nop {
+  margin-bottom: 30px;
+}
+
+div.main_inner .contents_inner .data_conditions_area {
+  margin-bottom: 30px;
+}
+
+.li_blank {
+  width: 80px;
+}
+
+#upfile_area .fil_UploadNormal {
+  padding: 3px;
+  position: relative;
+  height: 35px;
+}
+.num {
+  text-align: right;
+}
+.label_Meisho {
+  line-height: 31px;
+}
+
+dl.table_input.nolabel dd.item1 .flex {
+  display: flex;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_thead {
+  background: #cbcbcb;
+  padding-left: 10px;
+  line-height: 31px;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_thead2 {
+  background: #cbcbcb;
+  padding-left: 10px;
+  height: 64px;
+}
+
+dl.table_input dd.item1 .txt_area2.font_size2 {
+  font-size: 2em;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_body .table_tr .txt {
+  width: 100%;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_body .table_tr td.td_div {
+  background: #f3f3f3;
+  border: solid 1px #A5A5A5;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_body .table_tr td.td_div .txt_left{
+  padding-left: 5px;
+}
+
+.table_margin {
+  margin-top: 8px;
+}
+
+.txt_left {
+  text-align: left;
+}
+.txt_center {
+  text-align: center;
+}
+.txt_right {
+  text-align: right;
+}
+.font_bold {
+  font-weight: bold;
+}
+
+.no_data_message{
+  margin-top: 50px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.link{
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: #0033cc;
+}
+
+.link:hover{
+  text-decoration: underline;
+  color: #002080;
+}
+
+.checkbox_label {
+  justify-content: center;
+}

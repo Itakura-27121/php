@@ -1,0 +1,126 @@
+﻿.btn_green#btn_Create {
+  width: 130px;
+}
+  .checkrow{
+    display: flex;
+    justify-content: center;
+  }
+.nodata {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.nodata-text {
+  color: red;
+}
+.nodata ul {
+  display: inline-block;
+  margin-top: 20px;
+}
+
+
+.btn_detail {
+  margin: 0 auto;
+  width: 100px;
+}
+
+.hyouka_btn_area {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+
+.hyouka_btn_area ul {
+  display: flex;
+}
+
+.hyouka_btn_area ul li {
+  margin-left: 10px;
+}
+
+.checkbox_input {
+  margin: 0;
+  width: 0;
+  opacity: 0;
+}
+
+.checkbox_input:checked + .checkbox_dummy_input {
+  background: #333333;
+}
+
+.checkbox_input:checked + .checkbox_dummy_input::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 30%;
+  left: 63%;
+  width: 40%;
+  height: 3px;
+  border-radius: 2px;
+  transform: translate(-6px, 5px) rotateZ(-135deg);
+  transform-origin: 2px 2px;
+  background: #FFFFFF;
+}
+
+.checkbox_input:checked + .checkbox_dummy_input::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 35%;
+  left: 65%;
+  width: 76%;
+  height: 3px;
+  border-radius: 2px;
+  transform: translate(-6px, 5px) rotateZ(-45deg);
+  transform-origin: 2px 2px;
+  background: #FFFFFF;
+}
+
+.checkbox_dummy_input {
+  position: relative;
+  top: 2px;
+  left: 0;
+  display: block;
+  width: 20px;
+  height: 20px;
+  border: solid 1px #A5A5A5;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.checkbox_text {
+  margin-top: 5px;
+  margin-left: 12px;
+  display: block;
+  font-size: 1em;
+  min-width: 80px;
+}
+
+
+.hyouka_btn {
+  width: 40px;
+
+}
+
+#shounin_basic {
+  margin-top: 20px;
+  width: 55%;
+}
+
+#shounin_basic tr td {
+  border: 1px solid #D4D4D4;
+  width: 30%;
+}
+
+#shounin_basic tr td:first-child {
+  background-color: #cbcbcb;
+  font-weight: bold;
+}
+#shounin_basic tr td {
+  background-color: #F5F5F5;
+}
+
+#shounin_basic tr td:last-child {
+  width: 15%;
+}
