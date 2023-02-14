@@ -23,12 +23,13 @@ use App\Controller\Food\Master\Dao\Tmfm30Dao;
  *
  * @category Controller
  * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ * @version  Rev 23.2.14   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 川上
  */
 class Tmfm30Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '22.6.1';
+    const REVISION = '23.2.14';
     //endregion
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;

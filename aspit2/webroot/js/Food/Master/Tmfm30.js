@@ -16,7 +16,8 @@
 /**
  * 「食材マスタ削除条件設定」画面用JavaScriptファイル
  *
- * * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾 */
+ * * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ * * @version  Rev 23.2.14   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 川上 */
 
 /**
  * 検索条件フォームの要素定義
@@ -645,6 +646,10 @@ function asOnClick_loadLayerDeleteSetting(vValue) {
  *
  */
 function asOnClickUpdateData() {
+    //入力値を検証する
+    if (!afValidate_loadLayerUpdate()) {
+        return;
+    }
 
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
@@ -661,6 +666,24 @@ function asOnClickUpdateData() {
 
     asUpdateData(xUpdateData);
 }
+
+/**
+ * 入力(削除条件設定レイヤ)を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_loadLayerUpdate() {
+    //削除期間必須チェック
+    var $deletePlanMonthCountUsableDateTo = $("#deletePlanMonthCountUsableDateTo");
+    if ($deletePlanMonthCountUsableDateTo.val() === "0" && $("#deletePlanMonthCountLastUpdateDate").val() === "0") {
+        alert("削除期間（取扱終了日）、削除期間（最終更新日）いずれかの設定を行ってください。");
+        aspit.setFocus($deletePlanMonthCountUsableDateTo);
+        return false;
+    }
+    //チェックOK
+    return true;
+}
+
 
 /**
  * 削除ボタン押下時処理。

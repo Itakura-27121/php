@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var array         $deletePlanMonthCountList
  * @var array         $deleteReprieveMonthCountList
  * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ * @version  Rev 23.2.14   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 川上
  */
 ?>
 
@@ -58,8 +59,6 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <?= h($requestData['kigyoCode']) ?>
-                    <input type="hidden" id="layerFormDeleteSetting_kigyoCode"
-                           value="<?= h($requestData['kigyoCode']) ?>"/>
                 </td>
             </tr>
             <tr>
@@ -98,7 +97,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <?= $this->AspitFood->select('deletePlanMonthCountUsableDateTo', $deletePlanMonthCountList,
-                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['deletePlanMonthCountUsableDateTo']) == '' ? 60 : h($requestData['deletePlanMonthCountUsableDateTo'])]) ?>
+                        ['id' => 'deletePlanMonthCountUsableDateTo', 'class' => 'width-full', 'value' => h($requestData['deletePlanMonthCountUsableDateTo']) == '' ? 60 : h($requestData['deletePlanMonthCountUsableDateTo'])]) ?>
 
                 </td>
             </tr>
@@ -108,7 +107,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <?= $this->AspitFood->select('deletePlanMonthCountLastUpdateDate', $deletePlanMonthCountList,
-                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['deletePlanMonthCountLastUpdateDate']) == '' ? 60 : h($requestData['deletePlanMonthCountLastUpdateDate'])]) ?>
+                        ['id' => 'deletePlanMonthCountLastUpdateDate', 'class' => 'width-full', 'value' => h($requestData['deletePlanMonthCountLastUpdateDate']) == '' ? 60 : h($requestData['deletePlanMonthCountLastUpdateDate'])]) ?>
                 </td>
             </tr>
             <tr>
@@ -136,6 +135,8 @@ use App\View\AspitFoodView;
     </div>
     <?= $this->AspitFood->formEnd(); ?>
     <input type="hidden" id="resultCode_loadLayerDeleteSettingControl" value="<?= h($resultMessage) ?>"/>
+    <input type="hidden" id="layerFormDeleteSetting_kigyoCode"
+           value="<?= h($requestData['kigyoCode']) ?>"/>
     <input type="hidden" id="layerFormDeleteSetting_shiiresakiCode"
            value="<?= h($requestData['shiiresakiCode']) ?>"/>
 
