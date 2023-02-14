@@ -53,10 +53,6 @@ $session = new AspitSession( $this->request->session());
 				<?php if($session->adminUserType() != UserType::ASPIT): ?>
 				<li><a href="<?= '/'.AspitPath::getBasePathOfAsp ().'/food/tm/tmfk70/default.asp' ?>">簡単ログオン設定</a></li>
 				<?php endif; ?>
-				<?php if(!in_array($session->logonUserType(), [UserType::MAKER,UserType::SHIIRE])): ?>
-				<li><a id="EiseiKanri" href="http://www.kao.co.jp/pro/aspit/index.html"
-					title="衛生管理情報サービス">実践&emsp;衛生管理の基礎知識</a></li>
-				<?php endif; ?>
 				
 				<?php if(in_array($session->logonUserType(), [UserType::ASPIT])): ?>
 					<?php if(!$portalMenu['switchingChkS']): ?>
