@@ -9,14 +9,12 @@ namespace App\Common\Logger;
 //インポート
 use App\Common\Enum\UserType;
 use Cake\Core\Configure;
-use Throwable;
 
 /**
  * アクションログの基底クラス。
  *
  * @category Logger
  * @version  Rev 18.1.9   No.17_034 PHP共通処理 新規作成 by 鈴木
- * @version  Rev 23.2.13  V2A9-458 請求システムID発行・紐付け機能の開発（s-1203） by 吉村
  */
 abstract class BaseAspitActionLog extends BaseAspitFileLog
 {
@@ -49,12 +47,8 @@ abstract class BaseAspitActionLog extends BaseAspitFileLog
                     case UserType::SHIIRE:
                         $this->userFolderName = 'S' . $comCode;
                         break;
-                    default:
-                        //case UserType::ASPIT: //前例無し？
-                        //case UserType::HONBU:
-                        //case UserType::TENPO:
-                        //case UserType::SVR: //前例無し？
-                        //case UserType::SEIKYU_ONLY: //使わないかも？
+                    case UserType::HONBU:
+                    case UserType::TENPO:
                         $this->userFolderName = 'K' . $comCode;
                         break;
                 }
@@ -72,7 +66,7 @@ abstract class BaseAspitActionLog extends BaseAspitFileLog
                 }
             }
 
-        } catch (Throwable $e) {
+        } catch (\Throwable $e) {
             // フォルダ初期化時の例外は無視する
             $this->dirNameLog = '';
             $this->dirNameBackup = '';
@@ -90,7 +84,7 @@ abstract class BaseAspitActionLog extends BaseAspitFileLog
      */
     protected function getBackupFilePath(string $path): string
     {
-        $backupFileName = $this->userFolderName . '_' . basename($path, $this->fileExtension) . '_' . date_create()->format('YmdHis') . $this->fileExtension;
+        $backupFileName = $this->userFolderName . '_' . basename($path, $this->fileExtension) . '_' . date_create('now')->format('YmdHis') . $this->fileExtension;
         return $this->dirNameBackup . DS . $backupFileName;
     }
 
