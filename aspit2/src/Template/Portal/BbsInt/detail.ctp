@@ -136,6 +136,9 @@ if($detailGetKaitouList){
 							endif;
 							if($detailGetBbsIntData[0]['修正可能ﾌﾗｸﾞ']):
 							?>
+
+							<li id="toCopy" class="text-button command-button" data-action="<?= $this->Url->build(['controller' => 'bbsInt', 'action' => 'touroku']) ?>">複写登録</li>
+
 							<li id="toModify" class="text-button command-button" data-action="<?= $this->Url->build(['controller' => 'bbsInt', 'action' => 'touroku']) ?>">修正</li>
 							<?php
 							endif;

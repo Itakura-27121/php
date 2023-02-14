@@ -46,8 +46,16 @@ $(function(){
 			aspit.closeLoadingWait(); //ローディングの停止
 		});
 	});
-
-
+	//
+	//
+		//複写登録ボタンクリック時処理
+		$('#toCopy').on('click', function(){
+			$('input[name=hidDispMode]').val('4');
+			$('#frmBBS').attr('action', $(this).data('action'));
+			$('#frmBBS').submit();
+		});
+	//
+	//
 	//修正ボタンクリック時処理
 	$('#toModify').on('click', function(){
 		if ($('input[name=hidAnswerFlg]').val() == 1) {
@@ -97,7 +105,7 @@ $(function(){
 
 	//ページ変更時処理
 	$('select[name=selPageNo]').on('change', function() {
-		$('input[name=hidPageNo]').val($('select[name=selPageNo]').val());
+		$('input[name=hidPageNo]').val($(this).val());
 		$('select[name=selPageNo]').val($(this).val());
 		$('#frmBBS').submit();
 	});
@@ -196,7 +204,7 @@ $(function(){
 			return false;
 		}
 		event.preventDefault();
-		
+
 		$('input[name=hidFlgDel]').val('1');
 		$.ajax({
 			url: $(this).data('url'),
@@ -247,7 +255,7 @@ $(function(){
 			aspit.closeLoadingWait(); //ローディングの停止
 		});
 	});
-	
+
 
 	if($('select[name=selHyoujiKensuList]').val() == 0){
 		$('#detailArea div:nth-child(n+6)').hide();
@@ -271,7 +279,7 @@ $(function(){
 			}, 1000);
  		}
 	});
- 	
+
  // 削除確認画面の閉じるボタンクリック時処理
 	$('.delete-close').on('click', function(event){
 		// 回答/返信確認画面を閉じる
@@ -311,7 +319,7 @@ function kaitouAddEvent() {
 	$('#modal-reply .modal-dialog').on('click', function(event){
 		isDialog = true;
 	});
-	
+
 	// 回答/返信画面の閉じるボタンクリック時処理
 	$('.kaitouClose').off('click');
 	$('.kaitouClose').on('click', function(event){
@@ -332,7 +340,7 @@ function kaitouAddEvent() {
 		});
 	});
 
-	
+
 	$('.toukouIchiranSearch').off('click');
 	$('.toukouIchiranSearch').on('click', function(event){
 		//投稿先一覧の検索ボタンクリック
@@ -504,7 +512,7 @@ function kaitouKakuninAddEvent() {
 		isDialog = false;
 	});
 
-	
+
 	// 回答/返信確認画面の閉じるボタンクリック時処理
 	$('.kaitouKakuninClose').off('click');
 	$('.kaitouKakuninClose').on('click', function(event){

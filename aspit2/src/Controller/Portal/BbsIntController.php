@@ -346,7 +346,7 @@ class BbsIntController extends BaseAspitPortalController {
 			$data['apintDispMode'] = intval($data["hidDispMode"]);
 		}
 
-		//投稿番号
+		//投稿番号 (hidDispModeが２　＝　修正)
 		If ($apintDispMode == 2) {
 			$apstrToukouCd = $data["hidToukouCd"];
 		}
@@ -379,6 +379,7 @@ class BbsIntController extends BaseAspitPortalController {
 				'hidSrcChkUnanswer' => $data['hidSrcChkUnanswer'] ?? '',
 				'hidSrcChkWait' => $data['hidSrcChkWait'] ?? '',
 				'hidSrcPrevSqlWhere' => $data['hidSrcPrevSqlWhere'] ?? '',
+		        'hidToukouDay' => $data['hidToukouDay'] ?? null, //20190315追加
 		];
 		$data = [
 				'selCategory' => $toukouData['apintCategory'] ?? null,
@@ -412,6 +413,7 @@ class BbsIntController extends BaseAspitPortalController {
 				'hidToukouCd' => $toukouData['apstrToukouCd'],
 				'hidChikuList' => $toukouData['apstrChikuList'],
 				'hidGyotaiList' => $toukouData['apstrGyotaiList'],
+		        'hidToukouDay' => $toukouData['apstrToukouDay'] ?? null, //20190315追加
 		] + $data;
 		$this->request = $this->request->withParsedBody($data);
 
@@ -864,12 +866,17 @@ class BbsIntController extends BaseAspitPortalController {
 				'hidSrcChkUnanswer' => $data['hidSrcChkUnanswer'] ?? '',
 				'hidSrcChkWait' => $data['hidSrcChkWait'] ?? '',
 				'hidSrcPrevSqlWhere' => $data['hidSrcPrevSqlWhere'] ?? '',
+		        'hidToukouDay' => $data['hidToukouDay'] ?? null//20190315追加
 		];
+
 
 		$this->setAsideMenu();
 		if($this->request->getData('hidSubmit', false)){
-			$isHukkatu = $this->transaction(function () use ($dao, $isUpdate){
-				return $dao->kakuninKeizibanTouroku($this->request->getData(), (bool)$isUpdate);
+			if(!$isUpdate){
+				$data['hidToukouCd'] = $dao->kakuninGetToukouNo();
+			}
+			$isHukkatu = $this->transaction(function () use ($dao, $isUpdate, $data){
+				return $dao->kakuninKeizibanTouroku($data, (bool)$isUpdate);
 			});
 			$this->set(compact('isHukkatu', 'isUpdate', 'hikitugiData'));
 			$this->viewBuilder()->setTemplate('kanryo');
@@ -1576,7 +1583,7 @@ class BbsIntController extends BaseAspitPortalController {
 			$dispData['title'] = $bbsData[0]['ﾀｲﾄﾙ'];
 			$dispData['userHeader'] = '投稿者';
 			$dispData['user'] = $bbsData[0]['名称'];
-			$dispData['email'] = trim($bbsData[0]['ﾒｰﾙｱﾄﾞﾚｽ']);
+			$dispData['email'] = trim(($bbsData[0]['ﾒｰﾙｱﾄﾞﾚｽ']) ?? ""); //NULL処理追加
 			$dispData['dateHeader'] = '投稿日';
 			$dispData['date'] = StringUtility::formatYMDWHMjp($bbsData[0]['投稿日']);
 			$dispData['contents'] = $bbsData[0]['内容'];
@@ -1593,7 +1600,7 @@ class BbsIntController extends BaseAspitPortalController {
 			$dispData['title'] = $bbsData[0]['ﾀｲﾄﾙ'];
 			$dispData['userHeader'] = '回答者';
 			$dispData['user'] = $bbsData[0]['回答者名称'];
-			$dispData['email'] = trim($bbsData[0]['ﾒｰﾙｱﾄﾞﾚｽ']);
+			$dispData['email'] = trim(($bbsData[0]['ﾒｰﾙｱﾄﾞﾚｽ']) ?? ""); //NULL処理追加
 			$dispData['dateHeader'] = '最終更新日時';
 			$dispData['date'] = StringUtility::formatYMDWHMjp($bbsData[0]['更新日付']);
 			$dispData['contents'] = $bbsData[0]['内容'];
@@ -1676,9 +1683,9 @@ class BbsIntController extends BaseAspitPortalController {
 			if (empty($userData)) {
 				$data['user'] = "";
 				$data['email'] = "";
-			} else {
+ 			} else {
 				$data['user'] = $userData[0]['名称'];
-				$data['email'] = trim($userData[0]['ﾒｰﾙｱﾄﾞﾚｽ']);
+				$data['email'] = trim(($userData[0]['ﾒｰﾙｱﾄﾞﾚｽ']) ?? ""); //NULL処理追加
 			}
 
 			// 画面項目設定

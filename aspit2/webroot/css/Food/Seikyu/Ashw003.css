@@ -1,0 +1,120 @@
+div.nop {
+  margin-bottom: 30px;
+}
+div.main_inner .contents_inner .data_conditions_area {
+  margin-bottom: 30px;
+}
+div.nodata {
+  margin: 30px;
+  text-align: center;
+  color: red;
+  font-weight: bold;
+}
+
+.li_blank {
+  width: 80px;
+}
+
+#upfile_area .fil_UploadNormal {
+  padding: 3px;
+  position: relative;
+  height: 35px;
+}
+
+.num {
+  text-align: right;
+}
+
+.label_Meisho {
+  line-height: 31px;
+}
+
+dl.table_input.nolabel dd.item1 .flex {
+  display: flex;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_thead {
+  background: #cbcbcb;
+  padding-left: 10px;
+  line-height: 31px;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_thead2 {
+  background: #cbcbcb;
+  padding-left: 10px;
+  height: 64px;
+}
+
+dl.table_input dd.item1 .txt_area2.font_size2 {
+  font-size: 2em;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_body .table_tr .txt {
+  width: 100%;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_body .table_tr td.td_div {
+  background: #f3f3f3;
+  border: solid 1px #A5A5A5;
+}
+
+dl.table_input dd.item1 .flex .table_label .table_body .table_tr td.td_div .txt_left{
+  padding-left: 5px;
+}
+
+.table_margin {
+  margin-top: 8px;
+}
+
+.txt_left {
+  text-align: left;
+}
+.txt_center {
+  text-align: center;
+}
+.txt_right {
+  text-align: right;
+}
+.font_bold {
+  font-weight: bold;
+}
+
+.no_data_message{
+
+  margin-top: 50px;
+  text-align: center;
+  font-weight: bold;
+}
+
+dl.table_input dt.dt_blank{
+  background-color: transparent;
+  height: 15px;
+}
+
+.flex{
+  display: flex;
+}
+.flex div.text{
+  width: 50px;
+}
+#txt_nyukin_site_dt{
+  width: 100%;
+  margin-right: 15px;
+  margin-left: 15px;
+}
+#txt_shimebi{
+  width: 100%;
+  margin-right: 15px;
+}
+.span_notice{
+  display: grid;
+  align-items: center;
+}
+.span_nyukin_site{
+  margin-left: 15px;
+
+}
+.select2-container.select2-container-disabled .select2-choice {
+  background-color: #ddd;
+  border-color: #a8a8a8;
+}

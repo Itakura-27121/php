@@ -1,0 +1,14 @@
+﻿dl.table_input .table_input__dtBlank
+{
+  background-color: white;
+}
+
+.shounin_flow_name {
+  margin-bottom: 10px;
+}
+
+
+.shounin_route_insert {
+  justify-content: flex-start;
+  margin-top: 20px;
+}

@@ -1,0 +1,153 @@
+html {
+	width: 100%;
+	height: 100%;
+}
+body {
+	font-family:"Hiragino Kaku Gothic ProN", "ヒラギノ角ゴ ProN W3", Meiryo, メイリオ, Osaka, "MS PGothic", arial, helvetica, sans-serif;
+	font-size:10pt;
+	margin: 0px;
+	height:98%;
+	width:100%;
+	background-color:#F2F2F2;
+}
+table {
+	border-collapse: collapse;
+	table-layout: fixed;
+	margin: 0px;
+	padding: 0px;
+}
+select,input {
+	font-family:"Hiragino Kaku Gothic ProN", "ヒラギノ角ゴ ProN W3", Meiryo, メイリオ, Osaka, "MS PGothic", arial, helvetica, sans-serif;
+	font-size:10pt;
+}
+
+#shimeYMArea div {
+    font-weight: bold;
+    width: 80px;
+}
+
+#shimeYMArea div:nth-child(1) {
+    width: 85px;
+}
+
+#shimeYMArea div:nth-child(2) {
+    width: 230px;
+}
+
+#shimeInfoArea div {
+    font-weight: bold;
+    width: 80px;
+}
+#shimeInfoArea div:nth-child(1) {
+    width: 85px;
+}
+#shimeInfoArea div:nth-child(2) {
+    width: 230px;
+    color: blue;
+}
+#shimeInfoArea div:nth-child(3) {
+    width: 340px;
+}
+td.cellWidth, col.cellWidth {
+	width:127px;
+	padding-left:5px;
+	padding-right:5px;
+	white-space: nowrap;
+}
+table.cellBorder,td.cellBorder {
+	border:1px solid #cccccc;
+}
+table.titleAlign,td.titleAlign {
+	text-align:center;
+}
+table.cellAlign,td.cellAlign {
+	text-align:right;
+}
+table.cellHeight,tr.cellHeight {
+	height:34px;
+}
+td.cellColor, label.cellColor {
+	color:rgb(51,51,51);
+}
+td.cellColorMinus, label.cellColorMinus {
+	color:red;
+}
+td.totalColor {
+	background-color: #fde9d9;
+}
+td.totalColor.summaryColor {
+	background-color: rgb(255,255,204);
+}
+#searchConditionPannel ~ #titleArea #actionToggleCriteriaText1,
+#searchConditionPannel ~ #titleArea #actionToggleCriteriaSymbol1 {
+	display:inline;
+}
+#searchConditionPannel ~ #titleArea #actionToggleCriteriaText,
+#searchConditionPannel ~ #titleArea #actionToggleCriteriaSymbol,
+#searchConditionPannel ~ #criteriaArea,
+#searchConditionPannel ~ #requestAdditionContainer {
+	display:none;
+}
+#searchConditionPannel:checked ~ #titleArea #actionToggleCriteriaText1,
+#searchConditionPannel:checked ~ #titleArea #actionToggleCriteriaSymbol1 {
+	display:none;
+}
+#searchConditionPannel:checked ~ #titleArea #actionToggleCriteriaText,
+#searchConditionPannel:checked ~ #titleArea #actionToggleCriteriaSymbol,
+#searchConditionPannel:checked ~ #criteriaArea,
+#searchConditionPannel:checked ~ #requestAdditionContainer {
+	display:inline;
+}
+#searchConditionPannel {
+	display:none;
+}
+td.kamokuNmWidth, col.kamokuNmWidth{
+	width:220px;
+	padding-left:5px;
+	padding-right:5px;
+	white-space: nowrap;
+}
+td.kamokuNmAlign, col.kamokuNmAlign{
+	text-align:left;
+}
+.tblColHeader tr:nth-child(2n),
+.tblDetailMain tr:nth-child(2n) {
+	background-color:#f0f8ff;
+}
+td.total_head_cell_label {
+	color: white; background-color: #337ab7;
+}
+ul.yokoTbl {
+	display:table;
+	border-collapse: collapse;
+}
+ul.yokoTbl li {
+    display:table-cell;
+    vertical-align:top;
+    text-align:center;
+}
+span.imgMinus {
+	display: inline-block;
+	width:16px;
+	height:16px;
+	vertical-align:middle;
+	margin-left:16px;
+	background-image: url("../../../img/Portal/common/parts_close_gray.png");
+	background-repeat: no-repeat;
+	background-position: center center;
+	background-size: contain;
+}
+span.imgPlus {
+	display: inline-block;
+	width:16px;
+	height:16px;
+	vertical-align:middle;
+	margin-left:16px;
+	background-image: url("../../../img/Portal/common/parts_open_gray.png");
+	background-repeat: no-repeat;
+	background-position: center center;
+	background-size: contain;
+}
+td.yojitsu{
+	font-size: 8.5pt;
+}

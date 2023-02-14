@@ -420,7 +420,7 @@ class BbsController extends BaseAspitPortalController {
 			$dispData['title'] = $bbsData[0]['ﾀｲﾄﾙ'];
 			$dispData['userHeader'] = '投稿者';
 			$dispData['user'] = $bbsData[0]['名称'];
-			$dispData['email'] = trim($bbsData[0]['ﾒｰﾙｱﾄﾞﾚｽ']);
+			$dispData['email'] = trim(($bbsData[0]['ﾒｰﾙｱﾄﾞﾚｽ']) ?? ""); //NULL処理追加
 			$dispData['dateHeader'] = '投稿日';
 			$dispData['date'] = StringUtility::formatYMDWHMjp($bbsData[0]['投稿日']);
 			$dispData['contents'] = $bbsData[0]['内容'];
@@ -437,7 +437,7 @@ class BbsController extends BaseAspitPortalController {
 			$dispData['title'] = $bbsData[0]['ﾀｲﾄﾙ'];
 			$dispData['userHeader'] = '回答者';
 			$dispData['user'] = $bbsData[0]['回答者名称'];
-			$dispData['email'] = trim($bbsData[0]['ﾒｰﾙｱﾄﾞﾚｽ']);
+			$dispData['email'] = trim(($bbsData[0]['ﾒｰﾙｱﾄﾞﾚｽ']) ?? ""); //NULL処理追加
 			$dispData['dateHeader'] = '最終更新日時';
 			$dispData['date'] = StringUtility::formatYMDWHMjp($bbsData[0]['更新日付']);
 			$dispData['contents'] = $bbsData[0]['内容'];
@@ -522,7 +522,7 @@ class BbsController extends BaseAspitPortalController {
 				$data['email'] = "";
 			} else {
 				$data['user'] = $userData[0]['名称'];
-				$data['email'] = trim($userData[0]['ﾒｰﾙｱﾄﾞﾚｽ']);
+				$data['email'] = trim(($userData[0]['ﾒｰﾙｱﾄﾞﾚｽ']) ?? ""); //NULL処理追加
 			}
 
 			// 画面項目設定
@@ -1010,6 +1010,7 @@ class BbsController extends BaseAspitPortalController {
 				"hidSrcChkWait" => $data["hidSrcChkWait"] ??'',
 				'chkSearchAgain' => $data['chkSearchAgain'] ??'',
 				'ref' => $data['ref'] ?? [],
+		        'hidToukouDay' => $data['hidToukouDay'] ?? null, //20190315追加
 		];
 		$data = [
 				'selCategory' => $toukouData['apintCategory'] ?? null,
@@ -1040,9 +1041,9 @@ class BbsController extends BaseAspitPortalController {
 				'selMaker' => $toukouData['apstrSelMaker'],
 				'hidToukouSha' => $toukouData['apstrToukouSha'],
 				'hidToukouCd' => $toukouData['apstrToukouCd'],
+		        'hidToukouDay' => $toukouData['apstrToukouDay'] ?? null, //20190315追加
 		] + $data;
 		$this->request = $this->request->withParsedBody($data);
-
 
 		$wkFile = $toukouData['wkFile'];
 
@@ -1502,14 +1503,20 @@ class BbsController extends BaseAspitPortalController {
 				"hidSrcChkWait" => $data["hidSrcChkWait"],
 				'chkSearchAgain' => $data['chkSearchAgain'],
 				'ref' => $data['ref'],
+		        'hidToukouDay' => $data['hidToukouDay'] ?? null//20190315追加
 		];
 
 		// サイドバー部分の一覧取得
 		$bbsMenu = self::generateBbsMenuItem(new TopDao($this));
 
 		if($this->request->getData('hidSubmit', false)){
-			list($isHukkatu, $toukouCd) = $this->transaction(function () use ($dao, $isUpdate){
-				return $dao->kakuninTouroku($this->request->getData(), (bool)$isUpdate);
+				
+			if(!$isUpdate){
+				$data['hidToukouCd'] = $dao->kakuninGetToukouNo();
+			}
+
+			list($isHukkatu, $toukouCd) = $this->transaction(function () use ($dao, $isUpdate, $data){
+				return $dao->kakuninTouroku($data, (bool)$isUpdate);
 			});
 			$this->commonSendToukouMail($toukouCd, $isUpdate);
 			$this->set(compact('isHukkatu', 'isUpdate', 'hikitugiData', 'bbsMenu'));

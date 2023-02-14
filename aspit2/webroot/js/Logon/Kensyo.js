@@ -57,7 +57,7 @@ function OperationVerificate(){
     	$('#loading').toggleClass('modal-blank', true);
     	
 		$('#check').button('reset');
-	}, 1001);
+	}, 6001);
 }
 
 function cookieEnabled() {

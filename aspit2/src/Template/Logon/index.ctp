@@ -215,7 +215,7 @@ Configure::load('aspit-environment-portal');
 														</h6>
 														<h5 class="font-weight-bold text-red kensyo-error">
 															<span id="ContentResultUserAgent">
-																正常に動作しない可能性があります。
+																『ご利用環境について』をご参照ください
 															</span>
 														</h5>
 													</div>
@@ -239,7 +239,7 @@ Configure::load('aspit-environment-portal');
 														</h6>
 														<h5 class="font-weight-bold text-red kensyo-error">
 															<span id="ContentResultUserAgent">
-																正常に動作しない可能性があります。
+																『ご利用環境について』をご参照ください
 															</span>
 														</h5>
 													</div>
@@ -255,7 +255,9 @@ Configure::load('aspit-environment-portal');
 												<td class="w-50">
 													<div class="td-nowrap">
 														<h5 class="font-weight-bold text-red kensyo-error">
-															<?= $this->Html->link('チェック結果が×の場合はこちらをご参照ください。', ['action' => 'help_pdf'], ['target' => '_blank']) ?>
+															<span id="ContentResultUserAgent">
+																『ご利用環境について』をご参照ください
+															</span>
 														</h5>
 														<h6 class="kensyo-success-hideble">
 															<span class="Layer_CheckContent">推奨環境</span>
@@ -277,7 +279,9 @@ Configure::load('aspit-environment-portal');
 												<td class="w-50">
 													<div class="td-nowrap">
 														<h5 class="font-weight-bold text-red kensyo-error">
-															<?= $this->Html->link('チェック結果が×の場合はこちらをご参照ください。', ['action' => 'help_cookie'], ['target' => '_blank']) ?>
+															<span id="ContentResultUserAgent">
+																『ご利用環境について』をご参照ください
+															</span>
 														</h5>
 														<h6 class="kensyo-success-hideble">
 															<span class="Layer_CheckContent">推奨環境</span>
@@ -298,7 +302,9 @@ Configure::load('aspit-environment-portal');
 												<td class="w-50">
 													<div class="td-nowrap">
 														<h5 class="font-weight-bold text-red kensyo-error">
-															<?= $this->Html->link('チェック結果が×の場合はこちらをご参照ください。', ['action' => 'help_popup'], ['target' => '_blank']) ?>
+															<span id="ContentResultUserAgent">
+																『ご利用環境について』をご参照ください
+															</span>
 														</h5>
 														<h6 class="kensyo-success-hideble">
 															<span class="Layer_CheckContent">推奨環境</span>
@@ -314,18 +320,16 @@ Configure::load('aspit-environment-portal');
 													<?= $this->Html->image('Portal/common/ng.png',['class' => 'kekka-ng', 'height' => 30, 'width' => 30]) ?>
 												</td>
 											</tr>
-											<tr id="advice">
-												<td colspan="3">
-													<div class="td-nowrap">
-														<h5 class="font-weight-bold text-red kensyo-error">
-															結果が×の場合は、『ご利用環境について』の内容を参照してください。
-														</h5>
-													</div>
-												</td>
-											</tr>
 										</table>
+									<div class="title-sub w-80 tadashigaki">
+										<span>※OS、ブラウザの仕様等により必ずしもこの限りではありません。</span>
+										<br>
+										<span>※サポート終了したOSをご利用された場合の保証・対応は致しかねますので、</span>
+										<br>
+										<span>　アップデートすることをお勧め致します。</span>
 									</div>
-									<div id='loading'>
+									</div>
+									<div id='loading'> 
 										<?= $this->Html->image('Portal/icon/LoadingWait.gif')?>
 									</div>
 								</div>
@@ -338,7 +342,7 @@ Configure::load('aspit-environment-portal');
 		<div id="gray_area">
 			<div id="gray_point"></div>
 		</div>
-		<object width="86" height="69" data="<?= $this->Url->build('img/Logon/Kensyo/KekkaMaru.pdf') ?>#scrollbar=0&view=Fit&toolbar=0&statusbar=0&messages=0&navpanes=0" id="maru-pdf"><span></span></object>
+		<object width="86" height="69" data="<?= $this->Url->build('/img/Logon/Kensyo/KekkaMaru.pdf') ?>#scrollbar=0&view=Fit&toolbar=0&statusbar=0&messages=0&navpanes=0" id="maru-pdf"><span></span></object>
 	</div>
 <?= $this->Form->create(null, ['name' => 'backForm', 'type' => 'post', 'url' => ['controller' => 'logon', 'action' => 'backToAspitHome']]); ?>
 <?= $this->Form->end(); ?>

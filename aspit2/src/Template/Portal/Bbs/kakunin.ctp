@@ -62,7 +62,7 @@ $this->end();
 						<label for="updateDate">投稿日</label>
 					</td>
 					<td>
-						<label for="updateDate"><?= StringUtility::formatYMDWjp(date('Y/m/d')) ?></label>
+						<label for="updateDate"><?= StringUtility::formatYMDWjp(h($data['hidToukouDay'] ?? date('Y/m/d')))?></label>
 					</td>
 				</tr>
 				<tr>
@@ -70,7 +70,7 @@ $this->end();
 						<label for="titleInput">タイトル</label>
 					</td>
 					<td>
-						<label for="titleInput"><?= h($data['txtTitle']) ?>
+						<label for="titleInput"><?= h($data['txtTitle']) ?></label>
 					</td>
 				</tr>
 				<tr>
@@ -78,7 +78,7 @@ $this->end();
 						<label for="kaitouInput">回答要求</label>
 					</td>
 					<td>
-						<label for="kaitouInput"><?= $data['chkMustRes'] ? "有り" : "なし" ?>
+						<label for="kaitouInput"><?= $data['chkMustRes'] ? "有り" : "なし" ?></label>
 					</td>
 				</tr>
 				<tr>
@@ -86,7 +86,7 @@ $this->end();
 						<label for="importantInput">種別</label>
 					</td>
 					<td>
-						<label for="importantInput"><?= $data['chkImportant'] ? "重要" : "通常" ?>
+						<label for="importantInput"><?= $data['chkImportant'] ? "重要" : "通常" ?></label>
 					</td>
 				</tr>
 				<tr>

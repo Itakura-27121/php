@@ -17,6 +17,7 @@ use Cake\Collection\Iterator\InsertIterator;
 use App\Common\Utility\AspitPath;
 use PDO;
 use Cake\Utility\Text;
+use Cake\I18n\Date;
 
 /**
  * 掲示板用のDAOクラス。
@@ -1342,7 +1343,7 @@ SQL;
 		//初期表示値設定処理
 		switch ($data['apintDispMode']) {
 			case 1:	//★ 新規登録の場合 ★
-				$nextMonth = strtotime('-1 day', strtotime('+1 month'));
+			    $nextMonth = Date::now()->addMonth(1)->subDay(1)->getTimestamp();
 				$res = [
 					'apstrToukouCd' => '',
 					'apstrTitle' => '',
@@ -1366,8 +1367,8 @@ SQL;
 					'apstrGyotaiList' => '',
 					'apblnChkKigyo' => true,
 					'apblnChkShiire' => true,
-					'apblnChkMaker' => true,
 					'apstrSelKigyo' => '99999999999999',
+					'apblnChkMaker' => true,
 					'apstrSelShiire' =>'99999999999999',
 					'apstrSelMaker' => '',
 					'apstrToukouDay' => '',
@@ -1393,8 +1394,8 @@ SQL;
 				$stmt->bindStrValue('logonId', $logonID);
 				$stmt->bindStrValue('comCd', $comCd);
 				$stmt->bindStrValue('brcCd', $brcCd);
-
-				$res['apstrEMail']      = $stmt->selectFirstData();
+				//ﾒｰﾙｱﾄﾞﾚｽがNULLの場合空文字を入れる
+				$res['apstrEMail'] = $stmt->selectFirstRow();//NULL対応
 				$stmt = null;
 
 				//投稿者名をマスタから取得
@@ -1419,6 +1420,7 @@ SQL;
 				$xSql .= "SELECT [TBL_投稿者名称].[名称]";
 				$xSql .= "	   , [PO_掲示板新規_社内].[掲示板カテゴリCD]";
 				$xSql .= "     , [PO_掲示板新規_社内].[掲示板CD]";
+				$xSql .= "     , Convert(Varchar, [PO_掲示板新規_社内].[投稿日],120) [投稿日]"; //20190315 追加
 				$xSql .= "     , [PO_掲示板新規_社内].[ﾀｲﾄﾙ]";
 				$xSql .= "     , [PO_掲示板新規_社内].[要回答ﾌﾗｸﾞ]";
 				$xSql .= "     , [PO_掲示板新規_社内].[重要ﾌﾗｸﾞ]";
@@ -1455,6 +1457,7 @@ SQL;
 						'apstrToukouSha' => $row['名称'],
 						'apintCategory' => $row['掲示板カテゴリCD'],
 						'apintBbs' => $row['掲示板CD'],
+				        'apstrToukouDay' => $row['投稿日'], //20190315追加
 						'apstrTitle' => $row['ﾀｲﾄﾙ'],
 						'apblnMustRes' => $row['要回答ﾌﾗｸﾞ'],
 						'apblnImportant' => $row['重要ﾌﾗｸﾞ'],
@@ -1633,7 +1636,169 @@ SQL;
 					}
 				}
 				break;
-			case 3:	//★ 修正の場合 ★
+			case 4:	//★ 複写登録の場合 ★
+			    //① PO_掲示板新規_社内からデータを取得
+			    $xSql = "";
+			    $xSql .= "SELECT [TBL_投稿者名称].[名称]";
+			    $xSql .= "	   , [PO_掲示板新規_社内].[掲示板カテゴリCD]";
+			    $xSql .= "     , [PO_掲示板新規_社内].[掲示板CD]";
+			    $xSql .= "     , [PO_掲示板新規_社内].[ﾀｲﾄﾙ]";
+			    $xSql .= "     , [PO_掲示板新規_社内].[要回答ﾌﾗｸﾞ]";
+			    $xSql .= "     , [PO_掲示板新規_社内].[重要ﾌﾗｸﾞ]";
+			    $xSql .= "     , [PO_掲示板新規_社内].[内容]";
+			    $xSql .= "     , [PO_掲示板新規_社内].[閲覧ﾌﾗｸﾞ]";
+			    $xSql .= "     , [PO_掲示板新規_社内].[ﾒｰﾙｱﾄﾞﾚｽ]";
+			    $xSql .= "     , [PO_掲示板新規_社内].[掲載期間開始日]";
+			    $xSql .= "     , [PO_掲示板新規_社内].[掲載期間終了日]";
+			    $xSql .= "     , Isnull(Convert(Varchar, [PO_掲示板新規_社内].[回答期限日], 111), '') AS 回答期限日";
+			    $xSql .= "     , [PO_掲示板新規_社内].[投稿先種別]";
+			    $xSql .= "     , [PO_掲示板新規_社内].[投稿先パターンCD]";
+			    $xSql .= "  FROM [PO_掲示板新規_社内]";
+			    $xSql .= "  LEFT JOIN";
+			    $xSql .= "       (" . $this->commonGetSqlToukousyaName(0);
+			    $xSql .= "       ) AS TBL_投稿者名称";
+			    $xSql .= "    ON [PO_掲示板新規_社内].[企業区分] = [TBL_投稿者名称].[企業区分]";
+			    $xSql .= "   AND [PO_掲示板新規_社内].[企業CD]   = [TBL_投稿者名称].[企業CD]";
+			    $xSql .= "   AND [PO_掲示板新規_社内].[店舗CD]   = [TBL_投稿者名称].[店舗CD]";
+			    $xSql .= " WHERE [PO_掲示板新規_社内].[投稿番号] = :apstrToukouCd";
+			    //SQL実行
+			    //プリペアドステートメント
+			    $stmt = $this->prepare($xSql);
+			    $stmt->bindStrValue('apstrToukouCd', $data['hidToukouCd']);
+
+			    $row = $stmt->selectFirstRow();
+			    $stmt = null;
+
+			    $nextMonth = Date::now()->addMonth(1)->subDay(1)->getTimestamp();
+			    //複写登録時　投稿番号：新規採番、掲載期間：当日～1ヶ月、回答期限：空、添付ファイル：なし
+			    $res = [
+			        'apstrToukouCd' => '',
+			        'apstrToukouSha' => $row['名称'],
+			        'apintCategory' => $row['掲示板カテゴリCD'],
+			        'apintBbs' => $row['掲示板CD'],
+			        'apstrTitle' => $row['ﾀｲﾄﾙ'],
+			        'apblnMustRes' => $row['要回答ﾌﾗｸﾞ'],
+			        'apblnImportant' => $row['重要ﾌﾗｸﾞ'],
+			        'apstrNaiyou' => $row['内容'],
+			        'apblnAccessOk' => $row['閲覧ﾌﾗｸﾞ'],
+			        'apstrEMail' => $row['ﾒｰﾙｱﾄﾞﾚｽ'],
+			        'apintFromYear' => date('Y'),
+			        'apintFromMonth' => date('m'),
+			        'apintFromDay' => date('d'),
+			        'apintToYear' => date('Y', $nextMonth),
+			        'apintToMonth' => date('m',$nextMonth),
+			        'apintToDay' => date('d', $nextMonth),
+			        'apintLimitYear' => '0',
+			        'apintLimitMonth' => '0',
+			        'apintLimitDay' => '0',
+			        'apblnChkKigyo'  => true,
+			        'apblnChkShiire' => true,
+			        'apblnChkMaker'  => true,
+			        'apintToukouSbt' => $row['投稿先種別'] ?: '0',
+			        'apintToukouPtn' => $row['投稿先パターンCD'] ?:'0',
+			        'wkFiles' => [],
+			        'apstrChikuList' => '',
+			        'apstrGyotaiList' => '',
+			    ];
+
+			    /*
+			     $xSql = <<< SQL
+			     SELECT 掲示板地区.地区CD AS cd
+			     ,M_地区.地区名称 AS name
+			     FROM 掲示板地区
+			     INNER JOIN M_地区
+			     ON 掲示板地区.地区CD = M_地区.地区CD
+			     WHERE 掲示板地区.投稿番号 = :apstrToukouCd
+			     ORDER BY 掲示板地区.地区CD
+			     SQL;
+			     //SQL実行
+			     //プリペアドステートメント
+			     $stmt = $this->prepare($xSql);
+			     $stmt->bindStrValue('apstrToukouCd', $data['hidToukouCd']);
+			     $chiku = $stmt->selectArrayData();
+
+			     $res['apstrChikuList'] = implode(',', Hash::format($chiku,['{n}.cd'], '%1$s'));
+			     $stmt = null;
+
+			     $xSql = <<< SQL
+			     SELECT 掲示板業態.業態CD AS cd
+			     ,M_業態.業態名称 AS name
+			     FROM 掲示板業態
+			     INNER JOIN M_業態
+			     ON 掲示板業態.業態CD = M_業態.業態CD
+			     WHERE 掲示板業態.投稿番号 = :apstrToukouCd
+			     ORDER BY 掲示板業態.業態CD
+			     SQL;
+			     //SQL実行
+			     //プリペアドステートメント
+			     $stmt = $this->prepare($xSql);
+			     $stmt->bindStrValue('apstrToukouCd', $data['hidToukouCd']);
+			     $gyodai = $stmt->selectArrayData();
+
+			     $res['apstrGyotaiList'] = implode(',', Hash::format($chiku,['{n}.cd'], '%1$s'));
+			     $stmt = null;
+			     */
+			    // switch ($res['apintToukouSbt']){
+			    // 	case 1:
+			    // 		$res['apintToukouInf'] = implode(' ',Hash::format($chiku,['{n}.name'], '%1$s'));
+			        // 		break;
+			        // 	case 2:
+			        // 		$res['apintToukouInf'] = implode(' ',Hash::format($chiku,['{n}.name'], '%1$s'));
+			        // 		break;
+			    // 	case 3:
+			    $res['apintToukouInf'] = '個別';
+			    // 		break;
+			    // }
+
+			    //③ M_掲示板投稿から投稿先を取得
+			    //0:企業分 1:仕入先分 2:ﾒｰｶｰ分
+			    for ($xIdx = 0; $xIdx <= 2; $xIdx++) {
+			        $xSql = "";
+			        $xSql .= "SELECT Right('000000000' + Cast([PO_掲示板投稿先_社内].[投稿先企業CD] AS Varchar), 9)";
+			        $xSql .= "       + Right('00000' + Cast([PO_掲示板投稿先_社内].[投稿先店舗CD] AS Varchar), 5)";
+			        $xSql .= "  FROM [PO_掲示板投稿先_社内]";
+			        $xSql .= " WHERE [PO_掲示板投稿先_社内].[投稿番号] = :apstrToukouCd";
+			        switch ($xIdx) {
+			            case 0:
+			                $xSql .= "   AND [PO_掲示板投稿先_社内].[投稿先企業区分] = 3";
+			                break;
+			            case 1:
+			                $xSql .= "   AND [PO_掲示板投稿先_社内].[投稿先企業区分] = 2";
+			                break;
+			            case 2:
+			                $xSql .= "   AND [PO_掲示板投稿先_社内].[投稿先企業区分] = 6";
+			                break;
+			        }
+			        //SQL実行
+			        //プリペアドステートメント
+			        $stmt = $this->prepare($xSql);
+			        $stmt->bindStrValue('apstrToukouCd', $data['hidToukouCd']);
+
+			        $rows = $stmt->selectArrayData();
+			        $xintTempCnt = count($rows);
+			        $stmt = null;
+			        //選択項目のCSV文字列を作成
+			        $xstrSelTemp = "";
+			        If ($xintTempCnt > 0) {
+			            $xstrSelTemp = implode(',', Hash::flatten($rows));
+			        }
+			        switch ($xIdx) {
+			            Case 0:
+			                $res['apstrSelKigyo'] = $xstrSelTemp;
+			                $res['apblnChkKigyo'] = ($xstrSelTemp <> "");
+			                break;
+			            Case 1:
+			                $res['apstrSelShiire'] = $xstrSelTemp;
+			                $res['apblnChkShiire'] = ($xstrSelTemp <> "");
+			                break;
+			            Case 2:
+			                $res['apstrSelMaker'] = $xstrSelTemp;
+			                $res['apblnChkMaker'] = ($xstrSelTemp <> "");
+			                break;
+			        }
+			    }
+			    break;
+			case 3:	//★ 修正の場合 ★(確認画面からの戻り用？)
 				// 複数行取得
 				$rows = $this->commonFileNames($data['hidSysDate']);
 
@@ -1668,6 +1833,7 @@ SQL;
 					'apstrChikuList' => $data['hidChikuList'],
 					'apstrGyotaiList' => $data['hidGyotaiList'],
 					'apintToukouInf' => $data['hidToukouInf'],
+				    'apstrToukouDay' => $data['hidToukouDay'],//20190315追加
 					'wkFiles' => $rows
 				];
 				break;
@@ -2458,10 +2624,6 @@ SQL;
 	public function kakuninKeizibanTouroku(array $data, bool $isUpdate) : bool{
 		$isHukkatu = false;
 
-		if(!$isUpdate){
-			$data['hidToukouCd'] = $this->kakuninGetToukouNo();
-		}
-
 		$session = $this->getAspitSession ();
 		$data ['userType'] = $session->logonUserType ();
 		$data ['kubun'] = $data ['userType'] == 4 ? '3' : $data ['userType'];
@@ -2542,7 +2704,7 @@ SQL;
 	 * 掲示板の最新番号を返す
 	 * @return 最新の投稿番号
 	 */
-	private function kakuninGetToukouNo() : string{
+	public function kakuninGetToukouNo() : string{
 		$contentsID = "SNK";
 		$toukouNo = "";
 		$sql = <<< SQL
@@ -2879,8 +3041,13 @@ SQL;
 			}
 		}
 		$this->logger->debug(print_r($insertValues, true));
-		$sql .= implode(' , ', $insertValues);
-		$this->prepareAndBindValueArray($sql, $data)->executeSql();
+		
+		// SQLServerパラメータ2100制限対応
+		$insertValuesChunk = array_chunk($insertValues,300);
+		
+		foreach($insertValuesChunk as $value){
+		$this->prepareAndBindValueArray($sql.implode(' , ', $value),$data)->executeSql();
+		}
 	}
 
 	/**
@@ -3273,17 +3440,14 @@ SQL;
 
 		if(empty($wkFiles)) return;
 
-		$subDir = DS.'portal'.DS.'bbsint'.DS.$data['hidToukouCd'].DS.$seqNo.DS;
-		if(!file_exists($root.$subDir)){
-			mkdir($root.$subDir, 777, true);
-		}
+		$subDir = DS.'portal'.DS.'bbsint'.DS;
 
 		foreach ($saveFiles as $key => $file) {
 			if(!empty($file['フルパス'])){
 				continue;
 			}
 			$ext = substr($file['ファイル名'], strrpos($file['ファイル名'], '.'));
-			$fileName = (Text::uuid()).$ext;
+			$fileName = $data['hidToukouCd'].'-'.$seqNo.'-'.(Text::uuid()).$ext;
 
 			// ドライバが古かった場合、16進数で返る為変換処理を行う
 			if(ctype_xdigit($file['ファイル'])){
@@ -5477,7 +5641,7 @@ SQL;
 		$stmt->bindStrValue('brcCd', $brcCd);
 
 		// SQLの実行
-		return $stmt->selectArrayData();
+		return $stmt->selectArraydata();
 	}
 
 	/**
@@ -5872,17 +6036,14 @@ SQL;
 
 		if(empty($wkFiles)) return;
 
-		$subDir = DS.'portal'.DS.'bbsint'.DS.$data['hidToukouCd'].DS.$seqNo.DS;
-		if(!file_exists($root.$subDir)){
-			mkdir($root.$subDir, 777, true);
-		}
+		$subDir = DS.'portal'.DS.'bbsint'.DS;
 
 		foreach ($saveFiles as $key => $file) {
 			if(!empty($file['フルパス'])){
 				continue;
 			}
 			$ext = substr($file['ファイル名'], strrpos($file['ファイル名'], '.'));
-			$fileName = (Text::uuid()).$ext;
+			$fileName = $data['hidToukouCd'].'-'.$seqNo.'-'.(Text::uuid()).$ext;
 
 			// ドライバが古かった場合、16進数で返る為変換処理を行う
 			if(ctype_xdigit($file['ファイル'])){

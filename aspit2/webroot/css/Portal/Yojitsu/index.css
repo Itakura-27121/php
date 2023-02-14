@@ -1,0 +1,159 @@
+html {
+	width: 100%;
+	height: 100%;
+}
+body {
+	font-family:"Hiragino Kaku Gothic ProN", "ヒラギノ角ゴ ProN W3", Meiryo, メイリオ, Osaka, "MS PGothic", arial, helvetica, sans-serif;
+	font-size:10pt;
+	margin: 0px;
+	height:98%;
+	width:100%;
+	background-color:#F2F2F2;
+}
+table {
+	border-collapse: collapse;
+	table-layout: fixed;
+	margin: 0px;
+	padding: 0px;
+}
+select,input {
+	font-family:"Hiragino Kaku Gothic ProN", "ヒラギノ角ゴ ProN W3", Meiryo, メイリオ, Osaka, "MS PGothic", arial, helvetica, sans-serif;
+	font-size:10pt;
+}
+
+#shimeYMArea div {
+    font-weight: bold;
+    width: 80px;
+}
+
+#shimeYMArea div:nth-child(1) {
+    width: 85px;
+}
+
+#shimeYMArea div:nth-child(2) {
+    width: 230px;
+}
+
+#shimeInfoArea div {
+    font-weight: bold;
+    width: 80px;
+}
+
+#shimeInfoArea div:nth-child(1) {
+    width: 85px;
+}
+
+#shimeInfoArea div:nth-child(2) {
+    width: 230px;
+    color: blue;
+}
+
+#shimeInfoArea div:nth-child(3) {
+    width: 200px;
+}
+td.cellWidth, col.cellWidth {
+	width:132px;
+	padding-left:5px;
+	padding-right:5px;
+	white-space: nowrap;
+}
+table.cellBorder,td.cellBorder {
+	border:1px solid #cccccc;
+}
+table.titleAlign,td.titleAlign {
+	text-align:center;
+}
+table.cellAlign,td.cellAlign {
+	text-align:right;
+}
+table.cellAlignRight,td.cellAlignRight {
+	text-align:right;
+}
+table.cellAlignLeft,td.cellAlignLeft {
+	text-align:left;
+}
+table.cellAlignCenter,td.cellAlignCenter {
+	text-align:center;
+}
+table.cellHeight,tr.cellHeight {
+	height:34px;
+}
+td.cellColor, label.cellColor {
+	color:rgb(51,51,51);
+}
+td.cellColorMinus, label.cellColorMinus {
+	color:red;
+}
+td.tenpoNmWidth, col.tenpoNmWidth{
+	width:230px;
+	padding-left:5px;
+	padding-right:8px;
+}
+td.tenpoNmAlign, col.tenpoNmAlign{
+	text-align:left;
+}
+td.totalColor {
+	background-color: #fde9d9;
+}
+/*
+a:hover {
+	cursor:pointer;
+}
+*/
+td.totalNmAlign {
+	text-align:right;
+}
+label.sortAsc,label.sortDesc {
+	font-size: 12px;
+	color: rgb(35, 82, 124);
+}
+/*
+label.sortAsc:hover,label.sortDesc:hover {
+	cursor:pointer;
+	text-decoration: underline;
+}
+*/
+label.sortAsc {
+	margin-left: 2px;
+}
+label.sortDesc {
+	margin-right: 2px;
+}
+input[type="radio"].sortRd {
+	display: none;
+}
+input[type="radio"].sortRd:checked+label.sortAsc,
+input[type="radio"].sortRd:checked+label.sortDesc {
+	color:red;
+}
+.tblColHeader tr:nth-child(2n),
+.tblDetailMain tr:nth-child(2n) {
+	background-color:#f0f8ff;
+}
+/*詳細項目を開く／閉じる*/
+td.detailDisp, colgroup.detailDisp {
+	display:none;
+}
+#searchConditionPannel ~ #titleArea #actionToggleCriteriaText1,
+#searchConditionPannel ~ #titleArea #actionToggleCriteriaSymbol1 {
+	display:inline;
+}
+#searchConditionPannel ~ #titleArea #actionToggleCriteriaText,
+#searchConditionPannel ~ #titleArea #actionToggleCriteriaSymbol,
+#searchConditionPannel ~ #criteriaArea,
+#searchConditionPannel ~ #requestAdditionContainer {
+	display:none;
+}
+#searchConditionPannel:checked ~ #titleArea #actionToggleCriteriaText1,
+#searchConditionPannel:checked ~ #titleArea #actionToggleCriteriaSymbol1 {
+	display:none;
+}
+#searchConditionPannel:checked ~ #titleArea #actionToggleCriteriaText,
+#searchConditionPannel:checked ~ #titleArea #actionToggleCriteriaSymbol,
+#searchConditionPannel:checked ~ #criteriaArea,
+#searchConditionPannel:checked ~ #requestAdditionContainer {
+	display:inline;
+}
+#searchConditionPannel {
+	display:none;
+}

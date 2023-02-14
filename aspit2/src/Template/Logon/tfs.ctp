@@ -117,7 +117,7 @@ $imgBase = '/' . AspitPath::getBasePathOfAsp() . '/portal_tfs/img/';
 </div>
 <div id="divCookieDisabled" class="display-none">
     <div id="divCookieDisabledText">
-        当ページは、Cookieを有効に設定しないと正常に動作しません。<br><br>Cookieを有効に設定して、ログオンし直して下さい。
+        当ページは、Cookieを有効に設定しないと正常に動作しません。<br><br>Cookieを有効に設定して、ログインし直して下さい。
     </div>
     <div>
         <a href="<?= h(Configure::read('Aspit.url.home')) ?>">Aspitホームへ移動する</a>

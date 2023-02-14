@@ -2,6 +2,7 @@
 <?php
 use App\Common\Enum\UserType;
 use App\Common\Item\AspitSession;
+use Cake\Core\Configure;
 use Cake\Utility\Hash;
 use App\Common\Utility\Portal\LinkConverter;
 use App\Common\Utility\StringUtility;
@@ -257,9 +258,12 @@ $isClosed = function($str) use($closedAlert){
 
 <?php /* 未処理件数取得のため先にタブコンテンツを作成 */ ?>
 <?php
-$tabMenuDetail = ['shortcut' => ['class' => '', 'unprog' => 0]] + array_fill_keys(Hash::extract($tabMenu,'{n}.ﾒﾆｭｰ番号'), ['class' => '', 'unprog' => 0]);
+$tabMenuDetail = ['quickViewMenu' => ['class' => '', 'unprog' => 0]] + ['shortcut' => ['class' => '', 'unprog' => 0]] + array_fill_keys(Hash::extract($tabMenu,'{n}.ﾒﾆｭｰ番号'), ['class' => '', 'unprog' => 0]);
 if(!$shortcutEnable){
 	unset($tabMenuDetail['shortcut']);
+}
+if(!$quickViewMenu){
+	unset($tabMenuDetail['quickViewMenu']);
 }
 if( $topMenuId && array_key_exists((int)$topMenuId, $tabMenuDetail)){
 	$tabMenuDetail[(int)$topMenuId]['class'] = 'active';
@@ -269,6 +273,28 @@ if( $topMenuId && array_key_exists((int)$topMenuId, $tabMenuDetail)){
 ?>
 <?php $this->start('portal-top-tab-content') ?>
 <div id="tab-content" class="tab-content clearfix">
+	<?php if($quickViewMenu): ?>
+	<div class="tab-pane <?= $tabMenuDetail['quickViewMenu']['class']  ?>" id="MenuId=quickViewMenu">
+		<ul class="list-group nopadding-margin">
+		<?php foreach ($quickViewMenu as $item): ?>
+			<li class="list-group-item">
+				<?php
+					echo $this->Html->link(
+						$item['ﾀｲﾄﾙ']
+						,Configure::read('AspitPortal.rootUrl').LinkConverter::convertParamUrl( $item ['LinkURL'], 'popup=1')
+						,[
+							'class' => 'firstview-link'
+							,'data-is-sp' => $this->isSmartphone()
+							,'data-is-android' => $this->eqDeviceType(Device::ANDROID)
+						]
+					);
+				?>
+			</li>
+		<?php endforeach; ?>
+		</ul>
+	</div>
+	<?php endif; ?>
+
 	<?php
 	if($shortcutEnable):
 	?>
@@ -291,10 +317,11 @@ if( $topMenuId && array_key_exists((int)$topMenuId, $tabMenuDetail)){
 										'strPath' => LinkConverter::convertAspUrl ( $item ['LinkURL'] )
 										,'MenuId' => $item ['ﾒﾆｭｰID']
 										, 'TopMenuId' => 'shortcut'
+										, 'isPost' => $item['isPost']
 								],
 							'class' => 'popup-form-link',
-							'target' => (strpos($item ['LinkURL'], 'tbf230') === false) ? 'subWindow' : 'TimeRecorder',
-							'data-is-timerecorder' => (strpos($item ['LinkURL'], 'tbf230') !== false),
+							'target' =>  $item['isTimeRecorder'] ? 'TimeRecorder' : 'subWindow' ,
+							'data-is-timerecorder' => $item['isTimeRecorder'],
 							'data-is-sp' => $this->isSmartphone(),
 							'data-is-android' => $this->eqDeviceType(Device::ANDROID)
 						]
@@ -353,10 +380,11 @@ if( $topMenuId && array_key_exists((int)$topMenuId, $tabMenuDetail)){
 										'strPath' => LinkConverter::convertAspUrl ( $item ['LinkURL'] )
 										, 'MenuId' => $key
 										, 'TopMenuId' => $key
+										, 'isPost' => $item['isPost']
 								],
 							'class' => 'popup-form-link',
-							'target' => (strpos($item ['LinkURL'], 'tbf230') === false) ? 'subWindow' : 'TimeRecorder',
-							'data-is-timerecorder' => (strpos($item ['LinkURL'], 'tbf230') !== false),
+							'target' => $item['isTimeRecorder'] ? 'TimeRecorder': 'subWindow' ,
+							'data-is-timerecorder' => $item['isTimeRecorder'],
 							'data-is-sp' => $this->isSmartphone(),
 							'data-is-android' => $this->eqDeviceType(Device::ANDROID)
 						]
@@ -572,6 +600,27 @@ if( $topMenuId && array_key_exists((int)$topMenuId, $tabMenuDetail)){
 
 <div id="tabAffixWrap">
 	<ul id="scroller" class="nav nav-pills">
+	<?php
+	if($quickViewMenu):
+	?>
+	<li id="tab01" class="<?= $tabMenuDetail['quickViewMenu']['class']  ?>">
+		<a href="#MenuId\=quickViewMenu" data-toggle="tab" aria-expanded="false">
+			<table style="width:100%; height:100%;">
+				<tbody><tr>
+					<td>
+						<?= $this->Html->image('Portal/s_icon/クイックビュースマホアイコン.gif') ?>
+					</td>
+					<td></td>
+				</tr>
+				<tr>
+					<td colspan="2">
+						クイックビュー
+					</td>
+				</tr>
+			</tbody></table>
+		</a>
+	</li>
+	<?php endif;?>
 	<?php
 	if($shortcutEnable):
 	?>

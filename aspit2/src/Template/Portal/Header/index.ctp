@@ -167,7 +167,7 @@ $userSelect[] = [
 if($useMyMenu ?? false){
 	$myMenu = [
 			'ﾒﾆｭｰ名' => 'マイメニュー'
-			,'ﾒﾆｭｰ情報1' => '/'.Configure::read('Aspit.path.base.asp').'/food/menu/default.asp?MenuID=MyMenu'
+			,'ﾒﾆｭｰ情報1' => $this->Url->build(['controller' => 'menu', '?' => ['MenuId' => 'MyMenu']])
 			,'ｱｲｺﾝ画像' => $myMenuImage
 	];
 	array_unshift($menus, $myMenu);

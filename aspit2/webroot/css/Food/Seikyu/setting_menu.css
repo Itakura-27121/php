@@ -1,0 +1,44 @@
+div.contents_inner {
+  display: flex;
+}
+
+div.main_inner .contents_inner .menu_area {
+  margin-top: 40px;
+}
+
+div.main_inner .contents_inner .menu_area table {
+  border-spacing: 0;
+}
+
+div.main_inner .contents_inner .menu_area table tr td {
+  padding: 10px 5px;
+  height: 150px;
+  border-left: 1px dashed #000;
+  border-bottom: 1px dashed #000;
+  vertical-align: top;
+}
+
+div.main_inner .contents_inner .menu_area table tr:first-child td {
+  border-top: 1px dashed #000;
+}
+
+div.main_inner .contents_inner .menu_area table tr td:last-child {
+  border-right: 1px dashed #000;
+}
+
+a.sub_menu {
+  text-decoration: underline;
+  font-size: 1.5em;
+  color: blue;
+}
+
+a.sub_menu::before {
+  content: '▶';
+  display: inline-block;
+  transform: scale(1.5);
+}
+
+div.menu_describe {
+  font-weight: bold;
+  margin-top: 20px;
+}

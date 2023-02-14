@@ -138,6 +138,7 @@ if($afGetKaitouList){
 							endif;
 							if($afGetBBSData[0]['修正可能ﾌﾗｸﾞ']):
 							?>
+							<li id="toCopy" class="text-button command-button" data-action="<?= $this->Url->build(['controller' => 'bbs', 'action' => 'touroku']) ?>">複写登録</li>
 							<li id="toModify" class="text-button command-button" data-action="<?= $this->Url->build(['controller' => 'bbs', 'action' => 'touroku']) ?>">修正</li>
 							<li id="toDelete" class="text-button command-button" data-action="<?= $this->Url->build(['controller' => 'bbs', 'action' => 'delete']) ?>">削除</li>
 							<?php endif; ?>

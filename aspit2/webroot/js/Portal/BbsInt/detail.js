@@ -47,6 +47,16 @@ $(function(){
 		});
 	});
 
+//
+//
+	//複写登録ボタンクリック時処理
+	$('#toCopy').on('click', function(){
+		$('input[name=hidDispMode]').val('4');
+		$('#frmBbsInt').attr('action', $(this).data('action'));
+		$('#frmBbsInt').submit();
+	});
+//
+//
 	//修正ボタンクリック時処理
 	$('#toModify').on('click', function(){
 		if ($('input[name=hidAnswerFlg]').val() == 1) {
@@ -76,7 +86,7 @@ $(function(){
 				}
 				message += "自投稿ではありませんが、削除しますか？";
 			}
-			
+
 			if(message && !confirm(message)) {
 				return false;
 			}
@@ -111,7 +121,7 @@ $(function(){
 
 	//ページ変更時処理
 	$('select[name=selPageNo]').on('change', function() {
-		$('input[name=hidPageNo]').val($('select[name=selPageNo]').val());
+		$('input[name=hidPageNo]').val($(this).val());
 		$('select[name=selPageNo]').val($(this).val());
 		$('#frmBbsInt').submit();
 	});
@@ -190,7 +200,7 @@ $(function(){
 			$('#modal-delete').find('.Layer_Title').text('社内掲示板　返信削除');
 			$('#modal-delete').find('.modal-body h5').text('以下の返信を削除します。よろしいですか？');
 		}
-		
+
 		$.ajax({
 			url: $(this).data('action'),
 			type: 'post',
@@ -257,7 +267,7 @@ $(function(){
 			aspit.closeLoadingWait(); //ローディングの停止
 		});
 	});
-	
+
 	if($('select[name=selHyoujiKensuList]').val() == 0){
 		$('#detailArea div:nth-child(n+6)').hide();
 	}
@@ -536,7 +546,7 @@ function kaitouKakuninAddEvent() {
 	$('#modal-reply-check .modal-dialog').on('click', function(event){
 		isDialog = true;
 	});
-	
+
 	// 回答/返信確認画面の閉じるボタンクリック時処理
 	$('.kaitouKakuninClose').off('click');
 	$('.kaitouKakuninClose').on('click', function(event){

@@ -30,7 +30,7 @@ class LogonDao extends BaseAspitDao
     }
 
     /**
-     * ログオン不可メッセージの取得（使用ﾌﾗｸﾞ＝９）
+     * ログイン不可メッセージの取得（使用ﾌﾗｸﾞ＝９）
      *
      * @return array [ﾌﾟﾛｸﾞﾗﾑ名],[ｻﾌﾞﾀｲﾄﾙ]を持つ配列
      * @throws AspitException DBエラー発生時
@@ -41,7 +41,7 @@ class LogonDao extends BaseAspitDao
     }
 
     /**
-     * ログオン不可メッセージの取得（使用ﾌﾗｸﾞ＝２）
+     * ログイン不可メッセージの取得（使用ﾌﾗｸﾞ＝２）
      *
      * @return array [ﾌﾟﾛｸﾞﾗﾑ名],[ｻﾌﾞﾀｲﾄﾙ]を持つ配列
      * @throws AspitException DBエラー発生時

@@ -1,0 +1,369 @@
+div.nop {
+    margin-bottom: 30px;
+}
+div.main_inner .contents_inner .data_conditions_area {
+    margin-bottom: 30px;
+}
+div.nodata {
+    margin: 30px;
+    text-align: center;
+    color: red;
+    font-weight: bold;
+}
+
+div.main_inner .contents_inner .btn_area.btn_area_top {
+    margin-top: 10px;
+}
+
+div.main_inner .contents_inner .list_area table thead tr th,
+div.main_inner .contents_inner .list_area table tbody tr td {
+    border-left: 1px solid #D4D4D4;
+    border-bottom: 1px solid #D4D4D4;
+    padding: 5px 5px;
+}
+
+div.main_inner .contents_inner .list_area table tbody tr.row4 td {
+    border-left: 1px solid #D4D4D4;
+    border-bottom: 1px solid #D4D4D4;
+    padding: 2px 5px;
+}
+
+/* 多段行の罫線対策 */
+div.main_inner .contents_inner .list_area table thead tr th.border_right_none:last-child,
+div.main_inner .contents_inner .list_area table tbody tr td.border_right_none:last-child {
+    border-right: none;
+}
+
+div.main_inner .contents_inner .list_area table thead tr th.border_topbottom_none,
+div.main_inner .contents_inner .list_area table tbody tr td.border_topbottom_none {
+    border-top: none;
+    border-bottom: none;
+}
+
+div.main_inner .contents_inner .list_area table thead tr th.border_top_none,
+div.main_inner .contents_inner .list_area table tbody tr td.border_top_none {
+    border-top: none;
+}
+
+div.main_inner .contents_inner .list_area table thead tr th.border_bottom_none,
+div.main_inner .contents_inner .list_area table tbody tr td.border_bottom_none {
+    border-bottom: none;
+}
+
+/* 4行明細 偶数行 */
+div.main_inner .contents_inner .list_area table tbody tr.row4:nth-child(8n+5),
+div.main_inner .contents_inner .list_area table tbody tr.row4:nth-child(8n+6),
+div.main_inner .contents_inner .list_area table tbody tr.row4:nth-child(8n+7),
+div.main_inner .contents_inner .list_area table tbody tr.row4:nth-child(8n+8) {
+  background-color: #FFFFFF;
+}
+
+div.main_inner .contents_inner .list_area table tbody tr td.kingaku_row {
+    text-align: right;
+}
+
+.btn_none {
+    width: 90px;
+    height: 30px;
+    border-radius: 5px;
+    font-size: 1em;
+    font-weight: bold;
+    letter-spacing: .1em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.checkrow {
+    display: flex;
+    justify-content: center;
+}
+
+/* ダイアログ関連 */
+.overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+}
+  
+.ui-dialog {
+position: fixed;
+}
+  
+/* ダイアログの×ボタン非表示 */
+button.ui-dialog-titlebar-close {
+display: none;
+}
+  
+.modal_window_csv {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px;
+    height: 150px;
+    background-color: #fff;
+    z-index: 11;
+    padding: 2rem;
+}
+  
+.modal_window_approval {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 400px;
+    height: 250px;
+    background-color: #fff;
+    z-index: 11;
+    padding: 2rem;
+}
+  
+.modal_window_release {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 300px;
+    background-color: #fff;
+    z-index: 11;
+    padding: 2rem;
+}
+  
+  
+.modal_window_temp {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    height: 190px;
+    background-color: #fff;
+    z-index: 11;
+    padding: 2rem;
+}
+
+.modal_window_csv form
+{
+    border: 1px solid #000;
+    padding: 10px;
+}
+
+.modal_window_approval form
+{
+    padding: 10px;
+}
+.modal_window_release form
+{
+    display: flex;
+    flex-flow: column;
+    padding: 10px;
+}
+.modal_window_temp form
+{
+    padding-bottom: 10px;
+}
+.modal_window_csv form input[type="checkbox"]
+{
+    position: relative;
+    top:2px;
+}
+.modal_window_approval form input[type="checkbox"]
+{
+    top:2px;
+}
+.modal_window_release form input[type="checkbox"]
+{
+    position: relative;
+    top:2px;
+}
+  
+.modal_btn {
+    width: 225px;
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    justify-content: space-around;
+    padding-top: 20px;
+}
+
+.modal_window_temp .file_data_area temp_object_list .filedata
+{
+    font-size: 1em;
+    font-weight: bold;
+    height: 25px;
+    padding: 5px 0px;
+    display: flex;
+}
+.modal_window_temp .file_data_area temp_object_list .filedata span.filedata_name
+{
+    padding-left: 8px;
+    padding-top: 4px;
+}
+
+.modal_btn_del {
+    width: 43px;
+    height: 23px;
+    border-radius: 5px;
+    font-size: 1em;
+    font-weight: bold;
+    /* letter-spacing: .1em; */
+    background: #dad7d7;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid;
+}
+
+.modal_btn_del:hover {
+    background: #999898;
+}
+  
+.modal_confirm{
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 閉じるボタン */
+.btn_close {
+    margin-right: 10px;
+    width: 90px;
+    height: 30px;
+    border-radius: 5px;
+    font-size: 1em;
+    font-weight: bold;
+    letter-spacing: .1em;
+    background: #808080;
+    color: #fff;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.hidden_input{
+    visibility: hidden;
+}
+
+.link{
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: #0033cc;
+  }
+  .link:hover{
+    text-decoration: underline;
+    color: #002080;
+  }
+
+
+.checkbox_input_confirm {
+    margin: 0;
+    width: 0;
+    opacity: 0;
+  }
+  
+.checkbox_dummy_input_confirm {
+    position: relative;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding-left: 20px;
+    width: 200px;
+    height: 30px;
+    border: solid 1px #A5A5A5;
+    background: #fff;
+    border-radius: 4px;
+    transition: background-color 0.5s;
+  }
+    
+.checkbox_input_confirm:checked + .checkbox_dummy_input_confirm {
+    background-color: #7FFF00;
+  }
+
+.form_message{
+  width: 100%;
+  height: 30px;
+  margin-bottom: 15px;
+  font-weight: bold;
+ }
+.font_bold{
+    margin-top: 10px;
+    font-weight: bold;
+ }
+ .modal_checkbox_label{
+    margin-top: 10px;
+    margin-bottom: 5px;
+ }
+ .check_message{
+    color: #ff0000;
+ }
+
+ .modal_window_release dd{
+    min-height: 30px;
+ }
+ 
+/* 各登録ボタン非活性時 */
+.btn_gray {
+    width: 90px;
+    height: 30px;
+    border-radius: 5px;
+    font-size: 1em;
+    font-weight: bold;
+    letter-spacing: .1em;
+    background: #808080;
+    color: #fff;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* 各登録ボタン活性時 */
+.transition {
+    transition: 0.3s;
+  }
+  
+  .modal_window_release_flex{
+    display: flex;
+    align-items: center;
+  }
+  .modal_window_release_flex_margin {
+      margin-left: 20px;
+  }
+
+/* 公開日時指定select2の非活性時 */
+  .cp_ipselect.cp_sl02.disabled select {
+    background: #f3f3f3;
+  }
+
+/* 公開日時指定のクリック防止 */
+.dd_disabled{
+    pointer-events: none;
+}
+  
+/* 隠し項目用 */
+.hidden_area{
+    display:none;
+}

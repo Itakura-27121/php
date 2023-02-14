@@ -104,7 +104,7 @@ class HeaderController extends BaseAspitPortalController {
 		if($this->isPc() && $dao->afIsUseMyMenu() && $dao->afExistMyMenu()){
 			$menus[] = [
 					'ﾒﾆｭｰ画像フルパス' => $dao->afGetMyMenuImageFileName()
-					,'ﾒﾆｭｰ情報1' => '/'. AspitPath::getBasePathOfAsp(). '/food/menu/default.asp?MenuID=MyMenu'
+					,'ﾒﾆｭｰ情報1' => Router::url(['controller' => 'menu', '?' => ['MenuId' => 'MyMenu']])
 					,'ﾒﾆｭｰ名' => 'マイメニュー'
 			];
 		}
