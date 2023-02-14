@@ -236,14 +236,6 @@ $oddEvenClass = [
 					</a>
 				</li>
 				<?php endif; ?>
-				<?php if(!in_array($aspitSession->logonUserType(), [UserType::SHIIRE, UserType::MAKER])): ?>
-				<li class="list-group <?= $oddEvenClass[$isEven = !$isEven] ?>">
-					<a href="http://www.kao.co.jp/pro/aspit/index.html" id="EiseiKanri">
-						実践　衛生管理の基礎知識
-						<span class="float-right icon-gray symbol-next"></span>
-					</a>
-				</li>
-				<?php endif; ?>
 				
 				<?php if(in_array($aspitSession->logonUserType(), [UserType::ASPIT])): ?>
 					<?php if(!$portalMenu['switchingChk']): ?>
