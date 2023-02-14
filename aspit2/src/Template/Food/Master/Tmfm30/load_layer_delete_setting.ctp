@@ -77,8 +77,6 @@ use App\View\AspitFoodView;
                     </td>
                     <td colspan="2">
                         <?= h($requestData['shiiresakiCode']) ?>
-                        <input type="hidden" id="layerFormDeleteSetting_shiiresakiCode"
-                               value="<?= h($requestData['shiiresakiCode']) ?>"/>
                     </td>
                 </tr>
                 <tr>
@@ -138,4 +136,6 @@ use App\View\AspitFoodView;
     </div>
     <?= $this->AspitFood->formEnd(); ?>
     <input type="hidden" id="resultCode_loadLayerDeleteSettingControl" value="<?= h($resultMessage) ?>"/>
+    <input type="hidden" id="layerFormDeleteSetting_shiiresakiCode"
+           value="<?= h($requestData['shiiresakiCode']) ?>"/>
 

@@ -17,7 +17,7 @@ use App\Controller\Food\Master\Dao\Tmfm30Dao;
 
 
 /**
- * 「原価分析設定マスタ」画面の業務画面コントローラー。
+ * 「食材マスタ削除条件設定」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/master/tmfm30/ と対応。
  *
