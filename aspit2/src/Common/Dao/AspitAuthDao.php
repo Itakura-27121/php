@@ -32,6 +32,7 @@ use Exception;
  * @version  Rev 18.12.21 No.17_088 勤怠大改修PJ_2次（s-682） selectExistMenuDefinition()の修正・6文字の$programIdは5文字でチェックする。 by 吉村
  * @version  Rev 19.9.25  No.18_015 軽減税率対応(s-57) selectExistMenuDefinition()に例外対応追加 by 吉村
  * @version  Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） by 鈴木
+ * @version  Rev 23.2.10  V2A9-478 ユーザー利用端末判定処理追加対応（s-1218） by 吉村
  */
 class AspitAuthDao extends BaseAspitDao
 {
@@ -144,7 +145,7 @@ SQL;
 SELECT
  [M_FDBﾕｰｻﾞ].[ﾕｰｻﾞID] AS ユーザID
 ,[M_FDBﾕｰｻﾞ].[企業CD]
-,0 AS 店舗CD 
+,0 AS 店舗CD
 ,[M_FDBﾕｰｻﾞ].[企業名称] AS 企業名称
 ,'' AS 店舗名称
 ,[M_FDBﾕｰｻﾞ].[ﾕｰｻﾞ名] AS ユーザ名
@@ -188,7 +189,7 @@ SELECT
 ,ISNULL([M_ユーザ].[IPｱﾄﾞﾚｽ], '') AS IPアドレス
 ,ISNULL([M_ユーザ].[urlcheck], '') AS urlcheck
  FROM [M_ユーザ] WITH(NOLOCK)
- WHERE EXISTS 
+ WHERE EXISTS
 (SELECT * FROM [M_個別ﾒﾆｭｰ] WITH(NOLOCK)
  WHERE [M_個別ﾒﾆｭｰ].[企業CD] = [M_ユーザ].[企業CD]
  AND [M_個別ﾒﾆｭｰ].[備考] = 'ポケットフーズ用'
@@ -449,13 +450,12 @@ SQL;
             $aspitID = $this->createAspitID($userInfo);
 
             //SQL構築
-            /** @noinspection SpellCheckingInspection 「GrobalIP」はスペルミスだがDB項目なのでやむなし */
             $sql = <<<SQL
-MERGE INTO [Z_ログオン情報] USING 
+MERGE INTO [Z_ログオン情報] USING
 (SELECT
  :AspitID AS [AspitID]
 ,:GlobalIp AS [GrobalIP]
-,:UserAgent AS [UserAgent]
+,CONVERT(nvarchar(256), :UserAgent) AS [UserAgent]
 ,:LogonId AS [Session_LogonId]
 ,:UserName AS [Session_UserName]
 ,:ComType AS [Session_ComType]
@@ -468,7 +468,7 @@ MERGE INTO [Z_ログオン情報] USING
 ) AS TMP
  ON TMP.[AspitID] = [Z_ログオン情報].[AspitID]
  WHEN NOT MATCHED THEN
- INSERT 
+ INSERT
 ([AspitID]
 ,[GrobalIP]
 ,[UserAgent]
@@ -486,7 +486,7 @@ MERGE INTO [Z_ログオン情報] USING
 ,[Session_WK_BrcCD]
 ,[Session_WK_BrcName]
 ,[Session_SSOLogonID]
-) VALUES 
+) VALUES
 (TMP.[AspitID]
 ,TMP.[GrobalIP]
 ,TMP.[UserAgent]
@@ -506,11 +506,17 @@ MERGE INTO [Z_ログオン情報] USING
 ,TMP.[Session_SSOLogonID]
 );
 SQL;
+            $secChUaModel = env('Sec-CH-UA-Model');
+            if ($secChUaModel) {
+                $xUserAgent = sprintf("%s\t%s", $secChUaModel, env('HTTP_USER_AGENT'));
+            } else {
+                $xUserAgent = env('HTTP_USER_AGENT');
+            }
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('AspitID', $aspitID);
             $stmt->bindStrValue('GlobalIp', env('REMOTE_ADDR'));
-            $stmt->bindStrValue('UserAgent', env('HTTP_USER_AGENT'));
+            $stmt->bindStrValue('UserAgent', $xUserAgent);
             $stmt->bindStrValue('LogonId', $userInfo['ユーザID']);
             $stmt->bindStrValue('UserName', $userInfo['ユーザ名']);
             $stmt->bindIntValue('ComType', $userInfo['利用者区分']);
@@ -617,7 +623,7 @@ SQL;
         //SQL構築(INSERT)
         /** @noinspection SpellCheckingInspection 「GrobalIP」はスペルミスだがDB項目なのでやむなし */
         $sql = <<<SQL
-INSERT INTO [WZ_操作監視履歴] 
+INSERT INTO [WZ_操作監視履歴]
 ([SESSIONID]
 ,[作成日時]
 ,[検索完了]
@@ -627,7 +633,7 @@ INSERT INTO [WZ_操作監視履歴]
 ,[ﾕｰｻﾞID]
 ,[GrobalIP]
 ,[UserAgent]
-) VALUES 
+) VALUES
 (:AspitID
 ,:createDateTime_1
 ,:createDateTime_2
@@ -671,7 +677,7 @@ SQL;
         //SQL構築
         /** @noinspection SpellCheckingInspection 「GrobalIP」はスペルミスだがDB項目なのでやむなし */
         $sql = <<<SQL
-INSERT INTO [L_ログオン失敗履歴] 
+INSERT INTO [L_ログオン失敗履歴]
 ([SESSIONID]
 ,[作成日時]
 ,[企業CD]
@@ -681,7 +687,7 @@ INSERT INTO [L_ログオン失敗履歴]
 ,[GrobalIP]
 ,[CXDネクスト顧客CD]
 ,[CXDネクスト店舗CD]
-) VALUES 
+) VALUES
 (:sessionId
 ,:createDateTime
 ,:kigyoCode
@@ -942,7 +948,7 @@ SQL;
             //SQL構築
             /** @noinspection SpellCheckingInspection 「GrobalIP」はスペルミスだがDB項目なのでやむなし */
             $sql = <<<SQL
-MERGE INTO [Z_ログオン情報_制限] USING 
+MERGE INTO [Z_ログオン情報_制限] USING
 (SELECT
  :restrictedAspitId AS AspitID
 ,:restrictedLogonKey AS 制限ログオンキー
@@ -974,7 +980,7 @@ MERGE INTO [Z_ログオン情報_制限] USING
 ) AS TMP
  ON TMP.[AspitID] = [Z_ログオン情報_制限].[AspitID]
  WHEN NOT MATCHED THEN
- INSERT 
+ INSERT
 ([AspitID]
 ,[制限ログオンキー]
 ,[GrobalIP]
@@ -1000,7 +1006,7 @@ MERGE INTO [Z_ログオン情報_制限] USING
 ,[Session_WK_BrcCD]
 ,[Session_WK_BrcName]
 ,[Session_SSOLogonID]
-) VALUES 
+) VALUES
 (TMP.[AspitID]
 ,TMP.[制限ログオンキー]
 ,TMP.[GrobalIP]
@@ -1080,15 +1086,14 @@ SQL;
             $restrictedAspitId = $this->createAspitIdByComCodeAndUserId($aspitSession->logonComCode(), $aspitSession->logonUserId());
 
             //SQL構築
-            /** @noinspection SpellCheckingInspection 「GrobalIP」はスペルミスだがDB項目なのでやむなし */
             $sql = <<<SQL
-MERGE INTO [Z_ログオン情報_制限] USING 
+MERGE INTO [Z_ログオン情報_制限] USING
 (SELECT
  :restrictedAspitId AS AspitID
 ,:restrictedLogonKey AS 制限ログオンキー
 ,:effectiveDurationMinutes AS 有効期間_分
 ,:GlobalIp AS [GrobalIP]
-,:UserAgent AS [UserAgent]
+,CONVERT(nvarchar(256), :UserAgent) AS [UserAgent]
 ,:LogonId AS [Session_LogonId]
 ,:UserName AS [Session_UserName]
 ,:ComType AS [Session_ComType]
@@ -1099,7 +1104,7 @@ MERGE INTO [Z_ログオン情報_制限] USING
 ) AS TMP
  ON TMP.[AspitID] = [Z_ログオン情報_制限].[AspitID]
  WHEN NOT MATCHED THEN
- INSERT 
+ INSERT
 ([AspitID]
 ,[制限ログオンキー]
 ,[有効期間_分]
@@ -1117,7 +1122,7 @@ MERGE INTO [Z_ログオン情報_制限] USING
 ,[Session_WK_ComName]
 ,[Session_WK_BrcCD]
 ,[Session_WK_BrcName]
-) VALUES 
+) VALUES
 (TMP.[AspitID]
 ,TMP.[制限ログオンキー]
 ,TMP.[有効期間_分]
@@ -1137,13 +1142,19 @@ MERGE INTO [Z_ログオン情報_制限] USING
 ,TMP.[Session_BrcName]
 );
 SQL;
+            $secChUaModel = env('Sec-CH-UA-Model');
+            if ($secChUaModel) {
+                $xUserAgent = sprintf("%s\t%s", $secChUaModel, env('HTTP_USER_AGENT'));
+            } else {
+                $xUserAgent = env('HTTP_USER_AGENT');
+            }
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('restrictedAspitId', $restrictedAspitId);
             $stmt->bindStrValue('restrictedLogonKey', $restrictedLogonKey);
             $stmt->bindIntValue('effectiveDurationMinutes', $effectiveDurationMinutes);
             $stmt->bindStrValue('GlobalIp', env('REMOTE_ADDR'));
-            $stmt->bindStrValue('UserAgent', env('HTTP_USER_AGENT'));
+            $stmt->bindStrValue('UserAgent', $xUserAgent);
             $stmt->bindStrValue('LogonId', $userInfo['ユーザID']);
             $stmt->bindStrValue('UserName', $userInfo['ユーザ名']);
             $stmt->bindIntValue('ComType', $userInfo['利用者区分']);
@@ -1207,13 +1218,13 @@ SELECT * FROM [M_ﾒﾆｭｰ定義] WITH(NOLOCK)
  AND [M_ﾒﾆｭｰ定義].[LinkURL] LIKE :programIdLike_1
  AND NOT [M_ﾒﾆｭｰ定義].[LinkURL] LIKE '%fcmode%'
  AND NOT [M_ﾒﾆｭｰ定義].[LinkURL] LIKE '%.asp%'
- AND EXISTS 
+ AND EXISTS
 (SELECT * FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
  WHERE [M_ﾒﾆｭｰ管理].[企業CD] = :logonComCode_1
  AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = :logonUserId_1
  AND [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾒﾆｭｰ定義].[ﾒﾆｭｰID]
 )
- AND NOT EXISTS 
+ AND NOT EXISTS
 (SELECT * FROM [M_未使用PGﾒﾆｭｰ] WITH(NOLOCK)
  WHERE [M_未使用PGﾒﾆｭｰ].[企業CD] = :logonComCode_2
  AND [M_未使用PGﾒﾆｭｰ].[ﾕｰｻﾞID] = :logonUserId_2
@@ -1283,14 +1294,14 @@ SELECT * FROM [M_画面使用権限_パスワード] WITH(NOLOCK)
  WHERE [企業CD] = :workComCode_1
  AND [店舗CD] = :workBrcCode_1
  AND [パスワード] >= ''
- 
+
 UNION ALL
-  
+
 SELECT * FROM [M_画面使用権限_パスワード] WITH(NOLOCK)
  WHERE [企業CD] = :workComCode_2
  AND [店舗CD] = 0
  AND [パスワード] >= ''
- AND NOT EXISTS 
+ AND NOT EXISTS
 (SELECT * FROM [M_画面使用権限_店舗画面管理] AS 店舗単位 WITH(NOLOCK)
  WHERE 店舗単位.[企業CD] = [M_画面使用権限_パスワード].[企業CD]
  AND 店舗単位.[店舗CD] = :workBrcCode_2
@@ -1317,14 +1328,14 @@ SELECT * FROM [M_画面使用権限_店舗画面管理] WITH(NOLOCK)
  WHERE [企業CD] = :workComCode_1
  AND [店舗CD] = :workBrcCode_1
  AND [ProgramId] = :programId_1
- 
+
 UNION ALL
-  
+
 SELECT * FROM [M_画面使用権限_店舗画面管理] WITH(NOLOCK)
  WHERE [企業CD] = :workComCode_2
  AND [店舗CD] = 0
  AND [ProgramId] = :programId_2
- AND NOT EXISTS 
+ AND NOT EXISTS
 (SELECT * FROM [M_画面使用権限_店舗画面管理] AS 店舗単位 WITH(NOLOCK)
  WHERE 店舗単位.[企業CD] = [M_画面使用権限_店舗画面管理].[企業CD]
  AND 店舗単位.[店舗CD] = :workBrcCode_2
@@ -1363,7 +1374,7 @@ SELECT TOP 1 [パスワード]
  AND [店舗CD] IN (0, :workBrcCode)
  AND [パスワード] >= ''
  ORDER BY
- [店舗CD] DESC 
+ [店舗CD] DESC
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1389,7 +1400,7 @@ SQL;
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
-UPDATE [Z_ログオン情報] SET 
+UPDATE [Z_ログオン情報] SET
  [Session_LogonId] = :logonUserId
 ,[Session_UserName] = :logonUserName
 ,[Session_ComType] = :logonUserType

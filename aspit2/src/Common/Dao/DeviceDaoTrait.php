@@ -13,7 +13,9 @@ use App\Common\Exception\AspitException;
 /**
  * Trait DeviceDaoTrait
  *
- * @package App\Common\Dao
+ * @package  App\Common\Dao
+ * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
+ * @version  Rev 23.2.10  V2A9-478 ユーザー利用端末判定処理追加対応（s-1218） by 吉村
  */
 trait DeviceDaoTrait
 {
@@ -26,6 +28,30 @@ trait DeviceDaoTrait
      */
     public function selectAndGetDeviceNumber(string $userAgent): int
     {
+        //★まずは「Sec-CH-UA-Model」から取得を試みる
+        $secChUaModel = env('Sec-CH-UA-Model');
+        if ($secChUaModel) {
+            //SQL構築
+            $sql = <<<SQL
+SELECT
+ [文字列]
+,[定数]
+ FROM [MNT_ﾃﾞﾊﾞｲｽ判定_CH_Model] WITH(NOLOCK)
+ ORDER BY LEN([文字列]) DESC
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $rows = $stmt->selectKeyValueData();
+
+            //マスタ登録ありの場合
+            foreach ($rows as $key => $value) {
+                if (strContains($secChUaModel, $key)) {
+                    return (int)$value;
+                }
+            }
+        }
+
+        //★だめならユーザエージェント文字列から取得を試みる
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -57,6 +83,7 @@ SQL;
     }
 
     //以下はBaseAspitDaoを継承したDAOクラスだけで使われることを想定するためのもの。
+
     /**
      * SQL文を実行する準備を行い、プリペアドステートメントクラスのオブジェクトを返す。
      *
