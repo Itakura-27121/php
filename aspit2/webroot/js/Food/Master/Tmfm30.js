@@ -16,8 +16,9 @@
 /**
  * 「食材マスタ削除条件設定」画面用JavaScriptファイル
  *
- * * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
- * * @version  Rev 23.2.14   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 川上 */
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ * @version  Rev 23.2.14   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 川上
+ */
 
 /**
  * 検索条件フォームの要素定義
@@ -833,6 +834,7 @@ function asChangeShiiresaki(vData) {
 function asShowMainMessage_messageText_loadLayerDeleteSettingControl(vMessage) {
     $("#messageText_loadLayerDeleteSettingControl").html(aspit.lfToBr(vMessage));
     $("#messageContainer_loadLayerDeleteSettingControl").removeClass("display-none");
+    $("#layerFormDeleteSetting").addClass("display-none");
 }
 
 //endregion
