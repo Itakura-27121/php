@@ -1209,6 +1209,11 @@ SQL;
 			                         SELECT 2 AS 企業区分,M_仕入先.仕入先CD,0 店舗CD,M_仕入先.仕入先略称 投稿先名称
 			                           FROM M_仕入先
 SQL;
+		//TODO: 【テストができないので力業の回避】
+		}elseif ($this->isUserType(UserType::SEIKYU_ONLY)){
+			$sql .= <<< SQL
+			                         SELECT 2 AS 企業区分,999999999 企業CD,99999 店舗CD,'全取引先様' 投稿先名称
+SQL;
 		}
 		$sql .= <<< SQL
 			                      ) AS M_投稿先名称
@@ -1690,7 +1695,8 @@ SQL;
 	public function indexGetBbsIntraList():array{
 		$i = new CountUpIdx();
 
-		if($this->isUserType(UserType::ASPIT, UserType::SVR)){
+		//TODO: 【テストができないので力業の回避】 if($this->isUserType(UserType::ASPIT, UserType::SVR)){
+		if($this->isUserType(UserType::ASPIT, UserType::SVR, UserType::SEIKYU_ONLY)){
 			return [];
 		}
 
