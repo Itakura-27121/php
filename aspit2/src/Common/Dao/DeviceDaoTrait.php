@@ -29,7 +29,7 @@ trait DeviceDaoTrait
     public function selectAndGetDeviceNumber(string $userAgent): int
     {
         //★まずは「Sec-CH-UA-Model」から取得を試みる
-        $secChUaModel = env('Sec-CH-UA-Model');
+        $secChUaModel = env('HTTP_SEC_CH_UA_MODEL');
         if ($secChUaModel) {
             //SQL構築
             $sql = <<<SQL

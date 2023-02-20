@@ -506,7 +506,7 @@ MERGE INTO [Z_ログオン情報] USING
 ,TMP.[Session_SSOLogonID]
 );
 SQL;
-            $secChUaModel = env('Sec-CH-UA-Model');
+            $secChUaModel = env('HTTP_SEC_CH_UA_MODEL');
             if ($secChUaModel) {
                 $xUserAgent = sprintf("%s\t%s", $secChUaModel, env('HTTP_USER_AGENT'));
             } else {
@@ -1142,7 +1142,7 @@ MERGE INTO [Z_ログオン情報_制限] USING
 ,TMP.[Session_BrcName]
 );
 SQL;
-            $secChUaModel = env('Sec-CH-UA-Model');
+            $secChUaModel = env('HTTP_SEC_CH_UA_MODEL');
             if ($secChUaModel) {
                 $xUserAgent = sprintf("%s\t%s", $secChUaModel, env('HTTP_USER_AGENT'));
             } else {
