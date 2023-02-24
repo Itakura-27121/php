@@ -35,6 +35,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.4.4   No.18_015 軽減税率対応(s-57) 新規作成 by 吉村
  * @version  Rev 19.7.11  No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
  * @version  Rev 19.8.19  No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 削除予定食材を非表示とする by 吉村
  */
 class SelectboxKigyoShokuzaiDao extends BaseSelectboxDao
 {
@@ -61,6 +62,7 @@ class SelectboxKigyoShokuzaiDao extends BaseSelectboxDao
      *                         'useDate'                  => '取扱基準日(yyyy/MM/dd)',
      *                         'excludeHanseihinDisabled' => '発注不可半製品を除外する場合1',
      *                         'excludeDaibunruiDeleted'  => '[M_大分類]が削除された食材を除外する場合1',
+     *                         'includePlanToDelete'      => '[削除予定日付]が設定された食材を含める場合1',
      *                         ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -100,6 +102,7 @@ class SelectboxKigyoShokuzaiDao extends BaseSelectboxDao
      *                               'useDate'                  => '取扱基準日(yyyy/MM/dd)',
      *                               'excludeHanseihinDisabled' => '発注不可半製品を除外する場合1',
      *                               'excludeDaibunruiDeleted'  => '[M_大分類]が削除された食材を除外する場合1',
+     *                               'includePlanToDelete'      => '[削除予定日付]が設定された食材を含める場合1',
      *                               'searchKigyoShokuzai_daibunrui'       => '大分類',
      *                               'searchKigyoShokuzai_chubunrui'       => '中分類',
      *                               'searchKigyoShokuzai_codeFrom'        => '企業食材コード(From)',
@@ -121,8 +124,7 @@ class SelectboxKigyoShokuzaiDao extends BaseSelectboxDao
         $stmt = $this->createStatement($criteria);
 
         //ページ制御取得
-        $pagingData = $stmt->selectPageData($pagingData);
-        return $pagingData;
+        return $stmt->selectPageData($pagingData);
     }
 
     /**
@@ -142,28 +144,29 @@ class SelectboxKigyoShokuzaiDao extends BaseSelectboxDao
     /**
      * プリペアドステートメントの作成処理。
      *
-     * @param array $criteria 検索条件
-     *                        [
-     *                        'fcmode'                   => 'FCMode',
-     *                        'tenpoKubun'               => '抽出店舗区分',
-     *                        'baseDate'                 => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'                => '企業CD',
-     *                        'tenpoCode'                => '店舗CD',
-     *                        'shiiresakiCode'           => '仕入先CD(カンマ区切り複数指定可)',
-     *                        'useDate'                  => '取扱基準日(yyyy/MM/dd)',
-     *                        'excludeHanseihinDisabled' => '発注不可半製品を除外する場合1',
-     *                        'excludeDaibunruiDeleted'  => '[M_大分類]が削除された食材を除外する場合1',
-     *                        'searchKigyoShokuzai_daibunrui'       => '大分類',
-     *                        'searchKigyoShokuzai_chubunrui'       => '中分類',
-     *                        'searchKigyoShokuzai_codeFrom'        => '企業食材コード(From)',
-     *                        'searchKigyoShokuzai_codeTo'          => '企業食材コード(To)',
-     *                        'searchKigyoShokuzai_codeList'        => '企業食材コード(複数)',
-     *                        'searchKigyoShokuzai_codeMethod'      => '企業食材コード(指定方法)',
-     *                        'searchKigyoShokuzai_name'            => '食材名称',
-     *                        'searchKigyoShokuzai_kikaku'          => '規格',
-     *                        'searchKigyoShokuzai_useFilter'       => '取扱食材',
-     *                        'searchKigyoShokuzai_orderBookFilter' => 'オーダーブック登録状況',
-     *                        ]
+     * @param array $criteria  検索条件
+     *                         [
+     *                         'fcmode'                   => 'FCMode',
+     *                         'tenpoKubun'               => '抽出店舗区分',
+     *                         'baseDate'                 => '閉店基点日(yyyy/MM/dd)',
+     *                         'kigyoCode'                => '企業CD',
+     *                         'tenpoCode'                => '店舗CD',
+     *                         'shiiresakiCode'           => '仕入先CD(カンマ区切り複数指定可)',
+     *                         'useDate'                  => '取扱基準日(yyyy/MM/dd)',
+     *                         'excludeHanseihinDisabled' => '発注不可半製品を除外する場合1',
+     *                         'excludeDaibunruiDeleted'  => '[M_大分類]が削除された食材を除外する場合1',
+     *                         'includePlanToDelete'      => '[削除予定日付]が設定された食材を含める場合1',
+     *                         'searchKigyoShokuzai_daibunrui'       => '大分類',
+     *                         'searchKigyoShokuzai_chubunrui'       => '中分類',
+     *                         'searchKigyoShokuzai_codeFrom'        => '企業食材コード(From)',
+     *                         'searchKigyoShokuzai_codeTo'          => '企業食材コード(To)',
+     *                         'searchKigyoShokuzai_codeList'        => '企業食材コード(複数)',
+     *                         'searchKigyoShokuzai_codeMethod'      => '企業食材コード(指定方法)',
+     *                         'searchKigyoShokuzai_name'            => '食材名称',
+     *                         'searchKigyoShokuzai_kikaku'          => '規格',
+     *                         'searchKigyoShokuzai_useFilter'       => '取扱食材',
+     *                         'searchKigyoShokuzai_orderBookFilter' => 'オーダーブック登録状況',
+     *                         ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
      * @throws AspitDatabaseException DBエラー発生時
@@ -201,6 +204,7 @@ class SelectboxKigyoShokuzaiDao extends BaseSelectboxDao
             'useDate'                             => date_create('today')->format(DateTimeUtility::DATE),
             'excludeHanseihinDisabled'            => '',
             'excludeDaibunruiDeleted'             => '',
+            'includePlanToDelete'                 => '',
             'searchKigyoShokuzai_daibunrui'       => '',
             'searchKigyoShokuzai_chubunrui'       => '',
             'searchKigyoShokuzai_codeFrom'        => '',
@@ -355,12 +359,20 @@ SQL;
         //-------------------------------------
         if ($criteria['excludeDaibunruiDeleted']) {
             $sql .= <<<SQL_PARTS
- AND EXISTS 
+ AND EXISTS
 (SELECT * FROM [M_大分類] WITH(NOLOCK)
  WHERE [M_大分類].[企業CD] = [M_企業食材].[企業CD]
  AND [M_大分類].[大分類CD] = [M_企業食材].[大分類CD]
 )
 SQL_PARTS;
+        }
+
+        //-------------------------------------
+        // [削除予定日付]が設定された食材を除外する場合（※デフォルト除外）
+        //-------------------------------------
+        if (!$criteria['includePlanToDelete']) {
+            $sql .= " AND ISNULL([M_企業食材].[削除予定日付], '9999/99/99') = '9999/99/99'";
+            $sql .= " AND ISNULL([M_業者企業食材].[削除予定日付], '9999/99/99') = '9999/99/99'";
         }
 
         //--------------------
@@ -391,7 +403,7 @@ SQL_PARTS;
         //--------------------
         if ($criteria['searchKigyoShokuzai_orderBookFilter'] === ExistsFilter::EXISTS) {
             $sql .= <<<SQL_PARTS
- AND EXISTS 
+ AND EXISTS
 (SELECT * FROM [M_ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
  WHERE [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = [M_企業食材].[企業CD]
    AND [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD] = :tenpoCode
@@ -442,6 +454,7 @@ SQL_ORDER_BY;
             'useDate'                             => date_create('today')->format(DateTimeUtility::DATE),
             'excludeHanseihinDisabled'            => '',
             'excludeDaibunruiDeleted'             => '',
+            'includePlanToDelete'                 => '',
             'searchKigyoShokuzai_daibunrui'       => '',
             'searchKigyoShokuzai_chubunrui'       => '',
             'searchKigyoShokuzai_codeFrom'        => '',
@@ -492,6 +505,7 @@ SQL_ORDER_BY;
         }
 
         //SQL構築（メモ：参照項目は画面側の必要項目に合わせて増やす）
+        /** @noinspection SqlConstantExpression */
         $sql = <<<SQL
 SELECT
      店舗使用食材.[企業CD]
@@ -559,9 +573,9 @@ SELECT
 SQL;
         $search = "SELECT 0 AS 企業CD,0 AS 店舗CD,'' AS 企業食材CD,'' AS 企業食材名称,0 AS 半製品区分,0 AS 大分類CD,0 AS 中分類CD,0 AS 食材ID,0 AS 食材ID枝番,0 AS 仕入先CD,0 AS 配送区分,0 AS 配送部門CD,'' AS 業者食材CD,'' AS 規格,'' AS 取扱開始日,'' AS 取扱終了日,'' AS 新単価開始日,0 AS 本部旧売価,0 AS 本部新売価,0 AS 店舗旧売価,0 AS 店舗新売価,0 AS 店舗旧単価適用区分,0 AS 店舗新単価適用区分,0 AS 発注入数,0 AS 発注単位,0 AS 元店舗旧売価,0 AS 元店舗新売価,0 AS 単価単位,0 AS 消費税区分,0 AS 新消費税区分,'' AS 新消費税区分開始日,0 AS 消費税率区分,0 AS 諸口区分,0 AS 相場品区分,0 AS 店舗単価適用ﾌﾗｸﾞ,0 AS 不定貫対象区分,0 AS 伝票明細入力対象区分,0 AS 本部売価,0 AS 店舗売価,0 AS UP率,0 AS UP額,0 AS 端数処理区分,0 AS 端数桁数,0 AS VM単価の使用判断, '' AS 開始日, '' AS 終了日";
         $tenpoUsableShokuzaiSubQuery = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyoCode'], $criteria['tenpoCode'], [
-            'kigyo'                => true,
-            'shiiresaki'           => true,
-            'baika'                => true,
+            'kigyo'      => true,
+            'shiiresaki' => true,
+            'baika'      => true,
         ]);
         $sql = str_replace($search, $tenpoUsableShokuzaiSubQuery, $sql);
 
@@ -673,12 +687,20 @@ SQL;
         //-------------------------------------
         if ($criteria['excludeDaibunruiDeleted']) {
             $sql .= <<<SQL_PARTS
- AND EXISTS 
+ AND EXISTS
 (SELECT * FROM [M_大分類] WITH(NOLOCK)
  WHERE [M_大分類].[企業CD] = 店舗使用食材.[企業CD]
  AND [M_大分類].[大分類CD] = 店舗使用食材.[大分類CD]
 )
 SQL_PARTS;
+        }
+
+        //-------------------------------------
+        // [削除予定日付]が設定された食材を除外する場合（※デフォルト除外）
+        //-------------------------------------
+        if (!$criteria['includePlanToDelete']) {
+            $sql .= " AND 店舗使用食材.[削除予定日付] = '9999/99/99'";
+            $sql .= " AND 店舗使用食材.[業者削除予定日付] = '9999/99/99'";
         }
 
         //--------------------
@@ -709,7 +731,7 @@ SQL_PARTS;
         //--------------------
         if ($criteria['searchKigyoShokuzai_orderBookFilter'] === ExistsFilter::EXISTS) {
             $sql .= <<<SQL_PARTS
- AND EXISTS 
+ AND EXISTS
 (SELECT * FROM [M_ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
  WHERE [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = 店舗使用食材.[企業CD]
    AND [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD] = 店舗使用食材.[店舗CD]

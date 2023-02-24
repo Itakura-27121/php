@@ -36,6 +36,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.6.7   No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
  * @version  Rev 19.8.9   No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
  * @version  Rev 19.9.18  No.18_015 軽減税率対応(s-57) 「disableAddedDelivery」を追加 by 吉村
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 削除予定食材を非表示とする by 吉村
  */
 class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
 {
@@ -63,6 +64,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                        'shiiresakiCode'          => '仕入先CD',
      *                        'nouhinDate'              => '納品日',
      *                        'excludeDaibunruiDeleted' => '[M_大分類]が削除された食材を除外する場合1',
+     *                        'includePlanToDelete'     => '[削除予定日付]が設定された食材を含める場合1',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -103,6 +105,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                               'shiiresakiCode'          => '仕入先CD',
      *                               'nouhinDate'              => '納品日',
      *                               'excludeDaibunruiDeleted' => '[M_大分類]が削除された食材を除外する場合1',
+     *                               'includePlanToDelete'     => '[削除予定日付]が設定された食材を含める場合1',
      *                               'disableAddedDelivery'    => '1:追加配送パターンを参照しない（Addモードのみ有効）',
      *                               'labelType'               => '返却ラベル形式 name：名称 codeName：（コード）名称',
      *                               'searchShiiresakiShokuzai_daibunrui'                       => '大分類CD',
@@ -184,6 +187,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
      *                         'shiiresakiCode'          => '仕入先CD',
      *                         'nouhinDate'              => '納品日',
      *                         'excludeDaibunruiDeleted' => '[M_大分類]が削除された食材を除外する場合1',
+     *                         'includePlanToDelete'     => '[削除予定日付]が設定された食材を含める場合1',
      *                         'disableAddedDelivery'    => '1:追加配送パターンを参照しない（Addモードのみ有効）',
      *                         'searchShiiresakiShokuzai_daibunrui'                       => '大分類CD',
      *                         'searchShiiresakiShokuzai_chubunrui'                       => '中分類CD',
@@ -216,6 +220,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
             'shiiresakiCode'                                           => '',
             'nouhinDate'                                               => date_create('today')->format(DateTimeUtility::DATE),
             'excludeDaibunruiDeleted'                                  => '',
+            'includePlanToDelete'                                      => '',
             'disableAddedDelivery'                                     => false,
             'searchShiiresakiShokuzai_daibunrui'                       => '',
             'searchShiiresakiShokuzai_chubunrui'                       => '',
@@ -335,6 +340,7 @@ class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
     private function createStatement_addMode(array $criteria): AspitStatement
     {
         //SQL構築
+        /** @noinspection SqlConstantExpression */
         $sql = <<<SQL
 SELECT 店舗使用食材.[企業食材CD]
       ,店舗使用食材.[企業食材名称]
@@ -538,7 +544,7 @@ SQL;
         //オーダーブック登録状況
         if ($criteria['searchShiiresakiShokuzai_orderBookFilter'] === ExistsFilter::EXISTS) {
             $sql .= <<<SQL_PARTS
- AND EXISTS 
+ AND EXISTS
 (SELECT * FROM [M_ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
   WHERE [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = 店舗使用食材.[企業CD]
     AND [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD] = 店舗使用食材.[店舗CD]
@@ -564,13 +570,21 @@ SQL_PARTS;
         // [M_大分類]が削除された食材を除外する場合
         if ($criteria['excludeDaibunruiDeleted']) {
             $sql .= <<<SQL_PARTS
- AND EXISTS 
+ AND EXISTS
 (SELECT * FROM [M_大分類] WITH(NOLOCK)
   WHERE [M_大分類].[企業CD] = 店舗使用食材.[企業CD]
     AND [M_大分類].[大分類CD] = 店舗使用食材.[大分類CD]
 )
 SQL_PARTS;
         }
+        //-------------------------------------
+        // [削除予定日付]が設定された食材を除外する場合（※デフォルト除外）
+        //-------------------------------------
+        if (!$criteria['includePlanToDelete']) {
+            $sql .= " AND 店舗使用食材.[削除予定日付] = '9999/99/99'";
+            $sql .= " AND 店舗使用食材.[業者削除予定日付] = '9999/99/99'";
+        }
+
         //ORDER BY句
         $sql .= ' ORDER BY 店舗使用食材.[業者食材CD] ';
         //プリペアドステートメント
@@ -590,7 +604,7 @@ SQL_PARTS;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT DISTINCT 
+SELECT DISTINCT
        [M_業者企業食材].[業者食材CD]
       ,[M_業者企業食材].[業者食材名称]
       ,ISNULL([M_業者企業食材].[規格], '') AS 規格
@@ -706,7 +720,7 @@ SQL_PARTS;
         //オーダーブック登録状況
         if ($criteria['searchShiiresakiShokuzai_orderBookFilter'] === ExistsFilter::EXISTS) {
             $sql .= <<<SQL_PARTS
- AND EXISTS 
+ AND EXISTS
 (SELECT * FROM [M_ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
   WHERE [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = [M_業者企業食材].[企業CD]
     AND [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD] = :tenpoCode
@@ -738,12 +752,19 @@ SQL_PARTS;
         // [M_大分類]が削除された食材を除外する場合
         if ($criteria['excludeDaibunruiDeleted']) {
             $sql .= <<<SQL_PARTS
- AND EXISTS 
+ AND EXISTS
 (SELECT * FROM [M_大分類] WITH(NOLOCK)
   WHERE [M_大分類].[企業CD] = [M_業者企業食材].[企業CD]
     AND [M_大分類].[大分類CD] = ISNULL([M_企業食材].[大分類CD], [M_業者企業食材].[大分類CD])
 )
 SQL_PARTS;
+        }
+        //-------------------------------------
+        // [削除予定日付]が設定された食材を除外する場合（※デフォルト除外）
+        //-------------------------------------
+        if (!$criteria['includePlanToDelete']) {
+            $sql .= " AND ISNULL([M_企業食材].[削除予定日付], '9999/99/99') = '9999/99/99'";
+            $sql .= " AND ISNULL([M_業者企業食材].[削除予定日付], '9999/99/99') = '9999/99/99'";
         }
         //ORDER BY句
         $sql .= ' ORDER BY [M_業者企業食材].[業者食材CD] ';
