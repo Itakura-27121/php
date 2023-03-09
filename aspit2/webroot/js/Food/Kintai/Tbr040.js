@@ -100,6 +100,7 @@
  * @version Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） バッチ起動エラー時のリトライ処理修正 by 鈴木
  * @version Rev 22.7.5   V2A9-285 勤怠集計表（従業員）における所属店舗表示の仕様変更 by 松尾
  * @version Rev 22.8.1   V2A9-412 勤怠一覧表の帳票設定・勤怠集計表検索画面での表示設定修正 by 大隈 & 吉村
+ * @version Rev 23.2.28  V2A9-419 iOS16・Android12対応（s-1161） by メーダーヴィ
  */
 
 //DateObj
@@ -1423,6 +1424,28 @@ function afValidate_loadMeisai() {
             }
             break;
     }
+    //店舗名：必須チェック
+    var $tenpo = $("#tenpo");
+    if ($tenpo.length > 0 && $tenpo.find("option:selected").length === 0) {
+        aspit.setFocus($tenpo);
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗"));
+        return false;
+    }
+    //部署名：必須チェック
+    var $busho = $("#busho");
+    if ($busho.length > 0 && $busho.find("option:selected").length === 0) {
+        aspit.setFocus($busho);
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "部署"));
+        return false;
+    }
+    //管理区分：必須チェック
+    var $kanriKubun = $("#kanriKubun");
+    if ($kanriKubun.length > 0 && $kanriKubun.find("option:selected").length === 0) {
+        aspit.setFocus($kanriKubun);
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "管理区分"));
+        return false;
+    }
+
     //人件費累計金額：数値チェック(4,0)
     var $personalCostKingakuFrom = $("#personalCostKingakuFrom");
     var $personalCostKingakuTo = $("#personalCostKingakuTo");
