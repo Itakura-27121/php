@@ -2043,6 +2043,7 @@ function asUpdateData(vData) {
     $("#resultContainer").empty().hide();
     $("#commandUpdate").addClass("display-none");
     isModified_meisaiForm = false;
+    asToggleSearchBlock(false);
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
