@@ -25,7 +25,7 @@
 
 //DateObj
 //編集フラグ
-var isModified_meisaiForm;
+let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -83,7 +83,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
 {paginateButtonsBinding}
         }
-        window.setTimeout(function () {
+        window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
@@ -121,7 +121,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
 {paginateSelectBinding}
     //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", function () {
+    $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
     });
 
@@ -131,7 +131,7 @@ function afOnloadOnce() { // jshint ignore:line
      * ※スマートフォンの場合のみ有効
      */
     if (aspit.isSmartphone()) {
-        $(document).scroll(function () {
+        $(document).scroll(() => {
 {onScrollFunctionBinding}
         });
     }

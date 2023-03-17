@@ -9,7 +9,7 @@
  * @param {object} $iFrameContents <iframe>内のコンテンツのjQueryオブジェクト
  */
 function uploadFile_{methodName}($iFrameContents) {
-    var $uploadFile = $iFrameContents.find("#uploadFile");
+    const $uploadFile = $iFrameContents.find("#uploadFile");
     $uploadFile.prop("disabled", true);
 
     asHideMainMessage();
@@ -35,8 +35,8 @@ function uploadFile_{methodName}($iFrameContents) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_{methodName}($iFrameContents) {
-    var $uploadFile = $iFrameContents.find("#uploadFile");
-    var fileInfo = $uploadFile[0].files[0];
+    const $uploadFile = $iFrameContents.find("#uploadFile");
+    const fileInfo = $uploadFile[0].files[0];
     //ファイルが選択されていない場合エラーを返す
     if (!fileInfo) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ファイル"));
@@ -44,12 +44,12 @@ function afValidate_{methodName}($iFrameContents) {
     }
 
     //ファイル名チェック(上限全角100文字・ファイルが設定されていてもそのファイルがCSVファイルでなければエラー)
-    var FILE_NAME_LIMIT = 200;
+    const FILE_NAME_LIMIT = 200;
     if (aspit.getStringCount(fileInfo.name) > FILE_NAME_LIMIT) {
         alert("ファイル名が全角100文字以内のファイルを選択してください");
         return false;
     }
-    var dotSplit = fileInfo.name.split(".");
+    const dotSplit = fileInfo.name.split(".");
     if (dotSplit[dotSplit.length - 1].toLowerCase() !== "csv") {
         alert("ファイル名が***.csvではありません");
         return false;
@@ -60,7 +60,7 @@ function afValidate_{methodName}($iFrameContents) {
         alert(fileInfo.name + "は空のファイルです。別のファイルを指定してください。");
         return false;
     }
-    var xLimitSize = UPLOAD_FILE_SIZE_MAX_MB * 1024 * 1024;
+    const xLimitSize = UPLOAD_FILE_SIZE_MAX_MB * 1024 * 1024;
     if (fileInfo.size > xLimitSize) {
         alert(fileInfo.name + "はファイルサイズが大きいため、アップロードできません。");
         return false;

@@ -23,15 +23,15 @@ function as_{methodName}(vData) {
         name: "as_{methodName}"
         , url: URL_{METHOD_NAME}
         , data: vData
-        , success: function (json) { // 正常系処理
+        , success: json => { // 正常系処理
             alert("{methodName}の処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
             aspit.log("取得データ＝" + JSON.stringify(json), "as_{methodName}");
         }
-        , error: function () { // Ajaxエラー時処理
+        , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () { // 共通後処理
+        , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化

@@ -54,7 +54,7 @@ function as_{methodName}(vData) {
         name: "as_{methodName}"
         , url: URL_{METHOD_NAME}
         , data: vData
-        , success: function (json) { // 正常系処理
+        , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
@@ -62,11 +62,11 @@ function as_{methodName}(vData) {
             asShowMainMessage(json.resultMessage);
 {closeLayer}
         }
-        , error: function () { // Ajaxエラー時処理
+        , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () { // 共通後処理
+        , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化

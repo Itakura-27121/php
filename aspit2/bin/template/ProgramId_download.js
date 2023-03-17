@@ -8,7 +8,7 @@
  * @param {object} vObj クリックされた対象のspanオブジェクト
  */
 function {methodName}(vObj) {
-    var $this = $(vObj);
+    const $this = $(vObj);
     {methodName}Form.sourceType.value = $this.data("sourceType");
     {methodName}Form.shoriId.value = $this.data("shoriId");
     {methodName}Form.submit();

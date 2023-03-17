@@ -21,7 +21,7 @@
 
 //DateObj
 //編集フラグ
-var isModified_dataForm;
+let isModified_dataForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
