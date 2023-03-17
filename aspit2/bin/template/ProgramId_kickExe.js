@@ -39,15 +39,15 @@ function as_{methodName}(vData) {
         name: "as_{methodName}"
         , url: URL_{METHOD_NAME}
         , data: vData
-        , success: function (json) { // 正常系処理
+        , success: json => { // 正常系処理
             //履歴レイヤ表示
             as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
             // 待ち合わせ（初回は10秒）
-            setTimeout(function () {
+            setTimeout(() => {
                 as_wait_{methodName}(json);
             }, 10000);
         }
-        , error: function () { // Ajaxエラー時処理
+        , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
             //処理待ち画像非表示化

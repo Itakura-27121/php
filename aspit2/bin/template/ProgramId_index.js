@@ -21,8 +21,8 @@ function asToggleSearchBlock(vFlg) {
  * コード・指定方法の変更時処理。
  */
 function asChangeProtoCodeMethod() {
-    var $protoCodeRangeArea = $("#protoCodeRangeArea");
-    var $protoCodeListArea = $("#protoCodeListArea");
+    const $protoCodeRangeArea = $("#protoCodeRangeArea");
+    const $protoCodeListArea = $("#protoCodeListArea");
     switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
         case "1":
         case "3":

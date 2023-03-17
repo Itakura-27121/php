@@ -15,17 +15,17 @@
  */
 function as_{methodName}(jsonOfWaiting) {
     //待ち合わせ
-    var xMergeData = [
+    const xMergeData = [
         {"name": "shoriId", "value": jsonOfWaiting.shoriId}
         ,
         {"name": "batchId", "value": jsonOfWaiting.batchId}
     ];
-    var xData = aspit.getFormData(null, xMergeData, null);
+    const xData = aspit.getFormData(null, xMergeData, null);
     aspit.ajaxJSON({
         name: "as_{methodName}"
         , url: URL_{METHOD_NAME}
         , data: xData
-        , success: function (json) { // 正常系処理
+        , success: json => { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
                     //TODO: 必要ならば処理ステータス表示の更新
@@ -33,7 +33,7 @@ function as_{methodName}(jsonOfWaiting) {
                         $("#shoriStatusUpload_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
                     }
                     //毎秒更新チェック
-                    setTimeout(function () {
+                    setTimeout(() => {
                         as_{methodName}(jsonOfWaiting);
                     }, 1000);
                 } else {
@@ -41,7 +41,7 @@ function as_{methodName}(jsonOfWaiting) {
                 }
             }
         }
-        , error: function () { // Ajaxエラー時処理
+        , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
             //処理待ち画像非表示化

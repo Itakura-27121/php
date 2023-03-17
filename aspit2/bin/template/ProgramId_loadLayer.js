@@ -27,7 +27,7 @@ function asOnClick_{methodName}() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_{methodName}() {
-    var $obj;
+    let $obj;
     //コード：コードチェック(最大8桁)
     $obj = $("#code_{methodName}");
     if (!aspit.validateNotEmpty($obj, "コード")) {
@@ -78,7 +78,7 @@ function afValidate_{methodName}() {
  */
 function as_{methodName}(vData) {
     //TODO: 以下はレイヤレベル１の場合
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //TODO: 必要ならば、コマンドボタンを非表示
@@ -94,15 +94,15 @@ function as_{methodName}(vData) {
         , name: "as_{methodName}"
         , url: URL_{METHOD_NAME}
         , data: vData
-        , success: function () {
+        , success: () => {
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
-        , error: function () {
+        , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () {
+        , complete: () => {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

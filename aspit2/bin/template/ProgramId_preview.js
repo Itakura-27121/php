@@ -12,7 +12,7 @@ function asOnClick_{methodName}() {
     aspit.openLoadingWait();
     //検索条件入力部非表示化
     aspit.toggleSearchBlock(false);
-    var xData = aspit.getFormData(null, null, null);
+    const xData = aspit.getFormData(null, null, null);
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "asOnClick_{methodName}"

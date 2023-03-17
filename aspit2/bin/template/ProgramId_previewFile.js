@@ -8,7 +8,7 @@
  * @param {object} vObj クリックされた対象のdivオブジェクト
  */
 function {methodName}(vObj) {
-    var xShoriId = $(vObj).data("shoriId");
+    const xShoriId = $(vObj).data("shoriId");
     aspit.showPdfByPreviewLog(xShoriId, "帳票サンプル");
 }
 

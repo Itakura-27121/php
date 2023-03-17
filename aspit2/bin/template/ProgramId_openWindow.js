@@ -2,7 +2,7 @@
 //region {methodName}用の関数（{ActionName}）
 
 // ポップアップウィンドウ
-var window{methodSuffix};
+let window{methodSuffix};
 
 /**
  * {methodName}ボタン押下時処理。

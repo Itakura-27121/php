@@ -26,7 +26,7 @@ function asOnClick_{methodName}() {
  */
 function afValidate_{methodName}() {
     //数量最小値：数値チェック(整数8桁)
-    var $minAmount = $(dataForm.minAmount);
+    const $minAmount = $(dataForm.minAmount);
     if (!aspit.validateNotEmpty($minAmount, "数量最小値")) {
         return false;
     }
@@ -34,7 +34,7 @@ function afValidate_{methodName}() {
         return false;
     }
     //数量最大値：数値チェック(整数8桁)
-    var $maxAmount = $(dataForm.maxAmount);
+    const $maxAmount = $(dataForm.maxAmount);
     if (!aspit.validateNotEmpty($maxAmount, "数量最大値")) {
         return false;
     }
