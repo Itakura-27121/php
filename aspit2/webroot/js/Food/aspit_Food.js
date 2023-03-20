@@ -2880,8 +2880,9 @@ if (typeof (window.Aspit) === "undefined") {
                 $obj = $(obj);
             }
             if (!$obj.is(":disabled")) {
-                if (aspit.eqDeviceType(DEVICE_ANDROID)) {
+                if (!aspit.eqDeviceType(DEVICE_PC)) {
                     //Android無限ループ対応
+                    //iOSタブレットのアラート閉じる操作でフォーカスをあてたセレクトボックス閉じる現象に対応
                     setTimeout(function () {
                         $obj.focus();
                     }, 600);
