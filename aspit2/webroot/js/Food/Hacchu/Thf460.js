@@ -57,6 +57,7 @@
  * @version Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 藤本
  * @version Rev 18.4.23  No.18_011  棚卸数の原価への反映と食材管理マスタの改修(s-833) 同一発注日・複数納品日に対応 by 吉村
  * @version Rev 22.5.17  V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） by 横尾
+ * @version Rev 23.2.28  V2A9-419 iOS16・Android12対応（s-1161） by メーダーヴィ
  */
 
 //DateObj
@@ -2043,6 +2044,7 @@ function asUpdateData(vData) {
     $("#resultContainer").empty().hide();
     $("#commandUpdate").addClass("display-none");
     isModified_meisaiForm = false;
+    asToggleSearchBlock(false);
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
