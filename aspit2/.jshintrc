@@ -1,27 +1,17 @@
 {
-    // ループや条件分岐のブロックをブレイス{}で囲うことを強制する。
     "curly": true,
-    // インデント幅をスペース4つに強制する。
     "indent": 4,
-    // arguments.caller、arguments.calleeを禁止する。
     "noarg": true,
-    // クオーテーションマークの一貫性を強制する。
-    // double: ダブルクオーテーションを強制
     "quotmark": "double",
-    // 宣言しても使っていない変数があったら警告する（関数の引数はチェック対象外）。
     "unused": "vars",
-    // 全ての関数に対して、ECMAScript 5のstrict modeを求めない
     "strict": false,
-    // カンマを行頭に持ってくるコードディングスタイルに文句を言わなくなる。
     "laxcomma": true,
-    // obj['name']じゃなくてobj.nameって書けよ！という文句を言ってこなくなる。
     "sub": true,
-    // ブラウザが用意しているオブジェクトがグローバル宣言されていることになる。
-    "browser" : true,
-    // consoleとかalertとかがグローバル宣言されていることになる。
-    "devel" : true,
-    // jQueryの用意しているオブジェクトがグローバル宣言されていることになる。
+    "browser": true,
+    "devel": true,
     "jquery": true,
-    //カスタムグローバルキーワードの設定
-    "predef": ["_"]
+    "esversion": 6,
+    "predef": [
+        "_"
+    ]
 }

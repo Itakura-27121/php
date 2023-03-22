@@ -53,11 +53,11 @@ function as_{methodName}(vData) {
         , url: URL_{METHOD_NAME}
         , data: vData
         , success: as_{methodName}_success
-        , error: function () {
+        , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () {
+        , complete: () => {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

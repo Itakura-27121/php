@@ -1,6 +1,9 @@
 
 //region {methodName}用の関数（{ActionName}）
 
+//同時実行抑止のための、明細追加可否フラグ
+let appendable_{methodName} = false;
+
 /**
  * {methodName}ボタン押下時処理。
  */
@@ -35,10 +38,10 @@ function asOnClick_{methodName}() {
  */
 function afValidate_{methodName}() {
     //コード：コードチェック(最大8桁)・大小比較チェック
-    var protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    var $protoCodeFrom = $(searchForm.protoCodeFrom);
-    var $protoCodeTo = $(searchForm.protoCodeTo);
-    var $protoCodeList = $(searchForm.protoCodeList);
+    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
+    const $protoCodeFrom = $(searchForm.protoCodeFrom);
+    const $protoCodeTo = $(searchForm.protoCodeTo);
+    const $protoCodeList = $(searchForm.protoCodeList);
     switch (protoCodeMethod) {
         case "1":
             //値指定
@@ -66,15 +69,13 @@ function afValidate_{methodName}() {
             break;
         case "2":
             //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            var protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            var xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, function (str) {
-                return (str !== "");
-            });
+            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
+            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
+            xArray = _.filter(xArray, str => (str !== ""));
             $protoCodeList.val(xArray.join("\n"));
             //次に配列要素を順番に入力値検証
-            for (var xIdx = 0; xIdx < xArray.length; xIdx++) {
-                var xTempValue = xArray[xIdx].trim();
+            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
+                const xTempValue = xArray[xIdx].trim();
                 if (xTempValue !== "") {
                     if (!aspit.isValidNumericCode(xTempValue)) {
                         alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
@@ -103,7 +104,7 @@ function afValidate_{methodName}() {
             $protoCodeList.val(xArray.join("\n"));
             break;
     }
-    var $protoName = $("#protoName");
+    const $protoName = $("#protoName");
     if ($protoName.length) {
         //名称：最大長チェック(最大30桁)
         if (!aspit.validateMaxLength($protoName, "名称", 30)) {
@@ -121,7 +122,7 @@ function afValidate_{methodName}() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_{methodName}(vObj, vPaginatorName) {
-    var xPrevValue = vObj.prevValue;
+    const xPrevValue = vObj.prevValue;
     //入力明細データを検証する
     if (!afValidateMeisai_{methodName}()) {
         if (vObj.tagName.toLowerCase() === "select") {
@@ -140,9 +141,9 @@ function asStartPagination_{methodName}(vObj, vPaginatorName) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateMeisai_{methodName}() {
-    var $obj;
-    var detailCount = $("#detailCount").val() - 0;
-    var xIdx;
+    let $obj;
+    const detailCount = $("#detailCount").val() - 0;
+    let xIdx;
     for (xIdx = 0; xIdx < detailCount; xIdx++) {
         //名称：最大長チェック(最大30桁)
         $obj = $("#name_" + xIdx);
@@ -261,20 +262,17 @@ function as_{methodName}_complete(responseText, textStatus, jqXHR) {
 
 //region スマートフォンの場合のみ有効な関数（{ActionName}）
 
-//同時実行抑止のための、明細追加可否フラグ
-var appendable_{methodName} = false;
-
 /**
  * {methodName}用のスクロール時処理
  */
 function asScroll_{methodName}() {
     if (aspit.isSmartphone()) {
-        var $window = $(window);
+        const $window = $(window);
         if (appendable_{methodName}) {
             if ($(document).height() - $window.height() <= $window.scrollTop()) {
                 //画面下端への到達時
-                var randomTimeout = Math.random() * 10 + 1;
-                setTimeout(function () {
+                const randomTimeout = Math.random() * 10 + 1;
+                setTimeout(() => {
                     if (appendable_{methodName}) {
                         if ($(scrollForm).length) {
                             appendable_{methodName} = false;
@@ -296,8 +294,8 @@ function asScroll_{methodName}() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_{methodName}_forAppend(vData) {
-    var $loadingWait = $("#loadingWait_{methodName}");
-    var $endBlock = $("#endBlock_{methodName}");
+    const $loadingWait = $("#loadingWait_{methodName}");
+    const $endBlock = $("#endBlock_{methodName}");
     //明細部処理待ち画像表示
     $loadingWait.removeClass("display-none");
     //Ajax呼び出し
@@ -305,10 +303,10 @@ function as_{methodName}_forAppend(vData) {
         name: "as_{methodName}_forAppend"
         , url: URL_{METHOD_NAME}_FOR_APPEND
         , data: vData
-        , success: function (responseHtml) {
-            var $temp = $("<div>").append(responseHtml);
-            var resultCode = $temp.find(".resultCode").val() - 0;
-            var page = $temp.find(".page").val() - 0;
+        , success: responseHtml => {
+            const $temp = $("<div>").append(responseHtml);
+            const resultCode = $temp.find(".resultCode").val() - 0;
+            const page = $temp.find(".page").val() - 0;
             switch (resultCode) {
                 case CODE_SUCCESSFUL:
                     //読込HTMLを追加
@@ -333,7 +331,7 @@ function as_{methodName}_forAppend(vData) {
                     break;
             }
         }
-        , error: function () {
+        , error: () => {
             as_{methodName}_forAppend_error(CODE_DB_ERROR);
         }
     });
@@ -346,7 +344,7 @@ function as_{methodName}_forAppend(vData) {
  */
 function as_{methodName}_forAppend_error(code) {
     $("#resultContainer").empty().hide();
-    var message = getAspitMessage(code);
+    const message = getAspitMessage(code);
     asShowMainMessage(message);
     asToggleSearchBlock(false);
 }

@@ -10,6 +10,7 @@
  *
  * @version Rev 19.4.16  No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version Rev 19.6.26  No.18_015 軽減税率対応(s-57) by 松尾
+ * @version Rev 23.3.9  V2A9-419 iOS16・Android12対応(s-1161) by 川上
  */
 
 /**
@@ -505,29 +506,29 @@ function afValidateSearchForm() {
     //仕入先名：必須チェック
     var $shiiresaki = $("#shiiresaki");
     if ($shiiresaki.find("option:selected").length === 0) {
-        aspit.setFocus($shiiresaki);
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "仕入先"));
+        aspit.setFocus($shiiresaki);
         return false;
     }
     //店舗名：必須チェック
     var $tenpo = $("#tenpo");
     if ($tenpo.length > 0 && $tenpo.find("option:selected").length === 0) {
-        aspit.setFocus($tenpo);
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗"));
+        aspit.setFocus($tenpo);
         return false;
     }
     //業態名：必須チェック
     var $gyotai = $("#gyotai");
     if ($gyotai.length > 0 && $gyotai.find("option:selected").length === 0) {
-        aspit.setFocus($gyotai);
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "業態"));
+        aspit.setFocus($gyotai);
         return false;
     }
     //地区名：必須チェック
     var $chiku = $("#chiku");
     if ($chiku.length > 0 && $chiku.find("option:selected").length === 0) {
-        aspit.setFocus($chiku);
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "地区"));
+        aspit.setFocus($chiku);
         return false;
     }
     //小計表示：業態と地区が同時に選択されてないかチェック
