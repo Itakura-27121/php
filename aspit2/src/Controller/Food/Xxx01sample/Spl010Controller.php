@@ -7,21 +7,15 @@ declare(strict_types=1);
 namespace App\Controller\Food\Xxx01sample;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
-use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitXxx01sampleController;
 use App\Controller\Food\Xxx01sample\Dao\Spl010Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -191,6 +185,7 @@ class Spl010Controller extends BaseAspitXxx01sampleController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
+        /** @noinspection PhpUndefinedVariableInspection */
         $this->set(compact('resultCode', 'settingList'));
     }
 
@@ -240,7 +235,7 @@ class Spl010Controller extends BaseAspitXxx01sampleController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
@@ -260,7 +255,6 @@ class Spl010Controller extends BaseAspitXxx01sampleController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
@@ -271,7 +265,7 @@ class Spl010Controller extends BaseAspitXxx01sampleController
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event)
+    public function beforeRender(Event $event): ?Response
     {
         //・テーマを指定 TODO: 不要な場合は削除してください
         if ($this->isSmartphone()) {
