@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var int           $lastPageCode
  * @var mixed[]       $reportDataList
  * @var mixed[]       $formData
+ * @version Rev 23.4.5 V2A9-419 iOS16・Android12対応（s-1161） by メーダーヴィ
  */
 ?>
 
@@ -84,6 +85,8 @@ use App\View\AspitFoodView;
                             <td><?= h(current($criteriaList)['name']) ?></td>
                             <?php if (count(current($criteriaList)['value']) === 1): ?>
                                 <td><?= h(current(current($criteriaList)['value'])) ?></td>
+                                <input type="hidden" name="selectTenpoList" id="selectTenpoList"
+                                       value="<?= h($formData['selectTenpoList']) ?>">
                             <?php else: ?>
                                 <td><?= $this->AspitFood->select('selectTenpoList', current($criteriaList)['value'], ['id' => 'selectTenpoList', 'val' => h($formData['selectTenpoList'])]); ?></td>
                             <?php endif; ?>
