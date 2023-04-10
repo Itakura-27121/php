@@ -15,6 +15,8 @@ use App\View\AspitFoodView;
  * @var int           $limit
  * @var bool          $existTanaoroshiNotInputOutOfPage
  * @var bool          $existMultipleNouhinDate
+ *
+ * @version Rev 23.4.10  V2A9-419 iOS16・Android12対応（s-1161） by メーダーヴィ
  */
 
 /**
@@ -47,7 +49,7 @@ $formatFunc = function ($val, int $decimals): string {
         </div>
     <?php endif; ?>
     <div class="flexbox-flex-start pagination-area">
-        <div class="flexbox-space-between pagination-area-main">
+        <div class="flexbox-space-between pagination-area-main pagination-description-area" >
             <?= $this->AspitPaginator->create($pagingData, 'meisai_'); ?>
         </div>
         <div class="reflection-hacchu-amount-area">
@@ -341,7 +343,7 @@ $formatFunc = function ($val, int $decimals): string {
     <?= $this->Form->end(); ?>
 
     <div class="flexbox-flex-start pagination-area">
-        <div class="flexbox-space-between pagination-area-main">
+        <div class="flexbox-space-between pagination-area-main pagination-description-area">
             <?= $this->AspitPaginator->create($pagingData, 'meisaiUnder_'); ?>
         </div>
         <div class="reflection-hacchu-amount-area">
