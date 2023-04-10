@@ -695,6 +695,7 @@ SQL;
      * @param array $meisaiFormData
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException 他ユーザから削除されていたなどでレコードが取得できなかった場合
      */
     public function selectDownloadPatternDetailWork_CalculationOption(array $meisaiFormData): array
     {
@@ -716,7 +717,7 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('patternCode', $meisaiFormData['hidPatternCode']);
         $stmt->bindIntValue('itemCode', $meisaiFormData['hidItemCode']);
-        return $stmt->selectArrayData();
+        return $stmt->selectFirstRow();
     }
 
     /**

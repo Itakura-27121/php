@@ -241,7 +241,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //計算項目追加レイヤ：計算オプション
     $(document).on("change", "#calcOptionIfMinus", function () {
-        if ($("#calcOptionIfMinus").prop("checked")) {
+        if ($(this).prop("checked")) {
             $("#addCalculationOptionContents").text("※計算結果＜0ならば、計算結果を0に置き換える");
         } else {
             $("#addCalculationOptionContents").text("");
