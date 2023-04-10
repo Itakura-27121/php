@@ -38,6 +38,7 @@
  * @version Rev 18.8.27  No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
  * @version Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version Rev 19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
+ * @version Rev 18.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
  */
 
 //セレクトボックス用のDeferredインタフェース
@@ -238,6 +239,14 @@ function afOnloadOnce() { // jshint ignore:line
             $("#formatTarget_" + xIdx).prop("disabled", false);
         }
     });
+    //計算項目追加レイヤ：計算オプション
+    $(document).on("change", "#calcOptionIfMinus", function () {
+        if ($("#calcOptionIfMinus").prop("checked")) {
+            $("#addCalculationOptionContents").text("※計算結果＜0ならば、計算結果を0に置き換える");
+        } else {
+            $("#addCalculationOptionContents").text("");
+        }
+    });
     //計算項目追加レイヤ：演算子、括弧
     $(document).on("change", ".operatorOrBracket", function () {
         asEditFormula();
@@ -371,10 +380,9 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
- * @param vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
-function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+function afConfirmCloseLayer() { // jshint ignore:line
     if (isModified_formulaSettingForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
             return false;
@@ -418,10 +426,7 @@ function as_deletePattern(vData) {
     aspit.openLoadingWait();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_deletePattern"
-        , url: URL_DELETE_PATTERN
-        , data: vData
-        , success: function (json) { // 正常系処理
+        name: "as_deletePattern", url: URL_DELETE_PATTERN, data: vData, success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
@@ -433,8 +438,7 @@ function as_deletePattern(vData) {
             } else {
                 asOpenTBF201();
             }
-        }
-        , error: function () { // Ajaxエラー時処理
+        }, error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             aspit.closeLoadingWait();
@@ -449,9 +453,7 @@ function as_deletePattern(vData) {
  */
 function asOnClickPatternEdit(vId) {
     $("#shoriMode").val(SHORI_MODE_EDIT);
-    var xMergeData = [
-        {"name": "idx", "value": vId}
-    ];
+    var xMergeData = [{"name": "idx", "value": vId}];
     as_loadSelectingItem(aspit.getFormData(patternSelectForm, xMergeData, null));
 }
 
@@ -462,9 +464,7 @@ function asOnClickPatternEdit(vId) {
  */
 function asOnClickPatternCopy(vId) {
     $("#shoriMode").val(SHORI_MODE_COPY);
-    var xMergeData = [
-        {"name": "idx", "value": vId}
-    ];
+    var xMergeData = [{"name": "idx", "value": vId}];
     as_loadSelectingItem(aspit.getFormData(patternSelectForm, xMergeData, null));
 }
 
@@ -478,9 +478,7 @@ function asOnClickPatternDelete(vId) {
         return;
     }
     $("#shoriMode").val(SHORI_MODE_DELETE);
-    var xMergeData = [
-        {"name": "patternCode", "value": $("#hidPatternCode_" + vId).val()}
-    ];
+    var xMergeData = [{"name": "patternCode", "value": $("#hidPatternCode_" + vId).val()}];
     as_deletePattern(aspit.getFormData(null, xMergeData, null));
 }
 
@@ -502,24 +500,21 @@ function as_loadSelectingItem(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadSelectingItem"
-        , url: URL_LOAD_SELECTING_ITEM
-        , data: vData
-        , success: as_loadSelectingItem_success
-        , error: as_loadSelectingItem_error
-        , complete: as_loadSelectingItem_complete
+        selector: "#resultContainer",
+        name: "as_loadSelectingItem",
+        url: URL_LOAD_SELECTING_ITEM,
+        data: vData,
+        success: as_loadSelectingItem_success,
+        error: as_loadSelectingItem_error,
+        complete: as_loadSelectingItem_complete
     });
 }
 
 /**
  * as_loadSelectingItemの成功時処理。
  *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
+function as_loadSelectingItem_success() {
     var $resultCodeLoadSelectingItem = $("#resultCode_loadSelectingItem");
     switch ($resultCodeLoadSelectingItem.val() - 0) {
         case CODE_SUCCESSFUL:
@@ -560,11 +555,8 @@ function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
 /**
  * as_loadSelectingItemのエラー時処理。
  *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadSelectingItem_error(responseText, textStatus, jqXHR) {
+function as_loadSelectingItem_error() {
     //Ajaxエラー
     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
     $("#resultContainer").removeClass("criteria-group-content").empty();
@@ -572,12 +564,8 @@ function as_loadSelectingItem_error(responseText, textStatus, jqXHR) {
 
 /**
  * as_loadSelectingItemの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadSelectingItem_complete(responseText, textStatus, jqXHR) {
+function as_loadSelectingItem_complete() {
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -676,8 +664,7 @@ function asRename($tr, vIdx) {
     $tr.find(".hidFormatTargetAdd").attr({"name": "hidFormatTargetAdd_" + vIdx, "id": "hidFormatTargetAdd_" + vIdx});
     //端数処理表示区分
     $tr.find(".hidFractionDisplayKubunAdd").attr({
-        "name": "hidFractionDisplayKubunAdd_" + vIdx,
-        "id": "hidFractionDisplayKubunAdd_" + vIdx
+        "name": "hidFractionDisplayKubunAdd_" + vIdx, "id": "hidFractionDisplayKubunAdd_" + vIdx
     });
 }
 
@@ -804,24 +791,20 @@ function as_loadDetailSetting(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadDetailSetting"
-        , url: URL_LOAD_DETAIL_SETTING
-        , data: vData
-        , success: as_loadDetailSetting_success
-        , error: as_loadDetailSetting_error
-        , complete: as_loadDetailSetting_complete
+        selector: "#resultContainer",
+        name: "as_loadDetailSetting",
+        url: URL_LOAD_DETAIL_SETTING,
+        data: vData,
+        success: as_loadDetailSetting_success,
+        error: as_loadDetailSetting_error,
+        complete: as_loadDetailSetting_complete
     });
 }
 
 /**
  * as_loadDetailSettingの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
+function as_loadDetailSetting_success() {
     var $resultCodeLoadDetailSetting = $("#resultCode_loadDetailSetting");
     switch ($resultCodeLoadDetailSetting.val() - 0) {
         case CODE_SUCCESSFUL:
@@ -849,12 +832,8 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
 
 /**
  * as_loadDetailSettingのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadDetailSetting_error(responseText, textStatus, jqXHR) {
+function as_loadDetailSetting_error() {
     //Ajaxエラー
     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
     $("#resultContainer").removeClass("criteria-group-content").empty();
@@ -862,12 +841,8 @@ function as_loadDetailSetting_error(responseText, textStatus, jqXHR) {
 
 /**
  * as_loadDetailSettingの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadDetailSetting_complete(responseText, textStatus, jqXHR) {
+function as_loadDetailSetting_complete() {
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1028,11 +1003,10 @@ function asOnClickCalculationConfig(vIdx) {
     //一番上にスクロールさせる
     jQuery(window).scrollTop(0);
 
-    var xMergeData = [
-        {"name": "hidItemCode", "value": $("#hidItemCode_" + vIdx).val()}
-        ,
-        {"name": "headerItemName", "value": $("#headerItemName_" + vIdx).val()}
-    ];
+    var xMergeData = [{"name": "hidItemCode", "value": $("#hidItemCode_" + vIdx).val()}, {
+        "name": "headerItemName",
+        "value": $("#headerItemName_" + vIdx).val()
+    }];
     //計算式設定レイヤ表示
     as_openAddCalculationItemLayer(aspit.getFormData(patternSelectForm, xMergeData, null), vIdx);
 }
@@ -1068,24 +1042,20 @@ function as_loadPeriodicOutputSetting(vData) {
     $("#commandUpdate").addClass("display-none");
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadPeriodicOutputSetting"
-        , url: URL_LOAD_PERIODIC_OUTPUT_SETTING
-        , data: vData
-        , success: as_loadPeriodicOutputSetting_success
-        , error: as_loadPeriodicOutputSetting_error
-        , complete: as_loadPeriodicOutputSetting_complete
+        selector: "#resultContainer",
+        name: "as_loadPeriodicOutputSetting",
+        url: URL_LOAD_PERIODIC_OUTPUT_SETTING,
+        data: vData,
+        success: as_loadPeriodicOutputSetting_success,
+        error: as_loadPeriodicOutputSetting_error,
+        complete: as_loadPeriodicOutputSetting_complete
     });
 }
 
 /**
  * as_loadPeriodicOutputSettingの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadPeriodicOutputSetting_success(responseText, textStatus, jqXHR) {
+function as_loadPeriodicOutputSetting_success() {
     var $resultCodeLoadPeriodicOutputSetting = $("#resultCode_loadPeriodicOutputSetting");
     switch ($resultCodeLoadPeriodicOutputSetting.val() - 0) {
         case CODE_SUCCESSFUL:
@@ -1117,24 +1087,16 @@ function as_loadPeriodicOutputSetting_success(responseText, textStatus, jqXHR) {
 
 /**
  * as_loadPeriodicOutputSettingのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadPeriodicOutputSetting_error(responseText, textStatus, jqXHR) {
+function as_loadPeriodicOutputSetting_error() {
     //Ajaxエラー
     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
 }
 
 /**
  * as_loadPeriodicOutputSettingの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadPeriodicOutputSetting_complete(responseText, textStatus, jqXHR) {
+function as_loadPeriodicOutputSetting_complete() {
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1231,23 +1193,19 @@ function as_loadCriteriaSetting(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadCriteriaSetting"
-        , url: URL_LOAD_CRITERIA_SETTING
-        , data: vData
-        , success: as_loadCriteriaSetting_success
-        , error: as_loadCriteriaSetting_error
+        selector: "#resultContainer",
+        name: "as_loadCriteriaSetting",
+        url: URL_LOAD_CRITERIA_SETTING,
+        data: vData,
+        success: as_loadCriteriaSetting_success,
+        error: as_loadCriteriaSetting_error
     });
 }
 
 /**
  * as_loadCriteriaSettingの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
+function as_loadCriteriaSetting_success() {
     var $resultCodeLoadCriteriaSetting = $("#resultCode_loadCriteriaSetting");
     switch ($resultCodeLoadCriteriaSetting.val() - 0) {
         case CODE_SUCCESSFUL:
@@ -1284,12 +1242,8 @@ function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
 
 /**
  * as_loadCriteriaSettingのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadCriteriaSetting_error(responseText, textStatus, jqXHR) {
+function as_loadCriteriaSetting_error() {
     //Ajaxエラー
     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
     aspit.closeLoadingWait();
@@ -1416,10 +1370,7 @@ function asUpdatePatternSetting(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "asUpdatePatternSetting"
-        , url: URL_UPDATE_PATTERN
-        , data: vData
-        , success: function (json) { // 正常系処理
+        name: "asUpdatePatternSetting", url: URL_UPDATE_PATTERN, data: vData, success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
@@ -1432,8 +1383,7 @@ function asUpdatePatternSetting(vData) {
             } else {
                 asOpenTBF201();
             }
-        }
-        , error: function () { // Ajaxエラー時処理
+        }, error: function () { // Ajaxエラー時処理
             //メッセージ表示
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             aspit.closeLoadingWait();
@@ -1474,10 +1424,7 @@ function asUpdateUpdateUseDL(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "asUpdateUpdateUseDL"
-        , url: URL_UPDATE_DOWNLOADABLE_FLAG_ALL
-        , data: vData
-        , success: function (json) { // 正常系処理
+        name: "asUpdateUpdateUseDL", url: URL_UPDATE_DOWNLOADABLE_FLAG_ALL, data: vData, success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
@@ -1490,8 +1437,7 @@ function asUpdateUpdateUseDL(vData) {
             } else {
                 asOpenTBF201();
             }
-        }
-        , error: function () { // Ajaxエラー時処理
+        }, error: function () { // Ajaxエラー時処理
             //メッセージ表示
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             aspit.closeLoadingWait();
@@ -1505,9 +1451,8 @@ function asUpdateUpdateUseDL(vData) {
  * 計算式設定レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param vIdx
  */
-function as_openAddCalculationItemLayer(vData, vIdx) {
+function as_openAddCalculationItemLayer(vData) {
     var xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -1516,11 +1461,11 @@ function as_openAddCalculationItemLayer(vData, vIdx) {
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container"
-        , name: "as_openAddCalculationItemLayer"
-        , url: URL_LOAD_LAYER_FORMULA_SETTING
-        , data: vData
-        , success: function () {
+        selector: "#layerLevel1Container",
+        name: "as_openAddCalculationItemLayer",
+        url: URL_LOAD_LAYER_FORMULA_SETTING,
+        data: vData,
+        success: function () {
             var $resultCodeLoadFormulaSetting = $("#resultCode_loadFormulaSetting");
             switch ($resultCodeLoadFormulaSetting.val() - 0) {
                 case CODE_SUCCESSFUL:
@@ -1542,12 +1487,12 @@ function as_openAddCalculationItemLayer(vData, vIdx) {
             if ($resultCodeLoadFormulaSetting.val() - 0 !== CODE_SUCCESSFUL) {
                 $("#resultContainer").removeClass("criteria-group-content").empty();
             }
-        }
-        , error: function () {
+        },
+        error: function () {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () {
+        },
+        complete: function () {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1780,22 +1725,17 @@ function asUpdateUpdateWorkFormula(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "asUpdateUpdateWorkFormula"
-        , url: URL_UPDATE_WORK_FORMULA
-        , data: vData
-        , success: function (json) { // 正常系処理
+        name: "asUpdateUpdateWorkFormula", url: URL_UPDATE_WORK_FORMULA, data: vData, success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             aspit.closeLayer(1);
             asShowMainMessage(json.resultMessage);
-        }
-        , error: function () { // Ajaxエラー時処理
+        }, error: function () { // Ajaxエラー時処理
             //メッセージ表示
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () {
+        }, complete: function () {
             aspit.closeLoadingWait();
         }
     });
@@ -1971,8 +1911,7 @@ function asCreateSelectBox() {
             return {};
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, $("#hidKigyo").val(), false, [{
-            value: "0",
-            text: "全ての企業"
+            value: "0", text: "全ての企業"
         }]);
     } else {
         dfd_kigyo = aspit.createDummyDeferred();
@@ -1993,8 +1932,7 @@ function asCreateSelectBox() {
         hidTenpo = $hidTenpo.val().split(",");
     }
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, hidTenpo, false, [{
-        value: "0",
-        text: "全ての店舗"
+        value: "0", text: "全ての店舗"
     }]);
     //部署セレクト用
     var bushoCriteriaFactory = function () {
@@ -2009,13 +1947,11 @@ function asCreateSelectBox() {
             tenpoPKey = "";
         }
         return {
-            "kigyoCode": kigyoCode,
-            "tenpoPKey": tenpoPKey
+            "kigyoCode": kigyoCode, "tenpoPKey": tenpoPKey
         };
     };
     dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "pkey", "name", bushoCriteriaFactory, $("#hidBusho").val().split(","), false, [{
-        value: "0",
-        text: "全ての部署"
+        value: "0", text: "全ての部署"
     }]);
     //管理区分セレクト用
     var kanriKubunCriteriaFactory = function () {
@@ -2024,13 +1960,11 @@ function asCreateSelectBox() {
             kigyoCode = $kigyo.val();
         }
         return {
-            "kigyoCode": kigyoCode
-            , "pkey": 1
+            "kigyoCode": kigyoCode, "pkey": 1
         };
     };
     var xKanriKubunPreData = [{
-        value: "0",
-        text: "全ての管理区分"
+        value: "0", text: "全ての管理区分"
     }];
     dfd_kanriKubun1 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun1", "pkey", "name", kanriKubunCriteriaFactory, $("#hidKanriKubun1").val(), false, xKanriKubunPreData);
     dfd_kanriKubun2 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun2", "pkey", "name", kanriKubunCriteriaFactory, $("#hidKanriKubun2").val(), false, xKanriKubunPreData);
@@ -2144,11 +2078,11 @@ function as_openPeriodicOutputHistoryLayer(vData) {
     asHidePeriodicOutputHistoryMessage();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container"
-        , name: "as_openPeriodicOutputHistoryLayer"
-        , url: URL_LOAD_LAYER_PERIODIC_OUTPUT_HISTORY
-        , data: vData
-        , success: function () {
+        selector: "#layerLevel1Container",
+        name: "as_openPeriodicOutputHistoryLayer",
+        url: URL_LOAD_LAYER_PERIODIC_OUTPUT_HISTORY,
+        data: vData,
+        success: function () {
             aspit.openLayer(xLayerLevel);
             switch ($("#resultCode_loadLayerPeriodicOutputHistory").val() - 0) {
                 case CODE_SUCCESSFUL:
@@ -2163,12 +2097,12 @@ function as_openPeriodicOutputHistoryLayer(vData) {
                     asShowPeriodicOutputHistoryMessage(getAspitMessage(CODE_DB_ERROR));
                     break;
             }
-        }
-        , error: function () {
+        },
+        error: function () {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () {
+        },
+        complete: function () {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -2219,6 +2153,8 @@ function asOpenTBF200() {
  *
  */
 function asOpenTBF201() {
+
+
     if (!movePageProcessMessage()) {
         return false;
     }
