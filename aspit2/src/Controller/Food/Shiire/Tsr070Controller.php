@@ -33,6 +33,7 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 18.4.6   No.18_009  分類別仕入実績スマホ対応 新規作成 by 松尾
  * @version  Rev 20.8.5   No.152 PHPバージョンアップ  by 松尾
+ * @version  Rev 23.4.5 V2A9-419 iOS16・Android12対応（s-1161） by メーダーヴィ
  */
 class Tsr070Controller extends BaseAspitShiireController
 {
