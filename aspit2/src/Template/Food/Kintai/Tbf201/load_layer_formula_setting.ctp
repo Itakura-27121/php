@@ -14,7 +14,9 @@ use App\View\AspitFoodView;
  * @var mixed[]       $viewItemListForSelect
  * @var mixed[]       $operator
  * @var mixed[]       $calculationItemList
- * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
+ * @var mixed[]       $calculationOption
+ * @version  Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
+ * @version  Rev 18.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
  */
 ?>
 <div id="addCalculationItemLayerContainer">
@@ -44,20 +46,37 @@ use App\View\AspitFoodView;
                         </span>
                     </td>
                 </tr>
+                <tr>
+                    <td class="criteria-cell-label">計算実施区分</td>
+                    <td>
+                        <span>
+                            <?= $this->AspitFood->radio('calcOption', ['1' => '集計前に計算', '2' => '集計後に計算'], ['val' => h($calculationOption[0]['計算実施区分'])]) ?>
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">計算オプション</td>
+                    <td>
+                        <label for="calcOptionIfMinus">
+                            <?= $this->AspitFood->checkbox('calcOptionIfMinus', ['id' => 'calcOptionIfMinus', 'checked' => h($calculationOption[0]['計算オプション_IfMinus'])]) ?>
+                            計算結果＜0ならば、計算結果を0に置き換える
+                        </label>
+                    </td>
+                </tr>
             </table>
             <table id="detailTable_formulaSetting_item" class="criteria-table">
                 <?php for ($i = 1; $i <= Tbf201Dao::MAX_COL_INDEX; $i++): ?>
-                <?php
-                /*
-                 * 計算項目1～15を作成
-                 * ・計算項目 左かっこ：計算項目1～14  表示
-                 *                    ：計算項目15     非表示
-                 * ・計算項目 右かっこ：計算項目1      非表示
-                 *                    ：計算項目2～15  表示
-                 * ・計算項目 計算記号：計算項目1～14  表示
-                 *                    ：計算項目15     非表示
-                 */
-                ?>
+                    <?php
+                    /*
+                     * 計算項目1～15を作成
+                     * ・計算項目 左かっこ：計算項目1～14  表示
+                     *                    ：計算項目15     非表示
+                     * ・計算項目 右かっこ：計算項目1      非表示
+                     *                    ：計算項目2～15  表示
+                     * ・計算項目 計算記号：計算項目1～14  表示
+                     *                    ：計算項目15     非表示
+                     */
+                    ?>
                     <tr>
                         <td class="criteria-cell-label">計算項目<?= h($i); ?></td>
                         <td>
@@ -91,6 +110,8 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="calculation-contents">
                         <span id="addCalculationItem_calculationContents"></span>
+                        <br/>
+                        <span id="addCalculationOptionContents"></span>
                     </td>
                 </tr>
             </table>

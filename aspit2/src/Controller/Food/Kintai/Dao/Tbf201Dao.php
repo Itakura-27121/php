@@ -24,6 +24,7 @@ use App\Controller\Food\Kintai\Tbf201Controller;
  * @category DataAccessObject
  * @version  Rev 18.8.27  No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
  * @version  Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
+ * @version  Rev 18.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
  */
 class Tbf201Dao extends BaseKintaiDao
 {
@@ -664,11 +665,11 @@ SELECT
   , 端数処理表示フラグ
   , 端数処理桁数
   , 端数処理区分
-  , CASE 固定出力区分 
-    WHEN 1 THEN 1 
-    WHEN 2 THEN 1 
-    WHEN 3 THEN 1 
-    WHEN 4 THEN 1 
+  , CASE 固定出力区分
+    WHEN 1 THEN 1
+    WHEN 2 THEN 1
+    WHEN 3 THEN 1
+    WHEN 4 THEN 1
     ELSE 0 END AS Isダミー項目
   , WM_勤怠データ_DLパターン.パターン名称
 FROM WM_勤怠データ_DLパターン詳細 WITH(NOLOCK)
@@ -686,6 +687,35 @@ SQL;
         $stmt->bindStrValue('aspitId_1', $this->getAspitID());
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindIntValue('patternCode_1', $patternCode);
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * [WM_勤怠データ_DLパターン詳細]計算実施区分、計算オプション_IfMinus取得処理。
+     * @param array $meisaiFormData
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDownloadPatternDetailWork_CalculationOption(array $meisaiFormData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    計算実施区分
+  , 計算オプション_IfMinus
+FROM WM_勤怠データ_DLパターン詳細 WITH(NOLOCK)
+WHERE
+  作成日時 = :createDateTime
+  AND AspitId = :aspitId
+  AND パターンCD = :patternCode
+  AND 項目CD = :itemCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $meisaiFormData['hidCreateDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('patternCode', $meisaiFormData['hidPatternCode']);
+        $stmt->bindIntValue('itemCode', $meisaiFormData['hidItemCode']);
         return $stmt->selectArrayData();
     }
 
@@ -2186,7 +2216,7 @@ INSERT INTO M_勤怠データ_DLパターン詳細 (
 , 計算実施区分
 , ﾕｰｻﾞID
 , 更新日付
-) 
+)
 SELECT
 :patternCode_1
 , 項目CD
@@ -2414,7 +2444,7 @@ INSERT INTO M_勤怠データ_DLパターン詳細_計算式 (
 , 右括弧
 , ﾕｰｻﾞID
 , 更新日付
-) 
+)
 SELECT
 :patternCode_1
 , 項目CD
@@ -2471,7 +2501,7 @@ INSERT INTO M_勤怠データ_定期出力設定 (
 , ファイル分割データ単位
 , ﾕｰｻﾞID
 , 更新日付
-) 
+)
 SELECT
 :patternCode_1
 , 出力間隔区分
@@ -2531,7 +2561,7 @@ ProgramId
 , ユーザID
 , オプション条件
 , 更新日付
-) 
+)
 SELECT
 :programId
 , :patternCode
@@ -2580,7 +2610,7 @@ ProgramId
 , 選択店舗CD
 , ﾕｰｻﾞID
 , 更新日付
-) 
+)
 SELECT
 :programId
 , :patternCode
@@ -2625,7 +2655,7 @@ ProgramId
 , 選択部署CD
 , ﾕｰｻﾞID
 , 更新日付
-) 
+)
 SELECT
 :programId
 , :patternCode
@@ -2670,7 +2700,7 @@ ProgramId
 , 選択管理区分
 , ﾕｰｻﾞID
 , 更新日付
-) 
+)
 SELECT
 :programId
 , :patternCode
@@ -2763,12 +2793,12 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [M_勤怠データ_DL未使用パターン] 
+INSERT INTO [M_勤怠データ_DL未使用パターン]
 ([パターンCD]
 ,[企業CD]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
-) 
+)
 SELECT
  [パターンCD]
 ,:kigyoCode AS 企業CD

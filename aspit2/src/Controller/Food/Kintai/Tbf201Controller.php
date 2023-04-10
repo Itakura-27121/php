@@ -26,6 +26,7 @@ use App\Controller\Food\Kintai\Dao\Tbf201Dao;
  * @version  Rev 18.8.27  No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
  * @version  Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） 六適用区分変換対応 by 吉村
+ * @version  Rev 18.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
  */
 class Tbf201Controller extends BaseAspitKintaiController
 {
@@ -544,16 +545,20 @@ class Tbf201Controller extends BaseAspitKintaiController
             $tempCalculationItemList = [];
             for ($i = 1; $i <= Tbf201Dao::MAX_COL_INDEX; $i++) {
                 $tempCalculationItemList[$i] = [
-                    '計算項目順'      => $i,
-                    '計算View項目名'  => '',
-                    '計算入力値'      => '',
-                    '計算演算子'      => '1',
-                    '左括弧'        => '0',
-                    '右括弧'        => '0',
+                    '計算項目順'        => $i,
+                    '計算View項目名'    => '',
+                    '計算入力値'        => '',
+                    '計算演算子'        => '1',
+                    '左括弧'            => '0',
+                    '右括弧'            => '0',
                     '計算入力値活性フラグ' => true,
                 ];
             }
             $calculationItemList += $tempCalculationItemList;
+
+            //[WM_勤怠データ_DLパターン詳細]計算実施区分、計算オプション_IfMinus取得
+            $calculationOption = $dao->selectDownloadPatternDetailWork_CalculationOption($meisaiFormData);
+
             //計算View項目リスト取得
             $this->logger->debug('Tbf201Controller->loadLayerFormulaSetting：計算View項目リスト取得');
             $viewItemList = $dao->selectCalculationViewItemList($meisaiFormData['hidTargetViewName']);
@@ -599,7 +604,7 @@ class Tbf201Controller extends BaseAspitKintaiController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'meisaiFormData', 'leftBracket', 'rightBracket',
-            'viewItemListForSelect', 'operator', 'calculationItemList'));
+            'viewItemListForSelect', 'operator', 'calculationItemList', 'calculationOption'));
     }
 
     /**
