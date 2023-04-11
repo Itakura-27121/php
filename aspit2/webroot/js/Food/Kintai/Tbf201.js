@@ -1702,7 +1702,11 @@ function asOnClickUpdateWorkFormula() {
     asHideMainMessage();
     //一番上にスクロールさせる
     jQuery(window).scrollTop(0);
-
+    if ($("#calcOptionIfMinus").prop("checked")) {
+        $("#hidCalcOptionIfMinus").val("1");
+    } else {
+        $("#hidCalcOptionIfMinus").val("0");
+    }
     //入力チェック
     if (!afValidateConfigFormula()) {
         return;

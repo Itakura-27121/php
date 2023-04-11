@@ -2040,6 +2040,38 @@ SQL;
     }
 
     /**
+     * [WM_勤怠データ_DLパターン詳細]レコード更新処理。(計算実施区分、計算オプション_IfMinus)
+     *
+     * @param string $createDateTime [WM_勤怠データ_DLパターン詳細].[作成日時]
+     * @param string $patternCode    [WM_勤怠データ_DLパターン詳細].[ﾊﾟﾀｰﾝCD]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateDownloadPatternDetailWorkForCalcOption(string $createDateTime, string $patternCode, string $calcOptionDiv, string $calcOptionIfMinus): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE WM_勤怠データ_DLパターン詳細 SET
+  計算実施区分 = :calcOptionDiv_1
+  , 計算オプション_IfMinus = :calcOptionIfMinus_1
+  FROM WM_勤怠データ_DLパターン詳細 WITH(NOLOCK)
+  WHERE
+    AspitId = :aspitId_1
+    AND 作成日時 = :createDateTime_1
+    AND パターンCD = :patternCode_1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindIntValue('patternCode_1', $patternCode);
+        $stmt->bindIntValue('calcOptionDiv_1', $calcOptionDiv);
+        $stmt->bindIntValue('calcOptionIfMinus_1', $calcOptionIfMinus);
+        //UPDATE実行
+        return $stmt->executeSql();
+    }
+
+    /**
      * [W_抽出条件]の登録処理。
      *
      * @param array $criteria
