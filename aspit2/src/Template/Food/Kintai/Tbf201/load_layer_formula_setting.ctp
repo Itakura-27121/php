@@ -50,7 +50,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">計算実施区分</td>
                     <td>
                         <span>
-                            <?= $this->AspitFood->radio('calcOption', ['1' => '集計前に計算', '2' => '集計後に計算'], ['val' => h($calculationOption[0]['計算実施区分'])]) ?>
+                            <?= $this->AspitFood->radio('calcOptionDiv', ['1' => '集計前に計算', '2' => '集計後に計算'], ['val' => h($calculationOption['計算実施区分'])]) ?>
                         </span>
                     </td>
                 </tr>
@@ -58,7 +58,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">計算オプション</td>
                     <td>
                         <label for="calcOptionIfMinus">
-                            <?= $this->AspitFood->checkbox('calcOptionIfMinus', ['id' => 'calcOptionIfMinus', 'checked' => h($calculationOption[0]['計算オプション_IfMinus'])]) ?>
+                            <?= $this->AspitFood->checkbox('calcOptionIfMinus', ['id' => 'calcOptionIfMinus', 'checked' => h($calculationOption['計算オプション_IfMinus']) === '1' ? 'checked' : '']) ?>
                             計算結果＜0ならば、計算結果を0に置き換える
                         </label>
                     </td>
@@ -125,6 +125,8 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($meisaiFormData['hidPatternCode'])]); ?>
         <?= $this->AspitFood->hidden('hidItemCode', ['val' => h($meisaiFormData['hidItemCode'])]); ?>
         <?= $this->AspitFood->hidden('hidHeaderItemName', ['val' => h($meisaiFormData['headerItemName'])]); ?>
+        <?= $this->AspitFood->hidden('hidCalcOptionIfMinus', ['val' => h($calculationOption['計算オプション_IfMinus'])]); ?>
+
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
     <?= $this->AspitFood->hidden('resultCode_loadFormulaSetting', ['val' => h($resultCode)]); ?>

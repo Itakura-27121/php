@@ -241,7 +241,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //計算項目追加レイヤ：計算オプション
     $(document).on("change", "#calcOptionIfMinus", function () {
-        if ($("#calcOptionIfMinus").prop("checked")) {
+        if ($(this).prop("checked")) {
             $("#addCalculationOptionContents").text("※計算結果＜0ならば、計算結果を0に置き換える");
         } else {
             $("#addCalculationOptionContents").text("");
@@ -1702,7 +1702,11 @@ function asOnClickUpdateWorkFormula() {
     asHideMainMessage();
     //一番上にスクロールさせる
     jQuery(window).scrollTop(0);
-
+    if ($("#calcOptionIfMinus").prop("checked")) {
+        $("#hidCalcOptionIfMinus").val("1");
+    } else {
+        $("#hidCalcOptionIfMinus").val("0");
+    }
     //入力チェック
     if (!afValidateConfigFormula()) {
         return;
