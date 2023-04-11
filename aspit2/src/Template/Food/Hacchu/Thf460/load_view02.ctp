@@ -49,7 +49,7 @@ $formatFunc = function ($val, int $decimals): string {
         </div>
     <?php endif; ?>
     <div class="flexbox-flex-start pagination-area">
-        <div class="flexbox-space-between pagination-area-main pagination-description-area" >
+        <div class="flexbox-space-between pagination-area-main" >
             <?= $this->AspitPaginator->create($pagingData, 'meisai_'); ?>
         </div>
         <div class="reflection-hacchu-amount-area">
@@ -343,7 +343,7 @@ $formatFunc = function ($val, int $decimals): string {
     <?= $this->Form->end(); ?>
 
     <div class="flexbox-flex-start pagination-area">
-        <div class="flexbox-space-between pagination-area-main pagination-description-area">
+        <div class="flexbox-space-between pagination-area-main">
             <?= $this->AspitPaginator->create($pagingData, 'meisaiUnder_'); ?>
         </div>
         <div class="reflection-hacchu-amount-area">

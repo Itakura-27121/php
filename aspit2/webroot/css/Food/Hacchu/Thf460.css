@@ -142,6 +142,7 @@
 .pagination-area-main {
     width: 50%;
     min-width: 600px;
+    white-space: nowrap;
 }
 
 .pagination-area {
@@ -199,10 +200,6 @@
 .amount-modify-description-area {
     padding-top: 10px;
     min-width: 200px;
-    white-space: nowrap;
-}
-
-.pagination-description-area {
     white-space: nowrap;
 }
 
