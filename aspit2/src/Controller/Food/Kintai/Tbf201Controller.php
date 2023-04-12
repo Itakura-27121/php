@@ -717,11 +717,14 @@ class Tbf201Controller extends BaseAspitKintaiController
 
         //・変数初期化処理
         $meisaiFormData = $this->request->getData();
+        $meisaiFormData += [
+            'calcOptionIfMinus' => '0',
+        ];
         $dao = new Tbf201Dao($this);
         try {
             //[WM_勤怠データ_DLパターン詳細]の更新処理（UPDATE）
-            $dao->updateDownloadPatternDetailWorkForCalcOption($meisaiFormData['hidCreateDateTime'], $meisaiFormData['hidPatternCode'],
-                $meisaiFormData['calcOptionDiv'], $meisaiFormData['hidCalcOptionIfMinus']);
+            $dao->updateDownloadPatternDetailWorkForCalcOption($meisaiFormData['hidCreateDateTime'], $meisaiFormData['hidPatternCode'], $meisaiFormData['hidItemCode']
+                , $meisaiFormData['calcOptionDiv'], $meisaiFormData['calcOptionIfMinus']);
             //[WM_勤怠データ_DLパターン詳細_計算式]の更新処理（DELETE-INSERT）
             $dao->updateWorkFormula($meisaiFormData);
             $resultCode = CODE_SUCCESSFUL;
