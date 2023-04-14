@@ -24,6 +24,7 @@ use Exception;
  * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
  * @version  Rev 19.5.16  No.18_015 軽減税率対応(s-57) [L_プレビューログF]情報を元に帳票表示する処理を追加 by 吉村
  * @version  Rev 19.8.21  No.18_015 軽減税率対応(s-57) [L_プレビューログF]情報を元に帳票表示の際、ファイルサーバー以外のファイルパスの考慮を追加 by 松尾
+ * @version  Rev 23.3.9  V2A9-419 iOS16・Android12対応(s-1161)ランクAB_No.74 Androidでdocs.google.comを使用していたが廃止  by 川上
  */
 class PdfController extends BaseAspitController
 {
@@ -86,12 +87,9 @@ class PdfController extends BaseAspitController
         $this->logger->debug('PdfController->show()：$url=' . $url);
 
         //PCの場合、URLとタイトルだけ渡せばよい
-        //iOSの場合、URLに直リダイレクト "http://hostName/temprdf/SVF2017120717443083061771487.pdf"
-        //Androidの場合、GoogleDocを利用。http://docs.google.com/gview?url=http://hostName/temprdf/SVF2017120717443083061771487.pdf のような感じ。
-        if ($this->eqDeviceType(Device::IOS)) {
+        //iOS、Androidの場合、URLに直リダイレクト "http://hostName/temprdf/SVF2017120717443083061771487.pdf"
+        if ($this->eqDeviceType(Device::IOS) || $this->eqDeviceType(Device::ANDROID)) {
             $this->redirect($url);
-        } else if ($this->eqDeviceType(Device::ANDROID)) {
-            $this->redirect('http://docs.google.com/gview?url=' . $url);
         } else {
             $title = $this->request->getQuery('title');
             //View変数の初期化
