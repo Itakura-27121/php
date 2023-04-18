@@ -53,6 +53,9 @@ class Tafd02Controller extends BaseAspitUriageController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
     }
 
 

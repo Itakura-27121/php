@@ -55,6 +55,9 @@ class Tafd00Controller extends BaseAspitUriageController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
     }
 
 
