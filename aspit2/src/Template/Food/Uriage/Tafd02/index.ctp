@@ -98,15 +98,12 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('selectCount', ['val' => count($saleChannelKamokuHyo)]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
-<?php if ($isPopup): ?>
-    <?php $urlAdd = '?popup=1'; ?>
-<?php else: ?>
-    <?php $urlAdd = ''; ?>
-<?php endif; ?>
-
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd00', '_base' => false]) . $urlAdd]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd00', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="<?= $isPopup ? 1 : 0  ?>">
 <?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd01Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd01', '_base' => false]) . $urlAdd]); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd01Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd01', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="<?= $isPopup ? 1 : 0  ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
 
