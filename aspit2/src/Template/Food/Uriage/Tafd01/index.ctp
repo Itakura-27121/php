@@ -144,10 +144,15 @@ use App\View\AspitFoodView;
 </div>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
+<?php if ($isPopup): ?>
+    <?php $urlAdd = '?popup=1'; ?>
+<?php else: ?>
+    <?php $urlAdd = ''; ?>
+<?php endif; ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd00', '_base' => false])]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd00', '_base' => false]) . $urlAdd]); ?>
 <?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd02Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd02', '_base' => false])]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd02Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd02', '_base' => false]) . $urlAdd]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 

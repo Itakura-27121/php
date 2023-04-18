@@ -211,9 +211,15 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd01Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd01', '_base' => false])]); ?>
+<?php if ($isPopup): ?>
+    <?php $urlAdd = '?popup=1'; ?>
+<?php else: ?>
+    <?php $urlAdd = ''; ?>
+<?php endif; ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd01Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd01', '_base' => false]) . $urlAdd]); ?>
 <?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd02Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd02', '_base' => false])]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd02Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd02', '_base' => false]) . $urlAdd]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 
