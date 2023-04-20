@@ -19,6 +19,10 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global downloadFileForm: false */
 /*global layerForm_loadLayerInsert: false */
+/*global minAmount: false */
+/*global maxAmount: false */
+/*global gotoSpl021Form: false */
+/*global openWindowSpl022Form: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
