@@ -26,7 +26,7 @@ use App\Controller\Food\Kintai\Dao\Tbf201Dao;
  * @version  Rev 18.8.27  No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
  * @version  Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） 六適用区分変換対応 by 吉村
- * @version  Rev 18.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
+ * @version  Rev 23.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
  */
 class Tbf201Controller extends BaseAspitKintaiController
 {
