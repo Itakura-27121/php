@@ -38,7 +38,7 @@
  * @version Rev 18.8.27  No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
  * @version Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version Rev 19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
- * @version Rev 18.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
+ * @version Rev 23.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
  */
 
 //セレクトボックス用のDeferredインタフェース
@@ -1486,6 +1486,11 @@ function as_openAddCalculationItemLayer(vData) {
             }
             if ($resultCodeLoadFormulaSetting.val() - 0 !== CODE_SUCCESSFUL) {
                 $("#resultContainer").removeClass("criteria-group-content").empty();
+            }
+            if ($("#calcOptionIfMinus").prop("checked")) {
+                $("#addCalculationOptionContents").text("※計算結果＜0ならば、計算結果を0に置き換える");
+            } else {
+                $("#addCalculationOptionContents").text("");
             }
         },
         error: function () {

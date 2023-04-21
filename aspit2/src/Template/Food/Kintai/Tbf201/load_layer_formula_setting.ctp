@@ -16,7 +16,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $calculationItemList
  * @var mixed[]       $calculationOption
  * @version  Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
- * @version  Rev 18.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
+ * @version  Rev 23.4.10  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
  */
 ?>
 <div id="addCalculationItemLayerContainer">
