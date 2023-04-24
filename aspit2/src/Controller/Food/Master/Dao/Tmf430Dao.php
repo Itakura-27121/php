@@ -26,6 +26,7 @@ use App\Controller\Food\Master\Item\Tmf430DataMode as DataMode;
  * @category DataAccessObject
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
+ * @version  Rev 23.4.24  No.98  食の安心情報サービス　リニューアル by 村山
  */
 class Tmf430Dao extends BaseAspitFoodDao
 {
@@ -166,7 +167,7 @@ SQL;
 SELECT [M_仕入先].[仕入先CD] AS shiiresakiCode
       ,CASE WHEN [M_業者企業食材].[登録日付] IS NULL THEN 5 ELSE [M_仕入先].[発注区分] END AS hacchuKubun
       ,ISNULL([M_取引設定].[N価使用区分], 0) AS nPriceUseKubun
-      ,CASE WHEN [M_取引設定].[消費税率区分] IS NULL 
+      ,CASE WHEN [M_取引設定].[消費税率区分] IS NULL
             THEN ISNULL([M_仕入先].[消費税率区分], 0)
             ELSE [M_取引設定].[消費税率区分] END AS taxRateKubun
   FROM [M_仕入先] WITH(NOLOCK)
@@ -506,6 +507,8 @@ SELECT ISNULL([M_企業食材].[企業食材CD], WK_業者企業食材.[企業�
       ,[M_企業食材].[調理倍率3] AS cookRate3
       ,[M_企業食材].[廃棄率3] AS lossRate3
       ,CASE WHEN [M_企業食材].[企業CD] IS NULL THEN 0 ELSE 1 END AS 企業食材存在フラグ
+      ,ISNULL([WK_業者企業食材].[JANCD], '') AS JANCode
+      ,ISNULL([WK_業者企業食材].[業者JANCD], '') AS shiiresakiJANCode
   FROM (SELECT * FROM [M_業者企業食材]) AS WK_業者企業食材
  INNER JOIN [M_業者企業食材] WITH(NOLOCK) ON [M_業者企業食材].[食材ID] = WK_業者企業食材.[食材ID]
   LEFT JOIN [M_企業食材] WITH(NOLOCK)
@@ -852,6 +855,8 @@ SELECT WK_業者企業食材.[企業食材名称] AS kigyoShokuzaiName_Gyosha
       ,WK_業者企業食材.[業者前回本部新売価] AS prevNewHonbuTanka_Gyosha
       ,WK_業者企業食材.[業者前回店舗新売価] AS prevNewTenpoTanka_Gyosha
       ,0 AS addNewPriceFlag
+      ,ISNULL([WK_業者企業食材].[JANCD], '') AS JANCode
+      ,ISNULL([WK_業者企業食材].[業者JANCD], '') AS shiiresakiJANCode
   FROM (SELECT * FROM [M_業者企業食材]) AS WK_業者企業食材
  INNER JOIN (SELECT 0 AS SUB, * FROM [M_業者企業食材]) AS WK_業者企業食材_Sub ON WK_業者企業食材.食材ID = WK_業者企業食材_Sub.食材ID
  INNER JOIN VM_企業仕入先
@@ -977,6 +982,8 @@ SELECT CASE WHEN VM_企業仕入先.[業者委任ﾌﾗｸﾞ] = 1 THEN WK_業�
       ,WK_業者企業食材.[業者前回本部新売価] AS prevNewHonbuTanka_2nd
       ,WK_業者企業食材.[業者前回店舗新売価] AS prevNewTenpoTanka_2nd
       ,0 AS addNewPriceFlag
+      ,ISNULL([WK_業者企業食材].[JANCD], '') AS JANCode
+      ,ISNULL([WK_業者企業食材].[業者JANCD], '') AS shiiresakiJANCode
   FROM (SELECT * FROM [M_業者企業食材]) AS WK_業者企業食材
  INNER JOIN (SELECT 0 AS SUB, * FROM [M_業者企業食材]) AS WK_業者企業食材_Sub ON WK_業者企業食材.食材ID = WK_業者企業食材_Sub.食材ID
  INNER JOIN [M_企業食材] WITH(NOLOCK)
@@ -1568,7 +1575,7 @@ SELECT [仕入先CD]
                     WHERE [M_食材登録ﾙｰﾙ].[企業CD]   = [M_企業仕入先].[企業CD]
                       AND [M_食材登録ﾙｰﾙ].[仕入先CD] = [M_企業仕入先].[仕入先CD]
                       AND [M_食材登録ﾙｰﾙ].[新規登録権限区分] = 2
-                    UNION ALL 
+                    UNION ALL
                    SELECT * FROM [M_食材登録ﾙｰﾙ] WITH(NOLOCK)
                     WHERE [M_食材登録ﾙｰﾙ].[企業CD]   = [M_企業仕入先].[企業CD]
                       AND [M_食材登録ﾙｰﾙ].[仕入先CD] = 0
@@ -2473,6 +2480,7 @@ INSERT INTO [M_業者企業食材]
        ,[最終更新日付]
        ,[最終更新利用者区分]
        ,[最終更新ｽﾃｰﾀｽ]
+       ,[JANCD]
 )
 SELECT :gyoshaCode
       ,:gyoshaShokuzaiCode
@@ -2550,6 +2558,7 @@ SELECT :gyoshaCode
       ,:createDateTime_3
       ,:userType
       ,:finalUpdateStatus
+      ,:JANCode
   FROM [M_仕入先] WITH(NOLOCK)
  WHERE [M_仕入先].[仕入先CD] = :shiiresakiCode
 SQL;
@@ -2636,6 +2645,7 @@ SQL;
         $stmt->bindStrValue('createDateTime_3', $updateDateTime);
         $stmt->bindIntValue('userType', $this->getAspitSession()->logonUserType());
         $stmt->bindIntValue('finalUpdateStatus', $finalUpdateStatus);
+        $stmt->bindIntValue('JANCode', $shokuzaiData['業者企業食材']['JANCode']);
 
         $stmt->executeSql();
         $shokuzaiId = $this->conn->lastInsertId();
@@ -3018,7 +3028,7 @@ SELECT  [食材ID]
        ,[M_業者企業食材].[最終更新利用者区分]
        ,[M_業者企業食材].[最終更新ｽﾃｰﾀｽ]
   FROM [M_業者企業食材]
- WHERE [M_業者企業食材].[食材ID] = :shokuzaiId 
+ WHERE [M_業者企業食材].[食材ID] = :shokuzaiId
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
@@ -3151,7 +3161,7 @@ SELECT  [M_業者企業食材].[食材ID]
  INNER JOIN [M_業者企業食材_単価]
     ON [M_業者企業食材_単価].[食材ID] = [M_業者企業食材].[食材ID]
    AND [M_業者企業食材_単価].[食材ID枝番] = :nPriceIndex
- WHERE [M_業者企業食材].[食材ID] = :shokuzaiId 
+ WHERE [M_業者企業食材].[食材ID] = :shokuzaiId
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
@@ -3377,7 +3387,7 @@ VALUES(:shiiresakiCode
       ,:TBLFLG
       ,:userId
       ,:updateDateTime
-) 
+)
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
@@ -3508,7 +3518,7 @@ VALUES (:kigyoCode
        ,:updateDateTime_2
        ,:userType
        ,:finalUpdateStatus
-) 
+)
 SQL;
         //使用しない調理単位はセット不要
         if ($shokuzaiData['企業食材']['cookUnitUseKubun2'] !== '1') {
@@ -3764,7 +3774,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [M_業者企業食材] SET 
+UPDATE [M_業者企業食材] SET
        [業者食材CD] = :gyoshaShokuzaiCode_1
       ,[業者食材名称] = :gyoshaShokuzaiName_1
       ,[業者食材ｶﾅ名称] = :gyoshaShokuzaiKana_1
@@ -3812,6 +3822,7 @@ UPDATE [M_業者企業食材] SET
       ,[最終更新日付] = :updateDateTime_2
       ,[最終更新利用者区分] = :userType
       ,[最終更新ｽﾃｰﾀｽ] = :finalUpdateStatus
+      ,[JANCD] = :JANCode
 SQL;
         if ($requestData['hidShoriMode'] !== ShoriMode::SHONIN) {
             //以下項目は承認以外のときのみ更新対象
@@ -4024,6 +4035,7 @@ PARTS;
                 $stmt->bindStrValue('handlingDateStart_2', $shokuzaiData['業者企業食材']['handlingDateStart_Gyosha']);
                 $stmt->bindStrValue('handlingDateEnd_2', $shokuzaiData['業者企業食材']['handlingDateEnd_Gyosha']);
             }
+            $stmt->bindStrValue('JANCode', $shokuzaiData['業者企業食材']['JANCode']);
         }
         $stmt->bindIntValue('shokuzaiId', $requestData['hidShokuzaiId']);
         if ($requestData['hidShoriMode'] === ShoriMode::SHONIN) {
@@ -4097,7 +4109,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [M_業者企業食材_単価] SET 
+UPDATE [M_業者企業食材_単価] SET
        [規格] = [M_業者企業食材].[規格]
       ,[規格ｶﾅ名称] = [M_業者企業食材].[規格ｶﾅ名称]
       ,[取扱開始日] = [M_業者企業食材].[取扱開始日]
@@ -4200,7 +4212,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [M_企業食材] SET 
+UPDATE [M_企業食材] SET
        [企業食材名称] = :kigyoShokuzaiName
       ,[企業食材ｶﾅ名称] = :kigyoShokuzaiKana
       ,[大分類CD] = :daibunruiCode

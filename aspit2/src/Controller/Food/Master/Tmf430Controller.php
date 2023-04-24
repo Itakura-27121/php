@@ -99,6 +99,7 @@ define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外し
  * @version  Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
  * @version  Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
  * @version  Rev 21.8.19  No.273 【保守対応】,が入っている食材がエラーにならない（help-6575） by 松尾
+ * @version  Rev 23.4.24  No.98  食の安心情報サービス　リニューアル by 村山
  */
 class Tmf430Controller extends BaseAspitMasterController
 {
@@ -418,7 +419,7 @@ class Tmf430Controller extends BaseAspitMasterController
             'transitionPhaseKubun'            => '',
             'shiiresakiKigyoShokuzaiFlag'     => '0',
         ];
-        //fmf020からの遷移に対応
+        //fmf020からの遷移に対応 TODO:fmf020改修後に値の引継ぎの作業を行う
         if (key_exists('shoriMode', $requestData)) {
             $requestData['hidShoriMode'] = $requestData['shoriMode'];
         }
@@ -1896,6 +1897,8 @@ class Tmf430Controller extends BaseAspitMasterController
             'prevNewHonbuTanka_Gyosha3'    => '0',
             'prevNewTenpoTanka_Gyosha3'    => '0',
             'addNewPriceFlag'              => '0',
+            'JANCode'                      => '',
+            'shiiresakiJANCode'            => '',
         ];
         $shokuzaiData['FDB関連'] += [
             'makerCode'               => '',
