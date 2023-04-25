@@ -24,6 +24,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.8.6   No.18_015 軽減税率対応(s-57) メソッド追加 by 松尾
  * @version  Rev 19.8.23  No.18_015 軽減税率対応(s-57) 企業ユーザ対応 by 吉村
  * @version  Rev 19.9.6   No.18_015 軽減税率対応(s-57) メソッド追加 by 松尾
+ * @version  Rev 23.4.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class JuchuDao extends BaseAspitFoodDao
 {
@@ -189,13 +190,13 @@ SQL;
         switch ($this->userType) {
             case UserType::SHIIRE:
                 $sql = <<<SQL
-SELECT TOP 1 * 
+SELECT TOP 1 *
 FROM [M_取引設定] WITH(NOLOCK)
 INNER JOIN [M_配送基本2014_追加] WITH(NOLOCK)
-  ON [M_取引設定].[企業CD] = [M_配送基本2014_追加].[企業CD] 
-  AND [M_取引設定].[仕入先CD] = [M_配送基本2014_追加].[仕入先CD]  
-WHERE [M_取引設定].[仕入先CD] = :shiiresakiCode 
-  AND [M_取引設定].[追加配送区分] = 1 
+  ON [M_取引設定].[企業CD] = [M_配送基本2014_追加].[企業CD]
+  AND [M_取引設定].[仕入先CD] = [M_配送基本2014_追加].[仕入先CD]
+WHERE [M_取引設定].[仕入先CD] = :shiiresakiCode
+  AND [M_取引設定].[追加配送区分] = 1
 SQL;
 
                 //プリペアドステートメント
@@ -204,13 +205,13 @@ SQL;
                 break;
             case UserType::HONBU:
                 $sql = <<<SQL
-SELECT TOP 1 * 
+SELECT TOP 1 *
 FROM [M_取引設定] WITH(NOLOCK)
 INNER JOIN [M_配送基本2014_追加] WITH(NOLOCK)
-  ON [M_取引設定].[企業CD] = [M_配送基本2014_追加].[企業CD] 
-  AND [M_取引設定].[仕入先CD] = [M_配送基本2014_追加].[仕入先CD]  
-WHERE [M_取引設定].[企業CD] = :kigyoCode 
-  AND [M_取引設定].[追加配送区分] = 1 
+  ON [M_取引設定].[企業CD] = [M_配送基本2014_追加].[企業CD]
+  AND [M_取引設定].[仕入先CD] = [M_配送基本2014_追加].[仕入先CD]
+WHERE [M_取引設定].[企業CD] = :kigyoCode
+  AND [M_取引設定].[追加配送区分] = 1
 SQL;
 
                 //プリペアドステートメント
@@ -236,7 +237,7 @@ SQL;
             case UserType::SHIIRE:
                 //SQL構築
                 $sql = <<<SQL
-SELECT 
+SELECT
   [元ﾗﾍﾞﾙ]
  ,[置換ﾗﾍﾞﾙ]
 FROM [MNT_特別ﾗﾍﾞﾙ置換] WITH(NOLOCK)
@@ -252,7 +253,7 @@ SQL;
             case UserType::HONBU:
                 //SQL構築
                 $sql = <<<SQL
-SELECT 
+SELECT
   [元ﾗﾍﾞﾙ]
  ,[置換ﾗﾍﾞﾙ]
 FROM [MNT_特別ﾗﾍﾞﾙ置換] WITH(NOLOCK)
@@ -283,18 +284,18 @@ SQL;
         switch ($this->userType) {
             case UserType::SHIIRE:
                 $sql = <<<SQL
-SELECT TOP 1 * 
+SELECT TOP 1 *
   FROM [M_配送基本2014] WITH(NOLOCK)
  WHERE [仕入先CD] = :shiiresakiCode
    AND (
-        [ﾋﾟｯｷﾝｸﾞ日1] <> -1 
-     OR [ﾋﾟｯｷﾝｸﾞ日2] <> -1 
-     OR [ﾋﾟｯｷﾝｸﾞ日3] <> -1 
+        [ﾋﾟｯｷﾝｸﾞ日1] <> -1
+     OR [ﾋﾟｯｷﾝｸﾞ日2] <> -1
+     OR [ﾋﾟｯｷﾝｸﾞ日3] <> -1
      OR [ﾋﾟｯｷﾝｸﾞ日4] <> -1
-     OR [ﾋﾟｯｷﾝｸﾞ日5] <> -1 
+     OR [ﾋﾟｯｷﾝｸﾞ日5] <> -1
      OR [ﾋﾟｯｷﾝｸﾞ日6] <> -1
-     OR [ﾋﾟｯｷﾝｸﾞ日7] <> -1 
-   ) 
+     OR [ﾋﾟｯｷﾝｸﾞ日7] <> -1
+   )
 SQL;
 
                 //プリペアドステートメント
@@ -303,18 +304,18 @@ SQL;
                 break;
             case UserType::HONBU:
                 $sql = <<<SQL
-SELECT TOP 1 * 
+SELECT TOP 1 *
   FROM [M_配送基本2014] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
    AND (
-        [ﾋﾟｯｷﾝｸﾞ日1] <> -1 
-     OR [ﾋﾟｯｷﾝｸﾞ日2] <> -1 
-     OR [ﾋﾟｯｷﾝｸﾞ日3] <> -1 
+        [ﾋﾟｯｷﾝｸﾞ日1] <> -1
+     OR [ﾋﾟｯｷﾝｸﾞ日2] <> -1
+     OR [ﾋﾟｯｷﾝｸﾞ日3] <> -1
      OR [ﾋﾟｯｷﾝｸﾞ日4] <> -1
-     OR [ﾋﾟｯｷﾝｸﾞ日5] <> -1 
+     OR [ﾋﾟｯｷﾝｸﾞ日5] <> -1
      OR [ﾋﾟｯｷﾝｸﾞ日6] <> -1
-     OR [ﾋﾟｯｷﾝｸﾞ日7] <> -1 
-   ) 
+     OR [ﾋﾟｯｷﾝｸﾞ日7] <> -1
+   )
 SQL;
 
                 //プリペアドステートメント
@@ -384,20 +385,20 @@ SQL;
             case UserType::SHIIRE:
                 //SQL構築
                 $sql = <<<SQL
-SELECT TOP 1 * 
+SELECT TOP 1 *
 FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
-WHERE EXISTS ( 
-  SELECT * 
+WHERE EXISTS (
+  SELECT *
   FROM [M_店舗仕入先選択] WITH(NOLOCK)
   LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
-    ON [M_仕入先営業所設定].[企業CD] = [M_店舗仕入先選択].[企業CD] 
-    AND [M_仕入先営業所設定].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD] 
-    AND [M_仕入先営業所設定].[店舗CD] = [M_店舗仕入先選択].[店舗CD] 
-  WHERE [M_店舗仕入先選択].[企業CD] = [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] 
+    ON [M_仕入先営業所設定].[企業CD] = [M_店舗仕入先選択].[企業CD]
+    AND [M_仕入先営業所設定].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]
+    AND [M_仕入先営業所設定].[店舗CD] = [M_店舗仕入先選択].[店舗CD]
+  WHERE [M_店舗仕入先選択].[企業CD] = [M_発注ｺﾝﾄﾛｰﾙ].[企業CD]
     AND [M_店舗仕入先選択].[仕入先CD] = :shiiresakiCode
     AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode
-) 
-AND ｿﾌﾒﾘ使用ﾌﾗｸﾞ = 1 
+)
+AND ｿﾌﾒﾘ使用ﾌﾗｸﾞ = 1
 SQL;
                 if ($this->eigyoshoCode === '0') {
                     // 作業ユーザが営業所なしの場合
@@ -417,7 +418,7 @@ SQL;
                 $sql = <<<SQL
 SELECT TOP 1 * FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
 WHERE [企業CD] = :kigyoCode
-AND ｿﾌﾒﾘ使用ﾌﾗｸﾞ = 1 
+AND ｿﾌﾒﾘ使用ﾌﾗｸﾞ = 1
 SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
@@ -429,6 +430,35 @@ SQL;
         //存在チェック
         return $stmt->selectExistData();
     }
+
+    /**
+     * 営業所無しユーザ全営業所操作フラグチェック処理。
+     *
+     * @return bool ログイン営業所CD = 0 かつ M_仕入先.営業所無しユーザ全営業所操作フラグ = 1 であるかどうか
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    protected function selectExistAllEigyoshoControlFlg(): bool
+    {
+        if ($this->eigyoshoCode == 0) {
+            // SQL構築
+            $sql = <<<SQL
+SELECT TOP 1 *
+FROM [M_仕入先] WITH(NOLOCK)
+WHERE [M_仕入先].[仕入先CD] = :shiiresakiCode
+  AND [M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1
+SQL;
+
+            // プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shiiresakiCode', $this->shiiresakiCode);
+
+            // 存在チェック
+            return $stmt->selectExistData();
+        } else {
+            return false;
+        }
+    }
+
     //endregion
 
     //region 売上伝票入力系画面用
@@ -442,9 +472,9 @@ SQL;
     public function selectExistsIsNullOutTenpoDenpyoSummaryKingaku($createDateTime): bool
     {
         $sql = <<<SQL
-SELECT * 
-FROM [W_消費税計算_伝票単位HF] WITH(NOLOCK) 
-WHERE [作成日時] = :createDateTime 
+SELECT *
+FROM [W_消費税計算_伝票単位HF] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
   AND [OUT_店舗伝票合計金額] IS NULL
 SQL;
