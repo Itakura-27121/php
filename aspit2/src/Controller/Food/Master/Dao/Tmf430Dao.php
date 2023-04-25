@@ -2481,6 +2481,7 @@ INSERT INTO [M_業者企業食材]
        ,[最終更新利用者区分]
        ,[最終更新ｽﾃｰﾀｽ]
        ,[JANCD]
+       ,[業者JANCD]
 )
 SELECT :gyoshaCode
       ,:gyoshaShokuzaiCode
@@ -2559,6 +2560,7 @@ SELECT :gyoshaCode
       ,:userType
       ,:finalUpdateStatus
       ,:JANCode
+      ,:JANCode_Gyosha
   FROM [M_仕入先] WITH(NOLOCK)
  WHERE [M_仕入先].[仕入先CD] = :shiiresakiCode
 SQL;
@@ -2645,7 +2647,8 @@ SQL;
         $stmt->bindStrValue('createDateTime_3', $updateDateTime);
         $stmt->bindIntValue('userType', $this->getAspitSession()->logonUserType());
         $stmt->bindIntValue('finalUpdateStatus', $finalUpdateStatus);
-        $stmt->bindIntValue('JANCode', $shokuzaiData['業者企業食材']['JANCode']);
+        $stmt->bindStrValue('JANCode', $shokuzaiData['業者企業食材']['JANCode']);
+        $stmt->bindStrValue('JANCode_Gyosha', $shokuzaiData['業者企業食材']['JANCode']);
 
         $stmt->executeSql();
         $shokuzaiId = $this->conn->lastInsertId();
