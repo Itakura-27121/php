@@ -19,9 +19,9 @@
  */
 
 use Cake\Core\Plugin;
+use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
 use Cake\Routing\Router;
-use Cake\Routing\Route\DashedRoute;
 
 /**
  * The default class to use for all routes
@@ -54,7 +54,16 @@ Router::prefix('api', function (RouteBuilder $routes) {
  * ポータル用のルーティング
  */
 Router::prefix('portal', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
+});
+
+/**
+ * 請求機能の画面用のルーティング
+ *
+ * food/seikyu
+ */
+Router::prefix('food/seikyu', function (RouteBuilder $routes) {
+    $routes->fallbacks('DashedRoute');
 });
 
 /**
@@ -66,7 +75,7 @@ Router::prefix('portal', function (RouteBuilder $routes) {
  * food/kintai          : 勤怠機能用（旧：tb）
  * food/chourikoutei    : 調理工程（旧：tc）
  * food/seisankanri     : 生産管理用（旧：tc）
- * food/seikyu          : 請求（旧：gd）
+ * food/fcseikyu        : FC請求（旧：go）
  * food/shift           : シフト機能用（旧：te）
  * food/koguchi         : 損益・小口現金機能用（旧：tf）
  * food/zaiko           : 在庫・棚卸用（旧：tg）
@@ -81,61 +90,61 @@ Router::prefix('portal', function (RouteBuilder $routes) {
  * food/safety          : 食の安心用（旧：sf）
  */
 Router::prefix('food/api', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/app_api', function (RouteBuilder $routes) {
     $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/uriage', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/kintai', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/chourikoutei', function (RouteBuilder $routes) {
     $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/seisankanri', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
-Router::prefix('food/seikyu', function (RouteBuilder $routes) {
+Router::prefix('food/fcseikyu', function (RouteBuilder $routes) {
     $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/shift', function (RouteBuilder $routes) {
     $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/koguchi', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/zaiko', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/hacchu', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/juchu', function (RouteBuilder $routes) {
     $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/kaikake', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/master', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/transfer', function (RouteBuilder $routes) {
     $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/hacchu4s', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/shiire', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/urikake', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/safety', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 
 /**
@@ -146,13 +155,13 @@ Router::prefix('food/safety', function (RouteBuilder $routes) {
  * food/xxx03test   : 実験用
  */
 Router::prefix('food/xxx01sample', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/xxx02mock', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/xxx03test', function (RouteBuilder $routes) {
-  $routes->fallbacks('DashedRoute');
+    $routes->fallbacks('DashedRoute');
 });
 
 Router::scope('/', function (RouteBuilder $routes) {
