@@ -2771,6 +2771,8 @@ INSERT INTO [TMP_M_業者企業食材_1次承認] (
        ,[最終更新ｽﾃｰﾀｽ]
        ,[削除予定日付]
        ,[新単価作成フラグ]
+       ,[JANCD]
+       ,[業者JANCD]
 )
 SELECT [食材ID]
       ,[業者CD]
@@ -2870,6 +2872,8 @@ SELECT [食材ID]
       ,:finalUpdateStatus AS [最終更新ｽﾃｰﾀｽ]
       ,[削除予定日付]
       ,:addNewPriceFlag AS [新単価作成フラグ]
+      ,:JANCode AS [JANCD]
+      ,[業者JANCD]
   FROM [M_業者企業食材]
  WHERE [M_業者企業食材].[食材ID] = :shokuzaiId
 SQL;
@@ -2926,6 +2930,7 @@ SQL;
         $stmt->bindIntValue('userType', $this->getAspitSession()->logonUserType());
         $stmt->bindIntValue('finalUpdateStatus', $finalUpdateStatus);
         $stmt->bindIntValue('addNewPriceFlag', $shokuzaiData['業者企業食材']['addNewPriceFlag']);
+        $stmt->bindStrValue('JANCode', $shokuzaiData['業者企業食材']['JANCode']);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
 
         return $stmt->executeSql();
@@ -3878,6 +3883,8 @@ PARTS;
             //食の安心情報サービスを使用しない場合は更新対象から除外
             $search = ',[商品情報管理区分] = :infoKanriKubun_1';
             $sql = str_replace($search, '', $sql);
+            $search = ',[JANCD] = :JANCode';
+            $sql = str_replace($search, '', $sql);
         }
         if ($requestData['originalDataMode'] !== DataMode::INSERT_NOT_EXISTS) {
             //仕入先からの申請時点で企業食材が存在していた場合は更新対象から除外
@@ -3960,6 +3967,7 @@ PARTS;
         if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1') {
             //食の安心情報サービスを使用する場合
             $stmt->bindIntValue('infoKanriKubun_1', $shokuzaiData['企業食材']['infoKanriKubun']);
+            $stmt->bindStrValue('JANCode', $shokuzaiData['業者企業食材']['JANCode']);
         }
         $stmt->bindDecValue('honbuTanka_1', $shokuzaiData['業者企業食材']['honbuTanka']);
         $stmt->bindDecValue('tenpoTanka_1', $shokuzaiData['業者企業食材']['tenpoTanka']);
@@ -4038,7 +4046,6 @@ PARTS;
                 $stmt->bindStrValue('handlingDateStart_2', $shokuzaiData['業者企業食材']['handlingDateStart_Gyosha']);
                 $stmt->bindStrValue('handlingDateEnd_2', $shokuzaiData['業者企業食材']['handlingDateEnd_Gyosha']);
             }
-            $stmt->bindStrValue('JANCode', $shokuzaiData['業者企業食材']['JANCode']);
         }
         $stmt->bindIntValue('shokuzaiId', $requestData['hidShokuzaiId']);
         if ($requestData['hidShoriMode'] === ShoriMode::SHONIN) {
