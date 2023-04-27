@@ -2872,6 +2872,11 @@ function asValidateInput(vObj, vEventType) {
                 if (!(xThisYear >= 1900 && xThisYear <= 2999) && xThisYear !== "") {
                     addMessage("1900～2999を入力してください。");
                 }
+                break;
+            case "JANCode":
+                if (!aspit.isValidNumericCode(xValue)) {
+                    addMessage("不正な文字が使用されています。");
+                }
         }
     }
 
