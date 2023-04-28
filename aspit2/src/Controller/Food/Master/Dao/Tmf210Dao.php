@@ -216,9 +216,9 @@ PARTS;
             $sql = str_replace($search, '', $sql);
             $search = 'LEFT JOIN M_FDB商品関連 AS 食材企業FDB商品関連 ON M_業者企業食材.業者食材CD=食材企業FDB商品関連.業者食材CD';
             $sql = str_replace($search, '', $sql);
-            $search = ",ISNULL(M_業者企業食材.JANCD, '') AS JANCD";
+            $search = ",M_業者企業食材.JANCD AS JANCD";
             $sql = str_replace($search, '', $sql);
-            $search = ",ISNULL(M_業者企業食材.業者JANCD, '') AS 業者JANCD";
+            $search = ",M_業者企業食材.業者JANCD AS 業者JANCD";
             $sql = str_replace($search, '', $sql);
         }
 
