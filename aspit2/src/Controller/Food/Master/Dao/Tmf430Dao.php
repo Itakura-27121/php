@@ -855,8 +855,8 @@ SELECT WK_業者企業食材.[企業食材名称] AS kigyoShokuzaiName_Gyosha
       ,WK_業者企業食材.[業者前回本部新売価] AS prevNewHonbuTanka_Gyosha
       ,WK_業者企業食材.[業者前回店舗新売価] AS prevNewTenpoTanka_Gyosha
       ,0 AS addNewPriceFlag
-      ,ISNULL([WK_業者企業食材].[JANCD], '') AS JANCode
-      ,ISNULL([WK_業者企業食材].[業者JANCD], '') AS shiiresakiJANCode
+      ,[WK_業者企業食材].[JANCD] AS JANCode
+      ,[WK_業者企業食材].[業者JANCD] AS shiiresakiJANCode
   FROM (SELECT * FROM [M_業者企業食材]) AS WK_業者企業食材
  INNER JOIN (SELECT 0 AS SUB, * FROM [M_業者企業食材]) AS WK_業者企業食材_Sub ON WK_業者企業食材.食材ID = WK_業者企業食材_Sub.食材ID
  INNER JOIN VM_企業仕入先
