@@ -20,6 +20,7 @@ use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
 
 /**
  * Aspit業務用DAOの基底クラス。
@@ -38,6 +39,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 19.12.10 保守対応・No56 PM_食材中間データ作成エラー時自動再作成・「executeReCreateProcedure()」を追加 by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 真FC区分を絞り込み条件に含めるかオプションで指定できるように変更 by 松尾
  * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 企業項目に削除予定日付を追加・仕入先項目に業者削除予定日付を追加 by 吉村
+ * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
  */
 abstract class BaseAspitFoodDao extends BaseAspitDao
 {
@@ -70,7 +72,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      *                           仕入先ログオン時：
      *                           [
      *                           'maintenanceOnly'  => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                           ’eigyoshoCode’     => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）
+     *                           ’eigyoshoCode’     => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）
      *                           ]
      * @return string 表示対象企業セレクトのサブクエリ
      * @noinspection PhpMissingParamTypeInspection
@@ -257,7 +259,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param array  $option     追加オプション。現在有効なのは、以下の通り。
      *                           [
      *                           'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                           ’eigyoshoCode’    => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）
+     *                           ’eigyoshoCode’    => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）
      *                           ]
      * @return string 表示対象企業セレクトのサブクエリ
      */
@@ -334,10 +336,12 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_企業].[企業CD]";
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
-                if ($option['eigyoshoCode'] > 0) {
-                    $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
-                } else {
-                    $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
+                    if ($option['eigyoshoCode'] > 0) {
+                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
+                    } else {
+                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                    }
                 }
                 break;
             case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI:
@@ -356,10 +360,12 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " WHERE [M_店舗仕入先選択].[企業CD] = [M_企業].[企業CD]";
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
-                if ($option['eigyoshoCode'] > 0) {
-                    $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
-                } else {
-                    $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
+                    if ($option['eigyoshoCode'] > 0) {
+                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
+                    } else {
+                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                    }
                 }
                 break;
         }
@@ -477,7 +483,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $baseDate    閉店基点日(yyyy/MM/dd)。
      * @param string         $prefix      パラメータプレフィックス。getSelectedKigyoSubQuery_shiiresaki()と同じ値を設定する事。
      * @param string         $workComCode 仕入先CD
-     * @param string         $workBrcCode 営業所CD（0:営業所未設定。※「全ての営業所」という指定はない）
+     * @param string         $workBrcCode 営業所CD（0:営業所未設定、9999:全ての営業所）
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */
     protected function bindSelectedKigyoValue_shiiresaki(AspitStatement $stmt, string $kigyoTenpo, string $baseDate, string $prefix, string $workComCode, string $workBrcCode): void
@@ -493,7 +499,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO:
                 case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI:
                     $stmt->bindIntValue("${prefix}workComCode_1", $workComCode);
-                    if ($workBrcCode > 0) {
+                    if ($workBrcCode > 0 && $workBrcCode <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
                         $stmt->bindIntValue("${prefix}workBrcCode_1", $workBrcCode);
                     }
                     break;
@@ -809,10 +815,12 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]";
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
-                if ($option['eigyoshoCode'] > 0) {
-                    $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
-                } else {
-                    $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
+                    if ($option['eigyoshoCode'] > 0) {
+                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
+                    } else {
+                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                    }
                 }
                 break;
             case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI:
@@ -829,10 +837,12 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]";
                 $sql .= " AND [M_店舗仕入先選択].[仕入先CD] = :${prefix}workComCode_1";
                 $sql .= " AND [M_店舗仕入先選択].[店舗CD] > 0";
-                if ($option['eigyoshoCode'] > 0) {
-                    $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
-                } else {
-                    $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                if ($option['eigyoshoCode'] <> SelectboxEigyoshoDao::ALL_EIGYOSHO) {
+                    if ($option['eigyoshoCode'] > 0) {
+                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] = :${prefix}workBrcCode_1";
+                    } else {
+                        $sql .= " AND [M_仕入先営業所設定].[営業所CD] IS NULL";
+                    }
                 }
                 break;
         }
@@ -2180,16 +2190,16 @@ PARTS;
     {
         //デフォルト（参照不要とみなされない限りはFalseにしない）
         $defaultExistsList = [
-            '食材中間テーブル使用'        => true,
-            '食材中間テーブル生成'        => true,
+            '食材中間テーブル使用'          => true,
+            '食材中間テーブル生成'          => true,
             'TMP_食材_配送部門配送パターン' => true,
-            'M_店舗別食材終了日設定'      => true,
-            'M_業態別食材終了日設定'      => true,
-            'M_店舗仕入単価設定'        => true,
-            'M_店舗仕入単価端数設定'      => true,
-            'M_業者企業食材_単価'       => true,
-            'M_店舗_配送店舗'         => true,
-            'M_食材別発注制限設定'       => true,
+            'M_店舗別食材終了日設定'        => true,
+            'M_業態別食材終了日設定'        => true,
+            'M_店舗仕入単価設定'            => true,
+            'M_店舗仕入単価端数設定'        => true,
+            'M_業者企業食材_単価'           => true,
+            'M_店舗_配送店舗'               => true,
+            'M_食材別発注制限設定'          => true,
         ];
         try {
             //業態CD、地区CDを取得
@@ -2310,23 +2320,23 @@ PARTS;
     {
         //デフォルト（参照不要とみなされない限りはFalseにしない）
         $defaultExistsList = [
-            '食材中間テーブル使用'      => false,
-            '新食材'             => true,
-            'M_食材地区単価'        => true,
-            'M_食材店舗単価'        => true,
-            'M_配送店舗設定'        => true,
-            'M_店舗別食材終了日設定'    => true,
-            'M_業態別食材終了日設定'    => true,
+            '食材中間テーブル使用'    => false,
+            '新食材'                  => true,
+            'M_食材地区単価'          => true,
+            'M_食材店舗単価'          => true,
+            'M_配送店舗設定'          => true,
+            'M_店舗別食材終了日設定'  => true,
+            'M_業態別食材終了日設定'  => true,
             'M_使用食材選択_業態'     => true,
             'M_使用食材選択_店舗'     => true,
             'M_店舗仕入単価設定'      => true,
-            'M_店舗仕入単価端数設定'    => true,
+            'M_店舗仕入単価端数設定'  => true,
             'M_業者企業食材_単価'     => true,
-            'M_食材別発注制限設定'     => true,
-            'M_店舗_配送店舗'       => true,
+            'M_食材別発注制限設定'    => true,
+            'M_店舗_配送店舗'         => true,
             'M_企業食材_配送設定'     => true,
             'M_配送部門追加配送ﾊﾟﾀｰﾝ' => true,
-            'M_仕入先追加配送ﾊﾟﾀｰﾝ'  => true,
+            'M_仕入先追加配送ﾊﾟﾀｰﾝ'   => true,
         ];
         //指定企業数
         $kigyoCount = count(explode(',', $kigyoCode));

@@ -32,6 +32,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.6.18  No.18_015 軽減税率対応(s-57) 店舗ユーザの場合、店舗CD＝0または未指定時はセッションの作業ユーザ店舗CDを使用するように修正 by 吉村
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
+ * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
  */
 class SelectboxBumonDao extends BaseSelectboxDao
 {
@@ -62,7 +63,7 @@ class SelectboxBumonDao extends BaseSelectboxDao
      *                        'tenpoKubun'      => '抽出店舗区分',
      *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly' =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        （※共通項目）
      *                        ]
      *                        共通項目：
@@ -98,7 +99,7 @@ class SelectboxBumonDao extends BaseSelectboxDao
      *                        'tenpoKubun'      => '抽出店舗区分',
      *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly' =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        （※共通項目）
      *                        ]
      *                        共通項目：
@@ -171,7 +172,7 @@ class SelectboxBumonDao extends BaseSelectboxDao
      *                               'tenpoKubun'      => '抽出店舗区分',
      *                               'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                               'maintenanceOnly' =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                               'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                               'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                               （※共通項目）
      *                               ]
      *                               共通項目：
@@ -250,7 +251,7 @@ class SelectboxBumonDao extends BaseSelectboxDao
      *                        'tenpoKubun'      => '抽出店舗区分',
      *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly' =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        （※共通項目）
      *                        ]
      *                        共通項目：
@@ -300,6 +301,7 @@ class SelectboxBumonDao extends BaseSelectboxDao
         $aspitSession = $this->getAspitSession();
         switch ($aspitSession->workUserType()) {
             case UserType::HONBU:
+            case UserType::SVR:
                 //OK（Rev 18.2.6に実装）
                 break;
             case UserType::TENPO:
@@ -307,9 +309,6 @@ class SelectboxBumonDao extends BaseSelectboxDao
                 if (!($criteria['tenpoCode'])) {
                     $criteria['tenpoCode'] = $aspitSession->workBrcCode();
                 }
-                break;
-            case UserType::SVR:
-                //OK（Rev 18.2.6に実装）
                 break;
             case UserType::SHIIRE:
                 //OK（Rev 18.7.10に実装）
@@ -382,7 +381,7 @@ SQL;
         }
 
         $sql .= " AND EXISTS "
-            . "   (SELECT * FROM ({$subQuery}) AS 抽出店舗"
+            . "   (SELECT * FROM ($subQuery) AS 抽出店舗"
             . "    WHERE 抽出店舗.企業CD = [M_部門].[企業CD] "
             . "      AND 抽出店舗.店舗CD = [M_部門].[店舗CD] "
             . "   ) ";
@@ -396,7 +395,7 @@ SQL;
             foreach ($tenpoPKeyList as $idx => $tenpoPKey) {
                 $kigyoCodeKey = 'kigyoPCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
                 $tenpoCodeKey = 'tenpoPCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                $partsList[] = "([M_部門].[企業CD] = :{$kigyoCodeKey} AND [M_部門].[店舗CD] = :{$tenpoCodeKey})";
+                $partsList[] = "([M_部門].[企業CD] = :$kigyoCodeKey AND [M_部門].[店舗CD] = :$tenpoCodeKey)";
             }
             $sql .= ' AND (' . implode(' OR ', $partsList) . ')';
         }
@@ -453,7 +452,7 @@ SQL;
             $stmt->bindStrValue('nameLike', $nameLike);
         }
         if ($criteria['bumonBaseDate'] || $criteria['baseDate']) {
-            $stmt->bindStrValue('bumonBaseDate', ($criteria['bumonBaseDate'] ? $criteria['bumonBaseDate'] : $criteria['baseDate']));
+            $stmt->bindStrValue('bumonBaseDate', ($criteria['bumonBaseDate'] ?: $criteria['baseDate']));
         }
         return $stmt;
     }

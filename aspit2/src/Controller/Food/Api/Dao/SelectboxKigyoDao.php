@@ -31,6 +31,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
  * @version  Rev 19.8.20  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「excludeSoftMerit」を追加 by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
+ * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
  */
 class SelectboxKigyoDao extends BaseSelectboxDao
 {
@@ -61,7 +62,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'baseDate'                   =>'閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly'            => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
-     *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
      *                        ]
      * @return bool
@@ -93,7 +94,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'baseDate'                   =>'閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly'            => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
-     *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
      *                        ]
      * @return array
@@ -110,7 +111,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
 
         //結果データ作成
         $data = [];
-        foreach ($rows as &$row) {
+        foreach ($rows as $row) {
             $item = [
                 'pkey' => $row['企業CD'],
                 'code' => $row['企業CD'],
@@ -149,7 +150,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                               'name'                       =>'企業名称',
      *                               'maintenanceOnly'            => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                               'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
-     *                               'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                               'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                               'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
@@ -211,7 +212,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'name'                       =>'企業名称',
      *                        'maintenanceOnly'            => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
-     *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
@@ -277,7 +278,7 @@ SELECT
 ,[M_企業].[企業略称]
 ,[M_企業].[企業名称]
  FROM [M_企業] WITH(NOLOCK)
- INNER JOIN 
+ INNER JOIN
  (SELECT 0 AS 企業CD, '' AS 企業名称, '' AS 企業略称, 0 AS ソート用企業) AS 抽出企業
  ON 抽出企業.[企業CD] = [M_企業].[企業CD]
  WHERE [M_企業].[企業CD] BETWEEN :codeFrom AND :codeTo
@@ -308,18 +309,18 @@ SQL;
         $search = " AND '__hasAuthorityInsertShokuzai__'";
         if ($criteria['hasAuthorityInsertShokuzai']) {
             $replace = <<<PARTS
- AND NOT EXISTS 
+ AND NOT EXISTS
  (SELECT * FROM [M_食材登録ﾙｰﾙ] WITH(NOLOCK)
   WHERE [M_食材登録ﾙｰﾙ].[企業CD] = [M_企業].[企業CD]
     AND [M_食材登録ﾙｰﾙ].[仕入先CD] = :shiiresakiCode_1
     AND [M_食材登録ﾙｰﾙ].[新規登録権限区分] = 1
  )
- AND NOT EXISTS 
+ AND NOT EXISTS
  (SELECT * FROM [M_食材登録ﾙｰﾙ] WITH(NOLOCK)
   WHERE [M_食材登録ﾙｰﾙ].[企業CD] = [M_企業].[企業CD]
     AND [M_食材登録ﾙｰﾙ].[仕入先CD] = 0
     AND [M_食材登録ﾙｰﾙ].[新規登録権限区分] = 1
-    AND NOT EXISTS 
+    AND NOT EXISTS
         (SELECT * FROM [M_食材登録ﾙｰﾙ] WITH(NOLOCK)
          WHERE [M_食材登録ﾙｰﾙ].[企業CD] = [M_企業].[企業CD]
            AND [M_食材登録ﾙｰﾙ].[仕入先CD] = :shiiresakiCode_2
@@ -334,7 +335,7 @@ PARTS;
         $search = " AND '__excludeSoftMerit__'";
         if ($criteria['excludeSoftMerit']) {
             $replace = <<<PARTS
- AND EXISTS 
+ AND EXISTS
  (SELECT * FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
   WHERE [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = [M_企業].[企業CD]
     AND [M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0

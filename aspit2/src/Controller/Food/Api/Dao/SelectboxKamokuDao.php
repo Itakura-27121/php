@@ -31,34 +31,35 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
  * @version  Rev 19.7.3   No.18_015 軽減税率対応(s-57) 企業ユーザをサポート by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
+ * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
  */
 class SelectboxKamokuDao extends BaseSelectboxDao
 {
     // 集計区分
     /** @var int 集計区分：集計科目以外 */
-    Const SUMMARY_KUBUN_NOT_SUM = 0;
+    const SUMMARY_KUBUN_NOT_SUM = 0;
     /** @var int 集計区分：集計科目 */
-    Const SUMMARY_KUBUN_SUMMARY = 1;
+    const SUMMARY_KUBUN_SUMMARY = 1;
     /** @var int 集計区分：全て */
-    Const SUMMARY_KUBUN_ALL = 9;
+    const SUMMARY_KUBUN_ALL = 9;
 
     // 経費区分
     /** @var int 経費区分：仕入 */
-    Const COST_KUBUN_SHIIRE = 0;
+    const COST_KUBUN_SHIIRE = 0;
     /** @var int 経費区分：経費科目 */
-    Const COST_KUBUN_KEIHI = 1;
+    const COST_KUBUN_KEIHI = 1;
     /** @var int 経費区分：原価科目 */
-    Const COST_KUBUN_GENKA = 2;
+    const COST_KUBUN_GENKA = 2;
     /** @var int 経費区分：全て */
-    Const COST_KUBUN_ALL = 9;
+    const COST_KUBUN_ALL = 9;
 
     // 表示業務区分
     /** @var int 表示業務区分：全てで使用 */
-    Const DISPLAY_GYOMU_KUBUN_ALL_GYOMU = 0;
+    const DISPLAY_GYOMU_KUBUN_ALL_GYOMU = 0;
     /** @var int 表示業務区分：発注・仕入・在庫管理のみで使用 */
-    Const DISPLAY_GYOMU_KUBUN_HACCHU_SHIIRE_ZAIKO = 1;
+    const DISPLAY_GYOMU_KUBUN_HACCHU_SHIIRE_ZAIKO = 1;
     /** @var int 表示業務区分：全て(絞り込みなし) */
-    Const DISPLAY_GYOMU_KUBUN_ALL = 9;
+    const DISPLAY_GYOMU_KUBUN_ALL = 9;
 
     /**
      * コンストラクタ。
@@ -86,7 +87,7 @@ class SelectboxKamokuDao extends BaseSelectboxDao
      *                        'tenpoKubun'        => '抽出店舗区分',
      *                        'baseDate'          => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly'   => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'      => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'      => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        ]
      *                        共通項目：
      *                        [
@@ -122,7 +123,7 @@ class SelectboxKamokuDao extends BaseSelectboxDao
      *                        'tenpoKubun'        => '抽出店舗区分',
      *                        'baseDate'          => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly'   => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'      => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'      => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        ]
      *                        共通項目：
      *                        [
@@ -167,7 +168,7 @@ class SelectboxKamokuDao extends BaseSelectboxDao
      *                               'tenpoKubun'        => '抽出店舗区分',
      *                               'baseDate'          => '閉店基点日(yyyy/MM/dd)',
      *                               'maintenanceOnly'   => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                               'eigyoshoCode'      => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                               'eigyoshoCode'      => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                               'kigyoCode'         => '企業CD',
      *                               'summaryKubun'      => '集計区分'　    0:集計科目以外、1:集計科目、9:全て
      *                               'costKubun'         => '経費区分'      0:仕入、1:経費科目、2:原価科目、9:全て （※カンマ区切りで複数指定可）
@@ -223,7 +224,7 @@ class SelectboxKamokuDao extends BaseSelectboxDao
      *                        'tenpoKubun'        => '抽出店舗区分',
      *                        'baseDate'          => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly'   => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'      => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'      => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        ]
      *                        共通項目：
      *                        [
@@ -309,13 +310,13 @@ class SelectboxKamokuDao extends BaseSelectboxDao
 
         //SQL構築
         $sql = <<<SQL
-SELECT 
+SELECT
  [M_科目].[企業CD]
 ,[M_科目].[科目CD]
 ,[M_科目].[科目名称]
 ,抽出企業.ソート用企業
  FROM [M_科目] WITH(NOLOCK)
- INNER JOIN 
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS ソート用企業) AS 抽出企業
  ON 抽出企業.[企業CD] = [M_科目].[企業CD]
  WHERE [M_科目].[科目CD] BETWEEN :codeFrom AND :codeTo

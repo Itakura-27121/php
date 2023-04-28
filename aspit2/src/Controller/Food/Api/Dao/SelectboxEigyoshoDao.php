@@ -28,9 +28,15 @@ use App\Common\Item\PagingItem;
  * @version  Rev 18.11.13 No.18_044 食材別出荷入力の機能追加(s-858) 新規作成 by 川村
  * @version  Rev 19.6.3   No.18_044 食材別出荷入力の機能追加(s-858) オプション「kigyoTenpoMode」を追加 by 吉村
  * @version  Rev 19.6.26  No.18_044 食材別出荷入力の機能追加(s-858) オプション「appendZeroValue」、「zeroValueText」を追加 by 吉村
+ * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「append9999All」を追加 by 吉村
  */
 class SelectboxEigyoshoDao extends BaseSelectboxDao
 {
+    /**
+     * 「全ての営業所」用の値
+     */
+    public const ALL_EIGYOSHO = "9999";
+
     /**
      * コンストラクタ。
      *
@@ -56,6 +62,7 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
      *                        'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'appendZeroValue' => 0 or 1（値「0」の追加可否）
      *                        'zeroValueText'   => '値「0」の指定テキスト。既定値は「営業所未設定」。appendZeroValue＝1の場合のみ有効'
+     *                        'append9999All'   => '0 or 1（:条件を満たすユーザの場合、「9999:全ての営業所」を追加する。条件を満たさないユーザならば無効）'
      *                        'kigyoTenpoMode'  => 0 or 1 or 2 （企業店舗選択モード・1:企業店舗選択で指定のマスタで企業が必須、2:企業店舗選択で指定のマスタで企業店舗が必須）
      *                        ]
      * @return bool
@@ -83,6 +90,7 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
      *                        'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'appendZeroValue' => 0 or 1（値「0」の追加可否）
      *                        'zeroValueText'   => '値「0」の指定テキスト。既定値は「営業所未設定」。appendZeroValue＝1の場合のみ有効'
+     *                        'append9999All'   => '0 or 1（:条件を満たすユーザの場合、「9999:全ての営業所」を追加する。条件を満たさないユーザならば無効）'
      *                        'kigyoTenpoMode'  => 0 or 1 or 2 （企業店舗選択モード・1:企業店舗選択で指定のマスタで企業が必須、2:企業店舗選択で指定のマスタで企業店舗が必須）
      *                        ]
      * @return array
@@ -123,6 +131,7 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
      *                               'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                               'appendZeroValue' => 0 or 1（値「0」の追加可否）
      *                               'zeroValueText'   => '値「0」の指定テキスト。既定値は「営業所未設定」。appendZeroValue＝1の場合のみ有効'
+     *                               'append9999All'   => '0 or 1（:条件を満たすユーザの場合、「9999:全ての営業所」を追加する。条件を満たさないユーザならば無効）'
      *                               'kigyoTenpoMode'  => 0 or 1 or 2 （企業店舗選択モード・1:企業店舗選択で指定のマスタで企業が必須、2:企業店舗選択で指定のマスタで企業店舗が必須）
      *                               'codeFrom'        => '営業所CD(From)',
      *                               'codeTo'          => '営業所CD(To)',
@@ -168,6 +177,7 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
      *                        'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
      *                        'appendZeroValue' => 0 or 1（値「0」の追加可否）
      *                        'zeroValueText'   => '値「0」の指定テキスト。既定値は「営業所未設定」。appendZeroValue＝1の場合のみ有効'
+     *                        'append9999All'   => '0 or 1（:条件を満たすユーザの場合、「9999:全ての営業所」を追加する。条件を満たさないユーザならば無効）'
      *                        'kigyoTenpoMode'  => 0 or 1 or 2 （企業店舗選択モード・1:企業店舗選択で指定のマスタで企業が必須、2:企業店舗選択で指定のマスタで企業店舗が必須）
      *                        'codeFrom'        => '営業所CD(From)',
      *                        'codeTo'          => '営業所CD(To)',
@@ -188,9 +198,10 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
             'maintenanceOnly' => 0,
             'appendZeroValue' => 0,
             'zeroValueText'   => '営業所未設定',
+            'append9999All'   => 0,
             'kigyoTenpoMode'  => 0,
             'codeFrom'        => 0,
-            'codeTo'          => 999,
+            'codeTo'          => 9999,
             'name'            => '',
             'kigyoCode'       => 0,
         ];
@@ -215,9 +226,23 @@ class SelectboxEigyoshoDao extends BaseSelectboxDao
         //・コード（From・To）
         $criteria['codeFrom'] = ctype_digit($criteria['codeFrom']) ? (int)$criteria['codeFrom'] : 0;
         $criteria['codeTo'] = ctype_digit($criteria['codeTo']) ? (int)$criteria['codeTo'] : 999;
+        //・append9999Allは「ログオン営業所CD = 0 かつ [M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1」の場合のみ有効
+        if ($criteria['append9999All']) {
+            if ($aspitSession->workBrcCode() === '0') {
+                $sql = 'SELECT * FROM [M_仕入先] WITH(NOLOCK) WHERE [仕入先CD] = :workComCode AND [営業所無しユーザ全営業所操作フラグ] = 1';
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+                if ($stmt->selectExistData()) {
+                    //OK
+                } else {
+                    $criteria['append9999All'] = 0;
+                }
+            } else {
+                $criteria['append9999All'] = 0;
+            }
+        }
 
         //SQL構築
-
         $sql = <<<SQL
 SELECT
  [仕入先CD]
@@ -229,18 +254,42 @@ SELECT
  AND [営業所名称] LIKE :nameLike
  AND [仕入先CD] = :workComCode
  AND '企業店舗選択条件'
- ORDER BY
- [営業所CD]
+ ORDER BY [営業所CD]
 SQL;
-        if ($criteria['appendZeroValue']) {
-            $replace = <<<REPLACE
-FROM 
+        if ($criteria['append9999All']) {
+            if ($criteria['appendZeroValue']) {
+                $replace = <<<REPLACE
+FROM
+(SELECT [仕入先CD],9999 AS [営業所CD],'全ての営業所' AS [営業所名称],'全ての営業所' AS [営業所略称] FROM [M_仕入先] WITH(NOLOCK)
+ UNION ALL
+ SELECT [仕入先CD],0 AS [営業所CD],:zeroValueText01 AS [営業所名称],:zeroValueText02 AS [営業所略称] FROM [M_仕入先] WITH(NOLOCK)
+ UNION ALL
+ SELECT [仕入先CD],[営業所CD],[営業所名称],[営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK)
+) AS [M_仕入先営業所]
+REPLACE;
+            } else {
+                $replace = <<<REPLACE
+FROM
+(SELECT [仕入先CD],9999 AS [営業所CD],'全ての営業所' AS [営業所名称],'全ての営業所' AS [営業所略称] FROM [M_仕入先] WITH(NOLOCK)
+ UNION ALL
+ SELECT [仕入先CD],[営業所CD],[営業所名称],[営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK)
+) AS [M_仕入先営業所]
+REPLACE;
+            }
+            $sql = str_replace('FROM [M_仕入先営業所] WITH(NOLOCK)', $replace, $sql);
+            $replace = 'ORDER BY CASE WHEN [営業所CD] = 9999 THEN -1 ELSE [営業所CD] END';
+            $sql = str_replace('ORDER BY [営業所CD]', $replace, $sql);
+        } else {
+            if ($criteria['appendZeroValue']) {
+                $replace = <<<REPLACE
+FROM
 (SELECT [仕入先CD],0 AS [営業所CD],:zeroValueText01 AS [営業所名称],:zeroValueText02 AS [営業所略称] FROM [M_仕入先] WITH(NOLOCK)
  UNION ALL
  SELECT [仕入先CD],[営業所CD],[営業所名称],[営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK)
 ) AS [M_仕入先営業所]
 REPLACE;
-            $sql = str_replace('FROM [M_仕入先営業所] WITH(NOLOCK)', $replace, $sql);
+                $sql = str_replace('FROM [M_仕入先営業所] WITH(NOLOCK)', $replace, $sql);
+            }
         }
 
 
