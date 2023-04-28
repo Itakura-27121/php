@@ -31,6 +31,7 @@ use App\Controller\Food\Master\Item\Tmf210ShokuzaiData;
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 20.4.27  No.126  FTP連携時の仕入先食材コード上書き対応（s-1046）transactionForUpdate()に関数コメント追加 by 川村
  * @version  Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
+ * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 class Tmf210Dao extends BaseAspitFoodDao
 {
@@ -146,6 +147,8 @@ SELECT M_業者企業食材.業者食材CD AS 仕入先食材CD
       ,ISNULL(M_業者企業食材.添付ﾌｧｲﾙID3,0) AS 添付ﾌｧｲﾙID3
        ,M_業者企業食材.削除予定日付 AS 削除予定日付
        ,M_業者企業食材.企業更新ﾌﾗｸﾞ AS 企業更新ﾌﾗｸﾞ
+       ,M_業者企業食材.JANCD AS JANCD
+       ,M_業者企業食材.業者JANCD AS 業者JANCD
        ,CASE WHEN 承認履歴.ステータス IS NULL
            THEN (
                CASE WHEN M_業者企業食材.企業反映日付 IS NULL THEN 0
@@ -212,6 +215,10 @@ PARTS;
             $search = ",'FDB関連情報取得'";
             $sql = str_replace($search, '', $sql);
             $search = 'LEFT JOIN M_FDB商品関連 AS 食材企業FDB商品関連 ON M_業者企業食材.業者食材CD=食材企業FDB商品関連.業者食材CD';
+            $sql = str_replace($search, '', $sql);
+            $search = ",ISNULL(M_業者企業食材.JANCD, '') AS JANCD";
+            $sql = str_replace($search, '', $sql);
+            $search = ",ISNULL(M_業者企業食材.業者JANCD, '') AS 業者JANCD";
             $sql = str_replace($search, '', $sql);
         }
 
@@ -1314,6 +1321,7 @@ SQL;
    OR M_業者企業食材.業者物流区分 <> :butsuryuKubun_00
    OR M_業者企業食材.諸口区分 <> :shokuchiKubun
    OR M_業者企業食材.業者相場品区分 <> :soubahinKubun_00
+   OR M_業者企業食材.業者JANCD <> :JANCode
    OR M_業者企業食材.不定貫対象区分 <> :futeikanTargetKubun
    OR M_業者企業食材.伝票明細入力対象区分 <> :denpyoMeisaiInputTargetKubun
    OR ISNULL(M_業者企業食材.添付ﾌｧｲﾙID1,0) <> :attachmentFile1
@@ -1474,6 +1482,12 @@ PARTS;
         $replace .= ') ) ';
         $sql = str_replace($search, $replace, $sql);
 
+        // FDB使用区分 = 0 の場合
+        if ($useFDBKubun === '0') {
+            $search = 'OR M_業者企業食材.業者JANCD <> :JANCode';
+            $sql = str_replace($search, '', $sql);
+        }
+
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('shiiresakiShokuzaiCode', $shokuzaiData->getValue('shiiresakiShokuzaiCode'));
@@ -1518,6 +1532,7 @@ PARTS;
             $stmt->bindIntValue('itemInfoKanriKubun', 0);
         } else {
             $stmt->bindIntValue('itemInfoKanriKubun', (int)$shokuzaiData->getValue('itemInfoKanriKubun'));
+            $stmt->bindStrValue('JANCode', $shokuzaiData->getValue('JANCode'));
         }
         $stmt->bindIntValue('shokuzaiShoninRouteCode', (int)$shokuzaiData->getValue('shokuzaiShoninRouteCode'));
         $stmt->bindStrValue('newTankaBeginDate_00', $shokuzaiData->getValue('newTankaBeginDate'));
@@ -2623,7 +2638,9 @@ INSERT INTO M_業者企業食材
 ,最終更新ﾕｰｻﾞID
 ,最終更新日付
 ,最終更新利用者区分
-,最終更新ｽﾃｰﾀｽ)
+,最終更新ｽﾃｰﾀｽ
+,JANCD
+,業者JANCD)
     SELECT :gyoshaCode_01 AS 業者CD
     ,:shiiresakiShokuzaiCode AS 業者食材CD
     ,:kigyoCode AS 企業CD
@@ -2702,6 +2719,8 @@ INSERT INTO M_業者企業食材
     ,:lastUpdateDateTime AS 最終更新日付
     ,:lastUpdateUserType AS 最終更新利用者区分
     ,:lastUpdateStatus AS 最終更新ｽﾃｰﾀｽ
+    ,:JANCode_kigyo AS JANCD
+    ,:JANCode AS 業者JANCD
     FROM M_仕入先
     WHERE 仕入先CD = :gyoshaCode_02
 SQL;
@@ -2716,6 +2735,19 @@ SQL;
             $search = ',:kigyoReflectDateTime AS 企業反映日付';
             $sql = str_replace($search, '', $sql);
         }
+
+        // FDB使用区分 = 0 の場合
+        if ($useFDBKubun === '0') {
+            $search = ',JANCD';
+            $sql = str_replace($search, '', $sql);
+            $search = ',業者JANCD';
+            $sql = str_replace($search, '', $sql);
+            $search = ',:JANCode_kigyo AS JANCD';
+            $sql = str_replace($search, '', $sql);
+            $search = ',:JANCode AS 業者JANCD';
+            $sql = str_replace($search, '', $sql);
+        }
+
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('gyoshaCode_01', (int)$gyoshaCode);
@@ -2740,6 +2772,8 @@ SQL;
             $stmt->bindIntValue('itemInfoKanriKubun', 0);
         } else {
             $stmt->bindIntValue('itemInfoKanriKubun', (int)$shokuzaiData->getValue('itemInfoKanriKubun'));
+            $stmt->bindStrValue('JANCode_kigyo', $shokuzaiData->getValue('JANCode'));
+            $stmt->bindStrValue('JANCode', $shokuzaiData->getValue('JANCode'));
         }
         $stmt->bindIntValue('shokuzaiShoninRouteCode', (int)$shokuzaiData->getValue('shokuzaiShoninRouteCode'));
         $stmt->bindStrValue('newTankaBeginDate_00', $shokuzaiData->getValue('newTankaBeginDate'));
@@ -2958,6 +2992,7 @@ PARTS;
    ,最終更新日付 = :lastUpdateDateTime_update
    ,最終更新利用者区分 = :lastUpdateUserType_update
    ,最終更新ｽﾃｰﾀｽ = :lastUpdateStatus_update
+   ,業者JANCD = :JANCode_update
 WHERE 食材ID = :shokuzaiId
   AND '更新対象項目が変更されている場合'
 PARTS;
@@ -3018,6 +3053,12 @@ PARTS;
             $sql = str_replace($search, '', $sql);
         }
 
+        // FDB使用区分 = 0 の場合
+        if ($useFDBKubun === '0') {
+            $search = ',業者JANCD = :JANCode_update';
+            $sql = str_replace($search, '', $sql);
+        }
+
         // 更新対象項目変更チェック
         $search = "AND '更新対象項目が変更されている場合'";
         $replace = <<<PARTS
@@ -3053,6 +3094,7 @@ PARTS;
        OR M_業者企業食材.業者物流区分 <> :butsuryuKubun_compare
        OR M_業者企業食材.諸口区分 <> :shokuchiKubun_compare
        OR M_業者企業食材.業者相場品区分 <> :soubahinKubun_compare
+       OR M_業者企業食材.業者JANCD <> :JANCode_compare
        OR M_業者企業食材.不定貫対象区分 <> :futeikanTargetKubun_compare
        OR M_業者企業食材.伝票明細入力対象区分 <> :denpyoMeisaiInputTargetKubun_compare
        OR ISNULL(M_業者企業食材.添付ﾌｧｲﾙID1,0) <> :attachmentFile1_compare
@@ -3247,6 +3289,12 @@ PARTS;
         $replace .= ') ) ';
         $sql = str_replace($search, $replace, $sql);
 
+        // FDB使用区分 = 0 の場合
+        if ($useFDBKubun === '0') {
+            $search = 'OR M_業者企業食材.業者JANCD <> :JANCode_compare';
+            $sql = str_replace($search, '', $sql);
+        }
+
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('shiiresakiShokuzaiCode_update', $shokuzaiData->getValue('shiiresakiShokuzaiCode'));
@@ -3269,6 +3317,7 @@ PARTS;
             $stmt->bindIntValue('itemInfoKanriKubun_update', 0);
         } else {
             $stmt->bindIntValue('itemInfoKanriKubun_update', (int)$shokuzaiData->getValue('itemInfoKanriKubun'));
+            $stmt->bindStrValue('JANCode_update', $shokuzaiData->getValue('JANCode'));
         }
         $stmt->bindIntValue('shokuzaiShoninRouteCode_update', (int)$shokuzaiData->getValue('shokuzaiShoninRouteCode'));
         $stmt->bindStrValue('newTankaBeginDate_update', $shokuzaiData->getValue('newTankaBeginDate'));
@@ -3356,6 +3405,7 @@ PARTS;
             $stmt->bindIntValue('itemInfoKanriKubun_compare', 0);
         } else {
             $stmt->bindIntValue('itemInfoKanriKubun_compare', (int)$shokuzaiData->getValue('itemInfoKanriKubun'));
+            $stmt->bindStrValue('JANCode_compare', $shokuzaiData->getValue('JANCode'));
         }
         $stmt->bindIntValue('shokuzaiShoninRouteCode_compare', (int)$shokuzaiData->getValue('shokuzaiShoninRouteCode'));
         $stmt->bindStrValue('newTankaBeginDate_compare', $shokuzaiData->getValue('newTankaBeginDate'));

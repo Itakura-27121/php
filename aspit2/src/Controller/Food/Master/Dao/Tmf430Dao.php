@@ -26,7 +26,7 @@ use App\Controller\Food\Master\Item\Tmf430DataMode as DataMode;
  * @category DataAccessObject
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
- * @version  Rev 23.4.24  No.98  食の安心情報サービス　リニューアル by 村山
+ * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 class Tmf430Dao extends BaseAspitFoodDao
 {
@@ -507,8 +507,8 @@ SELECT ISNULL([M_企業食材].[企業食材CD], WK_業者企業食材.[企業�
       ,[M_企業食材].[調理倍率3] AS cookRate3
       ,[M_企業食材].[廃棄率3] AS lossRate3
       ,CASE WHEN [M_企業食材].[企業CD] IS NULL THEN 0 ELSE 1 END AS 企業食材存在フラグ
-      ,ISNULL([WK_業者企業食材].[JANCD], '') AS JANCode
-      ,ISNULL([WK_業者企業食材].[業者JANCD], '') AS shiiresakiJANCode
+      ,[WK_業者企業食材].[JANCD] AS JANCode
+      ,[WK_業者企業食材].[業者JANCD] AS shiiresakiJANCode
   FROM (SELECT * FROM [M_業者企業食材]) AS WK_業者企業食材
  INNER JOIN [M_業者企業食材] WITH(NOLOCK) ON [M_業者企業食材].[食材ID] = WK_業者企業食材.[食材ID]
   LEFT JOIN [M_企業食材] WITH(NOLOCK)
@@ -982,8 +982,8 @@ SELECT CASE WHEN VM_企業仕入先.[業者委任ﾌﾗｸﾞ] = 1 THEN WK_業�
       ,WK_業者企業食材.[業者前回本部新売価] AS prevNewHonbuTanka_2nd
       ,WK_業者企業食材.[業者前回店舗新売価] AS prevNewTenpoTanka_2nd
       ,0 AS addNewPriceFlag
-      ,ISNULL([WK_業者企業食材].[JANCD], '') AS JANCode
-      ,ISNULL([WK_業者企業食材].[業者JANCD], '') AS shiiresakiJANCode
+      ,[WK_業者企業食材].[JANCD] AS JANCode
+      ,[WK_業者企業食材].[業者JANCD] AS shiiresakiJANCode
   FROM (SELECT * FROM [M_業者企業食材]) AS WK_業者企業食材
  INNER JOIN (SELECT 0 AS SUB, * FROM [M_業者企業食材]) AS WK_業者企業食材_Sub ON WK_業者企業食材.食材ID = WK_業者企業食材_Sub.食材ID
  INNER JOIN [M_企業食材] WITH(NOLOCK)

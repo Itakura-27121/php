@@ -44,7 +44,7 @@ use App\View\AspitFoodView;
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
- * @version  Rev 23.4.24  No.98  食の安心情報サービス　リニューアル by 村山
+ * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 ?>
 <?php if ($resultCode !== CODE_SUCCESSFUL || $resultMessage !== ''): ?>
