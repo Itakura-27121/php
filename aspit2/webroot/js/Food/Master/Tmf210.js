@@ -24,6 +24,7 @@
  * @version Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version Rev 20.10.26 No.202 【保守】食材マスタの複写登録について（help-5830） by 鈴木
  * @version Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
+ * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 
 /**
@@ -1127,7 +1128,7 @@ function asLoadShokuzai_success(responseText, textStatus, jqXHR) {
                         $("#actionNewTankaSetting").addClass("visibility-hidden");
                     }
                     asSetWeekNameAll(); // 曜日の表示
-                    asInitializeItemInfoKanriKubun(); // 商品情報管理区分の初期制御                    
+                    asInitializeItemInfoKanriKubun(); // 商品情報管理区分の初期制御
                     asInitializeTankaAreaView(); // 単価情報の初期表示
                     asChangeShokuchiKubun(); // 諸口区分による表示制御
                     asAutoKanaInput(); //ふりがな自動入力設定
@@ -2291,6 +2292,11 @@ function asValidateInput(vObj, vEventType) {
                 }
                 if (!(xThisYear >= 1900 && xThisYear <= 2999) && xThisYear !== "") {
                     addMessage("1900～2999を入力してください。");
+                }
+                break;
+            case "JANCode":
+                if (!aspit.isValidNumericCode(xValue)) {
+                    addMessage("不正な文字が使用されています。");
                 }
         }
     }
