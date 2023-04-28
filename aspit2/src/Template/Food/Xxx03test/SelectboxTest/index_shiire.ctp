@@ -60,6 +60,18 @@ use App\View\AspitFoodView;
         <tbody>
         <tr>
             <td class="table-cell-center">
+                <?= $this->AspitFood->checkbox('use_eigyosho', ['id' => 'use_eigyosho', 'class' => 'use-check', 'data-selector' => '#eigyosho', 'checked' => true]) ?>
+            </td>
+            <td class="criteria-cell-label-search" id="eigyoshoSearchContainer">
+                <label>営業所<?= $this->AspitFood->loupeIcon(); ?></label>
+                <?php $this->addSearchLayerList('eigyosho'); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="table-cell-center">
                 <?= $this->AspitFood->checkbox('use_kigyo', ['id' => 'use_kigyo', 'class' => 'use-check', 'data-selector' => '#kigyo', 'checked' => true]) ?>
             </td>
             <td class="criteria-cell-label-search" id="kigyoSearchContainer">
@@ -118,7 +130,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="table-cell-center">
-                <?= $this->AspitFood->checkbox('use_bumon', ['id' => 'use_bumon', 'class' => 'use-check', 'data-selector' => '#bumon', 'checked' => false]) ?>
+                <?= $this->AspitFood->checkbox('use_bumon', ['id' => 'use_bumon', 'class' => 'use-check', 'data-selector' => '#bumon', 'checked' => true]) ?>
             </td>
             <td class="criteria-cell-label">
                 部門
@@ -153,25 +165,13 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="table-cell-center">
-                <?= $this->AspitFood->checkbox('use_shiiresakiDeliveryPattern', ['id' => 'use_shiiresakiDeliveryPattern', 'class' => 'use-check', 'data-selector' => '#shiiresakiDeliveryPattern', 'checked' => false]) ?>
+                <?= $this->AspitFood->checkbox('use_shiiresakiDeliveryPattern', ['id' => 'use_shiiresakiDeliveryPattern', 'class' => 'use-check', 'data-selector' => '#shiiresakiDeliveryPattern', 'checked' => true]) ?>
             </td>
             <td class="criteria-cell-label">
                 仕入先配送パターン
             </td>
             <td>
                 <?= $this->AspitFood->select('shiiresakiDeliveryPattern', [], ['class' => 'width-full', 'multiple' => true]) ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="table-cell-center">
-                <?= $this->AspitFood->checkbox('use_eigyosho', ['id' => 'use_eigyosho', 'class' => 'use-check', 'data-selector' => '#eigyosho', 'checked' => false]) ?>
-            </td>
-            <td class="criteria-cell-label-search" id="eigyoshoSearchContainer">
-                <label>営業所<?= $this->AspitFood->loupeIcon(); ?></label>
-                <?php $this->addSearchLayerList('eigyosho'); ?>
-            </td>
-            <td>
-                <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => true]) ?>
             </td>
         </tr>
         <tr>
@@ -220,7 +220,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="table-cell-center">
-                <?= $this->AspitFood->checkbox('use_kamoku', ['id' => 'use_kamoku', 'class' => 'use-check', 'data-selector' => '#kamoku', 'checked' => false]) ?>
+                <?= $this->AspitFood->checkbox('use_kamoku', ['id' => 'use_kamoku', 'class' => 'use-check', 'data-selector' => '#kamoku', 'checked' => true]) ?>
             </td>
             <td class="criteria-cell-label-search" id="kamokuSearchContainer">
                 <label>科目<?= $this->AspitFood->loupeIcon(); ?></label>
