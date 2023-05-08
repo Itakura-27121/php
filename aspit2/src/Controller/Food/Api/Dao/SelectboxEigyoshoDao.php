@@ -252,7 +252,7 @@ SELECT
  FROM [M_仕入先営業所] WITH(NOLOCK)
  WHERE [営業所CD] BETWEEN :codeFrom AND :codeTo
  AND [営業所名称] LIKE :nameLike
- AND [仕入先CD] = :workComCode
+ AND [仕入先CD] = :workComCode_0
  AND '企業店舗選択条件'
  ORDER BY [営業所CD]
 SQL;
@@ -260,9 +260,9 @@ SQL;
             if ($criteria['appendZeroValue']) {
                 $replace = <<<REPLACE
 FROM
-(SELECT [仕入先CD],9999 AS [営業所CD],'全ての営業所' AS [営業所名称],'全ての営業所' AS [営業所略称] FROM [M_仕入先] WITH(NOLOCK)
+(SELECT :workComCode_1 AS [仕入先CD],9999 AS [営業所CD],'全ての営業所' AS [営業所名称],'全ての営業所' AS [営業所略称]
  UNION ALL
- SELECT [仕入先CD],0 AS [営業所CD],:zeroValueText01 AS [営業所名称],:zeroValueText02 AS [営業所略称] FROM [M_仕入先] WITH(NOLOCK)
+ SELECT :workComCode_2 AS [仕入先CD],0 AS [営業所CD],:zeroValueText01 AS [営業所名称],:zeroValueText02 AS [営業所略称]
  UNION ALL
  SELECT [仕入先CD],[営業所CD],[営業所名称],[営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK)
 ) AS [M_仕入先営業所]
@@ -270,7 +270,7 @@ REPLACE;
             } else {
                 $replace = <<<REPLACE
 FROM
-(SELECT [仕入先CD],9999 AS [営業所CD],'全ての営業所' AS [営業所名称],'全ての営業所' AS [営業所略称] FROM [M_仕入先] WITH(NOLOCK)
+(SELECT :workComCode_1 AS [仕入先CD],9999 AS [営業所CD],'全ての営業所' AS [営業所名称],'全ての営業所' AS [営業所略称]
  UNION ALL
  SELECT [仕入先CD],[営業所CD],[営業所名称],[営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK)
 ) AS [M_仕入先営業所]
@@ -283,7 +283,7 @@ REPLACE;
             if ($criteria['appendZeroValue']) {
                 $replace = <<<REPLACE
 FROM
-(SELECT [仕入先CD],0 AS [営業所CD],:zeroValueText01 AS [営業所名称],:zeroValueText02 AS [営業所略称] FROM [M_仕入先] WITH(NOLOCK)
+(SELECT :workComCode_2 AS [仕入先CD],0 AS [営業所CD],:zeroValueText01 AS [営業所名称],:zeroValueText02 AS [営業所略称]
  UNION ALL
  SELECT [仕入先CD],[営業所CD],[営業所名称],[営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK)
 ) AS [M_仕入先営業所]
@@ -414,7 +414,13 @@ REPLACE;
             $nameLike = $this->formatToFuzzySearch($criteria['name']);
             $stmt->bindStrValue('nameLike', $nameLike);
         }
-        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workComCode_0', $aspitSession->workComCode());
+        if ($criteria['append9999All']) {
+            $stmt->bindIntValue('workComCode_1', $aspitSession->workComCode());
+        }
+        if ($criteria['appendZeroValue']) {
+            $stmt->bindIntValue('workComCode_2', $aspitSession->workComCode());
+        }
         if ($useBaseDate) {
             $stmt->bindStrValue('baseDate', $criteria['baseDate']);
         }
