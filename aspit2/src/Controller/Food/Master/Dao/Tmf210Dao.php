@@ -2993,6 +2993,7 @@ PARTS;
    ,最終更新利用者区分 = :lastUpdateUserType_update
    ,最終更新ｽﾃｰﾀｽ = :lastUpdateStatus_update
    ,業者JANCD = :JANCode_update
+   ,JANCD = :JANCode_kigyo_update
 WHERE 食材ID = :shokuzaiId
   AND '更新対象項目が変更されている場合'
 PARTS;
@@ -3043,6 +3044,8 @@ PARTS;
             $sql = str_replace($search, '', $sql);
             $search = ',相場品区分 = :soubahinKubun_kigyo_update';
             $sql = str_replace($search, '', $sql);
+            $search = ',JANCD = :JANCode_kigyo_update';
+            $sql = str_replace($search, '', $sql);
         }
 
         // 承認済み情報
@@ -3056,6 +3059,8 @@ PARTS;
         // FDB使用区分 = 0 の場合
         if ($useFDBKubun === '0') {
             $search = ',業者JANCD = :JANCode_update';
+            $sql = str_replace($search, '', $sql);
+            $search = ',JANCD = :JANCode_kigyo_update';
             $sql = str_replace($search, '', $sql);
         }
 
@@ -3385,6 +3390,9 @@ PARTS;
                 $stmt->bindIntValue('soubahinKubun_kigyo_update', 2);
             } else {
                 $stmt->bindIntValue('soubahinKubun_kigyo_update', (int)$shokuzaiData->getValue('soubahinKubun'));
+            }
+            if ($useFDBKubun === '1') {
+                $stmt->bindStrValue('JANCode_kigyo_update', $shokuzaiData->getValue('JANCode'));
             }
         }
         if (!$shoninAlertFlag) {

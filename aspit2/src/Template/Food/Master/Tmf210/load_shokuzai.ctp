@@ -1367,7 +1367,7 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
                     <label>JANコード</label>
                 </td>
                 <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('JANCode')); ?>">
-                    <?= $this->AspitFood->text('JANCode', 13, ['class' => 'text-13', ['value' => $shokuzai->getValue('JANCode')], 'data-validate' => 'JANCode']); ?>
+                    <?= $this->AspitFood->text('JANCode', 13, ['class' => 'numeric-13', ['value' => $shokuzai->getValue('JANCode')], 'data-validate' => 'JANCode']); ?>
                     <span class="form-input-validation">（半角数字13文字以内）</span>
                 </td>
             <?php if ($shokuzai->isUpdateMode()): ?>

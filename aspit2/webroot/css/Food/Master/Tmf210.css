@@ -211,10 +211,6 @@ select.tanka-input {
     width: 375px;
 }
 
-.text-13 {
-    width: 8em;
-}
-
 /* 登録ルール説明 */
 #resultContainer {
     position: relative;
