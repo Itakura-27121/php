@@ -614,21 +614,19 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
         //時間リスト作成
-        for ($i = 0; $i < 24; $i++) {
-            $value = substr('00' . (string)$i, -2);
+        foreach (range(0, 23) as $i) {
+            $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
             $hourList[$value] = $value;
         }
-        //分リスト作成
-        for ($i = 0; $i < 4; $i++) {
-            $minute = $i * 15;
-            $value = substr('00' . (string)$minute, -2);
+        //分リスト作成（15分刻み）
+        foreach (range(0, 45, 15) as $i) {
+            $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
             $minuteList[$value] = $value;
         }
         //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の分リストを５分刻みに設定する。5分刻みの分リストを15分刻みとは別に作成。
         //分リスト作成（５分刻み）
-        for ($i = 0; $i < 12; $i++) {
-            $minuteFive = $i * 5;
-            $value = substr('00' . (string)$minuteFive, -2);
+        foreach (range(0, 55, 5) as $i) {
+            $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
             $minuteFiveList[$value] = $value;
         }
         //変形労働ﾊﾟﾀｰﾝリストを取得
