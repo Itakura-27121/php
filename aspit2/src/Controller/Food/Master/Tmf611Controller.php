@@ -406,11 +406,11 @@ class Tmf611Controller extends BaseAspitMasterController
             //通勤距離
             $shainData['通勤距離'] = (float)$shainData['通勤距離'];
             //「M_勤怠申請承認設定].「店舗承認フラグ」取得
-            if($shainData['勤怠申請使用フラグ'] === '1') {
+            if ($shainData['勤怠申請使用フラグ'] === '1') {
                 $shainData['勤怠承認設定'] = $dao->selectKintaiShinseiApproval($shainData['企業CD'], $shainData['社員CD']);
             }
             //「M_APPパスワード」存在チェック
-            if($shainData['勤怠シフトアプリ使用フラグ'] === '1') {
+            if ($shainData['勤怠シフトアプリ使用フラグ'] === '1') {
                 $shainData['ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ'] = $dao->selectExistAppPassword($shainData['企業CD'], $shainData['社員CD']);
             }
         }
@@ -1465,7 +1465,7 @@ class Tmf611Controller extends BaseAspitMasterController
                         }
                     }
                     //[M_勤怠申請承認設定]の登録処理
-                    if ($requestData['kintaiShinseiApproval'] === '0' or $requestData['kintaiShinseiApproval'] === '1'){
+                    if ($requestData['kintaiShinseiApproval'] === '0' or $requestData['kintaiShinseiApproval'] === '1') {
                         $requestData['shoriMode'] = 'insert';
                         $count = $dao->margeKintaiShinseiApproval($requestData, $createDateTime);
                         if ($count === 0) {
@@ -1568,7 +1568,7 @@ class Tmf611Controller extends BaseAspitMasterController
                         return $result;
                     }
                     //[M_勤怠申請承認設定]の更新処理
-                    if ($requestData['kintaiShinseiApproval'] === '0' or $requestData['kintaiShinseiApproval'] === '1'){
+                    if ($requestData['kintaiShinseiApproval'] === '0' or $requestData['kintaiShinseiApproval'] === '1') {
                         $count = $dao->margeKintaiShinseiApproval($requestData, $createDateTime);
                         if ($result['rowCount'] === 0) {
                             //想定外のエラー
@@ -2610,9 +2610,9 @@ class Tmf611Controller extends BaseAspitMasterController
         }
 
         //研修単価区分が「使用しない」でないこと
-        if ($shainData_before['研修単価区分'] !== '1' OR $shainData_after['trainingTankaKubun'] !== '1') {
+        if ($shainData_before['研修単価区分'] !== '1' or $shainData_after['trainingTankaKubun'] !== '1') {
             //研修者区分
-            if ($shainData_before['研修者区分'] !== $shainData_after['traineeKubun']){
+            if ($shainData_before['研修者区分'] !== $shainData_after['traineeKubun']) {
                 return false;
             }
             //研修期間
@@ -2694,7 +2694,10 @@ class Tmf611Controller extends BaseAspitMasterController
         if ($shainData_after['trafficCostSupplyKubun'] === ShainMaster::TRAFFIC_COST_KUBUN_DAY_LIMIT) {
             //交通費支給区分：日単位(上限あり)
             //交通費上限
-            if ($shainData_before['交通費上限'] !== $shainData_after['maxTrafficCost']) {
+            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】以下コメントアウトした処理は削除すること！（このコメントは削除します）
+            //if ($shainData_before['交通費上限'] !== $shainData_after['maxTrafficCost']) {
+            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】交通費支給区分＝日単位(上限あり)で違算が発生する障害対応。数値型に変換して比較することで対応。（このコメントは削除します）
+            if (intval($shainData_before['交通費上限']) !== intval($shainData_after['maxTrafficCost'])) {
                 return false;
             }
         }
@@ -2713,7 +2716,10 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
         //通勤距離
-        if ($shainData_before['通勤距離'] !== $shainData_after['myCarDistance']) {
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】以下コメントアウトした処理は削除すること！（このコメントは削除します）
+        //if ($shainData_before['通勤距離'] !== $shainData_after['myCarDistance']) {
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】交通費支給区分＝日単位(上限あり)で違算が発生する障害対応。数値型に変換して比較することで対応。（このコメントは削除します）
+        if (intval($shainData_before['通勤距離']) !== intval($shainData_after['myCarDistance'])) {
             return false;
         }
 
@@ -2912,9 +2918,9 @@ class Tmf611Controller extends BaseAspitMasterController
         }
 
         //研修単価区分が「使用しない」でないこと
-        if ($shainData_before['研修単価区分'] !== '1' OR $shainData_after['trainingTankaKubun'] !== '1') {
+        if ($shainData_before['研修単価区分'] !== '1' or $shainData_after['trainingTankaKubun'] !== '1') {
             //研修者区分
-            if ($shainData_before['研修者区分'] !== $shainData_after['traineeKubun']){
+            if ($shainData_before['研修者区分'] !== $shainData_after['traineeKubun']) {
                 return false;
             }
             //研修期間
