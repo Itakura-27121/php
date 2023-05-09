@@ -34,6 +34,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.2.13  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) selectList()が必ず「0:基本配送」を返すように修正 by 吉村
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
  * @version  Rev 19.7.23  No.18_015 軽減税率対応(s-57) selectIsAppendBaseDeliveryPattern()を追加 by 川村
+ * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
  */
 class SelectboxShiiresakiDeliveryPatternDao extends BaseSelectboxDao
 {
@@ -64,7 +65,7 @@ class SelectboxShiiresakiDeliveryPatternDao extends BaseSelectboxDao
      *                        'tenpoKubun'      => '抽出店舗区分',
      *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'    => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'    => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        （※共通項目）
      *                        ]
      *                        共通項目：
@@ -102,7 +103,7 @@ class SelectboxShiiresakiDeliveryPatternDao extends BaseSelectboxDao
      *                        'tenpoKubun'      => '抽出店舗区分',
      *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'    => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'    => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        （※共通項目）
      *                        ]
      *                        共通項目：
@@ -165,7 +166,7 @@ class SelectboxShiiresakiDeliveryPatternDao extends BaseSelectboxDao
      *                               'tenpoKubun'      => '抽出店舗区分',
      *                               'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                               'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                               'eigyoshoCode'    => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                               'eigyoshoCode'    => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                               ]
      *                               共通項目：
      *                               [
@@ -223,7 +224,7 @@ class SelectboxShiiresakiDeliveryPatternDao extends BaseSelectboxDao
      *                        'tenpoKubun'      => '抽出店舗区分',
      *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                        'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'    => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'    => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        ]
      *                        共通項目：
      *                        [
@@ -294,12 +295,12 @@ class SelectboxShiiresakiDeliveryPatternDao extends BaseSelectboxDao
 
         //SQL構築
         $sql = <<<SQL
-SELECT 
+SELECT
  [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
 ,[M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
 ,[M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
 ,[M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
-FROM [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK) 
+FROM [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
  INNER JOIN (
    SELECT 企業CD,ソート用企業
    FROM (SELECT 0 AS 企業CD, '' AS 企業名称, '' AS 企業略称, 0 AS ソート用企業) AS 抽出企業
@@ -311,7 +312,7 @@ WHERE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] BETWEEN :code
   AND [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD] = :kigyoCode
   AND [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD] = :shiiresakiCode
   AND EXISTS (SELECT * FROM [M_発注ｺﾝﾄﾛｰﾙ] WHERE [企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD])
-ORDER BY 
+ORDER BY
  WK_企業.ソート用企業
 ,[M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
 ,[M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
@@ -394,7 +395,7 @@ SQL;
      *                               'tenpoKubun'      => '抽出店舗区分',
      *                               'baseDate'        => '閉店基点日(yyyy/MM/dd)',
      *                               'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                               'eigyoshoCode'    => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                               'eigyoshoCode'    => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                               ]
      *                               共通項目：
      *                               [

@@ -277,10 +277,10 @@ class SelectboxTestController extends BaseAspitXxx03testController
     public function getKigyoTenpo(): string
     {
 //        return KigyoTenpoSelection::KIGYO_SELECTION;
-        return KigyoTenpoSelection::KIGYO_SHIIRESAKI;
+//        return KigyoTenpoSelection::KIGYO_SHIIRESAKI;
 //        return KigyoTenpoSelection::SHIIRE_EIGYOSHO;
 //        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION;
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
+        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
 //        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO_WITH_KIGYO_SHIIRESAKI;
     }
 
