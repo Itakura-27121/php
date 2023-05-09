@@ -43,6 +43,7 @@ use Cake\Http\Response;
  * @version  Rev 21.10.22 No.297 【保守】勤怠締できない不具合（help-7171） by 松尾
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 22.3.10  No.349 【保守】有給管理機能 残日数について（help-7463） by 松尾
+ * @version  Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
@@ -623,6 +624,13 @@ class Tmf611Controller extends BaseAspitMasterController
             $value = substr('00' . (string)$minute, -2);
             $minuteList[$value] = $value;
         }
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の分リストを５分刻みに設定する。5分刻みの分リストを15分刻みとは別に作成。
+        //分リスト作成（５分刻み）
+        for ($i = 0; $i < 12; $i++) {
+            $minuteFive = $i * 5;
+            $value = substr('00' . (string)$minuteFive, -2);
+            $minuteFiveList[$value] = $value;
+        }
         //変形労働ﾊﾟﾀｰﾝリストを取得
         $changeWorkPatternList = $dao->selectChangeWorkPatternList($shainData['企業CD']);
         $changeWorkPatternList = ['0' => ''] + $changeWorkPatternList;
@@ -651,8 +659,9 @@ class Tmf611Controller extends BaseAspitMasterController
         $this->addJsStringParameter('PAID_HOLIDAY_KANRI_UNUSED', KintaiMaster::PAID_HOLIDAY_KANRI_UNUSED);
         $this->addJsBoolParameter('PAID_HOLIDAY_KANRI_FLAG', $paidHolidayKanriFlag);
 
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の分リストを５分刻みに設定する。以下に「minuteFiveList」を追加。
         //・画面固有View変数の初期化
-        $this->set(compact('searchFormData', 'fixedTime_lastYear', 'fixedTime_thisYear', 'fixedTime_nextYear', 'isInsert', 'hourList', 'minuteList', 'shainData', 'kintaiBaseMasterData', 'kigyoChangePatternList', 'changeWorkPatternList'));
+        $this->set(compact('searchFormData', 'fixedTime_lastYear', 'fixedTime_thisYear', 'fixedTime_nextYear', 'isInsert', 'hourList', 'minuteList', 'minuteFiveList', 'shainData', 'kintaiBaseMasterData', 'kigyoChangePatternList', 'changeWorkPatternList'));
     }
 
     /**
