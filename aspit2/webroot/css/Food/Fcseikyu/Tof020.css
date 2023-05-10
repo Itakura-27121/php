@@ -77,27 +77,19 @@
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai tbody tr td.kigyo-name {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.zangaku {
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.kingaku {
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+#reflectNyukinZandaka {
+    margin: unset;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
-}
 
 /*endregion*/

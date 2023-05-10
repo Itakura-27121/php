@@ -20,50 +20,44 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div class="flexbox-flex-start">
+        <div id="reflectNyukinZandaka" class="normal-button text-button">入金残額反映</div>
+    </div>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="kigyo-name">企業名(E)</td>
+                <td class="zangaku">入金予定残額</td>
+                <td class="kingaku">入金金額</td>
+                <td class="kingaku">振込手数料</td>
+                <td class="kingaku">調整金額</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                    <td class="kigyo-name">
+                        <span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN</span>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                    <td class="nyukin-yoteigaku">
+                        <span>999,999,999,999</span>
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                    <td class="kingaku">
+                        <?= $this->AspitFood->text('kingaku_' . $key, 9, ['class' => 'numeric-9', 'val' => 0]); ?>
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="kingaku">
+                        <?= $this->AspitFood->text('kingaku_' . $key, 9, ['class' => 'numeric-9', 'val' => 0]); ?>
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="kingaku">
+                        <?= $this->AspitFood->text('kingaku_' . $key, 9, ['class' => 'numeric-9', 'val' => 0]); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
+
             </tbody>
         </table>
     </div>

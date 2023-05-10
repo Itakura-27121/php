@@ -24,6 +24,9 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $settingList
  * @var int           $pageLimit
+ * @var string        $minYear
+ * @var string        $maxYear
+ * @var mixed[]       $searchFormData
  * @version  Rev 23.4.27  V2A9-72 FC請求の適格請求書対応 新規作成 by 鷺山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -82,49 +85,30 @@ use App\View\AspitFoodView;
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-            </td>
-            <td>
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
-                </td>
-            </tr>
-        <?php endif; ?>
-        <tr>
-            <td class="criteria-cell-label">
                 表示件数
             </td>
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                 件
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label" id="idKigyoSearch">
+                <label for="kigyo">企業名称(E)</label>
+            </td>
+            <td>
+                <?php
+                $array = [0 => '全ての企業', 100 => '企業１', 200 => '企業２', 300 => '企業３', 400 => '企業４'];
+                ?>
+                <?= $this->AspitFood->select('kigyo', $array, ['name' => 'kigyo[]', 'class' => 'width-full', 'multiple' => true, 'size' => '5', 'val' => '0']) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                        入金日付
+            </td>
+            <td class="cell-plain">
+                <?= $this->AspitFood->nengappi('nyukinDate', $minYear, $maxYear, $searchFormData, ['prependBlank' => true]); ?>
             </td>
         </tr>
     </table>
