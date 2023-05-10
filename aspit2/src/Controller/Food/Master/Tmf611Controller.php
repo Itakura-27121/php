@@ -2616,6 +2616,34 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
 
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック①
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の変更前、変更後データを配列に格納
+        //変更前の超過時間データ
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】Tmf611.DaoのselectShainDataより取得した値をsalaryData_beforeに格納
+        $salaryData_before['基本勤務時間0'] = $shainData_before['基本勤務時間0'];
+        $salaryData_before['基本勤務時間1'] = $shainData_before['基本勤務時間1'];
+        $salaryData_before['基本勤務時間2'] = $shainData_before['基本勤務時間2'];
+        $salaryData_before['基本勤務時間3'] = $shainData_before['基本勤務時間3'];
+        $salaryData_before['基本勤務時間4'] = $shainData_before['基本勤務時間4'];
+        $salaryData_before['基本勤務時間5'] = $shainData_before['基本勤務時間5'];
+        $salaryData_before['基本勤務時間6'] = $shainData_before['基本勤務時間6'];
+        $salaryData_before['基本勤務時間7'] = $shainData_before['基本勤務時間7'];
+        //変更後の超過時間データ
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】getRequestDataForShainMasterより取得したrequestDataの値をsalaryData_afterに格納
+        $salaryData_after['基本勤務時間0'] = $shainData_after['overtime_0'];
+        $salaryData_after['基本勤務時間1'] = $shainData_after['overtime_1'];
+        $salaryData_after['基本勤務時間2'] = $shainData_after['overtime_2'];
+        $salaryData_after['基本勤務時間3'] = $shainData_after['overtime_3'];
+        $salaryData_after['基本勤務時間4'] = $shainData_after['overtime_4'];
+        $salaryData_after['基本勤務時間5'] = $shainData_after['overtime_5'];
+        $salaryData_after['基本勤務時間6'] = $shainData_after['overtime_6'];
+        $salaryData_after['基本勤務時間7'] = $shainData_after['overtime_7'];
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック②の関数を呼び出す。
+        //超過時間
+        if (!$this->checkRecalculation_personalCost_overTime($salaryData_before, $salaryData_after)) {
+            return false;
+        }
+
         //研修単価区分が「使用しない」でないこと
         if ($shainData_before['研修単価区分'] !== '1' or $shainData_after['trainingTankaKubun'] !== '1') {
             //研修者区分
@@ -2864,6 +2892,53 @@ class Tmf611Controller extends BaseAspitMasterController
                     return false;
                 }
                 break;
+        }
+        return true;
+    }
+
+    //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック②
+    //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算対象チェック。変更前と変更後で不一致があれば戻り値false。超過時間の再計算チェック①で作成したデータを使用
+    /**
+     * 再計算対象チェック(人件費_超過時間)。
+     *
+     * @param array $salaryData_before
+     * @param array $salaryData_after
+     * @return bool true:再計算対象なし、false:再計算対象あり
+     */
+    public function checkRecalculation_personalCost_overTime(array $salaryData_before, array $salaryData_after): bool
+    {
+        //基本勤務時間0（超過時間）
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】roundで小数点第５位を四捨五入。number_formatで小数点第４位まで表示。
+        if ($salaryData_before['基本勤務時間0'] !== number_format(round($salaryData_after['基本勤務時間0'], 4), 4)) {
+            return false;
+        }
+        //基本勤務時間1（超過時間）
+        if ($salaryData_before['基本勤務時間1'] !== number_format(round($salaryData_after['基本勤務時間1'], 4), 4)) {
+            return false;
+        }
+        //基本勤務時間2（超過時間）
+        if ($salaryData_before['基本勤務時間2'] !== number_format(round($salaryData_after['基本勤務時間2'], 4), 4)) {
+            return false;
+        }
+        //基本勤務時間3（超過時間）
+        if ($salaryData_before['基本勤務時間3'] !== number_format(round($salaryData_after['基本勤務時間3'], 4), 4)) {
+            return false;
+        }
+        //基本勤務時間4（超過時間）
+        if ($salaryData_before['基本勤務時間4'] !== number_format(round($salaryData_after['基本勤務時間4'], 4), 4)) {
+            return false;
+        }
+        //基本勤務時間5（超過時間）
+        if ($salaryData_before['基本勤務時間5'] !== number_format(round($salaryData_after['基本勤務時間5'], 4), 4)) {
+            return false;
+        }
+        //基本勤務時間6（超過時間）
+        if ($salaryData_before['基本勤務時間6'] !== number_format(round($salaryData_after['基本勤務時間6'], 4), 4)) {
+            return false;
+        }
+        //基本勤務時間7（超過時間）
+        if ($salaryData_before['基本勤務時間7'] !== number_format(round($salaryData_after['基本勤務時間7'], 4), 4)) {
+            return false;
         }
         return true;
     }
