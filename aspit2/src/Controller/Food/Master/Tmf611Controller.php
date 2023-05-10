@@ -2906,8 +2906,8 @@ class Tmf611Controller extends BaseAspitMasterController
      * 再計算対象チェック(人件費_超過時間)。
      *
      * 基本勤務時間0～7（超過時間）に変更がある場合、再計算対象ありと判断する。
-     * @param array $salaryData_before //変更前データ
-     * @param array $salaryData_after  //変更後データ
+     * @param array $salaryData_before 変更前データ
+     * @param array $salaryData_after  変更後データ
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
     private function checkRecalculation_personalCost_overTime(array $salaryData_before, array $salaryData_after): bool
@@ -3006,6 +3006,26 @@ class Tmf611Controller extends BaseAspitMasterController
             }
             //研修日給
             if ($shainData_before['研修日給'] !== $shainData_after['trainingSalaryOfDay']) {
+                return false;
+            }
+        }
+
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】項目チェックで超過時間が変更された際に再計算フラグを立てるため、超過時間の変更前と変更後をチェック
+        //変更後の基本勤務時間0～7（超過時間）
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】$shainData_beforeと同じ名前にしたいので$salaryData_newに変更後のデータのみ格納
+        $salaryData_new['基本勤務時間0'] = $shainData_after['overtime_0'];
+        $salaryData_new['基本勤務時間1'] = $shainData_after['overtime_1'];
+        $salaryData_new['基本勤務時間2'] = $shainData_after['overtime_2'];
+        $salaryData_new['基本勤務時間3'] = $shainData_after['overtime_3'];
+        $salaryData_new['基本勤務時間4'] = $shainData_after['overtime_4'];
+        $salaryData_new['基本勤務時間5'] = $shainData_after['overtime_5'];
+        $salaryData_new['基本勤務時間6'] = $shainData_after['overtime_6'];
+        $salaryData_new['基本勤務時間7'] = $shainData_after['overtime_7'];
+        //変更後の基本勤務時間0～7（超過時間）の一致検証
+        $list = ['基本勤務時間0', '基本勤務時間1', '基本勤務時間2', '基本勤務時間3', '基本勤務時間4', '基本勤務時間5', '基本勤務時間6', '基本勤務時間7'];
+        foreach ($list as $key) {
+            if ($shainData_before[$key] !== $salaryData_new[$key]) {
                 return false;
             }
         }
