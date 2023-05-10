@@ -33,7 +33,6 @@ use App\View\AspitFoodView;
  * @var mixed[]       $kintaiBaseMasterData
  * @var mixed[]       $kigyoChangePatternList
  * @var mixed[]       $changeWorkPatternList
- * TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の分リストを５分刻みに設定する
  * @var mixed[]       $minuteFiveList
  * @version  Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version  Rev 19.2.1   No.17_089 勤怠大改修PJ_3次（s-682） 有休対応 by 吉村み
@@ -1049,9 +1048,6 @@ use App\View\AspitFoodView;
                 <td rowspan="3" class="item-name-work-settings">
                     <?= $this->AspitFood->select('overtimeHour_' . $i, $hourList + ['24' => '24'], ['class' => 'numeric-2', 'val' => substr($shainData['基本勤務時間' . $i], -5, 2)]); ?>
                     時間
-                    <?php /* TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】以下コメントアウトした処理は削除すること！ */ ?>
-                    <?php /* <?= $this->AspitFood->select('overtimeMinute_' . $i, $minuteList, ['class' => 'numeric-2', 'val' => substr($shainData['基本勤務時間' . $i], -2)]); ?> */ ?>
-                    <?php /* TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の分リストを５分刻みに設定する。作成した５分刻み用の分リストを設定。 */ ?>
                     <?= $this->AspitFood->select('overtimeMinute_' . $i, $minuteFiveList, ['class' => 'numeric-2', 'val' => substr($shainData['基本勤務時間' . $i], -2)]); ?>
                     分
                 </td>
