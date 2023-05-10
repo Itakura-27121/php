@@ -44,6 +44,7 @@ use App\View\AspitFoodView;
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
+ * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 ?>
 <?php if ($resultCode !== CODE_SUCCESSFUL || $resultMessage !== ''): ?>
@@ -257,6 +258,8 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('updateDateTime', ['value' => key_exists('updateDateTime', $requestData) ? $requestData['updateDateTime'] : '']) ?>
     <?= $this->AspitFood->hidden('addNewPriceFlag', ['value' => $shokuzaiData['業者企業食材']['addNewPriceFlag']]) ?>
     <?= $this->AspitFood->hidden('hanseihinOnlyFlag', ['value' => $requestData['hanseihinOnlyFlag']]) ?>
+    <?= $this->AspitFood->hidden('JANCode', ['value' => $shokuzaiData['業者企業食材']['JANCode']]) ?>
+    <?= $this->AspitFood->hidden('shiiresakiJANCode', ['value' => $shokuzaiData['業者企業食材']['shiiresakiJANCode']]) ?>
     <?php if ($multiGyoshaKigyoShokuzaiData): ?>
         <?= $this->AspitFood->hidden('multi_shiiresakiCode', ['value' => $multiGyoshaKigyoShokuzaiData['shiiresakiCode']]) ?>
         <?= $this->AspitFood->hidden('multi_shiiresakiName', ['value' => $multiGyoshaKigyoShokuzaiData['shiiresakiName']]) ?>
@@ -1151,6 +1154,18 @@ use App\View\AspitFoodView;
                             </td>
                         <?php endif; ?>
                     </tr>
+                    <?php if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1') : ?>
+                        <tr>
+                            <td class="criteria-cell-label">JANコード</td>
+                            <td class="cell-criteria-field <?= h($functionGetCellColorClass($shokuzaiData['業者企業食材']['JANCode'], $shokuzaiData['業者企業食材']['shiiresakiJANCode'], $cellColorFlag) .
+                            $functionGetCellColorClass($shokuzaiData['業者企業食材']['JANCode'], $shokuzaiData['業者企業食材']['shiiresakiJANCode'], $cellColorFlag) ? 'shokuzai-cell-changed' : '') ?>">
+                                <?= h($shokuzaiData['業者企業食材']['JANCode']) ?>
+                            </td>
+                            <td class="cell-criteria-field <?= h($cellColorFlag ? 'shokuzai-cell-default' : 'display-none') ?>">
+                                <?= h($shokuzaiData['業者企業食材']['shiiresakiJANCode']) ?>
+                            </td>
+                        </tr>
+                    <?php endif; ?>
                     <tr>
                         <td class="criteria-cell-label">定貫／不定貫</td>
                         <td class="cell-criteria-field" colspan="<?= $cellColorFlag ? '2' : '1' ?>">

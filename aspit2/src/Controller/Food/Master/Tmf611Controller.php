@@ -43,6 +43,7 @@ use Cake\Http\Response;
  * @version  Rev 21.10.22 No.297 【保守】勤怠締できない不具合（help-7171） by 松尾
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 22.3.10  No.349 【保守】有給管理機能 残日数について（help-7463） by 松尾
+ * @version  Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
@@ -406,11 +407,11 @@ class Tmf611Controller extends BaseAspitMasterController
             //通勤距離
             $shainData['通勤距離'] = (float)$shainData['通勤距離'];
             //「M_勤怠申請承認設定].「店舗承認フラグ」取得
-            if($shainData['勤怠申請使用フラグ'] === '1') {
+            if ($shainData['勤怠申請使用フラグ'] === '1') {
                 $shainData['勤怠承認設定'] = $dao->selectKintaiShinseiApproval($shainData['企業CD'], $shainData['社員CD']);
             }
             //「M_APPパスワード」存在チェック
-            if($shainData['勤怠シフトアプリ使用フラグ'] === '1') {
+            if ($shainData['勤怠シフトアプリ使用フラグ'] === '1') {
                 $shainData['ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ'] = $dao->selectExistAppPassword($shainData['企業CD'], $shainData['社員CD']);
             }
         }
@@ -613,15 +614,20 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
         //時間リスト作成
-        for ($i = 0; $i < 24; $i++) {
-            $value = substr('00' . (string)$i, -2);
+        foreach (range(0, 23) as $i) {
+            $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
             $hourList[$value] = $value;
         }
-        //分リスト作成
-        for ($i = 0; $i < 4; $i++) {
-            $minute = $i * 15;
-            $value = substr('00' . (string)$minute, -2);
+        //分リスト作成（15分刻み）
+        foreach (range(0, 45, 15) as $i) {
+            $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
             $minuteList[$value] = $value;
+        }
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の分リストを５分刻みに設定する。5分刻みの分リストを15分刻みとは別に作成。
+        //分リスト作成（５分刻み）
+        foreach (range(0, 55, 5) as $i) {
+            $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
+            $minuteFiveList[$value] = $value;
         }
         //変形労働ﾊﾟﾀｰﾝリストを取得
         $changeWorkPatternList = $dao->selectChangeWorkPatternList($shainData['企業CD']);
@@ -651,8 +657,9 @@ class Tmf611Controller extends BaseAspitMasterController
         $this->addJsStringParameter('PAID_HOLIDAY_KANRI_UNUSED', KintaiMaster::PAID_HOLIDAY_KANRI_UNUSED);
         $this->addJsBoolParameter('PAID_HOLIDAY_KANRI_FLAG', $paidHolidayKanriFlag);
 
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の分リストを５分刻みに設定する。以下に「minuteFiveList」を追加。
         //・画面固有View変数の初期化
-        $this->set(compact('searchFormData', 'fixedTime_lastYear', 'fixedTime_thisYear', 'fixedTime_nextYear', 'isInsert', 'hourList', 'minuteList', 'shainData', 'kintaiBaseMasterData', 'kigyoChangePatternList', 'changeWorkPatternList'));
+        $this->set(compact('searchFormData', 'fixedTime_lastYear', 'fixedTime_thisYear', 'fixedTime_nextYear', 'isInsert', 'hourList', 'minuteList', 'minuteFiveList', 'shainData', 'kintaiBaseMasterData', 'kigyoChangePatternList', 'changeWorkPatternList'));
     }
 
     /**
@@ -1465,7 +1472,7 @@ class Tmf611Controller extends BaseAspitMasterController
                         }
                     }
                     //[M_勤怠申請承認設定]の登録処理
-                    if ($requestData['kintaiShinseiApproval'] === '0' or $requestData['kintaiShinseiApproval'] === '1'){
+                    if ($requestData['kintaiShinseiApproval'] === '0' or $requestData['kintaiShinseiApproval'] === '1') {
                         $requestData['shoriMode'] = 'insert';
                         $count = $dao->margeKintaiShinseiApproval($requestData, $createDateTime);
                         if ($count === 0) {
@@ -1568,7 +1575,7 @@ class Tmf611Controller extends BaseAspitMasterController
                         return $result;
                     }
                     //[M_勤怠申請承認設定]の更新処理
-                    if ($requestData['kintaiShinseiApproval'] === '0' or $requestData['kintaiShinseiApproval'] === '1'){
+                    if ($requestData['kintaiShinseiApproval'] === '0' or $requestData['kintaiShinseiApproval'] === '1') {
                         $count = $dao->margeKintaiShinseiApproval($requestData, $createDateTime);
                         if ($result['rowCount'] === 0) {
                             //想定外のエラー
@@ -1700,7 +1707,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @return bool true:チェックOK、false:チェックNG
      * @throws AspitException DBエラー発生時
      */
-    public function checkShime(array $requestData, string $startDate, array $criteria): bool
+    private function checkShime(array $requestData, string $startDate, array $criteria): bool
     {
         $dao = new Tmf611Dao($this);
         //新店舗開始日を取得
@@ -1757,7 +1764,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @return bool true:チェックOK、false:チェックNG
      * @throws AspitException DBエラー発生時
      */
-    public function checkNewStartDate(array $requestData, string $startDate, array $criteria): bool
+    private function checkNewStartDate(array $requestData, string $startDate, array $criteria): bool
     {
         $dao = new Tmf611Dao($this);
         //新店舗開始日を取得
@@ -1800,7 +1807,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @return string
      * @throws AspitException DBエラー発生時
      */
-    public function checkForUpdateShainMaster(array $requestData, array $criteria): string
+    private function checkForUpdateShainMaster(array $requestData, array $criteria): string
     {
         $dao = new Tmf611Dao($this);
         $resultMessage = '';
@@ -1942,7 +1949,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $requestData
      * @return array 応援店舗リスト
      */
-    public function getOuenTenpoList(array $requestData): array
+    private function getOuenTenpoList(array $requestData): array
     {
         $ouenTenpoList = [];
         if ($requestData['ouenPropriety'] === ShainMaster::OUEN_KUBUN_POSSIBLE) {
@@ -1970,7 +1977,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $criteria
      * @return array 所定時間設定リスト
      */
-    public function getFixedTimeList(array $requestData, array $criteria): array
+    private function getFixedTimeList(array $requestData, array $criteria): array
     {
         $fixedTime = [];
         $fixedTime_lastYear = [];
@@ -2017,7 +2024,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $requestData
      * @return array $requestData
      */
-    public function getRequestDataForShainMaster(array $requestData): array
+    private function getRequestDataForShainMaster(array $requestData): array
     {
         //店舗CD
         $requestData['tenpo'] = (string)((int)(substr($requestData['tenpo'], -4)));
@@ -2196,7 +2203,11 @@ class Tmf611Controller extends BaseAspitMasterController
             //基本開始時間0～7/基本終了時間0～7/基本勤務時間0～7
             $requestData['baseStartTime_' . $i] = $requestData['baseStartHour_' . $i] . ':' . $requestData['baseStartMinute_' . $i];
             $requestData['baseEndTime_' . $i] = $requestData['baseEndHour_' . $i] . ':' . $requestData['baseEndMinute_' . $i];
-            $requestData['overtime_' . $i] = (string)((int)$requestData['overtimeHour_' . $i] + (int)$requestData['overtimeMinute_' . $i] / 60);
+            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック
+            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】以下コメントアウトした処理は削除すること！
+            //$requestData['overtime_' . $i] = (string)((int)$requestData['overtimeHour_' . $i] + (int)$requestData['overtimeMinute_' . $i] / 60);
+            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】変更前と比較するための端数処理
+            $requestData['overtime_' . $i] = number_format((int)$requestData['overtimeHour_' . $i] + round((int)$requestData['overtimeMinute_' . $i] / 60, 4), 4);
             //休憩開始時間0～7/休憩終了時間0～7
             if ($requestData['rest1StartHour_' . $i] === '') {
                 $requestData['rest1StartTime_' . $i] = '';
@@ -2236,7 +2247,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @return array $checkResult
      * @throws AspitException DBエラー発生時
      */
-    public function checkRecalculation(array $shainData_after, string $createDateTime): array
+    private function checkRecalculation(array $shainData_after, string $createDateTime): array
     {
         $checkResult['再計算対象フラグ'] = true;//true:再計算対象あり、false:再計算対象なし
         $checkResult['再計算対象月度'] = [];
@@ -2547,7 +2558,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $shainData_after
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    public function checkItem_personalCost(array $shainData_before, array $shainData_after): bool
+    private function checkItem_personalCost(array $shainData_before, array $shainData_after): bool
     {
         //社員区分
         if ($shainData_before['社員区分'] !== $shainData_after['employeeKubun']) {
@@ -2609,10 +2620,38 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
 
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック①
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の変更前、変更後データを配列に格納
+        //変更前の超過時間データ
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】Tmf611.DaoのselectShainDataより取得した値をsalaryData_beforeに格納
+        $salaryData_before['基本勤務時間0'] = $shainData_before['基本勤務時間0'];
+        $salaryData_before['基本勤務時間1'] = $shainData_before['基本勤務時間1'];
+        $salaryData_before['基本勤務時間2'] = $shainData_before['基本勤務時間2'];
+        $salaryData_before['基本勤務時間3'] = $shainData_before['基本勤務時間3'];
+        $salaryData_before['基本勤務時間4'] = $shainData_before['基本勤務時間4'];
+        $salaryData_before['基本勤務時間5'] = $shainData_before['基本勤務時間5'];
+        $salaryData_before['基本勤務時間6'] = $shainData_before['基本勤務時間6'];
+        $salaryData_before['基本勤務時間7'] = $shainData_before['基本勤務時間7'];
+        //変更後の超過時間データ
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】getRequestDataForShainMasterより取得したrequestDataの値をsalaryData_afterに格納
+        $salaryData_after['基本勤務時間0'] = $shainData_after['overtime_0'];
+        $salaryData_after['基本勤務時間1'] = $shainData_after['overtime_1'];
+        $salaryData_after['基本勤務時間2'] = $shainData_after['overtime_2'];
+        $salaryData_after['基本勤務時間3'] = $shainData_after['overtime_3'];
+        $salaryData_after['基本勤務時間4'] = $shainData_after['overtime_4'];
+        $salaryData_after['基本勤務時間5'] = $shainData_after['overtime_5'];
+        $salaryData_after['基本勤務時間6'] = $shainData_after['overtime_6'];
+        $salaryData_after['基本勤務時間7'] = $shainData_after['overtime_7'];
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック②の関数を呼び出す。
+        //超過時間
+        if (!$this->checkRecalculation_personalCost_overTime($salaryData_before, $salaryData_after)) {
+            return false;
+        }
+
         //研修単価区分が「使用しない」でないこと
-        if ($shainData_before['研修単価区分'] !== '1' OR $shainData_after['trainingTankaKubun'] !== '1') {
+        if ($shainData_before['研修単価区分'] !== '1' or $shainData_after['trainingTankaKubun'] !== '1') {
             //研修者区分
-            if ($shainData_before['研修者区分'] !== $shainData_after['traineeKubun']){
+            if ($shainData_before['研修者区分'] !== $shainData_after['traineeKubun']) {
                 return false;
             }
             //研修期間
@@ -2681,7 +2720,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $shainData_after
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    public function checkItem_trafficCost(array $shainData_before, array $shainData_after): bool
+    private function checkItem_trafficCost(array $shainData_before, array $shainData_after): bool
     {
         //交通費適用区分
         if ($shainData_before['交通費適用区分'] !== $shainData_after['trafficCostKubun']) {
@@ -2694,7 +2733,10 @@ class Tmf611Controller extends BaseAspitMasterController
         if ($shainData_after['trafficCostSupplyKubun'] === ShainMaster::TRAFFIC_COST_KUBUN_DAY_LIMIT) {
             //交通費支給区分：日単位(上限あり)
             //交通費上限
-            if ($shainData_before['交通費上限'] !== $shainData_after['maxTrafficCost']) {
+            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】以下コメントアウトした処理は削除すること！（このコメントは削除します）
+            //if ($shainData_before['交通費上限'] !== $shainData_after['maxTrafficCost']) {
+            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】交通費支給区分＝日単位(上限あり)で違算が発生する障害対応。数値型に変換して比較することで対応。（このコメントは削除します）
+            if (intval($shainData_before['交通費上限']) !== intval($shainData_after['maxTrafficCost'])) {
                 return false;
             }
         }
@@ -2713,7 +2755,10 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
         //通勤距離
-        if ($shainData_before['通勤距離'] !== $shainData_after['myCarDistance']) {
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】以下コメントアウトした処理は削除すること！（このコメントは削除します）
+        //if ($shainData_before['通勤距離'] !== $shainData_after['myCarDistance']) {
+        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】交通費支給区分＝日単位(上限あり)で違算が発生する障害対応。数値型に変換して比較することで対応。（このコメントは削除します）
+        if (intval($shainData_before['通勤距離']) !== intval($shainData_after['myCarDistance'])) {
             return false;
         }
 
@@ -2727,7 +2772,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $shainData_after
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    public function checkItem_belonging(array $shainData_before, array $shainData_after): bool
+    private function checkItem_belonging(array $shainData_before, array $shainData_after): bool
     {
         //新店舗開始日
         if ($shainData_before['新店舗開始日'] !== $shainData_after['newTenpoStartDate']) {
@@ -2752,7 +2797,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @return array
      * @throws \App\Common\Exception\AspitDatabaseException
      */
-    public function checkItem_ouenTrafficCost(array $shainData_before, array $shainData_after): array
+    private function checkItem_ouenTrafficCost(array $shainData_before, array $shainData_after): array
     {
         $result = [
             'trafficCost'  => true,//交通費⇒true:再計算対象なし、false:再計算対象あり
@@ -2807,7 +2852,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $salaryData_after
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    public function checkRecalculation_personalCost_tanka(array $salaryData_before, array $salaryData_after): bool
+    private function checkRecalculation_personalCost_tanka(array $salaryData_before, array $salaryData_after): bool
     {
         switch ($salaryData_after['給与区分']) {
             case ShainMaster::SALARY_KUBUN_MONTH:
@@ -2855,6 +2900,28 @@ class Tmf611Controller extends BaseAspitMasterController
         return true;
     }
 
+    //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック②
+    //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算対象チェック。変更前と変更後で不一致があれば戻り値false。超過時間の再計算チェック①で作成したデータを使用
+    /**
+     * 再計算対象チェック(人件費_超過時間)。
+     *
+     * 基本勤務時間0～7（超過時間）に変更がある場合、再計算対象ありと判断する。
+     * @param array $salaryData_before //変更前データ
+     * @param array $salaryData_after  //変更後データ
+     * @return bool true:再計算対象なし、false:再計算対象あり
+     */
+    private function checkRecalculation_personalCost_overTime(array $salaryData_before, array $salaryData_after): bool
+    {
+        //基本勤務時間0～7（超過時間）の一致検証
+        $list = ['基本勤務時間0', '基本勤務時間1', '基本勤務時間2', '基本勤務時間3', '基本勤務時間4', '基本勤務時間5', '基本勤務時間6', '基本勤務時間7'];
+        foreach ($list as $key) {
+            if ($salaryData_before[$key] !== $salaryData_after[$key]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /**
      * 再計算対象チェック(人件費)。
      *
@@ -2864,7 +2931,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param string $key
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    public function checkRecalculation_personalCost(array $shainData_before, array $shainData_after, array $data, string $key): bool
+    private function checkRecalculation_personalCost(array $shainData_before, array $shainData_after, array $data, string $key): bool
     {
         //人件費
         //社員区分
@@ -2912,9 +2979,9 @@ class Tmf611Controller extends BaseAspitMasterController
         }
 
         //研修単価区分が「使用しない」でないこと
-        if ($shainData_before['研修単価区分'] !== '1' OR $shainData_after['trainingTankaKubun'] !== '1') {
+        if ($shainData_before['研修単価区分'] !== '1' or $shainData_after['trainingTankaKubun'] !== '1') {
             //研修者区分
-            if ($shainData_before['研修者区分'] !== $shainData_after['traineeKubun']){
+            if ($shainData_before['研修者区分'] !== $shainData_after['traineeKubun']) {
                 return false;
             }
             //研修期間
@@ -3020,7 +3087,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $trafficCostData_after
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    public function checkRecalculation_trafficCost_tanka(array $trafficCostData_before, array $trafficCostData_after): bool
+    private function checkRecalculation_trafficCost_tanka(array $trafficCostData_before, array $trafficCostData_after): bool
     {
         //交通費
         if ($trafficCostData_before['交通費'] !== $trafficCostData_after['交通費']) {
@@ -3036,7 +3103,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $belongingData_after
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    public function checkRecalculation_trafficCost_belonging(array $belongingData_before, array $belongingData_after): bool
+    private function checkRecalculation_trafficCost_belonging(array $belongingData_before, array $belongingData_after): bool
     {
         //店舗CD
         if ($belongingData_before['店舗CD'] !== $belongingData_after['店舗CD']) {
@@ -3057,7 +3124,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $data
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    public function checkRecalculation_trafficCost(array $shainData_before, array $shainData_after, array $data): bool
+    private function checkRecalculation_trafficCost(array $shainData_before, array $shainData_after, array $data): bool
     {
         //交通費適用区分
         if ($shainData_before['交通費適用区分'] !== $shainData_after['trafficCostKubun']) {
@@ -3111,7 +3178,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @return bool true:再計算対象なし、false:再計算対象あり
      * @throws \App\Common\Exception\AspitDatabaseException
      */
-    public function checkRecalculation_changeTenpo(array $shainData_before, array $shainData_after, array $data, string $kubun): bool
+    private function checkRecalculation_changeTenpo(array $shainData_before, array $shainData_after, array $data, string $kubun): bool
     {
         $dao = new Tmf611Dao($this);
         $tenpoList[] = $shainData_before['店舗CD'];
@@ -3314,7 +3381,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $shainData_after
      * @return array
      */
-    public function checkOuenTenpoList(array $ouenTenpoList_before, array $shainData_after): array
+    private function checkOuenTenpoList(array $ouenTenpoList_before, array $shainData_after): array
     {
         $result = [
             'trafficCost'  => true,//交通費⇒true:再計算対象なし、false:再計算対象あり
@@ -3375,7 +3442,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array  $shainData_after
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    public
+    private
     function checkRecalculation_startDate(array $data, string $startDate, array $shainData_before, array $shainData_after): bool
     {
         switch ($startDate) {

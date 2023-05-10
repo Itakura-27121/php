@@ -45,6 +45,7 @@ use App\View\AspitFoodView;
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
+ * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 
 /**
@@ -2053,6 +2054,21 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                         </td>
                     <?php endif; ?>
                 </tr>
+                <?php if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1') : ?>
+                    <tr>
+                        <td class="criteria-cell-label">
+                            <label>JANコード</label>
+                        </td>
+                        <td class="cell-criteria-field <?= h($functionGetCellColorClass($shokuzaiData['業者企業食材']['JANCode'], $shokuzaiData['業者企業食材']['shiiresakiJANCode'], $cellColorFlag)) ?>">
+                            <?= $this->AspitFood->text('JANCode', 13, ['class' => 'text-13', 'value' => $shokuzaiData['業者企業食材']['JANCode'], 'data-validate' => 'JANCode']); ?>
+                            <span class="form-input-validation">（半角数字13文字以内）</span>
+                        </td>
+                        <td class="cell-criteria-field <?= h($cellColorFlag ? 'shokuzai-cell-default' : 'display-none') ?>">
+                            <?= h($shokuzaiData['業者企業食材']['shiiresakiJANCode']) ?>
+                            <?= $this->AspitFood->hidden('shiiresakiJANCode', ['value' => $shokuzaiData['業者企業食材']['shiiresakiJANCode']]) ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
                 <tr>
                     <td class="criteria-cell-label">
                         <label>定貫／不定貫</label>

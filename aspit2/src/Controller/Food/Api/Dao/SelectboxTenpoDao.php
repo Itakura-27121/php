@@ -31,6 +31,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.4.22  No.18_015 軽減税率対応(s-57) 地区CDをパラメータに追加 by 松尾
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
+ * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
  */
 class SelectboxTenpoDao extends BaseSelectboxDao
 {
@@ -57,7 +58,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        [
      *                        'kigyoTenpo'       => '企業店舗選択',
      *                        'maintenanceOnly'  =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'     => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'     =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        ]
      *                        共通項目：
      *                        [
@@ -92,7 +93,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        [
      *                        'kigyoTenpo'       => '企業店舗選択',
      *                        'maintenanceOnly'  =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'     => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'     => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        ]
      *                        共通項目：
      *                        [
@@ -141,7 +142,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                               [
      *                               'kigyoTenpo'       => '企業店舗選択',
      *                               'maintenanceOnly'  =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                               'eigyoshoCode'     => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                               'eigyoshoCode'     => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                               ]
      *                               共通項目：
      *                               [
@@ -202,7 +203,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        [
      *                        'kigyoTenpo'       => '企業店舗選択',
      *                        'maintenanceOnly'  =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'eigyoshoCode'     => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        'eigyoshoCode'     => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        ]
      *                        共通項目：
      *                        [
@@ -283,7 +284,7 @@ SELECT
 ,[M_店舗].[店舗CD]
 ,抽出店舗.[店舗名称]
  FROM [M_店舗] WITH(NOLOCK)
- INNER JOIN 
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
@@ -318,7 +319,7 @@ SQL;
         if ($aspitSession->workUserType() === UserType::HONBU && $criteria['shiiresakiFilter']) {
             if ($criteria['shiiresakiCode'] > 0) {
                 $replace = <<<PARTS
-AND EXISTS 
+AND EXISTS
 (SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
  WHERE [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]
  AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
@@ -327,7 +328,7 @@ AND EXISTS
 PARTS;
             } else {
                 $replace = <<<PARTS
-AND EXISTS 
+AND EXISTS
 (SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
  WHERE [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]
  AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]

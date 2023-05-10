@@ -29,6 +29,7 @@ use App\View\AspitFoodView;
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成（原案） by 吉村
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version  Rev 20.10.26 No.202 【保守】食材マスタの複写登録について（help-5830） by 鈴木
+ * @version  Rev 23.4.24  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 //colSpanを計算（単価ヘッダは3価まで表示した場合を考慮）
 $colSpan = 1 + ($shokuzai->isUpdateMode() ? 1 : 0);
@@ -1359,6 +1360,26 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
                 </td>
             <?php endif; ?>
         </tr>
+        <?php if ($shiiresakiMaster['FDB使用区分'] === "1"): ?>
+            <tr>
+                <?php //「JANコード」：テキストボックス ?>
+                <td class="criteria-cell-label">
+                    <label>JANコード</label>
+                </td>
+                <td class="cell-criteria-field <?= h($shokuzai->getTankaInfoClass('JANCode')); ?>">
+                    <?= $this->AspitFood->text('JANCode', 13, ['class' => 'text-13', ['value' => $shokuzai->getValue('JANCode')], 'data-validate' => 'JANCode']); ?>
+                    <span class="form-input-validation">（半角数字13文字以内）</span>
+                </td>
+            <?php if ($shokuzai->isUpdateMode()): ?>
+                <td class="cell-criteria-field shokuzai-cell-default">
+                    <?php // JANコード（企業） ?>
+                    <?= $this->AspitFood->hidden('JANCode_kigyo', ['value' => $shokuzai->getValue('JANCode_kigyo')]) ?>
+                    <span><?= h($shokuzai->getValue('JANCode_kigyo')) ?></span>
+                </td>
+            <?php endif; ?>
+            </tr>
+        <?php endif; ?>
+
         <tr>
             <?php //「定貫／不定貫」：ラジオボタン ?>
             <td class="criteria-cell-label">

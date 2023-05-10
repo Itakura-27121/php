@@ -62,6 +62,7 @@
  * @version Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
  * @version Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
  * @version Rev 21.8.19  No.273 【保守対応】,が入っている食材がエラーにならない（help-6575） by 松尾
+ * @version Rev 23.4.24  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 
 //DateObj
@@ -238,6 +239,7 @@ function afOnloadOnce() { // jshint ignore:line
                 fmf025Window = aspit.openWindow(URL_BLANK, "Fmf025", 1250, 550);
                 fmf025Form.submit();
                 break;
+                // TODO:V2A9-98 食の安心情報サービスリニューアル　遷移先が変更予定のためfmf025の製造後に見直すこと
             case "commandCheckHistory":
                 //食材変更履歴
                 $("#tmf431FormHanseihinKubun").val($hanseihinKubun.val());
@@ -2869,6 +2871,11 @@ function asValidateInput(vObj, vEventType) {
                 }
                 if (!(xThisYear >= 1900 && xThisYear <= 2999) && xThisYear !== "") {
                     addMessage("1900～2999を入力してください。");
+                }
+                break;
+            case "JANCode":
+                if (!aspit.isValidNumericCode(xValue)) {
+                    addMessage("不正な文字が使用されています。");
                 }
         }
     }
