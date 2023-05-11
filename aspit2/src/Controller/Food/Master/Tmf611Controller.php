@@ -623,7 +623,6 @@ class Tmf611Controller extends BaseAspitMasterController
             $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
             $minuteList[$value] = $value;
         }
-        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の分リストを５分刻みに設定する。5分刻みの分リストを15分刻みとは別に作成。
         //分リスト作成（５分刻み）
         foreach (range(0, 55, 5) as $i) {
             $value = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
@@ -657,7 +656,6 @@ class Tmf611Controller extends BaseAspitMasterController
         $this->addJsStringParameter('PAID_HOLIDAY_KANRI_UNUSED', KintaiMaster::PAID_HOLIDAY_KANRI_UNUSED);
         $this->addJsBoolParameter('PAID_HOLIDAY_KANRI_FLAG', $paidHolidayKanriFlag);
 
-        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の分リストを５分刻みに設定する。以下に「minuteFiveList」を追加。
         //・画面固有View変数の初期化
         $this->set(compact('searchFormData', 'fixedTime_lastYear', 'fixedTime_thisYear', 'fixedTime_nextYear', 'isInsert', 'hourList', 'minuteList', 'minuteFiveList', 'shainData', 'kintaiBaseMasterData', 'kigyoChangePatternList', 'changeWorkPatternList'));
     }
@@ -2203,10 +2201,6 @@ class Tmf611Controller extends BaseAspitMasterController
             //基本開始時間0～7/基本終了時間0～7/基本勤務時間0～7
             $requestData['baseStartTime_' . $i] = $requestData['baseStartHour_' . $i] . ':' . $requestData['baseStartMinute_' . $i];
             $requestData['baseEndTime_' . $i] = $requestData['baseEndHour_' . $i] . ':' . $requestData['baseEndMinute_' . $i];
-            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック
-            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】以下コメントアウトした処理は削除すること！
-            //$requestData['overtime_' . $i] = (string)((int)$requestData['overtimeHour_' . $i] + (int)$requestData['overtimeMinute_' . $i] / 60);
-            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】変更前と比較するための端数処理
             $requestData['overtime_' . $i] = number_format((int)$requestData['overtimeHour_' . $i] + round((int)$requestData['overtimeMinute_' . $i] / 60, 4), 4);
             //休憩開始時間0～7/休憩終了時間0～7
             if ($requestData['rest1StartHour_' . $i] === '') {
@@ -2620,10 +2614,7 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
 
-        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック①
-        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の変更前、変更後データを配列に格納
         //変更前の超過時間データ
-        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】Tmf611.DaoのselectShainDataより取得した値をsalaryData_beforeに格納
         $salaryData_before['基本勤務時間0'] = $shainData_before['基本勤務時間0'];
         $salaryData_before['基本勤務時間1'] = $shainData_before['基本勤務時間1'];
         $salaryData_before['基本勤務時間2'] = $shainData_before['基本勤務時間2'];
@@ -2633,7 +2624,6 @@ class Tmf611Controller extends BaseAspitMasterController
         $salaryData_before['基本勤務時間6'] = $shainData_before['基本勤務時間6'];
         $salaryData_before['基本勤務時間7'] = $shainData_before['基本勤務時間7'];
         //変更後の超過時間データ
-        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】getRequestDataForShainMasterより取得したrequestDataの値をsalaryData_afterに格納
         $salaryData_after['基本勤務時間0'] = $shainData_after['overtime_0'];
         $salaryData_after['基本勤務時間1'] = $shainData_after['overtime_1'];
         $salaryData_after['基本勤務時間2'] = $shainData_after['overtime_2'];
@@ -2642,7 +2632,6 @@ class Tmf611Controller extends BaseAspitMasterController
         $salaryData_after['基本勤務時間5'] = $shainData_after['overtime_5'];
         $salaryData_after['基本勤務時間6'] = $shainData_after['overtime_6'];
         $salaryData_after['基本勤務時間7'] = $shainData_after['overtime_7'];
-        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック②の関数を呼び出す。
         //超過時間
         if (!$this->checkRecalculation_personalCost_overTime($salaryData_before, $salaryData_after)) {
             return false;
@@ -2733,9 +2722,6 @@ class Tmf611Controller extends BaseAspitMasterController
         if ($shainData_after['trafficCostSupplyKubun'] === ShainMaster::TRAFFIC_COST_KUBUN_DAY_LIMIT) {
             //交通費支給区分：日単位(上限あり)
             //交通費上限
-            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】以下コメントアウトした処理は削除すること！（このコメントは削除します）
-            //if ($shainData_before['交通費上限'] !== $shainData_after['maxTrafficCost']) {
-            //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】交通費支給区分＝日単位(上限あり)で違算が発生する障害対応。数値型に変換して比較することで対応。（このコメントは削除します）
             if (intval($shainData_before['交通費上限']) !== intval($shainData_after['maxTrafficCost'])) {
                 return false;
             }
@@ -2755,9 +2741,6 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
         //通勤距離
-        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】以下コメントアウトした処理は削除すること！（このコメントは削除します）
-        //if ($shainData_before['通勤距離'] !== $shainData_after['myCarDistance']) {
-        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】交通費支給区分＝日単位(上限あり)で違算が発生する障害対応。数値型に変換して比較することで対応。（このコメントは削除します）
         if (intval($shainData_before['通勤距離']) !== intval($shainData_after['myCarDistance'])) {
             return false;
         }
@@ -2900,14 +2883,12 @@ class Tmf611Controller extends BaseAspitMasterController
         return true;
     }
 
-    //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算チェック②
-    //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間の再計算対象チェック。変更前と変更後で不一致があれば戻り値false。超過時間の再計算チェック①で作成したデータを使用
     /**
      * 再計算対象チェック(人件費_超過時間)。
      *
      * 基本勤務時間0～7（超過時間）に変更がある場合、再計算対象ありと判断する。
-     * @param array $salaryData_before //変更前データ
-     * @param array $salaryData_after  //変更後データ
+     * @param array $salaryData_before 変更前データ
+     * @param array $salaryData_after  変更後データ
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
     private function checkRecalculation_personalCost_overTime(array $salaryData_before, array $salaryData_after): bool
@@ -3006,6 +2987,23 @@ class Tmf611Controller extends BaseAspitMasterController
             }
             //研修日給
             if ($shainData_before['研修日給'] !== $shainData_after['trainingSalaryOfDay']) {
+                return false;
+            }
+        }
+
+        //変更後の基本勤務時間0～7（超過時間）
+        $salaryData_overTime_after['基本勤務時間0'] = $shainData_after['overtime_0'];
+        $salaryData_overTime_after['基本勤務時間1'] = $shainData_after['overtime_1'];
+        $salaryData_overTime_after['基本勤務時間2'] = $shainData_after['overtime_2'];
+        $salaryData_overTime_after['基本勤務時間3'] = $shainData_after['overtime_3'];
+        $salaryData_overTime_after['基本勤務時間4'] = $shainData_after['overtime_4'];
+        $salaryData_overTime_after['基本勤務時間5'] = $shainData_after['overtime_5'];
+        $salaryData_overTime_after['基本勤務時間6'] = $shainData_after['overtime_6'];
+        $salaryData_overTime_after['基本勤務時間7'] = $shainData_after['overtime_7'];
+        //変更後の基本勤務時間0～7（超過時間）の一致検証
+        $list = ['基本勤務時間0', '基本勤務時間1', '基本勤務時間2', '基本勤務時間3', '基本勤務時間4', '基本勤務時間5', '基本勤務時間6', '基本勤務時間7'];
+        foreach ($list as $key) {
+            if ($shainData_before[$key] !== $salaryData_overTime_after[$key]) {
                 return false;
             }
         }

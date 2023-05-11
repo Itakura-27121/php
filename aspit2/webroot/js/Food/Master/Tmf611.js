@@ -71,7 +71,7 @@
  * @version Rev 20.10.29 【保守】No.201 【新勤怠】従業員マスタの「新規登録」押下後の遷移が遅い by 松尾
  * @version Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  * @version Rev 22.3.10  No.349 【保守】有給管理機能 残日数について（help-7463） by 松尾
- * @version  Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
+ * @version Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
  */
 
 //DateObj
@@ -4404,9 +4404,6 @@ function asFuncOverTimeRangeChk(xId) {
     var $overtimeHour = $("#overtimeHour_" + xId);
     xTemp = ($overtimeHour.val() - 0) + ($("#overtimeMinute_" + xId).val() - 0) / 60;
     if (xTemp === 0 || xTemp > 24) {
-        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】以下コメントアウトした処理は削除すること！
-        //alert("超過時間は00時間15分～24時間00分の範囲で入力してください。");
-        //TODO:【V2A9-443 勤務設定時間単位の細分化（s-1174）】超過時間のエラーメッセージを5分刻みに対応。
         alert("超過時間は00時間05分～24時間00分の範囲で入力してください。");
         aspit.setFocus($overtimeHour);
         return false;
