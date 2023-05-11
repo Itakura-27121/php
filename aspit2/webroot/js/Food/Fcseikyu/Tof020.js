@@ -5,6 +5,8 @@
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_NYUKIN: false */
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -27,6 +29,7 @@
  */
 
 //DateObj
+    let nyukinDate;
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
@@ -112,7 +115,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
-
+            case "img_nyukinDate_calender":
+                //日付（抽出条件コンテンツ・カレンダー）
+                nyukinDate.openCalendar();
+                break;
+            case "reflectNyukinZandaka":
+                //入金予定残額反映
+                asOnClick_reflectNyukin();
+                break;
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -132,11 +142,12 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
-    /* TODO: カレンダーから年月日を取得する例
+    // カレンダーから年月日を取得
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
-    */
+    aspit.setCalenderCallChangeEvent();
+    nyukinDate = aspit.getDateObj("nyukinDate", "入金日付");
+
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -149,6 +160,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#nyukinDate_Y, #nyukinDate_M, #nyukinDate_D", nyukinDate.setWeekName);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -238,6 +250,7 @@ function asInitialize(vResetFlg) {
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     //TODO:     aspit.closeLoadingWait();
     aspit.closeLoadingWait();
+    nyukinDate.setWeekName();
 }
 
 /**
@@ -493,39 +506,56 @@ function afValidateMeisai_loadMeisai() {
     const detailCount = $("#detailCount").val() - 0;
     let xIdx;
     for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
+
+        //入金金額
+        $obj = $("#nyukinKingaku_" + xIdx);
+        let value = $obj.val();
+        if (aspit.notEmpty(value)) {
+            //数値チェック(整数9桁)
+            if (!aspit.validateNumeric($obj, "入金金額", 9, 0, 0)) {
+                return false;
+            }
+        } else {
+            $obj.val("0");
         }
 
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
+        //振込手数料・数値チェック(整数9桁)
+        $obj = $("#furikomiTesuryo_" + xIdx);
+        value = $obj.val();
+        if (aspit.notEmpty(value)) {
+            //数値チェック(整数9桁)
+            if (!aspit.validateNumeric($obj, "振込手数料", 9, 0, 0)) {
+                return false;
+            }
+        } else {
+            $obj.val("0");
         }
 
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
+        //調整金額・数値チェック(整数9桁)
+        $obj = $("#choseiKingaku_" + xIdx);
+        value = $obj.val();
+        if (aspit.notEmpty(value)) {
+            //数値チェック(整数9桁)
+            if (!aspit.validateNumeric($obj, "調整金額", 9, 0, 0)) {
+                return false;
+            }
+        } else {
+            $obj.val("0");
         }
     }
 
     //チェックOK
     return true;
+}
+
+//TODO
+/**
+ * 未入力時値補完処理。
+ */
+function isEmpty($obj) {
+    if ($obj.val() === "") {
+        $obj.val(0);
+    }
 }
 
 /**
@@ -700,6 +730,22 @@ function as_loadMeisai_forAppend_error(code) {
 }
 
 //endregion
+
+//endregion
+
+//region 明細画面のイベント処理
+
+/**
+ * 入金予定残高反映ボタン押下時処理。
+ */
+function asOnClick_reflectNyukin() {
+    //「入金予定残額」の値を「入金金額」に反映
+    $(".nyukinKingaku").each(function() {
+        $(this).val($(this).data("zandaka"));
+    });
+    //「入金予定残額」に0設定
+    $(".nyukinZandaka").text("0");
+}
 
 //endregion
 

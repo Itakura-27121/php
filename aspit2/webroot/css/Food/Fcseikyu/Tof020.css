@@ -5,9 +5,6 @@
  * @version  Rev 23.4.27  V2A9-72 FC請求の適格請求書対応 新規作成 by 鷺山
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -72,24 +69,16 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
-}
-
 #detailTable_loadMeisai tbody tr td.kigyo-name {
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.zangaku {
-}
-
-#detailTable_loadMeisai tbody tr td.kingaku {
+#detailTable_loadMeisai tbody tr td.nyukin-yoteigaku{
+    text-align: right;
 }
 
 #reflectNyukinZandaka {
     margin: unset;
 }
-
 
 /*endregion*/

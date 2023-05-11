@@ -44,16 +44,16 @@ use App\View\AspitFoodView;
                         <span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN</span>
                     </td>
                     <td class="nyukin-yoteigaku">
-                        <span>999,999,999,999</span>
+                        <span class="nyukinZandaka">123</span>
                     </td>
                     <td class="kingaku">
-                        <?= $this->AspitFood->text('kingaku_' . $key, 9, ['class' => 'numeric-9', 'val' => 0]); ?>
+                        <?= $this->AspitFood->text('nyukinKingaku_' . $key, 9, ['class' => 'numeric-9 nyukinKingaku', 'val' => 0, 'data-zandaka' => 12345]); ?>
                     </td>
                     <td class="kingaku">
-                        <?= $this->AspitFood->text('kingaku_' . $key, 9, ['class' => 'numeric-9', 'val' => 0]); ?>
+                        <?= $this->AspitFood->text('furikomiTesuryo_' . $key, 9, ['class' => 'numeric-9', 'val' => 0]); ?>
                     </td>
                     <td class="kingaku">
-                        <?= $this->AspitFood->text('kingaku_' . $key, 9, ['class' => 'numeric-9', 'val' => 0]); ?>
+                        <?= $this->AspitFood->text('choseiKingaku_' . $key, 9, ['class' => 'numeric-9', 'val' => 0]); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
