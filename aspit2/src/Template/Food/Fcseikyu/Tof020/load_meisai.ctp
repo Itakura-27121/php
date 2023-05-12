@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -41,19 +40,19 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="kigyo-name">
-                        <span>NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN</span>
+                        <span><?= h($row['企業名称']) ?></span>
                     </td>
                     <td class="nyukin-yoteigaku">
-                        <span class="nyukinZandaka">123</span>
+                        <span class="nyukinZandaka"><?= number_format(h($row['入金予定残額'])) ?></span>
                     </td>
                     <td class="kingaku">
-                        <?= $this->AspitFood->text('nyukinKingaku_' . $key, 9, ['class' => 'numeric-9 nyukinKingaku', 'val' => 0, 'data-zandaka' => 12345]); ?>
+                        <?= $this->AspitFood->text('nyukinKingaku_' . $key, 9, ['class' => 'numeric-9 nyukinKingaku', 'val' => number_format(h($row['入金金額'])), 'data-zandaka' => 12345]); ?>
                     </td>
                     <td class="kingaku">
-                        <?= $this->AspitFood->text('furikomiTesuryo_' . $key, 9, ['class' => 'numeric-9', 'val' => 0]); ?>
+                        <?= $this->AspitFood->text('furikomiTesuryo_' . $key, 9, ['class' => 'numeric-9', 'val' => number_format(h($row['振込手数料']))]); ?>
                     </td>
                     <td class="kingaku">
-                        <?= $this->AspitFood->text('choseiKingaku_' . $key, 9, ['class' => 'numeric-9', 'val' => 0]); ?>
+                        <?= $this->AspitFood->text('choseiKingaku_' . $key, 9, ['class' => 'numeric-9', 'val' => number_format(h($row['調整金額']))]); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
