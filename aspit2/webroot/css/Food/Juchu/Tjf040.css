@@ -30,6 +30,17 @@
     width: 180px;
 }
 
+/*-- 発注NO --*/
+#hacchuNoList {
+    width: 92px;
+    text-align: right;
+}
+
+#hacchuNoRangeArea,
+#hacchuNoListArea {
+    width: 180px;
+}
+
 /*１伝票を表示する*/
 #actionSearchOneDenpyo {
     background-color: #ff5050;
