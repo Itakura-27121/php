@@ -247,6 +247,7 @@ INSERT INTO [WTJ_未出荷一覧]
 , [AspitID]
 , [業者CD]
 , [伝票番号]
+, [発注NO]
 , [出荷確定ﾌﾗｸﾞ]
 , [出荷日]
 , [企業CD]
@@ -282,6 +283,7 @@ SELECT TOP (1000)
 , :aspitId AS [AspitID]
 , [S_入出荷予定伝票HF].[仕入先CD]
 , [S_入出荷予定伝票HF].[企業伝票番号]
+, [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO]
 , [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ]
 , [S_入出荷予定伝票HF].[仕入日] AS [出荷日]
 , [S_入出荷予定伝票HF].[企業CD]
@@ -409,6 +411,9 @@ LEFT JOIN (
 ) AS [入出荷予定伝票ｻﾌﾞMF]
   ON [S_入出荷予定伝票HF].[企業CD] = [入出荷予定伝票ｻﾌﾞMF].[企業CD]
   AND [S_入出荷予定伝票HF].[企業伝票番号] = [入出荷予定伝票ｻﾌﾞMF].[企業伝票番号]
+LEFT JOIN [S_ﾄｰﾎｰ発注NO伝票関連]
+  ON [S_入出荷予定伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注NO伝票関連].[企業CD]
+  AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注NO伝票関連].[企業伝票番号]
 
 SQL;
 
@@ -611,6 +616,39 @@ PARTS;
                 break;
         }
 
+        //発注NO
+        switch ($criteria['hacchuNoMethod']) {
+            case CodeMethod::VALUE:
+                if ($criteria['hacchuNoFrom'] !== '') {
+                    $sql .= " AND [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] = :hacchuNoFrom ";
+                    $parameterInfoList->addIntValue('hacchuNoFrom', $criteria['hacchuNoFrom']);
+                }
+                break;
+            case CodeMethod::RANGE:
+                if ($criteria['hacchuNoFrom'] === '') {
+                    $criteria['hacchuNoFrom'] = 0;
+                }
+                if ($criteria['hacchuNoTo'] === '') {
+                    $criteria['hacchuNoTo'] = 99999999;
+                }
+                $sql .= " AND [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] BETWEEN :hacchuNoFrom AND :hacchuNoTo ";
+                $parameterInfoList->addIntValue('hacchuNoFrom', $criteria['hacchuNoFrom']);
+                $parameterInfoList->addIntValue('hacchuNoTo', $criteria['hacchuNoTo']);
+                break;
+            case CodeMethod::MULTIPLE:
+                if ($criteria['hacchuNoList'] !== '') {
+                    $hacchuNoList = array_values(explode("\r\n", $criteria['hacchuNoList']));
+                    $paramList = [];
+                    foreach ($hacchuNoList as $index => $value) {
+                        $prefix = str_pad((string)$index, 3, '0', STR_PAD_LEFT);
+                        $paramList[] = ":hacchuNo_" . $prefix;
+                        $parameterInfoList->addIntValue('hacchuNo_' . $prefix, $value);
+                    }
+                    $sql .= " AND [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] IN (" . implode(', ', $paramList) . ")";
+                }
+                break;
+        }
+
         //摘要
         switch ($criteria['existsSummary']) {
             case ExistsFilter::EXISTS:
@@ -772,6 +810,7 @@ INSERT INTO [WTJ_未出荷一覧明細]
 , [AspitID]
 , [業者CD]
 , [伝票番号]
+, [発注NO]
 , [企業CD]
 , [店舗CD]
 , [出荷日]
@@ -789,6 +828,7 @@ SELECT
 , [WTJ_未出荷一覧].[AspitID]
 , [WTJ_未出荷一覧].[業者CD]
 , [WTJ_未出荷一覧].[伝票番号]
+, [WTJ_未出荷一覧].[発注NO]
 , [WTJ_未出荷一覧].[企業CD]
 , [WTJ_未出荷一覧].[店舗CD]
 , [WTJ_未出荷一覧].[出荷日]
@@ -1097,6 +1137,7 @@ SELECT
 , [作成日時]
 , [AspitID]
 , [伝票番号]
+, [発注NO]
 , [出荷確定ﾌﾗｸﾞ]
 , [出荷日]
 , [企業CD]

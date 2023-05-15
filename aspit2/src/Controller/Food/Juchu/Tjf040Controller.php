@@ -37,6 +37,7 @@ use Cake\Http\Response;
  * @version  Rev 19.3.25  No.18_015 軽減税率対応(s-57) ロジック実装　by 川村
  * @version  Rev 20.1.22  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
+ * @varsion  Rev 23.5.12  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tjf040Controller extends BaseAspitJuchuController
 {
@@ -93,6 +94,7 @@ class Tjf040Controller extends BaseAspitJuchuController
                 'searchDateMethod'        => ExistsFilter::NOT_EXISTS,
                 'dateBaseDate'            => $today,
                 'denpyoNoMethod'          => CodeMethod::VALUE,
+                'hacchuNoMethod'          => CodeMethod::VALUE,
                 'hacchuNouhinNoMethod'    => CodeMethod::VALUE,
                 'masterTankaDifference'   => ExistsFilter::ALL,
                 'existsSummary'           => ExistsFilter::ALL,
@@ -172,6 +174,10 @@ class Tjf040Controller extends BaseAspitJuchuController
             'denpyoNoTo'                => '',
             'denpyoNoList'              => '',
             'denpyoNoMethod'            => CodeMethod::VALUE,
+            'hacchuNoFrom'              => '',
+            'hacchuNoTo'                => '',
+            'hacchuNoList'              => '',
+            'hacchuNoMethod'            => CodeMethod::VALUE,
             'hacchuNouhinNoMethod'      => '',
             'masterTankaDifference'     => ExistsFilter::ALL,
             'existsSummary'             => ExistsFilter::ALL,
