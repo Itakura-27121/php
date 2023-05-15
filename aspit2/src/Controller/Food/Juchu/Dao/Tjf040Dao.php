@@ -105,11 +105,6 @@ class Tjf040Dao extends JuchuDao
         $settingList = [];
         $settingList['isKigyo'] = ($this->getAspitSession()->workUserType() === UserType::HONBU);
 
-        //営業所名セレクトボックス使用可否の取得
-        if (!$settingList['isKigyo']) {
-            $settingList['existAllEigyoshoControlFlg'] = ($this->selectExistAllEigyoshoControlFlg());
-        }
-
         //摘要区分使用可否の取得
         $settingList['existSummaryKubun'] = $this->selectExistSummaryKubun();
 
@@ -127,6 +122,12 @@ class Tjf040Dao extends JuchuDao
 
         //発注書兼納品書No.使用可否の取得
         $settingList['existUseSoftMerit'] = $this->selectExistUseSoftMerit();
+
+        //発注NO指定使用可否の取得
+        $settingList['existHacchuNoDesignation'] = $this->selectExistHacchuNoDesignation();
+
+        //営業所名セレクトボックス使用可否の取得
+        $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg();
 
         return $settingList;
     }

@@ -439,7 +439,7 @@ SQL;
      */
     protected function selectExistAllEigyoshoControlFlg(): bool
     {
-        if ($this->eigyoshoCode == 0) {
+        if ($this->eigyoshoCode === '0' and $this->userType === UserType::SHIIRE) {
             // SQL構築
             $sql = <<<SQL
 SELECT TOP 1 *
@@ -459,9 +459,37 @@ SQL;
         }
     }
 
-    //endregion
+    /**
+     * 発注NO指定使用可否チェック処理。
+     *
+     * @return bool 発注NO指定使用可否
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    protected function selectExistHacchuNoDesignation(): bool
+    {
+        if ($this->userType === UserType::SHIIRE) {
+            // SQL構築
+            $sql = <<<SQL
+SELECT TOP 1 *
+FROM [M_FTP企業管理_新] WITH(NOLOCK)
+LEFT JOIN [M_企業仕入先]
+ON [M_企業仕入先].[企業CD] = [M_FTP企業管理_新].[企業CD]
+WHERE [M_企業仕入先].[仕入先CD] = :shiiresakiCode
+SQL;
 
-    //region 売上伝票入力系画面用
+            // プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shiiresakiCode', $this->shiiresakiCode);
+            // 存在チェック
+            return $stmt->selectExistData();
+        } else {
+            return false;
+        }
+    }
+
+//endregion
+
+//region 売上伝票入力系画面用
     /**
      * OUT_店舗伝票合計金額がNULLかどうかのチェック処理
      *
@@ -484,6 +512,6 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         return $stmt->selectExistData();
     }
-    //endregion
+//endregion
 
 }
