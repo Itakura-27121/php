@@ -1363,7 +1363,11 @@ SQL;
         } else {
             $kigyoCode = $criteria['kigyoCode'];
             $shiiresakiCode = $aspitSession->workComCode();
-            $eigyoshoCode = $aspitSession->workBrcCode();
+            if ($criteria['eigyoshoCode']) {
+                $eigyoshoCode = $criteria['eigyoshoCode'];
+            } else {
+                $eigyoshoCode = $aspitSession->workBrcCode();
+            }
             $denpyoNumber = $criteria['denpyoNumber'];
             if ($eigyoshoCode !== '0') {
                 //SQL構築

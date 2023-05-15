@@ -239,8 +239,7 @@ function afOnloadOnce() { // jshint ignore:line
     if ($kigyo.length) {
         kigyoCriteriaFactory = function () {
             return {
-                "kigyoTenpo": KIGYO_TENPO
-                , "eigyoshoCode": $eigyosho.val()
+                "kigyoTenpo": KIGYO_TENPO, "eigyoshoCode": $eigyosho.val()
             };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
@@ -1241,6 +1240,16 @@ function asOnClick_actionSearchOneDenpyo(vObj) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_actionSearchOneDenpyo() {
+    // - 営業所必須チェック
+    if ($("#eigyosho")) {
+        var $eigyosho = $("#eigyosho");
+        if ($eigyosho.val() === "9999") {
+            alert("伝票表示時は営業所名を選択してください。");
+            aspit.setFocus($eigyosho);
+            return false;
+        }
+    }
+
     // - 企業CD：必須チェック
     var $kigyo = $("#kigyo");
     if ($kigyo.val() === "0") {
@@ -1270,6 +1279,7 @@ function afValidate_actionSearchOneDenpyo() {
  * @param {object} vObj 押下リンクオブジェクト
  */
 function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
+    var xEigyoshoCode = isKigyo ? "" : $("#eigyosho").val();
     var xKigyoCode = isKigyo ? "" : $("#kigyo").val();
     var xShiiresakiCode = isKigyo ? $("#shiiresaki").val() : "";
     var xDenpyoNumber = $("#denpyoNoFrom").val();
@@ -1277,9 +1287,9 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
-    var xMergeData = [{"name": "kigyoCode", "value": xKigyoCode}, {"name": "shiiresakiCode", "value": xShiiresakiCode}, {
-        "name": "denpyoNumber", "value": xDenpyoNumber
-    }];
+    var xMergeData = [{"name": "eigyoshoCode", "value": xEigyoshoCode}, {"name": "kigyoCode", "value": xKigyoCode}, {
+        "name": "shiiresakiCode", "value": xShiiresakiCode
+    }, {"name": "denpyoNumber", "value": xDenpyoNumber}];
     aspit.ajaxJSON({
         name: "as_existDenpyoNumber", url: URL_GET_EXIST_DENPYO, data: aspit.getFormData(null, xMergeData, null), success: function (json) { // 正常系処理
             /**
