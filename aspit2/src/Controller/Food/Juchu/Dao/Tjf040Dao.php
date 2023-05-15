@@ -352,9 +352,9 @@ SELECT TOP (1000)
        THEN '基本配送'
        ELSE ISNULL([M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称], '')
   END AS [配送ﾊﾟﾀｰﾝ名]
-, CASE WHEN [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_00 THEN ''
-       WHEN [S_入出荷予定伝票HF].[仕入先営業所CD] = 0 THEN '選択なし'
-       ELSE [M_仕入先営業所].[営業所略称]
+, CASE WHEN 1 <> :eigyoshoSelectFlg AND [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_00 THEN ''
+     WHEN [S_入出荷予定伝票HF].[仕入先営業所CD] = 0 THEN '選択なし'
+     ELSE [M_仕入先営業所].[営業所略称]
   END AS [営業所名]
 , ISNULL([S_入出荷予定伝票ｻﾌﾞHF].[追加配送区分], 0) AS [発注区分対象]
 , ISNULL([入出荷予定伝票ｻﾌﾞMF].[発注書兼納品書番号], 0) AS [発注書兼納品書番号]
@@ -461,10 +461,16 @@ REPLACE;
             $parameterInfoList->addIntValue('kigyoCode_00', $workComCode);
             $parameterInfoList->addIntValue('kigyoCode_01', $workComCode);
             $parameterInfoList->addIntValue('eigyoshoCode_00', 99999);
+            $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
         } else {
             $parameterInfoList->addIntValue('shiiresakiCode_00', $workComCode);
             $parameterInfoList->addIntValue('shiiresakiCode_01', $workComCode);
             $parameterInfoList->addIntValue('eigyoshoCode_00', $workBrcCode);
+            if ($criteria['eigyosho']) {
+                $parameterInfoList->addIntValue('eigyoshoSelectFlg', 1);
+            } else {
+                $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
+            }
         }
 
         //---------------------------------------------------------
@@ -489,7 +495,7 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode_02
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
             $parameterInfoList->addIntValue('kigyoCode_02', $workComCode);
-        } else {
+        } else if ($criteria['eigyosho'] !== '9999') {
             $sql .= <<<PARTS
 WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
   AND (
@@ -499,8 +505,19 @@ WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
             $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
-            $parameterInfoList->addIntValue('eigyoshoCode_01', $workBrcCode);
-            $parameterInfoList->addIntValue('eigyoshoCode_02', $workBrcCode);
+            if ($criteria['eigyosho']) {
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $criteria['eigyosho']);
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $criteria['eigyosho']);
+            } else {
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $workBrcCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $workBrcCode);
+            }
+        } else {
+            $sql .= <<<PARTS
+WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
+  AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
+PARTS;
+            $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
         }
 
         //日付指定
