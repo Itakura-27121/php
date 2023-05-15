@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var int           $key
  * @var array         $row
  * @version Rev 19.3.25  No.18_015 軽減税率対応(s-57) ロジック実装　by 川村
+ * @version Rev 23.5.12 V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 ?>
 <table id="denpyoMeisaiTable_<?= h($key); ?>" class="denpyo-meisai-table criteria-table">
@@ -35,7 +36,16 @@ use App\View\AspitFoodView;
         </td>
     </tr>
     </thead>
-    <tbody class="<?= ($row['売上日'] <= $row['買掛締日']) ? 'tbody-color-class-kaikake-shime' : (($row['自社伝票番号'] === '新規') ? 'tbody-color-class-henpin' : ''); ?>">
+    <tbody
+        class="<?= ($row['売上日'] <= $row['買掛締日']) ? 'tbody-color-class-kaikake-shime' : (($row['自社伝票番号'] === '新規') ? 'tbody-color-class-henpin' : ''); ?>">
+    <?php if ($requestData['existHacchuNoDesignation']): ?>
+        <tr>
+            <td class="criteria-cell-label">発注NO</td>
+            <td class="table-cell-left">
+                <?= h($row['発注NO']); ?>
+            </td>
+        </tr>
+    <?php endif; ?>
     <?php if ($requestData['existHacchuKubun']): ?>
         <tr>
             <td class="criteria-cell-label">発注区分対象</td>

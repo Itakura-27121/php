@@ -6,6 +6,7 @@
  * @version Rev 19.3.25  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version Rev 19.3.25  No.18_015 軽減税率対応(s-57) ロジック実装　by 川村
  * @version Rev 20.1.22  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version Rev 23.5.12 V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 /*region index用 */
@@ -99,6 +100,22 @@
     height: 22px;
     margin: 3px 0 3px 0;
     padding: 0;
+}
+
+/*-- 発注NO --*/
+#hacchuNoFrom,
+#hacchuNoTo {
+    width: 72px;
+}
+
+#hacchuNoList {
+    width: 78px;
+    text-align: right;
+}
+
+#hacchuNoRangeArea,
+#hacchuNoListArea {
+    width: 200px;
 }
 
 /*-- 発注書兼納品書No. --*/
