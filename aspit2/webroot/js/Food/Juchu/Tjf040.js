@@ -228,8 +228,7 @@ function afOnloadOnce() { // jshint ignore:line
     if ($eigyosho.length) {
         eigyoshoCriteriaFactory = function () {
             return {
-                "appendZeroValue": "1"
-                , "append9999All": "1"
+                "appendZeroValue": "1", "append9999All": "1"
             };
         };
         dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999");
@@ -449,25 +448,44 @@ function asInitialize(vResetFlg) {
     } else {
         $("#eigyosho, #kigyo, #tenpo, #kamoku, #shiiresakiDeliveryPattern").empty();
         // 営業所 -> 企業 -> 店舗、科目、配送パターン
-        dfd_eigyosho()
-            .then(function () {
-                return dfd_kigyo();
-            })
-            .then(function () {
-                return jQuery.when(dfd_tenpo(), dfd_kamoku(), dfd_shiiresakiDeliveryPattern());
-            })
-            .then(function () {
-                if (!vResetFlg && !aspit.isSmartphone()) {
-                    //初期表示時、検索実行
-                    as_loadMeisai(aspit.getFormData(searchForm, null, null));
-                } else {
+        if (dfd_eigyosho) {
+            dfd_eigyosho()
+                .then(function () {
+                    return dfd_kigyo();
+                })
+                .then(function () {
+                    return jQuery.when(dfd_tenpo(), dfd_kamoku(), dfd_shiiresakiDeliveryPattern());
+                })
+                .then(function () {
+                    if (!vResetFlg && !aspit.isSmartphone()) {
+                        //初期表示時、検索実行
+                        as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                    } else {
+                        aspit.closeLoadingWait();
+                    }
+                })
+                .fail(function () {
+                    asShowMainMessage(CODE_DB_ERROR);
                     aspit.closeLoadingWait();
-                }
-            })
-            .fail(function () {
-                asShowMainMessage(CODE_DB_ERROR);
-                aspit.closeLoadingWait();
-            });
+                });
+        } else {
+            dfd_kigyo()
+                .then(function () {
+                    return jQuery.when(dfd_tenpo(), dfd_kamoku(), dfd_shiiresakiDeliveryPattern());
+                })
+                .then(function () {
+                    if (!vResetFlg && !aspit.isSmartphone()) {
+                        //初期表示時、検索実行
+                        as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                    } else {
+                        aspit.closeLoadingWait();
+                    }
+                })
+                .fail(function () {
+                    asShowMainMessage(CODE_DB_ERROR);
+                    aspit.closeLoadingWait();
+                });
+        }
     }
 }
 
@@ -1260,8 +1278,7 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
     aspit.openLoadingWait();
     //Ajax呼び出し
     var xMergeData = [{"name": "kigyoCode", "value": xKigyoCode}, {"name": "shiiresakiCode", "value": xShiiresakiCode}, {
-        "name": "denpyoNumber",
-        "value": xDenpyoNumber
+        "name": "denpyoNumber", "value": xDenpyoNumber
     }];
     aspit.ajaxJSON({
         name: "as_existDenpyoNumber", url: URL_GET_EXIST_DENPYO, data: aspit.getFormData(null, xMergeData, null), success: function (json) { // 正常系処理
