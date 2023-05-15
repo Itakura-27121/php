@@ -144,15 +144,17 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             </tr>
         <?php else: ?>
-            <tr>
-                <td class="criteria-cell-label-search" id="idEigyoshoSearch">
-                    営業所<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('eigyosho'); ?>
-                </td>
-                <td>
-                    <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
-                </td>
-            </tr>
+            <?php if ($settingList['existAllEigyoshoControlFlg']): ?>
+                <tr>
+                    <td class="criteria-cell-label-search" id="idEigyoshoSearch">
+                        営業所<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('eigyosho'); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                    </td>
+                </tr>
+            <?php endif ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idKigyoSearch">
                     企業名<?= $this->AspitFood->loupeIcon(); ?>
