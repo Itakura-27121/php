@@ -1204,19 +1204,23 @@ SQL;
      *
      * ・１伝票ボタン押下時のポップアップ表示において、仕入先伝票番号ではなく企業伝票番号を渡したいため。
      *
-     * @param string $eigyoshoCode 営業所CD
-     * @param string $kigyoCode    企業CD
-     * @param string $denpyoNumber 伝票番号
-     * @param string $denpyoKubun  伝票区分（企業・仕入先）
+     * @param string $selectEigyoshoCode 営業所CD
+     * @param string $kigyoCode          企業CD
+     * @param string $denpyoNumber       伝票番号
+     * @param string $denpyoKubun        伝票区分（企業・仕入先）
      * @return string 企業伝票番号
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKigyoDenpyoNumberForOneDenpyo(string $kigyoCode, string $denpyoNumber, string $denpyoKubun): string
+    public function selectKigyoDenpyoNumberForOneDenpyo(string $selectEigyoshoCode, string $kigyoCode, string $denpyoNumber, string $denpyoKubun): string
     {
         $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
 
-        $eigyoshoCode = $aspitSession->workBrcCode();
+        if ($selectEigyoshoCode === '') {
+            $eigyoshoCode = $aspitSession->workBrcCode();
+        } else {
+            $eigyoshoCode = $selectEigyoshoCode;
+        }
 
         switch ($aspitSession->workUserType()) {
             case UserType::SHIIRE:
@@ -1284,6 +1288,7 @@ PARTS;
      AND [M_仕入先営業所設定].[仕入先CD] = :shiiresakiCode_02
      AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_03
  )
+
 PARTS;
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
                 $parameterInfoList->addIntValue('eigyoshoCode_03', $eigyoshoCode);
@@ -1297,6 +1302,7 @@ PARTS;
      AND [M_仕入先営業所設定].[店舗CD] = [S_売上伝票HF].[店舗CD]
      AND [M_仕入先営業所設定].[仕入先CD] = :shiiresakiCode_02
  )
+
 PARTS;
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
             }

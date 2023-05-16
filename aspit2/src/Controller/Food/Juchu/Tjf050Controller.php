@@ -329,7 +329,7 @@ class Tjf050Controller extends BaseAspitJuchuController
         try {
             //・ワークデータ更新
             $this->logger->debug('Tjf050Controller->getExistDenpyo：企業伝票番号取得');
-            $kigyoDenpyoNumber = $dao->selectKigyoDenpyoNumberForOneDenpyo($requestData['kigyo'], $requestData['denpyoNumber'], $requestData['denpyoKubun']);
+            $kigyoDenpyoNumber = $dao->selectKigyoDenpyoNumberForOneDenpyo($requestData['eigyosho'], $requestData['kigyo'], $requestData['denpyoNumber'], $requestData['denpyoKubun']);
             if ($kigyoDenpyoNumber > '0') {
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_SUCCESSFUL);

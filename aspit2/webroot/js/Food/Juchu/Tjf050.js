@@ -1150,6 +1150,16 @@ function asOnClick_actionSearchOneDenpyo(vObj) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_actionSearchOneDenpyo() {
+    // - 営業所必須チェック
+    if ($("#eigyosho")) {
+        var $eigyosho = $("#eigyosho");
+        if ($eigyosho.val() === "9999") {
+            alert("伝票表示時は営業所名を選択してください。");
+            aspit.setFocus($eigyosho);
+            return false;
+        }
+    }
+
     // - 企業CD：必須チェック
     var $kigyo = $("#kigyo");
     if ($kigyo.val() === "0") {
@@ -1179,19 +1189,19 @@ function afValidate_actionSearchOneDenpyo() {
  * @param {object} vObj 押下リンクオブジェクト
  */
 function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
+    var xEigyoshoCode = $("#eigyosho").val();
     var xKigyoCode = $("#kigyo").val();
     var xDenpyoNumber = $("#denpyoNoFrom").val();
 
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
-    var xMergeData = [{
-        "name": "kigyo", "value": xKigyoCode
-    }, {
-        "name": "denpyoNumber", "value": xDenpyoNumber
-    }, {
-        "name": "denpyoKubun", "value": $(searchForm.denpyoKubun).filter(":checked").val()
-    }];
+    var xMergeData = [
+        {"name": "eigyosho", "value": xEigyoshoCode},
+        {"name": "kigyo", "value": xKigyoCode},
+        {"name": "denpyoNumber", "value": xDenpyoNumber},
+        {"name": "denpyoKubun", "value": $(searchForm.denpyoKubun).filter(":checked").val()}
+    ];
     aspit.ajaxJSON({
         name: "as_existDenpyoNumber", url: URL_GET_EXIST_DENPYO, data: aspit.getFormData(null, xMergeData, null), success: function (json) { // 正常系処理
             /**
