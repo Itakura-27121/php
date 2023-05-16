@@ -20,6 +20,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.7.6   No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 新規作成 by 川村
+ * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tsr300Dao extends BaseAspitFoodDao
 {

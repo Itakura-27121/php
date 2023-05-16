@@ -437,7 +437,7 @@ SQL;
      * @return bool ログイン営業所CD = 0 かつ M_仕入先.営業所無しユーザ全営業所操作フラグ = 1 であるかどうか
      * @throws AspitDatabaseException DBエラー発生時
      */
-    protected function selectExistAllEigyoshoControlFlg(): bool
+    public function selectExistAllEigyoshoControlFlg(): bool
     {
         if ($this->eigyoshoCode === '0' and $this->userType === UserType::SHIIRE) {
             // SQL構築
