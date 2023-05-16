@@ -237,6 +237,28 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </div>
             </td>
         </tr>
+        <?php if ($settingList['existHacchuNoDesignation']): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    発注NO
+                </td>
+                <td>
+                    <div class="flexbox-flex-start">
+                        <div id="hacchuNoRangeArea">
+                            <?= $this->AspitFood->text('hacchuNoFrom', 6, ['class' => 'numeric-6']); ?>
+                            ～
+                            <?= $this->AspitFood->text('hacchuNoTo', 6, ['class' => 'numeric-6', 'disabled' => true]); ?>
+                        </div>
+                        <div id="hacchuNoListArea" class="display-none">
+                            <?= $this->AspitFood->textarea('hacchuNoList', 5, []); ?>
+                        </div>
+                        <div id="hacchuNoMethodArea">
+                            <?= $this->AspitFood->radio('hacchuNoMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE, CodeMethod::RANGE]), ['val' => $searchFormData['hacchuNoMethod']]); ?>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        <?php endif; ?>
         <?php if ($settingList['existUseSoftMerit']): ?>
             <tr>
                 <td class="criteria-cell-label">
