@@ -37,6 +37,7 @@ use App\Controller\Food\Juchu\Tjf040Controller;
  * @version  Rev 19.3.25  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version  Rev 19.3.25  No.18_015 軽減税率対応(s-57) ロジック実装　by 川村
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
+ * @varsion  Rev 23.5.12  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tjf040Dao extends JuchuDao
 {
@@ -121,6 +122,12 @@ class Tjf040Dao extends JuchuDao
 
         //発注書兼納品書No.使用可否の取得
         $settingList['existUseSoftMerit'] = $this->selectExistUseSoftMerit();
+
+        //発注NO指定使用可否の取得
+        $settingList['existHacchuNoDesignation'] = $this->selectExistHacchuNoDesignation();
+
+        //営業所名セレクトボックス使用可否の取得
+        $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg();
 
         return $settingList;
     }
@@ -234,82 +241,84 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WTJ_未出荷一覧] 
-( 
-  [作成日時] 
+INSERT INTO [WTJ_未出荷一覧]
+(
+  [作成日時]
 , [AspitID]
 , [業者CD]
-, [伝票番号] 
-, [出荷確定ﾌﾗｸﾞ] 
-, [出荷日] 
-, [企業CD] 
-, [企業名] 
-, [店舗CD] 
-, [店舗名] 
-, [部門CD] 
-, [部門名] 
-, [仕入先名] 
+, [伝票番号]
+, [発注NO]
+, [出荷確定ﾌﾗｸﾞ]
+, [出荷日]
+, [企業CD]
+, [企業名]
+, [店舗CD]
+, [店舗名]
+, [部門CD]
+, [部門名]
+, [仕入先名]
 , [受注金額_税抜]
 , [受注金額_内税込]
 , [受注金額_税込]
-, [受注日] 
-, [自社伝票番号] 
+, [受注日]
+, [自社伝票番号]
 , [伝票制御区分]
-, [伝票区分]  
-, [売上日] 
-, [買掛締日] 
-, [摘要] 
-, [備考] 
+, [伝票区分]
+, [売上日]
+, [買掛締日]
+, [摘要]
+, [備考]
 , [ﾏｽﾀ単価差異]
-, [在庫管理制御ﾌﾗｸﾞ] 
-, [ﾋﾟｯｷﾝｸﾞ日] 
-, [伝票起票] 
-, [配送ﾊﾟﾀｰﾝ名] 
-, [営業所名] 
-, [発注区分対象] 
-, [発注書兼納品書番号] 
+, [在庫管理制御ﾌﾗｸﾞ]
+, [ﾋﾟｯｷﾝｸﾞ日]
+, [伝票起票]
+, [配送ﾊﾟﾀｰﾝ名]
+, [営業所名]
+, [発注区分対象]
+, [発注書兼納品書番号]
 , [行番号]
-) 
+)
 SELECT TOP (1000)
   :createDateTime AS [作成日時]
 , :aspitId AS [AspitID]
 , [S_入出荷予定伝票HF].[仕入先CD]
 , [S_入出荷予定伝票HF].[企業伝票番号]
+, [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO]
 , [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ]
 , [S_入出荷予定伝票HF].[仕入日] AS [出荷日]
-, [S_入出荷予定伝票HF].[企業CD] 
-, [M_企業].[企業略称] AS [企業名] 
-, [S_入出荷予定伝票HF].[店舗CD] 
-, [M_店舗].[店舗名称] AS [店舗名] 
-, [S_入出荷予定伝票HF].[部門CD] 
-, [M_部門].[部門名称] AS [部門名] 
+, [S_入出荷予定伝票HF].[企業CD]
+, [M_企業].[企業略称] AS [企業名]
+, [S_入出荷予定伝票HF].[店舗CD]
+, [M_店舗].[店舗名称] AS [店舗名]
+, [S_入出荷予定伝票HF].[部門CD]
+, [M_部門].[部門名称] AS [部門名]
 , [M_企業仕入先].[仕入先略称] AS [仕入先名]
-, CASE WHEN [S_入出荷予定伝票HF].[精算仕入日] < LEFT(dbo.fn_GetGetsudoHanni2(:reducedTaxRateFromGetsudo, [M_企業仕入先].[締日], 1), 10) 
+, CASE WHEN [S_入出荷予定伝票HF].[精算仕入日] < LEFT(dbo.fn_GetGetsudoHanni2(:reducedTaxRateFromGetsudo, [M_企業仕入先].[締日], 1), 10)
        THEN NULL
-       ELSE CASE WHEN [S_入出荷予定伝票HF].[伝票区分] = 1 
-                 THEN ([S_入出荷予定伝票HF].[伝票合計金額] - [S_入出荷予定伝票ｻﾌﾞHF].[伝票内税消費税金額]) * -1 
+       ELSE CASE WHEN [S_入出荷予定伝票HF].[伝票区分] = 1
+                 THEN ([S_入出荷予定伝票HF].[伝票合計金額] - [S_入出荷予定伝票ｻﾌﾞHF].[伝票内税消費税金額]) * -1
                  ELSE [S_入出荷予定伝票HF].[伝票合計金額] - [S_入出荷予定伝票ｻﾌﾞHF].[伝票内税消費税金額]
-            END 
+            END
   END AS [出荷金額_税抜]
-, CASE WHEN [S_入出荷予定伝票HF].[精算仕入日] >= [M_企業仕入先].[計算列_新消費税計算方法開始日] 
+, CASE WHEN [S_入出荷予定伝票HF].[精算仕入日] >= [M_企業仕入先].[計算列_新消費税計算方法開始日]
        THEN NULL
-       ELSE CASE WHEN [S_入出荷予定伝票HF].[伝票区分] = 1 
-                 THEN [S_入出荷予定伝票HF].[伝票合計金額] * -1 
+       ELSE CASE WHEN [S_入出荷予定伝票HF].[伝票区分] = 1
+                 THEN [S_入出荷予定伝票HF].[伝票合計金額] * -1
                  ELSE [S_入出荷予定伝票HF].[伝票合計金額]
-            END 
-  END AS [出荷金額_内税込] 
-, CASE WHEN [S_入出荷予定伝票HF].[伝票区分] = 1 
-       THEN ([S_入出荷予定伝票HF].[伝票合計金額] + [S_入出荷予定伝票HF].[伝票外税消費税金額]) * -1 
-       ELSE [S_入出荷予定伝票HF].[伝票合計金額] + [S_入出荷予定伝票HF].[伝票外税消費税金額] 
-  END AS [出荷金額_税込] 
+            END
+  END AS [出荷金額_内税込]
+, CASE WHEN [S_入出荷予定伝票HF].[伝票区分] = 1
+       THEN ([S_入出荷予定伝票HF].[伝票合計金額] + [S_入出荷予定伝票HF].[伝票外税消費税金額]) * -1
+       ELSE [S_入出荷予定伝票HF].[伝票合計金額] + [S_入出荷予定伝票HF].[伝票外税消費税金額]
+  END AS [出荷金額_税込]
 , [S_入出荷予定伝票HF].[発注日] AS [受注日]
-, CASE WHEN [S_入出荷予定伝票HF].[更新ﾌﾗｸﾞ] <> 0 
-       THEN '新規' 
-       ELSE CASE WHEN ([S_入出荷予定伝票HF].[発注日] = '' OR [S_入出荷予定伝票HF].[発注日] IS NULL) 
-                   AND [S_入出荷予定伝票HF].[仕入先伝票番号] <> 0 
-                 THEN CONVERT(VARCHAR, [S_入出荷予定伝票HF].[仕入先伝票番号]) 
-                 ELSE '' 
-            END        
+, CASE WHEN [S_入出荷予定伝票HF].[更新ﾌﾗｸﾞ] <> 0
+       THEN '新規'
+       ELSE CASE WHEN ([S_入出荷予定伝票HF].[発注日] = '' OR [S_入出荷予定伝票HF].[発注日] IS NULL)
+                   AND [S_入出荷予定伝票HF].[仕入先伝票番号] <> 0
+                 THEN CONVERT(VARCHAR, [S_入出荷予定伝票HF].[仕入先伝票番号])
+                 ELSE ''
+            END
   END AS [自社伝票番号]
 , CASE WHEN [S_入出荷予定伝票HF].[検品ﾌﾗｸﾞ] = 0
        THEN 0
@@ -318,20 +327,20 @@ SELECT TOP (1000)
        WHEN NOT EXISTS (SELECT * FROM [M_企業仕入先] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode_00 AND [伝票制御区分] IN (2, 3))
        THEN 0
        WHEN [S_入出荷予定伝票HF].[伝票合計金額] + [S_入出荷予定伝票HF].[伝票外税消費税金額]
-             = 
+             =
             [S_仕入伝票HF].[伝票合計金額] + [S_仕入伝票HF].[伝票外税消費税金額]
            AND
             CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_入出荷予定伝票HF].[精算仕入日], 2)
                  THEN LEFT([S_入出荷予定伝票HF].[精算仕入日], 7)
                  ELSE LEFT(CONVERT(VARCHAR, DATEADD(MONTH, 1, [S_入出荷予定伝票HF].[精算仕入日]), 111), 7)
-            END 
+            END
              =
             CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日], 2)
                  THEN LEFT([S_仕入伝票HF].[精算仕入日], 7)
                  ELSE LEFT(CONVERT(VARCHAR, DATEADD(MONTH, 1, [S_仕入伝票HF].[精算仕入日]), 111), 7)
             END
-       THEN 0 
-       ELSE 1 
+       THEN 0
+       ELSE 1
   END AS [伝票制御区分]
 , [S_入出荷予定伝票HF].[伝票区分]
 , [S_入出荷予定伝票HF].[精算仕入日] AS [売上日]
@@ -341,67 +350,70 @@ SELECT TOP (1000)
 , 0 AS [ﾏｽﾀ単価差異]
 , 0 AS [在庫管理制御ﾌﾗｸﾞ]
 , [S_入出荷予定伝票ｻﾌﾞHF].[ﾋﾟｯｷﾝｸﾞ日]
-, CASE WHEN ([S_入出荷予定伝票HF].[発注日] = '' OR [S_入出荷予定伝票HF].[発注日] IS NULL) 
+, CASE WHEN ([S_入出荷予定伝票HF].[発注日] = '' OR [S_入出荷予定伝票HF].[発注日] IS NULL)
        THEN '新規'
        ELSE '発注'
-  END AS [伝票起票] 
-, CASE WHEN [S_入出荷予定伝票ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD] = 0 
+  END AS [伝票起票]
+, CASE WHEN [S_入出荷予定伝票ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD] = 0
        THEN '基本配送'
        ELSE ISNULL([M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称], '')
   END AS [配送ﾊﾟﾀｰﾝ名]
-, CASE WHEN [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_00 THEN ''
-       WHEN [S_入出荷予定伝票HF].[仕入先営業所CD] = 0 THEN '選択なし'
-       ELSE [M_仕入先営業所].[営業所略称]
+, CASE WHEN 1 <> :eigyoshoSelectFlg AND [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_00 THEN ''
+     WHEN [S_入出荷予定伝票HF].[仕入先営業所CD] = 0 THEN '選択なし'
+     ELSE [M_仕入先営業所].[営業所略称]
   END AS [営業所名]
 , ISNULL([S_入出荷予定伝票ｻﾌﾞHF].[追加配送区分], 0) AS [発注区分対象]
 , ISNULL([入出荷予定伝票ｻﾌﾞMF].[発注書兼納品書番号], 0) AS [発注書兼納品書番号]
 , NULL AS [行番号]
-FROM [S_入出荷予定伝票HF] WITH(NOLOCK) 
+FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
 LEFT JOIN M_仕入先営業所設定 WITH(NOLOCK)
   ON [S_入出荷予定伝票HF].[企業CD] = [M_仕入先営業所設定].[企業CD]
   AND [S_入出荷予定伝票HF].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
   AND [S_入出荷予定伝票HF].[店舗CD] = [M_仕入先営業所設定].[店舗CD]
-LEFT JOIN [S_入出荷予定伝票ｻﾌﾞHF] WITH(NOLOCK) 
-  ON [S_入出荷予定伝票HF].[企業CD] = [S_入出荷予定伝票ｻﾌﾞHF].[企業CD] 
-  AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_入出荷予定伝票ｻﾌﾞHF].[企業伝票番号] 
-LEFT JOIN [M_企業] WITH(NOLOCK) 
-  ON [S_入出荷予定伝票HF].[企業CD] = [M_企業].[企業CD] 
-LEFT JOIN [M_店舗] WITH(NOLOCK) 
-  ON [S_入出荷予定伝票HF].[企業CD] = [M_店舗].[企業CD] 
-  AND [S_入出荷予定伝票HF].[店舗CD] = [M_店舗].[店舗CD] 
-LEFT JOIN [M_部門] WITH(NOLOCK) 
-  ON [S_入出荷予定伝票HF].[企業CD] = [M_部門].[企業CD] 
-  AND [S_入出荷予定伝票HF].[店舗CD] = [M_部門].[店舗CD] 
-  AND [S_入出荷予定伝票HF].[部門CD] = [M_部門].[部門CD] 
-LEFT JOIN [M_企業仕入先] WITH(NOLOCK) 
-  ON [S_入出荷予定伝票HF].[企業CD] = [M_企業仕入先].[企業CD] 
-  AND [S_入出荷予定伝票HF].[仕入先CD] = [M_企業仕入先].[仕入先CD] 
+LEFT JOIN [S_入出荷予定伝票ｻﾌﾞHF] WITH(NOLOCK)
+  ON [S_入出荷予定伝票HF].[企業CD] = [S_入出荷予定伝票ｻﾌﾞHF].[企業CD]
+  AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_入出荷予定伝票ｻﾌﾞHF].[企業伝票番号]
+LEFT JOIN [M_企業] WITH(NOLOCK)
+  ON [S_入出荷予定伝票HF].[企業CD] = [M_企業].[企業CD]
+LEFT JOIN [M_店舗] WITH(NOLOCK)
+  ON [S_入出荷予定伝票HF].[企業CD] = [M_店舗].[企業CD]
+  AND [S_入出荷予定伝票HF].[店舗CD] = [M_店舗].[店舗CD]
+LEFT JOIN [M_部門] WITH(NOLOCK)
+  ON [S_入出荷予定伝票HF].[企業CD] = [M_部門].[企業CD]
+  AND [S_入出荷予定伝票HF].[店舗CD] = [M_部門].[店舗CD]
+  AND [S_入出荷予定伝票HF].[部門CD] = [M_部門].[部門CD]
+LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
+  ON [S_入出荷予定伝票HF].[企業CD] = [M_企業仕入先].[企業CD]
+  AND [S_入出荷予定伝票HF].[仕入先CD] = [M_企業仕入先].[仕入先CD]
 LEFT JOIN (SELECT [仕入先CD],[企業CD],MAX([買掛締年月日]) AS [買掛締日] FROM [VJ_買掛締] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode_01 GROUP BY [仕入先CD],[企業CD])
-  AS [最大買掛締] 
-  ON [S_入出荷予定伝票HF].[企業CD] = [最大買掛締].[企業CD] 
-  AND [S_入出荷予定伝票HF].[仕入先CD] = [最大買掛締].[仕入先CD] 
-LEFT JOIN [S_仕入伝票HF] WITH(NOLOCK) 
-  ON [S_入出荷予定伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD] 
-  AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号] 
-LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK) 
-  ON [S_入出荷予定伝票HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD] 
-  AND [S_入出荷予定伝票HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD] 
-  AND [S_入出荷予定伝票ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] 
-LEFT JOIN [M_仕入先営業所] WITH(NOLOCK) 
-  ON [S_入出荷予定伝票HF].[仕入先CD] = [M_仕入先営業所].[仕入先CD] 
-  AND [S_入出荷予定伝票HF].[仕入先営業所CD] = [M_仕入先営業所].[営業所CD] 
-LEFT JOIN ( 
-     SELECT 
-       [企業CD] 
-     , [企業伝票番号] 
-     , MAX([発注書兼納品書番号]) AS [発注書兼納品書番号] 
-     FROM [S_入出荷予定伝票ｻﾌﾞMF] WITH(NOLOCK) 
+  AS [最大買掛締]
+  ON [S_入出荷予定伝票HF].[企業CD] = [最大買掛締].[企業CD]
+  AND [S_入出荷予定伝票HF].[仕入先CD] = [最大買掛締].[仕入先CD]
+LEFT JOIN [S_仕入伝票HF] WITH(NOLOCK)
+  ON [S_入出荷予定伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD]
+  AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+  ON [S_入出荷予定伝票HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
+  AND [S_入出荷予定伝票HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
+  AND [S_入出荷予定伝票ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
+LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
+  ON [S_入出荷予定伝票HF].[仕入先CD] = [M_仕入先営業所].[仕入先CD]
+  AND [S_入出荷予定伝票HF].[仕入先営業所CD] = [M_仕入先営業所].[営業所CD]
+LEFT JOIN (
+     SELECT
+       [企業CD]
+     , [企業伝票番号]
+     , MAX([発注書兼納品書番号]) AS [発注書兼納品書番号]
+     FROM [S_入出荷予定伝票ｻﾌﾞMF] WITH(NOLOCK)
      GROUP BY
-       [企業CD] 
-     , [企業伝票番号] 
-) AS [入出荷予定伝票ｻﾌﾞMF] 
-  ON [S_入出荷予定伝票HF].[企業CD] = [入出荷予定伝票ｻﾌﾞMF].[企業CD] 
-  AND [S_入出荷予定伝票HF].[企業伝票番号] = [入出荷予定伝票ｻﾌﾞMF].[企業伝票番号] 
+       [企業CD]
+     , [企業伝票番号]
+) AS [入出荷予定伝票ｻﾌﾞMF]
+  ON [S_入出荷予定伝票HF].[企業CD] = [入出荷予定伝票ｻﾌﾞMF].[企業CD]
+  AND [S_入出荷予定伝票HF].[企業伝票番号] = [入出荷予定伝票ｻﾌﾞMF].[企業伝票番号]
+LEFT JOIN [S_ﾄｰﾎｰ発注NO伝票関連]
+  ON [S_入出荷予定伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注NO伝票関連].[企業CD]
+  AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注NO伝票関連].[企業伝票番号]
 
 SQL;
 
@@ -435,7 +447,7 @@ SQL;
             $sql = str_replace($search, $replace, $sql);
             $search = '0 AS [在庫管理制御ﾌﾗｸﾞ]';
             $replace = <<<REPLACE
-CASE WHEN EXISTS 
+CASE WHEN EXISTS
 (SELECT * FROM [S_入出荷予定伝票MF] WITH(NOLOCK)
  WHERE [S_入出荷予定伝票MF].[企業CD] = [S_入出荷予定伝票HF].[企業CD]
    AND [S_入出荷予定伝票MF].[企業伝票番号] = [S_入出荷予定伝票HF].[企業伝票番号]
@@ -458,10 +470,16 @@ REPLACE;
             $parameterInfoList->addIntValue('kigyoCode_00', $workComCode);
             $parameterInfoList->addIntValue('kigyoCode_01', $workComCode);
             $parameterInfoList->addIntValue('eigyoshoCode_00', 99999);
+            $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
         } else {
             $parameterInfoList->addIntValue('shiiresakiCode_00', $workComCode);
             $parameterInfoList->addIntValue('shiiresakiCode_01', $workComCode);
             $parameterInfoList->addIntValue('eigyoshoCode_00', $workBrcCode);
+            if ($criteria['eigyosho']) {
+                $parameterInfoList->addIntValue('eigyoshoSelectFlg', 1);
+            } else {
+                $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
+            }
         }
 
         //---------------------------------------------------------
@@ -471,7 +489,7 @@ REPLACE;
             //企業ユーザの場合は在庫管理対象の伝票のみ表示
             $sql .= <<<PARTS
 WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode_02
-  AND EXISTS 
+  AND EXISTS
 (SELECT * FROM [S_入出荷予定伝票MF] WITH(NOLOCK)
  WHERE [S_入出荷予定伝票MF].[企業CD] = [S_入出荷予定伝票HF].[企業CD]
    AND [S_入出荷予定伝票MF].[企業伝票番号] = [S_入出荷予定伝票HF].[企業伝票番号]
@@ -483,21 +501,32 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode_02
          AND [M_食材在庫情報_卸].[在庫管理区分1] > 0
        )
 )
-  AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0 
+  AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
             $parameterInfoList->addIntValue('kigyoCode_02', $workComCode);
-        } else {
+        } else if ($criteria['eigyosho'] !== '9999') {
             $sql .= <<<PARTS
-WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02 
+WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
   AND (
-       [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01 
+       [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
     OR [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_02
   )
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
 PARTS;
             $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
-            $parameterInfoList->addIntValue('eigyoshoCode_01', $workBrcCode);
-            $parameterInfoList->addIntValue('eigyoshoCode_02', $workBrcCode);
+            if ($criteria['eigyosho']) {
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $criteria['eigyosho']);
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $criteria['eigyosho']);
+            } else {
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $workBrcCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $workBrcCode);
+            }
+        } else {
+            $sql .= <<<PARTS
+WHERE [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_02
+  AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
+PARTS;
+            $parameterInfoList->addIntValue('shiiresakiCode_02', $workComCode);
         }
 
         //日付指定
@@ -587,6 +616,39 @@ PARTS;
                 break;
         }
 
+        //発注NO
+        switch ($criteria['hacchuNoMethod']) {
+            case CodeMethod::VALUE:
+                if ($criteria['hacchuNoFrom'] !== '') {
+                    $sql .= " AND [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] = :hacchuNoFrom ";
+                    $parameterInfoList->addIntValue('hacchuNoFrom', $criteria['hacchuNoFrom']);
+                }
+                break;
+            case CodeMethod::RANGE:
+                if ($criteria['hacchuNoFrom'] === '') {
+                    $criteria['hacchuNoFrom'] = 0;
+                }
+                if ($criteria['hacchuNoTo'] === '') {
+                    $criteria['hacchuNoTo'] = 99999999;
+                }
+                $sql .= " AND [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] BETWEEN :hacchuNoFrom AND :hacchuNoTo ";
+                $parameterInfoList->addIntValue('hacchuNoFrom', $criteria['hacchuNoFrom']);
+                $parameterInfoList->addIntValue('hacchuNoTo', $criteria['hacchuNoTo']);
+                break;
+            case CodeMethod::MULTIPLE:
+                if ($criteria['hacchuNoList'] !== '') {
+                    $hacchuNoList = array_values(explode("\r\n", $criteria['hacchuNoList']));
+                    $paramList = [];
+                    foreach ($hacchuNoList as $index => $value) {
+                        $prefix = str_pad((string)$index, 3, '0', STR_PAD_LEFT);
+                        $paramList[] = ":hacchuNo_" . $prefix;
+                        $parameterInfoList->addIntValue('hacchuNo_' . $prefix, $value);
+                    }
+                    $sql .= " AND [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] IN (" . implode(', ', $paramList) . ")";
+                }
+                break;
+        }
+
         //摘要
         switch ($criteria['existsSummary']) {
             case ExistsFilter::EXISTS:
@@ -648,12 +710,12 @@ PARTS;
             || ($criteria['hacchuNouhinNoMethod'] === CodeMethod::MULTIPLE && $criteria['hacchuNouhinNoList'] !== '')) {
             $sql .= /** @lang text */
                 <<<PARTS
- AND EXISTS ( 
-   SELECT * 
+ AND EXISTS (
+   SELECT *
    FROM [S_入出荷予定伝票ｻﾌﾞMF] WITH(NOLOCK)
    WHERE [S_入出荷予定伝票HF].[企業CD] = [S_入出荷予定伝票ｻﾌﾞMF].[企業CD]
      AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_入出荷予定伝票ｻﾌﾞMF].[企業伝票番号]
-     AND [S_入出荷予定伝票ｻﾌﾞMF].[発注書兼納品書番号] = :hacchuNouhinNo 
+     AND [S_入出荷予定伝票ｻﾌﾞMF].[発注書兼納品書番号] = :hacchuNouhinNo
  )
 PARTS;
             switch ($criteria['hacchuNouhinNoMethod']) {
@@ -743,11 +805,12 @@ SQL;
 //SQL構築
         $sql = <<<SQL
 INSERT INTO [WTJ_未出荷一覧明細]
-( 
+(
   [作成日時]
-, [AspitID] 
+, [AspitID]
 , [業者CD]
 , [伝票番号]
+, [発注NO]
 , [企業CD]
 , [店舗CD]
 , [出荷日]
@@ -759,12 +822,13 @@ INSERT INTO [WTJ_未出荷一覧明細]
 , [伝票明細入力対象区分]
 , [消費税区分]
 , [消費税率区分]
-) 
+)
 SELECT
-  [WTJ_未出荷一覧].[作成日時] 
-, [WTJ_未出荷一覧].[AspitID] 
+  [WTJ_未出荷一覧].[作成日時]
+, [WTJ_未出荷一覧].[AspitID]
 , [WTJ_未出荷一覧].[業者CD]
 , [WTJ_未出荷一覧].[伝票番号]
+, [WTJ_未出荷一覧].[発注NO]
 , [WTJ_未出荷一覧].[企業CD]
 , [WTJ_未出荷一覧].[店舗CD]
 , [WTJ_未出荷一覧].[出荷日]
@@ -777,15 +841,15 @@ SELECT
 , [S_入出荷予定伝票MF].[消費税区分]
 , [S_入出荷予定伝票MF].[消費税率区分]
 FROM [WTJ_未出荷一覧] WITH(NOLOCK)
-LEFT JOIN [S_入出荷予定伝票MF] WITH(NOLOCK) 
-  ON [S_入出荷予定伝票MF].[企業CD] = [WTJ_未出荷一覧].[企業CD] 
-  AND [S_入出荷予定伝票MF].[企業伝票番号] = [WTJ_未出荷一覧].[伝票番号] 
+LEFT JOIN [S_入出荷予定伝票MF] WITH(NOLOCK)
+  ON [S_入出荷予定伝票MF].[企業CD] = [WTJ_未出荷一覧].[企業CD]
+  AND [S_入出荷予定伝票MF].[企業伝票番号] = [WTJ_未出荷一覧].[伝票番号]
 LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
   ON [M_業者企業食材].[企業CD] = [WTJ_未出荷一覧].[企業CD]
   AND [M_業者企業食材].[業者CD] = [WTJ_未出荷一覧].[業者CD]
   AND [M_業者企業食材].[業者食材CD] = [S_入出荷予定伝票MF].[業者食材CD]
   AND [M_業者企業食材].[企業食材CD] = [S_入出荷予定伝票MF].[企業食材CD]
-WHERE [WTJ_未出荷一覧].[作成日時] = :createDateTime 
+WHERE [WTJ_未出荷一覧].[作成日時] = :createDateTime
   AND [WTJ_未出荷一覧].[AspitID] = :aspitId
 SQL;
 //プリペアドステートメント
@@ -829,35 +893,35 @@ WHERE [作成日時] = :createDateTime_01
   AND EXISTS (
         SELECT * FROM (SELECT * FROM [WTJ_未出荷一覧明細] WITH(NOLOCK) WHERE [作成日時] = :createDateTime_02 AND [AspitID] = :aspitId_02)
                  AS [WTJ_未出荷一覧明細]
-        LEFT JOIN ( 
+        LEFT JOIN (
           SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 企業食材CD, 0 AS 店舗CD, 0 AS 仕入先CD, '' AS 開始日, '' AS 終了日, 0 AS 相場品区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗売価, 0 AS 店舗単価適用ﾌﾗｸﾞ, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, '' 新消費税区分開始日)
-                   AS [店舗使用食材一覧] 
+                   AS [店舗使用食材一覧]
           WHERE [仕入先CD] = :shiiresakiCode
-        ) AS [店舗使用食材一覧] 
-          ON [店舗使用食材一覧].[企業CD] = [WTJ_未出荷一覧明細].[企業CD] 
-          AND [店舗使用食材一覧].[店舗CD] = [WTJ_未出荷一覧明細].[店舗CD] 
-          AND [店舗使用食材一覧].[仕入先CD] = [WTJ_未出荷一覧明細].[業者CD] 
-          AND [店舗使用食材一覧].[企業食材CD] = [WTJ_未出荷一覧明細].[企業食材CD] 
-          AND [店舗使用食材一覧].[開始日] <= [WTJ_未出荷一覧明細].[出荷日] 
-          AND [店舗使用食材一覧].[終了日] > [WTJ_未出荷一覧明細].[出荷日] 
+        ) AS [店舗使用食材一覧]
+          ON [店舗使用食材一覧].[企業CD] = [WTJ_未出荷一覧明細].[企業CD]
+          AND [店舗使用食材一覧].[店舗CD] = [WTJ_未出荷一覧明細].[店舗CD]
+          AND [店舗使用食材一覧].[仕入先CD] = [WTJ_未出荷一覧明細].[業者CD]
+          AND [店舗使用食材一覧].[企業食材CD] = [WTJ_未出荷一覧明細].[企業食材CD]
+          AND [店舗使用食材一覧].[開始日] <= [WTJ_未出荷一覧明細].[出荷日]
+          AND [店舗使用食材一覧].[終了日] > [WTJ_未出荷一覧明細].[出荷日]
         LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
           ON [WTJ_未出荷一覧明細].[企業CD] = [M_企業仕入先].[企業CD]
           AND [WTJ_未出荷一覧明細].[業者CD] = [M_企業仕入先].[仕入先CD]
-        WHERE [WTJ_未出荷一覧明細].[作成日時] = [WTJ_未出荷一覧].[作成日時] 
-          AND [WTJ_未出荷一覧明細].[AspitID] = [WTJ_未出荷一覧].[AspitID] 
-          AND [WTJ_未出荷一覧明細].[業者CD] = [WTJ_未出荷一覧].[業者CD] 
-          AND [WTJ_未出荷一覧明細].[伝票番号] = [WTJ_未出荷一覧].[伝票番号] 
-          AND [WTJ_未出荷一覧明細].[企業CD] = [WTJ_未出荷一覧].[企業CD] 
+        WHERE [WTJ_未出荷一覧明細].[作成日時] = [WTJ_未出荷一覧].[作成日時]
+          AND [WTJ_未出荷一覧明細].[AspitID] = [WTJ_未出荷一覧].[AspitID]
+          AND [WTJ_未出荷一覧明細].[業者CD] = [WTJ_未出荷一覧].[業者CD]
+          AND [WTJ_未出荷一覧明細].[伝票番号] = [WTJ_未出荷一覧].[伝票番号]
+          AND [WTJ_未出荷一覧明細].[企業CD] = [WTJ_未出荷一覧].[企業CD]
           AND
           (
               (
                   [店舗使用食材一覧].[相場品区分] <> 2
-                  AND (CASE WHEN ISNULL([店舗使用食材一覧].[新単価開始日], '9999/99/99') > [WTJ_未出荷一覧明細].[出荷日] 
-                            THEN [店舗使用食材一覧].[本部旧売価] 
-                            WHEN ISNULL([店舗使用食材一覧].[新単価開始日], '9999/99/99') <= [WTJ_未出荷一覧明細].[出荷日] 
-                            THEN [店舗使用食材一覧].[本部新売価] 
+                  AND (CASE WHEN ISNULL([店舗使用食材一覧].[新単価開始日], '9999/99/99') > [WTJ_未出荷一覧明細].[出荷日]
+                            THEN [店舗使用食材一覧].[本部旧売価]
+                            WHEN ISNULL([店舗使用食材一覧].[新単価開始日], '9999/99/99') <= [WTJ_未出荷一覧明細].[出荷日]
+                            THEN [店舗使用食材一覧].[本部新売価]
                             ELSE 0
-                       END) <> [WTJ_未出荷一覧明細].[仕入単価] 
+                       END) <> [WTJ_未出荷一覧明細].[仕入単価]
               )
             OR
               (
@@ -865,12 +929,12 @@ WHERE [作成日時] = :createDateTime_01
                   AND [店舗使用食材一覧].[店舗売価] <> [WTJ_未出荷一覧明細].[店舗仕入単価]
                   AND ISNULL([M_企業仕入先].[店舗仕入単価設定区分], 0) <> 1
               )
-            OR 
+            OR
               (
-                  [WTJ_未出荷一覧明細].[消費税区分] 
-                  <> CASE WHEN ISNULL([店舗使用食材一覧].[新消費税区分開始日], '9999/99/99') > [WTJ_未出荷一覧明細].[出荷日] 
-                     THEN [店舗使用食材一覧].[消費税区分] 
-                     ELSE [店舗使用食材一覧].[新消費税区分] 
+                  [WTJ_未出荷一覧明細].[消費税区分]
+                  <> CASE WHEN ISNULL([店舗使用食材一覧].[新消費税区分開始日], '9999/99/99') > [WTJ_未出荷一覧明細].[出荷日]
+                     THEN [店舗使用食材一覧].[消費税区分]
+                     ELSE [店舗使用食材一覧].[新消費税区分]
                      END
               )
             OR
@@ -878,7 +942,7 @@ WHERE [作成日時] = :createDateTime_01
                   [WTJ_未出荷一覧明細].[出荷日] >= :reducedTaxRateDate AND [店舗使用食材一覧].[消費税率区分] <> [WTJ_未出荷一覧明細].[消費税率区分]
               )
           )
-  ) 
+  )
 SQL;
         $aspitSession = $this->getAspitSession();
         //サブクエリの生成
@@ -924,9 +988,9 @@ SQL;
             //有 or 無 のどちらかを削除
             //SQL構築
             $sql = <<<SQL
-DELETE FROM [dbo].[WTJ_未出荷一覧] 
-WHERE [dbo].[WTJ_未出荷一覧].[作成日時] = :createDateTime 
-  AND [dbo].[WTJ_未出荷一覧].[AspitID] = :aspitId 
+DELETE FROM [dbo].[WTJ_未出荷一覧]
+WHERE [dbo].[WTJ_未出荷一覧].[作成日時] = :createDateTime
+  AND [dbo].[WTJ_未出荷一覧].[AspitID] = :aspitId
 SQL;
 
             if ($masterTankaDifference === ExistsFilter::EXISTS) {
@@ -962,24 +1026,24 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [WTJ_未出荷一覧] SET
-  [伝票明細入力必須ﾌﾗｸﾞ] = CASE WHEN [未出荷一覧明細].[伝票明細入力必須] > 0 THEN 1 ELSE 0 END 
+  [伝票明細入力必須ﾌﾗｸﾞ] = CASE WHEN [未出荷一覧明細].[伝票明細入力必須] > 0 THEN 1 ELSE 0 END
 , [行番号] = [TMP].[行番号]
 FROM
 ( SELECT
     [WTJ_未出荷一覧].[作成日時]
   , [WTJ_未出荷一覧].[AspitID]
-  , [WTJ_未出荷一覧].[出荷日] 
-  , [WTJ_未出荷一覧].[企業CD] 
-  , [WTJ_未出荷一覧].[店舗CD] 
-  , [WTJ_未出荷一覧].[部門CD] 
-  , [WTJ_未出荷一覧].[伝票番号] 
-  , ROW_NUMBER() OVER 
+  , [WTJ_未出荷一覧].[出荷日]
+  , [WTJ_未出荷一覧].[企業CD]
+  , [WTJ_未出荷一覧].[店舗CD]
+  , [WTJ_未出荷一覧].[部門CD]
+  , [WTJ_未出荷一覧].[伝票番号]
+  , ROW_NUMBER() OVER
     ( ORDER BY
-        [WTJ_未出荷一覧].[出荷日] 
-      , [WTJ_未出荷一覧].[企業CD] 
-      , [WTJ_未出荷一覧].[店舗CD] 
-      , [WTJ_未出荷一覧].[部門CD] 
-      , [WTJ_未出荷一覧].[伝票番号] 
+        [WTJ_未出荷一覧].[出荷日]
+      , [WTJ_未出荷一覧].[企業CD]
+      , [WTJ_未出荷一覧].[店舗CD]
+      , [WTJ_未出荷一覧].[部門CD]
+      , [WTJ_未出荷一覧].[伝票番号]
     ) AS [行番号]
   FROM [WTJ_未出荷一覧] WITH(NOLOCK)
   WHERE [WTJ_未出荷一覧].[作成日時] = :createDateTime_01
@@ -991,20 +1055,20 @@ LEFT HASH JOIN (
     , [AspitID]
     , [WTJ_未出荷一覧明細].[企業CD]
     , [伝票番号]
-    , COUNT( 
-        CASE WHEN ISNULL([伝票明細入力対象区分], 0) = 1 
+    , COUNT(
+        CASE WHEN ISNULL([伝票明細入力対象区分], 0) = 1
              THEN CASE WHEN [S_伝票明細備考].[明細備考] > '' THEN NULL ELSE 1 END
              ELSE NULL
         END
       ) AS [伝票明細入力必須]
     FROM [WTJ_未出荷一覧明細] WITH(NOLOCK)
-    LEFT JOIN [S_伝票明細備考] WITH(NOLOCK) 
-      ON [S_伝票明細備考].[企業CD] = [WTJ_未出荷一覧明細].[企業CD] 
-      AND [S_伝票明細備考].[企業伝票番号] = [WTJ_未出荷一覧明細].[伝票番号] 
-      AND [S_伝票明細備考].[行番号] = [WTJ_未出荷一覧明細].[行番号] 
+    LEFT JOIN [S_伝票明細備考] WITH(NOLOCK)
+      ON [S_伝票明細備考].[企業CD] = [WTJ_未出荷一覧明細].[企業CD]
+      AND [S_伝票明細備考].[企業伝票番号] = [WTJ_未出荷一覧明細].[伝票番号]
+      AND [S_伝票明細備考].[行番号] = [WTJ_未出荷一覧明細].[行番号]
   WHERE [WTJ_未出荷一覧明細].[作成日時] = :createDateTime_02
     AND [WTJ_未出荷一覧明細].[AspitID] = :aspitId_02
-	GROUP BY 
+	GROUP BY
 	  [作成日時]
 	, [AspitID]
 	, [WTJ_未出荷一覧明細].[企業CD]
@@ -1017,10 +1081,10 @@ LEFT HASH JOIN (
 WHERE [TMP].[作成日時] = [WTJ_未出荷一覧].[作成日時]
   AND [TMP].[AspitID] = [WTJ_未出荷一覧].[AspitID]
   AND [TMP].[出荷日] = [WTJ_未出荷一覧].[出荷日]
-  AND [TMP].[企業CD] = [WTJ_未出荷一覧].[企業CD] 
-  AND [TMP].[店舗CD] = [WTJ_未出荷一覧].[店舗CD] 
-  AND [TMP].[部門CD] = [WTJ_未出荷一覧].[部門CD] 
-  AND [TMP].[伝票番号] = [WTJ_未出荷一覧].[伝票番号] 
+  AND [TMP].[企業CD] = [WTJ_未出荷一覧].[企業CD]
+  AND [TMP].[店舗CD] = [WTJ_未出荷一覧].[店舗CD]
+  AND [TMP].[部門CD] = [WTJ_未出荷一覧].[部門CD]
+  AND [TMP].[伝票番号] = [WTJ_未出荷一覧].[伝票番号]
 SQL;
 
         //プリペアドステートメント
@@ -1073,6 +1137,7 @@ SELECT
 , [作成日時]
 , [AspitID]
 , [伝票番号]
+, [発注NO]
 , [出荷確定ﾌﾗｸﾞ]
 , [出荷日]
 , [企業CD]
@@ -1085,8 +1150,8 @@ SELECT
 , [受注金額_内税込] AS [伝票金額_内税込]
 , [受注金額_税込] AS [伝票金額_税込]
 , [受注日]
-, [自社伝票番号] 
-, [伝票区分] 
+, [自社伝票番号]
+, [伝票区分]
 , [伝票制御区分]
 , [売上日]
 , [買掛締日]
@@ -1102,15 +1167,15 @@ SELECT
 , [発注区分対象]
 , [発注書兼納品書番号]
 , [伝票明細入力必須ﾌﾗｸﾞ]
-, CASE [伝票区分] 
-  WHEN 1 THEN '返品' 
+, CASE [伝票区分]
+  WHEN 1 THEN '返品'
   WHEN 3 THEN '値引'
-  ELSE '' 
+  ELSE ''
   END AS [伝票区分名称]
 , CASE WHEN [ﾏｽﾀ単価差異] = 1 THEN '有' ELSE '' END AS [ﾏｽﾀ単価差異名称]
 , CASE WHEN [発注区分対象] = 1 THEN '★' ELSE '' END AS [発注区分対象名称]
 , CASE WHEN [発注書兼納品書番号] = 0 THEN '' ELSE CONVERT(VARCHAR,[発注書兼納品書番号]) END AS [発注書兼納品書番号名称]
-, CASE WHEN [売上日] <= [買掛締日] THEN '買掛締済' 
+, CASE WHEN [売上日] <= [買掛締日] THEN '買掛締済'
        WHEN [伝票制御区分] = 1 THEN '伝票制御設定により違算となるため'
        WHEN [在庫管理制御ﾌﾗｸﾞ] = 1 THEN '在庫管理対象でない業者食材があるため'
        ELSE ''
@@ -1228,11 +1293,11 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * 
-FROM [WTJ_未出荷一覧] WITH(NOLOCK) 
+SELECT *
+FROM [WTJ_未出荷一覧] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
-  AND ISNULL([営業所名], '') <> '' 
+  AND ISNULL([営業所名], '') <> ''
 SQL;
 
         //プリペアドステートメント
@@ -1320,7 +1385,7 @@ SQL;
             $sql = <<<SQL
 SELECT *
 FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
-WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode 
+WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
   AND [S_入出荷予定伝票HF].[企業伝票番号] = :denpyoNumber
     AND EXISTS
       (SELECT * FROM [S_入出荷予定伝票MF] WITH(NOLOCK)
@@ -1333,34 +1398,38 @@ WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
                   AND [M_食材在庫情報_卸].[業者食材CD] = [S_入出荷予定伝票MF].[業者食材CD]
                   AND [M_食材在庫情報_卸].[在庫管理区分1] > 0
               )
-    ) 
+    )
 SQL;
             $parameterInfoList->addIntValue('kigyoCode', $aspitSession->workComCode());
             $parameterInfoList->addIntValue('denpyoNumber', $criteria['denpyoNumber']);
         } else {
             $kigyoCode = $criteria['kigyoCode'];
             $shiiresakiCode = $aspitSession->workComCode();
-            $eigyoshoCode = $aspitSession->workBrcCode();
+            if ($criteria['eigyoshoCode']) {
+                $eigyoshoCode = $criteria['eigyoshoCode'];
+            } else {
+                $eigyoshoCode = $aspitSession->workBrcCode();
+            }
             $denpyoNumber = $criteria['denpyoNumber'];
             if ($eigyoshoCode !== '0') {
                 //SQL構築
                 $sql = <<<SQL
 SELECT *
 FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
-WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode 
+WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
   AND [S_入出荷予定伝票HF].[企業伝票番号] = :denpyoNumber
   AND [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_01
   AND (
-      [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01 
-          OR 
+      [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
+          OR
       [S_入出荷予定伝票HF].[仕入先営業所CD] <> :eigyoshoCode_02
   AND EXISTS
       (SELECT *
          FROM [M_仕入先営業所設定] WITH(NOLOCK)
-        WHERE [M_仕入先営業所設定].[企業CD] = [S_入出荷予定伝票HF].[企業CD] 
-          AND [M_仕入先営業所設定].[仕入先CD] = [S_入出荷予定伝票HF].[仕入先CD] 
-          AND [M_仕入先営業所設定].[店舗CD] = [S_入出荷予定伝票HF].[店舗CD] 
-          AND [M_仕入先営業所設定].[仕入先CD] = :shiiresakiCode_02 
+        WHERE [M_仕入先営業所設定].[企業CD] = [S_入出荷予定伝票HF].[企業CD]
+          AND [M_仕入先営業所設定].[仕入先CD] = [S_入出荷予定伝票HF].[仕入先CD]
+          AND [M_仕入先営業所設定].[店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
+          AND [M_仕入先営業所設定].[仕入先CD] = :shiiresakiCode_02
           AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode_03
       )
       )
@@ -1377,19 +1446,19 @@ SQL;
                 $sql = <<<SQL
 SELECT *
 FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
-WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode 
+WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
   AND [S_入出荷予定伝票HF].[企業伝票番号] = :denpyoNumber
   AND [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_01
   AND (
-      [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01 
-          OR 
+      [S_入出荷予定伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
+          OR
       [S_入出荷予定伝票HF].[仕入先営業所CD] <> :eigyoshoCode_02
- AND NOT EXISTS ( 
+ AND NOT EXISTS (
    SELECT *
    FROM [M_仕入先営業所設定] WITH(NOLOCK)
-   WHERE [M_仕入先営業所設定].[企業CD] = [S_入出荷予定伝票HF].[企業CD] 
-     AND [M_仕入先営業所設定].[仕入先CD] = [S_入出荷予定伝票HF].[仕入先CD] 
-     AND [M_仕入先営業所設定].[店舗CD] = [S_入出荷予定伝票HF].[店舗CD] 
+   WHERE [M_仕入先営業所設定].[企業CD] = [S_入出荷予定伝票HF].[企業CD]
+     AND [M_仕入先営業所設定].[仕入先CD] = [S_入出荷予定伝票HF].[仕入先CD]
+     AND [M_仕入先営業所設定].[店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
      AND [M_仕入先営業所設定].[仕入先CD] = :shiiresakiCode_02
  )
       )
@@ -1527,8 +1596,8 @@ INNER JOIN S_入出荷予定伝票HF WITH(NOLOCK)
   AND [S_入出荷予定伝票MF].[企業伝票番号] = [S_入出荷予定伝票HF].[企業伝票番号]
 LEFT JOIN (
   SELECT
-    [企業CD] 
-  , [仕入先CD] 
+    [企業CD]
+  , [仕入先CD]
   , MAX([買掛締年月日]) AS [最大買掛締年月日]
   FROM [VJ_買掛締] WITH(NOLOCK)
   WHERE [仕入先CD] = :shiiresakiCode
@@ -1958,13 +2027,13 @@ SELECT
   [WTJ_未出荷一覧].[企業CD]
  ,[WTJ_未出荷一覧].[伝票番号]
 FROM [WTJ_未出荷一覧] WITH(NOLOCK)
-LEFT JOIN [S_仕入伝票HF] WITH(NOLOCK) 
+LEFT JOIN [S_仕入伝票HF] WITH(NOLOCK)
   ON [S_仕入伝票HF].[企業CD] = [WTJ_未出荷一覧].[企業CD]
   AND [S_仕入伝票HF].[企業伝票番号] = [WTJ_未出荷一覧].[伝票番号]
-LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK) 
+LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
   ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [WTJ_未出荷一覧].[企業CD]
   AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [WTJ_未出荷一覧].[伝票番号]
-LEFT JOIN [W_消費税計算_伝票単位HF] WITH(NOLOCK) 
+LEFT JOIN [W_消費税計算_伝票単位HF] WITH(NOLOCK)
   ON [W_消費税計算_伝票単位HF].[AspitID] = [WTJ_未出荷一覧].[AspitID]
   AND [W_消費税計算_伝票単位HF].[IN_企業CD] = [WTJ_未出荷一覧].[企業CD]
   AND [W_消費税計算_伝票単位HF].[IN_企業伝票番号] = [WTJ_未出荷一覧].[伝票番号]
@@ -1984,40 +2053,40 @@ WHERE [WTJ_未出荷一覧].[作成日時] = :createDateTime
     [M_企業仕入先].[伝票制御区分] = 1 AND [WTJ_未出荷一覧].[受注日] <> ''
     OR [M_企業仕入先].[伝票制御区分] = 2 AND ([WTJ_未出荷一覧].[受注日] <> '' OR [S_仕入伝票HF].[企業CD] > 0)
     OR [M_企業仕入先].[伝票制御区分] = 3 AND [S_仕入伝票HF].[企業CD] > 0
-  ) 
+  )
   AND (
     CASE WHEN [M_ｺﾝﾄﾛｰﾙ].[新消費税開始日] > [WTJ_未出荷一覧].[売上日]
-         THEN CASE WHEN ([S_仕入伝票HF].[伝票合計金額] + [S_仕入伝票HF].[伝票外税消費税金額]) 
+         THEN CASE WHEN ([S_仕入伝票HF].[伝票合計金額] + [S_仕入伝票HF].[伝票外税消費税金額])
                         <> ([W_消費税計算_伝票単位HF].[OUT_伝票合計金額] + [W_消費税計算_伝票単位HF].[OUT_伝票外税消費税金額])
                    THEN 1
-                   WHEN ([S_仕入伝票HF].[店舗伝票合計金額] + [S_仕入伝票HF].[店舗伝票外税消費税金額]) 
+                   WHEN ([S_仕入伝票HF].[店舗伝票合計金額] + [S_仕入伝票HF].[店舗伝票外税消費税金額])
                         <> ([W_消費税計算_伝票単位HF].[OUT_店舗伝票合計金額] + [W_消費税計算_伝票単位HF].[OUT_店舗伝票外税消費税金額])
                    THEN 1
                    ELSE 0
               END
-         ELSE CASE WHEN ([S_仕入伝票HF].[伝票合計金額] - [S_仕入伝票ｻﾌﾞHF].[伝票内税消費税金額]) 
+         ELSE CASE WHEN ([S_仕入伝票HF].[伝票合計金額] - [S_仕入伝票ｻﾌﾞHF].[伝票内税消費税金額])
                         <> ([W_消費税計算_伝票単位HF].[OUT_伝票合計金額] - [W_消費税計算_伝票単位HF].[OUT_伝票内税消費税金額])
                    THEN 1
-                   WHEN ([S_仕入伝票HF].[店舗伝票合計金額] - [S_仕入伝票ｻﾌﾞHF].[店舗伝票内税消費税金額]) 
+                   WHEN ([S_仕入伝票HF].[店舗伝票合計金額] - [S_仕入伝票ｻﾌﾞHF].[店舗伝票内税消費税金額])
                         <> ([W_消費税計算_伝票単位HF].[OUT_店舗伝票合計金額] - [W_消費税計算_伝票単位HF].[OUT_店舗伝票内税消費税金額])
-                   THEN 1 
+                   THEN 1
                    WHEN ([S_仕入伝票HF].[伝票外税消費税金額] + [S_仕入伝票ｻﾌﾞHF].[伝票内税消費税金額])
                         <> ([W_消費税計算_伝票単位HF].[OUT_伝票外税消費税金額] + [W_消費税計算_伝票単位HF].[OUT_伝票内税消費税金額])
                    THEN 1
-                   WHEN ([S_仕入伝票HF].[店舗伝票外税消費税金額] + [S_仕入伝票ｻﾌﾞHF].[店舗伝票内税消費税金額]) 
+                   WHEN ([S_仕入伝票HF].[店舗伝票外税消費税金額] + [S_仕入伝票ｻﾌﾞHF].[店舗伝票内税消費税金額])
                         <> ([W_消費税計算_伝票単位HF].[OUT_店舗伝票外税消費税金額] + [W_消費税計算_伝票単位HF].[OUT_店舗伝票内税消費税金額])
-                   THEN 1 
+                   THEN 1
                    WHEN [S_仕入伝票ｻﾌﾞHF].[伝票非課税対象金額]
                         <> [W_消費税計算_伝票単位HF].[OUT_伝票非課税対象金額]
-                   THEN 1 
-                   WHEN [S_仕入伝票HF].[旧税率ﾌﾗｸﾞ] 
+                   THEN 1
+                   WHEN [S_仕入伝票HF].[旧税率ﾌﾗｸﾞ]
                         <> [W_消費税計算_伝票単位HF].[OUT_旧税率フラグ]
                    THEN 1
                    ELSE 0
               END
     END = 1
     OR
-    [dbo].fn_GetGetsudo([WTJ_未出荷一覧].[売上日],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]) 
+    [dbo].fn_GetGetsudo([WTJ_未出荷一覧].[売上日],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ])
     <> [dbo].fn_GetGetsudo([S_仕入伝票HF].[精算仕入日],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ])
   )
 SQL;
@@ -2078,7 +2147,7 @@ SQL;
 
         //SQL構築(HF)
         $sql = <<<SQL
-DELETE FROM [dbo].[W_消費税計算_伝票単位HF] 
+DELETE FROM [dbo].[W_消費税計算_伝票単位HF]
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
 SQL;
@@ -2090,7 +2159,7 @@ SQL;
 
         //SQL構築(MF)
         $sql = <<<SQL
-DELETE FROM [dbo].[W_消費税計算_伝票単位MF] 
+DELETE FROM [dbo].[W_消費税計算_伝票単位MF]
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
 SQL;
@@ -2177,7 +2246,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [W_消費税計算_伝票単位HF]
-( 
+(
   [作成日時]
 , [AspitID]
 , [IN_伝票種類区分]
@@ -2198,55 +2267,55 @@ INSERT INTO [W_消費税計算_伝票単位HF]
 , [IN_M企業仕入先_消費税計算方法切替月度]
 , [IN_M企業仕入先_消費税計算方法区分]
 )
-SELECT 
+SELECT
   :insertDateTime AS [作成日時]
 , [WTJ_未出荷一覧].[AspitID]
 , [伝票種類].[伝票種類区分]
-, [S_入出荷予定伝票HF].[企業CD] 
-, [S_入出荷予定伝票HF].[企業伝票番号] 
-, [S_入出荷予定伝票HF].[店舗CD] 
-, [S_入出荷予定伝票HF].[仕入先CD] 
-, [S_入出荷予定伝票HF].[仕入先営業所CD] 
-, [S_入出荷予定伝票HF].[仕入日] 
-, [S_入出荷予定伝票HF].[伝票区分] 
+, [S_入出荷予定伝票HF].[企業CD]
+, [S_入出荷予定伝票HF].[企業伝票番号]
+, [S_入出荷予定伝票HF].[店舗CD]
+, [S_入出荷予定伝票HF].[仕入先CD]
+, [S_入出荷予定伝票HF].[仕入先営業所CD]
+, [S_入出荷予定伝票HF].[仕入日]
+, [S_入出荷予定伝票HF].[伝票区分]
 , ISNULL([S_入出荷予定伝票HF].[返品元年月], '')
-, CASE WHEN [伝票種類].[伝票種類区分] = 1 THEN ISNULL([S_入出荷予定伝票HF].[旧税率ﾌﾗｸﾞ], 0) ELSE 0 END 
+, CASE WHEN [伝票種類].[伝票種類区分] = 1 THEN ISNULL([S_入出荷予定伝票HF].[旧税率ﾌﾗｸﾞ], 0) ELSE 0 END
 , [M_企業仕入先].[締日]
-, [M_企業仕入先].[消費税端数桁数] 
-, [M_企業仕入先].[消費税端数処理区分] 
-, [M_企業仕入先].[合計端数桁数] 
-, [M_企業仕入先].[合計端数処理区分] 
-, [M_企業仕入先].[消費税計算方法切替月度] 
-, [M_企業仕入先].[消費税計算方法区分] 
+, [M_企業仕入先].[消費税端数桁数]
+, [M_企業仕入先].[消費税端数処理区分]
+, [M_企業仕入先].[合計端数桁数]
+, [M_企業仕入先].[合計端数処理区分]
+, [M_企業仕入先].[消費税計算方法切替月度]
+, [M_企業仕入先].[消費税計算方法区分]
 FROM (
-  SELECT {$nyushukka} AS [伝票種類区分] 
-  UNION ALL 
+  SELECT {$nyushukka} AS [伝票種類区分]
+  UNION ALL
   SELECT {$uriage} AS [伝票種類区分]
 ) AS [伝票種類]
-CROSS JOIN [WTJ_未出荷一覧] WITH(NOLOCK) 
+CROSS JOIN [WTJ_未出荷一覧] WITH(NOLOCK)
 LEFT JOIN [S_入出荷予定伝票HF] WITH(NOLOCK)
   ON [S_入出荷予定伝票HF].[企業CD] = [WTJ_未出荷一覧].[企業CD]
   AND [S_入出荷予定伝票HF].[企業伝票番号] = [WTJ_未出荷一覧].[伝票番号]
 LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
-  ON [M_企業仕入先].[企業CD] = [S_入出荷予定伝票HF].[企業CD] 
+  ON [M_企業仕入先].[企業CD] = [S_入出荷予定伝票HF].[企業CD]
   AND [M_企業仕入先].[仕入先CD] = [S_入出荷予定伝票HF].[仕入先CD]
-LEFT JOIN ( 	
-  SELECT 	
-    [企業CD] 
-  , [仕入先CD] 
-  , MAX([買掛締年月日]) AS [最大買掛締年月日] 
-  FROM [VJ_買掛締] WITH(NOLOCK) 
-  GROUP BY 
+LEFT JOIN (
+  SELECT
     [企業CD]
-  , [仕入先CD] 
-) AS [最大買掛締] 
-  ON [S_入出荷予定伝票HF].[企業CD] = [最大買掛締].[企業CD] 
-  AND [S_入出荷予定伝票HF].[仕入先CD] = [最大買掛締].[仕入先CD] 
+  , [仕入先CD]
+  , MAX([買掛締年月日]) AS [最大買掛締年月日]
+  FROM [VJ_買掛締] WITH(NOLOCK)
+  GROUP BY
+    [企業CD]
+  , [仕入先CD]
+) AS [最大買掛締]
+  ON [S_入出荷予定伝票HF].[企業CD] = [最大買掛締].[企業CD]
+  AND [S_入出荷予定伝票HF].[仕入先CD] = [最大買掛締].[仕入先CD]
 WHERE [WTJ_未出荷一覧].[作成日時] = :createDateTime
   AND [WTJ_未出荷一覧].[AspitID] = :aspitId
-  AND [WTJ_未出荷一覧].[出荷確定ﾌﾗｸﾞ] = 1 
+  AND [WTJ_未出荷一覧].[出荷確定ﾌﾗｸﾞ] = 1
   AND (
-       [最大買掛締].[最大買掛締年月日] < [S_入出荷予定伝票HF].[精算仕入日] 
+       [最大買掛締].[最大買掛締年月日] < [S_入出荷予定伝票HF].[精算仕入日]
     OR [最大買掛締].[最大買掛締年月日] IS NULL
   )
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
@@ -2279,7 +2348,7 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [W_消費税計算_伝票単位MF] 
+INSERT INTO [W_消費税計算_伝票単位MF]
 (
   [作成日時]
 , [AspitID]
@@ -2304,10 +2373,10 @@ SELECT
 , [S_入出荷予定伝票MF].[行番号]
 , [S_入出荷予定伝票MF].[企業食材CD]
 , [S_入出荷予定伝票MF].[業者食材CD]
-, [S_入出荷予定伝票MF].[仕入数量] 
+, [S_入出荷予定伝票MF].[仕入数量]
 , ISNULL(
-    CASE WHEN [IN_伝票種類区分] = {$nyushukka} AND [店舗使用食材単価一覧].[相場品区分] = 2 
-         THEN [S_入出荷予定伝票MF].[店舗仕入単価] 
+    CASE WHEN [IN_伝票種類区分] = {$nyushukka} AND [店舗使用食材単価一覧].[相場品区分] = 2
+         THEN [S_入出荷予定伝票MF].[店舗仕入単価]
          ELSE CASE WHEN [店舗使用食材単価一覧].[相場品区分] = 2 AND [M_店舗].[FC区分] = 0 THEN [S_入出荷予定伝票MF].[仕入単価]
                    WHEN [店舗使用食材単価一覧].[相場品区分] = 2 AND [M_店舗].[FC区分] = 1 THEN [S_入出荷予定伝票MF].[店舗仕入単価]
                    WHEN [店舗使用食材単価一覧].[相場品区分] <> 2 AND [M_店舗].[FC区分] = 0 THEN [店舗使用食材単価一覧].[本部売価]
@@ -2317,18 +2386,18 @@ SELECT
     END
   , 0) AS [店舗単価]
 , ISNULL(
-    CASE WHEN [店舗使用食材単価一覧].[相場品区分] = 2 
+    CASE WHEN [店舗使用食材単価一覧].[相場品区分] = 2
          THEN [S_入出荷予定伝票MF].[仕入単価]
          ELSE [店舗使用食材単価一覧].[本部売価]
     END
   , 0) AS [単価]
 , ISNULL(
-    CASE WHEN CASE WHEN ISNULL([M_業者企業食材].[新消費税区分開始日], '') = '' 
-                   THEN '9999/99/99' 
-                   ELSE [M_業者企業食材].[新消費税区分開始日] 
-              END <= [S_入出荷予定伝票HF].[仕入日] 
-         THEN [M_業者企業食材].[新消費税区分] 
-         ELSE [M_業者企業食材].[消費税区分] 
+    CASE WHEN CASE WHEN ISNULL([M_業者企業食材].[新消費税区分開始日], '') = ''
+                   THEN '9999/99/99'
+                   ELSE [M_業者企業食材].[新消費税区分開始日]
+              END <= [S_入出荷予定伝票HF].[仕入日]
+         THEN [M_業者企業食材].[新消費税区分]
+         ELSE [M_業者企業食材].[消費税区分]
     END
   , 0) AS [消費税区分]
 , ISNULL([M_業者企業食材].[消費税率区分], 0) AS [消費税率区分]
@@ -2337,24 +2406,24 @@ LEFT JOIN [S_入出荷予定伝票MF] WITH(NOLOCK)
   ON [S_入出荷予定伝票MF].[企業CD] = [W_消費税計算_伝票単位HF].[IN_企業CD]
   AND [S_入出荷予定伝票MF].[企業伝票番号] = [W_消費税計算_伝票単位HF].[IN_企業伝票番号]
 LEFT JOIN [S_入出荷予定伝票HF] WITH(NOLOCK)
-  ON [S_入出荷予定伝票HF].[企業CD] = [S_入出荷予定伝票MF].[企業CD] 
-  AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_入出荷予定伝票MF].[企業伝票番号] 
+  ON [S_入出荷予定伝票HF].[企業CD] = [S_入出荷予定伝票MF].[企業CD]
+  AND [S_入出荷予定伝票HF].[企業伝票番号] = [S_入出荷予定伝票MF].[企業伝票番号]
 LEFT JOIN (
   SELECT 0 AS 企業CD, 0 AS 企業食材CD, 0 AS 店舗CD, 0 AS 仕入先CD, 0 AS 業者食材CD, 0 AS 開始日, 0 AS 終了日, 0 AS 相場品区分, 0 AS 本部売価, 0 AS 店舗売価
-) AS [店舗使用食材単価一覧] 
-  ON [S_入出荷予定伝票MF].[企業CD] = [店舗使用食材単価一覧].[企業CD] 
-  AND [S_入出荷予定伝票HF].[店舗CD] = [店舗使用食材単価一覧].[店舗CD] 
-  AND [S_入出荷予定伝票HF].[仕入先CD] = [店舗使用食材単価一覧].[仕入先CD] 
-  AND [S_入出荷予定伝票MF].[企業食材CD] = [店舗使用食材単価一覧].[企業食材CD] 
-  AND [S_入出荷予定伝票HF].[仕入日] >= [店舗使用食材単価一覧].[開始日] 
-  AND [S_入出荷予定伝票HF].[仕入日] < [店舗使用食材単価一覧].[終了日] 
+) AS [店舗使用食材単価一覧]
+  ON [S_入出荷予定伝票MF].[企業CD] = [店舗使用食材単価一覧].[企業CD]
+  AND [S_入出荷予定伝票HF].[店舗CD] = [店舗使用食材単価一覧].[店舗CD]
+  AND [S_入出荷予定伝票HF].[仕入先CD] = [店舗使用食材単価一覧].[仕入先CD]
+  AND [S_入出荷予定伝票MF].[企業食材CD] = [店舗使用食材単価一覧].[企業食材CD]
+  AND [S_入出荷予定伝票HF].[仕入日] >= [店舗使用食材単価一覧].[開始日]
+  AND [S_入出荷予定伝票HF].[仕入日] < [店舗使用食材単価一覧].[終了日]
 LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
   ON [M_業者企業食材].[企業CD] = [S_入出荷予定伝票HF].[企業CD]
   AND [M_業者企業食材].[業者CD] = [S_入出荷予定伝票HF].[仕入先CD]
-  AND [M_業者企業食材].[企業食材CD] = [S_入出荷予定伝票MF].[企業食材CD] 
-  AND [M_業者企業食材].[業者食材CD] = [S_入出荷予定伝票MF].[業者食材CD] 
+  AND [M_業者企業食材].[企業食材CD] = [S_入出荷予定伝票MF].[企業食材CD]
+  AND [M_業者企業食材].[業者食材CD] = [S_入出荷予定伝票MF].[業者食材CD]
 LEFT JOIN [M_店舗] WITH(NOLOCK)
-  ON [M_店舗].[企業CD] = [S_入出荷予定伝票HF].[企業CD] 
+  ON [M_店舗].[企業CD] = [S_入出荷予定伝票HF].[企業CD]
   AND [M_店舗].[店舗CD] = [S_入出荷予定伝票HF].[店舗CD]
 WHERE [W_消費税計算_伝票単位HF].[作成日時] = :createDateTime
   AND [W_消費税計算_伝票単位HF].[AspitID] = :aspitId
@@ -2419,12 +2488,12 @@ UPDATE [S_入出荷予定伝票MF] SET
 , [税抜単価]       = [W_消費税計算_伝票単位MF].[OUT_税抜単価]
 , [店舗単価消費税] = [W_消費税計算_伝票単位MF].[OUT_店舗単価消費税]
 , [単価消費税]     = [W_消費税計算_伝票単位MF].[OUT_単価消費税]
-, [ﾕｰｻﾞID]         = :userId 
+, [ﾕｰｻﾞID]         = :userId
 , [更新日付]       = :updateDateTime
 FROM [W_消費税計算_伝票単位MF] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
-  AND [企業CD] = [W_消費税計算_伝票単位MF].[IN_企業CD] 
+  AND [企業CD] = [W_消費税計算_伝票単位MF].[IN_企業CD]
   AND [企業伝票番号] = [W_消費税計算_伝票単位MF].[IN_企業伝票番号]
   AND [行番号] = [W_消費税計算_伝票単位MF].[IN_行番号]
   AND [IN_伝票種類区分] = 1
@@ -2468,12 +2537,12 @@ UPDATE [S_入出荷予定伝票HF] SET
 , [伝票外税対象金額_軽減税率対象]       = [W_消費税計算_伝票単位HF].[OUT_伝票外税対象金額_軽減税率対象]
 , [伝票外税消費税金額_標準税率対象]     = [W_消費税計算_伝票単位HF].[OUT_伝票外税消費税金額_標準税率対象]
 , [伝票外税消費税金額_軽減税率対象]     = [W_消費税計算_伝票単位HF].[OUT_伝票外税消費税金額_軽減税率対象]
-, [ﾕｰｻﾞID]                              = :userId 
+, [ﾕｰｻﾞID]                              = :userId
 , [更新日付]                            = :updateDateTime
 FROM [W_消費税計算_伝票単位HF] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
-  AND [企業CD] = [W_消費税計算_伝票単位HF].[IN_企業CD] 
+  AND [企業CD] = [W_消費税計算_伝票単位HF].[IN_企業CD]
   AND [企業伝票番号] = [W_消費税計算_伝票単位HF].[IN_企業伝票番号]
   AND [IN_伝票種類区分] = 1
 SQL;
@@ -2516,12 +2585,12 @@ UPDATE [S_入出荷予定伝票ｻﾌﾞHF] SET
 , [伝票内税消費税金額_軽減税率対象]       = [W_消費税計算_伝票単位HF].[OUT_伝票内税消費税金額_軽減税率対象]
 , [伝票非課税対象金額]                    = [W_消費税計算_伝票単位HF].[OUT_伝票非課税対象金額]
 , [店舗伝票非課税対象金額]                = [W_消費税計算_伝票単位HF].[OUT_店舗伝票非課税対象金額]
-, [ﾕｰｻﾞID]                                = :userId 
+, [ﾕｰｻﾞID]                                = :userId
 , [更新日付]                              = :updateDateTime
 FROM [W_消費税計算_伝票単位HF] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
-  AND [企業CD] = [W_消費税計算_伝票単位HF].[IN_企業CD] 
+  AND [企業CD] = [W_消費税計算_伝票単位HF].[IN_企業CD]
   AND [企業伝票番号] = [W_消費税計算_伝票単位HF].[IN_企業伝票番号]
   AND [IN_伝票種類区分] = 1
 SQL;
@@ -2550,21 +2619,21 @@ SQL;
         $sql = <<<SQL
 INSERT INTO [S_売上伝票MF]
 (
-  [企業CD] 	
-, [企業伝票番号] 	
-, [行番号] 
-, [企業食材CD] 	
-, [業者食材CD] 	
-, [発注数量] 	
-, [出荷数量] 	
-, [売上数量] 
-, [店舗売上単価] 	
-, [店舗売上金額]	
-, [売上単価] 	
-, [売上金額] 	
-, [摘要CD] 	
-, [摘要文言] 
-, [ﾕｰｻﾞID] 	
+  [企業CD]
+, [企業伝票番号]
+, [行番号]
+, [企業食材CD]
+, [業者食材CD]
+, [発注数量]
+, [出荷数量]
+, [売上数量]
+, [店舗売上単価]
+, [店舗売上金額]
+, [売上単価]
+, [売上金額]
+, [摘要CD]
+, [摘要文言]
+, [ﾕｰｻﾞID]
 , [更新日付]
 , [消費税区分]
 , [消費税率区分]
@@ -2572,23 +2641,23 @@ INSERT INTO [S_売上伝票MF]
 , [店舗税抜単価]
 , [単価消費税]
 , [店舗単価消費税]
-) 	
-SELECT 	
-  [W_消費税計算_伝票単位MF].[IN_企業CD] 	
-, [W_消費税計算_伝票単位MF].[IN_企業伝票番号] 	
-, [W_消費税計算_伝票単位MF].[IN_行番号] 	
-, [S_入出荷予定伝票MF].[企業食材CD] 	
-, [S_入出荷予定伝票MF].[業者食材CD] 	
-, [S_入出荷予定伝票MF].[発注数量] 	
-, [S_入出荷予定伝票MF].[出荷数量] 	
-, [S_入出荷予定伝票MF].[仕入数量] 	
-, [W_消費税計算_伝票単位MF].[IN_店舗単価] 	
-, [W_消費税計算_伝票単位MF].[OUT_店舗仕入金額] 	
-, [W_消費税計算_伝票単位MF].[IN_単価] 	
-, [W_消費税計算_伝票単位MF].[OUT_仕入金額] 	
-, [S_入出荷予定伝票MF].[摘要CD] 	
-, [S_入出荷予定伝票MF].[摘要文言] 	
-, :userId AS [ﾕｰｻﾞID] 
+)
+SELECT
+  [W_消費税計算_伝票単位MF].[IN_企業CD]
+, [W_消費税計算_伝票単位MF].[IN_企業伝票番号]
+, [W_消費税計算_伝票単位MF].[IN_行番号]
+, [S_入出荷予定伝票MF].[企業食材CD]
+, [S_入出荷予定伝票MF].[業者食材CD]
+, [S_入出荷予定伝票MF].[発注数量]
+, [S_入出荷予定伝票MF].[出荷数量]
+, [S_入出荷予定伝票MF].[仕入数量]
+, [W_消費税計算_伝票単位MF].[IN_店舗単価]
+, [W_消費税計算_伝票単位MF].[OUT_店舗仕入金額]
+, [W_消費税計算_伝票単位MF].[IN_単価]
+, [W_消費税計算_伝票単位MF].[OUT_仕入金額]
+, [S_入出荷予定伝票MF].[摘要CD]
+, [S_入出荷予定伝票MF].[摘要文言]
+, :userId AS [ﾕｰｻﾞID]
 , :updateDateTime AS [更新日付]
 , [W_消費税計算_伝票単位MF].[IN_消費税区分]
 , [W_消費税計算_伝票単位MF].[IN_消費税率区分]
@@ -2630,33 +2699,33 @@ SQL;
         $sql = <<<SQL
 INSERT INTO [S_売上伝票HF]
 (
-  [企業CD] 	
-, [企業伝票番号] 	
-, [元企業伝票番号] 
-, [仕入先企業伝票番号] 	
-, [店舗CD] 	
-, [部門CD] 	
-, [仕入先CD] 	
-, [仕入先営業所CD] 
-, [科目CD] 	
-, [発注日]	
-, [出荷日] 	
-, [売上日] 	
-, [検品区分] 	
-, [伝票区分] 	
-, [支払区分] 	
-, [店舗伝票合計金額] 	
-, [店舗伝票外税対象金額] 	
-, [店舗伝票外税消費税金額] 	
-, [伝票合計金額] 	
-, [伝票外税対象金額] 	
-, [伝票外税消費税金額] 	
-, [更新ﾌﾗｸﾞ] 	
-, [確定日時] 	
-, [伝票発行区分] 	
-, [備考] 	
-, [摘要設定] 	
-, [ﾕｰｻﾞID] 
+  [企業CD]
+, [企業伝票番号]
+, [元企業伝票番号]
+, [仕入先企業伝票番号]
+, [店舗CD]
+, [部門CD]
+, [仕入先CD]
+, [仕入先営業所CD]
+, [科目CD]
+, [発注日]
+, [出荷日]
+, [売上日]
+, [検品区分]
+, [伝票区分]
+, [支払区分]
+, [店舗伝票合計金額]
+, [店舗伝票外税対象金額]
+, [店舗伝票外税消費税金額]
+, [伝票合計金額]
+, [伝票外税対象金額]
+, [伝票外税消費税金額]
+, [更新ﾌﾗｸﾞ]
+, [確定日時]
+, [伝票発行区分]
+, [備考]
+, [摘要設定]
+, [ﾕｰｻﾞID]
 , [更新日付]
 , [返品元年月]
 , [旧税率ﾌﾗｸﾞ]
@@ -2668,36 +2737,36 @@ INSERT INTO [S_売上伝票HF]
 , [伝票外税対象金額_軽減税率対象]
 , [伝票外税消費税金額_標準税率対象]
 , [伝票外税消費税金額_軽減税率対象]
-) 	
-SELECT 	
-  [W_消費税計算_伝票単位HF].[IN_企業CD] 	
-, [W_消費税計算_伝票単位HF].[IN_企業伝票番号] 	
-, [S_入出荷予定伝票HF].[元企業伝票番号] 	
-, [S_入出荷予定伝票HF].[仕入先伝票番号] 	
-, [S_入出荷予定伝票HF].[店舗CD] 	
-, [S_入出荷予定伝票HF].[部門CD] 	
-, [S_入出荷予定伝票HF].[仕入先CD] 	
-, [S_入出荷予定伝票HF].[仕入先営業所CD] 	
-, [S_入出荷予定伝票HF].[科目CD] 	
-, [S_入出荷予定伝票HF].[発注日] 	
-, [S_入出荷予定伝票HF].[仕入日] 
-, [S_入出荷予定伝票HF].[精算仕入日] 
-, [S_入出荷予定伝票HF].[検品区分] 
-, [S_入出荷予定伝票HF].[伝票区分] 
-, [S_入出荷予定伝票HF].[支払区分] 
-, [W_消費税計算_伝票単位HF].[OUT_店舗伝票合計金額] 
-, [W_消費税計算_伝票単位HF].[OUT_店舗伝票外税対象金額] 
-, [W_消費税計算_伝票単位HF].[OUT_店舗伝票外税消費税金額] 
-, [W_消費税計算_伝票単位HF].[OUT_伝票合計金額] 
-, [W_消費税計算_伝票単位HF].[OUT_伝票外税対象金額] 
-, [W_消費税計算_伝票単位HF].[OUT_伝票外税消費税金額] 
-, [S_入出荷予定伝票HF].[更新ﾌﾗｸﾞ] 
+)
+SELECT
+  [W_消費税計算_伝票単位HF].[IN_企業CD]
+, [W_消費税計算_伝票単位HF].[IN_企業伝票番号]
+, [S_入出荷予定伝票HF].[元企業伝票番号]
+, [S_入出荷予定伝票HF].[仕入先伝票番号]
+, [S_入出荷予定伝票HF].[店舗CD]
+, [S_入出荷予定伝票HF].[部門CD]
+, [S_入出荷予定伝票HF].[仕入先CD]
+, [S_入出荷予定伝票HF].[仕入先営業所CD]
+, [S_入出荷予定伝票HF].[科目CD]
+, [S_入出荷予定伝票HF].[発注日]
+, [S_入出荷予定伝票HF].[仕入日]
+, [S_入出荷予定伝票HF].[精算仕入日]
+, [S_入出荷予定伝票HF].[検品区分]
+, [S_入出荷予定伝票HF].[伝票区分]
+, [S_入出荷予定伝票HF].[支払区分]
+, [W_消費税計算_伝票単位HF].[OUT_店舗伝票合計金額]
+, [W_消費税計算_伝票単位HF].[OUT_店舗伝票外税対象金額]
+, [W_消費税計算_伝票単位HF].[OUT_店舗伝票外税消費税金額]
+, [W_消費税計算_伝票単位HF].[OUT_伝票合計金額]
+, [W_消費税計算_伝票単位HF].[OUT_伝票外税対象金額]
+, [W_消費税計算_伝票単位HF].[OUT_伝票外税消費税金額]
+, [S_入出荷予定伝票HF].[更新ﾌﾗｸﾞ]
 , :fixedDateTime AS [確定日時]
 , CASE WHEN [S_入出荷予定伝票HF].[更新ﾌﾗｸﾞ] = 9 THEN 1 ELSE [S_入出荷予定伝票HF].[伝票発行区分] END
 , ''
 , ISNULL([S_入出荷予定伝票HF].[摘要設定], 0)
-, :userId AS [ﾕｰｻﾞID] 
-, :updateDateTime AS [更新日付] 
+, :userId AS [ﾕｰｻﾞID]
+, :updateDateTime AS [更新日付]
 , [W_消費税計算_伝票単位HF].[IN_返品元年月]
 , [W_消費税計算_伝票単位HF].[OUT_旧税率フラグ]
 , [W_消費税計算_伝票単位HF].[OUT_店舗伝票外税対象金額_標準税率対象]
@@ -2708,10 +2777,10 @@ SELECT
 , [W_消費税計算_伝票単位HF].[OUT_伝票外税対象金額_軽減税率対象]
 , [W_消費税計算_伝票単位HF].[OUT_伝票外税消費税金額_標準税率対象]
 , [W_消費税計算_伝票単位HF].[OUT_伝票外税消費税金額_軽減税率対象]
-FROM [W_消費税計算_伝票単位HF] WITH(NOLOCK)  	
-INNER JOIN [S_入出荷予定伝票HF] WITH(NOLOCK)	
-  ON [W_消費税計算_伝票単位HF].[IN_企業CD] = [S_入出荷予定伝票HF].[企業CD] 	
-  AND [W_消費税計算_伝票単位HF].[IN_企業伝票番号] = [S_入出荷予定伝票HF].[企業伝票番号] 
+FROM [W_消費税計算_伝票単位HF] WITH(NOLOCK)
+INNER JOIN [S_入出荷予定伝票HF] WITH(NOLOCK)
+  ON [W_消費税計算_伝票単位HF].[IN_企業CD] = [S_入出荷予定伝票HF].[企業CD]
+  AND [W_消費税計算_伝票単位HF].[IN_企業伝票番号] = [S_入出荷予定伝票HF].[企業伝票番号]
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
   AND [IN_伝票種類区分] = 2
@@ -2742,14 +2811,14 @@ SQL;
         $sql = <<<SQL
 INSERT INTO [S_売上伝票ｻﾌﾞHF]
 (
-  [企業CD] 	
-, [企業伝票番号] 	
-, [配送ﾊﾟﾀｰﾝCD] 
-, [消費税率] 	
-, [ﾋﾟｯｷﾝｸﾞ日] 	
-, [店舗伝票内税消費税金額] 
-, [伝票内税消費税金額] 	
-, [ﾕｰｻﾞID] 
+  [企業CD]
+, [企業伝票番号]
+, [配送ﾊﾟﾀｰﾝCD]
+, [消費税率]
+, [ﾋﾟｯｷﾝｸﾞ日]
+, [店舗伝票内税消費税金額]
+, [伝票内税消費税金額]
+, [ﾕｰｻﾞID]
 , [更新日付]
 , [消費税率_軽減]
 , [店舗伝票内税対象金額]
@@ -2764,17 +2833,17 @@ INSERT INTO [S_売上伝票ｻﾌﾞHF]
 , [伝票内税消費税金額_軽減税率対象]
 , [伝票非課税対象金額]
 , [店舗伝票非課税対象金額]
-) 	
-SELECT 	
-  [W_消費税計算_伝票単位HF].[IN_企業CD] 	
-, [W_消費税計算_伝票単位HF].[IN_企業伝票番号] 
-, [S_入出荷予定伝票ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD] 
-, [S_入出荷予定伝票ｻﾌﾞHF].[消費税率] 	
-, [S_入出荷予定伝票ｻﾌﾞHF].[ﾋﾟｯｷﾝｸﾞ日] 	
-, [W_消費税計算_伝票単位HF].[OUT_店舗伝票内税消費税金額] 
-, [W_消費税計算_伝票単位HF].[OUT_伝票内税消費税金額] 	
-, :userId AS [ﾕｰｻﾞID] 
-, :updateDateTime AS [更新日付] 
+)
+SELECT
+  [W_消費税計算_伝票単位HF].[IN_企業CD]
+, [W_消費税計算_伝票単位HF].[IN_企業伝票番号]
+, [S_入出荷予定伝票ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD]
+, [S_入出荷予定伝票ｻﾌﾞHF].[消費税率]
+, [S_入出荷予定伝票ｻﾌﾞHF].[ﾋﾟｯｷﾝｸﾞ日]
+, [W_消費税計算_伝票単位HF].[OUT_店舗伝票内税消費税金額]
+, [W_消費税計算_伝票単位HF].[OUT_伝票内税消費税金額]
+, :userId AS [ﾕｰｻﾞID]
+, :updateDateTime AS [更新日付]
 , [S_入出荷予定伝票ｻﾌﾞHF].[消費税率_軽減]
 , [W_消費税計算_伝票単位HF].[OUT_店舗伝票内税対象金額]
 , [W_消費税計算_伝票単位HF].[OUT_店舗伝票内税対象金額_標準税率対象]
@@ -2788,10 +2857,10 @@ SELECT
 , [W_消費税計算_伝票単位HF].[OUT_伝票内税消費税金額_軽減税率対象]
 , [W_消費税計算_伝票単位HF].[OUT_伝票非課税対象金額]
 , [W_消費税計算_伝票単位HF].[OUT_店舗伝票非課税対象金額]
-FROM [W_消費税計算_伝票単位HF] WITH(NOLOCK)  
-INNER JOIN [S_入出荷予定伝票ｻﾌﾞHF] WITH(NOLOCK)	
-  ON [W_消費税計算_伝票単位HF].[IN_企業CD] = [S_入出荷予定伝票ｻﾌﾞHF].[企業CD] 	
-  AND [W_消費税計算_伝票単位HF].[IN_企業伝票番号] = [S_入出荷予定伝票ｻﾌﾞHF].[企業伝票番号] 
+FROM [W_消費税計算_伝票単位HF] WITH(NOLOCK)
+INNER JOIN [S_入出荷予定伝票ｻﾌﾞHF] WITH(NOLOCK)
+  ON [W_消費税計算_伝票単位HF].[IN_企業CD] = [S_入出荷予定伝票ｻﾌﾞHF].[企業CD]
+  AND [W_消費税計算_伝票単位HF].[IN_企業伝票番号] = [S_入出荷予定伝票ｻﾌﾞHF].[企業伝票番号]
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
   AND [IN_伝票種類区分] = 2
