@@ -35,11 +35,12 @@ use Cake\Http\Response;
  * @version  Rev 20.1.22  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  * @version  Rev 20.8.12  No.156 イートアンド様ホールディングス化に伴う分社化対応（s-1067） by 松尾
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
+ * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tjf060Controller extends BaseAspitJuchuController
 {
     /** 画面Revision。 */
-    const REVISION = '22.3.10';
+    const REVISION = '23.5.16';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -436,7 +437,7 @@ class Tjf060Controller extends BaseAspitJuchuController
 
             //★↓Rev.20.8.12 イートアンド企業移行対応↓★
             //移行完了後、[MNT_イートアンド移行店舗情報] テーブル削除時に合わせてこのロジックも削除すること。
-            if ($validateResult['resultType'] === 'success'){
+            if ($validateResult['resultType'] === 'success') {
                 $validateResult = $dao->selectExistsCheckForEatAnd($tjf060RequestData);
             }
             //★↑Rev.20.8.12 イートアンド企業移行対応↑★
