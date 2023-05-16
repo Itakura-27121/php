@@ -1226,6 +1226,7 @@ SELECT [S_売上伝票HF].[企業伝票番号]
 FROM [S_売上伝票HF] WITH(NOLOCK)
 WHERE [S_売上伝票HF].[仕入先CD] = :shiiresakiCode_01
 AND [S_売上伝票HF].[企業CD] = :kigyoCode
+
 SQL;
                 $parameterInfoList->addIntValue('shiiresakiCode_01', $aspitSession->workComCode());
                 $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
@@ -1248,6 +1249,7 @@ WHERE [S_売上伝票HF].[企業CD] = :kigyoCode
                   AND [M_食材在庫情報_卸].[在庫管理区分1] > 0
               )
     )
+
 SQL;
                 $parameterInfoList->addIntValue('kigyoCode', $aspitSession->workComCode());
                 break;
@@ -1256,9 +1258,9 @@ SQL;
         }
 
         if ($denpyoKubun === UserType::HONBU) {
-            $sql .= "AND [S_売上伝票HF].[企業伝票番号] = :denpyoNumber";
+            $sql .= " AND [S_売上伝票HF].[企業伝票番号] = :denpyoNumber";
         } else {
-            $sql .= "AND [S_売上伝票HF].[仕入先企業伝票番号] = :denpyoNumber";
+            $sql .= " AND [S_売上伝票HF].[仕入先企業伝票番号] = :denpyoNumber";
         }
         $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
 
