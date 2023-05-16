@@ -34,6 +34,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成(ロジック未実装) by 白水
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
+ * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 ?>
 
@@ -114,7 +115,7 @@ use App\View\AspitFoodView;
     <table id="denpyoHeader1Table" class="criteria-table">
         <tr>
             <td colspan="2">伝票情報<span
-                        id="denpyoKubun_denpyoHeader"><?= h($requestMode->isHenpinDenpyo() ? '（返品伝票）' : '') ?></span>
+                    id="denpyoKubun_denpyoHeader"><?= h($requestMode->isHenpinDenpyo() ? '（返品伝票）' : '') ?></span>
             </td>
         </tr>
         <tr>
@@ -213,6 +214,9 @@ use App\View\AspitFoodView;
                 <?php endif; ?>
             <?php else: ?>
                 <?php if ($requestMode->isModify()): ?>
+                    <?php if ($fixedSettingList['existAllEigyoshoControlFlg']): ?>
+                        <input type="hidden" name="eigyosho" id="eigyosho" value="9999">
+                    <?php endif; ?>
                     <?php //訂正モード：ラベル表示 ?>
                     <td class="criteria-cell-label">
                         企業名
@@ -679,7 +683,7 @@ use App\View\AspitFoodView;
                             'data-row-index' => $key,
                         ]); ?>
                         <span
-                                class="<?= ($meisaiData['伝票明細入力対象区分'] > DenpyoMeisaiInputTargetKubun::NOT_TARGET ? 'display-none' : ''); ?>"><?= h($meisaiData['明細備考']) ?></span>
+                            class="<?= ($meisaiData['伝票明細入力対象区分'] > DenpyoMeisaiInputTargetKubun::NOT_TARGET ? 'display-none' : ''); ?>"><?= h($meisaiData['明細備考']) ?></span>
                     </td>
                 <?php else: //ダミー?>
                     <td class="cell-criteria-field remarks">

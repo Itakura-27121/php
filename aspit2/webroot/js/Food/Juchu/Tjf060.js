@@ -41,6 +41,7 @@
  *
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成 by 村井
  * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
+ * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 /**
@@ -299,11 +300,12 @@ function afOnloadOnce() { // jshint ignore:line
     } else {
         if (!REQUEST_DATA_IS_MODIFY) {
             kigyoCriteriaFactory = function () {
-                return {};
+                return {
+                    "eigyoshoCode": $("#eigyosho").val()
+                };
             };
             dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, DEFAULT_KIGYO_CODE, false, [{
-                value: "0",
-                text: "選択無し"
+                value: "0", text: "選択無し"
             }]);
         } else {
             dfd_kigyo = aspit.createDummyDeferred();
@@ -319,8 +321,7 @@ function afOnloadOnce() { // jshint ignore:line
                 };
             };
             dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, DEFAULT_SHIIRESAKI_CODE, false, [{
-                value: "0",
-                text: "選択無し"
+                value: "0", text: "選択無し"
             }]);
         } else {
             dfd_shiiresaki = aspit.createDummyDeferred();
@@ -337,21 +338,19 @@ function afOnloadOnce() { // jshint ignore:line
                 return {
                     "shiiresakiFilter": 1,
                     "shiiresakiCode": xShiiresakiCode,
-                    "fixOnly": (xShiiresakiCode === "0")
+                    "fixOnly": (xShiiresakiCode === "0"),
                 };
             };
         } else {
             tenpoCriteriaFactory = function () {
                 var xKigyoCode = $kigyo.val();
                 return {
-                    "kigyoCode": xKigyoCode,
-                    "fixOnly": (xKigyoCode === "0")
+                    "kigyoCode": xKigyoCode, "fixOnly": (xKigyoCode === "0"), "eigyoshoCode": $("#eigyosho").val()
                 };
             };
         }
         dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, DEFAULT_TENPO_CODE, false, [{
-            value: "0",
-            text: "選択無し"
+            value: "0", text: "選択無し"
         }]);
     } else {
         dfd_tenpo = aspit.createDummyDeferred();
@@ -363,8 +362,7 @@ function afOnloadOnce() { // jshint ignore:line
             bumonCriteriaFactory = function () {
                 var xTenpoCode = $tenpo.val();
                 return {
-                    "tenpoCode": xTenpoCode,
-                    "fixOnly": (xTenpoCode === "0")
+                    "tenpoCode": xTenpoCode, "fixOnly": (xTenpoCode === "0")
                 };
             };
         } else {
@@ -374,13 +372,13 @@ function afOnloadOnce() { // jshint ignore:line
                 return {
                     "kigyoCode": xKigyoCode,
                     "tenpoCode": xTenpoCode,
-                    "fixOnly": (xKigyoCode === "0" || xTenpoCode === "0")
+                    "fixOnly": (xKigyoCode === "0" || xTenpoCode === "0"),
+                    "eigyoshoCode": $("#eigyosho").val()
                 };
             };
         }
         dfd_bumon = aspit.createSelectboxDeferred("bumon", "#bumon", "code", "name", bumonCriteriaFactory, DEFAULT_BUMON_CODE, false, [{
-            value: "0",
-            text: "選択無し"
+            value: "0", text: "選択無し"
         }]);
     } else {
         dfd_bumon = aspit.createDummyDeferred();
@@ -399,16 +397,15 @@ function afOnloadOnce() { // jshint ignore:line
             kamokuCriteriaFactory = function () {
                 var xKigyoCode = $kigyo.val();
                 return {
-                    "kigyoCode": xKigyoCode,
-                    "summaryKubun": "0",    //集計区分：  0:集計科目以外
+                    "kigyoCode": xKigyoCode, "summaryKubun": "0",    //集計区分：  0:集計科目以外
                     "displayGyomuKubun": "0",   //表示業務区分：  0:全てで使用
-                    "fixOnly": (xKigyoCode === "0")
+                    "fixOnly": (xKigyoCode === "0"),
+                    "eigyoshoCode": $("#eigyosho").val()
                 };
             };
         }
         dfd_kamoku = aspit.createSelectboxDeferred("kamoku", "#kamoku", "code", "name", kamokuCriteriaFactory, DEFAULT_KAMOKU_CODE, false, [{
-            value: "0",
-            text: "選択無し"
+            value: "0", text: "選択無し"
         }]);
     } else {
         dfd_kamoku = aspit.createDummyDeferred();
@@ -421,13 +418,11 @@ function afOnloadOnce() { // jshint ignore:line
                 var xShiiresakiCode = $shiiresaki.val();
                 var xFixOnly = xShiiresakiCode === "0";
                 var xCriteria = {
-                    "shiiresakiCode": xShiiresakiCode,
-                    "fixOnly": xFixOnly
+                    "shiiresakiCode": xShiiresakiCode, "fixOnly": xFixOnly
                 };
                 if (xFixOnly) {
                     xCriteria["preDataValue"] = [{
-                        value: "0",
-                        text: "基本配送"
+                        value: "0", text: "基本配送"
                     }];
                 }
                 return xCriteria;
@@ -437,13 +432,11 @@ function afOnloadOnce() { // jshint ignore:line
                 var xKigyoCode = $kigyo.val();
                 var xFixOnly = xKigyoCode === "0";
                 var xCriteria = {
-                    "kigyoCode": xKigyoCode,
-                    "fixOnly": xFixOnly
+                    "kigyoCode": xKigyoCode, "fixOnly": xFixOnly, "eigyoshoCode": $("#eigyosho").val()
                 };
                 if (xFixOnly) {
                     xCriteria["preDataValue"] = [{
-                        value: "0",
-                        text: "基本配送"
+                        value: "0", text: "基本配送"
                     }];
                 }
                 return xCriteria;
@@ -871,15 +864,10 @@ function asInitialize(vResetFlg) {
         // 仕入先、科目
         // 仕入先 -> 店舗、配送パターン
         // 店舗   -> 部門
-        jQuery.when(
-            dfd_shiiresaki()
-                .then(function () {
-                    return jQuery.when(
-                        dfd_tenpo().then(dfd_bumon)
-                        , dfd_shiiresakiDeliveryPattern()
-                    );
-                })
-            , dfd_kamoku())
+        jQuery.when(dfd_shiiresaki()
+            .then(function () {
+                return jQuery.when(dfd_tenpo().then(dfd_bumon), dfd_shiiresakiDeliveryPattern());
+            }), dfd_kamoku())
             .fail(function () {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             })
@@ -889,11 +877,7 @@ function asInitialize(vResetFlg) {
         // 店舗 -> 部門
         dfd_kigyo()
             .then(function () {
-                return jQuery.when(
-                    dfd_tenpo().then(dfd_bumon)
-                    , dfd_kamoku()
-                    , dfd_shiiresakiDeliveryPattern()
-                );
+                return jQuery.when(dfd_tenpo().then(dfd_bumon), dfd_kamoku(), dfd_shiiresakiDeliveryPattern());
             })
             .fail(function () {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -998,26 +982,7 @@ function asToggleSearchBlock(vFlg) {
  */
 function afGet_headerKingakuIdList() {
     //ヘッダ情報
-    return [
-        "kingakuIncludeTax",
-        "kingakuExcludeTax",
-        "tax",
-        "tenpoKingakuIncludeTax",
-        "tenpoKingakuExcludeTax",
-        "tenpoTax",
-        "standard_kingakuIncludeTax",
-        "standard_kingakuExcludeTax",
-        "standard_tax",
-        "standard_tenpoKingakuIncludeTax",
-        "standard_tenpoKingakuExcludeTax",
-        "standard_tenpoTax",
-        "reduced_kingakuIncludeTax",
-        "reduced_kingakuExcludeTax",
-        "reduced_tax",
-        "reduced_tenpoKingakuIncludeTax",
-        "reduced_tenpoKingakuExcludeTax",
-        "reduced_tenpoTax"
-    ];
+    return ["kingakuIncludeTax", "kingakuExcludeTax", "tax", "tenpoKingakuIncludeTax", "tenpoKingakuExcludeTax", "tenpoTax", "standard_kingakuIncludeTax", "standard_kingakuExcludeTax", "standard_tax", "standard_tenpoKingakuIncludeTax", "standard_tenpoKingakuExcludeTax", "standard_tenpoTax", "reduced_kingakuIncludeTax", "reduced_kingakuExcludeTax", "reduced_tax", "reduced_tenpoKingakuIncludeTax", "reduced_tenpoKingakuExcludeTax", "reduced_tenpoTax"];
 }
 
 /**
@@ -1560,14 +1525,10 @@ function asChange_kigyo(vObj) {
     aspit.openLoadingWait();
     var $kigyo = $(vObj);
     var $tenpo = $("#tenpo");
-    jQuery.when(
-        dfd_tenpo().then(function () {
-            asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), "0", $tenpo.val(), vObj);
-            dfd_bumon();
-        })
-        , dfd_kamoku()
-        , dfd_shiiresakiDeliveryPattern()
-    ).fail(function () {
+    jQuery.when(dfd_tenpo().then(function () {
+        asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), "0", $tenpo.val(), vObj);
+        dfd_bumon();
+    }), dfd_kamoku(), dfd_shiiresakiDeliveryPattern()).fail(function () {
         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         aspit.closeLoadingWait();
     });
@@ -1586,12 +1547,10 @@ function asChange_shiiresaki(vObj) {
     aspit.openLoadingWait();
     var $shiiresaki = $("#shiiresaki");
     var $tenpo = $("#tenpo");
-    jQuery.when(
-        dfd_tenpo().then(function () {
-            asGet_settingListByKigyoAndShiiresakiAndTenpo("0", $shiiresaki.val(), $tenpo.val(), vObj);
-            dfd_bumon();
-        })
-        , dfd_shiiresakiDeliveryPattern())
+    jQuery.when(dfd_tenpo().then(function () {
+        asGet_settingListByKigyoAndShiiresakiAndTenpo("0", $shiiresaki.val(), $tenpo.val(), vObj);
+        dfd_bumon();
+    }), dfd_shiiresakiDeliveryPattern())
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             aspit.closeLoadingWait();
@@ -1612,10 +1571,7 @@ function asChange_tenpo(vObj) {
     var $kigyo = $("#kigyo");
     var $shiiresaki = $("#shiiresaki");
     var $tenpo = $(vObj);
-    jQuery.when(
-        asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), $shiiresaki.val(), $tenpo.val(), vObj)
-        , dfd_bumon()
-    ).fail(function () {
+    jQuery.when(asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), $shiiresaki.val(), $tenpo.val(), vObj), dfd_bumon()).fail(function () {
         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         aspit.closeLoadingWait();
     });
@@ -1676,17 +1632,15 @@ function afCheck_resetDenpyo(vObj) {
  * @param {object} vObj            企業or仕入先or店舗セレクト
  */
 function asGet_settingListByKigyoAndShiiresakiAndTenpo(vKigyoCode, vShiiresakiCode, vTenpoCode, vObj) {
-    var xMergeData = [
-        {"name": "kigyoCode", "value": vKigyoCode},
-        {"name": "shiiresakiCode", "value": vShiiresakiCode},
-        {"name": "tenpoCode", "value": vTenpoCode},
-        {"name": "isModify", "value": REQUEST_DATA_IS_MODIFY}
-    ];
+    var xMergeData = [{"name": "kigyoCode", "value": vKigyoCode}, {"name": "shiiresakiCode", "value": vShiiresakiCode}, {
+        "name": "tenpoCode",
+        "value": vTenpoCode
+    }, {"name": "isModify", "value": REQUEST_DATA_IS_MODIFY}];
     aspit.ajaxJSON({
-        name: "asGet_settingListByKigyoAndTenpo"
-        , url: URL_GET_SETTING_LIST
-        , data: aspit.getFormData(null, xMergeData, null)
-        , success: function (json) { // 正常系処理
+        name: "asGet_settingListByKigyoAndTenpo",
+        url: URL_GET_SETTING_LIST,
+        data: aspit.getFormData(null, xMergeData, null),
+        success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {number} resultCode
@@ -1698,12 +1652,12 @@ function asGet_settingListByKigyoAndShiiresakiAndTenpo(vKigyoCode, vShiiresakiCo
             } else {
                 asShowMainMessage(json.resultMessage);
             }
-        }
-        , error: function () { // Ajaxエラー時処理
+        },
+        error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: aspit.closeLoadingWait
+        },
+        complete: aspit.closeLoadingWait
     });
 }
 
@@ -1914,27 +1868,7 @@ function af_addMeisaiRow(vSelectedData, vObj) {
  * @return {array} 列情報リスト
  */
 function as_addMeisaiRow_createColList() {
-    return [
-        "食材名",
-        "規格",
-        "出荷数量",
-        "出荷単位",
-        "単価",
-        "金額",
-        "店舗単価",
-        "店舗金額",
-        "入数",
-        "受注数",
-        "受注単位",
-        "税率区分",
-        "食材ｺｰﾄﾞ",
-        "出荷明細備考",
-        "実施日",
-        "提供時間",
-        "食種",
-        "料理名",
-        "行削除"
-    ];
+    return ["食材名", "規格", "出荷数量", "出荷単位", "単価", "金額", "店舗単価", "店舗金額", "入数", "受注数", "受注単位", "税率区分", "食材ｺｰﾄﾞ", "出荷明細備考", "実施日", "提供時間", "食種", "料理名", "行削除"];
 }
 
 /**
@@ -2626,14 +2560,7 @@ function calculateKingakuAndTax() {
      * @param {string} vTaxRateName
      */
     var xDeleteKingaku = function (vTaxRateName) {
-        var xIdList = [
-            "kingakuIncludeTax",
-            "kingakuExcludeTax",
-            "tax",
-            "tenpoKingakuIncludeTax",
-            "tenpoKingakuExcludeTax",
-            "tenpoTax"
-        ];
+        var xIdList = ["kingakuIncludeTax", "kingakuExcludeTax", "tax", "tenpoKingakuIncludeTax", "tenpoKingakuExcludeTax", "tenpoTax"];
         for (var xIdx = 0; xIdx < xIdList.length; xIdx++) {
             $("#" + vTaxRateName + "_" + xIdList[xIdx]).text("");
         }
@@ -3318,10 +3245,7 @@ function as_update(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_update"
-        , url: URL_UPDATE
-        , data: vData
-        , success: function (json) { // 正常系処理
+        name: "as_update", url: URL_UPDATE, data: vData, success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultType
@@ -3389,8 +3313,7 @@ function as_update(vData) {
                     as_update_showMessage(getAspitMessage(CODE_DB_ERROR));
                     break;
             }
-        }
-        , error: function () { // Ajaxエラー時処理
+        }, error: function () { // Ajaxエラー時処理
             as_update_showMessage(getAspitMessage(CODE_DB_ERROR));
         }
     });
@@ -3533,44 +3456,31 @@ function asOnClickPreviewPdf() {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    var xMergeData = [
-        {"name": "kigyoCode", "value": isKigyo ? "" : $("#kigyo").val()},
-        {"name": "shiiresakiCode", "value": isKigyo ? $("#shiiresaki").val() : ""},
-        {"name": "denpyoNumber", "value": $("#denpyoNumber").val()},
-        {"name": "uriageDate", "value": aspit.getDateByPrefix("uriageDate")}
-    ];
+    var xMergeData = [{"name": "kigyoCode", "value": isKigyo ? "" : $("#kigyo").val()}, {
+        "name": "shiiresakiCode",
+        "value": isKigyo ? $("#shiiresaki").val() : ""
+    }, {"name": "denpyoNumber", "value": $("#denpyoNumber").val()}, {"name": "uriageDate", "value": aspit.getDateByPrefix("uriageDate")}];
     var xData = aspit.getFormData(null, xMergeData, null);
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "asOnClickPreviewPdf"
-        , url: URL_PREVIEW
-        , data: xData
-        , success: function (jsonOfPdf) { // 正常系処理
-            var xWaitData = aspit.getFormData(null, [
-                {"name": "batchId", "value": jsonOfPdf.batchId},
-                {"name": "fileName", "value": jsonOfPdf.fileName},
-                {"name": "shoriId", "value": jsonOfPdf.shoriId},
-                {"name": "createDateTime", "value": jsonOfPdf.createDateTime}
-            ], null);
+        name: "asOnClickPreviewPdf", url: URL_PREVIEW, data: xData, success: function (jsonOfPdf) { // 正常系処理
+            var xWaitData = aspit.getFormData(null, [{"name": "batchId", "value": jsonOfPdf.batchId}, {
+                "name": "fileName",
+                "value": jsonOfPdf.fileName
+            }, {"name": "shoriId", "value": jsonOfPdf.shoriId}, {"name": "createDateTime", "value": jsonOfPdf.createDateTime}], null);
             var xParameterMap = {
-                name: "asWaitPreviewPdf"
-                , url: URL_WAIT_PDF
-                , interval: 5000
-                , data: xWaitData
-                , success: function (json) {
+                name: "asWaitPreviewPdf", url: URL_WAIT_PDF, interval: 5000, data: xWaitData, success: function (json) {
                     aspit.showPdfByPreviewLog(json.shoriId, "納品明細書", undefined, undefined, undefined, false);
                     //処理待ち画像非表示化
                     aspit.closeLoadingWait();
-                }
-                , error: function (json) {
+                }, error: function (json) {
                     asShowMainMessage(json.resultMessage);
                     //処理待ち画像非表示化
                     aspit.closeLoadingWait();
                 }
             };
             aspit.waitProcessing(xParameterMap);
-        }
-        , error: function () { // Ajaxエラー時処理
+        }, error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
             //処理待ち画像非表示化
