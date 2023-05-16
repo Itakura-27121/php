@@ -580,8 +580,10 @@ function asShowLoadLayerOutputHistoryMessage(vMessage) {
  * hidden値のセット
  *
  * @version Rev 18.7.6   No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 新規作成 by 川村
+ * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 function asSetHidden() {
+    var $eigyoshoCode = $("#eigyosho");
     var $kigyoCode = $("#kigyoCode");
     var $tenpoCode = $("#tenpoCode");
     var $bumonPkey = $("#bumonPkey");
@@ -600,6 +602,8 @@ function asSetHidden() {
         $("#kigyoCodeList").val(kigyoCodeList.join(","));
     }
 
+    $("#selectEigyoshoCode").val($eigyoshoCode.length ? $eigyoshoCode.val() : -1);
+    $("#selectEigyosho").val($eigyoshoCode.length ? $eigyoshoCode.find("option:selected").text() : "");
     $("#selectKigyoCode").val($kigyoCode.length ? $kigyoCode.val() : -1);
     $("#selectKigyo").val($kigyoCode.length ? $kigyoCode.find("option:selected").text() : "");
     $("#selectTenpoCode").val($tenpoCode.length ? $tenpoCode.val() : -1);

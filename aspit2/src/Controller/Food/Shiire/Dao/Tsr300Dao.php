@@ -55,6 +55,8 @@ INSERT INTO [L_検収記録表実行履歴ログ]
 ,[WkBrcCD]
 ,[選択納品日]
 ,[選択未締めデータ表示フラグ]
+,[選択営業所CD]
+,[選択営業所名]
 ,[選択企業CD]
 ,[選択企業名]
 ,[選択店舗CD]
@@ -77,6 +79,8 @@ VALUES
 ,:workBrcCode
 ,:selectNouhinBi
 ,:miShimeFlag
+,:selectEigyoshoCode
+,:selectEigyosho
 ,:selectKigyoCode
 ,:selectKigyo
 ,:selectTenpoCode
@@ -101,6 +105,8 @@ SQL;
         $stmt->bindIntValue('workBrcCode', $searchFormData['workBrcCode']);
         $stmt->bindStrValue('selectNouhinBi', $searchFormData['selectNouhinBi']);
         $stmt->bindIntValue('miShimeFlag', $searchFormData['miShimeFlag']);
+        $stmt->bindIntValue('selectEigyoshoCode', $searchFormData['selectEigyoshoCode']);
+        $stmt->bindStrValue('selectEigyosho', $searchFormData['selectEigyosho']);
         $stmt->bindIntValue('selectKigyoCode', $searchFormData['selectKigyoCode']);
         $stmt->bindStrValue('selectKigyo', $searchFormData['selectKigyo']);
         $stmt->bindIntValue('selectTenpoCode', $searchFormData['selectTenpoCode']);

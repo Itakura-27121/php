@@ -66,6 +66,8 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->hidden('selectNouhinBi', ['id' => 'selectNouhinBi', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('miShimeFlag', ['id' => 'miShimeFlag', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('selectEigyoshoCode', ['id' => 'selectEigyoshoCode', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('selectEigyosho', ['id' => 'selectEigyosho', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('selectKigyoCode', ['id' => 'selectKigyoCode', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('selectKigyo', ['id' => 'selectKigyo', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('kigyoCodeList', ['id' => 'kigyoCodeList', 'value' => '']) ?>
