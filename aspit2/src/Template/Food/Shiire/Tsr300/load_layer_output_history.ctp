@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $selectRecordList
  * @var array         $outputListData
  * @var int           $status
+ * @var boom          $ExistAllEigyoshoControlFlg
  */
 
 ?>
@@ -56,6 +57,11 @@ use App\View\AspitFoodView;
                 <?php if ($workComType !== UserType::SHIIRE) : ?>
                     <td class="width-50px">
                         <div class="center-text word-break-keep-all">未締め データ
+                    </td>
+                <?php endif; ?>
+                <?php if ($ExistAllEigyoshoControlFlg) : ?>
+                    <td class="min-width-70px">
+                        <div class="center-text">営業所名
                     </td>
                 <?php endif; ?>
                 <?php if ($workComType === UserType::SHIIRE) : ?>
@@ -128,6 +134,10 @@ use App\View\AspitFoodView;
                                 <?php endif; ?>
                             </div>
                         </td>
+                    <?php endif; ?>
+                    <?php if ($ExistAllEigyoshoControlFlg) : ?>
+                        <td class="width-auto">
+                            <div class="left-text"><?= h($row['選択営業所名']) ?></td>
                     <?php endif; ?>
                     <?php if ($workComType === UserType::SHIIRE) : ?>
                         <td class="width-auto">

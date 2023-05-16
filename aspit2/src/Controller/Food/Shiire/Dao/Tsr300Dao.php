@@ -384,6 +384,11 @@ SQL;
             $sql .= ',\'\' AS [選択仕入先名]';
         }
         if ($workComType === UserType::SHIIRE) {
+            $sql .= ',[選択営業所名]';
+        } else {
+            $sql .= ',\'\' AS [選択営業所名]';
+        }
+        if ($workComType === UserType::SHIIRE) {
             $sql .= ',[選択企業名]';
         } else {
             $sql .= ',\'\' AS [選択企業名]';

@@ -268,6 +268,7 @@ class Tsr300Controller extends BaseAspitShiireController
         try {
             //・変数初期化処理
             $dao = new Tsr300Dao($this);
+            $juchuDao = new JuchuDao($this);
 
             // ログオン情報の取得
             $aspitSession = new AspitSession($this->request->session());
@@ -276,6 +277,7 @@ class Tsr300Controller extends BaseAspitShiireController
             $workComType = $aspitSession->workUserType();
             $workComCode = $aspitSession->workComCode();
             $workBrcCode = $aspitSession->workBrcCode();
+            $ExistAllEigyoshoControlFlg = $juchuDao->selectExistAllEigyoshoControlFlg();
 
             // 実行履歴レイヤの帳票種類項目を取得する。
             if ($workComType !== UserType::SHIIRE) {
@@ -286,7 +288,7 @@ class Tsr300Controller extends BaseAspitShiireController
 
             $resultMessage = "";
             //抽出データセット
-            $outputListData = $dao->selectHistoryLayerData($comType, $workComType, $workComCode, $workBrcCode, $selectRecordList);
+            $outputListData = $dao->selectHistoryLayerData($comType, $workComType, $workComCode, $workBrcCode, $selectRecordList, $ExistAllEigyoshoControlFlg);
             if ($outputListData) {
                 // 処理IDの処理ステータスを取得
                 $status = $outputListData[0]['処理ステータス'];
@@ -309,7 +311,7 @@ class Tsr300Controller extends BaseAspitShiireController
             $resultMessage = $this->getMessage($resultCode);
         }
         //・画面固有View変数の初期化
-        $this->set(compact('workComType', 'resultCode', 'resultMessage', 'selectRecordList', 'outputListData', 'status'));
+        $this->set(compact('workComType', 'resultCode', 'resultMessage', 'selectRecordList', 'outputListData', 'status', 'ExistAllEigyoshoControlFlg'));
     }
 
     /**
