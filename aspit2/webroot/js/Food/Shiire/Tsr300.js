@@ -36,6 +36,7 @@
  * 「検収記録表」画面用JavaScriptファイル
  *
  * @version Rev 18.7.6   No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 新規作成 by 川村
+ * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 //DateObj
@@ -46,6 +47,7 @@ var isModified_meisaiForm;
 var isClose_layer;
 
 //セレクトボックス用のDeferredインタフェース
+var dfd_eigyosho;
 var dfd_kigyoCode;
 var dfd_tenpoCode;
 var dfd_bumonPkey;
@@ -70,6 +72,7 @@ var TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO = 4;
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  * @version Rev 18.7.6   No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 新規作成 by 川村
+ * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
@@ -176,25 +179,36 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    var $eigyosho = $("#eigyosho");
     var $kigyoCode = $("#kigyoCode");
     var $tenpoCode = $("#tenpoCode");
     var $shiiresakiPkey = $("#shiiresakiPkey");
 
+    var eigyoshoCriteriaFactory;
     var kigyoCriteriaFactory;
     var tenpoCriteriaFactory;
     var bumonCriteriaFactory;
     var shiiresakiCriteriaFactory;
 
+    //営業所セレクト用
+    if ($eigyosho.length) {
+        eigyoshoCriteriaFactory = function () {
+            return {
+                "appendZeroValue": "1", "append9999All": "1"
+            };
+        };
+        dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999");
+    }
+
     // 企業セレクト用
     if ($userType.val() === USER_TYPE_SHIIRE) {
         kigyoCriteriaFactory = function () {
             return {
-                "kigyoTenpo": TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO
+                "kigyoTenpo": TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO, "eigyoshoCode": $eigyosho.val()
             };
         };
         dfd_kigyoCode = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "code", "name", kigyoCriteriaFactory, "0", false, [{
-            value: "0",
-            text: "全ての企業"
+            value: "0", text: "全ての企業"
         }]);
     }
 
@@ -206,13 +220,11 @@ function afOnloadOnce() { // jshint ignore:line
                 kigyoCode = $kigyoCode.val();
             }
             return {
-                "kigyoTenpo": TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO,
-                "kigyoCode": kigyoCode
+                "kigyoTenpo": TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO, "kigyoCode": kigyoCode, "eigyoshoCode": $eigyosho.val()
             };
         };
         dfd_tenpoCode = aspit.createSelectboxDeferred("tenpo", "#tenpoCode", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
-            value: "0",
-            text: "全ての店舗"
+            value: "0", text: "全ての店舗"
         }]);
     }
 
@@ -233,15 +245,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
         }
         return {
-            "kigyoTenpo": TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO,
-            "kigyoCode": kigyoCode,
-            "tenpoCode": tenpoCode,
-            "nameOnly": 1
+            "kigyoTenpo": TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO, "kigyoCode": kigyoCode, "tenpoCode": tenpoCode, "nameOnly": 1
         };
     };
     dfd_bumonPkey = aspit.createSelectboxDeferred("bumon", "#bumonPkey", "pkey", "name", bumonCriteriaFactory, "0", false, [{
-        value: "0",
-        text: "全ての部門"
+        value: "0", text: "全ての部門"
     }]);
 
     //仕入先セレクト用
@@ -258,8 +266,7 @@ function afOnloadOnce() { // jshint ignore:line
             };
         };
         dfd_shiiresakiPkey = aspit.createSelectboxDeferred("shiiresaki", "#shiiresakiPkey", "pkey", "name", shiiresakiCriteriaFactory, "0", false, [{
-            value: "0",
-            text: "全ての仕入先"
+            value: "0", text: "全ての仕入先"
         }]);
 
     }
@@ -267,6 +274,17 @@ function afOnloadOnce() { // jshint ignore:line
     //検索フォーム：セレクトの変更イベント（店舗ログイン時実装の必要無し）
     if ($userType.val() !== USER_TYPE_TENPO) {
         if ($userType.val() === USER_TYPE_SHIIRE) {
+            if ($("#eigyosho").length) {
+                //検索フォーム：営業所セレクトの変更イベント（企業->店舗->部門）
+                $(document).on("change", "#eigyosho", function () {
+                    dfd_kigyoCode()
+                        .then(dfd_tenpoCode)
+                        .then(dfd_bumonPkey)
+                        .fail(function () {
+                            asShowCriticalErrorMessage(CODE_DB_ERROR);
+                        });
+                });
+            }
             //検索フォーム：企業セレクトの変更イベント（店舗->部門）
             $(document).on("change", "#kigyoCode", function () {
                 dfd_tenpoCode()
@@ -296,6 +314,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
+    if ($eigyosho.length) {
+        //営業所検索レイヤ
+        aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "code", "name", eigyoshoCriteriaFactory);
+    }
+
     // 企業検索レイヤ表示
     if ($kigyoCode.length) {
         aspit.apiSearch["kigyo"] = new AspitSearchKigyo();
@@ -345,6 +368,7 @@ function afOnloadOnce() { // jshint ignore:line
  *
  * @param vResetFlg リセット時のみtrue
  * @version Rev 18.7.6   No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 新規作成 by 川村
+ * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 function asInitialize(vResetFlg) {
     if (vResetFlg) {
@@ -372,15 +396,26 @@ function asInitialize(vResetFlg) {
         case USER_TYPE_SHIIRE:
             // 仕入先ログイン時
             //セレクトボックス全部クリア
-            $("#kigyoCode, #tenpoCode,#bumonPkey").empty();
-            //->企業-->店舗-->部門の順に初期化し、最後に処理待ち画像非表示化
-            dfd_kigyoCode()
-                .then(dfd_tenpoCode)
-                .then(dfd_bumonPkey)
-                .fail(function () {
-                    asShowCriticalErrorMessage(CODE_DB_ERROR);
-                })
-                .always(aspit.closeLoadingWait);
+            $("#eigyosho, #kigyoCode, #tenpoCode,#bumonPkey").empty();
+            if (dfd_eigyosho) {
+                dfd_eigyosho()
+                    .then(dfd_kigyoCode)
+                    .then(dfd_tenpoCode)
+                    .then(dfd_bumonPkey)
+                    .fail(function () {
+                        asShowCriticalErrorMessage(CODE_DB_ERROR);
+                    })
+                    .always(aspit.closeLoadingWait);
+            } else {
+                //->企業-->店舗-->部門の順に初期化し、最後に処理待ち画像非表示化
+                dfd_kigyoCode()
+                    .then(dfd_tenpoCode)
+                    .then(dfd_bumonPkey)
+                    .fail(function () {
+                        asShowCriticalErrorMessage(CODE_DB_ERROR);
+                    })
+                    .always(aspit.closeLoadingWait);
+            }
             break;
 
         case USER_TYPE_KIGYO:
@@ -545,8 +580,10 @@ function asShowLoadLayerOutputHistoryMessage(vMessage) {
  * hidden値のセット
  *
  * @version Rev 18.7.6   No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 新規作成 by 川村
+ * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 function asSetHidden() {
+    var $eigyoshoCode = $("#eigyosho");
     var $kigyoCode = $("#kigyoCode");
     var $tenpoCode = $("#tenpoCode");
     var $bumonPkey = $("#bumonPkey");
@@ -565,6 +602,8 @@ function asSetHidden() {
         $("#kigyoCodeList").val(kigyoCodeList.join(","));
     }
 
+    $("#selectEigyoshoCode").val($eigyoshoCode.length ? $eigyoshoCode.val() : -1);
+    $("#selectEigyosho").val($eigyoshoCode.length ? $eigyoshoCode.find("option:selected").text() : "");
     $("#selectKigyoCode").val($kigyoCode.length ? $kigyoCode.val() : -1);
     $("#selectKigyo").val($kigyoCode.length ? $kigyoCode.find("option:selected").text() : "");
     $("#selectTenpoCode").val($tenpoCode.length ? $tenpoCode.val() : -1);
@@ -616,10 +655,7 @@ function asOnClick_preview() {
      * @property {string} shoriId
      */
     aspit.ajaxJSON({
-        name: "asOnClick_preview"
-        , url: URL_PREVIEW
-        , data: xData
-        , success: function (json) {
+        name: "asOnClick_preview", url: URL_PREVIEW, data: xData, success: function (json) {
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
                 case CODE_PROCESSING:
@@ -632,8 +668,7 @@ function asOnClick_preview() {
                     //処理待ち画像非表示化
                     aspit.closeLoadingWait();
             }
-        }
-        , error: function () {
+        }, error: function () {
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
@@ -661,11 +696,11 @@ function as_loadLayerOutputHistory(vShoriId) {
 
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container"
-        , name: "as_loadLayerOutputHistory"
-        , url: URL_LOAD_LAYER_OUTPUT_HISTORY
-        , data: aspit.getFormData(null, null, null)
-        , success: function () {
+        selector: "#layerLevel1Container",
+        name: "as_loadLayerOutputHistory",
+        url: URL_LOAD_LAYER_OUTPUT_HISTORY,
+        data: aspit.getFormData(null, null, null),
+        success: function () {
             var $resultCode = $("#resultCode_loadLayerOutputHistory");
             var $resultMessage = $("#resultMessage_loadLayerOutputHistory");
 
@@ -705,12 +740,12 @@ function as_loadLayerOutputHistory(vShoriId) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             }
-        }
-        , error: function () {
+        },
+        error: function () {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () {
+        },
+        complete: function () {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -725,24 +760,17 @@ function as_loadLayerOutputHistory(vShoriId) {
  * @version Rev 18.7.6   No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 新規作成 by 川村
  */
 function asOnClick_updatePdfKubun(vShoriId, vPdfButtonKubun) {
-    var xMergeData = [
-        {"name": "shoriId", "value": vShoriId}
-        , {"name": "pdfButtonKubun", "value": vPdfButtonKubun}
-    ];
+    var xMergeData = [{"name": "shoriId", "value": vShoriId}, {"name": "pdfButtonKubun", "value": vPdfButtonKubun}];
 
     aspit.ajaxJSON({
-        name: "asOnClick_updatePdfKubun"
-        , url: URL_UPDATE_PDF_KUBUN
-        , data: aspit.getFormData(null, xMergeData, null)
-        , success: function (json) { // 正常系処理
+        name: "asOnClick_updatePdfKubun", url: URL_UPDATE_PDF_KUBUN, data: aspit.getFormData(null, xMergeData, null), success: function (json) { // 正常系処理
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
                     break;
                 default: //CODE_DB_ERROR
                     asShowLoadLayerOutputHistoryMessage(getAspitMessage(json.resultCode));
             }
-        }
-        , error: function () { // Ajaxエラー時処理
+        }, error: function () { // Ajaxエラー時処理
             asShowLoadLayerOutputHistoryMessage(getAspitMessage(CODE_COMMAND_ERROR));
         }
     });
@@ -775,9 +803,7 @@ function as_loadLayerOutputDetail(vShoriId) {
 
     var xLayerLevel = 2;
 
-    var xMergeData = [
-        {"name": "shoriId", "value": vShoriId}
-    ];
+    var xMergeData = [{"name": "shoriId", "value": vShoriId}];
     aspit.openLoadingWait();
 
     //明細Div・メッセージを非表示・レイヤラッパーをクリア
@@ -786,11 +812,11 @@ function as_loadLayerOutputDetail(vShoriId) {
     $("#layerLevel2Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel2Container"
-        , name: "as_loadLayerOutputDetail"
-        , url: URL_LOAD_LAYER_OUTPUT_DETAIL
-        , data: aspit.getFormData(null, xMergeData, null)
-        , success: function () {
+        selector: "#layerLevel2Container",
+        name: "as_loadLayerOutputDetail",
+        url: URL_LOAD_LAYER_OUTPUT_DETAIL,
+        data: aspit.getFormData(null, xMergeData, null),
+        success: function () {
             var $resultCode = $("#resultCode_loadLayerOutputDetail");
             var $resultMessage = $("#resultMessage_loadLayerOutputDetail");
             switch ($resultCode.val() - 0) {
@@ -802,12 +828,12 @@ function as_loadLayerOutputDetail(vShoriId) {
             }
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
-        }
-        , error: function () {
+        },
+        error: function () {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () {
+        },
+        complete: function () {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

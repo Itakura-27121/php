@@ -20,7 +20,8 @@ use App\View\AspitFoodView;
  * @var mixed[]       $searchFormData
  * @var int           $minYear
  * @var int           $maxYear
- * @version Rev 19.10.25  No.19_035 検索条件のラベル部の押下時に各セレクトボックスの押下イベントが連動で走ってしまう不具合の修正 by 小川
+ * @version  Rev 19.10.25  No.19_035 検索条件のラベル部の押下時に各セレクトボックスの押下イベントが連動で走ってしまう不具合の修正 by 小川
+ * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 ?>
@@ -65,6 +66,8 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->hidden('selectNouhinBi', ['id' => 'selectNouhinBi', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('miShimeFlag', ['id' => 'miShimeFlag', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('selectEigyoshoCode', ['id' => 'selectEigyoshoCode', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('selectEigyosho', ['id' => 'selectEigyosho', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('selectKigyoCode', ['id' => 'selectKigyoCode', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('selectKigyo', ['id' => 'selectKigyo', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('kigyoCodeList', ['id' => 'kigyoCodeList', 'value' => '']) ?>
@@ -95,6 +98,17 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
+        <?php if ($searchFormData['workUserType'] === UserType::SHIIRE and $searchFormData['existAllEigyoshoControlFlg']): ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idEigyoshoSearch">
+                    営業所<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('eigyosho'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                </td>
+            </tr>
+        <?php endif ?>
         <?php if ($searchFormData['workUserType'] === UserType::SHIIRE): ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idKigyoSearch">

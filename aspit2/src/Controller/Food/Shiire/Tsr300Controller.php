@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Shiire;
 
 //インポート
+use App\Common\Dao\Food\Juchu\JuchuDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
@@ -33,11 +34,12 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 18.7.6   No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 新規作成 by 川村
+ * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tsr300Controller extends BaseAspitShiireController
 {
     /** 画面Revision。 */
-    const REVISION = '18.7.6';
+    const REVISION = '23.5.16';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -87,14 +89,16 @@ class Tsr300Controller extends BaseAspitShiireController
             $minYear = $now->modify('-2 year')->format('Y');
             $aspitSession = new AspitSession($this->request->session());
             $workUserType = $aspitSession->workUserType();
+            $juchuDao = new JuchuDao($this);
 
             $searchFormData = [
-                'pageLimit'           => self::PAGE_LIMIT_DEFAULT,
-                'targetRangeDateFrom' => $getsudoDate['from'],
-                'targetRangeDateTo'   => $getsudoDate['to'],
-                'targetDate'          => $now->format(DateTimeUtility::DATE),
-                'fcmode'              => $this->getFCMode(),
-                'workUserType'        => $workUserType
+                'pageLimit'                  => self::PAGE_LIMIT_DEFAULT,
+                'targetRangeDateFrom'        => $getsudoDate['from'],
+                'targetRangeDateTo'          => $getsudoDate['to'],
+                'targetDate'                 => $now->format(DateTimeUtility::DATE),
+                'fcmode'                     => $this->getFCMode(),
+                'workUserType'               => $workUserType,
+                'existAllEigyoshoControlFlg' => $juchuDao->selectExistAllEigyoshoControlFlg()
             ];
 
             //・決算日・月度フラグから起点日取得
@@ -264,6 +268,7 @@ class Tsr300Controller extends BaseAspitShiireController
         try {
             //・変数初期化処理
             $dao = new Tsr300Dao($this);
+            $juchuDao = new JuchuDao($this);
 
             // ログオン情報の取得
             $aspitSession = new AspitSession($this->request->session());
@@ -272,6 +277,7 @@ class Tsr300Controller extends BaseAspitShiireController
             $workComType = $aspitSession->workUserType();
             $workComCode = $aspitSession->workComCode();
             $workBrcCode = $aspitSession->workBrcCode();
+            $ExistAllEigyoshoControlFlg = $juchuDao->selectExistAllEigyoshoControlFlg();
 
             // 実行履歴レイヤの帳票種類項目を取得する。
             if ($workComType !== UserType::SHIIRE) {
@@ -282,7 +288,7 @@ class Tsr300Controller extends BaseAspitShiireController
 
             $resultMessage = "";
             //抽出データセット
-            $outputListData = $dao->selectHistoryLayerData($comType, $workComType, $workComCode, $workBrcCode, $selectRecordList);
+            $outputListData = $dao->selectHistoryLayerData($comType, $workComType, $workComCode, $workBrcCode, $selectRecordList, $ExistAllEigyoshoControlFlg);
             if ($outputListData) {
                 // 処理IDの処理ステータスを取得
                 $status = $outputListData[0]['処理ステータス'];
@@ -305,7 +311,7 @@ class Tsr300Controller extends BaseAspitShiireController
             $resultMessage = $this->getMessage($resultCode);
         }
         //・画面固有View変数の初期化
-        $this->set(compact('workComType', 'resultCode', 'resultMessage', 'selectRecordList', 'outputListData', 'status'));
+        $this->set(compact('workComType', 'resultCode', 'resultMessage', 'selectRecordList', 'outputListData', 'status', 'ExistAllEigyoshoControlFlg'));
     }
 
     /**

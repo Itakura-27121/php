@@ -20,6 +20,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.7.6   No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 新規作成 by 川村
+ * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tsr300Dao extends BaseAspitFoodDao
 {
@@ -36,7 +37,7 @@ class Tsr300Dao extends BaseAspitFoodDao
     /**
      * L_検収記録表実行履歴ログ　への登録処理。
      *
-     * @param  array $searchFormData
+     * @param array $searchFormData
      * @return string 処理ID
      * @throws AspitException DBエラー発生時。
      */
@@ -54,6 +55,8 @@ INSERT INTO [L_検収記録表実行履歴ログ]
 ,[WkBrcCD]
 ,[選択納品日]
 ,[選択未締めデータ表示フラグ]
+,[選択営業所CD]
+,[選択営業所名]
 ,[選択企業CD]
 ,[選択企業名]
 ,[選択店舗CD]
@@ -76,6 +79,8 @@ VALUES
 ,:workBrcCode
 ,:selectNouhinBi
 ,:miShimeFlag
+,:selectEigyoshoCode
+,:selectEigyosho
 ,:selectKigyoCode
 ,:selectKigyo
 ,:selectTenpoCode
@@ -100,6 +105,8 @@ SQL;
         $stmt->bindIntValue('workBrcCode', $searchFormData['workBrcCode']);
         $stmt->bindStrValue('selectNouhinBi', $searchFormData['selectNouhinBi']);
         $stmt->bindIntValue('miShimeFlag', $searchFormData['miShimeFlag']);
+        $stmt->bindIntValue('selectEigyoshoCode', $searchFormData['selectEigyoshoCode']);
+        $stmt->bindStrValue('selectEigyosho', $searchFormData['selectEigyosho']);
         $stmt->bindIntValue('selectKigyoCode', $searchFormData['selectKigyoCode']);
         $stmt->bindStrValue('selectKigyo', $searchFormData['selectKigyo']);
         $stmt->bindIntValue('selectTenpoCode', $searchFormData['selectTenpoCode']);
@@ -231,11 +238,11 @@ SQL;
      * @return array 表示データリスト
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectKigyoTenpoHistoryLayerColumn(String $workComCode): array
+    public function selectKigyoTenpoHistoryLayerColumn(string $workComCode): array
     {
         $sql = <<<SQL
 SELECT [検収記録表_利用区分]
-, CASE WHEN ([検収記録表兼納品書_利用区分] + [検収記録表兼納品書_全部門_利用区分] + [検収記録表兼納品書_納品書_利用区分]) > 0 
+, CASE WHEN ([検収記録表兼納品書_利用区分] + [検収記録表兼納品書_全部門_利用区分] + [検収記録表兼納品書_納品書_利用区分]) > 0
         THEN '1' ELSE '0' END [検収記録表兼納品書_利用区分]
 , 0 AS [納品明細書単票_利用区分]
 , 0 AS [納品明細書4伝票_利用区分]
@@ -277,7 +284,7 @@ SQL;
      * @return array 表示データリスト
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectShiiresakiHistoryLayerColumn(String $tenpoKubun, String $baseDate): array
+    public function selectShiiresakiHistoryLayerColumn(string $tenpoKubun, string $baseDate): array
     {
         $option = ["maintenanceOnly" => 0];
 
@@ -360,7 +367,7 @@ SQL;
      * @return array 表示データリスト
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectHistoryLayerData(String $comType, String $workComType, String $workComCode, String $workBrcCode, array $selectRecordList): array
+    public function selectHistoryLayerData(string $comType, string $workComType, string $workComCode, string $workBrcCode, array $selectRecordList): array
     {
         $sql = 'SELECT';
         $sql .= ' [処理ID]';
@@ -375,6 +382,11 @@ SQL;
         } else {
             $sql .= ',0 AS [選択未締めデータ表示フラグ]';
             $sql .= ',\'\' AS [選択仕入先名]';
+        }
+        if ($workComType === UserType::SHIIRE) {
+            $sql .= ',[選択営業所名]';
+        } else {
+            $sql .= ',\'\' AS [選択営業所名]';
         }
         if ($workComType === UserType::SHIIRE) {
             $sql .= ',[選択企業名]';
@@ -447,7 +459,7 @@ SQL;
      * @return array 表示データリスト
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectKigyoTenpoOutputLayerColumn(String $workComCode): array
+    public function selectKigyoTenpoOutputLayerColumn(string $workComCode): array
     {
         $sql = <<<SQL
 SELECT IsNull([使用日利用区分], 0) AS [使用日利用区分]
@@ -492,7 +504,7 @@ SQL;
      * @return array 表示データリスト
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectShiiresakiOutputLayerColumn(String $tenpoKubun, String $baseDate): array
+    public function selectShiiresakiOutputLayerColumn(string $tenpoKubun, string $baseDate): array
     {
         $option = ["maintenanceOnly" => 0];
 
@@ -574,13 +586,13 @@ SQL;
     /**
      * 出力対象レイヤの表示用データを取得する。
      *
-     * @param  String $workComType
-     * @param  String $shoriId 処理ID
-     * @param array   $selectRecordList
+     * @param String $workComType
+     * @param String $shoriId 処理ID
+     * @param array  $selectRecordList
      * @return array 表示データリスト
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectOutputLayerData(String $workComType, String $shoriId, array $selectRecordList): array
+    public function selectOutputLayerData(string $workComType, string $shoriId, array $selectRecordList): array
     {
         $sql = 'SELECT';
         $sql .= ' [L_検収記録表実行履歴ログ].[処理ID]';
@@ -660,7 +672,7 @@ SQL;
     /**
      * L_検収記録表実行履歴ログのPDF有無区分更新処理。
      *
-     * @param  array $pdfButtonData [
+     * @param array $pdfButtonData  [
      *                              'shoriId' => 処理ID
      *                              'pdfButtonKubun' => PDFボタン区分
      *                              ]
