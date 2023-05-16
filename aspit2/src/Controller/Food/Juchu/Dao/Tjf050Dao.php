@@ -324,7 +324,7 @@ SELECT TOP (1000)
        THEN '基本配送'
        ELSE ISNULL([M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称], '')
   END AS [配送ﾊﾟﾀｰﾝ名称]
-, CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_00 THEN ''
+, CASE WHEN 1 <> :eigyoshoSelectFlg AND [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_00 THEN ''
        WHEN [S_売上伝票HF].[仕入先営業所CD] = 0 THEN '選択なし'
        ELSE [M_仕入先営業所].[営業所略称]
   END AS [営業所名]
@@ -434,9 +434,15 @@ REPLACE;
             $sql = str_replace($search, $replace, $sql);
             $parameterInfoList->addIntValue('eigyoshoCode_00', 99999);
             $parameterInfoList->addIntValue('kigyoCode_00', $workComCode);
+            $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
         } else {
             $parameterInfoList->addIntValue('eigyoshoCode_00', $workBrcCode);
             $parameterInfoList->addIntValue('shiiresakiCode_00', $workComCode);
+            if ($criteria['eigyosho']) {
+                $parameterInfoList->addIntValue('eigyoshoSelectFlg', 1);
+            } else {
+                $parameterInfoList->addIntValue('eigyoshoSelectFlg', 0);
+            }
         }
 
         //---------------------------------------------------------
@@ -461,9 +467,16 @@ WHERE [S_売上伝票HF].[企業CD] = :kigyoCode_01
 PARTS;
             $parameterInfoList->addIntValue('kigyoCode_01', $workComCode);
         } else {
-            //ログオン情報による抽出
-            if ($workBrcCode !== '0') {
-                //◆ログオン営業所が設定されている場合
+            //ログオン(選択)情報による抽出
+            if ($criteria['eigyosho'] === '9999') {
+                //◆「全ての営業所」が選択されている場合
+                $sql .= /** @lang text */
+                    <<<PARTS
+WHERE [S_売上伝票HF].[仕入先CD] = :shiiresakiCode_01
+PARTS;
+                $parameterInfoList->addIntValue('shiiresakiCode_01', $workComCode);
+            } else if ((!$criteria['eigyosho'] and $workBrcCode !== '0') or ($criteria['eigyosho'] and $criteria['eigyosho'] !== '0')) {
+                //◆ログオン(選択)営業所が設定されている場合
                 $sql .= /** @lang text */
                     <<<PARTS
 WHERE [S_売上伝票HF].[仕入先CD] = :shiiresakiCode_01
@@ -473,10 +486,15 @@ WHERE [S_売上伝票HF].[仕入先CD] = :shiiresakiCode_01
  )
 PARTS;
                 $parameterInfoList->addIntValue('shiiresakiCode_01', $workComCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_01', $workBrcCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_02', $workBrcCode);
+                if ($criteria['eigyosho']) {
+                    $parameterInfoList->addIntValue('eigyoshoCode_01', $criteria['eigyosho']);
+                    $parameterInfoList->addIntValue('eigyoshoCode_02', $criteria['eigyosho']);
+                } else {
+                    $parameterInfoList->addIntValue('eigyoshoCode_01', $workBrcCode);
+                    $parameterInfoList->addIntValue('eigyoshoCode_02', $workBrcCode);
+                }
             } else {
-                //◆ログオン営業所が設定されていない場合
+                //◆ログオン(選択)営業所が設定されていない場合
                 $sql .= /** @lang text */
                     <<<PARTS
 WHERE [S_売上伝票HF].[仕入先CD] = :shiiresakiCode_01
@@ -1186,6 +1204,7 @@ SQL;
      *
      * ・１伝票ボタン押下時のポップアップ表示において、仕入先伝票番号ではなく企業伝票番号を渡したいため。
      *
+     * @param string $eigyoshoCode 営業所CD
      * @param string $kigyoCode    企業CD
      * @param string $denpyoNumber 伝票番号
      * @param string $denpyoKubun  伝票区分（企業・仕入先）
@@ -1196,6 +1215,8 @@ SQL;
     {
         $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
+
+        $eigyoshoCode = $aspitSession->workBrcCode();
 
         switch ($aspitSession->workUserType()) {
             case UserType::SHIIRE:
@@ -1248,8 +1269,8 @@ SQL;
    OR
       [S_売上伝票HF].[仕入先営業所CD] <> :eigyoshoCode_02
 PARTS;
-            $parameterInfoList->addIntValue('eigyoshoCode_01', $aspitSession->workBrcCode());
-            $parameterInfoList->addIntValue('eigyoshoCode_02', $aspitSession->workBrcCode());
+            $parameterInfoList->addIntValue('eigyoshoCode_01', $eigyoshoCode);
+            $parameterInfoList->addIntValue('eigyoshoCode_02', $eigyoshoCode);
             if ($this->getAspitSession()->workBrcCode() !== '0') {
                 $sql .= <<<PARTS
  AND EXISTS (
@@ -1263,7 +1284,7 @@ PARTS;
  )
 PARTS;
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
-                $parameterInfoList->addIntValue('eigyoshoCode_03', $aspitSession->workBrcCode());
+                $parameterInfoList->addIntValue('eigyoshoCode_03', $eigyoshoCode);
             } else {
                 $sql .= <<<PARTS
  AND NOT EXISTS (
