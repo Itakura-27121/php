@@ -333,6 +333,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=denpyoNoMethod]", asChangeDenpyoNoMethod);
+    $(document).on("change", "#searchForm input[name=hacchuNoMethod]", asChangeHacchuNoSearch);
     $(document).on("change", "#searchForm input[name=dateSelect]", asChangeDateSelect);
     $(document).on("change", "#searchForm input[name=dateMethod]", asChangeDateMethod);
     $(document).on("change", "#searchForm input[name=hacchuOrNouhinNoMethod]", asChangeHacchuOrNouhinNoMethod);
@@ -429,6 +430,7 @@ function asInitialize(vResetFlg) {
     asToggleSearchBlock(true);
     asChangeDateSelect();
     asChangeDenpyoNoMethod();
+    asChangeHacchuNoSearch();
     asChangeDateMethod();
     asChangeRemarksMethod();
     asChangeHacchuOrNouhinNoMethod();
@@ -559,6 +561,41 @@ function asChangeDenpyoNoMethod() {
             $denpyoNoRangeArea.show();
             $denpyoNoListArea.hide();
             $actionSearchOneDenpyo.hide();
+            break;
+    }
+}
+
+/**
+ * 発注NO・指定方法の変更時処理。
+ */
+function asChangeHacchuNoSearch() {
+    var $hacchuNoRangeArea = $("#hacchuNoRangeArea");
+    var $hacchuNoListArea = $("#hacchuNoListArea");
+
+    switch ($(searchForm.hacchuNoMethod).filter(":checked").val()) {
+        case "1":
+            //値指定
+            $(searchForm.hacchuNoFrom).prop("disabled", false);
+            $(searchForm.hacchuNoTo).prop("disabled", true);
+            $(searchForm.hacchuNoList).prop("disabled", true);
+            $hacchuNoRangeArea.show();
+            $hacchuNoListArea.hide();
+            break;
+        case "2":
+            //複数指定
+            $(searchForm.hacchuNoFrom).prop("disabled", true);
+            $(searchForm.hacchuNoTo).prop("disabled", true);
+            $(searchForm.hacchuNoList).prop("disabled", false);
+            $hacchuNoRangeArea.hide();
+            $hacchuNoListArea.show();
+            break;
+        case "4":
+            //範囲指定
+            $(searchForm.hacchuNoFrom).prop("disabled", false);
+            $(searchForm.hacchuNoTo).prop("disabled", false);
+            $(searchForm.hacchuNoList).prop("disabled", true);
+            $hacchuNoRangeArea.show();
+            $hacchuNoListArea.hide();
             break;
     }
 }
@@ -837,6 +874,75 @@ function afValidate_loadMeisai() {
             $denpyoNoList.val(xArray.join("\n"));
             break;
     }
+
+    // - 発注NO：コードチェック(最大6桁)・大小比較チェック
+    var xHacchuNoMethod = $(searchForm.hacchuNoMethod).filter(":checked").val();
+    var $hacchuNoFrom = $(searchForm.hacchuNoFrom);
+    var $hacchuNoTo = $(searchForm.hacchuNoTo);
+    var $hacchuNoList = $(searchForm.hacchuNoList);
+    //半角変換
+    aspit.modifyZenkakuToHankaku($hacchuNoFrom);
+    aspit.modifyZenkakuToHankaku($hacchuNoTo);
+    aspit.modifyZenkakuToHankaku($hacchuNoList);
+    switch (xHacchuNoMethod) {
+        case "1":
+            //値指定
+            if (!aspit.validateNumericCode1($hacchuNoFrom, "発注NO", 6)) {
+                return false;
+            }
+            break;
+        case "4":
+            //範囲指定
+            if (!aspit.validateNumericCode1($hacchuNoFrom, "発注NO(開始)", 6)) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($hacchuNoTo, "発注NO(終了)", 6)) {
+                return false;
+            }
+            if (!aspit.validateCompareNumeric($hacchuNoFrom, $hacchuNoTo, "発注NO")) {
+                return false;
+            }
+            break;
+        case "2":
+            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
+            var xHacchuNoList = aspit.zenkakuToHankaku($hacchuNoList.val());
+            xArray = xHacchuNoList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
+            xArray = _.filter(xArray, function (str) {
+                return (str !== "");
+            });
+            $hacchuNoList.val(xArray.join("\n"));
+            //次に配列要素を順番に入力値検証
+            for (xIdx = 0; xIdx < xArray.length; xIdx++) {
+                xTempValue = xArray[xIdx].trim();
+                if (xTempValue !== "") {
+                    if (!aspit.isValidNumericCode(xTempValue)) {
+                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "発注NO"));
+                        aspit.setFocus($hacchuNoList);
+                        return false;
+                    }
+                    if (xTempValue - 0 < 1) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, "発注NO", 1));
+                        aspit.setFocus($hacchuNoList);
+                        return false;
+                    }
+                    if (!aspit.isValidMaxLength(xTempValue, 6)) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "発注NO", "半角6文字"));
+                        aspit.setFocus($hacchuNoList);
+                        return false;
+                    }
+                } else {
+                    xArray.splice(xIdx, 1);
+                }
+            }
+            if (xArray.length > 500) {
+                alert("500件まで指定可能です");
+                aspit.setFocus($hacchuNoList);
+                return false;
+            }
+            $hacchuNoList.val(xArray.join("\n"));
+            break;
+    }
+
     // - 発注書兼納品書No.
     var xHacchuOrNouhinNoMethod = $(searchForm.hacchuOrNouhinNoMethod).filter(":checked").val();
     var $hacchuOrNouhinNo = $(searchForm.hacchuOrNouhinNo);
