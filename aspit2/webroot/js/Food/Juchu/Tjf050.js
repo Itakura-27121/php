@@ -84,6 +84,7 @@
 var dateBaseDateFrom;
 var dateBaseDateTo;
 //セレクトボックス用のDeferredインタフェース
+var dfd_eigyosho;
 var dfd_kigyo;
 var dfd_tenpo;
 var dfd_kamoku;
@@ -231,13 +232,24 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //営業所セレクト用
+    var $eigyosho = $("#eigyosho");
+    var eigyoshoCriteriaFactory;
+    if ($eigyosho.length) {
+        eigyoshoCriteriaFactory = function () {
+            return {
+                "appendZeroValue": "1", "append9999All": "1"
+            };
+        };
+        dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999");
+    }
     var $kigyo = $("#kigyo");
     var kigyoCriteriaFactory;
     //企業セレクト用
     if ($kigyo.length) {
         kigyoCriteriaFactory = function () {
             return {
-                "kigyoTenpo": KIGYO_TENPO
+                "kigyoTenpo": KIGYO_TENPO, "eigyoshoCode": $eigyosho.val()
             };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
@@ -250,7 +262,7 @@ function afOnloadOnce() { // jshint ignore:line
     if ($tenpo.length) {
         tenpoCriteriaFactory = function () {
             return {
-                "kigyoTenpo": KIGYO_TENPO, "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0")
+                "kigyoTenpo": KIGYO_TENPO, "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $eigyosho.val()
             };
         };
         dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
@@ -264,7 +276,8 @@ function afOnloadOnce() { // jshint ignore:line
             return {
                 "kigyoTenpo": KIGYO_TENPO, "kigyoCode": $kigyo.val(), "summaryKubun": "0",       //集計区分 0:集計科目以外
                 "displayGyomuKubun": "0",  //表示業務区分 0:全てで使用
-                "fixOnly": ($kigyo.val() === "0")
+                "fixOnly": ($kigyo.val() === "0"),
+                "eigyoshoCode": $eigyosho.val()
             };
         };
         dfd_kamoku = aspit.createSelectboxDeferred("kamoku", "#kamoku", "code", "name", kamokuCriteriaFactory, "0", false, [{
@@ -276,7 +289,7 @@ function afOnloadOnce() { // jshint ignore:line
     if ($shiiresakiDeliveryPattern.length) {
         var shiiresakiDeliveryPatternCriteriaFactory = function () {
             return {
-                "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "requireHacchuControl": 1
+                "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "requireHacchuControl": 1, "eigyoshoCode": $eigyosho.val()
             };
         };
         dfd_shiiresakiDeliveryPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#shiiresakiDeliveryPattern", "code", "name", shiiresakiDeliveryPatternCriteriaFactory, "", false, [{
@@ -298,6 +311,10 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
+    if ($eigyosho.length) {
+        //営業所検索レイヤ
+        aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "code", "name", eigyoshoCriteriaFactory);
+    }
     if ($kigyo.length) {
         //企業検索レイヤ
         aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
@@ -325,6 +342,19 @@ function afOnloadOnce() { // jshint ignore:line
     //検索フォーム：指定日最終日
     $(document).on("change", "#dateBaseDateTo_Y, #dateBaseDateTo_M, #dateBaseDateTo_D", dateBaseDateTo.setWeekName);
 
+    if ($("#eigyosho").length) {
+        // 営業所セレクトの変更イベント
+        $(document).on("change", "#eigyosho", function () {
+            // 処理待ち画像表示
+            aspit.openLoadingWait();
+            // 営業所が変更されたときに企業のセレクトボックスを更新
+            dfd_kigyo().then(function () {
+                return jQuery.when(dfd_tenpo(), dfd_kamoku(), dfd_shiiresakiDeliveryPattern());
+            }).fail(function () {
+                asShowMainMessage(CODE_DB_ERROR);
+            }).always(aspit.closeLoadingWait);
+        });
+    }
     if ($kigyo.length) {
         //企業セレクトの変更イベント
         $(document).on("change", "#kigyo", function () {
@@ -417,16 +447,28 @@ function asInitialize(vResetFlg) {
             })
             .always(aspit.closeLoadingWait);
     } else {
-        $("#kigyo, #tenpo, #kamoku, #shiiresakiDeliveryPattern").empty();
-        // 企業 -> 店舗、科目、配送パターン
-        dfd_kigyo()
-            .then(function () {
+        $("#eigyosho, #kigyo, #tenpo, #kamoku, #shiiresakiDeliveryPattern").empty();
+        // 営業所 -> 企業 -> 店舗、科目、配送パターン
+        if (dfd_eigyosho) {
+            dfd_eigyosho().then(function () {
+                return dfd_kigyo();
+            }).then(function () {
                 return jQuery.when(dfd_tenpo(), dfd_kamoku(), dfd_shiiresakiDeliveryPattern());
-            })
-            .fail(function () {
+            }).fail(function () {
                 asShowMainMessage(CODE_DB_ERROR);
             })
-            .always(aspit.closeLoadingWait);
+                .always(aspit.closeLoadingWait);
+        } else {
+            dfd_kigyo()
+                .then(function () {
+                    return jQuery.when(dfd_tenpo(), dfd_kamoku(), dfd_shiiresakiDeliveryPattern());
+                })
+                .fail(function () {
+                    asShowMainMessage(CODE_DB_ERROR);
+                })
+                .always(aspit.closeLoadingWait);
+        }
+
     }
 }
 

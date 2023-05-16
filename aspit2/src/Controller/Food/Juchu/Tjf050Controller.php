@@ -35,12 +35,13 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version  Rev 19.3.19  No.18_015 軽減税率対応 s-57 企業ユーザ対応 by 吉村
+ * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tjf050Controller extends BaseAspitJuchuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '19.9.6';
+    const REVISION = '23.5.16';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 15;
     /** 検索結果表示件数上限値 */

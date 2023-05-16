@@ -121,6 +121,12 @@ class Tjf050Dao extends JuchuDao
         //発注書兼納品書No.使用可否の取得
         $settingList['existUseSoftMerit'] = $this->selectExistUseSoftMerit();
 
+        //発注NO指定使用可否の取得
+        $settingList['existHacchuNoDesignation'] = $this->selectExistHacchuNoDesignation();
+
+        //営業所名セレクトボックス使用可否の取得
+        $settingList['existAllEigyoshoControlFlg'] = $this->selectExistAllEigyoshoControlFlg();
+
         return $settingList;
     }
     //endregion

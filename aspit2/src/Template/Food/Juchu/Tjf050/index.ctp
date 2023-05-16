@@ -30,6 +30,7 @@ use App\View\AspitFoodView;
  * @var array         $searchFormData
  * @var array         $settingList
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
+ * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 //ヘッダ固定のため、fixed_midashi.jsを利用
@@ -154,6 +155,17 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
             </tr>
         <?php else: ?>
+            <?php if ($settingList['existAllEigyoshoControlFlg']): ?>
+                <tr>
+                    <td class="criteria-cell-label-search" id="idEigyoshoSearch">
+                        営業所<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('eigyosho'); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                    </td>
+                </tr>
+            <?php endif ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idKigyoSearch">
                     企業名<?= $this->AspitFood->loupeIcon(); ?>
