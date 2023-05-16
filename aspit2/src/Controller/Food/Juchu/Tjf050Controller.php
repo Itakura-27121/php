@@ -164,6 +164,7 @@ class Tjf050Controller extends BaseAspitJuchuController
             'dateBaseDateFrom'          => '',
             'dateBaseDateTo'            => '',
             'shiiresaki'                => '0',
+            'eigyosho'                  => '',
             'kigyo'                     => '0',
             'tenpo'                     => '0',
             'kamoku'                    => '0',
@@ -201,7 +202,7 @@ class Tjf050Controller extends BaseAspitJuchuController
                 $dao->insertWorkTable($requestData);
                 //---------------------------------------------
 
-                if ($requestData['isKigyo']) {
+                if ($requestData['isKigyo'] or $requestData['eigyosho'] !== '') {
                     $requestData['existExpectEigyosho'] = true;
                 } else {
                     //ログオン営業所以外の営業所存在チェック
