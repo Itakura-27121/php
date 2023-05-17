@@ -1256,16 +1256,6 @@ function asOnClick_actionSearchOneDenpyo(vObj) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_actionSearchOneDenpyo() {
-    // - 営業所必須チェック
-    if ($("#eigyosho")) {
-        var $eigyosho = $("#eigyosho");
-        if ($eigyosho.val() === "9999") {
-            alert("伝票表示時は営業所名を選択してください。");
-            aspit.setFocus($eigyosho);
-            return false;
-        }
-    }
-
     // - 企業CD：必須チェック
     var $kigyo = $("#kigyo");
     if ($kigyo.val() === "0") {
