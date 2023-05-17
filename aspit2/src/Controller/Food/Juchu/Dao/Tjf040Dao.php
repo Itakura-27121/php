@@ -1368,6 +1368,7 @@ SQL;
      * １伝票ボタン押下時の存在チェック処理
      *
      * @param array $criteria [
+     *                        'existAllEigyoshoControlFlg' => 営業所セレクトボックス表示フラグ
      *                        'kigyoCode'      => 企業CD（企業ユーザの場合は''）
      *                        'shiiresakiCode' => 仕入先CD（仕入先ユーザの場合は''）
      *                        'denpyoNumber'   => 企業伝票番号
@@ -1406,7 +1407,8 @@ SQL;
             $kigyoCode = $criteria['kigyoCode'];
             $shiiresakiCode = $aspitSession->workComCode();
             $denpyoNumber = $criteria['denpyoNumber'];
-            if ($criteria['eigyoshoCode']) {
+            if ($criteria['existAllEigyoshoControlFlg']) {
+                //営業所セレクト表示時、営業所で絞り込みを行わない。
                 //SQL構築
                 $sql = <<<SQL
 SELECT *
