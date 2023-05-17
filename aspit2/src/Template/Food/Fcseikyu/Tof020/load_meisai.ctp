@@ -39,21 +39,41 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="kigyo-name">
-                        <span><?= h($row['企業名称']) ?></span>
-                    </td>
-                    <td class="nyukin-yoteigaku">
-                        <span class="nyukinZandaka"><?= number_format(h($row['入金予定残額'])) ?></span>
-                    </td>
-                    <td class="kingaku">
-                        <?= $this->AspitFood->text('nyukinKingaku_' . $key, 9, ['class' => 'numeric-9 nyukinKingaku', 'val' => number_format(h($row['入金金額'])), 'data-zandaka' => 12345]); ?>
-                    </td>
-                    <td class="kingaku">
-                        <?= $this->AspitFood->text('furikomiTesuryo_' . $key, 9, ['class' => 'numeric-9', 'val' => number_format(h($row['振込手数料']))]); ?>
-                    </td>
-                    <td class="kingaku">
-                        <?= $this->AspitFood->text('choseiKingaku_' . $key, 9, ['class' => 'numeric-9', 'val' => number_format(h($row['調整金額']))]); ?>
-                    </td>
+                    <?php if ($row['締区分'] == 0) { ?>
+                        <td class="kigyo-name">
+                            <span><?= h($row['企業名称']) ?></span>
+                        </td>
+                        <td class="nyukin-yoteigaku">
+                            <span class="nyukinZandaka" id="zandaka_<?= $key ?>"><?= number_format(h($row['入金予定残額'])) ?></span>
+                            <?= $this->AspitFood->hidden('hidZandaka_' . $key, ['class' => 'numeric-9', 'val' => number_format(h($row['入金予定残額']))]); ?>
+                        </td>
+                        <td class="kingaku">
+                            <?= $this->AspitFood->text('nyukinKingaku_' . $key, 11, ['class' => 'numeric-9 nyukinKingaku', 'val' => number_format(h($row['入金金額'])), 'data-zandaka' => 12345, 'data-row' => $key]); ?>
+                        </td>
+                        <td class="kingaku">
+                            <?= $this->AspitFood->text('furikomiTesuryo_' . $key, 11, ['class' => 'numeric-9', 'val' => number_format(h($row['振込手数料'])),'data-row' => $key]); ?>
+                        </td>
+                        <td class="kingaku">
+                            <?= $this->AspitFood->text('choseiKingaku_' . $key, 11, ['class' => 'numeric-9', 'val' => number_format(h($row['調整金額'])),'data-row' => $key]); ?>
+                        </td>
+                    <?php } else { ?>
+                        <td class="kigyo-name">
+                            <span><?= h($row['企業名称']) ?></span>
+                        </td>
+                        <td class="nyukin-yoteigaku">
+                            <span><?= number_format(h($row['入金予定残額'])) ?></span>
+                        </td>
+                        <td class="kingaku">
+                            <span><?= number_format(h($row['入金金額'])) ?></span>
+                        </td>
+                        <td class="kingaku">
+                            <span><?= number_format(h($row['振込手数料'])) ?></span>
+                        </td>
+                        <td class="kingaku">
+                            <span><?= number_format(h($row['調整金額'])) ?></span>
+                        </td>
+                    <?php } ?>
+
                 </tr>
             <?php endforeach; ?>
 

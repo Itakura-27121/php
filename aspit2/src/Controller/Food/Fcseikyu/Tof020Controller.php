@@ -39,7 +39,7 @@ use Cake\Http\Response;
  * TODO: ・★★★4「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
  * TODO: ・★★★5「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
  * TODO: ・★★★6「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
+ * TODO: ・★★★7「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
  * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
  * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
  * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
@@ -102,7 +102,7 @@ class Tof020Controller extends BaseAspitFcseikyuController
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tof020Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            $minYear = date_create()->modify('-1 year')->format('Y');
+            $minYear = date_create()->modify('-2 year')->format('Y');
             $maxYear = date_create()->modify('+1 year')->format('Y');
             $searchFormData = date_create()->format('Y/m/d');
 
@@ -128,15 +128,12 @@ class Tof020Controller extends BaseAspitFcseikyuController
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tof020', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tof020', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_NYUKIN', 'tof020', 'updateNyukin');
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
@@ -166,7 +163,6 @@ class Tof020Controller extends BaseAspitFcseikyuController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
         ];
         $dao = new Tof020Dao($this);
         $pagingData = new PagingItem();
