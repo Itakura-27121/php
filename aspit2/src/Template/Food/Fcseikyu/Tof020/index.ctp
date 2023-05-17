@@ -1,8 +1,6 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -123,12 +121,6 @@ use App\View\AspitFoodView;
         検索
     </div>
     <div id="requestAdditionFlexRight"></div>
-</div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
