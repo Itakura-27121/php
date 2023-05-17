@@ -1244,15 +1244,16 @@ SQL;
      * 企業伝票番号取得処理。（兼存在チェック）
      *
      * ・１伝票ボタン押下時のポップアップ表示において、仕入先伝票番号ではなく企業伝票番号を渡したいため。
+     * ・営業所セレクト表示時、営業所で抽出を行わない。
      *
-     * @param string $selectEigyoshoCode 営業所CD
-     * @param string $kigyoCode          企業CD
-     * @param string $denpyoNumber       伝票番号
-     * @param string $denpyoKubun        伝票区分（企業・仕入先）
+     * @param string $existAllEigyoshoControlFlg 営業所セレクトボックス表示フラグ
+     * @param string $kigyoCode                  企業CD
+     * @param string $denpyoNumber               伝票番号
+     * @param string $denpyoKubun                伝票区分（企業・仕入先）
      * @return string 企業伝票番号
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKigyoDenpyoNumberForOneDenpyo(string $selectEigyoshoCode, string $kigyoCode, string $denpyoNumber, string $denpyoKubun): string
+    public function selectKigyoDenpyoNumberForOneDenpyo(string $existAllEigyoshoControlFlg, string $kigyoCode, string $denpyoNumber, string $denpyoKubun): string
     {
         $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
@@ -1303,7 +1304,7 @@ SQL;
         }
         $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
 
-        if ($aspitSession->workUserType() === UserType::SHIIRE and $selectEigyoshoCode === '') {
+        if ($aspitSession->workUserType() === UserType::SHIIRE and $existAllEigyoshoControlFlg !== '1') {
             $sql .= <<<PARTS
  AND (
       [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_01

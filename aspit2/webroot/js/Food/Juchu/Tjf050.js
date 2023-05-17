@@ -1295,7 +1295,7 @@ function afValidate_actionSearchOneDenpyo() {
  * @param {object} vObj 押下リンクオブジェクト
  */
 function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
-    var xEigyoshoCode = $("#eigyosho").val();
+    var xExistAllEigyoshoControlFlg = $("input[name='existAllEigyoshoControlFlg']").val();
     var xKigyoCode = $("#kigyo").val();
     var xDenpyoNumber = $("#denpyoNoFrom").val();
 
@@ -1303,7 +1303,7 @@ function asExistDenpyoData_actionSearchOneDenpyo(vObj) {
     aspit.openLoadingWait();
     //Ajax呼び出し
     var xMergeData = [
-        {"name": "eigyosho", "value": xEigyoshoCode},
+        {"name": "existAllEigyoshoControlFlg", "value": xExistAllEigyoshoControlFlg},
         {"name": "kigyo", "value": xKigyoCode},
         {"name": "denpyoNumber", "value": xDenpyoNumber},
         {"name": "denpyoKubun", "value": $(searchForm.denpyoKubun).filter(":checked").val()}
