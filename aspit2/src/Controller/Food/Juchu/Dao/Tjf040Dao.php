@@ -1405,13 +1405,20 @@ SQL;
         } else {
             $kigyoCode = $criteria['kigyoCode'];
             $shiiresakiCode = $aspitSession->workComCode();
-            if ($criteria['eigyoshoCode']) {
-                $eigyoshoCode = $criteria['eigyoshoCode'];
-            } else {
-                $eigyoshoCode = $aspitSession->workBrcCode();
-            }
             $denpyoNumber = $criteria['denpyoNumber'];
-            if ($eigyoshoCode !== '0') {
+            if ($criteria['eigyoshoCode']) {
+                //SQL構築
+                $sql = <<<SQL
+SELECT *
+FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
+WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
+  AND [S_入出荷予定伝票HF].[企業伝票番号] = :denpyoNumber
+  AND [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_01
+SQL;
+                $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+                $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
+                $parameterInfoList->addIntValue('shiiresakiCode_01', $shiiresakiCode);
+            } else if ($aspitSession->workBrcCode() !== '0') {
                 //SQL構築
                 $sql = <<<SQL
 SELECT *
@@ -1437,10 +1444,10 @@ SQL;
                 $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
                 $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
                 $parameterInfoList->addIntValue('shiiresakiCode_01', $shiiresakiCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_01', $eigyoshoCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_02', $eigyoshoCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $aspitSession->workBrcCode());
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $aspitSession->workBrcCode());
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $shiiresakiCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_03', $eigyoshoCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_03', $aspitSession->workBrcCode());
             } else {
                 //SQL構築
                 $sql = <<<SQL
@@ -1466,8 +1473,8 @@ SQL;
                 $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
                 $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
                 $parameterInfoList->addIntValue('shiiresakiCode_01', $shiiresakiCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_01', $eigyoshoCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_02', $eigyoshoCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $aspitSession->workBrcCode());
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $aspitSession->workBrcCode());
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $shiiresakiCode);
             }
         }
