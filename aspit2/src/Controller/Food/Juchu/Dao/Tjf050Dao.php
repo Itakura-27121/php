@@ -1257,12 +1257,6 @@ SQL;
         $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
 
-        if ($selectEigyoshoCode === '') {
-            $eigyoshoCode = $aspitSession->workBrcCode();
-        } else {
-            $eigyoshoCode = $selectEigyoshoCode;
-        }
-
         switch ($aspitSession->workUserType()) {
             case UserType::SHIIRE:
                 //SQL構築
@@ -1309,15 +1303,15 @@ SQL;
         }
         $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
 
-        if ($aspitSession->workUserType() === UserType::SHIIRE) {
+        if ($aspitSession->workUserType() === UserType::SHIIRE and $selectEigyoshoCode === '') {
             $sql .= <<<PARTS
  AND (
       [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_01
    OR
       [S_売上伝票HF].[仕入先営業所CD] <> :eigyoshoCode_02
 PARTS;
-            $parameterInfoList->addIntValue('eigyoshoCode_01', $eigyoshoCode);
-            $parameterInfoList->addIntValue('eigyoshoCode_02', $eigyoshoCode);
+            $parameterInfoList->addIntValue('eigyoshoCode_01', $aspitSession->workBrcCode());
+            $parameterInfoList->addIntValue('eigyoshoCode_02', $aspitSession->workBrcCode());
             if ($this->getAspitSession()->workBrcCode() !== '0') {
                 $sql .= <<<PARTS
  AND EXISTS (
@@ -1332,7 +1326,7 @@ PARTS;
 
 PARTS;
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
-                $parameterInfoList->addIntValue('eigyoshoCode_03', $eigyoshoCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_03', $aspitSession->workBrcCode());
             } else {
                 $sql .= <<<PARTS
  AND NOT EXISTS (
