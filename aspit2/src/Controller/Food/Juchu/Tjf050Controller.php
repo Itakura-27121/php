@@ -35,12 +35,13 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version  Rev 19.3.19  No.18_015 軽減税率対応 s-57 企業ユーザ対応 by 吉村
+ * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tjf050Controller extends BaseAspitJuchuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '19.9.6';
+    const REVISION = '23.5.16';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 15;
     /** 検索結果表示件数上限値 */
@@ -94,6 +95,7 @@ class Tjf050Controller extends BaseAspitJuchuController
                 'dateMethod'              => CodeMethod::RANGE,
                 'denpyoKubun'             => UserType::HONBU,
                 'denpyoNoMethod'          => CodeMethod::VALUE,
+                'hacchuNoMethod'          => CodeMethod::VALUE,
                 'hacchuOrNouhinNoMethod'  => CodeMethod::VALUE,
                 'masterTankaDifference'   => ExistsFilter::ALL,
                 'existsSummary'           => ExistsFilter::ALL,
@@ -163,6 +165,7 @@ class Tjf050Controller extends BaseAspitJuchuController
             'dateBaseDateFrom'          => '',
             'dateBaseDateTo'            => '',
             'shiiresaki'                => '0',
+            'eigyosho'                  => '',
             'kigyo'                     => '0',
             'tenpo'                     => '0',
             'kamoku'                    => '0',
@@ -172,6 +175,10 @@ class Tjf050Controller extends BaseAspitJuchuController
             'denpyoNoTo'                => '',
             'denpyoNoList'              => '',
             'denpyoNoMethod'            => CodeMethod::VALUE,
+            'hacchuNoFrom'              => '',
+            'hacchuNoTo'                => '',
+            'hacchuNoList'              => '',
+            'hacchuNoMethod'            => CodeMethod::VALUE,
             'hacchuOrNouhinNo'          => '',
             'hacchuOrNouhinNoList'      => '',
             'hacchuOrNouhinNoMethod'    => '',
@@ -200,7 +207,7 @@ class Tjf050Controller extends BaseAspitJuchuController
                 $dao->insertWorkTable($requestData);
                 //---------------------------------------------
 
-                if ($requestData['isKigyo']) {
+                if ($requestData['isKigyo'] or $requestData['eigyosho'] !== '') {
                     $requestData['existExpectEigyosho'] = true;
                 } else {
                     //ログオン営業所以外の営業所存在チェック
@@ -327,7 +334,7 @@ class Tjf050Controller extends BaseAspitJuchuController
         try {
             //・ワークデータ更新
             $this->logger->debug('Tjf050Controller->getExistDenpyo：企業伝票番号取得');
-            $kigyoDenpyoNumber = $dao->selectKigyoDenpyoNumberForOneDenpyo($requestData['kigyo'], $requestData['denpyoNumber'], $requestData['denpyoKubun']);
+            $kigyoDenpyoNumber = $dao->selectKigyoDenpyoNumberForOneDenpyo($requestData['existAllEigyoshoControlFlg'] ?? "", $requestData['kigyo'], $requestData['denpyoNumber'], $requestData['denpyoKubun']);
             if ($kigyoDenpyoNumber > '0') {
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_SUCCESSFUL);

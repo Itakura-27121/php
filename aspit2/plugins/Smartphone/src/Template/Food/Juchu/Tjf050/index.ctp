@@ -27,6 +27,7 @@ use App\View\AspitFoodView;
  * @var array         $searchFormData
  * @var array         $settingList
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
+ * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 ?>
 
@@ -145,6 +146,17 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
             <?php else: ?>
+                <?php if ($settingList['existAllEigyoshoControlFlg']): ?>
+                    <tr>
+                        <td class="criteria-cell-label-search" id="idEigyoshoSearch">
+                            営業所<?= $this->AspitFood->loupeIcon(); ?>
+                            <?php $this->addSearchLayerList('eigyosho'); ?>
+                        </td>
+                        <td>
+                            <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                        </td>
+                    </tr>
+                <?php endif ?>
                 <tr>
                     <td class="criteria-cell-label-search" id="idKigyoSearch">
                         企業名<?= $this->AspitFood->loupeIcon(); ?>
@@ -214,6 +226,26 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
             </tr>
+            <?php if ($settingList['existHacchuNoDesignation']): ?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        発注NO
+                    </td>
+                    <td>
+                        <div id="hacchuNoRangeArea" class="flexbox-space-between">
+                            <?= $this->AspitFood->text('hacchuNoFrom', 6, ['class' => 'numeric-6']); ?>
+                            ～
+                            <?= $this->AspitFood->text('hacchuNoTo', 6, ['class' => 'numeric-6', 'disabled' => true]); ?>
+                        </div>
+                        <div id="hacchuNoListArea" class="display-none">
+                            <?= $this->AspitFood->textarea('hacchuNoList', 3, []); ?>
+                        </div>
+                        <div id="hacchuNoMethodArea">
+                            <?= $this->AspitFood->radio('hacchuNoMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE, CodeMethod::RANGE]), ['val' => $searchFormData['hacchuNoMethod']]); ?>
+                        </div>
+                    </td>
+                </tr>
+            <?php endif; ?>
             <?php if ($settingList['existUseSoftMerit']): ?>
                 <tr>
                     <td class="criteria-cell-label">

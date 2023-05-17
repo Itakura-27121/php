@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var PagingItem    $pagingData
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
+ * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
@@ -47,6 +48,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     <td class="td-number">発注書兼<br/>納品書No.</td>
                 <?php endif; ?>
                 <td class="td-number">伝票番号</td>
+                <?php if ($requestData['existHacchuNoDesignation']): ?>
+                    <td class="td-number">発注NO</td>
+                <?php endif; ?>
                 <td class="td-kubun">区分</td>
                 <td class="td-date"><?= h($requestData['replaceNouhinDate']); ?></td>
                 <?php if ($requestData['existPickingDate']): ?>
@@ -124,6 +128,11 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                         <span class="link-text link-tjf060" data-kigyo-code="<?= h($row['企業CD']); ?>"
                               data-denpyo-no="<?= h($row['企業伝票番号']); ?>"><?= h($row['企業伝票番号']); ?></span>
                     </td>
+                    <?php if ($requestData['existHacchuNoDesignation']): ?>
+                        <td class="td-number">
+                            <?= h($row['発注NO']); ?>
+                        </td>
+                    <?php endif; ?>
                     <td class="td-kubun">
                         <span><?= h($row['伝票区分名称']); ?></span>
                     </td>
