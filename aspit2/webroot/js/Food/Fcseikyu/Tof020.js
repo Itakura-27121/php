@@ -540,7 +540,7 @@ function asEditComma(vObj){
     value = vObj.val();
     value = aspit.trim(value);
     value = aspit.removeComma(value);
-    if(aspit.isValidNumeric(value)){
+    if (aspit.validateNumeric(vObj, vName, 9, 0, 0)) {
         value2 = Number(value).toLocaleString();
         vObj.val(value2);
         asCalcZandaka(vObj);
@@ -563,12 +563,8 @@ function asCalcZandaka(vObj){
 
     if(aspit.isValidNumeric(nyukinKingaku) && aspit.isValidNumeric(furikomiTesuryo) && aspit.isValidNumeric(choseiKingaku)){
         zandaka = aspit.removeComma($("#hidZandaka_" + xIdx).val());
-        alert($("#hidZandaka_" + xIdx).val());
         zandaka = Number(zandaka);
         zandaka = zandaka - (Number(nyukinKingaku) + Number(furikomiTesuryo) + Number(choseiKingaku));
-
-        alert("入金金額：" + Number(nyukinKingaku) + " + 振込手数料：" + Number(furikomiTesuryo) +" + 調整金額："+ Number(choseiKingaku) + " = " + Number(Number(nyukinKingaku) + Number(furikomiTesuryo) + Number(choseiKingaku)));
-
         zandaka = zandaka.toLocaleString();
         $("#zandaka_" + xIdx).text(zandaka);
     }
