@@ -91,6 +91,22 @@
     padding: 0;
 }
 
+/*-- 発注NO --*/
+#hacchuNoFrom,
+#hacchuNoTo {
+    width: 72px;
+}
+
+#hacchuNoList {
+    width: 78px;
+    text-align: right;
+}
+
+#hacchuNoRangeArea,
+#hacchuNoListArea {
+    width: 200px;
+}
+
 /*-- 発注書兼納品書No. --*/
 #hacchuOrNouhinNoList {
     width: 114px;

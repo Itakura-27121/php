@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var int           $key
  * @var array         $row
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
+ * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 ?>
 <table id="detailHeaderTable_loadMeisai_<?= h($key); ?>" class="detail-header-table">
@@ -34,6 +35,14 @@ use App\View\AspitFoodView;
 </table>
 <table id="detailTable_loadMeisai_<?= h($key); ?>" class="criteria-table">
     <tbody class="<?= $row['自社伝票番号'] === '新規' ? 'tbody-color-class-henpin' : ''; ?>">
+    <?php if ($requestData['existHacchuNoDesignation']): ?>
+        <tr>
+            <td class="criteria-cell-label">発注NO</td>
+            <td class="table-cell-left">
+                <?= h($row['発注NO']); ?>
+            </td>
+        </tr>
+    <?php endif; ?>
     <?php if ($requestData['existHacchuKubun']): ?>
         <tr>
             <td class="criteria-cell-label">発注区分対象</td>

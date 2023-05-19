@@ -3,6 +3,7 @@
  * 「出荷確定一覧」画面用レイアウト調整用スタイルシート
  *
  * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
+ * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 /*region index用 */
@@ -41,6 +42,17 @@
     width: 150px;
     height: 22px;
     padding: 0;
+}
+
+/*-- 発注NO --*/
+#hacchuNoList {
+    width: 92px;
+    text-align: right;
+}
+
+#hacchuNoRangeArea,
+#hacchuNoListArea {
+    width: 180px;
 }
 
 /*-- 発注書兼納品書No. --*/
