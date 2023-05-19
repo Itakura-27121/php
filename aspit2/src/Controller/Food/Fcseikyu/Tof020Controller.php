@@ -41,7 +41,7 @@ use Cake\Http\Response;
  * TODO: ・★★★5「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
  * TODO: ・★★★6「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
  * TODO: ・★★★7「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
+ * TODO: ・★★★8「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
  * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
  * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
  * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
@@ -239,7 +239,6 @@ class Tof020Controller extends BaseAspitFcseikyuController
      */
     public function updateNyukin()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('入金予定額更新処理');
         $this->logger->debug('Tof020Controller->updateNyukin：入金予定額更新処理' . var_export($this->request->getData(), TRUE));
 
@@ -250,18 +249,15 @@ class Tof020Controller extends BaseAspitFcseikyuController
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
             $this->logger->debug('Tof020Controller->updateNyukin：[WZ_PHPプロトタイプ用]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                return $dao->updateNyukin($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {

@@ -564,110 +564,20 @@ SQL;
     //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
-     * [Z_プロトタイプ設定]のレコード更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ設定].[更新日付]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateRecord(array $requestData, string $updateDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [Z_プロトタイプ設定] SET
- [名称検索可否] = :enableSearchName
-,[数量最小値] = :minAmount
-,[数量最大値] = :maxAmount
-,[ﾕｰｻﾞID] = :logonUserId
-,[更新日付] = :updateDateTime
- WHERE [ID] = 1
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindBoolValue('enableSearchName', $requestData['enableSearchName'] === EnableFilter::ENABLE);
-        $stmt->bindIntValue('minAmount', $requestData['minAmount']);
-        $stmt->bindIntValue('maxAmount', $requestData['maxAmount']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
-    }
-
-    /**
      * [WZ_PHPプロトタイプ用]による[Z_プロトタイプ用]のレコード更新・削除処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      * TODO: ※MERGE文のサンプルとしてINSERTも書いておく。
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
+     * @param array $criteria        リクエストデータ
+     * @param string $updateDateTime [].[更新日付]
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
+    public function updateNyukin(array $criteria, string $updateDateTime): int
     {
-        //SQL構築
-        $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING
-(SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[削除フラグ]
-,:logonUserId AS ﾕｰｻﾞID
-,:updateDateTime AS 更新日付
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-) AS TMP
- ON TMP.[プロトタイプCD] = [Z_プロトタイプ用].[プロトタイプCD]
- WHEN MATCHED AND [削除フラグ] = 1 THEN
- DELETE
- WHEN MATCHED AND [削除フラグ] = 0 THEN
- UPDATE SET
- [プロトタイプ名称] = TMP.[プロトタイプ名称]
-,[プロトタイプ区分] = TMP.[プロトタイプ区分]
-,[プロトタイプ数量] = TMP.[プロトタイプ数量]
-,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
-,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
- WHEN NOT MATCHED THEN
- INSERT
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
- VALUES
-(TMP.[プロトタイプCD]
-,TMP.[プロトタイプ名称]
-,TMP.[プロトタイプ区分]
-,TMP.[プロトタイプ数量]
-,TMP.[プロトタイプ倍率]
-,TMP.[プロトタイプファイル名]
-,TMP.[ﾕｰｻﾞID]
-,TMP.[更新日付]
-);
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
+        $this->deleteNyukin($criteria);
+        return $this->insertNyukin($criteria, $updateDateTime);
     }
     //endregion
 
@@ -675,14 +585,12 @@ SQL;
     /**
      * [Z_プロトタイプ用]のレコード登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime): int
+    public function insertNyukin(array $requestData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -710,15 +618,38 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
+        $stmt->bindIntValue('prototypeCode', $requestData['code'] ?? '0');
+        $stmt->bindStrValue('prototypeName', $requestData['name'] ?? '0');
+        $stmt->bindIntValue('prototypeKubun', $requestData['kubun'] ?? '0');
+        $stmt->bindIntValue('prototypeAmount', $requestData['amount'] ?? '0');
+        $stmt->bindDecValue('prototypeRate', $requestData['rate'] ?? '0');
+        $stmt->bindStrValue('prototypeFileName', $requestData['fileName'] ?? '0');
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
+        return $stmt->executeSql();
+    }
+    //endregion
+
+    //region deleteメソッドでの利用を想定したサンプルメソッド
+    /**
+     * [Z_プロトタイプ用]のレコード削除処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteNyukin(array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[Z_プロトタイプ用]
+WHERE [dbo].[Z_プロトタイプ用].[プロトタイプCD] = :code
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('code', $requestData['code'] ?? '0');
+        //更新処理
         return $stmt->executeSql();
     }
     //endregion
