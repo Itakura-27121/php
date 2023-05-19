@@ -31,7 +31,8 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 20.8.26  【保守対応】反映されている交通費がおかしい(help-5805) by 西野
  * @version  Rev 21.6.4   【保守対応】勤怠実績の修正データ検索(help-6766) by 鈴木
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
- * @version  Rev 22.4.28  No.364 【保守対応】勤怠入力でシフト反映がされない不具合対応(help-7762) by 西野 
+ * @version  Rev 22.4.28  No.364 【保守対応】勤怠入力でシフト反映がされない不具合対応(help-7762) by 西野
+ * @version  Rev 23.5.19  No.743 【保守対応】交通費が反映されていない(help-9508) by 松尾
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -3482,7 +3483,7 @@ SQL;
         $sql .= ' ,勤怠データ.社員交通費 AS 従業員交通費';
         $sql .= ' ,TMP_店舗別勤怠基本.交通費加算区分';
         $sql .= ' ,CASE WHEN 勤怠データ.交通費変更フラグ = 1 THEN 勤怠データ.自店交通費 ELSE';
-        $sql .= '   CASE WHEN B_勤怠実績F.交通費 IS NULL OR B_勤怠実績F.勤務区分 = 2 OR 勤怠データ.対象ﾌﾗｸﾞ = 1 THEN 勤怠データ.自店交通費 ELSE B_勤怠実績F.交通費 END END AS 自店交通費';
+        $sql .= '   CASE WHEN ISNULL(B_勤怠実績F.交通費, 0) = 0 OR B_勤怠実績F.勤務区分 = 2 OR 勤怠データ.対象ﾌﾗｸﾞ = 1 THEN 勤怠データ.自店交通費 ELSE B_勤怠実績F.交通費 END END AS 自店交通費';
         $sql .= ' ,B_勤怠実績F.交通費';
         $sql .= ' ,B_勤怠実績F.交通費変更ﾌﾗｸﾞ';
         $sql .= ' ,勤怠データ.店舗CD';
@@ -3651,7 +3652,7 @@ SQL;
                     'hidKigyoCode'                    => $insertData['hidKigyoCode'],
                     'hidEmployeeCode'                 => $insertData['hidEmployeeCode'],
                     'trafficCostModifyFlg'            => '0',
-                    'ouenTrafficCostModifyFlg'        => $insertData['hidOuenTrafficCostModifyFlg_'. $i],
+                    'ouenTrafficCostModifyFlg'        => $insertData['hidOuenTrafficCostModifyFlg_' . $i],
                     'ouenTrafficCostPaymentModifyFlg' => '0',
                     'ouenSakiTenpo'                   => $insertData['ouenSakiTenpo_' . $i],
                     'ouenSakiBusho'                   => $insertData['ouenSakiBusho_' . $i],
@@ -7284,7 +7285,7 @@ UPDATE WB_勤怠実績ﾃﾞｰﾀ更新F SET
 ,休憩3終了時間 = :rest3EndTime
 ,応援時間 = :ouenTime
 ,ｼﾌﾄ反映済 = 1
-,対象ﾌﾗｸﾞ = 1 
+,対象ﾌﾗｸﾞ = 1
 WHERE AspitID = :aspitId
 AND 作成日時 = :createDateTime
 AND 企業CD = :kigyoCode
