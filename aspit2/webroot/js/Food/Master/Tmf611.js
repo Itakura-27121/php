@@ -72,6 +72,7 @@
  * @version Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  * @version Rev 22.3.10  No.349 【保守】有給管理機能 残日数について（help-7463） by 松尾
  * @version Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
+ * @version  Rev 23.5.22  V2A9-741 従業員マスタ半角カンマチェック追加対応 (help-9385) by 吉田
  */
 
 //DateObj
@@ -3458,6 +3459,12 @@ function asjCheckInput(xKey) {
             if (!aspit.validateMaxLength($employeeName, "氏名", 20)) {
                 return false;
             }
+            //氏名：半角カンマチェック
+            if ($employeeName.val().indexOf(",") !== -1) {
+                alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "氏名"));
+                aspit.setFocus($employeeName);
+                return false;
+            }
             //ｶﾅ氏名：シングルクォート「'」、ダブルクォート「"」を除去
             var $employeeKanaName = $("#employeeKanaName");
             $employeeKanaName.val(aspit.removeQuote($employeeKanaName.val()));
@@ -3473,6 +3480,12 @@ function asjCheckInput(xKey) {
             }
             //ｶﾅ氏名：最大長チェック
             if (!aspit.validateMaxLength($employeeKanaName, "ｶﾅ氏名", 20)) {
+                return false;
+            }
+            //ｶﾅ氏名：半角カンマチェック
+            if ($employeeKanaName.val().indexOf(",") !== -1) {
+                alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "ｶﾅ氏名"));
+                aspit.setFocus($employeeKanaName);
                 return false;
             }
             var $birthdayY = $("#birthday_Y");
@@ -3495,11 +3508,23 @@ function asjCheckInput(xKey) {
                 if (!aspit.validateMaxLength($address1, "住所１", 50)) {
                     return false;
                 }
+                //住所１：半角カンマチェック
+                if ($address1.val().indexOf(",") !== -1) {
+                    alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "住所１"));
+                    aspit.setFocus($address1);
+                    return false;
+                }
                 //住所２：シングルクォート「'」、ダブルクォート「"」を除去
                 var $address2 = $("#address2");
                 $address2.val(aspit.removeQuote($address2.val()));
                 //住所２：最大長チェック
                 if (!aspit.validateMaxLength($address2, "住所２", 50)) {
+                    return false;
+                }
+                //住所２：半角カンマチェック
+                if ($address2.val().indexOf(",") !== -1) {
+                    alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "住所２"));
+                    aspit.setFocus($address2);
                     return false;
                 }
                 //電話番号：全角文字を半角文字に変換
@@ -3522,6 +3547,12 @@ function asjCheckInput(xKey) {
             $emailAddress.val(aspit.zenkakuToHankaku($emailAddress.val()));
             //ﾒｰﾙｱﾄﾞﾚｽ：英数字と一部の記号チェック
             if (!aspit.validateMailAddress($emailAddress, "ﾒｰﾙｱﾄﾞﾚｽ", 50)) {
+                return false;
+            }
+            //ﾒｰﾙｱﾄﾞﾚｽ：半角カンマチェック
+            if ($emailAddress.val().indexOf(",") !== -1) {
+                alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "ﾒｰﾙｱﾄﾞﾚｽ"));
+                aspit.setFocus($emailAddress);
                 return false;
             }
             //入社年月日：日付妥当性チェック
@@ -3612,12 +3643,15 @@ function asjCheckInput(xKey) {
             }
             var $remarks = $("#remarks");
             if ($remarks.val() !== "") {
+                //備考：半角カンマチェック
+                if ($remarks.val().indexOf(",") !== -1) {
+                    alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "備考"));
+                    aspit.setFocus($remarks);
+                    return false;
+                }
                 //備考：シングルクォート「'」、ダブルクォート「"」を除去
                 $remarks.val(aspit.removeQuote($remarks.val()));
                 var remarks = $remarks.val();
-                while (remarks.search("[,]") !== -1) {
-                    remarks = aspit.removeComma(remarks);
-                }
                 $remarks.val(remarks);
                 //備考：最大長チェック
                 if (!aspit.validateMaxLength($remarks, "備考", 100)) {
@@ -3626,12 +3660,15 @@ function asjCheckInput(xKey) {
             }
             var $evaluation = $("#evaluation");
             if ($evaluation.val() !== "") {
+                //評価：半角カンマチェック
+                if ($evaluation.val().indexOf(",") !== -1) {
+                    alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "評価"));
+                    aspit.setFocus($evaluation);
+                    return false;
+                }
                 //評価：シングルクォート「'」、ダブルクォート「"」を除去
                 $evaluation.val(aspit.removeQuote($evaluation.val()));
                 var evaluation = $evaluation.val();
-                while (evaluation.search("[,]") !== -1) {
-                    evaluation = aspit.removeComma(evaluation);
-                }
                 $evaluation.val(evaluation);
                 //評価：最大長チェック
                 if (!aspit.validateMaxLength($evaluation, "評価", 20)) {
