@@ -3461,7 +3461,7 @@ function asjCheckInput(xKey) {
             }
             //氏名：半角カンマチェック
             if ($employeeName.val().indexOf(",") !== -1) {
-                alert("半角カンマは使用できません。");
+                alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "氏名"));
                 aspit.setFocus($employeeName);
                 return false;
             }
@@ -3484,7 +3484,7 @@ function asjCheckInput(xKey) {
             }
             //ｶﾅ氏名：半角カンマチェック
             if ($employeeKanaName.val().indexOf(",") !== -1) {
-                alert("半角カンマは使用できません。");
+                alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "ｶﾅ氏名"));
                 aspit.setFocus($employeeKanaName);
                 return false;
             }
@@ -3510,7 +3510,7 @@ function asjCheckInput(xKey) {
                 }
                 //住所１：半角カンマチェック
                 if ($address1.val().indexOf(",") !== -1) {
-                    alert("半角カンマは使用できません。");
+                    alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "住所１"));
                     aspit.setFocus($address1);
                     return false;
                 }
@@ -3523,7 +3523,7 @@ function asjCheckInput(xKey) {
                 }
                 //住所２：半角カンマチェック
                 if ($address2.val().indexOf(",") !== -1) {
-                    alert("半角カンマは使用できません。");
+                    alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "住所２"));
                     aspit.setFocus($address2);
                     return false;
                 }
@@ -3551,7 +3551,7 @@ function asjCheckInput(xKey) {
             }
             //ﾒｰﾙｱﾄﾞﾚｽ：半角カンマチェック
             if ($emailAddress.val().indexOf(",") !== -1) {
-                alert("半角カンマは使用できません。");
+                alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "ﾒｰﾙｱﾄﾞﾚｽ"));
                 aspit.setFocus($emailAddress);
                 return false;
             }
@@ -3645,7 +3645,7 @@ function asjCheckInput(xKey) {
             if ($remarks.val() !== "") {
                 //備考：半角カンマチェック
                 if ($remarks.val().indexOf(",") !== -1) {
-                    alert("半角カンマは使用できません。");
+                    alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "備考"));
                     aspit.setFocus($remarks);
                     return false;
                 }
@@ -3662,7 +3662,7 @@ function asjCheckInput(xKey) {
             if ($evaluation.val() !== "") {
                 //評価：半角カンマチェック
                 if ($evaluation.val().indexOf(",") !== -1) {
-                    alert("半角カンマは使用できません。");
+                    alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "評価"));
                     aspit.setFocus($evaluation);
                     return false;
                 }
