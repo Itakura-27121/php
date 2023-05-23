@@ -44,11 +44,12 @@ use Cake\Http\Response;
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 22.3.10  No.349 【保守】有給管理機能 残日数について（help-7463） by 松尾
  * @version  Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
+ * @version  Rev 23.5.22  V2A9-741 従業員マスタ半角カンマチェック追加対応 (help-9385) by 吉田
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '22.3.30';
+    const REVISION = '23.5.22';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
