@@ -3867,8 +3867,13 @@ SQL;
       ,[業者前回店舗新売価] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :prevNewTenpoTanka_2 ELSE [業者前回店舗新売価] END
       ,[業者取扱開始日] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :handlingDateStart_2 ELSE [業者取扱開始日] END
       ,[業者取扱終了日] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :handlingDateEnd_2 ELSE [業者取扱終了日] END
+PARTS;
+            // 業者JANCDが更新対象かを判断する
+            if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1') {
+                $sql .= <<<PARTS
       ,[業者JANCD] = CASE WHEN [M_仕入先].[発注区分] > 2 OR [登録日付] IS NULL THEN :JANCode_2 ELSE [業者JANCD] END
 PARTS;
+            }
         }
         $sql .= <<<PARTS
       ,[企業更新ﾌﾗｸﾞ] = CASE WHEN [M_仕入先].[発注区分] > 2 THEN 0 ELSE 1 END
@@ -4047,7 +4052,9 @@ PARTS;
                 $stmt->bindStrValue('handlingDateStart_2', $shokuzaiData['業者企業食材']['handlingDateStart_Gyosha']);
                 $stmt->bindStrValue('handlingDateEnd_2', $shokuzaiData['業者企業食材']['handlingDateEnd_Gyosha']);
             }
-            $stmt->bindStrValue('JANCode_2', $shokuzaiData['業者企業食材']['JANCode']);
+            if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1') {
+                $stmt->bindStrValue('JANCode_2', $shokuzaiData['業者企業食材']['JANCode']);
+            }
         }
         $stmt->bindIntValue('shokuzaiId', $requestData['hidShokuzaiId']);
         if ($requestData['hidShoriMode'] === ShoriMode::SHONIN) {

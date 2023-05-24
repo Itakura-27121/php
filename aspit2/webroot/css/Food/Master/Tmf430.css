@@ -225,6 +225,12 @@ table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width,
     width: 50em;
 }
 
+.text-JANCode {
+    width: 118px;
+    text-align: left;
+    ime-mode: disabled;
+}
+
 .criteria-table tr td.cell-criteria-field.date-format .numeric-4 {
     margin-right: 0;
 }
