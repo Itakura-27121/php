@@ -1443,8 +1443,8 @@ SQLPARTS;
             $sql .= /** @lang text */
                 <<<SQLPARTS
 ,NULL AS 商品情報管理区分
-,NULL AS 業者JANCD
-,NULL AS JANCD
+,'' AS 業者JANCD
+,'' AS JANCD
 
 SQLPARTS;
         }
@@ -1993,8 +1993,8 @@ SELECT
 ,NULL AS 配送ﾊﾟﾀｰﾝ名称
 ,NULL AS 登録日付
 ,NULL AS 商品情報管理区分
-,NULL AS 業者JANCD
-,NULL AS JANCD
+,'' AS 業者JANCD
+,'' AS JANCD
 ,NULL AS 修正日付
 ,NULL AS 企業反映日付
 ,NULL AS 小数発注
