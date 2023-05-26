@@ -1988,23 +1988,26 @@ PARTS;
 
     /**
      * 本部売価_店舗毎 取得用SQL部品生成
-     * @param string $kigyoCode 企業CD
-     * @param string $tenpoCode 店舗CD
-     * @param string $useDate   基準日
+     * @param string $kigyoCode  企業CD
+     * @param string $tenpoCode  店舗CD
+     * @param array  $existsList 各テーブルのレコード有無情報（空の場合、関数内で取得）
+     * @param string $useDate    基準日
      * @return string
      */
-    protected function getHonbuBaikaPerTenpo(string $kigyoCode, string $tenpoCode, string $useDate): string
+    protected function getHonbuBaikaPerTenpo(string $kigyoCode, string $tenpoCode, array $existsList, string $useDate): string
     {
-        $option = [
-            'kigyo'                => true,
-            'shiiresaki'           => true,
-            'deliveryPatten'       => false,
-            'baika'                => true,
-            'hacchuAmountLimit'    => false,
-            'perTenpo'             => true,
-            'disableAddedDelivery' => false,
-        ];
-        $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        if (empty($existsList)) {
+            $option = [
+                'kigyo'                => true,
+                'shiiresaki'           => true,
+                'deliveryPatten'       => false,
+                'baika'                => true,
+                'hacchuAmountLimit'    => false,
+                'perTenpo'             => true,
+                'disableAddedDelivery' => false,
+            ];
+            $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        }
 
         if ($existsList['M_業者企業食材_単価']) {
             //M_業者企業食材_単価：あり の場合の売価項目
@@ -2042,23 +2045,26 @@ PARTS;
 
     /**
      * 店舗売価_店舗毎 取得用SQL部品生成
-     * @param string $kigyoCode 企業CD
-     * @param string $tenpoCode 店舗CD
-     * @param string $useDate   基準日
+     * @param string $kigyoCode  企業CD
+     * @param string $tenpoCode  店舗CD
+     * @param array  $existsList 各テーブルのレコード有無情報（空の場合、関数内で取得）
+     * @param string $useDate    基準日
      * @return string
      */
-    protected function getTenpoBaikaPerTenpo(string $kigyoCode, string $tenpoCode, string $useDate): string
+    protected function getTenpoBaikaPerTenpo(string $kigyoCode, string $tenpoCode, array $existsList, string $useDate): string
     {
-        $option = [
-            'kigyo'                => true,
-            'shiiresaki'           => true,
-            'deliveryPatten'       => false,
-            'baika'                => true,
-            'hacchuAmountLimit'    => false,
-            'perTenpo'             => true,
-            'disableAddedDelivery' => false,
-        ];
-        $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        if (empty($existsList)) {
+            $option = [
+                'kigyo'                => true,
+                'shiiresaki'           => true,
+                'deliveryPatten'       => false,
+                'baika'                => true,
+                'hacchuAmountLimit'    => false,
+                'perTenpo'             => true,
+                'disableAddedDelivery' => false,
+            ];
+            $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        }
 
         if ($existsList['M_業者企業食材_単価']) {
             if ($existsList['M_店舗仕入単価設定']) {
@@ -2208,6 +2214,28 @@ PARTS;
             }
         }
         return $sql;
+    }
+
+    /**
+     * $existsListの取得処理
+     * getTenpoBaikaPerTenpo()の呼び出し側で使うことを想定
+     * @param string $kigyoCode
+     * @param string $tenpoCode
+     * @param array  $option
+     * @return true[]
+     */
+    protected function getExistsList(string $kigyoCode, string $tenpoCode, array $option): array
+    {
+        $option += [
+            'kigyo'                => false,
+            'shiiresaki'           => false,
+            'deliveryPatten'       => false,
+            'baika'                => false,
+            'hacchuAmountLimit'    => false,
+            'perTenpo'             => false,
+            'disableAddedDelivery' => false,
+        ];
+        return $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
     }
 
     /**
