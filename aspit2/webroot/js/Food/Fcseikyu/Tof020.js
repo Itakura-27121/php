@@ -117,14 +117,6 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-
-
-    /*--------------------
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
@@ -137,6 +129,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+
     /*--------------------
      * 検索レイヤ表示用
      */
@@ -201,33 +194,7 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandDummy").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
+
     aspit.closeLoadingWait();
     nyukinDate.setWeekName();
 }
@@ -540,7 +507,7 @@ function asEditComma(vObj){
     value = vObj.val();
     value = aspit.trim(value);
     value = aspit.removeComma(value);
-    if (aspit.validateNumeric(vObj, vName, 9, 0, 0)) {
+    if (aspit.validateNumeric(vObj, "", 9, 0, 0)) {
         value2 = Number(value).toLocaleString();
         vObj.val(value2);
         asCalcZandaka(vObj);
