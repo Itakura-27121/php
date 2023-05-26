@@ -543,7 +543,7 @@ MESSAGE
                 //ワークデータの登録
                 $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData, $settingList);
                 //ダウンロードログに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList);
 
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());

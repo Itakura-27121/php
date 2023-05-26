@@ -279,6 +279,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
         <?php endif; ?>
     </table>
 </div>
+<?= $this->AspitFood->hidden("downloadLogProgramId") ?>
 <?= $this->AspitFood->hidden("kigyoName") ?>
 <?= $this->AspitFood->hidden("daibunruiName") ?>
 <?= $this->AspitFood->hidden("chubunruiName") ?>

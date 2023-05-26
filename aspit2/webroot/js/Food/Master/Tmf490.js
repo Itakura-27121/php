@@ -136,6 +136,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //ダウンロード
                 asOnClick_download();
                 break;
+            case "commandPerTenpoDownload":
+                //店舗毎単価ダウンロード
+                asOnClick_perTenpoDownload();
+                break;
             case "commandUpload":
                 //アップロード
                 asOnClick_loadLayerUpload();
@@ -1094,6 +1098,30 @@ function asOnClick_download() {
         return;
     }
     //名称の埋め込み
+    $("#downloadLogProgramId").val("tmf490_1");
+    $("#kigyoName").val($("#kigyo").find("option:selected").text());
+    $("#daibunruiName").val($("#daibunrui").find("option:selected").text());
+    $("#chubunruiName").val($("#chubunrui").find("option:selected").text());
+    $("#haisouPatternName").val($("#haisouPattern").find("option:selected").text());
+
+    //ダウンロード開始
+    asKickExeDownload(aspit.getFormData(searchForm, null, null));
+}
+
+/**
+ * 店舗毎単価downloadボタン押下時処理。
+ */
+function asOnClick_perTenpoDownload() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力検索条件を検証する
+    if (!afValidateSearchForm()) {
+        return;
+    }
+    //名称の埋め込み
+    $("#downloadLogProgramId").val("tmf490_2");
     $("#kigyoName").val($("#kigyo").find("option:selected").text());
     $("#daibunruiName").val($("#daibunrui").find("option:selected").text());
     $("#chubunruiName").val($("#chubunrui").find("option:selected").text());

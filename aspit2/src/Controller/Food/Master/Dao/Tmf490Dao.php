@@ -2392,9 +2392,12 @@ SQL;
      * @return string [L_ダウンロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
+    public function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList): string
     {
         $criteriaList = [];
+
+        //・[L_ダウンロードログF].[ProgramId]登録用
+        $programId = $requestData['downloadLogProgramId'];
 
         //・企業名
         $criteria = $requestData['kigyoName'];
