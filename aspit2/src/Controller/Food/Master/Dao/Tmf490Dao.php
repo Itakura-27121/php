@@ -37,6 +37,7 @@ use App\Controller\Food\Master\Tmf490Controller;
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version  Rev 19.6.6   （help-4134）の関連：一般ユーザで管理者ユーザのアップロード関連ファイルをＤＬ可能だった問題に対応 by 吉村
  * @version  Rev 20.3.26  No.124 仕入先食材マスタ検索実行時内部エラー対応(help-5421) by 川村
+ * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tmf490Dao extends BaseAspitFoodDao
 {
@@ -1284,7 +1285,7 @@ SQLPARTS;
         //--------------------
         // 取扱食材
         //--------------------
-        Switch ($criteria['usingShokuzai']) {
+        switch ($criteria['usingShokuzai']) {
             case '1':
                 //取扱食材「取扱中」選択時
                 $sql .= ' AND [M_業者企業食材].[取扱終了日] >= :today';
@@ -1529,7 +1530,7 @@ SQLPARTS;
         //--------------------
         // 取扱食材
         //--------------------
-        Switch ($criteria['usingShokuzai']) {
+        switch ($criteria['usingShokuzai']) {
             case '1':
             case '2':
                 $stmt->bindStrValue('today', date_create('today')->format(DateTimeUtility::DATE));

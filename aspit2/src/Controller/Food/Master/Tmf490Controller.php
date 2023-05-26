@@ -41,12 +41,13 @@ use Cake\Network\Exception\NotFoundException;
  * @category Controller
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 神宮
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tmf490Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '18.9.6';
+    const REVISION = '23.5.25';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。（※：2019/02/26現在の本番最大データは約２４万件） */
@@ -58,7 +59,7 @@ class Tmf490Controller extends BaseAspitMasterController
     /** アップロードファイルサイズ上限 */
     const CON_FILE_SIZE_MAX_MB = UPLOAD_FILE_SIZE_MAX_MB;
     /** アップロード処理中データ存在チェック時に使用する、抽出対象の実行日時分数 */
-    Const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
+    const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
     //endregion
 
     /** @var string FCMode。 */
@@ -869,7 +870,7 @@ MESSAGE
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $response;
         } catch (NotFoundException $e) {
-            $this->logger->error('Tmf490Controller->download：ダウンロード処理エラー', New AspitException($e->getMessage()));
+            $this->logger->error('Tmf490Controller->download：ダウンロード処理エラー', new AspitException($e->getMessage()));
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;
