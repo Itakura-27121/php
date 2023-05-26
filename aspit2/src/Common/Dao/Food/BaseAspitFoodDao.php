@@ -2012,7 +2012,7 @@ PARTS;
         if ($existsList['M_業者企業食材_単価']) {
             //M_業者企業食材_単価：あり の場合の売価項目
             $sql = <<<PARTS
- CASE WHEN '$useDate' < 店舗使用食材.新単価開始日_店舗毎
+ CASE WHEN '$useDate' < ISNULL(店舗使用食材.新単価開始日_店舗毎, '9999/99/99')
  THEN
    CASE WHEN 店舗使用食材.食材ID_業者企業食材_単価 IS NULL THEN 店舗使用食材.本部旧売価_店舗毎
    ELSE 店舗使用食材.本部旧売価_業者企業食材_単価 END
@@ -2025,7 +2025,7 @@ PARTS;
             if ($existsList['M_店舗仕入単価設定']) {
                 //M_業者企業食材_単価：なし ＆ M_店舗仕入単価設定：あり の場合の売価項目
                 $sql = <<<PARTS
- CASE WHEN '$useDate' < 店舗使用食材.新単価開始日
+ CASE WHEN '$useDate' < ISNULL(店舗使用食材.新単価開始日_店舗毎, '9999/99/99')
  THEN 店舗使用食材.本部旧売価
  ELSE 店舗使用食材.本部新売価
  END
@@ -2033,7 +2033,7 @@ PARTS;
             } else {
                 //M_業者企業食材_単価：なし ＆ M_店舗仕入単価設定：なし の場合の売価項目
                 $sql = <<<PARTS
- CASE WHEN '$useDate' < 店舗使用食材.新単価開始日_店舗毎
+ CASE WHEN '$useDate' < ISNULL(店舗使用食材.新単価開始日_店舗毎, '9999/99/99')
  THEN 店舗使用食材.本部旧売価_店舗毎
  ELSE 店舗使用食材.本部新売価_店舗毎
  END
@@ -2099,7 +2099,7 @@ PARTS;
 
                 //M_業者企業食材_単価：あり ＆ M_店舗仕入単価設定：あり の場合の売価項目
                 $sql = <<<PARTS
- CASE WHEN '$useDate' < 店舗使用食材.新単価開始日_店舗毎
+ CASE WHEN '$useDate' < ISNULL(店舗使用食材.新単価開始日_店舗毎, '9999/99/99')
  THEN
    CASE WHEN 店舗使用食材.食材ID_業者企業食材_単価 IS NULL THEN $tenpoOldBaika
    ELSE $tenpoOldBaika_Tanka
@@ -2115,7 +2115,7 @@ PARTS;
                 $sql = <<<PARTS
  CASE WHEN 店舗使用食材.食材ID_業者企業食材_単価 IS NULL
  THEN
-   CASE WHEN '$useDate' < 店舗使用食材.新単価開始日_店舗毎
+   CASE WHEN '$useDate' < ISNULL(店舗使用食材.新単価開始日_店舗毎, '9999/99/99')
    THEN
      CASE WHEN (店舗使用食材.FC区分 = 1 AND 店舗使用食材.配送部門CD = 0) OR (店舗使用食材.配送FC = 1 AND 店舗使用食材.配送部門CD <> 0)
      THEN
@@ -2138,7 +2138,7 @@ PARTS;
      END
    END
  ELSE
-   CASE WHEN '$useDate' < 店舗使用食材.新単価開始日_店舗毎
+   CASE WHEN '$useDate' < ISNULL(店舗使用食材.新単価開始日_店舗毎, '9999/99/99')
    THEN
      CASE WHEN (店舗使用食材.FC区分 = 1 AND 店舗使用食材.配送部門CD = 0) OR (店舗使用食材.配送FC = 1 AND 店舗使用食材.配送部門CD <> 0)
      THEN
@@ -2166,8 +2166,8 @@ PARTS;
         } else {
             if ($existsList['M_店舗仕入単価設定']) {
                 $tenpoBaika = $this->getSqlOfTenpoShiireTankaPerTanka(
-                    "CASE WHEN '$useDate' < 店舗使用食材.新単価開始日_店舗毎 THEN 店舗使用食材.本部旧売価_店舗毎 ELSE 店舗使用食材.本部新売価_店舗毎 END"
-                    , "CASE WHEN '$useDate' < 店舗使用食材.新単価開始日_店舗毎
+                    "CASE WHEN '$useDate' < ISNULL(店舗使用食材.新単価開始日_店舗毎, '9999/99/99') THEN 店舗使用食材.本部旧売価_店舗毎 ELSE 店舗使用食材.本部新売価_店舗毎 END"
+                    , "CASE WHEN '$useDate' < ISNULL(店舗使用食材.新単価開始日_店舗毎, '9999/99/99')
                       THEN
                         CASE 店舗使用食材.店舗旧単価適用区分_店舗毎
                         WHEN 0 THEN ROUND(店舗使用食材.本部旧売価_店舗毎 * (1 + 店舗使用食材.店舗旧売価_店舗毎 / 100) * 100, 0) / 100
@@ -2190,7 +2190,7 @@ PARTS;
                 $sql = <<<PARTS
  CASE WHEN (店舗使用食材.FC区分 = 1 AND 店舗使用食材.配送部門CD = 0) OR (店舗使用食材.配送FC = 1 AND 店舗使用食材.配送部門CD <> 0)
  THEN
-   CASE WHEN '$useDate' < 店舗使用食材.新単価開始日_店舗毎
+   CASE WHEN '$useDate' < ISNULL(店舗使用食材.新単価開始日_店舗毎, '9999/99/99')
    THEN
      CASE 店舗使用食材.店舗旧単価適用区分_店舗毎
      WHEN 0 THEN ROUND(店舗使用食材.本部旧売価_店舗毎 * (1 + 店舗使用食材.店舗旧売価_店舗毎 / 100) * 100, 0) / 100
@@ -2205,7 +2205,7 @@ PARTS;
      END
    END
  ELSE
-   CASE WHEN '$useDate' < 店舗使用食材.新単価開始日_店舗毎
+   CASE WHEN '$useDate' < ISNULL(店舗使用食材.新単価開始日_店舗毎, '9999/99/99')
    THEN 店舗使用食材.本部旧売価_店舗毎
    ELSE 店舗使用食材.本部新売価_店舗毎
    END
