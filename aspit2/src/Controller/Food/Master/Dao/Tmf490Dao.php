@@ -2717,9 +2717,10 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadLog(string $fcmode, int $keepDays, array $programIds): array
+    public function selectDownloadLog(string $fcmode, int $keepDays, string $programId): array
     {
         $aspitSession = $this->getAspitSession();
+        $programIdLike = $this->formatToForwardMatch($programId);
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 50
@@ -2732,22 +2733,13 @@ SELECT TOP 50
 ,ログ.[保存先ファイルパス]
  FROM [L_ダウンロードログF] AS ログ WITH(NOLOCK)
  WHERE ログ.[作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
- AND ログ.[ProgramId] IN (:programId)
+ AND ログ.[ProgramId] LIKE :programId
  AND ログ.[ComType] = :logonUserType
  AND ログ.[ComCD] = :workComCode
  AND ログ.[BrcCD] = :workBrcCode
  AND ログ.[実行ﾕｰｻﾞID] = :logonUserId
  ORDER BY ログ.[作成日時] DESC
 SQL;
-        $replace = 'AND ログ.[ProgramId] IN (';
-        foreach ($programIds as $index => $code) {
-            if ($index > 0) {
-                $replace .= ',';
-            }
-            $replace .= ":programId_$index";
-        }
-        $replace .= ')';
-        $sql = str_replace('AND ログ.[ProgramId] IN (:programId)', $replace, $sql);
 
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
@@ -2760,9 +2752,10 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('keepDays', $keepDays);
-        foreach ($programIds as $index => $programId) {
-            $stmt->bindStrValue("programId_$index", $programId);
-        }
+
+        $stmt->bindStrValue("programId", $programIdLike);
+
+
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
             $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
         }

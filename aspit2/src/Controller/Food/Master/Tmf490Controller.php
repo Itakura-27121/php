@@ -728,7 +728,7 @@ MESSAGE
         parent::initializeForIFrame();
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'isDisplayPerTenpoDownloadButton'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
     }
 
     /**
@@ -796,14 +796,14 @@ MESSAGE
             $settingList = $dao->selectDisplaySetting('view');
             $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
             if ($isDisplayPerTenpoDownloadButton) {
-                $programIds = array('tmf490_1', 'tmf490_2');
+                $programId = $this->getProgramId();
             } else {
-                $programIds = array('tmf490_1');
+                $programId = $this->getProgramId() . '_1';
             }
 
             //[L_ダウンロードログF]のレコード取得
             $this->logger->debug('Tbf200Controller->loadLayerDownloadHistory：[L_ダウンロードログF]のレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT, $programIds);
+            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT, $programId);
 
             if ($downloadLogList) {
                 //[L_ダウンロード検索条件F]のレコード取得
