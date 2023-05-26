@@ -133,6 +133,7 @@ class Tmf490Controller extends BaseAspitMasterController
             $isDisplayKigyoInfoUpdateButton = $settingList['企業情報上書更新ボタン表示有無'] > 0;
             $isDisplayDeleteShokuzai = $settingList['不要食材削除フラグ'] > 0;
             $existChubunrui = $settingList['中分類有無'];
+            $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf490', 'loadMeisai');
@@ -151,7 +152,7 @@ class Tmf490Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('CON_FILE_SIZE_MAX_MB', self::CON_FILE_SIZE_MAX_MB);
 
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isDisplayKigyoInfoUpdateButton', 'isDisplayDeleteShokuzai', 'existChubunrui'));
+            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isDisplayKigyoInfoUpdateButton', 'isDisplayDeleteShokuzai', 'existChubunrui', 'isDisplayPerTenpoDownloadButton'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf490Controller->index：検索画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');

@@ -83,6 +83,7 @@ class Tmf490Dao extends BaseAspitFoodDao
      *                          '企業情報上書更新ボタン表示有無' => 0 or 1 ※検索画面の表示制御用
      *                          '不要食材削除フラグ'           => 0 or 1 ※検索画面の表示制御用
      *                          '中分類有無'                  => 0 or 1 ※検索画面の表示制御用
+     *                          '店舗毎単価ダウンロードボタン表示有無' => 0 or 1 ※検索画面の表示制御用
      *                          ]
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -145,6 +146,14 @@ SELECT
  END AS 食材承認ルート使用有無区分
 ,[M_ｺﾝﾄﾛｰﾙ].[新消費税区分使用ﾌﾗｸﾞ]
 ,[M_ｺﾝﾄﾛｰﾙ].[伝票明細入力対象使用ﾌﾗｸﾞ]
+,CASE WHEN EXISTS
+ (SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
+    WHERE [M_企業仕入先].[仕入先CD] = [M_企業選択].[仕入先CD]
+    AND [M_企業仕入先].[店舗毎単価使用区分] = 1
+ )
+ THEN 1
+ ELSE 0
+ END AS 店舗毎単価ダウンロードボタン表示有無
  FROM [M_企業選択] WITH(NOLOCK)
  INNER JOIN [M_仕入先]
    ON [M_仕入先].[仕入先CD] = [M_企業選択].[仕入先CD]
@@ -212,6 +221,14 @@ SELECT
  END AS 食材承認ルート使用有無区分
 ,[M_ｺﾝﾄﾛｰﾙ].[新消費税区分使用ﾌﾗｸﾞ]
 ,[M_ｺﾝﾄﾛｰﾙ].[伝票明細入力対象使用ﾌﾗｸﾞ]
+,CASE WHEN EXISTS
+ (SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
+    WHERE [M_企業仕入先].[仕入先CD] = [M_仕入先].[仕入先CD]
+    AND [M_企業仕入先].[店舗毎単価使用区分] = 1
+ )
+ THEN 1
+ ELSE 0
+ END AS 店舗毎単価ダウンロードボタン表示有無
  FROM [M_仕入先] WITH(NOLOCK)
  CROSS JOIN [M_ｺﾝﾄﾛｰﾙ]
  LEFT JOIN [MNT_ﾎﾞﾀﾝ制御] WITH(NOLOCK)

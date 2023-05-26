@@ -399,7 +399,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandInsertNewData, #commandConfigureDisplayItem, #commandConfigureDownloadOutputItem,#commandBrowseConfiguration, #commandConfigureDiscontinue, #commandUpdateKigyoInfo, #commandDownload, #commandUpload, #commandShowLayerDlUlHistory").removeClass("display-none");
+        $("#commandInsertNewData, #commandConfigureDisplayItem, #commandConfigureDownloadOutputItem,#commandBrowseConfiguration, #commandConfigureDiscontinue, #commandUpdateKigyoInfo, #commandDownload, #commandPerTenpoDownload, #commandUpload, #commandShowLayerDlUlHistory").removeClass("display-none");
     }
     //セレクトボックス全部クリア
     $("#kigyo, #daibunrui, #chubunrui, #haisouPattern").empty();
