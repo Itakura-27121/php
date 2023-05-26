@@ -2616,10 +2616,11 @@ SQL;
      *
      * @param string $targetFilePath 処理対象のファイルパス
      * @param string $targetFileName 処理対象ﾌｧｲﾙ名
+     * @param int    $fileKbn        処理対象ﾌｧｲﾙ区分
      * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertUploadLog($targetFilePath, $targetFileName): string
+    public function insertUploadLog($targetFilePath, $targetFileName, $fileKbn): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -2631,6 +2632,7 @@ INSERT INTO L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_業者食材 (
   , 処理対象ﾌｧｲﾙ名
   , ComType
   , 処理対象ﾌｧｲﾙﾊﾟｽ
+  , ファイル区分
 )
 VALUES (
     :dateTime
@@ -2640,6 +2642,7 @@ VALUES (
   , CONVERT(varchar(200), :targetFileName)
   , :comType
   , :targetFilePath
+  , :fileKbn
 )
 SQL;
         //プリペアドステートメント
@@ -2650,6 +2653,7 @@ SQL;
         $stmt->bindStrValue('targetFileName', $targetFileName);
         $stmt->bindStrValue('comType', $this->getAspitSession()->logonUserType());
         $stmt->bindStrValue('targetFilePath', $targetFilePath);
+        $stmt->bindIntValue('fileKbn', $fileKbn);
         //INSERT実行
         $stmt->executeSql();
 

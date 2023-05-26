@@ -12,7 +12,9 @@ use App\View\AspitFoodView;
  * @var string        $aspit_food_css
  * @var string        $category_css
  * @var string        $program_css
+ * @var bool          $isDisplayPerTenpoDownloadButton
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 吉村
+ * @version Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 ?>
 <!DOCTYPE html>
@@ -49,6 +51,14 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'uploadForm', 'type' => 'file', 'target' => 'iframeUpload', 'url' => $this->Url->build(['action' => 'uploadFile', '_base' => false])]); ?>
 <div id="uploadMainArea">
     <table id="detailTable_loadLayerUpload" class="criteria-table">
+        <?php if ($isDisplayPerTenpoDownloadButton): ?>
+            <tr>
+                <td class="criteria-cell-label">ファイル区分</td>
+                <td>
+                    <?= $this->AspitFood->radio('fileKbn', [1 => '食材', 2 => '店舗毎単価'], ['val' => 1]); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">送信ファイル</td>
             <td>

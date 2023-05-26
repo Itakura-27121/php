@@ -647,6 +647,13 @@ MESSAGE
     {
         $this->logger->operation('アップロードフォームHTML読み込み処理');
         //iFrame専用の共通初期化処理を実施
+
+        $dao = new Tmf490Dao($this);
+        $settingList = $dao->selectDisplaySetting('view');
+        $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
+        //・画面固有View変数の初期化
+        $this->set(compact('isDisplayPerTenpoDownloadButton'));
+
         $this->initializeForIFrame();
     }
 
@@ -674,7 +681,14 @@ MESSAGE
                 if (!file_exists($uploadFolder)) {
                     mkdir($uploadFolder, 0777, TRUE);
                 }
+                $settingList = $dao->selectDisplaySetting('view');
+                $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
                 $requestData = $this->request->getData();
+                if ($isDisplayPerTenpoDownloadButton) {
+                    $fileKbn = $requestData['fileKbn'];
+                } else {
+                    $fileKbn = 1;
+                }
                 $uploadFile = $requestData['uploadFile'];
                 $fileName = $uploadFile['name'];
                 if ($uploadFile['size'] === 0) {
@@ -684,7 +698,7 @@ MESSAGE
                 //一時ファイルをアップロードフォルダへ移動する
                 move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
                 //ログテーブルへ登録
-                return $dao->insertUploadLog($uploadFilePath, $fileName);
+                return $dao->insertUploadLog($uploadFilePath, $fileName, $fileKbn);
             }, $dao->getConnectionNo());
 
             //・業者食材アップロードバッチを起動： TMP530/TMP530.exe 処理ID
@@ -714,7 +728,7 @@ MESSAGE
         parent::initializeForIFrame();
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'isDisplayPerTenpoDownloadButton'));
     }
 
     /**
