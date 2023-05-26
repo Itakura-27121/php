@@ -13,6 +13,7 @@ use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\Master\ShoninStatus;
 use App\Common\Enum\UserType;
@@ -2708,13 +2709,66 @@ SQL;
      *
      * @param string $fcmode
      * @param int    $keepDays
+     * @param string $programId
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadLog(string $fcmode, int $keepDays): array
+    public function selectDownloadLog(string $fcmode, int $keepDays, array $programIds): array
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectListOfDownloadLog($fcmode, $this->programId, $keepDays);
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 50
+ ログ.[処理ID]
+,ログ.[作成日時]
+,ログ.[ProgramId]
+,ログ.[実行ﾕｰｻﾞID]
+,ログ.[処理ｽﾃｰﾀｽ]
+,ログ.[ﾌｧｲﾙ名]
+,ログ.[保存先ファイルパス]
+ FROM [L_ダウンロードログF] AS ログ WITH(NOLOCK)
+ WHERE ログ.[作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
+ AND ログ.[ProgramId] IN (:programId)
+ AND ログ.[ComType] = :logonUserType
+ AND ログ.[ComCD] = :workComCode
+ AND ログ.[BrcCD] = :workBrcCode
+ AND ログ.[実行ﾕｰｻﾞID] = :logonUserId
+ ORDER BY ログ.[作成日時] DESC
+SQL;
+        $replace = 'AND ログ.[ProgramId] IN (';
+        foreach ($programIds as $index => $code) {
+            if ($index > 0) {
+                $replace .= ',';
+            }
+            $replace .= ":programId_$index";
+        }
+        $replace .= ')';
+        $sql = str_replace('AND ログ.[ProgramId] IN (:programId)', $replace, $sql);
+
+        if ($aspitSession->logonUserType() === UserType::ASPIT) {
+            //管理者ユーザは一般ユーザの履歴を参照可能
+            $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
+        }
+        if ($fcmode !== FcMode::SVR) {
+            //ユーザ単位で履歴参照範囲を絞るのはSVRだけ
+            $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('keepDays', $keepDays);
+        foreach ($programIds as $index => $programId) {
+            $stmt->bindStrValue("programId_$index", $programId);
+        }
+        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
+            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        }
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+        if ($fcmode === FcMode::SVR) {
+            $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        }
+        //２次元配列取得用
+        return $stmt->selectArrayData();
     }
 
     /**

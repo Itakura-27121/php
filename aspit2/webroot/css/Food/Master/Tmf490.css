@@ -209,7 +209,7 @@ div.color-sample-container {
 
 /*region loadLayerDlUlHistory用 */
 #layerContainer_loadLayerDlUlHistory {
-    width: 1000px;
+    min-width: 1000px;
     height: auto;
     padding: 10px;
 }
@@ -243,6 +243,7 @@ div.color-sample-container {
 }
 
 #detailTable_loadLayerDlHistory td.td-file-name {
+    width: 422px;
     word-break: break-all;
 }
 

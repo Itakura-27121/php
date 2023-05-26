@@ -58,6 +58,9 @@ use App\View\AspitFoodView;
                     <table id="detailTable_loadLayerDlHistory" class="detail-table">
                         <thead>
                         <tr>
+                            <?php if ($isDisplayPerTenpoDownloadButton): ?>
+                                <td class="td-file-kbn">ファイル区分</td>
+                            <?php endif; ?>
                             <td class="td-file-name">DLファイル名</td>
                             <td class="td-create-time">実行日時</td>
                             <td class="td-execute-user-id">実行ユーザID</td>
@@ -72,6 +75,15 @@ use App\View\AspitFoodView;
                             $statusName = Tmf490ColumnDefine::getDownloadStatusName($uploadLog['処理ｽﾃｰﾀｽ']);
                             ?>
                             <tr>
+                                <?php if ($isDisplayPerTenpoDownloadButton): ?>
+                                    <td class="td-execute-user-id table-cell-center">
+                                        <?php if ($uploadLog['ProgramId'] === "tmf490_1"): ?>
+                                            食材
+                                        <?php else: ?>
+                                            店舗毎単価
+                                        <?php endif; ?>
+                                    </td>
+                                <?php endif; ?>
                                 <td class="td-file-name table-cell-left">
                                     <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
                                         <span class="link-text download-file"><?= h($uploadLog['ﾌｧｲﾙ名']) ?></span>
