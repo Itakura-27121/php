@@ -18,6 +18,7 @@ use App\View\AspitFoodView;
  * @var array         $uploadLogList
  * @var bool          $existsProcessing
  * @var array         $openTimestamp
+ * @var bool          $isDisplayPerTenpoDownloadButton
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  */
