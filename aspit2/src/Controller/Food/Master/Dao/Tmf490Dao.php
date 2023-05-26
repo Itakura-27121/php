@@ -2752,10 +2752,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('keepDays', $keepDays);
-
         $stmt->bindStrValue("programId", $programIdLike);
-
-
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
             $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
         }
