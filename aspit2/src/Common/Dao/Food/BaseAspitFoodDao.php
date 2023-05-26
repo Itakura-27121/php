@@ -984,7 +984,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      *                              'deliveryPatten'       => 配送パターン項目の取得時はtrue,（スペルミスだが、リリース済みのため対応保留）
      *                              'baika'                => 売価項目の取得時はtrue,
      *                              'hacchuAmountLimit'    => 発注量制限数項目の取得時はtrue
-     *                              'perTenpo'             => 店舗毎単価項目の取得時はtrue（shiiresaki、baikaがtrueであること前提）
+     *                              'perTenpo'             => 店舗毎単価項目の取得時はtrue（shiiresaki、baikaがtrueであること前提、そうでない場合AspitDatabaseArgumentException）
      *                              'disableAddedDelivery' => 追加配送パターンを参照しない場合はtrue
      *                              ]
      * @return string 店舗使用食材のサブクエリ
@@ -1002,6 +1002,12 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             'perTenpo'             => false,
             'disableAddedDelivery' => false,
         ];
+
+        if ($option['perTenpo']) {
+            if (!$option['shiiresaki'] || !$option['baika']) {
+                throw new AspitDatabaseArgumentException('perTenpoが有効な場合、shiiresakiとbaikaが必須です');
+            }
+        }
 
         if ($kigyoCode > 0 && $tenpoCode > 0) {
             //各テーブルのレコード有無などの情報を取得する（企業CD・店舗CD指定あり）
