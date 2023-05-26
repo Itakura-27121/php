@@ -36,6 +36,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.7.11  No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
  * @version  Rev 19.8.19  No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
  * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 削除予定食材を非表示とする by 吉村
+ * @version  Rev 23.5.26  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 企業食材取得SQLの店舗毎単価対応 by 廣瀬
  */
 class SelectboxKigyoShokuzaiDao extends BaseSelectboxDao
 {
@@ -549,8 +550,14 @@ SELECT
     ,店舗使用食材.[店舗単価適用ﾌﾗｸﾞ]
     ,店舗使用食材.[不定貫対象区分]
     ,店舗使用食材.[伝票明細入力対象区分]
-    ,店舗使用食材.[本部売価]
-    ,店舗使用食材.[店舗売価]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1
+          THEN 本部売価_店舗毎
+          ELSE 店舗使用食材.[本部売価]
+     END AS 本部売価
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1
+          THEN 店舗売価_店舗毎
+          ELSE 店舗使用食材.[店舗売価]
+     END AS 店舗売価
     ,ISNULL(店舗使用食材.[UP率], 0) AS UP率
     ,ISNULL(店舗使用食材.[UP額], 0) AS UP額
     ,ISNULL(店舗使用食材.[端数処理区分], 2) AS 端数処理区分
@@ -576,8 +583,11 @@ SQL;
             'kigyo'      => true,
             'shiiresaki' => true,
             'baika'      => true,
+            'perTenpo'   => true,
         ]);
         $sql = str_replace($search, $tenpoUsableShokuzaiSubQuery, $sql);
+        $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpo($criteria['kigyoCode'], $criteria['tenpoCode'], $criteria['useDate']), $sql);
+        $sql = str_replace('本部売価_店舗毎', $this->getHonbuBaikaPerTenpo($criteria['kigyoCode'], $criteria['tenpoCode'], $criteria['useDate']), $sql);
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyoCode']);
