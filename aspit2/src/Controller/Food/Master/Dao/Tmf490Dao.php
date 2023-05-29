@@ -2775,8 +2775,56 @@ SQL;
      */
     public function selectDownloadCriteria(string $fcmode, int $keepDays): array
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectListOfDownloadCriteria($fcmode, $this->programId, $keepDays);
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [処理ID]
+,[表示順]
+,[検索条件名]
+,[検索条件値]
+ FROM [L_ダウンロード検索条件F] WITH(NOLOCK)
+ WHERE EXISTS
+(SELECT * FROM [L_ダウンロードログF] AS ログ WITH(NOLOCK)
+ WHERE ログ.[処理ID] = [L_ダウンロード検索条件F].[処理ID]
+ AND ログ.[作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
+ AND ログ.[ProgramId] LIKE 'tmf490%'
+ AND ログ.[ComType] = :logonUserType
+ AND ログ.[ComCD] = :workComCode
+ AND ログ.[BrcCD] = :workBrcCode
+ AND ログ.[実行ﾕｰｻﾞID] = :logonUserId
+)
+ ORDER BY
+ [処理ID] DESC
+,[表示順]
+SQL;
+        if ($aspitSession->logonUserType() === UserType::ASPIT) {
+            //管理者ユーザは一般ユーザの履歴を参照可能
+            $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
+        }
+        if ($fcmode !== FcMode::SVR) {
+            $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('keepDays', $keepDays);
+        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
+            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        }
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+        if ($fcmode === FcMode::SVR) {
+            $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        }
+        //２次元配列取得用
+        $list = $stmt->selectArrayData();
+
+        //処理IDをキーとした３次元配列にする
+        $resultList = [];
+        foreach ($list as $item) {
+            $resultList[$item['処理ID']][] = $item;
+        }
+        return $resultList;
     }
 
     /**
