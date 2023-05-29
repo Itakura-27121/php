@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「表示項目設定」の初期表示画面のCTPファイル。
+ * 「ダウンロード出力項目設定」の初期表示画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -24,6 +24,7 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 $formatList = [0 => '', 1 => '""で括る', 2 => '"[]"で括る'];
@@ -115,7 +116,8 @@ $formatStringFunc = function ($format) use ($formatList): string {
                             <td class="table-cell-center cell-required"><?= $value['選択必須項目区分'] === '1' ? '●' : ''; ?></td>
                             <td class="table-cell-center">
                                 <?php if ($value['選択必須項目区分'] !== '1'): ?>
-                                    <div class="add-button text-button add_remove-button normal-color-button <?= ($value['設定有無']) ? 'display-none' : ''; ?>">
+                                    <div
+                                        class="add-button text-button add_remove-button normal-color-button <?= ($value['設定有無']) ? 'display-none' : ''; ?>">
                                         追加
                                     </div>
                                     <label class="<?= !$value['設定有無'] ? 'display-none' : ''; ?>">済</label>
