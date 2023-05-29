@@ -4,6 +4,7 @@
  *
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 /*region index用 */
@@ -20,40 +21,54 @@
     width: 400px;
 }
 
-#defaultSetTable td:nth-child(1) {
+#fileKbnTable {
+    width: 280px;
+}
+
+#defaultSetTable td:nth-child(1),
+#defaultSetTablePerTenpo td:nth-child(1) {
     width: 20px;
 }
 
-#defaultSetTable td:nth-child(2) {
+#defaultSetTable td:nth-child(2),
+#defaultSetTablePerTenpo td:nth-child(2) {
     width: 190px;
 }
 
-#defaultSetTable td:nth-child(3) {
+#defaultSetTable td:nth-child(3),
+#defaultSetTablePerTenpo td:nth-child(3) {
     width: 54px;
 }
 
-#defaultSetTable td:nth-child(4) {
+#defaultSetTable td:nth-child(4),
+#defaultSetTablePerTenpo td:nth-child(4) {
     width: 35px;
 }
 
-#settingTable td:nth-child(1) {
+#settingTable td:nth-child(1),
+#settingTablePerTenpo td:nth-child(1) {
     width: 40px;
 }
 
-#settingTable td:nth-child(2) {
+#settingTable td:nth-child(2),
+#settingTablePerTenpo td:nth-child(2) {
     width: 190px;
 }
 
-#settingTable td:nth-child(3) {
+#settingTable td:nth-child(3),
+#settingTablePerTenpo td:nth-child(3) {
     width: 92px;
 }
 
-#settingTable td:nth-child(4) {
+#settingTable td:nth-child(4),
+#settingTablePerTenpo td:nth-child(4) {
     width: 35px;
 }
 
 #defaultSetTableBackup,
-#settingTableBackup {
+#settingTableBackup,
+#defaultSetTablePerTenpo,
+#settingTablePerTenpo {
     display: none;
 }
 

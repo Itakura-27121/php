@@ -118,6 +118,22 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
 
+    //ファイル区分変更イベント
+    $(document).on("change", "input[name='fileKbn']", function () {
+        const fileKbn = $("input[name='fileKbn']:checked").val();
+        if (fileKbn === "1") {
+            $("#defaultSetTablePerTenpo").hide();
+            $("#settingTablePerTenpo").hide();
+            $("#defaultSetTable").show();
+            $("#settingTable").show();
+        } else if (fileKbn === "2") {
+            $("#defaultSetTable").hide();
+            $("#settingTable").hide();
+            $("#defaultSetTablePerTenpo").show();
+            $("#settingTablePerTenpo").show();
+        }
+    });
+
     return true;
 }
 
@@ -189,6 +205,7 @@ function asInitializeSetting(mode) {
         $(".show-view").show();
     }
 }
+
 /**
  * 標準表示項目に戻す
  */

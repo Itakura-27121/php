@@ -29,7 +29,7 @@ use App\Controller\Food\Master\Dao\Tmf490Dao;
 class Tmf492Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '18.9.6';
+    const REVISION = '23.5.25';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -73,6 +73,9 @@ class Tmf492Controller extends BaseAspitMasterController
             //表示制御用の設定リスト取得
             $settingList = $dao->selectDisplaySetting('download');
 
+            //店舗毎単価ダウンロードボタン表示有無の取得
+            $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
+
             //すべての表示項目の取得
             $showTable_All = $dao->selectShowTable_All($settingList, 'download');
             if (!$showTable_All) {
@@ -114,7 +117,7 @@ class Tmf492Controller extends BaseAspitMasterController
             $this->addJsStringParameter('VIEW_MODE', $settingList['項目設定'] ? 'edit' : 'show');
 
             //・画面固有View変数の初期化
-            $this->set(compact('showTable_All', 'showTable_Setting', 'showTable_Default', 'settingList', 'useHeader'));
+            $this->set(compact('showTable_All', 'showTable_Setting', 'showTable_Default', 'settingList', 'useHeader', 'isDisplayPerTenpoDownloadButton'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf492Controller->index：設定画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');
