@@ -23,7 +23,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Master\Item\Tmf490ColumnDefine;
@@ -2389,7 +2388,6 @@ SQL;
      * @param string $createDateTime 作成日時
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $settingList    表示制御用の設定リスト
-     * @param string $programId      プログラムID
      * @return string [L_ダウンロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -2713,14 +2711,13 @@ SQL;
      *
      * @param string $fcmode
      * @param int    $keepDays
-     * @param string $programId
+     * @param bool   $isDisplayPerTenpoDownloadButton
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadLog(string $fcmode, int $keepDays, string $programId): array
+    public function selectDownloadLog(string $fcmode, int $keepDays, bool $isDisplayPerTenpoDownloadButton): array
     {
         $aspitSession = $this->getAspitSession();
-        $programIdLike = $this->formatToForwardMatch($programId);
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 50
@@ -2733,7 +2730,7 @@ SELECT TOP 50
 ,ログ.[保存先ファイルパス]
  FROM [L_ダウンロードログF] AS ログ WITH(NOLOCK)
  WHERE ログ.[作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
- AND ログ.[ProgramId] LIKE :programId
+ AND ログ.[ProgramId] <> 'tmf490_2'
  AND ログ.[ComType] = :logonUserType
  AND ログ.[ComCD] = :workComCode
  AND ログ.[BrcCD] = :workBrcCode
@@ -2749,10 +2746,13 @@ SQL;
             //ユーザ単位で履歴参照範囲を絞るのはSVRだけ
             $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
         }
+        if ($isDisplayPerTenpoDownloadButton) {
+            //店舗毎単価ダウンロードボタンが表示の場合、ProgramIdで絞り込みを行わない
+            $sql = str_replace("AND ログ.[ProgramId] <> 'tmf490_2'", '', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('keepDays', $keepDays);
-        $stmt->bindStrValue("programId", $programIdLike);
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
             $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
         }
@@ -2782,10 +2782,11 @@ SQL;
     /**
      * アップロード履歴の取得
      *
+     * @param bool $isDisplayPerTenpoDownloadButton 店舗毎単価ダウンロードボタン表示有無
      * @return array 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUploadHistory(): array
+    public function selectUploadHistory(bool $isDisplayPerTenpoDownloadButton): array
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -2801,15 +2802,21 @@ SELECT TOP 100
 ,[処理対象ﾌｧｲﾙ名]
 ,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
 ,[ｴﾗｰﾌｧｲﾙ名]
+,[ファイル区分]
  FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_業者食材] AS ログ WITH(NOLOCK)
  WHERE ログ.[仕入先CD] = :workComCode
  AND (ログ.[ComType] = :logonUserType OR ログ.[ComType] IS NULL)
+ AND ログ.[ファイル区分] = 1
  ORDER BY ログ.[実行日時] DESC
 SQL;
         $sql = str_replace('100', strval(intval(Tmf490Controller::UPLOAD_HISTORY_LIMIT)), $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
             $sql = str_replace('AND (ログ.[ComType] = :logonUserType OR ログ.[ComType] IS NULL)', '', $sql);
+        }
+        if ($isDisplayPerTenpoDownloadButton) {
+            //店舗毎単価ダウンロードボタンが表示の場合、ファイル区分で絞り込みを行わない
+            $sql = str_replace('AND ログ.[ファイル区分] = 1', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2865,7 +2872,7 @@ SELECT
 SQL;
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴をＤＬ可能
-            $sql = str_replace('AND (ログ.[ComType] = :logonUserType OR ログ.[ComType] IS NULL)', '', $sql);
+            $sql = str_replace(' and (ログ . [ComType] = :logonUserType or ログ . [ComType] IS NULL)', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2904,7 +2911,7 @@ SELECT
 SQL;
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴をＤＬ可能
-            $sql = str_replace('AND (ログ.[ComType] = :logonUserType OR ログ.[ComType] IS NULL)', '', $sql);
+            $sql = str_replace(' and (ログ . [ComType] = :logonUserType or ログ . [ComType] IS NULL)', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

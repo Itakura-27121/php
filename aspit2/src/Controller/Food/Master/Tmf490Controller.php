@@ -795,15 +795,10 @@ MESSAGE
             $dao = new Tmf490Dao($this);
             $settingList = $dao->selectDisplaySetting('view');
             $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
-            if ($isDisplayPerTenpoDownloadButton) {
-                $programId = $this->getProgramId();
-            } else {
-                $programId = $this->getProgramId() . '_1';
-            }
 
             //[L_ダウンロードログF]のレコード取得
             $this->logger->debug('Tbf200Controller->loadLayerDownloadHistory：[L_ダウンロードログF]のレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT, $programId);
+            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT, $isDisplayPerTenpoDownloadButton);
 
             if ($downloadLogList) {
                 //[L_ダウンロード検索条件F]のレコード取得
@@ -812,7 +807,7 @@ MESSAGE
             }
 
             //[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_業者食材]のレコード取得
-            $uploadLogList = $dao->selectUploadHistory();
+            $uploadLogList = $dao->selectUploadHistory($isDisplayPerTenpoDownloadButton);
 
             //現在日時-1時間のタイムスタンプ
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
