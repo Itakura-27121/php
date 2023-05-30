@@ -133,6 +133,12 @@ class Tmf492Controller extends BaseAspitMasterController
                         }
                         return $carry;
                     }, false);
+                    $showTable_All_PerTenpo[$idx]['標準有無'] = array_reduce($showTable_Setting_PerTenpo, function (bool $carry, array $item) use ($columnId) {
+                        if ($item['項目ID'] === $columnId) {
+                            $carry = true;
+                        }
+                        return $carry;
+                    }, false);
                 }
             }
 
