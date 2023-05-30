@@ -18,12 +18,11 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $showTable_All
- * @var mixed[]       $showTable_Setting
- * @var mixed[]       $showTable_Default
- * @var mixed[]       $showTable_All_PerTenpo
- * @var mixed[]       $showTable_Setting_PerTenpo
- * @var mixed[]       $showTable_Default_PerTenpo
+ * @var array         $showTable_All
+ * @var array         $showTable_Setting
+ * @var array         $showTable_Default
+ * @var array         $showTable_All_PerTenpo
+ * @var array         $showTable_Setting_PerTenpo
  * @var bool          $isDisplayPerTenpoDownloadButton
  * @var array         $settingList
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
@@ -542,7 +541,7 @@ $formatStringFunc = function ($format) use ($formatList): string {
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($showTable_Default_PerTenpo as $key => $value): ?>
+                <?php foreach ($showTable_All_PerTenpo as $key => $value): ?>
                     <tr class="show-row-<?= h($key); ?> show-view">
                         <td class="table-cell-right">
                             <?= h($value['表示順']); ?>
@@ -553,7 +552,7 @@ $formatStringFunc = function ($format) use ($formatList): string {
                         <td></td>
                     </tr>
                 <?php endforeach; ?>
-                <?php foreach ($showTable_Default_PerTenpo as $key => $value): ?>
+                <?php foreach ($showTable_All_PerTenpo as $key => $value): ?>
                     <tr class="edit-row-<?= h($key); ?> edit-view">
                         <td class="table-cell-center">
                             <?= $this->AspitFood->text('seq_' . $key, 4,
