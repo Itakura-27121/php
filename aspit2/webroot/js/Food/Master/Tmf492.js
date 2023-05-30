@@ -13,6 +13,7 @@
  *
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 //編集フラグ
@@ -118,6 +119,22 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
 
+    //ファイル区分変更イベント
+    $(document).on("change", "input[name='fileKbn']", function () {
+        const fileKbn = $("input[name='fileKbn']:checked").val();
+        if (fileKbn === "1") {
+            $("#defaultSetTablePerTenpo").hide();
+            $("#settingTablePerTenpo").hide();
+            $("#defaultSetTable").show();
+            $("#settingTable").show();
+        } else if (fileKbn === "2") {
+            $("#defaultSetTable").hide();
+            $("#settingTable").hide();
+            $("#defaultSetTablePerTenpo").show();
+            $("#settingTablePerTenpo").show();
+        }
+    });
+
     return true;
 }
 
@@ -189,6 +206,7 @@ function asInitializeSetting(mode) {
         $(".show-view").show();
     }
 }
+
 /**
  * 標準表示項目に戻す
  */
