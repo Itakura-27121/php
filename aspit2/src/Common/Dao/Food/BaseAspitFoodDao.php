@@ -1987,26 +1987,43 @@ PARTS;
     }
 
     /**
-     * 本部売価_店舗毎 取得用SQL部品生成
-     * @param string $kigyoCode  企業CD
-     * @param string $tenpoCode  店舗CD
+     * getHonbuBaikdPerTenpoByCode()の$existsList省略用関数
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @param string $useDate   基準日
+     * @return string 店舗別の本部単価を求めるSQL文字列
+     * @throws AspitDatabaseArgumentException
+     */
+    protected function getHonbuBaikaPerTenpoByCode(string $kigyoCode, string $tenpoCode, string $useDate): string
+    {
+        $option = [
+            'kigyo'                => true,
+            'shiiresaki'           => true,
+            'deliveryPatten'       => false,
+            'baika'                => true,
+            'hacchuAmountLimit'    => false,
+            'perTenpo'             => true,
+            'disableAddedDelivery' => false,
+        ];
+        $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        return $this->getHonbuBaikaPerTenpo($existsList, $useDate);
+    }
+
+    /**
+     * 店舗別の本部単価を求めるSQL文字列を生成して返却する
+     *
      * @param array  $existsList 各テーブルのレコード有無情報（空の場合、関数内で取得）
      * @param string $useDate    基準日
-     * @return string
+     * @return string 店舗別の本部単価を求めるSQL文字列
+     * @throws AspitDatabaseArgumentException
      */
-    protected function getHonbuBaikaPerTenpo(string $kigyoCode, string $tenpoCode, array $existsList, string $useDate): string
+    protected function getHonbuBaikaPerTenpo(array $existsList, string $useDate): string
     {
-        if (empty($existsList)) {
-            $option = [
-                'kigyo'                => true,
-                'shiiresaki'           => true,
-                'deliveryPatten'       => false,
-                'baika'                => true,
-                'hacchuAmountLimit'    => false,
-                'perTenpo'             => true,
-                'disableAddedDelivery' => false,
-            ];
-            $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        if (!array_key_exists('M_業者企業食材_単価', $existsList) ||
+            !array_key_exists('M_店舗仕入単価設定', $existsList) ||
+            !array_key_exists('M_店舗仕入単価端数設定', $existsList)) {
+            throw new AspitDatabaseArgumentException('existsListに必須キーがありません');
         }
 
         if ($existsList['M_業者企業食材_単価']) {
@@ -2044,26 +2061,43 @@ PARTS;
     }
 
     /**
-     * 店舗売価_店舗毎 取得用SQL部品生成
-     * @param string $kigyoCode  企業CD
-     * @param string $tenpoCode  店舗CD
+     * getTenpoBaikdPerTenpoByCode()の$existsList省略用関数
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @param string $useDate   基準日
+     * @return string 店舗別の店舗単価を求めるSQL文字列
+     * @throws AspitDatabaseArgumentException
+     */
+    protected function getTenpoBaikaPerTenpoByCode(string $kigyoCode, string $tenpoCode, string $useDate): string
+    {
+        $option = [
+            'kigyo'                => true,
+            'shiiresaki'           => true,
+            'deliveryPatten'       => false,
+            'baika'                => true,
+            'hacchuAmountLimit'    => false,
+            'perTenpo'             => true,
+            'disableAddedDelivery' => false,
+        ];
+        $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        return $this->getTenpoBaikaPerTenpo($existsList, $useDate);
+    }
+
+    /**
+     * 店舗別の店舗単価を求めるSQL文字列を生成して返却する
+     *
      * @param array  $existsList 各テーブルのレコード有無情報（空の場合、関数内で取得）
      * @param string $useDate    基準日
-     * @return string
+     * @return string 店舗別の店舗単価を求めるSQL文字列
+     * @throws AspitDatabaseArgumentException
      */
-    protected function getTenpoBaikaPerTenpo(string $kigyoCode, string $tenpoCode, array $existsList, string $useDate): string
+    protected function getTenpoBaikaPerTenpo(array $existsList, string $useDate): string
     {
-        if (empty($existsList)) {
-            $option = [
-                'kigyo'                => true,
-                'shiiresaki'           => true,
-                'deliveryPatten'       => false,
-                'baika'                => true,
-                'hacchuAmountLimit'    => false,
-                'perTenpo'             => true,
-                'disableAddedDelivery' => false,
-            ];
-            $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        if (!array_key_exists('M_業者企業食材_単価', $existsList) ||
+            !array_key_exists('M_店舗仕入単価設定', $existsList) ||
+            !array_key_exists('M_店舗仕入単価端数設定', $existsList)) {
+            throw new AspitDatabaseArgumentException('existsListに必須キーがありません');
         }
 
         if ($existsList['M_業者企業食材_単価']) {

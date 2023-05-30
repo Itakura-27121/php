@@ -588,8 +588,8 @@ SQL;
         $tenpoUsableShokuzaiSubQuery = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyoCode'], $criteria['tenpoCode'], $option);
         $sql = str_replace($search, $tenpoUsableShokuzaiSubQuery, $sql);
         $existsList = $this->getExistsList($criteria['kigyoCode'], $criteria['tenpoCode'], $option);
-        $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpo($criteria['kigyoCode'], $criteria['tenpoCode'], $existsList, $criteria['useDate']), $sql);
-        $sql = str_replace('本部売価_店舗毎', $this->getHonbuBaikaPerTenpo($criteria['kigyoCode'], $criteria['tenpoCode'], $existsList, $criteria['useDate']), $sql);
+        $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpo($existsList, $criteria['useDate']), $sql);
+        $sql = str_replace('本部売価_店舗毎', $this->getHonbuBaikaPerTenpo($existsList, $criteria['useDate']), $sql);
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyoCode']);
