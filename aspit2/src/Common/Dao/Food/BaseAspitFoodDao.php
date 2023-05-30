@@ -1996,7 +1996,7 @@ PARTS;
      * @return string 店舗別の本部単価を求めるSQL文字列
      * @throws AspitDatabaseArgumentException
      */
-    protected function getHonbuBaikaPerTenpoByCode(string $kigyoCode, string $tenpoCode, string $queryName, string $dateParamPrefix = 'useDate_'): string
+    protected function getHonbuBaikaPerTenpoByCode(string $kigyoCode, string $tenpoCode, string $queryName = '店舗使用食材', string $dateParamPrefix = 'useDate_'): string
     {
         $option = [
             'kigyo'                => true,
