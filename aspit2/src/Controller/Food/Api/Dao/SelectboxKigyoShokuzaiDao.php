@@ -550,11 +550,11 @@ SELECT
     ,店舗使用食材.[店舗単価適用ﾌﾗｸﾞ]
     ,店舗使用食材.[不定貫対象区分]
     ,店舗使用食材.[伝票明細入力対象区分]
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_1 AND :useDate_perTenpo_2 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN 本部売価_店舗毎
           ELSE 店舗使用食材.[本部売価]
      END AS 本部売価
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_3 AND :useDate_perTenpo_4 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN 店舗売価_店舗毎
           ELSE 店舗使用食材.[店舗売価]
      END AS 店舗売価
@@ -599,6 +599,11 @@ SQL;
         $parameterInfoList->addStrValue('useDate_3', $criteria['useDate']);
         $parameterInfoList->addStrValue('useDate_4', $criteria['useDate']);
         $parameterInfoList->addStrValue('useDate_5', $criteria['useDate']);
+        $parameterInfoList->addStrValue('useDate_perTenpo_1', $criteria['useDate']);
+        $parameterInfoList->addStrValue('useDate_perTenpo_2', $criteria['useDate']);
+        $parameterInfoList->addStrValue('useDate_perTenpo_3', $criteria['useDate']);
+        $parameterInfoList->addStrValue('useDate_perTenpo_4', $criteria['useDate']);
+
         //--------------------
         // 仕入先CD
         //--------------------
