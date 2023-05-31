@@ -2032,6 +2032,10 @@ PARTS;
             throw new AspitDatabaseArgumentException('existsListに必須キーがありません');
         }
 
+        if (preg_match('/^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/', $dateColumnName)) {
+            throw new AspitDatabaseArgumentException('dateColumnNameに日付値を直接渡してはいけません');
+        }
+
         if ($existsList['M_業者企業食材_単価']) {
             //M_業者企業食材_単価：あり の場合の売価項目
             $sql = <<<PARTS
@@ -2110,6 +2114,10 @@ PARTS;
             !array_key_exists('M_店舗仕入単価設定', $existsList) ||
             !array_key_exists('M_店舗仕入単価端数設定', $existsList)) {
             throw new AspitDatabaseArgumentException('existsListに必須キーがありません');
+        }
+
+        if (preg_match('/^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/', $dateColumnName)) {
+            throw new AspitDatabaseArgumentException('dateColumnNameに日付値を直接渡してはいけません');
         }
 
         if ($existsList['M_業者企業食材_単価']) {
