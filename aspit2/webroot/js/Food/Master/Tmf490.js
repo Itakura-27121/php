@@ -53,6 +53,7 @@
  *
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 神宮
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 //DateObj
@@ -135,6 +136,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandDownload":
                 //ダウンロード
                 asOnClick_download();
+                break;
+            case "commandPerTenpoDownload":
+                //店舗毎単価ダウンロード
+                asOnClick_perTenpoDownload();
                 break;
             case "commandUpload":
                 //アップロード
@@ -399,7 +404,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandInsertNewData, #commandConfigureDisplayItem, #commandConfigureDownloadOutputItem,#commandBrowseConfiguration, #commandConfigureDiscontinue, #commandUpdateKigyoInfo, #commandDownload, #commandUpload, #commandShowLayerDlUlHistory").removeClass("display-none");
+        $("#commandInsertNewData, #commandConfigureDisplayItem, #commandConfigureDownloadOutputItem,#commandBrowseConfiguration, #commandConfigureDiscontinue, #commandUpdateKigyoInfo, #commandDownload, #commandPerTenpoDownload, #commandUpload, #commandShowLayerDlUlHistory").removeClass("display-none");
     }
     //セレクトボックス全部クリア
     $("#kigyo, #daibunrui, #chubunrui, #haisouPattern").empty();
@@ -1094,6 +1099,30 @@ function asOnClick_download() {
         return;
     }
     //名称の埋め込み
+    $("#downloadLogProgramId").val("tmf490_1");
+    $("#kigyoName").val($("#kigyo").find("option:selected").text());
+    $("#daibunruiName").val($("#daibunrui").find("option:selected").text());
+    $("#chubunruiName").val($("#chubunrui").find("option:selected").text());
+    $("#haisouPatternName").val($("#haisouPattern").find("option:selected").text());
+
+    //ダウンロード開始
+    asKickExeDownload(aspit.getFormData(searchForm, null, null));
+}
+
+/**
+ * 店舗毎単価downloadボタン押下時処理。
+ */
+function asOnClick_perTenpoDownload() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力検索条件を検証する
+    if (!afValidateSearchForm()) {
+        return;
+    }
+    //名称の埋め込み
+    $("#downloadLogProgramId").val("tmf490_2");
     $("#kigyoName").val($("#kigyo").find("option:selected").text());
     $("#daibunruiName").val($("#daibunrui").find("option:selected").text());
     $("#chubunruiName").val($("#chubunrui").find("option:selected").text());

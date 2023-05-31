@@ -41,12 +41,13 @@ use Cake\Network\Exception\NotFoundException;
  * @category Controller
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 神宮
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tmf490Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '18.9.6';
+    const REVISION = '23.5.25';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。（※：2019/02/26現在の本番最大データは約２４万件） */
@@ -58,7 +59,7 @@ class Tmf490Controller extends BaseAspitMasterController
     /** アップロードファイルサイズ上限 */
     const CON_FILE_SIZE_MAX_MB = UPLOAD_FILE_SIZE_MAX_MB;
     /** アップロード処理中データ存在チェック時に使用する、抽出対象の実行日時分数 */
-    Const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
+    const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
     //endregion
 
     /** @var string FCMode。 */
@@ -132,6 +133,7 @@ class Tmf490Controller extends BaseAspitMasterController
             $isDisplayKigyoInfoUpdateButton = $settingList['企業情報上書更新ボタン表示有無'] > 0;
             $isDisplayDeleteShokuzai = $settingList['不要食材削除フラグ'] > 0;
             $existChubunrui = $settingList['中分類有無'];
+            $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf490', 'loadMeisai');
@@ -150,7 +152,7 @@ class Tmf490Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('CON_FILE_SIZE_MAX_MB', self::CON_FILE_SIZE_MAX_MB);
 
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isDisplayKigyoInfoUpdateButton', 'isDisplayDeleteShokuzai', 'existChubunrui'));
+            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isDisplayKigyoInfoUpdateButton', 'isDisplayDeleteShokuzai', 'existChubunrui', 'isDisplayPerTenpoDownloadButton'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf490Controller->index：検索画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -541,7 +543,7 @@ MESSAGE
                 //ワークデータの登録
                 $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData, $settingList);
                 //ダウンロードログに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList);
 
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
@@ -645,6 +647,13 @@ MESSAGE
     {
         $this->logger->operation('アップロードフォームHTML読み込み処理');
         //iFrame専用の共通初期化処理を実施
+
+        $dao = new Tmf490Dao($this);
+        $settingList = $dao->selectDisplaySetting('view');
+        $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
+        //・画面固有View変数の初期化
+        $this->set(compact('isDisplayPerTenpoDownloadButton'));
+
         $this->initializeForIFrame();
     }
 
@@ -672,7 +681,14 @@ MESSAGE
                 if (!file_exists($uploadFolder)) {
                     mkdir($uploadFolder, 0777, TRUE);
                 }
+                $settingList = $dao->selectDisplaySetting('view');
+                $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
                 $requestData = $this->request->getData();
+                if ($isDisplayPerTenpoDownloadButton) {
+                    $fileKbn = $requestData['fileKbn'];
+                } else {
+                    $fileKbn = 1;
+                }
                 $uploadFile = $requestData['uploadFile'];
                 $fileName = $uploadFile['name'];
                 if ($uploadFile['size'] === 0) {
@@ -682,7 +698,7 @@ MESSAGE
                 //一時ファイルをアップロードフォルダへ移動する
                 move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
                 //ログテーブルへ登録
-                return $dao->insertUploadLog($uploadFilePath, $fileName);
+                return $dao->insertUploadLog($uploadFilePath, $fileName, $fileKbn);
             }, $dao->getConnectionNo());
 
             //・業者食材アップロードバッチを起動： TMP530/TMP530.exe 処理ID
@@ -777,10 +793,13 @@ MESSAGE
 
             //・変数初期化処理
             $dao = new Tmf490Dao($this);
+            $settingList = $dao->selectDisplaySetting('view');
+            $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
 
             //[L_ダウンロードログF]のレコード取得
             $this->logger->debug('Tbf200Controller->loadLayerDownloadHistory：[L_ダウンロードログF]のレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT);
+            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT, $isDisplayPerTenpoDownloadButton);
+
             if ($downloadLogList) {
                 //[L_ダウンロード検索条件F]のレコード取得
                 $this->logger->debug('Tbf200Controller->loadLayerDownloadHistory：[L_ダウンロード検索条件F]のレコード取得');
@@ -788,7 +807,7 @@ MESSAGE
             }
 
             //[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_業者食材]のレコード取得
-            $uploadLogList = $dao->selectUploadHistory();
+            $uploadLogList = $dao->selectUploadHistory($isDisplayPerTenpoDownloadButton);
 
             //現在日時-1時間のタイムスタンプ
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
@@ -817,7 +836,7 @@ MESSAGE
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultLogList', 'resultMessage', 'existsProcessing', 'openTimestamp'));
+        $this->set(compact('resultCode', 'resultLogList', 'resultMessage', 'existsProcessing', 'openTimestamp', 'isDisplayPerTenpoDownloadButton'));
         $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp'));
     }
 
@@ -869,7 +888,7 @@ MESSAGE
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $response;
         } catch (NotFoundException $e) {
-            $this->logger->error('Tmf490Controller->download：ダウンロード処理エラー', New AspitException($e->getMessage()));
+            $this->logger->error('Tmf490Controller->download：ダウンロード処理エラー', new AspitException($e->getMessage()));
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;

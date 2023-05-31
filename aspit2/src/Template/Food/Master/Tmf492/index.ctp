@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「表示項目設定」の初期表示画面のCTPファイル。
+ * 「ダウンロード出力項目設定」の初期表示画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -18,12 +18,16 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $showTable_All
- * @var mixed[]       $showTable_Setting
- * @var mixed[]       $showTable_Default
+ * @var array         $showTable_All
+ * @var array         $showTable_Setting
+ * @var array         $showTable_Default
+ * @var array         $showTable_All_PerTenpo
+ * @var array         $showTable_Setting_PerTenpo
+ * @var bool          $isDisplayPerTenpoDownloadButton
  * @var array         $settingList
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 
 $formatList = [0 => '', 1 => '""で括る', 2 => '"[]"で括る'];
@@ -78,6 +82,16 @@ $formatStringFunc = function ($format) use ($formatList): string {
         DL出力項目設定
     </div>
     <div class="criteria-group-content">
+        <?php if ($isDisplayPerTenpoDownloadButton): ?>
+            <table id="fileKbnTable" class="criteria-table">
+                <tr>
+                    <td class="criteria-cell-label table-cell-center">ファイル区分</td>
+                    <td>
+                        <?= $this->AspitFood->radio('fileKbn', [1 => '食材', 2 => '店舗毎単価'], ['val' => 1]); ?>
+                    </td>
+                </tr>
+            </table>
+        <?php endif; ?>
         <div class="item-area">
             <?php /* 項目追加元の領域（左側） */ ?>
             <div class="criteria-group-content">
@@ -115,7 +129,8 @@ $formatStringFunc = function ($format) use ($formatList): string {
                             <td class="table-cell-center cell-required"><?= $value['選択必須項目区分'] === '1' ? '●' : ''; ?></td>
                             <td class="table-cell-center">
                                 <?php if ($value['選択必須項目区分'] !== '1'): ?>
-                                    <div class="add-button text-button add_remove-button normal-color-button <?= ($value['設定有無']) ? 'display-none' : ''; ?>">
+                                    <div
+                                        class="add-button text-button add_remove-button normal-color-button <?= ($value['設定有無']) ? 'display-none' : ''; ?>">
                                         追加
                                     </div>
                                     <label class="<?= !$value['設定有無'] ? 'display-none' : ''; ?>">済</label>
@@ -125,6 +140,50 @@ $formatStringFunc = function ($format) use ($formatList): string {
                     <?php endforeach; ?>
                     </tbody>
                 </table>
+                <?php if ($isDisplayPerTenpoDownloadButton): /* 店舗毎単価テーブル */ ?>
+                    <table id="defaultSetTablePerTenpo" class="criteria-table">
+                        <thead>
+                        <tr>
+                            <td class="criteria-cell-label table-cell-center">No</td>
+                            <td class="criteria-cell-label table-cell-center">項目名</td>
+                            <td class="criteria-cell-label table-cell-center">
+                                <label class="description">
+                                    選択必須<br/>項目
+                                    <input type="hidden" class="id" value="description_required">
+                                </label>
+                            </td>
+                            <td class="criteria-cell-label table-cell-center">選択</td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($showTable_All_PerTenpo as $key => $value): ?>
+                            <tr class="default-row-<?= h($key); ?>">
+                                <td class="table-cell-right">
+                                    <?= h($key + 1); ?>
+                                    <?= $this->AspitFood->hidden('backup_' . $key,
+                                        ['class' => 'colId', 'val' => $value['項目ID']]); ?>
+                                    <?= $this->AspitFood->hidden('colName_' . $key,
+                                        ['class' => 'column-name', 'val' => $value['表示項目名']]); ?>
+                                    <?= $this->AspitFood->hidden('formatDefault_' . $key,
+                                        ['class' => 'format-default', 'val' => $value['出力ﾌｫｰﾏｯﾄ']]); ?>
+                                    <input type="hidden" class="rowNum" value="<?= h($key); ?>">
+                                </td>
+                                <td class="table-cell-left"><?= h($value['表示項目名']); ?></td>
+                                <td class="table-cell-center cell-required"><?= $value['選択必須項目区分'] === '1' ? '●' : ''; ?></td>
+                                <td class="table-cell-center">
+                                    <?php if ($value['選択必須項目区分'] !== '1'): ?>
+                                        <div
+                                            class="add-button text-button add_remove-button normal-color-button <?= ($value['設定有無']) ? 'display-none' : ''; ?>">
+                                            追加
+                                        </div>
+                                        <label class="<?= !$value['設定有無'] ? 'display-none' : ''; ?>">済</label>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php endif; ?>
                 <div class="criteria-table-header">
                     <div id="addAll_bottom" class="text-button input-button normal-color-button">全て追加</div>
                 </div>
@@ -203,6 +262,69 @@ $formatStringFunc = function ($format) use ($formatList): string {
                     <?php endforeach; ?>
                     </tbody>
                 </table>
+                <?php if ($isDisplayPerTenpoDownloadButton): /* 店舗毎単価テーブル */ ?>
+                    <table id="settingTablePerTenpo" class="criteria-table">
+                        <thead>
+                        <tr>
+                            <td class="criteria-cell-label table-cell-center">項目順</td>
+                            <td class="criteria-cell-label table-cell-center">項目名</td>
+                            <td class="criteria-cell-label table-cell-center">
+                                <label class="description">
+                                    出力フォーマット
+                                    <input type="hidden" class="id" value="description_fixedRow">
+                                </label>
+                            </td>
+                            <td class="criteria-cell-label table-cell-center">選択</td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($showTable_Setting_PerTenpo as $key => $value): ?>
+                            <tr class="show-row-<?= h($key); ?> show-view">
+                                <td class="table-cell-right">
+                                    <?= h($value['表示順']); ?>
+                                    <input type="hidden" class="rowNum" value="<?= h($key); ?>">
+                                </td>
+                                <td class="table-cell-left"><?= h($value['表示項目名']); ?></td>
+                                <td class="table-cell-center"><?= h($formatStringFunc($value['出力ﾌｫｰﾏｯﾄ'])); ?></td>
+                                <td></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php
+                        $maxKey = 0;
+                        ?>
+                        <?php foreach ($showTable_Setting_PerTenpo as $key => $value): ?>
+                            <tr class="edit-row-<?= h($key); ?> edit-view">
+                                <td class="table-cell-center">
+                                    <?= $this->AspitFood->text('seq_' . $key, 4,
+                                        ['class' => 'seq numeric-4', 'val' => $value['表示順'] * 10]); ?>
+                                    <?= $this->AspitFood->hidden('id_' . $key,
+                                        ['class' => 'colId', 'val' => $value['項目ID']]); ?>
+                                    <input type="hidden" class="rowNum" value="<?= h($key); ?>">
+                                </td>
+                                <td class="table-cell-left">
+                                    <?= h($value['表示項目名']); ?>
+                                </td>
+                                <td class="table-cell-center">
+                                    <?= $this->AspitFood->select('format_' . $key, $formatList,
+                                        ['class' => 'format', 'val' => $value['出力ﾌｫｰﾏｯﾄ']]); ?>
+                                </td>
+                                <td class="table-cell-center">
+                                    <?php if ($value['選択必須項目区分'] === '1'): ?>
+                                        必須
+                                    <?php else: ?>
+                                        <div class="button-<?= h($key); ?> remove-button text-button add_remove-button normal-color-button">
+                                            解除
+                                        </div>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                            <?php
+                            $maxKey = $key;
+                            ?>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php endif; ?>
                 <div class="criteria-table-header left edit-view">
                     <div id="removeAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
                 </div>
@@ -335,6 +457,130 @@ $formatStringFunc = function ($format) use ($formatList): string {
             <?php endforeach; ?>
             </tbody>
         </table>
+        <?php if ($isDisplayPerTenpoDownloadButton): /* 店舗毎単価テーブル */ ?>
+            <?php /* 「標準表示項目に戻す」用の非表示のバックアップ（左側） */ ?>
+            <table id="defaultSetTablePerTenpoBackup" class="criteria-table">
+                <thead>
+                <tr>
+                    <td class="criteria-cell-label table-cell-center">No</td>
+                    <td class="criteria-cell-label table-cell-center">項目名</td>
+                    <td class="criteria-cell-label table-cell-center">
+                        <label class="description">
+                            選択必須<br/>項目
+                            <input type="hidden" class="id" value="description_required">
+                        </label>
+                    </td>
+                    <td class="criteria-cell-label table-cell-center">選択</td>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($showTable_All_PerTenpo as $key => $value): ?>
+                    <tr class="default-row-<?= h($key); ?>">
+                        <td class="table-cell-right">
+                            <?= h($key + 1); ?>
+                            <?= $this->AspitFood->hidden('backup_' . $key,
+                                ['class' => 'colId', 'val' => $value['項目ID']]); ?>
+                            <?= $this->AspitFood->hidden('colName_' . $key,
+                                ['class' => 'column-name', 'val' => $value['表示項目名']]); ?>
+                            <?= $this->AspitFood->hidden('formatDefault_' . $key,
+                                ['class' => 'format-default', 'val' => $value['出力ﾌｫｰﾏｯﾄ']]); ?>
+                            <input type="hidden" class="rowNum" value="<?= h($key); ?>">
+                        </td>
+                        <td class="table-cell-left"><?= h($value['表示項目名']); ?></td>
+                        <td class="table-cell-center cell-required"><?= $value['選択必須項目区分'] === '1' ? '●' : ''; ?></td>
+                        <td class="table-cell-center">
+                            <?php if ($value['選択必須項目区分'] !== '1'): ?>
+                                <div
+                                    class="add-button text-button add_remove-button normal-color-button <?= ($value['標準有無']) ? 'display-none' : ''; ?>">
+                                    追加
+                                </div>
+                                <label class="<?= !$value['標準有無'] ? 'display-none' : ''; ?>">済</label>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            <?php /* 「追加」用の非表示のバックアップ（右側） */ ?>
+            <table id="copyBaseTablePerTenpo" class="criteria-table">
+                <tbody>
+                <tr class="edit-view">
+                    <td class="table-cell-center">
+                        <?= $this->AspitFood->text('seq_', 4,
+                            ['class' => 'seq numeric-4', 'val' => 0]); ?>
+                        <?= $this->AspitFood->hidden('id_',
+                            ['class' => 'colId', 'val' => '']); ?>
+                        <input type="hidden" class="rowNum" value="0">
+                    </td>
+                    <td class="table-cell-left">
+                    </td>
+                    <td class="table-cell-center">
+                        <?= $this->AspitFood->select('format_', $formatList, ['class' => 'format', 'val' => 0]); ?>
+                    </td>
+                    <td class="table-cell-center">
+                        <div class="remove-button text-button add_remove-button normal-color-button">
+                            解除
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <?php /* 「標準表示項目に戻す」用の非表示のバックアップ（右側） */ ?>
+            <table id="settingTablePerTenpoBackup" class="criteria-table">
+                <thead>
+                <tr>
+                    <td class="criteria-cell-label table-cell-center">項目順</td>
+                    <td class="criteria-cell-label table-cell-center">項目名</td>
+                    <td class="criteria-cell-label table-cell-center">
+                        <label class="description">
+                            出力フォーマット
+                            <input type="hidden" class="id" value="description_fixedRow">
+                        </label>
+                    </td>
+                    <td class="criteria-cell-label table-cell-center">選択</td>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($showTable_All_PerTenpo as $key => $value): ?>
+                    <tr class="show-row-<?= h($key); ?> show-view">
+                        <td class="table-cell-right">
+                            <?= h($value['表示順']); ?>
+                            <input type="hidden" class="rowNum" value="<?= h($key); ?>">
+                        </td>
+                        <td class="table-cell-left"><?= h($value['表示項目名']); ?></td>
+                        <td class="table-cell-center"><?= h($formatStringFunc($value['出力ﾌｫｰﾏｯﾄ'])); ?></td>
+                        <td></td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php foreach ($showTable_All_PerTenpo as $key => $value): ?>
+                    <tr class="edit-row-<?= h($key); ?> edit-view">
+                        <td class="table-cell-center">
+                            <?= $this->AspitFood->text('seq_' . $key, 4,
+                                ['class' => 'seq numeric-4', 'val' => $value['表示順'] * 10]); ?>
+                            <?= $this->AspitFood->hidden('id_' . $key,
+                                ['class' => 'colId', 'val' => $value['項目ID']]); ?>
+                            <input type="hidden" class="rowNum" value="<?= h($key); ?>">
+                        </td>
+                        <td class="table-cell-left">
+                            <?= h($value['表示項目名']); ?>
+                        </td>
+                        <td class="table-cell-center">
+                            <?= $this->AspitFood->select('format_' . $key, $formatList, ['val' => $value['出力ﾌｫｰﾏｯﾄ']]); ?>
+                        </td>
+                        <td class="table-cell-center">
+                            <?php if ($value['選択必須項目区分'] === '1'): ?>
+                                必須
+                            <?php else: ?>
+                                <div class="button-<?= h($key); ?> remove-button text-button add_remove-button normal-color-button">
+                                    解除
+                                </div>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
     </div>
 </div>
 

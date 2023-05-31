@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Fcseikyu;
 
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -40,7 +41,7 @@ use Cake\Http\Response;
  * TODO: ・★★★5「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
  * TODO: ・★★★6「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
  * TODO: ・★★★7「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
+ * TODO: ・★★★8「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
  * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
  * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
  * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
@@ -105,44 +106,47 @@ class Tof020Controller extends BaseAspitFcseikyuController
             $minYear = date_create()->modify('-2 year')->format('Y');
             $maxYear = date_create()->modify('+1 year')->format('Y');
             $searchFormData = date_create()->format('Y/m/d');
+            $kigyoList = [];
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+            // TODO：[ $criteriaSQL ] に必要なものあれば追加、また、以下不要なら削除
             $criteria = [
                 'fcmode' => $this->getFCMode(),
                 'tenpoKubun' => $this->getTenpoKubun(),
                 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
+            //-->対象FCｼﾞｰ企業の存在チェック
+            $this->logger->operation('対象企業取得');
+            $this->logger->debug('Tof020Controller->index：対象企業取得');
+            try {
+                $kigyoList = $dao->selectFCseeList($criteria);
+                if ($kigyoList) {
+                    $resultCode = CODE_SUCCESSFUL;
+                    $resultMessage = "";
                 }
+                else {
+                    $resultCode = CODE_NO_RECORD;
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', "残高管理機能を利用している企業が存在しません。");
+                }
+            } catch (AspitDatabaseException $e) {
+                $this->logger->error('Tof020Controller->index：対象企業取得処理失敗', $e);
+                $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+                $resultMessage = $e->getMessage();
             }
-
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            $this->logger->debug('Tjf210Controller->loadMeisai：対象企業取得：END：' . $resultCode);
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tof020', 'loadMeisai');
             $this->addJsUrlParameter('URL_UPDATE_NYUKIN', 'tof020', 'updateNyukin');
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit','minYear', 'maxYear', 'searchFormData'));
+            $this->set(compact('pageLimit','minYear', 'maxYear', 'searchFormData', 'kigyoList', 'resultMessage'));
         } catch (AspitException $e) {
             $this->logger->error('Tof020Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
-
         }
     }
 
@@ -174,7 +178,7 @@ class Tof020Controller extends BaseAspitFcseikyuController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Tof020Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2020]ワークデータ作成');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
@@ -182,7 +186,7 @@ class Tof020Controller extends BaseAspitFcseikyuController
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Tof020Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2020]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
@@ -190,8 +194,22 @@ class Tof020Controller extends BaseAspitFcseikyuController
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tof020Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            //・今回の入金予定額計算用項目を取得
+            $this->logger->debug('Tof020Controller->loadMeisai：今回入金予定額計算用項目取得');
+            $calcItem = $dao->selectCalcItem($createDateTime);
+//            $calcItem = $dao->selectCalcItem();
+
+            //・今回の入金予定額を取得
+            $this->logger->debug('Tof020Controller->loadMeisai：今回入金予定額取得');
+            $nyukinYoteigaku = $dao->selectNyukinYoteigaku($createDateTime, $calcItem) ?? '0';
+//            $nyukinYoteigaku = $dao->selectNyukinYoteigaku($calcItem) ?? '0';
+
+            //・ワークデータ更新
+            $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2020]ワークデータ更新');
+            $dao->updateWorkByNyukinYoteigaku($createDateTime, $requestData, $nyukinYoteigaku);
+
+            //・明細データを取得
+            $this->logger->debug('Tof020Controller->loadMeisai：明細データを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -202,7 +220,7 @@ class Tof020Controller extends BaseAspitFcseikyuController
             $this->logger->error('Tof020Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
-        //
+
         $pagingData->data = [
             ['企業名称'=>'企業企業企業企業企業企業企業企業企業企業企業企業企業企業企業企業企業企業企業企業企業企業企業企業','入金予定残額'=>99999999, '入金金額'=>999999999, '振込手数料'=>99999555, '調整金額'=>99999999],
             ['企業名称'=>'企業<br>B', '入金予定残額'=>888088888, '入金金額'=>888088888, '振込手数料'=>888088888, '調整金額'=>888088888],
@@ -211,7 +229,6 @@ class Tof020Controller extends BaseAspitFcseikyuController
         ];
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
@@ -222,7 +239,6 @@ class Tof020Controller extends BaseAspitFcseikyuController
      */
     public function updateNyukin()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('入金予定額更新処理');
         $this->logger->debug('Tof020Controller->updateNyukin：入金予定額更新処理' . var_export($this->request->getData(), TRUE));
 
@@ -233,18 +249,15 @@ class Tof020Controller extends BaseAspitFcseikyuController
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
             $this->logger->debug('Tof020Controller->updateNyukin：[WZ_PHPプロトタイプ用]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                return $dao->updateNyukin($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -288,14 +301,7 @@ class Tof020Controller extends BaseAspitFcseikyuController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-        if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
+        return FcMode::FC_SER;
     }
 
     /**

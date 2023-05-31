@@ -29,8 +29,10 @@ use App\View\AspitFoodView;
  * @var bool          $isDisplayKigyoInfoUpdateButton
  * @var bool          $isDisplayDeleteShokuzai
  * @var bool          $existChubunrui
- * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
- * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @var bool          $isDisplayPerTenpoDownloadButton
+ * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
+ * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 $colspan = $existChubunrui ? 3 : 1;
 
@@ -55,6 +57,9 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <li id="commandBrowseConfiguration" class="text-button command-button display-none">設定状況<br>確認</li>
 <li id="commandConfigureDiscontinue" class="text-button command-button display-none">食材使用可否<br>取扱終了設定</li>
 <li id="commandDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
+<?php if ($isDisplayPerTenpoDownloadButton): ?>
+    <li id="commandPerTenpoDownload" class="text-button command-button display-none">店舗毎単価<br>ダウン<br>ロード</li>
+<?php endif; ?>
 <li id="commandUpload" class="text-button command-button display-none">アップ<br>ロード</li>
 <li id="commandShowLayerDlUlHistory" class="text-button command-button display-none">ダウンロード/<br>アップロード<br>履歴</li>
 <?php if ($urlOfBackToMenu): ?>
@@ -274,6 +279,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
         <?php endif; ?>
     </table>
 </div>
+<?= $this->AspitFood->hidden("downloadLogProgramId") ?>
 <?= $this->AspitFood->hidden("kigyoName") ?>
 <?= $this->AspitFood->hidden("daibunruiName") ?>
 <?= $this->AspitFood->hidden("chubunruiName") ?>
