@@ -1637,14 +1637,26 @@ SELECT
             THEN 店舗使用食材.[消費税区分] ELSE 店舗使用食材.[新消費税区分]
        END AS 消費税区分
       ,店舗使用食材.[消費税率区分]
-      ,CASE WHEN 店舗使用食材.[新単価開始日] <= :shiireDate_02
-            THEN 店舗使用食材.[本部新売価]
-            ELSE 店舗使用食材.[本部旧売価]
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= 基準日.[基準日] AND 基準日.[基準日] <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN CASE WHEN 店舗使用食材.[新単価開始日_店舗毎] <= :shiireDate_05
+                 THEN 店舗使用食材.[本部新売価_店舗毎]
+                 ELSE 店舗使用食材.[本部旧売価_店舗毎]
+            END
+            ELSE CASE WHEN 店舗使用食材.[新単価開始日] <= :shiireDate_02
+                 THEN 店舗使用食材.[本部新売価]
+                 ELSE 店舗使用食材.[本部旧売価]
+            END
        END AS 本部売価
-      ,店舗使用食材.[店舗売価]
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= 基準日.[基準日] AND 基準日.[基準日] <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗売価_店舗毎
+            ELSE 店舗使用食材.[店舗売価]
+       END AS 店舗売価
 PARTS;
+        $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpoByCode($requestData->kigyoCode(), $requestData->tenpoCode()), $sql);
+
         $parameterInfoList->addStrValue('shiireDate_01', $requestData->shiireDate());
         $parameterInfoList->addStrValue('shiireDate_02', $requestData->shiireDate());
+        $parameterInfoList->addStrValue('shiireDate_05', $requestData->shiireDate());
 
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
@@ -1663,6 +1675,7 @@ PARTS;
             'kigyo'      => true,
             'shiiresaki' => true,
             'baika'      => true,
+            'perTenpo'   => true,
         ]);
         $sql .= <<<PARTS
   FROM ({$tenpoShokuzaiUsableSubQuery}) AS 店舗使用食材
@@ -1674,6 +1687,13 @@ PARTS;
    AND [伝票MF].[業者食材CD] = 店舗使用食材.[業者食材CD]
 PARTS;
         }
+
+        // 店舗売価取得用の基準日項目
+        $sql .= <<<PARTS
+  CROSS JOIN (SELECT :shiireDate_06 AS 基準日) AS 基準日
+PARTS;
+        $parameterInfoList->addStrValue('shiireDate_06', $requestData->shiireDate());
+
         $sql .= <<<PARTS
  WHERE 店舗使用食材.[企業CD]   = :kigyoCode
    AND 店舗使用食材.[店舗CD]   = :tenpoCode
