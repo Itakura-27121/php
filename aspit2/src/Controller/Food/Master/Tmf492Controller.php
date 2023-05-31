@@ -146,6 +146,7 @@ class Tmf492Controller extends BaseAspitMasterController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_UPDATE', 'tmf492', 'update');
             $this->addJsStringParameter('VIEW_MODE', $settingList['項目設定'] ? 'edit' : 'show');
+            $this->addJsStringParameter('VIEW_MODE_PER_TENPO', $settingList['店舗毎単価項目設定'] ? 'edit' : 'show');
 
             //・画面固有View変数の初期化
             $this->set(compact('showTable_All', 'showTable_All_PerTenpo', 'showTable_Setting', 'showTable_Setting_PerTenpo', 'showTable_Default', 'settingList', 'useHeader', 'isDisplayPerTenpoDownloadButton'));
@@ -170,11 +171,16 @@ class Tmf492Controller extends BaseAspitMasterController
         $dao = new Tmf490Dao($this);
         $requestData = $this->request->getData();
         $mode = $requestData['mode'];
-
-        if ($this->request->getData('isEdited')) {
+        if ($mode === 'download') {
+            $maxKey = $requestData['maxKey'];
+            $isEdited = $requestData['isEdited'];
+        } else {
+            $maxKey = $requestData['maxKeyPerTenpo'];
+            $isEdited = $requestData['isEditedPerTenpo'];
+        }
+        if ($isEdited) {
             //編集あり
             $tableData = [];
-            $maxKey = $requestData['maxKey'];
             for ($key = 0; $key <= $maxKey; $key++) {
                 if (array_key_exists('id_' . $key, $requestData)) {
                     //表示対象区分は0固定

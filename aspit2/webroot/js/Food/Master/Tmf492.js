@@ -7,6 +7,7 @@
 /*global updateFormPerTenpo: false */
 /*global URL_UPDATE: false */
 /*global VIEW_MODE: false */
+/*global VIEW_MODE_PER_TENPO: false */
 
 
 /**
@@ -137,7 +138,7 @@ function afOnloadOnce() { // jshint ignore:line
         //全て解除ボタン表示
         asChangeRemoveAllButton("show");
         //表示項目設定開始
-        asStartSetting();
+        asInitialize();
     });
 
     return true;
@@ -152,12 +153,19 @@ function afOnloadOnce() { // jshint ignore:line
  */
 function asInitialize() { // jshint ignore:line
     //設定画面の表示可否変更
-    asInitializeSetting(VIEW_MODE);
+    const fileKbn = $("input[name='fileKbn']:checked").val();
+    if (fileKbn !== "2") {
+        asInitializeSetting(VIEW_MODE);
+    } else {
+        asInitializeSetting(VIEW_MODE_PER_TENPO);
+    }
     $("#settingArea").removeClass("display-none");
+
     //コマンドボタンの表示制御
     $("#commandInsertNewData, #commandConfigureDisplayItem, #commandConfigureDownloadOutputItem, #commandUpdate").removeClass("display-none");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+
 }
 
 /**
