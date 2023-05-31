@@ -19,9 +19,9 @@
  */
 
 //編集フラグ
-var isModified_updateForm;
+let isModified_updateForm;
 // ポップアップウィンドウ
-var windowTmf210;
+let windowTmf210;
 
 //region 共通定義の上書き関数
 
@@ -377,7 +377,7 @@ function asCheckAddMode($Obj, mode) {
         asAddAll();
         return;
     }
-    var num = pickupNumber($Obj.parents("tr"));
+    const num = pickupNumber($Obj.parents("tr"));
     if (mode === "add") {
         asAddItem(num);
     } else {
@@ -582,7 +582,7 @@ function asRemoveAll() {
     if (fileKbn !== "2") {
         //左表：「済」→「追加」に戻す
         $("#defaultSetTable").find("tr").each(function () {
-            var $row = $(this);
+            const $row = $(this);
             if (!$row.prop("className").match(/default-row-/)) {
                 // 項目行でない行は飛ばす
                 return true;
@@ -604,7 +604,7 @@ function asRemoveAll() {
     } else {
         //左表：「済」→「追加」に戻す
         $("#defaultSetTablePerTenpo").find("tr").each(function () {
-            var $row = $(this);
+            const $row = $(this);
             if (!$row.prop("className").match(/default-row-/)) {
                 // 項目行でない行は飛ばす
                 return true;

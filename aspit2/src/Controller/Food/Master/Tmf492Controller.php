@@ -149,7 +149,7 @@ class Tmf492Controller extends BaseAspitMasterController
             $this->addJsStringParameter('VIEW_MODE_PER_TENPO', $settingList['店舗毎単価項目設定'] ? 'edit' : 'show');
 
             //・画面固有View変数の初期化
-            $this->set(compact('showTable_All', 'showTable_All_PerTenpo', 'showTable_Setting', 'showTable_Setting_PerTenpo', 'showTable_Default', 'settingList', 'useHeader', 'isDisplayPerTenpoDownloadButton'));
+            $this->set(compact('showTable_All', 'showTable_All_PerTenpo', 'showTable_Setting', 'showTable_Setting_PerTenpo', 'showTable_Default', 'settingList', 'isDisplayPerTenpoDownloadButton'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf492Controller->index：設定画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');
