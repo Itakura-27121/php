@@ -78,6 +78,7 @@ class Tmf490Dao extends BaseAspitFoodDao
      * @return array            特殊フォーマットの有無
      *                          [
      *                          '項目設定'      => 0 or 1 ※個別設定の有無
+     *                          '店舗毎単価項目設定' => 0 or 1 ※店舗毎単価ダウンロード項目の個別設定の有無
      *                          '発注ｺﾝﾄﾛｰﾙ有無' => 0 or 1 ※明細部一覧の項目表示制御用
      *                          'FDB加入区分'   => 0 or 1 ※明細部一覧の項目表示制御用
      *                          'N価使用'       => 0 or 1 ※明細部一覧の項目表示制御用
@@ -103,6 +104,15 @@ SELECT
  THEN 1
  ELSE 0
  END AS 項目設定
+,CASE WHEN EXISTS
+ (SELECT * FROM [M_業者食材一覧表示項目設定] WITH(NOLOCK)
+   WHERE [業者CD] = [M_仕入先].[仕入先CD]
+     AND [項目ID] > 0
+     AND [表示対象区分] = 3
+ )
+ THEN 1
+ ELSE 0
+ END AS 店舗毎単価DL項目設定
 ,CASE WHEN EXISTS
  (SELECT * FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
    WHERE [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = [M_企業選択].[企業CD]
@@ -179,6 +189,15 @@ SELECT
  THEN 1
  ELSE 0
  END AS 項目設定
+,CASE WHEN EXISTS
+ (SELECT * FROM [M_業者食材一覧表示項目設定] WITH(NOLOCK)
+   WHERE [業者CD] = [M_仕入先].[仕入先CD]
+     AND [項目ID] > 0
+     AND [表示対象区分] = 3
+ )
+ THEN 1
+ ELSE 0
+ END AS 店舗毎単価項目設定
 ,CASE WHEN EXISTS
  (SELECT * FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
    WHERE EXISTS (SELECT * FROM [M_企業選択] WITH(NOLOCK) WHERE [M_企業選択].[企業CD] = [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] AND [M_企業選択].[仕入先CD] = [M_仕入先].[仕入先CD])
@@ -447,6 +466,71 @@ SQL;
     }
     //endregion
 
+    //region [MNT_企業食材一覧表示項目_PHP_店舗毎]の参照処理
+
+    /**
+     * 店舗毎単価の表示項目設定の取得（仕入先設定）
+     *
+     * @return array 項目
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShowTable_Setting_PerTenpo(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ 標準設定.[項目ID]
+,標準設定.[表示項目名]
+,標準設定.[選択必須項目区分]
+,標準設定.[項目説明ID]
+,仕入先設定.[表示固定区分]
+,仕入先設定.[出力ﾌｫｰﾏｯﾄ]
+,仕入先設定.[表示順]
+ FROM [M_業者食材一覧表示項目設定] AS 仕入先設定 WITH(NOLOCK)
+ INNER JOIN [MNT_業者食材一覧表示項目_PHP_店舗毎]
+    AS 標準設定 WITH(NOLOCK)
+    ON 標準設定.[項目ID] = 仕入先設定.[項目ID]
+ WHERE 仕入先設定.[業者CD] = :shiiresakiCode
+ AND 仕入先設定.[表示対象区分] = 3
+ AND 仕入先設定.[表示順] > 0
+ ORDER BY 仕入先設定.[表示順],仕入先設定.[項目ID]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 店舗毎単価の表示項目設定の取得（全項目）
+     *
+     * @return array 項目
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShowTable_All_PerTenpo(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [項目ID]
+,[表示項目名]
+,[選択必須項目区分]
+,[項目説明ID]
+,[出力ﾌｫｰﾏｯﾄ]
+,[表示順]
+ FROM [MNT_業者食材一覧表示項目_PHP_店舗毎] WITH(NOLOCK)
+ WHERE [項目ID] > 0
+ ORDER BY [項目ID]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+    //endregion
 
     //region WM_業者食材一覧の操作関連
 

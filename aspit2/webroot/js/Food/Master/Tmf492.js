@@ -133,6 +133,10 @@ function afOnloadOnce() { // jshint ignore:line
             $("#defaultSetTablePerTenpo").show();
             $("#settingTablePerTenpo").show();
         }
+        //全て解除ボタン表示
+        asChangeRemoveAllButton("show");
+        //表示項目設定開始
+        asStartSetting();
     });
 
     return true;
@@ -214,30 +218,56 @@ function asResetSetting() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_CONFIGULATION))) {
         return;
     }
+    const fileKbn = $("input[name='fileKbn']:checked").val();
 
-    var $defaultSetTable = $("#defaultSetTable");
-    var $settingTable = $("#settingTable");
+    if (fileKbn !== "2") {
+        const $defaultSetTable = $("#defaultSetTable");
+        const $settingTable = $("#settingTable");
+        // 表示されていた表は削除する
+        $defaultSetTable.find("tbody").remove();
+        $settingTable.find("tbody").remove();
+        // バックアップ用に画面に隠しておいた表をコピー
+        $defaultSetTable.append($("#defaultSetTableBackup").find("tbody").clone());
+        $settingTable.append($("#settingTableBackup").find("tbody").clone());
 
-    // 表示されていた表は削除する
-    $defaultSetTable.find("tbody").remove();
-    $settingTable.find("tbody").remove();
-    // バックアップ用に画面に隠しておいた表をコピー
-    $defaultSetTable.append($("#defaultSetTableBackup").find("tbody").clone());
-    $settingTable.append($("#settingTableBackup").find("tbody").clone());
-
-    // ヘッダ出力区分をデフォルトで上書き
-    $("input[name=useHeader]").val([0]);
+        // ヘッダ出力区分をデフォルトで上書き
+        $("input[name=useHeader]").val([0]);
 
 
-    //編集ありフラグを解除
-    $("#isEdited").val(0);
+        //編集ありフラグを解除
+        $("#isEdited").val(0);
 
-    //「全て解除」ボタンが隠されていれば表示されるようにしておく
-    asChangeRemoveAllButton("show");
-    // 確認・編集標示を初期化
-    asInitializeSetting();
+        //「全て解除」ボタンが隠されていれば表示されるようにしておく
+        asChangeRemoveAllButton("show");
+        // 確認・編集標示を初期化
+        asInitializeSetting();
 
-    isModified_updateForm = true;
+        isModified_updateForm = true;
+    } else {
+        const $defaultSetTable_PerTenpo = $("#defaultSetTablePerTenpo");
+        const $settingTable_PerTenpo = $("#settingTablePerTenpo");
+        // 表示されていた表は削除する
+        $defaultSetTable_PerTenpo.find("tbody").remove();
+        $settingTable_PerTenpo.find("tbody").remove();
+        // バックアップ用に画面に隠しておいた表をコピー
+        $defaultSetTable_PerTenpo.append($("#defaultSetTablePerTenpoBackup").find("tbody").clone());
+        $settingTable_PerTenpo.append($("#settingTablePerTenpoBackup").find("tbody").clone());
+
+        // ヘッダ出力区分をデフォルトで上書き
+        $("input[name=useHeader]").val([0]);
+
+
+        //編集ありフラグを解除
+        $("#isEdited").val(0);
+
+        //「全て解除」ボタンが隠されていれば表示されるようにしておく
+        asChangeRemoveAllButton("show");
+        // 確認・編集標示を初期化
+        asInitializeSetting();
+
+        isModified_updateForm = true;
+
+    }
 }
 
 /**
@@ -246,10 +276,16 @@ function asResetSetting() {
 function asStartSetting() {
     asInitializeSetting("edit");
 
-    var $settingTable = $("#settingTable");
-    var newKey = $settingTable.find("tr.edit-view:last input.rowNum").val();
-    $("#maxKey").val(newKey);
-
+    const fileKbn = $("input[name='fileKbn']:checked").val();
+    if (fileKbn !== "2") {
+        const $settingTable = $("#settingTable");
+        const newKey = $settingTable.find("tr.edit-view:last input.rowNum").val();
+        $("#maxKey").val(newKey);
+    } else {
+        const $settingTablePerTenpo = $("#settingTablePerTenpo");
+        const newKeyPerTenpo = $settingTablePerTenpo.find("tr.edit-view:last input.rowNum").val();
+        $("#maxKey").val(newKeyPerTenpo);
+    }
     isModified_updateForm = true;
 }
 
@@ -345,53 +381,106 @@ function asCheckAddMode($Obj, mode) {
  * @param num 行番号
  */
 function asAddItem(num) {
-    var $choiceRow = $("#defaultSetTable").find(".default-row-" + num);
-    var colId = $choiceRow.find("input.colId").val();
-    var columnName = $choiceRow.find("input.column-name").val();
-    var formatDefault = $choiceRow.find("input.format-default").val();
+    const fileKbn = $("input[name='fileKbn']:checked").val();
+    if (fileKbn !== "2") {
+        const $choiceRow = $("#defaultSetTable").find(".default-row-" + num);
+        const colId = $choiceRow.find("input.colId").val();
+        const columnName = $choiceRow.find("input.column-name").val();
+        const formatDefault = $choiceRow.find("input.format-default").val();
 
-    //左表：「追加」ボタンを「済」に
-    asChangeAddButton($choiceRow, "hide");
+        //左表：「追加」ボタンを「済」に
+        asChangeAddButton($choiceRow, "hide");
 
-    //最下行から情報を取得
-    var $settingTable = $("#settingTable");
-    var $trLast = $settingTable.find("tr").filter(":last");
-    var rightRow = pickupNumber($trLast);
-    var nextSeq = $trLast.find("input.seq").val() - 0 + 10;
-    if (nextSeq > 9999) {
-        nextSeq = 9999;
+        //最下行から情報を取得
+        const $settingTable = $("#settingTable");
+        const $trLast = $settingTable.find("tr").filter(":last");
+        const rightRow = pickupNumber($trLast);
+        let nextSeq = $trLast.find("input.seq").val() - 0 + 10;
+        if (nextSeq > 9999) {
+            nextSeq = 9999;
+        }
+
+        //追加行用のHTMLを、コピーして作成
+        const $trEdit = $("#copyBaseTable").find("tr").filter(":last").clone();
+
+        //連番を加算する
+        const newKey = rightRow + 1;
+        //・項目順->入力されている行番号を取得し、+10する
+        const $inputSeq = $trEdit.find("input.seq");
+        $inputSeq.attr("name", "seq_" + newKey).attr("id", "seq_" + newKey);
+        $inputSeq.val(nextSeq);
+        //・項目ID->項目IDを書き換える
+        const $inputColId = $trEdit.find("input.colId");
+        $inputColId.attr("name", "id_" + newKey).attr("id", "id_" + newKey);
+        $inputColId.val(colId);
+        //・連番->加算した番号に修正
+        $trEdit.find("input.rowNum").val(newKey);
+        //・表示項目名->書き換える
+        const $tdColumnName = $trEdit.find("td").eq(1);
+        $tdColumnName.text(columnName);
+        //・出力フォーマット->デフォルト値を選択
+        const $selectFormat = $trEdit.find("select.format");
+        $selectFormat.attr("name", "format_" + newKey).attr("id", "format_" + newKey).val(formatDefault);
+        //・解除ボタン
+        $trEdit.find("div.remove-button").addClass("button-" + newKey);
+        //・行<tr>
+        $trEdit.addClass("edit-row-" + newKey);
+
+        //右表：項目を追加
+        $settingTable.append($trEdit);
+
+        $("#maxKey").val(newKey);
+
+    } else {
+        const $choiceRowPerTenpo = $("#defaultSetTablePerTenpo").find(".default-row-" + num);
+        const colIdPerTenpo = $choiceRowPerTenpo.find("input.colId").val();
+        const columnNamePerTenpo = $choiceRowPerTenpo.find("input.column-name").val();
+        const formatDefaultPerTenpo = $choiceRowPerTenpo.find("input.format-default").val();
+
+        //左表：「追加」ボタンを「済」に
+        asChangeAddButton($choiceRowPerTenpo, "hide");
+
+        //最下行から情報を取得
+        const $settingTablePerTenpo = $("#settingTablePerTenpo");
+        const $trLastPerTenpo = $settingTablePerTenpo.find("tr").filter(":last");
+        const rightRowPerTenpo = pickupNumber($trLastPerTenpo);
+        let nextSeqPerTenpo = $trLastPerTenpo.find("input.seq").val() - 0 + 10;
+        if (nextSeqPerTenpo > 9999) {
+            nextSeqPerTenpo = 9999;
+        }
+
+        //追加行用のHTMLを、コピーして作成
+        const $trEditPerTenpo = $("#copyBaseTable").find("tr").filter(":last").clone();
+
+        //連番を加算する
+        const newKeyPerTenpo = rightRowPerTenpo + 1;
+        //・項目順->入力されている行番号を取得し、+10する
+        const $inputSeqPerTenpo = $trEditPerTenpo.find("input.seq");
+        $inputSeqPerTenpo.attr("name", "seq_" + newKeyPerTenpo).attr("id", "seq_" + newKeyPerTenpo);
+        $inputSeqPerTenpo.val(nextSeqPerTenpo);
+        //・項目ID->項目IDを書き換える
+        const $inputColIdPerTenpo = $trEditPerTenpo.find("input.colId");
+        $inputColIdPerTenpo.attr("name", "id_" + newKeyPerTenpo).attr("id", "id_" + newKeyPerTenpo);
+        $inputColIdPerTenpo.val(colIdPerTenpo);
+        //・連番->加算した番号に修正
+        $trEditPerTenpo.find("input.rowNum").val(newKeyPerTenpo);
+        //・表示項目名->書き換える
+        const $tdColumnNamePerTenpo = $trEditPerTenpo.find("td").eq(1);
+        $tdColumnNamePerTenpo.text(columnNamePerTenpo);
+        //・出力フォーマット->デフォルト値を選択
+        const $selectFormatPerTenpo = $trEditPerTenpo.find("select.format");
+        $selectFormatPerTenpo.attr("name", "format_" + newKeyPerTenpo).attr("id", "format_" + newKeyPerTenpo).val(formatDefaultPerTenpo);
+        //・解除ボタン
+        $trEditPerTenpo.find("div.remove-button").addClass("button-" + newKeyPerTenpo);
+        //・行<tr>
+        $trEditPerTenpo.addClass("edit-row-" + newKeyPerTenpo);
+
+        //右表：項目を追加
+        $settingTablePerTenpo.append($trEditPerTenpo);
+
+        $("#maxKey").val(newKeyPerTenpo);
+
     }
-
-    //追加行用のHTMLを、コピーして作成
-    var $trEdit = $("#copyBaseTable").find("tr").filter(":last").clone();
-
-    //連番を加算する
-    var newKey = rightRow + 1;
-    //・項目順->入力されている行番号を取得し、+10する
-    var $inputSeq = $trEdit.find("input.seq");
-    $inputSeq.attr("name", "seq_" + newKey).attr("id", "seq_" + newKey);
-    $inputSeq.val(nextSeq);
-    //・項目ID->項目IDを書き換える
-    var $inputColId = $trEdit.find("input.colId");
-    $inputColId.attr("name", "id_" + newKey).attr("id", "id_" + newKey);
-    $inputColId.val(colId);
-    //・連番->加算した番号に修正
-    $trEdit.find("input.rowNum").val(newKey);
-    //・表示項目名->書き換える
-    var $tdColumnName = $trEdit.find("td").eq(1);
-    $tdColumnName.text(columnName);
-    //・出力フォーマット->デフォルト値を選択
-    var $selectFormat = $trEdit.find("select.format");
-    $selectFormat.attr("name", "format_" + newKey).attr("id", "format_" + newKey).val(formatDefault);
-    //・解除ボタン
-    $trEdit.find("div.remove-button").addClass("button-" + newKey);
-    //・行<tr>
-    $trEdit.addClass("edit-row-" + newKey);
-
-    //右表：項目を追加
-    $settingTable.append($trEdit);
-
-    $("#maxKey").val(newKey);
 
     isModified_updateForm = true;
 
@@ -402,20 +491,38 @@ function asAddItem(num) {
  * 全て追加
  */
 function asAddAll() {
-    $("#defaultSetTable").find("tr").each(function () {
-        var $row = $(this);
-        if (!$row.prop("className").match(/default-row-/)) {
-            // 項目行でない行は飛ばす
-            return true;
-        }
-        if (!$row.find(".add-button").is(":visible")) {
-            // すでに追加済の行は飛ばす
-            return true;
-        }
-        //右表：項目を追加
-        var num = pickupNumber($row);
-        asAddItem(num);
-    });
+    const fileKbn = $("input[name='fileKbn']:checked").val();
+    if (fileKbn !== "2") {
+        $("#defaultSetTable").find("tr").each(function () {
+            const $row = $(this);
+            if (!$row.prop("className").match(/default-row-/)) {
+                // 項目行でない行は飛ばす
+                return true;
+            }
+            if (!$row.find(".add-button").is(":visible")) {
+                // すでに追加済の行は飛ばす
+                return true;
+            }
+            //右表：項目を追加
+            const num = pickupNumber($row);
+            asAddItem(num);
+        });
+    } else {
+        $("#defaultSetTablePerTenpo").find("tr").each(function () {
+            const $row = $(this);
+            if (!$row.prop("className").match(/default-row-/)) {
+                // 項目行でない行は飛ばす
+                return true;
+            }
+            if (!$row.find(".add-button").is(":visible")) {
+                // すでに追加済の行は飛ばす
+                return true;
+            }
+            //右表：項目を追加
+            const num = pickupNumber($row);
+            asAddItem(num);
+        });
+    }
 
     asChangeRemoveAllButton("show");
 }
@@ -426,16 +533,30 @@ function asAddAll() {
  * @param num 行番号
  */
 function asRemoveItem(num) {
-    var $settingTable = $("#settingTable");
-    var $removeTr = $settingTable.find(".edit-row-" + num);
+    const fileKbn = $("input[name='fileKbn']:checked").val();
+    if (fileKbn !== "2") {
+        const $settingTable = $("#settingTable");
+        const $removeTr = $settingTable.find(".edit-row-" + num);
 
-    //左表：「済」→「追加」に戻す
-    var colId = $removeTr.find("input.colId").val();
-    var $leftRow = $("#defaultSetTable").find("input.colId[value=" + colId + "]").parent().parent();
-    asChangeAddButton($leftRow, "show");
+        //左表：「済」→「追加」に戻す
+        const colId = $removeTr.find("input.colId").val();
+        const $leftRow = $("#defaultSetTable").find("input.colId[value=" + colId + "]").parent().parent();
+        asChangeAddButton($leftRow, "show");
 
-    //右表から削除
-    $settingTable.find(".edit-row-" + num + ", .show-row-" + num).remove();
+        //右表から削除
+        $settingTable.find(".edit-row-" + num + ", .show-row-" + num).remove();
+    } else {
+        const $settingTablePerTenpo = $("#settingTablePerTenpo");
+        const $removeTrPerTenpo = $settingTablePerTenpo.find(".edit-row-" + num);
+
+        //左表：「済」→「追加」に戻す
+        const colIdPerTenpo = $removeTrPerTenpo.find("input.colId").val();
+        const $leftRowPerTenpo = $("#defaultSetTablePerTenpo").find("input.colId[value=" + colIdPerTenpo + "]").parent().parent();
+        asChangeAddButton($leftRowPerTenpo, "show");
+
+        //右表から削除
+        $settingTablePerTenpo.find(".edit-row-" + num + ", .show-row-" + num).remove();
+    }
 
     isModified_updateForm = true;
 }
@@ -447,26 +568,52 @@ function asRemoveAll() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_CONFIGULATION))) {
         return;
     }
-    //左表：「済」→「追加」に戻す
-    $("#defaultSetTable").find("tr").each(function () {
-        var $row = $(this);
-        if (!$row.prop("className").match(/default-row-/)) {
-            // 項目行でない行は飛ばす
-            return true;
-        }
-        if ($row.find(".cell-required").text() !== "") {
-            // 必須項目は飛ばす
-            return true;
-        }
-        if ($row.find(".add-button").is(":visible")) {
-            // すでに追加ボタンが表示されている行は飛ばす
-            return true;
-        }
-        asChangeAddButton($row, "show");
-    });
+    const fileKbn = $("input[name='fileKbn']:checked").val();
+    if (fileKbn !== "2") {
+        //左表：「済」→「追加」に戻す
+        $("#defaultSetTable").find("tr").each(function () {
+            var $row = $(this);
+            if (!$row.prop("className").match(/default-row-/)) {
+                // 項目行でない行は飛ばす
+                return true;
+            }
+            if ($row.find(".cell-required").text() !== "") {
+                // 必須項目は飛ばす
+                return true;
+            }
+            if ($row.find(".add-button").is(":visible")) {
+                // すでに追加ボタンが表示されている行は飛ばす
+                return true;
+            }
+            asChangeAddButton($row, "show");
+        });
 
-    //右表：全て削除（※必須項目は除く）
-    $("#settingTable").find(".show-view, .edit-view").filter(":has(.remove-button:visible)").remove();
+        //右表：全て削除（※必須項目は除く）
+        $("#settingTable").find(".show-view, .edit-view").filter(":has(.remove-button:visible)").remove();
+
+    } else {
+        //左表：「済」→「追加」に戻す
+        $("#defaultSetTablePerTenpo").find("tr").each(function () {
+            var $row = $(this);
+            if (!$row.prop("className").match(/default-row-/)) {
+                // 項目行でない行は飛ばす
+                return true;
+            }
+            if ($row.find(".cell-required").text() !== "") {
+                // 必須項目は飛ばす
+                return true;
+            }
+            if ($row.find(".add-button").is(":visible")) {
+                // すでに追加ボタンが表示されている行は飛ばす
+                return true;
+            }
+            asChangeAddButton($row, "show");
+        });
+
+        //右表：全て削除（※必須項目は除く）
+        $("#settingTablePerTenpo").find(".show-view, .edit-view").filter(":has(.remove-button:visible)").remove();
+
+    }
 
     isModified_updateForm = true;
 
