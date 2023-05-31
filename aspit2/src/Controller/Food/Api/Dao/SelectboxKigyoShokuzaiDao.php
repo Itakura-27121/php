@@ -605,6 +605,7 @@ SELECT
                END
      END AS 店舗単価適用区分_本部単価連動用
  FROM (SELECT 0 AS 企業CD,0 AS 店舗CD,'' AS 企業食材CD,'' AS 企業食材名称,0 AS 半製品区分,0 AS 大分類CD,0 AS 中分類CD,0 AS 食材ID,0 AS 食材ID枝番,0 AS 仕入先CD,0 AS 配送区分,0 AS 配送部門CD,'' AS 業者食材CD,'' AS 規格,'' AS 取扱開始日,'' AS 取扱終了日,'' AS 新単価開始日,0 AS 本部旧売価,0 AS 本部新売価,0 AS 店舗旧売価,0 AS 店舗新売価,0 AS 店舗旧単価適用区分,0 AS 店舗新単価適用区分,0 AS 発注入数,0 AS 発注単位,0 AS 元店舗旧売価,0 AS 元店舗新売価,0 AS 単価単位,0 AS 消費税区分,0 AS 新消費税区分,'' AS 新消費税区分開始日,0 AS 消費税率区分,0 AS 諸口区分,0 AS 相場品区分,0 AS 店舗単価適用ﾌﾗｸﾞ,0 AS 不定貫対象区分,0 AS 伝票明細入力対象区分,0 AS 本部売価,0 AS 店舗売価,0 AS UP率,0 AS UP額,0 AS 端数処理区分,0 AS 端数桁数,0 AS VM単価の使用判断, '' AS 開始日, '' AS 終了日) AS 店舗使用食材
+ CROSS JOIN (SELECT :useDate_10 AS 基準日) AS 基準日
  WHERE 店舗使用食材.[企業CD] = :kigyoCode
    AND 店舗使用食材.[店舗CD] = :tenpoCode
    AND 店舗使用食材.[配送部門CD] = 0
@@ -634,6 +635,7 @@ SQL;
         $parameterInfoList->addStrValue('useDate_5', $criteria['useDate']);
         $parameterInfoList->addStrValue('useDate_8', $criteria['useDate']);
         $parameterInfoList->addStrValue('useDate_9', $criteria['useDate']);
+        $parameterInfoList->addStrValue('useDate_10', $criteria['useDate']);
 
         // 店舗毎単価適用期間の判定用パラメータのバインド（FromTo2件 * 11項目）
         for ($i = 1; $i <= 11; $i++) {
@@ -805,8 +807,6 @@ SQL_ORDER_BY;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
-        $this->bindHonbuBaikaPerTenpo($stmt, $criteria['useDate']);
-        $this->bindTenpoBaikaPerTenpo($stmt, $criteria['useDate'], $existsList);
         return $stmt;
     }
 }

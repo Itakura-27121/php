@@ -491,6 +491,7 @@ SELECT 店舗使用食材.[企業食材CD]
   LEFT JOIN [M_科目] WITH(NOLOCK)
     ON [M_科目].[企業CD] = 店舗使用食材.[企業CD]
    AND [M_科目].[科目CD] = [M_大分類].[科目CD]
+  CROSS JOIN (SELECT :nouhinDate_10 AS 基準日) AS 基準日
  WHERE 店舗使用食材.[企業CD]     = :kigyoCode
    AND 店舗使用食材.[店舗CD]     = :tenpoCode
    AND 店舗使用食材.[仕入先CD]   = :shiiresakiCode
@@ -515,6 +516,7 @@ SQL;
         $parameterInfoList->addStrValue('nouhinDate_5', $criteria['nouhinDate']);
         $parameterInfoList->addStrValue('nouhinDate_8', $criteria['nouhinDate']);
         $parameterInfoList->addStrValue('nouhinDate_9', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_10', $criteria['nouhinDate']);
 
         // 店舗毎単価適用期間の判定用パラメータのバインド（FromTo2件 * 22項目）
         for ($i = 1; $i <= 22; $i++) {
@@ -677,8 +679,6 @@ SQL_PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
-        $this->bindHonbuBaikaPerTenpo($stmt, $criteria['nouhinDate']);
-        $this->bindTenpoBaikaPerTenpo($stmt, $criteria['nouhinDate'], $existsList);
         return $stmt;
     }
 
