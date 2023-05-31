@@ -24,11 +24,12 @@ use App\Controller\Food\Master\Dao\Tmf490Dao;
  * @category Controller
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  */
 class Tmf492Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '18.9.6';
+    const REVISION = '23.5.25';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -72,6 +73,9 @@ class Tmf492Controller extends BaseAspitMasterController
             //表示制御用の設定リスト取得
             $settingList = $dao->selectDisplaySetting('download');
 
+            //店舗毎単価ダウンロードボタン表示有無の取得
+            $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
+
             //すべての表示項目の取得
             $showTable_All = $dao->selectShowTable_All($settingList, 'download');
             if (!$showTable_All) {
@@ -108,12 +112,42 @@ class Tmf492Controller extends BaseAspitMasterController
                 }, false);
             }
 
+            if ($isDisplayPerTenpoDownloadButton) {
+                //店舗毎単価のすべての表示項目の取得
+                $showTable_All_PerTenpo = $dao->selectShowTable_All_PerTenpo();
+                if ($settingList['店舗毎単価DL項目設定']) {
+                    // 店舗毎単価の表示項目設定ありの場合
+                    $showTable_Setting_PerTenpo = $dao->selectShowTable_Setting_PerTenpo();
+                } else {
+                    // 店舗毎単価の表示項目設定なしの場合
+                    $showTable_Setting_PerTenpo = $showTable_All_PerTenpo;
+                }
+
+                //$showTable_All_PerTenpoに表示項目設定有無を反映
+                $countAll = count($showTable_All_PerTenpo);
+                for ($idx = 0; $idx < $countAll; $idx++) {
+                    $columnId = $showTable_All_PerTenpo[$idx]['項目ID'];
+                    $showTable_All_PerTenpo[$idx]['設定有無'] = array_reduce($showTable_Setting_PerTenpo, function (bool $carry, array $item) use ($columnId) {
+                        if ($item['項目ID'] === $columnId) {
+                            $carry = true;
+                        }
+                        return $carry;
+                    }, false);
+                    $showTable_All_PerTenpo[$idx]['標準有無'] = array_reduce($showTable_Setting_PerTenpo, function (bool $carry, array $item) use ($columnId) {
+                        if ($item['項目ID'] === $columnId) {
+                            $carry = true;
+                        }
+                        return $carry;
+                    }, false);
+                }
+            }
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_UPDATE', 'tmf492', 'update');
             $this->addJsStringParameter('VIEW_MODE', $settingList['項目設定'] ? 'edit' : 'show');
 
             //・画面固有View変数の初期化
-            $this->set(compact('showTable_All', 'showTable_Setting', 'showTable_Default', 'settingList', 'useHeader'));
+            $this->set(compact('showTable_All', 'showTable_All_PerTenpo', 'showTable_Setting', 'showTable_Setting_PerTenpo', 'showTable_Default', 'settingList', 'useHeader', 'isDisplayPerTenpoDownloadButton'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf492Controller->index：設定画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');

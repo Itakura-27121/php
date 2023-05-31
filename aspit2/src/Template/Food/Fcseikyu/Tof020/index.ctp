@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var array         $kigyoList
  * @var int           $pageLimit
  * @var string        $minYear
  * @var string        $maxYear
