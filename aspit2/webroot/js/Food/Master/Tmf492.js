@@ -205,6 +205,7 @@ function asInitializeSetting(mode) {
         $(".edit-view").show();
         $(".show-view").hide();
         $("#isEdited").val(1);
+        $("#isEditedPerTenpo").val(1);
     } else {
         $(".edit-view").hide();
         $(".show-view").show();
@@ -258,7 +259,7 @@ function asResetSetting() {
 
 
         //編集ありフラグを解除
-        $("#isEdited").val(0);
+        $("#isEditedPerTenpo").val(0);
 
         //「全て解除」ボタンが隠されていれば表示されるようにしておく
         asChangeRemoveAllButton("show");
@@ -284,7 +285,7 @@ function asStartSetting() {
     } else {
         const $settingTablePerTenpo = $("#settingTablePerTenpo");
         const newKeyPerTenpo = $settingTablePerTenpo.find("tr.edit-view:last input.rowNum").val();
-        $("#maxKey").val(newKeyPerTenpo);
+        $("#maxKeyPerTenpo").val(newKeyPerTenpo);
     }
     isModified_updateForm = true;
 }
@@ -478,7 +479,7 @@ function asAddItem(num) {
         //右表：項目を追加
         $settingTablePerTenpo.append($trEditPerTenpo);
 
-        $("#maxKey").val(newKeyPerTenpo);
+        $("#maxKeyPerTenpo").val(newKeyPerTenpo);
 
     }
 
@@ -651,7 +652,12 @@ function asOnClick_update() {
     isModified_updateForm = false;
 
     //更新実行
-    as_update(aspit.getFormData(updateForm, null, null));
+    const fileKbn = $("input[name='fileKbn']:checked").val();
+    if (fileKbn !== "2") {
+        as_update(aspit.getFormData(updateForm, null, null));
+    } else {
+
+    }
 }
 
 /**
