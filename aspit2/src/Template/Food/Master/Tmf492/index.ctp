@@ -264,6 +264,7 @@ $formatStringFunc = function ($format) use ($formatList): string {
                 </table>
                 <?= $this->AspitFood->hidden('maxKey', ['val' => $maxKey]); ?>
                 <?= $this->AspitFood->hidden('isEdited', ['val' => $settingList['項目設定']]); ?>
+                <?= $this->AspitFood->hidden('mode', ['val' => 'download']); ?>
                 <?= $this->AspitFood->formEnd(); ?>
                 <?php if ($isDisplayPerTenpoDownloadButton): /* 店舗毎単価テーブル */ ?>
                     <?= $this->AspitFood->formCreate(NULL, ['id' => 'updateFormPerTenpo', 'type' => 'post']); ?>
@@ -330,6 +331,7 @@ $formatStringFunc = function ($format) use ($formatList): string {
                     </table>
                     <?= $this->AspitFood->hidden('maxKeyPerTenpo', ['val' => $maxKey]); ?>
                     <?= $this->AspitFood->hidden('isEditedPerTenpo', ['val' => $settingList['項目設定']]); ?>
+                    <?= $this->AspitFood->hidden('mode', ['val' => 'perTenpoDl']); ?>
                     <?= $this->AspitFood->formEnd(); ?>
                 <?php endif; ?>
                 <div class="criteria-table-header left edit-view">

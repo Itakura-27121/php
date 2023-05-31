@@ -4,6 +4,7 @@
 /*global toTmf492Form: false */
 /*global openTmf210Form: false */
 /*global updateForm: false */
+/*global updateFormPerTenpo: false */
 /*global URL_UPDATE: false */
 /*global VIEW_MODE: false */
 
@@ -656,7 +657,7 @@ function asOnClick_update() {
     if (fileKbn !== "2") {
         as_update(aspit.getFormData(updateForm, null, null));
     } else {
-
+        as_update(aspit.getFormData(updateFormPerTenpo, null, null));
     }
 }
 
@@ -666,18 +667,23 @@ function asOnClick_update() {
  * @return boolean
  */
 function afValidate_update() {
-    var $settingTable = $("#settingTable");
-
+    let $settingTable;
+    const fileKbn = $("input[name='fileKbn']:checked").val();
+    if (fileKbn !== "2") {
+        $settingTable = $("#settingTable");
+    } else {
+        $settingTable = $("#settingTablePerTenpo");
+    }
     //未選択チェック
-    var $seqList = $settingTable.find("input.seq");
+    const $seqList = $settingTable.find("input.seq");
     if ($seqList.length < 1) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "表示項目は1項目以上", 1));
         return false;
     }
 
     //項目順：必須チェック・数値チェック(4桁・0以上）
-    for (var xIdx = 0; xIdx < $seqList.length; xIdx++) {
-        var $seq = $seqList.eq(xIdx);
+    for (let xIdx = 0; xIdx < $seqList.length; xIdx++) {
+        const $seq = $seqList.eq(xIdx);
         if (!aspit.validateNotEmpty($seq, "項目順")) {
             return false;
         }

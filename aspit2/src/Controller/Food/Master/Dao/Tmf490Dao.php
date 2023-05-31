@@ -108,7 +108,7 @@ SELECT
  (SELECT * FROM [M_業者食材一覧表示項目設定] WITH(NOLOCK)
    WHERE [業者CD] = [M_仕入先].[仕入先CD]
      AND [項目ID] > 0
-     AND [表示対象区分] = 3
+     AND [表示対象区分] = '3'
  )
  THEN 1
  ELSE 0
@@ -193,7 +193,7 @@ SELECT
  (SELECT * FROM [M_業者食材一覧表示項目設定] WITH(NOLOCK)
    WHERE [業者CD] = [M_仕入先].[仕入先CD]
      AND [項目ID] > 0
-     AND [表示対象区分] = 3
+     AND [表示対象区分] = '3'
  )
  THEN 1
  ELSE 0
@@ -3068,7 +3068,7 @@ SQL;
      * 表示項目設定の一連の登録処理
      *
      * @param array  $tableData 登録用のデータリスト
-     * @param string $mode      表示項目/ download: ダウンロード出力項目
+     * @param string $mode      表示項目/ download: ダウンロード出力項目/ perTenpoDl: 店舗毎単価ダウンロード出力項目
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateTableData(array $tableData, string $mode)
@@ -3088,7 +3088,7 @@ SQL;
     /**
      * [M_業者食材一覧表示項目設定]のレコード削除処理。
      *
-     * @param string $mode 表示項目/ download: ダウンロード出力項目
+     * @param string $mode 表示項目/ download: ダウンロード出力項目/ perTenpoDl: 店舗毎単価ダウンロード出力項目
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function deleteTableData(string $mode)
@@ -3102,7 +3102,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('target', ($mode === 'download' ? 2 : 1));
+        $stmt->bindIntValue('target', ($mode === 'perTenpoDl') ? 3 : (($mode === 'download') ? 2 : 1));
         //SQL実行
         $stmt->executeSql();
     }
@@ -3111,7 +3111,7 @@ SQL;
      * [M_業者食材一覧表示項目設定]への登録処理。
      *
      * @param array  $tableData 登録用のデータリスト
-     * @param string $mode      表示項目/ download: ダウンロード出力項目
+     * @param string $mode      表示項目/ download: ダウンロード出力項目/ perTenpoDl: 店舗毎単価ダウンロード出力項目
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function insertTableData(array $tableData, string $mode)
@@ -3152,7 +3152,7 @@ SQL;
             $stmt->bindIntValue('colId_' . $suffix, $value['colId']);
             $stmt->bindIntValue('seqValue_' . $suffix, $value['seqValue']);
             $stmt->bindIntValue('fixed_' . $suffix, $value['fixed']);
-            $stmt->bindIntValue('target_' . $suffix, ($mode === 'download' ? 2 : 1));
+            $stmt->bindIntValue('target_' . $suffix, ($mode === 'perTenpoDl') ? 3 : (($mode === 'download') ? 2 : 1));
             $stmt->bindIntValue('format_' . $suffix, $value['format']);
             $stmt->bindStrValue('userId_' . $suffix, $userId);
             $stmt->bindStrValue('updateDate_' . $suffix, $updateDate);
@@ -3164,7 +3164,7 @@ SQL;
     /**
      * 行番号を最適化
      *
-     * @param string $mode 表示項目/ download: ダウンロード出力項目
+     * @param string $mode 表示項目/ download: ダウンロード出力項目/ perTenpoDl: 店舗毎単価ダウンロード出力項目
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateTableOptimizeSequence(string $mode)
@@ -3191,7 +3191,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('target', ($mode === 'download' ? 2 : 1));
+        $stmt->bindIntValue('target', ($mode === 'perTenpoDl') ? 3 : (($mode === 'download') ? 2 : 1));
         //SQL実行
         $stmt->executeSql();
     }

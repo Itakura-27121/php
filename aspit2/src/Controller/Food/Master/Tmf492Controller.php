@@ -75,6 +75,7 @@ class Tmf492Controller extends BaseAspitMasterController
 
             //店舗毎単価ダウンロードボタン表示有無の取得
             $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
+            $PerTenpoDlSetting = $settingList['店舗毎単価項目設定'] > 0;
 
             //すべての表示項目の取得
             $showTable_All = $dao->selectShowTable_All($settingList, 'download');
@@ -115,7 +116,7 @@ class Tmf492Controller extends BaseAspitMasterController
             if ($isDisplayPerTenpoDownloadButton) {
                 //店舗毎単価のすべての表示項目の取得
                 $showTable_All_PerTenpo = $dao->selectShowTable_All_PerTenpo();
-                if ($settingList['店舗毎単価DL項目設定']) {
+                if ($PerTenpoDlSetting) {
                     // 店舗毎単価の表示項目設定ありの場合
                     $showTable_Setting_PerTenpo = $dao->selectShowTable_Setting_PerTenpo();
                 } else {
@@ -167,10 +168,11 @@ class Tmf492Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $dao = new Tmf490Dao($this);
+        $requestData = $this->request->getData();
+        $mode = $requestData['mode'];
 
         if ($this->request->getData('isEdited')) {
             //編集あり
-            $requestData = $this->request->getData();
             $tableData = [];
             $maxKey = $requestData['maxKey'];
             for ($key = 0; $key <= $maxKey; $key++) {
@@ -187,8 +189,8 @@ class Tmf492Controller extends BaseAspitMasterController
 
             //・更新処理
             try {
-                $this->transaction(function () use ($dao, $tableData) {
-                    return $dao->updateTableData($tableData, 'download');
+                $this->transaction(function () use ($dao, $tableData, $mode) {
+                    return $dao->updateTableData($tableData, $mode);
                 }, $dao->getConnectionNo());
                 //更新成功
                 $resultCode = CODE_SUCCESSFUL;
@@ -207,7 +209,7 @@ class Tmf492Controller extends BaseAspitMasterController
         } else {
             //標準表示項目＝＞削除処理
             try {
-                $dao->deleteTableData('download');
+                $dao->deleteTableData($mode);
                 //更新成功
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
