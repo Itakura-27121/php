@@ -191,7 +191,6 @@ $formatStringFunc = function ($format) use ($formatList): string {
         </div>
         <div class="item-area">
             <?php /* 項目追加先の領域（右側） */ ?>
-            <?= $this->AspitFood->formCreate(NULL, ['id' => 'updateForm', 'type' => 'post']); ?>
             <div class="criteria-group-content display-none" id="settingArea">
                 <div class="criteria-table-header between show-view">
                     <div id="startSetting" class="text-button input-button base-color-button">出力項目設定を行う</div>
@@ -201,6 +200,7 @@ $formatStringFunc = function ($format) use ($formatList): string {
                     <div id="resetSetting" class="text-button input-button base-color-button">標準表示項目に戻す</div>
                     <div id="removeAll" class="text-button input-button normal-color-button">全て解除</div>
                 </div>
+                <?= $this->AspitFood->formCreate(NULL, ['id' => 'updateForm', 'type' => 'post']); ?>
                 <table id="settingTable" class="criteria-table">
                     <thead>
                     <tr>
@@ -262,7 +262,11 @@ $formatStringFunc = function ($format) use ($formatList): string {
                     <?php endforeach; ?>
                     </tbody>
                 </table>
+                <?= $this->AspitFood->hidden('maxKey', ['val' => $maxKey]); ?>
+                <?= $this->AspitFood->hidden('isEdited', ['val' => $settingList['項目設定']]); ?>
+                <?= $this->AspitFood->formEnd(); ?>
                 <?php if ($isDisplayPerTenpoDownloadButton): /* 店舗毎単価テーブル */ ?>
+                    <?= $this->AspitFood->formCreate(NULL, ['id' => 'updateFormPerTenpo', 'type' => 'post']); ?>
                     <table id="settingTablePerTenpo" class="criteria-table">
                         <thead>
                         <tr>
@@ -324,14 +328,14 @@ $formatStringFunc = function ($format) use ($formatList): string {
                         <?php endforeach; ?>
                         </tbody>
                     </table>
+                    <?= $this->AspitFood->hidden('maxKey', ['val' => $maxKey]); ?>
+                    <?= $this->AspitFood->hidden('isEdited', ['val' => $settingList['項目設定']]); ?>
+                    <?= $this->AspitFood->formEnd(); ?>
                 <?php endif; ?>
                 <div class="criteria-table-header left edit-view">
                     <div id="removeAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
                 </div>
             </div>
-            <?= $this->AspitFood->hidden('maxKey', ['val' => $maxKey]); ?>
-            <?= $this->AspitFood->hidden('isEdited', ['val' => $settingList['項目設定']]); ?>
-            <?= $this->AspitFood->formEnd(); ?>
         </div>
     </div>
 
