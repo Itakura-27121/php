@@ -113,6 +113,8 @@ class Tmf492Controller extends BaseAspitMasterController
                 }, false);
             }
 
+            $showTable_All_PerTenpo = array();
+            $showTable_Setting_PerTenpo = array();
             if ($isDisplayPerTenpoDownloadButton) {
                 //店舗毎単価のすべての表示項目の取得
                 $showTable_All_PerTenpo = $dao->selectShowTable_All_PerTenpo();
