@@ -234,7 +234,7 @@ class Tmf492Controller extends BaseAspitMasterController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
