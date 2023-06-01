@@ -1658,8 +1658,14 @@ SELECT
                    ELSE 0
               END
          ELSE CASE WHEN [M_店舗].[FC区分] = 0
-                   THEN [店舗使用食材単価一覧].[本部売価]
-                   ELSE [店舗使用食材単価一覧].[店舗売価]
+                   THEN CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_売上伝票HF].[出荷日] AND [S_売上伝票HF].[出荷日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
+                       THEN 本部売価_店舗毎_1
+                       ELSE [店舗使用食材単価一覧].[本部売価]
+                   END
+                   ELSE CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_売上伝票HF].[出荷日] AND [S_売上伝票HF].[出荷日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
+                       THEN 店舗売価_店舗毎
+                       ELSE [店舗使用食材単価一覧].[店舗売価]
+                   END
               END
     END
   , 0) AS [店舗単価]
@@ -1669,7 +1675,10 @@ SELECT
                    THEN [S_入出荷予定伝票MF].[仕入単価]
                    ELSE [S_売上伝票MF].[売上単価]
               END
-         ELSE [店舗使用食材単価一覧].[本部売価]
+         ELSE CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_売上伝票HF].[出荷日] AND [S_売上伝票HF].[出荷日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
+              THEN 本部売価_店舗毎_2
+              ELSE [店舗使用食材単価一覧].[本部売価]
+         END
     END
   , 0) AS [単価]
 , ISNULL(
@@ -1715,12 +1724,18 @@ WHERE [W_消費税計算_伝票単位HF].[作成日時] = :createDateTime
   AND [W_消費税計算_伝票単位HF].[AspitID] = :aspitId
 SQL;
         //サブクエリの生成
-        $replaceSql = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyo'], $criteria['tenpo'], [
+        $option = [
             'kigyo'      => true,
             'shiiresaki' => true,
             'baika'      => true,
-        ]);
+            'perTenpo'   => true,
+        ];
+        $replaceSql = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyo'], $criteria['tenpo'], $option);
+        $existsList = $this->getExistsList($criteria['kigyo'], $criteria['tenpo'], $option);
         $sql = str_replace('SELECT 0 AS 企業CD, 0 AS 企業食材CD, 0 AS 店舗CD, 0 AS 仕入先CD, 0 AS 業者食材CD, 0 AS 開始日, 0 AS 終了日, 0 AS 相場品区分, 0 AS 本部売価, 0 AS 店舗売価', $replaceSql, $sql);
+        $sql = str_replace('本部売価_店舗毎_1', $this->getHonbuBaikaPerTenpo($existsList, '店舗使用食材単価一覧', '[S_売上伝票HF].[出荷日]'), $sql);
+        $sql = str_replace('本部売価_店舗毎_2', $this->getHonbuBaikaPerTenpo($existsList, '店舗使用食材単価一覧', '[S_売上伝票HF].[出荷日]'), $sql);
+        $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpo($existsList, '店舗使用食材単価一覧', '[S_売上伝票HF].[出荷日]'), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
