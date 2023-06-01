@@ -1717,25 +1717,50 @@ SELECT 店舗使用食材.[業者食材CD]
       ,[M_大分類].[科目CD]
       ,店舗使用食材.[大分類CD]
       ,店舗使用食材.[中分類CD]
-      ,CASE WHEN 店舗使用食材.[新単価開始日] <= :nouhinDate_02
-            THEN 店舗使用食材.[本部新売価]
-            ELSE 店舗使用食材.[本部旧売価]
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= 基準日.[基準日] AND 基準日.[基準日] <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN CASE WHEN 店舗使用食材.[新単価開始日_店舗毎] <= 基準日.[基準日]
+                 THEN 店舗使用食材.[本部新売価_店舗毎]
+                 ELSE 店舗使用食材.[本部旧売価_店舗毎]
+            END
+            ELSE CASE WHEN 店舗使用食材.[新単価開始日] <= :nouhinDate_02
+                 THEN 店舗使用食材.[本部新売価]
+                 ELSE 店舗使用食材.[本部旧売価]
+            END
        END AS 本部売価
-      ,店舗使用食材.[店舗売価]
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= 基準日.[基準日] AND 基準日.[基準日] <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗売価_店舗毎_1
+            ELSE 店舗使用食材.[店舗売価]
+       END AS [店舗売価]
 PARTS;
+        $sql = str_replace('店舗売価_店舗毎_1', $this->getTenpoBaikaPerTenpoByCode($requestData->kigyoCode(), $requestData->tenpoCode()), $sql);
+
         $parameterInfoList->addStrValue('nouhinDate_01', $requestData->nouhinDate());
         $parameterInfoList->addStrValue('nouhinDate_02', $requestData->nouhinDate());
+        $parameterInfoList->addStrValue('nouhinDate_06', $requestData->nouhinDate());
 
         if ($requestData->isIsanClearing()) {
             $sql .= <<<PARTS
       ,ISNULL([WJ_売上伝票_明細単価情報].[仕入伝票_仕入単価],
-              CASE WHEN 店舗使用食材.[新単価開始日] <= :nouhinDate_03
-                   THEN 店舗使用食材.[本部新売価]
-                   ELSE 店舗使用食材.[本部旧売価]
+              CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= 基準日.[基準日] AND 基準日.[基準日] <= 店舗使用食材.[適用終了日_店舗毎]
+                   THEN CASE WHEN 店舗使用食材.[新単価開始日_店舗毎] <= 基準日.[基準日]
+                        THEN 店舗使用食材.[本部新売価_店舗毎]
+                        ELSE 店舗使用食材.[本部旧売価_店舗毎]
+                   END
+                   ELSE CASE WHEN 店舗使用食材.[新単価開始日] <= :nouhinDate_03
+                        THEN 店舗使用食材.[本部新売価]
+                        ELSE 店舗使用食材.[本部旧売価]
+                   END
               END
        ) AS 仕入_本部単価
-      ,ISNULL([WJ_売上伝票_明細単価情報].[仕入伝票_店舗仕入単価], 店舗使用食材.[店舗売価]) AS 仕入_店舗単価
+      ,ISNULL([WJ_売上伝票_明細単価情報].[仕入伝票_店舗仕入単価],
+            CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= 基準日.[基準日] AND 基準日.[基準日] <= 店舗使用食材.[適用終了日_店舗毎]
+                 THEN 店舗売価_店舗毎_2
+                 ELSE 店舗使用食材.[店舗売価]
+            END
+      ) AS 仕入_店舗単価
 PARTS;
+            $sql = str_replace('店舗売価_店舗毎_2', $this->getTenpoBaikaPerTenpoByCode($requestData->kigyoCode(), $requestData->tenpoCode()), $sql);
+
             $parameterInfoList->addStrValue('nouhinDate_03', $requestData->nouhinDate());
         }
 
@@ -1760,6 +1785,7 @@ PARTS;
             'kigyo'      => true,
             'shiiresaki' => true,
             'baika'      => true,
+            'perTenpo'   => true,
         ]);
         $sql .= <<<PARTS
   FROM ({$tenpoShokuzaiUsableSubQuery}) AS 店舗使用食材
@@ -1772,6 +1798,7 @@ PARTS;
    AND [WJ_売上伝票_明細単価情報].[企業CD] = 店舗使用食材.[企業CD]
    AND [WJ_売上伝票_明細単価情報].[企業伝票番号] = :denpyoNumber
    AND [WJ_売上伝票_明細単価情報].[業者食材CD] = 店舗使用食材.[業者食材CD]
+ CROSS JOIN (SELECT :nouhinDate_06 AS 基準日) AS 基準日
  WHERE 店舗使用食材.[企業CD]   = :kigyoCode
    AND 店舗使用食材.[店舗CD]   = :tenpoCode
    AND 店舗使用食材.[仕入先CD] = :shiiresakiCode
@@ -1792,6 +1819,7 @@ PARTS;
         $parameterInfoList->addIntValue('shiiresakiCode', $requestData->shiiresakiCode());
         $parameterInfoList->addStrValue('nouhinDate_04', $requestData->nouhinDate());
         $parameterInfoList->addStrValue('nouhinDate_05', $requestData->nouhinDate());
+        $parameterInfoList->addStrValue('nouhinDate_06', $requestData->nouhinDate());
 
         $temp = [];
         foreach ($requestData->meisaiDataList() as $rowNumber => $meisaiData) {
