@@ -7,8 +7,6 @@
 /*global MAX_YEAR: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「FC入金入力」画面用JavaScriptファイル
  *
@@ -40,7 +38,6 @@ let isModified_meisaiForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -53,15 +50,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandUpdateNyukin":
                 //更新（コマンドリスト）
                 asOnClick_updateNyukin();
-                break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -240,15 +228,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
         aspit.toggleSearchBlock(vFlg);
-//    }
 }
 
 /**
@@ -278,7 +258,6 @@ function asHideMainMessage() {
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -332,6 +311,8 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     const xPrevValue = vObj.prevValue;
     //入力明細データを検証する
     if (!afValidateMeisai_loadMeisai()) {
+        // 失敗処理：カンマ再編集
+        asReEditComma();
         if (vObj.tagName.toLowerCase() === "select") {
             vObj.value = xPrevValue;
             vObj.prevValue = xPrevValue;
@@ -354,33 +335,33 @@ function afValidateMeisai_loadMeisai() {
     let name;
     for (xIdx = 0; xIdx < detailCount; xIdx++) {
 
-        //入金金額・数値チェック(整数9桁)
+        //入金金額・数値検証(整数9桁)
         $obj = $("#nyukinKingaku_" + xIdx);
         if (aspit.notEmpty($obj)) {
             name = "入金金額";
-            if(!asChkInput($obj, name)){
+            if(!afValidInput($obj, name)){
                 return false;
             }
         } else {
             $obj.val("0");
         }
 
-        //振込手数料・数値チェック(整数9桁)
+        //振込手数料・数値検証(整数9桁)
         $obj = $("#furikomiTesuryo_" + xIdx);
         if (aspit.notEmpty($obj)) {
             name = "振込手数料";
-            if(!asChkInput($obj, name)){
+            if(!afValidInput($obj, name)){
                 return false;
             }
         } else {
             $obj.val("0");
         }
 
-        //調整金額・数値チェック(整数9桁)
+        //調整金額・数値検証(整数9桁)
         $obj = $("#choseiKingaku_" + xIdx);
         if (aspit.notEmpty($obj)) {
             name = "調整金額";
-            if(!asChkInput($obj, name)){
+            if(!afValidInput($obj, name)){
                 return false;
             }
         } else {
@@ -391,29 +372,27 @@ function afValidateMeisai_loadMeisai() {
     //チェックOK
     return true;
 }
+
 /**
  * カンマ除去した数値を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function asChkInput(vObj, vName) {
+function afValidInput(vObj, vName) {
 
     let value;
-    let value2;
     value = vObj.val();
-    value2 = aspit.trim(value);
-    value2 = aspit.removeComma(value);
-    vObj.val(value2);
+    value = aspit.trim(value);
+    value = aspit.removeComma(value);
+    vObj.val(value);
     if (!aspit.validateNumeric(vObj, vName, 9, 0, 0)) {
-        vObj.val(value);
         return false;
-    } else {
-        vObj.val(value);
     }
 
     //チェックOK
     return true;
 }
+
 /**
  * 検索実行処理。
  *
@@ -507,10 +486,12 @@ function asEditComma(vObj){
     value = vObj.val();
     value = aspit.trim(value);
     value = aspit.removeComma(value);
-    if (aspit.validateNumeric(vObj, "", 9, 0, 0)) {
+    if (aspit.isValidNumeric(value)) {
         value2 = Number(value).toLocaleString();
         vObj.val(value2);
         asCalcZandaka(vObj);
+    } else {
+        vObj.val(value);
     }
 }
 
@@ -537,6 +518,56 @@ function asCalcZandaka(vObj){
     }
 }
 
+
+/**
+ * 明細フォーム入力データをカンマ区切りに編集。
+ *
+ */
+function asReEditComma() {
+    let $obj;
+    const detailCount = $("#detailCount").val() - 0;
+    let xIdx;
+    for (xIdx = 0; xIdx < detailCount; xIdx++) {
+
+        //入金金額
+        $obj = $("#nyukinKingaku_" + xIdx);
+        if (aspit.notEmpty($obj)) {
+            asReEditComma2($obj);
+        } else {
+            $obj.val("0");
+        }
+
+        //振込手数料
+        $obj = $("#furikomiTesuryo_" + xIdx);
+        if (aspit.notEmpty($obj)) {
+            asReEditComma2($obj);
+        } else {
+            $obj.val("0");
+        }
+
+        //調整金額
+        $obj = $("#choseiKingaku_" + xIdx);
+        if (aspit.notEmpty($obj)) {
+            asReEditComma2($obj);
+        } else {
+            $obj.val("0");
+        }
+    }
+}
+
+/**
+ * カンマ除去した数値を検証する。
+ *
+ */
+function asReEditComma2(vObj) { //TODO：関数名暫定
+    let value;
+    value = vObj.val();
+    if (aspit.isValidNumeric(value)){
+        value = Number(value).toLocaleString();
+        vObj.val(value);
+    }
+}
+
 /**
  * 入金予定残高反映ボタン押下時処理。
  */
@@ -558,7 +589,6 @@ function asOnClick_reflectNyukin() {
  */
 function asOnClick_updateNyukin() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateNyukin() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -582,6 +612,8 @@ function asOnClick_updateNyukin() {
  */
 function afValidate_updateNyukin() {
     if (!afValidateMeisai_loadMeisai()) {
+        // 失敗処理：カンマ再編集
+        asReEditComma();
         return false;
     }
     //チェックOK

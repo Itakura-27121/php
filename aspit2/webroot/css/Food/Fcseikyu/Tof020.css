@@ -22,23 +22,6 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
-}
-
 #requestAdditionFlexContainer {
     margin-top: 20px;
     /* .flexbox-space-between も指定*/
@@ -73,7 +56,7 @@
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.nyukin-yoteigaku{
+#detailTable_loadMeisai tbody tr td.nyukin-yotei-gaku{
     text-align: right;
 }
 
