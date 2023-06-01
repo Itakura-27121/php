@@ -4,8 +4,10 @@
 /*global toTmf492Form: false */
 /*global openTmf210Form: false */
 /*global updateForm: false */
+/*global updateFormPerTenpo: false */
 /*global URL_UPDATE: false */
 /*global VIEW_MODE: false */
+/*global VIEW_MODE_PER_TENPO: false */
 
 
 /**
@@ -17,9 +19,9 @@
  */
 
 //編集フラグ
-var isModified_updateForm;
+let isModified_updateForm;
 // ポップアップウィンドウ
-var windowTmf210;
+let windowTmf210;
 
 //region 共通定義の上書き関数
 
@@ -136,7 +138,7 @@ function afOnloadOnce() { // jshint ignore:line
         //全て解除ボタン表示
         asChangeRemoveAllButton("show");
         //表示項目設定開始
-        asStartSetting();
+        asInitialize();
     });
 
     return true;
@@ -151,12 +153,19 @@ function afOnloadOnce() { // jshint ignore:line
  */
 function asInitialize() { // jshint ignore:line
     //設定画面の表示可否変更
-    asInitializeSetting(VIEW_MODE);
+    const fileKbn = $("input[name='fileKbn']:checked").val();
+    if (fileKbn !== "2") {
+        asInitializeSetting(VIEW_MODE);
+    } else {
+        asInitializeSetting(VIEW_MODE_PER_TENPO);
+    }
     $("#settingArea").removeClass("display-none");
+
     //コマンドボタンの表示制御
     $("#commandInsertNewData, #commandConfigureDisplayItem, #commandConfigureDownloadOutputItem, #commandUpdate").removeClass("display-none");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+
 }
 
 /**
@@ -205,6 +214,7 @@ function asInitializeSetting(mode) {
         $(".edit-view").show();
         $(".show-view").hide();
         $("#isEdited").val(1);
+        $("#isEditedPerTenpo").val(1);
     } else {
         $(".edit-view").hide();
         $(".show-view").show();
@@ -258,7 +268,7 @@ function asResetSetting() {
 
 
         //編集ありフラグを解除
-        $("#isEdited").val(0);
+        $("#isEditedPerTenpo").val(0);
 
         //「全て解除」ボタンが隠されていれば表示されるようにしておく
         asChangeRemoveAllButton("show");
@@ -284,7 +294,7 @@ function asStartSetting() {
     } else {
         const $settingTablePerTenpo = $("#settingTablePerTenpo");
         const newKeyPerTenpo = $settingTablePerTenpo.find("tr.edit-view:last input.rowNum").val();
-        $("#maxKey").val(newKeyPerTenpo);
+        $("#maxKeyPerTenpo").val(newKeyPerTenpo);
     }
     isModified_updateForm = true;
 }
@@ -367,7 +377,7 @@ function asCheckAddMode($Obj, mode) {
         asAddAll();
         return;
     }
-    var num = pickupNumber($Obj.parents("tr"));
+    const num = pickupNumber($Obj.parents("tr"));
     if (mode === "add") {
         asAddItem(num);
     } else {
@@ -478,7 +488,7 @@ function asAddItem(num) {
         //右表：項目を追加
         $settingTablePerTenpo.append($trEditPerTenpo);
 
-        $("#maxKey").val(newKeyPerTenpo);
+        $("#maxKeyPerTenpo").val(newKeyPerTenpo);
 
     }
 
@@ -572,7 +582,7 @@ function asRemoveAll() {
     if (fileKbn !== "2") {
         //左表：「済」→「追加」に戻す
         $("#defaultSetTable").find("tr").each(function () {
-            var $row = $(this);
+            const $row = $(this);
             if (!$row.prop("className").match(/default-row-/)) {
                 // 項目行でない行は飛ばす
                 return true;
@@ -594,7 +604,7 @@ function asRemoveAll() {
     } else {
         //左表：「済」→「追加」に戻す
         $("#defaultSetTablePerTenpo").find("tr").each(function () {
-            var $row = $(this);
+            const $row = $(this);
             if (!$row.prop("className").match(/default-row-/)) {
                 // 項目行でない行は飛ばす
                 return true;
@@ -651,7 +661,12 @@ function asOnClick_update() {
     isModified_updateForm = false;
 
     //更新実行
-    as_update(aspit.getFormData(updateForm, null, null));
+    const fileKbn = $("input[name='fileKbn']:checked").val();
+    if (fileKbn !== "2") {
+        as_update(aspit.getFormData(updateForm, null, null));
+    } else {
+        as_update(aspit.getFormData(updateFormPerTenpo, null, null));
+    }
 }
 
 /**
@@ -660,18 +675,23 @@ function asOnClick_update() {
  * @return boolean
  */
 function afValidate_update() {
-    var $settingTable = $("#settingTable");
-
+    let $settingTable;
+    const fileKbn = $("input[name='fileKbn']:checked").val();
+    if (fileKbn !== "2") {
+        $settingTable = $("#settingTable");
+    } else {
+        $settingTable = $("#settingTablePerTenpo");
+    }
     //未選択チェック
-    var $seqList = $settingTable.find("input.seq");
+    const $seqList = $settingTable.find("input.seq");
     if ($seqList.length < 1) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "表示項目は1項目以上", 1));
         return false;
     }
 
     //項目順：必須チェック・数値チェック(4桁・0以上）
-    for (var xIdx = 0; xIdx < $seqList.length; xIdx++) {
-        var $seq = $seqList.eq(xIdx);
+    for (let xIdx = 0; xIdx < $seqList.length; xIdx++) {
+        const $seq = $seqList.eq(xIdx);
         if (!aspit.validateNotEmpty($seq, "項目順")) {
             return false;
         }
