@@ -23,7 +23,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $searchFormData
+ * @var array         $searchFormData
  * @var string        $minYear
  * @var string        $maxYear
  * @var bool          $isDisplayKigyoInfoUpdateButton

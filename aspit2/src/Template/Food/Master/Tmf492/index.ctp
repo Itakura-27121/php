@@ -37,7 +37,7 @@ $formatList = [0 => '', 1 => '""で括る', 2 => '"[]"で括る'];
  * @param string $format 出力フォーマット
  * @return string 出力フォーマット（画面表示）
  */
-$formatStringFunc = function ($format) use ($formatList): string {
+$formatStringFunc = function (string $format) use ($formatList): string {
     if (array_key_exists($format, $formatList)) {
         return $formatList[$format];
     } else {

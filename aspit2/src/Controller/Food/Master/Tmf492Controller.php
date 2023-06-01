@@ -113,8 +113,8 @@ class Tmf492Controller extends BaseAspitMasterController
                 }, false);
             }
 
-            $showTable_All_PerTenpo = array();
-            $showTable_Setting_PerTenpo = array();
+            $showTable_All_PerTenpo = [];
+            $showTable_Setting_PerTenpo = [];
             if ($isDisplayPerTenpoDownloadButton) {
                 //店舗毎単価のすべての表示項目の取得
                 $showTable_All_PerTenpo = $dao->selectShowTable_All_PerTenpo();
@@ -198,7 +198,7 @@ class Tmf492Controller extends BaseAspitMasterController
             //・更新処理
             try {
                 $this->transaction(function () use ($dao, $tableData, $mode) {
-                    return $dao->updateTableData($tableData, $mode);
+                    $dao->updateTableData($tableData, $mode);
                 }, $dao->getConnectionNo());
                 //更新成功
                 $resultCode = CODE_SUCCESSFUL;

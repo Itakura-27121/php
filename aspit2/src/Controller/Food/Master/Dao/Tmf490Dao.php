@@ -62,7 +62,7 @@ class Tmf490Dao extends BaseAspitFoodDao
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistKigyoList(array $criteria)
+    public function selectExistKigyoList(array $criteria): bool
     {
         $dao = new SelectboxKigyoDao($this->info);
         return $dao->selectExistList($criteria);
@@ -1338,8 +1338,8 @@ SQLPARTS;
             $queryList = [];
             for ($idx = 0; $idx < count($shokuzaiNameList); $idx++) {
                 $suffix = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                $queryList[] = " ([M_業者企業食材].[業者食材名称] LIKE :shokuzaiName_{$suffix}
-                              OR  [M_業者企業食材].[業者食材ｶﾅ名称] LIKE :shokuzaiKana_{$suffix}) ";
+                $queryList[] = " ([M_業者企業食材].[業者食材名称] LIKE :shokuzaiName_$suffix
+                              OR  [M_業者企業食材].[業者食材ｶﾅ名称] LIKE :shokuzaiKana_$suffix) ";
             }
             if ($queryList) {
                 if ($criteria['shokuzaiNameCondition'] === '2') {
@@ -1647,10 +1647,10 @@ SQLPARTS;
      * @param string $createDateTime 作成日時
      * @param string $sortKey        並び替えの第一項目（初回ワーク作成時は省略）
      * @param string $sortSequence   $sortKeyの並び替え方向（初回ワーク作成時は省略）
-     * @return int
+     * @return void
      * @throws AspitDatabaseException
      */
-    private function updateWorkRowNumber(string $createDateTime, string $sortKey = '', string $sortSequence = ''): int
+    private function updateWorkRowNumber(string $createDateTime, string $sortKey = '', string $sortSequence = ''): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -1672,7 +1672,7 @@ UPDATE [WM_業者食材一覧] SET
 SQL;
         if ($sortKey && $sortSequence) {
             $search = 'ORDER BY [企業CD],[仕入先食材CD],[仕入先食材名称]';
-            $replace = "ORDER BY {$sortKey} {$sortSequence},[企業CD],[仕入先食材CD],[仕入先食材名称]";
+            $replace = "ORDER BY $sortKey $sortSequence,[企業CD],[仕入先食材CD],[仕入先食材名称]";
             $sql = str_replace($search, $replace, $sql);
         }
 
@@ -1681,7 +1681,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitID', $this->getAspitID());
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -1709,7 +1709,6 @@ SQL;
             $this->updateWorkRowNumber($formData['createDateTime'], $sortKey, $formData['sortSequence']);
         }
 
-        return;
     }
 
     /**
@@ -1816,7 +1815,7 @@ SQL;
      * @return bool 削除予定食材の有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistWorkDeleteExpected(string $createDateTime)
+    public function selectExistWorkDeleteExpected(string $createDateTime): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1841,7 +1840,7 @@ SQL;
      * @return bool 企業更新食材の有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistWorkKigyoUpdate(string $createDateTime)
+    public function selectExistWorkKigyoUpdate(string $createDateTime): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -2463,7 +2462,7 @@ SQL;
         $stmt->executeSql();
         //結果コード判定
         if ($intError != 0) {
-            throw new AspitDatabaseException("PM_業者企業食材_承認履歴_登録更新:プロシージャ内部エラー：[{$intError}]");
+            throw new AspitDatabaseException("PM_業者企業食材_承認履歴_登録更新:プロシージャ内部エラー：[$intError]");
         }
     }
 
@@ -2703,7 +2702,7 @@ SQL;
      * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertUploadLog($targetFilePath, $targetFileName, $fileKbn): string
+    public function insertUploadLog(string $targetFilePath, string $targetFileName, int $fileKbn): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -2730,7 +2729,7 @@ VALUES (
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('dateTime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('dateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('targetFileName', $targetFileName);
@@ -2773,7 +2772,7 @@ SQL;
      * @return string [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_業者食材].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUploadLogStatus(string $shoriId)
+    public function selectUploadLogStatus(string $shoriId): string
     {
         //SQL構築
         $sql = 'SELECT [処理ｽﾃｰﾀｽ] FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_業者食材] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
@@ -2942,7 +2941,7 @@ SELECT TOP 100
  AND ログ.[ファイル区分] = 1
  ORDER BY ログ.[実行日時] DESC
 SQL;
-        $sql = str_replace('100', strval(intval(Tmf490Controller::UPLOAD_HISTORY_LIMIT)), $sql);
+        $sql = str_replace('100', strval(Tmf490Controller::UPLOAD_HISTORY_LIMIT), $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
             $sql = str_replace('AND (ログ.[ComType] = :logonUserType OR ログ.[ComType] IS NULL)', '', $sql);
@@ -3118,7 +3117,7 @@ SQL;
     {
         $shiiresakiCode = $this->getAspitSession()->workComCode();
         $userId = $this->getAspitSession()->logonUserId();
-        $updateDate = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDate = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         //SQL構築
         $sql = <<<SQL
 INSERT INTO M_業者食材一覧表示項目設定 (
@@ -3139,7 +3138,7 @@ SQL;
         foreach ($tableData as $key => $value) {
             $suffix = str_pad((string)$key, 2, '0', STR_PAD_LEFT);
             $suffixList[$key] = $suffix;
-            $sqlValueList[] = "(:shiiresakiCode_{$suffix}, :colId_{$suffix}, :seqValue_{$suffix}, :fixed_{$suffix}, :target_{$suffix}, :format_{$suffix}, :userId_{$suffix}, :updateDate_{$suffix})";
+            $sqlValueList[] = "(:shiiresakiCode_$suffix, :colId_$suffix, :seqValue_$suffix, :fixed_$suffix, :target_$suffix, :format_$suffix, :userId_$suffix, :updateDate_$suffix)";
         }
         $sql = str_replace('(:shiiresakiCode, :colId, :seqValue, :fixed, :target, :format, :userId, :updateDate)', implode(',', $sqlValueList), $sql);
 
