@@ -46,3 +46,36 @@
 
 
 /*endregion*/
+
+/*region loadLayerDeleteSetting用 */
+
+#layerContainer_loadLayerDeleteSettingControl {
+    width: 700px;
+}
+
+#header_loadLayerDeleteSetting {
+    margin-bottom: 35px;
+}
+
+#header_loadLayerDeleteSetting td {
+    width: 100px;
+}
+
+.select_loadLayerDeleteSetting {
+    width: 100px;
+}
+
+#detail_table_loadLayerDeleteSetting {
+    margin-bottom: 35px;
+
+}
+
+#detail_table_loadLayerDeleteSetting td {
+    width: 200px;
+}
+
+#loadLayer_delete {
+    margin-left: 30px;
+}
+
+/*endregion*/

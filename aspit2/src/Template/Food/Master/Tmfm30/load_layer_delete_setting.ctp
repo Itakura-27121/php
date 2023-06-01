@@ -43,12 +43,9 @@ use App\View\AspitFoodView;
 
     <div id="detailArea_loadLayerDeleteSettingControl">
 
-        <br/>
-        <br/>
-
         <table id="header_loadLayerDeleteSetting" class="criteria-table">
             <tr>
-                <td class="criteria-cell-label" colspan="2">
+                <td class="criteria-cell-label table-cell-center" colspan="2">
                     企業仕入先設定
                 </td>
 
@@ -88,7 +85,6 @@ use App\View\AspitFoodView;
                 </tr>
             <?php endif; ?>
         </table>
-        <br/>
         <table id="detail_table_loadLayerDeleteSetting" class="criteria-table">
 
             <tr>
@@ -97,7 +93,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <?= $this->AspitFood->select('deletePlanMonthCountUsableDateTo', $deletePlanMonthCountList,
-                        ['id' => 'deletePlanMonthCountUsableDateTo', 'class' => 'width-full', 'value' => h($requestData['deletePlanMonthCountUsableDateTo']) == '' ? 60 : h($requestData['deletePlanMonthCountUsableDateTo'])]) ?>
+                        ['id' => 'deletePlanMonthCountUsableDateTo', 'class' => 'select_loadLayerDeleteSetting', 'value' => h($requestData['deletePlanMonthCountUsableDateTo']) == '' ? 60 : h($requestData['deletePlanMonthCountUsableDateTo'])]) ?>
 
                 </td>
             </tr>
@@ -107,7 +103,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <?= $this->AspitFood->select('deletePlanMonthCountLastUpdateDate', $deletePlanMonthCountList,
-                        ['id' => 'deletePlanMonthCountLastUpdateDate', 'class' => 'width-full', 'value' => h($requestData['deletePlanMonthCountLastUpdateDate']) == '' ? 60 : h($requestData['deletePlanMonthCountLastUpdateDate'])]) ?>
+                        ['id' => 'deletePlanMonthCountLastUpdateDate', 'class' => 'select_loadLayerDeleteSetting', 'value' => h($requestData['deletePlanMonthCountLastUpdateDate']) == '' ? 60 : h($requestData['deletePlanMonthCountLastUpdateDate'])]) ?>
                 </td>
             </tr>
             <tr>
@@ -116,7 +112,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <?= $this->AspitFood->select('deleteReprieveMonthCount', $deleteReprieveMonthCountList,
-                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['deleteReprieveMonthCount']) == '' ? 1 : h($requestData['deleteReprieveMonthCount'])]) ?>
+                        ['id' => '', 'class' => 'select_loadLayerDeleteSetting', 'value' => h($requestData['deleteReprieveMonthCount']) == '' ? 1 : h($requestData['deleteReprieveMonthCount'])]) ?>
 
                 </td>
             </tr>
