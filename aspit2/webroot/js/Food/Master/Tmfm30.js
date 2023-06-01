@@ -265,9 +265,6 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     $("#setting-" + aspit.loadCookie("setting", 2)).prop("checked", true);
 
-    var xMergeData = [{"name": "shiiresakiFlg", "value": 1}];
-    asChangeShiiresaki(aspit.getFormData(searchForm, xMergeData, null));
-
     $("#shiiresakiSelectBox").val(0).trigger("change");
 
     //表示制御
@@ -278,8 +275,8 @@ function asInitialize(vResetFlg) {
         $("#commandOpenWindowTmfm21,#commandDummy").removeClass("display-none");
     }
 
-    //セレクトボックス初期化処理
-    aspit.closeLoadingWait();
+    asChangeShiiresaki(aspit.getFormData(searchForm, [{"name": "shiiresakiFlg", "value": 1}], null));
+
 }
 
 /**
