@@ -37,6 +37,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.8.9   No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
  * @version  Rev 19.9.18  No.18_015 軽減税率対応(s-57) 「disableAddedDelivery」を追加 by 吉村
  * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 削除予定食材を非表示とする by 吉村
+ * @version  Rev 23.5.30  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 仕入先食材取得SQLの店舗毎単価対応 by 廣瀬
  */
 class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
 {
@@ -363,40 +364,112 @@ SELECT 店舗使用食材.[企業食材CD]
       ,店舗使用食材.[諸口区分]
       ,店舗使用食材.[相場品区分]
       ,店舗使用食材.[伝票明細入力対象区分]
-      ,店舗使用食材.[本部旧売価]
-      ,店舗使用食材.[本部新売価]
-      ,店舗使用食材.[業者本部旧売価]
-      ,店舗使用食材.[業者本部新売価]
-      ,店舗使用食材.[前回本部旧売価]
-      ,店舗使用食材.[前回本部新売価]
-      ,店舗使用食材.[業者前回本部旧売価]
-      ,店舗使用食材.[業者前回本部新売価]
-      ,店舗使用食材.[店舗旧単価適用区分]
-      ,店舗使用食材.[店舗新単価適用区分]
-      ,店舗使用食材.[業者店舗旧単価適用区分]
-      ,店舗使用食材.[業者店舗新単価適用区分]
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_011 AND :nouhinDate_perTenpo_012 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[本部旧売価_店舗毎]
+            ELSE 店舗使用食材.[本部旧売価]
+       END AS 本部旧売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_021 AND :nouhinDate_perTenpo_022 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[本部新売価_店舗毎]
+            ELSE 店舗使用食材.[本部新売価]
+       END AS 本部新売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_031 AND :nouhinDate_perTenpo_032 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[業者本部旧売価_店舗毎]
+            ELSE 店舗使用食材.[業者本部旧売価]
+       END AS 業者本部旧売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_041 AND :nouhinDate_perTenpo_042 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[業者本部新売価_店舗毎]
+            ELSE 店舗使用食材.[業者本部新売価]
+       END AS 業者本部新売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_051 AND :nouhinDate_perTenpo_052 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[前回本部旧売価_店舗毎]
+            ELSE 店舗使用食材.[前回本部旧売価]
+       END AS 前回本部旧売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_061 AND :nouhinDate_perTenpo_062 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[前回本部新売価_店舗毎]
+            ELSE 店舗使用食材.[前回本部新売価]
+       END AS 前回本部新売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_071 AND :nouhinDate_perTenpo_072 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[業者前回本部旧売価_店舗毎]
+            ELSE 店舗使用食材.[業者前回本部旧売価]
+       END AS 業者前回本部旧売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_081 AND :nouhinDate_perTenpo_082 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[業者前回本部新売価_店舗毎]
+            ELSE 店舗使用食材.[業者前回本部新売価]
+       END AS 業者前回本部新売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_091 AND :nouhinDate_perTenpo_092 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[店舗旧単価適用区分_店舗毎]
+            ELSE 店舗使用食材.[店舗旧単価適用区分]
+       END AS 店舗旧単価適用区分
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_101 AND :nouhinDate_perTenpo_102 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[店舗新単価適用区分_店舗毎]
+            ELSE 店舗使用食材.[店舗新単価適用区分]
+       END AS 店舗新単価適用区分
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_111 AND :nouhinDate_perTenpo_112 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[業者店舗旧単価適用区分_店舗毎]
+            ELSE 店舗使用食材.[業者店舗旧単価適用区分]
+       END AS 業者店舗旧単価適用区分
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_121 AND :nouhinDate_perTenpo_122 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[業者店舗新単価適用区分_店舗毎]
+            ELSE 店舗使用食材.[業者店舗新単価適用区分]
+       END AS 業者店舗新単価適用区分
       ,店舗使用食材.[元店舗旧売価]
       ,店舗使用食材.[元店舗新売価]
-      ,店舗使用食材.[業者店舗旧売価]
-      ,店舗使用食材.[業者店舗新売価]
-      ,店舗使用食材.[前回店舗旧売価]
-      ,店舗使用食材.[前回店舗新売価]
-      ,店舗使用食材.[業者前回店舗旧売価]
-      ,店舗使用食材.[業者前回店舗新売価]
-      ,店舗使用食材.[本部売価]
-      ,店舗使用食材.[店舗売価]
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_131 AND :nouhinDate_perTenpo_132 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[業者店舗旧売価_店舗毎]
+            ELSE 店舗使用食材.[業者店舗旧売価]
+       END AS 業者店舗旧売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_141 AND :nouhinDate_perTenpo_142 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[業者店舗新売価_店舗毎]
+            ELSE 店舗使用食材.[業者店舗新売価]
+       END AS 業者店舗新売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_151 AND :nouhinDate_perTenpo_152 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[前回店舗旧売価_店舗毎]
+            ELSE 店舗使用食材.[前回店舗旧売価]
+       END AS 前回店舗旧売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_161 AND :nouhinDate_perTenpo_162 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[前回店舗新売価_店舗毎]
+            ELSE 店舗使用食材.[前回店舗新売価]
+       END AS 前回店舗新売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_171 AND :nouhinDate_perTenpo_172 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[業者前回店舗旧売価_店舗毎]
+            ELSE 店舗使用食材.[業者前回店舗旧売価]
+       END AS 業者前回店舗旧売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_181 AND :nouhinDate_perTenpo_182 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗使用食材.[業者前回店舗新売価_店舗毎]
+            ELSE 店舗使用食材.[業者前回店舗新売価]
+       END AS 業者前回店舗新売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_191 AND :nouhinDate_perTenpo_192 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 本部売価_店舗毎
+            ELSE 店舗使用食材.[本部売価]
+       END AS 本部売価
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_201 AND :nouhinDate_perTenpo_202 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN 店舗売価_店舗毎
+            ELSE 店舗使用食材.[店舗売価]
+       END AS 店舗売価
       ,ISNULL(店舗使用食材.[UP率], 0) AS UP率
       ,ISNULL(店舗使用食材.[UP額], 0) AS UP額
       ,ISNULL(店舗使用食材.[端数処理区分], 2) AS 端数処理区分
       ,ISNULL(店舗使用食材.[端数桁数], 3) AS 端数桁数
       ,店舗使用食材.[VM単価の使用判断]
-      ,CASE WHEN ISNULL(店舗使用食材.[新単価開始日], '9999/99/99') > :nouhinDate_2
-            THEN 店舗使用食材.[元店舗旧売価]
-            ELSE 店舗使用食材.[元店舗新売価]
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_211 AND :nouhinDate_perTenpo_212 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN CASE WHEN ISNULL(店舗使用食材.[新単価開始日_店舗毎], '9999/99/99') > :nouhinDate_8
+                      THEN 店舗使用食材.[店舗旧売価_店舗毎]
+                      ELSE 店舗使用食材.[店舗新売価_店舗毎]
+                 END
+            ELSE CASE WHEN ISNULL(店舗使用食材.[新単価開始日], '9999/99/99') > :nouhinDate_2
+                      THEN 店舗使用食材.[元店舗旧売価]
+                      ELSE 店舗使用食材.[元店舗新売価]
+                 END
        END AS 店舗売価_本部単価連動用
-      ,CASE WHEN ISNULL(店舗使用食材.[新単価開始日], '9999/99/99') > :nouhinDate_3
-            THEN 店舗使用食材.[店舗旧単価適用区分]
-            ELSE 店舗使用食材.[店舗新単価適用区分]
+      ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :nouhinDate_perTenpo_221 AND :nouhinDate_perTenpo_222 <= 店舗使用食材.[適用終了日_店舗毎]
+            THEN CASE WHEN ISNULL(店舗使用食材.[新単価開始日_店舗毎], '9999/99/99') > :nouhinDate_9
+                      THEN 店舗使用食材.[店舗旧単価適用区分_店舗毎]
+                      ELSE 店舗使用食材.[店舗新単価適用区分_店舗毎]
+                 END
+            ELSE CASE WHEN ISNULL(店舗使用食材.[新単価開始日], '9999/99/99') > :nouhinDate_3
+                      THEN 店舗使用食材.[店舗旧単価適用区分]
+                      ELSE 店舗使用食材.[店舗新単価適用区分]
+                 END
        END AS 店舗単価適用区分_本部単価連動用
       ,CASE WHEN [M_企業仕入先].[店舗仕入単価設定区分] = 1
        THEN 0
@@ -418,6 +491,7 @@ SELECT 店舗使用食材.[企業食材CD]
   LEFT JOIN [M_科目] WITH(NOLOCK)
     ON [M_科目].[企業CD] = 店舗使用食材.[企業CD]
    AND [M_科目].[科目CD] = [M_大分類].[科目CD]
+  CROSS JOIN (SELECT :nouhinDate_10 AS 基準日) AS 基準日
  WHERE 店舗使用食材.[企業CD]     = :kigyoCode
    AND 店舗使用食材.[店舗CD]     = :tenpoCode
    AND 店舗使用食材.[仕入先CD]   = :shiiresakiCode
@@ -440,17 +514,32 @@ SQL;
         $parameterInfoList->addStrValue('nouhinDate_3', $criteria['nouhinDate']);
         $parameterInfoList->addStrValue('nouhinDate_4', $criteria['nouhinDate']);
         $parameterInfoList->addStrValue('nouhinDate_5', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_8', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_9', $criteria['nouhinDate']);
+        $parameterInfoList->addStrValue('nouhinDate_10', $criteria['nouhinDate']);
+
+        // 店舗毎単価適用期間の判定用パラメータのバインド（FromTo2件 * 22項目）
+        for ($i = 1; $i <= 22; $i++) {
+            $header = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
+            $parameterInfoList->addStrValue('nouhinDate_perTenpo_' . $header . '1', $criteria['nouhinDate']);
+            $parameterInfoList->addStrValue('nouhinDate_perTenpo_' . $header . '2', $criteria['nouhinDate']);
+        }
 
         $search = "SELECT 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 開始日, '' AS 終了日, 0 AS FC区分, '' AS 企業食材名称, 0 AS 大分類CD, 0 AS 食材ID, 0 AS 仕入先CD, 0 AS 配送部門CD, '' AS 業者食材CD, '' AS 業者食材名称, '' AS 規格, '' AS 取扱終了日, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗旧売価, 0 AS 店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 発注入数, 0 AS 発注単位, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 単価単位, 0 AS 消費税区分, 0 AS 新消費税区分, '' AS 新消費税区分開始日, 0 AS 消費税率区分, 0 AS 諸口区分, 0 AS 相場品区分, 0 AS 伝票明細入力対象区分, 0 AS 本部売価, 0 AS 店舗売価, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断";
-        $replace = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyoCode'], $criteria['tenpoCode'], [
+        $option = [
             'kigyo'                => true,
             'shiiresaki'           => true,
             'deliveryPatten'       => $criteria['searchShiiresakiShokuzai_shiiresakiDeliveryPattern'] !== '',
             'baika'                => true,
             'hacchuAmountLimit'    => false,
+            'perTenpo'             => true,
             'disableAddedDelivery' => $criteria['disableAddedDelivery'],
-        ]);
+        ];
+        $replace = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyoCode'], $criteria['tenpoCode'], $option);
         $sql = str_replace($search, $replace, $sql);
+        $existsList = $this->getExistsList($criteria['kigyoCode'], $criteria['tenpoCode'], $option);
+        $sql = str_replace('本部売価_店舗毎', $this->getHonbuBaikaPerTenpo($existsList), $sql);
+        $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpo($existsList), $sql);
 
         //大分類CD
         if ($criteria['searchShiiresakiShokuzai_daibunrui']) {

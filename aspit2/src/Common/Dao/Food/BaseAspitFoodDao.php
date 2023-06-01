@@ -1992,11 +1992,13 @@ PARTS;
      * @param string $kigyoCode       企業CD
      * @param string $tenpoCode       店舗CD
      * @param string $queryName       サブクエリの別名。省略時は'店舗使用食材'
-     * @param string $dateParamPrefix 基準日用のプレフィックス。省略時は'useDate_'
+     * @param string $dateColumnName  基準日の参照項目名。省略時は'[基準日].[基準日]'。
+     *                                具体的な日付値がある場合、呼び出し側で以下のようなJOINを追加する。
+     *                                CROSS JOIN (SELECT 日付値 AS 基準日) AS 基準日
      * @return string 店舗別の本部単価を求めるSQL文字列
      * @throws AspitDatabaseArgumentException
      */
-    protected function getHonbuBaikaPerTenpoByCode(string $kigyoCode, string $tenpoCode, string $queryName, string $dateParamPrefix = 'useDate_'): string
+    protected function getHonbuBaikaPerTenpoByCode(string $kigyoCode, string $tenpoCode, string $queryName = '店舗使用食材', string $dateColumnName = '[基準日].[基準日]'): string
     {
         $option = [
             'kigyo'                => true,
@@ -2008,19 +2010,21 @@ PARTS;
             'disableAddedDelivery' => false,
         ];
         $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
-        return $this->getHonbuBaikaPerTenpo($existsList, $queryName, $dateParamPrefix);
+        return $this->getHonbuBaikaPerTenpo($existsList, $queryName, $dateColumnName);
     }
 
     /**
      * 店舗別の本部単価を求めるSQL文字列を生成して返却する
      *
      * @param array  $existsList      各テーブルのレコード有無情報
-     * @param string $dateParamPrefix 基準日用のプレフィックス。省略時は'useDate_'
      * @param string $queryName       サブクエリの別名。省略時は'店舗使用食材'
+     * @param string $dateColumnName  基準日の参照項目名。省略時は'[基準日].[基準日]'。
+     *                                具体的な日付値がある場合、呼び出し側で以下のようなJOINを追加する。
+     *                                CROSS JOIN (SELECT 日付値 AS 基準日) AS 基準日
      * @return string 店舗別の本部単価を求めるSQL文字列
      * @throws AspitDatabaseArgumentException
      */
-    protected function getHonbuBaikaPerTenpo(array $existsList, string $queryName = '店舗使用食材', string $dateParamPrefix = 'useDate_'): string
+    protected function getHonbuBaikaPerTenpo(array $existsList, string $queryName = '店舗使用食材', string $dateColumnName = '[基準日].[基準日]'): string
     {
         if (!array_key_exists('M_業者企業食材_単価', $existsList) ||
             !array_key_exists('M_店舗仕入単価設定', $existsList) ||
@@ -2028,10 +2032,14 @@ PARTS;
             throw new AspitDatabaseArgumentException('existsListに必須キーがありません');
         }
 
+        if (preg_match('/^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/', $dateColumnName)) {
+            throw new AspitDatabaseArgumentException('dateColumnNameに日付値を直接渡してはいけません');
+        }
+
         if ($existsList['M_業者企業食材_単価']) {
             //M_業者企業食材_単価：あり の場合の売価項目
             $sql = <<<PARTS
- CASE WHEN $queryName.新単価開始日_店舗毎 <= :{$dateParamPrefix}honbuBaika
+ CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
  THEN
    CASE WHEN $queryName.食材ID_業者企業食材_単価 IS NULL THEN $queryName.本部新売価_店舗毎
    ELSE $queryName.本部新売価_業者企業食材_単価 END
@@ -2044,7 +2052,7 @@ PARTS;
             if ($existsList['M_店舗仕入単価設定']) {
                 //M_業者企業食材_単価：なし ＆ M_店舗仕入単価設定：あり の場合の売価項目
                 $sql = <<<PARTS
- CASE WHEN $queryName.新単価開始日_店舗毎 <= :{$dateParamPrefix}honbuBaika
+ CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
  THEN $queryName.本部新売価
  ELSE $queryName.本部旧売価
  END
@@ -2052,7 +2060,7 @@ PARTS;
             } else {
                 //M_業者企業食材_単価：なし ＆ M_店舗仕入単価設定：なし の場合の売価項目
                 $sql = <<<PARTS
- CASE WHEN $queryName.新単価開始日_店舗毎 <= :{$dateParamPrefix}honbuBaika
+ CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
  THEN $queryName.本部新売価_店舗毎
  ELSE $queryName.本部旧売価_店舗毎
  END
@@ -2063,28 +2071,18 @@ PARTS;
     }
 
     /**
-     * getHonbuBaikaPerTenpo()用のパラメータバインド処理。
-     *
-     * @param AspitStatement $stmt            プリペアドステートメントクラス
-     * @param string         $baseDate        基準日
-     * @param string         $dateParamPrefix パラメータプレフィックス
-     */
-    protected function bindHonbuBaikaPerTenpo(AspitStatement $stmt, string $baseDate, string $dateParamPrefix = 'useDate_')
-    {
-        $stmt->bindStrValue("{$dateParamPrefix}honbuBaika", $baseDate);
-    }
-
-    /**
      * getTenpoBaikdPerTenpoByCode()の$existsList省略用関数
      *
      * @param string $kigyoCode       企業CD
      * @param string $tenpoCode       店舗CD
      * @param string $queryName       サブクエリの別名。省略時は'店舗使用食材'
-     * @param string $dateParamPrefix 基準日用のプレフィックス。省略時は'useDate_'
+     * @param string $dateColumnName  基準日の項目名。省略時は'[基準日].[基準日]'。
+     *                                具体的な日付値がある場合、呼び出し側で以下のようなJOINを追加する。
+     *                                CROSS JOIN (SELECT 日付値 AS 基準日) AS 基準日
      * @return string 店舗別の店舗単価を求めるSQL文字列
      * @throws AspitDatabaseArgumentException
      */
-    protected function getTenpoBaikaPerTenpoByCode(string $kigyoCode, string $tenpoCode, string $queryName = '店舗使用食材', string $dateParamPrefix = 'useDate_'): string
+    protected function getTenpoBaikaPerTenpoByCode(string $kigyoCode, string $tenpoCode, string $queryName = '店舗使用食材', string $dateColumnName = '[基準日].[基準日]'): string
     {
         $option = [
             'kigyo'                => true,
@@ -2096,7 +2094,7 @@ PARTS;
             'disableAddedDelivery' => false,
         ];
         $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
-        return $this->getTenpoBaikaPerTenpo($existsList, $queryName, $dateParamPrefix);
+        return $this->getTenpoBaikaPerTenpo($existsList, $queryName, $dateColumnName);
     }
 
     /**
@@ -2104,16 +2102,22 @@ PARTS;
      *
      * @param array  $existsList      各テーブルのレコード有無情報
      * @param string $queryName       サブクエリの別名。省略時は'店舗使用食材'
-     * @param string $dateParamPrefix 基準日用のプレフィックス。省略時は'useDate_'
+     * @param string $dateColumnName  基準日の参照項目名。省略時は'[基準日].[基準日]'。
+     *                                具体的な日付値がある場合、呼び出し側で以下のようなJOINを追加する。
+     *                                CROSS JOIN (SELECT 日付値 AS 基準日) AS 基準日
      * @return string 店舗別の店舗単価を求めるSQL文字列
      * @throws AspitDatabaseArgumentException
      */
-    protected function getTenpoBaikaPerTenpo(array $existsList, string $queryName = '店舗使用食材', string $dateParamPrefix = 'useDate_'): string
+    protected function getTenpoBaikaPerTenpo(array $existsList, string $queryName = '店舗使用食材', string $dateColumnName = '[基準日].[基準日]'): string
     {
         if (!array_key_exists('M_業者企業食材_単価', $existsList) ||
             !array_key_exists('M_店舗仕入単価設定', $existsList) ||
             !array_key_exists('M_店舗仕入単価端数設定', $existsList)) {
             throw new AspitDatabaseArgumentException('existsListに必須キーがありません');
+        }
+
+        if (preg_match('/^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/', $dateColumnName)) {
+            throw new AspitDatabaseArgumentException('dateColumnNameに日付値を直接渡してはいけません');
         }
 
         if ($existsList['M_業者企業食材_単価']) {
@@ -2153,7 +2157,7 @@ PARTS;
 
                 //M_業者企業食材_単価：あり ＆ M_店舗仕入単価設定：あり の場合の売価項目
                 $sql = <<<PARTS
- CASE WHEN $queryName.新単価開始日_店舗毎 <= :{$dateParamPrefix}tenpoBaika_1
+ CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
  THEN
    CASE WHEN $queryName.食材ID_業者企業食材_単価 IS NULL THEN $tenpoNewBaika
    ELSE $tenpoNewBaikaBaika_Tanka
@@ -2169,7 +2173,7 @@ PARTS;
                 $sql = <<<PARTS
  CASE WHEN $queryName.食材ID_業者企業食材_単価 IS NULL
  THEN
-   CASE WHEN $queryName.新単価開始日_店舗毎 <= :{$dateParamPrefix}tenpoBaika_1
+   CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
    THEN
      CASE WHEN ($queryName.FC区分 = 1 AND $queryName.配送部門CD = 0) OR ($queryName.配送FC = 1 AND $queryName.配送部門CD <> 0)
      THEN
@@ -2192,7 +2196,7 @@ PARTS;
      END
    END
  ELSE
-   CASE WHEN $queryName.新単価開始日_店舗毎 <= :{$dateParamPrefix}tenpoBaika_2
+   CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
    THEN
      CASE WHEN ($queryName.FC区分 = 1 AND $queryName.配送部門CD = 0) OR ($queryName.配送FC = 1 AND $queryName.配送部門CD <> 0)
      THEN
@@ -2220,8 +2224,8 @@ PARTS;
         } else {
             if ($existsList['M_店舗仕入単価設定']) {
                 $tenpoBaika = $this->getSqlOfTenpoShiireTankaPerTanka(
-                    "CASE WHEN $queryName.新単価開始日_店舗毎 <= :{$dateParamPrefix}tenpoBaika_1 THEN $queryName.本部新売価_店舗毎 ELSE $queryName.本部旧売価_店舗毎 END"
-                    , "CASE WHEN $queryName.新単価開始日_店舗毎 <= :{$dateParamPrefix}tenpoBaika_2
+                    "CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName THEN $queryName.本部新売価_店舗毎 ELSE $queryName.本部旧売価_店舗毎 END"
+                    , "CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
                       THEN
                         CASE $queryName.店舗新単価適用区分_店舗毎
                         WHEN 0 THEN ROUND($queryName.本部新売価_店舗毎 * (1 + $queryName.店舗新売価_店舗毎 / 100) * 100, 0) / 100
@@ -2245,7 +2249,7 @@ PARTS;
                 $sql = <<<PARTS
  CASE WHEN ($queryName.FC区分 = 1 AND $queryName.配送部門CD = 0) OR ($queryName.配送FC = 1 AND $queryName.配送部門CD <> 0)
  THEN
-   CASE WHEN $queryName.新単価開始日_店舗毎 <= :{$dateParamPrefix}tenpoBaika_1
+   CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
    THEN
      CASE $queryName.店舗新単価適用区分_店舗毎
      WHEN 0 THEN ROUND($queryName.本部新売価_店舗毎 * (1 + $queryName.店舗新売価_店舗毎 / 100) * 100, 0) / 100
@@ -2260,7 +2264,7 @@ PARTS;
      END
    END
  ELSE
-   CASE WHEN $queryName.新単価開始日_店舗毎 <= :{$dateParamPrefix}tenpoBaika_2
+   CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
    THEN $queryName.本部新売価_店舗毎
    ELSE $queryName.本部旧売価_店舗毎
    END
@@ -2269,33 +2273,6 @@ PARTS;
             }
         }
         return $sql;
-    }
-
-    /**
-     * getTenpoBaikaPerTenpo()用のパラメータバインド処理。
-     *
-     * @param AspitStatement $stmt            プリペアドステートメントクラス
-     * @param string         $baseDate        基準日
-     * @param array          $existsList      各テーブルのレコード有無などの情報。
-     * @param string         $dateParamPrefix パラメータプレフィックス
-     * @throws AspitDatabaseArgumentException
-     */
-    protected function bindTenpoBaikaPerTenpo(AspitStatement $stmt, string $baseDate, array $existsList, string $dateParamPrefix = 'useDate_')
-    {
-        if (!array_key_exists('M_業者企業食材_単価', $existsList) ||
-            !array_key_exists('M_店舗仕入単価設定', $existsList) ||
-            !array_key_exists('M_店舗仕入単価端数設定', $existsList)) {
-            throw new AspitDatabaseArgumentException('existsListに必須キーがありません');
-        }
-
-        $stmt->bindStrValue("{$dateParamPrefix}tenpoBaika_1", $baseDate);
-        if ($existsList['M_業者企業食材_単価']) {
-            if (!$existsList['M_店舗仕入単価設定']) {
-                $stmt->bindStrValue("{$dateParamPrefix}tenpoBaika_2", $baseDate);
-            }
-        } else {
-            $stmt->bindStrValue("{$dateParamPrefix}tenpoBaika_2", $baseDate);
-        }
     }
 
     /**
