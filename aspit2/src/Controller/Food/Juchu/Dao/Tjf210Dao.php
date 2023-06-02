@@ -2927,32 +2927,92 @@ SELECT
 ,(SELECT [単位名称] FROM [M_単位] WITH(NOLOCK) WHERE [M_単位].[単位CD] = 店舗使用食材.単価単位) AS tankaUnitName
 ,店舗使用食材.相場品区分 AS soubahinKubun
 ,店舗使用食材.伝票明細入力対象区分 AS denpyoMeisaiInputTargetKubun
-,店舗使用食材.本部売価 AS honbuTanka
-,店舗使用食材.店舗売価 AS tenpoTanka
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 本部売価_店舗毎
+ ELSE 店舗使用食材.本部売価
+ END AS honbuTanka
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗売価_店舗毎
+ ELSE 店舗使用食材.店舗売価
+ END AS tenpoTanka
 ,CASE WHEN [M_企業仕入先].[店舗仕入単価設定区分] = 1
  THEN 0
  ELSE (CASE WHEN 店舗使用食材.[FC区分] = 1 THEN 1 ELSE 0 END)
  END AS enabledTenpoTanka
-,店舗使用食材.本部旧売価 AS honbuBaikaOldKigyo
-,店舗使用食材.本部新売価 AS honbuBaikaNewKigyo
-,店舗使用食材.業者本部旧売価 AS honbuBaikaOldGyosha
-,店舗使用食材.業者本部新売価 AS honbuBaikaNewGyosha
-,店舗使用食材.前回本部旧売価 AS honbuBaikaOldKigyoBefore
-,店舗使用食材.前回本部新売価 AS honbuBaikaNewKigyoBefore
-,店舗使用食材.業者前回本部旧売価 AS honbuBaikaOldGyoshaBefore
-,店舗使用食材.業者前回本部新売価 AS honbuBaikaNewGyoshaBefore
-,店舗使用食材.店舗旧単価適用区分 AS tenpoTankaKubunOldKigyo
-,店舗使用食材.店舗新単価適用区分 AS tenpoTankaKubunNewKigyo
-,店舗使用食材.業者店舗旧単価適用区分 AS tenpoTankaKubunOldGyosha
-,店舗使用食材.業者店舗新単価適用区分 AS tenpoTankaKubunNewGyosha
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.本部旧売価_店舗毎
+ ELSE 店舗使用食材.本部旧売価
+ END AS honbuBaikaOldKigyo
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.本部新売価_店舗毎
+ ELSE 店舗使用食材.本部新売価
+ END AS honbuBaikaNewKigyo
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.業者本部旧売価_店舗毎
+ ELSE 店舗使用食材.業者本部旧売価
+ END AS honbuBaikaOldGyosha
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.業者本部新売価_店舗毎
+ ELSE 店舗使用食材.業者本部新売価
+ END AS honbuBaikaNewGyosha
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.前回本部旧売価_店舗毎
+ ELSE 店舗使用食材.前回本部旧売価
+ END AS honbuBaikaOldKigyoBefore
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.前回本部新売価_店舗毎
+ ELSE 店舗使用食材.前回本部新売価
+ END AS honbuBaikaNewKigyoBefore
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.業者前回本部旧売価_店舗毎
+ ELSE 店舗使用食材.業者前回本部旧売価
+ END AS honbuBaikaOldGyoshaBefore
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.業者前回本部新売価_店舗毎
+ ELSE 店舗使用食材.業者前回本部新売価
+ END AS honbuBaikaNewGyoshaBefore
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.店舗旧単価適用区分_店舗毎
+ ELSE 店舗使用食材.店舗旧単価適用区分
+ END AS tenpoTankaKubunOldKigyo
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.店舗新単価適用区分_店舗毎
+ ELSE 店舗使用食材.店舗新単価適用区分
+ END AS tenpoTankaKubunNewKigyo
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.業者店舗旧単価適用区分_店舗毎
+ ELSE 店舗使用食材.業者店舗旧単価適用区分
+ END AS tenpoTankaKubunOldGyosha
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.業者店舗新単価適用区分_店舗毎
+ ELSE 店舗使用食材.業者店舗新単価適用区分
+ END AS tenpoTankaKubunNewGyosha
 ,店舗使用食材.元店舗旧売価 AS tenpoBaikaOldKigyo
 ,店舗使用食材.元店舗新売価 AS tenpoBaikaNewKigyo
-,店舗使用食材.業者店舗旧売価 AS tenpoBaikaOldGyosha
-,店舗使用食材.業者店舗新売価 AS tenpoBaikaNewGyosha
-,店舗使用食材.前回店舗旧売価 AS tenpoBaikaOldKigyoBefore
-,店舗使用食材.前回店舗新売価 AS tenpoBaikaNewKigyoBefore
-,店舗使用食材.業者前回店舗旧売価 AS tenpoBaikaOldGyoshaBefore
-,店舗使用食材.業者前回店舗新売価 AS tenpoBaikaNewGyoshaBefore
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.業者店舗旧売価_店舗毎
+ ELSE 店舗使用食材.業者店舗旧売価
+ END AS tenpoBaikaOldGyosha
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.業者店舗新売価_店舗毎
+ ELSE 店舗使用食材.業者店舗新売価
+ END AS tenpoBaikaNewGyosha
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.前回店舗旧売価_店舗毎
+ ELSE 店舗使用食材.前回店舗旧売価
+ END AS tenpoBaikaOldKigyoBefore
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.前回店舗新売価_店舗毎
+ ELSE 店舗使用食材.前回店舗新売価
+ END AS tenpoBaikaNewKigyoBefore
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.業者前回店舗旧売価_店舗毎
+ ELSE 店舗使用食材.業者前回店舗旧売価
+ END AS tenpoBaikaOldGyoshaBefore
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN 店舗使用食材.業者前回店舗新売価_店舗毎
+ ELSE 店舗使用食材.業者前回店舗新売価
+ END AS tenpoBaikaNewGyoshaBefore
 ,店舗使用食材.VM単価の使用判断 AS useVmTanka
 ,ISNULL(店舗使用食材.UP率, 0) AS upRate
 ,ISNULL(店舗使用食材.UP額, 0) AS upKingaku
@@ -2972,14 +3032,21 @@ SELECT
  THEN 店舗使用食材.元店舗旧売価
  ELSE 店舗使用食材.元店舗新売価
  END AS tenpoBaikaForCalculate
-,CASE WHEN ISNULL(店舗使用食材.新単価開始日, '9999/99/99') > :date_4
- THEN 店舗使用食材.店舗旧単価適用区分
- ELSE 店舗使用食材.店舗新単価適用区分
+,CASE WHEN 店舗使用食材.店舗毎単価使用区分 = 1 AND 店舗使用食材.適用開始日_店舗毎 <= 基準日.基準日 AND 基準日.基準日 <= 店舗使用食材.適用終了日_店舗毎
+ THEN CASE WHEN 店舗使用食材.新単価開始日_店舗毎 <= :date_4
+   THEN 店舗使用食材.店舗新単価適用区分_店舗毎
+   ELSE 店舗使用食材.店舗旧単価適用区分_店舗毎
+   END
+ ELSE CASE WHEN 店舗使用食材.新単価開始日_店舗毎 <= :date_5
+   THEN 店舗使用食材.店舗新単価適用区分
+   ELSE 店舗使用食材.店舗旧単価適用区分
+   END
  END AS tenpoTankaKubunForCalculate
  FROM (SELECT 0 AS 企業CD,0 AS 店舗CD,'' AS 開始日,'' AS 終了日,0 AS FC区分,0 AS 仕入先CD,'' AS 業者食材CD,0 AS 業者食材名称,0 AS 発注入数,0 AS 発注単位,0 AS 単価単位,0 AS 相場品区分,0 AS 伝票明細入力対象区分,'' AS 新単価開始日,0 AS 本部旧売価,0 AS 本部新売価,0 AS 業者本部旧売価,0 AS 業者本部新売価,0 AS 前回本部旧売価,0 AS 前回本部新売価,0 AS 業者前回本部旧売価,0 AS 業者前回本部新売価,0 AS 店舗旧単価適用区分,0 AS 店舗新単価適用区分,0 AS 業者店舗旧単価適用区分,0 AS 業者店舗新単価適用区分,0 AS 元店舗旧売価,0 AS 元店舗新売価,0 AS 業者店舗旧売価,0 AS 業者店舗新売価,0 AS 前回店舗旧売価,0 AS 前回店舗新売価,0 AS 業者前回店舗旧売価,0 AS 業者前回店舗新売価,0 AS VM単価の使用判断,0 AS UP率,0 AS UP額,0 AS 端数処理区分,0 AS 端数桁数,0 AS 本部売価,0 AS 店舗売価) AS 店舗使用食材
  LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
    ON [M_企業仕入先].[企業CD] = 店舗使用食材.企業CD
   AND [M_企業仕入先].[仕入先CD] = 店舗使用食材.仕入先CD
+ CROSS JOIN (SELECT :date_6 AS 基準日) AS 基準日
  WHERE 店舗使用食材.企業CD = :kigyoCode
    AND 店舗使用食材.店舗CD = :tenpoCode
    AND 店舗使用食材.仕入先CD = :shiiresakiCode
@@ -2990,12 +3057,18 @@ SELECT
 SQL;
         //店舗使用食材サブクエリ
         $search = "SELECT 0 AS 企業CD,0 AS 店舗CD,'' AS 開始日,'' AS 終了日,0 AS FC区分,0 AS 仕入先CD,'' AS 業者食材CD,0 AS 業者食材名称,0 AS 発注入数,0 AS 発注単位,0 AS 単価単位,0 AS 相場品区分,0 AS 伝票明細入力対象区分,'' AS 新単価開始日,0 AS 本部旧売価,0 AS 本部新売価,0 AS 業者本部旧売価,0 AS 業者本部新売価,0 AS 前回本部旧売価,0 AS 前回本部新売価,0 AS 業者前回本部旧売価,0 AS 業者前回本部新売価,0 AS 店舗旧単価適用区分,0 AS 店舗新単価適用区分,0 AS 業者店舗旧単価適用区分,0 AS 業者店舗新単価適用区分,0 AS 元店舗旧売価,0 AS 元店舗新売価,0 AS 業者店舗旧売価,0 AS 業者店舗新売価,0 AS 前回店舗旧売価,0 AS 前回店舗新売価,0 AS 業者前回店舗旧売価,0 AS 業者前回店舗新売価,0 AS VM単価の使用判断,0 AS UP率,0 AS UP額,0 AS 端数処理区分,0 AS 端数桁数,0 AS 本部売価,0 AS 店舗売価";
-        $tenpoUsableShokuzaiSubQuery = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyoCode'], $criteria['tenpoCode'], [
+        $option = [
             'kigyo'      => true,
             'shiiresaki' => true,
             'baika'      => true,
-        ]);
+            'perTenpo'   => true,
+        ];
+        $tenpoUsableShokuzaiSubQuery = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyoCode'], $criteria['tenpoCode'], $option);
         $sql = str_replace($search, $tenpoUsableShokuzaiSubQuery, $sql);
+        $existsList = $this->getExistsList($criteria['kigyoCode'], $criteria['tenpoCode'], $option);
+        $sql = str_replace($search, $tenpoUsableShokuzaiSubQuery, $sql);
+        $sql = str_replace('本部売価_店舗毎', $this->getHonbuBaikaPerTenpo($existsList, '店舗使用食材'), $sql);
+        $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpo($existsList, '店舗使用食材'), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -3007,6 +3080,8 @@ SQL;
         $stmt->bindStrValue('date_2', $criteria['targetDate']);
         $stmt->bindStrValue('date_3', $criteria['targetDate']);
         $stmt->bindStrValue('date_4', $criteria['targetDate']);
+        $stmt->bindStrValue('date_5', $criteria['targetDate']);
+        $stmt->bindStrValue('date_6', $criteria['targetDate']);
         return $stmt->selectFirstRow();
     }
     //endregion
