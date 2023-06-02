@@ -36,6 +36,7 @@ use App\Controller\Food\Juchu\Tjf050Controller;
  * @category DataAccessObject
  * @version  Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
  * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 23.6.01  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
  */
 class Tjf050Dao extends JuchuDao
 {
@@ -887,16 +888,30 @@ WHERE [作成日時] = :createDateTime_01
           AND
           (
               (
-                  [WTJ_未出荷一覧明細].[仕入単価]
-                  <> (CASE WHEN [WTJ_未出荷一覧明細].[出荷日] >= ISNULL([店舗使用食材一覧].[新単価開始日], '9999/99/99')
-                      THEN [店舗使用食材一覧].[本部新売価]
-                      ELSE [店舗使用食材一覧].[本部旧売価]
-                      END)
+                  [WTJ_未出荷一覧明細].[仕入単価] <>
+                  (
+                      CASE WHEN [店舗使用食材一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材一覧].[適用開始日_店舗毎] <= [WTJ_未出荷一覧明細].[出荷日] AND [WTJ_未出荷一覧明細].[出荷日] <= [店舗使用食材一覧].[適用終了日_店舗毎]
+                          THEN CASE WHEN [店舗使用食材一覧].[新単価開始日_店舗毎] <= [WTJ_未出荷一覧明細].[出荷日]
+                              THEN [店舗使用食材一覧].[本部新売価_店舗毎]
+                              ELSE [店舗使用食材一覧].[本部旧売価_店舗毎]
+                          END
+                          ELSE CASE WHEN [店舗使用食材一覧].[新単価開始日] <= [WTJ_未出荷一覧明細].[出荷日]
+                              THEN [店舗使用食材一覧].[本部新売価]
+                              ELSE [店舗使用食材一覧].[本部旧売価]
+                          END
+                      END
+                  )
                   AND [店舗使用食材一覧].[相場品区分] <> 2
               )
             OR
               (
-                  [WTJ_未出荷一覧明細].[店舗仕入単価] <> [店舗使用食材一覧].[店舗売価]
+                  [WTJ_未出荷一覧明細].[店舗仕入単価] <>
+                  (
+                      CASE WHEN [店舗使用食材一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材一覧].[適用開始日_店舗毎] <= [WTJ_未出荷一覧明細].[出荷日] AND [WTJ_未出荷一覧明細].[出荷日] <= [店舗使用食材一覧].[適用終了日_店舗毎]
+                          THEN 店舗売価_店舗毎
+                          ELSE [店舗使用食材一覧].[店舗売価]
+                      END
+                  )
                   AND [店舗使用食材一覧].[相場品区分] <> 2
                   AND ISNULL([M_企業仕入先].[店舗仕入単価設定区分], 0) <> 1
               )
@@ -921,8 +936,10 @@ SQL;
             'kigyo'      => true,
             'shiiresaki' => true,
             'baika'      => true,
+            'perTenpo'   => true,
         ]);
         $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 企業食材CD, 0 AS 店舗CD, 0 AS 仕入先CD, '' AS 開始日, '' AS 終了日, 0 AS 相場品区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗旧売価, 0 AS 店舗新売価, 0 AS 店舗売価, 0 AS 店舗単価適用ﾌﾗｸﾞ, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, '' 新消費税区分開始日", $replaceSql, $sql);
+        $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpoByCode($criteria['kigyo'], $criteria['tenpo'], '店舗使用食材一覧', '[WTJ_未出荷一覧明細].[出荷日]'), $sql);
         if ($aspitSession->workUserType() === UserType::HONBU) {
             //企業ユーザの場合
             $sql = str_replace('[仕入先CD] = :shiiresakiCode', '[企業CD] = :kigyoCode', $sql);
@@ -1641,8 +1658,14 @@ SELECT
                    ELSE 0
               END
          ELSE CASE WHEN [M_店舗].[FC区分] = 0
-                   THEN [店舗使用食材単価一覧].[本部売価]
-                   ELSE [店舗使用食材単価一覧].[店舗売価]
+                   THEN CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_売上伝票HF].[出荷日] AND [S_売上伝票HF].[出荷日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
+                       THEN 本部売価_店舗毎_1
+                       ELSE [店舗使用食材単価一覧].[本部売価]
+                   END
+                   ELSE CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_売上伝票HF].[出荷日] AND [S_売上伝票HF].[出荷日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
+                       THEN 店舗売価_店舗毎
+                       ELSE [店舗使用食材単価一覧].[店舗売価]
+                   END
               END
     END
   , 0) AS [店舗単価]
@@ -1652,7 +1675,10 @@ SELECT
                    THEN [S_入出荷予定伝票MF].[仕入単価]
                    ELSE [S_売上伝票MF].[売上単価]
               END
-         ELSE [店舗使用食材単価一覧].[本部売価]
+         ELSE CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_売上伝票HF].[出荷日] AND [S_売上伝票HF].[出荷日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
+              THEN 本部売価_店舗毎_2
+              ELSE [店舗使用食材単価一覧].[本部売価]
+         END
     END
   , 0) AS [単価]
 , ISNULL(
@@ -1698,12 +1724,18 @@ WHERE [W_消費税計算_伝票単位HF].[作成日時] = :createDateTime
   AND [W_消費税計算_伝票単位HF].[AspitID] = :aspitId
 SQL;
         //サブクエリの生成
-        $replaceSql = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyo'], $criteria['tenpo'], [
+        $option = [
             'kigyo'      => true,
             'shiiresaki' => true,
             'baika'      => true,
-        ]);
+            'perTenpo'   => true,
+        ];
+        $replaceSql = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyo'], $criteria['tenpo'], $option);
+        $existsList = $this->getExistsList($criteria['kigyo'], $criteria['tenpo'], $option);
         $sql = str_replace('SELECT 0 AS 企業CD, 0 AS 企業食材CD, 0 AS 店舗CD, 0 AS 仕入先CD, 0 AS 業者食材CD, 0 AS 開始日, 0 AS 終了日, 0 AS 相場品区分, 0 AS 本部売価, 0 AS 店舗売価', $replaceSql, $sql);
+        $sql = str_replace('本部売価_店舗毎_1', $this->getHonbuBaikaPerTenpo($existsList, '店舗使用食材単価一覧', '[S_売上伝票HF].[出荷日]'), $sql);
+        $sql = str_replace('本部売価_店舗毎_2', $this->getHonbuBaikaPerTenpo($existsList, '店舗使用食材単価一覧', '[S_売上伝票HF].[出荷日]'), $sql);
+        $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpo($existsList, '店舗使用食材単価一覧', '[S_売上伝票HF].[出荷日]'), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

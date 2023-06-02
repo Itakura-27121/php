@@ -2032,7 +2032,7 @@ PARTS;
             throw new AspitDatabaseArgumentException('existsListに必須キーがありません');
         }
 
-        if (preg_match('/^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/', $dateColumnName)) {
+        if (preg_match('/^\'?[0-9]{4}\/[0-9]{2}\/[0-9]{2}\'?$/', $dateColumnName)) {
             throw new AspitDatabaseArgumentException('dateColumnNameに日付値を直接渡してはいけません');
         }
 
@@ -2116,7 +2116,7 @@ PARTS;
             throw new AspitDatabaseArgumentException('existsListに必須キーがありません');
         }
 
-        if (preg_match('/^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/', $dateColumnName)) {
+        if (preg_match('/^\'?[0-9]{4}\/[0-9]{2}\/[0-9]{2}\'?$/', $dateColumnName)) {
             throw new AspitDatabaseArgumentException('dateColumnNameに日付値を直接渡してはいけません');
         }
 
