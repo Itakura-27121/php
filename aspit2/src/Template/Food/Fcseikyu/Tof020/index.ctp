@@ -14,21 +14,19 @@ use App\View\AspitFoodView;
  * @var string        $subTitle
  * @var string        $module
  * @var string        $fcmode
- * @var string        $tenpoKubun
- * @var string        $baseDate
- * @var bool          $isPopup
- * @var bool          $isAspit
- * @var bool          $isTenpo
+ * @var string $tenpoKubun
+ * @var string $baseDate
+ * @var bool   $isPopup
+ * @var bool   $isAspit
+ * @var bool   $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $kigyoList
- * @var int           $pageLimit
- * @var string        $minYear
- * @var string        $maxYear
- * @var mixed[]       $searchFormData
+ * @var array  $kigyoList
+ * @var int    $pageLimit
+ * @var string $minYear
+ * @var string $maxYear
+ * @var array  $searchFormData
  * @version  Rev 23.4.27  V2A9-72 FC請求の適格請求書対応 新規作成 by 鷺山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -79,7 +77,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -95,10 +92,7 @@ use App\View\AspitFoodView;
                 <label for="kigyo">企業名称(E)</label>
             </td>
             <td>
-                <?php
-                $array = [0 => '全ての企業', 100 => '企業１', 200 => '企業２', 300 => '企業３', 400 => '企業４'];
-                ?>
-                <?= $this->AspitFood->select('kigyo', $array, ['name' => 'kigyo[]', 'class' => 'width-full', 'multiple' => true, 'size' => '5', 'val' => '0']) ?>
+                <?= $this->AspitFood->select('kigyo', $kigyoList, ['class' => 'width-full', 'multiple' => true, 'size' => '5', 'val' => '0']) ?>
             </td>
         </tr>
         <tr>
@@ -132,7 +126,3 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
-
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
-
-
