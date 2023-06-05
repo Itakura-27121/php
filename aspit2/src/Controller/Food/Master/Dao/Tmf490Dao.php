@@ -570,7 +570,7 @@ SQL;
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $formData, $settingList);
+        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $formData, $settingList, false);
         $rowCount = $stmt->executeSql();
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
@@ -588,14 +588,11 @@ SQL;
      */
     public function insertBatchSql_ForInsertWork(string $createDateTime, array $requestData, array $settingList): string
     {
+        $perTenpoDlFlg = $requestData['downloadLogProgramId'] === "tmf490_2";
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //検索条件をバッチ実行SQLに保存し、処理IDを返す
-        if ($requestData['downloadLogProgramId'] === "tmf490_1") {
-            $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $requestData, $settingList);
-        } else {
-            $stmt = $this->getStmt_insertWorkByCriteria_perTenpo($createDateTime, $requestData);
-        }
+        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $requestData, $settingList, $perTenpoDlFlg);
         $dao = new ZBatchSqlDao($this->info);
         return $dao->insertBatchSql($this->programId, $stmt);
     }
@@ -606,16 +603,19 @@ SQL;
      * @param string $createDateTime 作成日時
      * @param array  $criteria       検索条件（画面のフォーム入力データ）
      * @param array  $settingList    表示制御用の設定リスト
+     * @param bool   $perTenpoDlFlg  店舗毎単価ダウンロード実行フラグ
      * @return AspitStatementForBatch ステートメント
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getStmt_insertWorkByCriteria(string $createDateTime, array $criteria, array $settingList): AspitStatementForBatch
+    private function getStmt_insertWorkByCriteria(string $createDateTime, array $criteria, array $settingList, bool $perTenpoDlFlg): AspitStatementForBatch
     {
         $isExistSpecialItem = $settingList['発注ｺﾝﾄﾛｰﾙ有無'] > 0;
         $isUseNPrice = ($settingList['N価使用'] > 0);
 
-        $sql = /** @lang text */
-            <<<SQLPARTS
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql = /** @lang text */
+                <<<SQLPARTS
 INSERT INTO [WM_業者食材一覧]
     ([作成日時]
     ,[AspitID]
@@ -759,12 +759,47 @@ INSERT INTO [WM_業者食材一覧]
     ,[中分類FLG]
 )
 SQLPARTS;
+        } else {
+            //店舗毎単価ダウンロード
+            $sql = /** @lang text */
+                <<<SQLPARTS
+INSERT INTO [WM_業者食材一覧_店舗毎]
+    ([作成日時]
+    ,[AspitID]
+    ,[仕入先CD]
+    ,[食材ID]
+    ,[仕入先食材CD]
+    ,[企業CD]
+    ,[企業食材CD]
+    ,[店舗CD]
+    ,[適用開始日]
+    ,[適用終了日]
+    ,[仕入先適用開始日]
+    ,[仕入先適用終了日]
+    ,[仕入先新単価開始日]
+    ,[仕入先本部旧売価]
+    ,[仕入先本部新売価]
+    ,[仕入先店舗旧売価]
+    ,[仕入先店舗旧単価適用区分]
+    ,[仕入先店舗新単価適用区分]
+    ,[新単価開始日]
+    ,[本部旧売価]
+    ,[本部新売価]
+    ,[店舗旧売価]
+    ,[店舗新売価]
+    ,[店舗旧単価適用区分]
+    ,[店舗新単価適用区分]
+)
+SQLPARTS;
+        }
 
         //---------------------------
         // ここから SELECT 句
         //---------------------------
 
-        $sql .= <<<SQLPARTS
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql .= <<<SQLPARTS
     SELECT DISTINCT
      :createDateTime_1 AS 作成日時
     ,:aspitId AS AspitID
@@ -900,10 +935,10 @@ SQLPARTS;
     ,[M_業者企業食材].[添付ﾌｧｲﾙID3]
     ,[添付ﾌｧｲﾙ3].[表示ファイル名] AS 添付ﾌｧｲﾙ名称3
 SQLPARTS;
-        //・追加配送パターン
-        if ($isExistSpecialItem) {
-            //特別使用フラグ = 1 の場合
-            $sql .= <<<SQLPARTS
+            //・追加配送パターン
+            if ($isExistSpecialItem) {
+                //特別使用フラグ = 1 の場合
+                $sql .= <<<SQLPARTS
     ,TBL_追加配送ﾊﾟﾀｰﾝ.[追加配送ﾊﾟﾀｰﾝCD1]
     ,TBL_追加配送ﾊﾟﾀｰﾝ名称.[追加配送ﾊﾟﾀｰﾝ名称1]
     ,TBL_追加配送ﾊﾟﾀｰﾝ.[追加配送ﾊﾟﾀｰﾝCD2]
@@ -913,8 +948,8 @@ SQLPARTS;
     ,TBL_追加配送ﾊﾟﾀｰﾝ.[追加配送ﾊﾟﾀｰﾝCD4]
     ,TBL_追加配送ﾊﾟﾀｰﾝ名称.[追加配送ﾊﾟﾀｰﾝ名称4]
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,NULL AS [追加配送パターンCD1]
     ,NULL AS [追加配送パターン名称1]
     ,NULL AS [追加配送パターンCD2]
@@ -924,11 +959,11 @@ SQLPARTS;
     ,NULL AS [追加配送パターンCD4]
     ,NULL AS [追加配送パターン名称4]
 SQLPARTS;
-        }
-        //・２価系項目
-        if ($isUseNPrice) {
-            //N価使用フラグ = 1 の場合
-            $sql .= <<<SQLPARTS
+            }
+            //・２価系項目
+            if ($isUseNPrice) {
+                //N価使用フラグ = 1 の場合
+                $sql .= <<<SQLPARTS
     ,CASE WHEN 業者企業食材_２価.[本部旧売価] IS NULL THEN 0 ELSE 1 END AS [2価使用区分]
     ,業者企業食材_２価.[業者本部旧売価] AS 仕入先本部旧売価2
     ,業者企業食材_２価.[業者店舗旧売価] AS 仕入先店舗旧売価2
@@ -953,8 +988,8 @@ SQLPARTS;
     ,企業発注単位_２価.[単位名称] AS 発注単位名称2
     ,業者企業食材_２価.[備考] AS 備考2
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,0 AS [2価使用区分]
     ,NULL AS [仕入先本部旧売価2]
     ,NULL AS [仕入先店舗旧売価2]
@@ -979,11 +1014,11 @@ SQLPARTS;
     ,NULL AS [発注単位名称2]
     ,NULL AS [備考2]
 SQLPARTS;
-        }
+            }
 
-        //・３価系項目
-        if ($isUseNPrice) {
-            $sql .= <<<SQLPARTS
+            //・３価系項目
+            if ($isUseNPrice) {
+                $sql .= <<<SQLPARTS
     ,CASE WHEN 業者企業食材_３価.[本部旧売価] IS NULL THEN 0 ELSE 1 END AS [3価使用区分]
     ,業者企業食材_３価.[業者本部旧売価] AS 仕入先本部旧売価3
     ,業者企業食材_３価.[業者店舗旧売価] AS 仕入先店舗旧売価3
@@ -1008,8 +1043,8 @@ SQLPARTS;
     ,企業発注単位_３価.[単位名称] AS 発注単位名称3
     ,業者企業食材_３価.[備考] AS 備考3
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,0 AS [3価使用区分]
     ,NULL AS [仕入先本部旧売価3]
     ,NULL AS [仕入先店舗旧売価3]
@@ -1034,10 +1069,10 @@ SQLPARTS;
     ,NULL AS [発注単位名称3]
     ,NULL AS [備考3]
 SQLPARTS;
-        }
-        //・単価アンマッチ区分
-        if ($isUseNPrice) {
-            $sql .= <<<'SQLPARTS'
+            }
+            //・単価アンマッチ区分
+            if ($isUseNPrice) {
+                $sql .= <<<'SQLPARTS'
     ,CASE WHEN
      (
            [M_業者企業食材].[業者本部旧売価] <> [M_業者企業食材].[本部旧売価]
@@ -1068,8 +1103,8 @@ SQLPARTS;
      ELSE 0
      END AS 単価アンマッチ区分
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,CASE WHEN
      (
            [M_業者企業食材].[業者本部旧売価] <> [M_業者企業食材].[本部旧売価]
@@ -1084,9 +1119,9 @@ SQLPARTS;
      ELSE 0
      END AS 単価アンマッチ区分
 SQLPARTS;
-        }
-        //・食材FLG・大分類FLG・中分類FLG
-        $sql .= <<<SQLPARTS
+            }
+            //・食材FLG・大分類FLG・中分類FLG
+            $sql .= <<<SQLPARTS
     ,CASE WHEN [M_企業仕入先].[業者委任ﾌﾗｸﾞ] = 1 AND [企業更新ﾌﾗｸﾞ] = 1
      THEN CASE WHEN [M_業者企業食材].[企業食材名称] = 企業食材.[企業食材名称]
           THEN ''
@@ -1109,13 +1144,88 @@ SQLPARTS;
      ELSE ''
      END AS 中分類FLG
 SQLPARTS;
+        } else {
+            //店舗毎単価ダウンロード
+            $sql .= <<<SQLPARTS
+    SELECT DISTINCT
+     :createDateTime_1 AS 作成日時
+    ,:aspitId AS AspitID
+    , [M_業者企業食材].[業者CD] AS 仕入先CD
+    , [M_業者企業食材_店舗毎].[食材ID]
+    , [M_業者企業食材].[業者食材CD] AS 仕入先食材CD
+    , [M_業者企業食材].[企業CD]
+    , [M_業者企業食材].[企業食材CD]
+    , [M_業者企業食材_店舗毎].[店舗CD]
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[適用開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[適用開始日] = ''
+            THEN '0000/00/00'
+        ELSE [M_業者企業食材_店舗毎].[適用開始日]
+        END AS 適用開始日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[適用終了日] IS NULL
+        OR [M_業者企業食材_店舗毎].[適用終了日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[適用終了日]
+        END AS 適用終了日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[業者適用開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[業者適用開始日] = ''
+            THEN '0000/00/00'
+        ELSE [M_業者企業食材_店舗毎].[業者適用開始日]
+        END AS 仕入先適用開始日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[業者適用終了日] IS NULL
+        OR [M_業者企業食材_店舗毎].[業者適用終了日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[業者適用終了日]
+        END AS 仕入先適用終了日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[業者新単価開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[業者新単価開始日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[業者新単価開始日]
+        END AS 仕入先新単価開始日
+    , [M_業者企業食材_店舗毎].[業者本部旧売価] AS 仕入先本部旧売価
+    , [M_業者企業食材_店舗毎].[業者本部新売価] AS 仕入先本部新売価
+    , [M_業者企業食材_店舗毎].[業者店舗旧売価] AS 仕入先店舗旧売価
+    , [M_業者企業食材_店舗毎].[業者店舗新売価] AS 仕入先店舗新売価
+    , [M_業者企業食材_店舗毎].[業者店舗旧単価適用区分] AS 仕入先店舗旧単価適用区分
+    , [M_業者企業食材_店舗毎].[業者店舗新単価適用区分] AS 仕入先店舗新単価適用区分
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[新単価開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[新単価開始日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[新単価開始日]
+        END AS 新単価開始日
+    , [M_業者企業食材_店舗毎].[本部旧売価]
+    , [M_業者企業食材_店舗毎].[本部新売価]
+    , [M_業者企業食材_店舗毎].[店舗旧売価]
+    , [M_業者企業食材_店舗毎].[店舗新売価]
+    , [M_業者企業食材_店舗毎].[店舗旧単価適用区分]
+    , [M_業者企業食材_店舗毎].[店舗新単価適用区分]
+SQLPARTS;
+        }
 
         //---------------------------
         // ここから FROM 句
         //---------------------------
 
-        $sql .= <<<SQLPARTS
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql .= <<<SQLPARTS
     FROM [M_業者企業食材] WITH(NOLOCK)
+SQLPARTS;
+        } else {
+            //店舗毎単価ダウンロード
+            $sql .= <<<SQLPARTS
+    FROM [M_業者企業食材_店舗毎] WITH (NOLOCK)
+    LEFT JOIN [M_業者企業食材] WITH (NOLOCK)
+        ON [M_業者企業食材].[食材ID] = [M_業者企業食材_店舗毎].[食材ID]
+SQLPARTS;
+        }
+        //全共通
+        $sql .= <<<SQLPARTS
     LEFT JOIN [M_企業] WITH(NOLOCK)
            ON [M_企業].[企業CD] = [M_業者企業食材].[企業CD]
     LEFT JOIN [M_単位]
@@ -1222,7 +1332,10 @@ SQLPARTS;
       GROUP BY [食材ID], [更新日時]
     ) AS 承認履歴
       ON 承認履歴.[食材ID] = [M_業者企業食材].[食材ID]
-
+SQLPARTS;
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql .= <<<SQLPARTS
     LEFT JOIN
     (SELECT
          [食材ID]
@@ -1264,6 +1377,7 @@ SQLPARTS;
       ON TBL_追加配送ﾊﾟﾀｰﾝ名称.[食材ID] = M_業者企業食材.[食材ID]
 
 SQLPARTS;
+        }
 
         //---------------------------
         // ここから WHERE 句
@@ -1645,531 +1759,6 @@ SQLPARTS;
         return $stmt;
     }
 
-    /**
-     * insertWorkTable()用のステートメントを返却する。(店舗毎単価DL専用)
-     *
-     * @param string $createDateTime 作成日時
-     * @param array  $criteria       検索条件（画面のフォーム入力データ）
-     * @return AspitStatementForBatch ステートメント
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function getStmt_insertWorkByCriteria_perTenpo(string $createDateTime, array $criteria): AspitStatementForBatch
-    {
-        $sql = /** @lang text */
-            <<<SQLPARTS
-INSERT INTO [WM_業者食材一覧_店舗毎]
-    ([作成日時]
-    ,[AspitID]
-    ,[仕入先CD]
-    ,[食材ID]
-    ,[仕入先食材CD]
-    ,[企業CD]
-    ,[企業食材CD]
-    ,[店舗CD]
-    ,[適用開始日]
-    ,[適用終了日]
-    ,[仕入先適用開始日]
-    ,[仕入先適用終了日]
-    ,[仕入先新単価開始日]
-    ,[仕入先本部旧売価]
-    ,[仕入先本部新売価]
-    ,[仕入先店舗旧売価]
-    ,[仕入先店舗旧単価適用区分]
-    ,[仕入先店舗新単価適用区分]
-    ,[新単価開始日]
-    ,[本部旧売価]
-    ,[本部新売価]
-    ,[店舗旧売価]
-    ,[店舗新売価]
-    ,[店舗旧単価適用区分]
-    ,[店舗新単価適用区分]
-)
-SQLPARTS;
-
-        //---------------------------
-        // ここから SELECT 句
-        //---------------------------
-
-        $sql .= <<<SQLPARTS
-    SELECT DISTINCT
-     :createDateTime_1 AS 作成日時
-    ,:aspitId AS AspitID
-    , [M_業者企業食材].[業者CD] AS 仕入先CD
-    , [M_業者企業食材_店舗毎].[食材ID]
-    , [M_業者企業食材].[業者食材CD] AS 仕入先食材CD
-    , [M_業者企業食材].[企業CD]
-    , [M_業者企業食材].[企業食材CD]
-    , [M_業者企業食材_店舗毎].[店舗CD]
-    , CASE
-        WHEN [M_業者企業食材_店舗毎].[適用開始日] IS NULL
-        OR [M_業者企業食材_店舗毎].[適用開始日] = ''
-            THEN '0000/00/00'
-        ELSE [M_業者企業食材_店舗毎].[適用開始日]
-        END AS 適用開始日
-    , CASE
-        WHEN [M_業者企業食材_店舗毎].[適用終了日] IS NULL
-        OR [M_業者企業食材_店舗毎].[適用終了日] = ''
-            THEN '9999/99/99'
-        ELSE [M_業者企業食材_店舗毎].[適用終了日]
-        END AS 適用終了日
-    , CASE
-        WHEN [M_業者企業食材_店舗毎].[業者適用開始日] IS NULL
-        OR [M_業者企業食材_店舗毎].[業者適用開始日] = ''
-            THEN '0000/00/00'
-        ELSE [M_業者企業食材_店舗毎].[業者適用開始日]
-        END AS 仕入先適用開始日
-    , CASE
-        WHEN [M_業者企業食材_店舗毎].[業者適用終了日] IS NULL
-        OR [M_業者企業食材_店舗毎].[業者適用終了日] = ''
-            THEN '9999/99/99'
-        ELSE [M_業者企業食材_店舗毎].[業者適用終了日]
-        END AS 仕入先適用終了日
-    , CASE
-        WHEN [M_業者企業食材_店舗毎].[業者新単価開始日] IS NULL
-        OR [M_業者企業食材_店舗毎].[業者新単価開始日] = ''
-            THEN '9999/99/99'
-        ELSE [M_業者企業食材_店舗毎].[業者新単価開始日]
-        END AS 仕入先新単価開始日
-    , [M_業者企業食材_店舗毎].[業者本部旧売価] AS 仕入先本部旧売価
-    , [M_業者企業食材_店舗毎].[業者本部新売価] AS 仕入先本部新売価
-    , [M_業者企業食材_店舗毎].[業者店舗旧売価] AS 仕入先店舗旧売価
-    , [M_業者企業食材_店舗毎].[業者店舗新売価] AS 仕入先店舗新売価
-    , [M_業者企業食材_店舗毎].[業者店舗旧単価適用区分] AS 仕入先店舗旧単価適用区分
-    , [M_業者企業食材_店舗毎].[業者店舗新単価適用区分] AS 仕入先店舗新単価適用区分
-    , CASE
-        WHEN [M_業者企業食材_店舗毎].[新単価開始日] IS NULL
-        OR [M_業者企業食材_店舗毎].[新単価開始日] = ''
-            THEN '9999/99/99'
-        ELSE [M_業者企業食材_店舗毎].[新単価開始日]
-        END AS 新単価開始日
-    , [M_業者企業食材_店舗毎].[本部旧売価]
-    , [M_業者企業食材_店舗毎].[本部新売価]
-    , [M_業者企業食材_店舗毎].[店舗旧売価]
-    , [M_業者企業食材_店舗毎].[店舗新売価]
-    , [M_業者企業食材_店舗毎].[店舗旧単価適用区分]
-    , [M_業者企業食材_店舗毎].[店舗新単価適用区分]
-SQLPARTS;
-
-        //---------------------------
-        // ここから FROM 句
-        //---------------------------
-
-        $sql .= <<<SQLPARTS
-FROM
-    [M_業者企業食材_店舗毎] WITH (NOLOCK)
-    LEFT JOIN [M_業者企業食材] WITH (NOLOCK)
-        ON [M_業者企業食材].[食材ID] = [M_業者企業食材_店舗毎].[食材ID]
-    INNER JOIN M_企業
-        ON M_企業.企業CD = M_業者企業食材.企業CD
-    LEFT JOIN [M_大分類] WITH (NOLOCK)
-        ON [M_大分類].[企業CD] = [M_業者企業食材].[企業CD]
-        AND [M_大分類].[大分類CD] = [M_業者企業食材].[大分類CD]
-    LEFT JOIN [M_中分類] WITH (NOLOCK)
-        ON [M_中分類].[企業CD] = [M_業者企業食材].[企業CD]
-        AND [M_中分類].[大分類CD] = [M_業者企業食材].[大分類CD]
-        AND [M_中分類].[中分類CD] = [M_業者企業食材].[中分類CD]
-    LEFT JOIN [M_食材承認ﾙｰﾄ] WITH (NOLOCK)
-        ON [M_業者企業食材].[企業CD] = [M_食材承認ﾙｰﾄ].[企業CD]
-        AND [M_業者企業食材].[食材承認ﾙｰﾄCD] = [M_食材承認ﾙｰﾄ].[食材承認ﾙｰﾄCD]
-    LEFT JOIN [M_食材添付ﾌｧｲﾙ] AS 添付ﾌｧｲﾙ1 WITH (NOLOCK)
-        ON 添付ﾌｧｲﾙ1.[添付ﾌｧｲﾙID] = [M_業者企業食材].[添付ﾌｧｲﾙID1]
-    LEFT JOIN [M_食材添付ﾌｧｲﾙ] AS 添付ﾌｧｲﾙ2 WITH (NOLOCK)
-        ON 添付ﾌｧｲﾙ2.[添付ﾌｧｲﾙID] = [M_業者企業食材].[添付ﾌｧｲﾙID2]
-    LEFT JOIN [M_食材添付ﾌｧｲﾙ] AS 添付ﾌｧｲﾙ3 WITH (NOLOCK)
-        ON 添付ﾌｧｲﾙ3.[添付ﾌｧｲﾙID] = [M_業者企業食材].[添付ﾌｧｲﾙID3]
-    LEFT JOIN (
-        SELECT
-            [M_企業食材].*
-            , [M_大分類].[大分類名称]
-            , [M_中分類].[中分類名称]
-        FROM
-            [M_企業食材] WITH (NOLOCK)
-            LEFT JOIN [M_大分類] WITH (NOLOCK)
-                ON [M_大分類].[企業CD] = [M_企業食材].[企業CD]
-                AND [M_大分類].[大分類CD] = [M_企業食材].[大分類CD]
-            LEFT JOIN [M_中分類] WITH (NOLOCK)
-                ON [M_中分類].[企業CD] = [M_企業食材].[企業CD]
-                AND [M_中分類].[大分類CD] = [M_企業食材].[大分類CD]
-                AND [M_中分類].[中分類CD] = [M_企業食材].[中分類CD]
-    ) AS 企業食材
-        ON 企業食材.[企業CD] = [M_業者企業食材].[企業CD]
-        AND 企業食材.[企業食材CD] = [M_業者企業食材].[企業食材CD]
-    LEFT JOIN [M_企業仕入先] WITH (NOLOCK)
-        ON [M_企業仕入先].[企業CD] = [M_業者企業食材].[企業CD]
-        AND [M_企業仕入先].[仕入先CD] = [M_業者企業食材].[業者CD]
-    LEFT JOIN [M_仕入先配送パターン] WITH (NOLOCK)
-        ON [M_仕入先配送パターン].[企業CD] = [M_業者企業食材].[企業CD]
-        AND [M_仕入先配送パターン].[仕入先CD] = [M_業者企業食材].[業者CD]
-        AND [M_仕入先配送パターン].[配送パターンCD] = [M_業者企業食材].[配送パターンCD]
-    LEFT JOIN (
-        SELECT
-            [食材ID]
-            , MAX([ステータス]) AS ステータス
-        FROM
-            [M_業者企業食材_承認履歴] WITH (NOLOCK)
-        WHERE
-            NOT EXISTS (
-                SELECT
-                    *
-                FROM
-                    [M_業者企業食材_承認履歴] AS TMP
-                WHERE
-                    TMP.[食材ID] = [M_業者企業食材_承認履歴].[食材ID]
-                    AND TMP.[更新日時] > [M_業者企業食材_承認履歴].[更新日時]
-            )
-        GROUP BY
-            [食材ID]
-            , [更新日時]
-    ) AS 承認履歴
-        ON 承認履歴.[食材ID] = [M_業者企業食材].[食材ID]
-SQLPARTS;
-
-        //---------------------------
-        // ここから WHERE 句
-        //---------------------------
-        //以下WHERE句
-        $sql .= ' WHERE [M_業者企業食材].[業者CD] = :shiiresakiCode';
-
-        //--------------------
-        // 企業名
-        //--------------------
-        if ($criteria['kigyo'] !== '0') {
-            //企業名指定あり時
-            $sql .= ' AND [M_業者企業食材].[企業CD] = :kigyoCode';
-        }
-
-        //--------------------
-        // 大分類名
-        //--------------------
-        if ($criteria['daibunrui']) {
-            $sql .= ' AND ISNULL(企業食材.[大分類CD], [M_業者企業食材].[大分類CD]) = :daibunruiCode';
-        }
-
-        //--------------------
-        // 中分類名
-        //--------------------
-        if ($criteria['chubunrui']) {
-            $sql .= ' AND ISNULL(企業食材.[中分類CD], [M_業者企業食材].[中分類CD]) = :chubunruiCode';
-        }
-
-        //--------------------
-        // 仕入先食材コード
-        //--------------------
-        switch ($criteria['shokuzaiCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    //値指定かつ食材コード入力あり時
-                    $sql .= ' AND [M_業者企業食材].[業者食材CD] = :shokuzaiCodeFrom';
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($criteria['shokuzaiCodeList'] !== '') {
-                    //複数指定かつ食材コード入力あり時
-                    $shokuzaiCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['shokuzaiCodeList']));
-                    if ($shokuzaiCodeList) {
-                        $parameterList = [];
-                        for ($idx = 0; $idx < count($shokuzaiCodeList); $idx++) {
-                            $parameterList[] = ':shokuzaiCodeList_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        }
-                        $sql .= ' AND [M_業者企業食材].[業者食材CD] IN (' . implode(', ', $parameterList) . ')';
-                    }
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    //前方一致かつ食材コード入力あり時
-                    $sql .= ' AND [M_業者企業食材].[業者食材CD] LIKE :shokuzaiCodeLike';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    //範囲指定かつ食材コードFROM入力時
-                    $sql .= ' AND [M_業者企業食材].[業者食材CD] >= :shokuzaiCodeFrom';
-                }
-                if ($this->notEmpty($criteria['shokuzaiCodeTo'])) {
-                    //範囲指定かつ食材コードTO入力時
-                    $sql .= ' AND [M_業者企業食材].[業者食材CD] <= :shokuzaiCodeTo';
-                }
-                break;
-        }
-
-        //--------------------
-        // 仕入先食材名称
-        //--------------------
-        if ($this->notEmpty($criteria['shokuzaiName'])) {
-            $shokuzaiNameList = explode(' ', str_replace('　', ' ', $criteria['shokuzaiName']));
-            $queryList = [];
-            for ($idx = 0; $idx < count($shokuzaiNameList); $idx++) {
-                $suffix = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                $queryList[] = " ([M_業者企業食材].[業者食材名称] LIKE :shokuzaiName_$suffix
-                              OR  [M_業者企業食材].[業者食材ｶﾅ名称] LIKE :shokuzaiKana_$suffix) ";
-            }
-            if ($queryList) {
-                if ($criteria['shokuzaiNameCondition'] === '2') {
-                    // いずれかを含む
-                    $sql .= ' AND (' . implode(' OR ', $queryList) . ')';
-                } else {
-                    // 全て含む
-                    $sql .= ' AND (' . implode(' AND ', $queryList) . ')';
-                }
-            }
-        }
-
-        //--------------------
-        // 配送パターン
-        //--------------------
-        if ($this->notEmpty($criteria['haisouPattern'])) {
-            $sql .= ' AND ([M_業者企業食材].[配送パターンCD] = :haisouPattern_1
-                       OR EXISTS (SELECT * FROM [M_仕入先追加配送パターン] WITH(NOLOCK)
-                                   WHERE [食材ID] = [M_業者企業食材].[食材ID]
-                                     AND [配送パターンCD] = :haisouPattern_2
-                                 )
-                          )';
-        }
-
-        //--------------------
-        // 対象期間
-        //--------------------
-        $dateBaseDateFrom = $criteria['dateBaseDateFrom'];
-        $dateBaseDateTo = $criteria['dateBaseDateTo'];
-        if ($this->notEmpty($dateBaseDateFrom)) {
-            if ($this->notEmpty($dateBaseDateTo)) {
-                $sql .= ' AND (ISNULL([M_業者企業食材].[修正日付], [M_業者企業食材].[登録日付]) BETWEEN :dateBaseDateFrom_1 AND :dateBaseDateTo_1
-                             OR [M_業者企業食材].[企業反映日付] BETWEEN :dateBaseDateFrom_2 AND :dateBaseDateTo_2)';
-            } else {
-                $sql .= ' AND (ISNULL([M_業者企業食材].[修正日付], [M_業者企業食材].[登録日付]) >= :dateBaseDateFrom_1
-                             OR [M_業者企業食材].[企業反映日付] >= :dateBaseDateFrom_2)';
-            }
-        } else {
-            if ($this->notEmpty($dateBaseDateTo)) {
-                $sql .= ' AND (ISNULL([M_業者企業食材].[修正日付], [M_業者企業食材].[登録日付]) <= :dateBaseDateTo_1
-                             OR [M_業者企業食材].[企業反映日付] <= :dateBaseDateTo_2)';
-            }
-        }
-
-        //--------------------
-        // 取扱食材
-        //--------------------
-        switch ($criteria['usingShokuzai']) {
-            case '1':
-                //取扱食材「取扱中」選択時
-                $sql .= ' AND [M_業者企業食材].[取扱終了日] >= :today';
-                break;
-            case '2':
-                //取扱食材「取扱終了」選択時
-                $sql .= ' AND [M_業者企業食材].[取扱終了日] < :today';
-                break;
-        }
-
-        //--------------------
-        // 食材絞込条件1
-        //--------------------
-        if ($criteria['isYetShoninShokuzai'] || $criteria['isShoninShokuzai'] || $criteria['isRefusedShokuzai']) {
-            $statusList = [];
-            if ($criteria['isYetShoninShokuzai']) {
-                //・企業にて未承認の食材を表示
-                $statusList[] = 'NULL';
-                $statusList[] = ShoninStatus::UNAPPROVED_INSERT;
-                $statusList[] = ShoninStatus::UNAPPROVED_UPDATE;
-            }
-            if ($criteria['isShoninShokuzai']) {
-                //・企業にて承認済みの食材を表示
-                $statusList[] = ShoninStatus::APPROVED;
-                $statusList[] = ShoninStatus::CONFIRMED;
-            }
-            if ($criteria['isRefusedShokuzai']) {
-                //・企業にて却下の食材を表示
-                $statusList[] = ShoninStatus::REJECTED_INSERT;
-                $statusList[] = ShoninStatus::REJECTED_UPDATE;
-            }
-            if ($statusList) {
-                $sql .= " AND ISNULL(承認履歴.[ステータス],
-                              CASE WHEN ISNULL([M_業者企業食材].[修正日付], [M_業者企業食材].[登録日付]) > ISNULL([M_業者企業食材].[企業反映日付],'0000/00/00')
-                              THEN 1
-                              ELSE 2
-                              END) IN (" . implode(', ', $statusList) . ")";
-            }
-        }
-
-        //--------------------
-        // 食材絞込条件2
-        //--------------------
-        if ($criteria['isYetConfirmedShokuzai'] === '1') {
-            //「企業にて更新の食材で未確認の食材を表示」にチェックあり
-            $sql .= ' AND [企業更新ﾌﾗｸﾞ] = 1';
-        }
-
-        //--------------------
-        // 食材絞込条件3
-        //--------------------
-        if ($criteria['isUnmatchedShokuzai'] === '1') {
-            //単価アンマッチ区分にチェックあり
-            $sql .= ' AND
-     (
-           [M_業者企業食材].[業者本部旧売価] <> [M_業者企業食材].[本部旧売価]
-        OR [M_業者企業食材].[業者本部新売価] <> [M_業者企業食材].[本部新売価]
-        OR [M_業者企業食材].[業者店舗旧売価] <> [M_業者企業食材].[店舗旧売価]
-        OR [M_業者企業食材].[業者店舗新売価] <> [M_業者企業食材].[店舗新売価]
-        OR [M_業者企業食材].[業者新単価開始日] <> [M_業者企業食材].[新単価開始日]
-        OR [M_業者企業食材].[業者店舗旧単価適用区分] <> [M_業者企業食材].[店舗旧単価適用区分]
-        OR [M_業者企業食材].[業者店舗新単価適用区分] <> [M_業者企業食材].[店舗新単価適用区分]
-     )
-     ';
-
-        }
-
-        //--------------------
-        // 食材絞込条件4
-        //--------------------
-        if ($criteria['isTankaZeroShokuzai'] === '1') {
-            //単価０円分の食材の表示 がチェックの場合
-            $sql .= ' AND (
-                                [M_業者企業食材].[業者本部旧売価] = 0
-                                OR
-                                ([M_業者企業食材].[業者本部新売価] = 0 AND [M_業者企業食材].[業者新単価開始日] <> \'9999/99/99\')
-                          )';
-        }
-
-        //--------------------
-        // 添付ファイル
-        //--------------------
-        if (!empty($criteria['attachFile']) && $criteria['attachFile'] > 0) {
-            if ($criteria['attachFile'] === '1') {
-                $sql .= " AND (M_業者企業食材.[添付ﾌｧｲﾙID1] > 0 OR M_業者企業食材.[添付ﾌｧｲﾙID2] > 0 OR M_業者企業食材.[添付ﾌｧｲﾙID3] > 0) ";
-            } else {
-                $sql .= " AND (ISNULL(M_業者企業食材.[添付ﾌｧｲﾙID1], 0) = 0 AND ISNULL(M_業者企業食材.[添付ﾌｧｲﾙID2], 0) = 0 AND ISNULL(M_業者企業食材.[添付ﾌｧｲﾙID3], 0) = 0) ";
-            }
-        }
-
-        //--------------------
-        // 削除予定食材
-        //--------------------
-        switch ($criteria['deleteExpectedFood']) {
-            case ExistsFilter::NOT_EXISTS:
-                //削除予定食材を対象としない
-                $sql .= " AND M_業者企業食材.[削除予定日付] = '9999/99/99'";
-                break;
-            case ExistsFilter::EXISTS:
-                //削除予定食材のみを対象とする
-                $sql .= " AND M_業者企業食材.[削除予定日付] <> '9999/99/99'";
-                break;
-            default:
-                //全て
-                break;
-        }
-
-        //プリペアドステートメント（※タイムアウトを90秒に指定）
-        $stmt = $this->prepareForBatch($sql, 90);
-
-        //バインド
-        $stmt->bindStrValue('createDateTime_1', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-        //--------------------
-        // 企業名
-        //--------------------
-        if ($criteria['kigyo']) {
-            $stmt->bindIntValue('kigyoCode', $criteria['kigyo']);
-        }
-
-        //--------------------
-        // 大分類名
-        //--------------------
-        if ($criteria['daibunrui']) {
-            $stmt->bindIntValue('daibunruiCode', $criteria['daibunrui']);
-        }
-
-        //--------------------
-        // 中分類名
-        //--------------------
-        if ($criteria['chubunrui']) {
-            $stmt->bindIntValue('chubunruiCode', $criteria['chubunrui']);
-        }
-
-        //--------------------
-        // 仕入先食材コード
-        //--------------------
-        switch ($criteria['shokuzaiCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    $stmt->bindStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['shokuzaiCodeList'])) {
-                    $shokuzaiCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['shokuzaiCodeList']));
-                    if ($shokuzaiCodeList) {
-                        for ($idx = 0; $idx < count($shokuzaiCodeList); $idx++) {
-                            $parameter = 'shokuzaiCodeList_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                            $stmt->bindStrValue($parameter, $shokuzaiCodeList[$idx]);
-                        }
-                    }
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    $shokuzaiCodeLike = $this->formatToForwardMatch($criteria['shokuzaiCodeFrom']);
-                    $stmt->bindStrValue('shokuzaiCodeLike', $shokuzaiCodeLike);
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    $stmt->bindStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
-                }
-                if ($this->notEmpty($criteria['shokuzaiCodeTo'])) {
-                    $stmt->bindStrValue('shokuzaiCodeTo', $criteria['shokuzaiCodeTo']);
-                }
-                break;
-        }
-
-        //--------------------
-        // 仕入先食材名称
-        //--------------------
-        if ($this->notEmpty($criteria['shokuzaiName'])) {
-            $shokuzaiNameList = explode(' ', str_replace('　', ' ', $criteria['shokuzaiName']));
-            for ($idx = 0; $idx < count($shokuzaiNameList); $idx++) {
-                $suffix = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                $parameter = 'shokuzaiName_' . $suffix;
-                $parameterKana = 'shokuzaiKana_' . $suffix;
-                $shokuzaiNameLike = $this->formatToFuzzySearch($shokuzaiNameList[$idx]);
-                $stmt->bindStrValue($parameter, $shokuzaiNameLike);
-                $stmt->bindStrValue($parameterKana, $shokuzaiNameLike);
-            }
-        }
-
-        //--------------------
-        // 配送パターン
-        //--------------------
-        if ($this->notEmpty($criteria['haisouPattern'])) {
-            $stmt->bindIntValue('haisouPattern_1', $criteria['haisouPattern']);
-            $stmt->bindIntValue('haisouPattern_2', $criteria['haisouPattern']);
-        }
-
-        //--------------------
-        // 対象期間
-        //--------------------
-        if ($this->notEmpty($dateBaseDateFrom)) {
-            //対象期間FROM指定あり時
-            $stmt->bindStrValue('dateBaseDateFrom_1', $dateBaseDateFrom . ' 00:00:00');
-            $stmt->bindStrValue('dateBaseDateFrom_2', $dateBaseDateFrom . ' 00:00:00');
-        }
-        if ($this->notEmpty($dateBaseDateTo)) {
-            //対象期間TO指定あり時
-            $stmt->bindStrValue('dateBaseDateTo_1', $dateBaseDateTo . ' 99:99:99');
-            $stmt->bindStrValue('dateBaseDateTo_2', $dateBaseDateTo . ' 99:99:99');
-        }
-
-        //--------------------
-        // 取扱食材
-        //--------------------
-        switch ($criteria['usingShokuzai']) {
-            case '1':
-            case '2':
-                $stmt->bindStrValue('today', date_create('today')->format(DateTimeUtility::DATE));
-                break;
-        }
-        return $stmt;
-    }
 
     /**
      * ワークテーブルの行番号更新処理。
