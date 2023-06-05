@@ -64,18 +64,17 @@ SELECT
      ) AS M_FCｼﾞｰ企業
  LEFT JOIN M_企業 WITH(NOLOCK)
  ON M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = M_企業.企業CD
- LEFT JOIN [M_FC管理] WITH(NOLOCK)
+ INNER JOIN [M_FC管理] WITH(NOLOCK)
  ON M_FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
- LEFT JOIN [M_FC管理2020] WITH(NOLOCK)
+ INNER JOIN [M_FC管理2020] WITH(NOLOCK)
  ON  M_FCｼﾞｰ企業.企業CD = [M_FC管理2020].[企業CD]
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2020].[FCｵｰﾅｰ企業CD]
  WHERE
- ([M_FC管理].[企業CD] IS NOT NULL AND [M_FC管理].[残高管理区分] = 1)
- ORDER BY [M_FC管理].[FCｵｰﾅｰ企業CD]
+ [M_FC管理].[残高管理区分] = 1 OR [M_FC管理2020].[残高管理区分] = 1
+ ORDER BY M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD
 SQL;
-//TODO：FC管理固まるまで（下記抽出条件とともに結合条件も必要）
-//        OR ([M_FC管理2020].[企業CD] IS NOT NULL AND [M_FC管理2020].[残高管理区分] = 1)
+
 
         //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -107,7 +106,7 @@ SELECT
 ,[FCｵｰﾅｰ企業CD]
 ,[請求ｻｲﾄ]
 ,[締日]
- FROM [M_FC管理]
+ FROM [M_FC管理] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCd
 SQL;
 
@@ -153,7 +152,7 @@ SELECT TOP 1
  [今回請求額合計]
 ,[前回残高]
 ,[請求締日]
- FROM [O_FC請求書]
+ FROM [O_FC請求書] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCd01
  AND [FCｵｰﾅｰ企業CD] = :ownerKigyoCd01
  UNION ALL
@@ -161,7 +160,7 @@ SELECT TOP 1
  [今回請求額合計]
 ,[前回残高]
 ,[請求締日]
- FROM [O_FC請求書2020]
+ FROM [O_FC請求書2020] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCd02
  AND [FCｵｰﾅｰ企業CD] = :ownerKigyoCd02
  ) AS O_FC請求書
@@ -203,7 +202,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT SUM([入金金額] + [振込手数料] + [調整金額]) AS 入金金額
- FROM [O_入金]
+ FROM [O_入金] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCd
  AND [FCｵｰﾅｰ企業CD] = :ownerKigyoCd
  AND [入金日付] > :seikyuShimeDate
@@ -238,7 +237,7 @@ SQL;
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT COUNT(*)
- FROM [WO_入金2020]
+ FROM [WO_入金2020] WITH(NOLOCK)
  WHERE [AspitID] = :aspitId
  AND [作成日時] = :createDateTime
 SQL;
@@ -271,7 +270,7 @@ SELECT
 ,[調整金額]
 ,[締区分]
 ,[入金予定額合計]
- FROM [WO_入金2020]
+ FROM [WO_入金2020] WITH(NOLOCK)
  WHERE [AspitID] = :aspitId
  AND [作成日時] = :createDateTime
  ORDER BY [FCｵｰﾅｰ企業CD]
@@ -367,39 +366,42 @@ SELECT
 ,CASE WHEN [O_入金].[入金金額] IS NULL THEN 0 ELSE [O_入金].[入金金額] END AS [入金予定額合計]
  FROM
  (SELECT [M_店舗].[企業CD] AS 企業CD ,[M_店舗].[FCｵｰﾅｰ企業CD] AS FCｵｰﾅｰ企業CD
- FROM [M_店舗] LEFT JOIN [M_企業]
+ FROM [M_店舗] WITH(NOLOCK)
+ LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_店舗].[FCｵｰﾅｰ企業CD] = [M_企業].[企業CD]
  WHERE [M_店舗].[企業CD] = :kigyoCd01
  AND [FCｵｰﾅｰ企業CD] <> 0
  UNION
  SELECT [M_店舗].[FCｻﾞｰ企業CD] AS 企業CD ,[M_店舗].[企業CD] AS FCｵｰﾅｰ企業CD
- FROM [M_店舗] LEFT JOIN [M_企業]
+ FROM [M_店舗] WITH(NOLOCK)
+ LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_店舗].[企業CD] =  [M_企業].[企業CD]
  WHERE [FCｻﾞｰ企業CD] = :kigyoCd02
  ) AS M_FCｼﾞｰ企業
- LEFT JOIN [M_企業]
+ LEFT JOIN [M_企業] WITH(NOLOCK)
  ON M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_企業].[企業CD]
- LEFT JOIN (SELECT * FROM [O_入金] WHERE [O_入金].[入金日付] = :nyukinDate03) AS O_入金
+ LEFT JOIN (SELECT * FROM [O_入金] WITH(NOLOCK) WHERE [O_入金].[入金日付] = :nyukinDate03) AS O_入金
  ON M_FCｼﾞｰ企業.企業CD = O_入金.企業CD
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = O_入金.FCｵｰﾅｰ企業CD
  LEFT JOIN (
  SELECT 企業CD, FCｵｰﾅｰ企業CD, Max(請求締日) AS 請求締日 FROM (
- SELECT [企業CD], [FCｵｰﾅｰ企業CD], [請求締日] FROM [O_FC請求書] WHERE [締区分] = 1
+ SELECT [企業CD], [FCｵｰﾅｰ企業CD], [請求締日] FROM [O_FC請求書] WITH(NOLOCK) WHERE [締区分] = 1
  UNION ALL
- SELECT [企業CD], [FCｵｰﾅｰ企業CD], [請求締日] FROM [O_FC請求書2020] WHERE 締区分 = 1
+ SELECT [企業CD], [FCｵｰﾅｰ企業CD], [請求締日] FROM [O_FC請求書2020] WITH(NOLOCK) WHERE [締区分] = 1
  ) AS TMP_O_FC請求書
  GROUP BY 企業CD, FCｵｰﾅｰ企業CD
  ) AS O_FC請求書
  ON M_FCｼﾞｰ企業.企業CD = O_FC請求書.企業CD
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = O_FC請求書.FCｵｰﾅｰ企業CD
- LEFT JOIN [M_FC管理]
+ INNER JOIN [M_FC管理] WITH(NOLOCK)
  ON M_FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
+ INNER JOIN [M_FC管理2020] WITH(NOLOCK)
+ ON  M_FCｼﾞｰ企業.企業CD = [M_FC管理2020].[企業CD]
+ AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2020].[FCｵｰﾅｰ企業CD]
  WHERE
- ([M_FC管理].[企業CD] IS NOT NULL AND [M_FC管理].[残高管理区分] = 1)
+ [M_FC管理].[残高管理区分] = 1 OR [M_FC管理2020].[残高管理区分] = 1
 SQL;
-//TODO：FC管理固まるまで（下記抽出条件とともに結合条件も必要）
-//        OR ([M_FC管理2020].[企業CD] IS NOT NULL AND [M_FC管理2020].[残高管理区分] = 1)
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
@@ -541,7 +543,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [O_入金]
-WHERE EXISTS (SELECT * FROM [WO_入金2020]
+WHERE EXISTS (SELECT * FROM [WO_入金2020] WITH(NOLOCK)
                 WHERE [O_入金].企業CD = [WO_入金2020].[企業CD]
                 AND [O_入金].[FCｵｰﾅｰ企業CD] = [WO_入金2020].[FCｵｰﾅｰ企業CD]
                 AND [O_入金].[入金日付] = [WO_入金2020].[入金日付]
@@ -588,7 +590,7 @@ INSERT INTO [O_入金]
 ,[調整金額]
 ,:logonUserId AS ﾕｰｻﾞID
 ,:updateDateTime AS 更新日付
-FROM [WO_入金2020]
+FROM [WO_入金2020] WITH(NOLOCK)
 WHERE [AspitID] = :aspitId
 AND [作成日時] = :createDateTime
 AND ( [入金金額] <> 0 OR [振込手数料] <> 0 OR [調整金額] <> 0 )

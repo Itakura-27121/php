@@ -521,7 +521,6 @@ function asCalcZandaka(vObj){
 
 /**
  * 明細フォーム入力データをカンマ区切りに編集。
- *
  */
 function asReEditComma() {
     let $obj;
@@ -532,7 +531,7 @@ function asReEditComma() {
         //入金金額
         $obj = $("#nyukinKingaku_" + xIdx);
         if (aspit.notEmpty($obj)) {
-            asReEditComma2($obj);
+            asAddComma($obj);
         } else {
             $obj.val("0");
         }
@@ -540,7 +539,7 @@ function asReEditComma() {
         //振込手数料
         $obj = $("#furikomiTesuryo_" + xIdx);
         if (aspit.notEmpty($obj)) {
-            asReEditComma2($obj);
+            asAddComma($obj);
         } else {
             $obj.val("0");
         }
@@ -548,7 +547,7 @@ function asReEditComma() {
         //調整金額
         $obj = $("#choseiKingaku_" + xIdx);
         if (aspit.notEmpty($obj)) {
-            asReEditComma2($obj);
+            asAddComma($obj);
         } else {
             $obj.val("0");
         }
@@ -556,10 +555,9 @@ function asReEditComma() {
 }
 
 /**
- * カンマ除去した数値を検証する。
- *
+ * 数値をカンマ区切りにする。
  */
-function asReEditComma2(vObj) { //TODO：関数名暫定
+function asAddComma(vObj) {
     let value;
     value = vObj.val();
     if (aspit.isValidNumeric(value)){
