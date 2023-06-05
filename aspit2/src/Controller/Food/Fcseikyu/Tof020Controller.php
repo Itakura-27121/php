@@ -220,7 +220,7 @@ class Tof020Controller extends BaseAspitFcseikyuController
         //・更新処理
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tof020Controller->updateNyukin：[O_入金]更新');
+            $this->logger->debug('Tof020Controller->updateNyukin：[WO_入金]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
             //・トランザクションテーブルの更新
             list($deleteCount, $insertCount) = $this->transaction(function () use ($dao, $requestData) {
