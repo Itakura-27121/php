@@ -523,7 +523,7 @@ SQL;
      *
      * @param array $criteria         リクエストデータ
      * @param string $updateDateTime  更新日付（システム日付）
-     * @return array
+     * @return array 削除処理結果と登録処理結果の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateNyukin(array $criteria, string $updateDateTime): array
