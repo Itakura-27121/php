@@ -570,7 +570,7 @@ SQL;
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $formData, $settingList);
+        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $formData, $settingList, false);
         $rowCount = $stmt->executeSql();
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
@@ -588,10 +588,11 @@ SQL;
      */
     public function insertBatchSql_ForInsertWork(string $createDateTime, array $requestData, array $settingList): string
     {
+        $perTenpoDlFlg = $requestData['downloadLogProgramId'] === "tmf490_2";
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //検索条件をバッチ実行SQLに保存し、処理IDを返す
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $requestData, $settingList);
+        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $requestData, $settingList, $perTenpoDlFlg);
         $dao = new ZBatchSqlDao($this->info);
         return $dao->insertBatchSql($this->programId, $stmt);
     }
@@ -602,16 +603,19 @@ SQL;
      * @param string $createDateTime 作成日時
      * @param array  $criteria       検索条件（画面のフォーム入力データ）
      * @param array  $settingList    表示制御用の設定リスト
+     * @param bool   $perTenpoDlFlg  店舗毎単価ダウンロード実行フラグ
      * @return AspitStatementForBatch ステートメント
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getStmt_insertWorkByCriteria(string $createDateTime, array $criteria, array $settingList): AspitStatementForBatch
+    private function getStmt_insertWorkByCriteria(string $createDateTime, array $criteria, array $settingList, bool $perTenpoDlFlg): AspitStatementForBatch
     {
         $isExistSpecialItem = $settingList['発注ｺﾝﾄﾛｰﾙ有無'] > 0;
         $isUseNPrice = ($settingList['N価使用'] > 0);
 
-        $sql = /** @lang text */
-            <<<SQLPARTS
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql = /** @lang text */
+                <<<SQLPARTS
 INSERT INTO [WM_業者食材一覧]
     ([作成日時]
     ,[AspitID]
@@ -755,12 +759,47 @@ INSERT INTO [WM_業者食材一覧]
     ,[中分類FLG]
 )
 SQLPARTS;
+        } else {
+            //店舗毎単価ダウンロード
+            $sql = /** @lang text */
+                <<<SQLPARTS
+INSERT INTO [WM_業者食材一覧_店舗毎]
+    ([作成日時]
+    ,[AspitID]
+    ,[仕入先CD]
+    ,[食材ID]
+    ,[仕入先食材CD]
+    ,[企業CD]
+    ,[企業食材CD]
+    ,[店舗CD]
+    ,[適用開始日]
+    ,[適用終了日]
+    ,[仕入先適用開始日]
+    ,[仕入先適用終了日]
+    ,[仕入先新単価開始日]
+    ,[仕入先本部旧売価]
+    ,[仕入先本部新売価]
+    ,[仕入先店舗旧売価]
+    ,[仕入先店舗旧単価適用区分]
+    ,[仕入先店舗新単価適用区分]
+    ,[新単価開始日]
+    ,[本部旧売価]
+    ,[本部新売価]
+    ,[店舗旧売価]
+    ,[店舗新売価]
+    ,[店舗旧単価適用区分]
+    ,[店舗新単価適用区分]
+)
+SQLPARTS;
+        }
 
         //---------------------------
         // ここから SELECT 句
         //---------------------------
 
-        $sql .= <<<SQLPARTS
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql .= <<<SQLPARTS
     SELECT DISTINCT
      :createDateTime_1 AS 作成日時
     ,:aspitId AS AspitID
@@ -896,10 +935,10 @@ SQLPARTS;
     ,[M_業者企業食材].[添付ﾌｧｲﾙID3]
     ,[添付ﾌｧｲﾙ3].[表示ファイル名] AS 添付ﾌｧｲﾙ名称3
 SQLPARTS;
-        //・追加配送パターン
-        if ($isExistSpecialItem) {
-            //特別使用フラグ = 1 の場合
-            $sql .= <<<SQLPARTS
+            //・追加配送パターン
+            if ($isExistSpecialItem) {
+                //特別使用フラグ = 1 の場合
+                $sql .= <<<SQLPARTS
     ,TBL_追加配送ﾊﾟﾀｰﾝ.[追加配送ﾊﾟﾀｰﾝCD1]
     ,TBL_追加配送ﾊﾟﾀｰﾝ名称.[追加配送ﾊﾟﾀｰﾝ名称1]
     ,TBL_追加配送ﾊﾟﾀｰﾝ.[追加配送ﾊﾟﾀｰﾝCD2]
@@ -909,8 +948,8 @@ SQLPARTS;
     ,TBL_追加配送ﾊﾟﾀｰﾝ.[追加配送ﾊﾟﾀｰﾝCD4]
     ,TBL_追加配送ﾊﾟﾀｰﾝ名称.[追加配送ﾊﾟﾀｰﾝ名称4]
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,NULL AS [追加配送パターンCD1]
     ,NULL AS [追加配送パターン名称1]
     ,NULL AS [追加配送パターンCD2]
@@ -920,11 +959,11 @@ SQLPARTS;
     ,NULL AS [追加配送パターンCD4]
     ,NULL AS [追加配送パターン名称4]
 SQLPARTS;
-        }
-        //・２価系項目
-        if ($isUseNPrice) {
-            //N価使用フラグ = 1 の場合
-            $sql .= <<<SQLPARTS
+            }
+            //・２価系項目
+            if ($isUseNPrice) {
+                //N価使用フラグ = 1 の場合
+                $sql .= <<<SQLPARTS
     ,CASE WHEN 業者企業食材_２価.[本部旧売価] IS NULL THEN 0 ELSE 1 END AS [2価使用区分]
     ,業者企業食材_２価.[業者本部旧売価] AS 仕入先本部旧売価2
     ,業者企業食材_２価.[業者店舗旧売価] AS 仕入先店舗旧売価2
@@ -949,8 +988,8 @@ SQLPARTS;
     ,企業発注単位_２価.[単位名称] AS 発注単位名称2
     ,業者企業食材_２価.[備考] AS 備考2
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,0 AS [2価使用区分]
     ,NULL AS [仕入先本部旧売価2]
     ,NULL AS [仕入先店舗旧売価2]
@@ -975,11 +1014,11 @@ SQLPARTS;
     ,NULL AS [発注単位名称2]
     ,NULL AS [備考2]
 SQLPARTS;
-        }
+            }
 
-        //・３価系項目
-        if ($isUseNPrice) {
-            $sql .= <<<SQLPARTS
+            //・３価系項目
+            if ($isUseNPrice) {
+                $sql .= <<<SQLPARTS
     ,CASE WHEN 業者企業食材_３価.[本部旧売価] IS NULL THEN 0 ELSE 1 END AS [3価使用区分]
     ,業者企業食材_３価.[業者本部旧売価] AS 仕入先本部旧売価3
     ,業者企業食材_３価.[業者店舗旧売価] AS 仕入先店舗旧売価3
@@ -1004,8 +1043,8 @@ SQLPARTS;
     ,企業発注単位_３価.[単位名称] AS 発注単位名称3
     ,業者企業食材_３価.[備考] AS 備考3
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,0 AS [3価使用区分]
     ,NULL AS [仕入先本部旧売価3]
     ,NULL AS [仕入先店舗旧売価3]
@@ -1030,10 +1069,10 @@ SQLPARTS;
     ,NULL AS [発注単位名称3]
     ,NULL AS [備考3]
 SQLPARTS;
-        }
-        //・単価アンマッチ区分
-        if ($isUseNPrice) {
-            $sql .= <<<'SQLPARTS'
+            }
+            //・単価アンマッチ区分
+            if ($isUseNPrice) {
+                $sql .= <<<'SQLPARTS'
     ,CASE WHEN
      (
            [M_業者企業食材].[業者本部旧売価] <> [M_業者企業食材].[本部旧売価]
@@ -1064,8 +1103,8 @@ SQLPARTS;
      ELSE 0
      END AS 単価アンマッチ区分
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,CASE WHEN
      (
            [M_業者企業食材].[業者本部旧売価] <> [M_業者企業食材].[本部旧売価]
@@ -1080,9 +1119,9 @@ SQLPARTS;
      ELSE 0
      END AS 単価アンマッチ区分
 SQLPARTS;
-        }
-        //・食材FLG・大分類FLG・中分類FLG
-        $sql .= <<<SQLPARTS
+            }
+            //・食材FLG・大分類FLG・中分類FLG
+            $sql .= <<<SQLPARTS
     ,CASE WHEN [M_企業仕入先].[業者委任ﾌﾗｸﾞ] = 1 AND [企業更新ﾌﾗｸﾞ] = 1
      THEN CASE WHEN [M_業者企業食材].[企業食材名称] = 企業食材.[企業食材名称]
           THEN ''
@@ -1105,13 +1144,88 @@ SQLPARTS;
      ELSE ''
      END AS 中分類FLG
 SQLPARTS;
+        } else {
+            //店舗毎単価ダウンロード
+            $sql .= <<<SQLPARTS
+    SELECT DISTINCT
+     :createDateTime_1 AS 作成日時
+    ,:aspitId AS AspitID
+    , [M_業者企業食材].[業者CD] AS 仕入先CD
+    , [M_業者企業食材_店舗毎].[食材ID]
+    , [M_業者企業食材].[業者食材CD] AS 仕入先食材CD
+    , [M_業者企業食材].[企業CD]
+    , [M_業者企業食材].[企業食材CD]
+    , [M_業者企業食材_店舗毎].[店舗CD]
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[適用開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[適用開始日] = ''
+            THEN '0000/00/00'
+        ELSE [M_業者企業食材_店舗毎].[適用開始日]
+        END AS 適用開始日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[適用終了日] IS NULL
+        OR [M_業者企業食材_店舗毎].[適用終了日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[適用終了日]
+        END AS 適用終了日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[業者適用開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[業者適用開始日] = ''
+            THEN '0000/00/00'
+        ELSE [M_業者企業食材_店舗毎].[業者適用開始日]
+        END AS 仕入先適用開始日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[業者適用終了日] IS NULL
+        OR [M_業者企業食材_店舗毎].[業者適用終了日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[業者適用終了日]
+        END AS 仕入先適用終了日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[業者新単価開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[業者新単価開始日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[業者新単価開始日]
+        END AS 仕入先新単価開始日
+    , [M_業者企業食材_店舗毎].[業者本部旧売価] AS 仕入先本部旧売価
+    , [M_業者企業食材_店舗毎].[業者本部新売価] AS 仕入先本部新売価
+    , [M_業者企業食材_店舗毎].[業者店舗旧売価] AS 仕入先店舗旧売価
+    , [M_業者企業食材_店舗毎].[業者店舗新売価] AS 仕入先店舗新売価
+    , [M_業者企業食材_店舗毎].[業者店舗旧単価適用区分] AS 仕入先店舗旧単価適用区分
+    , [M_業者企業食材_店舗毎].[業者店舗新単価適用区分] AS 仕入先店舗新単価適用区分
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[新単価開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[新単価開始日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[新単価開始日]
+        END AS 新単価開始日
+    , [M_業者企業食材_店舗毎].[本部旧売価]
+    , [M_業者企業食材_店舗毎].[本部新売価]
+    , [M_業者企業食材_店舗毎].[店舗旧売価]
+    , [M_業者企業食材_店舗毎].[店舗新売価]
+    , [M_業者企業食材_店舗毎].[店舗旧単価適用区分]
+    , [M_業者企業食材_店舗毎].[店舗新単価適用区分]
+SQLPARTS;
+        }
 
         //---------------------------
         // ここから FROM 句
         //---------------------------
 
-        $sql .= <<<SQLPARTS
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql .= <<<SQLPARTS
     FROM [M_業者企業食材] WITH(NOLOCK)
+SQLPARTS;
+        } else {
+            //店舗毎単価ダウンロード
+            $sql .= <<<SQLPARTS
+    FROM [M_業者企業食材_店舗毎] WITH (NOLOCK)
+    LEFT JOIN [M_業者企業食材] WITH (NOLOCK)
+        ON [M_業者企業食材].[食材ID] = [M_業者企業食材_店舗毎].[食材ID]
+SQLPARTS;
+        }
+        //全共通
+        $sql .= <<<SQLPARTS
     LEFT JOIN [M_企業] WITH(NOLOCK)
            ON [M_企業].[企業CD] = [M_業者企業食材].[企業CD]
     LEFT JOIN [M_単位]
@@ -1218,7 +1332,10 @@ SQLPARTS;
       GROUP BY [食材ID], [更新日時]
     ) AS 承認履歴
       ON 承認履歴.[食材ID] = [M_業者企業食材].[食材ID]
-
+SQLPARTS;
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql .= <<<SQLPARTS
     LEFT JOIN
     (SELECT
          [食材ID]
@@ -1260,6 +1377,7 @@ SQLPARTS;
       ON TBL_追加配送ﾊﾟﾀｰﾝ名称.[食材ID] = M_業者企業食材.[食材ID]
 
 SQLPARTS;
+        }
 
         //---------------------------
         // ここから WHERE 句
@@ -1640,6 +1758,7 @@ SQLPARTS;
         }
         return $stmt;
     }
+
 
     /**
      * ワークテーブルの行番号更新処理。
