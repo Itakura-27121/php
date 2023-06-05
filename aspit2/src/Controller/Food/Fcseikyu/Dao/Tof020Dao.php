@@ -64,10 +64,10 @@ SELECT
      ) AS M_FCｼﾞｰ企業
  LEFT JOIN M_企業 WITH(NOLOCK)
  ON M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = M_企業.企業CD
- INNER JOIN [M_FC管理] WITH(NOLOCK)
+ LEFT JOIN [M_FC管理] WITH(NOLOCK)
  ON M_FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
- INNER JOIN [M_FC管理2020] WITH(NOLOCK)
+ LEFT JOIN [M_FC管理2020] WITH(NOLOCK)
  ON  M_FCｼﾞｰ企業.企業CD = [M_FC管理2020].[企業CD]
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2020].[FCｵｰﾅｰ企業CD]
  WHERE
@@ -393,10 +393,10 @@ SELECT
  ) AS O_FC請求書
  ON M_FCｼﾞｰ企業.企業CD = O_FC請求書.企業CD
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = O_FC請求書.FCｵｰﾅｰ企業CD
- INNER JOIN [M_FC管理] WITH(NOLOCK)
+ LEFT JOIN [M_FC管理] WITH(NOLOCK)
  ON M_FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
- INNER JOIN [M_FC管理2020] WITH(NOLOCK)
+ LEFT JOIN [M_FC管理2020] WITH(NOLOCK)
  ON  M_FCｼﾞｰ企業.企業CD = [M_FC管理2020].[企業CD]
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2020].[FCｵｰﾅｰ企業CD]
  WHERE
