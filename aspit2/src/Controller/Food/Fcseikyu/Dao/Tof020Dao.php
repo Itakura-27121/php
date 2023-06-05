@@ -523,13 +523,14 @@ SQL;
      *
      * @param array $criteria         リクエストデータ
      * @param string $updateDateTime  更新日付（システム日付）
-     * @return int
+     * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateNyukin(array $criteria, string $updateDateTime): int
+    public function updateNyukin(array $criteria, string $updateDateTime): array
     {
-        $this->deleteNyukin($criteria);
-        return $this->insertNyukin($criteria, $updateDateTime);
+        $deleteCount = $this->deleteNyukin($criteria);
+        $insertCount = $this->insertNyukin($criteria, $updateDateTime);
+        return [$deleteCount, $insertCount];
     }
 
     /**
@@ -538,7 +539,7 @@ SQL;
      * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteNyukin(array $requestData)
+    private function deleteNyukin(array $requestData):int
     {
         //SQL構築
         $sql = <<<SQL
@@ -558,7 +559,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
 
         //更新処理
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     /**

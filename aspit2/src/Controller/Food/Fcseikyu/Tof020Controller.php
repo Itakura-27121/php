@@ -222,14 +222,13 @@ class Tof020Controller extends BaseAspitFcseikyuController
             //・ワークデータ更新
             $this->logger->debug('Tof020Controller->updateNyukin：[WZ_PHPプロトタイプ用]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+            list($deleteCount, $insertCount) = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateNyukin($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
+            if ($deleteCount > 0 || $insertCount > 0) {
                 $this->logger->debug('Tof020Controller->updateNyukin：入金予定額更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
