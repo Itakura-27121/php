@@ -1,0 +1,114 @@
+@charset "utf-8";
+/**
+ * 「アスピット利用規約画面」用レイアウト調整用スタイルシート
+ *
+ * @version Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
+ * TODO 実装者が記載すること @version  Rev ??.?.?   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by ？？
+ */
+
+/*region 主にリセット */
+html {
+    height: 100%;
+}
+
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #f0f0f0;
+    font-family: 'ＭＳ Ｐゴシック', sans-serif;
+    font-size: 10pt;
+    color: #333333;
+}
+
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+table tr td {
+    height: 28px;
+}
+
+div, iframe {
+    margin: 0;
+    border: 0;
+    padding: 0;
+}
+
+/*endregion*/
+
+/*region 画面構造*/
+#mainAreaContainer {
+    width: 100%;
+    max-width: 1000px;
+    padding: 10px;
+}
+
+#mainAreaContainer > div {
+    margin: 5px auto;
+}
+
+/* タイトル */
+#title {
+    text-align: center;
+    font-size: 20pt;
+    font-weight: bold;
+}
+
+/* 文章部分 */
+#detailText {
+    text-align: center;
+    font-size: 10pt;
+}
+
+
+/* 「利用規約に同意する」チェックボックスの外枠 */
+#agreeContainer {
+    width: 220px;
+    height: 50px;
+    border: 2px solid #78943e;
+    border-radius: 5px;
+    line-height: 50px;
+    text-align: center;
+}
+
+/* 「アスピットの利用を開始する」ボタン */
+#gotoPortal {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-align: center; /*iOS～6.1、Android～4.3*/
+    -webkit-align-items: center; /*iOS7～8.4*/
+    align-items: center;
+    -webkit-box-pack: center; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: center; /*iOS7～8.4*/
+    justify-content: center;
+    text-align: center;
+    line-height: 1.4em;
+    cursor: pointer;
+    font-family: 'ＭＳ ゴシック', monospace;
+
+    width: 220px;
+    height: 50px;
+    margin: 2px;
+    border: 1px solid #cacaca;
+    padding: 5px;
+    border-radius: 5px;
+    font-size: 10pt;
+    font-weight: bold;
+    color: #FFFFFF;
+    background-color: #295fa2;
+}
+
+#gotoPortal:hover {
+    opacity: 0.75;
+}
+
+#gotoPortal.disabled {
+    color: #333333;
+    background-color: #c0c0c0;
+}
+
+/*endregion*/

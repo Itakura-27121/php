@@ -395,6 +395,7 @@ return [
              */
             'restrictedLogonKey'             => [
                 'timeRecorderId',
+                'termOfServiceId',
             ],
 
             /**

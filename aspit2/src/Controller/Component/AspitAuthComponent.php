@@ -8,6 +8,7 @@ namespace App\Controller\Component;
 
 //インポート
 use App\Common\Dao\AspitAuthDao;
+use App\Common\Dao\TermOfServiceDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\{AspitDatabaseException,
@@ -15,13 +16,15 @@ use App\Common\Exception\{AspitDatabaseException,
     AspitNoRecordException,
     SessionTimeoutException,
     UnauthorizedAccessException,
-    UnusableDeviceException};
+    UnusableDeviceException
+};
 use App\Common\Item\AspitSession;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\BookmarkEncoder;
 use App\Controller\Api\AuthController;
 use App\Controller\BaseAspitController;
 use App\Controller\Food\BaseAspitFoodController;
+use App\Controller\TermOfServiceController;
 use Cake\Controller\Component;
 use Cake\Core\Configure;
 use Cake\Event\Event;
@@ -121,7 +124,7 @@ class AspitAuthComponent extends Component
      * @param Event $event Event instance.
      * @return Response|null
      */
-    public function startup(Event $event)
+    public function startup(Event $event): ?Response
     {
         /* @var BaseAspitController $controller */
         $controller = $event->getSubject();
@@ -192,7 +195,7 @@ class AspitAuthComponent extends Component
      */
     private function validateLogon(BaseAspitController $controller): bool
     {
-        $aspitSession = new AspitSession($controller->request->session());
+        $aspitSession = new AspitSession($controller->request->getSession());
 
         //・ドメインクッキーからAspitID取得
         $aspitID = $controller->Cookie->read(self::COOKIE_ASPIT_ID);
@@ -240,7 +243,7 @@ class AspitAuthComponent extends Component
             }
 
         } catch (AspitException $e) {
-            $controller->getLogger()->error('AspitAuthComponent->validateLogon：ログオンＮＧ：' . strval($e));
+            $controller->getLogger()->error('AspitAuthComponent->validateLogon：ログオンＮＧ：' . $e);
             return FALSE;
         }
 
@@ -268,10 +271,10 @@ class AspitAuthComponent extends Component
             if ($this->validateLogon($controller)) {
                 //制限ログオン処理を実施する。
                 try {
-                    $session = $controller->request->session();
+                    $session = $controller->request->getSession();
                     $aspitSession = new AspitSession($session);
                     $dao = new AspitAuthDao($controller);
-                    $sessionUpdate = date_create('now')->format('YmdHis');
+                    $sessionUpdate = date_create()->format('YmdHis');
 
                     //・制限ログオン用AspitID生成＆[Z_ログオン情報_制限]へ登録
                     $restrictedLogonKey = $this->_restrictedLogonKey;
@@ -288,7 +291,7 @@ class AspitAuthComponent extends Component
                     $controller->Cookie->write($restrictedLogonKey, $restrictedAspitId);
                     $controller->Cookie->write(self::COOKIE_SESSION_UPDATE, $sessionUpdate);
                 } catch (AspitException $e) {
-                    $controller->getLogger()->error('AspitAuthComponent->validateRestrictedLogon：ログオンＮＧ：' . strval($e));
+                    $controller->getLogger()->error('AspitAuthComponent->validateRestrictedLogon：ログオンＮＧ：' . $e);
                     return false;
                 }
 
@@ -309,7 +312,7 @@ class AspitAuthComponent extends Component
      */
     private function validateRestrictedLogon_restrictedOnly(BaseAspitController $controller): bool
     {
-        $session = $controller->request->session();
+        $session = $controller->request->getSession();
         $aspitSession = new AspitSession($session);
 
         //・ドメインクッキーから制限ログオン用AspitID取得
@@ -332,7 +335,7 @@ class AspitAuthComponent extends Component
         }
         if (!($sessionUpdate)) {
             //セッション更新日時が不正・再ログオン の疑い
-            $sessionUpdate = date_create('now')->format('YmdHis');
+            $sessionUpdate = date_create()->format('YmdHis');
         }
         if ($fromPost) {
             //取得したPOSTパラメータでCookie値を書き換える
@@ -367,7 +370,7 @@ class AspitAuthComponent extends Component
             //制限ログオンチェック ＯＫ
             return TRUE;
         } catch (AspitException $e) {
-            $controller->getLogger()->error('AspitAuthComponent->validateRestrictedLogon：制限ログオンＮＧ：' . strval($e));
+            $controller->getLogger()->error('AspitAuthComponent->validateRestrictedLogon：制限ログオンＮＧ：' . $e);
             return FALSE;
         }
     }
@@ -379,7 +382,7 @@ class AspitAuthComponent extends Component
      * @param string              $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
      * @return Response|null
      */
-    private function getResponseForNoLogonError(BaseAspitController $controller, string $logonPageType)
+    private function getResponseForNoLogonError(BaseAspitController $controller, string $logonPageType): ?Response
     {
         if (strpos(strtolower($controller->request->getRequestTarget()), '/portal/top') === 0) {
             return $controller->redirect(AspitPath::getLogonUrl($logonPageType), 302, true);
@@ -419,7 +422,7 @@ class AspitAuthComponent extends Component
      */
     private function validateAuthorized(BaseAspitController $controller): bool
     {
-        $aspitSession = new AspitSession($controller->request->session());
+        $aspitSession = new AspitSession($controller->request->getSession());
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者は全画面利用ＯＫ
             return TRUE;
@@ -437,7 +440,7 @@ class AspitAuthComponent extends Component
                 return FALSE;
             }
         } catch (AspitException $e) {
-            $controller->getLogger()->error('LogonController->validateAuthorized：画面利用可否チェックＮＧ：' . strval($e));
+            $controller->getLogger()->error('LogonController->validateAuthorized：画面利用可否チェックＮＧ：' . $e);
             return FALSE;
         }
 
@@ -453,7 +456,7 @@ class AspitAuthComponent extends Component
      * @param BaseAspitController $controller コントローラー。
      * @return Response|null 正常時はNULL
      */
-    private function validateTenpoPassAuthorized(BaseAspitController $controller)
+    private function validateTenpoPassAuthorized(BaseAspitController $controller): ?Response
     {
         /* @noinspection PhpUndefinedFieldInspection マジックメソッド */
         $action = $controller->request->action;
@@ -467,13 +470,13 @@ class AspitAuthComponent extends Component
             return NULL;
         }
 
-        $tenpoPassUnnecessary = $controller->request->session()->read(self::TENPO_PASS_UNNECESSARY);
+        $tenpoPassUnnecessary = $controller->request->getSession()->read(self::TENPO_PASS_UNNECESSARY);
         if ($tenpoPassUnnecessary) {
             //画面使用権限チェック不要フラグ：不要
             return NULL;
         }
 
-        $tenpoPassAuthorized = $controller->request->session()->read(self::TENPO_PASS_AUTHORIZED);
+        $tenpoPassAuthorized = $controller->request->getSession()->read(self::TENPO_PASS_AUTHORIZED);
         if ($tenpoPassAuthorized) {
             //画面使用権限チェック状態：チェック済み
             return NULL;
@@ -484,7 +487,7 @@ class AspitAuthComponent extends Component
             $info = $dao->selectTenpoPassAuthorizeInfo($controller->getProgramId());
             if ($info['画面使用権限チェック不要フラグ']) {
                 //ユーザ単位のレコードなし→画面使用権限チェック不要フラグ：不要
-                $controller->request->session()->write(self::TENPO_PASS_UNNECESSARY, true);
+                $controller->request->getSession()->write(self::TENPO_PASS_UNNECESSARY, true);
                 return NULL;
             }
             if (!$info['画面使用権限チェック要否']) {
@@ -593,12 +596,12 @@ class AspitAuthComponent extends Component
 
     //region メソッド（ログオン処理関連）
     /**
-     * ログオン処理。
+     * ログオン可否判定処理。
      *
      * @param AuthController $controller コントローラー。
-     * @return bool ログオン成否
+     * @return array [bool $testResult(ログオン成否), array $userInfo(ユーザ情報)]
      */
-    public function logon(AuthController $controller): bool
+    public function logonTest(AuthController $controller): array
     {
         $logger = $controller->getLogger();
         $dao = new AspitAuthDao($controller);
@@ -607,7 +610,7 @@ class AspitAuthComponent extends Component
                 'logonPageType' => AspitPath::NORMAL
             ];
         $logonRequest = [
-            'sessionId' => $controller->request->session()->id(),
+            'sessionId' => $controller->request->getSession()->id(),
             'kigyoCode' => '-1',
             'tenpoCode' => '-1',
             'userId'    => $requestData['UserID'],
@@ -617,31 +620,32 @@ class AspitAuthComponent extends Component
         if (isset($requestData['KigyoCD'])) {
             $logonRequest['kigyoCode'] = $requestData['KigyoCD'];
         }
+
         try {
             //企業CD：数値チェック
             if (!is_numeric($logonRequest['kigyoCode'])) {
                 $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::PASSWORD_CHECK_NG);
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return FALSE;
+                return [false, null];
             }
             //ユーザID：英数（＋ハイフン）チェック （※本来ユーザIDは英数のみだが、特殊事情でハイフンも許可）
             $userIdForTest = str_replace('-', '', $logonRequest['userId']);
             if (!ctype_alnum($userIdForTest)) {
                 $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::PASSWORD_CHECK_NG);
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return FALSE;
+                return [false, null];
             }
             //パスワード：英数チェック
             if (!ctype_alnum($requestData['Password'])) {
                 $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::PASSWORD_CHECK_NG);
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return FALSE;
+                return [false, null];
             }
         } catch (Exception $e) {
             //不正リクエスト
             $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::PASSWORD_CHECK_NG);
             $dao->insertL_LogonFailureHistory($logonRequest);
-            return FALSE;
+            return [false, null];
         }
         try {
             //・ユーザ情報取得
@@ -653,14 +657,14 @@ class AspitAuthComponent extends Component
                 //ユーザ情報取得処理に失敗
                 $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::PASSWORD_CHECK_NG);
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return FALSE;
+                return [false, null];
             }
             if ($requestData['logonPageType'] === AspitPath::PORTAL_P) {
                 //ポケットフーズ（portal_p）向け追加チェック
                 if (!$dao->selectExistMasterPocketMenu($logonRequest['kigyoCode'], $logonRequest['userId'])) {
                     $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::MASTER_NO_DATA_NG);
                     $dao->insertL_LogonFailureHistory($logonRequest);
-                    return FALSE;
+                    return [false, null];
                 }
             }
 
@@ -668,31 +672,29 @@ class AspitAuthComponent extends Component
             if (!$this->validateForUrlCheck($userInfo['urlcheck'])) {
                 $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::URL_CHECK_NG);
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return FALSE;
+                return [false, null];
             }
             //・パスワードチェック
             if (trim($requestData['Password']) !== trim($userInfo['パスワード'])) {
                 $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::PASSWORD_CHECK_NG);
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return FALSE;
+                return [false, null];
             }
-            $logger->debug('AspitAuthComponent->logon：パスワードＯＫ');
+            $logger->debug('AspitAuthComponent->logonTest：パスワードＯＫ');
             //・IPアドレスチェック
             if (!$this->validateForAddressCheck($userInfo['IPアドレス'])) {
                 $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::ADDRESS_CHECK_NG);
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return FALSE;
+                return [false, null];
             }
             //・証明証のチェックは廃止（別の方法で事前に実施）
-            //・ログオン処理
-            $this->setSessionValue($controller, $userInfo, '');
             //・ログオン成功
-            return TRUE;
+            return [true, $userInfo];
         } catch (AspitException $e) {
-            $logger->error('AspitAuthComponent->logon：ログオン処理失敗：' . strval($e));
+            $logger->error('AspitAuthComponent->logonTest：ログオン処理失敗：' . $e);
             $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::ERROR);
             $dao->insertL_LogonFailureHistory($logonRequest);
-            return FALSE;
+            return [false, null];
         }
     }
 
@@ -700,36 +702,29 @@ class AspitAuthComponent extends Component
      * SSOログオン処理。
      *
      * @param AuthController $controller コントローラー。
-     * @return array 処理結果情報 [
-     *                                   'resultId'     => (string・結果ID),
-     *                                   'ssoPortalKbn' => (string・ポータル使用区分),
-     *                                   'ssoUrl'       => (string・SSO遷移先URL),
-     *                                   ]
+     * @return array 処理結果情報 [string $resultId(結果ID), string $ssoPortalKbn(ポータル使用区分), string $ssoUrl(SSO遷移先URL), array $userInfo(ユーザ情報)]
      */
-    public function sso(AuthController $controller): array
+    public function ssoTest(AuthController $controller): array
     {
         $logger = $controller->getLogger();
         $dao = new AspitAuthDao($controller);
         $requestData = $controller->request->getData();
         $logonRequest = [
-            'sessionId' => $controller->request->session()->id(),
+            'sessionId' => $controller->request->getSession()->id(),
             'kigyoCode' => $requestData['ssoKigyoCd'],
             'tenpoCode' => '-1',
             'userId'    => $requestData['ssoUserID'],
             'CCODE'     => '',
             'SCODE'     => '',
         ];
-        $result = [
-            'resultId'     => self::ERROR,
-            'ssoPortalKbn' => '0',
-            'ssoUrl'       => '',
-        ];
+        $ssoPortalKbn = '0';
+        $ssoUrl = '';
         try {
             //・リクエスト値チェック
             if ($requestData['ssoUserIDHenkan'] !== '0' && $requestData['ssoUserIDHenkan'] !== '1') {
                 //ssoUserIDHenkan=0,1以外 は ログオン不可
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return $result;
+                return [self::ERROR, $ssoPortalKbn, $ssoUrl, []];
             }
 
             //・SSO使用区分, SSO遷移先URLの取得
@@ -737,17 +732,16 @@ class AspitAuthComponent extends Component
             if ($ssoInfo['SSO使用区分'] === '0') {
                 //SSO使用区分=0 は ログオン不可
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return $result;
+                return [self::ERROR, $ssoPortalKbn, $ssoUrl, []];
             }
-            $result['ssoUrl'] .= $ssoInfo['SSO遷移先URL'];
+            $ssoUrl = $ssoInfo['SSO遷移先URL'];
 
             //・ポータル使用区分の取得
-            if ($result['ssoUrl']) {
+            if ($ssoUrl) {
                 try {
-                    $result['ssoPortalKbn'] = $dao->selectSSOPortalKbnByRequestData($requestData);
+                    $ssoPortalKbn = $dao->selectSSOPortalKbnByRequestData($requestData);
                 } catch (AspitNoRecordException $e) {
                     //取得データ無し
-                    $result['ssoPortalKbn'] = '0';
                 }
             }
             //・ユーザ情報取得
@@ -757,45 +751,39 @@ class AspitAuthComponent extends Component
                 $logger->debug('AspitAuthComponent->sso：ユーザ情報の取得ＯＫ');
             } catch (AspitNoRecordException $e) {
                 //ユーザ情報取得処理に失敗
-                $result['resultId'] = self::PASSWORD_CHECK_NG;
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return $result;
+                return [self::PASSWORD_CHECK_NG, $ssoPortalKbn, $ssoUrl, []];
             }
             //・専用URLログオンチェック
             if (!$this->validateForUrlCheck($userInfo['urlcheck'])) {
-                $result['resultId'] = self::URL_CHECK_NG;
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return $result;
+                return [self::URL_CHECK_NG, $ssoPortalKbn, $ssoUrl, []];
             }
             //・IPアドレスチェック
             if (!$this->validateForAddressCheck($userInfo['IPアドレス'])) {
-                $result['resultId'] = self::ADDRESS_CHECK_NG;
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return $result;
+                return [self::ADDRESS_CHECK_NG, $ssoPortalKbn, $ssoUrl, []];
             }
             //・ログオン処理
-            $this->setSessionValue($controller, $userInfo, $requestData['ssoUserID']);
-            //・ログオン成功
-            $result['resultId'] = '';
-            return $result;
+            //$this->setSessionValue($controller, $userInfo, $requestData['ssoUserID']);
+            //・ログオンＯＫ
+            return ['', $ssoPortalKbn, $ssoUrl, $userInfo];
         } catch (AspitException $e) {
-            $logger->error('AspitAuthComponent->sso：SSOログオン処理失敗：' . strval($e));
+            $logger->error('AspitAuthComponent->sso：SSOログオン処理失敗：' . $e);
             $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::ERROR);
             $dao->insertL_LogonFailureHistory($logonRequest);
-            return $result;
+            return [self::ERROR, $ssoPortalKbn, $ssoUrl, []];
         }
     }
 
 
     /**
-     * CXD NEXTのSSOログオン処理。
+     * CXD NEXTのSSOログオン可否判定処理。
      *
      * @param AuthController $controller コントローラー。
-     * @return array 処理結果情報          [
-     *                                   'resultId' => (string・結果ID),
-     *                                   ]
+     * @return array 処理結果情報 [string $resultId(結果ID), array $userInfo(ユーザ情報)]
      */
-    public function ssoFromCxdNext(AuthController $controller): array
+    public function ssoFromCxdNextTest(AuthController $controller): array
     {
         $logger = $controller->getLogger();
         $dao = new AspitAuthDao($controller);
@@ -805,30 +793,25 @@ class AspitAuthComponent extends Component
                 'SCODE' => '',
             ];
         $logonRequest = [
-            'sessionId' => $controller->request->session()->id(),
+            'sessionId' => $controller->request->getSession()->id(),
             'kigyoCode' => '-1',
             'tenpoCode' => '-1',
             'userId'    => '',
             'CCODE'     => $requestData['CCODE'],
             'SCODE'     => $requestData['SCODE'],
         ];
-        $result = [
-            'resultId' => self::ERROR,
-        ];
         try {
             //・ユーザ情報取得
             $userInfoList = $dao->selectCxdNextUserInfoListByRequestData($requestData);
             if (!$userInfoList) {
                 //ユーザ情報取得処理に失敗（レコードなし）
-                $result['resultId'] = self::CXD_NEXT_USER_NOT_FOUND;
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return $result;
+                return [self::CXD_NEXT_USER_NOT_FOUND, []];
             }
             if (count($userInfoList) > 1) {
                 //ユーザ情報取得処理に失敗（レコード複数）
-                $result['resultId'] = self::CXD_NEXT_USER_NOT_SPECIFY;
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return $result;
+                return [self::CXD_NEXT_USER_NOT_SPECIFY, []];
             }
             $userInfo = $userInfoList[0];
             $logonRequest['kigyoCode'] = $userInfo['企業CD'];
@@ -838,26 +821,21 @@ class AspitAuthComponent extends Component
 
             //・専用URLログオンチェック
             if (!$this->validateForUrlCheck($userInfo['urlcheck'])) {
-                $result['resultId'] = self::URL_CHECK_NG;
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return $result;
+                return [self::URL_CHECK_NG, []];
             }
             //・IPアドレスチェック
             if (!$this->validateForAddressCheck($userInfo['IPアドレス'])) {
-                $result['resultId'] = self::ADDRESS_CHECK_NG;
                 $dao->insertL_LogonFailureHistory($logonRequest);
-                return $result;
+                return [self::ADDRESS_CHECK_NG, []];
             }
-            //・ログオン処理
-            $this->setSessionValue($controller, $userInfo, '');
-            //・ログオン成功
-            $result['resultId'] = '';
-            return $result;
+            //・ログオンＯＫ
+            return ['', $userInfo];
         } catch (AspitException $e) {
-            $logger->error('AspitAuthComponent->ssoFromCxdNext：CXD NEXT SSOログオン処理失敗：' . strval($e));
+            $logger->error('AspitAuthComponent->ssoFromCxdNext：CXD NEXT SSOログオン処理失敗：' . $e);
             $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::ERROR);
             $dao->insertL_LogonFailureHistory($logonRequest);
-            return $result;
+            return [self::ERROR, []];
         }
     }
 
@@ -898,14 +876,43 @@ class AspitAuthComponent extends Component
     }
 
     /**
-     * ログオン処理（ログオン情報登録＆セッション変数設定＆操作監視履歴登録）
+     * ログオンセッションの設定。
      *
      * @param AuthController $controller コントローラー
      * @param array          $userInfo   ユーザ情報
      * @param string         $ssoLogonId SSOログオンID
+     * @return bool 処理成否
+     */
+    public function setLogonSession(AuthController $controller, array $userInfo, string $ssoLogonId = ''): bool
+    {
+        try {
+            //・ログオン処理
+            $this->setSessionValue($controller, $userInfo, $ssoLogonId);
+            return true;
+        } catch (AspitException $e) {
+            $controller->getLogger()->error('AspitAuthComponent->setLogonSession：ログオン処理失敗：' . $e);
+            $controller->Cookie->write(self::COOKIE_ASPIT_ID, self::ERROR);
+            (new AspitAuthDao($controller))->insertL_LogonFailureHistory([
+                'sessionId' => $controller->request->getSession()->id(),
+                'kigyoCode' => '-1',
+                'tenpoCode' => '-1',
+                'userId'    => $userInfo['ユーザID'],
+                'CCODE'     => '',
+                'SCODE'     => '',
+            ]);
+            return false;
+        }
+    }
+
+    /**
+     * ログオン処理（ログオン情報登録＆セッション変数設定＆操作監視履歴登録）
+     *
+     * @param BaseAspitController $controller コントローラー
+     * @param array               $userInfo   ユーザ情報
+     * @param string              $ssoLogonId SSOログオンID
      * @throws AspitException エラー発生時はそのまま呼び出し元へ帰す
      */
-    private function setSessionValue(AuthController $controller, array $userInfo, string $ssoLogonId)
+    private function setSessionValue(BaseAspitController $controller, array $userInfo, string $ssoLogonId)
     {
         $logger = $controller->getLogger();
         $dao = new AspitAuthDao($controller);
@@ -930,18 +937,17 @@ class AspitAuthComponent extends Component
         }
 
         //・セッション変数セット
-        $session = $controller->request->session();
+        $session = $controller->request->getSession();
         if ($session->started()) {
             $logger->debug('AspitAuthComponent->logon：$session->destroy() and $session->start()');
             $session->destroy();
-            $session->start();
 
         } else {
             $logger->debug('AspitAuthComponent->logon：$session->start()');
-            $session->start();
         }
+        $session->start();
         $menuId = '';
-        $sessionUpdate = date_create('now')->format('YmdHis');
+        $sessionUpdate = date_create()->format('YmdHis');
         $session->write([
             AspitSession::ASPIT_ASPIT_ID       => $aspitID,
             AspitSession::ASPIT_USER_ID        => $userInfo['ユーザID'],
@@ -1040,7 +1046,7 @@ class AspitAuthComponent extends Component
     {
         $logger = $controller->getLogger();
         $dao = new AspitAuthDao($controller);
-        $session = $controller->request->session();
+        $session = $controller->request->getSession();
         $requestData = $controller->request->getData() + ['restrictedLogonKey' => '', 'longTimeSession' => '0'];
         $logonRequest = [
             'sessionId' => $session->id(),
@@ -1099,26 +1105,46 @@ class AspitAuthComponent extends Component
             $longTimeSession = $requestData['longTimeSession'];
             $restrictedAspitId = $dao->insertZ_LogonInformation_Restricted_ByUserInfo($restrictedLogonKey, $userInfo, $longTimeSession);
 
-            //・ログオン情報取得→SESSIONに設定
-            $logonInfo = $dao->selectLogonInfoByRestrictedAspitId($restrictedAspitId);
-            $logonInfo['AspitID'] = $restrictedLogonKey;
-            $sessionUpdate = date_create('now')->format('YmdHis');
-            $aspitSession = new AspitSession($session);
-            $aspitSession->writeByLogonTable($logonInfo, $sessionUpdate);
-            $session->write($restrictedLogonKey, $restrictedAspitId);
-            $logger->debug('AspitAuthComponent->restrictedLogon：$session：' . var_export($session, TRUE));
-
-            //・ドメインクッキーへの制限ログオン用AspitID登録
-            $logger->debug('AspitAuthComponent->restrictedLogon：$restrictedAspitId：' . $restrictedAspitId);
-            $controller->Cookie->write($restrictedLogonKey, $restrictedAspitId);
-            $controller->Cookie->write(self::COOKIE_SESSION_UPDATE, $sessionUpdate);
+            //ログオン処理
+            $this->restrictedLogonLogic($controller, $restrictedLogonKey, $restrictedAspitId);
 
             //・ログオン成功
             return '';
         } catch (AspitException $e) {
-            $logger->error('AspitAuthComponent->restrictedLogon：ログオンＮＧ：' . strval($e));
+            $logger->error('AspitAuthComponent->restrictedLogon：ログオンＮＧ：' . $e);
             return $this->getResultMessage(self::ERROR);
         }
+    }
+
+    /**
+     * 制限ログオンのセッション＆クッキー処理
+     *
+     * @param AuthController $controller         コントローラー
+     * @param string         $restrictedLogonKey 制限ログオンキー
+     * @param string         $restrictedAspitId  制限ログオン用AspitID。
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
+     */
+    public function restrictedLogonLogic(AuthController $controller, string $restrictedLogonKey, string $restrictedAspitId): void
+    {
+        $logger = $controller->getLogger();
+        $dao = new AspitAuthDao($controller);
+        $session = $controller->request->getSession();
+
+        //・ログオン情報取得→SESSIONに設定
+        $logonInfo = $dao->selectLogonInfoByRestrictedAspitId($restrictedAspitId);
+        $logonInfo['AspitID'] = $restrictedLogonKey;
+        $sessionUpdate = date_create()->format('YmdHis');
+        $aspitSession = new AspitSession($session);
+        $aspitSession->writeByLogonTable($logonInfo, $sessionUpdate);
+        $session->write($restrictedLogonKey, $restrictedAspitId);
+        $logger->debug('AspitAuthComponent->restrictedLogon：$session：' . var_export($session, TRUE));
+
+        //・ドメインクッキーへの制限ログオン用AspitID登録
+        $logger->debug('AspitAuthComponent->restrictedLogon：$restrictedAspitId：' . $restrictedAspitId);
+        $controller->Cookie->configKey($restrictedLogonKey, ['expires' => '+20 years', 'path' => '/', 'httpOnly' => TRUE, 'encryption' => FALSE]);
+        $controller->Cookie->write($restrictedLogonKey, $restrictedAspitId);
+        $controller->Cookie->write(self::COOKIE_SESSION_UPDATE, $sessionUpdate);
     }
 
     /**
@@ -1141,7 +1167,7 @@ class AspitAuthComponent extends Component
         }
 
         if (trim($controller->request->getData('password')) === trim($password)) {
-            $controller->request->session()->write(self::TENPO_PASS_AUTHORIZED, true);
+            $controller->request->getSession()->write(self::TENPO_PASS_AUTHORIZED, true);
             return '';
         } else {
             return '入力されたパスワードが誤っています。';
@@ -1180,12 +1206,12 @@ class AspitAuthComponent extends Component
                 $workUserInfo = $dao->selectWorkUserInfo_Kigyo($kigyoCode, $tenpoCode);
             } catch (AspitNoRecordException $e) {
                 //ユーザ情報取得処理に失敗
-                $logger->error('AspitAuthComponent->changeWorkUser_Kigyo：企業・店舗の取得に失敗しました：' . strval($e));
+                $logger->error('AspitAuthComponent->changeWorkUser_Kigyo：企業・店舗の取得に失敗しました：' . $e);
                 return ['result' => false, 'resultMessage' => '選択された企業・店舗は利用できません。'];
             }
 
             //・セッションの値を更新
-            $aspitSession = new AspitSession($controller->request->session());
+            $aspitSession = new AspitSession($controller->request->getSession());
             $aspitSession->setWorkUserType($workUserInfo['利用者区分']);
             $aspitSession->setWorkComCode($workUserInfo['企業CD']);
             $aspitSession->setWorkComName($workUserInfo['企業略称']);
@@ -1196,13 +1222,13 @@ class AspitAuthComponent extends Component
             $dao->updateSessionValuesLogonTable();
 
             //・ドメインクッキーとSessionのLogonSessionUpdateTime更新
-            $sessionUpdate = date_create('now')->format('YmdHis');
+            $sessionUpdate = date_create()->format('YmdHis');
             $aspitSession->setSessionUpdate($sessionUpdate);
             $controller->Cookie->write(self::COOKIE_SESSION_UPDATE, $sessionUpdate);
             //・企業ユーザへの管理者作業ユーザ切替処理成功
             return ['result' => true, 'resultMessage' => ''];
         } catch (AspitException $e) {
-            $logger->error('AspitAuthComponent->changeWorkUser_Kigyo：企業ユーザへの管理者作業ユーザ切替処理失敗：' . strval($e));
+            $logger->error('AspitAuthComponent->changeWorkUser_Kigyo：企業ユーザへの管理者作業ユーザ切替処理失敗：' . $e);
             return ['result' => false, 'resultMessage' => 'データベースエラー(管理者に問い合わせてください)'];
         }
     }
@@ -1237,12 +1263,12 @@ class AspitAuthComponent extends Component
                 $workUserInfo = $dao->selectWorkUserInfo_Shiiresaki($shiiresakiCode, $eigyoshoCode);
             } catch (AspitNoRecordException $e) {
                 //ユーザ情報取得処理に失敗
-                $logger->error('AspitAuthComponent->changeWorkUser_Kigyo：仕入先・営業所の取得に失敗しました：' . strval($e));
+                $logger->error('AspitAuthComponent->changeWorkUser_Kigyo：仕入先・営業所の取得に失敗しました：' . $e);
                 return ['result' => false, 'resultMessage' => '選択された仕入先・営業所は利用できません。'];
             }
 
             //・セッションの値を更新
-            $aspitSession = new AspitSession($controller->request->session());
+            $aspitSession = new AspitSession($controller->request->getSession());
             $aspitSession->setWorkUserType(UserType::SHIIRE);
             $aspitSession->setWorkComCode($workUserInfo['仕入先CD']);
             $aspitSession->setWorkComName($workUserInfo['仕入先略称']);
@@ -1253,13 +1279,13 @@ class AspitAuthComponent extends Component
             $dao->updateSessionValuesLogonTable();
 
             //・ドメインクッキーとSessionのLogonSessionUpdateTime更新
-            $sessionUpdate = date_create('now')->format('YmdHis');
+            $sessionUpdate = date_create()->format('YmdHis');
             $aspitSession->setSessionUpdate($sessionUpdate);
             $controller->Cookie->write(self::COOKIE_SESSION_UPDATE, $sessionUpdate);
             //・仕入先ユーザへの管理者作業ユーザ切替処理成功
             return ['result' => true, 'resultMessage' => ''];
         } catch (AspitException $e) {
-            $logger->error('AspitAuthComponent->changeWorkUser_Kigyo：仕入先ユーザへの管理者作業ユーザ切替処理失敗：' . strval($e));
+            $logger->error('AspitAuthComponent->changeWorkUser_Kigyo：仕入先ユーザへの管理者作業ユーザ切替処理失敗：' . $e);
             return ['result' => false, 'resultMessage' => 'データベースエラー(管理者に問い合わせてください)'];
         }
     }
@@ -1288,12 +1314,12 @@ class AspitAuthComponent extends Component
                 $workUserInfo = $dao->selectWorkUserInfo_Maker($makerCode);
             } catch (AspitNoRecordException $e) {
                 //ユーザ情報取得処理に失敗
-                $logger->error('AspitAuthComponent->changeWorkUser_Kigyo：メーカーの取得に失敗しました：' . strval($e));
+                $logger->error('AspitAuthComponent->changeWorkUser_Kigyo：メーカーの取得に失敗しました：' . $e);
                 return ['result' => false, 'resultMessage' => '選択されたメーカーは利用できません。'];
             }
 
             //・セッションの値を更新
-            $aspitSession = new AspitSession($controller->request->session());
+            $aspitSession = new AspitSession($controller->request->getSession());
             $aspitSession->setWorkUserType(UserType::MAKER);
             $aspitSession->setWorkComCode($workUserInfo['ASPITﾒｰｶｰCD']);
             $aspitSession->setWorkComName($workUserInfo['ﾒｰｶｰ略称']);
@@ -1304,13 +1330,13 @@ class AspitAuthComponent extends Component
             $dao->updateSessionValuesLogonTable();
 
             //・ドメインクッキーとSessionのLogonSessionUpdateTime更新
-            $sessionUpdate = date_create('now')->format('YmdHis');
+            $sessionUpdate = date_create()->format('YmdHis');
             $aspitSession->setSessionUpdate($sessionUpdate);
             $controller->Cookie->write(self::COOKIE_SESSION_UPDATE, $sessionUpdate);
             //・メーカーユーザへの管理者作業ユーザ切替処理成功
             return ['result' => true, 'resultMessage' => ''];
         } catch (AspitException $e) {
-            $logger->error('AspitAuthComponent->changeWorkUser_Maker：メーカーユーザへの管理者作業ユーザ切替処理失敗：' . strval($e));
+            $logger->error('AspitAuthComponent->changeWorkUser_Maker：メーカーユーザへの管理者作業ユーザ切替処理失敗：' . $e);
             return ['result' => false, 'resultMessage' => 'データベースエラー(管理者に問い合わせてください)'];
         }
     }
@@ -1374,7 +1400,7 @@ class AspitAuthComponent extends Component
             //・現在の管理者ログオン情報をバックアップ。
             $aspitID = $controller->Cookie->read(self::COOKIE_ASPIT_ID);
             $sessionUpdate = $controller->Cookie->read(self::COOKIE_SESSION_UPDATE);
-            $aspitSession = new AspitSession($controller->request->session());
+            $aspitSession = new AspitSession($controller->request->getSession());
             if ($aspitID !== $aspitSession->aspitId() || $sessionUpdate !== $aspitSession->sessionUpdate()) {
                 $aspitSession->writeByLogonTable($dao->selectLogonInfoByAspitId($aspitID), $sessionUpdate);
             }
@@ -1404,13 +1430,13 @@ class AspitAuthComponent extends Component
             $dao->updateSessionValuesLogonTable();
 
             //・ドメインクッキーとSessionのLogonSessionUpdateTime更新
-            $sessionUpdate = date_create('now')->format('YmdHis');
+            $sessionUpdate = date_create()->format('YmdHis');
             $aspitSession->setSessionUpdate($sessionUpdate);
             $controller->Cookie->write(self::COOKIE_SESSION_UPDATE, $sessionUpdate);
             //・ユーザログオン成功
             return CODE_SUCCESSFUL;
         } catch (AspitException $e) {
-            $logger->error('AspitAuthComponent->userLogon：ユーザログオン処理失敗：' . strval($e));
+            $logger->error('AspitAuthComponent->userLogon：ユーザログオン処理失敗：' . $e);
             return self::USER_LOGON_CODE_DATABASE_ERROR;
         }
     }
@@ -1452,7 +1478,7 @@ class AspitAuthComponent extends Component
             $dao = new AspitAuthDao($controller);
             $aspitID = $controller->Cookie->read(self::COOKIE_ASPIT_ID);
             $sessionUpdate = $controller->Cookie->read(self::COOKIE_SESSION_UPDATE);
-            $aspitSession = new AspitSession($controller->request->session());
+            $aspitSession = new AspitSession($controller->request->getSession());
             if ($aspitID !== $aspitSession->aspitId() || $sessionUpdate !== $aspitSession->sessionUpdate()) {
                 $aspitSession->writeByLogonTable($dao->selectLogonInfoByAspitId($aspitID), $sessionUpdate);
             }
@@ -1489,13 +1515,13 @@ class AspitAuthComponent extends Component
             $dao->updateSessionValuesLogonTable();
 
             //・ドメインクッキーとSessionのLogonSessionUpdateTime更新
-            $sessionUpdate = date_create('now')->format('YmdHis');
+            $sessionUpdate = date_create()->format('YmdHis');
             $aspitSession->setSessionUpdate($sessionUpdate);
             $controller->Cookie->write(self::COOKIE_SESSION_UPDATE, $sessionUpdate);
             //・ユーザログオフ成功
             return CODE_SUCCESSFUL;
         } catch (AspitException $e) {
-            $logger->error('AspitAuthComponent->userLogoff：ユーザログオフ処理失敗：' . strval($e));
+            $logger->error('AspitAuthComponent->userLogoff：ユーザログオフ処理失敗：' . $e);
             return self::USER_LOGON_CODE_DATABASE_ERROR;
         }
     }
@@ -1545,10 +1571,10 @@ class AspitAuthComponent extends Component
                 return false;
             }
 
-            $aspitSession = new AspitSession($controller->request->session());
-            
+            $aspitSession = new AspitSession($controller->request->getSession());
+
             //・ユーザ切り替え開始
-            $logger->info("【ユーザ切替】{$aspitSession->aspitId()} ({$aspitSession->logonComCode()},{$aspitSession->logonUserId()})=>({$kigyoCode},{$userId})");
+            $logger->info("【ユーザ切替】{$aspitSession->aspitId()} ({$aspitSession->logonComCode()},{$aspitSession->logonUserId()})=>($kigyoCode,$userId)");
 
             //・セッションの値を更新
             $aspitSession->setLogonUserId($userInfo['ユーザID']);
@@ -1568,13 +1594,13 @@ class AspitAuthComponent extends Component
             $dao->updateSessionValuesLogonTable();
 
             //・ドメインクッキーとSessionのLogonSessionUpdateTime更新
-            $sessionUpdate = date_create('now')->format('YmdHis');
+            $sessionUpdate = date_create()->format('YmdHis');
             $aspitSession->setSessionUpdate($sessionUpdate);
             $controller->Cookie->write(self::COOKIE_SESSION_UPDATE, $sessionUpdate);
-            
+
             return true;
         } catch (AspitException $e) {
-            $logger->error('AspitAuthComponent->switchUser：ユーザ切り替え処理失敗：' . strval($e));
+            $logger->error('AspitAuthComponent->switchUser：ユーザ切り替え処理失敗：' . $e);
             return false;
         }
     }
@@ -1597,10 +1623,10 @@ class AspitAuthComponent extends Component
             $dao->deleteZ_LogonInformation($aspitId);
         } catch (AspitException $e) {
             $logger = $controller->getLogger();
-            $logger->debug('AspitAuthComponent->logoff：' . strval($e));
+            $logger->debug('AspitAuthComponent->logoff：' . $e);
         }
         //・PHPセッションの破棄
-        $controller->request->session()->destroy();
+        $controller->request->getSession()->destroy();
     }
 
     /**
@@ -1621,9 +1647,31 @@ class AspitAuthComponent extends Component
                 $dao->deleteZ_LogonInformation_Restricted($restrictedAspitId);
             } catch (AspitException $e) {
                 $logger = $controller->getLogger();
-                $logger->debug('AspitAuthComponent->restrictedLogoff：' . strval($e));
+                $logger->debug('AspitAuthComponent->restrictedLogoff：' . $e);
             }
         }
+    }
+    //endregion
+
+    //region メソッド（アスピット利用規約画面）
+    /**
+     * アスピットの利用開始処理
+     *
+     * ログオン処理＆制限ログオフ処理を行う
+     *
+     * @param TermOfServiceController $controller     コントローラー
+     * @param string                  $shiiresakiCode 仕入先CD
+     * @param string                  $logonUserId    ユーザID
+     * @throws AspitException DBエラー発生時
+     */
+    public function startAspit(TermOfServiceController $controller, string $shiiresakiCode, string $logonUserId)
+    {
+        $dao = new AspitAuthDao($controller);
+        //ログオン処理
+        $userInfo = $dao->selectUserInfoByUserIdAndKigyoCode($logonUserId, $shiiresakiCode);
+        $this->setSessionValue($controller, $userInfo, '');
+        //制限ログオフ処理
+        $controller->Cookie->delete(TermOfServiceDao::RESTRICTED_LOGON_KEY);
     }
     //endregion
 }
