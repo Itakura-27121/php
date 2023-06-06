@@ -33,15 +33,15 @@ $count = 0;
                 <?= $detailList[0]['対象期間テキスト'] ?>
             </td>
         </tr>
-        <?php if ($requestData['dateMethod']==='2'): ?>
-        <tr>
-            <td class="criteria-cell-label">
-                <label>固定費日割</label>
-            </td>
-            <td>
-                <?= $detailList[0]['固定費日割'] == '1' ? "する" : "しない" ?>
-            </td>
-        </tr>
+        <?php if ($requestData['dateMethod'] === '2'): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    <label>固定費日割</label>
+                </td>
+                <td>
+                    <?= $detailList[0]['固定費日割'] == '1' ? "する" : "しない" ?>
+                </td>
+            </tr>
         <?php endif; ?>
     </table>
     <?php
@@ -69,7 +69,7 @@ $count = 0;
     </div>
 
     <div id="detailArea_loadMeisai">
-        <div id="comment_loadMeisai" class="flexbox-flex-end">※固定費日割の対象は家賃と減価償却費です。</div>
+        <div id="comment_loadMeisai" class="flexbox-flex-end">※固定費日割の対象は家賃、減価償却費、諸経費です。</div>
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
