@@ -15,6 +15,7 @@ use App\View\AppView;
  * @var string  $redirectUrl   ポータル使用時の"hidRedirectUrl"パラメータ
  * @var bool    $redirectBase  ベースパス指定済みの場合true
  * @var string  $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
+ * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
  */
 $target = ($logonPageType === AspitPath::PORTAL_TFS || $logonPageType === AspitPath::PORTAL_P) ? '_top' : '_self';
 $action = AspitPath::getBaseUrlOfPhp() . '/term-of-service'
