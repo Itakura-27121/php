@@ -7,12 +7,15 @@
 
 /* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
 
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
+}
+
+#commandLoadHistoryLayer{
+    width: 108px;
 }
 
 /*抽出条件ラベル列*/
@@ -98,6 +101,10 @@
 
 #detailTable_loadMeisai tbody tr td.delete {
     width: 40px;
+}
+
+#detailTable_loadMeisai td {
+    white-space: nowrap;
 }
 
 /*endregion*/
