@@ -3158,7 +3158,7 @@ SELECT
 SQL;
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴をＤＬ可能
-            $sql = str_replace(' and (ログ . [ComType] = :logonUserType or ログ . [ComType] IS NULL)', '', $sql);
+            $sql = str_replace('AND (ログ.[ComType] = :logonUserType OR ログ.[ComType] IS NULL)', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -3197,7 +3197,7 @@ SELECT
 SQL;
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴をＤＬ可能
-            $sql = str_replace(' and (ログ . [ComType] = :logonUserType or ログ . [ComType] IS NULL)', '', $sql);
+            $sql = str_replace('AND (ログ.[ComType] = :logonUserType OR ログ.[ComType] IS NULL)', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
