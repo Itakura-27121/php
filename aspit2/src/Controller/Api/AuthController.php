@@ -43,7 +43,7 @@ use Exception;
 class AuthController extends BaseAspitController
 {
     /** Revision。 */
-    const REVISION = '18.6.20';
+    const REVISION = '23.6.5';
 
     /**
      * 初期処理
