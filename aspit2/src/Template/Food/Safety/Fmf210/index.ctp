@@ -24,6 +24,8 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $settingList
  * @var int           $pageLimit
+ * @var string        $minYear
+ * @var string        $maxYear
  * @version  Rev 23.6.6   V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -32,7 +34,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandGotoFmf220" class="text-button command-button display-none">画面遷移</li>
+<li id="commandGotoFmf220" class="text-button command-button display-none">新規登録</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -40,7 +42,7 @@ use App\View\AspitFoodView;
 <!--コマンドリスト（右側）-->
 <li id="commandKickExeDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
 <li id="commandLoadUploadLayer" class="text-button command-button display-none">アップ<br>ロード</li>
-<li id="commandLoadHistoryLayer" class="text-button command-button display-none">履歴<br>レイヤ</li>
+<li id="commandLoadHistoryLayer" class="text-button command-button display-none">ダウンロード／<br>アップロード<br>履歴</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -85,8 +87,17 @@ use App\View\AspitFoodView;
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
+                表示件数
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
+                件
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
                     <span class="description">
-                        コード
+                        自社管理食材コード
                         <input type="hidden" class="id" value="description_protoCode">
                         <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
                     </span>
@@ -112,7 +123,7 @@ use App\View\AspitFoodView;
             <tr>
                 <td class="criteria-cell-label">
                         <span class="description">
-                            名称
+                            食材名称
                             <input type="hidden" class="id" value="description_protoName">
                             <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
                         </span>
@@ -123,13 +134,42 @@ use App\View\AspitFoodView;
         <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
-                表示件数
+                <span>対象期間</span>
             </td>
-            <td class="cell-criteria-field">
-                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
-                件
+
+            <?php $minYear = 2022;
+            $maxYear = 2024;
+            ?>
+
+            <td colspan="2">
+                <?= $this->AspitFood->nengappi('dateBaseDateFrom', $minYear, $maxYear,
+                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                ～
+                <?= $this->AspitFood->nengappi('dateBaseDateTo', $minYear, $maxYear,
+                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
             </td>
         </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>取扱食材</span>
+            </td>
+            <td colspan="2">
+                <?= $this->AspitFood->radio('usingShokuzai',
+                    [0 => '全て', 1 => '取扱中', 2 => '取扱終了'],
+                    ['val' => 1]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>添付ファイル</span>
+            </td>
+            <td colspan="2">
+                <?= $this->AspitFood->radio('attachFile',
+                    [0 => '全て', 1 => 'ファイル有りのみ', 2 => 'ファイル無しのみ'],
+                    ['val' => 0]); ?>
+            </td>
+        </tr>
+
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
