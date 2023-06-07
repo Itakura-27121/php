@@ -11,13 +11,12 @@ use App\Common\Dao\AspitAuthDao;
 use App\Common\Dao\TermOfServiceDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\UserType;
-use App\Common\Exception\{AspitDatabaseException,
-    AspitException,
-    AspitNoRecordException,
-    SessionTimeoutException,
-    UnauthorizedAccessException,
-    UnusableDeviceException
-};
+use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\SessionTimeoutException;
+use App\Common\Exception\UnauthorizedAccessException;
+use App\Common\Exception\UnusableDeviceException;
 use App\Common\Item\AspitSession;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\BookmarkEncoder;
@@ -48,6 +47,7 @@ use Exception;
  * @version  Rev 18.11.28 No.17_088 勤怠大改修PJ_2次（s-682） 画面使用権限チェックvalidateTenpoPassAuthorized()の実装 by 吉村
  * @version  Rev 20.4.16  No.31 【インテック様案件】ユーザスイッチング機能の開発支援(s-972) ユーザ切り替え処理switchUser()の実装 by 川村
  * @version  Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） by 鈴木
+ * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
  */
 class AspitAuthComponent extends Component
 {

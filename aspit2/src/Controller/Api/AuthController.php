@@ -38,6 +38,7 @@ use Exception;
  * @version  Rev 18.8.8   No.17_001 勤怠大改修PJ_1次（s-682） 制限ログオフ処理の追加 by 吉村
  * @version  Rev 18.10.16 No.17_088 勤怠大改修PJ_2次（s-682） 制限ログオン処理用の restrictedLogonXml() を追加。 by 吉村
  * @version  Rev 18.10.16 No.17_088 勤怠大改修PJ_2次（s-682） 画面使用権限チェック用のauthorizeTenpoPass()の追加。 by 吉村
+ * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
  */
 class AuthController extends BaseAspitController
 {
