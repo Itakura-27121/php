@@ -882,7 +882,7 @@ MESSAGE
             //処理IDをもとにﾌｧｲﾙ名・保存先ファイルパスを取得
             switch ($requestData['sourceType']) {
                 case 'download':
-                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($requestData['shoriId'], $this->getFCMode(), $this->getProgramId());
+                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($requestData['shoriId'], $this->getFCMode());
                     break;
                 case 'upload':
                     list($fileName, $filePath) = $dao->selectUploadFileInfo($requestData['shoriId']);

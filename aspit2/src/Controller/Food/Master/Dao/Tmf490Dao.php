@@ -2951,8 +2951,8 @@ SQL;
             $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
         }
         if ($isDisplayPerTenpoDownloadButton) {
-            //店舗毎単価ダウンロードボタンが表示の場合、ProgramIdで絞り込みを行わない
-            $sql = str_replace("AND ログ.[ProgramId] <> 'tmf490_2'", '', $sql);
+            //店舗毎単価ダウンロードボタンが表示の場合、ProgramIdの前方一致で絞り込みを行う
+            $sql = str_replace("AND ログ.[ProgramId] <> 'tmf490_2'", "AND ログ.[ProgramId] LIKE 'tmf490%'", $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -3088,17 +3088,51 @@ SQL;
     /**
      * [L_ダウンロードログF] の取得処理（ダウンロードファイルパスの取得）。
      *
-     * @param string $shoriId   処理ID
-     * @param string $fcmode    FCMode
-     * @param string $programId プログラムID
+     * @param string $shoriId 処理ID
+     * @param string $fcmode  FCMode
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し時
      */
-    public function selectDownloadFileInfo(string $shoriId, string $fcmode, string $programId): array
+    public function selectDownloadFileInfo(string $shoriId, string $fcmode): array
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectDownloadFilePaths($shoriId, $fcmode, $programId);
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ログ.[ﾌｧｲﾙ名]
+,ログ.[保存先ファイルパス]
+ FROM [L_ダウンロードログF] AS ログ WITH(NOLOCK)
+ WHERE ログ.[処理ID] = :shoriId
+ AND ログ.[ProgramId] LIKE 'tmf490%'
+ AND ログ.[ComType] = :logonUserType
+ AND ログ.[ComCD] = :workComCode
+ AND ログ.[BrcCD] = :workBrcCode
+ AND ログ.[実行ﾕｰｻﾞID] = :logonUserId
+SQL;
+        if ($aspitSession->logonUserType() === UserType::ASPIT) {
+            //管理者ユーザは一般ユーザの履歴をＤＬ可能
+            $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
+        }
+        if ($fcmode !== FcMode::SVR) {
+            $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
+            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        }
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+        if ($fcmode === FcMode::SVR) {
+            $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        }
+        //１次元配列取得用
+        $fileInfo = $stmt->selectFirstRow();
+        $fileName = $fileInfo['ﾌｧｲﾙ名'];
+        $filePath = $fileInfo['保存先ファイルパス'];
+        return [$fileName, $filePath];
     }
 
     /**
