@@ -98,7 +98,7 @@ class Fmf210Controller extends BaseAspitSafetyController
         //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
         //$this->AspitAuth->disablePc();
         //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
+        $this->AspitAuth->disableSmartphone();
         //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
         //$this->AspitAuth->disableAuthorizeValidator();
         //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
@@ -125,8 +125,6 @@ class Fmf210Controller extends BaseAspitSafetyController
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(22003, 0);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '仕入先自社管理食材一覧';
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -136,6 +134,15 @@ class Fmf210Controller extends BaseAspitSafetyController
                 $pageLimit = self::FIRST_LOAD_COUNT;
             } else {
                 $pageLimit = self::PAGE_LIMIT_DEFAULT;
+            }
+
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            if ($this->isAspit()) {
+                $minYear = DateTimeUtility::MIN_YEAR;
+                $maxYear = DateTimeUtility::MAX_YEAR;
+            } else {
+                $minYear = date_create()->modify('-1 year')->format('Y');
+                $maxYear = date_create()->modify('+1 year')->format('Y');
             }
 
             //・必須マスタ存在チェック
@@ -164,6 +171,8 @@ class Fmf210Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_UPLOAD_FORM', 'fmf210', 'uploadForm');
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'fmf210', 'waitUpload');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'fmf210', 'loadHistoryLayer');
+            $this->addJsNumberParameter('MIN_YEAR', $minYear);
+            $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -172,7 +181,7 @@ class Fmf210Controller extends BaseAspitSafetyController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('settingList', 'pageLimit', 'minYear', 'maxYear'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf210Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -238,55 +247,18 @@ class Fmf210Controller extends BaseAspitSafetyController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
-    }
-
-    /**
-     * サンプル明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf210/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('サンプル明細画面追加HTML読み込み処理');
-        $this->logger->debug('Fmf210Controller->loadMeisaiForAppend：サンプル明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
+        //TODO:あとで消す
+        //TODO:明細部用のDB取得データをコントローラー側に引っ越して仮に置いたもの
+        $pagingData->data = [
+            '1'=>['自社管理食材CD' => 'test-1','食材名称' => 'テスト食材1','食材ｶﾅ名称' => 'ﾃｽﾄｼｮｸｻﾞｲ1'
+                ,'規格' => '100g','規格ｶﾅ名称' => '100g','取扱開始日' => '2023/04/01','取扱終了日' => ''
+                ,'更新日付' => '2023/06/06','商品情報管理区分' => '0','温度帯' => '0','JANCD' => '1234567890123'
+                ,'添付ﾌｧｲﾙ名称1' => 'ファイル1.csv','添付ﾌｧｲﾙ名称2' => 'ファイル2.csv','添付ﾌｧｲﾙ名称3' => 'ファイル3.csv'],
+            '2'=>['自社管理食材CD' => 'test-2','食材名称' => 'テスト食材2長い長い長い長い','食材ｶﾅ名称' => 'ﾃｽﾄｼｮｸｻﾞｲ2ﾅｶﾞｲﾅｶﾞｲﾅｶﾞｲ'
+                ,'規格' => '100g','規格ｶﾅ名称' => '100g','取扱開始日' => '2023/04/01','取扱終了日' => ''
+                ,'更新日付' => '2023/06/06','商品情報管理区分' => '1','温度帯' => '1','JANCD' => '9876543210987'
+                ,'添付ﾌｧｲﾙ名称1' => 'ファイル1.csv','添付ﾌｧｲﾙ名称2' => 'ファイル2.csv','添付ﾌｧｲﾙ名称3' => 'ファイル3.csv'],
         ];
-        $dao = new Fmf210Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf210Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf210Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定

@@ -38,28 +38,87 @@ use App\View\AspitFoodView;
                 <td class="shohin-info-kanri-kubun">商品情報管理区分</td>
                 <td class="temperature">温度帯</td>
                 <td class="JANCode">JANコード</td>
-                <td class="file-1">ファイル名称1</td>
-                <td class="file-2">ファイル名称2</td>
-                <td class="file-3">ファイル名称3</td>
+                <td class="file-1">ファイル名1</td>
+                <td class="file-2">ファイル名2</td>
+                <td class="file-3">ファイル名3</td>
             </tr>
             </thead>
             <tbody>
+
+<?php
+            //TODO: あとで置き換える
+                 foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="shokuzai-code"></td>
-                    <td class="shokuzai-name"></td>
-                    <td class="shokuzai-kana-name"></td>
-                    <td class="kikaku"></td>
-                    <td class="kikaku-kana"></td>
-                    <td class="start-date"></td>
-                    <td class="end-date"></td>
-                    <td class="update-date"></td>
-                    <td class="shohin-info-kanri-kubun"></td>
-                    <td class="temperature"></td>
-                    <td class="JANCode"></td>
-                    <td class="file-1"></td>
-                    <td class="file-2"></td>
-                    <td class="file-3"></td>
+                    <td class="shokuzai-code">
+                        <?//TODO: 食材マスタ画面に遷移する?>
+                        <span class="link-text"><?= h($row['自社管理食材CD'])?></span>
+                    </td>
+                    <td class="shokuzai-name">
+                        <?//TODO: 食材マスタ画面に遷移する?>
+                        <span class="link-text"><?= $row['食材名称'] ?></span>
+                    </td>
+                    <td class="shokuzai-kana-name">
+                        <?= h($row['食材ｶﾅ名称'])?>
+                    </td>
+                    <td class="kikaku">
+                        <?= h($row['規格'])?>
+                    </td>
+                    <td class="kikaku-kana">
+                        <?= h($row['規格ｶﾅ名称'])?>
+                    </td>
+                    <td class="start-date">
+                        <?= h($row['取扱開始日'])?>
+                    </td>
+                    <td class="end-date">
+                        <?= h($row['取扱終了日'])?>
+                    </td>
+                    <td class="update-date">
+                        <?= h($row['更新日付'])?>
+                    </td>
+                    <td class="shohin-info-kanri-kubun">
+                        <span>
+                            <?php //TODO:条件式にしているけど、最終的にはDBセレクト時点で区分を文字列に置き換えるはず ?>
+                            <?php Switch($row['商品情報管理区分']) :
+                                case '0':
+                                    echo '対象';
+                                    break;
+                                case '1':
+                                    echo '対象外';
+                                    break;
+                             endswitch;?>
+                        </span>
+                    </td>
+                    <td class="temperature">
+                        <?php //TODO:条件式にしているけど、最終的にはDBセレクト時点で区分を文字列に置き換えるはず ?>
+                        <?php Switch($row['温度帯']) :
+                            case '0':
+                                echo '選択無し';
+                                break;
+                            case '1':
+                                echo '常温';
+                                break;
+                            case '2':
+                                echo '冷蔵';
+                                break;
+                            case '3':
+                                echo '冷凍';
+                                break;
+                        endswitch;?>
+                    </td>
+                    <td class="JANCode">
+                        <?= h($row['JANCD'])?>
+                    </td>
+                    <td class="file-1">
+                        <?= h($row['添付ﾌｧｲﾙ名称1'])?>
+                    </td>
+                    <td class="file-2">
+                        <?= h($row['添付ﾌｧｲﾙ名称2'])?>
+                    </td>
+                    <td class="file-3">
+                        <?= h($row['添付ﾌｧｲﾙ名称3'])?>
+                    </td>
                 </tr>
+                 <?php endforeach; ?>
             </tbody>
         </table>
     </div>
