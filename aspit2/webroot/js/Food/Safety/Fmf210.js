@@ -103,6 +103,14 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "img_dateBaseDateFrom_calender":
+                //対象期間（抽出条件コンテンツ・カレンダー）
+                dateBaseDateFrom.openCalendar();
+                break;
+            case "img_dateBaseDateTo_calender":
+                //対象期間（抽出条件コンテンツ・カレンダー）
+                dateBaseDateTo.openCalendar();
+                break;
             case "actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
@@ -175,10 +183,14 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
+
+    dateBaseDateFrom = aspit.getDateObj("dateBaseDateFrom", "対象期間（開始日）", "", MIN_YEAR, MAX_YEAR);
+    dateBaseDateTo = aspit.getDateObj("dateBaseDateTo", "対象期間（終了日）", "", MIN_YEAR, MAX_YEAR);
     /* TODO: カレンダーから年月日を取得する例
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
     targetDate = aspit.getDateObj("targetDate", "年月日", "");
+
     */
     /*--------------------
      * セレクトボックスDeferredインタフェース作成

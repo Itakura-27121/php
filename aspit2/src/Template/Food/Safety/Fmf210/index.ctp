@@ -96,11 +96,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                    <span class="description">
-                        自社管理食材コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
+                自社管理食材コード
             </td>
             <td>
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
@@ -122,11 +118,7 @@ use App\View\AspitFoodView;
         <?php if ($settingList['名称検索可否']): ?>
             <tr>
                 <td class="criteria-cell-label">
-                        <span class="description">
-                            食材名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
+                    食材名称
                 <td>
                     ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
                 </td>
@@ -136,10 +128,6 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">
                 <span>対象期間</span>
             </td>
-
-            <?php $minYear = 2022;
-            $maxYear = 2024;
-            ?>
 
             <td colspan="2">
                 <?= $this->AspitFood->nengappi('dateBaseDateFrom', $minYear, $maxYear,
