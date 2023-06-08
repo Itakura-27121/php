@@ -92,6 +92,7 @@ use App\View\AspitFoodView;
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                 件
+                <?php //TODO:初期値クッキー値受け取り?>
             </td>
         </tr>
         <tr>
@@ -101,29 +102,35 @@ use App\View\AspitFoodView;
             <td>
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
+                    <div id="shokuzaiCodeRangeArea">
+                        <?= $this->AspitFood->text('shokuzaiCodeFrom', 13, ['class' => 'alphabet']); ?>
                         ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->text('shokuzaiCodeTo', 13, ['class' => 'alphabet']); ?>
                     </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
+                    <div id="shokuzaiCodeListArea" class="display-none">
+                        <?= $this->AspitFood->textarea('shokuzaiCodeList', 5, ['class' => 'alphabet']); ?>
                     </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
+                    <div id="shokuzaiCodeMethodArea">
+                        <?= $this->AspitFood->radio('shokuzaiCodeMethod', CodeMethod::getList(),
+                            ['val' => $searchFormData['shokuzaiCodeMethod']]); ?>
                     </div>
+                    <?php //TODO:初期値クッキー値受け取り?>
                 </div>
             </td>
         </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                    食材名称
-                <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
-                </td>
-            </tr>
-        <?php endif; ?>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>食材名称</span>
+            </td>
+            <td colspan="2">
+                <div id="shokuzaiNameArea">
+                    <?= $this->AspitFood->text('shokuzaiName', 50); ?>
+                    <?= $this->AspitFood->radio('shokuzaiNameCondition',
+                        [1 => '全て含む', 2 => 'いずれかを含む'],
+                        ['val' => $searchFormData['shokuzaiNameCondition']]); ?>
+                </div>
+            </td>
+        </tr>
         <tr>
             <td class="criteria-cell-label">
                 <span>対象期間</span>
@@ -131,10 +138,10 @@ use App\View\AspitFoodView;
 
             <td colspan="2">
                 <?= $this->AspitFood->nengappi('dateBaseDateFrom', $minYear, $maxYear,
-                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                    h($searchFormData['dateBaseDateFrom']), ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                 ～
                 <?= $this->AspitFood->nengappi('dateBaseDateTo', $minYear, $maxYear,
-                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                    h($searchFormData['dateBaseDateTo']), ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
             </td>
         </tr>
         <tr>
@@ -154,7 +161,8 @@ use App\View\AspitFoodView;
             <td colspan="2">
                 <?= $this->AspitFood->radio('attachFile',
                     [0 => '全て', 1 => 'ファイル有りのみ', 2 => 'ファイル無しのみ'],
-                    ['val' => 0]); ?>
+                    ['val' => $searchFormData["attachFile"]]); ?>
+                <?php //TODO:初期値クッキー値受け取り?>
             </td>
         </tr>
 
@@ -182,48 +190,6 @@ use App\View\AspitFoodView;
 
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
-
-<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- * エレメント取り込みの場合は省略することもできます。
- * 省略した場合は、最初の押下時にAjaxで読み込みます。
- */
-?>
-<?= $this->element('description_protoCode') ?>
-<div class="layer-description" id="description_protoName">
-    <div class="flexbox-space-between">
-        <div class="title-main">「名称(サンプル用)」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        LIKE検索用の名称を指定します
-    </div>
-</div>
-<div class="layer-description" id="description_amount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create()->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
-    </div>
-</div>
-<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">
