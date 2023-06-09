@@ -26,10 +26,10 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
+ * @property {Object} shokuzaiCodeFrom
+ * @property {Object} shokuzaiCodeTo
+ * @property {Object} shokuzaiCodeList
+ * @property {Object} shokuzaiCodeMethod
  * @property {Object} pageLimit
  */
 
@@ -203,7 +203,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#searchForm input[name=shokuzaiCodeMethod]", asChangeshokuzaiCodeMethod);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -256,7 +256,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangeshokuzaiCodeMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -350,34 +350,34 @@ function asToggleSearchBlock(vFlg) {
 /**
  * コード・指定方法の変更時処理。
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangeshokuzaiCodeMethod() {
+    const $shokuzaiCodeRangeArea = $("#shokuzaiCodeRangeArea");
+    const $shokuzaiCodeListArea = $("#shokuzaiCodeListArea");
+    switch ($(searchForm.shokuzaiCodeMethod).filter(":checked").val()) {
         case "1":
         case "3":
             //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            $(searchForm.shokuzaiCodeFrom).prop("disabled", false);
+            $(searchForm.shokuzaiCodeTo).prop("disabled", true);
+            $(searchForm.shokuzaiCodeList).prop("disabled", true);
+            $shokuzaiCodeListArea.hide();
+            $shokuzaiCodeRangeArea.show();
             break;
         case "2":
             //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
+            $(searchForm.shokuzaiCodeFrom).prop("disabled", true);
+            $(searchForm.shokuzaiCodeTo).prop("disabled", true);
+            $(searchForm.shokuzaiCodeList).prop("disabled", false);
+            $shokuzaiCodeRangeArea.hide();
+            $shokuzaiCodeListArea.show();
             break;
         case "4":
             //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            $(searchForm.shokuzaiCodeFrom).prop("disabled", false);
+            $(searchForm.shokuzaiCodeTo).prop("disabled", false);
+            $(searchForm.shokuzaiCodeList).prop("disabled", true);
+            $shokuzaiCodeListArea.hide();
+            $shokuzaiCodeRangeArea.show();
             break;
     }
 }
@@ -441,58 +441,58 @@ function asOnClick_loadMeisai() {
  */
 function afValidate_loadMeisai() {
     //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
+    const shokuzaiCodeMethod = $(searchForm.shokuzaiCodeMethod).filter(":checked").val();
+    const $shokuzaiCodeFrom = $(searchForm.shokuzaiCodeFrom);
+    const $shokuzaiCodeTo = $(searchForm.shokuzaiCodeTo);
+    const $shokuzaiCodeList = $(searchForm.shokuzaiCodeList);
+    switch (shokuzaiCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
+            if (!aspit.validateNumericCode1($shokuzaiCodeFrom, "コード", 8)) {
                 return false;
             }
             break;
         case "3":
             //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
+            if (!aspit.validateNumericCode1($shokuzaiCodeFrom, "コード", 8)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
+            if (!aspit.validateNumericCode1($shokuzaiCodeFrom, "コード(開始)", 8)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
+            if (!aspit.validateNumericCode1($shokuzaiCodeTo, "コード(終了)", 8)) {
                 return false;
             }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
+            if (!aspit.validateCompareNumeric($shokuzaiCodeFrom, $shokuzaiCodeTo, "コード")) {
                 return false;
             }
             break;
         case "2":
             //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
+            const shokuzaiCodeList = aspit.zenkakuToHankaku($shokuzaiCodeList.val());
+            let xArray = shokuzaiCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
             xArray = _.filter(xArray, str => (str !== ""));
-            $protoCodeList.val(xArray.join("\n"));
+            $shokuzaiCodeList.val(xArray.join("\n"));
             //次に配列要素を順番に入力値検証
             for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
                 const xTempValue = xArray[xIdx].trim();
                 if (xTempValue !== "") {
                     if (!aspit.isValidNumericCode(xTempValue)) {
                         alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
+                        aspit.setFocus($shokuzaiCodeList);
                         return false;
                     }
                     if (xTempValue - 0 < 1) {
                         alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
+                        aspit.setFocus($shokuzaiCodeList);
                         return false;
                     }
                     if (!aspit.isValidMaxLength(xTempValue, 8)) {
                         alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
+                        aspit.setFocus($shokuzaiCodeList);
                         return false;
                     }
                 } else {
@@ -501,10 +501,10 @@ function afValidate_loadMeisai() {
             }
             if (xArray.length > 200) {
                 alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
+                aspit.setFocus($shokuzaiCodeList);
                 return false;
             }
-            $protoCodeList.val(xArray.join("\n"));
+            $shokuzaiCodeList.val(xArray.join("\n"));
             break;
     }
     const $protoName = $("#protoName");
@@ -513,6 +513,23 @@ function afValidate_loadMeisai() {
         if (!aspit.validateMaxLength($protoName, "名称", 30)) {
             return false;
         }
+    }
+
+    //食材名称：全角文字数チェック(50)
+    const $shokuzaiName = $(searchForm.shokuzaiName);
+    if (!aspit.validateMaxLength($shokuzaiName, "名称", 50)) {
+        return false;
+    }
+    // 対象期間：日付妥当性チェック
+    if (!aspit.validateDateByPrefix("dateBaseDateFrom", "対象期間（開始日）", false, false)) {
+        return false;
+    }
+    if (!aspit.validateDateByPrefix("dateBaseDateTo", "対象期間（終了日）", false, false)) {
+        return false;
+    }
+    // 対象期間：大小比較チェック
+    if (!aspit.validateCompareDateByPrefix("dateBaseDateFrom", "dateBaseDateTo", "対象期間")) {
+        return false;
     }
     //チェックOK
     return true;

@@ -73,6 +73,36 @@ class Fmf210Dao extends BaseAspitFoodDao
         return $dao->selectExistList($criteria);
     }
 
+    //region 食の安心機能使用区分の取得処理
+
+    /**
+     * 食の安心機能使用区分の取得処理。
+     * TODO: とりあえず書いたSQLなので後で見直すこと
+     * @return string 食の安心機能使用区分
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFDBKubun(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [M_仕入先].[FDB使用区分]
+FROM [M_仕入先] WITH(NOLOCK)
+WHERE [M_仕入先].[仕入先CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
     /**
      * 設定リストの取得処理。
      *
@@ -823,7 +853,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
