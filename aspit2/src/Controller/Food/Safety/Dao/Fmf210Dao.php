@@ -559,7 +559,6 @@ SQL;
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
                     $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-//                    $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode_' . $key]);
                     $stmt->bindStrValue('shokuzaiName', $requestData['shokuzaiName_' . $key]);
                     $stmt->bindStrValue('shokuzaiKanaName', $requestData['shokuzaiKanaName_' . $key]);
                     $stmt->bindStrValue('kikakuName', $requestData['kikakuName_' . $key]);
