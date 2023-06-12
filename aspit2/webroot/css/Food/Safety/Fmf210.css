@@ -75,32 +75,40 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+#detailTable_loadMeisai tbody tr td.shokuzai-code {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai tbody tr td.shokuzai-name {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.shokuzai-kana-name {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.kikaku {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.kikaku-kana {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.JANCode {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.file-1 {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.file-2 {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.file-3 {
+    text-align: left;
 }
 
 #detailTable_loadMeisai td {

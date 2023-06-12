@@ -23,6 +23,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
@@ -77,8 +78,8 @@ class Fmf210Dao extends BaseAspitFoodDao
 
     /**
      * 食の安心機能使用区分の取得処理。
-     * TODO: とりあえず書いたSQLなので後で見直すこと
-     * @return string 食の安心機能使用区分
+     *
+     * @return string 食の安心機能使用区分 1: 使用する 0: 使用しない
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectFDBKubun(): string
@@ -87,17 +88,16 @@ class Fmf210Dao extends BaseAspitFoodDao
         $sql = <<<SQL
 SELECT [M_仕入先].[FDB使用区分]
 FROM [M_仕入先] WITH(NOLOCK)
-WHERE [M_仕入先].[仕入先CD] = :kigyoCode
+WHERE [M_仕入先].[仕入先CD] = :shiiresakiCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
 
         try {
-            //１行の全項目取得
+            //単一項目取得
             return $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
             throw new AspitDatabaseUnexpectedException();
         }
     }
@@ -106,7 +106,7 @@ SQL;
     /**
      * 設定リストの取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * TODO: 使用しない場合サンプルメソッドは削除すること あとで消す！！！
      *
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
@@ -217,23 +217,24 @@ SQL;
     /**
      * ワークテーブル事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_仕入先自社管理食材一覧].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+DELETE FROM [WM_仕入先自社管理食材一覧]
+WHERE
+    [作成日時] = :createDateTime
+    AND [AspitID] = :aspitId
+    AND [WM_仕入先自社管理食材一覧].[仕入先CD] = :shiiresakiCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         //SQL実行
         $stmt->executeSql();
     }
@@ -241,9 +242,7 @@ SQL;
     /**
      * 検索条件指定によるワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime 作成日時
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -252,95 +251,246 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用]
+INSERT INTO [WM_仕入先自社管理食材一覧]
 ([作成日時]
 ,[AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
+,[仕入先CD]
+,[自社管理食材CD]
+,[食材名称]
+,[食材ｶﾅ名称]
+,[規格]
+,[規格ｶﾅ名称]
+,[取扱開始日]
+,[取扱終了日]
 ,[更新日付]
+,[商品情報管理区分]
+,[温度帯]
+,[JANCD]
+,[添付ﾌｧｲﾙID1]
+,[添付ﾌｧｲﾙ名称1]
+,[添付ﾌｧｲﾙID2]
+,[添付ﾌｧｲﾙ名称2]
+,[添付ﾌｧｲﾙID3]
+,[添付ﾌｧｲﾙ名称3]
 )
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
- FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE [プロトタイプCD] > 0
+,[M_仕入先自社管理食材].[仕入先CD]
+,[M_仕入先自社管理食材].[自社管理食材CD]
+,[M_仕入先自社管理食材].[食材名称]
+,[M_仕入先自社管理食材].[食材ｶﾅ名称]
+,[M_仕入先自社管理食材].[規格]
+,[M_仕入先自社管理食材].[規格ｶﾅ名称]
+,[M_仕入先自社管理食材].[取扱開始日]
+,CASE WHEN [M_仕入先自社管理食材].[取扱終了日] = '9999/99/99' THEN '' ELSE [M_仕入先自社管理食材].[取扱終了日] END AS [取扱終了日]
+,FORMAT(CONVERT(DATETIME, [M_仕入先自社管理食材].[更新日付]), 'yyyy/MM/dd') AS [更新日付]
+,[M_仕入先自社管理食材].[商品情報管理区分]
+,[M_仕入先自社管理食材].[温度帯]
+,[M_仕入先自社管理食材].[JANCD]
+,[M_仕入先自社管理食材].[添付ﾌｧｲﾙID1]
+,[添付ﾌｧｲﾙ1].[表示ファイル名]
+,[M_仕入先自社管理食材].[添付ﾌｧｲﾙID2]
+,[添付ﾌｧｲﾙ2].[表示ファイル名]
+,[M_仕入先自社管理食材].[添付ﾌｧｲﾙID3]
+,[添付ﾌｧｲﾙ3].[表示ファイル名]
+
+FROM [M_仕入先自社管理食材] WITH(NOLOCK)
+LEFT JOIN [M_食材添付ﾌｧｲﾙ] AS 添付ﾌｧｲﾙ1 WITH(NOLOCK)
+    ON 添付ﾌｧｲﾙ1.[添付ファイルID] = [M_仕入先自社管理食材].[添付ﾌｧｲﾙID1]
+LEFT JOIN [M_食材添付ﾌｧｲﾙ] AS 添付ﾌｧｲﾙ2 WITH(NOLOCK)
+    ON 添付ﾌｧｲﾙ2.[添付ファイルID] = [M_仕入先自社管理食材].[添付ﾌｧｲﾙID2]
+LEFT JOIN [M_食材添付ﾌｧｲﾙ] AS 添付ﾌｧｲﾙ3 WITH(NOLOCK)
+    ON 添付ﾌｧｲﾙ3.[添付ファイルID] = [M_仕入先自社管理食材].[添付ﾌｧｲﾙID3]
 SQL;
-        //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
 
-        //---------------------------------------------------------
-        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
-        // 残りの条件は後述
-        //---------------------------------------------------------
+        //---------------------------
+        // ここから WHERE 句
+        //---------------------------
+        //以下WHERE句
+        $sql .= ' WHERE [M_仕入先自社管理食材].[仕入先CD] = :shiiresakiCode';
 
         //--------------------
-        // コード
+        // 仕入先食材コード
         //--------------------
-        $protoCodeList = [];
-        switch ($criteria['protoCodeMethod']) {
+        switch ($criteria['shokuzaiCodeMethod']) {
             case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] = :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    //値指定かつ食材コード入力あり時
+                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] = :shokuzaiCodeFrom';
                 }
                 break;
             case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($protoCodeList); $idx++) {
-                        $parameter = 'protoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $protoCodeList[$idx]);
+                if ($criteria['shokuzaiCodeList'] !== '') {
+                    //複数指定かつ食材コード入力あり時
+                    $shokuzaiCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['shokuzaiCodeList']));
+                    if ($shokuzaiCodeList) {
+                        $parameterList = [];
+                        for ($idx = 0; $idx < count($shokuzaiCodeList); $idx++) {
+                            $parameterList[] = ':shokuzaiCodeList_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                        }
+                        $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] IN (' . implode(', ', $parameterList) . ')';
                     }
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] IN (' . implode(',', $parameterList) . ')';
                 }
                 break;
             case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] LIKE :protoCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $protoCodeLike = $this->formatToForwardMatch($criteria['protoCodeFrom']);
-                    $parameterInfoList->addStrValue('protoCodeLike', $protoCodeLike);
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    //前方一致かつ食材コード入力あり時
+                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] LIKE :shokuzaiCodeLike';
                 }
                 break;
             case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] >= :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    //範囲指定かつ食材コードFROM入力時
+                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] >= :shokuzaiCodeFrom';
                 }
-                if ($this->notEmpty($criteria['protoCodeTo'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] <= :protoCodeTo';
-                    $parameterInfoList->addIntValue('protoCodeTo', $criteria['protoCodeTo']);
+                if ($this->notEmpty($criteria['shokuzaiCodeTo'])) {
+                    //範囲指定かつ食材コードTO入力時
+                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] <= :shokuzaiCodeTo';
                 }
                 break;
         }
 
         //--------------------
-        // 名称
+        // 仕入先食材名称
         //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
-            $sql .= ' AND [Z_プロトタイプ用].[プロトタイプ名称] like :protoName';
-            //TODO: あいまい検索では formatToFuzzySearch() を使うこと
-            $protoNameLike = $this->formatToFuzzySearch($criteria['protoName']);
-            $parameterInfoList->addStrValue('protoName', $protoNameLike);
+        if ($this->notEmpty($criteria['shokuzaiName'])) {
+            $shokuzaiNameList = explode(' ', str_replace('　', ' ', $criteria['shokuzaiName']));
+            $queryList = [];
+            for ($idx = 0; $idx < count($shokuzaiNameList); $idx++) {
+                $suffix = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $queryList[] = " ([M_仕入先自社管理食材].[食材名称] LIKE :shokuzaiName_$suffix
+                              OR  [M_仕入先自社管理食材].[食材ｶﾅ名称] LIKE :shokuzaiKana_$suffix) ";
+            }
+            if ($queryList) {
+                if ($criteria['shokuzaiNameCondition'] === '2') {
+                    // いずれかを含む
+                    $sql .= ' AND (' . implode(' OR ', $queryList) . ')';
+                } else {
+                    // 全て含む
+                    $sql .= ' AND (' . implode(' AND ', $queryList) . ')';
+                }
+            }
+        }
+
+        //--------------------
+        // 対象期間
+        //--------------------
+        $dateBaseDateFrom = $criteria['dateBaseDateFrom'];
+        $dateBaseDateTo = $criteria['dateBaseDateTo'];
+        if ($this->notEmpty($dateBaseDateFrom)) {
+            if ($this->notEmpty($dateBaseDateTo)) {
+                $sql .= ' AND [M_仕入先自社管理食材].[更新日付] BETWEEN :dateBaseDateFrom AND :dateBaseDateTo';
+            } else {
+                $sql .= ' AND [M_仕入先自社管理食材].[更新日付] >= :dateBaseDateFrom';
+            }
+        } else {
+            if ($this->notEmpty($dateBaseDateTo)) {
+                $sql .= ' AND [M_仕入先自社管理食材].[更新日付] <= :dateBaseDateTo';
+            }
+        }
+
+        //--------------------
+        // 取扱食材
+        //--------------------
+        switch ($criteria['usingShokuzai']) {
+            case '1':
+                //取扱食材「取扱中」選択時
+                $sql .= ' AND [M_仕入先自社管理食材].[取扱終了日] >= :today';
+                break;
+            case '2':
+                //取扱食材「取扱終了」選択時
+                $sql .= ' AND [M_仕入先自社管理食材].[取扱終了日] < :today';
+                break;
+        }
+
+        //--------------------
+        // 添付ファイル
+        //--------------------
+        if (!empty($criteria['attachFile']) && $criteria['attachFile'] > 0) {
+            if ($criteria['attachFile'] === '1') {
+                $sql .= ' AND ([M_仕入先自社管理食材].[添付ﾌｧｲﾙID1] > 0 OR [M_仕入先自社管理食材].[添付ﾌｧｲﾙID2] > 0 OR [M_仕入先自社管理食材].[添付ﾌｧｲﾙID3] > 0)';
+            } else {
+                $sql .= ' AND (ISNULL([M_仕入先自社管理食材].[添付ﾌｧｲﾙID1], 0) = 0 AND ISNULL([M_仕入先自社管理食材].[添付ﾌｧｲﾙID2], 0) = 0 AND ISNULL([M_仕入先自社管理食材].[添付ﾌｧｲﾙID3], 0) = 0)';
+            }
+        }
+
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+
+        //--------------------
+        // 仕入先食材コード
+        //--------------------
+        switch ($criteria['shokuzaiCodeMethod']) {
+            case CodeMethod::VALUE:
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
+                }
+                break;
+            case CodeMethod::MULTIPLE:
+                if ($this->notEmpty($criteria['shokuzaiCodeList'])) {
+                    $shokuzaiCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['shokuzaiCodeList']));
+                    if ($shokuzaiCodeList) {
+                        for ($idx = 0; $idx < count($shokuzaiCodeList); $idx++) {
+                            $parameter = 'shokuzaiCodeList_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                            $parameterInfoList->addStrValue($parameter, $shokuzaiCodeList[$idx]);
+                        }
+                    }
+                }
+                break;
+            case CodeMethod::FORWARD_MATCH:
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    $shokuzaiCodeLike = $this->formatToForwardMatch($criteria['shokuzaiCodeFrom']);
+                    $parameterInfoList->addStrValue('shokuzaiCodeLike', $shokuzaiCodeLike);
+                }
+                break;
+            case CodeMethod::RANGE:
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
+                }
+                if ($this->notEmpty($criteria['shokuzaiCodeTo'])) {
+                    $parameterInfoList->addStrValue('shokuzaiCodeTo', $criteria['shokuzaiCodeTo']);
+                }
+                break;
+        }
+
+        //--------------------
+        // 仕入先食材名称
+        //--------------------
+        if ($this->notEmpty($criteria['shokuzaiName'])) {
+            $shokuzaiNameList = explode(' ', str_replace('　', ' ', $criteria['shokuzaiName']));
+            for ($idx = 0; $idx < count($shokuzaiNameList); $idx++) {
+                $suffix = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameter = 'shokuzaiName_' . $suffix;
+                $parameterKana = 'shokuzaiKana_' . $suffix;
+                $shokuzaiNameLike = $this->formatToFuzzySearch($shokuzaiNameList[$idx]);
+                $parameterInfoList->addStrValue($parameter, $shokuzaiNameLike);
+                $parameterInfoList->addStrValue($parameterKana, $shokuzaiNameLike);
+            }
+        }
+
+        //--------------------
+        // 対象期間
+        //--------------------
+        if ($this->notEmpty($dateBaseDateFrom)) {
+            //対象期間FROM指定あり時
+            $parameterInfoList->addStrValue('dateBaseDateFrom', $dateBaseDateFrom . ' 00:00:00');
+        }
+        if ($this->notEmpty($dateBaseDateTo)) {
+            //対象期間TO指定あり時
+            $parameterInfoList->addStrValue('dateBaseDateTo', $dateBaseDateTo . ' 99:99:99');
+        }
+
+        //--------------------
+        // 取扱食材
+        //--------------------
+        switch ($criteria['usingShokuzai']) {
+            case '1':
+            case '2':
+            $parameterInfoList->addStrValue('today', date_create('today')->format(DateTimeUtility::DATE));
+                break;
         }
 
         //プリペアドステートメント
@@ -352,32 +502,34 @@ SQL;
     /**
      * ワークテーブルの行番号更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkRowNumber(string $createDateTime)
+    public function updateWorkRowNumber(string $createDateTime, string $sortKey = '', string $sortSequence = ''): void
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
+UPDATE [WM_仕入先自社管理食材一覧] SET
  [行番号] = TMP.行番号
  FROM
 (SELECT
- [WZ_PHPプロトタイプ用].[作成日時]
-,[WZ_PHPプロトタイプ用].[AspitID]
-,[WZ_PHPプロトタイプ用].[プロトタイプCD]
-,ROW_NUMBER() OVER (ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]) AS 行番号
- FROM [WZ_PHPプロトタイプ用]
- WHERE [WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [WZ_PHPプロトタイプ用].[AspitID] = :aspitId
+ [WM_仕入先自社管理食材一覧].[作成日時]
+,[WM_仕入先自社管理食材一覧].[AspitID]
+,[WM_仕入先自社管理食材一覧].[自社管理食材CD]
+,ROW_NUMBER() OVER (ORDER BY [WM_仕入先自社管理食材一覧].[自社管理食材CD],[食材名称]) AS 行番号
+ FROM [WM_仕入先自社管理食材一覧]
+ WHERE [WM_仕入先自社管理食材一覧].[作成日時] = :createDateTime
+ AND [WM_仕入先自社管理食材一覧].[AspitID] = :aspitId
 ) AS TMP
- WHERE TMP.[作成日時] = [WZ_PHPプロトタイプ用].[作成日時]
- AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
- AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
+ WHERE TMP.[作成日時] = [WM_仕入先自社管理食材一覧].[作成日時]
+ AND TMP.[AspitID] = [WM_仕入先自社管理食材一覧].[AspitID]
+ AND TMP.[自社管理食材CD] = [WM_仕入先自社管理食材一覧].[自社管理食材CD]
 SQL;
+        if ($sortKey && $sortSequence) {
+            $search = 'ORDER BY [WM_仕入先自社管理食材一覧].[自社管理食材CD],[食材名称]';
+            $replace = "ORDER BY $sortKey $sortSequence,[仕入先CD]";
+            $sql = str_replace($search, $replace, $sql);
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -390,26 +542,35 @@ SQL;
     /**
      * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime 作成日時
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkByRequestData(string $createDateTime, array $requestData)
+    public function updateWorkByMeisaiData(string $createDateTime, array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
+UPDATE [WM_仕入先自社管理食材一覧] SET
+    [自社管理食材CD] = :shokuzaiCode
+    ,[食材名称] = :shokuzaiName
+    ,[食材ｶﾅ名称] = :shokuzaiKanaName
+    ,[規格] = :kikakuName
+    ,[規格ｶﾅ名称] = :kikakuKanaName
+    ,[取扱開始日] = :startDate
+    ,[取扱終了日] = :endDate
+    ,[更新日付] = :updateDate
+    ,[商品情報管理区分] = :shohinKanriKubun
+    ,[温度帯] = :temperature
+    ,[JANCD] = :JANCode
+    ,[添付ﾌｧｲﾙ名称1] = :attachFileName1
+    ,[添付ﾌｧｲﾙID1] = :attachFileId1
+    ,[添付ﾌｧｲﾙ名称2] = :attachFileName2
+    ,[添付ﾌｧｲﾙID2] = :attachFileId2
+    ,[添付ﾌｧｲﾙ名称3] = :attachFileName3
+    ,[添付ﾌｧｲﾙID3] = :attachFileId3
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
+ AND [仕入先CD] = :shiiresakiCode
 SQL;
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
@@ -417,27 +578,47 @@ SQL;
                 //行番号の情報があるレコードを１行ずつ更新する
                 //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
                 $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
+                    'shokuzaiName_' . $key       => '',
+                    'shokuzaiKanaName_' . $key   => '',
+                    'kikaku_' . $key             => '',
+                    'kikakuKana_' . $key         => '',
+                    'startDate_' . $key          => '',
+                    'endDate_' . $key            => '',
+                    'updateDate_' . $key         => '',
+                    'shohinKanriKubun_' . $key   => 0,
+                    'temperature_' . $key        => 0,
+                    'JANCode_' . $key            => '',
+                    'attachFileId1_' . $key      => '',
+                    'attachFileName1_' . $key    => '',
+                    'attachFileId2_' . $key      => '',
+                    'attachFileName2_' . $key    => '',
+                    'attachFileId3_' . $key      => '',
+                    'attachFileName3_' . $key    => '',
                 ];
 
-                if ($this->notEmpty($requestData['code_' . $key])) {
+                if ($this->notEmpty($requestData['shokuzaiCode_' . $key])) {
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
+                    $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+//                    $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode_' . $key]);
+                    $stmt->bindStrValue('shokuzaiName', $requestData['shokuzaiName_' . $key]);
+                    $stmt->bindStrValue('shokuzaiKanaName', $requestData['shokuzaiKanaName_' . $key]);
+                    $stmt->bindStrValue('kikakuName', $requestData['kikakuName_' . $key]);
+                    $stmt->bindStrValue('kikakuKanaName', $requestData['kikakuKanaName_' . $key]);
+                    $stmt->bindStrValue('startDate', $requestData['startDate_' . $key]);
+                    $stmt->bindStrValue('endDate', $requestData['endDate_' . $key]);
+                    $stmt->bindStrValue('updateDate', $requestData['updateDate_' . $key]);
+                    $stmt->bindIntValue('shohinKanriKubun', $requestData['shohinKanriKubun_' . $key]);
+                    $stmt->bindIntValue('temperature', $requestData['temperature_' . $key]);
+                    $stmt->bindStrValue('JANCode', $requestData['JANCode_' . $key]);
+                    $stmt->bindStrValue('attachFileName1', $requestData['attachFileName1_' . $key]);
+                    $stmt->bindStrValue('attachFileId1', $requestData['attachFileId1_' . $key]);
+                    $stmt->bindStrValue('attachFileName2', $requestData['attachFileName2_' . $key]);
+                    $stmt->bindStrValue('attachFileId2', $requestData['attachFileId2_' . $key]);
+                    $stmt->bindStrValue('attachFileName3', $requestData['attachFileName3_' . $key]);
+                    $stmt->bindStrValue('attachFileId3', $requestData['attachFileId3_' . $key]);
                     //更新処理
                     $stmt->executeSql();
                 }
@@ -446,11 +627,11 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * [WM_仕入先自社管理食材一覧]レコード取得処理（ページネーションあり）。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime 作成日時
      * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
@@ -461,7 +642,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WM_仕入先自社管理食材一覧] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] > 0
@@ -483,17 +664,24 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
+[自社管理食材CD]
+,[食材名称]
+,[食材ｶﾅ名称]
+,[規格]
+,[規格ｶﾅ名称]
+,[取扱開始日]
+,[取扱終了日]
 ,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+,[商品情報管理区分]
+,[温度帯]
+,[JANCD]
+,[添付ﾌｧｲﾙ名称1]
+,[添付ﾌｧｲﾙID1]
+,[添付ﾌｧｲﾙ名称2]
+,[添付ﾌｧｲﾙID2]
+,[添付ﾌｧｲﾙ名称3]
+,[添付ﾌｧｲﾙID3]
+ FROM [WM_仕入先自社管理食材一覧] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
