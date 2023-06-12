@@ -694,7 +694,7 @@ function afValidateSearchForm() {
 
     //食材名称：全角文字数チェック(50)
     var $shokuzaiName = $(searchForm.shokuzaiName);
-    if (!aspit.validateMaxLength($shokuzaiName, "名称", 50)) {
+    if (!aspit.validateMaxLength($shokuzaiName, "名称", 100)) {
         return false;
     }
     // 対象期間：日付妥当性チェック
