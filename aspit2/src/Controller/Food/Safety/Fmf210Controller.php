@@ -107,14 +107,6 @@ class Fmf210Controller extends BaseAspitSafetyController
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
-            }
 
             // 食の安心機能の使用区分チェック
             if (!($dao->selectFDBKubun() === '1')) {
@@ -617,13 +609,6 @@ class Fmf210Controller extends BaseAspitSafetyController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
         //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
