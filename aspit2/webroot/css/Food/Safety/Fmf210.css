@@ -62,8 +62,13 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
+#paginationArea_loadMeisai,
+#paginationArea_loadMeisai_footer {
     width: 850px;
+}
+
+#paginationArea_loadMeisai_footer {
+    margin-top: 10px;
 }
 
 #detailTable_loadMeisai {
@@ -75,39 +80,15 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.shokuzai-code {
-    text-align: left;
-}
-
-#detailTable_loadMeisai tbody tr td.shokuzai-name {
-    text-align: left;
-}
-
-#detailTable_loadMeisai tbody tr td.shokuzai-kana-name {
-    text-align: left;
-}
-
-#detailTable_loadMeisai tbody tr td.kikaku {
-    text-align: left;
-}
-
-#detailTable_loadMeisai tbody tr td.kikaku-kana {
-    text-align: left;
-}
-
-#detailTable_loadMeisai tbody tr td.JANCode {
-    text-align: left;
-}
-
-#detailTable_loadMeisai tbody tr td.file-1 {
-    text-align: left;
-}
-
-#detailTable_loadMeisai tbody tr td.file-2 {
-    text-align: left;
-}
-
-#detailTable_loadMeisai tbody tr td.file-3 {
+#detailTable_loadMeisai tbody tr td.shokuzai-code,
+#detailTable_loadMeisai tbody tr td.shokuzai-name,
+#detailTable_loadMeisai tbody tr td.shokuzai-kana-name,
+#detailTable_loadMeisai tbody tr td.kikaku,
+#detailTable_loadMeisai tbody tr td.kikaku-kana,
+#detailTable_loadMeisai tbody tr td.JANCode,
+#detailTable_loadMeisai tbody tr td.file-1,
+#detailTable_loadMeisai tbody tr td.file-2,
+#detailTable_loadMeisai tbody tr td.file-3  {
     text-align: left;
 }
 

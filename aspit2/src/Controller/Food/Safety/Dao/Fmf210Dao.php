@@ -527,7 +527,15 @@ UPDATE [WM_仕入先自社管理食材一覧] SET
 SQL;
         if ($sortKey && $sortSequence) {
             $search = 'ORDER BY [WM_仕入先自社管理食材一覧].[自社管理食材CD],[食材名称]';
-            $replace = "ORDER BY $sortKey $sortSequence,[仕入先CD]";
+            //[自社管理食材CD]、[食材名称]は常にソート条件に加えるため重複防止
+            if ($sortKey === '自社管理食材CD') {
+                $replace = "ORDER BY [自社管理食材CD] $sortSequence,[食材名称]";
+            } else if ($sortKey === '食材名称') {
+                $replace = "ORDER BY [食材名称] $sortSequence,[自社管理食材CD]";
+            } else {
+                $replace = "ORDER BY $sortKey $sortSequence,[自社管理食材CD],[食材名称]";
+            }
+
             $sql = str_replace($search, $replace, $sql);
         }
 

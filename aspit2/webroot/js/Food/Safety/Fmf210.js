@@ -107,20 +107,28 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_loadMeisai();
                 break;
             case "loadMeisai_first":
+            case "loadMeisaiUnder_first":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "first");
+                //検索実行
+                as_loadMeisai(aspit.getFormData(meisaiForm, null, "first"));
                 break;
             case "loadMeisai_prev":
+            case "loadMeisaiUnder_prev":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
+                //検索実行
+                as_loadMeisai(aspit.getFormData(meisaiForm, null, "prev"));
                 break;
             case "loadMeisai_next":
+            case "loadMeisaiUnder_next":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
+                //検索実行
+                as_loadMeisai(aspit.getFormData(meisaiForm, null, "next"));
                 break;
             case "loadMeisai_last":
+            case "loadMeisaiUnder_last":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "last");
+                //検索実行
+                as_loadMeisai(aspit.getFormData(meisaiForm, null, "last"));
                 break;
         }
         window.setTimeout(() => {
@@ -130,20 +138,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
+     * 履歴レイヤ内タブ切り替え
      */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_kickExeDownload").click(function () {
-        asOnClick_kickExeDownload();
-    });
-    $("#dummy_loadUploadLayer").click(function () {
-        asOnClick_loadUploadLayer();
-    });
-    $("#dummy_loadHistoryLayer").click(function () {
-        asOnClick_loadHistoryLayer();
-    });
     $(document).on("click", "#tabArea_loadHistoryLayer .criteria-tab-item-off", function () {
         asOnClick_loadHistoryLayer_tab(this);
     });
@@ -152,12 +148,6 @@ function afOnloadOnce() { // jshint ignore:line
     });
     $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
         downloadCsv(this);
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
-        alert("帳票出力は未実装です");
-    });
-    $("#dummy_gotoFmf220").click(function () {
-        asOnClick_gotoFmf220();
     });
 
 
@@ -168,12 +158,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     dateBaseDateFrom = aspit.getDateObj("dateBaseDateFrom", "対象期間（開始日）", "", MIN_YEAR, MAX_YEAR);
     dateBaseDateTo = aspit.getDateObj("dateBaseDateTo", "対象期間（終了日）", "", MIN_YEAR, MAX_YEAR);
-    /* TODO: カレンダーから年月日を取得する例
-    aspit.setStandardMinYear(MIN_YEAR);
-    aspit.setStandardMaxYear(MAX_YEAR);
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
 
-    */
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -192,10 +177,20 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
+        /* 明細上部から明細下部へセレクトボックスの値を同期 */
+        $("#loadMeisaiUnder_page").val($("#loadMeisai_page").val());
+        $("#loadMeisaiUnder_limit").val($("#loadMeisai_limit").val());
+        /* 遷移開始 */
+        asStartPagination_loadMeisai(this, this.name);
+    });
+    //明細部：ページ指定・表示件数変更<select>の変更イベント（明細下部）
+    $(document).on("change", "#loadMeisaiUnder_page, #loadMeisaiUnder_limit", function () {
+        $("#loadMeisai_page").val($("#loadMeisaiUnder_page").val());
+        $("#loadMeisai_limit").val($("#loadMeisaiUnder_limit").val());
         asStartPagination_loadMeisai(this, this.name);
     });
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
+    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit ,#loadMeisaiUnder_page", function () {
         this.prevValue = this.value;
     });
 
