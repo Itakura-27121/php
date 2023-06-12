@@ -88,45 +88,45 @@ use App\View\AspitFoodView;
                     全解除
                 </div>
                 <label>
-                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    <?= $this->AspitFood->checkbox('gyomuyo_shohin_kihon', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
                     業務用商品(基本)
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    <?= $this->AspitFood->checkbox('gyomuyo_shohin_hinsitu', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
                     業務用商品(品質)
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    <?= $this->AspitFood->checkbox('kateiyo_shohin_kihon', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
                     家庭用商品(基本)
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    <?= $this->AspitFood->checkbox('kateiyo_shohin_hinsitu', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
                     家庭用商品(品質)
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    <?= $this->AspitFood->checkbox('sakerui_kihon', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
                     酒類(基本)
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    <?= $this->AspitFood->checkbox('hissu_koumoku', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
                     必須項目
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    <?= $this->AspitFood->checkbox('no_category', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
                     カテゴリーなし
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    <?= $this->AspitFood->checkbox('pits_koumoku', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
                     PITS項目
                 </label>
             </td>
         </tr>
         <tr>
-            <td class="criteria-cell-label">
+            <td class="notification-method-label">
                 承認機能の利用有無
             </td>
             <td>
-                <?= $this->AspitFood->radio('changeWorkType', ['1' => '利用しない', '2' => '利用する'], ['val' => $settingList['承認機能']]); ?>
+                <?= $this->AspitFood->radio('shouninn_kinou_riyo_flg', ['1' => '利用しない', '2' => '利用する'], ['val' => $settingList['承認機能']]); ?>
             </td>
         </tr>
 
@@ -134,7 +134,7 @@ use App\View\AspitFoodView;
 </div>
 
 <div class="criteria-none-tab-area">
-    
+
 </div>
 
 <div class="criteria-tab-area flexbox-space-between">
@@ -143,10 +143,188 @@ use App\View\AspitFoodView;
     <div id="criteriaTab_3" class="criteria-tab-item criteria-tab-item-off">仕入先登録商品情報</div>
     <div id="criteriaTab_4" class="criteria-tab-item criteria-tab-item-off">自社登録商品情報</div>
     <div class="criteria-tab-after">
-
+        <div id="actionResetCriteria" class="reset-criteria-button text-button">
+            <?= $this->AspitFood->resetIcon(); ?>入力リセット
+        </div>
     </div>
 </div>
 <div class="criteria-tab-content" id="criteriaTabContent_1">
+    <div class="criteria-group-header">
+        商品情報に関するアラート通知情報設定
+    </div>
+    <table id="criteriaTable" class="criteria-table">
+
+        <tr>
+            <td class="criteria-cell-label">
+                通知方法
+            </td>
+            <td>
+                <label>
+                    <?= $this->AspitFood->checkbox('mail_notification_1', ['id' => 'fcTenpoSetting', 'checked' => $settingList['通知方法_メール通知']]) ?>
+                    メール通知
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('popup_notification_1', ['id' => 'fcTenpoSetting', 'checked' => $settingList['通知方法_ポップアップ通知']]) ?>
+                    ポップアップ通知
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('add_to_registration_request_1', ['id' => 'fcTenpoSetting', 'checked' => $settingList['通知方法_登録依頼に追加']]) ?>
+                    仕入先への登録依頼に追加
+                </label>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                更新・確認が行われていないことを通知する期間
+            </td>
+            <td>
+                <select name="tenpoPkey" id="tenpoPkey" class="width-full">
+                    <option>通知しない</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                メニューに関連付けされた商品情報の変更
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('product_change_notification_1', ['1' => '通知しない', '2' => '通知する'], ['val' => $settingList['メニュー関連付け商品変更通知']]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                必須項目が登録されていない商品情報
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('unregistered_product_notification_1', ['1' => '通知しない', '2' => '通知する'], ['val' => $settingList['必須項目未登録商品通知']]); ?>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div class="criteria-tab-content display-none" id="criteriaTabContent_2">
+    <div class="criteria-group-header">
+        商品情報に関するアラート通知情報設定
+    </div>
+    <table id="criteriaTable" class="criteria-table">
+        <tr>
+            <td class="criteria-cell-label">
+                個別設定
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('changeWorkType', ['1' => '個別設定する', '2' => '個別設定しない'], ['val' => $settingList['承認機能']]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                通知方法
+            </td>
+            <td>
+                <label>
+                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    メール通知
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    ポップアップ通知
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    仕入先への登録依頼に追加
+                </label>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                更新・確認が行われていないことを通知する期間
+            </td>
+            <td>
+                <select name="tenpoPkey" id="tenpoPkey" class="width-full">
+                    <option>通知しない</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                メニューに関連付けされた商品情報の変更
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('changeWorkType', ['1' => '通知しない', '2' => '通知する'], ['val' => $settingList['承認機能']]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                必須項目が登録されていない商品情報
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('changeWorkType', ['1' => '通知しない', '2' => '通知する'], ['val' => $settingList['承認機能']]); ?>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div class="criteria-tab-content display-none" id="criteriaTabContent_3">
+    <div class="criteria-group-header">
+        商品情報に関するアラート通知情報設定
+    </div>
+    <table id="criteriaTable" class="criteria-table">
+        <tr>
+            <td class="criteria-cell-label">
+                個別設定
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('changeWorkType', ['1' => '個別設定する', '2' => '個別設定しない'], ['val' => $settingList['承認機能']]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                通知方法
+            </td>
+            <td>
+                <label>
+                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    メール通知
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    ポップアップ通知
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('fcTenpoSetting', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                    仕入先への登録依頼に追加
+                </label>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                更新・確認が行われていないことを通知する期間
+            </td>
+            <td>
+                <select name="tenpoPkey" id="tenpoPkey" class="width-full">
+                    <option>通知しない</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                メニューに関連付けされた商品情報の変更
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('changeWorkType', ['1' => '通知しない', '2' => '通知する'], ['val' => $settingList['承認機能']]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                必須項目が登録されていない商品情報
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('changeWorkType', ['1' => '通知しない', '2' => '通知する'], ['val' => $settingList['承認機能']]); ?>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div class="criteria-tab-content display-none" id="criteriaTabContent_4">
     <div class="criteria-group-header">
         商品情報に関するアラート通知情報設定
     </div>
