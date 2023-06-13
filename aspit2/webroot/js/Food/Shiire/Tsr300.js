@@ -245,7 +245,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
         }
         return {
-            "kigyoTenpo": TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO, "kigyoCode": kigyoCode, "tenpoCode": tenpoCode, "nameOnly": 1
+            "kigyoTenpo": TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO,
+            "kigyoCode": kigyoCode,
+            "tenpoCode": tenpoCode,
+            "eigyoshoCode": $eigyosho.val(),
+            "nameOnly": 1
         };
     };
     dfd_bumonPkey = aspit.createSelectboxDeferred("bumon", "#bumonPkey", "pkey", "name", bumonCriteriaFactory, "0", false, [{
