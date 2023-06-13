@@ -62,7 +62,7 @@ class Tmf490Dao extends BaseAspitFoodDao
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistKigyoList(array $criteria)
+    public function selectExistKigyoList(array $criteria): bool
     {
         $dao = new SelectboxKigyoDao($this->info);
         return $dao->selectExistList($criteria);
@@ -78,6 +78,7 @@ class Tmf490Dao extends BaseAspitFoodDao
      * @return array            特殊フォーマットの有無
      *                          [
      *                          '項目設定'      => 0 or 1 ※個別設定の有無
+     *                          '店舗毎単価項目設定' => 0 or 1 ※店舗毎単価ダウンロード項目の個別設定の有無
      *                          '発注ｺﾝﾄﾛｰﾙ有無' => 0 or 1 ※明細部一覧の項目表示制御用
      *                          'FDB加入区分'   => 0 or 1 ※明細部一覧の項目表示制御用
      *                          'N価使用'       => 0 or 1 ※明細部一覧の項目表示制御用
@@ -103,6 +104,15 @@ SELECT
  THEN 1
  ELSE 0
  END AS 項目設定
+,CASE WHEN EXISTS
+ (SELECT * FROM [M_業者食材一覧表示項目設定] WITH(NOLOCK)
+   WHERE [業者CD] = [M_仕入先].[仕入先CD]
+     AND [項目ID] > 0
+     AND [表示対象区分] = '3'
+ )
+ THEN 1
+ ELSE 0
+ END AS 店舗毎単価DL項目設定
 ,CASE WHEN EXISTS
  (SELECT * FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
    WHERE [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = [M_企業選択].[企業CD]
@@ -179,6 +189,15 @@ SELECT
  THEN 1
  ELSE 0
  END AS 項目設定
+,CASE WHEN EXISTS
+ (SELECT * FROM [M_業者食材一覧表示項目設定] WITH(NOLOCK)
+   WHERE [業者CD] = [M_仕入先].[仕入先CD]
+     AND [項目ID] > 0
+     AND [表示対象区分] = '3'
+ )
+ THEN 1
+ ELSE 0
+ END AS 店舗毎単価項目設定
 ,CASE WHEN EXISTS
  (SELECT * FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
    WHERE EXISTS (SELECT * FROM [M_企業選択] WITH(NOLOCK) WHERE [M_企業選択].[企業CD] = [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] AND [M_企業選択].[仕入先CD] = [M_仕入先].[仕入先CD])
@@ -447,6 +466,71 @@ SQL;
     }
     //endregion
 
+    //region [MNT_企業食材一覧表示項目_PHP_店舗毎]の参照処理
+
+    /**
+     * 店舗毎単価の表示項目設定の取得（仕入先設定）
+     *
+     * @return array 項目
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShowTable_Setting_PerTenpo(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ 標準設定.[項目ID]
+,標準設定.[表示項目名]
+,標準設定.[選択必須項目区分]
+,標準設定.[項目説明ID]
+,仕入先設定.[表示固定区分]
+,仕入先設定.[出力ﾌｫｰﾏｯﾄ]
+,仕入先設定.[表示順]
+ FROM [M_業者食材一覧表示項目設定] AS 仕入先設定 WITH(NOLOCK)
+ INNER JOIN [MNT_業者食材一覧表示項目_PHP_店舗毎]
+    AS 標準設定 WITH(NOLOCK)
+    ON 標準設定.[項目ID] = 仕入先設定.[項目ID]
+ WHERE 仕入先設定.[業者CD] = :shiiresakiCode
+ AND 仕入先設定.[表示対象区分] = 3
+ AND 仕入先設定.[表示順] > 0
+ ORDER BY 仕入先設定.[表示順],仕入先設定.[項目ID]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 店舗毎単価の表示項目設定の取得（全項目）
+     *
+     * @return array 項目
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShowTable_All_PerTenpo(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [項目ID]
+,[表示項目名]
+,[選択必須項目区分]
+,[項目説明ID]
+,[出力ﾌｫｰﾏｯﾄ]
+,[表示順]
+ FROM [MNT_業者食材一覧表示項目_PHP_店舗毎] WITH(NOLOCK)
+ WHERE [項目ID] > 0
+ ORDER BY [項目ID]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+    //endregion
 
     //region WM_業者食材一覧の操作関連
 
@@ -486,7 +570,7 @@ SQL;
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $formData, $settingList);
+        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $formData, $settingList, false);
         $rowCount = $stmt->executeSql();
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
@@ -504,10 +588,11 @@ SQL;
      */
     public function insertBatchSql_ForInsertWork(string $createDateTime, array $requestData, array $settingList): string
     {
+        $perTenpoDlFlg = $requestData['downloadLogProgramId'] === "tmf490_2";
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //検索条件をバッチ実行SQLに保存し、処理IDを返す
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $requestData, $settingList);
+        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $requestData, $settingList, $perTenpoDlFlg);
         $dao = new ZBatchSqlDao($this->info);
         return $dao->insertBatchSql($this->programId, $stmt);
     }
@@ -518,16 +603,19 @@ SQL;
      * @param string $createDateTime 作成日時
      * @param array  $criteria       検索条件（画面のフォーム入力データ）
      * @param array  $settingList    表示制御用の設定リスト
+     * @param bool   $perTenpoDlFlg  店舗毎単価ダウンロード実行フラグ
      * @return AspitStatementForBatch ステートメント
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getStmt_insertWorkByCriteria(string $createDateTime, array $criteria, array $settingList): AspitStatementForBatch
+    private function getStmt_insertWorkByCriteria(string $createDateTime, array $criteria, array $settingList, bool $perTenpoDlFlg): AspitStatementForBatch
     {
         $isExistSpecialItem = $settingList['発注ｺﾝﾄﾛｰﾙ有無'] > 0;
         $isUseNPrice = ($settingList['N価使用'] > 0);
 
-        $sql = /** @lang text */
-            <<<SQLPARTS
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql = /** @lang text */
+                <<<SQLPARTS
 INSERT INTO [WM_業者食材一覧]
     ([作成日時]
     ,[AspitID]
@@ -671,12 +759,48 @@ INSERT INTO [WM_業者食材一覧]
     ,[中分類FLG]
 )
 SQLPARTS;
+        } else {
+            //店舗毎単価ダウンロード
+            $sql = /** @lang text */
+                <<<SQLPARTS
+INSERT INTO [WM_業者食材一覧_店舗毎]
+    ([作成日時]
+    ,[AspitID]
+    ,[仕入先CD]
+    ,[食材ID]
+    ,[仕入先食材CD]
+    ,[企業CD]
+    ,[企業食材CD]
+    ,[店舗CD]
+    ,[適用開始日]
+    ,[適用終了日]
+    ,[仕入先適用開始日]
+    ,[仕入先適用終了日]
+    ,[仕入先新単価開始日]
+    ,[仕入先本部旧単価]
+    ,[仕入先本部新単価]
+    ,[仕入先店舗旧単価]
+    ,[仕入先店舗新単価]
+    ,[仕入先店舗旧単価適用区分]
+    ,[仕入先店舗新単価適用区分]
+    ,[新単価開始日]
+    ,[本部旧単価]
+    ,[本部新単価]
+    ,[店舗旧単価]
+    ,[店舗新単価]
+    ,[店舗旧単価適用区分]
+    ,[店舗新単価適用区分]
+)
+SQLPARTS;
+        }
 
         //---------------------------
         // ここから SELECT 句
         //---------------------------
 
-        $sql .= <<<SQLPARTS
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql .= <<<SQLPARTS
     SELECT DISTINCT
      :createDateTime_1 AS 作成日時
     ,:aspitId AS AspitID
@@ -812,10 +936,10 @@ SQLPARTS;
     ,[M_業者企業食材].[添付ﾌｧｲﾙID3]
     ,[添付ﾌｧｲﾙ3].[表示ファイル名] AS 添付ﾌｧｲﾙ名称3
 SQLPARTS;
-        //・追加配送パターン
-        if ($isExistSpecialItem) {
-            //特別使用フラグ = 1 の場合
-            $sql .= <<<SQLPARTS
+            //・追加配送パターン
+            if ($isExistSpecialItem) {
+                //特別使用フラグ = 1 の場合
+                $sql .= <<<SQLPARTS
     ,TBL_追加配送ﾊﾟﾀｰﾝ.[追加配送ﾊﾟﾀｰﾝCD1]
     ,TBL_追加配送ﾊﾟﾀｰﾝ名称.[追加配送ﾊﾟﾀｰﾝ名称1]
     ,TBL_追加配送ﾊﾟﾀｰﾝ.[追加配送ﾊﾟﾀｰﾝCD2]
@@ -825,8 +949,8 @@ SQLPARTS;
     ,TBL_追加配送ﾊﾟﾀｰﾝ.[追加配送ﾊﾟﾀｰﾝCD4]
     ,TBL_追加配送ﾊﾟﾀｰﾝ名称.[追加配送ﾊﾟﾀｰﾝ名称4]
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,NULL AS [追加配送パターンCD1]
     ,NULL AS [追加配送パターン名称1]
     ,NULL AS [追加配送パターンCD2]
@@ -836,11 +960,11 @@ SQLPARTS;
     ,NULL AS [追加配送パターンCD4]
     ,NULL AS [追加配送パターン名称4]
 SQLPARTS;
-        }
-        //・２価系項目
-        if ($isUseNPrice) {
-            //N価使用フラグ = 1 の場合
-            $sql .= <<<SQLPARTS
+            }
+            //・２価系項目
+            if ($isUseNPrice) {
+                //N価使用フラグ = 1 の場合
+                $sql .= <<<SQLPARTS
     ,CASE WHEN 業者企業食材_２価.[本部旧売価] IS NULL THEN 0 ELSE 1 END AS [2価使用区分]
     ,業者企業食材_２価.[業者本部旧売価] AS 仕入先本部旧売価2
     ,業者企業食材_２価.[業者店舗旧売価] AS 仕入先店舗旧売価2
@@ -865,8 +989,8 @@ SQLPARTS;
     ,企業発注単位_２価.[単位名称] AS 発注単位名称2
     ,業者企業食材_２価.[備考] AS 備考2
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,0 AS [2価使用区分]
     ,NULL AS [仕入先本部旧売価2]
     ,NULL AS [仕入先店舗旧売価2]
@@ -891,11 +1015,11 @@ SQLPARTS;
     ,NULL AS [発注単位名称2]
     ,NULL AS [備考2]
 SQLPARTS;
-        }
+            }
 
-        //・３価系項目
-        if ($isUseNPrice) {
-            $sql .= <<<SQLPARTS
+            //・３価系項目
+            if ($isUseNPrice) {
+                $sql .= <<<SQLPARTS
     ,CASE WHEN 業者企業食材_３価.[本部旧売価] IS NULL THEN 0 ELSE 1 END AS [3価使用区分]
     ,業者企業食材_３価.[業者本部旧売価] AS 仕入先本部旧売価3
     ,業者企業食材_３価.[業者店舗旧売価] AS 仕入先店舗旧売価3
@@ -920,8 +1044,8 @@ SQLPARTS;
     ,企業発注単位_３価.[単位名称] AS 発注単位名称3
     ,業者企業食材_３価.[備考] AS 備考3
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,0 AS [3価使用区分]
     ,NULL AS [仕入先本部旧売価3]
     ,NULL AS [仕入先店舗旧売価3]
@@ -946,10 +1070,10 @@ SQLPARTS;
     ,NULL AS [発注単位名称3]
     ,NULL AS [備考3]
 SQLPARTS;
-        }
-        //・単価アンマッチ区分
-        if ($isUseNPrice) {
-            $sql .= <<<'SQLPARTS'
+            }
+            //・単価アンマッチ区分
+            if ($isUseNPrice) {
+                $sql .= <<<'SQLPARTS'
     ,CASE WHEN
      (
            [M_業者企業食材].[業者本部旧売価] <> [M_業者企業食材].[本部旧売価]
@@ -980,8 +1104,8 @@ SQLPARTS;
      ELSE 0
      END AS 単価アンマッチ区分
 SQLPARTS;
-        } else {
-            $sql .= <<<SQLPARTS
+            } else {
+                $sql .= <<<SQLPARTS
     ,CASE WHEN
      (
            [M_業者企業食材].[業者本部旧売価] <> [M_業者企業食材].[本部旧売価]
@@ -996,9 +1120,9 @@ SQLPARTS;
      ELSE 0
      END AS 単価アンマッチ区分
 SQLPARTS;
-        }
-        //・食材FLG・大分類FLG・中分類FLG
-        $sql .= <<<SQLPARTS
+            }
+            //・食材FLG・大分類FLG・中分類FLG
+            $sql .= <<<SQLPARTS
     ,CASE WHEN [M_企業仕入先].[業者委任ﾌﾗｸﾞ] = 1 AND [企業更新ﾌﾗｸﾞ] = 1
      THEN CASE WHEN [M_業者企業食材].[企業食材名称] = 企業食材.[企業食材名称]
           THEN ''
@@ -1021,13 +1145,88 @@ SQLPARTS;
      ELSE ''
      END AS 中分類FLG
 SQLPARTS;
+        } else {
+            //店舗毎単価ダウンロード
+            $sql .= <<<SQLPARTS
+    SELECT DISTINCT
+     :createDateTime_1 AS 作成日時
+    ,:aspitId AS AspitID
+    , [M_業者企業食材].[業者CD] AS 仕入先CD
+    , [M_業者企業食材_店舗毎].[食材ID]
+    , [M_業者企業食材].[業者食材CD] AS 仕入先食材CD
+    , [M_業者企業食材].[企業CD]
+    , [M_業者企業食材].[企業食材CD]
+    , [M_業者企業食材_店舗毎].[店舗CD]
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[適用開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[適用開始日] = ''
+            THEN '0000/00/00'
+        ELSE [M_業者企業食材_店舗毎].[適用開始日]
+        END AS 適用開始日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[適用終了日] IS NULL
+        OR [M_業者企業食材_店舗毎].[適用終了日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[適用終了日]
+        END AS 適用終了日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[業者適用開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[業者適用開始日] = ''
+            THEN '0000/00/00'
+        ELSE [M_業者企業食材_店舗毎].[業者適用開始日]
+        END AS 仕入先適用開始日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[業者適用終了日] IS NULL
+        OR [M_業者企業食材_店舗毎].[業者適用終了日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[業者適用終了日]
+        END AS 仕入先適用終了日
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[業者新単価開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[業者新単価開始日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[業者新単価開始日]
+        END AS 仕入先新単価開始日
+    , [M_業者企業食材_店舗毎].[業者本部旧売価] AS 仕入先本部旧売価
+    , [M_業者企業食材_店舗毎].[業者本部新売価] AS 仕入先本部新売価
+    , [M_業者企業食材_店舗毎].[業者店舗旧売価] AS 仕入先店舗旧売価
+    , [M_業者企業食材_店舗毎].[業者店舗新売価] AS 仕入先店舗新売価
+    , [M_業者企業食材_店舗毎].[業者店舗旧単価適用区分] AS 仕入先店舗旧単価適用区分
+    , [M_業者企業食材_店舗毎].[業者店舗新単価適用区分] AS 仕入先店舗新単価適用区分
+    , CASE
+        WHEN [M_業者企業食材_店舗毎].[新単価開始日] IS NULL
+        OR [M_業者企業食材_店舗毎].[新単価開始日] = ''
+            THEN '9999/99/99'
+        ELSE [M_業者企業食材_店舗毎].[新単価開始日]
+        END AS 新単価開始日
+    , [M_業者企業食材_店舗毎].[本部旧売価]
+    , [M_業者企業食材_店舗毎].[本部新売価]
+    , [M_業者企業食材_店舗毎].[店舗旧売価]
+    , [M_業者企業食材_店舗毎].[店舗新売価]
+    , [M_業者企業食材_店舗毎].[店舗旧単価適用区分]
+    , [M_業者企業食材_店舗毎].[店舗新単価適用区分]
+SQLPARTS;
+        }
 
         //---------------------------
         // ここから FROM 句
         //---------------------------
 
-        $sql .= <<<SQLPARTS
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql .= <<<SQLPARTS
     FROM [M_業者企業食材] WITH(NOLOCK)
+SQLPARTS;
+        } else {
+            //店舗毎単価ダウンロード
+            $sql .= <<<SQLPARTS
+    FROM [M_業者企業食材_店舗毎] WITH (NOLOCK)
+    LEFT JOIN [M_業者企業食材] WITH (NOLOCK)
+        ON [M_業者企業食材].[食材ID] = [M_業者企業食材_店舗毎].[食材ID]
+SQLPARTS;
+        }
+        //全共通
+        $sql .= <<<SQLPARTS
     LEFT JOIN [M_企業] WITH(NOLOCK)
            ON [M_企業].[企業CD] = [M_業者企業食材].[企業CD]
     LEFT JOIN [M_単位]
@@ -1134,7 +1333,10 @@ SQLPARTS;
       GROUP BY [食材ID], [更新日時]
     ) AS 承認履歴
       ON 承認履歴.[食材ID] = [M_業者企業食材].[食材ID]
-
+SQLPARTS;
+        if (!$perTenpoDlFlg) {
+            //検索・通常ダウンロード
+            $sql .= <<<SQLPARTS
     LEFT JOIN
     (SELECT
          [食材ID]
@@ -1176,6 +1378,7 @@ SQLPARTS;
       ON TBL_追加配送ﾊﾟﾀｰﾝ名称.[食材ID] = M_業者企業食材.[食材ID]
 
 SQLPARTS;
+        }
 
         //---------------------------
         // ここから WHERE 句
@@ -1254,8 +1457,8 @@ SQLPARTS;
             $queryList = [];
             for ($idx = 0; $idx < count($shokuzaiNameList); $idx++) {
                 $suffix = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                $queryList[] = " ([M_業者企業食材].[業者食材名称] LIKE :shokuzaiName_{$suffix}
-                              OR  [M_業者企業食材].[業者食材ｶﾅ名称] LIKE :shokuzaiKana_{$suffix}) ";
+                $queryList[] = " ([M_業者企業食材].[業者食材名称] LIKE :shokuzaiName_$suffix
+                              OR  [M_業者企業食材].[業者食材ｶﾅ名称] LIKE :shokuzaiKana_$suffix) ";
             }
             if ($queryList) {
                 if ($criteria['shokuzaiNameCondition'] === '2') {
@@ -1557,16 +1760,17 @@ SQLPARTS;
         return $stmt;
     }
 
+
     /**
      * ワークテーブルの行番号更新処理。
      *
      * @param string $createDateTime 作成日時
      * @param string $sortKey        並び替えの第一項目（初回ワーク作成時は省略）
      * @param string $sortSequence   $sortKeyの並び替え方向（初回ワーク作成時は省略）
-     * @return int
+     * @return void
      * @throws AspitDatabaseException
      */
-    private function updateWorkRowNumber(string $createDateTime, string $sortKey = '', string $sortSequence = ''): int
+    private function updateWorkRowNumber(string $createDateTime, string $sortKey = '', string $sortSequence = ''): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -1588,7 +1792,7 @@ UPDATE [WM_業者食材一覧] SET
 SQL;
         if ($sortKey && $sortSequence) {
             $search = 'ORDER BY [企業CD],[仕入先食材CD],[仕入先食材名称]';
-            $replace = "ORDER BY {$sortKey} {$sortSequence},[企業CD],[仕入先食材CD],[仕入先食材名称]";
+            $replace = "ORDER BY $sortKey $sortSequence,[企業CD],[仕入先食材CD],[仕入先食材名称]";
             $sql = str_replace($search, $replace, $sql);
         }
 
@@ -1597,7 +1801,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitID', $this->getAspitID());
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -1625,7 +1829,6 @@ SQL;
             $this->updateWorkRowNumber($formData['createDateTime'], $sortKey, $formData['sortSequence']);
         }
 
-        return;
     }
 
     /**
@@ -1732,7 +1935,7 @@ SQL;
      * @return bool 削除予定食材の有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistWorkDeleteExpected(string $createDateTime)
+    public function selectExistWorkDeleteExpected(string $createDateTime): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1757,7 +1960,7 @@ SQL;
      * @return bool 企業更新食材の有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistWorkKigyoUpdate(string $createDateTime)
+    public function selectExistWorkKigyoUpdate(string $createDateTime): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -2379,7 +2582,7 @@ SQL;
         $stmt->executeSql();
         //結果コード判定
         if ($intError != 0) {
-            throw new AspitDatabaseException("PM_業者企業食材_承認履歴_登録更新:プロシージャ内部エラー：[{$intError}]");
+            throw new AspitDatabaseException("PM_業者企業食材_承認履歴_登録更新:プロシージャ内部エラー：[$intError]");
         }
     }
 
@@ -2619,7 +2822,7 @@ SQL;
      * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertUploadLog($targetFilePath, $targetFileName, $fileKbn): string
+    public function insertUploadLog(string $targetFilePath, string $targetFileName, int $fileKbn): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -2646,7 +2849,7 @@ VALUES (
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('dateTime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('dateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('targetFileName', $targetFileName);
@@ -2689,7 +2892,7 @@ SQL;
      * @return string [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_業者食材].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUploadLogStatus(string $shoriId)
+    public function selectUploadLogStatus(string $shoriId): string
     {
         //SQL構築
         $sql = 'SELECT [処理ｽﾃｰﾀｽ] FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_業者食材] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
@@ -2748,8 +2951,8 @@ SQL;
             $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
         }
         if ($isDisplayPerTenpoDownloadButton) {
-            //店舗毎単価ダウンロードボタンが表示の場合、ProgramIdで絞り込みを行わない
-            $sql = str_replace("AND ログ.[ProgramId] <> 'tmf490_2'", '', $sql);
+            //店舗毎単価ダウンロードボタンが表示の場合、ProgramIdの前方一致で絞り込みを行う
+            $sql = str_replace("AND ログ.[ProgramId] <> 'tmf490_2'", "AND ログ.[ProgramId] LIKE 'tmf490%'", $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2858,7 +3061,7 @@ SELECT TOP 100
  AND ログ.[ファイル区分] = 1
  ORDER BY ログ.[実行日時] DESC
 SQL;
-        $sql = str_replace('100', strval(intval(Tmf490Controller::UPLOAD_HISTORY_LIMIT)), $sql);
+        $sql = str_replace('100', strval(Tmf490Controller::UPLOAD_HISTORY_LIMIT), $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
             $sql = str_replace('AND (ログ.[ComType] = :logonUserType OR ログ.[ComType] IS NULL)', '', $sql);
@@ -2885,17 +3088,51 @@ SQL;
     /**
      * [L_ダウンロードログF] の取得処理（ダウンロードファイルパスの取得）。
      *
-     * @param string $shoriId   処理ID
-     * @param string $fcmode    FCMode
-     * @param string $programId プログラムID
+     * @param string $shoriId 処理ID
+     * @param string $fcmode  FCMode
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し時
      */
-    public function selectDownloadFileInfo(string $shoriId, string $fcmode, string $programId): array
+    public function selectDownloadFileInfo(string $shoriId, string $fcmode): array
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectDownloadFilePaths($shoriId, $fcmode, $programId);
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ログ.[ﾌｧｲﾙ名]
+,ログ.[保存先ファイルパス]
+ FROM [L_ダウンロードログF] AS ログ WITH(NOLOCK)
+ WHERE ログ.[処理ID] = :shoriId
+ AND ログ.[ProgramId] LIKE 'tmf490%'
+ AND ログ.[ComType] = :logonUserType
+ AND ログ.[ComCD] = :workComCode
+ AND ログ.[BrcCD] = :workBrcCode
+ AND ログ.[実行ﾕｰｻﾞID] = :logonUserId
+SQL;
+        if ($aspitSession->logonUserType() === UserType::ASPIT) {
+            //管理者ユーザは一般ユーザの履歴をＤＬ可能
+            $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
+        }
+        if ($fcmode !== FcMode::SVR) {
+            $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
+            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        }
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+        if ($fcmode === FcMode::SVR) {
+            $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        }
+        //１次元配列取得用
+        $fileInfo = $stmt->selectFirstRow();
+        $fileName = $fileInfo['ﾌｧｲﾙ名'];
+        $filePath = $fileInfo['保存先ファイルパス'];
+        return [$fileName, $filePath];
     }
 
     /**
@@ -2921,7 +3158,7 @@ SELECT
 SQL;
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴をＤＬ可能
-            $sql = str_replace(' and (ログ . [ComType] = :logonUserType or ログ . [ComType] IS NULL)', '', $sql);
+            $sql = str_replace('AND (ログ.[ComType] = :logonUserType OR ログ.[ComType] IS NULL)', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2960,7 +3197,7 @@ SELECT
 SQL;
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴をＤＬ可能
-            $sql = str_replace(' and (ログ . [ComType] = :logonUserType or ログ . [ComType] IS NULL)', '', $sql);
+            $sql = str_replace('AND (ログ.[ComType] = :logonUserType OR ログ.[ComType] IS NULL)', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2984,7 +3221,7 @@ SQL;
      * 表示項目設定の一連の登録処理
      *
      * @param array  $tableData 登録用のデータリスト
-     * @param string $mode      表示項目/ download: ダウンロード出力項目
+     * @param string $mode      表示項目/ download: ダウンロード出力項目/ perTenpoDl: 店舗毎単価ダウンロード出力項目
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateTableData(array $tableData, string $mode)
@@ -3004,7 +3241,7 @@ SQL;
     /**
      * [M_業者食材一覧表示項目設定]のレコード削除処理。
      *
-     * @param string $mode 表示項目/ download: ダウンロード出力項目
+     * @param string $mode 表示項目/ download: ダウンロード出力項目/ perTenpoDl: 店舗毎単価ダウンロード出力項目
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function deleteTableData(string $mode)
@@ -3018,7 +3255,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('target', ($mode === 'download' ? 2 : 1));
+        $stmt->bindIntValue('target', ($mode === 'perTenpoDl') ? 3 : (($mode === 'download') ? 2 : 1));
         //SQL実行
         $stmt->executeSql();
     }
@@ -3027,14 +3264,14 @@ SQL;
      * [M_業者食材一覧表示項目設定]への登録処理。
      *
      * @param array  $tableData 登録用のデータリスト
-     * @param string $mode      表示項目/ download: ダウンロード出力項目
+     * @param string $mode      表示項目/ download: ダウンロード出力項目/ perTenpoDl: 店舗毎単価ダウンロード出力項目
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function insertTableData(array $tableData, string $mode)
     {
         $shiiresakiCode = $this->getAspitSession()->workComCode();
         $userId = $this->getAspitSession()->logonUserId();
-        $updateDate = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDate = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         //SQL構築
         $sql = <<<SQL
 INSERT INTO M_業者食材一覧表示項目設定 (
@@ -3055,7 +3292,7 @@ SQL;
         foreach ($tableData as $key => $value) {
             $suffix = str_pad((string)$key, 2, '0', STR_PAD_LEFT);
             $suffixList[$key] = $suffix;
-            $sqlValueList[] = "(:shiiresakiCode_{$suffix}, :colId_{$suffix}, :seqValue_{$suffix}, :fixed_{$suffix}, :target_{$suffix}, :format_{$suffix}, :userId_{$suffix}, :updateDate_{$suffix})";
+            $sqlValueList[] = "(:shiiresakiCode_$suffix, :colId_$suffix, :seqValue_$suffix, :fixed_$suffix, :target_$suffix, :format_$suffix, :userId_$suffix, :updateDate_$suffix)";
         }
         $sql = str_replace('(:shiiresakiCode, :colId, :seqValue, :fixed, :target, :format, :userId, :updateDate)', implode(',', $sqlValueList), $sql);
 
@@ -3068,7 +3305,7 @@ SQL;
             $stmt->bindIntValue('colId_' . $suffix, $value['colId']);
             $stmt->bindIntValue('seqValue_' . $suffix, $value['seqValue']);
             $stmt->bindIntValue('fixed_' . $suffix, $value['fixed']);
-            $stmt->bindIntValue('target_' . $suffix, ($mode === 'download' ? 2 : 1));
+            $stmt->bindIntValue('target_' . $suffix, ($mode === 'perTenpoDl') ? 3 : (($mode === 'download') ? 2 : 1));
             $stmt->bindIntValue('format_' . $suffix, $value['format']);
             $stmt->bindStrValue('userId_' . $suffix, $userId);
             $stmt->bindStrValue('updateDate_' . $suffix, $updateDate);
@@ -3080,7 +3317,7 @@ SQL;
     /**
      * 行番号を最適化
      *
-     * @param string $mode 表示項目/ download: ダウンロード出力項目
+     * @param string $mode 表示項目/ download: ダウンロード出力項目/ perTenpoDl: 店舗毎単価ダウンロード出力項目
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateTableOptimizeSequence(string $mode)
@@ -3107,7 +3344,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('target', ($mode === 'download' ? 2 : 1));
+        $stmt->bindIntValue('target', ($mode === 'perTenpoDl') ? 3 : (($mode === 'download') ? 2 : 1));
         //SQL実行
         $stmt->executeSql();
     }

@@ -18,12 +18,11 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $showTable_All
- * @var mixed[]       $showTable_Setting
- * @var mixed[]       $showTable_Default
- * @var mixed[]       $showTable_All_PerTenpo
- * @var mixed[]       $showTable_Setting_PerTenpo
- * @var mixed[]       $showTable_Default_PerTenpo
+ * @var array         $showTable_All
+ * @var array         $showTable_Setting
+ * @var array         $showTable_Default
+ * @var array         $showTable_All_PerTenpo
+ * @var array         $showTable_Setting_PerTenpo
  * @var bool          $isDisplayPerTenpoDownloadButton
  * @var array         $settingList
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
@@ -38,7 +37,7 @@ $formatList = [0 => '', 1 => '""で括る', 2 => '"[]"で括る'];
  * @param string $format 出力フォーマット
  * @return string 出力フォーマット（画面表示）
  */
-$formatStringFunc = function ($format) use ($formatList): string {
+$formatStringFunc = function (string $format) use ($formatList): string {
     if (array_key_exists($format, $formatList)) {
         return $formatList[$format];
     } else {
@@ -192,7 +191,6 @@ $formatStringFunc = function ($format) use ($formatList): string {
         </div>
         <div class="item-area">
             <?php /* 項目追加先の領域（右側） */ ?>
-            <?= $this->AspitFood->formCreate(NULL, ['id' => 'updateForm', 'type' => 'post']); ?>
             <div class="criteria-group-content display-none" id="settingArea">
                 <div class="criteria-table-header between show-view">
                     <div id="startSetting" class="text-button input-button base-color-button">出力項目設定を行う</div>
@@ -202,6 +200,7 @@ $formatStringFunc = function ($format) use ($formatList): string {
                     <div id="resetSetting" class="text-button input-button base-color-button">標準表示項目に戻す</div>
                     <div id="removeAll" class="text-button input-button normal-color-button">全て解除</div>
                 </div>
+                <?= $this->AspitFood->formCreate(NULL, ['id' => 'updateForm', 'type' => 'post']); ?>
                 <table id="settingTable" class="criteria-table">
                     <thead>
                     <tr>
@@ -263,7 +262,12 @@ $formatStringFunc = function ($format) use ($formatList): string {
                     <?php endforeach; ?>
                     </tbody>
                 </table>
+                <?= $this->AspitFood->hidden('maxKey', ['val' => $maxKey]); ?>
+                <?= $this->AspitFood->hidden('isEdited', ['val' => $settingList['項目設定']]); ?>
+                <?= $this->AspitFood->hidden('mode', ['val' => 'download']); ?>
+                <?= $this->AspitFood->formEnd(); ?>
                 <?php if ($isDisplayPerTenpoDownloadButton): /* 店舗毎単価テーブル */ ?>
+                    <?= $this->AspitFood->formCreate(NULL, ['id' => 'updateFormPerTenpo', 'type' => 'post']); ?>
                     <table id="settingTablePerTenpo" class="criteria-table">
                         <thead>
                         <tr>
@@ -325,14 +329,15 @@ $formatStringFunc = function ($format) use ($formatList): string {
                         <?php endforeach; ?>
                         </tbody>
                     </table>
+                    <?= $this->AspitFood->hidden('maxKeyPerTenpo', ['val' => $maxKey]); ?>
+                    <?= $this->AspitFood->hidden('isEditedPerTenpo', ['val' => $settingList['項目設定']]); ?>
+                    <?= $this->AspitFood->hidden('mode', ['val' => 'perTenpoDl']); ?>
+                    <?= $this->AspitFood->formEnd(); ?>
                 <?php endif; ?>
                 <div class="criteria-table-header left edit-view">
                     <div id="removeAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
                 </div>
             </div>
-            <?= $this->AspitFood->hidden('maxKey', ['val' => $maxKey]); ?>
-            <?= $this->AspitFood->hidden('isEdited', ['val' => $settingList['項目設定']]); ?>
-            <?= $this->AspitFood->formEnd(); ?>
         </div>
     </div>
 
@@ -542,7 +547,7 @@ $formatStringFunc = function ($format) use ($formatList): string {
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($showTable_Default_PerTenpo as $key => $value): ?>
+                <?php foreach ($showTable_All_PerTenpo as $key => $value): ?>
                     <tr class="show-row-<?= h($key); ?> show-view">
                         <td class="table-cell-right">
                             <?= h($value['表示順']); ?>
@@ -553,7 +558,7 @@ $formatStringFunc = function ($format) use ($formatList): string {
                         <td></td>
                     </tr>
                 <?php endforeach; ?>
-                <?php foreach ($showTable_Default_PerTenpo as $key => $value): ?>
+                <?php foreach ($showTable_All_PerTenpo as $key => $value): ?>
                     <tr class="edit-row-<?= h($key); ?> edit-view">
                         <td class="table-cell-center">
                             <?= $this->AspitFood->text('seq_' . $key, 4,

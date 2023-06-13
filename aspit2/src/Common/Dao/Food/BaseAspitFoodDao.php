@@ -40,6 +40,7 @@ use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 真FC区分を絞り込み条件に含めるかオプションで指定できるように変更 by 松尾
  * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 企業項目に削除予定日付を追加・仕入先項目に業者削除予定日付を追加 by 吉村
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
+ * @version  Rev 23.5.25  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） getTenpoUsableShokuzaiSubQuery()の店舗毎単価対応 by 廣瀬
  */
 abstract class BaseAspitFoodDao extends BaseAspitDao
 {
@@ -1638,6 +1639,7 @@ PARTS;
             //-------------------------------//
             // 店舗毎単価項目
             // ・店舗毎単価使用区分
+            // ・配送FC
             // ・適用開始日_店舗毎
             // ・適用終了日_店舗毎
             // ・業者適用開始日_店舗毎
@@ -1666,9 +1668,17 @@ PARTS;
             // ・前回本部新売価_店舗毎
             // ・前回店舗旧売価_店舗毎
             // ・前回店舗新売価_店舗毎
+            // ・食材ID_業者企業食材_単価
+            // ・本部旧売価_業者企業食材_単価
+            // ・本部新売価_業者企業食材_単価
+            // ・店舗旧売価_業者企業食材_単価
+            // ・店舗新売価_業者企業食材_単価
+            // ・店舗旧単価適用区分_業者企業食材_単価
+            // ・店舗新単価適用区分_業者企業食材_単価
             //-------------------------------//
             $sql .= <<<PARTS
 , ISNULL(M_企業仕入先.店舗毎単価使用区分, 0) AS 店舗毎単価使用区分
+, WK_配送.配送FC
 , M_業者企業食材_店舗毎.適用開始日 AS 適用開始日_店舗毎
 , M_業者企業食材_店舗毎.適用終了日 AS 適用終了日_店舗毎
 , M_業者企業食材_店舗毎.業者適用開始日 AS 業者適用開始日_店舗毎
@@ -1699,6 +1709,17 @@ PARTS;
 , M_業者企業食材_店舗毎.前回店舗新売価 AS 前回店舗新売価_店舗毎
 
 PARTS;
+            if ($existsList['M_業者企業食材_単価']) {
+                $sql .= <<<PARTS
+, M_業者企業食材_単価.食材ID AS 食材ID_業者企業食材_単価
+, M_業者企業食材_単価.本部旧売価 AS 本部旧売価_業者企業食材_単価
+, M_業者企業食材_単価.本部新売価 AS 本部新売価_業者企業食材_単価
+, M_業者企業食材_単価.店舗旧売価 AS 店舗旧売価_業者企業食材_単価
+, M_業者企業食材_単価.店舗新売価 AS 店舗新売価_業者企業食材_単価
+, M_業者企業食材_単価.店舗旧単価適用区分 AS 店舗旧単価適用区分_業者企業食材_単価
+, M_業者企業食材_単価.店舗新単価適用区分 AS 店舗新単価適用区分_業者企業食材_単価
+PARTS;
+            }
         }
 
         //-------------------------------//
@@ -1966,6 +1987,317 @@ PARTS;
     }
 
     /**
+     * getHonbuBaikdPerTenpoByCode()の$existsList省略用関数
+     *
+     * @param string $kigyoCode       企業CD
+     * @param string $tenpoCode       店舗CD
+     * @param string $queryName       サブクエリの別名。省略時は'店舗使用食材'
+     * @param string $dateColumnName  基準日の参照項目名。省略時は'[基準日].[基準日]'。
+     *                                具体的な日付値がある場合、呼び出し側で以下のようなJOINを追加する。
+     *                                CROSS JOIN (SELECT 日付値 AS 基準日) AS 基準日
+     * @return string 店舗別の本部単価を求めるSQL文字列
+     * @throws AspitDatabaseArgumentException
+     */
+    protected function getHonbuBaikaPerTenpoByCode(string $kigyoCode, string $tenpoCode, string $queryName = '店舗使用食材', string $dateColumnName = '[基準日].[基準日]'): string
+    {
+        $option = [
+            'kigyo'                => true,
+            'shiiresaki'           => true,
+            'deliveryPatten'       => false,
+            'baika'                => true,
+            'hacchuAmountLimit'    => false,
+            'perTenpo'             => true,
+            'disableAddedDelivery' => false,
+        ];
+        $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        return $this->getHonbuBaikaPerTenpo($existsList, $queryName, $dateColumnName);
+    }
+
+    /**
+     * 店舗別の本部単価を求めるSQL文字列を生成して返却する
+     *
+     * @param array  $existsList      各テーブルのレコード有無情報
+     * @param string $queryName       サブクエリの別名。省略時は'店舗使用食材'
+     * @param string $dateColumnName  基準日の参照項目名。省略時は'[基準日].[基準日]'。
+     *                                具体的な日付値がある場合、呼び出し側で以下のようなJOINを追加する。
+     *                                CROSS JOIN (SELECT 日付値 AS 基準日) AS 基準日
+     * @return string 店舗別の本部単価を求めるSQL文字列
+     * @throws AspitDatabaseArgumentException
+     */
+    protected function getHonbuBaikaPerTenpo(array $existsList, string $queryName = '店舗使用食材', string $dateColumnName = '[基準日].[基準日]'): string
+    {
+        if (!array_key_exists('M_業者企業食材_単価', $existsList) ||
+            !array_key_exists('M_店舗仕入単価設定', $existsList) ||
+            !array_key_exists('M_店舗仕入単価端数設定', $existsList)) {
+            throw new AspitDatabaseArgumentException('existsListに必須キーがありません');
+        }
+
+        if (preg_match('/^\'?[0-9]{4}\/[0-9]{2}\/[0-9]{2}\'?$/', $dateColumnName)) {
+            throw new AspitDatabaseArgumentException('dateColumnNameに日付値を直接渡してはいけません');
+        }
+
+        if ($existsList['M_業者企業食材_単価']) {
+            //M_業者企業食材_単価：あり の場合の売価項目
+            $sql = <<<PARTS
+ CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
+ THEN
+   CASE WHEN $queryName.食材ID_業者企業食材_単価 IS NULL THEN $queryName.本部新売価_店舗毎
+   ELSE $queryName.本部新売価_業者企業食材_単価 END
+ ELSE
+   CASE WHEN $queryName.食材ID_業者企業食材_単価 IS NULL THEN $queryName.本部旧売価_店舗毎
+   ELSE $queryName.本部旧売価_業者企業食材_単価 END
+ END
+PARTS;
+        } else {
+            if ($existsList['M_店舗仕入単価設定']) {
+                //M_業者企業食材_単価：なし ＆ M_店舗仕入単価設定：あり の場合の売価項目
+                $sql = <<<PARTS
+ CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
+ THEN $queryName.本部新売価
+ ELSE $queryName.本部旧売価
+ END
+PARTS;
+            } else {
+                //M_業者企業食材_単価：なし ＆ M_店舗仕入単価設定：なし の場合の売価項目
+                $sql = <<<PARTS
+ CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
+ THEN $queryName.本部新売価_店舗毎
+ ELSE $queryName.本部旧売価_店舗毎
+ END
+PARTS;
+            }
+        }
+        return $sql;
+    }
+
+    /**
+     * getTenpoBaikdPerTenpoByCode()の$existsList省略用関数
+     *
+     * @param string $kigyoCode       企業CD
+     * @param string $tenpoCode       店舗CD
+     * @param string $queryName       サブクエリの別名。省略時は'店舗使用食材'
+     * @param string $dateColumnName  基準日の項目名。省略時は'[基準日].[基準日]'。
+     *                                具体的な日付値がある場合、呼び出し側で以下のようなJOINを追加する。
+     *                                CROSS JOIN (SELECT 日付値 AS 基準日) AS 基準日
+     * @return string 店舗別の店舗単価を求めるSQL文字列
+     * @throws AspitDatabaseArgumentException
+     */
+    protected function getTenpoBaikaPerTenpoByCode(string $kigyoCode, string $tenpoCode, string $queryName = '店舗使用食材', string $dateColumnName = '[基準日].[基準日]'): string
+    {
+        $option = [
+            'kigyo'                => true,
+            'shiiresaki'           => true,
+            'deliveryPatten'       => false,
+            'baika'                => true,
+            'hacchuAmountLimit'    => false,
+            'perTenpo'             => true,
+            'disableAddedDelivery' => false,
+        ];
+        $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        return $this->getTenpoBaikaPerTenpo($existsList, $queryName, $dateColumnName);
+    }
+
+    /**
+     * 店舗別の店舗単価を求めるSQL文字列を生成して返却する
+     *
+     * @param array  $existsList      各テーブルのレコード有無情報
+     * @param string $queryName       サブクエリの別名。省略時は'店舗使用食材'
+     * @param string $dateColumnName  基準日の参照項目名。省略時は'[基準日].[基準日]'。
+     *                                具体的な日付値がある場合、呼び出し側で以下のようなJOINを追加する。
+     *                                CROSS JOIN (SELECT 日付値 AS 基準日) AS 基準日
+     * @return string 店舗別の店舗単価を求めるSQL文字列
+     * @throws AspitDatabaseArgumentException
+     */
+    protected function getTenpoBaikaPerTenpo(array $existsList, string $queryName = '店舗使用食材', string $dateColumnName = '[基準日].[基準日]'): string
+    {
+        if (!array_key_exists('M_業者企業食材_単価', $existsList) ||
+            !array_key_exists('M_店舗仕入単価設定', $existsList) ||
+            !array_key_exists('M_店舗仕入単価端数設定', $existsList)) {
+            throw new AspitDatabaseArgumentException('existsListに必須キーがありません');
+        }
+
+        if (preg_match('/^\'?[0-9]{4}\/[0-9]{2}\/[0-9]{2}\'?$/', $dateColumnName)) {
+            throw new AspitDatabaseArgumentException('dateColumnNameに日付値を直接渡してはいけません');
+        }
+
+        if ($existsList['M_業者企業食材_単価']) {
+            if ($existsList['M_店舗仕入単価設定']) {
+                $tenpoOldBaika = $this->getSqlOfTenpoShiireTankaPerTanka(
+                    "$queryName.本部旧売価_店舗毎"
+                    , "CASE $queryName.店舗旧単価適用区分_店舗毎"
+                    . " WHEN 0 THEN ROUND($queryName.本部旧売価_店舗毎*(1+$queryName.店舗旧売価_店舗毎/100)*100,0)/100"
+                    . " WHEN 1 THEN $queryName.店舗旧売価_店舗毎+$queryName.本部旧売価_店舗毎 ELSE $queryName.店舗旧売価_店舗毎"
+                    . " END"
+                    , $existsList
+                    , $queryName);
+                $tenpoOldBaika_Tanka = $this->getSqlOfTenpoShiireTankaPerTanka(
+                    "$queryName.本部旧売価_業者企業食材_単価"
+                    , "CASE $queryName.店舗旧単価適用区分_業者企業食材_単価"
+                    . " WHEN 0 THEN ROUND($queryName.本部旧売価_業者企業食材_単価*(1+$queryName.店舗旧売価/100)*100,0)/100"
+                    . " WHEN 1 THEN $queryName.店舗旧売価_業者企業食材_単価+$queryName.本部旧売価_業者企業食材_単価 ELSE $queryName.店舗旧売価_業者企業食材_単価"
+                    . " END"
+                    , $existsList
+                    , $queryName);
+                $tenpoNewBaika = $this->getSqlOfTenpoShiireTankaPerTanka(
+                    "$queryName.本部新売価_店舗毎"
+                    , "CASE $queryName.店舗新単価適用区分_店舗毎"
+                    . " WHEN 0 THEN ROUND($queryName.本部新売価_店舗毎*(1+$queryName.店舗新売価_店舗毎/100)*100,0)/100"
+                    . " WHEN 1 THEN $queryName.店舗新売価_店舗毎+$queryName.本部新売価_店舗毎 ELSE $queryName.店舗新売価_店舗毎"
+                    . " END"
+                    , $existsList
+                    , $queryName);
+                $tenpoNewBaikaBaika_Tanka = $this->getSqlOfTenpoShiireTankaPerTanka(
+                    "$queryName.本部新売価_業者企業食材_単価"
+                    , "CASE $queryName.店舗新単価適用区分_業者企業食材_単価"
+                    . " WHEN 0 THEN ROUND($queryName.本部新売価_業者企業食材_単価*(1+$queryName.店舗新売価_業者企業食材_単価/100)*100,0)/100"
+                    . " WHEN 1 THEN $queryName.店舗新売価_業者企業食材_単価+$queryName.本部新売価_業者企業食材_単価 ELSE $queryName.店舗新売価_業者企業食材_単価"
+                    . " END"
+                    , $existsList
+                    , $queryName);
+
+                //M_業者企業食材_単価：あり ＆ M_店舗仕入単価設定：あり の場合の売価項目
+                $sql = <<<PARTS
+ CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
+ THEN
+   CASE WHEN $queryName.食材ID_業者企業食材_単価 IS NULL THEN $tenpoNewBaika
+   ELSE $tenpoNewBaikaBaika_Tanka
+   END
+ ELSE
+   CASE WHEN $queryName.食材ID_業者企業食材_単価 IS NULL THEN $tenpoOldBaika
+   ELSE $tenpoOldBaika_Tanka
+   END
+ END
+PARTS;
+            } else {
+                //M_業者企業食材_単価：あり ＆ M_店舗仕入単価設定：なし の場合の売価項目
+                $sql = <<<PARTS
+ CASE WHEN $queryName.食材ID_業者企業食材_単価 IS NULL
+ THEN
+   CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
+   THEN
+     CASE WHEN ($queryName.FC区分 = 1 AND $queryName.配送部門CD = 0) OR ($queryName.配送FC = 1 AND $queryName.配送部門CD <> 0)
+     THEN
+       CASE $queryName.店舗新単価適用区分_店舗毎
+       WHEN 0 THEN ROUND($queryName.本部新売価_店舗毎 * (1 + $queryName.店舗新売価_店舗毎 / 100) * 100, 0) / 100
+       WHEN 1 THEN $queryName.店舗新売価_店舗毎 + $queryName.本部新売価_店舗毎
+       ELSE $queryName.店舗新売価_店舗毎
+       END
+     ELSE $queryName.本部新売価_店舗毎
+     END
+   ELSE
+     CASE WHEN ($queryName.FC区分 = 1 AND $queryName.配送部門CD = 0) OR ($queryName.配送FC = 1 AND $queryName.配送部門CD <> 0)
+     THEN
+       CASE $queryName.店舗旧単価適用区分_店舗毎
+       WHEN 0 THEN ROUND($queryName.本部旧売価_店舗毎 * (1 + $queryName.店舗旧売価_店舗毎 / 100) * 100, 0) / 100
+       WHEN 1 THEN $queryName.店舗旧売価_店舗毎 + $queryName.本部旧売価_店舗毎
+       ELSE $queryName.店舗旧売価_店舗毎
+       END
+     ELSE $queryName.本部旧売価_店舗毎
+     END
+   END
+ ELSE
+   CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
+   THEN
+     CASE WHEN ($queryName.FC区分 = 1 AND $queryName.配送部門CD = 0) OR ($queryName.配送FC = 1 AND $queryName.配送部門CD <> 0)
+     THEN
+       CASE $queryName.店舗新単価適用区分_業者企業食材_単価
+       WHEN 0 THEN ROUND($queryName.本部新売価_業者企業食材_単価 * (1 + $queryName.店舗新売価_業者企業食材_単価 / 100) * 100, 0) / 100
+       WHEN 1 THEN $queryName.店舗新売価_業者企業食材_単価 + $queryName.本部新売価_業者企業食材_単価
+       ELSE $queryName.店舗新売価_業者企業食材_単価
+       END
+     ELSE $queryName.本部新売価_業者企業食材_単価
+     END
+   ELSE
+     CASE WHEN ($queryName.FC区分 = 1 AND $queryName.配送部門CD = 0) OR ($queryName.配送FC = 1 AND $queryName.配送部門CD <> 0)
+     THEN
+       CASE $queryName.店舗旧単価適用区分_業者企業食材_単価
+       WHEN 0 THEN ROUND($queryName.本部旧売価_業者企業食材_単価 * (1 + $queryName.店舗旧売価_業者企業食材_単価 / 100) * 100, 0) / 100
+       WHEN 1 THEN $queryName.店舗旧売価_業者企業食材_単価 + $queryName.本部旧売価_業者企業食材_単価
+       ELSE $queryName.店舗旧売価_業者企業食材_単価
+       END
+     ELSE $queryName.本部旧売価_業者企業食材_単価
+     END
+   END
+ END
+PARTS;
+            }
+        } else {
+            if ($existsList['M_店舗仕入単価設定']) {
+                $tenpoBaika = $this->getSqlOfTenpoShiireTankaPerTanka(
+                    "CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName THEN $queryName.本部新売価_店舗毎 ELSE $queryName.本部旧売価_店舗毎 END"
+                    , "CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
+                      THEN
+                        CASE $queryName.店舗新単価適用区分_店舗毎
+                        WHEN 0 THEN ROUND($queryName.本部新売価_店舗毎 * (1 + $queryName.店舗新売価_店舗毎 / 100) * 100, 0) / 100
+                        WHEN 1 THEN $queryName.店舗新売価_店舗毎 + $queryName.本部新売価_店舗毎 ELSE $queryName.店舗新売価_店舗毎
+                        END
+                      ELSE
+                        CASE $queryName.店舗旧単価適用区分_店舗毎
+                        WHEN 0 THEN ROUND($queryName.本部旧売価_店舗毎 * (1 + $queryName.店舗旧売価_店舗毎 / 100) * 100, 0) / 100
+                        WHEN 1 THEN $queryName.店舗旧売価_店舗毎 + $queryName.本部旧売価_店舗毎 ELSE $queryName.店舗旧売価_店舗毎
+                        END
+                      END"
+                    , $existsList
+                    , $queryName);
+
+                //M_業者企業食材_単価：なし ＆ M_店舗仕入単価設定：あり の場合の売価項目
+                $sql = <<<PARTS
+ $tenpoBaika
+PARTS;
+            } else {
+                //M_業者企業食材_単価：なし ＆ M_店舗仕入単価設定：なし の場合の売価項目
+                $sql = <<<PARTS
+ CASE WHEN ($queryName.FC区分 = 1 AND $queryName.配送部門CD = 0) OR ($queryName.配送FC = 1 AND $queryName.配送部門CD <> 0)
+ THEN
+   CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
+   THEN
+     CASE $queryName.店舗新単価適用区分_店舗毎
+     WHEN 0 THEN ROUND($queryName.本部新売価_店舗毎 * (1 + $queryName.店舗新売価_店舗毎 / 100) * 100, 0) / 100
+     WHEN 1 THEN $queryName.店舗新売価_店舗毎 + $queryName.本部新売価_店舗毎
+     ELSE $queryName.店舗新売価_店舗毎
+     END
+   ELSE
+     CASE $queryName.店舗旧単価適用区分_店舗毎
+     WHEN 0 THEN ROUND($queryName.本部旧売価_店舗毎 * (1 + $queryName.店舗旧売価_店舗毎 / 100) * 100, 0) / 100
+     WHEN 1 THEN $queryName.店舗旧売価_店舗毎 + $queryName.本部旧売価_店舗毎
+     ELSE $queryName.店舗旧売価_店舗毎
+     END
+   END
+ ELSE
+   CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
+   THEN $queryName.本部新売価_店舗毎
+   ELSE $queryName.本部旧売価_店舗毎
+   END
+ END
+PARTS;
+            }
+        }
+        return $sql;
+    }
+
+    /**
+     * $existsListの取得処理
+     * getTenpoBaikaPerTenpo()の呼び出し側で使うことを想定
+     * @param string $kigyoCode
+     * @param string $tenpoCode
+     * @param array  $option
+     * @return true[]
+     */
+    protected function getExistsList(string $kigyoCode, string $tenpoCode, array $option): array
+    {
+        $option += [
+            'kigyo'                => false,
+            'shiiresaki'           => false,
+            'deliveryPatten'       => false,
+            'baika'                => false,
+            'hacchuAmountLimit'    => false,
+            'perTenpo'             => false,
+            'disableAddedDelivery' => false,
+        ];
+        return $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+    }
+
+    /**
      * WK_企業店舗食材 サブクエリを生成する。
      *
      * @param array $existsList 各テーブルのレコード有無などの情報。
@@ -2172,6 +2504,76 @@ PARTS;
             //端数桁数(1:1円 2:小数第1位 3:小数第2位)・端数処理方法(1:切捨て 2:四捨五入 3:切り上げ) ※calculateHasuByDigit()とは違う
             $digit = 'VM_店舗仕入単価端数設定.端数桁数';
             $method = 'VM_店舗仕入単価端数設定.端数処理区分';
+            return <<<PARTS
+CASE WHEN $tenpoTankaFlagSql = 0
+THEN
+  $honbuTankaSql
+WHEN ($upRate IS NULL AND $upMoney IS NULL)
+THEN
+  $tenpoTankaSql
+ELSE
+  CASE ISNULL($method, 2)
+  WHEN 1
+  THEN
+    CASE ISNULL($digit, 3)
+    WHEN 1 THEN FLOOR((($honbuTankaSql * $upRate) + $upMoney))
+    WHEN 2 THEN FLOOR((($honbuTankaSql * $upRate) + $upMoney)*10)/10
+    ELSE FLOOR((($honbuTankaSql * $upRate) + $upMoney)*100)/100
+    END
+  WHEN 2
+  THEN
+    CASE ISNULL($digit, 3)
+    WHEN 1 THEN ROUND((($honbuTankaSql * $upRate) + $upMoney), 0)
+    WHEN 2 THEN ROUND((($honbuTankaSql * $upRate) + $upMoney)*10, 0)/10
+    ELSE ROUND((($honbuTankaSql * $upRate) + $upMoney)*100, 0)/100
+    END
+  ELSE
+    CASE ISNULL($digit, 3)
+    WHEN 1 THEN CEILING((($honbuTankaSql * $upRate) + $upMoney))
+    WHEN 2 THEN CEILING((($honbuTankaSql * $upRate) + $upMoney)*10)/10
+    ELSE CEILING((($honbuTankaSql * $upRate) + $upMoney)*100)/100
+    END
+  END
+END
+PARTS;
+        } else {
+            //端数桁数は3(小数第2位)固定・端数処理方法は(2:四捨五入)固定
+            return <<<PARTS
+CASE WHEN $tenpoTankaFlagSql = 0
+THEN
+  $honbuTankaSql
+WHEN ($upRate IS NULL AND $upMoney IS NULL)
+THEN
+  $tenpoTankaSql
+ELSE
+  ROUND((($honbuTankaSql * $upRate) + $upMoney)*100, 0)/100
+END
+PARTS;
+        }
+    }
+
+    /**
+     * 店舗仕入単価を求めるSQLを生成して返却する。（店舗毎単価項目用）
+     *
+     * getTenpoBaikaPerTenpo()からの呼び出しのみ想定。
+     *
+     * @param string $honbuTankaSql 本部単価のSQL片。
+     * @param string $tenpoTankaSql 店舗単価のSQL片。
+     * @param array  $existsList    各テーブルのレコード有無などの情報。'M_店舗仕入単価端数設定'のみを参照。
+     * @param string $queryName     サブクエリの別名。省略時は'店舗使用食材'
+     * @return string 店舗仕入単価を求めるSQL
+     */
+    private function getSqlOfTenpoShiireTankaPerTanka(string $honbuTankaSql, string $tenpoTankaSql, array $existsList, string $queryName = '店舗使用食材'): string
+    {
+        //店舗単価適用フラグを表すSQL片
+        $tenpoTankaFlagSql = "CASE WHEN ($queryName.FC区分=1 AND $queryName.配送部門CD=0) OR ($queryName.配送FC=1 AND $queryName.配送部門CD<>0) THEN 1 ELSE 0 END";
+        //UP率・UP額
+        $upRate = "$queryName.UP率";
+        $upMoney = "$queryName.UP額";
+        if ($existsList['M_店舗仕入単価端数設定']) {
+            //端数桁数(1:1円 2:小数第1位 3:小数第2位)・端数処理方法(1:切捨て 2:四捨五入 3:切り上げ) ※calculateHasuByDigit()とは違う
+            $digit = "$queryName.端数桁数";
+            $method = "$queryName.端数処理区分";
             return <<<PARTS
 CASE WHEN $tenpoTankaFlagSql = 0
 THEN

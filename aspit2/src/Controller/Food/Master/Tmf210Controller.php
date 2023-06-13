@@ -65,7 +65,7 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
 class Tmf210Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '21.4.13';
+    const REVISION = '23.4.24';
 
     /** 備考の文字数の最大値 */
     const NOTE_MAX_LENGTH = '77';

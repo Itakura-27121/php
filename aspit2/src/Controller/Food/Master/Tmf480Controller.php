@@ -42,12 +42,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version  Rev 19.12.24 保守対応・No.67 企業食材一覧で条件絞込み時のレスポンス対応 by 吉村
+ * @version  Rev 23.5.9   No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 class Tmf480Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '19.12.24';
+    const REVISION = '23.5.9';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。（※：2019/02/26現在の本番最大データは約６万件） */

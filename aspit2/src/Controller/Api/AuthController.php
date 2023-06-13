@@ -8,6 +8,9 @@ namespace App\Controller\Api;
 
 //インポート
 use App\Common\Dao\MMaintenanceMessageDao;
+use App\Common\Dao\TermOfServiceDao;
+use App\Common\Enum\UserType;
+use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\AspitSession;
 use App\Common\Utility\AspitPath;
@@ -16,8 +19,11 @@ use App\Controller\BaseAspitController;
 use App\Controller\Component\AspitAuthComponent;
 use Cake\Core\Configure;
 use Cake\Event\Event;
+use Cake\Http\Response;
+use Cake\Http\Session;
 use Cake\Network\Exception\BadRequestException;
 use Cake\Network\Exception\NotImplementedException;
+use Exception;
 
 
 /**
@@ -32,11 +38,12 @@ use Cake\Network\Exception\NotImplementedException;
  * @version  Rev 18.8.8   No.17_001 勤怠大改修PJ_1次（s-682） 制限ログオフ処理の追加 by 吉村
  * @version  Rev 18.10.16 No.17_088 勤怠大改修PJ_2次（s-682） 制限ログオン処理用の restrictedLogonXml() を追加。 by 吉村
  * @version  Rev 18.10.16 No.17_088 勤怠大改修PJ_2次（s-682） 画面使用権限チェック用のauthorizeTenpoPass()の追加。 by 吉村
+ * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
  */
 class AuthController extends BaseAspitController
 {
     /** Revision。 */
-    const REVISION = '18.6.20';
+    const REVISION = '23.6.5';
 
     /**
      * 初期処理
@@ -59,15 +66,15 @@ class AuthController extends BaseAspitController
      * アクションが存在しない場合でも呼ばれる。
      *
      * @param Event $event
-     * @return bool|\Cake\Http\Response|null
+     * @return Response|null
      * @see BaseAspitController
      */
-    public function beforeFilter(Event $event)
+    public function beforeFilter(Event $event): ?Response
     {
         try {
             //・BaseAspitControllerの処理を呼ぶ（DB接続）
             return parent::beforeFilter($event);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             //・システムエラー
             $this->Cookie->write($this->AspitAuth::COOKIE_ASPIT_ID, $this->AspitAuth::ERROR);
             $event->stopPropagation();
@@ -122,14 +129,27 @@ class AuthController extends BaseAspitController
         }
 
         //・PHPのセッションを開始
-        $session = $this->request->session();
+        $session = $this->request->getSession();
         if (!$session->started()) {
             $this->logger->debug('AuthController->logon：$session->start()');
             $session->start();
         }
 
-        //・ログオン処理
-        if (!$this->AspitAuth->logon($this)) {
+        //・ログオンテスト
+        list($testResult, $userInfo) = $this->AspitAuth->logonTest($this);
+        if (!$testResult) {
+            $this->redirectToLogon($logonPageType);
+            return;
+        }
+        //・画面遷移先取得
+        $redirectParam = $this->getLogonRedirectParam($session, $logonPageType);
+        //・必要な場合「アスピット利用規約画面」を割り込み
+        if ($userInfo['利用者区分'] === UserType::SHIIRE && $this->interruptTermsOfService($userInfo, $redirectParam)) {
+            //「アスピット利用規約画面」を表示するため中断
+            return;
+        }
+        //・ログオンセッションの設定
+        if (!$this->AspitAuth->setLogonSession($this, $userInfo)) {
             $this->redirectToLogon($logonPageType);
             return;
         }
@@ -139,7 +159,25 @@ class AuthController extends BaseAspitController
         //・ログオンページタイプのCookie保存
         $this->Cookie->write($this->AspitAuth::COOKIE_LOGON_PAGE_TYPE, $logonPageType);
 
-        //・画面遷移先取得＆転送
+        //・画面遷移先へ転送
+        if ($logonPageType === AspitPath::PORTAL_TFS || $logonPageType === AspitPath::PORTAL_P) {
+            $this->viewBuilder()->setTemplate('redirect_from_frame');
+            $this->set($redirectParam);
+        } else {
+            $this->redirect($redirectParam['targetUrl'], 302, true);
+        }
+    }
+
+    /**
+     * ログオン用の画面遷移先取得処理。
+     *
+     * @param Session $session       セッション
+     * @param string  $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
+     * @return array 画面遷移先情報 ['targetUrl'=>'転送先URL', 'logonPageType'=>ログオンページタイプ]
+     */
+    private function getLogonRedirectParam(Session $session, string $logonPageType): array
+    {
+        //・画面遷移先取得
         $kuValue = $this->request->getData('kuValue');
         $strPath = $this->request->getData('strPath');
         if ($kuValue && $strPath) {
@@ -173,16 +211,34 @@ class AuthController extends BaseAspitController
         } else {
             $strPath = '';
         }
-        if (!$strPath) {
-            $strPath = AspitPath::getPortalUrl($logonPageType);
+        $targetUrl = $strPath ?: AspitPath::getPortalUrl($logonPageType);
+        return compact('targetUrl', 'logonPageType');
+    }
+
+    /**
+     * 割り込んで「アスピット利用規約画面」を表示する処理
+     *
+     * @param array $userInfo      ユーザ情報
+     * @param array $redirectParam 画面遷移先情報
+     * @return bool 割り込んだ場合true、対象外の場合false
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException         AspitID生成失敗時
+     */
+    private function interruptTermsOfService(array $userInfo, array $redirectParam): bool
+    {
+        $redirectParam += ['ssoFromAsp' => false, 'usePortal' => false, 'redirectUrl' => '', 'redirectBase' => true];
+        $dao = new TermOfServiceDao($this);
+        if (!$dao->selectIsNecessary($userInfo['企業CD'])) {
+            return false;
         }
-        if ($logonPageType === AspitPath::PORTAL_TFS || $logonPageType === AspitPath::PORTAL_P) {
-            $this->viewBuilder()->setTemplate('redirect_from_frame');
-            $this->set(compact('strPath'));
-        } else {
-            $this->redirect($strPath, 302, true);
-            return;
-        }
+        //制限ログオン
+        $restrictedAspitId = $dao->restrictedLogon($userInfo);
+        $this->AspitAuth->restrictedLogonLogic($this, TermOfServiceDao::RESTRICTED_LOGON_KEY, $restrictedAspitId);
+
+        //・「アスピット利用規約画面」へ転送
+        $this->set($redirectParam);
+        $this->viewBuilder()->setTemplate('redirect_to_term_of_service');
+        return true;
     }
 
     /**
@@ -233,7 +289,10 @@ class AuthController extends BaseAspitController
     {
         $this->logger->debug('AuthController->ssoLogic：SSOログオン処理');
         $dao = new MMaintenanceMessageDao($this);
-        $logonPageType = AspitPath::NORMAL;
+        $logonPageType = $this->request->getData('logonPageType');
+        if (!$logonPageType) {
+            $logonPageType = AspitPath::NORMAL;
+        }
 
         //・リクエストチェック（直接アクセスは不正 ＆ POST以外は不正）
         if (!$this->referer()) {
@@ -259,45 +318,87 @@ class AuthController extends BaseAspitController
         //一度ログオフ
         $this->AspitAuth->logoff($this);
         //PHPのセッションを開始
-        $session = $this->request->session();
+        $session = $this->request->getSession();
         if (!$session->started()) {
             $this->logger->debug('AuthController->ssoLogic：$session->start()');
             $session->start();
         }
         //シングルサインオン処理
         if ($ssoType === 'CxdNext') {
-            $ssoResult = $this->AspitAuth->ssoFromCxdNext($this);
-            if ($ssoResult['resultId'] !== '') {
-                $this->Cookie->write(AspitAuthComponent::COOKIE_ASPIT_ID, $ssoResult['resultId']);
+            list($resultId, $userInfo) = $this->AspitAuth->ssoFromCxdNextTest($this);
+            if ($resultId !== '') {
+                $this->Cookie->write(AspitAuthComponent::COOKIE_ASPIT_ID, $resultId);
+                $this->redirectToLogon($logonPageType);
+                return;
+            }
+            $ssoPortalKbn = null;
+            $ssoUrl = null;
+        } else {
+            list($resultId, $ssoPortalKbn, $ssoUrl, $userInfo) = $this->AspitAuth->ssoTest($this);
+            if ($resultId !== '') {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('maintenance', []);
+                $this->set('resultMessage', $this->AspitAuth->getResultMessage($resultId));
+                return;
+            }
+        }
+        //ログオンＯＫ
+        $this->logger->debug('AuthController->ssoLogic：ログオンＯＫ');
+
+        //・画面遷移先取得
+        $redirectParam = $this->getSsoRedirectParam($ssoType, $ssoUrl, $ssoPortalKbn, $logonPageType);
+        if ($userInfo['利用者区分'] === UserType::SHIIRE && $this->interruptTermsOfService($userInfo, $redirectParam)) {
+            //アスピット利用規約のページを表示するため中断
+            return;
+        }
+        //・ログオン処理
+        if ($ssoType === 'CxdNext') {
+            if (!$this->AspitAuth->setLogonSession($this, $userInfo)) {
+                $this->Cookie->write(AspitAuthComponent::COOKIE_ASPIT_ID, $this->AspitAuth::ERROR);
                 $this->redirectToLogon($logonPageType);
                 return;
             }
         } else {
-            $ssoResult = $this->AspitAuth->sso($this);
-            if ($ssoResult['resultId'] !== '') {
+            if (!$this->AspitAuth->setLogonSession($this, $userInfo, $this->request->getData('ssoUserID'))) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('maintenance', []);
-                $this->set('resultMessage', $this->AspitAuth->getResultMessage($ssoResult['resultId']));
+                $this->set('resultMessage', $this->AspitAuth->getResultMessage($this->AspitAuth::ERROR));
                 return;
             }
         }
         //ログオン成功
         $this->logger->debug('AuthController->ssoLogic：ログオン成功');
 
-        //・ログオンページタイプの取得＆Cookie保存
-        $logonPageType = $this->request->getData('logonPageType');
-        if (!$logonPageType) {
-            $logonPageType = '0';
-        }
+        //・ログオンページタイプのCookie保存
         $this->Cookie->write($this->AspitAuth::COOKIE_LOGON_PAGE_TYPE, $logonPageType);
 
         //リダイレクト処理
+        if ($redirectParam['ssoFromAsp']) {
+            $this->viewBuilder()->setTemplate('sso_from_asp');
+            $this->set($redirectParam);
+        } else {
+            $this->redirect($redirectParam['redirectUrl'], 302, $redirectParam['redirectBase']);
+        }
+    }
+
+    /**
+     * SSO用の画面遷移先情報取得処理
+     *
+     * @param string $ssoType       'Asp' or 'CxdNext'
+     * @param string $ssoUrl        SSO遷移先URL
+     * @param string $ssoPortalKbn  ポータル使用区分
+     * @param string $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
+     * @return array 画面遷移先情報 ['ssoFromAsp'=>'ASP転送か否か', 'usePortal'=>'ポータル利用', 'targetUrl'=>'転送先URL', 'redirectUrl'=>'ポータル使用時の転送URL', 'redirectBase'=>'ベースパス指定済みの場合true', 'logonPageType'=>ログオンページタイプ]
+     */
+    private function getSsoRedirectParam(string $ssoType, string $ssoUrl, string $ssoPortalKbn, string $logonPageType): array
+    {
+        $ssoFromAsp = false;
+        $usePortal = false;
+        $targetUrl = '';
+        $redirectBase = true;
         switch ($ssoType) {
             case 'Asp':
                 $defaultUrl = $this->request->getData('ssoDefaultUrl');
-                $ssoUrl = $ssoResult['ssoUrl'];
-                $ssoPortalKbn = $ssoResult['ssoPortalKbn'];
-
                 if ($ssoUrl) {
                     if ($ssoPortalKbn === '1') {
                         $usePortal = TRUE;
@@ -308,20 +409,20 @@ class AuthController extends BaseAspitController
                         $targetUrl = $this->convertToFullUrlFromAspUrl($ssoUrl);
                         $redirectUrl = '';
                     }
-                    $this->viewBuilder()->setTemplate('sso_from_asp');
-                    $this->set(compact('usePortal', 'targetUrl', 'redirectUrl'));
+                    $ssoFromAsp = true;
                 } else {
-                    $this->redirect($this->convertToFullUrlFromAspUrl($defaultUrl));
+                    $redirectUrl = $this->convertToFullUrlFromAspUrl($defaultUrl);
+                    $redirectBase = false;
                 }
                 break;
             case 'CxdNext':
                 //CXD NEXTからのSSOログオンは通常のログオン後画面へ
-                $strPath = AspitPath::getPortalUrl($logonPageType);
-                $this->redirect($strPath, 302, true);
+                $redirectUrl = AspitPath::getPortalUrl($logonPageType);
                 break;
             default:
-                throw New NotImplementedException('ASPからのSSOログオン以外は未実装');
+                throw new NotImplementedException('ASPからのSSOログオン以外は未実装');
         }
+        return compact('ssoFromAsp', 'usePortal', 'targetUrl', 'redirectUrl', 'redirectBase', 'logonPageType');
     }
 
     /**
@@ -358,9 +459,9 @@ class AuthController extends BaseAspitController
      * ログオン失敗時の、ログオン画面へのリダイレクト処理。
      *
      * @param string $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
-     * @return \Cake\Http\Response|null
+     * @return Response|null
      */
-    private function redirectToLogon(string $logonPageType)
+    private function redirectToLogon(string $logonPageType): ?Response
     {
         return $this->redirect(AspitPath::getLogonFailUrl($logonPageType));
     }
@@ -435,6 +536,7 @@ class AuthController extends BaseAspitController
         }
         $resultMessage = $this->AspitAuth->authorizeTenpoPass($this);
         //返却形式をJSON指定
+        /** @noinspection PhpDeprecationInspection 内部実装が異なるのでwithType()への置き換えは保留 */
         $this->response->type('json');
         //結果返却
         $this->set(compact('resultMessage'));
@@ -450,6 +552,7 @@ class AuthController extends BaseAspitController
      */
     public function restrictedLogonXml()
     {
+        $resultMessage = '';
         try {
             $resultMessage = $this->restrictedLogon();
         } finally {
@@ -459,7 +562,7 @@ class AuthController extends BaseAspitController
                 'Code'          => ($resultMessage ? '99' : '0'),
                 'Detail'        => [],
                 'ResultMessage' => $resultMessage,
-                'ServerTime'    => date_create("now")->format("Y/m/d H:i:s"),
+                'ServerTime'    => date_create()->format("Y/m/d H:i:s"),
                 '_serialize'    => ['Code', 'Detail', 'ResultMessage', 'ServerTime'],
                 '_rootNode'     => 'Result'
             ]);
@@ -473,7 +576,7 @@ class AuthController extends BaseAspitController
      *
      * @return string 空文字列（成功時） or エラーメッセージ
      */
-    private function restrictedLogon():string
+    private function restrictedLogon(): string
     {
         $this->logger->debug('AuthController->restrictedLogon：制限ログオン処理');
 
@@ -488,7 +591,7 @@ class AuthController extends BaseAspitController
             }
 
             //・PHPのセッションを開始
-            $session = $this->request->session();
+            $session = $this->request->getSession();
             if (!$session->started()) {
                 $this->logger->debug('AuthController->restrictedLogon：$session->start()');
                 $session->start();
@@ -546,8 +649,8 @@ class AuthController extends BaseAspitController
         $resultMessage = '';
         try {
             $this->restrictedLogoff();
-        } catch (\Exception $e) {
-            $this->logger->error('AuthController->restrictedLogoffXml：制限ログオフエラー' . strval($e));
+        } catch (Exception $e) {
+            $this->logger->error('AuthController->restrictedLogoffXml：制限ログオフエラー' . $e);
             $resultMessage = '制限ログオフエラー：' . $e->getMessage();
         } finally {
             //XMLで返却する
@@ -556,7 +659,7 @@ class AuthController extends BaseAspitController
                 'Code'          => ($resultMessage ? '99' : '0'),
                 'Detail'        => [],
                 'ResultMessage' => $resultMessage,
-                'ServerTime'    => date_create("now")->format("Y/m/d H:i:s"),
+                'ServerTime'    => date_create()->format("Y/m/d H:i:s"),
                 '_serialize'    => ['Code', 'Detail', 'ResultMessage', 'ServerTime'],
                 '_rootNode'     => 'Result'
             ]);

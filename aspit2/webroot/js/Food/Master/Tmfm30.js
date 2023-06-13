@@ -275,8 +275,8 @@ function asInitialize(vResetFlg) {
         $("#commandOpenWindowTmfm21,#commandDummy").removeClass("display-none");
     }
 
-    //セレクトボックス初期化処理
-    aspit.closeLoadingWait();
+    asChangeShiiresaki(aspit.getFormData(searchForm, [{"name": "shiiresakiFlg", "value": 1}], null));
+
 }
 
 /**

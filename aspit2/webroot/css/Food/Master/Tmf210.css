@@ -194,6 +194,12 @@ td.field-memo {
     margin: auto 0;
 }
 
+.text-JANCode {
+    width: 118px;
+    text-align: left;
+    ime-mode: disabled;
+}
+
 /* 単価区分 */
 select.tanka-input {
     margin-top: 4px;
@@ -209,10 +215,6 @@ select.tanka-input {
 
 .text-30 {
     width: 375px;
-}
-
-.text-13 {
-    width: 8em;
 }
 
 /* 登録ルール説明 */

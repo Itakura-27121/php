@@ -156,7 +156,7 @@ use App\View\AspitFoodView;
                     </div>
                     <div>
                         <span class="nowrap sales-uriage-text sales-channel-name-list">固定費・営業利益</span>
-                        <span class="nowrap sales-uriage-text">※固定費日割の対象は家賃と減価償却費です。</span>
+                        <span class="nowrap sales-uriage-text comment-loadMeisai">※固定費日割の対象は家賃、減価償却費、諸経費です。</span>
                     </div>
                 </div>
             </div>

@@ -75,6 +75,7 @@ class Tmf492Controller extends BaseAspitMasterController
 
             //店舗毎単価ダウンロードボタン表示有無の取得
             $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
+            $PerTenpoDlSetting = $settingList['店舗毎単価項目設定'] > 0;
 
             //すべての表示項目の取得
             $showTable_All = $dao->selectShowTable_All($settingList, 'download');
@@ -112,12 +113,45 @@ class Tmf492Controller extends BaseAspitMasterController
                 }, false);
             }
 
+            $showTable_All_PerTenpo = [];
+            $showTable_Setting_PerTenpo = [];
+            if ($isDisplayPerTenpoDownloadButton) {
+                //店舗毎単価のすべての表示項目の取得
+                $showTable_All_PerTenpo = $dao->selectShowTable_All_PerTenpo();
+                if ($PerTenpoDlSetting) {
+                    // 店舗毎単価の表示項目設定ありの場合
+                    $showTable_Setting_PerTenpo = $dao->selectShowTable_Setting_PerTenpo();
+                } else {
+                    // 店舗毎単価の表示項目設定なしの場合
+                    $showTable_Setting_PerTenpo = $showTable_All_PerTenpo;
+                }
+
+                //$showTable_All_PerTenpoに表示項目設定有無を反映
+                $countAll = count($showTable_All_PerTenpo);
+                for ($idx = 0; $idx < $countAll; $idx++) {
+                    $columnId = $showTable_All_PerTenpo[$idx]['項目ID'];
+                    $showTable_All_PerTenpo[$idx]['設定有無'] = array_reduce($showTable_Setting_PerTenpo, function (bool $carry, array $item) use ($columnId) {
+                        if ($item['項目ID'] === $columnId) {
+                            $carry = true;
+                        }
+                        return $carry;
+                    }, false);
+                    $showTable_All_PerTenpo[$idx]['標準有無'] = array_reduce($showTable_Setting_PerTenpo, function (bool $carry, array $item) use ($columnId) {
+                        if ($item['項目ID'] === $columnId) {
+                            $carry = true;
+                        }
+                        return $carry;
+                    }, false);
+                }
+            }
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_UPDATE', 'tmf492', 'update');
             $this->addJsStringParameter('VIEW_MODE', $settingList['項目設定'] ? 'edit' : 'show');
+            $this->addJsStringParameter('VIEW_MODE_PER_TENPO', $settingList['店舗毎単価項目設定'] ? 'edit' : 'show');
 
             //・画面固有View変数の初期化
-            $this->set(compact('showTable_All', 'showTable_Setting', 'showTable_Default', 'settingList', 'useHeader', 'isDisplayPerTenpoDownloadButton'));
+            $this->set(compact('showTable_All', 'showTable_All_PerTenpo', 'showTable_Setting', 'showTable_Setting_PerTenpo', 'showTable_Default', 'settingList', 'isDisplayPerTenpoDownloadButton'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf492Controller->index：設定画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -137,12 +171,18 @@ class Tmf492Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $dao = new Tmf490Dao($this);
-
-        if ($this->request->getData('isEdited')) {
-            //編集あり
-            $requestData = $this->request->getData();
-            $tableData = [];
+        $requestData = $this->request->getData();
+        $mode = $requestData['mode'];
+        if ($mode === 'download') {
             $maxKey = $requestData['maxKey'];
+            $isEdited = $requestData['isEdited'];
+        } else {
+            $maxKey = $requestData['maxKeyPerTenpo'];
+            $isEdited = $requestData['isEditedPerTenpo'];
+        }
+        if ($isEdited) {
+            //編集あり
+            $tableData = [];
             for ($key = 0; $key <= $maxKey; $key++) {
                 if (array_key_exists('id_' . $key, $requestData)) {
                     //表示対象区分は0固定
@@ -157,8 +197,8 @@ class Tmf492Controller extends BaseAspitMasterController
 
             //・更新処理
             try {
-                $this->transaction(function () use ($dao, $tableData) {
-                    return $dao->updateTableData($tableData, 'download');
+                $this->transaction(function () use ($dao, $tableData, $mode) {
+                    $dao->updateTableData($tableData, $mode);
                 }, $dao->getConnectionNo());
                 //更新成功
                 $resultCode = CODE_SUCCESSFUL;
@@ -177,7 +217,7 @@ class Tmf492Controller extends BaseAspitMasterController
         } else {
             //標準表示項目＝＞削除処理
             try {
-                $dao->deleteTableData('download');
+                $dao->deleteTableData($mode);
                 //更新成功
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
@@ -194,7 +234,7 @@ class Tmf492Controller extends BaseAspitMasterController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }

@@ -104,7 +104,7 @@ define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外し
 class Tmf430Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '21.8.19';
+    const REVISION = '23.4.24';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;

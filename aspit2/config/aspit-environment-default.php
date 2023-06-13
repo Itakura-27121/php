@@ -8,6 +8,7 @@ return [
      * @version  Rev 22.6.7   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
      * @version  Rev 22.6.9   V2A9-387 ローカルタイムレコーダー機能における勤務一覧画面の表示方式変更 by 吉村
      * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） 請求用接続を追加 by 吉村
+     * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 制限ログオンキーのリストに'termOfServiceId'を追加 by 吉村
      */
     'Aspit' => [
         /**
@@ -392,9 +393,11 @@ return [
              * 制限ログオンキーのリスト:
              *
              * 'timeRecorderId' ： タイムレコーダー（Tbf230）用。
+             * 'termOfServiceId' ：「アスピット利用規約画面」用。
              */
             'restrictedLogonKey'             => [
                 'timeRecorderId',
+                'termOfServiceId',
             ],
 
             /**

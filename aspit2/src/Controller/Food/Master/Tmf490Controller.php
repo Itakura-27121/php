@@ -102,8 +102,8 @@ class Tmf490Controller extends BaseAspitMasterController
                 $minYear = DateTimeUtility::MIN_YEAR;
                 $maxYear = DateTimeUtility::MAX_YEAR;
             } else {
-                $minYear = date_create('now')->modify('-1 year')->format('Y');
-                $maxYear = date_create('now')->modify('+1 year')->format('Y');
+                $minYear = date_create()->modify('-1 year')->format('Y');
+                $maxYear = date_create()->modify('+1 year')->format('Y');
             }
             //検索初期値
             $searchFormData = [
@@ -184,13 +184,18 @@ class Tmf490Controller extends BaseAspitMasterController
         $isDisplayDeleteRelease = ($meisaiFormData['deleteExpectedFood'] !== ExistsFilter::NOT_EXISTS);
 
         $timeList['0_START'] = microtime(true);
+        $showTable = [];
+        $fixedCols = [];
+        $isDisplayConfirm = false;
+        $existDeleteCheck = false;
+        $existConfirm = false;
         try {
             //発注基本マスタによる登録企業有無による項目の表示制御を設定
             $settingList = $dao->selectDisplaySetting('view', $meisaiFormData['kigyo']);
             $timeList['1_selectDisplaySetting'] = microtime(true);
 
             if ($meisaiFormData['createDateTime'] === '') {
-                $meisaiFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $meisaiFormData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                 //[WM_業者食材一覧]ワークデータを作成
                 $this->logger->debug('Tmf490Controller->loadMeisai：[WM_業者食材一覧]ワークデータを作成');
@@ -200,8 +205,6 @@ class Tmf490Controller extends BaseAspitMasterController
                 //初回は１ページ目を表示
                 $pagingData->limit = (int)$meisaiFormData['pageLimit'];
                 $pagingData->page = 1;
-                $existDeleteCheck = false;
-                $existConfirm = false;
             } else {
                 //[WM_業者食材一覧]ワークデータを更新
                 $this->logger->debug('Tmf490Controller->loadMeisai：[WM_業者食材一覧]ワークデータを更新');
@@ -235,7 +238,6 @@ class Tmf490Controller extends BaseAspitMasterController
                 $showTable = array_filter($showTable, function ($item) {
                     return $item['TBL項目名'] !== '確認ﾌﾗｸﾞ';
                 });
-                $isDisplayConfirm = false;
             } else {
                 //確認列の表示判定
                 $isDisplayConfirm = array_reduce($showTable, function ($carry, $item) {
@@ -307,7 +309,15 @@ class Tmf490Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'showTable', 'pagingData', 'meisaiFormData', 'fixedCols', 'isDisplayDeleteRelease', 'isDisplayConfirm', 'existDeleteCheck', 'existConfirm'));
+        $this->set(compact('resultCode',
+            'showTable',
+            'pagingData',
+            'meisaiFormData',
+            'fixedCols',
+            'isDisplayDeleteRelease',
+            'isDisplayConfirm',
+            'existDeleteCheck',
+            'existConfirm'));
     }
 
     /**
@@ -358,7 +368,7 @@ class Tmf490Controller extends BaseAspitMasterController
 
             //・更新トランザクション処理
             $this->transaction(function () use ($dao, $requestData) {
-                return $dao->updateCancelDelete($requestData['createDateTime']);
+                $dao->updateCancelDelete($requestData['createDateTime']);
             }, $dao->getConnectionNo());
 
             //・更新成功
@@ -375,7 +385,7 @@ class Tmf490Controller extends BaseAspitMasterController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withtype('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
@@ -421,7 +431,7 @@ class Tmf490Controller extends BaseAspitMasterController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withtype('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
@@ -466,7 +476,7 @@ class Tmf490Controller extends BaseAspitMasterController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withtype('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
@@ -489,7 +499,7 @@ class Tmf490Controller extends BaseAspitMasterController
             // ★注意★
             // [M_業者企業食材]のトリガーを1レコードずつ起動するため、UPDATEを１食材ずつ実行する
             //----------------------------------------------------------------------------
-            $updateDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
+            $updateDateTime = date_create()->format(DateTimeUtility::DATE_TIME);
             foreach ($shokuzaiList as $shokuzaiInfo) {
                 $shokuzaiId = $shokuzaiInfo['食材ID'];
                 //・[M_業者企業食材] を更新
@@ -535,7 +545,7 @@ MESSAGE
 
         try {
             list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                 // 表示制御用の設定リスト取得
                 $settingList = $dao->selectDisplaySetting('download', $requestData['kigyo']);
@@ -569,7 +579,7 @@ MESSAGE
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withtype('json');
         //結果返却
         $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
     }
@@ -617,7 +627,7 @@ MESSAGE
             $status = LStatusCode::NG;
         }
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withtype('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
@@ -642,6 +652,7 @@ MESSAGE
      * URL:/ASPIT_BASE/food/master/tmf490/uploadForm で呼ばれる。
      *
      * <iframe>内。
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function uploadForm()
     {
@@ -771,7 +782,7 @@ MESSAGE
             $status = 999;
         }
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withtype('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
@@ -787,8 +798,12 @@ MESSAGE
         $this->logger->operation('DL/UL履歴レイヤーHTML読み込み処理');
         $this->logger->debug('Tmf490Controller->loadLayerDlUlHistory：DL/UL履歴レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        $openTimestamp = date_create_immutable('now')->getTimestamp();
+        $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
+        $downloadLogList = [];
+        $downloadCriteriaList = [];
+        $uploadLogList = [];
+        $isDisplayPerTenpoDownloadButton = false;
         try {
 
             //・変数初期化処理
@@ -836,8 +851,14 @@ MESSAGE
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultLogList', 'resultMessage', 'existsProcessing', 'openTimestamp', 'isDisplayPerTenpoDownloadButton'));
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp'));
+        $this->set(compact('resultCode',
+            'resultMessage',
+            'downloadLogList',
+            'downloadCriteriaList',
+            'uploadLogList',
+            'existsProcessing',
+            'openTimestamp',
+            'isDisplayPerTenpoDownloadButton'));
     }
 
     /**
@@ -848,7 +869,7 @@ MESSAGE
      * @return Response|null ダウンロードレスポンス
      * @throws AspitException ダウンロードファイル取得エラー時
      */
-    public function downloadFile()
+    public function downloadFile(): ?Response
     {
         $this->logger->operation('ファイルダウンロード処理');
         $this->logger->debug('Tmf490Controller->downloadFile：ファイルダウンロード処理：' . var_export($this->request->getData(), TRUE));
@@ -861,7 +882,7 @@ MESSAGE
             //処理IDをもとにﾌｧｲﾙ名・保存先ファイルパスを取得
             switch ($requestData['sourceType']) {
                 case 'download':
-                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($requestData['shoriId'], $this->getFCMode(), $this->getProgramId());
+                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($requestData['shoriId'], $this->getFCMode());
                     break;
                 case 'upload':
                     list($fileName, $filePath) = $dao->selectUploadFileInfo($requestData['shoriId']);
@@ -884,9 +905,8 @@ MESSAGE
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             }
-            $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $response;
+            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
         } catch (NotFoundException $e) {
             $this->logger->error('Tmf490Controller->download：ダウンロード処理エラー', new AspitException($e->getMessage()));
             $this->viewBuilder()->setTemplate('error');
