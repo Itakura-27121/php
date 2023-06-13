@@ -111,9 +111,6 @@ class Fmf210Controller extends BaseAspitSafetyController
                 $this->set('resultMessage','食の安心機能を使用しない設定となっています。本画面は利用できません。');
             }
 
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf210', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'fmf210', 'loadMeisaiForAppend');
@@ -126,13 +123,8 @@ class Fmf210Controller extends BaseAspitSafetyController
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
-
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData','settingList', 'pageLimit', 'minYear', 'maxYear'));
+            $this->set(compact('searchFormData', 'pageLimit', 'minYear', 'maxYear'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf210Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -147,7 +139,6 @@ class Fmf210Controller extends BaseAspitSafetyController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Fmf210Controller->loadMeisai：サンプル明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -155,7 +146,6 @@ class Fmf210Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'shokuzaiName'      => '',
         ];
         $dao = new Fmf210Dao($this);
         $pagingData = new PagingItem();
@@ -204,7 +194,6 @@ class Fmf210Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('requestData', 'resultCode', 'pagingData'));
     }
 
@@ -250,11 +239,9 @@ class Fmf210Controller extends BaseAspitSafetyController
 
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
 
             //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $settingList) {
+            $shoriId = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                 //・ワークデータを登録
@@ -262,7 +249,7 @@ class Fmf210Controller extends BaseAspitSafetyController
                 $this->logger->debug('Spl020Controller->kickExeDownload：[WZ_PHPプロトタイプ用]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
                 //・ダウンロードログテーブルに保存
-                return $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                return $dao->insertDownloadLogTables($createDateTime, $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
             //・ダウンロード用サンプルバッチを起動： SPL070/SPL070.exe 処理ID

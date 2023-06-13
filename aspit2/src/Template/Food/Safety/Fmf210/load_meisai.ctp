@@ -15,7 +15,6 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 23.6.6   V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -130,6 +129,15 @@ use App\View\AspitFoodView;
                  <?php endforeach; ?>
             </tbody>
         </table>
+        <?//TODO:参考元と同じように以下に配置したが、まだ正しいかはわからず?>
+        <div class="display-none">
+            <?php /*▼▼▼ 仕入先食材マスタ起動用の隠しパラメータ ▼▼▼*/ ?>
+            <?php foreach ($pagingData->data as $key => $row): ?>
+                <div id="link-parameter-<?= $key; ?>">
+                    <?= $this->AspitFood->hidden('', ['class' => 'shokuzaiCode', 'value' => $row['自社管理食材CD']]); ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>

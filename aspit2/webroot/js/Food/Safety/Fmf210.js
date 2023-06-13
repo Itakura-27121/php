@@ -13,9 +13,6 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global downloadCsvForm: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「仕入先自社管理食材一覧」画面用JavaScriptファイル
  *
@@ -31,12 +28,16 @@
  * @property {Object} shokuzaiCodeList
  * @property {Object} shokuzaiCodeMethod
  * @property {Object} pageLimit
+ *
+ * @typedef {Object} openFmf220Form
  */
 
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+// ポップアップウィンドウ
+var windowFmf220;
 
 //region 共通定義の上書き関数
 
@@ -50,7 +51,6 @@ let isModified_meisaiForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -197,7 +197,12 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：見出し行クリック時＝＞表のソート
     $(document).on("click", "#loadMeisai_table_header td:not(.check)", function () {
         sortTable(afCreateSortKey($(this).attr("class")));
-        console.log(afCreateSortKey($(this).attr("class")));
+    });
+
+    //明細部：リンク押下
+    $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
+        console.log($("#detailTable_loadMeisai span.link-text"));
+        openWindowFmf220(this);
     });
 
     /**
@@ -285,35 +290,6 @@ function asInitialize(vResetFlg) {
         $("#commandGotoFmf220,#commandKickExeDownload,#commandLoadUploadLayer,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
     aspit.closeLoadingWait();
 }
 
@@ -358,15 +334,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
-        aspit.toggleSearchBlock(vFlg);
-//    }
+    aspit.toggleSearchBlock(vFlg);
 }
 
 /**
@@ -424,6 +392,34 @@ function asHideMainMessage() {
 
 //endregion
 
+/**
+ * 新規登録ボタンまたはリンク押下時、仕入先食材マスタをポップアップ起動する処理。
+ *
+ * //TODO:自社管理食材マスタ製造後に遷移確認を行う
+ * @param obj 新規登録ボタン押下時はNULL、リンク押下時は押下リンクオブジェクト
+ */
+function openWindowFmf220(obj) {
+    // if (windowFmf220 != null && !windowFmf220.closed) {
+    //     windowFmf220.close();
+    // }
+    windowFmf220= aspit.openWindow(URL_BLANK, "windowFmf220", 1250, 550);
+    // openFmf220Form.reset();
+    // if (obj) {
+    //     //食材：処理モード＝2
+    //     var key = $(obj).attr("data-key");
+    //     var $div = $("#link-parameter-" + key);
+    //     openFmf220Form.shoriMode.value = 2;
+    //     openFmf220Form.selectedShiiresakiCode.value = "";
+    //     openFmf220Form.shokuzaiCode.value = $div.find(".shokuzai-code").val();
+    // } else {
+    //     //新規登録：処理モード＝10
+    //     openFmf220Form.shoriMode.value = 10;
+    //     openFmf220Form.selectedShiiresakiCode.value = $("#kigyo").val();
+    //     openFmf220Form.shokuzaiCode.value = "";
+    // }
+    openTmf210Form.submit();
+}
+
 //region loadMeisai用の関数（サンプル明細画面）
 
 //同時実行抑止のための、明細追加可否フラグ
@@ -434,7 +430,6 @@ let appendable_loadMeisai = false;
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -620,8 +615,6 @@ function afValidateMeisai_loadMeisai() {
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -653,8 +646,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             $("#resultContainer").show();
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
