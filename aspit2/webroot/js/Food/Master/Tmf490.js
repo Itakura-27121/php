@@ -569,7 +569,7 @@ function openWindowTmfk20() {
     if (windowTmfk20 != null && !windowTmfk20.closed) {
         windowTmfk20.close();
     }
-    windowTmfk20 = aspit.openWindow(URL_BLANK, "windowTmfk20", 900, 600);
+    windowTmfk20 = aspit.openWindow(URL_BLANK, "windowTmfk20", 1050, 600);
     openTmfk20Form.submit();
 }
 
@@ -583,7 +583,7 @@ function openWindowTmfk00() {
     if (windowTmfk00 != null && !windowTmfk00.closed) {
         windowTmfk00.close();
     }
-    windowTmfk00 = aspit.openWindow(URL_BLANK, "windowTmfk00", 900, 600);
+    windowTmfk00 = aspit.openWindow(URL_BLANK, "windowTmfk00", 1050, 600);
     openTmfk00Form.submit();
 }
 
@@ -694,7 +694,7 @@ function afValidateSearchForm() {
 
     //食材名称：全角文字数チェック(50)
     var $shokuzaiName = $(searchForm.shokuzaiName);
-    if (!aspit.validateMaxLength($shokuzaiName, "名称", 50)) {
+    if (!aspit.validateMaxLength($shokuzaiName, "名称", 100)) {
         return false;
     }
     // 対象期間：日付妥当性チェック
