@@ -58,6 +58,15 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "select_all":
+                //全選択
+                //asOnClickSelectAllAlertKubun(true);
+                asOnClickCheckboxOn();
+                break;
+            case "all_release":
+                //全解除
+                asOnClickCheckboxOff();
+                break;
             case "criteriaTab_1":
             case "criteriaTab_2":
             case "criteriaTab_3":
@@ -303,4 +312,17 @@ function asOnClickTab(vObj) {
     }
 }
 
+
+
+function asOnClickCheckboxOn() {
+    // 全てのチェックボックスにチェックを入れる
+    $("#id001").children("input[type=checkbox]").attr('checked', true).prop("checked", true).change();
+    //$("#id001").children("#fcTenpoSetting").prop("checked", true).change();
+}
+
+function asOnClickCheckboxOff() {
+    // 全てのチェックボックスにチェックを入れる
+    $("#id001").children("input[type=checkbox]").attr('checked', false).prop("checked", true).change();
+    //$("#id001").children("#fcTenpoSetting").prop("checked", true).change();
+}
 //endregion

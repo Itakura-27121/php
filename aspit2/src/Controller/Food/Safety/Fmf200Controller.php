@@ -121,6 +121,28 @@ class Fmf200Controller extends BaseAspitSafetyController
         $this->logger->operation('サンプル画面初期表示');
         $this->logger->debug('Fmf200Controller->index：サンプル画面初期表示');
 
+        //・変数初期化処理
+        $settingList = [
+            'protoCodeFrom'     => 1,
+            'protoCodeTo'       => '',
+            'protoCodeList'     => '',
+            'protoCodeMethod'   => 1,
+            'protoName'         => '',
+            'protoAmount'       => 0,
+            'rangeOfUpdateDate' => 0,
+            'updateDateFrom'    => '',
+            'pageLimit'         => self::PAGE_LIMIT_DEFAULT,
+        ];
+
+        $options = array_reduce(range(0, 12), function($carry, $value) {
+            if ($value > 0) {
+                $carry[$value] = sprintf('%02dか月', $value);
+            } else {
+                $carry[$value] = '使用しない';
+            }
+            return $carry;
+        }, []);
+
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
@@ -146,7 +168,7 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            //$settingList = $dao->selectSettingList();
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて

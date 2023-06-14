@@ -79,54 +79,52 @@ use App\View\AspitFoodView;
 
             </td>
             <td>
-                <div id="tenpoSettingPersonalCostDisplay"
-                     class="reset-criteria-button text-button tenpoSettingSize">
-                    全選択
+
+
+
+                <div id="selectAllSelectButton" class="flexbox-flex-start">
+                    <div id="select_all" class="command-button text-button">全選択</div>
+                    <div id="all_release" class="command-button text-button">全解除</div>
                 </div>
-                <div id="tenpoSettingPersonalCostDisplay"
-                     class="reset-criteria-button text-button tenpoSettingSize">
-                    全解除
+
+
+                <div id="id001">
+
+
+
+                    <label>
+                        <?= $this->AspitFood->checkbox('kateiyo_shohin_kihon', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                        家庭用商品(基本)
+                    </label>
+                    <label>
+                        <?= $this->AspitFood->checkbox('kateiyo_shohin_hinsitu', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                        家庭用商品(品質)
+                    </label>
+                    <label>
+                        <?= $this->AspitFood->checkbox('sakerui_kihon', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                        酒類(基本)
+                    </label>
+                    <label>
+                        <?= $this->AspitFood->checkbox('hissu_koumoku', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                        必須項目
+                    </label>
+                    <label>
+                        <?= $this->AspitFood->checkbox('no_category', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                        カテゴリーなし
+                    </label>
+                    <label>
+                        <?= $this->AspitFood->checkbox('pits_koumoku', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
+                        PITS項目
+                    </label>
                 </div>
-                <label>
-                    <?= $this->AspitFood->checkbox('gyomuyo_shohin_kihon', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
-                    業務用商品(基本)
-                </label>
-                <label>
-                    <?= $this->AspitFood->checkbox('gyomuyo_shohin_hinsitu', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
-                    業務用商品(品質)
-                </label>
-                <label>
-                    <?= $this->AspitFood->checkbox('kateiyo_shohin_kihon', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
-                    家庭用商品(基本)
-                </label>
-                <label>
-                    <?= $this->AspitFood->checkbox('kateiyo_shohin_hinsitu', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
-                    家庭用商品(品質)
-                </label>
-                <label>
-                    <?= $this->AspitFood->checkbox('sakerui_kihon', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
-                    酒類(基本)
-                </label>
-                <label>
-                    <?= $this->AspitFood->checkbox('hissu_koumoku', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
-                    必須項目
-                </label>
-                <label>
-                    <?= $this->AspitFood->checkbox('no_category', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
-                    カテゴリーなし
-                </label>
-                <label>
-                    <?= $this->AspitFood->checkbox('pits_koumoku', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
-                    PITS項目
-                </label>
             </td>
         </tr>
         <tr>
-            <td class="notification-method-label">
+            <td class="criteria-cell-label">
                 承認機能の利用有無
             </td>
             <td>
-                <?= $this->AspitFood->radio('shouninn_kinou_riyo_flg', ['1' => '利用しない', '2' => '利用する'], ['val' => $settingList['承認機能']]); ?>
+                <?= $this->AspitFood->radio('shouninn_kinou_riyo_flg', [1 => '利用しない', 2 => '利用する'], ['val' => $settingList['protoCodeFrom']]); ?>
             </td>
         </tr>
 
@@ -143,9 +141,7 @@ use App\View\AspitFoodView;
     <div id="criteriaTab_3" class="criteria-tab-item criteria-tab-item-off">仕入先登録商品情報</div>
     <div id="criteriaTab_4" class="criteria-tab-item criteria-tab-item-off">自社登録商品情報</div>
     <div class="criteria-tab-after">
-        <div id="actionResetCriteria" class="reset-criteria-button text-button">
-            <?= $this->AspitFood->resetIcon(); ?>入力リセット
-        </div>
+
     </div>
 </div>
 <div class="criteria-tab-content" id="criteriaTabContent_1">
@@ -178,9 +174,15 @@ use App\View\AspitFoodView;
                 更新・確認が行われていないことを通知する期間
             </td>
             <td>
-                <select name="tenpoPkey" id="tenpoPkey" class="width-full">
-                    <option>通知しない</option>
-                </select>
+                <?php $options = array_reduce(range(0, 12), function($carry, $value) {
+                    if ($value > 0) {
+                        $carry[$value] = sprintf('%02dヵ月更新・確認がされていない商品を通知', $value);
+                    } else {
+                        $carry[$value] = '通知しない';
+                    }
+                    return $carry;
+                }, []); ?>
+                <?= $this->AspitFood->select('test',$options); ?>
             </td>
         </tr>
         <tr>
@@ -188,7 +190,7 @@ use App\View\AspitFoodView;
                 メニューに関連付けされた商品情報の変更
             </td>
             <td>
-                <?= $this->AspitFood->radio('product_change_notification_1', ['1' => '通知しない', '2' => '通知する'], ['val' => $settingList['メニュー関連付け商品変更通知']]); ?>
+                <?= $this->AspitFood->radio('product_change_notification_1', ['1' => '通知しない', '2' => '通知する'], ['val' => $settingList['protoCodeMethod']]); ?>
             </td>
         </tr>
         <tr>
@@ -239,9 +241,15 @@ use App\View\AspitFoodView;
                 更新・確認が行われていないことを通知する期間
             </td>
             <td>
-                <select name="tenpoPkey" id="tenpoPkey" class="width-full">
-                    <option>通知しない</option>
-                </select>
+                <?php $options = array_reduce(range(0, 12), function($carry, $value) {
+                    if ($value > 0) {
+                        $carry[$value] = sprintf('%02dヵ月更新・確認がされていない商品を通知', $value);
+                    } else {
+                        $carry[$value] = '通知しない';
+                    }
+                    return $carry;
+                }, []); ?>
+                <?= $this->AspitFood->select('test',$options); ?>
             </td>
         </tr>
         <tr>
@@ -300,9 +308,15 @@ use App\View\AspitFoodView;
                 更新・確認が行われていないことを通知する期間
             </td>
             <td>
-                <select name="tenpoPkey" id="tenpoPkey" class="width-full">
-                    <option>通知しない</option>
-                </select>
+                <?php $options = array_reduce(range(0, 12), function($carry, $value) {
+                    if ($value > 0) {
+                        $carry[$value] = sprintf('%02dヵ月更新・確認がされていない商品を通知', $value);
+                    } else {
+                        $carry[$value] = '通知しない';
+                    }
+                    return $carry;
+                }, []); ?>
+                <?= $this->AspitFood->select('test',$options); ?>
             </td>
         </tr>
         <tr>
@@ -361,9 +375,15 @@ use App\View\AspitFoodView;
                 更新・確認が行われていないことを通知する期間
             </td>
             <td>
-                <select name="tenpoPkey" id="tenpoPkey" class="width-full">
-                    <option>通知しない</option>
-                </select>
+                <?php $options = array_reduce(range(0, 12), function($carry, $value) {
+                    if ($value > 0) {
+                        $carry[$value] = sprintf('%02dヵ月更新・確認がされていない商品を通知', $value);
+                    } else {
+                        $carry[$value] = '通知しない';
+                    }
+                    return $carry;
+                }, []); ?>
+                <?= $this->AspitFood->select('test',$options); ?>
             </td>
         </tr>
         <tr>
