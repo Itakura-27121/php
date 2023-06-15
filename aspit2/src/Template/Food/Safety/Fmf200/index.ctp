@@ -79,19 +79,13 @@ use App\View\AspitFoodView;
 
             </td>
             <td>
-
-
-
                 <div id="selectAllSelectButton" class="flexbox-flex-start">
                     <div id="select_all" class="command-button text-button">全選択</div>
                     <div id="all_release" class="command-button text-button">全解除</div>
                 </div>
 
 
-                <div id="id001">
-
-
-
+                <div id="checkbox_all">
                     <label>
                         <?= $this->AspitFood->checkbox('kateiyo_shohin_kihon', ['id' => 'fcTenpoSetting', 'checked' => $settingList['ＦＣ店舗設定']]) ?>
                         家庭用商品(基本)
