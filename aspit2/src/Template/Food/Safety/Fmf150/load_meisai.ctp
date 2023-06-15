@@ -20,6 +20,9 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div class="divSearchFrame">
+        <label class="cell_field shokuzai-cell-unused"></label><span class="cell_span">：&nbsp;&nbsp; 前回登録時の計算単位が現在の計算単位と異なる食材</span>
+    </div>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
     </div>
@@ -27,41 +30,71 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td rowspan="2" class="check table-cell-center" data-row="選択">
+                    選択
+                </td>
+                <td rowspan="2" class="">企業食材ｺｰﾄﾞ</td>
+                <td rowspan="2">企業食材名称</td>
+                <td rowspan="2">仕入先食材ｺｰﾄﾞ</td>
+                <td rowspan="2">仕入先食材名称</td>
+                <td rowspan="2">仕入先名</td>
+                <td rowspan="2">調理倍率</td>
+                <td rowspan="2">単価単位</td>
+                <td rowspan="2">計算単位</td>
+                <td rowspan="2">変換倍率</td>
+                <td rowspan="2">換算係数</td>
+                <td rowspan="2">調理単位</td>
+                <td colspan="2">カロリー(kcal)</td>
+                <td colspan="2">たんぱく質(g)</td>
+                <td colspan="2">脂質(g)</td>
+                <td colspan="2">炭水化物(g)</td>
+                <td colspan="2">ナトリウム(g)</td>
+                <td colspan="2">食塩相当量(g)</td>
+            </tr>
+            <tr>
+                <td>表示</td>
+                <td>計算</td>
+                <td>表示</td>
+                <td>計算</td>
+                <td>表示</td>
+                <td>計算</td>
+                <td>表示</td>
+                <td>計算</td>
+                <td>表示</td>
+                <td>計算</td>
+                <td>表示</td>
+                <td>計算</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                <tr class="shokuzai-cell-normal">
+                    <td class="check table-cell-center">
+                        <?= $this->AspitFood->checkbox('display_taxExcluded', ['checked' =>'' ]); ?>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
+                    <td class="table-cell-">1</td>
+                    <td class="table-cell-">食材１</td>
+                    <td class="table-cell-">10</td>
+                    <td class="table-cell-">業者食材１</td>
+                    <td class="table-cell-">テスト仕入れ先1</td>
+                    <td class="table-cell-">1</td>
+                    <td class="table-cell-">袋</td>
+                    <td class="table-cell-">１００ｇあたり</td>
+                    <td class="table-cell-"><input type="text"  name="1" class="alphabet"  maxlength="11" value=""></td>
+                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
+                    <td class="table-cell-">個</td>
+                    <td class="table-cell-" style="text-align: center;">50</td>
+                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
+                    <td class="table-cell-" style="text-align: center;">150</td>
+                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
+                    <td class="table-cell-" style="text-align: center;">50</td>
+                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
+                    <td class="table-cell-" style="text-align: center;">10</td>
+                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
+                    <td class="table-cell-" style="text-align: center;">110</td>
+                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
+                    <td class="table-cell-" style="text-align: center;">50</td>
+                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

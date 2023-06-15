@@ -67,7 +67,21 @@
 /*endregion*/
 
 /*region loadMeisai用 */
+.divSearchFrame {
+    margin: 16px 0;
+}
 
+.cell_field {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+.cell_field:before {
+    content: "\003000\003000\003000";
+}
+.shokuzai-cell-unused, tr.shokuzai-cell-unused > td, td.shokuzai-cell-unused {
+    background-color: #fff2cc;
+}
 #paginationArea_loadMeisai {
     width: 850px;
 }
@@ -76,7 +90,9 @@
     width: 850px;
     /*table.detail-table 指定*/
 }
-
+#detailTable_loadMeisai td {
+    white-space: nowrap;
+}
 #detailTable_loadMeisai tbody td {
     text-align: center;
 }

@@ -30,6 +30,9 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+let dfd_shiiresaki;
+let dfd_daibunrui;
+let dfd_chubunrui;
 
 //region 共通定義の上書き関数
 
@@ -140,15 +143,63 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //仕入先
+    let shiiresakiCriteriaFactory = function () {
+        return {
+            "flagRefineOnlyKigyo": "1"
+        };
+    };
+    dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての仕入先"
+    }]);
+    //食材大分類
+    let daibunruiCriteriaFactory = function () {
+        return {"kigyoCode": 0};
+    };
+    dfd_daibunrui = aspit.createSelectboxDeferred("daibunrui", "#daibunrui", "code", "name", daibunruiCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての大分類"
+    }]);
+    //食材中分類
+    let $daibunrui = $("#daibunrui");
+    let chubunruiCriteriaFactory = function () {
+        let daibunruiCode = $daibunrui.val();
+        return {"daibunruiCode": daibunruiCode, "fixOnly": (daibunruiCode === "0")};
+    };
+    if ($("#chubunrui").length) {
+        dfd_chubunrui = aspit.createSelectboxDeferred("chubunrui", "#chubunrui", "code", "name", chubunruiCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての中分類"
+        }]);
+    } else {
+        dfd_chubunrui = aspit.createDummyDeferred();
+    }
+
+    /*--------------------
+     * セレクトボックス連動設定
+     */
+    $(document).on("change", "#daibunrui", function () {
+        dfd_chubunrui();
+    });
+
     /*--------------------
      * 検索レイヤ表示用
      */
+    //仕入先
+    aspit.addSearchLayer("shiiresaki", "#shiiresakiLabel", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
+    // //大分類
+    aspit.addSearchLayer("daibunrui", "#daibunruiLabel", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
+    // //中分類
+    aspit.addSearchLayer("chubunrui", "#chubunruiLabel", 1, "#chubunrui", "code", "name", chubunruiCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    //検索フォーム：企業食材コード
+    $(document).on("change", "#searchForm input[name=shokuzaiCodeMethod]", asChangeShokuzaiCodeMethod);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -199,45 +250,23 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.checkUsed).prop("checked", aspit.loadCookie("checkUsed", false));
     //表示制御
     asToggleSearchBlock(true);
     asChangeProtoCodeMethod();
+    asChangeShokuzaiCodeMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
-    aspit.closeLoadingWait();
+    $("#shiiresaki, #daibunrui, #chubunrui").empty();
+    //セレクトボックス初期化処理
+    //仕入先初期化 ＆ (大分類初期化->中分類初期化)
+    //->処理待ち画像非表示化
+    jQuery.when(dfd_shiiresaki(), dfd_daibunrui().done(dfd_chubunrui))
+        .always(aspit.closeLoadingWait);
 }
 
 /**
@@ -295,6 +324,38 @@ function asToggleSearchBlock(vFlg) {
 /**
  * コード・指定方法の変更時処理。
  */
+function asChangeShokuzaiCodeMethod() {
+    var $shokuzaiCodeRangeArea = $("#shokuzaiCodeRangeArea");
+    var $shokuzaiCodeListArea = $("#shokuzaiCodeListArea");
+    switch ($(searchForm.shokuzaiCodeMethod).filter(":checked").val()) {
+        case "1":
+        case "3":
+            //値指定 or 前方一致
+            $(searchForm.shokuzaiCodeFrom).prop("disabled", false);
+            $(searchForm.shokuzaiCodeTo).prop("disabled", true);
+            $(searchForm.shokuzaiCodeList).prop("disabled", true);
+            $shokuzaiCodeListArea.hide();
+            $shokuzaiCodeRangeArea.show();
+            break;
+        case "2":
+            //複数指定
+            $(searchForm.shokuzaiCodeFrom).prop("disabled", true);
+            $(searchForm.shokuzaiCodeTo).prop("disabled", true);
+            $(searchForm.shokuzaiCodeList).prop("disabled", false);
+            $shokuzaiCodeRangeArea.hide();
+            $shokuzaiCodeListArea.show();
+            break;
+        case "4":
+            //範囲指定
+            $(searchForm.shokuzaiCodeFrom).prop("disabled", false);
+            $(searchForm.shokuzaiCodeTo).prop("disabled", false);
+            $(searchForm.shokuzaiCodeList).prop("disabled", true);
+            $shokuzaiCodeListArea.hide();
+            $shokuzaiCodeRangeArea.show();
+            break;
+    }
+}
+
 function asChangeProtoCodeMethod() {
     const $protoCodeRangeArea = $("#protoCodeRangeArea");
     const $protoCodeListArea = $("#protoCodeListArea");
@@ -374,6 +435,7 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("checkUsed", $("[name=checkUsed]:checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -385,6 +447,77 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
+    //企業食材コード：コードチェック(最大13桁)・大小比較チェック
+    let shokuzaiCodeMethod = $(searchForm.shokuzaiCodeMethod).filter(":checked").val();
+    let $shokuzaiCodeFrom = $(searchForm.shokuzaiCodeFrom);
+    let $shokuzaiCodeTo = $(searchForm.shokuzaiCodeTo);
+    let $shokuzaiCodeList = $(searchForm.shokuzaiCodeList);
+    switch (shokuzaiCodeMethod) {
+        case "1":
+            //値指定
+            if (!aspit.validateStringCode($shokuzaiCodeFrom, "企業食材コード", 13)) {
+                return false;
+            }
+            break;
+        case "3":
+            //前方一致
+            if (!aspit.validateStringCode($shokuzaiCodeFrom, "企業食材コード", 13)) {
+                return false;
+            }
+            break;
+        case "4":
+            //範囲指定
+            if (!aspit.validateStringCode($shokuzaiCodeFrom, "企業食材コードの左の項目", 13)) {
+                return false;
+            }
+            if (!aspit.validateStringCode($shokuzaiCodeTo, "企業食材コードの右の項目", 13)) {
+                return false;
+            }
+            if (!aspit.validateCompareString($shokuzaiCodeFrom, $shokuzaiCodeTo, "企業食材コード")) {
+                return false;
+            }
+            break;
+        case "2":
+            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
+            let shokuzaiCodeList = aspit.zenkakuToHankaku($shokuzaiCodeList.val());
+            let xArray = shokuzaiCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
+            xArray = _.filter(xArray, function (str) {
+                return (str !== "");
+            });
+            $shokuzaiCodeList.val(xArray.join("\n"));
+            //次に配列要素を順番に入力値検証
+            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
+                let xTempValue = xArray[xIdx].trim();
+                if (xTempValue !== "") {
+                    if (!aspit.isValidStringCode(xTempValue)) {
+                        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "企業食材コード"));
+                        aspit.setFocus($shokuzaiCodeList);
+                        return false;
+                    }
+                    if (!aspit.isValidMaxLength(xTempValue, 13)) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "企業食材コード", "13字数"));
+                        aspit.setFocus($shokuzaiCodeList);
+                        return false;
+                    }
+                } else {
+                    xArray.splice(xIdx, 1);
+                }
+            }
+            if (xArray.length > 200) {
+                alert("企業食材コードは200件まで指定可能です");
+                aspit.setFocus($shokuzaiCodeList);
+                return false;
+            }
+            $shokuzaiCodeList.val(xArray.join("\n"));
+            break;
+    }
+
+    //企業食材名称の文字数チェック
+    let $shokuzaiName = $("#shokuzaiName");
+    if (!aspit.validateMaxLength($shokuzaiName, "企業食材名称", 50)) {
+        return false;
+    }
+
     //コード：コードチェック(最大8桁)・大小比較チェック
     const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
     const $protoCodeFrom = $(searchForm.protoCodeFrom);
