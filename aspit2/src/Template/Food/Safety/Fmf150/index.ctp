@@ -82,49 +82,103 @@ use App\View\AspitFoodView;
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-            </td>
-            <td>
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
-                </td>
-            </tr>
-        <?php endif; ?>
-        <tr>
-            <td class="criteria-cell-label">
-                表示件数
+                <label>表示件数</label>
             </td>
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                 件
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <label>検索条件</label>
+            </td>
+            <td class="cell-criteria-field">
+                <label>
+                    <?= $this->AspitFood->checkbox('checkUsed', ['checked' =>'' ]); ?>
+                    使用分
+                </label>
+            </td>
+        </tr>
+        <tr>
+            <td id="shiiresakiLabel" class="criteria-cell-label-search">
+                <span>仕入先名<?= $this->AspitFood->loupeIcon(); ?></span>
+                <?php $this->addSearchLayerList('shiiresaki'); ?>
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->select('shiiresaki', ['全ての仕入先'],
+                    ['class' => 'width-full', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td id="daibunruiLabel" class="criteria-cell-label-search">
+                <span>大分類名<?= $this->AspitFood->loupeIcon(); ?></span>
+                <?php $this->addSearchLayerList('daibunrui'); ?>
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->select('daibunrui', ['全ての大分類'],
+                    ['class' => 'width-full', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td id="chubunruiLabel" class="criteria-cell-label-search">
+                <span>中分類名<?= $this->AspitFood->loupeIcon(); ?></span>
+                <?php $this->addSearchLayerList('chubunrui'); ?>
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->select('chubunrui', ['全ての中分類'],
+                    ['class' => 'width-full', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <label>企業食材コード</label>
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <div class="flexbox-flex-start">
+                    <div id="shokuzaiCodeRangeArea">
+                        <?= $this->AspitFood->text('shokuzaiCodeFrom', 13, ['class' => 'alphabet']); ?>
+                        ～
+                        <?= $this->AspitFood->text('shokuzaiCodeTo', 13, ['class' => 'alphabet']); ?>
+                    </div>
+                    <div id="shokuzaiCodeListArea" class="display-none">
+                        <?= $this->AspitFood->textarea('shokuzaiCodeList', 5, ['class' => 'alphabet']); ?>
+                    </div>
+                    <div id="shokuzaiCodeMethodArea">
+                        <?= $this->AspitFood->radio('shokuzaiCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <label>企業食材名称</label>
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <div id="shokuzaiNameArea">
+                    <?= $this->AspitFood->text('shokuzaiName', 80); ?>
+                    <?= $this->AspitFood->radio('shokuzaiNameCondition',
+                        [1 => '全て含む', 2 => 'いずれかを含む'],
+                        ['val' => '']); ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">対象</td>
+            <td class="cell-plain td-radio-status">
+                <?= $this->AspitFood->radio('targetShokuzai', ['0' => '全て', '1' => '設定済分', '2' => '未設定分'], ['val' => '0']); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <label>計算単位</label>
+            </td>
+            <td class="cell-criteria-field">
+                <label>
+                    <?= $this->AspitFood->checkbox('checkChange', ['checked' =>'' ]); ?>
+                    不一致
+                </label>
+                <span class="comment-text-red">※栄養成分単位変換の登録がある場合、現在と登録時の計算単位を比較</span>
             </td>
         </tr>
     </table>

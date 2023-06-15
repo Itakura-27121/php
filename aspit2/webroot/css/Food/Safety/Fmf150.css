@@ -25,6 +25,15 @@
     width: 750px;
 }
 
+#shokuzaiName {
+    width: 450px;
+}
+
+.comment-text-red {
+    padding-left: 30px;
+    color: red;
+}
+
 #protoCodeRangeArea {
     width: 180px;
 }
