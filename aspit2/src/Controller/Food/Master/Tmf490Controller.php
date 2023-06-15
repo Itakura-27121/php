@@ -696,7 +696,7 @@ MESSAGE
                 $isDisplayPerTenpoDownloadButton = $settingList['店舗毎単価ダウンロードボタン表示有無'] > 0;
                 $requestData = $this->request->getData();
                 if ($isDisplayPerTenpoDownloadButton) {
-                    $fileKbn = $requestData['fileKbn'];
+                    $fileKbn = (int)$requestData['fileKbn'];
                 } else {
                     $fileKbn = 1;
                 }
