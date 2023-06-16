@@ -76,12 +76,15 @@
     color: black;
     border: 1px #bbbbbb solid;
 }
+
 .cell_field:before {
     content: "\003000\003000\003000";
 }
+
 .shokuzai-cell-unused, tr.shokuzai-cell-unused > td, td.shokuzai-cell-unused {
     background-color: #fff2cc;
 }
+
 #paginationArea_loadMeisai {
     width: 850px;
 }
@@ -90,9 +93,11 @@
     width: 850px;
     /*table.detail-table 指定*/
 }
+
 #detailTable_loadMeisai td {
     white-space: nowrap;
 }
+
 #detailTable_loadMeisai tbody td {
     text-align: center;
 }
@@ -123,6 +128,10 @@
 
 #detailTable_loadMeisai tbody tr td.delete {
     width: 40px;
+}
+
+#description_conversionMagnification, #description_conversionFactor {
+    width: 620px;
 }
 
 /*endregion*/

@@ -2,7 +2,6 @@
 //インポート
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -95,7 +94,7 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field">
                 <label>
-                    <?= $this->AspitFood->checkbox('checkUsed', ['checked' =>'' ]); ?>
+                    <?= $this->AspitFood->checkbox('checkUsed', ['checked' => '']); ?>
                     使用分
                 </label>
             </td>
@@ -175,7 +174,7 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field">
                 <label>
-                    <?= $this->AspitFood->checkbox('checkChange', ['checked' =>'' ]); ?>
+                    <?= $this->AspitFood->checkbox('checkChange', ['checked' => '']); ?>
                     不一致
                 </label>
                 <span class="comment-text-red">※栄養成分単位変換の登録がある場合、現在と登録時の計算単位を比較</span>
@@ -197,7 +196,7 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_loadMeisai" value="loadMeisai">
+    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
 
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
@@ -227,9 +226,9 @@ use App\View\AspitFoodView;
         LIKE検索用の名称を指定します
     </div>
 </div>
-<div class="layer-description" id="description_amount">
+<div class="layer-description" id="description_conversionMagnification">
     <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
+        <div class="title-main">「変換倍率」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -237,9 +236,26 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create()->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
+        <div>カロリー・栄養成分の自動計算に利用するための設定値です。<br>
+            『変換倍率＝計算単位÷調理単位』となります。<br>
+            (例) 調理単位が10g、計算単位が100gの場合、100 / 10 = 10 が変換倍率となります。
+        </div>
+    </div>
+</div>
+<div class="layer-description" id="description_conversionFactor">
+    <div class="flexbox-space-between">
+        <div class="title-main">「換算係数」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <div>レシピマスタなどに表示される、食材使用量に対するカロリーの計算などに利用するための設定値です。<br>
+            『換算係数＝カロリー・栄養成分の入力単位÷計算単位』となります。<br>
+            (例) 100gあたりのカロリーを入力していて、調理単位が10gの場合、100 / 10 = 10 が換算係数となります。
+        </div>
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

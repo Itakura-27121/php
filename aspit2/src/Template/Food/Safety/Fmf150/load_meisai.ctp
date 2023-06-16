@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -41,8 +40,14 @@ use App\View\AspitFoodView;
                 <td rowspan="2">調理倍率</td>
                 <td rowspan="2">単価単位</td>
                 <td rowspan="2">計算単位</td>
-                <td rowspan="2">変換倍率</td>
-                <td rowspan="2">換算係数</td>
+                <td rowspan="2" class="description">
+                    変換倍率
+                    <input type="hidden" class="id" value="description_conversionMagnification">
+                </td>
+                <td rowspan="2" class="description">
+                    換算係数
+                    <input type="hidden" class="id" value="description_conversionFactor">
+                </td>
                 <td rowspan="2">調理単位</td>
                 <td colspan="2">カロリー(kcal)</td>
                 <td colspan="2">たんぱく質(g)</td>
