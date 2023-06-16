@@ -123,25 +123,41 @@ class Fmf200Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         $settingList = [
-            'protoCodeFrom'     => 1,
-            'protoCodeTo'       => '',
-            'protoCodeList'     => '',
-            'protoCodeMethod'   => 1,
-            'protoName'         => '',
-            'protoAmount'       => 0,
-            'rangeOfUpdateDate' => 0,
-            'updateDateFrom'    => '',
-            'pageLimit'         => self::PAGE_LIMIT_DEFAULT,
+
+
+            'email_notification_1'                        => 0,
+            'popup_notification_1'                        => 0,
+            'add_to_registration_request_1'               => 0,
+            'unconfirmed_product_notification_period_1'   => 0,
+            'product_change_notification_1'               => 0,
+            'unregistered_product_notification_1'         => 0,
+
+            'individual_setting_2'                        => 0,
+            'email_notification_2'                        => 0,
+            'popup_notification_2'                        => 0,
+            'add_to_registration_request_2'               => 0,
+            'unconfirmed_product_notification_period_2'   => 0,
+            'product_change_notification_2'               => 0,
+            'unregistered_product_notification_2'         => 0,
+
+            'individual_setting_3'                        => 0,
+            'email_notification_3'                        => 0,
+            'popup_notification_3'                        => 0,
+            'add_to_registration_request_3'               => 0,
+            'unconfirmed_product_notification_period_3'   => 0,
+            'product_change_notification_3'               => 0,
+            'unregistered_product_notification_3'         => 0,
+
+            'individual_setting_4'                        => 0,
+            'email_notification_4'                        => 0,
+            'popup_notification_4'                        => 0,
+            'add_to_registration_request_4'               => 0,
+            'unconfirmed_product_notification_period_4'   => 0,
+            'product_change_notification_4'               => 0,
+            'unregistered_product_notification_4'         => 0,
         ];
 
-        $options = array_reduce(range(0, 12), function($carry, $value) {
-            if ($value > 0) {
-                $carry[$value] = sprintf('%02dか月', $value);
-            } else {
-                $carry[$value] = '使用しない';
-            }
-            return $carry;
-        }, []);
+
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
@@ -168,7 +184,11 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
-            //$settingList = $dao->selectSettingList();
+            $settingList = $dao->selectSettingList();
+            $settingListTab1 = $dao->selectSettingListTab1();
+            $settingListTab2 = $dao->selectSettingListTab2();
+            $settingListTab3 = $dao->selectSettingListTab3();
+            $settingListTab4 = $dao->selectSettingListTab4();
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -179,7 +199,7 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList'));
+            $this->set(compact('settingList','settingListTab1','settingListTab2','settingListTab3','settingListTab4'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf200Controller->index：サンプル画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

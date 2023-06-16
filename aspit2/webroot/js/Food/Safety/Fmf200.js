@@ -312,28 +312,13 @@ function asOnClickTab(vObj) {
     }
 }
 
-
-
 function asOnClickCheckboxOn() {
     // 全てのチェックボックスにチェックを入れる　全選択
-    //$("#id001").find("input.check").prop("checked", true).change();
-    //$("#id001").children("#fcTenpoSetting").prop("checked", true).change();
-    //$(meisaiForm).find("input.check").prop("checked", true);
-    //$("#fcTenpoSetting").attr("checked", true).prop("checked", true).change();
-    //$("#fcTenpoSetting").prop("checked", true).change();
-    //$("#fcTenpoSetting").prop("checked", true);
-    //$("#id001").children("#fcTenpoSetting").prop("checked", true);
-    //$(".form input[type=checkbox]").prop("checked", true).change();
-
-    //$(".form").find("input[type=checkbox]").prop("checked", true).change();
     $("#checkbox_all").find("input[type=checkbox]").prop("checked", true).change();
-    //$("#id001").children("input[type=checkbox]").prop("checked", true).change();
 }
 
 function asOnClickCheckboxOff() {
     // 全てのチェックボックスにチェックを入れる
-    //$("#id001").children("input[type=checkbox]").attr('checked', false).prop("checked", true).change();
-    //$("#id001").children("#fcTenpoSetting").prop("checked", true).change();
     $("#checkbox_all").find("input[type=checkbox]").prop("checked", false).change();
 }
-//endregion
+
