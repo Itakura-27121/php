@@ -27,6 +27,7 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
+ * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
  */
 class Tmfd50Controller extends BaseAspitMasterController
 {
@@ -175,6 +176,13 @@ class Tmfd50Controller extends BaseAspitMasterController
                 'taxCalculateUnit'        => '1',
                 'sumHasuDigit'            => '1',
                 'sumHasuShori'            => '1',
+                'sumOutputUnit_date'            => '0',
+                'sumOutputUnit_shiiresaki'            => '0',
+                'sumOutputUnit_tenpo'            => '0',
+                'pageBreak_shiiresaki'            => '0',
+                'pageBreak_tenpo'            => '0',
+                'pageBreak_total'            => '0',
+                'headerDisplay'            => '1',
                 'royaltyUriage'           => '0',
                 'royaltyHasuDigit'        => '1',
                 'royaltyHasuShori'        => '1',

@@ -22,6 +22,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
+ * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
  */
 class Tmfd50Dao extends BaseAspitFoodDao
 {
@@ -103,7 +104,7 @@ SELECT
 ,:aspitId AS AspitID
 ,FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD] AS FCｼﾞｰ企業ｺｰﾄﾞ
 ,[M_企業].[企業略称] AS FCｼﾞｰ企業名称
-,CASE WHEN [M_FC管理2020].[企業CD] IS NOT NULL THEN 1 ELSE 0 END AS 設定
+,CASE WHEN [M_FC管理2023].[企業CD] IS NOT NULL THEN 1 ELSE 0 END AS 設定
 ,NULL AS 行番号
  FROM (
    SELECT
@@ -125,12 +126,12 @@ SELECT
  ) AS FCｼﾞｰ企業
  LEFT JOIN [M_企業] WITH(NOLOCK)
    ON FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD] = [M_企業].[企業CD]
- LEFT JOIN [M_FC管理2020] WITH(NOLOCK)
-   ON FCｼﾞｰ企業.[企業CD] = [M_FC管理2020].[企業CD]
-   AND FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD] = M_FC管理2020.[FCｵｰﾅｰ企業CD]
+ LEFT JOIN [M_FC管理2023] WITH(NOLOCK)
+   ON FCｼﾞｰ企業.[企業CD] = [M_FC管理2023].[企業CD]
+   AND FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD] = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
  WHERE [FCｼﾞｰ企業].[FCｵｰﾅｰ企業CD] BETWEEN :codeFrom AND :codeTo
    AND [M_企業].[企業略称] LIKE :nameLike
-   AND [M_FC管理2020].[企業CD] IS NULL
+   AND [M_FC管理2023].[企業CD] IS NULL
 SQL;
         $parameterInfoList = new ParameterInfoList();
         $workComCode = $this->getAspitSession()->workComCode();
@@ -160,11 +161,11 @@ SQL;
                 break;
             case ExistsFilter::EXISTS:      //設定有りのみ
                 //置き換え
-                $sql = str_replace('AND [M_FC管理2020].[企業CD] IS NULL', 'AND [M_FC管理2020].[企業CD] IS NOT NULL', $sql);
+                $sql = str_replace('AND [M_FC管理2023].[企業CD] IS NULL', 'AND [M_FC管理2023].[企業CD] IS NOT NULL', $sql);
                 break;
             case ExistsFilter::ALL:         //全て
                 //条件削除
-                $sql = str_replace('AND [M_FC管理2020].[企業CD] IS NULL', '', $sql);
+                $sql = str_replace('AND [M_FC管理2023].[企業CD] IS NULL', '', $sql);
                 break;
         }
 
@@ -178,10 +179,9 @@ SQL;
      * ワークテーブルの行番号更新処理。
      *
      * @param string $createDateTime [W_FC管理].[作成日時]）
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkRowNumber(string $createDateTime): int
+    private function updateWorkRowNumber(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -206,7 +206,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -272,7 +272,7 @@ SQL;
     /**
      * FC管理の取得処理。
      *
-     * [M_FC管理2020]が無ければ、[M_FC管理]を取得。
+     * [M_FC管理2023]が無ければ、[M_FC管理]を取得。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
      * @return array FC管理リスト
@@ -309,8 +309,16 @@ SQL;
             '請求消費税計算方法'    => '1',
             '請求消費税端数処理'    => '1',
             '仕入分消費税計算単位'   => '1',
-            '仕入分合計端数桁'     => '1',
-            '仕入分合計端数処理'    => '1',
+            '合計端数桁'     => '1',
+            '合計端数処理'    => '1',
+            '伝票単位'    => '0',
+            '合計出力単位_日付'    => '1',
+            '合計出力単位_仕入先'    => '2',
+            '合計出力単位_店舗'    => '4',
+            '改頁条件_仕入先'    => '0',
+            '改頁条件_店舗'    => '0',
+            '改頁条件_最終計'    => '0',
+            '2行目以降のヘッダ表示'    => ExistsFilter::EXISTS,
             'ﾛｲﾔﾘﾃｨ掛率'     => '0',
             'ﾛｲﾔﾘﾃｨ上限金額'   => '',
             'ﾛｲﾔﾘﾃｨ下限金額'   => '',
@@ -337,14 +345,14 @@ SQL;
     }
 
     /**
-     * [M_FC管理2020]、[M_FC管理]の取得処理。
+     * [M_FC管理2023]、[M_FC管理]の取得処理。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @param bool   $is2020         [M_FC管理2020]を参照する場合true
+     * @param bool   $is2023         [M_FC管理2023]を参照する場合true
      * @return array FC管理リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFCKanri(string $fcSeeKigyoCode, bool $is2020): array
+    private function selectFCKanri(string $fcSeeKigyoCode, bool $is2023): array
     {
         $sql = <<<SQL
 SELECT
@@ -376,8 +384,16 @@ SELECT
 ,[請求消費税計算方法]
 ,[請求消費税端数処理]
 ,[仕入分消費税計算単位]
-,[仕入分合計端数桁]
-,[仕入分合計端数処理]
+,[合計端数桁]
+,[合計端数処理]
+,[伝票単位]
+,[合計出力単位_日付]
+,[合計出力単位_仕入先]
+,[合計出力単位_店舗]
+,[改頁条件_仕入先]
+,[改頁条件_店舗]
+,[改頁条件_最終計]
+,[2行目以降のヘッダ表示]
 ,[ﾛｲﾔﾘﾃｨ掛率]
 ,[ﾛｲﾔﾘﾃｨ上限金額]
 ,[ﾛｲﾔﾘﾃｨ下限金額]
@@ -385,22 +401,30 @@ SELECT
 ,[ﾛｲﾔﾘﾃｨ対象売上]
 ,[ﾛｲﾔﾘﾃｨ端数桁数]
 ,[ﾛｲﾔﾘﾃｨ端数処理区分]
- FROM [M_FC管理2020] WITH(NOLOCK)
+ FROM [M_FC管理2023] WITH(NOLOCK)
  WHERE [企業CD] = :workComCode
  AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
 SQL;
-        if (!$is2020) {
+        if (!$is2023) {
             //・旧テーブルに無い項目は取得しない。
             $sql = str_replace(',[請求書出力方法]', '', $sql);
             $sql = str_replace(',[請求消費税計算方法]', '', $sql);
+            $sql = str_replace(',[伝票単位]', '', $sql);
+            $sql = str_replace(',[合計出力単位_日付]', '', $sql);
+            $sql = str_replace(',[合計出力単位_仕入先]', '', $sql);
+            $sql = str_replace(',[合計出力単位_店舗]', '', $sql);
+            $sql = str_replace(',[改頁条件_仕入先]', '', $sql);
+            $sql = str_replace(',[改頁条件_店舗]', '', $sql);
+            $sql = str_replace(',[改頁条件_最終計]', '', $sql);
+            $sql = str_replace(',[2行目以降のヘッダ表示]', '', $sql);
             //・項目名を新テーブルに合わせる。
             $sql = str_replace('[請求消費税端数処理]', '[消費税端数処理区分] AS 請求消費税端数処理', $sql);
             //M_FC管理.仕入消費税単位は、0:伝票単位 なので画面に合わせる。
             $sql = str_replace('[仕入分消費税計算単位]', 'CASE WHEN [仕入消費税単位] = 0 THEN 2 ELSE 1 END AS 仕入分消費税計算単位', $sql);
-            $sql = str_replace('[仕入分合計端数桁]', '[合計端数桁数] AS 仕入分合計端数桁', $sql);
-            $sql = str_replace('[仕入分合計端数処理]', '[合計端数処理区分] AS 仕入分合計端数処理', $sql);
+            $sql = str_replace('[合計端数桁]', '[合計端数桁数] AS 合計端数桁', $sql);
+            $sql = str_replace('[合計端数処理]', '[合計端数処理区分] AS 合計端数処理', $sql);
             //・旧テーブルを参照
-            $sql = str_replace('M_FC管理2020', 'M_FC管理', $sql);
+            $sql = str_replace('M_FC管理2023', 'M_FC管理', $sql);
         }
 
         //プリペアドステートメント
@@ -419,7 +443,7 @@ SQL;
     /**
      * FC個別請求設定の取得処理。
      *
-     * [M_FC個別請求設定2020]が無ければ、[M_FC個別請求設定]を取得。
+     * [M_FC個別請求設定2023]が無ければ、[M_FC個別請求設定]を取得。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
      * @return array FC個別請求設定リスト
@@ -456,14 +480,14 @@ SQL;
     }
 
     /**
-     * [M_FC個別請求設定2020]、[M_FC個別請求設定]の取得処理。
+     * [M_FC個別請求設定2023]、[M_FC個別請求設定]の取得処理。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @param bool   $is2020         [M_FC個別請求設定2020]を参照する場合true
+     * @param bool   $is2023         [M_FC個別請求設定2023]を参照する場合true
      * @return array FC個別請求設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFCSeikyuSetting(string $fcSeeKigyoCode, bool $is2020): array
+    private function selectFCSeikyuSetting(string $fcSeeKigyoCode, bool $is2023): array
     {
         $sql = <<<SQL
 SELECT
@@ -474,14 +498,14 @@ SELECT
 ,[発生区分]
 ,[明細区分]
 ,[税率区分]
- FROM [M_FC個別請求設定2020] WITH(NOLOCK)
+ FROM [M_FC個別請求設定2023] WITH(NOLOCK)
  WHERE [企業CD] = :workComCode
  AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
  ORDER BY [行番号]
 SQL;
-        if (!$is2020) {
+        if (!$is2023) {
             //旧テーブルを参照
-            $sql = str_replace('M_FC個別請求設定2020', 'M_FC個別請求設定', $sql);
+            $sql = str_replace('M_FC個別請求設定2023', 'M_FC個別請求設定', $sql);
         }
 
         //プリペアドステートメント
@@ -493,7 +517,7 @@ SQL;
 
         //行番号 => 他項目に置き換え
         $list = [];
-        foreach ($result as $key => $row) {
+        foreach ($result as $row) {
             $list[$row['行番号']] = [
                 '請求内容' => $row['請求内容'],
                 '請求金額' => $row['請求金額'],
@@ -509,7 +533,7 @@ SQL;
     /**
      * FC課金対象外仕入先の取得処理。
      *
-     * [M_FC課金対象外仕入先2020]が無ければ、[M_FC課金対象外仕入先]を取得。
+     * [M_FC課金対象外仕入先2023]が無ければ、[M_FC課金対象外仕入先]を取得。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
      * @return array FC課金対象外仕入先リスト
@@ -534,25 +558,25 @@ SQL;
     }
 
     /**
-     * [M_FC課金対象外仕入先2020]、[M_FC課金対象外仕入先]の取得処理。
+     * [M_FC課金対象外仕入先2023]、[M_FC課金対象外仕入先]の取得処理。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @param bool   $is2020         [M_FC課金対象外仕入先2020]を参照する場合true
+     * @param bool   $is2023         [M_FC課金対象外仕入先2023]を参照する場合true
      * @return array FC課金対象外仕入先リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFCNotTargetShiiresaki(string $fcSeeKigyoCode, bool $is2020): array
+    private function selectFCNotTargetShiiresaki(string $fcSeeKigyoCode, bool $is2023): array
     {
         $sql = <<<SQL
 SELECT
  [仕入先CD]
- FROM [M_FC課金対象外仕入先2020] WITH(NOLOCK)
+ FROM [M_FC課金対象外仕入先2023] WITH(NOLOCK)
  WHERE [企業CD] = :workComCode
  AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
 SQL;
-        if (!$is2020) {
+        if (!$is2023) {
             //旧テーブルを参照
-            $sql = str_replace('M_FC課金対象外仕入先2020', 'M_FC課金対象外仕入先', $sql);
+            $sql = str_replace('M_FC課金対象外仕入先2023', 'M_FC課金対象外仕入先', $sql);
         }
 
         //プリペアドステートメント
@@ -667,8 +691,8 @@ SQL;
         $valuesList = [];
         foreach ($list as $key => $code) {
             $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-            $valuesList[] = ":shiiresakiCode_{$suffix}";
-            $parameterInfoList->addIntValue("shiiresakiCode_{$suffix}", $code);
+            $valuesList[] = ":shiiresakiCode_$suffix";
+            $parameterInfoList->addIntValue("shiiresakiCode_$suffix", $code);
         }
         $sql = str_replace(":shiiresakiCode", implode(',', $valuesList), $sql);
 
@@ -683,10 +707,10 @@ SQL;
     //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
-     * [M_FC管理2020]のレコード更新・登録処理。
+     * [M_FC管理2023]のレコード更新・登録処理。
      *
      * @param array  $requestData    リクエストデータ
-     * @param string $updateDateTime [M_FC管理2020].[更新日付]
+     * @param string $updateDateTime [M_FC管理2023].[更新日付]
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -694,7 +718,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [M_FC管理2020] USING
+MERGE INTO [M_FC管理2023] USING
 (SELECT
  :workComCode AS 企業CD
 ,:fcOwnerKigyoCode AS FCｵｰﾅｰ企業CD
@@ -724,8 +748,16 @@ MERGE INTO [M_FC管理2020] USING
 ,:taxCalculateMethod AS 請求消費税計算方法
 ,:hasuShori AS 請求消費税端数処理
 ,:taxCalculateUnit AS 仕入分消費税計算単位
-,:sumHasuDigit AS 仕入分合計端数桁
-,:sumHasuShori AS 仕入分合計端数処理
+,:sumHasuDigit AS 合計端数桁
+,:sumHasuShori AS 合計端数処理
+,:slipUnit AS 伝票単位
+,:sumOutputUnit_date AS 合計出力単位_日付
+,:sumOutputUnit_shiiresaki AS 合計出力単位_仕入先
+,:sumOutputUnit_tenpo AS 合計出力単位_店舗
+,:pageBreak_shiiresaki AS 改頁条件_仕入先
+,:pageBreak_tenpo AS 改頁条件_店舗
+,:pageBreak_total AS 改頁条件_最終計
+,:headerDisplay AS 二行目以降のヘッダ表示
 ,:royaltyRate AS ﾛｲﾔﾘﾃｨ掛率
 ,:royaltyMaxKingaku AS ﾛｲﾔﾘﾃｨ上限金額
 ,:royaltyMinKingaku AS ﾛｲﾔﾘﾃｨ下限金額
@@ -736,8 +768,8 @@ MERGE INTO [M_FC管理2020] USING
 ,:userId AS ﾕｰｻﾞID
 ,:updateDateTime AS 更新日付
 ) AS TMP
- ON TMP.[企業CD] = [M_FC管理2020].[企業CD]
- AND TMP.[FCｵｰﾅｰ企業CD] = [M_FC管理2020].[FCｵｰﾅｰ企業CD]
+ ON TMP.[企業CD] = [M_FC管理2023].[企業CD]
+ AND TMP.[FCｵｰﾅｰ企業CD] = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
  WHEN MATCHED THEN
  UPDATE SET
  [請求書名称] = TMP.[請求書名称]
@@ -766,8 +798,16 @@ MERGE INTO [M_FC管理2020] USING
 ,[請求消費税計算方法] = TMP.[請求消費税計算方法]
 ,[請求消費税端数処理] = TMP.[請求消費税端数処理]
 ,[仕入分消費税計算単位] = TMP.[仕入分消費税計算単位]
-,[仕入分合計端数桁] = TMP.[仕入分合計端数桁]
-,[仕入分合計端数処理] = TMP.[仕入分合計端数処理]
+,[合計端数桁] = TMP.[合計端数桁]
+,[合計端数処理] = TMP.[合計端数処理]
+,[伝票単位] = TMP.[伝票単位]
+,[合計出力単位_日付] = TMP.[合計出力単位_日付]
+,[合計出力単位_仕入先] = TMP.[合計出力単位_仕入先]
+,[合計出力単位_店舗] = TMP.[合計出力単位_店舗]
+,[改頁条件_仕入先] = TMP.[改頁条件_仕入先]
+,[改頁条件_店舗] = TMP.[改頁条件_店舗]
+,[改頁条件_最終計] = TMP.[改頁条件_最終計]
+,[2行目以降のヘッダ表示] = TMP.[二行目以降のヘッダ表示]
 ,[ﾛｲﾔﾘﾃｨ掛率] = TMP.[ﾛｲﾔﾘﾃｨ掛率]
 ,[ﾛｲﾔﾘﾃｨ上限金額] = TMP.[ﾛｲﾔﾘﾃｨ上限金額]
 ,[ﾛｲﾔﾘﾃｨ下限金額] = TMP.[ﾛｲﾔﾘﾃｨ下限金額]
@@ -807,8 +847,16 @@ MERGE INTO [M_FC管理2020] USING
 ,[請求消費税計算方法]
 ,[請求消費税端数処理]
 ,[仕入分消費税計算単位]
-,[仕入分合計端数桁]
-,[仕入分合計端数処理]
+,[合計端数桁]
+,[合計端数処理]
+,[伝票単位]
+,[合計出力単位_日付]
+,[合計出力単位_仕入先]
+,[合計出力単位_店舗]
+,[改頁条件_仕入先]
+,[改頁条件_店舗]
+,[改頁条件_最終計]
+,[2行目以降のヘッダ表示]
 ,[ﾛｲﾔﾘﾃｨ掛率]
 ,[ﾛｲﾔﾘﾃｨ上限金額]
 ,[ﾛｲﾔﾘﾃｨ下限金額]
@@ -848,8 +896,16 @@ MERGE INTO [M_FC管理2020] USING
 ,TMP.[請求消費税計算方法]
 ,TMP.[請求消費税端数処理]
 ,TMP.[仕入分消費税計算単位]
-,TMP.[仕入分合計端数桁]
-,TMP.[仕入分合計端数処理]
+,TMP.[合計端数桁]
+,TMP.[合計端数処理]
+,TMP.[伝票単位]
+,TMP.[合計出力単位_日付]
+,TMP.[合計出力単位_仕入先]
+,TMP.[合計出力単位_店舗]
+,TMP.[改頁条件_仕入先]
+,TMP.[改頁条件_店舗]
+,TMP.[改頁条件_最終計]
+,TMP.[二行目以降のヘッダ表示]
 ,TMP.[ﾛｲﾔﾘﾃｨ掛率]
 ,TMP.[ﾛｲﾔﾘﾃｨ上限金額]
 ,TMP.[ﾛｲﾔﾘﾃｨ下限金額]
@@ -900,6 +956,14 @@ SQL;
         $stmt->bindIntValue('taxCalculateUnit', $requestData['taxCalculateUnit']);
         $stmt->bindIntValue('sumHasuDigit', $requestData['sumHasuDigit']);
         $stmt->bindIntValue('sumHasuShori', $requestData['sumHasuShori']);
+        $stmt->bindIntValue('slipUnit', $requestData['slipUnit']);
+        $stmt->bindIntValue('sumOutputUnit_date', $requestData['sumOutputUnit_date']);
+        $stmt->bindIntValue('sumOutputUnit_shiiresaki', $requestData['sumOutputUnit_shiiresaki']);
+        $stmt->bindIntValue('sumOutputUnit_tenpo', $requestData['sumOutputUnit_tenpo']);
+        $stmt->bindIntValue('pageBreak_shiiresaki', $requestData['pageBreak_shiiresaki']);
+        $stmt->bindIntValue('pageBreak_tenpo', $requestData['pageBreak_tenpo']);
+        $stmt->bindIntValue('pageBreak_total', $requestData['pageBreak_total']);
+        $stmt->bindIntValue('headerDisplay', $requestData['headerDisplay']);
         $stmt->bindDecValue('royaltyRate', $requestData['royaltyRate']);
         $stmt->bindIntValue('royaltyMaxKingaku', $requestData['royaltyMaxKingaku']);
         $stmt->bindIntValue('royaltyMinKingaku', $requestData['royaltyMinKingaku']);
@@ -914,16 +978,16 @@ SQL;
     }
 
     /**
-     * [M_FC個別請求設定2020]のレコード更新処理。
+     * [M_FC個別請求設定2023]のレコード更新処理。
      *
      * DELETE - INSERTを実行。
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [M_FC個別請求設定2020].[更新日付]
+     * @param string $updateDateTime [M_FC個別請求設定2023].[更新日付]
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateFCSeikyuSetting(array $requestData, string $updateDateTime)
+    public function updateFCSeikyuSetting(array $requestData, string $updateDateTime):int
     {
         //削除
         $this->deleteFCSeikyuSetting($requestData);
@@ -932,7 +996,7 @@ SQL;
     }
 
     /**
-     * [M_FC個別請求設定2020]削除処理
+     * [M_FC個別請求設定2023]削除処理
      *
      * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
@@ -941,9 +1005,9 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [dbo].[M_FC個別請求設定2020]
- WHERE [dbo].[M_FC個別請求設定2020].[企業CD] = :workComCode
- AND [dbo].[M_FC個別請求設定2020].[FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode
+DELETE FROM [dbo].[M_FC個別請求設定2023]
+ WHERE [dbo].[M_FC個別請求設定2023].[企業CD] = :workComCode
+ AND [dbo].[M_FC個別請求設定2023].[FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -954,14 +1018,14 @@ SQL;
     }
 
     /**
-     * [M_FC個別請求設定2020]のレコード登録処理。
+     * [M_FC個別請求設定2023]のレコード登録処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [M_FC個別請求設定2020].[更新日付]
+     * @param string $updateDateTime [M_FC個別請求設定2023].[更新日付]
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertFCSeikyuSetting(array $requestData, string $updateDateTime)
+    private function insertFCSeikyuSetting(array $requestData, string $updateDateTime):int
     {
         $userId = $this->getAspitSession()->logonUserId();
         $workComCode = $this->getAspitSession()->workComCode();
@@ -990,7 +1054,7 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [M_FC個別請求設定2020]
+INSERT INTO [M_FC個別請求設定2023]
 ([企業CD]
 ,[FCｵｰﾅｰ企業CD]
 ,[行番号]
@@ -1011,18 +1075,18 @@ SQL;
         $valuesList = [];
         foreach ($recordList as $key => $record) {
             $suffix = str_pad((string)$key, 2, '0', STR_PAD_LEFT);
-            $valuesList[] = "(:workComCode_{$suffix},:fcOwnerKigyoCode_{$suffix},:rowNumber_{$suffix},:columnName_{$suffix},:kingaku_{$suffix},:seikyuKubun_{$suffix},:occurUnit_{$suffix},:meisaiKubun_{$suffix},:taxRateKubun_{$suffix},:userId_{$suffix},:updateDateTime_{$suffix})";
-            $parameterInfoList->addIntValue("workComCode_{$suffix}", $workComCode);
-            $parameterInfoList->addIntValue("fcOwnerKigyoCode_{$suffix}", $requestData['fcOwnerKigyoCode']);
-            $parameterInfoList->addIntValue("rowNumber_{$suffix}", $record['rowNumber']);
-            $parameterInfoList->addStrValue("columnName_{$suffix}", $record['columnName']);
-            $parameterInfoList->addIntValue("kingaku_{$suffix}", $record['kingaku']);
-            $parameterInfoList->addIntValue("seikyuKubun_{$suffix}", $record['seikyuKubun']);
-            $parameterInfoList->addIntValue("occurUnit_{$suffix}", $record['occurUnit']);
-            $parameterInfoList->addIntValue("meisaiKubun_{$suffix}", $record['meisaiKubun']);
-            $parameterInfoList->addIntValue("taxRateKubun_{$suffix}", $record['taxRateKubun']);
-            $parameterInfoList->addStrValue("userId_{$suffix}", $userId);
-            $parameterInfoList->addStrValue("updateDateTime_{$suffix}", $updateDateTime);
+            $valuesList[] = "(:workComCode_$suffix,:fcOwnerKigyoCode_$suffix,:rowNumber_$suffix,:columnName_$suffix,:kingaku_$suffix,:seikyuKubun_$suffix,:occurUnit_$suffix,:meisaiKubun_$suffix,:taxRateKubun_$suffix,:userId_$suffix,:updateDateTime_$suffix)";
+            $parameterInfoList->addIntValue("workComCode_$suffix", $workComCode);
+            $parameterInfoList->addIntValue("fcOwnerKigyoCode_$suffix", $requestData['fcOwnerKigyoCode']);
+            $parameterInfoList->addIntValue("rowNumber_$suffix", $record['rowNumber']);
+            $parameterInfoList->addStrValue("columnName_$suffix", $record['columnName']);
+            $parameterInfoList->addIntValue("kingaku_$suffix", $record['kingaku']);
+            $parameterInfoList->addIntValue("seikyuKubun_$suffix", $record['seikyuKubun']);
+            $parameterInfoList->addIntValue("occurUnit_$suffix", $record['occurUnit']);
+            $parameterInfoList->addIntValue("meisaiKubun_$suffix", $record['meisaiKubun']);
+            $parameterInfoList->addIntValue("taxRateKubun_$suffix", $record['taxRateKubun']);
+            $parameterInfoList->addStrValue("userId_$suffix", $userId);
+            $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
         }
         $sql = str_replace("(:workComCode,:fcOwnerKigyoCode,:rowNumber,:columnName,:kingaku,:seikyuKubun,:occurUnit,:meisaiKubun,:taxRateKubun,:userId,:updateDateTime)", implode(',', $valuesList), $sql);
 
@@ -1034,16 +1098,16 @@ SQL;
     }
 
     /**
-     * [M_FC課金対象外仕入先2020]のレコード更新処理。
+     * [M_FC課金対象外仕入先2023]のレコード更新処理。
      *
      * DELETE - INSERTを実行。
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [M_FC課金対象外仕入先2020].[更新日付]
+     * @param string $updateDateTime [M_FC課金対象外仕入先2023].[更新日付]
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateFCNotTargetShiiresaki(array $requestData, string $updateDateTime)
+    public function updateFCNotTargetShiiresaki(array $requestData, string $updateDateTime):int
     {
         //削除
         $this->deleteFCNotTargetShiiresaki($requestData);
@@ -1052,7 +1116,7 @@ SQL;
     }
 
     /**
-     * [M_FC課金対象外仕入先2020]削除処理
+     * [M_FC課金対象外仕入先2023]削除処理
      *
      * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
@@ -1061,9 +1125,9 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [dbo].[M_FC課金対象外仕入先2020]
- WHERE [dbo].[M_FC課金対象外仕入先2020].[企業CD] = :workComCode
- AND [dbo].[M_FC課金対象外仕入先2020].[FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode
+DELETE FROM [dbo].[M_FC課金対象外仕入先2023]
+ WHERE [dbo].[M_FC課金対象外仕入先2023].[企業CD] = :workComCode
+ AND [dbo].[M_FC課金対象外仕入先2023].[FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1074,14 +1138,14 @@ SQL;
     }
 
     /**
-     * [M_FC課金対象外仕入先2020]のレコード登録処理。
+     * [M_FC課金対象外仕入先2023]のレコード登録処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [M_FC課金対象外仕入先2020].[更新日付]
+     * @param string $updateDateTime [M_FC課金対象外仕入先2023].[更新日付]
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertFCNotTargetShiiresaki(array $requestData, string $updateDateTime)
+    private function insertFCNotTargetShiiresaki(array $requestData, string $updateDateTime):int
     {
         if (!$this->notEmpty($requestData['currentNotSelected'])) {
             //対象仕入先無しの場合、登録しない
@@ -1093,7 +1157,7 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [M_FC課金対象外仕入先2020]
+INSERT INTO [M_FC課金対象外仕入先2023]
 ([企業CD]
 ,[FCｵｰﾅｰ企業CD]
 ,[仕入先CD]
@@ -1110,12 +1174,12 @@ SQL;
         $valuesList = [];
         foreach ($currentNotSelected as $key => $code) {
             $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-            $valuesList[] = "(:workComCode_{$suffix},:fcOwnerKigyoCode_{$suffix},:shiiresakiCode_{$suffix},:userId_{$suffix},:updateDateTime_{$suffix})";
-            $parameterInfoList->addIntValue("workComCode_{$suffix}", $workComCode);
-            $parameterInfoList->addIntValue("fcOwnerKigyoCode_{$suffix}", $requestData['fcOwnerKigyoCode']);
-            $parameterInfoList->addIntValue("shiiresakiCode_{$suffix}", $code);
-            $parameterInfoList->addStrValue("userId_{$suffix}", $userId);
-            $parameterInfoList->addStrValue("updateDateTime_{$suffix}", $updateDateTime);
+            $valuesList[] = "(:workComCode_$suffix,:fcOwnerKigyoCode_$suffix,:shiiresakiCode_$suffix,:userId_$suffix,:updateDateTime_$suffix)";
+            $parameterInfoList->addIntValue("workComCode_$suffix", $workComCode);
+            $parameterInfoList->addIntValue("fcOwnerKigyoCode_$suffix", $requestData['fcOwnerKigyoCode']);
+            $parameterInfoList->addIntValue("shiiresakiCode_$suffix", $code);
+            $parameterInfoList->addStrValue("userId_$suffix", $userId);
+            $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
         }
         $sql = str_replace("(:workComCode,:fcOwnerKigyoCode,:shiiresakiCode,:userId,:updateDateTime)", implode(',', $valuesList), $sql);
 
