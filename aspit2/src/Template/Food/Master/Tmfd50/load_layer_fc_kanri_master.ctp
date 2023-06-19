@@ -17,6 +17,7 @@ use App\View\AspitFoodView;
  * @var array         $shiiresakiOptions
  * @var array         $selectedOptions
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
+ * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
  */
 
 //・タブレット起動時、テキスト要素が<td>要素からはみ出さないための対応。
@@ -49,7 +50,7 @@ $rateFormat = function ($string): string {
 $kingakuFormat = function ($string): string {
     $string = str_replace(",", "", "" . $string);
     if (is_numeric($string)) {
-        return number_format((float)$string, 0, '.', ',');
+        return number_format((float)$string);
     } else {
         return $string;
     }
@@ -401,7 +402,7 @@ $kingakuFormat = function ($string): string {
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">仕入分合計端数桁</td>
+                    <td class="criteria-cell-label">合計端数桁</td>
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $hasuDigitOptions = [
@@ -410,13 +411,74 @@ $kingakuFormat = function ($string): string {
                             '3' => '100円',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('sumHasuDigit', $hasuDigitOptions, ['val' => $fcKanriList['仕入分合計端数桁']]); ?>
+                        <?= $this->AspitFood->radio('sumHasuDigit', $hasuDigitOptions, ['val' => $fcKanriList['合計端数桁']]); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">仕入分合計端数処理</td>
+                    <td class="criteria-cell-label">合計端数処理</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->radio('sumHasuShori', $hasuShoriOptions, ['val' => $fcKanriList['仕入分合計端数処理']]); ?>
+                        <?= $this->AspitFood->radio('sumHasuShori', $hasuShoriOptions, ['val' => $fcKanriList['合計端数処理']]); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">伝票単位</td>
+                    <td colspan="<?= $colspan; ?>">
+                        <?php
+                        $slipUnitOptions = [
+                            '0' => '明細',
+                            '1' => '伝票',
+                            '2' => '合計のみ',
+                        ];
+                        ?>
+                        <?= $this->AspitFood->radio('slipUnit', $slipUnitOptions, ['val' => $fcKanriList['伝票単位']]); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">合計出力単位</td>
+                    <td colspan="<?= $colspan ?>">
+                        <div>
+                            <label>
+                                <?= $this->AspitFood->checkbox('sumOutputUnit_date', ['checked' => $fcKanriList['合計出力単位_日付']]) ?>
+                                日付
+                            </label>
+                            <label>
+                                <?= $this->AspitFood->checkbox('sumOutputUnit_shiiresaki', ['checked' => $fcKanriList['合計出力単位_仕入先']]) ?>
+                                仕入先
+                            </label>
+                            <label>
+                                <?= $this->AspitFood->checkbox('sumOutputUnit_tenpo', ['checked' => $fcKanriList['合計出力単位_店舗']]) ?>
+                                店舗
+                            </label>
+                        </div>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">改頁条件</td>
+                    <td colspan="<?= $colspan ?>">
+                        <div>
+                            <label>
+                                <?= $this->AspitFood->checkbox('pageBreak_shiiresaki', ['checked' => $fcKanriList['改頁条件_仕入先']]) ?>
+                                仕入先
+                            </label>
+                            <label>
+                                <?= $this->AspitFood->checkbox('pageBreak_tenpo', ['checked' => $fcKanriList['改頁条件_店舗']]) ?>
+                                店舗
+                            </label>
+                            <label>
+                                <?= $this->AspitFood->checkbox('pageBreak_total', ['checked' => $fcKanriList['改頁条件_最終計']]) ?>
+                                最終計
+                            </label>
+                        </div>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">2行目以降のヘッダ表示</td>
+                    <td colspan="<?= $colspan; ?>">
+                        <?php
+                        $headerDisplayOptions = [
+                            ExistsFilter::EXISTS     => '有',
+                            ExistsFilter::NOT_EXISTS => '無',
+                        ];
+                        ?>
+                        <?= $this->AspitFood->radio('headerDisplay', $headerDisplayOptions, ['val' => $fcKanriList['2行目以降のヘッダ表示']]); ?>
                     </td>
                 </tr>
                 <tr>
