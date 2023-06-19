@@ -221,7 +221,7 @@ use App\View\AspitFoodView;
                 個別設定
             </td>
             <td>
-                <?= $this->AspitFood->radio('individual_setting_2', ['0' => '個別設定する', '1' => '個別設定しない'], ['val' => $settingListTab2['individual_setting_2']]); ?>
+                <?= $this->AspitFood->radio('individual_setting_2', ['0' => '個別設定する', '1' => '個別設定しない'], ['val' => $settingListTab2['個別設定']]); ?>
             </td>
         </tr>
         <tr>
@@ -288,7 +288,7 @@ use App\View\AspitFoodView;
                 個別設定
             </td>
             <td>
-                <?= $this->AspitFood->radio('individual_setting_3', ['0' => '個別設定する', '1' => '個別設定しない'], ['val' => $settingListTab3['individual_setting_3']]); ?>
+                <?= $this->AspitFood->radio('individual_setting_3', ['0' => '個別設定する', '1' => '個別設定しない'], ['val' => $settingListTab3['個別設定']]); ?>
             </td>
         </tr>
         <tr>
@@ -355,7 +355,7 @@ use App\View\AspitFoodView;
                 個別設定
             </td>
             <td>
-                <?= $this->AspitFood->radio('individual_setting_4', ['0' => '個別設定する', '1' => '個別設定しない'], ['val' => $settingListTab4['individual_setting_4']]); ?>
+                <?= $this->AspitFood->radio('individual_setting_4', ['0' => '個別設定する', '1' => '個別設定しない'], ['val' => $settingListTab4['個別設定']]); ?>
             </td>
         </tr>
         <tr>

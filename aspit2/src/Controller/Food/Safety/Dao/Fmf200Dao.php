@@ -196,6 +196,7 @@ class Fmf200Dao extends BaseAspitFoodDao
             SELECT
              M_FDB商品情報通知設定.利用者区分
             ,M_FDB商品情報通知設定.企業CD
+            ,1 as 個別設定
             ,M_FDB商品情報通知設定.設定区分
             ,M_FDB商品情報通知設定.通知方法_メール通知
             ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
@@ -219,6 +220,7 @@ class Fmf200Dao extends BaseAspitFoodDao
             //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
             //throw new AspitDatabaseUnexpectedException();
             return [
+                '個別設定'                 => 0,
                 '通知方法_メール通知'        => 0,
                 '通知方法_ポップアップ通知'   => 0,
                 '通知方法_登録依頼に追加'     => 0,
@@ -247,6 +249,7 @@ class Fmf200Dao extends BaseAspitFoodDao
             SELECT
              M_FDB商品情報通知設定.利用者区分
             ,M_FDB商品情報通知設定.企業CD
+            ,1 as 個別設定
             ,M_FDB商品情報通知設定.設定区分
             ,M_FDB商品情報通知設定.通知方法_メール通知
             ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
@@ -270,6 +273,7 @@ class Fmf200Dao extends BaseAspitFoodDao
             //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
             //throw new AspitDatabaseUnexpectedException();
             return [
+                '個別設定'                 => 0,
                 '通知方法_メール通知'        => 0,
                 '通知方法_ポップアップ通知'   => 0,
                 '通知方法_登録依頼に追加'     => 0,
@@ -298,6 +302,7 @@ class Fmf200Dao extends BaseAspitFoodDao
             SELECT
              M_FDB商品情報通知設定.利用者区分
             ,M_FDB商品情報通知設定.企業CD
+            ,1 as 個別設定
             ,M_FDB商品情報通知設定.設定区分
             ,M_FDB商品情報通知設定.通知方法_メール通知
             ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
@@ -321,6 +326,7 @@ class Fmf200Dao extends BaseAspitFoodDao
             //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
             //throw new AspitDatabaseUnexpectedException();
             return [
+                '個別設定'                 => 0,
                 '通知方法_メール通知'        => 0,
                 '通知方法_ポップアップ通知'   => 0,
                 '通知方法_登録依頼に追加'     => 0,
@@ -331,6 +337,159 @@ class Fmf200Dao extends BaseAspitFoodDao
         }
     }
     //endregion
+
+
+    /**
+     * M_FDB商品情報基本の削除
+     * @param int $shokuzaiId 食材ID
+     * @return int 削除件数
+     * @throws AspitDatabaseException
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     */
+    public function deleteFDBBasicProductInformation(): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+    DELETE FROM M_FDB商品情報基本
+    WHERE M_FDB商品情報通知設定.利用者区分 = :UserType
+               AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode',$this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('UserType',$this->getAspitSession()->workUserType());
+        return $stmt->executeSql();
+    }
+
+    /**
+     * M_FDB商品情報通知設定の削除
+     * @param int $shokuzaiId 食材ID
+     * @return int 削除件数
+     * @throws AspitDatabaseException
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     */
+    public function deleteFDBProductInformationNotificationSettings(): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+    DELETE FROM M_FDB商品情報通知設定
+    WHERE M_FDB商品情報通知設定.利用者区分 = :UserType
+               AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode',$this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('UserType',$this->getAspitSession()->workUserType());
+        return $stmt->executeSql();
+    }
+
+
+    /**
+     * M_FDB商品関連 登録
+     * @param string             $gyoshaCode      業者コード
+     * @param Tmf210ShokuzaiData $shokuzaiData    食材データ
+     * @param array              $updateInfo      更新情報
+     * @param string             $relatedItemInfo 関連商品情報区分（0：企業毎 1：全企業）
+     * @return int 登録件数
+     * @throws AspitDatabaseException
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     */
+    public function insertFDBBasicProductInformation( $settingList, array $updateInfo, string $relatedItemInfo): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO M_FDB商品情報基本
+(利用者区分
+,企業CD
+,初期表示_業務用商品_基本
+,初期表示_業務用商品_品質
+,初期表示_家庭用商品_基本
+,初期表示_家庭用商品_品質
+,初期表示_酒類_基本
+,初期表示_必須項目
+,初期表示_カテゴリーなし
+,初期表示_PITS項目
+,承認機能利用フラグ
+) VALUES (
+  :UserType
+ ,:kigyoCode
+ ,:business_use_product_basic
+ ,:business_use_product_quality
+ ,:household_product_basic
+ ,:household_product_quality
+ ,:liquor_basic
+ ,:required_item
+ ,:no_category
+ ,:PTS_item
+ ,:approval_function_use_flag)
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('business_use_product_basic', $shokuzaiData->getValue('business_use_product_basic'));
+        $stmt->bindStrValue(UserType,$shokuzaiData[]);
+        $stmt->bindStrValue('business_use_product_quality', $shokuzaiData->getValue('business_use_product_quality'));
+        $stmt->bindStrValue('household_product_basic', $shokuzaiData->getValue('household_product_basic'));
+        $stmt->bindStrValue('household_product_quality', $shokuzaiData->getValue('household_product_quality'));
+        $stmt->bindStrValue('liquor_basic', $shokuzaiData->getValue('liquor_basic'));
+        $stmt->bindStrValue('required_item', $shokuzaiData->getValue('required_item'));
+        $stmt->bindStrValue('no_category', $shokuzaiData->getValue('no_category'));
+        $stmt->bindStrValue('PTS_item', $shokuzaiData->getValue('PTS_item'));
+        $stmt->bindStrValue('approval_function_use_flag', $shokuzaiData->getValue('approval_function_use_flag'));
+        return $stmt->executeSql();
+    }
+
+    /**
+     * M_FDB商品関連 登録
+     * @param string             $gyoshaCode      業者コード
+     * @param Tmf210ShokuzaiData $shokuzaiData    食材データ
+     * @param array              $updateInfo      更新情報
+     * @param string             $relatedItemInfo 関連商品情報区分（0：企業毎 1：全企業）
+     * @return int 登録件数
+     * @throws AspitDatabaseException
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     */
+    public function insertFDBProductInformationNotificationSettings(array $data): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO M_FDB商品情報通知設定
+(利用者区分
+,企業CD
+,初期表示_業務用商品_基本
+,初期表示_業務用商品_品質
+,初期表示_家庭用商品_基本
+,初期表示_家庭用商品_品質
+,初期表示_酒類_基本
+,初期表示_必須項目
+,初期表示_カテゴリーなし
+,初期表示_PITS項目
+,承認機能利用フラグ
+) VALUES (
+  :UserType
+ ,:kigyoCode
+ ,:business_use_product_basic
+ ,:business_use_product_quality
+ ,:household_product_basic
+ ,:household_product_quality
+ ,:liquor_basic
+ ,:required_item
+ ,:no_category
+ ,:PTS_item
+ ,:approval_function_use_flag)
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('business_use_product_basic', $data->getValue('business_use_product_basic'));
+        $stmt->bindStrValue('business_use_product_quality', $data->getValue('business_use_product_quality'));
+        $stmt->bindStrValue('household_product_basic', $data->getValue('household_product_basic'));
+        $stmt->bindStrValue('household_product_quality', $data->getValue('household_product_quality'));
+        $stmt->bindStrValue('liquor_basic', $data->getValue('liquor_basic'));
+        $stmt->bindStrValue('required_item', $data->getValue('required_item'));
+        $stmt->bindStrValue('no_category', $data->getValue('no_category'));
+        $stmt->bindStrValue('PTS_item', $data->getValue('PTS_item'));
+        $stmt->bindStrValue('approval_function_use_flag', $data->getValue('approval_function_use_flag'));
+        return $stmt->executeSql();
+    }
 
     //region getメソッドでの利用を想定したサンプルメソッド
     /**

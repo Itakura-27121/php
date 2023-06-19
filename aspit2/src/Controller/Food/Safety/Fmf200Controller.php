@@ -230,6 +230,8 @@ class Fmf200Controller extends BaseAspitSafetyController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
+                $dao->deleteFDBBasicProductInformation();
+
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
