@@ -15,6 +15,7 @@ use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode;
 use App\Common\Enum\Food\Master\ShoninStatus;
 use App\Common\Enum\Food\Master\SoubahinKubun;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
@@ -170,13 +171,12 @@ FROM M_業者企業食材 WITH(NOLOCK)
               )
        ) AS 承認履歴
     ON 承認履歴.食材ID = M_業者企業食材.食材ID
-  
+
   LEFT JOIN M_FDB商品関連 AS 食材企業FDB商品関連 ON M_業者企業食材.業者食材CD=食材企業FDB商品関連.業者食材CD
 WHERE M_業者企業食材.食材ID = :shokuzaiId
 SQL;
         // FDB使用区分が1の場合、FDB関連情報を取得する
         if ($useFDBKubun === "1") {
-            $search = ",'FDB関連情報取得'";
             $replace = <<<PARTS
        ,ISNULL(ISNULL(食材企業FDB商品情報_商品基本他.商品名・長, 全企業FDB商品情報_商品基本他.商品名・長),'') AS FDB商品名称
        ,ISNULL(食材企業FDB商品関連.企業CD, 全企業FDB商品関連.企業CD) AS FDB企業CD
@@ -186,7 +186,7 @@ SQL;
        ,ISNULL(ISNULL(食材企業FDB商品情報_商品基本他.共通商品コード, 全企業FDB商品情報_商品基本他.共通商品コード),'') AS 共通商品コード
        ,ISNULL(食材企業FDB商品関連.ITFコード, 全企業FDB商品関連.ITFコード) AS ITFコード
 PARTS;
-            $sql = str_replace($search, $replace, $sql);
+            $sql = str_replace(",'FDB関連情報取得'", $replace, $sql);
 
             $search = 'LEFT JOIN M_FDB商品関連 AS 食材企業FDB商品関連 ON M_業者企業食材.業者食材CD=食材企業FDB商品関連.業者食材CD';
             $replace = <<<PARTS
@@ -212,8 +212,7 @@ PARTS;
             $sql = str_replace($search, $replace, $sql);
         } else {
             // FDB使用区分が0の場合、FDB関連情報を取得する処理の部分を削除する
-            $search = ",'FDB関連情報取得'";
-            $sql = str_replace($search, '', $sql);
+            $sql = str_replace(",'FDB関連情報取得'", '', $sql);
             $search = 'LEFT JOIN M_FDB商品関連 AS 食材企業FDB商品関連 ON M_業者企業食材.業者食材CD=食材企業FDB商品関連.業者食材CD';
             $sql = str_replace($search, '', $sql);
             $search = ",M_業者企業食材.JANCD AS JANCD";
@@ -316,7 +315,7 @@ SQL;
      * @param string $baseDate     閉店基点日
      * @return bool 存在する場合、true
      * @throws AspitDatabaseException DBエラー発生時。
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectGyoshaShokuzaiData_useTankaN_Tenpo(int $shokuzaiId, string $branchNumber, string $baseDate): bool
     {
@@ -638,15 +637,15 @@ SQL;
     /**
      * 企業食材の自動付番コード取得処理。
      *
-     * @param  string             $kigyoCode          企業CD
-     * @param  string             $shiiresakiCode     仕入先CD
-     * @param  string             $gyoshaShokuzaiCode 業者食材CD
-     * @param  ShokuzaiRuleMaster $shokuzaiRuleMaster [M_食材登録ﾙｰﾙ] のアイテムクラス（省略した場合は企業CD、仕入先CDをもとに取得）
+     * @param string                  $kigyoCode          企業CD
+     * @param string                  $shiiresakiCode     仕入先CD
+     * @param string                  $gyoshaShokuzaiCode 業者食材CD
+     * @param ShokuzaiRuleMaster|null $shokuzaiRuleMaster [M_食材登録ﾙｰﾙ] のアイテムクラス（省略した場合は企業CD、仕入先CDをもとに取得）
      * @return array                                  [
-     *                                                'shokuzaiRuleMaster'    => {ShokuzaiRuleMaster} 食材登録ルールマスタ,
-     *                                                'autoKigyoShokuzaiCode' => {string} 自動付番された企業食材CD（付番失敗時は空文字）
-     *                                                'errorMessage'          => {string} エラーメッセージ（付番成功時は空文字）
-     *                                                ]
+     *                                                    'shokuzaiRuleMaster'    => {ShokuzaiRuleMaster} 食材登録ルールマスタ,
+     *                                                    'autoKigyoShokuzaiCode' => {string} 自動付番された企業食材CD（付番失敗時は空文字）
+     *                                                    'errorMessage'          => {string} エラーメッセージ（付番成功時は空文字）
+     *                                                    ]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectRuleAndAutoKigyoShokuzaiCode(string $kigyoCode, string $shiiresakiCode, string $gyoshaShokuzaiCode, ShokuzaiRuleMaster $shokuzaiRuleMaster = null): array
@@ -658,7 +657,6 @@ SQL;
         } else {
             //初期値で取得
             return [
-                'NshokuzaiRuleMaster'   => new ShokuzaiRuleMaster([]),
                 'autoKigyoShokuzaiCode' => '',
                 'errorMessage'          => '',
             ];
@@ -673,7 +671,7 @@ SQL;
      * @return array その他マスタ情報
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectOtherMaster(string $kigyoCode, string $shiiresakiCode)
+    public function selectOtherMaster(string $kigyoCode, string $shiiresakiCode): array
     {
         $otherMaster = [];
         $otherMaster['発注ｺﾝﾄﾛｰﾙ存在ﾌﾗｸﾞ'] = $this->selectExistHacchuControl($kigyoCode);
@@ -697,10 +695,10 @@ SQL;
     /**
      * その他マスタ情報をJSON用にkey変更する
      *
-     * @param array その他マスタ情報（key日本語）
+     * @param array $otherMaster_raw その他マスタ情報（key日本語）
      * @return array その他マスタ情報（key英語）
      */
-    public function convertOtherMaster(array $otherMaster_raw)
+    public function convertOtherMaster(array $otherMaster_raw): array
     {
         $otherMaster = [];
         $otherMaster['hacchuControlFlag'] = $otherMaster_raw['発注ｺﾝﾄﾛｰﾙ存在ﾌﾗｸﾞ'];
@@ -834,7 +832,7 @@ SQL;
      * @param string $kigyoCode      企業コード
      * @return array 追加配送パターン設定レイヤ表示用情報
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectShiiresakiDeliveryPatternData(string $shiiresakiCode, string $kigyoCode): array
     {
@@ -996,7 +994,7 @@ SQL;
         $stmt->bindIntValue('gyoshaCode', (int)$gyoshaCode);
         $stmt->bindStrValue('kigyoShokuzaiCode', $kigyoShokuzaiCode);
         $stmt->bindIntValue('kigyoCode', (int)$kigyoCode);
-        $stmt->bindIntValue('shokuzaiId', (int)$shokuzaiId);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
         return $stmt->selectExistData();
     }
 
@@ -1033,7 +1031,7 @@ SQL;
      * @param string $handlingDateStart
      * @return bool 存在する場合、true
      * @throws AspitDatabaseException DBエラー発生時。
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectExistGyoshaShokuzai_autoSwitch(array $kigyoShokuzai, string $gyoshaCode, string $handlingDateStart): bool
     {
@@ -1205,7 +1203,7 @@ SQL;
      * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
      * @return array 取得データ
      * @throws AspitDatabaseException DBエラー発生時。
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      * @throws AspitNoRecordException
      *
      */
@@ -1239,7 +1237,7 @@ SQL;
 
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shokuzaiId', (int)$shokuzaiData->getShokuzaiId());
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
         return $stmt->selectFirstRow();
     }
 
@@ -1251,7 +1249,7 @@ SQL;
      * @return string 企業データ更新区分
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function getKigyoDataUpdateKubun(Tmf210ShokuzaiData $shokuzaiData, array $otherMaster, ShokuzaiRuleMaster $shokuzaiRule): string
     {
@@ -1639,7 +1637,7 @@ SQL;
         //登録ルールに関連する条件(本来承認不要な項目の更新チェック）
         if ($shokuzaiRule->isApprovalNotice_GyoshaShokuzaiCode()) {
             // 【登録ルール】業者食材CD承認通知=2：通知あり
-            $replace .= ($replace !== '' ? ' OR ' : '') . 'M_業者企業食材.業者食材CD <> :shiiresakiShokuzaiCode';
+            $replace .= 'M_業者企業食材.業者食材CD <> :shiiresakiShokuzaiCode';
         }
         if ($shokuzaiRule->isApprovalNotice_GyoshaShokuzaiName()) {
             // 【登録ルール】業者食材名称承認通知=2：通知あり
@@ -2032,7 +2030,7 @@ SQL;
      * @return int 登録済企業食材CD最大値
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectMaxCodeData(string $kigyoCode, ShokuzaiRuleMaster $shokuzaiRuleMaster): int
     {
@@ -2092,7 +2090,7 @@ SQL;
      * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
      * @return bool
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectValidateFDBShohinInfo(string $gyoshaCode, Tmf210ShokuzaiData $shokuzaiData): bool
     {
@@ -2120,7 +2118,7 @@ SQL;
      * @param string             $shiiresakiCode 仕入先CD
      * @return bool 存在する場合はtrue
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectValidateExistKigyoReleaseItem(Tmf210ShokuzaiData $shokuzaiData, string $shiiresakiCode): bool
     {
@@ -2149,7 +2147,7 @@ SQL;
      * @param string             $kigyoCode    企業コード
      * @return bool 存在する場合はtrue
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectValidateExistKigyoReleaseItemConfig(Tmf210ShokuzaiData $shokuzaiData, string $kigyoCode): bool
     {
@@ -2179,7 +2177,7 @@ SQL;
      * @param string $kigyoShokuzaiCode
      * @return array
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectValidateShoninData(string $kigyoCode, string $kigyoShokuzaiCode): array
     {
@@ -2216,14 +2214,14 @@ SQL;
      * @return int 更新件数
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
-    public function transactionForInsert(Tmf210ShokuzaiData &$shokuzaiData, array $shiiresakiMaster, bool $shoninAlertFlag): int
+    public function transactionForInsert(Tmf210ShokuzaiData $shokuzaiData, array $shiiresakiMaster, bool $shoninAlertFlag): int
     {
         $updateInfo = [
             'logonUserId'      => $this->getAspitSession()->logonUserId(),
             'logonUserType'    => $this->getAspitSession()->logonUserType(),
-            'updateDateTime'   => date_create('now')->format('Y/m/d H:i:s'),
+            'updateDateTime'   => date_create()->format('Y/m/d H:i:s'),
             'lastUpdateStatus' => '10',
             'SessionId'        => $this->getAspitSession()->aspitId(),
         ];
@@ -2284,15 +2282,15 @@ SQL;
      * @param bool               $shoninAlertFlag
      * @return int  更新完了件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function transactionForUpdate(Tmf210ShokuzaiData $shokuzaiData, array $shiiresakiMaster, array $otherMaster, bool $shoninAlertFlag): int
     {
-        $shokuzaiId = (int)$shokuzaiData->getShokuzaiId();
+        $shokuzaiId = $shokuzaiData->getShokuzaiId();
         $updateInfo = [
             'logonUserId'      => $this->getAspitSession()->logonUserId(),
             'logonUserType'    => $this->getAspitSession()->logonUserType(),
-            'updateDateTime'   => date_create('now')->format('Y/m/d H:i:s'),
+            'updateDateTime'   => date_create()->format('Y/m/d H:i:s'),
             'lastUpdateStatus' => '10',
         ];
 
@@ -2318,13 +2316,13 @@ SQL;
         //以降は「updateGyoshaKigyoShokuzaiMaster」で更新対象が存在した場合のみ処理を行う（無駄なSQLが走るのを防ぐのと承認履歴が不正にできるのを防ぐため）
         if ($count > 0) {
             //一次承認データの削除
-            $this->deleteTMPShiiresakiShokuzaiMasterFirstApproved((int)$shokuzaiData->getShokuzaiId());
+            $this->deleteTMPShiiresakiShokuzaiMasterFirstApproved($shokuzaiData->getShokuzaiId());
 
             // N価情報の更新
             for ($i = 2; $i <= 3; $i++) {
                 if ($shokuzaiData->isTankaExist($i)) {
                     // 登録・更新
-                    if ($this->selectExistGyoshaKigyoShokuzaiTanka((int)$shokuzaiData->getShokuzaiId(), $i)) {
+                    if ($this->selectExistGyoshaKigyoShokuzaiTanka($shokuzaiData->getShokuzaiId(), $i)) {
                         // 更新
                         $this->updateGyoshaKigyoShokuzaiTankaMaster($i, $shokuzaiData, $updateInfo);
                     } else {
@@ -2338,7 +2336,7 @@ SQL;
             }
             //一次承認データの削除（N価情報）
             if ($otherMaster['N価使用区分'] === '1') {
-                $this->deleteTMPGyoshaKigyoShokuzaiTankaMasterFirstApproved((int)$shokuzaiData->getShokuzaiId());
+                $this->deleteTMPGyoshaKigyoShokuzaiTankaMasterFirstApproved($shokuzaiData->getShokuzaiId());
             }
 
             // 追加配送パターン設定の更新
@@ -2378,11 +2376,11 @@ SQL;
      * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
      * @return int  更新完了件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function transactionForDelete(Tmf210ShokuzaiData $shokuzaiData): int
     {
-        $shokuzaiId = (int)$shokuzaiData->getShokuzaiId();
+        $shokuzaiId = $shokuzaiData->getShokuzaiId();
 
         // 仕入先食材マスタの削除
         $count = $this->deleteShiiresakiShokuzaiMaster($shokuzaiId);
@@ -2403,14 +2401,14 @@ SQL;
      * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
      * @return int  更新完了件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function transactionForCancelDelete(Tmf210ShokuzaiData $shokuzaiData): int
     {
         $updateInfo = [
             'logonUserId'      => $this->getAspitSession()->logonUserId(),
             'logonUserType'    => $this->getAspitSession()->logonUserType(),
-            'updateDateTime'   => date_create('now')->format('Y/m/d H:i:s'),
+            'updateDateTime'   => date_create()->format('Y/m/d H:i:s'),
             'lastUpdateStatus' => '10',
         ];
 
@@ -2424,15 +2422,15 @@ SQL;
      * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
      * @return int  更新完了件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function transactionForUpdateKigyo(Tmf210ShokuzaiData $shokuzaiData): int
     {
-        $shokuzaiId = (int)$shokuzaiData->getShokuzaiId();
+        $shokuzaiId = $shokuzaiData->getShokuzaiId();
         $updateInfo = [
             'logonUserId'      => $this->getAspitSession()->logonUserId(),
             'logonUserType'    => $this->getAspitSession()->logonUserType(),
-            'updateDateTime'   => date_create('now')->format('Y/m/d H:i:s'),
+            'updateDateTime'   => date_create()->format('Y/m/d H:i:s'),
             'lastUpdateStatus' => '10',
         ];
 
@@ -2455,7 +2453,7 @@ SQL;
      * @param array              $updateInfo   更新情報
      * @return int 登録件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function updateFDBShohinRelationMaster(string $gyoshaCode, Tmf210ShokuzaiData $shokuzaiData, array $updateInfo): int
     {
@@ -2496,7 +2494,7 @@ SQL;
      * @param string             $relatedItemInfo 関連商品情報区分（0：企業毎 1：全企業）
      * @return int 登録件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function insertFDBShohinRelationMaster(string $gyoshaCode, Tmf210ShokuzaiData $shokuzaiData, array $updateInfo, string $relatedItemInfo): int
     {
@@ -2554,7 +2552,7 @@ SQL;
      * @return string 食材ID
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function insertGyoshaKigyoShokuzaiMaster(Tmf210ShokuzaiData $shokuzaiData, string $gyoshaCode, bool $shoninAlertFlag, array $updateInfo, string $useFDBKubun): string
     {
@@ -2872,7 +2870,7 @@ SQL;
      * @param string             $kigyoDataUpdateKubun 企業データ更新区分
      * @return int 更新件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function updateGyoshaKigyoShokuzaiMaster(Tmf210ShokuzaiData $shokuzaiData, array $otherMaster, array $updateInfo, string $useFDBKubun, bool $shoninAlertFlag, string $kigyoDataUpdateKubun): int
     {
@@ -3536,7 +3534,7 @@ SQL;
      * @param array              $updateInfo   更新情報
      * @return int 登録件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function insertGyoshaKigyoShokuzaiTankaMaster(int $branchNumber, Tmf210ShokuzaiData $shokuzaiData, array $updateInfo): int
     {
@@ -3652,7 +3650,7 @@ SQL;
      * @param array              $updateInfo   更新情報
      * @return int 更新件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function updateGyoshaKigyoShokuzaiTankaMaster(int $branchNumber, Tmf210ShokuzaiData $shokuzaiData, array $updateInfo): int
     {
@@ -3800,7 +3798,7 @@ PARTS;
      * @param array              $updateInfo          更新情報
      * @return int 登録件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function insertOptionalShiiresakiDeliveryPattern(Tmf210ShokuzaiData $shokuzaiData, string $gyoshaCode, int $deliveryPatternCode, array $updateInfo): int
     {
@@ -3844,7 +3842,7 @@ SQL;
      * @param array              $updateInfo   更新情報
      * @return int 登録件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function insertKigyoShokuzai(Tmf210ShokuzaiData $shokuzaiData, array $updateInfo): int
     {
@@ -3957,7 +3955,7 @@ SQL;
      * @param array              $updateInfo   更新情報
      * @return int 更新件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function updateKigyoShokuzaiApproved(Tmf210ShokuzaiData $shokuzaiData, array $updateInfo): int
     {
@@ -4000,7 +3998,7 @@ SQL;
      * @param array              $updateInfo   更新情報
      * @return int 更新件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function updateKigyoShokuzaiSwitched(Tmf210ShokuzaiData $shokuzaiData, array $updateInfo): int
     {
@@ -4039,7 +4037,7 @@ SQL;
      * @param int $shokuzaiId 食材ID
      * @return int 削除件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function deleteShiiresakiShokuzaiMaster(int $shokuzaiId): int
     {
@@ -4060,7 +4058,7 @@ SQL;
      * @param array              $updateInfo   更新情報
      * @return int 削除予定解除件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function updateDeleteDate(Tmf210ShokuzaiData $shokuzaiData, array $updateInfo): int
     {
@@ -4090,7 +4088,7 @@ SQL;
      * @param int                $branchNumber 食材ID枝番
      * @return int 削除件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function deleteGyoshaKigyoShokuzaiTankaMaster(Tmf210ShokuzaiData $shokuzaiData, int $branchNumber): int
     {
@@ -4112,7 +4110,7 @@ SQL;
      * @param int $shokuzaiId 食材ID
      * @return int 削除件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function deleteTMPShiiresakiShokuzaiMasterFirstApproved(int $shokuzaiId): int
     {
@@ -4133,7 +4131,7 @@ SQL;
      * @param int $shokuzaiId 食材ID
      * @return int 削除件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function deleteTMPGyoshaKigyoShokuzaiTankaMasterFirstApproved(int $shokuzaiId): int
     {
@@ -4153,7 +4151,7 @@ SQL;
      * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
      * @return int 削除件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function deleteOptionalShiiresakiDeliveryPattern(Tmf210ShokuzaiData $shokuzaiData): int
     {
@@ -4177,7 +4175,7 @@ SQL;
      * @param bool   $deleteFlag         食材の削除処理の場合:true 規定値：false
      * @return int 削除件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function deleteFDBItemRelationMaster(string $gyoshaCode, string $kigyoCode, string $gyoshaShokuzaiCode, string $relatedItemInfo, bool $deleteFlag = false): int
     {
@@ -4232,7 +4230,7 @@ SQL;
      * @param array              $updateInfo   更新情報
      * @return int 更新件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function updateGyoshaKigyoShokuzaiMasterByKigyoInfo(Tmf210ShokuzaiData $shokuzaiData, string $gyoshaCode, array $updateInfo): int
     {
@@ -4307,7 +4305,7 @@ SQL;
      * @param array              $updateInfo   更新情報
      * @return int 更新件数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function updateGyoshaKigyoShokuzaiTankaMasterByKigyoInfo(Tmf210ShokuzaiData $shokuzaiData, string $gyoshaCode, string $branchNumber, array $updateInfo): int
     {
@@ -4360,7 +4358,7 @@ SQL;
      * @param string $unitCode 単位コード
      * @return string 単位名称データ
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectUnitName(string $unitCode): string
     {
@@ -4386,7 +4384,7 @@ SQL;
      * @param string $daibunruiCode 大分類コード
      * @return string 大分類名称データ
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectDaibunruiName(string $kigyoCode, string $daibunruiCode): string
     {
@@ -4418,7 +4416,7 @@ SQL;
      * @param string $chubunruiCode 中分類コード
      * @return string 中分類名称データ
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectChubunruiName(string $kigyoCode, string $daibunruiCode, string $chubunruiCode): string
     {
@@ -4449,7 +4447,7 @@ SQL;
      * @param string $deliveryPatternCode 配送パターンコード
      * @return string 配送パターン名称
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectDeliveryPatternName(string $kigyoCode, string $shiiresakiCode, string $deliveryPatternCode): string
     {
@@ -4506,7 +4504,7 @@ SQL;
      * @param string $shoninRouteCode 承認ルートコード
      * @return string 承認ルート名称データ
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectShoninRouteName(string $kigyoCode, string $shoninRouteCode): string
     {
@@ -4538,7 +4536,7 @@ SQL;
      * @param int    $shokuzaiId      食材ID
      * @param bool   $shoninAlertFlag 承認通知フラグ
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function executePMGyoshaKigyoShokuzaiShoninHistoryUpdate(string $shoriMode, string $commandId, int $shokuzaiId, bool $shoninAlertFlag)
     {
@@ -4560,7 +4558,7 @@ SQL;
         $stmt->bindIntValue('numShokuzaiId', $shokuzaiId);
         $stmt->bindStrValue('varProgramId', $this->programId);
         $stmt->bindStrValue('varUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('varUpdateDate', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('varUpdateDate', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->getPDOStatement()->bindParam('intError', $intError);
         //ストアドプロシージャの実行
         $stmt->executeSql();

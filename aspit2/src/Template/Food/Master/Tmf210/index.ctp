@@ -1,4 +1,10 @@
 <?php
+/**
+ * Aspit
+ *
+ * @noinspection SpellCheckingInspection 仕入先食材マスタではASP互換の名前を使っているためスペルチェックしない
+ */
+
 //インポート
 use App\Common\Enum\ExtJsLib;
 use App\Common\Utility\AspitPath;
@@ -21,7 +27,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $requestData
+ * @var array         $requestData
  * @var array         $mainTitleSelect
  * @var array         $subTitleSelect
  * @var int           $titleSelect

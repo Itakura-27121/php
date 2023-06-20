@@ -111,6 +111,7 @@ class Tmf210ShokuzaiData
             $instance->shokuzaiData['kigyoShokuzaiKana'] = $requestData['shohinNameKana']; //・企業食材ｶﾅ名称：[ﾒｰｶｰ正式商品名(ｶﾅ)]
             $instance->shokuzaiData['shohinInfo_makerCode'] = $requestData['makerCode']; //・メーカーコード
             $instance->shokuzaiData['shohinInfo_makerPrivateCode'] = $requestData['makerPrivateCode']; //・メーカープライベートコード
+            /** @noinspection SpellCheckingInspection ASPからのパラメータ名なので特例 */
             $instance->shokuzaiData['shohinInfo_commonShohinCode'] = $requestData['kyotuShohinCode']; //・共通コード
             $instance->shokuzaiData['shohinInfo_FDBFLG'] = $requestData['FDBFLG']; //・FDBﾌﾗｸﾞ
             $instance->shokuzaiData['shohinInfo_ITFCode'] = 0;
@@ -312,8 +313,8 @@ class Tmf210ShokuzaiData
      * ・企業食材CDが空白の場合で自動付番有りのときのラベル表示内容を考慮
      * ・承認ステータスが「新規・未承認」の場合で「頭文字＋仕入先食材コード」で自動付番の場合のみ確認画面には自動付番予定の値を表示する
      *
-     * @param  ShokuzaiRuleMaster $shokuzaiRuleMaster
-     * @param  ShoriPhase         $shoriPhase
+     * @param ShokuzaiRuleMaster $shokuzaiRuleMaster
+     * @param ShoriPhase         $shoriPhase
      * @return string 企業食材コード（参照・確認モード時のラベル表示内容）
      */
     public function getKigyoShokuzaiCodeLabel(ShokuzaiRuleMaster $shokuzaiRuleMaster, ShoriPhase $shoriPhase): string
@@ -352,7 +353,7 @@ class Tmf210ShokuzaiData
      * 頭文字を除いた企業食材CDを取得
      * （企業食材CDの頭文字部分が登録ルールの頭文字と一致していた場合に、頭文字を除いて取得する）
      *
-     * @param  ShokuzaiRuleMaster $shokuzaiRuleMaster
+     * @param ShokuzaiRuleMaster $shokuzaiRuleMaster
      * @return string 企業食材コード（入力モード時のテキストボックス表示内容）
      */
     public function getKigyoShokuzaiCodeSuffix(ShokuzaiRuleMaster $shokuzaiRuleMaster): string
@@ -491,7 +492,7 @@ class Tmf210ShokuzaiData
     /**
      * 単価終了日を返す（新単価開始日の前日を返却）
      *
-     * @param   string $beginDate 新単価開始日
+     * @param string $beginDate 新単価開始日
      * @return string 項目値
      */
     public function getCurrentTankaEndDate(string $beginDate): string
@@ -527,10 +528,10 @@ class Tmf210ShokuzaiData
      * 自動承認するか否か
      * 今回の登録処理で承認処理まで合わせて行うかどうかの判断
      *
-     * @param   string $autoShoninKubun M_企業仕入先.自動承認区分(0:承認なし 1:承認あり(新規食材のみ) 2:承認あり(更新食材のみ)3:承認あり(新規食材・更新食材両方))
+     * @param string $autoShoninKubun M_企業仕入先.自動承認区分(0:承認なし 1:承認あり(新規食材のみ) 2:承認あり(更新食材のみ)3:承認あり(新規食材・更新食材両方))
      * @return bool 自動承認する（承認処理まで行う）場合true
      */
-    public function isAutoShonin($autoShoninKubun): bool
+    public function isAutoShonin(string $autoShoninKubun): bool
     {
         //「企業食材自動切替DB処理区分」が 0:NOT_UPDATE の場合は、必ず 0:承認なし として扱う
         //（確認フェーズ時など「企業食材自動切替DB処理区分」未取得の場合は空文字扱いなのでこの考慮は通らない）
@@ -611,13 +612,13 @@ class Tmf210ShokuzaiData
     /**
      * 承認通知フラグを返却する
      *
-     * @param   string $autoShoninKubun 食材自動承認区分
-     * @param   string $differenceType  更新対象項目区分
-     * @param   string $commandId       直前のページ
+     * @param string $autoShoninKubun 食材自動承認区分
+     * @param string $differenceType  更新対象項目区分
+     * @param string $commandId       直前のページ
      * @return bool 承認通知する場合true
      */
     public
-    function isShoninAlert($autoShoninKubun, $differenceType, $commandId): bool
+    function isShoninAlert(string $autoShoninKubun, string $differenceType, string $commandId): bool
     {
         $autoShoninFlag = $this->isAutoShonin($autoShoninKubun);
         if (!$autoShoninFlag) {
@@ -728,7 +729,7 @@ class Tmf210ShokuzaiData
      * @param string $itemName 要素名
      * @return string
      */
-    public function getTankaInfoClass($itemName)
+    public function getTankaInfoClass(string $itemName): string
     {
         if (!$this->isUpdateMode()) {
             return '';
@@ -794,7 +795,6 @@ class Tmf210ShokuzaiData
     public function setShokuzaiId(int $shokuzaiId)
     {
         $this->shokuzaiId = $shokuzaiId;
-        return;
     }
     //endregion
 
@@ -895,7 +895,7 @@ class Tmf210ShokuzaiData
      * 相場品区分リストを返却する
      * 諸口の場合は「空白」を固定で返却
      *
-     * @param   string $shokuchiKubun 諸口区分
+     * @param string $shokuchiKubun 諸口区分
      * @return array 相場品区分リスト
      */
     public
@@ -993,7 +993,7 @@ class Tmf210ShokuzaiData
             'daibunruiName'                           => '',
             'chubunruiCode'                           => '0',
             'chubunruiName'                           => '',
-            'handlingDateStart'                       => date_create('now')->format('Y/m/d'),
+            'handlingDateStart'                       => date_create()->format('Y/m/d'),
             'handlingDateEnd'                         => '',
             'handlingDateStart_kigyo'                 => '',
             'handlingDateEnd_kigyo'                   => '',
@@ -1276,20 +1276,20 @@ class Tmf210ShokuzaiData
     private
     static function getDefaultShokuzaiDataTankaN(int $N): array
     {
-        $result = [
-            "tankaDeleteNGFlag_{$N}"        => false,
-            "honbuTanka_{$N}"               => '',
-            "tenpoTanka_{$N}"               => '',
-            "tenpoTankaKubun_{$N}"          => '2',
-            "newTankaBeginDate_{$N}"        => '',
-            "newHonbuTanka_{$N}"            => '',
-            "newTenpoTanka_{$N}"            => '',
-            "newTenpoTankaKubun_{$N}"       => '2',
-            "hacchuTani_{$N}"               => "-1",
-            "hacchuTaniName_{$N}"           => '',
-            "hacchuIrisu_{$N}"              => '1.000',
-            "memo_{$N}"                     => '',
-            "memoOriginal_{$N}"             => '',
+        return [
+            "tankaDeleteNGFlag_$N"          => false,
+            "honbuTanka_$N"                 => '',
+            "tenpoTanka_$N"                 => '',
+            "tenpoTankaKubun_$N"            => '2',
+            "newTankaBeginDate_$N"          => '',
+            "newHonbuTanka_$N"              => '',
+            "newTenpoTanka_$N"              => '',
+            "newTenpoTankaKubun_$N"         => '2',
+            "hacchuTani_$N"                 => "-1",
+            "hacchuTaniName_$N"             => '',
+            "hacchuIrisu_$N"                => '1.000',
+            "memo_$N"                       => '',
+            "memoOriginal_$N"               => '',
             "honbuTanka_{$N}_kigyo"         => '0',
             "tenpoTanka_{$N}_kigyo"         => '0',
             "tenpoTankaKubun_{$N}_kigyo"    => '0',
@@ -1302,7 +1302,6 @@ class Tmf210ShokuzaiData
             "hacchuIrisu_{$N}_kigyo"        => '1.000',
             "memo_{$N}_kigyo"               => '',
         ];
-        return $result;
     }
 
     /**
@@ -1316,20 +1315,20 @@ class Tmf210ShokuzaiData
     static function getShokuzaiDataTankaNByRecordData(int $N, array $recordData): array
     {
         $tankaN = $recordData["{$N}価単価"];
-        $result = [
-            "tankaDeleteNGFlag_{$N}"        => $recordData["{$N}価使用中ﾌﾗｸﾞ"],
-            "honbuTanka_{$N}"               => $tankaN['業者本部旧売価'],
-            "tenpoTanka_{$N}"               => $tankaN['業者店舗旧売価'],
-            "tenpoTankaKubun_{$N}"          => $tankaN['業者店舗旧単価適用区分'],
-            "newTankaBeginDate_{$N}"        => $tankaN['業者新単価開始日'],
-            "newHonbuTanka_{$N}"            => $tankaN['業者本部新売価'],
-            "newTenpoTanka_{$N}"            => $tankaN['業者店舗新売価'],
-            "newTenpoTankaKubun_{$N}"       => $tankaN['業者店舗新単価適用区分'],
-            "hacchuTani_{$N}"               => $tankaN['業者発注単位'],
-            "hacchuTaniName_{$N}"           => $tankaN['業者発注単位名称'],
-            "hacchuIrisu_{$N}"              => $tankaN['業者発注入数'],
-            "memo_{$N}"                     => $tankaN['業者備考'],
-            "memoOriginal_{$N}"             => $tankaN['業者備考'],
+        return [
+            "tankaDeleteNGFlag_$N"          => $recordData["{$N}価使用中ﾌﾗｸﾞ"],
+            "honbuTanka_$N"                 => $tankaN['業者本部旧売価'],
+            "tenpoTanka_$N"                 => $tankaN['業者店舗旧売価'],
+            "tenpoTankaKubun_$N"            => $tankaN['業者店舗旧単価適用区分'],
+            "newTankaBeginDate_$N"          => $tankaN['業者新単価開始日'],
+            "newHonbuTanka_$N"              => $tankaN['業者本部新売価'],
+            "newTenpoTanka_$N"              => $tankaN['業者店舗新売価'],
+            "newTenpoTankaKubun_$N"         => $tankaN['業者店舗新単価適用区分'],
+            "hacchuTani_$N"                 => $tankaN['業者発注単位'],
+            "hacchuTaniName_$N"             => $tankaN['業者発注単位名称'],
+            "hacchuIrisu_$N"                => $tankaN['業者発注入数'],
+            "memo_$N"                       => $tankaN['業者備考'],
+            "memoOriginal_$N"               => $tankaN['業者備考'],
             "honbuTanka_{$N}_kigyo"         => $tankaN['本部旧売価'],
             "tenpoTanka_{$N}_kigyo"         => $tankaN['店舗旧売価'],
             "tenpoTankaKubun_{$N}_kigyo"    => $tankaN['店舗旧単価適用区分'],
@@ -1342,7 +1341,6 @@ class Tmf210ShokuzaiData
             "hacchuIrisu_{$N}_kigyo"        => $tankaN['発注入数'],
             "memo_{$N}_kigyo"               => $tankaN['備考'],
         ];
-        return $result;
     }
 
     //endregion
