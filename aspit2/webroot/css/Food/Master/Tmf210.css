@@ -5,6 +5,7 @@
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成（原案） by 吉村
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  */
 
 /*region index用 */
@@ -55,9 +56,13 @@
 }
 
 #criteriaTable,
-#criteriaTankaTable,
-#criteriaTankaOtherTable {
+#criteriaTankaOtherTable,
+#perTenpoTankaSettingArea {
     margin-bottom: 20px;
+}
+
+#criteriaTankaTable {
+    margin-bottom: 10px;
 }
 
 #criteriaTable tr td:nth-child(1) {
@@ -264,6 +269,11 @@ select.tanka-input {
 
 #layerInformationContainer {
     position: fixed;
+}
+
+#actionToPerTenpoTankaSetting {
+    display: inline-block;
+    width: 200px;
 }
 
 /*endregion*/
