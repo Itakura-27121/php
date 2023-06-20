@@ -67,6 +67,10 @@
 /*endregion*/
 
 /*region loadMeisai用 */
+#automaticCalculation {
+    width: 80px;
+}
+
 .divSearchFrame {
     margin: 16px 0;
 }

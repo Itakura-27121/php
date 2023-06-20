@@ -23,7 +23,12 @@ use App\View\AspitFoodView;
         <label class="cell_field shokuzai-cell-unused"></label><span class="cell_span">：&nbsp;&nbsp; 前回登録時の計算単位が現在の計算単位と異なる食材</span>
     </div>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
+    </div>
+    <div class="flexbox-flex-start">
+        <?= $this->AspitPaginator->toggle_checkbox_on('ページ内', 'loadMeisai_'); ?>
+        <?= $this->AspitPaginator->toggle_checkbox_off('ページ内', 'loadMeisai_'); ?>
+        <div id="automaticCalculation" class="toggle-checkbox-button text-button">自動計算</div>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -53,7 +58,7 @@ use App\View\AspitFoodView;
                 <td colspan="2">たんぱく質(g)</td>
                 <td colspan="2">脂質(g)</td>
                 <td colspan="2">炭水化物(g)</td>
-                <td colspan="2">ナトリウム(g)</td>
+                <td colspan="2">ナトリウム(mg)</td>
                 <td colspan="2">食塩相当量(g)</td>
             </tr>
             <tr>
@@ -73,38 +78,45 @@ use App\View\AspitFoodView;
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr class="shokuzai-cell-normal">
-                    <td class="check table-cell-center">
-                        <?= $this->AspitFood->checkbox('display_taxExcluded', ['checked' =>'' ]); ?>
+                <tr class="row shokuzai-cell-normal">
+                    <td class="table-cell-center">
+                        <?= $this->AspitFood->checkbox('selection', ['id' => 'selection_' . $key]); ?>
                     </td>
-                    <td class="table-cell-">1</td>
-                    <td class="table-cell-">食材１</td>
-                    <td class="table-cell-">10</td>
-                    <td class="table-cell-">業者食材１</td>
-                    <td class="table-cell-">テスト仕入れ先1</td>
-                    <td class="table-cell-">1</td>
-                    <td class="table-cell-">袋</td>
-                    <td class="table-cell-">１００ｇあたり</td>
-                    <td class="table-cell-"><input type="text"  name="1" class="alphabet"  maxlength="11" value=""></td>
-                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
-                    <td class="table-cell-">個</td>
-                    <td class="table-cell-" style="text-align: center;">50</td>
-                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
-                    <td class="table-cell-" style="text-align: center;">150</td>
-                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
-                    <td class="table-cell-" style="text-align: center;">50</td>
-                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
-                    <td class="table-cell-" style="text-align: center;">10</td>
-                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
-                    <td class="table-cell-" style="text-align: center;">110</td>
-                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
-                    <td class="table-cell-" style="text-align: center;">50</td>
-                    <td class="table-cell-"><input type="text"  name="" class="alphabet"  maxlength="10" value=""></td>
+                    <td class="table-cell-left">1</td>
+                    <td class="table-cell-left">食材１</td>
+                    <td class="table-cell-left">10</td>
+                    <td class="table-cell-left">業者食材１</td>
+                    <td class="table-cell-left">テスト仕入れ先1</td>
+                    <td class="table-cell-right">1</td>
+                    <td class="table-cell-left">袋</td>
+                    <td class="table-cell-left">１００ｇあたり</td>
+                    <td><?= $this->AspitFood->text('conversionMagnification', 11, ['id' => 'conversionMagnification_' . $key, 'class' => '', 'val' => '']); ?></td>
+                    <td><?= $this->AspitFood->text('conversionFactor', 10, ['id' => 'conversionFactor_' . $key, 'class' => '', 'val' => '']); ?></td>
+                    <td class="table-cell-left">個</td>
+                    <td class="table-cell-left">50</td>
+                    <td><?= $this->AspitFood->text('calories', 10, ['id' => 'calories_' . $key, 'val' => '']); ?></td>
+                    <?= $this->AspitFood->hidden('calories_forCalculation', ['val' => '1']); ?>
+                    <td class="table-cell-left">150</td>
+                    <td><?= $this->AspitFood->text('protein', 10, ['id' => 'protein_' . $key, 'val' => '']); ?></td>
+                    <?= $this->AspitFood->hidden('protein_forCalculation', ['val' => '2']); ?>
+                    <td class="table-cell-left">50</td>
+                    <td><?= $this->AspitFood->text('lipid', 10, ['id' => 'lipid_' . $key, 'val' => '']); ?></td>
+                    <?= $this->AspitFood->hidden('lipid_forCalculation', ['val' => '3']); ?>
+                    <td class="table-cell-left">10</td>
+                    <td><?= $this->AspitFood->text('carbohydrates', 10, ['id' => 'carbohydrates_' . $key, 'val' => '']); ?></td>
+                    <?= $this->AspitFood->hidden('carbohydrates_forCalculation', ['val' => '4']); ?>
+                    <td class="table-cell-left">110</td>
+                    <td><?= $this->AspitFood->text('sodium', 10, ['id' => 'sodium_' . $key, 'val' => '']); ?></td>
+                    <?= $this->AspitFood->hidden('sodium_forCalculation', ['val' => '5']); ?>
+                    <td class="table-cell-left">50</td>
+                    <td><?= $this->AspitFood->text('saltEquivalent', 10, ['id' => 'saltEquivalent_' . $key, 'val' => '']); ?></td>
+                    <?= $this->AspitFood->hidden('saltEquivalent_forCalculation', ['val' => '6']); ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
+    <?= $this->AspitFood->hidden('selectCount', ['val' => count($pagingData->data)]); ?>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
