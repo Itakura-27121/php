@@ -30,6 +30,7 @@ use App\View\AspitFoodView;
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version  Rev 20.10.26 No.202 【保守】食材マスタの複写登録について（help-5830） by 鈴木
  * @version  Rev 23.4.24  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  */
 //colSpanを計算（単価ヘッダは3価まで表示した場合を考慮）
 $colSpan = 1 + ($shokuzai->isUpdateMode() ? 1 : 0);
