@@ -58,6 +58,22 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "select_all":
+                //全選択
+                //asOnClickSelectAllAlertKubun(true);
+                asOnClickCheckboxOn();
+                break;
+            case "all_release":
+                //全解除
+                asOnClickCheckboxOff();
+                break;
+            case "criteriaTab_1":
+            case "criteriaTab_2":
+            case "criteriaTab_3":
+            case "criteriaTab_4":
+                //タブの切替（抽出条件コンテンツ）
+                asOnClickTab(this);
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -269,4 +285,40 @@ function as_updateRecord(vData) {
     });
 }
 
-//endregion
+/**
+ * タブ切替処理。
+ *
+ * @param {object} vObj 押下されたタブのオブジェクト
+ * @version {History}
+ */
+function asOnClickTab(vObj) {
+    var $criteriaArea = $("#criteriaArea");
+    $criteriaArea.find(".criteria-tab-content").addClass("display-none");
+    $criteriaArea.find(".criteria-tab-item-on").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+    $(vObj).addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+    switch (vObj.id) {
+        case "criteriaTab_1":
+            $("#criteriaTabContent_1").removeClass("display-none");
+            break;
+        case "criteriaTab_2":
+            $("#criteriaTabContent_2").removeClass("display-none");
+            break;
+        case "criteriaTab_3":
+            $("#criteriaTabContent_3").removeClass("display-none");
+            break;
+        case "criteriaTab_4":
+            $("#criteriaTabContent_4").removeClass("display-none");
+            break;
+    }
+}
+
+function asOnClickCheckboxOn() {
+    // 全てのチェックボックスにチェックを入れる　全選択
+    $("#checkbox_all").find("input[type=checkbox]").prop("checked", true).change();
+}
+
+function asOnClickCheckboxOff() {
+    // 全てのチェックボックスにチェックを入れる
+    $("#checkbox_all").find("input[type=checkbox]").prop("checked", false).change();
+}
+

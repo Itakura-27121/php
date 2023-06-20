@@ -17,12 +17,27 @@
 
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
-    width: 100px;
+    width: 260px;
 }
 
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2) {
     width: 750px;
+}
+
+.criteria-group-header {
+    padding: 5px;
+    color: white;
+    background-color: #ff4747;
+    font-weight: bold;
+    line-height: 20px;
+}
+.command-button {
+    height: 25px;
+}
+
+.criteria-tab-item{
+    width: 150px;
 }
 
 /*endregion*/
