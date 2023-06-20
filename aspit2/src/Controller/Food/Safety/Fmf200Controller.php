@@ -121,41 +121,6 @@ class Fmf200Controller extends BaseAspitSafetyController
         $this->logger->operation('サンプル画面初期表示');
         $this->logger->debug('Fmf200Controller->index：サンプル画面初期表示');
 
-        //・変数初期化処理
-        $settingList = [
-
-
-            'email_notification_1'                        => 0,
-            'popup_notification_1'                        => 0,
-            'add_to_registration_request_1'               => 0,
-            'unconfirmed_product_notification_period_1'   => 0,
-            'product_change_notification_1'               => 0,
-            'unregistered_product_notification_1'         => 0,
-
-            'individual_setting_2'                        => 0,
-            'email_notification_2'                        => 0,
-            'popup_notification_2'                        => 0,
-            'add_to_registration_request_2'               => 0,
-            'unconfirmed_product_notification_period_2'   => 0,
-            'product_change_notification_2'               => 0,
-            'unregistered_product_notification_2'         => 0,
-
-            'individual_setting_3'                        => 0,
-            'email_notification_3'                        => 0,
-            'popup_notification_3'                        => 0,
-            'add_to_registration_request_3'               => 0,
-            'unconfirmed_product_notification_period_3'   => 0,
-            'product_change_notification_3'               => 0,
-            'unregistered_product_notification_3'         => 0,
-
-            'individual_setting_4'                        => 0,
-            'email_notification_4'                        => 0,
-            'popup_notification_4'                        => 0,
-            'add_to_registration_request_4'               => 0,
-            'unconfirmed_product_notification_period_4'   => 0,
-            'product_change_notification_4'               => 0,
-            'unregistered_product_notification_4'         => 0,
-        ];
 
 
 
@@ -184,11 +149,11 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-            $settingListTab1 = $dao->selectSettingListTab1();
-            $settingListTab2 = $dao->selectSettingListTab2();
-            $settingListTab3 = $dao->selectSettingListTab3();
-            $settingListTab4 = $dao->selectSettingListTab4();
+            $settingList = $dao->selectShohinInfoMaster();
+            $settingListTab1 = $dao->selectShohinInfoMasterTab1();
+            $settingListTab2 = $dao->selectShohinInfoMasterTab2();
+            $settingListTab3 = $dao->selectShohinInfoMasterTab3();
+            $settingListTab4 = $dao->selectShohinInfoMasterTab4();
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -221,6 +186,41 @@ class Fmf200Controller extends BaseAspitSafetyController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
+        $requestData += [
+             'business_use_product_basic'                   => '0',
+             'business_use_product_quality'                 => '0',
+             'household_product_basic'                      => '0',
+             'household_product_quality'                    => '0',
+             'liquor_basic'                                 => '0',
+             'required_item'                                => '0',
+             'no_category'                                  => '0',
+             'PTS_item'                                     => '0',
+             'approval_function_use_flag'                   => '0',
+             'email_notification_1'                         => '0',
+             'popup_notification_1'                         => '0',
+             'add_to_registration_request_1'                => '0',
+             'unconfirmed_product_notification_period_1'    => '0',
+             'product_change_notification_1'                => '0',
+             'unregistered_product_notification_1'          => '0',
+             'email_notification_2'                         => '0',
+             'popup_notification_2'                         => '0',
+             'add_to_registration_request_2'                => '0',
+             'unconfirmed_product_notification_period_2'    => '0',
+             'product_change_notification_2'                => '0',
+             'unregistered_product_notification_2'          => '0',
+             'email_notification_3'                         => '0',
+             'popup_notification_3'                         => '0',
+             'add_to_registration_request_3'                => '0',
+             'unconfirmed_product_notification_period_3'    => '0',
+             'product_change_notification_3'                => '0',
+             'unregistered_product_notification_3'          => '0',
+             'email_notification_4'                         => '0',
+             'popup_notification_4'                         => '0',
+             'add_to_registration_request_4'                => '0',
+             'unconfirmed_product_notification_period_4'    => '0',
+             'product_change_notification_4'                => '0',
+             'unregistered_product_notification_4'          => '0',
+            ];
         $dao = new Fmf200Dao($this);
 
         //・更新処理
@@ -229,22 +229,29 @@ class Fmf200Controller extends BaseAspitSafetyController
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                $dao->deleteFDBBasicProductInformation();
+            //$rowCount =
+                $this->transaction(function () use ($dao, $requestData) {
+                    $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                    $dao->deleteFDBBasicProductInformation();
+                    $dao->deleteFDBProductInformationNotificationSettings();
+                    $dao->insertFDBBasicProductInformation($requestData, $updateDateTime);
+                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'1','0');
+                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'2','3');
+                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'3','2');
+                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'4','1');
 
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecord($requestData, $updateDateTime);
+                //return $dao->updateRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
+            //if ($rowCount > 0) {
                 $this->logger->debug('Fmf200Controller->updateRecord：更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Fmf200Controller->updateRecord：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            //} else {
+            //    $this->logger->debug('Fmf200Controller->updateRecord：更新対象データ無し');
+            //    $resultCode = CODE_UPDATE_NO_RECORD;
+            //    $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            //}
         } catch (AspitException $e) {
             $this->logger->error('Fmf200Controller->updateRecord：更新処理エラー', $e);
             $resultCode = $e->getCode();

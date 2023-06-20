@@ -81,6 +81,26 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
+    //$([individual_setting_2]).on(, true);
+    //$('[name="individual_setting_2"]').on(true);
+
+    //ラジオボタンをチェックしたら発動
+    $("input[name='individual_setting_2']").change(function() {
+
+        //選択したvalue値を変数に格納
+        var val = $(this).val();
+
+        if (val == 1) {
+            $("#result span").text("イチゴ!!");
+        } else if (val == 2) {
+            $("#result span").text("リンゴ!!");
+            // 年齢がそれ以外だったら
+        } else if (val == 3){
+            $("#result span").text("ブドウ!!");
+        }
+    });
+
+
     /*--------------------
      * TODO: 動作確認のためのダミーボタン用・後で消してください
      */
@@ -321,4 +341,18 @@ function asOnClickCheckboxOff() {
     // 全てのチェックボックスにチェックを入れる
     $("#checkbox_all").find("input[type=checkbox]").prop("checked", false).change();
 }
+
+$(document).ready(function() {
+    //radioボタンのname属性choiceをクリックしたら
+    $("input[name='individual_setting_2']").click(function() {
+        //変数valueにcheckedされたradioボタンのvalue値を取得する
+        value = $("input[name='individual_setting_2']:checked").val();
+        switch (value) {
+            case "1":
+                break;
+            case "2":
+                break;
+        }
+    });
+});
 
