@@ -5,8 +5,6 @@
  * @version  Rev 23.6.6   V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -62,8 +60,13 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
+#paginationArea_loadMeisai,
+#paginationArea_loadMeisai_footer {
     width: 850px;
+}
+
+#paginationArea_loadMeisai_footer {
+    margin-top: 10px;
 }
 
 #detailTable_loadMeisai {
@@ -75,32 +78,16 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.shokuzai-code,
+#detailTable_loadMeisai tbody tr td.shokuzai-name,
+#detailTable_loadMeisai tbody tr td.shokuzai-kana-name,
+#detailTable_loadMeisai tbody tr td.kikaku,
+#detailTable_loadMeisai tbody tr td.kikaku-kana,
+#detailTable_loadMeisai tbody tr td.JANCode,
+#detailTable_loadMeisai tbody tr td.file-1,
+#detailTable_loadMeisai tbody tr td.file-2,
+#detailTable_loadMeisai tbody tr td.file-3  {
+    text-align: left;
 }
 
 #detailTable_loadMeisai td {

@@ -22,14 +22,13 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
+ * @var array         $searchFormData
  * @var array         $settingList
  * @var int           $pageLimit
  * @var string        $minYear
  * @var string        $maxYear
  * @version  Rev 23.6.6   V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -83,7 +82,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -92,7 +90,6 @@ use App\View\AspitFoodView;
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                 件
-                <?php //TODO:初期値クッキー値受け取り?>
             </td>
         </tr>
         <tr>
@@ -114,7 +111,6 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->radio('shokuzaiCodeMethod', CodeMethod::getList(),
                             ['val' => $searchFormData['shokuzaiCodeMethod']]); ?>
                     </div>
-                    <?php //TODO:初期値クッキー値受け取り?>
                 </div>
             </td>
         </tr>
@@ -162,7 +158,6 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->radio('attachFile',
                     [0 => '全て', 1 => 'ファイル有りのみ', 2 => 'ファイル無しのみ'],
                     ['val' => $searchFormData["attachFile"]]); ?>
-                <?php //TODO:初期値クッキー値受け取り?>
             </td>
         </tr>
 
@@ -178,16 +173,6 @@ use App\View\AspitFoodView;
         検索
     </div>
     <div id="requestAdditionFlexRight"></div>
-</div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_kickExeDownload" value="kickExeDownload">
-    <input type="button" id="dummy_loadUploadLayer" value="loadUploadLayer">
-    <input type="button" id="dummy_loadHistoryLayer" value="loadHistoryLayer">
-    <input type="button" id="dummy_gotoFmf220" value="gotoFmf220">
-
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
