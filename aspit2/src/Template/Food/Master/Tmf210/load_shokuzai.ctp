@@ -202,8 +202,8 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
                 <span class="click-information"
                       data-label="企業食材ｶﾅ名称"
                       data-text="半角ｶﾅ文字は、文字入力後にキーボードの「F8」を押すと変換されます。"
-                      data-basetext="半角ｶﾅ文字は、文字入力後にキーボードの「F8」を押すと変換されます。"
-                      data-additionaltext="<br>食材承認後は貴社側の画面では変更出来ません。">
+                      data-base-text="半角ｶﾅ文字は、文字入力後にキーボードの「F8」を押すと変換されます。"
+                      data-additional-text="<br>食材承認後は貴社側の画面では変更出来ません。">
                     <?= $this->AspitFood->questionIcon() ?></span>
             </td>
         </tr>
@@ -252,8 +252,8 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
                 <span class="click-information"
                       data-label="大分類"
                       data-text="登録する食材がどの分類に属するのか選択してください。「必須」表示がある場合は、選択必須です。"
-                      data-basetext="登録する食材がどの分類に属するのか選択してください。「必須」表示がある場合は、選択必須です。"
-                      data-additionaltext="<br>食材承認後は貴社側の画面では変更出来ません。">
+                      data-base-text="登録する食材がどの分類に属するのか選択してください。「必須」表示がある場合は、選択必須です。"
+                      data-additional-text="<br>食材承認後は貴社側の画面では変更出来ません。">
                     <?= $this->AspitFood->questionIcon() ?></span>
             </td>
         </tr>
@@ -276,8 +276,8 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
                 <span class="click-information"
                       data-label="中分類"
                       data-text="登録する食材の詳細な分類を選択してください。外食企業本部側で中分類の設定が無い場合は、「無し」が表示されます。"
-                      data-basetext="登録する食材の詳細な分類を選択してください。外食企業本部側で中分類の設定が無い場合は、「無し」が表示されます。"
-                      data-additionaltext="<br>食材承認後は貴社側の画面では変更出来ません。">
+                      data-base-text="登録する食材の詳細な分類を選択してください。外食企業本部側で中分類の設定が無い場合は、「無し」が表示されます。"
+                      data-additional-text="<br>食材承認後は貴社側の画面では変更出来ません。">
                     <?= $this->AspitFood->questionIcon() ?></span>
             </td>
         </tr>

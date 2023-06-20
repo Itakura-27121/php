@@ -33,62 +33,62 @@
 //region const
 
 //DB処理モード
-var DB_SHORI_MODE_INSERT = 1;
-var DB_SHORI_MODE_UPDATE = 2;
-var DB_SHORI_MODE_OVERWRITE = 5;
-var DB_SHORI_MODE_CANCEL_DELETE = 8;
-var DB_SHORI_MODE_DELETE = 9;
+const DB_SHORI_MODE_INSERT = 1;
+const DB_SHORI_MODE_UPDATE = 2;
+const DB_SHORI_MODE_OVERWRITE = 5;
+const DB_SHORI_MODE_CANCEL_DELETE = 8;
+const DB_SHORI_MODE_DELETE = 9;
 
-var SHOKUZAI_MASTER_SHORI_MODE_UPDATE_SHOKUZAI = "2";
-var SHOKUZAI_MASTER_SHORI_MODE_UPDATE_WITH_SOFT_MERIT = "4";
-var SHOKUZAI_MASTER_SHORI_MODE_INSERT = "10";
-var SHOKUZAI_MASTER_SHORI_MODE_INSERT_WITH_FDB = "11";
-var SHOKUZAI_MASTER_SHORI_MODE_COMPLETE = "30";
+const SHOKUZAI_MASTER_SHORI_MODE_UPDATE_SHOKUZAI = "2";
+const SHOKUZAI_MASTER_SHORI_MODE_UPDATE_WITH_SOFT_MERIT = "4";
+const SHOKUZAI_MASTER_SHORI_MODE_INSERT = "10";
+const SHOKUZAI_MASTER_SHORI_MODE_INSERT_WITH_FDB = "11";
+const SHOKUZAI_MASTER_SHORI_MODE_COMPLETE = "30";
 
 //処理フェーズ
-var SHORI_PHASE_REFER = "0";
-var SHORI_PHASE_INPUT = "1";
-var SHORI_PHASE_CONFIRM = "2";
-var SHORI_PHASE_COMPLETE = "3";
+const SHORI_PHASE_REFER = "0";
+const SHORI_PHASE_INPUT = "1";
+const SHORI_PHASE_CONFIRM = "2";
+const SHORI_PHASE_COMPLETE = "3";
 
 //入力タイプ（項目の入力制御で利用）
-var INPUT_TYPE_DISABLED = "1";  //入力不可
-var INPUT_TYPE_REQUIRED = "2";  //入力必須
-var INPUT_TYPE_OPTIONAL = "3";  //入力任意
+const INPUT_TYPE_DISABLED = "1";  //入力不可
+const INPUT_TYPE_REQUIRED = "2";  //入力必須
+const INPUT_TYPE_OPTIONAL = "3";  //入力任意
 
 //変更タイプ（Step表示の制御などで利用）
-var DIFFERENCE_TYPE_NOT_NEED_APPROVAL = "2";    //承認が不要な項目の変更
-var DIFFERENCE_TYPE_NONE = "9";                 //変更項目なし
+const DIFFERENCE_TYPE_NOT_NEED_APPROVAL = "2";    //承認が不要な項目の変更
+const DIFFERENCE_TYPE_NONE = "9";                 //変更項目なし
 
 
 //endregion
 
 //DateObj
-var handlingDateStart;
-var handlingDateEnd;
-var newTankaBeginDate;
-var newTaxKubunBeginDate;
-var layerNewTankaBeginDate;
+let handlingDateStart;
+let handlingDateEnd;
+let newTankaBeginDate;
+let newTaxKubunBeginDate;
+let layerNewTankaBeginDate;
 
 //編集フラグ
-var isModified_meisaiForm;
+let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
-var dfd_kigyoSelect;
-var dfd_daibunrui;
-var dfd_chubunrui;
-var dfd_shiiresakiDeliveryPattern;
-var dfd_shoninRoute;
+let dfd_kigyoSelect;
+let dfd_daibunrui;
+let dfd_chubunrui;
+let dfd_shiiresakiDeliveryPattern;
+let dfd_shoninRoute;
 //食材ルールマスタ情報・その他マスタ情報
-var shokuzaiRuleMaster;
-var otherMaster;
+let shokuzaiRuleMaster;
+let otherMaster;
 //入力時メッセージの保持
-var initial_inputMessage;
+let initial_inputMessage;
 
 // ポップアップウィンドウ
-var windowPopupFmf030;
-var windowPopupTmf211;
-var windowPopupTmfk20;
-var windowPopupTmfa20;
+let windowPopupFmf030;
+let windowPopupTmf211;
+let windowPopupTmfk20;
+let windowPopupTmfa20;
 
 //region 共通定義の上書き関数
 
@@ -107,14 +107,14 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        var $shoriMode = $("#shoriMode");
-        var $commandId = $("#commandId");
-        var $shokuzaiId = $("#shokuzaiId");
-        var shokuzaiId = $shokuzaiId.val();
-        var workComCode = $("#workComCode").val();
-        var kigyoCode = $("#kigyoCode").val();
-        var shiiresakiShokuzaiCode = $("#shiiresakiShokuzaiCode").val();
-        var xMergeData = [];
+        const $shoriMode = $("#shoriMode");
+        const $commandId = $("#commandId");
+        const $shokuzaiId = $("#shokuzaiId");
+        const shokuzaiId = $shokuzaiId.val();
+        const workComCode = $("#workComCode").val();
+        const kigyoCode = $("#kigyoCode").val();
+        const shiiresakiShokuzaiCode = $("#shiiresakiShokuzaiCode").val();
+        let xMergeData = [];
         switch (this.id) {
             case "commandCheckHistory":
                 //食材変更履歴表示（コマンドリスト）
@@ -142,7 +142,7 @@ function afOnloadOnce() { // jshint ignore:line
                     windowPopupTmfk20.close();
                 }
                 // 値を渡す
-                var $popupFormTmfk20 = $("#popupFormTmfk20");
+                const $popupFormTmfk20 = $("#popupFormTmfk20");
                 $popupFormTmfk20.find("#tmfk20KigyoCode").val(kigyoCode);
                 $popupFormTmfk20.find("#tmfk20KigyoShokuzaiCode").val($("#kigyoShokuzaiCode").val());
                 $popupFormTmfk20.find("#tmfk20ShiiresakiShokuzaiCode").val(shiiresakiShokuzaiCode);
@@ -229,8 +229,8 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionOptionalDeliveryPattern":
                 //追加配送パターン追加ボタン押下時処理（入力フォーム内）
-                var deliveryPatternCode = $("#deliveryPatternCode").val();
-                var optionalDeliveryPatternCodeList = $("#optionalDeliveryPatternCodeList").val();
+                const deliveryPatternCode = $("#deliveryPatternCode").val();
+                const optionalDeliveryPatternCodeList = $("#optionalDeliveryPatternCodeList").val();
                 xMergeData = [
                     {"name": "kigyoCode", "value": kigyoCode},
                     {"name": "deliveryPatternCode", "value": deliveryPatternCode},
@@ -277,8 +277,8 @@ function afOnloadOnce() { // jshint ignore:line
                 if (windowPopupFmf030 && !windowPopupFmf030.closed) {
                     windowPopupFmf030.close();
                 }
-                var selectKigyoCode;
-                var radio = $("[name=relatedItemInfo]:checked").val();
+                let selectKigyoCode;
+                const radio = $("[name=relatedItemInfo]:checked").val();
                 if (radio === "0") {
                     selectKigyoCode = kigyoCode;
                 } else {
@@ -327,7 +327,7 @@ function afOnloadOnce() { // jshint ignore:line
             case "attachmentFileEdit":
                 //添付ファイルボタン
                 //ファイル添付ボタン（食材）
-                var xParameterMap = {
+                const xParameterMap = {
                     "isReadOnly": (shokuzaiRuleMaster["authorityEdit_AttachmentFile"] === "1" && !isInsertShoninStatus()) ? "1" : "0",
                     "file1_IdSelector": "#attachmentFile1",
                     "file2_IdSelector": "#attachmentFile2",
@@ -394,7 +394,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
-    var functionSetDateObjParameter = function (vDateObj, vLayerLevel) {
+    const functionSetDateObjParameter = function (vDateObj, vLayerLevel) {
         vDateObj.minYear = MIN_YEAR;
         vDateObj.maxYear = MAX_YEAR;
         vDateObj.layerLevel = vLayerLevel;
@@ -418,8 +418,8 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
     //企業セレクト用
-    var kigyoCriteriaFactory = function () {
-        var xDefaultValue = $("#kigyoCodeDefault").val();
+    const kigyoCriteriaFactory = function () {
+        const xDefaultValue = $("#kigyoCodeDefault").val();
         return {
             "defaultValue": xDefaultValue,
             "hasAuthorityInsertShokuzai": "1"
@@ -431,13 +431,13 @@ function afOnloadOnce() { // jshint ignore:line
     }]);
 
     //大分類セレクト用
-    var daibunruiCriteriaFactory = function () {
-        var kigyoCode = $("#kigyoCode").val();
-        var fixOnly = true;
+    const daibunruiCriteriaFactory = function () {
+        const kigyoCode = $("#kigyoCode").val();
+        let fixOnly = true;
         if (kigyoCode > 0) {
             fixOnly = false;
         }
-        var xDefaultValue = $("#daibunruiCodeDefault").val();
+        const xDefaultValue = $("#daibunruiCodeDefault").val();
         return {
             "kigyoCode": kigyoCode,
             "fixOnly": fixOnly,
@@ -450,14 +450,14 @@ function afOnloadOnce() { // jshint ignore:line
     }]);
 
     //中分類セレクト用
-    var chubunruiCriteriaFactory = function () {
-        var kigyoCode = $("#kigyoCode").val();
-        var daibunruiCode = $("#daibunruiCode").val();
-        var fixOnly = true;
+    const chubunruiCriteriaFactory = function () {
+        const kigyoCode = $("#kigyoCode").val();
+        const daibunruiCode = $("#daibunruiCode").val();
+        let fixOnly = true;
         if (daibunruiCode > 0) {
             fixOnly = false;
         }
-        var xDefaultValue = $("#chubunruiCodeDefault").val();
+        const xDefaultValue = $("#chubunruiCodeDefault").val();
         return {
             "kigyoCode": kigyoCode,
             "daibunruiCode": daibunruiCode,
@@ -471,13 +471,13 @@ function afOnloadOnce() { // jshint ignore:line
     }]);
 
     //仕入先配送パターンセレクト用
-    var shiiresakiDeliveryPatternCriteriaFactory = function () {
-        var kigyoCode = $("#kigyoCode").val();
-        var fixOnly = true;
+    const shiiresakiDeliveryPatternCriteriaFactory = function () {
+        const kigyoCode = $("#kigyoCode").val();
+        let fixOnly = true;
         if (kigyoCode > 0) {
             fixOnly = false;
         }
-        var xDefaultValue = $("#deliveryPatternCodeDefault").val();
+        const xDefaultValue = $("#deliveryPatternCodeDefault").val();
         return {
             "kigyoCode": kigyoCode,
             "fixOnly": fixOnly,
@@ -487,17 +487,17 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_shiiresakiDeliveryPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#deliveryPatternCode", "code", "name", shiiresakiDeliveryPatternCriteriaFactory, "", false, []);
 
     //単位セレクト用
-    var unitCriteriaFunction = function () {
+    const unitCriteriaFunction = function () {
         return {};
     };
-    var hacchuTaniCriteriaFactory = unitCriteriaFunction;
-    var tankaTaniCriteriaFactory = unitCriteriaFunction;
+    const hacchuTaniCriteriaFactory = unitCriteriaFunction;
+    const tankaTaniCriteriaFactory = unitCriteriaFunction;
 
     //食材承認ルート
-    var shoninRouteCriteriaFactory = function () {
-        var kigyoCode = $("#kigyoCode").val();
-        var xDefaultValue = $("#shokuzaiShoninRouteCodeDefault").val();
-        var xMasterDefault = "code";
+    const shoninRouteCriteriaFactory = function () {
+        const kigyoCode = $("#kigyoCode").val();
+        const xDefaultValue = $("#shokuzaiShoninRouteCodeDefault").val();
+        let xMasterDefault = "code";
         if (xDefaultValue !== "0") {
             //承認ルート設定済みの場合はマスタの初期値はセットしない
             xMasterDefault = "";
@@ -578,22 +578,22 @@ function afOnloadOnce() { // jshint ignore:line
 
     //本部単価⇒店舗単価の同期
     $(document).on("blur", "#honbuTanka, #honbuTanka_2, #honbuTanka_3, #newHonbuTanka, #newHonbuTanka_2, #newHonbuTanka_3, #layerNewHonbuTanka, #layerNewHonbuTanka_2, #layerNewHonbuTanka_3", function () {
-        var honbuTankaId = $(this).prop("id");
+        const honbuTankaId = $(this).prop("id");
         //本部単価のidから店舗単価のidを判断
-        var tenpoTankaId;
+        let tenpoTankaId;
         if (honbuTankaId.indexOf("new") !== -1 || honbuTankaId.indexOf("layerNew") !== -1) {
             tenpoTankaId = honbuTankaId.replace("Honbu", "Tenpo");
         } else {
             tenpoTankaId = honbuTankaId.replace("honbu", "tenpo");
         }
         //店舗単価のidから店舗単価適用区分のidを判断
-        var tenpoTankaKubunId = tenpoTankaId.replace("Tanka", "TankaKubun");
+        const tenpoTankaKubunId = tenpoTankaId.replace("Tanka", "TankaKubun");
         asOverWriteTenpoTanka($(this), $("#" + tenpoTankaId), $("#" + tenpoTankaKubunId));
     });
     //仕入先食材名称→企業食材名称の同期
     $(document).on("blur", "#shiiresakiShokuzaiName", function () {
         asSetKigyoShokuzaiName();
-        var $shiiresakiShokuzaiKana = $("#shiiresakiShokuzaiKana");
+        const $shiiresakiShokuzaiKana = $("#shiiresakiShokuzaiKana");
         $shiiresakiShokuzaiKana.trigger("blur");
         aspit.setFocus($shiiresakiShokuzaiKana);
     });
@@ -699,7 +699,7 @@ function asInitialize(vResetFlg) {
         //更新モードの場合
         if (isUpdate()) {
             //新単価設定情報のリセット
-            var prevTankaInfoFlagForReset = $("#prevTankaInfoFlag_ForReset").val();
+            const prevTankaInfoFlagForReset = $("#prevTankaInfoFlag_ForReset").val();
             $("#prevTankaInfoFlag").val(prevTankaInfoFlagForReset);
             if (prevTankaInfoFlagForReset === "0") {
                 $("#actionNewTankaSetting").removeClass("visibility-hidden");
@@ -715,8 +715,8 @@ function asInitialize(vResetFlg) {
         asInitializeTankaAreaView(); // 単価情報の初期表示
         asChangeShokuchiKubun(); // 諸口区分による表示制御
         // 食材関連商品情報のリセット
-        var $shohinInfo_shohinName = $("#shohinInfo_shohinName");
-        var shohinInfo_shohinNameOriginal = $("#shohinInfo_shohinNameOriginal").val();
+        const $shohinInfo_shohinName = $("#shohinInfo_shohinName");
+        const shohinInfo_shohinNameOriginal = $("#shohinInfo_shohinNameOriginal").val();
         $shohinInfo_shohinName.prop("readOnly", false);
         $shohinInfo_shohinName.val(shohinInfo_shohinNameOriginal);
         $shohinInfo_shohinName.prop("readOnly", true);
@@ -780,7 +780,7 @@ function asChubunruiInitialize() {
  *「中分類を選択してください」しか無い場合は、「無し」に文言変更する
  */
 function asChubunruiSelectAfter() {
-    var $chubunruiOptions = $("#chubunruiCode").find("option");
+    const $chubunruiOptions = $("#chubunruiCode").find("option");
     if ($chubunruiOptions.length === 1 && $("#daibunruiCode").val() !== "0") {
         $chubunruiOptions.text("無し");
     }
@@ -790,7 +790,7 @@ function asChubunruiSelectAfter() {
  * 追加配送パターンの初期化処理。
  */
 function asInitializeOptionalDeliveryPattern() {
-    var $optionalDeliveryPatternNameListOriginal = $("#optionalDeliveryPatternNameListOriginal");
+    const $optionalDeliveryPatternNameListOriginal = $("#optionalDeliveryPatternNameListOriginal");
     $("#optionalDeliveryPatternCodeList").val($("#optionalDeliveryPatternCodeListOriginal").val());
     $("#optionalDeliveryPatternNameList").val($optionalDeliveryPatternNameListOriginal.val());
     $("#optionalDeliveryPatternNameListLabel").text($optionalDeliveryPatternNameListOriginal.val());
@@ -800,9 +800,9 @@ function asInitializeOptionalDeliveryPattern() {
  * 添付ファイルの初期化処理。
  */
 function asInitializeAttachmentFile() {
-    var attachmentFileName1 = $("#attachmentFileName1_ForReset").val();
-    var attachmentFileName2 = $("#attachmentFileName2_ForReset").val();
-    var attachmentFileName3 = $("#attachmentFileName3_ForReset").val();
+    const attachmentFileName1 = $("#attachmentFileName1_ForReset").val();
+    const attachmentFileName2 = $("#attachmentFileName2_ForReset").val();
+    const attachmentFileName3 = $("#attachmentFileName3_ForReset").val();
 
     $("#attachmentFile1").val($("#attachmentFile1_ForReset").val());
     $("#attachmentFile2").val($("#attachmentFile2_ForReset").val());
@@ -823,7 +823,7 @@ function asInitializeAttachmentFile() {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    var shoriPhase = $("#shoriPhase").val();
+    const shoriPhase = $("#shoriPhase").val();
     // 確認画面の場合は必ず確認を行う
     if (shoriPhase === SHORI_PHASE_CONFIRM) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "仕入先食材マスタ"))) {
@@ -843,19 +843,19 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  */
 function asOpenInformationLayer(vObj) {
-    var $layerInformationContainer = $("#layerInformationContainer");
-    var $layerInformationBackground = $("#layerInformationBackground");
-    var label = vObj.data("label");
-    var text = vObj.data("text");
+    const $layerInformationContainer = $("#layerInformationContainer");
+    const $layerInformationBackground = $("#layerInformationBackground");
+    const label = vObj.data("label");
+    const text = vObj.data("text");
     $("#layerInformationLabel").html(label);
     $("#layerInformationText").html(text);
 
-    var display_width = $(window).width();
-    var display_height = $(window).height();
-    var block_width = $layerInformationContainer.width();
-    var block_height = $layerInformationContainer.height();
-    var top = (display_height - block_height) / 2;
-    var left = (display_width - block_width) / 2;
+    const display_width = $(window).width();
+    const display_height = $(window).height();
+    const block_width = $layerInformationContainer.width();
+    const block_height = $layerInformationContainer.height();
+    const top = (display_height - block_height) / 2;
+    const left = (display_width - block_width) / 2;
     $layerInformationContainer.css("top", top + "px");
     $layerInformationContainer.css("left", left + "px");
     $layerInformationBackground.css("height", display_height + "px");
@@ -924,20 +924,20 @@ function asOnClick_Next() {
         aspit.scrollTop();
         asShowMainMessage("入力項目にエラーが残っています。\n各項目のエラーメッセージを確認してください。");
     } else {
-        var xValidate = true;
-        var $modifiedFlag = $("#modifiedFlag");
+        let xValidate = true;
+        const $modifiedFlag = $("#modifiedFlag");
         //チェックＯＫなら店舗単価適用区分のチェック、確認
         if (asValidateTenpoTankaKubun()) {
             //ここまでＯＫなら次のフェーズへ
             //セレクトボックスの選択テキストをhiddenに設定
-            var $kigyoCode = $("#kigyoCode");
-            var $daibunruiCode = $("#daibunruiCode");
-            var $chubunruiCode = $("#chubunruiCode");
-            var $shokuzaiShoninRouteCode = $("#shokuzaiShoninRouteCode");
-            var $hacchuTani = $("#hacchuTani");
-            var $hacchuTani2 = $("#hacchuTani_2");
-            var $hacchuTani3 = $("#hacchuTani_3");
-            var $tankaTani = $("#tankaTani");
+            const $kigyoCode = $("#kigyoCode");
+            const $daibunruiCode = $("#daibunruiCode");
+            const $chubunruiCode = $("#chubunruiCode");
+            const $shokuzaiShoninRouteCode = $("#shokuzaiShoninRouteCode");
+            const $hacchuTani = $("#hacchuTani");
+            const $hacchuTani2 = $("#hacchuTani_2");
+            const $hacchuTani3 = $("#hacchuTani_3");
+            const $tankaTani = $("#tankaTani");
             if ($kigyoCode.prop("tagName") === "SELECT") {
                 $("#kigyoName").val($kigyoCode.find("option:selected").text());
             }
@@ -1034,20 +1034,20 @@ function asLoadShokuzai(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function asLoadShokuzai_success(responseText, textStatus, jqXHR) {
-    var $resultContainer = $("#resultContainer");
-    var $messageContainer = $("#messageContainer");
+    const $resultContainer = $("#resultContainer");
+    const $messageContainer = $("#messageContainer");
     switch ($("#resultCode").val() - 0) {
         case CODE_SUCCESSFUL:
 
             //食材ルールマスタ情報取得
-            var $shokuzaiRuleMaster = $("#shokuzaiRuleMaster");
+            const $shokuzaiRuleMaster = $("#shokuzaiRuleMaster");
             if ($shokuzaiRuleMaster.val() !== "") {
                 shokuzaiRuleMaster = JSON.parse($shokuzaiRuleMaster.val());
             } else {
                 $("#shokuzaiRegisterRuleArea").addClass("display-none");
             }
             //その他マスタ情報取得
-            var $otherMaster = $("#otherMaster");
+            const $otherMaster = $("#otherMaster");
             if ($otherMaster.val() !== "") {
                 otherMaster = JSON.parse($otherMaster.val());
             }
@@ -1055,10 +1055,10 @@ function asLoadShokuzai_success(responseText, textStatus, jqXHR) {
 
             asCalcTenpoTankaAll(); // 店舗単価の計算
 
-            var $actionEditData = $("#actionEditData");
-            var xPhase = $("#shoriPhase").val();
-            var xCommandId = $("#commandId").val();
-            var xAddMessage = afAddMessage();
+            const $actionEditData = $("#actionEditData");
+            const xPhase = $("#shoriPhase").val();
+            const xCommandId = $("#commandId").val();
+            let xAddMessage = afAddMessage();
 
             switch (xPhase) {
                 case SHORI_PHASE_REFER:
@@ -1068,7 +1068,7 @@ function asLoadShokuzai_success(responseText, textStatus, jqXHR) {
 
                     //表示メッセージ・コマンド部制御
                     if (isDeleteShokuzai()) {
-                        var xMoment = new moment($("#deleteDate").val());
+                        const xMoment = new moment($("#deleteDate").val());
                         $("#deleteDate_information").text(xMoment.format("YYYY年MM月DD日")); // 削除予定日付の入力
                         $("#deleteInfo").removeClass("display-none");
                         $("#commandCheckHistory, #commandConfirmCancelDelete").removeClass("display-none");
@@ -1142,12 +1142,12 @@ function asLoadShokuzai_success(responseText, textStatus, jqXHR) {
                     //Step表示制御
                     asSetStepContainer(xPhase);
                     //メッセージを取得して表示
-                    var xMessage = $("#resultMessage").val();
-                    var validateError = $("#validateError").val();
+                    const xMessage = $("#resultMessage").val();
+                    const validateError = $("#validateError").val();
                     asShowMainMessage(xMessage);
 
                     //表示メッセージ・コマンド部制御
-                    var $commandBack = $("#commandBack");
+                    const $commandBack = $("#commandBack");
                     switch (xCommandId) {
                         case "commandNext":
                         case "commandConfirmInput":
@@ -1212,12 +1212,12 @@ function asLoadShokuzai_success(responseText, textStatus, jqXHR) {
  * @param vPhase  処理フェーズ
  */
 function asSetStepContainer(vPhase) {
-    var xStep = vPhase;
-    var $clsStep1Obj = $(".step-1");
-    var $clsStep2Obj = $(".step-2");
-    var $idStep1Label = $("#step1");
-    var $idStep2Label = $("#step2");
-    var $idStep3Label = $("#step3");
+    const xStep = vPhase;
+    const $clsStep1Obj = $(".step-1");
+    const $clsStep2Obj = $(".step-2");
+    const $idStep1Label = $("#step1");
+    const $idStep2Label = $("#step2");
+    const $idStep3Label = $("#step3");
 
     //他の操作から戻った場合を考慮して最初に全てのSTEPを表示
     $clsStep1Obj.removeClass("display-none");
@@ -1289,9 +1289,9 @@ function asSetStepContainer(vPhase) {
  * @returns string
  */
 function afAddMessage() {
-    var xMessage = "";
-    var $kigyoShokuzaiDeleteFlag = $("#kigyoShokuzaiDeleteFlag");
-    var $rejectFlag = $("#rejectFlag");
+    let xMessage = "";
+    const $kigyoShokuzaiDeleteFlag = $("#kigyoShokuzaiDeleteFlag");
+    const $rejectFlag = $("#rejectFlag");
     if ($kigyoShokuzaiDeleteFlag.length > 0 && $kigyoShokuzaiDeleteFlag.val() === "1") {
         xMessage += "企業側で削除された食材です。\n";
     }
@@ -1307,8 +1307,8 @@ function afAddMessage() {
  * @returns Promise
  */
 function dfd_getKigyoData() {
-    var deferred = new $.Deferred();
-    var xData = aspit.getFormData(inputForm, null, null);
+    const deferred = new $.Deferred();
+    const xData = aspit.getFormData(inputForm, null, null);
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "dfd_getKigyoData"
@@ -1345,7 +1345,7 @@ function dfd_getKigyoData() {
  * @return {boolean} true:中分類連動によって読込画像が閉じられた、false:中分類連動しないため読込画像が閉じられなかった
  */
 function asControlItemByKigyoData() {
-    var closedLoadingWaitFlag = false;
+    let closedLoadingWaitFlag = false;
 
     // エラーメッセージはすべて削除する
     $("#inputForm").find(".validate-alert").remove();
@@ -1354,11 +1354,11 @@ function asControlItemByKigyoData() {
 
     // 表示切替処理
     // 食材登録ルールによる制御
-    var $kigyoCode = $("#kigyoCode");
+    const $kigyoCode = $("#kigyoCode");
 
     //登録ルール部の表示内容をセット
     if (shokuzaiRuleMaster["kigyoCode"] !== "0") {
-        var text = "";
+        let text;
         //企業略称
         if ($kigyoCode.prop("tagName") === "SELECT") {
             text = $kigyoCode.find("option:selected").text();
@@ -1413,11 +1413,11 @@ function asControlItemByKigyoData() {
         $("#shokuzaiRegisterRuleArea").addClass("display-none");
     }
     // 企業食材コード
-    var $kigyoShokuzaiCode = $("#kigyoShokuzaiCode");
-    var $autoKigyoShokuzaiCodeLabel = $("#autoKigyoShokuzaiCodeLabel");
-    var $kigyoShokuzaiCodeItem = $(".kigyo-shokuzai-code-item");
+    const $kigyoShokuzaiCode = $("#kigyoShokuzaiCode");
+    const $autoKigyoShokuzaiCodeLabel = $("#autoKigyoShokuzaiCodeLabel");
+    const $kigyoShokuzaiCodeItem = $(".kigyo-shokuzai-code-item");
     if (isUnapprovedInsert()) {
-        var autoNumberKubun = shokuzaiRuleMaster["autoNumberKubun"];
+        const autoNumberKubun = shokuzaiRuleMaster["autoNumberKubun"];
         //新規未承認のｽﾃｰﾀｽの場合は企業食材CD編集可能なので登録ルールに従った表示制御を行う
         switch (autoNumberKubun) {
             case "2":
@@ -1447,8 +1447,8 @@ function asControlItemByKigyoData() {
                 $kigyoShokuzaiCode.removeClass("validate-through");
 
                 //企業食材CDの頭文字ラベル表示と最大桁数の設定
-                var kigyoShokuzaiCodePrefix = shokuzaiRuleMaster["kigyoShokuzaiCodePrefixKubun"] === "2" ? shokuzaiRuleMaster["kigyoShokuzaiCodePrefix"] : "";
-                var maxLength = shokuzaiRuleMaster["kigyoShokuzaiCodeDigitKubun"] === "2" ? shokuzaiRuleMaster["kigyoShokuzaiCodeDigit"] : "13";
+                const kigyoShokuzaiCodePrefix = shokuzaiRuleMaster["kigyoShokuzaiCodePrefixKubun"] === "2" ? shokuzaiRuleMaster["kigyoShokuzaiCodePrefix"] : "";
+                const maxLength = shokuzaiRuleMaster["kigyoShokuzaiCodeDigitKubun"] === "2" ? shokuzaiRuleMaster["kigyoShokuzaiCodeDigit"] : "13";
                 $("#kigyoShokuzaiCodePrefixLabel").text(kigyoShokuzaiCodePrefix);
                 $kigyoShokuzaiCode.attr("maxLength", maxLength - kigyoShokuzaiCodePrefix.length);
                 $("#kigyoShokuzaiCodeValidation").text("（半角" + maxLength + "文字以内）");
@@ -1463,7 +1463,7 @@ function asControlItemByKigyoData() {
     // 規格
     asControlInputItem("#kikaku", shokuzaiRuleMaster["inputControl_Kikaku"]);
     // 大分類・中分類
-    var $chubunruiCodeDefault = $("#chubunruiCodeDefault");
+    const $chubunruiCodeDefault = $("#chubunruiCodeDefault");
     asControlInputItem("#daibunruiCode", shokuzaiRuleMaster["inputControl_Daibunrui"]);
     asControlInputItem("#chubunruiCode", shokuzaiRuleMaster["inputControl_Chubunrui"]);
     if (DBShoriMode() === DB_SHORI_MODE_INSERT) {
@@ -1493,7 +1493,7 @@ function asControlItemByKigyoData() {
     } else {
         $("#tankaNHeaderTr").addClass("display-none");
     }
-    var $needInitializeTaxRateKubun = $("#needInitializeTaxRateKubun");
+    const $needInitializeTaxRateKubun = $("#needInitializeTaxRateKubun");
     if ($needInitializeTaxRateKubun.val() === "1") {
         //消費税率区分が未設定なら、DB設定の初期値により初期化
         $("#taxRateKubun").find("option").filter("[value=" + otherMaster["taxRateKubunDefault"] + "]").prop("selected", true);
@@ -1510,7 +1510,7 @@ function asControlItemByKigyoData() {
         //説明アイコンの制御
         $("#kigyoShokuzaiNameCell").find(".image-icon").removeClass("display-none");
         $(".gyoshaDelegationInfoText").each(function () {
-            var xText = $(this).find(".click-information").data("basetext") + $(this).find(".click-information").data("additionaltext");
+            const xText = $(this).find(".click-information").data("baseText") + $(this).find(".click-information").data("additionalText");
             $(this).find(".click-information").data("text", xText);
         });
 
@@ -1523,7 +1523,7 @@ function asControlItemByKigyoData() {
     } else {
         $("#kigyoShokuzaiNameCell").find(".image-icon").addClass("display-none");
         $(".gyoshaDelegationInfoText").each(function () {
-            var xText = $(this).find(".click-information").data("basetext");
+            const xText = $(this).find(".click-information").data("baseText");
             $(this).find(".click-information").data("text", xText);
         });
     }
@@ -1557,7 +1557,7 @@ function asControlItemByKigyoDataForReference() {
  * 「商品情報管理区分」の初期制御
  */
 function asInitializeItemInfoKanriKubun() {
-    var shoriMode = $("#shoriMode").val();
+    const shoriMode = $("#shoriMode").val();
     if (shoriMode === SHOKUZAI_MASTER_SHORI_MODE_INSERT_WITH_FDB) {
         //FDBからの新規登録時は商品情報管理区分と関連食材の変更不可
         $("input[name=itemInfoKanriKubun]").prop("disabled", true);
@@ -1586,14 +1586,14 @@ function asAutoKanaInput() {
         katakana: true  //true：カタカナ、false：ひらがな（デフォルト）
     });
     //フリガナの半角ｶﾅ変換
-    var search = [
+    const search = [
         "ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ", "サ", "シ", "ス", "セ", "ソ", "タ", "チ", "ツ", "テ", "ト"
         , "ナ", "ニ", "ヌ", "ネ", "ノ", "ハ", "ヒ", "フ", "ヘ", "ホ", "マ", "ミ", "ム", "メ", "モ", "ヤ", "ヰ", "ユ", "ヱ", "ヨ"
         , "ラ", "リ", "ル", "レ", "ロ", "ワ", "ヲ", "ン", "ガ", "ギ", "グ", "ゲ", "ゴ", "ザ", "ジ", "ズ", "ゼ", "ゾ"
         , "ダ", "ヂ", "ヅ", "デ", "ド", "バ", "ビ", "ブ", "ベ", "ボ", "パ", "ピ", "プ", "ペ", "ポ"
         , "ァ", "ィ", "ゥ", "ェ", "ォ", "ャ", "ュ", "ョ", "ッ", "ー", "　"
     ];
-    var replace = [
+    const replace = [
         "ｱ", "ｲ", "ｳ", "ｴ", "ｵ", "ｶ", "ｷ", "ｸ", "ｹ", "ｺ", "ｻ", "ｼ", "ｽ", "ｾ", "ｿ", "ﾀ", "ﾁ", "ﾂ", "ﾃ", "ﾄ"
         , "ﾅ", "ﾆ", "ﾇ", "ﾈ", "ﾉ", "ﾊ", "ﾋ", "ﾌ", "ﾍ", "ﾎ", "ﾏ", "ﾐ", "ﾑ", "ﾒ", "ﾓ", "ﾔ", "ｲ", "ﾕ", "ｴ", "ﾖ"
         , "ﾗ", "ﾘ", "ﾙ", "ﾚ", "ﾛ", "ﾜ", "ｦ", "ﾝ", "ｶﾞ", "ｷﾞ", "ｸﾞ", "ｹﾞ", "ｺﾞ", "ｻﾞ", "ｼﾞ", "ｽﾞ", "ｾﾞ", "ｿﾞ"
@@ -1601,10 +1601,10 @@ function asAutoKanaInput() {
         , "ｧ", "ｨ", "ｩ", "ｪ", "ｫ", "ｬ", "ｭ", "ｮ", "ｯ", "ｰ", " "
     ];
     $("#shiiresakiShokuzaiKana, #kigyoShokuzaiKana, #kikakuKana").off("change").on("change", function () {
-        var hankakuKana = "";
-        for (var idx = 0; idx < $(this).val().length; idx++) {
-            var char = $(this).val().charAt(idx);
-            var index = search.indexOf(char);
+        let hankakuKana = "";
+        for (let idx = 0; idx < $(this).val().length; idx++) {
+            const char = $(this).val().charAt(idx);
+            const index = search.indexOf(char);
             if (index !== -1) {
                 hankakuKana += replace[index];
             } else {
@@ -1646,11 +1646,11 @@ function afDeleteRelation(vNotConfirmFlag) {
  * @param vNotConfirmFlag true:confirmを出さない　false:confirmを出す
  */
 function asChangeItemInfoKanriKubun(vNotConfirmFlag) {
-    var itemInfoKanriKubunValue = $("input[name=itemInfoKanriKubun]:checked").val();
-    var $shokuzai_button = $("#shokuzai_button");
-    var $delete_relation_button = $("#delete_relation_button");
-    var shoriMode = parseInt($("#shoriMode").val());
-    var shoriPhase = parseInt($("#shoriPhase").val());
+    const itemInfoKanriKubunValue = $("input[name=itemInfoKanriKubun]:checked").val();
+    const $shokuzai_button = $("#shokuzai_button");
+    const $delete_relation_button = $("#delete_relation_button");
+    const shoriMode = $("#shoriMode").val();
+    const shoriPhase = $("#shoriPhase").val();
 
     switch (itemInfoKanriKubunValue) {
         case "0":
@@ -1683,8 +1683,8 @@ function asChangeItemInfoKanriKubun(vNotConfirmFlag) {
  *
  */
 function asChangeShokuchiKubun() {
-    var $shokuchiKubun = $("#shokuchiKubun");
-    var $soubahinKubun = $("#soubahinKubun");
+    const $shokuchiKubun = $("#shokuchiKubun");
+    const $soubahinKubun = $("#soubahinKubun");
     switch ($shokuchiKubun.val()) {
         case "0":
             // 一般
@@ -1724,7 +1724,7 @@ function asChangeShokuchiKubun() {
     }
 
     //単価の入力チェック実施
-    var xTankaSelector = $("#honbuTanka, #tenpoTanka, #newHonbuTanka, #newTenpoTanka, #honbuTanka_2, #tenpoTanka_2, #newHonbuTanka_2, #newTenpoTanka_2, #honbuTanka_3, #tenpoTanka_3, #newHonbuTanka_3, #newTenpoTanka_3");
+    const xTankaSelector = $("#honbuTanka, #tenpoTanka, #newHonbuTanka, #newTenpoTanka, #honbuTanka_2, #tenpoTanka_2, #newHonbuTanka_2, #newTenpoTanka_2, #honbuTanka_3, #tenpoTanka_3, #newHonbuTanka_3, #newTenpoTanka_3");
     $(xTankaSelector).each(function () {
         asValidateInput($(this), "normal");
     });
@@ -1735,7 +1735,7 @@ function asChangeShokuchiKubun() {
  *
  */
 function asInitializeTankaAreaView() {
-    var $newTankaArea = $(".newTankaArea");
+    const $newTankaArea = $(".newTankaArea");
     if (isUpdate()) {
         asToggleInputModeTankaArea(false);
         // 新単価表示（業者or企業どちらかに設定があれば表示）
@@ -1776,9 +1776,9 @@ function asShowNewTankaArea() {
  * @param flag　 true:inputモード false:参照モード
  */
 function asToggleInputModeTankaArea(flag) {
-    var $inputTankaItem = $(".tanka-input");
-    var $labelTankaItem = $(".tanka-label");
-    var $criteriaTankaTable = $("#criteriaTankaTable");
+    const $inputTankaItem = $(".tanka-input");
+    const $labelTankaItem = $(".tanka-label");
+    const $criteriaTankaTable = $("#criteriaTankaTable");
     if (flag) {
         // inputモード
         $inputTankaItem.removeClass("display-none");
@@ -1797,9 +1797,9 @@ function asToggleInputModeTankaArea(flag) {
  * @param N 2価、3価（空のときは両方のどちらかが表示ならtrue）
  */
 function afCheckTankaNInput(N) {
-    var $target2 = $(".tankaNArea_2");
-    var $target3 = $(".tankaNArea_3");
-    var flag = false;
+    const $target2 = $(".tankaNArea_2");
+    const $target3 = $(".tankaNArea_3");
+    let flag;
     switch (N) {
         case 2:
             flag = !$target2.hasClass("display-none");
@@ -1820,12 +1820,12 @@ function afCheckTankaNInput(N) {
  * @param flag　 true:表示 false:非表示
  */
 function asDisplayTankaN(N, layerFlag, flag) {
-    var target;
-    var xPhase = $("#shoriPhase").val();
-    var tankaExistFlag2 = ($("#tankaExistFlag_2").val() === "1");
-    var tankaExistFlag3 = ($("#tankaExistFlag_3").val() === "1");
+    let target;
+    const xPhase = $("#shoriPhase").val();
+    const tankaExistFlag2 = ($("#tankaExistFlag_2").val() === "1");
+    const tankaExistFlag3 = ($("#tankaExistFlag_3").val() === "1");
 
-    var shokuchiKubun = $("#shokuchiKubun").val();
+    const shokuchiKubun = $("#shokuchiKubun").val();
     if (layerFlag) {
         target = ".layerTankaNArea_" + String(N);
     } else {
@@ -1886,13 +1886,13 @@ function asDisplayTankaN(N, layerFlag, flag) {
     asToggleValidateThroughClassTankaN(N, layerFlag, flag);
 
     // 単価列の数を数えて、colSpanを変更する
-    var colSpanMax;
+    let colSpanMax;
     if (isUpdate()) {
         colSpanMax = 6;
     } else {
         colSpanMax = 3;
     }
-    var colSpan = colSpanMax - $("#tankaRowCountTr").find("td.display-none").length + 1;
+    const colSpan = colSpanMax - $("#tankaRowCountTr").find("td.display-none").length + 1;
 
     $("#tankaSettingHeader").attr("colSpan", colSpan, target);
     $("#newTankaSettingHeader").attr("colSpan", colSpan, target);
@@ -1908,14 +1908,14 @@ function asDisplayTankaN(N, layerFlag, flag) {
  */
 function asToggleValidateThroughClassTankaN(N, layerFlag, flag) {
 
-    var targetId;
+    let targetId;
     if (layerFlag) {
         targetId = "#layerNewHonbuTanka_" + String(N) + " , #layerNewTenpoTanka_" + String(N) + ", #layerNewTenpoTankaKubun_" + String(N);
     } else {
         targetId = "#honbuTanka_" + String(N) + " , #tenpoTanka_" + String(N) + ", #tenpoTankaKubun_" + String(N) + ", #newHonbuTanka_" + String(N) + ", #newTenpoTanka_" + String(N) + ", #newTenpoTankaKubun_" + String(N) + ", #hacchuTani_" + String(N) + ", #hacchuIrisu_" + String(N);
     }
 
-    var $target = $(targetId);
+    const $target = $(targetId);
 
     if (flag) {
         //有効化
@@ -1967,10 +1967,10 @@ function asCalcTenpoTankaAll() {
  *
  */
 function asCalcTenpoTanka(vObjHonbuTanka, vObjTenpoTanka, vObjTankaKubun, vObjTankaLabel) {
-    var honbuTanka;
-    var tenpoTanka;
-    var kubun;
-    var price = 0;
+    let honbuTanka;
+    let tenpoTanka;
+    let kubun;
+    let price = 0;
 
     honbuTanka = vObjHonbuTanka.val() - 0;
     tenpoTanka = vObjTenpoTanka.val() - 0;
@@ -2045,14 +2045,14 @@ function asInitializeNewTaxKubun() {
  * @param vType 1:入力不可、2:入力必須、3:入力任意
  */
 function asControlInputItem(elementName, vType) {
-    var label = "";
+    let label = "";
     switch (vType) {
         case INPUT_TYPE_DISABLED:
             // 入力不可
             asDisplayRequireItem(elementName + "_tr", false);
             if (isUpdate()) {
                 if ($(elementName).prop("tagName") === "SELECT") {
-                    var nameObjId = elementName.replace("Code", "Name");
+                    const nameObjId = elementName.replace("Code", "Name");
                     label = $(nameObjId).val();
                 } else {
                     label = $(elementName).val();
@@ -2111,8 +2111,8 @@ function asControlInputItem(elementName, vType) {
  */
 function asToggleSearchLayerActiveMode(elementName, vFlg) {
 
-    var $enableTd = "";
-    var $disableTd = "";
+    let $enableTd = "";
+    let $disableTd = "";
 
     switch (elementName) {
         case "#daibunruiCode":
@@ -2146,8 +2146,8 @@ function asToggleSearchLayerActiveMode(elementName, vFlg) {
  * @param vFlg true:表示する、false:非表示にする（規定値true）
  */
 function asDisplayItem(elementName, vFlg) {
-    var $Obj = $(elementName);
-    var xPhase = $("#shoriPhase").val();
+    const $Obj = $(elementName);
+    const xPhase = $("#shoriPhase").val();
     if (vFlg) {
         if (xPhase === SHORI_PHASE_INPUT) {
             $Obj.find("input").prop("disabled", false);
@@ -2170,7 +2170,7 @@ function asDisplayItem(elementName, vFlg) {
  * @param vFlg true:表示する、false:非表示にする
  */
 function asDisplayRequireItem(elementName_tr, vFlg) {
-    var $Obj = $(elementName_tr);
+    const $Obj = $(elementName_tr);
     if (vFlg) {
         $Obj.find("cell-criteria-field").find("input").addClass("required-item");
         $Obj.find("cell-criteria-field").find("select").addClass("required-item");
@@ -2201,11 +2201,11 @@ function asValidateInput(vObj, vEventType) {
         return;
     }
 
-    var xType = vObj.data("validate");
-    var xId = vObj.prop("id");
-    var xValue = vObj.val();
-    var xHtml = "";
-    var addMessage = function (vMessage) {
+    const xType = vObj.data("validate");
+    const xId = vObj.prop("id");
+    let xValue = vObj.val();
+    let xHtml = "";
+    const addMessage = function (vMessage) {
         if (vMessage === "") {
             return;
         }
@@ -2213,9 +2213,9 @@ function asValidateInput(vObj, vEventType) {
     };
     //再帰呼び出し時は単価の個別チェックのみ
     if (vEventType !== "recall") {
-        var xThisYear = "";
-        var xThisMonth = "";
-        var xThisDay = "";
+        let xThisYear = "";
+        let xThisMonth = "";
+        let xThisDay = "";
         if (xType === "date") {
             xThisYear = $("#" + xId.slice(0, -2) + "_Y").val();
             xThisMonth = $("#" + xId.slice(0, -2) + "_M").val();
@@ -2309,20 +2309,20 @@ function asValidateInput(vObj, vEventType) {
      * @param {number} [decDigit] : 小数部桁数。
      * @returns {string} エラーメッセージ
      */
-    var xFunctionValidateNumeric = function ($target, intDigit, decDigit) {
-        var value = $target.val();
+    const xFunctionValidateNumeric = function ($target, intDigit, decDigit) {
+        let value = $target.val();
         if (value === "" || !aspit.isValidNumeric(value)) {
             //不正な入力値はスルー
             return "";
         } else {
             value = "" + (value - 0);
         }
-        var numericData = aspit.getNumericData(value);
+        const numericData = aspit.getNumericData(value);
         if (typeof intDigit === "number" && isFinite(intDigit)) {
             if (numericData["intDigit"] > intDigit) {
                 //整数部桁数オーバー
                 aspit.setFocus($target);
-                return getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_DIGIT, "", intDigit).substr(1);
+                return getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_DIGIT, "", intDigit).slice(1);
             }
         }
         decDigit = (typeof decDigit === "number" && isFinite(decDigit)) ? decDigit : 0;
@@ -2330,12 +2330,12 @@ function asValidateInput(vObj, vEventType) {
             //小数部桁数オーバー
             aspit.setFocus($target);
             if (decDigit === 0) {
-                return getAspitMessage(CODE_VALIDATE_ILLEGAL_DECIMAL, "").substr(1);
+                return getAspitMessage(CODE_VALIDATE_ILLEGAL_DECIMAL, "").slice(1);
             } else {
-                return getAspitMessage(CODE_VALIDATE_OUT_OF_DEC_DIGIT, "", decDigit).substr(1);
+                return getAspitMessage(CODE_VALIDATE_OUT_OF_DEC_DIGIT, "", decDigit).slice(1);
             }
         } else {
-            for (var idx = numericData["decDigit"]; idx < decDigit; idx++) {
+            for (let idx = numericData["decDigit"]; idx < decDigit; idx++) {
                 if (("" + numericData["value"]).indexOf(".") === -1) {
                     numericData["value"] += ".0";
                 } else {
@@ -2350,7 +2350,7 @@ function asValidateInput(vObj, vEventType) {
 
     if (vObj.is("input") && vEventType !== "recall") {
         //桁数チェック
-        var $inputValidation = vObj.parents("td").find(".form-input-validation");
+        const $inputValidation = vObj.parents("td").find(".form-input-validation");
         if ($inputValidation.length) {
             switch (aspit.trim($inputValidation.text())) {
                 case "（整数7桁、小数2桁以内）":
@@ -2369,38 +2369,38 @@ function asValidateInput(vObj, vEventType) {
     }
 
     //項目個別チェック
-    var $shokuchiKubun = $("#shokuchiKubun");
-    var xSelector = "";
-    var honbuTanka = $("#honbuTanka").val();
-    var honbuTanka2 = $("#honbuTanka_2").val();
-    var honbuTanka3 = $("#honbuTanka_3").val();
-    var tenpoTanka = $("#tenpoTanka").val();
-    var tenpoTanka2 = $("#tenpoTanka_2").val();
-    var tenpoTanka3 = $("#tenpoTanka_3").val();
-    var newHonbuTanka = $("#newHonbuTanka").val();
-    var newHonbuTanka2 = $("#newHonbuTanka_2").val();
-    var newHonbuTanka3 = $("#newHonbuTanka_3").val();
-    var newTenpoTanka = $("#newTenpoTanka").val();
-    var newTenpoTanka2 = $("#newTenpoTanka_2").val();
-    var newTenpoTanka3 = $("#newTenpoTanka_3").val();
-    var layerNewHonbuTanka = $("#layerNewHonbuTanka").val();
-    var layerNewHonbuTanka2 = $("#layerNewHonbuTanka_2").val();
-    var layerNewHonbuTanka3 = $("#layerNewHonbuTanka_3").val();
-    var layerNewTenpoTanka = $("#layerNewTenpoTanka").val();
-    var layerNewTenpoTanka2 = $("#layerNewTenpoTanka_2").val();
-    var layerNewTenpoTanka3 = $("#layerNewTenpoTanka_3").val();
+    const $shokuchiKubun = $("#shokuchiKubun");
+    let xSelector = "";
+    const honbuTanka = $("#honbuTanka").val();
+    const honbuTanka2 = $("#honbuTanka_2").val();
+    const honbuTanka3 = $("#honbuTanka_3").val();
+    const tenpoTanka = $("#tenpoTanka").val();
+    const tenpoTanka2 = $("#tenpoTanka_2").val();
+    const tenpoTanka3 = $("#tenpoTanka_3").val();
+    const newHonbuTanka = $("#newHonbuTanka").val();
+    const newHonbuTanka2 = $("#newHonbuTanka_2").val();
+    const newHonbuTanka3 = $("#newHonbuTanka_3").val();
+    const newTenpoTanka = $("#newTenpoTanka").val();
+    const newTenpoTanka2 = $("#newTenpoTanka_2").val();
+    const newTenpoTanka3 = $("#newTenpoTanka_3").val();
+    const layerNewHonbuTanka = $("#layerNewHonbuTanka").val();
+    const layerNewHonbuTanka2 = $("#layerNewHonbuTanka_2").val();
+    const layerNewHonbuTanka3 = $("#layerNewHonbuTanka_3").val();
+    const layerNewTenpoTanka = $("#layerNewTenpoTanka").val();
+    const layerNewTenpoTanka2 = $("#layerNewTenpoTanka_2").val();
+    const layerNewTenpoTanka3 = $("#layerNewTenpoTanka_3").val();
     //新開始日チェック用
-    var alertDeleteFlag = false;
+    let alertDeleteFlag = false;
     /**
      * 新単価開始日必須チェック
      *
      * @param {string} vPrefix 日付入力要素のプレフィックス
      */
-    var xFunctionValidateNewTankaBeginDate = function (vPrefix) {
+    const xFunctionValidateNewTankaBeginDate = function (vPrefix) {
         //既にエラーがあれば処理不要
         if (xHtml === "") {
-            var xIsSettingNewTanka = false;
-            var $newTankaBeginDate_Y = $("#" + vPrefix + "_Y");
+            let xIsSettingNewTanka;
+            const $newTankaBeginDate_Y = $("#" + vPrefix + "_Y");
             if (vPrefix.indexOf("layer") !== -1) {
                 //単価設定レイヤ
                 xIsSettingNewTanka = ((layerNewHonbuTanka - 0) > 0 || (layerNewHonbuTanka2 - 0) > 0 || (layerNewHonbuTanka3 - 0) > 0 ||
@@ -2428,12 +2428,12 @@ function asValidateInput(vObj, vEventType) {
         case "kigyoShokuzaiCode":
             //入力値があれば登録ルールに基づいた入力チェック
             if (!vObj.hasClass("validate-through") && xValue !== "") {
-                var maxLengthKigyoShokuzai = (shokuzaiRuleMaster["kigyoShokuzaiCodeDigitKubun"] === "2" ? shokuzaiRuleMaster["kigyoShokuzaiCodeDigit"] : "13") - 0;
+                const maxLengthKigyoShokuzai = (shokuzaiRuleMaster["kigyoShokuzaiCodeDigitKubun"] === "2" ? shokuzaiRuleMaster["kigyoShokuzaiCodeDigit"] : "13") - 0;
                 if (!aspit.isValidMaxLength(xValue, maxLengthKigyoShokuzai - shokuzaiRuleMaster["kigyoShokuzaiCodePrefix"].length)) {
                     addMessage("食材登録ルール設定の桁数" + maxLengthKigyoShokuzai + "桁以上の値が入力されています。（※頭文字込み）" + maxLengthKigyoShokuzai + "桁以内で設定してください。");
                 } else if (shokuzaiRuleMaster["useCodeRangeKubun"] === "2") {
                     //企業食材CDのゼロ埋めと範囲チェック
-                    vObj.val(("0000000000000" + xValue).substr(-1 * shokuzaiRuleMaster["shokuzaiCodeSuffixLength"]));
+                    vObj.val(("0000000000000" + xValue).slice(-1 * shokuzaiRuleMaster["shokuzaiCodeSuffixLength"]));
                     if (shokuzaiRuleMaster["useCodeRangeFrom"] !== "" && shokuzaiRuleMaster["useCodeRangeTo"] !== "" && !(vObj.val() >= shokuzaiRuleMaster["useCodeRangeFrom"] && vObj.val() <= shokuzaiRuleMaster["useCodeRangeTo"])) {
                         addMessage("食材登録ルール設定の使用コード範囲外のコードが入力されています。");
                     }
@@ -2469,11 +2469,11 @@ function asValidateInput(vObj, vEventType) {
                 $("#newTankaBeginDate_Y").trigger("change");
             }
             //開始日終了日の範囲チェック
-            var xHandlingDateStart = aspit.getDateByPrefix("handlingDateStart");
-            var xHandlingDateEnd = aspit.getDateByPrefix("handlingDateEnd");
+            const xHandlingDateStart = aspit.getDateByPrefix("handlingDateStart");
+            const xHandlingDateEnd = aspit.getDateByPrefix("handlingDateEnd");
             if (xHandlingDateStart !== "" && xHandlingDateEnd !== "") {
-                var momentStart = moment(xHandlingDateStart);
-                var momentEnd = moment(xHandlingDateEnd);
+                const momentStart = moment(xHandlingDateStart);
+                const momentEnd = moment(xHandlingDateEnd);
                 if (xId.indexOf("DateEnd") !== -1) {
                     //メッセージの表示は終了日側のみ
                     if (momentStart.isAfter(momentEnd, "day")) {
@@ -2528,7 +2528,7 @@ function asValidateInput(vObj, vEventType) {
                 //通常のチェック処理
                 if (xId.indexOf("new") !== -1 || xId.indexOf("layerNew") !== -1) {
                     //新単価開始日のチェック
-                    var xBeginDateId = "newTankaBeginDate";
+                    let xBeginDateId = "newTankaBeginDate";
                     if (vObj.prop("id").indexOf("layer") !== -1) {
                         xBeginDateId = "layerNewTankaBeginDate";
                     }
@@ -2550,7 +2550,7 @@ function asValidateInput(vObj, vEventType) {
             } else {
                 //他の単価項目入力に伴う入力チェックの場合、上記チェックはスルーして現在発生中のエラーを取得する
                 vObj.parent().find(".validate-alert").each(function () {
-                    var xMessage = $(this).text();
+                    const xMessage = $(this).text();
                     //ゼロチェックエラーはこの後実施するのでスルー
                     if (xMessage.indexOf("その他の単価項目は０以外設定できません。") === -1) {
                         addMessage(xMessage);
@@ -2559,19 +2559,19 @@ function asValidateInput(vObj, vEventType) {
             }
             //ゼロチェックエラーは再帰呼び出し時か、次のフェーズ遷移時のみ実施
             if (vEventType !== "normal") {
-                var tenpoTankaKubun = $("#tenpoTankaKubun").val();
-                var tenpoTankaKubun2 = $("#tenpoTankaKubun_2").val();
-                var tenpoTankaKubun3 = $("#tenpoTankaKubun_3").val();
-                var newTenpoTankaKubun = $("#newTenpoTankaKubun").val();
-                var newTenpoTankaKubun2 = $("#newTenpoTankaKubun_2").val();
-                var newTenpoTankaKubun3 = $("#newTenpoTankaKubun_3").val();
-                var layerNewTenpoTankaKubun = $("#layerNewTenpoTankaKubun").val();
-                var layerNewTenpoTankaKubun2 = $("#layerNewTenpoTankaKubun_2").val();
-                var layerNewTenpoTankaKubun3 = $("#layerNewTenpoTankaKubun_3").val();
-                var isSetting2 = $("#tankaExistFlag_2").val() === "1";
-                var isSetting3 = $("#tankaExistFlag_3").val() === "1";
-                var isNewTankaSetting = aspit.getDateByPrefix("newTankaBeginDate") !== "";
-                var xMessage = "単価の設定でいずれかの単価を０設定した場合、その他の単価項目は０以外設定できません。";
+                const tenpoTankaKubun = $("#tenpoTankaKubun").val();
+                const tenpoTankaKubun2 = $("#tenpoTankaKubun_2").val();
+                const tenpoTankaKubun3 = $("#tenpoTankaKubun_3").val();
+                const newTenpoTankaKubun = $("#newTenpoTankaKubun").val();
+                const newTenpoTankaKubun2 = $("#newTenpoTankaKubun_2").val();
+                const newTenpoTankaKubun3 = $("#newTenpoTankaKubun_3").val();
+                const layerNewTenpoTankaKubun = $("#layerNewTenpoTankaKubun").val();
+                const layerNewTenpoTankaKubun2 = $("#layerNewTenpoTankaKubun_2").val();
+                const layerNewTenpoTankaKubun3 = $("#layerNewTenpoTankaKubun_3").val();
+                const isSetting2 = $("#tankaExistFlag_2").val() === "1";
+                const isSetting3 = $("#tankaExistFlag_3").val() === "1";
+                const isNewTankaSetting = aspit.getDateByPrefix("newTankaBeginDate") !== "";
+                let xMessage = "単価の設定でいずれかの単価を０設定した場合、その他の単価項目は０以外設定できません。";
                 switch (vObj.prop("id")) {
                     case "honbuTanka":
                     case "honbuTanka_2":
@@ -2668,10 +2668,10 @@ function asValidateInput(vObj, vEventType) {
         case "layerNewTenpoTankaKubun_2":
         case "layerNewTenpoTankaKubun_3":
             //桁数表示の変更
-            var validationText = vObj.val() === "0" ? "（整数3桁、小数2桁以内）" : "（整数7桁、小数2桁以内）";
+            const validationText = vObj.val() === "0" ? "（整数3桁、小数2桁以内）" : "（整数7桁、小数2桁以内）";
             vObj.parents("td").find(".tenpoTankaDigitInfo").text(validationText);
             //店舗単価区分の変更時は、入力があれば店舗単価のチェックを行う
-            var $tempObj = $("#" + xId.replace("Kubun", ""));
+            const $tempObj = $("#" + xId.replace("Kubun", ""));
             if ($tempObj.val() !== "") {
                 $tempObj.trigger("change");
             }
@@ -2729,7 +2729,7 @@ function asValidateInput(vObj, vEventType) {
  *
  */
 function asSetKigyoShokuzaiName() {
-    var $kigyoShokuzaiName = $("#kigyoShokuzaiName");
+    const $kigyoShokuzaiName = $("#kigyoShokuzaiName");
     if ($kigyoShokuzaiName.val() !== "" || shokuzaiRuleMaster["inputControl_KigyoShokuzaiName"] === INPUT_TYPE_DISABLED) {
         //企業食材名入力済みの場合と企業食材名称入力不可の場合は何もしない
         return;
@@ -2742,7 +2742,7 @@ function asSetKigyoShokuzaiName() {
  *
  */
 function asSetKigyoShokuzaiKanaName() {
-    var $kigyoShokuzaiKana = $("#kigyoShokuzaiKana");
+    const $kigyoShokuzaiKana = $("#kigyoShokuzaiKana");
     if ($kigyoShokuzaiKana.val() !== "" || shokuzaiRuleMaster["inputControl_KigyoShokuzaiKana"] === INPUT_TYPE_DISABLED) {
         //企業食材ｶﾅ名称入力済みの場合と企業食材ｶﾅ名称入力不可のは何もしない
         return;
@@ -2768,6 +2768,12 @@ function asUpdateShokuzai(vData) {
         , url: URL_UPDATE_SHOKUZAI
         , data: vData
         , success: function (json) {
+            /**
+             * @typedef {Object} json
+             * @property {bool} isDeliveryPatternChangeControl
+             * @property {string} kigyoShokuzaiCode
+             * @property {array} errorDeliveryPatternList
+             */
             asUpdateShokuzai_success(json);
         }
         , error: function () { // Ajaxエラー時処理
@@ -2784,12 +2790,12 @@ function asUpdateShokuzai(vData) {
  * @param {Object} json 返却データ
  */
 function asUpdateShokuzai_success(json) {
-    var $shoriPhase = $("#shoriPhase");
-    var $shoriMode = $("#shoriMode");
-    var $commandId = $("#commandId");
+    const $shoriPhase = $("#shoriPhase");
+    const $shoriMode = $("#shoriMode");
+    const $commandId = $("#commandId");
 
     //その他マスタ情報取得
-    var $otherMaster = $("#otherMaster");
+    const $otherMaster = $("#otherMaster");
     if ($otherMaster.val() !== "") {
         otherMaster = JSON.parse($otherMaster.val());
     }
@@ -2803,7 +2809,7 @@ function asUpdateShokuzai_success(json) {
         $shoriPhase.val(SHORI_PHASE_COMPLETE);
 
         //「内容を修正するボタン」を非表示
-        var $actionEditData = $("#actionEditData");
+        const $actionEditData = $("#actionEditData");
         $actionEditData.addClass("display-none");
 
         //Step表示制御
@@ -2811,7 +2817,7 @@ function asUpdateShokuzai_success(json) {
     }
 
     //処理メッセージを取得
-    var xMessage = json.resultMessage;
+    const xMessage = json.resultMessage;
     asShowMainMessage(xMessage);
 
     if (json.resultCode === CODE_SUCCESSFUL && $commandId.val() !== "commandDelete" && !json.isDeliveryPatternChangeControl) {
@@ -2819,15 +2825,15 @@ function asUpdateShokuzai_success(json) {
         $("#tmf210ShokuzaiId").val(json.shokuzaiId);
         $("#tmf210ShoriMode").val(SHOKUZAI_MASTER_SHORI_MODE_UPDATE_SHOKUZAI);
         //オーダーブックマスタへの引継値をセット（企業仕入先マスタ設定済み AND 企業食材CD設定有り時のみ）
-        var kigyoCode = $("#kigyoCode").val();
-        var kigyoShokuzaiCode = json.kigyoShokuzaiCode;
+        const kigyoCode = $("#kigyoCode").val();
+        const kigyoShokuzaiCode = json.kigyoShokuzaiCode;
         if (otherMaster["existKigyoShiiresakiMasterFlag"] === "1" && kigyoShokuzaiCode !== "") {
             $("#tmfa20OB_KigyoCd").val(kigyoCode);
             $("#tmfa20OB_KSyokuzaiCd").val(kigyoShokuzaiCode);
             $("#actionToOrderBookMaster").removeClass("display-none");
         } else {
             //オーダーブックマスタ登録できない旨をメッセージ表示
-            var xText = "";
+            let xText;
             if (otherMaster["existKigyoShiiresakiMasterFlag"] !== "1") {
                 xText = "※企業CD：" + kigyoCode + "は企業仕入先マスタに登録されていない為、オーダーブック登録できません。";
             } else {
@@ -2848,9 +2854,9 @@ function asUpdateShokuzai_success(json) {
     } else {
         if (json.errorDeliveryPatternList.length > 0) {
             //配送ﾊﾟﾀｰﾝエラーの場合はエラーとなる配送ﾊﾟﾀｰﾝ情報の表示
-            var $rowOriginal = $("#errorDeliveryPatternBaseTable").find("tr");
+            const $rowOriginal = $("#errorDeliveryPatternBaseTable").find("tr");
             json.errorDeliveryPatternList.forEach(function (deliveryPattern) {
-                var $row = $rowOriginal.clone();
+                const $row = $rowOriginal.clone();
                 $row.find("td").eq(0).text(deliveryPattern["tenpoCode"]);
                 $row.find("td").eq(1).text(deliveryPattern["nouhinDate"]);
                 $row.find("td").eq(2).text(deliveryPattern["deliveryPatternCode"]);
@@ -2874,14 +2880,14 @@ function asUpdateShokuzai_success(json) {
  */
 function asValidateTenpoTankaKubun() {
     if ($(".validate-alert").length === 0) {
-        var isSetting2 = $("#tankaExistFlag_2").val() === "1";
-        var isSetting3 = $("#tankaExistFlag_3").val() === "1";
-        var $tenpoTankaKubun = $("#tenpoTankaKubun");
-        var $tenpoTankaKubun2 = isSetting2 ? $("#tenpoTankaKubun_2") : $tenpoTankaKubun;
-        var $tenpoTankaKubun3 = isSetting3 ? $("#tenpoTankaKubun_3") : $tenpoTankaKubun;
-        var $newTenpoTankaKubun = $("#newTenpoTankaKubun");
-        var $newTenpoTankaKubun2 = isSetting2 ? $("#newTenpoTankaKubun_2") : $newTenpoTankaKubun;
-        var $newTenpoTankaKubun3 = isSetting3 ? $("#newTenpoTankaKubun_3") : $newTenpoTankaKubun;
+        const isSetting2 = $("#tankaExistFlag_2").val() === "1";
+        const isSetting3 = $("#tankaExistFlag_3").val() === "1";
+        const $tenpoTankaKubun = $("#tenpoTankaKubun");
+        const $tenpoTankaKubun2 = isSetting2 ? $("#tenpoTankaKubun_2") : $tenpoTankaKubun;
+        const $tenpoTankaKubun3 = isSetting3 ? $("#tenpoTankaKubun_3") : $tenpoTankaKubun;
+        const $newTenpoTankaKubun = $("#newTenpoTankaKubun");
+        const $newTenpoTankaKubun2 = isSetting2 ? $("#newTenpoTankaKubun_2") : $newTenpoTankaKubun;
+        const $newTenpoTankaKubun3 = isSetting3 ? $("#newTenpoTankaKubun_3") : $newTenpoTankaKubun;
         if ($tenpoTankaKubun.val() !== $tenpoTankaKubun2.val() || $tenpoTankaKubun.val() !== $tenpoTankaKubun3.val()) {
             if (!confirm("単価適用区分が異なりますがよろしいですか？※旧単価情報")) {
                 $tenpoTankaKubun.focus();
@@ -2932,19 +2938,19 @@ function asAutoNumberWithShiiresakiShokuzaiCode(vShiiresakiShokuzaiCode) {
         return;
     }
 
-    var xSuffixLength = shokuzaiRuleMaster["shokuzaiCodeSuffixLength"];
+    const xSuffixLength = shokuzaiRuleMaster["shokuzaiCodeSuffixLength"];
 
     if (vShiiresakiShokuzaiCode.length > xSuffixLength) {
         //桁数エラー
         asShowAutoNumberErrorMessage("仕入先食材コードを半角" + xSuffixLength + "文字以内で入力してください。");
         $("#autoKigyoShokuzaiCodeLabel").text("");
     } else {
-        var xPrefix = shokuzaiRuleMaster["kigyoShokuzaiCodePrefixKubun"] === "2" ? shokuzaiRuleMaster["kigyoShokuzaiCodePrefix"] : "";
+        const xPrefix = shokuzaiRuleMaster["kigyoShokuzaiCodePrefixKubun"] === "2" ? shokuzaiRuleMaster["kigyoShokuzaiCodePrefix"] : "";
 
         if (shokuzaiRuleMaster["useCodeRangeKubun"] === "2") {
             //使用コード範囲設定がある場合
-            var tempKigyoShokuzaiCode = "0000000000000" + vShiiresakiShokuzaiCode;
-            tempKigyoShokuzaiCode = tempKigyoShokuzaiCode.substr(-1 * xSuffixLength);
+            let tempKigyoShokuzaiCode = "0000000000000" + vShiiresakiShokuzaiCode;
+            tempKigyoShokuzaiCode = tempKigyoShokuzaiCode.slice(-1 * xSuffixLength);
             if (shokuzaiRuleMaster["useCodeRangeFrom"] <= tempKigyoShokuzaiCode && shokuzaiRuleMaster["useCodeRangeTo"] >= tempKigyoShokuzaiCode) {
                 //使用コード範囲内であれば0埋めした値を企業食材CDとして表示
                 $("#autoKigyoShokuzaiCodeLabel").text(xPrefix + tempKigyoShokuzaiCode);
@@ -2993,7 +2999,7 @@ function asHideAutoNumberErrorMessage() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerOptionalDeliveryPattern(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //レイヤラッパーをクリア
@@ -3024,17 +3030,17 @@ function as_loadLayerOptionalDeliveryPattern(vData) {
  *
  */
 function asSettingOptionalDeliveryPattern() {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     // チェックを取得してリストを作る
-    var pattern = $("[class=deliveryPatternCheck]:checked").map(function () {
+    const pattern = $("[class=deliveryPatternCheck]:checked").map(function () {
         return $(this).attr("id").replace("deliveryPatternCheck_", "");
     }).get();
-    var patternCodeList = "";
-    var patternNameList = "";
-    var count = 0;
+    let patternCodeList = "";
+    let patternNameList = "";
+    let count = 0;
     $.each(pattern, function (index, value) {
-        var patternCode = $("#deliveryPatternCode_" + value).val();
-        var patternName = $("#deliveryPatternName_" + value).text();
+        const patternCode = $("#deliveryPatternCode_" + value).val();
+        const patternName = $("#deliveryPatternName_" + value).text();
         patternCodeList += patternCode + ",";
         patternNameList += patternName + ",";
         count++;
@@ -3062,7 +3068,7 @@ function asSettingOptionalDeliveryPattern() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerTankaSetting(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //レイヤラッパーをクリア
@@ -3105,7 +3111,7 @@ function as_showLayerTankaSetting() {
 
 
     //2価
-    var tankaExistFlag_2 = $("#tankaExistFlag_2").val();
+    const tankaExistFlag_2 = $("#tankaExistFlag_2").val();
     if (tankaExistFlag_2 !== "0") {
         asCalcTenpoTanka($("#layerNewHonbuTanka_2"), $("#layerNewTenpoTanka_2"), $("#layerNewTenpoTankaKubun_2"), $("#layerNewTenpoTankaLabel_2"));
         asCalcTenpoTanka($("#layerHonbuTanka_2"), $("#layerTenpoTanka_2"), $("#layerTenpoTankaKubun_2"), $("#layerTenpoTankaLabel_2"));
@@ -3113,7 +3119,7 @@ function as_showLayerTankaSetting() {
         asDisplayTankaN(2, true, false);
     }
     //3価
-    var tankaExistFlag_3 = $("#tankaExistFlag_3").val();
+    const tankaExistFlag_3 = $("#tankaExistFlag_3").val();
     if (tankaExistFlag_3 !== "0") {
         asCalcTenpoTanka($("#layerNewHonbuTanka_3"), $("#layerNewTenpoTanka_3"), $("#layerNewTenpoTankaKubun_3"), $("#layerNewTenpoTankaLabel_3"));
         asCalcTenpoTanka($("#layerHonbuTanka_3"), $("#layerTenpoTanka_3"), $("#layerTenpoTankaKubun_3"), $("#layerTenpoTankaLabel_3"));
@@ -3127,7 +3133,7 @@ function as_showLayerTankaSetting() {
  *
  */
 function asSettingTanka() {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     // 入力チェック
     if (!asValidateInput_TankaLayer()) {
         return;
@@ -3139,56 +3145,56 @@ function asSettingTanka() {
     $("#newTankaBeginDate_D").val($("#layerNewTankaBeginDate_D").val()).trigger("change");
 
     //新単価情報にレイヤの内容をセット（changeイベントで店舗単価計算や桁数表示部の制御も実行）
-    var layerNewHonbuTanka1 = $("#layerNewHonbuTanka").val();
-    var layerNewTenpoTanka1 = $("#layerNewTenpoTanka").val();
-    var layerNewTenpoTankaKubun1 = $("#layerNewTenpoTankaKubun").val();
+    const layerNewHonbuTanka1 = $("#layerNewHonbuTanka").val();
+    const layerNewTenpoTanka1 = $("#layerNewTenpoTanka").val();
+    const layerNewTenpoTankaKubun1 = $("#layerNewTenpoTankaKubun").val();
     $("#newHonbuTanka").val(layerNewHonbuTanka1).trigger("change");
     $("#newTenpoTanka").val(layerNewTenpoTanka1).trigger("change");
     $("#newTenpoTankaKubun").val(layerNewTenpoTankaKubun1).trigger("change");
 
-    var $tankaExistFlag_2 = $("#tankaExistFlag_2");
-    var $tankaExistFlag_3 = $("#tankaExistFlag_3");
+    const $tankaExistFlag_2 = $("#tankaExistFlag_2");
+    const $tankaExistFlag_3 = $("#tankaExistFlag_3");
     if ($tankaExistFlag_2.val() !== "0") {
         //2価情報
-        var layerNewHonbuTanka2 = $("#layerNewHonbuTanka_2").val();
-        var layerNewTenpoTanka2 = $("#layerNewTenpoTanka_2").val();
-        var layerNewTenpoTankaKubun2 = $("#layerNewTenpoTankaKubun_2").val();
+        const layerNewHonbuTanka2 = $("#layerNewHonbuTanka_2").val();
+        const layerNewTenpoTanka2 = $("#layerNewTenpoTanka_2").val();
+        const layerNewTenpoTankaKubun2 = $("#layerNewTenpoTankaKubun_2").val();
         $("#newHonbuTanka_2").val(layerNewHonbuTanka2).trigger("change");
         $("#newTenpoTanka_2").val(layerNewTenpoTanka2).trigger("change");
         $("#newTenpoTankaKubun_2").val(layerNewTenpoTankaKubun2).trigger("change");
     }
     if ($tankaExistFlag_3.val() !== "0") {
         //3価情報
-        var layerNewHonbuTanka3 = $("#layerNewHonbuTanka_3").val();
-        var layerNewTenpoTanka3 = $("#layerNewTenpoTanka_3").val();
-        var layerNewTenpoTankaKubun3 = $("#layerNewTenpoTankaKubun_3").val();
+        const layerNewHonbuTanka3 = $("#layerNewHonbuTanka_3").val();
+        const layerNewTenpoTanka3 = $("#layerNewTenpoTanka_3").val();
+        const layerNewTenpoTankaKubun3 = $("#layerNewTenpoTankaKubun_3").val();
         $("#newHonbuTanka_3").val(layerNewHonbuTanka3).trigger("change");
         $("#newTenpoTanka_3").val(layerNewTenpoTanka3).trigger("change");
         $("#newTenpoTankaKubun_3").val(layerNewTenpoTankaKubun3).trigger("change");
     }
 
     //旧単価情報にレイヤの内容をセット（単価レイヤ初回起動前の新単価情報）
-    var layerHonbuTanka1 = $("#layerHonbuTanka").val();
-    var layerTenpoTanka1 = $("#layerTenpoTanka").val();
-    var layerTenpoTankaKubun1 = $("#layerTenpoTankaKubun").val();
+    const layerHonbuTanka1 = $("#layerHonbuTanka").val();
+    const layerTenpoTanka1 = $("#layerTenpoTanka").val();
+    const layerTenpoTankaKubun1 = $("#layerTenpoTankaKubun").val();
     $("#honbuTanka").val(layerHonbuTanka1).trigger("change");
     $("#tenpoTanka").val(layerTenpoTanka1).trigger("change");
     $("#tenpoTankaKubun").val(layerTenpoTankaKubun1).trigger("change");
 
     if ($tankaExistFlag_2.val() !== "0") {
         //2価情報
-        var layerHonbuTanka2 = $("#layerHonbuTanka_2").val();
-        var layerTenpoTanka2 = $("#layerTenpoTanka_2").val();
-        var layerTenpoTankaKubun2 = $("#layerTenpoTankaKubun_2").val();
+        const layerHonbuTanka2 = $("#layerHonbuTanka_2").val();
+        const layerTenpoTanka2 = $("#layerTenpoTanka_2").val();
+        const layerTenpoTankaKubun2 = $("#layerTenpoTankaKubun_2").val();
         $("#honbuTanka_2").val(layerHonbuTanka2).trigger("change");
         $("#tenpoTanka_2").val(layerTenpoTanka2).trigger("change");
         $("#tenpoTankaKubun_2").val(layerTenpoTankaKubun2).trigger("change");
     }
     if ($tankaExistFlag_3.val() !== "0") {
         //3価情報
-        var layerHonbuTanka3 = $("#layerHonbuTanka_3").val();
-        var layerTenpoTanka3 = $("#layerTenpoTanka_3").val();
-        var layerTenpoTankaKubun3 = $("#layerTenpoTankaKubun_3").val();
+        const layerHonbuTanka3 = $("#layerHonbuTanka_3").val();
+        const layerTenpoTanka3 = $("#layerTenpoTanka_3").val();
+        const layerTenpoTankaKubun3 = $("#layerTenpoTankaKubun_3").val();
         $("#honbuTanka_3").val(layerHonbuTanka3).trigger("change");
         $("#tenpoTanka_3").val(layerTenpoTanka3).trigger("change");
         $("#tenpoTankaKubun_3").val(layerTenpoTankaKubun3).trigger("change");
@@ -3224,11 +3230,11 @@ function asValidateInput_TankaLayer() {
     }
 
     //登録済み新単価開始日との比較チェック
-    var xDefaultNewTankaBeginDate = aspit.getDateByPrefix("newTankaBeginDate");
-    var xLayerNewTankaBeginDate = aspit.getDateByPrefix("layerNewTankaBeginDate");
+    const xDefaultNewTankaBeginDate = aspit.getDateByPrefix("newTankaBeginDate");
+    const xLayerNewTankaBeginDate = aspit.getDateByPrefix("layerNewTankaBeginDate");
     if (xDefaultNewTankaBeginDate !== "" && xLayerNewTankaBeginDate !== "") {
-        var momentDefault = moment(xDefaultNewTankaBeginDate);
-        var momentLayer = moment(xLayerNewTankaBeginDate);
+        const momentDefault = moment(xDefaultNewTankaBeginDate);
+        const momentLayer = moment(xLayerNewTankaBeginDate);
         if (momentDefault.isAfter(momentLayer, "day") || xDefaultNewTankaBeginDate === xLayerNewTankaBeginDate) {
             alert("登録しようとしている新単価開始日は、登録済みの新単価開始日以前の日付となるため、単価の反映はできません。");
             return false;
@@ -3246,7 +3252,7 @@ function asValidateInput_TankaLayer() {
  *
  */
 function asSetTankaEndDate(prefix_dateBlock, id_tankaEndDateLabel) {
-    var xMoment = new moment(aspit.getDateByPrefix(prefix_dateBlock));
+    const xMoment = new moment(aspit.getDateByPrefix(prefix_dateBlock));
     if (xMoment.isValid()) {
         xMoment.subtract(1, "days");
         $("#" + id_tankaEndDateLabel).text(xMoment.format("YYYY年MM月DD日まで適用されます"));
@@ -3260,11 +3266,11 @@ function asSetTankaEndDate(prefix_dateBlock, id_tankaEndDateLabel) {
  *
  */
 function asSetTankaLabelByInputData() {
-    var tankaExistFlag2 = ($("#tankaExistFlag_2").val() === "1");
-    var tankaExistFlag3 = ($("#tankaExistFlag_3").val() === "1");
+    const tankaExistFlag2 = ($("#tankaExistFlag_2").val() === "1");
+    const tankaExistFlag3 = ($("#tankaExistFlag_3").val() === "1");
 
     //新単価開始日
-    var xMoment = new moment(aspit.getDateByPrefix("newTankaBeginDate"));
+    const xMoment = new moment(aspit.getDateByPrefix("newTankaBeginDate"));
     if (xMoment.isValid()) {
         $("#newTankaBeginDateLabel").text(xMoment.format("YYYY年MM月DD日より適用されます"));
     }
@@ -3322,7 +3328,7 @@ function asSetTankaLabelByInputData() {
  *
  */
 function isUpdate() {
-    var shoriMode = $("#shoriMode").val();
+    const shoriMode = $("#shoriMode").val();
     switch (shoriMode) {
         case SHOKUZAI_MASTER_SHORI_MODE_UPDATE_SHOKUZAI:
         case SHOKUZAI_MASTER_SHORI_MODE_UPDATE_WITH_SOFT_MERIT:
@@ -3339,7 +3345,7 @@ function isUpdate() {
  *
  */
 function isInsertShoninStatus() {
-    var shoninStatus = $("#shoninStatus").val();
+    const shoninStatus = $("#shoninStatus").val();
     switch (shoninStatus) {
         case "0": // ShoninStatus::UNAPPROVED_INSERT
         case "4": // ShoninStatus::FIRST_APPROVED_INSERT:
@@ -3357,7 +3363,7 @@ function isInsertShoninStatus() {
  *
  */
 function isUnapprovedInsert() {
-    var shoninStatus = $("#shoninStatus").val();
+    const shoninStatus = $("#shoninStatus").val();
     return (shoninStatus === "0");
 }
 
@@ -3384,7 +3390,7 @@ function isShowCommandConfirmSetting() {
  * @return {number}
  */
 function DBShoriMode() {
-    var commandId = $("#commandId").val();
+    const commandId = $("#commandId").val();
 
     if (isUpdate()) {
         switch (commandId) {
