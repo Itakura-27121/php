@@ -61,11 +61,11 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
     <?php if ($shokuzai->isUpdateMode()): ?>
         <div class="shokuzai-cell-information">
             <label class="cell_field shokuzai-cell-default"></label><span
-                    class="cell_span">：&nbsp;&nbsp; 登録先企業での設定情報</span>
+                class="cell_span">：&nbsp;&nbsp; 登録先企業での設定情報</span>
             <label class="cell_field shokuzai-cell-changed"></label><span
-                    class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目</span>
+                class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目</span>
             <label class="cell_field shokuzai-cell-caution"></label><span
-                    class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目（注意項目）</span>
+                class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目（注意項目）</span>
         </div>
     <?php endif; ?>
 
@@ -436,11 +436,11 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
     <?php if ($shokuzai->isUpdateMode()): ?>
         <div class="shokuzai-cell-information">
             <label class="cell_field shokuzai-cell-default"></label><span
-                    class="cell_span">：&nbsp;&nbsp; 登録先企業での設定情報</span>
+                class="cell_span">：&nbsp;&nbsp; 登録先企業での設定情報</span>
             <label class="cell_field shokuzai-cell-changed"></label><span
-                    class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目</span>
+                class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目</span>
             <label class="cell_field shokuzai-cell-caution"></label><span
-                    class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目（注意項目）</span>
+                class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目（注意項目）</span>
         </div>
     <?php endif; ?>
 
@@ -844,7 +844,8 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
                 </td>
                 <td class="cell-criteria-field date-format tankaNArea_1 <?= h($shokuzai->getTankaInfoClass('newTankaBeginDate')); ?>">
                     <?php // １価 ?>
-                    <span id="currentTankaEndDateLabel"><?= h($shokuzai->getCurrentTankaEndDate($shokuzai->getDateValue('newTankaBeginDate'))) ?></span>
+                    <span
+                        id="currentTankaEndDateLabel"><?= h($shokuzai->getCurrentTankaEndDate($shokuzai->getDateValue('newTankaBeginDate'))) ?></span>
                 </td>
                 <?php if ($shokuzai->isUpdateMode()): ?>
                     <td class="cell-criteria-field date-format tankaNArea_1 shokuzai-cell-default">
@@ -1370,13 +1371,13 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
                     <?= $this->AspitFood->text('JANCode', 13, ['class' => 'text-JANCode', ['value' => $shokuzai->getValue('JANCode')], 'data-validate' => 'JANCode']); ?>
                     <span class="form-input-validation">（半角数字13文字以内）</span>
                 </td>
-            <?php if ($shokuzai->isUpdateMode()): ?>
-                <td class="cell-criteria-field shokuzai-cell-default">
-                    <?php // JANコード（企業） ?>
-                    <?= $this->AspitFood->hidden('JANCode_kigyo', ['value' => $shokuzai->getValue('JANCode_kigyo')]) ?>
-                    <span><?= h($shokuzai->getValue('JANCode_kigyo')) ?></span>
-                </td>
-            <?php endif; ?>
+                <?php if ($shokuzai->isUpdateMode()): ?>
+                    <td class="cell-criteria-field shokuzai-cell-default">
+                        <?php // JANコード（企業） ?>
+                        <?= $this->AspitFood->hidden('JANCode_kigyo', ['value' => $shokuzai->getValue('JANCode_kigyo')]) ?>
+                        <span><?= h($shokuzai->getValue('JANCode_kigyo')) ?></span>
+                    </td>
+                <?php endif; ?>
             </tr>
         <?php endif; ?>
 
@@ -1427,11 +1428,11 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
     <?php if ($shokuzai->isUpdateMode()): ?>
         <div class="shokuzai-cell-information">
             <label class="cell_field shokuzai-cell-default"></label><span
-                    class="cell_span">：&nbsp;&nbsp; 登録先企業での設定情報</span>
+                class="cell_span">：&nbsp;&nbsp; 登録先企業での設定情報</span>
             <label class="cell_field shokuzai-cell-changed"></label><span
-                    class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目</span>
+                class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目</span>
             <label class="cell_field shokuzai-cell-caution"></label><span
-                    class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目（注意項目）</span>
+                class="cell_span">：&nbsp;&nbsp; 企業と内容が異なる項目（注意項目）</span>
         </div>
     <?php endif; ?>
 
@@ -1525,7 +1526,7 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
         </tr>
         <tr>
             <td id="td_shokuzaiRegisterRuleLabel_namingRules" class="criteria-cell-field"><span
-                        id="shokuzaiRegisterRuleLabel_namingRules"></span></td>
+                    id="shokuzaiRegisterRuleLabel_namingRules"></span></td>
         </tr>
     </table>
 </div>
