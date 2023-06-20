@@ -7,11 +7,9 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -24,6 +22,9 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxChubunruiDao;
+use App\Controller\Food\Api\Dao\SelectboxDaibunruiDao;
+use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -54,6 +55,78 @@ class Fmf150Dao extends BaseAspitFoodDao
     {
         parent::__construct($info);
     }
+
+    //region 初期表示時用のチェック処理関連
+
+    /**
+     * 仕入先リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistShiiresakiList(array $criteria): bool
+    {
+        $dao = new SelectboxShiiresakiDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 大分類リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistDaibunruiList(array $criteria): bool
+    {
+        $dao = new SelectboxDaibunruiDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 大分類リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistChubunruiList(array $criteria): bool
+    {
+        $dao = new SelectboxChubunruiDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+    //endregion
+
+    //region 食の安心機能使用区分の取得処理
+
+    /**
+     * 食の安心情報ｻｰﾋﾞｽ使用区分の取得処理。
+     *
+     * @return string 食の安心情報ｻｰﾋﾞｽ使用区分 1: 使用する 0: 使用しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFDBUseKubun(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [食の安心情報ｻｰﾋﾞｽ使用区分]
+FROM [M_企業修正] WITH(NOLOCK)
+WHERE [企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
 
     //region index等での利用を想定したサンプルメソッド群
 
@@ -823,7 +896,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

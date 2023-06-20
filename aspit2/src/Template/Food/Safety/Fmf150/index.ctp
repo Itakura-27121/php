@@ -21,8 +21,8 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
- * @var int           $pageLimit
+ * @var array         $searchFormData
+ * @var bool          $chubunruiExists
  * @version  Rev 23.6.13  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 白水
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -84,7 +84,7 @@ use App\View\AspitFoodView;
                 <label>表示件数</label>
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
+                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
                 件
             </td>
         </tr>
@@ -119,16 +119,18 @@ use App\View\AspitFoodView;
                     ['class' => 'width-full', 'multiple' => false]) ?>
             </td>
         </tr>
-        <tr>
-            <td id="chubunruiLabel" class="criteria-cell-label-search">
-                <span>中分類名<?= $this->AspitFood->loupeIcon(); ?></span>
-                <?php $this->addSearchLayerList('chubunrui'); ?>
-            </td>
-            <td class="cell-criteria-field">
-                <?= $this->AspitFood->select('chubunrui', ['全ての中分類'],
-                    ['class' => 'width-full', 'multiple' => false]) ?>
-            </td>
-        </tr>
+        <?php if ($chubunruiExists): ?>
+            <tr>
+                <td id="chubunruiLabel" class="criteria-cell-label-search">
+                    <span>中分類名<?= $this->AspitFood->loupeIcon(); ?></span>
+                    <?php $this->addSearchLayerList('chubunrui'); ?>
+                </td>
+                <td class="cell-criteria-field">
+                    <?= $this->AspitFood->select('chubunrui', ['全ての中分類'],
+                        ['class' => 'width-full', 'multiple' => false]) ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
                 <label>企業食材コード</label>
@@ -144,7 +146,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->textarea('shokuzaiCodeList', 5, ['class' => 'alphabet']); ?>
                     </div>
                     <div id="shokuzaiCodeMethodArea">
-                        <?= $this->AspitFood->radio('shokuzaiCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
+                        <?= $this->AspitFood->radio('shokuzaiCodeMethod', CodeMethod::getList(), ['val' => $searchFormData['shokuzaiCodeMethod']]); ?>
                     </div>
                 </div>
             </td>
@@ -158,7 +160,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->text('shokuzaiName', 80); ?>
                     <?= $this->AspitFood->radio('shokuzaiNameCondition',
                         [1 => '全て含む', 2 => 'いずれかを含む'],
-                        ['val' => '']); ?>
+                        ['val' => $searchFormData['shokuzaiNameCondition']]); ?>
                 </div>
             </td>
         </tr>

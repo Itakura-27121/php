@@ -195,18 +195,6 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_meisaiForm = true;
     });
 
-    /*--------------------
-     * スクロールイベント割り当て
-     *
-     * ※スマートフォンの場合のみ有効
-     */
-    if (aspit.isSmartphone()) {
-        $(document).scroll(() => {
-            asScroll_loadMeisai();
-
-        });
-    }
-
     return true;
 }
 
@@ -293,8 +281,8 @@ function asToggleSearchBlock(vFlg) {
  * 企業食材コード・指定方法の変更時処理。
  */
 function asChangeShokuzaiCodeMethod() {
-    var $shokuzaiCodeRangeArea = $("#shokuzaiCodeRangeArea");
-    var $shokuzaiCodeListArea = $("#shokuzaiCodeListArea");
+    let $shokuzaiCodeRangeArea = $("#shokuzaiCodeRangeArea");
+    let $shokuzaiCodeListArea = $("#shokuzaiCodeListArea");
     switch ($(searchForm.shokuzaiCodeMethod).filter(":checked").val()) {
         case "1":
         case "3":
@@ -568,7 +556,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  */
 function asOnClick_updateRecords() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
