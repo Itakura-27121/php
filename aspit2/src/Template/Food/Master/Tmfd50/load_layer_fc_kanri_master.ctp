@@ -16,7 +16,6 @@ use App\View\AspitFoodView;
  * @var array         $fcSeikyuSettingList
  * @var array         $shiiresakiOptions
  * @var array         $selectedOptions
- * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
  */
 
