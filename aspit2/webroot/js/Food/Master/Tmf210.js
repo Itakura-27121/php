@@ -1671,7 +1671,7 @@ function asChangeItemInfoKanriKubun(vNotConfirmFlag) {
 
             } else {
                 //対象外にできない時はラジオボタンの変更を元に戻す
-                $("#iteminfokanrikubun-0").prop("checked", true);
+                $("#iteminfokanrikubun-" + "0").prop("checked", true);
 
             }
             break;
@@ -2829,7 +2829,7 @@ function asUpdateShokuzai_success(json) {
         const kigyoShokuzaiCode = json.kigyoShokuzaiCode;
         if (otherMaster["existKigyoShiiresakiMasterFlag"] === "1" && kigyoShokuzaiCode !== "") {
             $("#tmfa20OB_KigyoCd").val(kigyoCode);
-            $("#tmfa20OB_KSyokuzaiCd").val(kigyoShokuzaiCode);
+            $("#tmfa20OB_KShokuzaiCd").val(kigyoShokuzaiCode);
             $("#actionToOrderBookMaster").removeClass("display-none");
         } else {
             //オーダーブックマスタ登録できない旨をメッセージ表示

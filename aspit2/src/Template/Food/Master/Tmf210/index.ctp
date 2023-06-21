@@ -195,7 +195,7 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
                                         'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm_order/tmfa20/default.asp']); ?>
 <?= $this->AspitFood->hidden('hidStartMode', ['id' => 'tmfa20StartMode', 'value' => '2']) ?>
 <?= $this->AspitFood->hidden('hidOB_KigyoCd', ['id' => 'tmfa20OB_KigyoCd', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('hidOB_KSyokuzaiCd', ['id' => 'tmfa20OB_KSyokuzaiCd', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('hidOB_KSyokuzaiCd', ['id' => 'tmfa20OB_KShokuzaiCd', 'value' => '']) ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->hidden('workTodayDate', ['value' => date_create_immutable('today')->format(DateTimeUtility::DATE)]) ?>
