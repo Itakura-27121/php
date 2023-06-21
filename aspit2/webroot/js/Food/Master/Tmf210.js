@@ -12,6 +12,7 @@
 /*global MAX_YEAR: false */
 /*global popupFormFmf030: false */
 /*global popupFormTmf211: false */
+/*global popupFormTmf212: false */
 /*global popupFormTmfk20: false */
 /*global popupFormTmfa20: false */
 /*global toTmf210Form: false */
@@ -87,6 +88,7 @@ let initial_inputMessage;
 // ポップアップウィンドウ
 let windowPopupFmf030;
 let windowPopupTmf211;
+let windowPopupTmf212;
 let windowPopupTmfk20;
 let windowPopupTmfa20;
 
@@ -319,6 +321,18 @@ function afOnloadOnce() { // jshint ignore:line
                 if (confirm("単価３を" + getAspitMessage(CODE_CONFIRM_DELETE))) {
                     asDisplayTankaN(3, false, false);
                 }
+                break;
+            case "actionPopupPerTenpoTankaSetting":
+                //店舗毎単価設定
+                // ポップアップ表示
+                if (windowPopupTmf212 && !windowPopupTmf212.closed) {
+                    windowPopupTmf212.close();
+                }
+                $("#tmf212DbShoriMode").val(DBShoriMode());
+                $("#tmf212ShokuzaiId").val(shokuzaiId);
+                $("#tmf212KigyoCode").val(kigyoCode);
+                windowPopupTmf212 = aspit.openWindow(URL_BLANK, "popupTmf212", 1250, 550);
+                popupFormTmf212.submit();
                 break;
             case "setNewTaxKubun":
                 //新たな消費税区分を設定する

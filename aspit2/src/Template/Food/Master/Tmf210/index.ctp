@@ -183,6 +183,14 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?= $this->AspitFood->hidden('hidSearchExecuteFlg', ['id' => 'tmfk20SearchExecuteFlag', 'value' => '1']) ?>
 <?= $this->AspitFood->formEnd(); ?>
 
+<?php //店舗毎単価設定用*/ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormTmf212', 'type' => 'post', 'target' => 'popupTmf212',
+                                        'url' => $this->Url->build(['controller' => 'tmf212/', 'action' => 'index', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('dbShoriMode', ['id' => 'tmf212DbShoriMode', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('shokuzaiId', ['id' => 'tmf212ShokuzaiId', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('kigyoCode', ['id' => 'tmf212KigyoCode', 'value' => '']) ?>
+<?= $this->AspitFood->formEnd(); ?>
+
 <?php //画面遷移用*/ ?>
 <?php //登録内容の確認用*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id'  => 'toTmf210Form', 'type' => 'post',
