@@ -21,7 +21,6 @@ use App\Common\Item\PagingItem;
  * 「FC管理マスタ」画面のDAOクラス。
  *
  * @category DataAccessObject
- * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
  */
 class Tmfd50Dao extends BaseAspitFoodDao
@@ -102,36 +101,28 @@ INSERT INTO [W_FC管理] (
 SELECT
  :createDateTime AS 作成日時
 ,:aspitId AS AspitID
-,FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD] AS FCｼﾞｰ企業ｺｰﾄﾞ
-,[M_企業].[企業略称] AS FCｼﾞｰ企業名称
-,CASE WHEN [M_FC管理2023].[企業CD] IS NOT NULL THEN 1 ELSE 0 END AS 設定
+,対象企業.[企業CD] AS [FCｼﾞｰ企業CD]
+,[M_企業].[企業略称] AS [FCｼﾞｰ企業名称]
+,対象企業.設定
 ,NULL AS 行番号
  FROM (
    SELECT
-    [M_店舗].[企業CD]
-   ,[M_店舗].[FCｵｰﾅｰ企業CD]
-    FROM [M_店舗] WITH(NOLOCK)
-    LEFT JOIN [M_企業] WITH(NOLOCK)
-      ON [M_店舗].[FCｵｰﾅｰ企業CD] = [M_企業].[企業CD]
+    [M_店舗].[FCｵｰﾅｰ企業CD] AS [企業CD]
+   ,CASE WHEN EXISTS (SELECT * FROM [M_FC管理2023] WITH(NOLOCK) WHERE [M_FC管理2023].[企業CD] = [M_店舗].[企業CD] AND [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]) THEN 1 ELSE 0 END AS 設定
+     FROM [M_店舗] WITH(NOLOCK)
     WHERE [M_店舗].[企業CD] = :workComCode_1
       AND [M_店舗].[FCｵｰﾅｰ企業CD] <> 0
    UNION
    SELECT
-    [M_店舗].[FCｻﾞｰ企業CD] AS 企業CD
-   ,[M_店舗].[企業CD] AS FCｵｰﾅｰ企業CD
-    FROM [M_店舗] WITH(NOLOCK)
-    LEFT JOIN [M_企業] WITH(NOLOCK)
-      ON [M_店舗].[企業CD] = [M_企業].[企業CD]
+    [M_店舗].[企業CD]
+   ,CASE WHEN EXISTS (SELECT * FROM [M_FC管理2023] WITH(NOLOCK) WHERE [M_FC管理2023].[企業CD] = [M_店舗].[FCｻﾞｰ企業CD] AND [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [M_店舗].[企業CD]) THEN 1 ELSE 0 END AS 設定
+     FROM [M_店舗] WITH(NOLOCK)
     WHERE [M_店舗].[FCｻﾞｰ企業CD] = :workComCode_2
- ) AS FCｼﾞｰ企業
+ ) AS 対象企業
  LEFT JOIN [M_企業] WITH(NOLOCK)
-   ON FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD] = [M_企業].[企業CD]
- LEFT JOIN [M_FC管理2023] WITH(NOLOCK)
-   ON FCｼﾞｰ企業.[企業CD] = [M_FC管理2023].[企業CD]
-   AND FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD] = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
- WHERE [FCｼﾞｰ企業].[FCｵｰﾅｰ企業CD] BETWEEN :codeFrom AND :codeTo
+   ON 対象企業.[企業CD] = [M_企業].[企業CD]
+ WHERE 対象企業.[企業CD] BETWEEN :codeFrom AND :codeTo
    AND [M_企業].[企業略称] LIKE :nameLike
-   AND [M_FC管理2023].[企業CD] IS NULL
 SQL;
         $parameterInfoList = new ParameterInfoList();
         $workComCode = $this->getAspitSession()->workComCode();
@@ -157,15 +148,10 @@ SQL;
         //設定
         switch ($criteria['setting']) {
             case ExistsFilter::NOT_EXISTS:  //設定無しのみ
-                //そのまま
+                $sql .= ' AND マスタ有無.設定 = 0';
                 break;
             case ExistsFilter::EXISTS:      //設定有りのみ
-                //置き換え
-                $sql = str_replace('AND [M_FC管理2023].[企業CD] IS NULL', 'AND [M_FC管理2023].[企業CD] IS NOT NULL', $sql);
-                break;
-            case ExistsFilter::ALL:         //全て
-                //条件削除
-                $sql = str_replace('AND [M_FC管理2023].[企業CD] IS NULL', '', $sql);
+                $sql .= ' AND マスタ有無.設定 = 1';
                 break;
         }
 
@@ -596,59 +582,41 @@ SQL;
      */
     public function selectShiiresakiList(string $fcSeeKigyoCode): array
     {
+        //SQL構築
         $sql = <<<SQL
 SELECT DISTINCT
  店舗仕入先選択.[仕入先CD]
 ,[M_仕入先].[仕入先名称]
  FROM (
    SELECT
-    [M_店舗仕入先選択].[企業CD]
-   ,[M_店舗仕入先選択].[店舗CD]
+    [M_店舗].[企業CD]
+   ,[M_店舗].[FCｵｰﾅｰ企業CD]
    ,[M_店舗仕入先選択].[仕入先CD]
-   ,FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD]
-    FROM [M_店舗仕入先選択] WITH(NOLOCK)
-    INNER JOIN (
-      SELECT
-       [M_店舗].[企業CD]
-      ,[M_店舗].[FCｵｰﾅｰ企業CD]
-      ,[M_店舗].[店舗CD]
-       FROM [M_店舗] WITH(NOLOCK)
-       LEFT JOIN [M_企業] WITH(NOLOCK)
-         ON [M_店舗].[FCｵｰﾅｰ企業CD] = [M_企業].[企業CD]
-       WHERE [M_店舗].[企業CD] = :workComCode_1
-         AND [M_店舗].[FCｵｰﾅｰ企業CD] <> 0
-    ) AS FCｼﾞｰ企業
-      ON [M_店舗仕入先選択].[企業CD] = FCｼﾞｰ企業.[企業CD]
-      AND [M_店舗仕入先選択].[店舗CD] = FCｼﾞｰ企業.[店舗CD]
-      AND FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode_1
-   UNION
-   SELECT
-    FCｼﾞｰ企業.[企業CD]
-   ,[M_店舗仕入先選択].[店舗CD]
-   ,[M_店舗仕入先選択].[仕入先CD]
-   ,FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD]
-    FROM [M_店舗仕入先選択] WITH(NOLOCK)
-    INNER JOIN (
-      SELECT
-       [M_店舗].[FCｻﾞｰ企業CD] AS 企業CD
-      ,[M_店舗].[企業CD] AS FCｵｰﾅｰ企業CD
-      ,[M_店舗].[店舗CD]
-       FROM [M_店舗] WITH(NOLOCK)
-       LEFT JOIN [M_企業] WITH(NOLOCK)
-         ON [M_店舗].[企業CD] = [M_企業].[企業CD]
-       WHERE [M_店舗].[FCｻﾞｰ企業CD] = :workComCode_2
-    ) AS FCｼﾞｰ企業
-      ON [M_店舗仕入先選択].[企業CD] = FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD]
-      AND [M_店舗仕入先選択].[店舗CD] = FCｼﾞｰ企業.[店舗CD]
-      AND FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode_2
+    FROM [M_店舗] WITH(NOLOCK)
+    INNER JOIN [M_店舗仕入先選択] WITH(NOLOCK)
+      ON [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]
+      AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
+    WHERE [M_店舗].[企業CD] = :workComCode_1
+      AND [M_店舗].[FCｵｰﾅｰ企業CD] <> 0
+      AND [M_店舗].[FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode_1
+    UNION
+    SELECT
+    [M_店舗].[FCｻﾞｰ企業CD] AS [企業CD]
+    ,[M_店舗].[企業CD] AS [FCｵｰﾅｰ企業CD]
+    ,[M_店舗仕入先選択].[仕入先CD]
+    FROM [M_店舗] WITH(NOLOCK)
+    INNER JOIN [M_店舗仕入先選択] WITH(NOLOCK)
+      ON [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]
+      AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
+      WHERE [M_店舗].[FCｻﾞｰ企業CD] = :workComCode_2
+      AND [M_店舗].[企業CD] = :fcSeeKigyoCode_2
  ) AS 店舗仕入先選択
  LEFT JOIN [M_仕入先] WITH(NOLOCK)
    ON 店舗仕入先選択.[仕入先CD] = [M_仕入先].[仕入先CD]
- LEFT JOIN [M_FC課金対象外仕入先] WITH(NOLOCK)
-   ON 店舗仕入先選択.[企業CD] = [M_FC課金対象外仕入先].[企業CD]
+ WHERE NOT EXISTS ( SELECT * FROM [M_FC課金対象外仕入先] WITH(NOLOCK)
+   WHERE 店舗仕入先選択.[企業CD] = [M_FC課金対象外仕入先].[企業CD]
    AND 店舗仕入先選択.[仕入先CD] = [M_FC課金対象外仕入先].[仕入先CD]
-   AND 店舗仕入先選択.[FCｵｰﾅｰ企業CD] = [M_FC課金対象外仕入先].[FCｵｰﾅｰ企業CD]
-WHERE [M_FC課金対象外仕入先].[企業CD] IS NULL
+   AND 店舗仕入先選択.[FCｵｰﾅｰ企業CD] = [M_FC課金対象外仕入先].[FCｵｰﾅｰ企業CD] )
 SQL;
         $workComCode = $this->getAspitSession()->workComCode();
         //プリペアドステートメント

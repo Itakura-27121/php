@@ -26,7 +26,6 @@ use Cake\Http\Response;
  * URL:/ASPIT_BASE/food/master/tmfd50/ と対応。
  *
  * @category Controller
- * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
  */
 class Tmfd50Controller extends BaseAspitMasterController
@@ -120,7 +119,7 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         try {
             if ($createDateTime === '') {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
@@ -130,12 +129,11 @@ class Tmfd50Controller extends BaseAspitMasterController
                 //・初回は１ページ目を表示
                 //更新処理後の再表示の場合、ページを維持する。
                 $pagingData->limit = ($requestData['limit'] ? (int)$requestData['limit'] : (int)$requestData['pageLimit']);
-                $pagingData->page = (int)$requestData['page'];
             } else {
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
             }
+            $pagingData->page = (int)$requestData['page'];
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Tmfd50Controller->loadMeisai：[W_FC管理]ワークデータのレコードを取得');
@@ -193,7 +191,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         try {
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //FC管理2020マスタ更新
                 $rowCount = $dao->updateFCKanri($requestData, $updateDateTime);
                 //FC個別請求設定2020マスタ更新
@@ -219,7 +217,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
+        $this->response->withType('json');
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
@@ -242,6 +240,10 @@ class Tmfd50Controller extends BaseAspitMasterController
         $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
         $fcSeeKigyoName = $requestData['fcSeeKigyoName'];
 
+        $fcKanriList = '';
+        $fcSeikyuSettingList = '';
+        $shiiresakiOptions = '';
+        $selectedOptions = '';
         try {
             //・マスタ情報の取得
             //課金対象仕入先の取得
@@ -293,10 +295,11 @@ class Tmfd50Controller extends BaseAspitMasterController
         $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
         $fcSeeKigyoName = $requestData['fcSeeKigyoName'];
 
+        $shiiresakiList = '';
+        $currentSelected = '';
         try {
             //課金対象仕入先の取得
             $shiiresakiList = $dao->selectShiiresakiList($fcSeeKigyoCode);
-
             //選択済み仕入先を配列化
             $currentSelected = explode(',', $requestData['currentSelected']);
 
@@ -327,16 +330,16 @@ class Tmfd50Controller extends BaseAspitMasterController
                 'currentSelected' => '',
             ];
 
+        // - 仕入先請求消費税計算方法…[M_企業仕入先].[消費税計算方法区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
+        // - 請求消費税端数処理      …[M_企業仕入先].[消費税端数処理区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
+        // - 仕入分消費税計算単位    …[M_企業仕入先].[消費税計算区分]が 全て1:伝票単位 もしくは、企業仕入先マスタが無い場合、True。  それ以外の場合、Falseとする。
+        $isExistSetting = false;
+        $calcMethod = '';
+        $hasuShori = '';
+        $isDenpyoUnit = true;
         try {
             //・M_企業仕入先リストの取得
             $settingList = $dao->selectKigyoShiiresaki($requestData['fcSeeKigyoCode'], $requestData['currentSelected']);
-            // - 仕入先請求消費税計算方法…[M_企業仕入先].[消費税計算方法区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
-            // - 請求消費税端数処理      …[M_企業仕入先].[消費税端数処理区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
-            // - 仕入分消費税計算単位    …[M_企業仕入先].[消費税計算区分]が 全て1:伝票単位 もしくは、企業仕入先マスタが無い場合、True。  それ以外の場合、Falseとする。
-            $isExistSetting = false;
-            $calcMethod = '';
-            $hasuShori = '';
-            $isDenpyoUnit = true;
             if ($settingList) {
                 $isExistSetting = true;
                 /**
@@ -355,7 +358,7 @@ class Tmfd50Controller extends BaseAspitMasterController
                         return '-1';
                     }
                 };
-                foreach ($settingList as $key => $row) {
+                foreach ($settingList as $row) {
                     $calcMethod = $funcDiff($calcMethod, $row['消費税計算方法区分']);
                     $hasuShori = $funcDiff($hasuShori, $row['消費税端数処理区分']);
                     if ($row['消費税計算区分'] !== '1') {
@@ -373,7 +376,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'isExistSetting', 'calcMethod', 'hasuShori', 'isDenpyoUnit'));
     }
@@ -384,7 +387,7 @@ class Tmfd50Controller extends BaseAspitMasterController
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event)
+    public function beforeRender(Event $event): ?Response
     {
         return parent::beforeRender($event);
     }
