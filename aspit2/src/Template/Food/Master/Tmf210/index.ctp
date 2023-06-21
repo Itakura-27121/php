@@ -42,79 +42,79 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
-    <!--コマンドリスト（左側）-->
-    <li id="commandCheckHistory" class="text-button command-button display-none">食材変更<br>履歴表示</li>
-    <li id="commandDuplicate" class="text-button command-button display-none">複写登録</li>
+<!--コマンドリスト（左側）-->
+<li id="commandCheckHistory" class="text-button command-button display-none">食材変更<br>履歴表示</li>
+<li id="commandDuplicate" class="text-button command-button display-none">複写登録</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
-    <!--コマンドリスト（右側）-->
-    <li id="commandConfirmSetting" class="text-button command-button display-none">設定状況<br>確認</li>
-    <li id="commandNext" class="text-button command-button command-important display-none">次へ</li>
-    <li id="commandConfirmInput" class="text-button command-button command-important display-none">入力内容の<br>確認</li>
-    <li id="commandConfirmCancelDelete" class="text-button command-button display-none">削除予定<br>解除確認</li>
-    <li id="commandConfirmDelete" class="text-button command-button display-none">削除確認</li>
-    <li id="commandUpdateKigyoInfo" class="text-button command-button display-none">企業情報<br>上書更新</li>
-    <li id="commandCorrect" class="text-button command-button display-none">入力内容の<br>修正</li>
-    <li id="commandBack" class="text-button command-button display-none">戻る</li>
-    <li id="commandRequest" class="text-button command-button command-important display-none">申請</li>
-    <li id="commandDelete" class="text-button command-button display-none">削除</li>
-    <li id="commandCancelDelete" class="text-button command-button display-none">削除予定<br>解除</li>
-    <li id="commandWindowClose" class="text-button command-button">閉じる</li>
+<!--コマンドリスト（右側）-->
+<li id="commandConfirmSetting" class="text-button command-button display-none">設定状況<br>確認</li>
+<li id="commandNext" class="text-button command-button command-important display-none">次へ</li>
+<li id="commandConfirmInput" class="text-button command-button command-important display-none">入力内容の<br>確認</li>
+<li id="commandConfirmCancelDelete" class="text-button command-button display-none">削除予定<br>解除確認</li>
+<li id="commandConfirmDelete" class="text-button command-button display-none">削除確認</li>
+<li id="commandUpdateKigyoInfo" class="text-button command-button display-none">企業情報<br>上書更新</li>
+<li id="commandCorrect" class="text-button command-button display-none">入力内容の<br>修正</li>
+<li id="commandBack" class="text-button command-button display-none">戻る</li>
+<li id="commandRequest" class="text-button command-button command-important display-none">申請</li>
+<li id="commandDelete" class="text-button command-button display-none">削除</li>
+<li id="commandCancelDelete" class="text-button command-button display-none">削除予定<br>解除</li>
+<li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
-    <!--タイトルコンテンツ-->
-    <div class="flexbox-flex-start">
-        <div class="title-insert <?= $titleSelect ? "" : "display-none"; ?>">
-            <div class="title-main"><?= h($mainTitleSelect["Insert"]); ?></div>
-            <div class="title-sub"><?= lfToBr(h($subTitleSelect["Insert"])); ?></div>
-        </div>
-        <div class="title-update <?= $titleSelect ? "display-none" : ""; ?>">
-            <div class="title-main"><?= h($mainTitleSelect["Update"]); ?></div>
-            <div class="title-sub"><?= lfToBr(h($subTitleSelect["Update"])); ?></div>
-        </div>
+<!--タイトルコンテンツ-->
+<div class="flexbox-flex-start">
+    <div class="title-insert <?= $titleSelect ? "" : "display-none"; ?>">
+        <div class="title-main"><?= h($mainTitleSelect["Insert"]); ?></div>
+        <div class="title-sub"><?= lfToBr(h($subTitleSelect["Insert"])); ?></div>
     </div>
-    <div id="stepCount" class="title-remaining-step display-none"></div>
-    <div id="stepContainer" class="flexbox-center display-none">
-        <div id="step1" class="setting-step step-1 setting-step-current">（１）食材情報の入力</div>
-        <div class="setting-step-arrow step-1"></div>
-        <div id="step2" class="setting-step step-2">（２）入力内容の確認</div>
-        <div class="setting-step-arrow step-2"></div>
-        <div id="step3" class="setting-step">（３）登録完了</div>
+    <div class="title-update <?= $titleSelect ? "display-none" : ""; ?>">
+        <div class="title-main"><?= h($mainTitleSelect["Update"]); ?></div>
+        <div class="title-sub"><?= lfToBr(h($subTitleSelect["Update"])); ?></div>
     </div>
+</div>
+<div id="stepCount" class="title-remaining-step display-none"></div>
+<div id="stepContainer" class="flexbox-center display-none">
+    <div id="step1" class="setting-step step-1 setting-step-current">（１）食材情報の入力</div>
+    <div class="setting-step-arrow step-1"></div>
+    <div id="step2" class="setting-step step-2">（２）入力内容の確認</div>
+    <div class="setting-step-arrow step-2"></div>
+    <div id="step3" class="setting-step">（３）登録完了</div>
+</div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('criteriaContents'); /*▼▼▼ 抽出条件コンテンツの開始 ▼▼▼*/ ?>
-    <!--抽出条件コンテンツ-->
-    <div id="messageContainer" class="display-none">
-        <div class="flexbox-center">
-            <span id="messageText" class="notice-message"></span>
-        </div>
+<!--抽出条件コンテンツ-->
+<div id="messageContainer" class="display-none">
+    <div class="flexbox-center">
+        <span id="messageText" class="notice-message"></span>
     </div>
-    <div id="autoNumberErrorMessageContainer" class="display-none">
-        <div class="flexbox-center">
-            <span id="autoNumberErrorMessageText" class="notice-message"></span>
-        </div>
+</div>
+<div id="autoNumberErrorMessageContainer" class="display-none">
+    <div class="flexbox-center">
+        <span id="autoNumberErrorMessageText" class="notice-message"></span>
     </div>
-    <div class="register-information">
-        <div id="actionEditData" class=" shokuzai-input-button text-button display-none">内容を修正する</div>
+</div>
+<div class="register-information">
+    <div id="actionEditData" class=" shokuzai-input-button text-button display-none">内容を修正する</div>
+</div>
+<div id="deleteInfo" class="register-information shokuzai-description-delete display-none">
+    【注意】本食材は、<span id="deleteDate_information">YYYY年MM月DD日</span>に削除する予定の食材です。<br>
+    削除予定を解除する場合は「削除予定解除」ボタン、すぐに削除する場合は「削除」ボタンを押してください。
+</div>
+<div id="completeInfo" class="register-information display-none">
+    <div id="actionConfirmData" class=" shokuzai-input-button text-button">登録内容の確認</div>
+    <div id="actionToOrderBookMaster" class=" shokuzai-input-button text-button display-none">オーダーブックマスタ（食材指定）へ
     </div>
-    <div id="deleteInfo" class="register-information shokuzai-description-delete display-none">
-        【注意】本食材は、<span id="deleteDate_information">YYYY年MM月DD日</span>に削除する予定の食材です。<br>
-        削除予定を解除する場合は「削除予定解除」ボタン、すぐに削除する場合は「削除」ボタンを押してください。
+    <div class="flexbox-center">
+        <span id="disableToOrderBookMasterMessage" class="notice-message display-none">テスト</span>
     </div>
-    <div id="completeInfo" class="register-information display-none">
-        <div id="actionConfirmData" class=" shokuzai-input-button text-button">登録内容の確認</div>
-        <div id="actionToOrderBookMaster" class=" shokuzai-input-button text-button display-none">オーダーブックマスタ（食材指定）へ
-        </div>
-        <div class="flexbox-center">
-            <span id="disableToOrderBookMasterMessage" class="notice-message display-none">テスト</span>
-        </div>
-        <div id="endMessage">登録内容は以下の通りです。</div>
-    </div>
-    <div id="resultContainer">
-    </div>
+    <div id="endMessage">登録内容は以下の通りです。</div>
+</div>
+<div id="resultContainer">
+</div>
 <?php /* 検索レイヤJSはあらかじめ指定しておく */ ?>
 <?php $this->addSearchLayerList('kigyo'); ?>
 <?php $this->addSearchLayerList('daibunrui'); ?>
@@ -123,24 +123,24 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-    <div id="layerInformationContainer" class="layer-container layer-container-1 display-none">
-        <div id="layerContainer_information" class="">
-            <div class="flexbox-space-between">
-                <div class="title-main">「<span id="layerInformationLabel"></span>」の説明</div>
-                <div>
-                    <div id="actionCloseLayer_information" class="layer-closer-1 layer-close-button text-button">
-                        閉じる
-                    </div>
-                </div>
-            </div>
-            <div id="messageContainer_information">
-                <div class="description-text">
-                    <span id="layerInformationText"></span>
+<div id="layerInformationContainer" class="layer-container layer-container-1 display-none">
+    <div id="layerContainer_information" class="">
+        <div class="flexbox-space-between">
+            <div class="title-main">「<span id="layerInformationLabel"></span>」の説明</div>
+            <div>
+                <div id="actionCloseLayer_information" class="layer-closer-1 layer-close-button text-button">
+                    閉じる
                 </div>
             </div>
         </div>
+        <div id="messageContainer_information">
+            <div class="description-text">
+                <span id="layerInformationText"></span>
+            </div>
+        </div>
     </div>
-    <div id="layerInformationBackground" class="layer-background display-none"></div>
+</div>
+<div id="layerInformationBackground" class="layer-background display-none"></div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
@@ -190,6 +190,7 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?= $this->AspitFood->hidden('shokuzaiId', ['id' => 'tmf210ShokuzaiId', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('shoriMode', ['id' => 'tmf210ShoriMode', 'value' => '']) ?>
 <?= $this->AspitFood->formEnd(); ?>
+
 <?php //オーダーブックマスタ（食材指定）用*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormTmfa20', 'type' => 'post', 'target' => 'popupTmfa20',
                                         'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm_order/tmfa20/default.asp']); ?>
