@@ -271,7 +271,7 @@ select.tanka-input {
     position: fixed;
 }
 
-#actionToPerTenpoTankaSetting {
+#actionPopupPerTenpoTankaSetting {
     display: inline-block;
     width: 200px;
 }
