@@ -11,7 +11,7 @@
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
- * 「店舗毎単価設定（仕入先食材マスタ）」画面用JavaScriptファイル
+ * 「店舗毎単価設定」画面用JavaScriptファイル
  *
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
@@ -253,7 +253,7 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "店舗毎単価設定（仕入先食材マスタ）"))) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "店舗毎単価設定"))) {
             return false;
         }
     }
@@ -292,7 +292,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
