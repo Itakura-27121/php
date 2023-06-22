@@ -11,6 +11,7 @@
  * @version Rev 19.4.16  No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version Rev 19.6.26  No.18_015 軽減税率対応(s-57) by 松尾
  * @version Rev 23.3.9  V2A9-419 iOS16・Android12対応(s-1161) by 川上
+ * @version Rev 23.6.22  V2A9-464 適格請求書事業者管理機能の追加（s-1213） by 吉田
  */
 
 /**
@@ -321,8 +322,8 @@ function asChangeMeisaiOutputContentsMethod() {
         $(searchForm.subtotalKamokuCheckBox).prop("disabled", true);
     }
     //店舗小計
-    if (xCheckedValue === "1" || xCheckedValue === "2" || xCheckedValue === "3") {
-        //店舗合計 or 部門合計 or 仕入先合計 → 非活性
+    if (xCheckedValue === "1" || xCheckedValue === "2" || xCheckedValue === "3" || xCheckedValue === "7") {
+        //店舗合計 or 部門合計 or 仕入先合計 or 仕入先合計（適格請求書事業者表示有） → 非活性
         $(searchForm.subtotalTenpoCheckBox).prop("disabled", true);
     } else {
         //それ以外 → 活性
@@ -345,15 +346,15 @@ function asChangeMeisaiOutputContentsMethod() {
         $(searchForm.subtotalDenpyoCheckBox).prop("disabled", true);
     }
     //業態小計、地区小計
-    if (xCheckedValue !== "3") {
-        //仕入先合計でない → 活性
-        $(searchForm.subtotalGyotaiCheckBox).prop("disabled", false);
-        $(searchForm.subtotalChikuCheckBox).prop("disabled", false);
-        $("#subtotalGyotaiCheckBox, #subtotalChikuCheckBox").filter(":checked").change();
-    } else {
-        //それ以外 → 非活性
+    if (xCheckedValue === "3" || xCheckedValue === "7") {
+        //仕入先合計、仕入先合計（適格請求書事業者表示有） → 非活性
         $(searchForm.subtotalGyotaiCheckBox).prop("disabled", true);
         $(searchForm.subtotalChikuCheckBox).prop("disabled", true);
+        $("#subtotalGyotaiCheckBox, #subtotalChikuCheckBox").filter(":checked").change();
+    } else {
+        //それ以外 → 活性
+        $(searchForm.subtotalGyotaiCheckBox).prop("disabled", false);
+        $(searchForm.subtotalChikuCheckBox).prop("disabled", false);
         $("#subtotalGyotaiCheckBox, #subtotalChikuCheckBox").filter(":checked").change();
     }
 }
