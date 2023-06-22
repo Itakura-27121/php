@@ -27,8 +27,8 @@ use App\Controller\Food\Kaikake\Dao\Tkr040Dao;
  * @category Controller
  * @version  Rev 19.4.16  No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version  Rev 19.6.26  No.18_015 軽減税率対応(s-57) バッチ呼び出し部分の実装など by 松尾
- * @version  　Rev 23.3.9  V2A9-419 iOS16・Android12対応(s-1161) by 川上
- * @version  　Rev 23.6.22  V2A9-464 適格請求書事業者管理機能の追加（s-1213） by 吉田
+ * @version  Rev 23.3.9  V2A9-419 iOS16・Android12対応(s-1161) by 川上
+ * @version  Rev 23.6.22  V2A9-464 適格請求書事業者管理機能の追加（s-1213） by 吉田
  */
 class Tkr040Controller extends BaseAspitKaikakeController
 {
