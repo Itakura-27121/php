@@ -252,7 +252,7 @@ function afOnloadOnce() { // jshint ignore:line
     if ($tenpo.length) {
         tenpoCriteriaFactory = function () {
             return {
-                "kigyoTenpo": KIGYO_TENPO, "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0")
+                "kigyoTenpo": KIGYO_TENPO, "kigyoCode": $kigyo.val(), "fixOnly": ($kigyo.val() === "0"), "eigyoshoCode": $eigyosho.val()
             };
         };
         dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
