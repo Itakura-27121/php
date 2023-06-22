@@ -258,19 +258,23 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 /**
  * クッキーを保存する。
  *
+ * ・明細出力内容（店舗合計／部門合計／仕入先合計／仕入先合計（適格請求書事業者表示有）／科目合計／伝票合計／伝票明細）
  * ・金額表示（本部金額／店舗金額）
  */
 function asSaveCookie() {
     aspit.saveCookie("kingakuDisplayKubun", $(searchForm.kingakuDisplayKubun).filter(":checked").val());
+    aspit.saveCookie("meisaiOutputContentsMethod", $(searchForm.meisaiOutputContentsMethod).filter(":checked").val());
 }
 
 /**
  * クッキーを読み込む。
  *
+ * ・明細出力内容（店舗合計／部門合計／仕入先合計／仕入先合計（適格請求書事業者表示有）／科目合計／伝票合計／伝票明細）
  * ・金額表示選択（本部金額／店舗金額）
  */
 function asLoadCookie() {
     $(searchForm.kingakuDisplayKubun).filter("[value=" + aspit.loadCookie("kingakuDisplayKubun", "0") + "]").prop("checked", true);
+    $(searchForm.meisaiOutputContentsMethod).filter("[value=" + aspit.loadCookie("meisaiOutputContentsMethod", "1") + "]").prop("checked", true);
 }
 
 //endregion
