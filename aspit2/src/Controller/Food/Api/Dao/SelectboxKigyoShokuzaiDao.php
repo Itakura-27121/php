@@ -525,31 +525,38 @@ SELECT
     ,店舗使用食材.[規格]
     ,店舗使用食材.[取扱開始日]
     ,店舗使用食材.[取扱終了日]
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_011 AND :useDate_perTenpo_012 <= 店舗使用食材.[適用終了日_店舗毎]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
+     AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_011 AND :useDate_perTenpo_012 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN 店舗使用食材.[新単価開始日_店舗毎]
           ELSE 店舗使用食材.[新単価開始日]
      END AS 新単価開始日
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_021 AND :useDate_perTenpo_022 <= 店舗使用食材.[適用終了日_店舗毎]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
+     AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_021 AND :useDate_perTenpo_022 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN 店舗使用食材.[本部旧売価_店舗毎]
           ELSE 店舗使用食材.[本部旧売価]
      END AS 本部旧売価
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_031 AND :useDate_perTenpo_032 <= 店舗使用食材.[適用終了日_店舗毎]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
+     AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_031 AND :useDate_perTenpo_032 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN 店舗使用食材.[本部新売価_店舗毎]
           ELSE 店舗使用食材.[本部新売価]
      END AS 本部新売価
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_041 AND :useDate_perTenpo_042 <= 店舗使用食材.[適用終了日_店舗毎]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
+     AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_041 AND :useDate_perTenpo_042 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN 店舗使用食材.[店舗旧売価_店舗毎]
           ELSE 店舗使用食材.[店舗旧売価]
      END AS 店舗旧売価
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_051 AND :useDate_perTenpo_052 <= 店舗使用食材.[適用終了日_店舗毎]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
+     AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_051 AND :useDate_perTenpo_052 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN 店舗使用食材.[店舗新売価_店舗毎]
           ELSE 店舗使用食材.[店舗新売価]
      END AS 店舗新売価
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_061 AND :useDate_perTenpo_062 <= 店舗使用食材.[適用終了日_店舗毎]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
+     AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_061 AND :useDate_perTenpo_062 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN 店舗使用食材.[店舗旧単価適用区分_店舗毎]
           ELSE 店舗使用食材.[店舗旧単価適用区分]
      END AS 店舗旧単価適用区分
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_071 AND :useDate_perTenpo_072 <= 店舗使用食材.[適用終了日_店舗毎]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
+     AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_071 AND :useDate_perTenpo_072 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN 店舗使用食材.[店舗新単価適用区分_店舗毎]
           ELSE 店舗使用食材.[店舗新単価適用区分]
      END AS 店舗新単価適用区分
@@ -571,11 +578,13 @@ SELECT
     ,店舗使用食材.[店舗単価適用ﾌﾗｸﾞ]
     ,店舗使用食材.[不定貫対象区分]
     ,店舗使用食材.[伝票明細入力対象区分]
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_081 AND :useDate_perTenpo_082 <= 店舗使用食材.[適用終了日_店舗毎]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
+     AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_081 AND :useDate_perTenpo_082 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN 本部売価_店舗毎
           ELSE 店舗使用食材.[本部売価]
      END AS 本部売価
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_091 AND :useDate_perTenpo_092 <= 店舗使用食材.[適用終了日_店舗毎]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
+     AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_091 AND :useDate_perTenpo_092 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN 店舗売価_店舗毎
           ELSE 店舗使用食材.[店舗売価]
      END AS 店舗売価
@@ -584,7 +593,8 @@ SELECT
     ,ISNULL(店舗使用食材.[端数処理区分], 2) AS 端数処理区分
     ,ISNULL(店舗使用食材.[端数桁数], 3) AS 端数桁数
     ,店舗使用食材.[VM単価の使用判断]
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_101 AND :useDate_perTenpo_102 <= 店舗使用食材.[適用終了日_店舗毎]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
+     AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_101 AND :useDate_perTenpo_102 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN CASE WHEN ISNULL(店舗使用食材.[新単価開始日_店舗毎], '9999/99/99') > :useDate_8
                     THEN 店舗使用食材.[店舗旧売価_店舗毎]
                     ELSE 店舗使用食材.[店舗新売価_店舗毎]
@@ -594,7 +604,8 @@ SELECT
                     ELSE 店舗使用食材.[元店舗新売価]
                END
      END AS 店舗売価_本部単価連動用
-    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_111 AND :useDate_perTenpo_112 <= 店舗使用食材.[適用終了日_店舗毎]
+    ,CASE WHEN 店舗使用食材.[店舗毎単価使用区分] = 1 AND ISNULL(店舗使用食材.[適用開始日_店舗毎], '') <> ''
+     AND 店舗使用食材.[適用開始日_店舗毎] <= :useDate_perTenpo_111 AND :useDate_perTenpo_112 <= 店舗使用食材.[適用終了日_店舗毎]
           THEN CASE WHEN ISNULL(店舗使用食材.[新単価開始日_店舗毎], '9999/99/99') > :useDate_9
                     THEN 店舗使用食材.[店舗旧単価適用区分_店舗毎]
                     ELSE 店舗使用食材.[店舗新単価適用区分_店舗毎]
