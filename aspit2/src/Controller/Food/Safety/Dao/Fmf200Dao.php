@@ -84,26 +84,23 @@ class Fmf200Dao extends BaseAspitFoodDao
     public function selectShohinInfoMaster(): array
     {
         //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        {
-            //SQL構築
-            $sql = <<<SQL
-            SELECT
-             M_FDB商品情報基本.利用者区分
-            ,M_FDB商品情報基本.企業CD
-            ,M_FDB商品情報基本.初期表示_業務用商品_基本
-            ,M_FDB商品情報基本.初期表示_業務用商品_品質
-            ,M_FDB商品情報基本.初期表示_家庭用商品_基本
-            ,M_FDB商品情報基本.初期表示_家庭用商品_品質
-            ,M_FDB商品情報基本.初期表示_酒類_基本
-            ,M_FDB商品情報基本.初期表示_必須項目
-            ,M_FDB商品情報基本.初期表示_カテゴリーなし
-            ,M_FDB商品情報基本.初期表示_PITS項目
-            ,M_FDB商品情報基本.承認機能利用フラグ
-            FROM M_FDB商品情報基本 WITH(NOLOCK)
-            WHERE M_FDB商品情報基本.利用者区分 = :userType
-               AND M_FDB商品情報基本.[企業CD] = :kigyoCode
-            SQL;
-        }
+        //SQL構築
+        $sql = <<<SQL
+        SELECT
+         M_FDB商品情報基本.初期表示_業務用商品_基本
+        ,M_FDB商品情報基本.初期表示_業務用商品_品質
+        ,M_FDB商品情報基本.初期表示_家庭用商品_基本
+        ,M_FDB商品情報基本.初期表示_家庭用商品_品質
+        ,M_FDB商品情報基本.初期表示_酒類_基本
+        ,M_FDB商品情報基本.初期表示_必須項目
+        ,M_FDB商品情報基本.初期表示_カテゴリーなし
+        ,M_FDB商品情報基本.初期表示_PITS項目
+        ,M_FDB商品情報基本.承認機能利用フラグ
+        FROM M_FDB商品情報基本 WITH(NOLOCK)
+        WHERE M_FDB商品情報基本.利用者区分 = :userType
+           AND M_FDB商品情報基本.[企業CD] = :kigyoCode
+        SQL;
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode',$this->getAspitSession()->workComCode());
@@ -137,27 +134,24 @@ class Fmf200Dao extends BaseAspitFoodDao
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShohinInfoMasterTab1(): array
+    public function selectShohinInfoMasterTabAllProductInformation(): array
     {
         //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        {
-            //SQL構築
-            $sql = <<<SQL
-            SELECT
-             M_FDB商品情報通知設定.利用者区分
-            ,M_FDB商品情報通知設定.企業CD
-            ,M_FDB商品情報通知設定.設定区分
-            ,M_FDB商品情報通知設定.通知方法_メール通知
-            ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
-            ,M_FDB商品情報通知設定.通知方法_登録依頼に追加
-            ,M_FDB商品情報通知設定.未確認商品通知期間
-            ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
-            ,M_FDB商品情報通知設定.必須項目未登録商品通知
-            FROM M_FDB商品情報通知設定 WITH(NOLOCK)
-            WHERE M_FDB商品情報通知設定.利用者区分 = :userType
-               AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
-            SQL;
-        }
+        //SQL構築
+        $sql = <<<SQL
+        SELECT
+         M_FDB商品情報通知設定.通知方法_メール通知
+        ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
+        ,M_FDB商品情報通知設定.通知方法_登録依頼に追加
+        ,M_FDB商品情報通知設定.未確認商品通知期間
+        ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
+        ,M_FDB商品情報通知設定.必須項目未登録商品通知
+        FROM M_FDB商品情報通知設定 WITH(NOLOCK)
+        WHERE M_FDB商品情報通知設定.利用者区分 = :userType
+           AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
+           AND M_FDB商品情報通知設定.設定区分 = '0'
+        SQL;
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode',$this->getAspitSession()->workComCode());
@@ -179,6 +173,7 @@ class Fmf200Dao extends BaseAspitFoodDao
         }
     }
     //endregion
+
     /**
      * 設定リストの取得処理。
      *
@@ -187,28 +182,76 @@ class Fmf200Dao extends BaseAspitFoodDao
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShohinInfoMasterTab2(): array
+    public function selectShohinInfoMasterTab(string $settingCategory): array
     {
         //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        {
-            //SQL構築
-            $sql = <<<SQL
-            SELECT
-             M_FDB商品情報通知設定.利用者区分
-            ,M_FDB商品情報通知設定.企業CD
-            ,1 as 個別設定
-            ,M_FDB商品情報通知設定.設定区分
-            ,M_FDB商品情報通知設定.通知方法_メール通知
-            ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
-            ,M_FDB商品情報通知設定.通知方法_登録依頼に追加
-            ,M_FDB商品情報通知設定.未確認商品通知期間
-            ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
-            ,M_FDB商品情報通知設定.必須項目未登録商品通知
-            FROM M_FDB商品情報通知設定 WITH(NOLOCK)
-            WHERE M_FDB商品情報通知設定.利用者区分 = :userType
-               AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
-            SQL;
+        //SQL構築
+        $sql = <<<SQL
+        SELECT
+         1 as 個別設定
+        ,M_FDB商品情報通知設定.通知方法_メール通知
+        ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
+        ,M_FDB商品情報通知設定.通知方法_登録依頼に追加
+        ,M_FDB商品情報通知設定.未確認商品通知期間
+        ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
+        ,M_FDB商品情報通知設定.必須項目未登録商品通知
+        FROM M_FDB商品情報通知設定 WITH(NOLOCK)
+        WHERE M_FDB商品情報通知設定.利用者区分 = :userType
+           AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
+           AND M_FDB商品情報通知設定.設定区分 = $settingCategory
+        SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('userType',$this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode',$this->getAspitSession()->workComCode());
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
+            //throw new AspitDatabaseUnexpectedException();
+            return [
+                '個別設定'                 => 0,
+                '通知方法_メール通知'        => 0,
+                '通知方法_ポップアップ通知'   => 0,
+                '通知方法_登録依頼に追加'     => 0,
+                '未確認商品通知期間'         => 0,
+                'メニュー関連付け商品変更通知' => 0,
+                '必須項目未登録商品通知'      => 0,
+            ];
         }
+    }
+    //endregion
+
+
+    /**
+     * 設定リストの取得処理。⇒■■■いらないので後で削除■■■
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @return array 設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShohinInfoMasterTabMakerRegistrationProductInformation(): array
+    {
+        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
+        //SQL構築
+        $sql = <<<SQL
+        SELECT
+         1 as 個別設定
+        ,M_FDB商品情報通知設定.設定区分
+        ,M_FDB商品情報通知設定.通知方法_メール通知
+        ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
+        ,M_FDB商品情報通知設定.通知方法_登録依頼に追加
+        ,M_FDB商品情報通知設定.未確認商品通知期間
+        ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
+        ,M_FDB商品情報通知設定.必須項目未登録商品通知
+        FROM M_FDB商品情報通知設定 WITH(NOLOCK)
+        WHERE M_FDB商品情報通知設定.利用者区分 = :userType
+           AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
+        SQL;
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType',$this->getAspitSession()->workUserType());
@@ -233,35 +276,32 @@ class Fmf200Dao extends BaseAspitFoodDao
     //endregion
 
     /**
-     * 設定リストの取得処理。
+     * 設定リストの取得処理。⇒■■■いらないので後で削除■■■
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShohinInfoMasterTab3(): array
+    public function selectShohinInfoMasterTabSupplierRegisteredProductInformation(): array
     {
         //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        {
-            //SQL構築
-            $sql = <<<SQL
-            SELECT
-             M_FDB商品情報通知設定.利用者区分
-            ,M_FDB商品情報通知設定.企業CD
-            ,1 as 個別設定
-            ,M_FDB商品情報通知設定.設定区分
-            ,M_FDB商品情報通知設定.通知方法_メール通知
-            ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
-            ,M_FDB商品情報通知設定.通知方法_登録依頼に追加
-            ,M_FDB商品情報通知設定.未確認商品通知期間
-            ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
-            ,M_FDB商品情報通知設定.必須項目未登録商品通知
-            FROM M_FDB商品情報通知設定 WITH(NOLOCK)
-            WHERE M_FDB商品情報通知設定.利用者区分 = :userType
-               AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
-            SQL;
-        }
+        //SQL構築
+        $sql = <<<SQL
+        SELECT
+         1 as 個別設定
+        ,M_FDB商品情報通知設定.設定区分
+        ,M_FDB商品情報通知設定.通知方法_メール通知
+        ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
+        ,M_FDB商品情報通知設定.通知方法_登録依頼に追加
+        ,M_FDB商品情報通知設定.未確認商品通知期間
+        ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
+        ,M_FDB商品情報通知設定.必須項目未登録商品通知
+        FROM M_FDB商品情報通知設定 WITH(NOLOCK)
+        WHERE M_FDB商品情報通知設定.利用者区分 = :userType
+           AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
+        SQL;
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType',$this->getAspitSession()->workUserType());
@@ -286,35 +326,32 @@ class Fmf200Dao extends BaseAspitFoodDao
     //endregion
 
     /**
-     * 設定リストの取得処理。
+     * 設定リストの取得処理。 ⇒■■■いらないので後で削除■■■
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShohinInfoMasterTab4(): array
+    public function selectShohinInfoMasterTabCompanyRegisteredProductInformation(): array
     {
         //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        {
-            //SQL構築
-            $sql = <<<SQL
-            SELECT
-             M_FDB商品情報通知設定.利用者区分
-            ,M_FDB商品情報通知設定.企業CD
-            ,1 as 個別設定
-            ,M_FDB商品情報通知設定.設定区分
-            ,M_FDB商品情報通知設定.通知方法_メール通知
-            ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
-            ,M_FDB商品情報通知設定.通知方法_登録依頼に追加
-            ,M_FDB商品情報通知設定.未確認商品通知期間
-            ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
-            ,M_FDB商品情報通知設定.必須項目未登録商品通知
-            FROM M_FDB商品情報通知設定 WITH(NOLOCK)
-            WHERE M_FDB商品情報通知設定.利用者区分 = :userType
-               AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
-            SQL;
-        }
+        //SQL構築
+        $sql = <<<SQL
+        SELECT
+         1 as 個別設定
+        ,M_FDB商品情報通知設定.設定区分
+        ,M_FDB商品情報通知設定.通知方法_メール通知
+        ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
+        ,M_FDB商品情報通知設定.通知方法_登録依頼に追加
+        ,M_FDB商品情報通知設定.未確認商品通知期間
+        ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
+        ,M_FDB商品情報通知設定.必須項目未登録商品通知
+        FROM M_FDB商品情報通知設定 WITH(NOLOCK)
+        WHERE M_FDB商品情報通知設定.利用者区分 = :userType
+           AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
+        SQL;
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType',$this->getAspitSession()->workUserType());
@@ -350,10 +387,10 @@ class Fmf200Dao extends BaseAspitFoodDao
     {
         //SQL構築
         $sql = <<<SQL
-    DELETE FROM M_FDB商品情報基本
-    WHERE M_FDB商品情報基本.利用者区分 = :userType
-               AND M_FDB商品情報基本.[企業CD] = :kigyoCode
-SQL;
+        DELETE FROM M_FDB商品情報基本
+        WHERE M_FDB商品情報基本.利用者区分 = :userType
+                   AND M_FDB商品情報基本.[企業CD] = :kigyoCode
+        SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType',$this->getAspitSession()->workUserType());
@@ -372,10 +409,10 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-    DELETE FROM M_FDB商品情報通知設定
-    WHERE M_FDB商品情報通知設定.利用者区分 = :userType
-               AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
-SQL;
+        DELETE FROM M_FDB商品情報通知設定
+        WHERE M_FDB商品情報通知設定.利用者区分 = :userType
+                   AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
+        SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType',$this->getAspitSession()->workUserType());
@@ -395,48 +432,48 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO M_FDB商品情報基本
-(利用者区分
-,企業CD
-,初期表示_業務用商品_基本
-,初期表示_業務用商品_品質
-,初期表示_家庭用商品_基本
-,初期表示_家庭用商品_品質
-,初期表示_酒類_基本
-,初期表示_必須項目
-,初期表示_カテゴリーなし
-,初期表示_PITS項目
-,承認機能利用フラグ
-,ﾕｰｻﾞID
-,更新日時
-) VALUES (
-  :userType
- ,:kigyoCode
- ,:business_use_product_basic
- ,:business_use_product_quality
- ,:household_product_basic
- ,:household_product_quality
- ,:liquor_basic
- ,:required_item
- ,:no_category
- ,:PTS_item
- ,:approval_function_use_flag
- ,:logonUserId
- ,:updateDateTime)
-SQL;
+        INSERT INTO M_FDB商品情報基本
+        (利用者区分
+        ,企業CD
+        ,初期表示_業務用商品_基本
+        ,初期表示_業務用商品_品質
+        ,初期表示_家庭用商品_基本
+        ,初期表示_家庭用商品_品質
+        ,初期表示_酒類_基本
+        ,初期表示_必須項目
+        ,初期表示_カテゴリーなし
+        ,初期表示_PITS項目
+        ,承認機能利用フラグ
+        ,ﾕｰｻﾞID
+        ,更新日時
+        ) VALUES (
+          :userType
+         ,:kigyoCode
+         ,:businessUseProductBasic
+         ,:businessUseProductQuality
+         ,:householdProductBasic
+         ,:householdProductQuality
+         ,:liquorBasic
+         ,:requiredItem
+         ,:noCategory
+         ,:PTSItem
+         ,:approvalFunctionUseFlag
+         ,:logonUserId
+         ,:updateDateTime)
+        SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType',$this->getAspitSession()->workUserType());
         $stmt->bindIntValue('kigyoCode',$this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('business_use_product_basic',$updateInfo['business_use_product_basic']);
-        $stmt->bindStrValue('business_use_product_quality',$updateInfo['business_use_product_basic']);
-        $stmt->bindStrValue('household_product_basic',$updateInfo['business_use_product_basic']);
-        $stmt->bindStrValue('household_product_quality',$updateInfo['business_use_product_basic']);
-        $stmt->bindStrValue('liquor_basic',$updateInfo['liquor_basic']);
-        $stmt->bindStrValue('required_item',$updateInfo['required_item']);
-        $stmt->bindStrValue('no_category',$updateInfo['no_category']);
-        $stmt->bindStrValue('PTS_item',$updateInfo['PTS_item']);
-        $stmt->bindStrValue('approval_function_use_flag',$updateInfo['approval_function_use_flag']);
+        $stmt->bindStrValue('businessUseProductBasic',$updateInfo['businessUseProductBasic']);
+        $stmt->bindStrValue('businessUseProductQuality',$updateInfo['businessUseProductQuality']);
+        $stmt->bindStrValue('householdProductBasic',$updateInfo['householdProductBasic']);
+        $stmt->bindStrValue('householdProductQuality',$updateInfo['householdProductQuality']);
+        $stmt->bindStrValue('liquorBasic',$updateInfo['liquorBasic']);
+        $stmt->bindStrValue('requiredItem',$updateInfo['requiredItem']);
+        $stmt->bindStrValue('noCategory',$updateInfo['noCategory']);
+        $stmt->bindStrValue('PTSItem',$updateInfo['PTSItem']);
+        $stmt->bindStrValue('approvalFunctionUseFlag',$updateInfo['approvalFunctionUseFlag']);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
@@ -450,46 +487,46 @@ SQL;
      * @throws AspitDatabaseException
      * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    public function insertFDBProductInformationNotificationSettings(array $updateInfo,string $updateDateTime,string $tagNo,string $setting_category): int
+    public function insertFDBProductInformationNotificationSettings(array $updateInfo,string $updateDateTime,string $tagName,string $settingCategory): int
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO M_FDB商品情報通知設定
-(利用者区分
-,企業CD
-,設定区分
-,通知方法_メール通知
-,通知方法_ポップアップ通知
-,通知方法_登録依頼に追加
-,未確認商品通知期間
-,メニュー関連付け商品変更通知
-,必須項目未登録商品通知
-,ﾕｰｻﾞID
-,更新日時
-) VALUES (
-  :userType
- ,:kigyoCode
- ,:setting_category
- ,:email_notification
- ,:popup_notification
- ,:add_to_registration_request
- ,:unconfirmed_product_notification_period
- ,:product_change_notification
- ,:unregistered_product_notification
- ,:logonUserId
- ,:updateDateTime)
-SQL;
+        INSERT INTO M_FDB商品情報通知設定
+        (利用者区分
+        ,企業CD
+        ,設定区分
+        ,通知方法_メール通知
+        ,通知方法_ポップアップ通知
+        ,通知方法_登録依頼に追加
+        ,未確認商品通知期間
+        ,メニュー関連付け商品変更通知
+        ,必須項目未登録商品通知
+        ,ﾕｰｻﾞID
+        ,更新日時
+        ) VALUES (
+          :userType
+         ,:kigyoCode
+         ,:settingCategory
+         ,:emailNotification
+         ,:popupNotification
+         ,:addToRegistrationRequest
+         ,:unconfirmedProductNotificationPeriod
+         ,:productChangeNotification
+         ,:unregisteredProductNotification
+         ,:logonUserId
+         ,:updateDateTime)
+        SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType',$this->getAspitSession()->workUserType());
         $stmt->bindIntValue('kigyoCode',$this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('setting_category', $setting_category);
-        $stmt->bindStrValue('email_notification',$updateInfo['email_notification_'.$tagNo]);
-        $stmt->bindStrValue('popup_notification',$updateInfo['popup_notification_'.$tagNo]);
-        $stmt->bindStrValue('add_to_registration_request',$updateInfo['add_to_registration_request_'.$tagNo]);
-        $stmt->bindStrValue('unconfirmed_product_notification_period',$updateInfo['unconfirmed_product_notification_period_'.$tagNo]);
-        $stmt->bindStrValue('product_change_notification',$updateInfo['product_change_notification_'.$tagNo]);
-        $stmt->bindStrValue('unregistered_product_notification',$updateInfo['unregistered_product_notification_'.$tagNo]);
+        $stmt->bindStrValue('settingCategory', $settingCategory);
+        $stmt->bindStrValue('emailNotification',$updateInfo['emailNotification'.$tagName]);
+        $stmt->bindStrValue('popupNotification',$updateInfo['popupNotification'.$tagName]);
+        $stmt->bindStrValue('addToRegistrationRequest',$updateInfo['addToRegistrationRequest'.$tagName]);
+        $stmt->bindStrValue('unconfirmedProductNotificationPeriod',$updateInfo['unconfirmedProductNotificationPeriod'.$tagName]);
+        $stmt->bindStrValue('productChangeNotification',$updateInfo['productChangeNotification'.$tagName]);
+        $stmt->bindStrValue('unregisteredProductNotification',$updateInfo['unregisteredProductNotification'.$tagName]);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
@@ -497,7 +534,7 @@ SQL;
     }
 
     /**
-     * M_FDB商品情報通知設定 登録
+     * M_FDB商品情報通知設定 登録　⇒■■■いらないので後で削除■■■
      * @param array $updateInfo 更新情報
      * @return int 登録件数
      * @throws AspitDatabaseException
@@ -507,40 +544,40 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO M_FDB商品情報通知設定
-(利用者区分
-,企業CD
-,通知方法_メール通知
-,通知方法_ポップアップ通知
-,通知方法_登録依頼に追加
-,メニュー関連付け商品変更通知
-,必須項目未登録商品通知
-) VALUES (
-  :userType
- ,:kigyoCode
- ,:email_notification
- ,:popup_notification
- ,:add_to_registration_request
- ,:unconfirmed_product_notification_period
- ,:product_change_notification
- ,:unregistered_product_notification)
-SQL;
+        INSERT INTO M_FDB商品情報通知設定
+        (利用者区分
+        ,企業CD
+        ,通知方法_メール通知
+        ,通知方法_ポップアップ通知
+        ,通知方法_登録依頼に追加
+        ,メニュー関連付け商品変更通知
+        ,必須項目未登録商品通知
+        ) VALUES (
+          :userType
+         ,:kigyoCode
+         ,:emailNotification
+         ,:popupNotification
+         ,:addToRegistrationRequest
+         ,:unconfirmedProductNotificationPeriod
+         ,:productChangeNotification
+         ,:unregisteredProductNotification)
+        SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType',$this->getAspitSession()->workUserType());
         $stmt->bindIntValue('kigyoCode',$this->getAspitSession()->workComCode());
-        $stmt->bindStrValue(email_notification,$updateInfo[email_notification_2]);
-        $stmt->bindStrValue(popup_notification,$updateInfo[popup_notification_2]);
-        $stmt->bindStrValue(add_to_registration_request,$updateInfo[add_to_registration_request_2]);
-        $stmt->bindStrValue(unconfirmed_product_notification_period,$updateInfo[unconfirmed_product_notification_period_2]);
-        $stmt->bindStrValue(product_change_notification,$updateInfo[product_change_notification_2]);
-        $stmt->bindStrValue(unregistered_product_notification,$updateInfo[unregistered_product_notification_2]);
+        $stmt->bindStrValue(emailNotification,$updateInfo[email_notification_2]);
+        $stmt->bindStrValue(popupNotification,$updateInfo[popup_notification_2]);
+        $stmt->bindStrValue(addToRegistrationRequest,$updateInfo[add_to_registration_request_2]);
+        $stmt->bindStrValue(unconfirmedProductNotificationPeriod,$updateInfo[unconfirmed_product_notification_period_2]);
+        $stmt->bindStrValue(productChangeNotification,$updateInfo[product_change_notification_2]);
+        $stmt->bindStrValue(unregisteredProductNotification,$updateInfo[unregistered_product_notification_2]);
 
         return $stmt->executeSql();
     }
 
     /**
-     * M_FDB商品情報通知設定 登録
+     * M_FDB商品情報通知設定 登録　⇒■■■いらないので後で削除■■■
      * @param array $updateInfo 更新情報
      * @return int 登録件数
      * @throws AspitDatabaseException
@@ -550,24 +587,24 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO M_FDB商品情報通知設定
-(利用者区分
-,企業CD
-,通知方法_メール通知
-,通知方法_ポップアップ通知
-,通知方法_登録依頼に追加
-,メニュー関連付け商品変更通知
-,必須項目未登録商品通知
-) VALUES (
-  :userType
- ,:kigyoCode
- ,:email_notification
- ,:popup_notification
- ,:add_to_registration_request
- ,:unconfirmed_product_notification_period
- ,:product_change_notification
- ,:unregistered_product_notification)
-SQL;
+        INSERT INTO M_FDB商品情報通知設定
+        (利用者区分
+        ,企業CD
+        ,通知方法_メール通知
+        ,通知方法_ポップアップ通知
+        ,通知方法_登録依頼に追加
+        ,メニュー関連付け商品変更通知
+        ,必須項目未登録商品通知
+        ) VALUES (
+          :userType
+         ,:kigyoCode
+         ,:email_notification
+         ,:popup_notification
+         ,:add_to_registration_request
+         ,:unconfirmed_product_notification_period
+         ,:product_change_notification
+         ,:unregistered_product_notification)
+        SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType',$this->getAspitSession()->workUserType());
@@ -583,7 +620,7 @@ SQL;
     }
 
     /**
-     * M_FDB商品情報通知設定 登録
+     * M_FDB商品情報通知設定 登録　⇒■■■いらないので後で削除■■■
      * @param array $updateInfo 更新情報
      * @return int 登録件数
      * @throws AspitDatabaseException
@@ -593,24 +630,24 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO M_FDB商品情報通知設定
-(利用者区分
-,企業CD
-,通知方法_メール通知
-,通知方法_ポップアップ通知
-,通知方法_登録依頼に追加
-,メニュー関連付け商品変更通知
-,必須項目未登録商品通知
-) VALUES (
-  :userType
- ,:kigyoCode
- ,:email_notification
- ,:popup_notification
- ,:add_to_registration_request
- ,:unconfirmed_product_notification_period
- ,:product_change_notification
- ,:unregistered_product_notification)
-SQL;
+        INSERT INTO M_FDB商品情報通知設定
+        (利用者区分
+        ,企業CD
+        ,通知方法_メール通知
+        ,通知方法_ポップアップ通知
+        ,通知方法_登録依頼に追加
+        ,メニュー関連付け商品変更通知
+        ,必須項目未登録商品通知
+        ) VALUES (
+          :userType
+         ,:kigyoCode
+         ,:email_notification
+         ,:popup_notification
+         ,:add_to_registration_request
+         ,:unconfirmed_product_notification_period
+         ,:product_change_notification
+         ,:unregistered_product_notification)
+        SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType',$this->getAspitSession()->workUserType());
@@ -638,9 +675,9 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
+        SELECT
+         FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
+        SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
 
@@ -688,10 +725,10 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
+        DELETE FROM [WZ_PHPプロトタイプ用]
+         WHERE [作成日時] = :createDateTime
+         AND [AspitID] = :aspitId
+        SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);

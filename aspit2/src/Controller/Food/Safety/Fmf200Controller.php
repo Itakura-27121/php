@@ -149,11 +149,15 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectShohinInfoMaster();
-            $settingListTab1 = $dao->selectShohinInfoMasterTab1();
-            $settingListTab2 = $dao->selectShohinInfoMasterTab2();
-            $settingListTab3 = $dao->selectShohinInfoMasterTab3();
-            $settingListTab4 = $dao->selectShohinInfoMasterTab4();
+            $shohinInfoMaster = $dao->selectShohinInfoMaster();
+            $shohinInfoMasterTabAllProductInformation = $dao->selectShohinInfoMasterTab("0");
+            $shohinInfoMasterTabMakerRegistrationProductInformation = $dao->selectShohinInfoMasterTab("3");
+            $shohinInfoMasterTabSupplierRegisteredProductInformation = $dao->selectShohinInfoMasterTab("2");
+            $shohinInfoMasterTabCompanyRegisteredProductInformation = $dao->selectShohinInfoMasterTab("1");
+            //$shohinInfoMasterTabAllProductInformation = $dao->selectShohinInfoMasterTabAllProductInformation();
+            //$shohinInfoMasterTabMakerRegistrationProductInformation = $dao->selectShohinInfoMasterTabMakerRegistrationProductInformation();
+            //$shohinInfoMasterTabSupplierRegisteredProductInformation = $dao->selectShohinInfoMasterTabSupplierRegisteredProductInformation();
+            //$shohinInfoMasterTabCompanyRegisteredProductInformation = $dao->selectShohinInfoMasterTabCompanyRegisteredProductInformation();
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -164,7 +168,7 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList','settingListTab1','settingListTab2','settingListTab3','settingListTab4'));
+            $this->set(compact('shohinInfoMaster','shohinInfoMasterTabAllProductInformation','shohinInfoMasterTabMakerRegistrationProductInformation','shohinInfoMasterTabSupplierRegisteredProductInformation','shohinInfoMasterTabCompanyRegisteredProductInformation'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf200Controller->index：サンプル画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -187,39 +191,43 @@ class Fmf200Controller extends BaseAspitSafetyController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $requestData += [
-             'business_use_product_basic'                   => '0',
-             'business_use_product_quality'                 => '0',
-             'household_product_basic'                      => '0',
-             'household_product_quality'                    => '0',
-             'liquor_basic'                                 => '0',
-             'required_item'                                => '0',
-             'no_category'                                  => '0',
-             'PTS_item'                                     => '0',
-             'approval_function_use_flag'                   => '0',
-             'email_notification_1'                         => '0',
-             'popup_notification_1'                         => '0',
-             'add_to_registration_request_1'                => '0',
-             'unconfirmed_product_notification_period_1'    => '0',
-             'product_change_notification_1'                => '0',
-             'unregistered_product_notification_1'          => '0',
-             'email_notification_2'                         => '0',
-             'popup_notification_2'                         => '0',
-             'add_to_registration_request_2'                => '0',
-             'unconfirmed_product_notification_period_2'    => '0',
-             'product_change_notification_2'                => '0',
-             'unregistered_product_notification_2'          => '0',
-             'email_notification_3'                         => '0',
-             'popup_notification_3'                         => '0',
-             'add_to_registration_request_3'                => '0',
-             'unconfirmed_product_notification_period_3'    => '0',
-             'product_change_notification_3'                => '0',
-             'unregistered_product_notification_3'          => '0',
-             'email_notification_4'                         => '0',
-             'popup_notification_4'                         => '0',
-             'add_to_registration_request_4'                => '0',
-             'unconfirmed_product_notification_period_4'    => '0',
-             'product_change_notification_4'                => '0',
-             'unregistered_product_notification_4'          => '0',
+             'businessUseProductBasic'                   => '0',
+             'businessUseProductQuality'                 => '0',
+             'householdProductBasic'                      => '0',
+             'householdProductQuality'                    => '0',
+             'liquorBasic'                                 => '0',
+             'requiredItem'                                => '0',
+             'noCategory'                                  => '0',
+             'PTSItem'                                     => '0',
+             'approvalFunctionUseFlag'                   => '0',
+
+             'emailNotificationAllProductInformation'                         => '0',
+             'popupNotificationAllProductInformation'                         => '0',
+             'addToRegistrationRequestAllProductInformation'                => '0',
+             'unconfirmedProductNotificationPeriodAllProductInformation'    => '0',
+             'productChangeNotificationAllProductInformation'                => '0',
+             'unregisteredProductNotificationAllProductInformation'          => '0',
+
+             'emailNotificationMakerRegistrationProductInformation'                         => '0',
+             'popupNotificationMakerRegistrationProductInformation'                         => '0',
+             'addToRegistrationRequestMakerRegistrationProductInformation'                => '0',
+             'unconfirmedProductNotificationPeriodMakerRegistrationProductInformation'    => '0',
+             'productChangeNotificationMakerRegistrationProductInformation'                => '0',
+             'unregisteredProductNotificationMakerRegistrationProductInformation'          => '0',
+
+             'emailNotificationSupplierRegisteredProductInformation'                         => '0',
+             'popupNotificationSupplierRegisteredProductInformation'                         => '0',
+             'addToRegistrationRequestSupplierRegisteredProductInformation'                => '0',
+             'unconfirmedProductNotificationPeriodSupplierRegisteredProductInformation'    => '0',
+             'productChangeNotificationSupplierRegisteredProductInformation'                => '0',
+             'unregisteredProductNotificationSupplierRegisteredProductInformation'          => '0',
+
+             'emailNotificationCompanyRegisteredProductInformation'                         => '0',
+             'popupNotificationCompanyRegisteredProductInformation'                         => '0',
+             'addToRegistrationRequestCompanyRegisteredProductInformation'                => '0',
+             'unconfirmedProductNotificationPeriodCompanyRegisteredProductInformation'    => '0',
+             'productChangeNotificationCompanyRegisteredProductInformation'                => '0',
+             'unregisteredProductNotificationCompanyRegisteredProductInformation'          => '0',
             ];
         $dao = new Fmf200Dao($this);
 
@@ -235,10 +243,10 @@ class Fmf200Controller extends BaseAspitSafetyController
                     $dao->deleteFDBBasicProductInformation();
                     $dao->deleteFDBProductInformationNotificationSettings();
                     $dao->insertFDBBasicProductInformation($requestData, $updateDateTime);
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'1','0');
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'2','3');
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'3','2');
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'4','1');
+                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'AllProductInformation','0');
+                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'MakerRegistrationProductInformation','3');
+                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'SupplierRegisteredProductInformation','2');
+                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'CompanyRegisteredProductInformation','1');
 
                 //return $dao->updateRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());

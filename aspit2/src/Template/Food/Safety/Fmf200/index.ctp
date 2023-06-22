@@ -20,11 +20,11 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
- * @var array         $settingListTab1
- * @var array         $settingListTab2
- * @var array         $settingListTab3
- * @var array         $settingListTab4
+ * @var array         $shohinInfoMaster
+ * @var array         $shohinInfoMasterTabAllProductInformation
+ * @var array         $shohinInfoMasterTabMakerRegistrationProductInformation
+ * @var array         $shohinInfoMasterTabSupplierRegisteredProductInformation
+ * @var array         $shohinInfoMasterTabCompanyRegisteredProductInformation
  * @version  Rev 23.5.23  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 弓山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -37,7 +37,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateRecord" class="text-button command-button">更新</li>
+<li id="commandUpdateRecord" class="text-button command-button command-important display-none"">更新</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -84,43 +84,43 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div id="selectAllSelectButton" class="flexbox-flex-start">
-                    <div id="select_all" class="command-button text-button">全選択</div>
-                    <div id="all_release" class="command-button text-button">全解除</div>
+                    <div id="select_all" class="text-button input-button base-color-button"">全選択</div>
+                    <div id="all_release" class="text-button input-button base-color-button">全解除</div>
                 </div>
 
 
                 <div id="checkbox_all">
                     <label>
-                        <?= $this->AspitFood->checkbox('business_use_product_basic', ['checked' => $settingList['初期表示_業務用商品_基本']]) ?>
+                        <?= $this->AspitFood->checkbox('businessUseProductBasic', ['checked' => $shohinInfoMaster['初期表示_業務用商品_基本']]) ?>
                         業務用商品(基本)
                     </label>
                     <label>
-                        <?= $this->AspitFood->checkbox('business_use_product_quality', ['checked' => $settingList['初期表示_業務用商品_品質']]) ?>
+                        <?= $this->AspitFood->checkbox('businessUseProductQuality', ['checked' => $shohinInfoMaster['初期表示_業務用商品_品質']]) ?>
                         業務用商品(品質)
                     </label>
                     <label>
-                        <?= $this->AspitFood->checkbox('household_product_basic', ['checked' => $settingList['初期表示_家庭用商品_基本']]) ?>
+                        <?= $this->AspitFood->checkbox('householdProductBasic', ['checked' => $shohinInfoMaster['初期表示_家庭用商品_基本']]) ?>
                         家庭用商品(基本)
                     </label>
                     <label>
-                        <?= $this->AspitFood->checkbox('household_product_quality', ['checked' => $settingList['初期表示_家庭用商品_品質']]) ?>
+                        <?= $this->AspitFood->checkbox('householdProductQuality', ['checked' => $shohinInfoMaster['初期表示_家庭用商品_品質']]) ?>
                         家庭用商品(品質)
                     </label>
                     <br>
                     <label>
-                        <?= $this->AspitFood->checkbox('liquor_basic', ['checked' => $settingList['初期表示_酒類_基本']]) ?>
+                        <?= $this->AspitFood->checkbox('liquorBasic', ['checked' => $shohinInfoMaster['初期表示_酒類_基本']]) ?>
                         酒類(基本)
                     </label>
                     <label>
-                        <?= $this->AspitFood->checkbox('required_item', [ 'checked' => $settingList['初期表示_必須項目']]) ?>
+                        <?= $this->AspitFood->checkbox('requiredItem', [ 'checked' => $shohinInfoMaster['初期表示_必須項目']]) ?>
                         必須項目
                     </label>
                     <label>
-                        <?= $this->AspitFood->checkbox('no_category', [ 'checked' => $settingList['初期表示_カテゴリーなし']]) ?>
+                        <?= $this->AspitFood->checkbox('noCategory', [ 'checked' => $shohinInfoMaster['初期表示_カテゴリーなし']]) ?>
                         カテゴリーなし
                     </label>
                     <label>
-                        <?= $this->AspitFood->checkbox('PTS_item', ['checked' => $settingList['初期表示_PITS項目']]) ?>
+                        <?= $this->AspitFood->checkbox('PTSItem', ['checked' => $shohinInfoMaster['初期表示_PITS項目']]) ?>
                         PITS項目
                     </label>
                 </div>
@@ -131,7 +131,7 @@ use App\View\AspitFoodView;
                 承認機能の利用有無
             </td>
             <td>
-                <?= $this->AspitFood->radio('approval_function_use_flag', [0 => '利用しない', 1 => '利用する'], ['val' => $settingList['承認機能利用フラグ']]); ?>
+                <?= $this->AspitFood->radio('approvalFunctionUseFlag', [0 => '利用しない', 1 => '利用する'], ['val' => $shohinInfoMaster['承認機能利用フラグ']]); ?>
             </td>
         </tr>
 
@@ -143,15 +143,15 @@ use App\View\AspitFoodView;
 </div>
 
 <div class="criteria-tab-area flexbox-space-between">
-    <div id="criteriaTab_1" class="criteria-tab-item criteria-tab-item-on">全商品情報</div>
-    <div id="criteriaTab_2" class="criteria-tab-item criteria-tab-item-off">メーカー登録商品情報</div>
-    <div id="criteriaTab_3" class="criteria-tab-item criteria-tab-item-off">仕入先登録商品情報</div>
-    <div id="criteriaTab_4" class="criteria-tab-item criteria-tab-item-off">自社登録商品情報</div>
+    <div id="criteriaTabAllProductInformation" class="criteria-tab-item criteria-tab-item-on">全商品情報</div>
+    <div id="criteriaTabMakerRegistrationProductInformation" class="criteria-tab-item criteria-tab-item-off">メーカー登録商品情報</div>
+    <div id="criteriaTabSupplierRegisteredProductInformation" class="criteria-tab-item criteria-tab-item-off">仕入先登録商品情報</div>
+    <div id="criteriaTabCompanyRegisteredProductInformation" class="criteria-tab-item criteria-tab-item-off">自社登録商品情報</div>
     <div class="criteria-tab-after">
 
     </div>
 </div>
-<div class="criteria-tab-content" id="criteriaTabContent_1">
+<div class="criteria-tab-content" id="criteriaTabContentAllProductInformation">
     <div class="criteria-group-header">
         商品情報に関するアラート通知情報設定
     </div>
@@ -163,15 +163,15 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <label>
-                    <?= $this->AspitFood->checkbox('email_notification_1', ['checked' => $settingListTab1['通知方法_メール通知']]) ?>
+                    <?= $this->AspitFood->checkbox('emailNotificationAllProductInformation', ['checked' => $shohinInfoMasterTabAllProductInformation['通知方法_メール通知']]) ?>
                     メール通知
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('popup_notification_1', [ 'checked' => $settingListTab1['通知方法_ポップアップ通知']]) ?>
+                    <?= $this->AspitFood->checkbox('popupNotificationAllProductInformation', [ 'checked' => $shohinInfoMasterTabAllProductInformation['通知方法_ポップアップ通知']]) ?>
                     ポップアップ通知
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('add_to_registration_request_1', [ 'checked' => $settingListTab1['通知方法_登録依頼に追加']]) ?>
+                    <?= $this->AspitFood->checkbox('addToRegistrationRequestAllProductInformation', [ 'checked' => $shohinInfoMasterTabAllProductInformation['通知方法_登録依頼に追加']]) ?>
                     仕入先への登録依頼に追加
                 </label>
             </td>
@@ -183,13 +183,13 @@ use App\View\AspitFoodView;
             <td>
                 <?php $options = array_reduce(range(0, 12), function($carry, $value) {
                     if ($value > 0) {
-                        $carry[$value] = sprintf('%02dヵ月更新・確認がされていない商品を通知', $value);
+                        $carry[$value] = sprintf('%02dヵ月', $value);
                     } else {
                         $carry[$value] = '通知しない';
                     }
                     return $carry;
                 }, []); ?>
-                <?= $this->AspitFood->select('unconfirmed_product_notification_period_1',$options,['val' => $settingListTab1['未確認商品通知期間']]); ?>
+                <?= $this->AspitFood->select('unconfirmedProductNotificationPeriodAllProductInformation',$options,['val' => $shohinInfoMasterTabAllProductInformation['未確認商品通知期間']]); ?>
             </td>
         </tr>
         <tr>
@@ -197,7 +197,7 @@ use App\View\AspitFoodView;
                 メニューに関連付けされた商品情報の変更
             </td>
             <td>
-                <?= $this->AspitFood->radio('product_change_notification_1', ['0' => '通知しない', '1' => '通知する'], ['val' => $settingListTab1['メニュー関連付け商品変更通知']]); ?>
+                <?= $this->AspitFood->radio('productChangeNotificationAllProductInformation', ['0' => '通知しない', '1' => '通知する'], ['val' => $shohinInfoMasterTabAllProductInformation['メニュー関連付け商品変更通知']]); ?>
             </td>
         </tr>
         <tr>
@@ -205,13 +205,13 @@ use App\View\AspitFoodView;
                 必須項目が登録されていない商品情報
             </td>
             <td>
-                <?= $this->AspitFood->radio('unregistered_product_notification_1', ['0' => '通知しない', '1' => '通知する'], ['val' => $settingListTab1['必須項目未登録商品通知']]); ?>
+                <?= $this->AspitFood->radio('unregisteredProductNotificationAllProductInformation', ['0' => '通知しない', '1' => '通知する'], ['val' => $shohinInfoMasterTabAllProductInformation['必須項目未登録商品通知']]); ?>
             </td>
         </tr>
     </table>
 </div>
 
-<div class="criteria-tab-content display-none" id="criteriaTabContent_2">
+<div class="criteria-tab-content display-none" id="criteriaTabContentMakerRegistrationProductInformation">
     <div class="criteria-group-header">
         商品情報に関するアラート通知情報設定
     </div>
@@ -221,7 +221,7 @@ use App\View\AspitFoodView;
                 個別設定
             </td>
             <td>
-                <?= $this->AspitFood->radio('individual_setting_2', ['0' => '個別設定する', '1' => '個別設定しない'], ['val' => $settingListTab2['個別設定']]); ?>
+                <?= $this->AspitFood->radio('individualSettingMakerRegistrationProductInformation', [EnableFilter::ENABLE => '個別設定する', EnableFilter::DISABLE => '個別設定しない'], ['val' => $shohinInfoMasterTabMakerRegistrationProductInformation['個別設定']]); ?>
             </td>
         </tr>
         <tr>
@@ -230,15 +230,15 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <label>
-                    <?= $this->AspitFood->checkbox('email_notification_2', ['checked' => $settingListTab2['通知方法_メール通知']]) ?>
+                    <?= $this->AspitFood->checkbox('emailNotificationMakerRegistrationProductInformation', ['class' => 'individual-setting', 'checked' => $shohinInfoMasterTabMakerRegistrationProductInformation['通知方法_メール通知']]) ?>
                     メール通知
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('popup_notification_2', [ 'checked' => $settingListTab2['通知方法_ポップアップ通知']]) ?>
+                    <?= $this->AspitFood->checkbox('popupNotificationMakerRegistrationProductInformation', ['class' => 'individual-setting',  'checked' => $shohinInfoMasterTabMakerRegistrationProductInformation['通知方法_ポップアップ通知']]) ?>
                     ポップアップ通知
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('add_to_registration_request_2', [ 'checked' => $settingListTab2['通知方法_登録依頼に追加']]) ?>
+                    <?= $this->AspitFood->checkbox('addToRegistrationRequestMakerRegistrationProductInformation', ['class' => 'individual-setting',  'checked' => $shohinInfoMasterTabMakerRegistrationProductInformation['通知方法_登録依頼に追加']]) ?>
                     仕入先への登録依頼に追加
                 </label>
             </td>
@@ -248,15 +248,8 @@ use App\View\AspitFoodView;
                 更新・確認が行われていないことを通知する期間
             </td>
             <td>
-                <?php $options = array_reduce(range(0, 12), function($carry, $value) {
-                    if ($value > 0) {
-                        $carry[$value] = sprintf('%02dヵ月更新・確認がされていない商品を通知', $value);
-                    } else {
-                        $carry[$value] = '通知しない';
-                    }
-                    return $carry;
-                }, []); ?>
-                <?= $this->AspitFood->select('unconfirmed_product_notification_period_1',$options,['val' => $settingListTab2['未確認商品通知期間']]); ?>
+
+                <?= $this->AspitFood->select('unconfirmedProductNotificationPeriodMakerRegistrationProductInformation',$options,['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationProductInformation['未確認商品通知期間']]); ?>
             </td>
         </tr>
         <tr>
@@ -264,7 +257,7 @@ use App\View\AspitFoodView;
                 メニューに関連付けされた商品情報の変更
             </td>
             <td>
-                <?= $this->AspitFood->radio('product_change_notification_2', ['0' => '通知しない', '1' => '通知する'], ['val' => $settingListTab2['メニュー関連付け商品変更通知']]); ?>
+                <?= $this->AspitFood->radio('productChangeNotificationMakerRegistrationProductInformation', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationProductInformation['メニュー関連付け商品変更通知']]); ?>
             </td>
         </tr>
         <tr>
@@ -272,13 +265,13 @@ use App\View\AspitFoodView;
                 必須項目が登録されていない商品情報
             </td>
             <td>
-                <?= $this->AspitFood->radio('unregistered_product_notification_2', ['0' => '通知しない', '1' => '通知する'], ['val' => $settingListTab2['必須項目未登録商品通知']]); ?>
+                <?= $this->AspitFood->radio('unregisteredProductNotificationMakerRegistrationProductInformation', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationProductInformation['必須項目未登録商品通知']]); ?>
             </td>
         </tr>
     </table>
 </div>
 
-<div class="criteria-tab-content display-none" id="criteriaTabContent_3">
+<div class="criteria-tab-content display-none" id="criteriaTabContentSupplierRegisteredProductInformation">
     <div class="criteria-group-header">
         商品情報に関するアラート通知情報設定
     </div>
@@ -288,7 +281,7 @@ use App\View\AspitFoodView;
                 個別設定
             </td>
             <td>
-                <?= $this->AspitFood->radio('individual_setting_3', ['0' => '個別設定する', '1' => '個別設定しない'], ['val' => $settingListTab3['個別設定']]); ?>
+                <?= $this->AspitFood->radio('individualSettingSupplierRegisteredProductInformation', [EnableFilter::ENABLE => '個別設定する', EnableFilter::DISABLE => '個別設定しない'], ['val' => $shohinInfoMasterTabSupplierRegisteredProductInformation['個別設定']]); ?>
             </td>
         </tr>
         <tr>
@@ -297,15 +290,15 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <label>
-                    <?= $this->AspitFood->checkbox('email_notification_3', ['checked' => $settingListTab3['通知方法_メール通知']]) ?>
+                    <?= $this->AspitFood->checkbox('emailNotificationSupplierRegisteredProductInformation', ['class' => 'individual-setting','checked' => $shohinInfoMasterTabSupplierRegisteredProductInformation['通知方法_メール通知']]) ?>
                     メール通知
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('popup_notification_3', [ 'checked' => $settingListTab3['通知方法_ポップアップ通知']]) ?>
+                    <?= $this->AspitFood->checkbox('popupNotificationSupplierRegisteredProductInformation', ['class' => 'individual-setting','checked' => $shohinInfoMasterTabSupplierRegisteredProductInformation['通知方法_ポップアップ通知']]) ?>
                     ポップアップ通知
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('add_to_registration_request_3', [ 'checked' => $settingListTab3['通知方法_登録依頼に追加']]) ?>
+                    <?= $this->AspitFood->checkbox('addToRegistrationRequestSupplierRegisteredProductInformation', ['class' => 'individual-setting','checked' => $shohinInfoMasterTabSupplierRegisteredProductInformation['通知方法_登録依頼に追加']]) ?>
                     仕入先への登録依頼に追加
                 </label>
             </td>
@@ -315,15 +308,7 @@ use App\View\AspitFoodView;
                 更新・確認が行われていないことを通知する期間
             </td>
             <td>
-                <?php $options = array_reduce(range(0, 12), function($carry, $value) {
-                    if ($value > 0) {
-                        $carry[$value] = sprintf('%02dヵ月更新・確認がされていない商品を通知', $value);
-                    } else {
-                        $carry[$value] = '通知しない';
-                    }
-                    return $carry;
-                }, []); ?>
-                <?= $this->AspitFood->select('unconfirmed_product_notification_period_1',$options,['val' => $settingListTab3['未確認商品通知期間']]); ?>
+                <?= $this->AspitFood->select('unconfirmedProductNotificationPeriodSupplierRegisteredProductInformation',$options,['class' => 'individual-setting','val' => $shohinInfoMasterTabSupplierRegisteredProductInformation['未確認商品通知期間']]); ?>
             </td>
         </tr>
         <tr>
@@ -331,7 +316,7 @@ use App\View\AspitFoodView;
                 メニューに関連付けされた商品情報の変更
             </td>
             <td>
-                <?= $this->AspitFood->radio('product_change_notification_3', ['0' => '通知しない', '1' => '通知する'], ['val' => $settingListTab3['メニュー関連付け商品変更通知']]); ?>
+                <?= $this->AspitFood->radio('productChangeNotificationSupplierRegisteredProductInformation', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting','val' => $shohinInfoMasterTabSupplierRegisteredProductInformation['メニュー関連付け商品変更通知']]); ?>
             </td>
         </tr>
         <tr>
@@ -339,13 +324,13 @@ use App\View\AspitFoodView;
                 必須項目が登録されていない商品情報
             </td>
             <td>
-                <?= $this->AspitFood->radio('unregistered_product_notification_3', ['0' => '通知しない', '1' => '通知する'], ['val' => $settingListTab3['必須項目未登録商品通知']]); ?>
+                <?= $this->AspitFood->radio('unregisteredProductNotificationSupplierRegisteredProductInformation', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting','val' => $shohinInfoMasterTabSupplierRegisteredProductInformation['必須項目未登録商品通知']]); ?>
             </td>
         </tr>
     </table>
 </div>
 
-<div class="criteria-tab-content display-none" id="criteriaTabContent_4">
+<div class="criteria-tab-content display-none" id="criteriaTabContentCompanyRegisteredProductInformation">
     <div class="criteria-group-header">
         商品情報に関するアラート通知情報設定
     </div>
@@ -355,7 +340,7 @@ use App\View\AspitFoodView;
                 個別設定
             </td>
             <td>
-                <?= $this->AspitFood->radio('individual_setting_4', ['0' => '個別設定する', '1' => '個別設定しない'], ['val' => $settingListTab4['個別設定']]); ?>
+                <?= $this->AspitFood->radio('individualSettingCompanyRegisteredProductInformation', [EnableFilter::ENABLE => '個別設定する', EnableFilter::DISABLE => '個別設定しない'], ['val' => $shohinInfoMasterTabCompanyRegisteredProductInformation['個別設定']]); ?>
             </td>
         </tr>
         <tr>
@@ -364,15 +349,15 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <label>
-                    <?= $this->AspitFood->checkbox('email_notification_4', ['checked' => $settingListTab4['通知方法_メール通知']]) ?>
+                    <?= $this->AspitFood->checkbox('emailNotificationCompanyRegisteredProductInformation', ['class' => 'individual-setting','checked' => $shohinInfoMasterTabCompanyRegisteredProductInformation['通知方法_メール通知']]) ?>
                     メール通知
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('popup_notification_4', [ 'checked' => $settingListTab4['通知方法_ポップアップ通知']]) ?>
+                    <?= $this->AspitFood->checkbox('popupNotificationCompanyRegisteredProductInformation', ['class' => 'individual-setting','checked' => $shohinInfoMasterTabCompanyRegisteredProductInformation['通知方法_ポップアップ通知']]) ?>
                     ポップアップ通知
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('add_to_registration_request_4', [ 'checked' => $settingListTab4['通知方法_登録依頼に追加']]) ?>
+                    <?= $this->AspitFood->checkbox('addToRegistrationRequestCompanyRegisteredProductInformation', ['class' => 'individual-setting','checked' => $shohinInfoMasterTabCompanyRegisteredProductInformation['通知方法_登録依頼に追加']]) ?>
                     仕入先への登録依頼に追加
                 </label>
             </td>
@@ -382,15 +367,7 @@ use App\View\AspitFoodView;
                 更新・確認が行われていないことを通知する期間
             </td>
             <td>
-                <?php $options = array_reduce(range(0, 12), function($carry, $value) {
-                    if ($value > 0) {
-                        $carry[$value] = sprintf('%02dヵ月更新・確認がされていない商品を通知', $value);
-                    } else {
-                        $carry[$value] = '通知しない';
-                    }
-                    return $carry;
-                }, []); ?>
-                <?= $this->AspitFood->select('unconfirmed_product_notification_period_1',$options,['val' => $settingListTab4['未確認商品通知期間']]); ?>
+                <?= $this->AspitFood->select('unconfirmedProductNotificationPeriodCompanyRegisteredProductInformation',$options,['class' => 'individual-setting','val' => $shohinInfoMasterTabCompanyRegisteredProductInformation['未確認商品通知期間']]); ?>
             </td>
         </tr>
         <tr>
@@ -398,7 +375,7 @@ use App\View\AspitFoodView;
                 メニューに関連付けされた商品情報の変更
             </td>
             <td>
-                <?= $this->AspitFood->radio('product_change_notification_4', ['0' => '通知しない', '1' => '通知する'], ['val' => $settingListTab4['メニュー関連付け商品変更通知']]); ?>
+                <?= $this->AspitFood->radio('productChangeNotificationCompanyRegisteredProductInformation', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting','val' => $shohinInfoMasterTabCompanyRegisteredProductInformation['メニュー関連付け商品変更通知']]); ?>
             </td>
         </tr>
         <tr>
@@ -406,7 +383,7 @@ use App\View\AspitFoodView;
                 必須項目が登録されていない商品情報
             </td>
             <td>
-                <?= $this->AspitFood->radio('unregistered_product_notification_4', ['0' => '通知しない', '1' => '通知する'], ['val' => $settingListTab4['必須項目未登録商品通知']]); ?>
+                <?= $this->AspitFood->radio('unregisteredProductNotificationCompanyRegisteredProductInformation', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting','val' => $shohinInfoMasterTabCompanyRegisteredProductInformation['必須項目未登録商品通知']]); ?>
             </td>
         </tr>
     </table>

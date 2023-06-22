@@ -27,6 +27,7 @@ let isModified_dataForm;
 
 //region 共通定義の上書き関数
 
+
 /**
  * 画面個別の画面ロード時処理。１回だけ読み込まれる。
  *
@@ -67,10 +68,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //全解除
                 asOnClickCheckboxOff();
                 break;
-            case "criteriaTab_1":
-            case "criteriaTab_2":
-            case "criteriaTab_3":
-            case "criteriaTab_4":
+            case "criteriaTabAllProductInformation":
+            case "criteriaTabMakerRegistrationProductInformation":
+            case "criteriaTabSupplierRegisteredProductInformation":
+            case "criteriaTabCompanyRegisteredProductInformation":
                 //タブの切替（抽出条件コンテンツ）
                 asOnClickTab(this);
                 break;
@@ -84,22 +85,15 @@ function afOnloadOnce() { // jshint ignore:line
     //$([individual_setting_2]).on(, true);
     //$('[name="individual_setting_2"]').on(true);
 
-    //ラジオボタンをチェックしたら発動
-    $("input[name='individual_setting_2']").change(function() {
-
-        //選択したvalue値を変数に格納
-        var val = $(this).val();
-
-        if (val == 1) {
-            $("#result span").text("イチゴ!!");
-        } else if (val == 2) {
-            $("#result span").text("リンゴ!!");
-            // 年齢がそれ以外だったら
-        } else if (val == 3){
-            $("#result span").text("ブドウ!!");
-        }
-    });
-
+    //$("#criteriaTabContentMakerRegistrationProductInformation input[name='individualSettingMakerRegistrationProductInformation']").change(onChangeIndividualSettingsMakerRegistrationProductInformation);
+    //$("#criteriaTabContentSupplierRegisteredProductInformation input[name='individualSettingSupplierRegisteredProductInformation']").change(onChangeIndividualSettingsSupplierRegisteredProductInformation);
+    //$("#criteriaTabContentCompanyRegisteredProductInformation input[name='individualSettingCompanyRegisteredProductInformation']").change(onChangeIndividualSettingsCompanyRegisteredProductInformation);
+    $("#criteriaTabContentMakerRegistrationProductInformation input[name='individualSettingMakerRegistrationProductInformation']")
+        .change(function(){onChangeIndividualSettings("MakerRegistrationProductInformation");});
+    $("#criteriaTabContentSupplierRegisteredProductInformation input[name='individualSettingSupplierRegisteredProductInformation']")
+        .change(function(){onChangeIndividualSettings("SupplierRegisteredProductInformation");});
+    $("#criteriaTabContentCompanyRegisteredProductInformation input[name='individualSettingCompanyRegisteredProductInformation']")
+        .change(function(){onChangeIndividualSettings("CompanyRegisteredProductInformation");});
 
     /*--------------------
      * TODO: 動作確認のためのダミーボタン用・後で消してください
@@ -143,40 +137,17 @@ function asInitialize(vResetFlg) {
         dataForm.reset();
     }
     //表示制御
+    //onChangeIndividualSettingsMakerRegistrationProductInformation();
+    //onChangeIndividualSettingsSupplierRegisteredProductInformation();
+    //onChangeIndividualSettingsCompanyRegisteredProductInformation();
+    onChangeIndividualSettings("MakerRegistrationProductInformation");
+    onChangeIndividualSettings("SupplierRegisteredProductInformation");
+    onChangeIndividualSettings("CompanyRegisteredProductInformation");
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandDummy").removeClass("display-none");
+        $("#commandUpdateRecord").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     aspit.closeLoadingWait();
 }
 
@@ -230,6 +201,94 @@ function asShowMainMessage(vMessage) {
 function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageThinContainer").addClass("display-none");
+}
+
+/**
+ * タブ切替処理。
+ *
+ * @param {object} vObj 押下されたタブのオブジェクト
+ * @version {History}
+ */
+function asOnClickTab(vObj) {
+    var $criteriaArea = $("#criteriaArea");
+    $criteriaArea.find(".criteria-tab-content").addClass("display-none");
+    $criteriaArea.find(".criteria-tab-item-on").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+    $(vObj).addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+    switch (vObj.id) {
+        case "criteriaTabAllProductInformation":
+            $("#criteriaTabContentAllProductInformation").removeClass("display-none");
+            break;
+        case "criteriaTabMakerRegistrationProductInformation":
+            $("#criteriaTabContentMakerRegistrationProductInformation").removeClass("display-none");
+            break;
+        case "criteriaTabSupplierRegisteredProductInformation":
+            $("#criteriaTabContentSupplierRegisteredProductInformation").removeClass("display-none");
+            break;
+        case "criteriaTabCompanyRegisteredProductInformation":
+            $("#criteriaTabContentCompanyRegisteredProductInformation").removeClass("display-none");
+            break;
+    }
+}
+
+function asOnClickCheckboxOn() {
+    // 全てのチェックボックスにチェックを入れる　全選択
+    $("#criteriaTable").find("input[type=checkbox]").prop("checked", true).change();
+}
+
+function asOnClickCheckboxOff() {
+    // 全てのチェックボックスにチェックを入れる
+    $("#criteriaTable").find("input[type=checkbox]").prop("checked", false).change();
+}
+
+/**
+ * 「メーカー登録商品情報」タブの「個別設定」変更時処理
+ */
+//function onChangeIndividualSettingsMakerRegistrationProductInformation() {
+//    const val = $("#criteriaTabContentMakerRegistrationProductInformation input[name='individualSettingMakerRegistrationProductInformation']:checked").val();
+//    aspit.log("動作確認＝" + val);
+//    if (val === "1") {
+//        $("#criteriaTabContentMakerRegistrationProductInformation .individual-setting").prop("disabled", false);
+//    } else {
+//        $("#criteriaTabContentMakerRegistrationProductInformation .individual-setting").prop("disabled", true);
+//    }
+//}
+
+//function onChangeIndividualSettingsSupplierRegisteredProductInformation() {
+//    const val = $("#criteriaTabContentSupplierRegisteredProductInformation input[name='individualSettingSupplierRegisteredProductInformation']:checked").val();
+//    aspit.log("動作確認＝" + val);
+//    if (val === "1") {
+//        $("#criteriaTabContentSupplierRegisteredProductInformation .individual-setting").prop("disabled", false);
+//    } else {
+//        $("#criteriaTabContentSupplierRegisteredProductInformation .individual-setting").prop("disabled", true);
+//    }
+//}
+
+//function onChangeIndividualSettingsCompanyRegisteredProductInformation() {
+//    const val = $("#criteriaTabContentCompanyRegisteredProductInformation input[name='individualSettingCompanyRegisteredProductInformation']:checked").val();
+//    aspit.log("動作確認＝" + val);
+//    if (val === "1") {
+//        $("#criteriaTabContentCompanyRegisteredProductInformation .individual-setting").prop("disabled", false);
+//    } else {
+//        $("#criteriaTabContentCompanyRegisteredProductInformation .individual-setting").prop("disabled", true);
+//    }
+//}
+
+function onChangeIndividualSettings(vStr) {
+    aspit.log("動作確認＝" + vStr);
+    const tabName = "#criteriaTabContent" + vStr;
+    aspit.log("動作確認＝" + tabName);
+    const Name = " input[name='individualSetting" + vStr + "']:checked";
+    aspit.log("動作確認＝" + Name);
+    //const val = $("#criteriaTabContentCompanyRegisteredProductInformation input[name='individualSettingCompanyRegisteredProductInformation']:checked").val();
+    const val = $("" + tabName + Name + "").val();
+    aspit.log("動作確認＝" + val);
+    if (val === "1") {
+        //$("#criteriaTabContentCompanyRegisteredProductInformation .individual-setting").prop("disabled", false);
+        $(tabName +　" .individual-setting").prop("disabled", false);
+    } else {
+        //$("#criteriaTabContentCompanyRegisteredProductInformation .individual-setting").prop("disabled", true);
+        $(tabName +　" .individual-setting").prop("disabled", true);
+    }
 }
 
 //endregion
@@ -304,55 +363,4 @@ function as_updateRecord(vData) {
         }
     });
 }
-
-/**
- * タブ切替処理。
- *
- * @param {object} vObj 押下されたタブのオブジェクト
- * @version {History}
- */
-function asOnClickTab(vObj) {
-    var $criteriaArea = $("#criteriaArea");
-    $criteriaArea.find(".criteria-tab-content").addClass("display-none");
-    $criteriaArea.find(".criteria-tab-item-on").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-    $(vObj).addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-    switch (vObj.id) {
-        case "criteriaTab_1":
-            $("#criteriaTabContent_1").removeClass("display-none");
-            break;
-        case "criteriaTab_2":
-            $("#criteriaTabContent_2").removeClass("display-none");
-            break;
-        case "criteriaTab_3":
-            $("#criteriaTabContent_3").removeClass("display-none");
-            break;
-        case "criteriaTab_4":
-            $("#criteriaTabContent_4").removeClass("display-none");
-            break;
-    }
-}
-
-function asOnClickCheckboxOn() {
-    // 全てのチェックボックスにチェックを入れる　全選択
-    $("#checkbox_all").find("input[type=checkbox]").prop("checked", true).change();
-}
-
-function asOnClickCheckboxOff() {
-    // 全てのチェックボックスにチェックを入れる
-    $("#checkbox_all").find("input[type=checkbox]").prop("checked", false).change();
-}
-
-$(document).ready(function() {
-    //radioボタンのname属性choiceをクリックしたら
-    $("input[name='individual_setting_2']").click(function() {
-        //変数valueにcheckedされたradioボタンのvalue値を取得する
-        value = $("input[name='individual_setting_2']:checked").val();
-        switch (value) {
-            case "1":
-                break;
-            case "2":
-                break;
-        }
-    });
-});
-
+//endregion

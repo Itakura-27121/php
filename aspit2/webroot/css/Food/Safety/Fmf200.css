@@ -33,11 +33,22 @@
     line-height: 20px;
 }
 .command-button {
-    height: 25px;
+
 }
 
 .criteria-tab-item{
     width: 150px;
+}
+
+.base-color-button{
+    border: 1px solid #cacaca;
+    color: #333333;
+    height: 25px;
+    width: 75px;
+    background-color: #fbfbfb;
+}
+#checkbox_all{
+    display: inline-block;
 }
 
 /*endregion*/
