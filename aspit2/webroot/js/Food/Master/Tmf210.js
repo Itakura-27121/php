@@ -391,13 +391,16 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
 
-        //画面を閉じるときにFmf030:、Tmf211、Tmfk20も閉じる
+        //画面を閉じるときに Fmf030, Tmf211, Tmf212, Tmfk20 も閉じる
         $(window).on("unload", function () {
             if (windowPopupFmf030) {
                 windowPopupFmf030.close();
             }
             if (windowPopupTmf211) {
                 windowPopupTmf211.close();
+            }
+            if (windowPopupTmf212) {
+                windowPopupTmf212.close();
             }
             if (windowPopupTmfk20) {
                 windowPopupTmfk20.close();
