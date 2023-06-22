@@ -1,6 +1,9 @@
 <?php
 //インポート
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\Master\TankaKubun;
+use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
@@ -29,22 +32,14 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-
+<?php if (true): //TODO: 仮条件 ?>
+    <li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
+<?php endif; ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
-
-<?php if ($isPopup): ?>
-    <li id="commandWindowClose" class="text-button command-button">閉じる</li>
-<?php else: ?>
-    <?php if ($urlOfBackToMenu): ?>
-        <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
-    <?php else: ?>
-        <li id="commandBackToTop" class="text-button command-button">ＴＯＰ<br>に戻る</li>
-    <?php endif; ?>
-<?php endif; ?>
+<li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
@@ -68,60 +63,62 @@ use App\View\AspitFoodView;
 <?php $this->start('criteriaContents'); /*▼▼▼ 抽出条件コンテンツの開始 ▼▼▼*/ ?>
 <!--抽出条件コンテンツ-->
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'searchForm', 'type' => 'post']); ?>
-
 <div class="criteria-none-tab-area">
     <div id="actionResetCriteria" class="reset-criteria-button text-button">
         <?= $this->AspitFood->resetIcon(); ?>入力リセット
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-            </td>
-            <td>
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
-                </td>
-            </tr>
-        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
                 表示件数
             </td>
-            <td class="cell-criteria-field">
+            <td>
                 <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                 件
+            </td>
+            <td class="criteria-cell-label">
+                表示順
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('displayOrder', ['1' => '業態コード', '2' => '地区コード', '3' => '店舗コード'], ['val' => '1']); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">店舗コード</td>
+            <td colspan="3">
+                <div class="flexbox-flex-start">
+                    <div>
+                        <?= $this->AspitFood->text('tenpoCodeFrom', 4, ['class' => 'numeric-4']); ?>
+                        ～
+                        <?= $this->AspitFood->text('tenpoCodeTo', 4, ['class' => 'numeric-4']); ?>
+                    </div>
+                    <div>
+                        <?= $this->AspitFood->radio('tenpoCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                店舗名
+            </td>
+            <td colspan="3">
+                <div class="flexbox-flex-start">
+                    <?= $this->AspitFood->text('tenpoName', 50); ?>
+                    <?= $this->AspitFood->radio('tenpoNameMethod', NameMethod::getList(), ['val' => NameMethod::FUZZY_SEARCH]); ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                設定
+            </td>
+            <td colspan="3">
+                <div class="flexbox-flex-start">
+                    <?= $this->AspitFood->radio('setting', ExistsFilter::getList109(), ['val' => ExistsFilter::ALL]); ?>
+                </div>
             </td>
         </tr>
     </table>
@@ -138,6 +135,95 @@ use App\View\AspitFoodView;
     <div id="requestAdditionFlexRight"></div>
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
+<?php /* 登録対象食材情報表示部 */ ?>
+<div id="shokuzaiInformationContainer">
+    <table class="detail-table">
+        <thead>
+        <tr>
+            <td>仕入先食材コード</td>
+            <td>仕入先食材名称</td>
+            <td>登録先企業名称</td>
+        </tr>
+        </thead>
+        <tbody>
+        <?php /* TODO:ダミー */ ?>
+        <tr>
+            <td>999999ZZZZZZZ</td>
+            <td>壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍</td>
+            <td>壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<?php /* 反映情報入力部 */ ?>
+<div id="reflectInformationInputContainer">
+    <div class="flexbox-flex-start">
+        <div id="reflectInformationInputTitle">反映情報入力</div>
+        <div>※単価は整数７桁、小数２桁以内を入力可能</div>
+    </div>
+    <table id="reflectInformationInputTable" class="detail-table width-auto">
+        <thead>
+        <tr>
+            <td class="td-date">適用開始日
+                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+            </td>
+            <td class="td-tanka">本部単価
+                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+            </td>
+            <td class="td-date" rowspan="2">新単価開始日</td>
+            <td class="td-tanka">新本部単価</td>
+        </tr>
+        <tr>
+            <td class="td-date">適用終了日</td>
+            <td class="td-tanka">店舗単価
+                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+            </td>
+            <td class="td-tanka">新店舗単価</td>
+        </tr>
+        </thead>
+        <tbody>
+        <?php /* TODO:ダミー */ ?>
+        <tr>
+            <td class="td-date">
+                <?= $this->AspitFood->nengappi('applyStartDate', 2021, 2025, '2023/01/01',
+                    ['class' => '', 'prependBlank' => true]); ?>
+            </td>
+            <td class="td-tanka">
+                <?= $this->AspitFood->text('honbuTanka', 10,
+                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+            </td>
+            <td class="td-date" rowspan="2">
+                <?= $this->AspitFood->nengappi('newTankaStartDate', 2021, 2025, '2023/01/01',
+                    ['class' => '', 'prependBlank' => true]); ?>
+            </td>
+            <td class="td-tanka">
+                <?= $this->AspitFood->text('newHonbuTanka', 10,
+                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="td-date">
+                <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, '2023/01/01',
+                    ['class' => '', 'prependBlank' => true]); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->text('tenpoTanka', 10,
+                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                <span>（9999999.00）</span>
+                <?= $this->AspitFood->select('tenpoTankaKubun', TankaKubun::getList(),
+                    ['value' => TankaKubun::FIX_VALUE]) ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->text('newTenpoTanka', 10, ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                <span>（9999999.00）</span>
+                <?= $this->AspitFood->select('newTenpoTankaKubun', TankaKubun::getList(),
+                    ['value' => TankaKubun::FIX_VALUE]) ?>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">

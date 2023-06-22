@@ -5,9 +5,6 @@
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -20,28 +17,7 @@
     width: 100px;
 }
 
-/*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
-    width: 750px;
-}
-
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
-}
-
+/* 要求部追加コンテンツ */
 #requestAdditionFlexContainer {
     margin-top: 20px;
     /* .flexbox-space-between も指定*/
@@ -55,10 +31,36 @@
     width: 400px;
 }
 
+/* 登録対象食材情報表示部 */
+#shokuzaiInformationContainer {
+    width: 860px;
+    padding: 20px 20px 0 20px;
+}
+
+/* 反映情報入力部 */
+#reflectInformationInputContainer {
+    padding: 24px 20px 0 20px;
+}
+
+#reflectInformationInputTitle {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 0 20px 8px 8px;
+}
+
+#reflectInformationInputTable td.td-date {
+    width: 268px;
+    min-width: 268px;
+}
+
+#reflectInformationInputTable td.td-tanka {
+    width: 184px;
+    min-width: 184px;
+}
+
 /*endregion*/
 
 /*region loadMeisai用 */
-
 #paginationArea_loadMeisai {
     width: 850px;
 }
