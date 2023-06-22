@@ -243,11 +243,16 @@ class Fmf200Controller extends BaseAspitSafetyController
                     $dao->deleteFDBBasicProductInformation();
                     $dao->deleteFDBProductInformationNotificationSettings();
                     $dao->insertFDBBasicProductInformation($requestData, $updateDateTime);
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'AllProductInformation','0');
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'MakerRegistrationProductInformation','3');
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'SupplierRegisteredProductInformation','2');
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime,'CompanyRegisteredProductInformation','1');
-
+                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime, 'AllProductInformation', '0');
+                    if ( $requestData['individualSettingMakerRegistrationProductInformation']==='0') {
+                        $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime, 'MakerRegistrationProductInformation', '3');
+                    }
+                    if ( $requestData['individualSettingSupplierRegisteredProductInformation']==='0') {
+                        $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime, 'SupplierRegisteredProductInformation', '2');
+                    }
+                    if ( $requestData['individualSettingCompanyRegisteredProductInformation']==='0') {
+                        $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime, 'CompanyRegisteredProductInformation', '1');
+                    }
                 //return $dao->updateRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
