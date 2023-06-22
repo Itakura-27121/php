@@ -273,8 +273,8 @@ function asSaveCookie() {
  * ・金額表示選択（本部金額／店舗金額）
  */
 function asLoadCookie() {
-    $(searchForm.kingakuDisplayKubun).filter("[value=" + aspit.loadCookie("kingakuDisplayKubun", "0") + "]").prop("checked", true);
-    $(searchForm.meisaiOutputContentsMethod).filter("[value=" + aspit.loadCookie("meisaiOutputContentsMethod", "1") + "]").prop("checked", true);
+    $(searchForm.kingakuDisplayKubun).val([aspit.loadCookie("kingakuDisplayKubun", "0")]);
+    $(searchForm.meisaiOutputContentsMethod).val([aspit.loadCookie("meisaiOutputContentsMethod", "1")]);
 }
 
 //endregion
