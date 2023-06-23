@@ -5,9 +5,6 @@
  * @version  Rev 23.5.23  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 弓山
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -25,6 +22,7 @@
     width: 750px;
 }
 
+/*ヘッダボタン*/
 .criteria-group-header {
     padding: 5px;
     color: white;
@@ -32,12 +30,25 @@
     font-weight: bold;
     line-height: 20px;
 }
-.command-button {
-    height: 25px;
-}
 
+/*タブ名称*/
 .criteria-tab-item{
     width: 150px;
+}
+
+/*初期表示項目ボタン*/
+.base-color-button{
+    border: 1px solid #cacaca;
+    color: #333333;
+    height: 25px;
+    width: 75px;
+    background-color: #fbfbfb;
+}
+
+/*初期表示項目チェックボックス*/
+.initial-display-item-checkbox{
+    width: 150px;
+    display: inline-block;
 }
 
 /*endregion*/
