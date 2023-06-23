@@ -48,16 +48,6 @@
     margin: 0 20px 8px 8px;
 }
 
-#reflectInformationInputTable tbody tr td.td-date {
-    width: 260px;
-    min-width: 260px;
-}
-
-#reflectInformationInputTable tbody tr td.td-tanka {
-    width: 180px;
-    min-width: 180px;
-}
-
 /* メインコンテンツ部分 */
 #resultContainer {
     margin-top: 20px;
@@ -66,16 +56,8 @@
 
 /*endregion*/
 
-/*region loadMeisai用 */
-#paginationArea_loadMeisai {
-    /* width: 850px; */
-}
-
-#detailTable_loadMeisai {
-    /* width: 850px; */
-    /*table.detail-table 指定*/
-}
-
+/*region load_meisai用 */
+/* 明細部 */
 #detailTable_loadMeisai tbody tr td.td-setting {
     width: 48px;
     min-width: 48px;
@@ -99,11 +81,17 @@
     min-width: 340px;
 }
 
+/*endregion*/
+
+/*region index・load_meisai 共通 */
+/* 反映情報入力・明細 共通 */
+#reflectInformationInputTable tbody tr td.td-date,
 #detailTable_loadMeisai tbody tr td.td-date {
     width: 260px;
     min-width: 260px;
 }
 
+#reflectInformationInputTable tbody tr td.td-tanka,
 #detailTable_loadMeisai tbody tr td.td-tanka {
     width: 180px;
     min-width: 180px;
