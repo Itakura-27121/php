@@ -70,17 +70,17 @@ class Fmf200Controller extends BaseAspitSafetyController
             $dao = new Fmf200Dao($this);
 
             //・設定リストの取得
-            $shohinInfoMaster = $dao->selectShohinInfoMaster();
-            $shohinInfoMasterTabAllProductInformation = $dao->selectShohinInfoMasterTab("0");
-            $shohinInfoMasterTabMakerRegistrationProductInformation = $dao->selectShohinInfoMasterTab("3");
-            $shohinInfoMasterTabSupplierRegisteredProductInformation = $dao->selectShohinInfoMasterTab("2");
-            $shohinInfoMasterTabCompanyRegisteredProductInformation = $dao->selectShohinInfoMasterTab("1");
+            $ShohinInfoMaster = $dao->selectShohinInfoMaster();
+            $ShohinInfoMasterTabAllShohinInfo = $dao->selectShohinInfoMasterTab("0");
+            $ShohinInfoMasterTabMakerRegistrationShohinInfo = $dao->selectShohinInfoMasterTab("3");
+            $ShohinInfoMasterTabSupplierRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("2");
+            $ShohinInfoMasterTabCompanyRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("1");
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf200', 'updateRecord');
 
             //・画面固有View変数の初期化
-            $this->set(compact('shohinInfoMaster', 'shohinInfoMasterTabAllProductInformation', 'shohinInfoMasterTabMakerRegistrationProductInformation', 'shohinInfoMasterTabSupplierRegisteredProductInformation', 'shohinInfoMasterTabCompanyRegisteredProductInformation'));
+            $this->set(compact('ShohinInfoMaster', 'ShohinInfoMasterTabAllShohinInfo', 'ShohinInfoMasterTabMakerRegistrationShohinInfo', 'ShohinInfoMasterTabSupplierRegisteredShohinInfo', 'ShohinInfoMasterTabCompanyRegisteredShohinInfo'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf200Controller->index：サンプル画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -108,36 +108,36 @@ class Fmf200Controller extends BaseAspitSafetyController
             'liquorBasic'               => '0',
             'requiredItem'              => '0',
             'noCategory'                => '0',
-            'PTSItem'                   => '0',
+            'PTISItem'                   => '0',
             'approvalFunctionUseFlag'   => '0',
 
-            'emailNotificationAllProductInformation'                    => '0',
-            'popupNotificationAllProductInformation'                    => '0',
-            'addToRegistrationRequestAllProductInformation'             => '0',
-            'unconfirmedProductNotificationPeriodAllProductInformation' => '0',
-            'productChangeNotificationAllProductInformation'            => '0',
-            'unregisteredProductNotificationAllProductInformation'      => '0',
+            'emailNotificationAllShohinInfo'                    => '0',
+            'popupNotificationAllShohinInfo'                    => '0',
+            'addToRegistrationRequestAllShohinInfo'             => '0',
+            'unconfirmedProductNotificationPeriodAllShohinInfo' => '0',
+            'productChangeNotificationAllShohinInfo'            => '0',
+            'unregisteredProductNotificationAllShohinInfo'      => '0',
 
-            'emailNotificationMakerRegistrationProductInformation'                    => '0',
-            'popupNotificationMakerRegistrationProductInformation'                    => '0',
-            'addToRegistrationRequestMakerRegistrationProductInformation'             => '0',
-            'unconfirmedProductNotificationPeriodMakerRegistrationProductInformation' => '0',
-            'productChangeNotificationMakerRegistrationProductInformation'            => '0',
-            'unregisteredProductNotificationMakerRegistrationProductInformation'      => '0',
+            'emailNotificationMakerRegistrationShohinInfo'                    => '0',
+            'popupNotificationMakerRegistrationShohinInfo'                    => '0',
+            'addToRegistrationRequestMakerRegistrationShohinInfo'             => '0',
+            'unconfirmedProductNotificationPeriodMakerRegistrationShohinInfo' => '0',
+            'productChangeNotificationMakerRegistrationShohinInfo'            => '0',
+            'unregisteredProductNotificationMakerRegistrationShohinInfo'      => '0',
 
-            'emailNotificationSupplierRegisteredProductInformation'                    => '0',
-            'popupNotificationSupplierRegisteredProductInformation'                    => '0',
-            'addToRegistrationRequestSupplierRegisteredProductInformation'             => '0',
-            'unconfirmedProductNotificationPeriodSupplierRegisteredProductInformation' => '0',
-            'productChangeNotificationSupplierRegisteredProductInformation'            => '0',
-            'unregisteredProductNotificationSupplierRegisteredProductInformation'      => '0',
+            'emailNotificationSupplierRegisteredShohinInfo'                    => '0',
+            'popupNotificationSupplierRegisteredShohinInfo'                    => '0',
+            'addToRegistrationRequestSupplierRegisteredShohinInfo'             => '0',
+            'unconfirmedProductNotificationPeriodSupplierRegisteredShohinInfo' => '0',
+            'productChangeNotificationSupplierRegisteredShohinInfo'            => '0',
+            'unregisteredProductNotificationSupplierRegisteredShohinInfo'      => '0',
 
-            'emailNotificationCompanyRegisteredProductInformation'                    => '0',
-            'popupNotificationCompanyRegisteredProductInformation'                    => '0',
-            'addToRegistrationRequestCompanyRegisteredProductInformation'             => '0',
-            'unconfirmedProductNotificationPeriodCompanyRegisteredProductInformation' => '0',
-            'productChangeNotificationCompanyRegisteredProductInformation'            => '0',
-            'unregisteredProductNotificationCompanyRegisteredProductInformation'      => '0',
+            'emailNotificationCompanyRegisteredShohinInfo'                    => '0',
+            'popupNotificationCompanyRegisteredShohinInfo'                    => '0',
+            'addToRegistrationRequestCompanyRegisteredShohinInfo'             => '0',
+            'unconfirmedProductNotificationPeriodCompanyRegisteredShohinInfo' => '0',
+            'productChangeNotificationCompanyRegisteredShohinInfo'            => '0',
+            'unregisteredProductNotificationCompanyRegisteredShohinInfo'      => '0',
         ];
         $dao = new Fmf200Dao($this);
 
@@ -146,20 +146,20 @@ class Fmf200Controller extends BaseAspitSafetyController
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $dao->deleteFDBBasicProductInformation();
-                $dao->deleteFDBProductInformationNotificationSettings();
-                $dao->insertFDBBasicProductInformation($requestData, $updateDateTime);
+                $dao->deleteFDBBasicShohinInfo();
+                $dao->deleteFDBShohinInfoNotificationSettings();
+                $dao->insertFDBBasicShohinInfo($requestData, $updateDateTime);
                 if ($this->getAspitSession()->workUserType() !== UserType::MAKER) {
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime, 'AllProductInformation', '0');
+                    $dao->insertFDBShohinInfoNotificationSettings($requestData, $updateDateTime, 'AllShohinInfo', '0');
                 }
-                if ($requestData['individualSettingMakerRegistrationProductInformation'] === EnableFilter::ENABLE) {
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime, 'MakerRegistrationProductInformation', '3');
+                if ($requestData['individualSettingMakerRegistrationShohinInfo'] === EnableFilter::ENABLE) {
+                    $dao->insertFDBShohinInfoNotificationSettings($requestData, $updateDateTime, 'MakerRegistrationShohinInfo', '3');
                 }
-                if ($requestData['individualSettingSupplierRegisteredProductInformation'] === EnableFilter::ENABLE) {
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime, 'SupplierRegisteredProductInformation', '2');
+                if ($requestData['individualSettingSupplierRegisteredShohinInfo'] === EnableFilter::ENABLE) {
+                    $dao->insertFDBShohinInfoNotificationSettings($requestData, $updateDateTime, 'SupplierRegisteredShohinInfo', '2');
                 }
-                if ($requestData['individualSettingCompanyRegisteredProductInformation'] === EnableFilter::ENABLE) {
-                    $dao->insertFDBProductInformationNotificationSettings($requestData, $updateDateTime, 'CompanyRegisteredProductInformation', '1');
+                if ($requestData['individualSettingCompanyRegisteredShohinInfo'] === EnableFilter::ENABLE) {
+                    $dao->insertFDBShohinInfoNotificationSettings($requestData, $updateDateTime, 'CompanyRegisteredShohinInfo', '1');
                 }
             }, $dao->getConnectionNo());
 

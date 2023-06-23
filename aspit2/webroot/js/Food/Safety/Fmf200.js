@@ -1,9 +1,3 @@
-/*以下、グローバル変数定義 */
-/*global dataForm: false */
-/*global URL_UPDATE_RECORD: false */
-
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
  * 「商品情報基本マスタ」画面用JavaScriptファイル
@@ -38,7 +32,6 @@ let isModified_dataForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -68,10 +61,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //全解除
                 asOnClickCheckboxOff();
                 break;
-            case "criteriaTabAllProductInformation":
-            case "criteriaTabMakerRegistrationProductInformation":
-            case "criteriaTabSupplierRegisteredProductInformation":
-            case "criteriaTabCompanyRegisteredProductInformation":
+            case "criteriaTabAllShohinInfo":
+            case "criteriaTabMakerRegistrationShohinInfo":
+            case "criteriaTabSupplierRegisteredShohinInfo":
+            case "criteriaTabCompanyRegisteredShohinInfo":
                 //タブの切替（抽出条件コンテンツ）
                 asOnClickTab(this);
                 break;
@@ -82,23 +75,12 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
-    //$([individual_setting_2]).on(, true);
-    //$('[name="individual_setting_2"]').on(true);
-
-    //$("#criteriaTabContentMakerRegistrationProductInformation input[name='individualSettingMakerRegistrationProductInformation']").change(onChangeIndividualSettingsMakerRegistrationProductInformation);
-    //$("#criteriaTabContentSupplierRegisteredProductInformation input[name='individualSettingSupplierRegisteredProductInformation']").change(onChangeIndividualSettingsSupplierRegisteredProductInformation);
-    //$("#criteriaTabContentCompanyRegisteredProductInformation input[name='individualSettingCompanyRegisteredProductInformation']").change(onChangeIndividualSettingsCompanyRegisteredProductInformation);
-    $("#criteriaTabContentMakerRegistrationProductInformation input[name='individualSettingMakerRegistrationProductInformation']")
-        .change(function(){onChangeIndividualSettings("MakerRegistrationProductInformation");});
-    $("#criteriaTabContentSupplierRegisteredProductInformation input[name='individualSettingSupplierRegisteredProductInformation']")
-        .change(function(){onChangeIndividualSettings("SupplierRegisteredProductInformation");});
-    $("#criteriaTabContentCompanyRegisteredProductInformation input[name='individualSettingCompanyRegisteredProductInformation']")
-        .change(function(){onChangeIndividualSettings("CompanyRegisteredProductInformation");});
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-
+    $("#criteriaTabContentMakerRegistrationShohinInfo input[name='individualSettingMakerRegistrationShohinInfo']")
+        .change(function(){onChangeIndividualSettings("MakerRegistrationShohinInfo");});
+    $("#criteriaTabContentSupplierRegisteredShohinInfo input[name='individualSettingSupplierRegisteredShohinInfo']")
+        .change(function(){onChangeIndividualSettings("SupplierRegisteredShohinInfo");});
+    $("#criteriaTabContentCompanyRegisteredShohinInfo input[name='individualSettingCompanyRegisteredShohinInfo']")
+        .change(function(){onChangeIndividualSettings("CompanyRegisteredShohinInfo");});
 
     /*--------------------
      * DateObj取得
@@ -137,12 +119,12 @@ function asInitialize(vResetFlg) {
         dataForm.reset();
     }
     //表示制御
-    //onChangeIndividualSettingsMakerRegistrationProductInformation();
-    //onChangeIndividualSettingsSupplierRegisteredProductInformation();
-    //onChangeIndividualSettingsCompanyRegisteredProductInformation();
-    onChangeIndividualSettings("MakerRegistrationProductInformation");
-    onChangeIndividualSettings("SupplierRegisteredProductInformation");
-    onChangeIndividualSettings("CompanyRegisteredProductInformation");
+    //onChangeIndividualSettingsMakerRegistrationShohinInfo();
+    //onChangeIndividualSettingsSupplierRegisteredShohinInfo();
+    //onChangeIndividualSettingsCompanyRegisteredShohinInfo();
+    onChangeIndividualSettings("MakerRegistrationShohinInfo");
+    onChangeIndividualSettings("SupplierRegisteredShohinInfo");
+    onChangeIndividualSettings("CompanyRegisteredShohinInfo");
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -215,92 +197,56 @@ function asOnClickTab(vObj) {
     $criteriaArea.find(".criteria-tab-item-on").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
     $(vObj).addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
     switch (vObj.id) {
-        case "criteriaTabAllProductInformation":
-            $("#criteriaTabContentAllProductInformation").removeClass("display-none");
+        case "criteriaTabAllShohinInfo":
+            $("#criteriaTabContentAllShohinInfo").removeClass("display-none");
             break;
-        case "criteriaTabMakerRegistrationProductInformation":
-            $("#criteriaTabContentMakerRegistrationProductInformation").removeClass("display-none");
+        case "criteriaTabMakerRegistrationShohinInfo":
+            $("#criteriaTabContentMakerRegistrationShohinInfo").removeClass("display-none");
             break;
-        case "criteriaTabSupplierRegisteredProductInformation":
-            $("#criteriaTabContentSupplierRegisteredProductInformation").removeClass("display-none");
+        case "criteriaTabSupplierRegisteredShohinInfo":
+            $("#criteriaTabContentSupplierRegisteredShohinInfo").removeClass("display-none");
             break;
-        case "criteriaTabCompanyRegisteredProductInformation":
-            $("#criteriaTabContentCompanyRegisteredProductInformation").removeClass("display-none");
+        case "criteriaTabCompanyRegisteredShohinInfo":
+            $("#criteriaTabContentCompanyRegisteredShohinInfo").removeClass("display-none");
             break;
     }
 }
 
 function asOnClickCheckboxOn() {
     // 全てのチェックボックスにチェックを入れる　全選択
-    $("#criteriaTable").find("input[type=checkbox]").prop("checked", true).change();
+    $("#criteriaTable").find("input[type=checkbox]").prop("checked", true);
 }
 
 function asOnClickCheckboxOff() {
     // 全てのチェックボックスにチェックを入れる
-    $("#criteriaTable").find("input[type=checkbox]").prop("checked", false).change();
+    $("#criteriaTable").find("input[type=checkbox]").prop("checked", false);
 }
 
 /**
- * 「メーカー登録商品情報」タブの「個別設定」変更時処理
+ * 「登録商品情報」タブの「個別設定」変更時処理
  */
-//function onChangeIndividualSettingsMakerRegistrationProductInformation() {
-//    const val = $("#criteriaTabContentMakerRegistrationProductInformation input[name='individualSettingMakerRegistrationProductInformation']:checked").val();
-//    aspit.log("動作確認＝" + val);
-//    if (val === "1") {
-//        $("#criteriaTabContentMakerRegistrationProductInformation .individual-setting").prop("disabled", false);
-//    } else {
-//        $("#criteriaTabContentMakerRegistrationProductInformation .individual-setting").prop("disabled", true);
-//    }
-//}
-
-//function onChangeIndividualSettingsSupplierRegisteredProductInformation() {
-//    const val = $("#criteriaTabContentSupplierRegisteredProductInformation input[name='individualSettingSupplierRegisteredProductInformation']:checked").val();
-//    aspit.log("動作確認＝" + val);
-//    if (val === "1") {
-//        $("#criteriaTabContentSupplierRegisteredProductInformation .individual-setting").prop("disabled", false);
-//    } else {
-//        $("#criteriaTabContentSupplierRegisteredProductInformation .individual-setting").prop("disabled", true);
-//    }
-//}
-
-//function onChangeIndividualSettingsCompanyRegisteredProductInformation() {
-//    const val = $("#criteriaTabContentCompanyRegisteredProductInformation input[name='individualSettingCompanyRegisteredProductInformation']:checked").val();
-//    aspit.log("動作確認＝" + val);
-//    if (val === "1") {
-//        $("#criteriaTabContentCompanyRegisteredProductInformation .individual-setting").prop("disabled", false);
-//    } else {
-//        $("#criteriaTabContentCompanyRegisteredProductInformation .individual-setting").prop("disabled", true);
-//    }
-//}
 
 function onChangeIndividualSettings(vStr) {
-    aspit.log("動作確認＝" + vStr);
     const tabName = "#criteriaTabContent" + vStr;
-    aspit.log("動作確認＝" + tabName);
     const Name = " input[name='individualSetting" + vStr + "']:checked";
-    aspit.log("動作確認＝" + Name);
-    //const val = $("#criteriaTabContentCompanyRegisteredProductInformation input[name='individualSettingCompanyRegisteredProductInformation']:checked").val();
+    //const val = $("#criteriaTabContentCompanyRegisteredShohinInfo input[name='individualSettingCompanyRegisteredShohinInfo']:checked").val();
     const val = $("" + tabName + Name + "").val();
-    aspit.log("動作確認＝" + val);
     if (val === "1") {
-        //$("#criteriaTabContentCompanyRegisteredProductInformation .individual-setting").prop("disabled", false);
+        //$("#criteriaTabContentCompanyRegisteredShohinInfo .individual-setting").prop("disabled", false);
         $(tabName +　" .individual-setting").prop("disabled", false);
     } else {
-        //$("#criteriaTabContentCompanyRegisteredProductInformation .individual-setting").prop("disabled", true);
+        //$("#criteriaTabContentCompanyRegisteredShohinInfo .individual-setting").prop("disabled", true);
         $(tabName +　" .individual-setting").prop("disabled", true);
     }
 }
-
 //endregion
 
 //region updateRecord用の関数（更新処理）
-
 /**
  * updateRecordボタン押下時処理。
  */
 function asOnClick_updateRecord() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -335,8 +281,6 @@ function afValidate_updateRecord() {
 function as_updateRecord(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateRecord").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     asHideMainMessage();

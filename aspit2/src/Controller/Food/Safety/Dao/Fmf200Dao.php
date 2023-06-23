@@ -60,8 +60,8 @@ class Fmf200Dao extends BaseAspitFoodDao
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $aspitSession = $this->getAspitSession();
+        $stmt->bindIntValue('userType', $aspitSession->workUserType());
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('userType', $aspitSession->logonUserType());
         try {
             //１行の全項目取得
             return $stmt->selectFirstRow();
@@ -102,7 +102,7 @@ class Fmf200Dao extends BaseAspitFoodDao
         FROM M_FDB商品情報通知設定 WITH(NOLOCK)
         WHERE M_FDB商品情報通知設定.利用者区分 = :userType
            AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
-           AND M_FDB商品情報通知設定.設定区分 = $settingCategory
+           AND M_FDB商品情報通知設定.設定区分 = :settingCategory
         SQL;
 
         //プリペアドステートメント
@@ -110,6 +110,7 @@ class Fmf200Dao extends BaseAspitFoodDao
         $aspitSession = $this->getAspitSession();
         $stmt->bindIntValue('userType', $aspitSession->workUserType());
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('settingCategory', $settingCategory);
         try {
             //１行の全項目取得
             return $stmt->selectFirstRow();
@@ -135,7 +136,7 @@ class Fmf200Dao extends BaseAspitFoodDao
      * @return int 削除件数
      * @throws AspitDatabaseException
      */
-    public function deleteFDBBasicProductInformation(): int
+    public function deleteFDBBasicShohinInfo(): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -156,7 +157,7 @@ class Fmf200Dao extends BaseAspitFoodDao
      * @return int 削除件数
      * @throws AspitDatabaseException
      */
-    public function deleteFDBProductInformationNotificationSettings(): int
+    public function deleteFDBShohinInfoNotificationSettings(): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -178,7 +179,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException
      */
-    public function insertFDBBasicProductInformation(array $updateInfo, string $updateDateTime): int
+    public function insertFDBBasicShohinInfo(array $updateInfo, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -206,7 +207,7 @@ SQL;
          ,:liquorBasic
          ,:requiredItem
          ,:noCategory
-         ,:PTSItem
+         ,:PTISItem
          ,:approvalFunctionUseFlag
          ,:logonUserId
          ,:updateDateTime)
@@ -223,7 +224,7 @@ SQL;
         $stmt->bindStrValue('liquorBasic', $updateInfo['liquorBasic']);
         $stmt->bindStrValue('requiredItem', $updateInfo['requiredItem']);
         $stmt->bindStrValue('noCategory', $updateInfo['noCategory']);
-        $stmt->bindStrValue('PTSItem', $updateInfo['PTSItem']);
+        $stmt->bindStrValue('PTISItem', $updateInfo['PTISItem']);
         $stmt->bindStrValue('approvalFunctionUseFlag', $updateInfo['approvalFunctionUseFlag']);
         $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
@@ -237,7 +238,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException
      */
-    public function insertFDBProductInformationNotificationSettings(array $updateInfo, string $updateDateTime, string $tagName, string $settingCategory): int
+    public function insertFDBShohinInfoNotificationSettings(array $updateInfo, string $updateDateTime, string $tagName, string $settingCategory): int
     {
         //SQL構築
         $sql = <<<SQL
