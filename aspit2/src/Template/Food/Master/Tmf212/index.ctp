@@ -207,13 +207,13 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, '2023/01/01',
                     ['class' => '', 'prependBlank' => true]); ?>
             </td>
-            <td>
+            <td class="td-tanka">
                 <?= $this->AspitFood->text('tenpoTanka', 10,
                     ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
                 <span>（9999999.00）</span>
                 <?= $this->AspitFood->select('tenpoTankaKubun', TankaKubun::getList(),
                     ['value' => TankaKubun::FIX_VALUE]) ?>
-            </td>
+            </td class="td-tanka">
             <td>
                 <?= $this->AspitFood->text('newTenpoTanka', 10, ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
                 <span>（9999999.00）</span>
