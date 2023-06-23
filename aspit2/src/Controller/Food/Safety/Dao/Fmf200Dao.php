@@ -200,10 +200,10 @@ SQL;
         ) VALUES (
           :userType
          ,:kigyoCode
-         ,:businessUseProductBasic
-         ,:businessUseProductQuality
-         ,:householdProductBasic
-         ,:householdProductQuality
+         ,:businessUseShohinBasic
+         ,:businessUseShohinQuality
+         ,:householdShohinBasic
+         ,:householdShohinQuality
          ,:liquorBasic
          ,:requiredItem
          ,:noCategory
@@ -217,10 +217,10 @@ SQL;
         $aspitSession = $this->getAspitSession();
         $stmt->bindIntValue('userType', $aspitSession->workUserType());
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindStrValue('businessUseProductBasic', $updateInfo['businessUseProductBasic']);
-        $stmt->bindStrValue('businessUseProductQuality', $updateInfo['businessUseProductQuality']);
-        $stmt->bindStrValue('householdProductBasic', $updateInfo['householdProductBasic']);
-        $stmt->bindStrValue('householdProductQuality', $updateInfo['householdProductQuality']);
+        $stmt->bindStrValue('businessUseShohinBasic', $updateInfo['businessUseShohinBasic']);
+        $stmt->bindStrValue('businessUseShohinQuality', $updateInfo['businessUseShohinQuality']);
+        $stmt->bindStrValue('householdShohinBasic', $updateInfo['householdShohinBasic']);
+        $stmt->bindStrValue('householdShohinQuality', $updateInfo['householdShohinQuality']);
         $stmt->bindStrValue('liquorBasic', $updateInfo['liquorBasic']);
         $stmt->bindStrValue('requiredItem', $updateInfo['requiredItem']);
         $stmt->bindStrValue('noCategory', $updateInfo['noCategory']);
@@ -261,9 +261,9 @@ SQL;
          ,:emailNotification
          ,:popupNotification
          ,:addToRegistrationRequest
-         ,:unconfirmedProductNotificationPeriod
-         ,:productChangeNotification
-         ,:unregisteredProductNotification
+         ,:unconfirmedShohinNotificationPeriod
+         ,:shohinChangeNotification
+         ,:unregisteredShohinNotification
          ,:logonUserId
          ,:updateDateTime)
         SQL;
@@ -276,9 +276,9 @@ SQL;
         $stmt->bindStrValue('emailNotification', $updateInfo['emailNotification' . $tagName]);
         $stmt->bindStrValue('popupNotification', $updateInfo['popupNotification' . $tagName]);
         $stmt->bindStrValue('addToRegistrationRequest', $updateInfo['addToRegistrationRequest' . $tagName]);
-        $stmt->bindStrValue('unconfirmedProductNotificationPeriod', $updateInfo['unconfirmedProductNotificationPeriod' . $tagName]);
-        $stmt->bindStrValue('productChangeNotification', $updateInfo['productChangeNotification' . $tagName]);
-        $stmt->bindStrValue('unregisteredProductNotification', $updateInfo['unregisteredProductNotification' . $tagName]);
+        $stmt->bindStrValue('unconfirmedShohinNotificationPeriod', $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName]);
+        $stmt->bindStrValue('shohinChangeNotification', $updateInfo['shohinChangeNotification' . $tagName]);
+        $stmt->bindStrValue('unregisteredShohinNotification', $updateInfo['unregisteredShohinNotification' . $tagName]);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
 

@@ -70,17 +70,17 @@ class Fmf200Controller extends BaseAspitSafetyController
             $dao = new Fmf200Dao($this);
 
             //・設定リストの取得
-            $ShohinInfoMaster = $dao->selectShohinInfoMaster();
-            $ShohinInfoMasterTabAllShohinInfo = $dao->selectShohinInfoMasterTab("0");
-            $ShohinInfoMasterTabMakerRegistrationShohinInfo = $dao->selectShohinInfoMasterTab("3");
-            $ShohinInfoMasterTabSupplierRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("2");
-            $ShohinInfoMasterTabCompanyRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("1");
+            $shohinInfoMaster = $dao->selectShohinInfoMaster();
+            $shohinInfoMasterTabAllShohinInfo = $dao->selectShohinInfoMasterTab("0");
+            $shohinInfoMasterTabMakerRegistrationShohinInfo = $dao->selectShohinInfoMasterTab("3");
+            $shohinInfoMasterTabSupplierRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("2");
+            $shohinInfoMasterTabCompanyRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("1");
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf200', 'updateRecord');
 
             //・画面固有View変数の初期化
-            $this->set(compact('ShohinInfoMaster', 'ShohinInfoMasterTabAllShohinInfo', 'ShohinInfoMasterTabMakerRegistrationShohinInfo', 'ShohinInfoMasterTabSupplierRegisteredShohinInfo', 'ShohinInfoMasterTabCompanyRegisteredShohinInfo'));
+            $this->set(compact('shohinInfoMaster', 'shohinInfoMasterTabAllShohinInfo', 'shohinInfoMasterTabMakerRegistrationShohinInfo', 'shohinInfoMasterTabSupplierRegisteredShohinInfo', 'shohinInfoMasterTabCompanyRegisteredShohinInfo'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf200Controller->index：サンプル画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -101,10 +101,10 @@ class Fmf200Controller extends BaseAspitSafetyController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'businessUseProductBasic'   => '0',
-            'businessUseProductQuality' => '0',
-            'householdProductBasic'     => '0',
-            'householdProductQuality'   => '0',
+            'businessUseShohinBasic'   => '0',
+            'businessUseShohinQuality' => '0',
+            'householdShohinBasic'     => '0',
+            'householdShohinQuality'   => '0',
             'liquorBasic'               => '0',
             'requiredItem'              => '0',
             'noCategory'                => '0',
@@ -114,30 +114,30 @@ class Fmf200Controller extends BaseAspitSafetyController
             'emailNotificationAllShohinInfo'                    => '0',
             'popupNotificationAllShohinInfo'                    => '0',
             'addToRegistrationRequestAllShohinInfo'             => '0',
-            'unconfirmedProductNotificationPeriodAllShohinInfo' => '0',
-            'productChangeNotificationAllShohinInfo'            => '0',
-            'unregisteredProductNotificationAllShohinInfo'      => '0',
+            'unconfirmedShohinNotificationPeriodAllShohinInfo' => '0',
+            'shohinChangeNotificationAllShohinInfo'            => '0',
+            'unregisteredShohinNotificationAllShohinInfo'      => '0',
 
             'emailNotificationMakerRegistrationShohinInfo'                    => '0',
             'popupNotificationMakerRegistrationShohinInfo'                    => '0',
             'addToRegistrationRequestMakerRegistrationShohinInfo'             => '0',
-            'unconfirmedProductNotificationPeriodMakerRegistrationShohinInfo' => '0',
-            'productChangeNotificationMakerRegistrationShohinInfo'            => '0',
-            'unregisteredProductNotificationMakerRegistrationShohinInfo'      => '0',
+            'unconfirmedShohinNotificationPeriodMakerRegistrationShohinInfo' => '0',
+            'shohinChangeNotificationMakerRegistrationShohinInfo'            => '0',
+            'unregisteredShohinNotificationMakerRegistrationShohinInfo'      => '0',
 
             'emailNotificationSupplierRegisteredShohinInfo'                    => '0',
             'popupNotificationSupplierRegisteredShohinInfo'                    => '0',
             'addToRegistrationRequestSupplierRegisteredShohinInfo'             => '0',
-            'unconfirmedProductNotificationPeriodSupplierRegisteredShohinInfo' => '0',
-            'productChangeNotificationSupplierRegisteredShohinInfo'            => '0',
-            'unregisteredProductNotificationSupplierRegisteredShohinInfo'      => '0',
+            'unconfirmedShohinNotificationPeriodSupplierRegisteredShohinInfo' => '0',
+            'shohinChangeNotificationSupplierRegisteredShohinInfo'            => '0',
+            'unregisteredShohinNotificationSupplierRegisteredShohinInfo'      => '0',
 
             'emailNotificationCompanyRegisteredShohinInfo'                    => '0',
             'popupNotificationCompanyRegisteredShohinInfo'                    => '0',
             'addToRegistrationRequestCompanyRegisteredShohinInfo'             => '0',
-            'unconfirmedProductNotificationPeriodCompanyRegisteredShohinInfo' => '0',
-            'productChangeNotificationCompanyRegisteredShohinInfo'            => '0',
-            'unregisteredProductNotificationCompanyRegisteredShohinInfo'      => '0',
+            'unconfirmedShohinNotificationPeriodCompanyRegisteredShohinInfo' => '0',
+            'shohinChangeNotificationCompanyRegisteredShohinInfo'            => '0',
+            'unregisteredShohinNotificationCompanyRegisteredShohinInfo'      => '0',
         ];
         $dao = new Fmf200Dao($this);
 
