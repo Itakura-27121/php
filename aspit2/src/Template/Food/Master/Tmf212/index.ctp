@@ -158,9 +158,9 @@ use App\View\AspitFoodView;
 
 <?php /* 反映情報入力部 */ ?>
 <div id="reflectInformationInputContainer">
-    <div class="flexbox-flex-start">
-        <div id="reflectInformationInputTitle">反映情報入力</div>
-        <div>※単価は整数７桁、小数２桁以内を入力可能</div>
+    <div id="reflectInformationInputTitleArea">
+        <p>反映情報入力</p>
+        <p>※単価は整数７桁、小数２桁以内を入力可能</p>
     </div>
     <table id="reflectInformationInputTable" class="detail-table width-auto">
         <thead>
@@ -212,13 +212,14 @@ use App\View\AspitFoodView;
                     ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
                 <span>（9999999.00）</span>
                 <?= $this->AspitFood->select('tenpoTankaKubun', TankaKubun::getList(),
-                    ['value' => TankaKubun::FIX_VALUE]) ?>
-            </td class="td-tanka">
-            <td>
-                <?= $this->AspitFood->text('newTenpoTanka', 10, ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                    ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
+            </td>
+            <td class="td-tanka">
+                <?= $this->AspitFood->text('newTenpoTanka', 10,
+                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
                 <span>（9999999.00）</span>
                 <?= $this->AspitFood->select('newTenpoTankaKubun', TankaKubun::getList(),
-                    ['value' => TankaKubun::FIX_VALUE]) ?>
+                    ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
             </td>
         </tr>
         </tbody>

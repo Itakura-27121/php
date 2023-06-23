@@ -126,13 +126,13 @@ $idPrefix = 'loadMeisai_';
                             ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
                         <span>（9999999.00）</span>
                         <?= $this->AspitFood->select('tenpoTankaKubun', TankaKubun::getList(),
-                            ['value' => TankaKubun::FIX_VALUE]) ?>
+                            ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
                     </td>
                     <td class="td-tanka">
                         <?= $this->AspitFood->text('newTenpoTanka', 10, ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
                         <span>（9999999.00）</span>
                         <?= $this->AspitFood->select('newTenpoTankaKubun', TankaKubun::getList(),
-                            ['value' => TankaKubun::FIX_VALUE]) ?>
+                            ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

@@ -42,10 +42,14 @@
     padding: 24px 20px 0 20px;
 }
 
-#reflectInformationInputTitle {
+#reflectInformationInputTitleArea p {
+    display: inline-block;
+}
+
+#reflectInformationInputTitleArea p:first-child {
     font-size: 14pt;
     font-weight: bold;
-    margin: 0 20px 8px 8px;
+    margin: 0 20px 0 8px;
 }
 
 /* メインコンテンツ部分 */
@@ -58,6 +62,10 @@
 
 /*region load_meisai用 */
 /* 明細部 */
+#paginationArea_loadMeisai {
+    width: 946px;
+}
+
 #detailTable_loadMeisai tbody tr td.td-setting {
     width: 48px;
     min-width: 48px;
@@ -85,6 +93,18 @@
 
 /*region index・load_meisai 共通 */
 /* 反映情報入力・明細 共通 */
+#reflectInformationInputTable thead tr td:has(img.required-icon),
+#detailTable_loadMeisai thead tr td:has(img.required-icon) {
+    position: relative;
+}
+
+#reflectInformationInputTable thead tr td img.required-icon,
+#detailTable_loadMeisai thead tr td img.required-icon {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+}
+
 #reflectInformationInputTable tbody tr td.td-date,
 #detailTable_loadMeisai tbody tr td.td-date {
     width: 260px;
@@ -95,6 +115,11 @@
 #detailTable_loadMeisai tbody tr td.td-tanka {
     width: 180px;
     min-width: 180px;
+}
+
+#reflectInformationInputTable tbody tr td.td-tanka select.tenpo-tanka-kubun,
+#detailTable_loadMeisai tbody tr td.td-tanka select.tenpo-tanka-kubun {
+    margin-top: 5px;
 }
 
 /*endregion*/
