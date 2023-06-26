@@ -9,12 +9,12 @@ namespace App\Controller\Food\Master;
 //インポート
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
+use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf212Dao;
 
@@ -186,9 +186,44 @@ class Tmf212Controller extends BaseAspitMasterController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
+        //TODO: ▼▼▼ ここから
+        //TODO:定数はクラス化する予定
+        $settingKubunList = ['ADD', 'CANCEL', 'EXISTS', 'NOT_EXISTS'];
+
+        $protoPagingData = new PagingItem();
+        $protoPagingData->limit = $pagingData->limit;
+        $protoPagingData->page = $pagingData->page;
+        $count = 1000;
+        $protoData = [];
+        for ($i = 1; $i <= $count; $i++) {
+            $settingKubun = $settingKubunList[array_rand($settingKubunList)];
+
+            $protoData[] = [
+                '設定区分'               => $settingKubun,
+                '店舗CD'                 => 8999 + $i,
+                '店舗名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参$i",
+                '業者取扱開始日'         => date_create_immutable("+$i day"),
+                '業者取扱終了日'         => date_create_immutable("+$i day"),
+                '業者本部旧売価'         => 110000 + $i,
+                '業者店舗旧売価'         => 120000 + $i,
+                '業者店舗旧単価適用区分' => TankaKubun::FIX_VALUE,
+                '業者新単価開始日'       => date_create_immutable("+$i day"),
+                '業者本部新売価'         => 210000 + $i,
+                '業者店舗新売価'         => 220000 + $i,
+                '業者店舗新単価適用区分' => TankaKubun::FIX_VALUE,
+            ];
+        }
+        $protoPagingData->total = count($protoData);
+        $protoPagingData->page = min($protoPagingData->page, $protoPagingData->maxpage);
+        $protoPagingData->data = array_slice($protoData, $protoPagingData->rowNumberFrom() - 1, $protoPagingData->limit);
+        //TODO: ▲▲▲ ここまでダミー
+
+        //TODO: load_meisai_confirm を表示
+        $this->viewBuilder()->setTemplate('load_meisai_confirm');
+
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'protoPagingData'));
     }
 
     /**

@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -13,13 +14,13 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
+ * TODO:ダミー
+ * @var PagingItem    $protoPagingData
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
 
-// ページネーション部は個々作成
-// $this->AspitPaginator->create 参考
-$idPrefix = 'loadMeisai_';
-
+// TODO:ダミーデータで上書き
+$pagingData = $protoPagingData;
 
 ?>
 
@@ -27,33 +28,15 @@ $idPrefix = 'loadMeisai_';
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="headerArea_loadMeisai" class="flexbox-flex-start">
         <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-            <div class="flexbox-flex-start">
-                <div id="loadMeisai_reflect" class="toggle-checkbox-button text-button">ページ内全明細一括反映</div>
-                <div id="loadMeisai_reflectAll" class="toggle-checkbox-button text-button">全明細一括反映</div>
-                <?= $this->AspitPaginator->first($pagingData, $idPrefix); ?>
-                <?= $this->AspitPaginator->prev($pagingData, $idPrefix); ?>
-                <div class="pagination-page">
-                    <?= $this->AspitPaginator->page($pagingData, $idPrefix); ?>
-                    <?= $this->AspitPaginator->total($pagingData, $idPrefix); ?>
-                </div>
-                <?= $this->AspitPaginator->next($pagingData, $idPrefix); ?>
-                <?= $this->AspitPaginator->last($pagingData, $idPrefix); ?>
-            </div>
-            <div class="flexbox-flex-end">
-                <div class="pagination-limit">
-                    <?= $this->AspitPaginator->limit($pagingData, $idPrefix); ?>
-                </div>
-            </div>
+            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
         </div>
         <div id="cellInformationArea_loadMeisai">
             <label class="shokuzai-cell-delete"></label>
             <span>：&nbsp;&nbsp;単価設定が存在しない店舗</span>
-            <?php if (false): //TODO:ダミー ?>
-                <label class="shokuzai-cell-default"></label>
-                <span>：&nbsp;&nbsp;登録先企業での設定情報</span>
-                <label class="shokuzai-cell-changed"></label>
-                <span>：&nbsp;&nbsp;企業と設定内容が異なる項目</span>
-            <?php endif; ?>
+            <label class="shokuzai-cell-default"></label>
+            <span>：&nbsp;&nbsp;登録先企業での設定情報</span>
+            <label class="shokuzai-cell-changed"></label>
+            <span>：&nbsp;&nbsp;企業と設定内容が異なる項目</span>
         </div>
     </div>
     <div id="detailArea_loadMeisai">
@@ -61,90 +44,62 @@ $idPrefix = 'loadMeisai_';
             <thead>
             <tr>
                 <td class="td-setting" rowspan="2">設定</td>
-                <td class="td-reflect" rowspan="2">反映</td>
                 <td class="td-tenpo-code" rowspan="2">店舗コード</td>
                 <td class="td-tenpo-name" rowspan="2">店舗名</td>
-                <td class="td-date">適用開始日
-                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
-                </td>
-                <td class="td-tanka">本部単価
-                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
-                </td>
+                <td class="td-date">適用開始日</td>
+                <td class="td-tanka">本部単価</td>
                 <td class="td-date" rowspan="2">新単価開始日</td>
                 <td class="td-tanka">新本部単価</td>
             </tr>
             <tr>
                 <td class="td-date">適用終了日</td>
-                <td class="td-tanka">店舗単価
-                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
-                </td>
+                <td class="td-tanka">店舗単価</td>
                 <td class="td-tanka">新店舗単価</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <?php
-                //TODO:ダミー
-                $settingStatusList = ['ADD', 'CANCEL', 'EXISTS', 'NOT_EXISTS'];
-                $setting = $settingStatusList[array_rand($settingStatusList)];
-                ?>
                 <tr>
                     <td class="td-setting" rowspan="2">
-                        <?php if ($setting === 'ADD'): ?>
-                            <div class="normal-button text-button">追加</div>
-                        <?php elseif ($setting === 'CANCEL'): ?>
-                            <div class="normal-button text-button">ｷｬﾝｾﾙ</div>
-                        <?php elseif ($setting === 'EXISTS'): ?>
+                        <?php /* TODO:定数はクラス化する予定 */ ?>
+                        <?php if ($row['設定区分'] === 'EXISTS'): ?>
                             有
-                        <?php elseif ($setting === 'NOT_EXISTS'): ?>
+                        <?php elseif ($row['設定区分'] === 'NOT_EXISTS'): ?>
                             無
                         <?php endif; ?>
                     </td>
-                    <td class="td-reflect" rowspan="2">
-                        <?php if (in_array($setting, ['CANCEL', 'EXISTS'])): ?>
-                            <div class="normal-button text-button">反映</div>
-                        <?php endif; ?>
-                    </td>
                     <td class="td-tenpo-code" rowspan="2">
-                        9999
+                        <span><?= h($row['店舗CD']) ?></span>
                     </td>
                     <td class="td-tenpo-name" rowspan="2">
-                        壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍
+                        <span><?= h($row['店舗名称']) ?></span>
                     </td>
                     <td class="td-date">
-                        <?= $this->AspitFood->nengappi('applyStartDate', 2021, 2025, '2023/01/01',
-                            ['class' => '', 'prependBlank' => true]); ?>
+                        <span><?= h($row['業者取扱開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
                     </td>
                     <td class="td-tanka">
-                        <?= $this->AspitFood->text('honbuTanka', 10,
-                            ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                        <span><?= h($row['業者本部旧売価']) ?></span>
                     </td>
                     <td class="td-date" rowspan="2">
-                        <?= $this->AspitFood->nengappi('newTankaStartDate', 2021, 2025, '2023/01/01',
-                            ['class' => '', 'prependBlank' => true]); ?>
+                        <span><?= h($row['業者新単価開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
                     </td>
                     <td class="td-tanka">
-                        <?= $this->AspitFood->text('newHonbuTanka', 10,
-                            ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                        <span><?= h($row['業者本部新売価']) ?></span>
                     </td>
                 </tr>
                 <tr>
                     <td class="td-date">
-                        <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, '2023/01/01',
-                            ['class' => '', 'prependBlank' => true]); ?>
+                        <span><?= h($row['業者取扱終了日']->format(DateTimeUtility::DATE_JP)) ?></span>
                     </td>
                     <td class="td-tanka">
-                        <?= $this->AspitFood->text('tenpoTanka', 10,
-                            ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                        <span><?= h($row['業者店舗旧売価']) ?></span>
                         <span>（9999999.00）</span>
-                        <?= $this->AspitFood->select('tenpoTankaKubun', TankaKubun::getList(),
-                            ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
+                        <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
                     </td>
                     <td class="td-tanka">
-                        <?= $this->AspitFood->text('newTenpoTanka', 10, ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                        <span><?= h($row['業者店舗新売価']) ?></span>
                         <span>（9999999.00）</span>
-                        <?= $this->AspitFood->select('newTenpoTankaKubun', TankaKubun::getList(),
-                            ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
+                        <span>（<?= h(TankaKubun::getList()[$row['業者店舗新単価適用区分']]) ?>）</span>
                     </td>
                 </tr>
             <?php endforeach; ?>
