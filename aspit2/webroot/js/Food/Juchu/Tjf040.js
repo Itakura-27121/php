@@ -224,9 +224,8 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //営業所セレクト用
     var $eigyosho = $("#eigyosho");
-    var eigyoshoCriteriaFactory;
     if ($eigyosho.length) {
-        eigyoshoCriteriaFactory = function () {
+        const eigyoshoCriteriaFactory = () => {
             return {
                 "appendZeroValue": "1", "append9999All": "1"
             };
@@ -303,6 +302,11 @@ function afOnloadOnce() { // jshint ignore:line
      */
     if ($eigyosho.length) {
         //営業所検索レイヤ
+        const eigyoshoCriteriaFactory = () => {
+            return {
+                "appendZeroValue": "0", "append9999All": "1"
+            };
+        };
         aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "code", "name", eigyoshoCriteriaFactory);
     }
     if ($kigyo.length) {
