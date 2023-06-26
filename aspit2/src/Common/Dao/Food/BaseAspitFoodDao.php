@@ -2009,7 +2009,15 @@ PARTS;
             'perTenpo'             => true,
             'disableAddedDelivery' => false,
         ];
-        $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+
+        if ($kigyoCode > 0 && $tenpoCode > 0) {
+            //各テーブルのレコード有無などの情報を取得する（企業CD・店舗CD指定あり）
+            $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        } else {
+            //各テーブルのレコード有無などの情報を取得する（店舗CD、または企業CD指定なし）
+            $existsList = $this->selectRecordExistsList_notUseTempTable($kigyoCode, $option);
+        }
+
         return $this->getHonbuBaikaPerTenpo($existsList, $queryName, $dateColumnName);
     }
 
@@ -2093,7 +2101,15 @@ PARTS;
             'perTenpo'             => true,
             'disableAddedDelivery' => false,
         ];
-        $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+
+        if ($kigyoCode > 0 && $tenpoCode > 0) {
+            //各テーブルのレコード有無などの情報を取得する（企業CD・店舗CD指定あり）
+            $existsList = $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        } else {
+            //各テーブルのレコード有無などの情報を取得する（店舗CD、または企業CD指定なし）
+            $existsList = $this->selectRecordExistsList_notUseTempTable($kigyoCode, $option);
+        }
+
         return $this->getTenpoBaikaPerTenpo($existsList, $queryName, $dateColumnName);
     }
 
