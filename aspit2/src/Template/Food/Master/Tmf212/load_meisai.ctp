@@ -48,7 +48,7 @@ $idPrefix = 'loadMeisai_';
         <div id="cellInformationArea_loadMeisai">
             <label class="shokuzai-cell-delete"></label>
             <span>：&nbsp;&nbsp;単価設定が存在しない店舗</span>
-            <?php if (false): //TODO:ダミー ?>
+            <?php if (false): // TODO:仮条件 ?>
                 <label class="shokuzai-cell-default"></label>
                 <span>：&nbsp;&nbsp;登録先企業での設定情報</span>
                 <label class="shokuzai-cell-changed"></label>

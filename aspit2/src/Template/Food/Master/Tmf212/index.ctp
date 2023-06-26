@@ -157,74 +157,76 @@ use App\View\AspitFoodView;
 </div>
 
 <?php /* 反映情報入力部 */ ?>
-<div id="reflectInformationInputContainer">
-    <div id="reflectInformationInputTitleArea">
-        <p>反映情報入力</p>
-        <p>※単価は整数７桁、小数２桁以内を入力可能</p>
+<?php if (true): //TODO: 仮条件 ?>
+    <div id="reflectInformationInputContainer">
+        <div id="reflectInformationInputTitleArea">
+            <p>反映情報入力</p>
+            <p>※単価は整数７桁、小数２桁以内を入力可能</p>
+        </div>
+        <table id="reflectInformationInputTable" class="detail-table width-auto">
+            <thead>
+            <tr>
+                <td class="td-date">適用開始日
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                </td>
+                <td class="td-tanka">本部単価
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                </td>
+                <td class="td-date" rowspan="2">新単価開始日</td>
+                <td class="td-tanka">新本部単価</td>
+            </tr>
+            <tr>
+                <td class="td-date">適用終了日</td>
+                <td class="td-tanka">店舗単価
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                </td>
+                <td class="td-tanka">新店舗単価</td>
+            </tr>
+            </thead>
+            <tbody>
+            <?php /* TODO:ダミー */ ?>
+            <tr>
+                <td class="td-date">
+                    <?= $this->AspitFood->nengappi('applyStartDate', 2021, 2025, '2023/01/01',
+                        ['class' => '', 'prependBlank' => true]); ?>
+                </td>
+                <td class="td-tanka">
+                    <?= $this->AspitFood->text('honbuTanka', 10,
+                        ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                </td>
+                <td class="td-date" rowspan="2">
+                    <?= $this->AspitFood->nengappi('newTankaStartDate', 2021, 2025, '2023/01/01',
+                        ['class' => '', 'prependBlank' => true]); ?>
+                </td>
+                <td class="td-tanka">
+                    <?= $this->AspitFood->text('newHonbuTanka', 10,
+                        ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="td-date">
+                    <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, '2023/01/01',
+                        ['class' => '', 'prependBlank' => true]); ?>
+                </td>
+                <td class="td-tanka">
+                    <?= $this->AspitFood->text('tenpoTanka', 10,
+                        ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                    <span>（9999999.00）</span>
+                    <?= $this->AspitFood->select('tenpoTankaKubun', TankaKubun::getList(),
+                        ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
+                </td>
+                <td class="td-tanka">
+                    <?= $this->AspitFood->text('newTenpoTanka', 10,
+                        ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                    <span>（9999999.00）</span>
+                    <?= $this->AspitFood->select('newTenpoTankaKubun', TankaKubun::getList(),
+                        ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
+                </td>
+            </tr>
+            </tbody>
+        </table>
     </div>
-    <table id="reflectInformationInputTable" class="detail-table width-auto">
-        <thead>
-        <tr>
-            <td class="td-date">適用開始日
-                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
-            </td>
-            <td class="td-tanka">本部単価
-                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
-            </td>
-            <td class="td-date" rowspan="2">新単価開始日</td>
-            <td class="td-tanka">新本部単価</td>
-        </tr>
-        <tr>
-            <td class="td-date">適用終了日</td>
-            <td class="td-tanka">店舗単価
-                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
-            </td>
-            <td class="td-tanka">新店舗単価</td>
-        </tr>
-        </thead>
-        <tbody>
-        <?php /* TODO:ダミー */ ?>
-        <tr>
-            <td class="td-date">
-                <?= $this->AspitFood->nengappi('applyStartDate', 2021, 2025, '2023/01/01',
-                    ['class' => '', 'prependBlank' => true]); ?>
-            </td>
-            <td class="td-tanka">
-                <?= $this->AspitFood->text('honbuTanka', 10,
-                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
-            </td>
-            <td class="td-date" rowspan="2">
-                <?= $this->AspitFood->nengappi('newTankaStartDate', 2021, 2025, '2023/01/01',
-                    ['class' => '', 'prependBlank' => true]); ?>
-            </td>
-            <td class="td-tanka">
-                <?= $this->AspitFood->text('newHonbuTanka', 10,
-                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="td-date">
-                <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, '2023/01/01',
-                    ['class' => '', 'prependBlank' => true]); ?>
-            </td>
-            <td class="td-tanka">
-                <?= $this->AspitFood->text('tenpoTanka', 10,
-                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
-                <span>（9999999.00）</span>
-                <?= $this->AspitFood->select('tenpoTankaKubun', TankaKubun::getList(),
-                    ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
-            </td>
-            <td class="td-tanka">
-                <?= $this->AspitFood->text('newTenpoTanka', 10,
-                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
-                <span>（9999999.00）</span>
-                <?= $this->AspitFood->select('newTenpoTankaKubun', TankaKubun::getList(),
-                    ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
-            </td>
-        </tr>
-        </tbody>
-    </table>
-</div>
+<?php endif; ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">
