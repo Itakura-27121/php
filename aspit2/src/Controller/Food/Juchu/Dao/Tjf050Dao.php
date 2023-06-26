@@ -328,7 +328,7 @@ SELECT TOP (1000)
        ELSE ISNULL([M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称], '')
   END AS [配送ﾊﾟﾀｰﾝ名称]
 , CASE WHEN 1 <> :eigyoshoSelectFlg AND [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_00 THEN ''
-       WHEN [S_売上伝票HF].[仕入先営業所CD] = 0 THEN '選択なし'
+       WHEN [S_入出荷予定伝票HF].[仕入先営業所CD] = 0 THEN '選択なし'
        ELSE [M_仕入先営業所].[営業所略称]
   END AS [営業所名]
 , ISNULL([S_入出荷予定伝票ｻﾌﾞHF].[追加配送区分], 0) AS [発注区分対象]
