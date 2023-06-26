@@ -25,7 +25,8 @@
  * @version Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version Rev 20.10.26 No.202 【保守】食材マスタの複写登録について（help-5830） by 鈴木
  * @version Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
- * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  */
 
 /**
@@ -391,13 +392,16 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
 
-        //画面を閉じるときにFmf030:、Tmf211、Tmfk20も閉じる
+        //画面を閉じるときに Fmf030, Tmf211, Tmf212, Tmfk20 も閉じる
         $(window).on("unload", function () {
             if (windowPopupFmf030) {
                 windowPopupFmf030.close();
             }
             if (windowPopupTmf211) {
                 windowPopupTmf211.close();
+            }
+            if (windowPopupTmf212) {
+                windowPopupTmf212.close();
             }
             if (windowPopupTmfk20) {
                 windowPopupTmfk20.close();

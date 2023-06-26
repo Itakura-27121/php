@@ -1,6 +1,6 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -15,52 +15,124 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+
+// ページネーション部は個々作成
+// $this->AspitPaginator->create 参考
+$idPrefix = 'loadMeisai_';
+
+
 ?>
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+        <div class="flexbox-flex-start">
+            <div id="loadMeisai_reflect" class="toggle-checkbox-button text-button">ページ内全明細一括反映</div>
+            <div id="loadMeisai_reflectAll" class="toggle-checkbox-button text-button">全明細一括反映</div>
+            <?= $this->AspitPaginator->first($pagingData, $idPrefix); ?>
+            <?= $this->AspitPaginator->prev($pagingData, $idPrefix); ?>
+            <div class="pagination-page">
+                <?= $this->AspitPaginator->page($pagingData, $idPrefix); ?>
+                <?= $this->AspitPaginator->total($pagingData, $idPrefix); ?>
+            </div>
+            <?= $this->AspitPaginator->next($pagingData, $idPrefix); ?>
+            <?= $this->AspitPaginator->last($pagingData, $idPrefix); ?>
+        </div>
+        <div class="flexbox-flex-end">
+            <div class="pagination-limit">
+                <?= $this->AspitPaginator->limit($pagingData, $idPrefix); ?>
+            </div>
+        </div>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="td-setting" rowspan="2">設定</td>
+                <td class="td-reflect" rowspan="2">反映</td>
+                <td class="td-tenpo-code" rowspan="2">店舗コード</td>
+                <td class="td-tenpo-name" rowspan="2">店舗名</td>
+                <td class="td-date">適用開始日
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                </td>
+                <td class="td-tanka">本部単価
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                </td>
+                <td class="td-date" rowspan="2">新単価開始日</td>
+                <td class="td-tanka">新本部単価</td>
+            </tr>
+            <tr>
+                <td class="td-date">適用終了日</td>
+                <td class="td-tanka">店舗単価
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                </td>
+                <td class="td-tanka">新店舗単価</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
+                <?php
+                //TODO:ダミー
+                $settingStatusList = ['ADD', 'CANCEL', 'EXISTS', 'NOT_EXISTS'];
+                $setting = $settingStatusList[array_rand($settingStatusList)];
+                ?>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                    <td class="td-setting" rowspan="2">
+                        <?php if ($setting === 'ADD'): ?>
+                            <div class="normal-button text-button">追加</div>
+                        <?php elseif ($setting === 'CANCEL'): ?>
+                            <div class="normal-button text-button">ｷｬﾝｾﾙ</div>
+                        <?php elseif ($setting === 'EXISTS'): ?>
+                            有
+                        <?php elseif ($setting === 'NOT_EXISTS'): ?>
+                            無
+                        <?php endif; ?>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                    <td class="td-reflect" rowspan="2">
+                        <?php if (in_array($setting, ['CANCEL', 'EXISTS'])): ?>
+                            <div class="normal-button text-button">反映</div>
+                        <?php endif; ?>
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                    <td class="td-tenpo-code" rowspan="2">
+                        9999
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="td-tenpo-name" rowspan="2">
+                        壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
+                    <td class="td-date">
+                        <?= $this->AspitFood->nengappi('applyStartDate', 2021, 2025, '2023/01/01',
+                            ['class' => '', 'prependBlank' => true]); ?>
                     </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
+                    <td class="td-tanka">
+                        <?= $this->AspitFood->text('honbuTanka', 10,
+                            ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
                     </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="td-date" rowspan="2">
+                        <?= $this->AspitFood->nengappi('newTankaStartDate', 2021, 2025, '2023/01/01',
+                            ['class' => '', 'prependBlank' => true]); ?>
+                    </td>
+                    <td class="td-tanka">
+                        <?= $this->AspitFood->text('newHonbuTanka', 10,
+                            ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="td-date">
+                        <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, '2023/01/01',
+                            ['class' => '', 'prependBlank' => true]); ?>
+                    </td>
+                    <td class="td-tanka">
+                        <?= $this->AspitFood->text('tenpoTanka', 10,
+                            ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                        <span>（9999999.00）</span>
+                        <?= $this->AspitFood->select('tenpoTankaKubun', TankaKubun::getList(),
+                            ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
+                    </td>
+                    <td class="td-tanka">
+                        <?= $this->AspitFood->text('newTenpoTanka', 10, ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                        <span>（9999999.00）</span>
+                        <?= $this->AspitFood->select('newTenpoTankaKubun', TankaKubun::getList(),
+                            ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
