@@ -2294,7 +2294,12 @@ PARTS;
             'perTenpo'             => false,
             'disableAddedDelivery' => false,
         ];
-        return $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+
+        if ($kigyoCode > 0 && $tenpoCode > 0) {
+            return $this->selectRecordExistsList_useTempTable($kigyoCode, $tenpoCode, $option);
+        } else {
+            return $this->selectRecordExistsList_notUseTempTable($kigyoCode, $option);
+        }
     }
 
     /**
