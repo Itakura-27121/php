@@ -919,7 +919,8 @@ WHERE [作成日時] = :createDateTime_01
               (
                   [店舗使用食材一覧].[相場品区分] <> 2
                   AND (
-                      CASE WHEN [店舗使用食材一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材一覧].[適用開始日_店舗毎] <= [WTJ_未出荷一覧明細].[出荷日] AND [WTJ_未出荷一覧明細].[出荷日] <= [店舗使用食材一覧].[適用終了日_店舗毎]
+                      CASE WHEN [店舗使用食材一覧].[店舗毎単価使用区分] = 1 AND ISNULL([店舗使用食材一覧].[適用開始日_店舗毎], '') <> ''
+                      AND [店舗使用食材一覧].[適用開始日_店舗毎] <= [WTJ_未出荷一覧明細].[出荷日] AND [WTJ_未出荷一覧明細].[出荷日] <= [店舗使用食材一覧].[適用終了日_店舗毎]
                           THEN CASE WHEN [店舗使用食材一覧].[新単価開始日_店舗毎] <= [WTJ_未出荷一覧明細].[出荷日]
                               THEN [店舗使用食材一覧].[本部新売価_店舗毎]
                               ELSE [店舗使用食材一覧].[本部旧売価_店舗毎]
@@ -935,7 +936,8 @@ WHERE [作成日時] = :createDateTime_01
               (
                   [店舗使用食材一覧].[相場品区分] <> 2
                   AND (
-                      CASE WHEN [店舗使用食材一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材一覧].[適用開始日_店舗毎] <= [WTJ_未出荷一覧明細].[出荷日] AND [WTJ_未出荷一覧明細].[出荷日] <= [店舗使用食材一覧].[適用終了日_店舗毎]
+                      CASE WHEN [店舗使用食材一覧].[店舗毎単価使用区分] = 1 AND ISNULL([店舗使用食材一覧].[適用開始日_店舗毎], '') <> ''
+                      AND [店舗使用食材一覧].[適用開始日_店舗毎] <= [WTJ_未出荷一覧明細].[出荷日] AND [WTJ_未出荷一覧明細].[出荷日] <= [店舗使用食材一覧].[適用終了日_店舗毎]
                           THEN 店舗売価_店舗毎
                           ELSE [店舗使用食材一覧].[店舗売価]
                           END
@@ -1384,6 +1386,7 @@ SQL;
      * １伝票ボタン押下時の存在チェック処理
      *
      * @param array $criteria [
+     *                        'existAllEigyoshoControlFlg' => 営業所セレクトボックス表示フラグ
      *                        'kigyoCode'      => 企業CD（企業ユーザの場合は''）
      *                        'shiiresakiCode' => 仕入先CD（仕入先ユーザの場合は''）
      *                        'denpyoNumber'   => 企業伝票番号
@@ -1421,13 +1424,21 @@ SQL;
         } else {
             $kigyoCode = $criteria['kigyoCode'];
             $shiiresakiCode = $aspitSession->workComCode();
-            if ($criteria['eigyoshoCode']) {
-                $eigyoshoCode = $criteria['eigyoshoCode'];
-            } else {
-                $eigyoshoCode = $aspitSession->workBrcCode();
-            }
             $denpyoNumber = $criteria['denpyoNumber'];
-            if ($eigyoshoCode !== '0') {
+            if ($criteria['existAllEigyoshoControlFlg']) {
+                //営業所セレクト表示時、営業所で絞り込みを行わない。
+                //SQL構築
+                $sql = <<<SQL
+SELECT *
+FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
+WHERE [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
+  AND [S_入出荷予定伝票HF].[企業伝票番号] = :denpyoNumber
+  AND [S_入出荷予定伝票HF].[仕入先CD] = :shiiresakiCode_01
+SQL;
+                $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+                $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
+                $parameterInfoList->addIntValue('shiiresakiCode_01', $shiiresakiCode);
+            } else if ($aspitSession->workBrcCode() !== '0') {
                 //SQL構築
                 $sql = <<<SQL
 SELECT *
@@ -1453,10 +1464,10 @@ SQL;
                 $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
                 $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
                 $parameterInfoList->addIntValue('shiiresakiCode_01', $shiiresakiCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_01', $eigyoshoCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_02', $eigyoshoCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $aspitSession->workBrcCode());
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $aspitSession->workBrcCode());
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $shiiresakiCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_03', $eigyoshoCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_03', $aspitSession->workBrcCode());
             } else {
                 //SQL構築
                 $sql = <<<SQL
@@ -1482,8 +1493,8 @@ SQL;
                 $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
                 $parameterInfoList->addIntValue('denpyoNumber', $denpyoNumber);
                 $parameterInfoList->addIntValue('shiiresakiCode_01', $shiiresakiCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_01', $eigyoshoCode);
-                $parameterInfoList->addIntValue('eigyoshoCode_02', $eigyoshoCode);
+                $parameterInfoList->addIntValue('eigyoshoCode_01', $aspitSession->workBrcCode());
+                $parameterInfoList->addIntValue('eigyoshoCode_02', $aspitSession->workBrcCode());
                 $parameterInfoList->addIntValue('shiiresakiCode_02', $shiiresakiCode);
             }
         }
@@ -2396,12 +2407,14 @@ SELECT
          ELSE CASE WHEN [店舗使用食材単価一覧].[相場品区分] = 2 AND [M_店舗].[FC区分] = 0 THEN [S_入出荷予定伝票MF].[仕入単価]
                    WHEN [店舗使用食材単価一覧].[相場品区分] = 2 AND [M_店舗].[FC区分] = 1 THEN [S_入出荷予定伝票MF].[店舗仕入単価]
                    WHEN [店舗使用食材単価一覧].[相場品区分] <> 2 AND [M_店舗].[FC区分] = 0
-                       THEN CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_入出荷予定伝票HF].[仕入日] AND [S_入出荷予定伝票HF].[仕入日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
+                       THEN CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND ISNULL([店舗使用食材単価一覧].[適用開始日_店舗毎], '') <> ''
+                           AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_入出荷予定伝票HF].[仕入日] AND [S_入出荷予定伝票HF].[仕入日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
                            THEN 本部売価_店舗毎_1
                            ELSE [店舗使用食材単価一覧].[本部売価]
                        END
                    WHEN [店舗使用食材単価一覧].[相場品区分] <> 2 AND [M_店舗].[FC区分] = 1
-                       THEN CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_入出荷予定伝票HF].[仕入日] AND [S_入出荷予定伝票HF].[仕入日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
+                       THEN CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND ISNULL([店舗使用食材単価一覧].[適用開始日_店舗毎], '') <> ''
+                           AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_入出荷予定伝票HF].[仕入日] AND [S_入出荷予定伝票HF].[仕入日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
                            THEN 店舗売価_店舗毎
                            ELSE [店舗使用食材単価一覧].[店舗売価]
                        END
@@ -2412,7 +2425,8 @@ SELECT
 , ISNULL(
     CASE WHEN [店舗使用食材単価一覧].[相場品区分] = 2
          THEN [S_入出荷予定伝票MF].[仕入単価]
-         ELSE CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_入出荷予定伝票HF].[仕入日] AND [S_入出荷予定伝票HF].[仕入日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
+         ELSE CASE WHEN [店舗使用食材単価一覧].[店舗毎単価使用区分] = 1 AND ISNULL([店舗使用食材単価一覧].[適用開始日_店舗毎], '') <> ''
+             AND [店舗使用食材単価一覧].[適用開始日_店舗毎] <= [S_入出荷予定伝票HF].[仕入日] AND [S_入出荷予定伝票HF].[仕入日] <= [店舗使用食材単価一覧].[適用終了日_店舗毎]
              THEN 本部売価_店舗毎_2
              ELSE [店舗使用食材単価一覧].[本部売価]
          END
