@@ -14,6 +14,8 @@ use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode;
 use App\Common\Enum\Food\Master\ShoninStatus;
 use App\Common\Enum\Food\Master\SoubahinKubun;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Exception\AspitArgumentException;
+use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
@@ -61,11 +63,12 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
  * @version  Rev 20.10.26 No.202 【保守】食材マスタの複写登録について（help-5830） by 鈴木
  * @version  Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
  * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  */
 class Tmf210Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '23.4.24';
+    const REVISION = '23.6.20';
 
     /** 備考の文字数の最大値 */
     const NOTE_MAX_LENGTH = '77';
@@ -173,6 +176,8 @@ class Tmf210Controller extends BaseAspitMasterController
                 case ShokuzaiMasterShoriMode::INSERT_WITH_SOFT_MERIT:
                     $titleSelect = 1;
                     break;
+                default:
+                    throw new AspitArgumentException($requestData['shoriMode']);
             }
             // タイトル・サブタイトルを見出しにより切り替えるため、別途取得する
             $MntSubtitleDao = new MntSubtitleDao($this);
@@ -257,6 +262,12 @@ class Tmf210Controller extends BaseAspitMasterController
             'baseDate'   => $this->getBaseDate(),
         ];
         $shoriPhase = new ShoriPhase();
+        $shokuzai = null;
+        $unitData = [];
+        $controlMaster = [];
+        $shiiresakiMaster = [];
+        $shokuzaiRuleMaster = new ShokuzaiRuleMaster([]);
+        $otherMaster = [];
         $resultMessage = '';
         $validateError = false;
         $errorDeliveryPatternList = [];
@@ -546,7 +557,6 @@ class Tmf210Controller extends BaseAspitMasterController
             if ($shoriPhase->isInput()) {
                 //単位データの取得
                 $selectDao = new SelectboxUnitDao($this);
-                $unitData = [];
                 foreach ($selectDao->selectList([]) as $data) {
                     $unitData[$data['code']] = $data['name'];
                 }
@@ -563,7 +573,7 @@ class Tmf210Controller extends BaseAspitMasterController
             $this->logger->error('食材情報取得エラー', $e);
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         } catch (AspitException $e) {
-            $this->logger->error('Tmf210Controller->loadShokuzai：' . strval($e));
+            $this->logger->error('Tmf210Controller->loadShokuzai：' . $e);
             if ($e->getCode() === 0) {
                 $resultCode = '9999';
                 $resultMessage = $e->getMessage();
@@ -606,6 +616,8 @@ class Tmf210Controller extends BaseAspitMasterController
         $this->logger->operation('企業CD依存の情報取得処理');
         $this->logger->debug('Tmf210Controller->getKigyoData：更新処理' . var_export($this->request->getData(), TRUE));
 
+        $shokuzaiRuleMaster = new ShokuzaiRuleMaster([]);
+        $otherMaster = [];
         try {
             $requestData = $this->request->getData();
             $dao = new Tmf210Dao($this);
@@ -620,7 +632,7 @@ class Tmf210Controller extends BaseAspitMasterController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('application/json');
         //結果返却
         $this->set(compact('resultCode', 'shokuzaiRuleMaster', 'otherMaster'));
     }
@@ -638,12 +650,12 @@ class Tmf210Controller extends BaseAspitMasterController
      *                                                ※企業食材CDの重複チェックNG時は警告メッセージを表示するがDB更新自体は可能
      * @throws AspitDatabaseException
      * @throws AspitException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     private function validateDataForInsert(Tmf210ShokuzaiData $shokuzaiData, ShokuzaiRuleMaster $shokuzaiRuleMaster, array $otherMaster): array
     {
         $dao = new Tmf210Dao($this);
-        $shokuzaiId = (int)$shokuzaiData->getShokuzaiId();
+        $shokuzaiId = $shokuzaiData->getShokuzaiId();
         $shoriMode = $shokuzaiData->getValue('shoriMode');
 
         $validateError = true;
@@ -719,10 +731,10 @@ class Tmf210Controller extends BaseAspitMasterController
      * @return string $errorMessage エラーメッセージ（正常終了は空文字）
      * @throws AspitDatabaseException
      */
-    private function validateDataForDelete(Tmf210ShokuzaiData $shokuzaiData)
+    private function validateDataForDelete(Tmf210ShokuzaiData $shokuzaiData): string
     {
         $dao = new Tmf210Dao($this);
-        $shokuzaiId = (int)$shokuzaiData->getShokuzaiId();
+        $shokuzaiId = $shokuzaiData->getShokuzaiId();
         if ($dao->selectValidateDeleteKigyoShokuzai($shokuzaiId) ||
             $dao->selectValidateDeleteShokuzaiTenpoTanka($shokuzaiId) ||
             $dao->selectValidateDeleteShokuzaiChikuTanka($shokuzaiId) ||
@@ -748,13 +760,13 @@ class Tmf210Controller extends BaseAspitMasterController
      *                                                           ]
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     private function validateDataForUpdate(Tmf210ShokuzaiData $shokuzaiData, ShokuzaiRuleMaster $shokuzaiRuleMaster, array $shiiresakiMaster, array $otherMaster, bool $cancelDeleteFlag,
-                                           array &$errorDeliveryPatternList, bool $isDeliveryPatternChangeControl = false): array
+                                           array              &$errorDeliveryPatternList, bool $isDeliveryPatternChangeControl = false): array
     {
         $dao = new Tmf210Dao($this);
-        $shokuzaiId = (int)$shokuzaiData->getShokuzaiId();
+        $shokuzaiId = $shokuzaiData->getShokuzaiId();
         $gyoshaShokuzaiByShokuzaiId = $dao->selectExistGyoshaShokuzaiByShokuzaiId($shokuzaiId);
 
         $validateError = true;
@@ -772,12 +784,11 @@ class Tmf210Controller extends BaseAspitMasterController
             if ($gyoshaShokuzaiByShokuzaiId['削除予定日付'] === '9999/99/99') {
                 $errorMessage = "仕入先コード「{$this->getWorkComCode()}」・仕入先食材コード「{$shokuzaiData->getValue('shiiresakiShokuzaiCode')}」・企業コード「{$shokuzaiData->getValue('kigyoCode')}」は、\n" .
                     "他のユーザによりすでに削除予定が解除されています。";
-                return compact('validateError', 'errorMessage');
             } else {
                 // チェックOK
                 $validateError = false;
-                return compact('validateError', 'errorMessage');
             }
+            return compact('validateError', 'errorMessage');
         }
         // 削除予定チェック
         if ($gyoshaShokuzaiByShokuzaiId['削除予定日付'] !== '9999/99/99') {
@@ -869,7 +880,6 @@ class Tmf210Controller extends BaseAspitMasterController
                     if (!$isDeliveryPatternChangeControl) {
                         //警告画面から遷移してきた場合を除いて、エラー扱いとする。
                         //ただし、あくまで警告なので以降のチェックも実施し、異常があればそちらを優先する。
-                        $validateError = true;
                         $currentIsDeliveryPatternChangeControl = true;
                     }
                 } else {
@@ -883,21 +893,21 @@ class Tmf210Controller extends BaseAspitMasterController
         }
         // ○価削除チェック
         if ($shokuzaiData->getValue('tankaExistFlagOriginal_2') === "1" && $shokuzaiData->getValue('tankaExistFlag_2') === "0") {
-            if ($dao->selectGyoshaShokuzaiData_useTankaN_Tenpo((int)$shokuzaiData->getShokuzaiId(), "2", $this->getBaseDate())) {
+            if ($dao->selectGyoshaShokuzaiData_useTankaN_Tenpo($shokuzaiData->getShokuzaiId(), "2", $this->getBaseDate())) {
                 $errorMessage = '店舗で使用中のため単価２の削除はできません';
                 return compact('validateError', 'errorMessage');
             }
-            if ($dao->selectGyoshaShokuzaiData_useTankaN_Area((int)$shokuzaiData->getShokuzaiId(), "2", $this->getBaseDate())) {
+            if ($dao->selectGyoshaShokuzaiData_useTankaN_Area($shokuzaiData->getShokuzaiId(), "2", $this->getBaseDate())) {
                 $errorMessage = '地区で使用中のため単価２の削除はできません';
                 return compact('validateError', 'errorMessage');
             }
         }
         if ($shokuzaiData->getValue('tankaExistFlagOriginal_3') === "1" && $shokuzaiData->getValue('tankaExistFlag_3') === "0") {
-            if ($dao->selectGyoshaShokuzaiData_useTankaN_Tenpo((int)$shokuzaiData->getShokuzaiId(), "3", $this->getBaseDate())) {
+            if ($dao->selectGyoshaShokuzaiData_useTankaN_Tenpo($shokuzaiData->getShokuzaiId(), "3", $this->getBaseDate())) {
                 $errorMessage = '店舗で使用中のため単価３の削除はできません';
                 return compact('validateError', 'errorMessage');
             }
-            if ($dao->selectGyoshaShokuzaiData_useTankaN_Area((int)$shokuzaiData->getShokuzaiId(), "3", $this->getBaseDate())) {
+            if ($dao->selectGyoshaShokuzaiData_useTankaN_Area($shokuzaiData->getShokuzaiId(), "3", $this->getBaseDate())) {
                 $errorMessage = '地区で使用中のため単価３の削除はできません';
                 return compact('validateError', 'errorMessage');
             }
@@ -943,6 +953,10 @@ class Tmf210Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $dao = new Tmf210Dao($this);
+        $shokuzaiId = 0;
+        $kigyoShokuzaiCode = '';
+        $isDeliveryPatternChangeControl = false;
+        $validateError = false;
         $requestData = $this->request->getData() + ['isDeliveryPatternChangeControl' => '0'];
         $errorDeliveryPatternList = [];
 
@@ -969,9 +983,7 @@ class Tmf210Controller extends BaseAspitMasterController
                 return;
             }
 
-            $validateError = false;
             $resultMessage = '';
-            $isDeliveryPatternChangeControl = false;
             switch ($requestData['commandId']) {
                 case 'commandRequest':
                     if ($shokuzai->isUpdateMode()) {
@@ -1129,8 +1141,8 @@ class Tmf210Controller extends BaseAspitMasterController
                         $resultMessage = '企業情報の内容で上書き更新しました。';
                         break;
                 }
-                $resultCode = CODE_SUCCESSFUL;
             }
+            $resultCode = CODE_SUCCESSFUL;
             $shokuzaiId = $shokuzai->getShokuzaiId();
             $kigyoShokuzaiCode = $shokuzai->getValue('kigyoShokuzaiCode');
         } catch (AspitException $e) {
@@ -1140,7 +1152,7 @@ class Tmf210Controller extends BaseAspitMasterController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('application/json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'validateError', 'errorDeliveryPatternList', 'shokuzaiId', 'kigyoShokuzaiCode', 'isDeliveryPatternChangeControl'));
 
@@ -1176,6 +1188,7 @@ class Tmf210Controller extends BaseAspitMasterController
             unset($value);
 
             $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage($resultCode);
             //・画面固有View変数の初期化
             $this->set(compact('resultCode', 'resultMessage', 'deliveryPatternList'));
         } catch (AspitException $e) {

@@ -25,6 +25,7 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @version Rev 19.4.16  No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version Rev 19.6.26  No.18_015 軽減税率対応(s-57) by 松尾
+ * @version Rev 23.6.22  V2A9-464 適格請求書事業者管理機能の追加（s-1213） by 吉田
  */
 ?>
 
@@ -169,7 +170,7 @@ use App\View\AspitFoodView;
                 if ($isTenpo) {
                     $meisaiOutputContentsMethodList = ['2' => '部門合計', '3' => '仕入先合計', '6' => '科目合計', '4' => '伝票合計', '5' => '伝票明細'];
                 } else {
-                    $meisaiOutputContentsMethodList = ['1' => '店舗合計', '2' => '部門合計', '3' => '仕入先合計', '6' => '科目合計', '4' => '伝票合計', '5' => '伝票明細'];
+                    $meisaiOutputContentsMethodList = ['1' => '店舗合計', '2' => '部門合計', '3' => '仕入先合計', '7' => '仕入先合計（適格請求書事業者表示有）', '6' => '科目合計', '4' => '伝票合計', '5' => '伝票明細'];
                 }
                 ?>
                 <?= $this->AspitFood->radio('meisaiOutputContentsMethod', $meisaiOutputContentsMethodList, ['val' => $isTenpo ? '2' : '1']) ?>
@@ -260,6 +261,10 @@ use App\View\AspitFoodView;
         <div class="line-space">
             ・仕入先合計<br>
             　・・・　仕入先単位の合計金額を一覧表示したい場合に選択してください。<br>
+        </div>
+        <div class="line-space">
+            ・仕入先合計（適格請求書事業者表示有）<br>
+            　・・・　仕入先単位の合計金額および適格請求書発行事業者登録番号を表示したい場合に選択してください。<br>
         </div>
         <div class="line-space">
             ・科目合計<br>

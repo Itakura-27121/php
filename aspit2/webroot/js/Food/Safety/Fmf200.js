@@ -1,9 +1,3 @@
-/*以下、グローバル変数定義 */
-/*global dataForm: false */
-/*global URL_UPDATE_RECORD: false */
-
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
  * 「商品情報基本マスタ」画面用JavaScriptファイル
@@ -27,6 +21,7 @@ let isModified_dataForm;
 
 //region 共通定義の上書き関数
 
+
 /**
  * 画面個別の画面ロード時処理。１回だけ読み込まれる。
  *
@@ -37,7 +32,6 @@ let isModified_dataForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -58,6 +52,22 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "select_all":
+                //全選択
+                //asOnClickSelectAllAlertKubun(true);
+                asOnClickCheckboxOn();
+                break;
+            case "all_release":
+                //全解除
+                asOnClickCheckboxOff();
+                break;
+            case "criteriaTabAllShohinInfo":
+            case "criteriaTabMakerRegistrationShohinInfo":
+            case "criteriaTabSupplierRegisteredShohinInfo":
+            case "criteriaTabCompanyRegisteredShohinInfo":
+                //タブの切替（抽出条件コンテンツ）
+                asOnClickTab(this);
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -65,10 +75,12 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-
+    $("#criteriaTabContentMakerRegistrationShohinInfo input[name='individualSettingMakerRegistrationShohinInfo']")
+        .change(function(){onChangeIndividualSettings("MakerRegistrationShohinInfo");});
+    $("#criteriaTabContentSupplierRegisteredShohinInfo input[name='individualSettingSupplierRegisteredShohinInfo']")
+        .change(function(){onChangeIndividualSettings("SupplierRegisteredShohinInfo");});
+    $("#criteriaTabContentCompanyRegisteredShohinInfo input[name='individualSettingCompanyRegisteredShohinInfo']")
+        .change(function(){onChangeIndividualSettings("CompanyRegisteredShohinInfo");});
 
     /*--------------------
      * DateObj取得
@@ -107,40 +119,17 @@ function asInitialize(vResetFlg) {
         dataForm.reset();
     }
     //表示制御
+    //onChangeIndividualSettingsMakerRegistrationShohinInfo();
+    //onChangeIndividualSettingsSupplierRegisteredShohinInfo();
+    //onChangeIndividualSettingsCompanyRegisteredShohinInfo();
+    onChangeIndividualSettings("MakerRegistrationShohinInfo");
+    onChangeIndividualSettings("SupplierRegisteredShohinInfo");
+    onChangeIndividualSettings("CompanyRegisteredShohinInfo");
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandDummy").removeClass("display-none");
+        $("#commandUpdateRecord").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     aspit.closeLoadingWait();
 }
 
@@ -196,16 +185,68 @@ function asHideMainMessage() {
     $("#messageThinContainer").addClass("display-none");
 }
 
+/**
+ * タブ切替処理。
+ *
+ * @param {object} vObj 押下されたタブのオブジェクト
+ * @version {History}
+ */
+function asOnClickTab(vObj) {
+    var $criteriaArea = $("#criteriaArea");
+    $criteriaArea.find(".criteria-tab-content").addClass("display-none");
+    $criteriaArea.find(".criteria-tab-item-on").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+    $(vObj).addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+    switch (vObj.id) {
+        case "criteriaTabAllShohinInfo":
+            $("#criteriaTabContentAllShohinInfo").removeClass("display-none");
+            break;
+        case "criteriaTabMakerRegistrationShohinInfo":
+            $("#criteriaTabContentMakerRegistrationShohinInfo").removeClass("display-none");
+            break;
+        case "criteriaTabSupplierRegisteredShohinInfo":
+            $("#criteriaTabContentSupplierRegisteredShohinInfo").removeClass("display-none");
+            break;
+        case "criteriaTabCompanyRegisteredShohinInfo":
+            $("#criteriaTabContentCompanyRegisteredShohinInfo").removeClass("display-none");
+            break;
+    }
+}
+
+function asOnClickCheckboxOn() {
+    // 全てのチェックボックスにチェックを入れる　全選択
+    $("#criteriaTable").find("input[type=checkbox]").prop("checked", true);
+}
+
+function asOnClickCheckboxOff() {
+    // 全てのチェックボックスにチェックを入れる
+    $("#criteriaTable").find("input[type=checkbox]").prop("checked", false);
+}
+
+/**
+ * 「登録商品情報」タブの「個別設定」変更時処理
+ */
+
+function onChangeIndividualSettings(vStr) {
+    const tabName = "#criteriaTabContent" + vStr;
+    const Name = " input[name='individualSetting" + vStr + "']:checked";
+    //const val = $("#criteriaTabContentCompanyRegisteredShohinInfo input[name='individualSettingCompanyRegisteredShohinInfo']:checked").val();
+    const val = $("" + tabName + Name + "").val();
+    if (val === "1") {
+        //$("#criteriaTabContentCompanyRegisteredShohinInfo .individual-setting").prop("disabled", false);
+        $(tabName +　" .individual-setting").prop("disabled", false);
+    } else {
+        //$("#criteriaTabContentCompanyRegisteredShohinInfo .individual-setting").prop("disabled", true);
+        $(tabName +　" .individual-setting").prop("disabled", true);
+    }
+}
 //endregion
 
 //region updateRecord用の関数（更新処理）
-
 /**
  * updateRecordボタン押下時処理。
  */
 function asOnClick_updateRecord() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -240,8 +281,6 @@ function afValidate_updateRecord() {
 function as_updateRecord(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateRecord").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     asHideMainMessage();
@@ -268,5 +307,4 @@ function as_updateRecord(vData) {
         }
     });
 }
-
 //endregion
