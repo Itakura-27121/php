@@ -1,0 +1,188 @@
+<?php
+//インポート
+use App\Common\Enum\Food\Master\TankaKubun;
+use App\Common\Item\PagingItem;
+use App\View\AspitFoodView;
+
+/**
+ * 「店舗毎単価設定（仕入先食材マスタ）」の明細画面のCTPファイル。
+ *
+ * ・Viewクラス
+ * @var AspitFoodView $this
+ * ・コントローラーで設定したView変数
+ * @var int           $resultCode
+ * @var array         $requestData
+ * @var PagingItem    $pagingData
+ * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
+ */
+
+// ページネーション部は個々作成
+// $this->AspitPaginator->create 参考
+$idPrefix = 'loadMeisai_';
+
+
+?>
+
+<?php if ($pagingData->total > 0): ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div id="headerArea_loadMeisai" class="flexbox-flex-start">
+        <div id="paginationArea_loadMeisai" class="flexbox-space-between">
+            <div class="flexbox-flex-start">
+                <div id="loadMeisai_reflect" class="toggle-checkbox-button text-button">ページ内全明細一括反映</div>
+                <div id="loadMeisai_reflectAll" class="toggle-checkbox-button text-button">全明細一括反映</div>
+                <?= $this->AspitPaginator->first($pagingData, $idPrefix); ?>
+                <?= $this->AspitPaginator->prev($pagingData, $idPrefix); ?>
+                <div class="pagination-page">
+                    <?= $this->AspitPaginator->page($pagingData, $idPrefix); ?>
+                    <?= $this->AspitPaginator->total($pagingData, $idPrefix); ?>
+                </div>
+                <?= $this->AspitPaginator->next($pagingData, $idPrefix); ?>
+                <?= $this->AspitPaginator->last($pagingData, $idPrefix); ?>
+            </div>
+            <div class="flexbox-flex-end">
+                <div class="pagination-limit">
+                    <?= $this->AspitPaginator->limit($pagingData, $idPrefix); ?>
+                </div>
+            </div>
+        </div>
+        <div id="cellInformationArea_loadMeisai">
+            <label class="shokuzai-cell-delete"></label>
+            <span>：&nbsp;&nbsp;単価設定が存在しない店舗</span>
+            <?php if (false): //TODO:ダミー ?>
+                <label class="shokuzai-cell-default"></label>
+                <span>：&nbsp;&nbsp;登録先企業での設定情報</span>
+                <label class="shokuzai-cell-changed"></label>
+                <span>：&nbsp;&nbsp;企業と設定内容が異なる項目</span>
+            <?php endif; ?>
+        </div>
+    </div>
+    <div id="detailArea_loadMeisai">
+        <table id="detailTable_loadMeisai" class="detail-table">
+            <thead>
+            <tr>
+                <td class="td-setting" rowspan="2">設定</td>
+                <td class="td-reflect" rowspan="2">反映</td>
+                <td class="td-tenpo-code" rowspan="2">店舗コード</td>
+                <td class="td-tenpo-name" rowspan="2">店舗名</td>
+                <td class="td-date">適用開始日
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                </td>
+                <td class="td-tanka">本部単価
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                </td>
+                <td class="td-date" rowspan="2">新単価開始日</td>
+                <td class="td-tanka">新本部単価</td>
+            </tr>
+            <tr>
+                <td class="td-date">適用終了日</td>
+                <td class="td-tanka">店舗単価
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                </td>
+                <td class="td-tanka">新店舗単価</td>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($pagingData->data as $key => $row): ?>
+                <?php
+                //TODO:ダミー
+                $settingStatusList = ['ADD', 'CANCEL', 'EXISTS', 'NOT_EXISTS'];
+                $setting = $settingStatusList[array_rand($settingStatusList)];
+                ?>
+                <tr>
+                    <td class="td-setting" rowspan="2">
+                        <?php if ($setting === 'ADD'): ?>
+                            <div class="normal-button text-button">追加</div>
+                        <?php elseif ($setting === 'CANCEL'): ?>
+                            <div class="normal-button text-button">ｷｬﾝｾﾙ</div>
+                        <?php elseif ($setting === 'EXISTS'): ?>
+                            有
+                        <?php elseif ($setting === 'NOT_EXISTS'): ?>
+                            無
+                        <?php endif; ?>
+                    </td>
+                    <td class="td-reflect" rowspan="2">
+                        <?php if (in_array($setting, ['CANCEL', 'EXISTS'])): ?>
+                            <div class="normal-button text-button">反映</div>
+                        <?php endif; ?>
+                    </td>
+                    <td class="td-tenpo-code" rowspan="2">
+                        9999
+                    </td>
+                    <td class="td-tenpo-name" rowspan="2">
+                        壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍
+                    </td>
+                    <td class="td-date">
+                        <?= $this->AspitFood->nengappi('applyStartDate', 2021, 2025, '2023/01/01',
+                            ['class' => '', 'prependBlank' => true]); ?>
+                    </td>
+                    <td class="td-tanka">
+                        <?= $this->AspitFood->text('honbuTanka', 10,
+                            ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                    </td>
+                    <td class="td-date" rowspan="2">
+                        <?= $this->AspitFood->nengappi('newTankaStartDate', 2021, 2025, '2023/01/01',
+                            ['class' => '', 'prependBlank' => true]); ?>
+                    </td>
+                    <td class="td-tanka">
+                        <?= $this->AspitFood->text('newHonbuTanka', 10,
+                            ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="td-date">
+                        <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, '2023/01/01',
+                            ['class' => '', 'prependBlank' => true]); ?>
+                    </td>
+                    <td class="td-tanka">
+                        <?= $this->AspitFood->text('tenpoTanka', 10,
+                            ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                        <span>（9999999.00）</span>
+                        <?= $this->AspitFood->select('tenpoTankaKubun', TankaKubun::getList(),
+                            ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
+                    </td>
+                    <td class="td-tanka">
+                        <?= $this->AspitFood->text('newTenpoTanka', 10, ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
+                        <span>（9999999.00）</span>
+                        <?= $this->AspitFood->select('newTenpoTankaKubun', TankaKubun::getList(),
+                            ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
+    <?php
+    /**
+     * meisaiFormに含まれる名称かどうか判定
+     *
+     * @param string $name 名称
+     * @return bool meisaiFormに含まれる名称の場合true
+     */
+    $includeFormName = function (string $name) {
+        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        if (in_array($name, $nameList)) {
+            return true;
+        }
+        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        foreach ($prefixList as $prefix) {
+            if (strpos($name, $prefix) === 0) {
+                return true;
+            }
+        }
+        return false;
+    };
+    ?>
+    <?php foreach ($requestData as $name => $value): ?>
+        <?php if (!$includeFormName($name)): ?>
+            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+        <?php endif; ?>
+    <?php endforeach; ?>
+    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
+
+    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->formEnd(); ?>
+<?php endif; ?>
+<input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
+
