@@ -110,9 +110,7 @@ class Tmf212Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
-            $this->addJsUrlParameter('URL_GET_DATABASE_TIME', 'tmf212', 'getDatabaseTime');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf212', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmf212', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tmf212', 'updateRecords');
 
             //TODO: 注）以下の定数は共通側で準備されます
@@ -128,33 +126,6 @@ class Tmf212Controller extends BaseAspitMasterController
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
-    }
-
-    /**
-     * 現在日時取得処理。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf212/getDatabaseTime で呼ばれる。
-     */
-    public function getDatabaseTime()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('現在日時取得処理');
-        $this->logger->debug('Tmf212Controller->getDatabaseTime：現在日時取得処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tmf212Dao($this);
-
-        try {
-            //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf212Controller->getDatabaseTime：現在日時取得処理エラー', $e);
-            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
     }
 
     /**
@@ -218,56 +189,6 @@ class Tmf212Controller extends BaseAspitMasterController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
-    }
-
-    /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf212/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tmf212Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Tmf212Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf212Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf212Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
     }
 
     /**
