@@ -60,38 +60,15 @@
 
 /*endregion*/
 
-/*region load_meisai用 */
+/*region load_meisai・load_meisai_confirm用 */
 /* ヘッダ領域 */
 #headerArea_loadMeisai {
     width: fit-content;
 }
 
-/* 明細部 */
+/* ページネーション部 */
 #paginationArea_loadMeisai {
     width: 900px;
-}
-
-#detailTable_loadMeisai tbody tr td.td-setting {
-    width: 48px;
-    min-width: 48px;
-    text-align: center;
-}
-
-#detailTable_loadMeisai tbody tr td.td-reflect {
-    width: 38px;
-    min-width: 38px;
-    text-align: center;
-}
-
-#detailTable_loadMeisai tbody tr td.td-tenpo-code {
-    width: 66px;
-    min-width: 66px;
-    text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.td-tenpo-name {
-    width: 340px;
-    min-width: 340px;
 }
 
 /* 凡例 */
@@ -115,11 +92,63 @@
     margin-right: 30px;
 }
 
+/* 明細テーブル */
+/* ・セル背景色を変えられないので、 detail-table は指定しない */
+#detailTable_loadMeisai {
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
 
-/*endregion*/
+/* 明細テーブル - ヘッダ行のセル */
+#detailTable_loadMeisai thead tr td {
+    padding: 2px 5px;
+    color: white;
+    border: 1px solid #cccccc;
+    background-color: #ea5c52;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+}
 
-/*region index・load_meisai 共通 */
-/* 反映情報入力・明細 共通 */
+/* 明細テーブル - 明細行のセル */
+#detailTable_loadMeisai tbody tr td {
+    padding: 2px 5px;
+    color: #333333;
+    border: 1px solid #cccccc;
+    vertical-align: middle;
+}
+
+/* 明細テーブル - 明細行のセル - 色 */
+#detailTable_loadMeisai tbody tr td:not(.shokuzai-cell-delete, .shokuzai-cell-default, .shokuzai-cell-changed ) {
+    background-color: white;
+}
+
+/* 明細テーブル - 固定項目 */
+#detailTable_loadMeisai tbody tr td.td-setting {
+    width: 48px;
+    min-width: 48px;
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.td-reflect {
+    width: 38px;
+    min-width: 38px;
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.td-tenpo-code {
+    width: 66px;
+    min-width: 66px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.td-tenpo-name {
+    width: 340px;
+    min-width: 340px;
+}
+
+/* 明細テーブル - 編集項目 */
 #reflectInformationInputTable thead tr td:has(img.required-icon),
 #detailTable_loadMeisai thead tr td:has(img.required-icon) {
     position: relative;
@@ -146,7 +175,23 @@
 
 #reflectInformationInputTable tbody tr td.td-tanka select.tenpo-tanka-kubun,
 #detailTable_loadMeisai tbody tr td.td-tanka select.tenpo-tanka-kubun {
-    margin-top: 5px;
+    margin-top: 2px;
+}
+
+/* 明細テーブル - 表示項目 */
+#detailTable_loadMeisai tbody tr td.td-date-confirm {
+    width: 106px;
+    min-width: 106px;
+}
+
+#detailTable_loadMeisai tbody tr td.td-tanka-confirm {
+    width: 132px;
+    min-width: 132px;
+}
+
+#detailTable_loadMeisai tbody tr td.td-tanka-confirm > div {
+    margin-bottom: 10px;
 }
 
 /*endregion*/
+

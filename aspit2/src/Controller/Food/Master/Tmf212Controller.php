@@ -187,7 +187,7 @@ class Tmf212Controller extends BaseAspitMasterController
         }
 
         //TODO: ▼▼▼ ここから
-        //TODO:定数はクラス化する予定
+        //TODO:定数に変更予定
         $settingKubunList = ['ADD', 'CANCEL', 'EXISTS', 'NOT_EXISTS'];
 
         $protoPagingData = new PagingItem();
@@ -210,7 +210,16 @@ class Tmf212Controller extends BaseAspitMasterController
                 '業者新単価開始日'       => date_create_immutable("+$i day"),
                 '業者本部新売価'         => 210000 + $i,
                 '業者店舗新売価'         => 220000 + $i,
-                '業者店舗新単価適用区分' => TankaKubun::FIX_VALUE,
+                '業者店舗新単価適用区分' => TankaKubun::UP_RATE,
+                '取扱開始日'             => date_create_immutable("+$i day"),
+                '取扱終了日'             => date_create_immutable("+$i day"),
+                '企業本部旧売価'         => 310000 + $i,
+                '企業店舗旧売価'         => 320000 + $i,
+                '企業店舗旧単価適用区分' => TankaKubun::UP_VALUE,
+                '企業新単価開始日'       => date_create_immutable("+$i day"),
+                '企業本部新売価'         => 410000 + $i,
+                '企業店舗新売価'         => 420000 + $i,
+                '企業店舗新単価適用区分' => TankaKubun::FIX_VALUE,
             ];
         }
         $protoPagingData->total = count($protoData);
