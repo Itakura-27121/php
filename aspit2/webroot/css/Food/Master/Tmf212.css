@@ -61,9 +61,14 @@
 /*endregion*/
 
 /*region load_meisai用 */
+/* ヘッダ領域 */
+#headerArea_loadMeisai {
+    width: fit-content;
+}
+
 /* 明細部 */
 #paginationArea_loadMeisai {
-    width: 946px;
+    width: 900px;
 }
 
 #detailTable_loadMeisai tbody tr td.td-setting {
@@ -88,6 +93,28 @@
     width: 340px;
     min-width: 340px;
 }
+
+/* 凡例 */
+#cellInformationArea_loadMeisai {
+    width: 706px;
+    margin-left: 28px;
+    padding: 9px 0;
+}
+
+#cellInformationArea_loadMeisai > label {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+#cellInformationArea_loadMeisai > label:before {
+    content: "\003000\003000\003000";
+}
+
+#cellInformationArea_loadMeisai > span:not(:last-child) {
+    margin-right: 30px;
+}
+
 
 /*endregion*/
 

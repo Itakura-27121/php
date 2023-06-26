@@ -25,23 +25,35 @@ $idPrefix = 'loadMeisai_';
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <div class="flexbox-flex-start">
-            <div id="loadMeisai_reflect" class="toggle-checkbox-button text-button">ページ内全明細一括反映</div>
-            <div id="loadMeisai_reflectAll" class="toggle-checkbox-button text-button">全明細一括反映</div>
-            <?= $this->AspitPaginator->first($pagingData, $idPrefix); ?>
-            <?= $this->AspitPaginator->prev($pagingData, $idPrefix); ?>
-            <div class="pagination-page">
-                <?= $this->AspitPaginator->page($pagingData, $idPrefix); ?>
-                <?= $this->AspitPaginator->total($pagingData, $idPrefix); ?>
+    <div id="headerArea_loadMeisai" class="flexbox-flex-start">
+        <div id="paginationArea_loadMeisai" class="flexbox-space-between">
+            <div class="flexbox-flex-start">
+                <div id="loadMeisai_reflect" class="toggle-checkbox-button text-button">ページ内全明細一括反映</div>
+                <div id="loadMeisai_reflectAll" class="toggle-checkbox-button text-button">全明細一括反映</div>
+                <?= $this->AspitPaginator->first($pagingData, $idPrefix); ?>
+                <?= $this->AspitPaginator->prev($pagingData, $idPrefix); ?>
+                <div class="pagination-page">
+                    <?= $this->AspitPaginator->page($pagingData, $idPrefix); ?>
+                    <?= $this->AspitPaginator->total($pagingData, $idPrefix); ?>
+                </div>
+                <?= $this->AspitPaginator->next($pagingData, $idPrefix); ?>
+                <?= $this->AspitPaginator->last($pagingData, $idPrefix); ?>
             </div>
-            <?= $this->AspitPaginator->next($pagingData, $idPrefix); ?>
-            <?= $this->AspitPaginator->last($pagingData, $idPrefix); ?>
+            <div class="flexbox-flex-end">
+                <div class="pagination-limit">
+                    <?= $this->AspitPaginator->limit($pagingData, $idPrefix); ?>
+                </div>
+            </div>
         </div>
-        <div class="flexbox-flex-end">
-            <div class="pagination-limit">
-                <?= $this->AspitPaginator->limit($pagingData, $idPrefix); ?>
-            </div>
+        <div id="cellInformationArea_loadMeisai">
+            <label class="shokuzai-cell-delete"></label>
+            <span>：&nbsp;&nbsp;単価設定が存在しない店舗</span>
+            <?php if (false): //TODO:ダミー ?>
+                <label class="shokuzai-cell-default"></label>
+                <span>：&nbsp;&nbsp;登録先企業での設定情報</span>
+                <label class="shokuzai-cell-changed"></label>
+                <span>：&nbsp;&nbsp;企業と設定内容が異なる項目</span>
+            <?php endif; ?>
         </div>
     </div>
     <div id="detailArea_loadMeisai">
