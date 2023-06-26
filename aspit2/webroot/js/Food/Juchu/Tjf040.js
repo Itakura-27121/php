@@ -239,7 +239,7 @@ function afOnloadOnce() { // jshint ignore:line
     if ($kigyo.length) {
         kigyoCriteriaFactory = function () {
             return {
-                "kigyoTenpo": KIGYO_TENPO, "eigyoshoCode": $eigyosho.val()
+                "kigyoTenpo": KIGYO_TENPO, "eigyoshoCode": $eigyosho.val(), "fixOnly": ($eigyosho.val() === "9999")
             };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
