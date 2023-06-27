@@ -3,6 +3,7 @@
 use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Master\Item\Tmf212Define;
 use App\View\AspitFoodView;
 
 /**
@@ -30,18 +31,6 @@ $colspan = $isUpdateMode ? '2' : '1';
 
 // TODO:ダミーデータで上書き
 $pagingData = $protoPagingData;
-
-/**
- * 追加可能行
- *
- * TODO:定数に変更予定
- *
- * @param string $mode
- * @return bool 追加可能行の場合true
- */
-$isAppendableRow = function (string $mode) {
-    return $mode === 'ADD';
-};
 
 ?>
 
@@ -105,19 +94,18 @@ $isAppendableRow = function (string $mode) {
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
+                <tr class="<?= Tmf212Define::getDisabledRowClass($row['設定区分']) ?>">
                     <td class="td-setting" rowspan="2">
-                        <?php /* TODO:定数に変更予定 */ ?>
-                        <?php if ($row['設定区分'] === 'ADD'): ?>
+                        <?php if ($row['設定区分'] === Tmf212Define::SETTING_ADD): ?>
                             <div class="normal-button text-button">追加</div>
-                        <?php elseif ($row['設定区分'] === 'CANCEL'): ?>
+                        <?php elseif ($row['設定区分'] === Tmf212Define::SETTING_CANCEL): ?>
                             <div class="normal-button text-button">ｷｬﾝｾﾙ</div>
-                        <?php elseif ($row['設定区分'] === 'EXISTS'): ?>
+                        <?php elseif ($row['設定区分'] === Tmf212Define::SETTING_EXISTS): ?>
                             有
                         <?php endif; ?>
                     </td>
                     <td class="td-reflect" rowspan="2">
-                        <?php if (in_array($row['設定区分'], ['CANCEL', 'EXISTS'])): ?>
+                        <?php if (in_array($row['設定区分'], [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_CANCEL])): ?>
                             <div class="normal-button text-button">反映</div>
                         <?php endif; ?>
                     </td>
@@ -128,74 +116,74 @@ $isAppendableRow = function (string $mode) {
                         <span><?= h($row['店舗名称']) ?></span>
                     </td>
                     <td class="td-date">
-                        <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                             <?= $this->AspitFood->nengappi('applyStartDate', 2021, 2025, $row['業者取扱開始日']->format(DateTimeUtility::DATE),
                                 ['class' => '', 'prependBlank' => true]); ?>
                         <?php endif; ?>
                     </td>
                     <?php if ($isUpdateMode): ?>
                         <td class="td-date-confirm shokuzai-cell-default">
-                            <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                            <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                                 <span><?= h($row['取扱開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
                             <?php endif; ?>
                         </td>
                     <?php endif; ?>
                     <td class="td-tanka">
-                        <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                             <?= $this->AspitFood->text('honbuTanka', 10,
                                 ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者本部旧売価']]); ?>
                         <?php endif; ?>
                     </td>
                     <?php if ($isUpdateMode): ?>
                         <td class="td-tanka-confirm shokuzai-cell-default">
-                            <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                            <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                                 <span><?= h($row['企業本部旧売価']) ?></span>
                             <?php endif; ?>
                         </td>
                     <?php endif; ?>
                     <td class="td-date" rowspan="2">
-                        <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                             <?= $this->AspitFood->nengappi('newTankaStartDate', 2021, 2025, $row['業者新単価開始日']->format(DateTimeUtility::DATE),
                                 ['class' => '', 'prependBlank' => true]); ?>
                         <?php endif; ?>
                     </td>
                     <?php if ($isUpdateMode): ?>
                         <td class="td-date-confirm shokuzai-cell-default" rowspan="2">
-                            <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                            <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                                 <span><?= h($row['企業新単価開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
                             <?php endif; ?>
                         </td>
                     <?php endif; ?>
                     <td class="td-tanka">
-                        <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                             <?= $this->AspitFood->text('newHonbuTanka', 10,
                                 ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者本部新売価']]); ?>
                         <?php endif; ?>
                     </td>
                     <?php if ($isUpdateMode): ?>
                         <td class="td-tanka-confirm shokuzai-cell-default">
-                            <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                            <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                                 <span><?= h($row['企業本部新売価']) ?></span>
                             <?php endif; ?>
                         </td>
                     <?php endif; ?>
                 </tr>
-                <tr>
+                <tr class="<?= Tmf212Define::getDisabledRowClass($row['設定区分']) ?>">
                     <td class="td-date">
-                        <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                             <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, $row['業者取扱終了日']->format(DateTimeUtility::DATE),
                                 ['class' => '', 'prependBlank' => true]); ?>
                         <?php endif; ?>
                     </td>
                     <?php if ($isUpdateMode): ?>
                         <td class="td-date-confirm shokuzai-cell-default">
-                            <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                            <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                                 <span><?= h($row['取扱終了日']->format(DateTimeUtility::DATE_JP)) ?></span>
                             <?php endif; ?>
                         </td>
                     <?php endif; ?>
                     <td class="td-tanka">
-                        <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                             <div>
                                 <?= $this->AspitFood->text('tenpoTanka', 10,
                                     ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者店舗旧売価']]); ?>
@@ -211,7 +199,7 @@ $isAppendableRow = function (string $mode) {
                     </td>
                     <?php if ($isUpdateMode): ?>
                         <td class="td-tanka-confirm shokuzai-cell-default">
-                            <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                            <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                                 <div>
                                     <span><?= h($row['企業店舗旧売価']) ?></span>
                                     <?php
@@ -225,7 +213,7 @@ $isAppendableRow = function (string $mode) {
                         </td>
                     <?php endif; ?>
                     <td class="td-tanka">
-                        <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                             <div>
                                 <?= $this->AspitFood->text('newTenpoTanka', 10,
                                     ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者店舗新売価']]); ?>
@@ -241,7 +229,7 @@ $isAppendableRow = function (string $mode) {
                     </td>
                     <?php if ($isUpdateMode): ?>
                         <td class="td-tanka-confirm shokuzai-cell-default">
-                            <?php if (!$isAppendableRow($row['設定区分'])): ?>
+                            <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
                                 <div>
                                     <span><?= h($row['企業店舗新売価']) ?></span>
                                     <?php

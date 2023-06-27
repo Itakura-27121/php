@@ -120,7 +120,7 @@
 }
 
 /* 明細テーブル - 明細行のセル - 色 */
-#detailTable_loadMeisai tbody tr td:not(.shokuzai-cell-delete, .shokuzai-cell-default, .shokuzai-cell-changed ) {
+#detailTable_loadMeisai tbody tr:not(.shokuzai-cell-delete) td:not(.shokuzai-cell-default, .shokuzai-cell-changed) {
     background-color: white;
 }
 

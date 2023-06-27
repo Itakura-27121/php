@@ -19,6 +19,7 @@ use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf212Dao;
+use App\Controller\Food\Master\Item\Tmf212Define;
 
 
 /**
@@ -193,10 +194,9 @@ class Tmf212Controller extends BaseAspitMasterController
         }
 
         //TODO: ▼▼▼ ここから
-        //TODO:定数に変更予定
         $settingKubunList = $isInputPhase
-            ? ['EXISTS', 'ADD', 'CANCEL']
-            : ['EXISTS', 'NOT_EXISTS'];
+            ? [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_ADD, Tmf212Define::SETTING_CANCEL]
+            : [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_NOT_EXISTS];
 
         $protoPagingData = new PagingItem();
         $protoPagingData->limit = $pagingData->limit;
