@@ -21,6 +21,10 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
+ * @var array         $requestData
+ * @var array         $mainTitleSelect
+ * @var array         $subTitleSelect
+ * @var int           $titleSelect
  * @version  Rev 23.6.26  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -34,6 +38,13 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <li id="commandUpdateRecord" class="text-button command-button command-important display-none">更新</li>
+<li id="commandNext" class="text-button command-button command-important display-none">次へ</li>
+<li id="commandConfirmInput" class="text-button command-button command-important display-none">入力内容の<br>確認</li>
+<li id="commandConfirmDelete" class="text-button command-button display-none">削除確認</li>
+<li id="commandCorrect" class="text-button command-button display-none">入力内容の<br>修正</li>
+<li id="commandBack" class="text-button command-button display-none">戻る</li>
+<li id="commandRequest" class="text-button command-button command-important display-none">登録</li>
+<li id="commandDelete" class="text-button command-button display-none">削除</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -49,9 +60,13 @@ use App\View\AspitFoodView;
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
 <!--タイトルコンテンツ-->
 <div class="flexbox-space-between">
-    <div>
-        <div class="title-main"><?= h($mainTitle); ?></div>
-        <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
+    <div class="title-insert <?= $titleSelect ? '' : 'display-none'; ?>">
+        <div class="title-main"><?= h($mainTitleSelect['Insert']); ?></div>
+        <div class="title-sub"><?= lfToBr(h($subTitleSelect['Insert'])); ?></div>
+    </div>
+    <div class="title-update <?= $titleSelect ? 'display-none' : ''; ?>">
+        <div class="title-main"><?= h($mainTitleSelect['Update']); ?></div>
+        <div class="title-sub"><?= lfToBr(h($subTitleSelect['Update'])); ?></div>
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>

@@ -49,12 +49,12 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="shokuzai-code">
                         <?//TODO: 食材マスタ画面に遷移する?>
-                        <span class="link-text"><?= h($row['自社管理食材CD'])?></span>
+                        <span class="link-text" data-key="<?=$key?>"><?= h($row['自社管理食材CD'])?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
                     </td>
                     <td class="shokuzai-name">
                         <?//TODO: 食材マスタ画面に遷移する?>
-                        <span class="link-text"><?= $row['食材名称'] ?></span>
+                        <span class="link-text" data-key="<?=$key?>"><?= $row['食材名称'] ?></span>
                         <?= $this->AspitFood->hidden('shokuzaiName_' . $key, ['val' => $row['食材名称']]); ?>
                     </td>
                     <td class="shokuzai-kana-name">
