@@ -1,0 +1,192 @@
+<?php
+//インポート
+use App\Common\Enum\Food\Master\TankaKubun;
+use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
+use App\View\AspitFoodView;
+
+/**
+ * 「店舗毎単価設定（仕入先食材マスタ）」の明細画面のCTPファイル。
+ *
+ * ・Viewクラス
+ * @var AspitFoodView $this
+ * ・コントローラーで設定したView変数
+ * @var int           $resultCode
+ * @var array         $requestData
+ * @var PagingItem    $pagingData
+ * TODO:ダミー
+ * @var PagingItem    $protoPagingData
+ * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
+ */
+
+// TODO:ダミーデータで上書き
+$pagingData = $protoPagingData;
+
+?>
+
+<?php if ($pagingData->total > 0): ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div id="headerArea_loadMeisai" class="flexbox-flex-start">
+        <div id="paginationArea_loadMeisai" class="flexbox-space-between">
+            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
+        </div>
+        <div id="cellInformationArea_loadMeisai">
+            <label class="shokuzai-cell-delete"></label>
+            <span>：&nbsp;&nbsp;単価設定が存在しない店舗</span>
+            <label class="shokuzai-cell-default"></label>
+            <span>：&nbsp;&nbsp;登録先企業での設定情報</span>
+            <label class="shokuzai-cell-changed"></label>
+            <span>：&nbsp;&nbsp;企業と設定内容が異なる項目</span>
+        </div>
+    </div>
+    <div id="detailArea_loadMeisai">
+        <table id="detailTable_loadMeisai">
+            <thead>
+            <tr>
+                <td class="td-setting" rowspan="2">設定</td>
+                <td class="td-tenpo-code" rowspan="2">店舗コード</td>
+                <td class="td-tenpo-name" rowspan="2">店舗名</td>
+                <td class="td-date" colspan="2">適用開始日</td>
+                <td class="td-tanka" colspan="2">本部単価</td>
+                <td class="td-date" colspan="2" rowspan="2">新単価開始日</td>
+                <td class="td-tanka" colspan="2">新本部単価</td>
+            </tr>
+            <tr>
+                <td class="td-date" colspan="2">適用終了日</td>
+                <td class="td-tanka" colspan="2">店舗単価</td>
+                <td class="td-tanka" colspan="2">新店舗単価</td>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($pagingData->data as $key => $row): ?>
+                <tr>
+                    <td class="td-setting" rowspan="2">
+                        <?php /* TODO:定数に変更予定 */ ?>
+                        <?php if ($row['設定区分'] === 'EXISTS'): ?>
+                            有
+                        <?php elseif ($row['設定区分'] === 'NOT_EXISTS'): ?>
+                            無
+                        <?php endif; ?>
+                    </td>
+                    <td class="td-tenpo-code" rowspan="2">
+                        <span><?= h($row['店舗CD']) ?></span>
+                    </td>
+                    <td class="td-tenpo-name" rowspan="2">
+                        <span><?= h($row['店舗名称']) ?></span>
+                    </td>
+                    <td class="td-date-confirm">
+                        <span><?= h($row['業者取扱開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                    </td>
+                    <td class="td-date-confirm shokuzai-cell-default">
+                        <span><?= h($row['取扱開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                    </td>
+                    <td class="td-tanka-confirm">
+                        <span><?= h($row['業者本部旧売価']) ?></span>
+                    </td>
+                    <td class="td-tanka-confirm shokuzai-cell-default">
+                        <span><?= h($row['企業本部旧売価']) ?></span>
+                    </td>
+                    <td class="td-date-confirm" rowspan="2">
+                        <span><?= h($row['業者新単価開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                    </td>
+                    <td class="td-date-confirm shokuzai-cell-default" rowspan="2">
+                        <span><?= h($row['企業新単価開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                    </td>
+                    <td class="td-tanka-confirm">
+                        <span><?= h($row['業者本部新売価']) ?></span>
+                    </td>
+                    <td class="td-tanka-confirm shokuzai-cell-default">
+                        <span><?= h($row['企業本部新売価']) ?></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="td-date-confirm">
+                        <span><?= h($row['業者取扱終了日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                    </td>
+                    <td class="td-date-confirm shokuzai-cell-default">
+                        <span><?= h($row['取扱終了日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                    </td>
+                    <td class="td-tanka-confirm">
+                        <div>
+                            <span><?= h($row['業者店舗旧売価']) ?></span>
+                            <?php
+                            // TODO: Js側で単価計算
+                            // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
+                            ?>
+                            <span>（9999999.00）</span>
+                        </div>
+                        <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
+                    </td>
+                    <td class="td-tanka-confirm shokuzai-cell-default">
+                        <div>
+                            <span><?= h($row['企業店舗旧売価']) ?></span>
+                            <?php
+                            // TODO: Js側で単価計算
+                            // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
+                            ?>
+                            <span>（9999999.00）</span>
+                        </div>
+                        <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
+                    </td>
+                    <td class="td-tanka-confirm">
+                        <div>
+                            <span><?= h($row['業者店舗新売価']) ?></span>
+                            <?php
+                            // TODO: Js側で単価計算
+                            // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
+                            ?>
+                            <span>（9999999.00）</span>
+                        </div>
+                        <span>（<?= h(TankaKubun::getList()[$row['業者店舗新単価適用区分']]) ?>）</span>
+                    </td>
+                    <td class="td-tanka-confirm shokuzai-cell-default">
+                        <div>
+                            <span><?= h($row['企業店舗新売価']) ?></span>
+                            <?php
+                            // TODO: Js側で単価計算
+                            // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
+                            ?>
+                            <span>（9999999.00）</span>
+                        </div>
+                        <span>（<?= h(TankaKubun::getList()[$row['企業店舗新単価適用区分']]) ?>）</span>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
+    <?php
+    /**
+     * meisaiFormに含まれる名称かどうか判定
+     *
+     * @param string $name 名称
+     * @return bool meisaiFormに含まれる名称の場合true
+     */
+    $includeFormName = function (string $name) {
+        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        if (in_array($name, $nameList)) {
+            return true;
+        }
+        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        foreach ($prefixList as $prefix) {
+            if (strpos($name, $prefix) === 0) {
+                return true;
+            }
+        }
+        return false;
+    };
+    ?>
+    <?php foreach ($requestData as $name => $value): ?>
+        <?php if (!$includeFormName($name)): ?>
+            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+        <?php endif; ?>
+    <?php endforeach; ?>
+    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
+
+    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->formEnd(); ?>
+<?php endif; ?>
+<input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
+

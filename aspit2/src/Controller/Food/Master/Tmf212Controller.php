@@ -9,12 +9,12 @@ namespace App\Controller\Food\Master;
 //インポート
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
+use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf212Dao;
 
@@ -110,9 +110,7 @@ class Tmf212Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
-            $this->addJsUrlParameter('URL_GET_DATABASE_TIME', 'tmf212', 'getDatabaseTime');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf212', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmf212', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tmf212', 'updateRecords');
 
             //TODO: 注）以下の定数は共通側で準備されます
@@ -128,33 +126,6 @@ class Tmf212Controller extends BaseAspitMasterController
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
-    }
-
-    /**
-     * 現在日時取得処理。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf212/getDatabaseTime で呼ばれる。
-     */
-    public function getDatabaseTime()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('現在日時取得処理');
-        $this->logger->debug('Tmf212Controller->getDatabaseTime：現在日時取得処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tmf212Dao($this);
-
-        try {
-            //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf212Controller->getDatabaseTime：現在日時取得処理エラー', $e);
-            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
     }
 
     /**
@@ -215,59 +186,53 @@ class Tmf212Controller extends BaseAspitMasterController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
-    }
+        //TODO: ▼▼▼ ここから
+        //TODO:定数に変更予定
+        $settingKubunList = ['ADD', 'CANCEL', 'EXISTS', 'NOT_EXISTS'];
 
-    /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/master/tmf212/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tmf212Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $protoPagingData = new PagingItem();
+        $protoPagingData->limit = $pagingData->limit;
+        $protoPagingData->page = $pagingData->page;
+        $count = 1000;
+        $protoData = [];
+        for ($i = 1; $i <= $count; $i++) {
+            $settingKubun = $settingKubunList[array_rand($settingKubunList)];
 
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Tmf212Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf212Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmf212Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $protoData[] = [
+                '設定区分'               => $settingKubun,
+                '店舗CD'                 => 8999 + $i,
+                '店舗名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参$i",
+                '業者取扱開始日'         => date_create_immutable("+$i day"),
+                '業者取扱終了日'         => date_create_immutable("+$i day"),
+                '業者本部旧売価'         => 110000 + $i,
+                '業者店舗旧売価'         => 120000 + $i,
+                '業者店舗旧単価適用区分' => TankaKubun::FIX_VALUE,
+                '業者新単価開始日'       => date_create_immutable("+$i day"),
+                '業者本部新売価'         => 210000 + $i,
+                '業者店舗新売価'         => 220000 + $i,
+                '業者店舗新単価適用区分' => TankaKubun::UP_RATE,
+                '取扱開始日'             => date_create_immutable("+$i day"),
+                '取扱終了日'             => date_create_immutable("+$i day"),
+                '企業本部旧売価'         => 310000 + $i,
+                '企業店舗旧売価'         => 320000 + $i,
+                '企業店舗旧単価適用区分' => TankaKubun::UP_VALUE,
+                '企業新単価開始日'       => date_create_immutable("+$i day"),
+                '企業本部新売価'         => 410000 + $i,
+                '企業店舗新売価'         => 420000 + $i,
+                '企業店舗新単価適用区分' => TankaKubun::FIX_VALUE,
+            ];
         }
+        $protoPagingData->total = count($protoData);
+        $protoPagingData->page = min($protoPagingData->page, $protoPagingData->maxpage);
+        $protoPagingData->data = array_slice($protoData, $protoPagingData->rowNumberFrom() - 1, $protoPagingData->limit);
+        //TODO: ▲▲▲ ここまでダミー
+
+        //TODO: load_meisai_confirm を表示
+        $this->viewBuilder()->setTemplate('load_meisai_confirm');
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'protoPagingData'));
     }
 
     /**
