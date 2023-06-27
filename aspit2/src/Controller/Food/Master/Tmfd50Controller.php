@@ -246,7 +246,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         $selectedOptions = '';
         try {
             //・マスタ情報の取得
-            //課金対象仕入先の取得
+            //対象仕入先の取得
             $list = $dao->selectShiiresakiList($fcSeeKigyoCode);
             if ($list) {
                 //M_FC管理2020 > M_FC管理 の取得
