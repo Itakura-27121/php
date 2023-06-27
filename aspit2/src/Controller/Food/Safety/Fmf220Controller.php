@@ -9,7 +9,6 @@ namespace App\Controller\Food\Safety;
 //インポート
 use App\Common\Dao\Food\MntSubtitleDao;
 use App\Common\Enum\Food\LStatusCode;
-use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
@@ -59,6 +58,10 @@ class Fmf220Controller extends BaseAspitSafetyController
     const REVISION = '23.6.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** 新規食材登録 */
+    const SHOKUZAI_INSERT = '10';
+    /** 食材更新 */
+    const SHOKUZAI_UPDATE = '2';
     //endregion
 
     /** @var string FCMode。 */
@@ -90,7 +93,7 @@ class Fmf220Controller extends BaseAspitSafetyController
      * URL:/ASPIT_BASE/food/safety/fmf220/index で呼ばれる。
      *
      * 他画面からの遷移時に受け取るパラメータは以下の通り。
-     * ・shoriMode                 ：処理モード
+     * ・shoriMode                 ：処理モード（更新or新規登録）
      * ・shokuzaiCode              ：自社管理食材CD
      */
     public function index()
@@ -102,9 +105,8 @@ class Fmf220Controller extends BaseAspitSafetyController
         //遷移元画面からの引継情報を取得
         $requestData = $this->request->getData();
         $requestData += [
-            'shoriMode'                 => ShokuzaiMasterShoriMode::INSERT,
+            'shoriMode'                 => self::SHOKUZAI_INSERT,
             'shokuzaiCode'              => '',
-            //TODO:仮の初期値なので後で置き換える
         ];
 
         try {
@@ -112,10 +114,10 @@ class Fmf220Controller extends BaseAspitSafetyController
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(22004, 0);
             switch ($requestData['shoriMode']) {
-                case ShokuzaiMasterShoriMode::UPDATE_SHOKUZAI:
+                case self::SHOKUZAI_UPDATE:
                     $titleSelect = 0;
                     break;
-                case ShokuzaiMasterShoriMode::INSERT:
+                case self::SHOKUZAI_INSERT:
                     $titleSelect = 1;
                     break;
                 default:
@@ -146,6 +148,12 @@ class Fmf220Controller extends BaseAspitSafetyController
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                     return;
                 }
+            }
+
+            // 食の安心機能の使用区分チェック
+            if (!($dao->selectFDBKubun() === '1')) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage','食の安心機能を使用しない設定となっています。本画面は利用できません。');
             }
 
             //・設定リストの取得

@@ -22,6 +22,22 @@
  * @property {Object} maxAmount
  */
 
+/**
+ * 定数
+ */
+//TODO:後で使用する
+//region const
+// const UPDATE_SHOKUZAI = "2";
+// const INSERT_SHOKUZAI = "10";
+
+//処理フェーズ
+// const SHORI_PHASE_REFER = "0";
+// const SHORI_PHASE_INPUT = "1";
+// const SHORI_PHASE_CONFIRM = "2";
+// const SHORI_PHASE_COMPLETE = "3";
+
+//endregion
+
 //DateObj
 //編集フラグ
 let isModified_dataForm;
