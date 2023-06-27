@@ -196,7 +196,9 @@ class Tmf212Controller extends BaseAspitMasterController
 
         //TODO: ▼▼▼ ここから
         //TODO:定数に変更予定
-        $settingKubunList = ['ADD', 'CANCEL', 'EXISTS', 'NOT_EXISTS'];
+        $settingKubunList = $shoriPhase->isInput()
+            ? ['EXISTS', 'ADD', 'CANCEL']
+            : ['EXISTS', 'NOT_EXISTS'];
 
         $protoPagingData = new PagingItem();
         $protoPagingData->limit = $pagingData->limit;
