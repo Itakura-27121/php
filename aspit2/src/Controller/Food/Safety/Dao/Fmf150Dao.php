@@ -252,12 +252,7 @@ SELECT DISTINCT
     END)
   )AS 計算単位
 , [M_栄養成分計算].[変換倍率]
-, (
-    CASE WHEN [M_栄養成分計算].[換算係数] IS NULL
-    THEN 1
-    ELSE [M_栄養成分計算].[換算係数]
-    END
-  ) AS 換算係数
+, [M_栄養成分計算].[換算係数]
 , [M_単位2].[単位名称] AS 調理単位名称
 , IsNull(
    (CASE
@@ -824,8 +819,13 @@ SQL;
      */
     public function updateWorkByRequestData(string $createDateTime, array $requestData)
     {
-        //SQL構築
-        $sql = <<<SQL
+
+        if (array_key_exists('key', $requestData)) {
+            $maxKey = (int)$requestData['key'];
+            //行番号の情報があるレコードを１行ずつ更新する
+            for ($key = 0; $key <= $maxKey; $key++) {
+                //SQL構築
+                $sql = <<<SQL
 UPDATE [WM_栄養成分計算] SET
  [変換倍率] = :conversionMagnification
  ,[換算係数] = :conversionFactor
@@ -842,10 +842,6 @@ UPDATE [WM_栄養成分計算] SET
  AND [業者食材CD] = :shiiresakiShokuzaiCode
  AND [業者CD] = :shiiresakiCode
 SQL;
-        if (array_key_exists('key', $requestData)) {
-            $maxKey = (int)$requestData['key'];
-            //行番号の情報があるレコードを１行ずつ更新する
-            for ($key = 0; $key <= $maxKey; $key++) {
                 $parameterInfoList = new ParameterInfoList();
                 $parameterInfoList->addStrValue('createDateTime', $createDateTime);
                 $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
@@ -854,12 +850,17 @@ SQL;
                 } else {
                     $sql = str_replace(':conversionMagnification', 'null ', $sql);
                 }
-                $parameterInfoList->addIntValue('conversionFactor', $requestData['conversionFactor_' . $key]);
+                if ($requestData['conversionFactor_' . $key]) {
+                    $parameterInfoList->addIntValue('conversionFactor', $requestData['conversionFactor_' . $key]);
+                } else {
+                    $sql = str_replace(':conversionFactor', 'null ', $sql);
+                }
                 if ($requestData['calories_' . $key]) {
                     $parameterInfoList->addIntValue('calories', $requestData['calories_' . $key]);
                 } else {
                     $sql = str_replace(':calories', 'null ', $sql);
                 }
+
                 if ($requestData['protein_' . $key]) {
                     $parameterInfoList->addIntValue('protein', $requestData['protein_' . $key]);
                 } else {
@@ -885,6 +886,7 @@ SQL;
                 } else {
                     $sql = str_replace(':saltEquivalent', 'null ', $sql);
                 }
+
                 $parameterInfoList->addIntValue('kigyoCode', $requestData['kigyo']);
                 $parameterInfoList->addStrValue('kigyoShokuzaiCode', $requestData['kigyoShokuzaiCode_' . $key]);
                 $parameterInfoList->addStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode_' . $key]);
@@ -902,6 +904,135 @@ SQL;
 
 
     //endregion
+
+    //region updateメソッドでの利用を想定したサンプルメソッド
+
+    /**
+     * [WM_栄養成分計算]による[M_栄養成分計算]のレコード更新・削除処理。
+     *
+     * @param string $createDateTime [WM_栄養成分計算].[作成日時]
+     * @param string $updateDateTime [M_栄養成分計算].[更新日付]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateRecords(string $createDateTime, string $updateDateTime): int
+    {
+        //M_栄養成分計算から対象データを削除
+        //SQL構築
+        $sql = <<<SQL
+DELETE [M_栄養成分計算]
+ FROM [M_栄養成分計算]
+ LEFT JOIN [WM_栄養成分計算]
+ ON [M_栄養成分計算].企業CD	= [WM_栄養成分計算].企業CD
+ AND [M_栄養成分計算].[企業食材CD] = [WM_栄養成分計算].[企業食材CD]
+ AND [M_栄養成分計算].[業者食材CD] = [WM_栄養成分計算].[業者食材CD]
+ AND [M_栄養成分計算].[業者CD] = [WM_栄養成分計算].[業者CD]
+ WHERE [WM_栄養成分計算].[作成日時] = :createDateTime
+ AND [WM_栄養成分計算].[AspitID] = :aspitId
+ AND (
+  [M_栄養成分計算].[ｶﾛﾘｰ] <> [WM_栄養成分計算].[カロリー_計算]
+  OR [M_栄養成分計算].[たんぱく質] <> [WM_栄養成分計算].[たんぱく質_計算]
+  OR [M_栄養成分計算].[脂質] <> [WM_栄養成分計算].[脂質_計算]
+  OR [M_栄養成分計算].[炭水化物] <> [WM_栄養成分計算].[炭水化物_計算]
+  OR [M_栄養成分計算].[ナトリウム] <> [WM_栄養成分計算].[ナトリウム_計算]
+  OR [M_栄養成分計算].[食塩相当量] <> [WM_栄養成分計算].[食塩相当量_計算]
+  OR [M_栄養成分計算].[変換倍率] <> [WM_栄養成分計算].[変換倍率]
+  OR [M_栄養成分計算].[換算係数] <> [WM_栄養成分計算].[換算係数]
+  OR [WM_栄養成分計算].[カロリー_計算] is null
+  OR [WM_栄養成分計算].[たんぱく質_計算] is null
+  OR [WM_栄養成分計算].[脂質_計算] is null
+  OR [WM_栄養成分計算].[炭水化物_計算] is null
+  OR [WM_栄養成分計算].[ナトリウム_計算] is null
+  OR [WM_栄養成分計算].[食塩相当量_計算] is null
+  OR [WM_栄養成分計算].[変換倍率] is null
+  OR [WM_栄養成分計算].[換算係数] is null
+ )
+
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+
+        //M_栄養成分計算にデータ登録
+        //SQL構築
+        $sql = <<<SQL
+ INSERT  INTO [M_栄養成分計算]
+(
+ [企業CD]
+ ,[企業食材CD]
+ ,[業者食材CD]
+ ,[業者CD]
+ ,[メーカーコード]
+ ,[メーカープライベートコード]
+ ,[共通商品コード]
+ ,[計算単位]
+ ,[変換倍率]
+ ,[換算係数]
+ ,[カロリー]
+ ,[たんぱく質]
+ ,[脂質]
+ ,[炭水化物]
+ ,[ナトリウム]
+ ,[食塩相当量]
+ ,[ﾕｰｻﾞID]
+ ,[更新日付]
+)
+SELECT
+  [WM_栄養成分計算].[企業CD]
+ ,[WM_栄養成分計算].[企業食材CD]
+ ,[WM_栄養成分計算].[業者食材CD]
+ ,[WM_栄養成分計算].[業者CD]
+ ,[WM_栄養成分計算].[メーカーコード]
+ ,[WM_栄養成分計算].[メーカープライベートコード]
+ ,[WM_栄養成分計算].[共通商品コード]
+ ,[WM_栄養成分計算].[計算単位]
+ ,[WM_栄養成分計算].[変換倍率]
+ ,[WM_栄養成分計算].[換算係数]
+ ,[WM_栄養成分計算].[カロリー_計算]
+ ,[WM_栄養成分計算].[たんぱく質_計算]
+ ,[WM_栄養成分計算].[脂質_計算]
+ ,[WM_栄養成分計算].[炭水化物_計算]
+ ,[WM_栄養成分計算].[ナトリウム_計算]
+ ,[WM_栄養成分計算].[食塩相当量_計算]
+ ,:logonUserId AS ﾕｰｻﾞID
+ ,:updateDateTime AS 更新日付
+ FROM [WM_栄養成分計算] WITH(NOLOCK)
+ LEFT JOIN [M_栄養成分計算] WITH(NOLOCK)
+  ON [M_栄養成分計算].[企業CD] = [WM_栄養成分計算].[企業CD]
+ AND [M_栄養成分計算].[企業食材CD] = [WM_栄養成分計算].[企業食材CD]
+ AND [M_栄養成分計算].[業者食材CD] = [WM_栄養成分計算].[業者食材CD]
+ AND [M_栄養成分計算].[業者CD] = [WM_栄養成分計算].[業者CD]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND (
+  [WM_栄養成分計算].[カロリー_計算] is not null
+  OR [WM_栄養成分計算].[たんぱく質_計算] is not null
+  OR [WM_栄養成分計算].[脂質_計算] is not null
+  OR [WM_栄養成分計算].[炭水化物_計算] is not null
+  OR [WM_栄養成分計算].[ナトリウム_計算] is not null
+  OR [WM_栄養成分計算].[食塩相当量_計算] is not null
+  OR [WM_栄養成分計算].[変換倍率] is not null
+  OR [WM_栄養成分計算].[換算係数] is not null
+ )
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        //更新処理
+        return $stmt->executeSql();
+    }
+    //endregion
+
+
+
 
 
     //region index等での利用を想定したサンプルメソッド群
@@ -1384,7 +1515,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
+    public function updateRecords1(string $createDateTime, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
