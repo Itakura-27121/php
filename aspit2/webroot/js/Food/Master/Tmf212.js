@@ -103,13 +103,12 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             default:
                 if (!this.id.indexOf("actionAdd")) {
-                    asOnClick_add(this);
+                    asOnClick_addRow(this);
                 } else if (!this.id.indexOf("actionCancel")) {
-                    asOnClick_cancel(this);
+                    asOnClick_cancelRow(this);
                 } else if (!this.id.indexOf("actionCopy")) {
-                    asOnClick_copy(this);
+                    asOnClick_copyRow(this);
                 }
-
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -578,27 +577,33 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * 追加ボタン押下時の処理。
  *
+ * TODO:追加ボタン押下時
+ *
  * @param {object} obj 押下ボタンオブジェクト
  */
-function asOnClick_add(obj) {
+function asOnClick_addRow(obj) {
     console.log(obj.id);
 }
 
 /**
  * キャンセルボタン押下時の処理。
  *
+ * TODO:キャンセルボタン押下時
+ *
  * @param {object} obj 押下ボタンオブジェクト
  */
-function asOnClick_cancel(obj) {
+function asOnClick_cancelRow(obj) {
     console.log(obj.id);
 }
 
 /**
  * 反映ボタン押下時の処理。
  *
+ * TODO:反映ボタン押下時
+ *
  * @param {object} obj 押下ボタンオブジェクト
  */
-function asOnClick_copy(obj) {
+function asOnClick_copyRow(obj) {
     console.log(obj.id);
 }
 
