@@ -103,7 +103,7 @@
 }
 
 #detailTable_loadMeisai tbody td {
-    text-align: center;
+    /*text-align: center;*/
 }
 
 #detailTable_loadMeisai tbody tr td.code {
