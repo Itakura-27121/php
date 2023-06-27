@@ -59,9 +59,9 @@ class Fmf220Controller extends BaseAspitSafetyController
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 新規食材登録 */
-    const SHOKUZAI_INSERT = '10';
+    const INSERT_SHOKUZAI= '10';
     /** 食材更新 */
-    const SHOKUZAI_UPDATE = '2';
+    const UPDATE_SHOKUZAI = '2';
     //endregion
 
     /** @var string FCMode。 */
@@ -105,7 +105,7 @@ class Fmf220Controller extends BaseAspitSafetyController
         //遷移元画面からの引継情報を取得
         $requestData = $this->request->getData();
         $requestData += [
-            'shoriMode'                 => self::SHOKUZAI_INSERT,
+            'shoriMode'                 => self::INSERT_SHOKUZAI,
             'shokuzaiCode'              => '',
         ];
 
@@ -114,10 +114,10 @@ class Fmf220Controller extends BaseAspitSafetyController
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(22004, 0);
             switch ($requestData['shoriMode']) {
-                case self::SHOKUZAI_UPDATE:
+                case self::UPDATE_SHOKUZAI:
                     $titleSelect = 0;
                     break;
-                case self::SHOKUZAI_INSERT:
+                case self::INSERT_SHOKUZAI:
                     $titleSelect = 1;
                     break;
                 default:
