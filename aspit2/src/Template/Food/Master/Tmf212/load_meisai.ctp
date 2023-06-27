@@ -34,6 +34,8 @@ $pagingData = $protoPagingData;
 /**
  * 追加可能行
  *
+ * TODO:定数に変更予定
+ *
  * @param string $mode
  * @return bool 追加可能行の場合true
  */

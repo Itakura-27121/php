@@ -24,6 +24,18 @@ use App\View\AspitFoodView;
 // TODO:ダミーデータで上書き
 $pagingData = $protoPagingData;
 
+/**
+ * 追加可能行
+ *
+ * TODO:定数に変更予定
+ *
+ * @param string $mode
+ * @return bool 追加可能行の場合true
+ */
+$isNotExistsRow = function (string $mode) {
+    return $mode === 'NOT_EXISTS';
+};
+
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -77,80 +89,108 @@ $pagingData = $protoPagingData;
                         <span><?= h($row['店舗名称']) ?></span>
                     </td>
                     <td class="td-date-confirm">
-                        <span><?= h($row['業者取扱開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <span><?= h($row['業者取扱開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-date-confirm shokuzai-cell-default">
-                        <span><?= h($row['取扱開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <span><?= h($row['取扱開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-tanka-confirm">
-                        <span><?= h($row['業者本部旧売価']) ?></span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <span><?= h($row['業者本部旧売価']) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-tanka-confirm shokuzai-cell-default">
-                        <span><?= h($row['企業本部旧売価']) ?></span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <span><?= h($row['企業本部旧売価']) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-date-confirm" rowspan="2">
-                        <span><?= h($row['業者新単価開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <span><?= h($row['業者新単価開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-date-confirm shokuzai-cell-default" rowspan="2">
-                        <span><?= h($row['企業新単価開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <span><?= h($row['企業新単価開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-tanka-confirm">
-                        <span><?= h($row['業者本部新売価']) ?></span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <span><?= h($row['業者本部新売価']) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-tanka-confirm shokuzai-cell-default">
-                        <span><?= h($row['企業本部新売価']) ?></span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <span><?= h($row['企業本部新売価']) ?></span>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="td-date-confirm">
-                        <span><?= h($row['業者取扱終了日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <span><?= h($row['業者取扱終了日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-date-confirm shokuzai-cell-default">
-                        <span><?= h($row['取扱終了日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <span><?= h($row['取扱終了日']->format(DateTimeUtility::DATE_JP)) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-tanka-confirm">
-                        <div>
-                            <span><?= h($row['業者店舗旧売価']) ?></span>
-                            <?php
-                            // TODO: Js側で単価計算
-                            // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                            ?>
-                            <span>（9999999.00）</span>
-                        </div>
-                        <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <div>
+                                <span><?= h($row['業者店舗旧売価']) ?></span>
+                                <?php
+                                // TODO: Js側で単価計算
+                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
+                                ?>
+                                <span>（9999999.00）</span>
+                            </div>
+                            <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-tanka-confirm shokuzai-cell-default">
-                        <div>
-                            <span><?= h($row['企業店舗旧売価']) ?></span>
-                            <?php
-                            // TODO: Js側で単価計算
-                            // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                            ?>
-                            <span>（9999999.00）</span>
-                        </div>
-                        <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <div>
+                                <span><?= h($row['企業店舗旧売価']) ?></span>
+                                <?php
+                                // TODO: Js側で単価計算
+                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
+                                ?>
+                                <span>（9999999.00）</span>
+                            </div>
+                            <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-tanka-confirm">
-                        <div>
-                            <span><?= h($row['業者店舗新売価']) ?></span>
-                            <?php
-                            // TODO: Js側で単価計算
-                            // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                            ?>
-                            <span>（9999999.00）</span>
-                        </div>
-                        <span>（<?= h(TankaKubun::getList()[$row['業者店舗新単価適用区分']]) ?>）</span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <div>
+                                <span><?= h($row['業者店舗新売価']) ?></span>
+                                <?php
+                                // TODO: Js側で単価計算
+                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
+                                ?>
+                                <span>（9999999.00）</span>
+                            </div>
+                            <span>（<?= h(TankaKubun::getList()[$row['業者店舗新単価適用区分']]) ?>）</span>
+                        <?php endif; ?>
                     </td>
                     <td class="td-tanka-confirm shokuzai-cell-default">
-                        <div>
-                            <span><?= h($row['企業店舗新売価']) ?></span>
-                            <?php
-                            // TODO: Js側で単価計算
-                            // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                            ?>
-                            <span>（9999999.00）</span>
-                        </div>
-                        <span>（<?= h(TankaKubun::getList()[$row['企業店舗新単価適用区分']]) ?>）</span>
+                        <?php if (!$isNotExistsRow($row['設定区分'])): ?>
+                            <div>
+                                <span><?= h($row['企業店舗新売価']) ?></span>
+                                <?php
+                                // TODO: Js側で単価計算
+                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
+                                ?>
+                                <span>（9999999.00）</span>
+                            </div>
+                            <span>（<?= h(TankaKubun::getList()[$row['企業店舗新単価適用区分']]) ?>）</span>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
