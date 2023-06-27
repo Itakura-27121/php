@@ -101,6 +101,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
+            default:
+                if (!this.id.indexOf("actionAdd")) {
+                    asOnClick_add(this);
+                } else if (!this.id.indexOf("actionCancel")) {
+                    asOnClick_cancel(this);
+                } else if (!this.id.indexOf("actionCopy")) {
+                    asOnClick_copy(this);
+                }
 
         }
         window.setTimeout(() => {
@@ -310,9 +318,6 @@ function asHideMainMessage() {
 
 //region loadMeisai用の関数（明細画面）
 
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
-
 /**
  * loadMeisaiボタン押下時処理。
  */
@@ -502,8 +507,6 @@ function as_loadMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -528,8 +531,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandUpdateRecords").removeClass("display-none");
             break;
@@ -569,6 +570,36 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     asToggleSearchBlock(false);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+}
+
+//endregion
+
+//region 明細画面用の関数
+/**
+ * 追加ボタン押下時の処理。
+ *
+ * @param {object} obj 押下ボタンオブジェクト
+ */
+function asOnClick_add(obj) {
+    console.log(obj.id);
+}
+
+/**
+ * キャンセルボタン押下時の処理。
+ *
+ * @param {object} obj 押下ボタンオブジェクト
+ */
+function asOnClick_cancel(obj) {
+    console.log(obj.id);
+}
+
+/**
+ * 反映ボタン押下時の処理。
+ *
+ * @param {object} obj 押下ボタンオブジェクト
+ */
+function asOnClick_copy(obj) {
+    console.log(obj.id);
 }
 
 //endregion

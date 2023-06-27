@@ -97,16 +97,16 @@ $pagingData = $protoPagingData;
                 <tr class="<?= Tmf212Define::getDisabledRowClass($row['設定区分']) ?>">
                     <td class="td-setting" rowspan="2">
                         <?php if ($row['設定区分'] === Tmf212Define::SETTING_ADD): ?>
-                            <div class="normal-button text-button">追加</div>
+                            <div id="actionAdd_<?= h($key); ?>" class="normal-button text-button">追加</div>
                         <?php elseif ($row['設定区分'] === Tmf212Define::SETTING_CANCEL): ?>
-                            <div class="normal-button text-button">ｷｬﾝｾﾙ</div>
+                            <div id="actionCancel_<?= h($key); ?>" class="normal-button text-button">ｷｬﾝｾﾙ</div>
                         <?php elseif ($row['設定区分'] === Tmf212Define::SETTING_EXISTS): ?>
                             有
                         <?php endif; ?>
                     </td>
                     <td class="td-reflect" rowspan="2">
                         <?php if (in_array($row['設定区分'], [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_CANCEL])): ?>
-                            <div class="normal-button text-button">反映</div>
+                            <div id="actionCopy_<?= h($key); ?>" class="normal-button text-button">反映</div>
                         <?php endif; ?>
                     </td>
                     <td class="td-tenpo-code" rowspan="2">
