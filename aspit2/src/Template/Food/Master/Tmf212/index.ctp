@@ -24,6 +24,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
+ * @var array         $requestData
  * @var array         $settingList
  * @var int           $pageLimit
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
@@ -123,6 +124,10 @@ use App\View\AspitFoodView;
         </tr>
     </table>
 </div>
+<?php /* Tmf210からの引継ぎ項目 */ ?>
+<?php foreach ($requestData as $name => $value): ?>
+    <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+<?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
@@ -236,6 +241,3 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
-
-
-

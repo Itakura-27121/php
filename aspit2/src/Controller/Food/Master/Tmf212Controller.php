@@ -85,8 +85,9 @@ class Tmf212Controller extends BaseAspitMasterController
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(13062, 3);
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmf212Dao($this);
+            //Tmf210からの引継ぎ
+            $requestData = $this->request->getData();
             //検索初期値
             $searchFormData = [
                 'pageLimit' => self::PAGE_LIMIT_DEFAULT,
@@ -120,7 +121,7 @@ class Tmf212Controller extends BaseAspitMasterController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('requestData', 'searchFormData', 'settingList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf212Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
