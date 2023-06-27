@@ -5,7 +5,6 @@ use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\PageLimit;
-use App\Common\Item\Food\Master\ShoriPhase;
 use App\View\AspitFoodView;
 
 /**
@@ -27,7 +26,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $requestData
  * @var bool          $isUpdateMode
- * @var ShoriPhase    $shoriPhase
+ * @var bool          $isInputPhase
  * @var int           $pageLimit
  * @var array         $settingList
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
@@ -36,7 +35,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<?php if ($shoriPhase->isInput()): ?>
+<?php if ($isInputPhase): ?>
     <li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
 <?php endif; ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
@@ -172,7 +171,7 @@ use App\View\AspitFoodView;
 </div>
 
 <?php /* 反映情報入力部 */ ?>
-<?php if ($shoriPhase->isInput()): ?>
+<?php if ($isInputPhase): ?>
     <div id="reflectInformationInputContainer">
         <div id="reflectInformationInputTitleArea">
             <p>反映情報入力</p>

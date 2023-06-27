@@ -94,9 +94,8 @@ class Tmf212Controller extends BaseAspitMasterController
             //Tmf210からの引継ぎ
             $requestData = $this->request->getData();
             // Tmf210の処理フェーズを引き回す
-            $shoriPhase = new ShoriPhase();
-            $shoriPhase->setShoriPhase($requestData['shoriPhase']);
-            $isUpdateMode = $this->isUpdateMode($requestData['shoriMode']);
+            $isUpdateMode = $this->isUpdateMode($requestData);
+            $isInputPhase = $this->isInputPhase($requestData);
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -125,7 +124,7 @@ class Tmf212Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
-            $this->set(compact('requestData', 'isUpdateMode', 'shoriPhase', 'pageLimit', 'settingList'));
+            $this->set(compact('requestData', 'isUpdateMode', 'isInputPhase', 'pageLimit', 'settingList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf212Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -155,9 +154,8 @@ class Tmf212Controller extends BaseAspitMasterController
         ];
         $createDateTime = $requestData['createDateTime'];
         // Tmf210の処理フェーズを引き回す
-        $shoriPhase = new ShoriPhase();
-        $shoriPhase->setShoriPhase($requestData['shoriPhase']);
-        $isUpdateMode = $this->isUpdateMode($requestData['shoriMode']);
+        $isUpdateMode = $this->isUpdateMode($requestData);
+        $isInputPhase = $this->isInputPhase($requestData);
 
         try {
             if ($createDateTime === '') {
@@ -196,7 +194,7 @@ class Tmf212Controller extends BaseAspitMasterController
 
         //TODO: ▼▼▼ ここから
         //TODO:定数に変更予定
-        $settingKubunList = $shoriPhase->isInput()
+        $settingKubunList = $isInputPhase
             ? ['EXISTS', 'ADD', 'CANCEL']
             : ['EXISTS', 'NOT_EXISTS'];
 
@@ -238,11 +236,11 @@ class Tmf212Controller extends BaseAspitMasterController
         //TODO: ▲▲▲ ここまでダミー
 
         // 明細画面を切替える
-        $this->viewBuilder()->setTemplate($shoriPhase->isInput() ? 'load_meisai' : 'load_meisai_confirm');
+        $this->viewBuilder()->setTemplate($isInputPhase ? 'load_meisai' : 'load_meisai_confirm');
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'isUpdateMode', 'shoriPhase', 'pagingData', 'protoPagingData'));
+        $this->set(compact('resultCode', 'requestData', 'isUpdateMode', 'isInputPhase', 'pagingData', 'protoPagingData'));
     }
 
     /**
@@ -301,15 +299,31 @@ class Tmf212Controller extends BaseAspitMasterController
     /**
      * 更新系の処理モード判定
      *
-     * @param string $shoriMode 処理モード
+     * @param array $requestData 引継ぎ値
      * @return bool 更新系の処理モードの場合true
      */
-    public function isUpdateMode(string $shoriMode): bool
+    private function isUpdateMode(array $requestData): bool
     {
-        switch ($shoriMode) {
+        switch ($requestData['shoriMode']) {
             case ShokuzaiMasterShoriMode::UPDATE_SHOKUZAI:
             case ShokuzaiMasterShoriMode::UPDATE_WITH_SOFT_MERIT:
             case ShokuzaiMasterShoriMode::COMPLETE:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * 登録系の処理フェーズ判定
+     *
+     * @param array $requestData 引継ぎ値
+     * @return bool 更新系の処理モードの場合true
+     */
+    private function isInputPhase(array $requestData): bool
+    {
+        switch ($requestData['shoriPhase']) {
+            case ShoriPhase::INPUT_PHASE:
                 return true;
             default:
                 return false;
