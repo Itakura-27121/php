@@ -414,8 +414,8 @@ function openWindowFmf220(obj) {
         openFmf220Form.shokuzaiCode.value = $div.find(".shokuzaiCode").val();
         console.log($div.find(".shokuzaiCode").val());
     } else {
-        //新規登録：処理モード＝10
-        openFmf220Form.shoriMode.value = 10;
+        //新規登録：処理モード＝1
+        openFmf220Form.shoriMode.value = 1;
     }
     openFmf220Form.submit();
 }

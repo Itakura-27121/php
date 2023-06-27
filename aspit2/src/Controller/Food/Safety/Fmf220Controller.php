@@ -58,8 +58,10 @@ class Fmf220Controller extends BaseAspitSafetyController
     const REVISION = '23.6.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+
+    //処理モード定数
     /** 新規食材登録 */
-    const INSERT_SHOKUZAI= '10';
+    const INSERT_SHOKUZAI = '1';
     /** 食材更新 */
     const UPDATE_SHOKUZAI = '2';
     //endregion
