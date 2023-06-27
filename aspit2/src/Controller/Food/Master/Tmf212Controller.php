@@ -9,10 +9,12 @@ namespace App\Controller\Food\Master;
 //インポート
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
+use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode;
 use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Item\Food\Master\ShoriPhase;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitMasterController;
@@ -86,12 +88,15 @@ class Tmf212Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13062, 3);
             //・変数初期化処理
             $dao = new Tmf212Dao($this);
+            //検索初期値
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
+
             //Tmf210からの引継ぎ
             $requestData = $this->request->getData();
-            //検索初期値
-            $searchFormData = [
-                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
-            ];
+            // Tmf210の処理フェーズを引き回す
+            $shoriPhase = new ShoriPhase();
+            $shoriPhase->setShoriPhase($requestData['shoriPhase']);
+            $isUpdateMode = $this->isUpdateMode($requestData['shoriMode']);
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -120,8 +125,7 @@ class Tmf212Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('requestData', 'searchFormData', 'settingList'));
+            $this->set(compact('requestData', 'isUpdateMode', 'shoriPhase', 'pageLimit', 'settingList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf212Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -141,16 +145,19 @@ class Tmf212Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf212Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $dao = new Tmf212Dao($this);
+        $pagingData = new PagingItem();
+
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
             'protoName'      => '',
         ];
-        $dao = new Tmf212Dao($this);
-        $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        // Tmf210の処理フェーズを引き回す
+        $shoriPhase = new ShoriPhase();
+        $shoriPhase->setShoriPhase($requestData['shoriPhase']);
+        $isUpdateMode = $this->isUpdateMode($requestData['shoriMode']);
 
         try {
             if ($createDateTime === '') {
@@ -228,12 +235,12 @@ class Tmf212Controller extends BaseAspitMasterController
         $protoPagingData->data = array_slice($protoData, $protoPagingData->rowNumberFrom() - 1, $protoPagingData->limit);
         //TODO: ▲▲▲ ここまでダミー
 
-        //TODO: load_meisai_confirm を表示
-        $this->viewBuilder()->setTemplate('load_meisai_confirm');
+        // 明細画面を切替える
+        $this->viewBuilder()->setTemplate($shoriPhase->isInput() ? 'load_meisai' : 'load_meisai_confirm');
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'protoPagingData'));
+        $this->set(compact('resultCode', 'requestData', 'isUpdateMode', 'shoriPhase', 'pagingData', 'protoPagingData'));
     }
 
     /**
@@ -286,6 +293,27 @@ class Tmf212Controller extends BaseAspitMasterController
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
+
+    //region privateメソッド
+
+    /**
+     * 更新系の処理モード判定
+     *
+     * @param string $shoriMode 処理モード
+     * @return bool 更新系の処理モードの場合true
+     */
+    public function isUpdateMode(string $shoriMode): bool
+    {
+        switch ($shoriMode) {
+            case ShokuzaiMasterShoriMode::UPDATE_SHOKUZAI:
+            case ShokuzaiMasterShoriMode::UPDATE_WITH_SOFT_MERIT:
+            case ShokuzaiMasterShoriMode::COMPLETE:
+                return true;
+            default:
+                return false;
+        }
+    }
+    //endregion
 
 
     //region 画面の仕様に合わせて実装が必要な４メソッド

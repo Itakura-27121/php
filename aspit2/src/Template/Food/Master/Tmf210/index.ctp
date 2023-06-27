@@ -188,6 +188,7 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?= $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormTmf212', 'type' => 'post', 'target' => 'popupTmf212',
                                         'url' => $this->Url->build(['controller' => 'tmf212/', 'action' => 'index', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('shoriMode', ['id' => 'tmf212ShoriMode', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('shoriPhase', ['id' => 'tmf212ShoriPhase', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('shokuzaiId', ['id' => 'tmf212ShokuzaiId', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('kigyoCode', ['id' => 'tmf212KigyoCode', 'value' => '']) ?>
 <?= $this->AspitFood->formEnd(); ?>

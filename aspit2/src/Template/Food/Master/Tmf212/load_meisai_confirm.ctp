@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\Master\TankaKubun;
+use App\Common\Item\Food\Master\ShoriPhase;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
@@ -13,6 +14,8 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
+ * @var bool          $isUpdateMode
+ * @var ShoriPhase    $shoriPhase
  * @var PagingItem    $pagingData
  * TODO:ダミー
  * @var PagingItem    $protoPagingData

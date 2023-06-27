@@ -5,6 +5,7 @@ use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\PageLimit;
+use App\Common\Item\Food\Master\ShoriPhase;
 use App\View\AspitFoodView;
 
 /**
@@ -25,15 +26,17 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $requestData
- * @var array         $settingList
+ * @var bool          $isUpdateMode
+ * @var ShoriPhase    $shoriPhase
  * @var int           $pageLimit
+ * @var array         $settingList
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<?php if (true): //TODO: 仮条件 ?>
+<?php if ($shoriPhase->isInput()): ?>
     <li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
 <?php endif; ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
@@ -76,14 +79,16 @@ use App\View\AspitFoodView;
                 表示件数
             </td>
             <td>
-                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
+                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(),
+                    ['val' => h($pageLimit)]); ?>
                 件
             </td>
             <td class="criteria-cell-label">
                 表示順
             </td>
             <td>
-                <?= $this->AspitFood->radio('displayOrder', ['1' => '業態コード', '2' => '地区コード', '3' => '店舗コード'], ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('displayOrder', ['1' => '業態コード', '2' => '地区コード', '3' => '店舗コード'],
+                    ['val' => '1']); ?>
             </td>
         </tr>
         <tr>
@@ -91,12 +96,15 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <div class="flexbox-flex-start">
                     <div>
-                        <?= $this->AspitFood->text('tenpoCodeFrom', 4, ['class' => 'numeric-4']); ?>
+                        <?= $this->AspitFood->text('tenpoCodeFrom', 4,
+                            ['class' => 'numeric-4']); ?>
                         ～
-                        <?= $this->AspitFood->text('tenpoCodeTo', 4, ['class' => 'numeric-4']); ?>
+                        <?= $this->AspitFood->text('tenpoCodeTo', 4,
+                            ['class' => 'numeric-4']); ?>
                     </div>
                     <div>
-                        <?= $this->AspitFood->radio('tenpoCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
+                        <?= $this->AspitFood->radio('tenpoCodeMethod', CodeMethod::getLimitedList(),
+                            ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
             </td>
@@ -108,7 +116,8 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <div class="flexbox-flex-start">
                     <?= $this->AspitFood->text('tenpoName', 50); ?>
-                    <?= $this->AspitFood->radio('tenpoNameMethod', NameMethod::getList(), ['val' => NameMethod::FUZZY_SEARCH]); ?>
+                    <?= $this->AspitFood->radio('tenpoNameMethod', NameMethod::getList(),
+                        ['val' => NameMethod::FUZZY_SEARCH]); ?>
                 </div>
             </td>
         </tr>
@@ -118,7 +127,8 @@ use App\View\AspitFoodView;
             </td>
             <td colspan="3">
                 <div class="flexbox-flex-start">
-                    <?= $this->AspitFood->radio('setting', ExistsFilter::getList109(), ['val' => ExistsFilter::ALL]); ?>
+                    <?= $this->AspitFood->radio('settingExistsFilter', ExistsFilter::getList109(),
+                        ['val' => ExistsFilter::ALL]); ?>
                 </div>
             </td>
         </tr>
@@ -162,7 +172,7 @@ use App\View\AspitFoodView;
 </div>
 
 <?php /* 反映情報入力部 */ ?>
-<?php if (true): //TODO: 仮条件 ?>
+<?php if ($shoriPhase->isInput()): ?>
     <div id="reflectInformationInputContainer">
         <div id="reflectInformationInputTitleArea">
             <p>反映情報入力</p>

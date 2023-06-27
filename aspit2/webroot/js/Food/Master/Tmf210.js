@@ -111,6 +111,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         const $shoriMode = $("#shoriMode");
+        const $shoriPhase = $("#shoriPhase");
         const $commandId = $("#commandId");
         const $shokuzaiId = $("#shokuzaiId");
         const shokuzaiId = $shokuzaiId.val();
@@ -330,6 +331,7 @@ function afOnloadOnce() { // jshint ignore:line
                     windowPopupTmf212.close();
                 }
                 $("#tmf212ShoriMode").val($shoriMode.val());
+                $("#tmf212ShoriPhase").val($shoriPhase.val());
                 $("#tmf212ShokuzaiId").val(shokuzaiId);
                 $("#tmf212KigyoCode").val(kigyoCode);
                 windowPopupTmf212 = aspit.openWindow(URL_BLANK, "popupTmf212", 1450, 550);
