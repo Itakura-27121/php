@@ -172,7 +172,7 @@ $pagingData = $protoPagingData;
                         </td>
                         <td class="td-date">
                             <?php /* TODO:最大年・最小年 が未定 */ ?>
-                            <?= $this->AspitFood->nengappi('applyStartDate', 2021, 2025, $row['業者取扱開始日']->format(DateTimeUtility::DATE),
+                            <?= $this->AspitFood->nengappi("applyStartDate_$rowPrefix", 2021, 2025, $row['業者取扱開始日']->format(DateTimeUtility::DATE),
                                 ['class' => '', 'prependBlank' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
@@ -181,7 +181,7 @@ $pagingData = $protoPagingData;
                             </td>
                         <?php endif; ?>
                         <td class="td-tanka">
-                            <?= $this->AspitFood->text('honbuTanka', 10,
+                            <?= $this->AspitFood->text("honbuTanka_$rowPrefix", 10,
                                 ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者本部旧売価']]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
@@ -191,7 +191,7 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                         <td class="td-date" rowspan="2">
                             <?php /* TODO:最大年・最小年 が未定 */ ?>
-                            <?= $this->AspitFood->nengappi('newTankaStartDate', 2021, 2025, $row['業者新単価開始日']->format(DateTimeUtility::DATE),
+                            <?= $this->AspitFood->nengappi("newTankaStartDate_$rowPrefix", 2021, 2025, $row['業者新単価開始日']->format(DateTimeUtility::DATE),
                                 ['class' => '', 'prependBlank' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
@@ -200,7 +200,7 @@ $pagingData = $protoPagingData;
                             </td>
                         <?php endif; ?>
                         <td class="td-tanka">
-                            <?= $this->AspitFood->text('newHonbuTanka', 10,
+                            <?= $this->AspitFood->text("newHonbuTanka_$rowPrefix", 10,
                                 ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者本部新売価']]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
@@ -212,7 +212,7 @@ $pagingData = $protoPagingData;
                     <tr class="row-enabled-<?= h($rowPrefix) ?> <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-date">
                             <?php /* TODO:最大年・最小年 が未定 */ ?>
-                            <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, $row['業者取扱終了日']->format(DateTimeUtility::DATE),
+                            <?= $this->AspitFood->nengappi("applyEndDate_$rowPrefix", 2021, 2025, $row['業者取扱終了日']->format(DateTimeUtility::DATE),
                                 ['class' => '', 'prependBlank' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
@@ -222,7 +222,7 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                         <td class="td-tanka">
                             <div>
-                                <?= $this->AspitFood->text('tenpoTanka', 10,
+                                <?= $this->AspitFood->text("tenpoTanka_$rowPrefix", 10,
                                     ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者店舗旧売価']]); ?>
                                 <?php
                                 // TODO: Js側で単価計算
@@ -230,7 +230,7 @@ $pagingData = $protoPagingData;
                                 ?>
                                 <span>（9999999.00）</span>
                             </div>
-                            <?= $this->AspitFood->select('tenpoTankaKubun', TankaKubun::getList(),
+                            <?= $this->AspitFood->select("tenpoTankaKubun_$rowPrefix", TankaKubun::getList(),
                                 ['class' => 'tenpo-tanka-kubun', 'value' => $row['業者店舗旧単価適用区分']]) ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
@@ -248,7 +248,7 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                         <td class="td-tanka">
                             <div>
-                                <?= $this->AspitFood->text('newTenpoTanka', 10,
+                                <?= $this->AspitFood->text("newTenpoTanka_$rowPrefix", 10,
                                     ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者店舗新売価']]); ?>
                                 <?php
                                 // TODO: Js側で単価計算
@@ -256,7 +256,7 @@ $pagingData = $protoPagingData;
                                 ?>
                                 <span>（9999999.00）</span>
                             </div>
-                            <?= $this->AspitFood->select('newTenpoTankaKubun', TankaKubun::getList(),
+                            <?= $this->AspitFood->select("newTenpoTankaKubun_$rowPrefix", TankaKubun::getList(),
                                 ['class' => 'tenpo-tanka-kubun', 'value' => $row['業者店舗新単価適用区分']]) ?>
                         </td>
                         <?php if ($isUpdateMode): ?>

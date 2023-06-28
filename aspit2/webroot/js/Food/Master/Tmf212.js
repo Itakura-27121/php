@@ -602,17 +602,86 @@ function asOnClick_cancelRow(obj) {
     const rowPrefix = obj.id.split("_")[1];
     $(".row-disabled-" + rowPrefix).removeClass("display-none");
     $(".row-enabled-" + rowPrefix).addClass("display-none");
+
+    as_clearRow(rowPrefix);
 }
 
 /**
  * 反映ボタン押下時の処理。
  *
- * TODO:反映ボタン押下時
+ * TODO:ワークテーブルは更新しない
+ * TODO:更新時 or ページネーション時 に更新
  *
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_copyRow(obj) {
-    console.log(obj.id);
+    const rowPrefix = obj.id.split("_")[1];
+
+    as_copyRow(rowPrefix);
+}
+
+/**
+ * 指定の行をクリアする
+ *
+ * @param {string} rowPrefix 押下ボタンオブジェクト
+ */
+function as_clearRow(rowPrefix) {
+    // TODO: 空欄ではなく初期値をセットさせるべき
+    $("#applyStartDate_" + rowPrefix + "_Y").val("");
+    $("#applyStartDate_" + rowPrefix + "_M").val("");
+    $("#applyStartDate_" + rowPrefix + "_D").val("");
+    $("#applyEndDate_" + rowPrefix + "_Y").val("");
+    $("#applyEndDate_" + rowPrefix + "_M").val("");
+    $("#applyEndDate_" + rowPrefix + "_D").val("");
+    $("#honbuTanka_" + rowPrefix).val("");
+    $("#tenpoTanka_" + rowPrefix).val("");
+    $("#tenpoTankaKubun_" + rowPrefix).val("");
+    $("#newTankaStartDate_" + rowPrefix + "_Y").val("");
+    $("#newTankaStartDate_" + rowPrefix + "_M").val("");
+    $("#newTankaStartDate_" + rowPrefix + "_D").val("");
+    $("#newHonbuTanka_" + rowPrefix).val("");
+    $("#newTenpoTanka_" + rowPrefix).val("");
+    $("#newTenpoTankaKubun_" + rowPrefix).val("");
+}
+
+/**
+ * 指定の行に反映情報を入力する
+ *
+ * @param {string} rowPrefix 押下ボタンオブジェクト
+ */
+function as_copyRow(rowPrefix) {
+    //反映元
+    const applyStartDate_Y = $("#applyStartDate_Y").val();
+    const applyStartDate_M = $("#applyStartDate_M").val();
+    const applyStartDate_D = $("#applyStartDate_D").val();
+    const applyEndDate_Y = $("#applyEndDate_Y").val();
+    const applyEndDate_M = $("#applyEndDate_M").val();
+    const applyEndDate_D = $("#applyEndDate_D").val();
+    const honbuTanka = $("#honbuTanka").val();
+    const tenpoTanka = $("#tenpoTanka").val();
+    const tenpoTankaKubun = $("#tenpoTankaKubun").val();
+    const newTankaStartDate_Y = $("#newTankaStartDate_Y").val();
+    const newTankaStartDate_M = $("#newTankaStartDate_M").val();
+    const newTankaStartDate_D = $("#newTankaStartDate_D").val();
+    const newHonbuTanka = $("#newHonbuTanka").val();
+    const newTenpoTanka = $("#newTenpoTanka").val();
+    const newTenpoTankaKubun = $("#newTenpoTankaKubun").val();
+    //反映先
+    $("#applyStartDate_" + rowPrefix + "_Y").val(applyStartDate_Y);
+    $("#applyStartDate_" + rowPrefix + "_M").val(applyStartDate_M);
+    $("#applyStartDate_" + rowPrefix + "_D").val(applyStartDate_D);
+    $("#applyEndDate_" + rowPrefix + "_Y").val(applyEndDate_Y);
+    $("#applyEndDate_" + rowPrefix + "_M").val(applyEndDate_M);
+    $("#applyEndDate_" + rowPrefix + "_D").val(applyEndDate_D);
+    $("#honbuTanka_" + rowPrefix).val(honbuTanka);
+    $("#tenpoTanka_" + rowPrefix).val(tenpoTanka);
+    $("#tenpoTankaKubun_" + rowPrefix).val(tenpoTankaKubun);
+    $("#newTankaStartDate_" + rowPrefix + "_Y").val(newTankaStartDate_Y);
+    $("#newTankaStartDate_" + rowPrefix + "_M").val(newTankaStartDate_M);
+    $("#newTankaStartDate_" + rowPrefix + "_D").val(newTankaStartDate_D);
+    $("#newHonbuTanka_" + rowPrefix).val(newHonbuTanka);
+    $("#newTenpoTanka_" + rowPrefix).val(newTenpoTanka);
+    $("#newTenpoTankaKubun_" + rowPrefix).val(newTenpoTankaKubun);
 }
 
 //endregion
