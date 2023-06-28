@@ -1,4 +1,5 @@
 /*以下、グローバル変数定義 */
+/*global requestForm: false */
 /*global dataForm: false */
 /*global URL_LOAD_SHOKUZAI: false */
 /*global URL_LOAD_INPUT: false */
@@ -54,10 +55,10 @@ let isModified_dataForm;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
-    if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
-        return false;
-    }
+    // if (!$("#criteriaTable").length) {
+    //     //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
+    //     return false;
+    // }
 
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
@@ -129,6 +130,10 @@ function asInitialize(vResetFlg) {
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
         dataForm.reset();
+    } else {
+        //初期処理時→初回の食材情報表示
+        console.log("テスト");
+        asOnClick_loadInput(aspit.getFormData(requestForm, null, null));
     }
     //表示制御
 
@@ -245,7 +250,7 @@ function asOnClick_loadShokuzai() {
     isModified_dataForm = false;
 
     //検索実行
-    as_loadShokuzai(aspit.getFormData(null, null, null));
+    as_loadInput(aspit.getFormData('requestForm', null, null));
 }
 
 /**
@@ -326,19 +331,19 @@ function asOnClick_loadInput() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力検索条件を検証する
-    if (!afValidate_loadInput()) {
-        return;
-    }
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
+    // //入力検索条件を検証する
+    // if (!afValidate_loadInput()) {
+    //     return;
+    // }
+    // if (isModified_dataForm) {
+    //     if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+    //         return;
+    //     }
+    // }
     isModified_dataForm = false;
 
     //検索実行
-    as_loadInput(aspit.getFormData(null, null, null));
+    as_loadInput(aspit.getFormData('requestForm', null, null));
 }
 
 /**
@@ -369,10 +374,13 @@ function as_loadInput(vData) {
         , name: "as_loadInput"
         , url: URL_LOAD_INPUT
         , data: vData
-        , success: as_loadInput_success
-        , error: () => {
+        , success: function (responseText, textStatus, jqXHR) {
+            as_loadInput_success(responseText, textStatus, jqXHR);
+        }
+        , error: function () {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            aspit.closeLoadingWait();
         }
         , complete: () => {
             //処理待ち画像非表示化
