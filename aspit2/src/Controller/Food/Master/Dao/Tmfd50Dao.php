@@ -148,10 +148,10 @@ SQL;
         //設定
         switch ($criteria['setting']) {
             case ExistsFilter::NOT_EXISTS:  //設定無しのみ
-                $sql .= ' AND マスタ有無.設定 = 0';
+                $sql .= ' AND 対象企業.設定 = 0';
                 break;
             case ExistsFilter::EXISTS:      //設定有りのみ
-                $sql .= ' AND マスタ有無.設定 = 1';
+                $sql .= ' AND 対象企業.設定 = 1';
                 break;
         }
 
