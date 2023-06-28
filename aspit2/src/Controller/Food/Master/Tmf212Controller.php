@@ -207,9 +207,15 @@ class Tmf212Controller extends BaseAspitMasterController
         for ($i = 1; $i <= $count; $i++) {
             $settingKubun = $settingKubunList[array_rand($settingKubunList)];
 
+            $gyotai = rand(10, 20);
+            $chiku = rand(30, 40);
             $protoData[] = [
                 '設定区分'               => $settingKubun,
-                '店舗CD'                 => 8999 + $i,
+                '業態CD'                 => $gyotai,
+                '業態名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参業態$gyotai",
+                '地区CD'                 => $chiku,
+                '地区名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参地区$chiku",
+                '店舗CD'                 => (string)(8999 + $i),
                 '店舗名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参$i",
                 '業者取扱開始日'         => date_create_immutable("+$i day"),
                 '業者取扱終了日'         => date_create_immutable("+$i day"),
@@ -234,6 +240,77 @@ class Tmf212Controller extends BaseAspitMasterController
         $protoPagingData->total = count($protoData);
         $protoPagingData->page = min($protoPagingData->page, $protoPagingData->maxpage);
         $protoPagingData->data = array_slice($protoData, $protoPagingData->rowNumberFrom() - 1, $protoPagingData->limit);
+
+        $detailData = array_reduce($protoPagingData->data, function ($carry, $item) use ($requestData) {
+            $code = '';
+            $text = '';
+            switch ($requestData['displayOrder']) {
+                case '1': // 業態コード
+                    $code = $item['業態CD'];
+                    $text = $item['業態名称'];
+                    break;
+                case '2': // 地区コード
+                    $code = $item['地区CD'];
+                    $text = $item['地区名称'];
+                    break;
+                case '3': // 店舗コード
+                    break;
+            }
+            if (!array_key_exists($code, $carry)) {
+                $carry[$code] = ['text' => $text];
+            }
+            $carry[$code]['list'][] = $item;
+            // 店舗並び替え
+            switch ($requestData['displayOrder']) {
+                case '1': // 業態コード
+                    $sort = array_column($carry[$code]['list'], '業態CD');
+                    array_multisort($sort, $carry[$code]['list']);
+                    break;
+                case '2': // 地区コード
+                    $sort = array_column($carry[$code]['list'], '地区CD');
+                    array_multisort($sort, $carry[$code]['list']);
+                    break;
+                case '3': // 店舗コード
+                    $sort = array_column($carry[$code]['list'], '店舗CD');
+                    array_multisort($sort, $carry[$code]['list']);
+                    break;
+            }
+            return $carry;
+        }, []);
+        // 業態・地区並び替え
+        asort($detailData);
+
+        $protoPagingData->data = $detailData;
+
+        //TODO:※ $protoPagingData->data は以下の想定
+        //TODO:※ Dtoから取得する際はこの構成とする
+        //TODO:※ 店舗コード
+        //TODO: $protoPagingData->data = [
+        //TODO:    業態CD・地区CD1 = {
+        //TODO:       'text' => 業態名称・地区名称1,
+        //TODO:       'list' => [
+        //TODO:           行インデックス1 = {
+        //TODO:               '店舗CD' => 9998,
+        //TODO:               '業者本部旧売価' => 120,
+        //TODO:               ・・・,
+        //TODO:           },
+        //TODO:           行インデックス2 = {
+        //TODO:               '店舗CD' => 9999,
+        //TODO:               '業者本部旧売価' => 120,
+        //TODO:               ・・・,
+        //TODO:           },
+        //TODO:       ],
+        //TODO:    },
+        //TODO:    業態CD・地区CD2 = {
+        //TODO:       'text' => 業態名称・地区名称2,
+        //TODO:       'list' => [
+        //TODO:           行インデックス1 = {
+        //TODO:               ・・・,
+        //TODO:           },
+        //TODO:       ],
+        //TODO:    },
+        //TODO: ]
+
         //TODO: ▲▲▲ ここまでダミー
 
         // 明細画面を切替える
