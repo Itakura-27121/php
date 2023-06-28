@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
 
 // ページネーション部は個々作成
 // $this->AspitPaginator->create 参考
-$idPrefix = 'loadMeisai_';
+$pagingPrefix = 'loadMeisai_';
 
 // 更新の場合、colspan='2'
 $colspan = $isUpdateMode ? 2 : 1;
@@ -42,18 +42,18 @@ $pagingData = $protoPagingData;
             <div class="flexbox-flex-start">
                 <div id="loadMeisai_reflect" class="toggle-checkbox-button text-button">ページ内全明細一括反映</div>
                 <div id="loadMeisai_reflectAll" class="toggle-checkbox-button text-button">全明細一括反映</div>
-                <?= $this->AspitPaginator->first($pagingData, $idPrefix); ?>
-                <?= $this->AspitPaginator->prev($pagingData, $idPrefix); ?>
+                <?= $this->AspitPaginator->first($pagingData, $pagingPrefix); ?>
+                <?= $this->AspitPaginator->prev($pagingData, $pagingPrefix); ?>
                 <div class="pagination-page">
-                    <?= $this->AspitPaginator->page($pagingData, $idPrefix); ?>
-                    <?= $this->AspitPaginator->total($pagingData, $idPrefix); ?>
+                    <?= $this->AspitPaginator->page($pagingData, $pagingPrefix); ?>
+                    <?= $this->AspitPaginator->total($pagingData, $pagingPrefix); ?>
                 </div>
-                <?= $this->AspitPaginator->next($pagingData, $idPrefix); ?>
-                <?= $this->AspitPaginator->last($pagingData, $idPrefix); ?>
+                <?= $this->AspitPaginator->next($pagingData, $pagingPrefix); ?>
+                <?= $this->AspitPaginator->last($pagingData, $pagingPrefix); ?>
             </div>
             <div class="flexbox-flex-end">
                 <div class="pagination-limit">
-                    <?= $this->AspitPaginator->limit($pagingData, $idPrefix); ?>
+                    <?= $this->AspitPaginator->limit($pagingData, $pagingPrefix); ?>
                 </div>
             </div>
         </div>
@@ -76,21 +76,21 @@ $pagingData = $protoPagingData;
                 <td class="td-reflect" rowspan="2">反映</td>
                 <td class="td-tenpo-code" rowspan="2">店舗コード</td>
                 <td class="td-tenpo-name" rowspan="2">店舗名</td>
-                <td class="td-date" colspan="<?= $colspan ?>">適用開始日
+                <td class="td-date" colspan="<?= h($colspan) ?>">適用開始日
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
-                <td class="td-tanka" colspan="<?= $colspan ?>">本部単価
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">本部単価
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
-                <td class="td-date" colspan="<?= $colspan ?>" rowspan="2">新単価開始日</td>
-                <td class="td-tanka" colspan="<?= $colspan ?>">新本部単価</td>
+                <td class="td-date" colspan="<?= h($colspan) ?>" rowspan="2">新単価開始日</td>
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">新本部単価</td>
             </tr>
             <tr>
-                <td class="td-date" colspan="<?= $colspan ?>">適用終了日</td>
-                <td class="td-tanka" colspan="<?= $colspan ?>">店舗単価
+                <td class="td-date" colspan="<?= h($colspan) ?>">適用終了日</td>
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">店舗単価
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
-                <td class="td-tanka" colspan="<?= $colspan ?>">新店舗単価</td>
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">新店舗単価</td>
             </tr>
             </thead>
             <tbody>
@@ -101,7 +101,7 @@ $pagingData = $protoPagingData;
                 ?>
                 <?php foreach ($groupList['list'] as $key => $row): ?>
                     <?php
-                    $index = $key + 1;
+                    $rowPrefix = $row['店舗CD'];
                     $isEnabledRow = Tmf212Define::isEnabledRow($row['設定区分']);
                     ?>
                     <?php if ($groupContents > ''): ?>
@@ -111,9 +111,9 @@ $pagingData = $protoPagingData;
                     <?php endif; ?>
                     <?php /* 追加可能行と入力可能行 を準備し、Jsで表示切り替えを行う */ ?>
                     <?php /* TODO:更新時に送信対象かどうかの判定が要る（クライアント側？サーバ側？決めてない */ ?>
-                    <tr class="row-disabled shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
+                    <tr class="row-disabled-<?= h($rowPrefix) ?> shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
                         <td class="td-setting" rowspan="2">
-                            <div id="actionAdd_<?= h($index); ?>" class="normal-button text-button">追加</div>
+                            <div id="actionAdd_<?= h($rowPrefix) ?>" class="normal-button text-button">追加</div>
                         </td>
                         <td class="td-reflect" rowspan="2"></td>
                         <td class="td-tenpo-code" rowspan="2">
@@ -139,7 +139,7 @@ $pagingData = $protoPagingData;
                             <td class="td-tanka-confirm shokuzai-cell-default"></td>
                         <?php endif; ?>
                     </tr>
-                    <tr class="row-disabled shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
+                    <tr class="row-disabled-<?= h($rowPrefix) ?> shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
                         <td class="td-date"></td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default"></td>
@@ -153,16 +153,16 @@ $pagingData = $protoPagingData;
                             <td class="td-tanka-confirm shokuzai-cell-default"></td>
                         <?php endif; ?>
                     </tr>
-                    <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
+                    <tr class="row-enabled-<?= h($rowPrefix) ?> <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-setting" rowspan="2">
                             <?php if ($row['設定区分'] === Tmf212Define::SETTING_EXISTS): ?>
                                 有
                             <?php else: ?>
-                                <div id="actionCancel_<?= h($index); ?>" class="normal-button text-button">ｷｬﾝｾﾙ</div>
+                                <div id="actionCancel_<?= h($rowPrefix); ?>" class="normal-button text-button">ｷｬﾝｾﾙ</div>
                             <?php endif; ?>
                         </td>
                         <td class="td-reflect" rowspan="2">
-                            <div id="actionCopy_<?= h($index); ?>" class="normal-button text-button">反映</div>
+                            <div id="actionCopy_<?= h($rowPrefix); ?>" class="normal-button text-button">反映</div>
                         </td>
                         <td class="td-tenpo-code" rowspan="2">
                             <span><?= h($row['店舗CD']) ?></span>
@@ -209,7 +209,7 @@ $pagingData = $protoPagingData;
                             </td>
                         <?php endif; ?>
                     </tr>
-                    <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
+                    <tr class="row-enabled-<?= h($rowPrefix) ?> <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-date">
                             <?php /* TODO:最大年・最小年 が未定 */ ?>
                             <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, $row['業者取扱終了日']->format(DateTimeUtility::DATE),

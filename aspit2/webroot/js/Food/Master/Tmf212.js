@@ -577,23 +577,31 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * 追加ボタン押下時の処理。
  *
- * TODO:追加ボタン押下時
+ * TODO:ワークテーブルを更新する
+ * TODO:・設定区分＝キャンセル
+ * TODO:・単価など＝空欄
  *
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_addRow(obj) {
-    console.log(obj.id);
+    const rowPrefix = obj.id.split("_")[1];
+    $(".row-disabled-" + rowPrefix).addClass("display-none");
+    $(".row-enabled-" + rowPrefix).removeClass("display-none");
 }
 
 /**
  * キャンセルボタン押下時の処理。
  *
- * TODO:キャンセルボタン押下時
+ * TODO:ワークテーブルを更新する
+ * TODO:・設定区分＝追加
+ * TODO:・単価など＝空欄
  *
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_cancelRow(obj) {
-    console.log(obj.id);
+    const rowPrefix = obj.id.split("_")[1];
+    $(".row-disabled-" + rowPrefix).removeClass("display-none");
+    $(".row-enabled-" + rowPrefix).addClass("display-none");
 }
 
 /**
