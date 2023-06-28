@@ -17,7 +17,7 @@ use App\View\AspitView;
  * @var string    $revision     リビジョン
  *
  * @version Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
- * TODO 実装者が記載すること @version  Rev ??.?.?   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by ？？
+ * @version Rev 23.6.26  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 坊野
  */
 ?>
 <!DOCTYPE html>
@@ -36,8 +36,6 @@ use App\View\AspitView;
 </head>
 <body>
 
-<?php /* TODO: 適切に実装すること */ ?>
-
 <?= $this->Form->create(null, ['id' => 'form', 'url' => $this->Url->build(['controller' => 'TermOfService', 'action' => 'update', '_base' => false]), 'type' => 'post']); ?>
 <div id="mainAreaContainer">
     <div id="title">
@@ -45,14 +43,19 @@ use App\View\AspitView;
     </div>
 
     <div id="detailText">
-        略
+        アスピットの利用を開始するには以下の利用規約に同意していただく必要があります。
+        <div id="termOfServiceText">
+            <?php
+            echo nl2br(htmlspecialchars($this->element('term_of_service')));
+            ?>
+            <div id="agreeContainer">
+                <label>
+                    <input type="checkbox" id="agree">利用規約に同意する
+                </label>
+            </div>
+        </div>
     </div>
 
-    <div id="agreeContainer">
-        <label>
-            <input type="checkbox" id="agree">利用規約に同意する
-        </label>
-    </div>
     <?= $this->Form->hidden('ssoFromAsp', ['value' => $ssoFromAsp]); ?>
     <?= $this->Form->hidden('usePortal', ['value' => $usePortal]); ?>
     <?= $this->Form->hidden('targetUrl', ['value' => $targetUrl]); ?>
