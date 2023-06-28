@@ -111,6 +111,7 @@ class Fmf150Controller extends BaseAspitSafetyController
                 'shokuzaiCodeMethod'    => CodeMethod::VALUE,
                 'shokuzaiNameCondition' => 1,
                 'targetShokuzai'        => ExistsFilter::ALL,
+                'checkUsed'             => ExistsFilter::NOT_EXISTS,
             ];
 
             //・必須マスタ存在チェック
@@ -166,6 +167,9 @@ class Fmf150Controller extends BaseAspitSafetyController
         $requestData += [
             'createDateTime' => '',
             'kigyo'          => $this->getAspitSession()->workComCode(),
+            'targetShokuzai' => ExistsFilter::ALL,
+            'checkUsed'      => ExistsFilter::NOT_EXISTS,
+            'checkChange'    => ExistsFilter::NOT_EXISTS,
         ];
         $dao = new Fmf150Dao($this);
         $pagingData = new PagingItem();

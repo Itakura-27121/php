@@ -85,7 +85,7 @@
     content: "\003000\003000\003000";
 }
 
-.shokuzai-cell-unused, tr.shokuzai-cell-unused > td, td.shokuzai-cell-unused {
+#detailTable_loadMeisai .shokuzai-cell-unused, #detailTable_loadMeisai tr.shokuzai-cell-unused > td, .shokuzai-cell-unused {
     background-color: #fff2cc;
 }
 

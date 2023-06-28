@@ -719,22 +719,22 @@ function asOnClick_automaticCalculation() {
         // 親要素（tr）取得
         let $parentObject = $(this).parents(".row");
         // 計算値取得
-        let conversionMagnificationValue = $parentObject.find("input[name=conversionMagnification]").val();
-        let conversionFactorValue = $parentObject.find("input[name=conversionFactor]").val();
-        let calories_forCalculationValue = $parentObject.find("input[name=calories_forCalculation]").val();
-        let protein_forCalculationValue = $parentObject.find("input[name=protein_forCalculation]").val();
-        let lipid_forCalculationValue = $parentObject.find("input[name=lipid_forCalculation]").val();
-        let carbohydrates_forCalculationValue = $parentObject.find("input[name=carbohydrates_forCalculation]").val();
-        let sodium_forCalculationValue = $parentObject.find("input[name=sodium_forCalculation]").val();
-        let saltEquivalent_forCalculationValue = $parentObject.find("input[name=saltEquivalent_forCalculation]").val();
+        let conversionMagnificationValue = $parentObject.find("input.conversion-magnification").val();
+        let conversionFactorValue = $parentObject.find("input.conversion-factor").val();
+        let calories_forCalculationValue = $parentObject.find("input.calories-for-calculation").val();
+        let protein_forCalculationValue = $parentObject.find("input.protein-for-calculation").val();
+        let lipid_forCalculationValue = $parentObject.find("input.lipid-for-calculation").val();
+        let carbohydrates_forCalculationValue = $parentObject.find("input.carbohydrates-for-calculation").val();
+        let sodium_forCalculationValue = $parentObject.find("input.sodium-for-calculation").val();
+        let saltEquivalent_forCalculationValue = $parentObject.find("input.saltEquivalent-for-calculation").val();
 
         // 各栄養素ごとに計算する（WM_栄養成分計算.「栄養成分名」_計算用　÷　変換倍率 × 換算係数）
-        $parentObject.find("input[name=calories]").val(calories_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
-        $parentObject.find("input[name=protein]").val(protein_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
-        $parentObject.find("input[name=lipid]").val(lipid_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
-        $parentObject.find("input[name=carbohydrates]").val(carbohydrates_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
-        $parentObject.find("input[name=sodium]").val(sodium_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
-        $parentObject.find("input[name=saltEquivalent]").val(saltEquivalent_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
+        $parentObject.find("input.calories").val(calories_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
+        $parentObject.find("input.protein").val(protein_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
+        $parentObject.find("input.lipid").val(lipid_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
+        $parentObject.find("input.carbohydrates").val(carbohydrates_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
+        $parentObject.find("input.sodium").val(sodium_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
+        $parentObject.find("input.saltEquivalent").val(saltEquivalent_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
     });
 
 }
@@ -754,9 +754,9 @@ function afValidate_automaticCalculation() {
             checkValidate = false;
             // 親要素（tr）取得
             let $parentObject = $(this).parents(".row");
-            // 計算値取得
-            let $conversionMagnification = $parentObject.find("input[name=conversionMagnification]");
-            let $conversionFactor = $parentObject.find("input[name=conversionFactor]");
+            // 値取得
+            let $conversionMagnification = $parentObject.find("input.conversion-magnification");
+            let $conversionFactor = $parentObject.find("input.conversion-factor");
 
             //変換倍率
             //   ::必須チェック

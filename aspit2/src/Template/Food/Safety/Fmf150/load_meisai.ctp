@@ -78,7 +78,7 @@ use App\View\AspitFoodView;
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr class="row shokuzai-cell-normal">
+                <tr class="row shokuzai-cell-<?= $row['不一致フラグ'] === '0' ? 'normal' : 'unused' ?>">
                     <td class="table-cell-center">
                         <?= $this->AspitFood->checkbox('selection', ['id' => 'selection_' . $key]); ?>
                     </td>
@@ -90,21 +90,21 @@ use App\View\AspitFoodView;
                     <td class="table-cell-right"><?= h($row['調理倍率']) ?></td>
                     <td class="table-cell-left"><?= h($row['単価単位']) ?></td>
                     <td class="table-cell-left"><?= h($row['計算単位']) ?></td>
-                    <td><?= $this->AspitFood->text('conversionMagnification_' . $key, 11, ['class' => '', 'val' => $row['変換倍率']]); ?></td>
-                    <td><?= $this->AspitFood->text('conversionFactor_' . $key, 10, ['id' => 'conversionFactor_' . $key, 'class' => '', 'val' => number_format($row['換算係数'], 3)]); ?></td>
+                    <td><?= $this->AspitFood->text('conversionMagnification_' . $key, 11, ['class' => 'conversion-magnification', 'val' => $row['変換倍率']]); ?></td>
+                    <td><?= $this->AspitFood->text('conversionFactor_' . $key, 10, ['id' => 'conversionFactor_' . $key, 'class' => 'conversion-factor', 'val' => $row['換算係数']]); ?></td>
                     <td class="table-cell-left"><?= h($row['調理単位']) ?></td>
                     <td class="table-cell-left"><?= h($row['カロリー_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('calories_' . $key, 10, ['id' => 'calories_' . $key, 'val' => $row['カロリー_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('calories_' . $key, 10, ['id' => 'calories_' . $key, 'class' => 'calories', 'val' => $row['カロリー_計算']]); ?></td>
                     <td class="table-cell-left"><?= h($row['たんぱく質_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('protein_' . $key, 10, ['id' => 'protein_' . $key, 'val' => $row['たんぱく質_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('protein_' . $key, 10, ['id' => 'protein_' . $key, 'class' => 'protein', 'val' => $row['たんぱく質_計算']]); ?></td>
                     <td class="table-cell-left"><?= h($row['脂質_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('lipid_' . $key, 10, ['id' => 'lipid_' . $key, 'val' => $row['脂質_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('lipid_' . $key, 10, ['id' => 'lipid_' . $key, 'class' => 'lipid', 'val' => $row['脂質_計算']]); ?></td>
                     <td class="table-cell-left"><?= h($row['炭水化物_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('carbohydrates_' . $key, 10, ['id' => 'carbohydrates_' . $key, 'val' => $row['炭水化物_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('carbohydrates_' . $key, 10, ['id' => 'carbohydrates_' . $key, 'class' => 'carbohydrates', 'val' => $row['炭水化物_計算']]); ?></td>
                     <td class="table-cell-left"><?= h($row['ナトリウム_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('sodium_' . $key, 10, ['id' => 'sodium_' . $key, 'val' => $row['ナトリウム_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('sodium_' . $key, 10, ['id' => 'sodium_' . $key, 'class' => 'sodium', 'val' => $row['ナトリウム_計算']]); ?></td>
                     <td class="table-cell-left"><?= h($row['食塩相当量_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('saltEquivalent_' . $key, 10, ['id' => 'saltEquivalent_' . $key, 'val' => $row['食塩相当量_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('saltEquivalent_' . $key, 10, ['id' => 'saltEquivalent_' . $key, 'class' => 'saltEquivalent', 'val' => $row['食塩相当量_計算']]); ?></td>
                     <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>
                     <?= $this->AspitFood->hidden('kigyoShokuzaiCode_' . $key, ['id' => 'kigyoShokuzaiCode_' . $key, 'val' => $row['企業食材CD']]); ?>
                     <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode_' . $key, ['id' => 'shiiresakiShokuzaiCode_' . $key, 'val' => $row['業者食材CD']]); ?>
@@ -112,12 +112,12 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('makerCode_' . $key, ['id' => 'makerCode_' . $key, 'val' => $row['メーカーコード']]); ?>
                     <?= $this->AspitFood->hidden('privateCode_' . $key, ['id' => 'privateCode_' . $key, 'val' => $row['メーカープライベートコード']]); ?>
                     <?= $this->AspitFood->hidden('commonCode_' . $key, ['id' => 'commonCode_' . $key, 'val' => $row['共通商品コード']]); ?>
-                    <?= $this->AspitFood->hidden('calories_forCalculation_' . $key, ['val' => $row['カロリー_計算用']]); ?>
-                    <?= $this->AspitFood->hidden('protein_forCalculation_' . $key, ['val' => $row['たんぱく質_計算用']]); ?>
-                    <?= $this->AspitFood->hidden('lipid_forCalculation_' . $key, ['val' => $row['脂質_計算用']]); ?>
-                    <?= $this->AspitFood->hidden('carbohydrates_forCalculation_' . $key, ['val' => $row['炭水化物_計算用']]); ?>
-                    <?= $this->AspitFood->hidden('sodium_forCalculation_' . $key, ['val' => $row['ナトリウム_計算用']]); ?>
-                    <?= $this->AspitFood->hidden('saltEquivalent_forCalculation_' . $key, ['val' => $row['食塩相当量_計算用']]); ?>
+                    <?= $this->AspitFood->hidden('calories_forCalculation_' . $key, ['class' => 'calories-for-calculation', 'val' => $row['カロリー_計算用']]); ?>
+                    <?= $this->AspitFood->hidden('protein_forCalculation_' . $key, ['class' => 'protein-for-calculation', 'val' => $row['たんぱく質_計算用']]); ?>
+                    <?= $this->AspitFood->hidden('lipid_forCalculation_' . $key, ['class' => 'lipid-for-calculation', 'val' => $row['脂質_計算用']]); ?>
+                    <?= $this->AspitFood->hidden('carbohydrates_forCalculation_' . $key, ['class' => 'carbohydrates-for-calculation', 'val' => $row['炭水化物_計算用']]); ?>
+                    <?= $this->AspitFood->hidden('sodium_forCalculation_' . $key, ['class' => 'sodium-for-calculation', 'val' => $row['ナトリウム_計算用']]); ?>
+                    <?= $this->AspitFood->hidden('saltEquivalent_forCalculation_' . $key, ['class' => 'saltEquivalent-for-calculation', 'val' => $row['食塩相当量_計算用']]); ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>

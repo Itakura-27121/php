@@ -144,6 +144,10 @@ SQL;
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
         $rowCount = $this->insertWorkTable($createDateTime, $criteria);
+        //検索条件：計算単位が不一致にチェックありの場合
+        if ($criteria['checkChange'] === "1") {
+            $this->disagreementDeleteWorkTable($createDateTime);
+        }
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
         return $rowCount;
@@ -338,7 +342,7 @@ SELECT DISTINCT
   )AS 食塩相当量_表示
 , [M_栄養成分計算].[食塩相当量] AS 食塩相当量_計算
 , IsNull([M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：食塩相当量（ｇ）], [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：食塩相当量（ｇ）]) AS 食塩相当量_計算用
-, 0 AS 不一致フラグ
+, (CASE WHEN IsNull([M_FDB商品情報_計算用栄養成分_企業].[計算用栄養成分：分析・計算単位], [M_FDB商品情報_計算用栄養成分].[計算用栄養成分：分析・計算単位]) <> [M_栄養成分計算].[計算単位] THEN 1 ELSE 0 END) AS 不一致フラグ
 ,99999 AS 行番号
 FROM [M_業者企業食材] WITH (NOLOCK)
  LEFT JOIN [M_企業食材] WITH (NOLOCK)
@@ -670,6 +674,29 @@ SQL;
             $sql = str_replace(':kigyoCode_6', ':kigyoCode_9', $sql);
         }
         return $sql;
+    }
+
+    /**
+     * 不一致フラグ=0の対象データ削除
+     *
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function disagreementDeleteWorkTable(string $createDateTime)
+    {
+        $sql = <<<SQL
+DELETE
+FROM
+[dbo].[WM_栄養成分計算]
+WHERE [dbo].[WM_栄養成分計算].[作成日時] = :createDateTime
+AND [dbo].[WM_栄養成分計算].[AspitID] = :aspitID
+AND [dbo].[WM_栄養成分計算].[不一致フラグ]  = 0
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
     }
 
     /**
@@ -1030,9 +1057,6 @@ SQL;
         return $stmt->executeSql();
     }
     //endregion
-
-
-
 
 
     //region index等での利用を想定したサンプルメソッド群
