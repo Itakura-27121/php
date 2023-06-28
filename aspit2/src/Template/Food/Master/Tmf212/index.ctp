@@ -24,15 +24,18 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var array         $requestData
+ * @var bool          $isUpdateMode
+ * @var bool          $isInputPhase
  * @var int           $pageLimit
+ * @var array         $settingList
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<?php if (true): //TODO: 仮条件 ?>
+<?php if ($isInputPhase): ?>
     <li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
 <?php endif; ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
@@ -75,14 +78,16 @@ use App\View\AspitFoodView;
                 表示件数
             </td>
             <td>
-                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
+                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(),
+                    ['val' => h($pageLimit)]); ?>
                 件
             </td>
             <td class="criteria-cell-label">
                 表示順
             </td>
             <td>
-                <?= $this->AspitFood->radio('displayOrder', ['1' => '業態コード', '2' => '地区コード', '3' => '店舗コード'], ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('displayOrder', ['1' => '業態コード', '2' => '地区コード', '3' => '店舗コード'],
+                    ['val' => '1']); ?>
             </td>
         </tr>
         <tr>
@@ -90,12 +95,15 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <div class="flexbox-flex-start">
                     <div>
-                        <?= $this->AspitFood->text('tenpoCodeFrom', 4, ['class' => 'numeric-4']); ?>
+                        <?= $this->AspitFood->text('tenpoCodeFrom', 4,
+                            ['class' => 'numeric-4']); ?>
                         ～
-                        <?= $this->AspitFood->text('tenpoCodeTo', 4, ['class' => 'numeric-4']); ?>
+                        <?= $this->AspitFood->text('tenpoCodeTo', 4,
+                            ['class' => 'numeric-4']); ?>
                     </div>
                     <div>
-                        <?= $this->AspitFood->radio('tenpoCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
+                        <?= $this->AspitFood->radio('tenpoCodeMethod', CodeMethod::getLimitedList(),
+                            ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
             </td>
@@ -107,7 +115,8 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <div class="flexbox-flex-start">
                     <?= $this->AspitFood->text('tenpoName', 50); ?>
-                    <?= $this->AspitFood->radio('tenpoNameMethod', NameMethod::getList(), ['val' => NameMethod::FUZZY_SEARCH]); ?>
+                    <?= $this->AspitFood->radio('tenpoNameMethod', NameMethod::getList(),
+                        ['val' => NameMethod::FUZZY_SEARCH]); ?>
                 </div>
             </td>
         </tr>
@@ -117,12 +126,17 @@ use App\View\AspitFoodView;
             </td>
             <td colspan="3">
                 <div class="flexbox-flex-start">
-                    <?= $this->AspitFood->radio('setting', ExistsFilter::getList109(), ['val' => ExistsFilter::ALL]); ?>
+                    <?= $this->AspitFood->radio('settingExistsFilter', ExistsFilter::getList109(),
+                        ['val' => ExistsFilter::ALL]); ?>
                 </div>
             </td>
         </tr>
     </table>
 </div>
+<?php /* Tmf210からの引継ぎ項目 */ ?>
+<?php foreach ($requestData as $name => $value): ?>
+    <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+<?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
@@ -157,7 +171,7 @@ use App\View\AspitFoodView;
 </div>
 
 <?php /* 反映情報入力部 */ ?>
-<?php if (true): //TODO: 仮条件 ?>
+<?php if ($isInputPhase): ?>
     <div id="reflectInformationInputContainer">
         <div id="reflectInformationInputTitleArea">
             <p>反映情報入力</p>
@@ -236,6 +250,3 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
-
-
-

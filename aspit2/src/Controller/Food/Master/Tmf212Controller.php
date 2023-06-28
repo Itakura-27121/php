@@ -9,14 +9,17 @@ namespace App\Controller\Food\Master;
 //インポート
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
+use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode;
 use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Item\Food\Master\ShoriPhase;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf212Dao;
+use App\Controller\Food\Master\Item\Tmf212Define;
 
 
 /**
@@ -85,12 +88,15 @@ class Tmf212Controller extends BaseAspitMasterController
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(13062, 3);
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmf212Dao($this);
             //検索初期値
-            $searchFormData = [
-                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
-            ];
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
+
+            //Tmf210からの引継ぎ
+            $requestData = $this->request->getData();
+            // Tmf210の処理フェーズを引き回す
+            $isUpdateMode = $this->isUpdateMode($requestData);
+            $isInputPhase = $this->isInputPhase($requestData);
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -119,8 +125,7 @@ class Tmf212Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('requestData', 'isUpdateMode', 'isInputPhase', 'pageLimit', 'settingList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf212Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -140,16 +145,18 @@ class Tmf212Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf212Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $dao = new Tmf212Dao($this);
+        $pagingData = new PagingItem();
+
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
             'protoName'      => '',
         ];
-        $dao = new Tmf212Dao($this);
-        $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        // Tmf210の処理フェーズを引き回す
+        $isUpdateMode = $this->isUpdateMode($requestData);
+        $isInputPhase = $this->isInputPhase($requestData);
 
         try {
             if ($createDateTime === '') {
@@ -187,9 +194,11 @@ class Tmf212Controller extends BaseAspitMasterController
         }
 
         //TODO: ▼▼▼ ここから
-        //TODO:定数に変更予定
-        $settingKubunList = ['ADD', 'CANCEL', 'EXISTS', 'NOT_EXISTS'];
-
+        if ($isInputPhase) {
+            $settingKubunList = [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_ADD, Tmf212Define::SETTING_CANCEL];
+        } else {
+            $settingKubunList = [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_NOT_EXISTS];
+        }
         $protoPagingData = new PagingItem();
         $protoPagingData->limit = $pagingData->limit;
         $protoPagingData->page = $pagingData->page;
@@ -227,12 +236,12 @@ class Tmf212Controller extends BaseAspitMasterController
         $protoPagingData->data = array_slice($protoData, $protoPagingData->rowNumberFrom() - 1, $protoPagingData->limit);
         //TODO: ▲▲▲ ここまでダミー
 
-        //TODO: load_meisai_confirm を表示
-        $this->viewBuilder()->setTemplate('load_meisai_confirm');
+        // 明細画面を切替える
+        $this->viewBuilder()->setTemplate($isInputPhase ? 'load_meisai' : 'load_meisai_confirm');
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'protoPagingData'));
+        $this->set(compact('resultCode', 'requestData', 'isUpdateMode', 'isInputPhase', 'pagingData', 'protoPagingData'));
     }
 
     /**
@@ -285,6 +294,47 @@ class Tmf212Controller extends BaseAspitMasterController
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
+
+    //region privateメソッド
+
+    /**
+     * 更新系の処理モード判定
+     *
+     * TODO:説明を詳しくする（後で検討
+     *
+     * @param array $requestData 引継ぎ値
+     * @return bool 更新系の処理モードの場合true
+     */
+    private function isUpdateMode(array $requestData): bool
+    {
+        switch ($requestData['shoriMode']) {
+            case ShokuzaiMasterShoriMode::UPDATE_SHOKUZAI:
+            case ShokuzaiMasterShoriMode::UPDATE_WITH_SOFT_MERIT:
+            case ShokuzaiMasterShoriMode::COMPLETE:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * 登録系の処理フェーズ判定
+     *
+     * TODO:説明を詳しくする（後で検討
+     *
+     * @param array $requestData 引継ぎ値
+     * @return bool 更新系の処理モードの場合true
+     */
+    private function isInputPhase(array $requestData): bool
+    {
+        switch ($requestData['shoriPhase']) {
+            case ShoriPhase::INPUT_PHASE:
+                return true;
+            default:
+                return false;
+        }
+    }
+    //endregion
 
 
     //region 画面の仕様に合わせて実装が必要な４メソッド
