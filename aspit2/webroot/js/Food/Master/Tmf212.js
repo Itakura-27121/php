@@ -623,7 +623,7 @@ function asOnClick_copyRow(obj) {
 /**
  * 指定の行をクリアする
  *
- * @param {string} rowPrefix 押下ボタンオブジェクト
+ * @param {string} rowPrefix 行プレフィックス
  */
 function as_clearRow(rowPrefix) {
     // TODO: 空欄ではなく初期値をセットさせるべき
@@ -647,7 +647,7 @@ function as_clearRow(rowPrefix) {
 /**
  * 指定の行に反映情報を入力する
  *
- * @param {string} rowPrefix 押下ボタンオブジェクト
+ * @param {string} rowPrefix 行プレフィックス
  */
 function as_copyRow(rowPrefix) {
     //反映元
