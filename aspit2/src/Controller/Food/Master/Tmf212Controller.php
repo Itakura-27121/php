@@ -194,10 +194,11 @@ class Tmf212Controller extends BaseAspitMasterController
         }
 
         //TODO: ▼▼▼ ここから
-        $settingKubunList = $isInputPhase
-            ? [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_ADD, Tmf212Define::SETTING_CANCEL]
-            : [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_NOT_EXISTS];
-
+        if ($isInputPhase) {
+            $settingKubunList = [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_ADD, Tmf212Define::SETTING_CANCEL];
+        } else {
+            $settingKubunList = [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_NOT_EXISTS];
+        }
         $protoPagingData = new PagingItem();
         $protoPagingData->limit = $pagingData->limit;
         $protoPagingData->page = $pagingData->page;
@@ -299,6 +300,8 @@ class Tmf212Controller extends BaseAspitMasterController
     /**
      * 更新系の処理モード判定
      *
+     * TODO:説明を詳しくする（後で検討
+     *
      * @param array $requestData 引継ぎ値
      * @return bool 更新系の処理モードの場合true
      */
@@ -316,6 +319,8 @@ class Tmf212Controller extends BaseAspitMasterController
 
     /**
      * 登録系の処理フェーズ判定
+     *
+     * TODO:説明を詳しくする（後で検討
      *
      * @param array $requestData 引継ぎ値
      * @return bool 更新系の処理モードの場合true
