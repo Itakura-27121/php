@@ -28,7 +28,7 @@ $pagingPrefix = 'loadMeisai_';
 
 // 更新の場合、colspan='2'
 $colspan = $isUpdateMode ? 2 : 1;
-$colCount = $isUpdateMode ? 12 : 8;
+$groupColspan = $isUpdateMode ? 12 : 8;
 
 // TODO:ダミーデータで上書き
 $pagingData = $protoPagingData;
@@ -106,7 +106,7 @@ $pagingData = $protoPagingData;
                     ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="row-group">
-                            <td colspan="<?= h($colCount) ?>"><?= h($groupContents) ?></td>
+                            <td colspan="<?= h($groupColspan) ?>"><?= h($groupContents) ?></td>
                         </tr>
                     <?php endif; ?>
                     <?php /* 追加可能行と入力可能行 を準備し、Jsで表示切り替えを行う */ ?>
