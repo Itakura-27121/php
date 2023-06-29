@@ -25,6 +25,15 @@
     width: 750px;
 }
 
+#shokuzaiName {
+    width: 450px;
+}
+
+.comment-text-red {
+    padding-left: 30px;
+    color: red;
+}
+
 #protoCodeRangeArea {
     width: 180px;
 }
@@ -58,6 +67,27 @@
 /*endregion*/
 
 /*region loadMeisai用 */
+#automaticCalculation {
+    width: 80px;
+}
+
+.divSearchFrame {
+    margin: 16px 0;
+}
+
+.cell_field {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+.cell_field:before {
+    content: "\003000\003000\003000";
+}
+
+#detailTable_loadMeisai .shokuzai-cell-unused, #detailTable_loadMeisai tr.shokuzai-cell-unused > td, .shokuzai-cell-unused {
+    background-color: #fff2cc;
+}
 
 #paginationArea_loadMeisai {
     width: 850px;
@@ -68,8 +98,12 @@
     /*table.detail-table 指定*/
 }
 
+#detailTable_loadMeisai td {
+    white-space: nowrap;
+}
+
 #detailTable_loadMeisai tbody td {
-    text-align: center;
+    /*text-align: center;*/
 }
 
 #detailTable_loadMeisai tbody tr td.code {
@@ -98,6 +132,10 @@
 
 #detailTable_loadMeisai tbody tr td.delete {
     width: 40px;
+}
+
+#description_conversionMagnification, #description_conversionFactor {
+    width: 620px;
 }
 
 /*endregion*/

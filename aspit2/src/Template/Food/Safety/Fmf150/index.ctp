@@ -1,8 +1,8 @@
 <?php
 //インポート
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -22,8 +22,8 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
- * @var int           $pageLimit
+ * @var array         $searchFormData
+ * @var bool          $chubunruiExists
  * @version  Rev 23.6.13  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 白水
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -82,49 +82,105 @@ use App\View\AspitFoodView;
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
+                <label>表示件数</label>
             </td>
-            <td>
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
+                件
             </td>
         </tr>
-        <?php if ($settingList['名称検索可否']): ?>
+        <tr>
+            <td class="criteria-cell-label">
+                <label>検索条件</label>
+            </td>
+            <td class="cell-criteria-field">
+                <label>
+                    <?= $this->AspitFood->checkbox('checkUsed', ['checked' => '']); ?>
+                    使用分
+                </label>
+            </td>
+        </tr>
+        <tr>
+            <td id="shiiresakiLabel" class="criteria-cell-label-search">
+                <span>仕入先名<?= $this->AspitFood->loupeIcon(); ?></span>
+                <?php $this->addSearchLayerList('shiiresaki'); ?>
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->select('shiiresaki', ['全ての仕入先'],
+                    ['class' => 'width-full', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td id="daibunruiLabel" class="criteria-cell-label-search">
+                <span>大分類名<?= $this->AspitFood->loupeIcon(); ?></span>
+                <?php $this->addSearchLayerList('daibunrui'); ?>
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->select('daibunrui', ['全ての大分類'],
+                    ['class' => 'width-full', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <?php if ($chubunruiExists): ?>
             <tr>
-                <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
+                <td id="chubunruiLabel" class="criteria-cell-label-search">
+                    <span>中分類名<?= $this->AspitFood->loupeIcon(); ?></span>
+                    <?php $this->addSearchLayerList('chubunrui'); ?>
+                </td>
+                <td class="cell-criteria-field">
+                    <?= $this->AspitFood->select('chubunrui', ['全ての中分類'],
+                        ['class' => 'width-full', 'multiple' => false]) ?>
                 </td>
             </tr>
         <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
-                表示件数
+                <label>企業食材コード</label>
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <div class="flexbox-flex-start">
+                    <div id="shokuzaiCodeRangeArea">
+                        <?= $this->AspitFood->text('shokuzaiCodeFrom', 13, ['class' => 'alphabet']); ?>
+                        ～
+                        <?= $this->AspitFood->text('shokuzaiCodeTo', 13, ['class' => 'alphabet']); ?>
+                    </div>
+                    <div id="shokuzaiCodeListArea" class="display-none">
+                        <?= $this->AspitFood->textarea('shokuzaiCodeList', 5, ['class' => 'alphabet']); ?>
+                    </div>
+                    <div id="shokuzaiCodeMethodArea">
+                        <?= $this->AspitFood->radio('shokuzaiCodeMethod', CodeMethod::getList(), ['val' => $searchFormData['shokuzaiCodeMethod']]); ?>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <label>企業食材名称</label>
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <div id="shokuzaiNameArea">
+                    <?= $this->AspitFood->text('shokuzaiName', 80); ?>
+                    <?= $this->AspitFood->radio('shokuzaiNameCondition',
+                        [1 => '全て含む', 2 => 'いずれかを含む'],
+                        ['val' => $searchFormData['shokuzaiNameCondition']]); ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">対象</td>
+            <td class="cell-plain td-radio-status">
+                <?= $this->AspitFood->radio('targetShokuzai', [ExistsFilter::ALL => '全て', ExistsFilter::EXISTS => '設定済分', ExistsFilter::NOT_EXISTS => '未設定分'], ['val' => '0']); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <label>計算単位</label>
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
-                件
+                <label>
+                    <?= $this->AspitFood->checkbox('checkChange', ['checked' => '']); ?>
+                    不一致
+                </label>
+                <span class="comment-text-red">※栄養成分単位変換の登録がある場合、現在と登録時の計算単位を比較</span>
             </td>
         </tr>
     </table>
@@ -143,7 +199,7 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_loadMeisai" value="loadMeisai">
+    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
 
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
@@ -173,9 +229,9 @@ use App\View\AspitFoodView;
         LIKE検索用の名称を指定します
     </div>
 </div>
-<div class="layer-description" id="description_amount">
+<div class="layer-description" id="description_conversionMagnification">
     <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
+        <div class="title-main">「変換倍率」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -183,9 +239,26 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create()->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
+        <div>カロリー・栄養成分の自動計算に利用するための設定値です。<br>
+            『変換倍率＝計算単位÷調理単位』となります。<br>
+            (例) 調理単位が10g、計算単位が100gの場合、100 / 10 = 10 が変換倍率となります。
+        </div>
+    </div>
+</div>
+<div class="layer-description" id="description_conversionFactor">
+    <div class="flexbox-space-between">
+        <div class="title-main">「換算係数」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <div>レシピマスタなどに表示される、食材使用量に対するカロリーの計算などに利用するための設定値です。<br>
+            『換算係数＝カロリー・栄養成分の入力単位÷計算単位』となります。<br>
+            (例) 100gあたりのカロリーを入力していて、調理単位が10gの場合、100 / 10 = 10 が換算係数となります。
+        </div>
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

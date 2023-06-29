@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -20,53 +19,111 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div class="divSearchFrame">
+        <label class="cell_field shokuzai-cell-unused"></label><span class="cell_span">：&nbsp;&nbsp; 前回登録時の計算単位が現在の計算単位と異なる食材</span>
+    </div>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
+    </div>
+    <div class="flexbox-flex-start">
+        <?= $this->AspitPaginator->toggle_checkbox_on('ページ内', 'loadMeisai_'); ?>
+        <?= $this->AspitPaginator->toggle_checkbox_off('ページ内', 'loadMeisai_'); ?>
+        <div id="automaticCalculation" class="toggle-checkbox-button text-button">自動計算</div>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td rowspan="2" class="check table-cell-center" data-row="選択">
+                    選択
+                </td>
+                <td rowspan="2" class="">企業食材ｺｰﾄﾞ</td>
+                <td rowspan="2">企業食材名称</td>
+                <td rowspan="2">仕入先食材ｺｰﾄﾞ</td>
+                <td rowspan="2">仕入先食材名称</td>
+                <td rowspan="2">仕入先名</td>
+                <td rowspan="2">調理倍率</td>
+                <td rowspan="2">単価単位</td>
+                <td rowspan="2">計算単位</td>
+                <td rowspan="2" class="description">
+                    変換倍率
+                    <input type="hidden" class="id" value="description_conversionMagnification">
+                </td>
+                <td rowspan="2" class="description">
+                    換算係数
+                    <input type="hidden" class="id" value="description_conversionFactor">
+                </td>
+                <td rowspan="2">調理単位</td>
+                <td colspan="2">カロリー(kcal)</td>
+                <td colspan="2">たんぱく質(g)</td>
+                <td colspan="2">脂質(g)</td>
+                <td colspan="2">炭水化物(g)</td>
+                <td colspan="2">ナトリウム(mg)</td>
+                <td colspan="2">食塩相当量(g)</td>
+            </tr>
+            <tr>
+                <td>表示</td>
+                <td>計算</td>
+                <td>表示</td>
+                <td>計算</td>
+                <td>表示</td>
+                <td>計算</td>
+                <td>表示</td>
+                <td>計算</td>
+                <td>表示</td>
+                <td>計算</td>
+                <td>表示</td>
+                <td>計算</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                <tr class="row shokuzai-cell-<?= $row['不一致フラグ'] === '0' ? 'normal' : 'unused' ?>">
+                    <td class="table-cell-center">
+                        <?= $this->AspitFood->checkbox('selection', ['id' => 'selection_' . $key]); ?>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
+                    <td class="table-cell-left"><?= h($row['企業食材CD']) ?></td>
+                    <td class="table-cell-left"><?= h($row['企業食材名称']) ?></td>
+                    <td class="table-cell-left"><?= h($row['業者食材CD']) ?></td>
+                    <td class="table-cell-left"><?= h($row['業者食材名称']) ?></td>
+                    <td class="table-cell-left"><?= h($row['仕入先名']) ?></td>
+                    <td class="table-cell-right"><?= h($row['調理倍率']) ?></td>
+                    <td class="table-cell-left"><?= h($row['単価単位']) ?></td>
+                    <td class="table-cell-left"><?= h($row['計算単位']) ?></td>
+                    <td><?= $this->AspitFood->text('conversionMagnification_' . $key, 11, ['class' => 'conversion-magnification', 'val' => $row['変換倍率']]); ?></td>
+                    <td><?= $this->AspitFood->text('conversionFactor_' . $key, 10, ['id' => 'conversionFactor_' . $key, 'class' => 'conversion-factor', 'val' => $row['換算係数']]); ?></td>
+                    <td class="table-cell-left"><?= h($row['調理単位']) ?></td>
+                    <td class="table-cell-left"><?= h($row['カロリー_表示']) ?></td>
+                    <td><?= $this->AspitFood->text('calories_' . $key, 10, ['id' => 'calories_' . $key, 'class' => 'calories', 'val' => $row['カロリー_計算']]); ?></td>
+                    <td class="table-cell-left"><?= h($row['たんぱく質_表示']) ?></td>
+                    <td><?= $this->AspitFood->text('protein_' . $key, 10, ['id' => 'protein_' . $key, 'class' => 'protein', 'val' => $row['たんぱく質_計算']]); ?></td>
+                    <td class="table-cell-left"><?= h($row['脂質_表示']) ?></td>
+                    <td><?= $this->AspitFood->text('lipid_' . $key, 10, ['id' => 'lipid_' . $key, 'class' => 'lipid', 'val' => $row['脂質_計算']]); ?></td>
+                    <td class="table-cell-left"><?= h($row['炭水化物_表示']) ?></td>
+                    <td><?= $this->AspitFood->text('carbohydrates_' . $key, 10, ['id' => 'carbohydrates_' . $key, 'class' => 'carbohydrates', 'val' => $row['炭水化物_計算']]); ?></td>
+                    <td class="table-cell-left"><?= h($row['ナトリウム_表示']) ?></td>
+                    <td><?= $this->AspitFood->text('sodium_' . $key, 10, ['id' => 'sodium_' . $key, 'class' => 'sodium', 'val' => $row['ナトリウム_計算']]); ?></td>
+                    <td class="table-cell-left"><?= h($row['食塩相当量_表示']) ?></td>
+                    <td><?= $this->AspitFood->text('saltEquivalent_' . $key, 10, ['id' => 'saltEquivalent_' . $key, 'class' => 'saltEquivalent', 'val' => $row['食塩相当量_計算']]); ?></td>
+                    <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>
+                    <?= $this->AspitFood->hidden('kigyoShokuzaiCode_' . $key, ['id' => 'kigyoShokuzaiCode_' . $key, 'val' => $row['企業食材CD']]); ?>
+                    <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode_' . $key, ['id' => 'shiiresakiShokuzaiCode_' . $key, 'val' => $row['業者食材CD']]); ?>
+                    <?= $this->AspitFood->hidden('shiiresakiCode_' . $key, ['id' => 'shiiresakiCode_' . $key, 'val' => $row['業者CD']]); ?>
+                    <?= $this->AspitFood->hidden('makerCode_' . $key, ['id' => 'makerCode_' . $key, 'val' => $row['メーカーコード']]); ?>
+                    <?= $this->AspitFood->hidden('privateCode_' . $key, ['id' => 'privateCode_' . $key, 'val' => $row['メーカープライベートコード']]); ?>
+                    <?= $this->AspitFood->hidden('commonCode_' . $key, ['id' => 'commonCode_' . $key, 'val' => $row['共通商品コード']]); ?>
+                    <?= $this->AspitFood->hidden('calories_forCalculation_' . $key, ['class' => 'calories-for-calculation', 'val' => $row['カロリー_計算用']]); ?>
+                    <?= $this->AspitFood->hidden('protein_forCalculation_' . $key, ['class' => 'protein-for-calculation', 'val' => $row['たんぱく質_計算用']]); ?>
+                    <?= $this->AspitFood->hidden('lipid_forCalculation_' . $key, ['class' => 'lipid-for-calculation', 'val' => $row['脂質_計算用']]); ?>
+                    <?= $this->AspitFood->hidden('carbohydrates_forCalculation_' . $key, ['class' => 'carbohydrates-for-calculation', 'val' => $row['炭水化物_計算用']]); ?>
+                    <?= $this->AspitFood->hidden('sodium_forCalculation_' . $key, ['class' => 'sodium-for-calculation', 'val' => $row['ナトリウム_計算用']]); ?>
+                    <?= $this->AspitFood->hidden('saltEquivalent_forCalculation_' . $key, ['class' => 'saltEquivalent-for-calculation', 'val' => $row['食塩相当量_計算用']]); ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
+    <?= $this->AspitFood->hidden('selectCount', ['val' => count($pagingData->data)]); ?>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
@@ -81,7 +138,9 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['conversionMagnification_', 'conversionFactor_', 'calories_', 'protein_', 'lipid_', 'carbohydrates_', 'sodium_', 'saltEquivalent_',
+            'kigyoShokuzaiCode_', 'shiiresakiShokuzaiCode_', 'shiiresakiCode_', 'makerCode_', 'privateCode_', 'commonCode_',
+            'calories_forCalculation_', 'protein_forCalculation_', 'lipid_forCalculation_', 'carbohydrates_forCalculation_', 'sodium_forCalculation_', 'saltEquivalent_forCalculation_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
