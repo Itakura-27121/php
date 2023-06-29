@@ -169,10 +169,9 @@ function afOnloadOnce() { // jshint ignore:line
         this.prevValue = this.value;
     });
     //明細部：取扱開始日・取扱終了日・新単価開始日
-    $(document).on("change", "#detailTable_loadMeisai .nengappi-year, #detailTable_loadMeisai .nengappi-month, #detailTable_loadMeisai .nengappi-day",
-        function () {
-            asChange_nengappi_loadMeisai(this);
-        });
+    $(document).on("change", "#detailTable_loadMeisai .nengappi-year, #detailTable_loadMeisai .nengappi-month, #detailTable_loadMeisai .nengappi-day", function () {
+        asChange_nengappi_loadMeisai(this);
+    });
 
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
@@ -537,13 +536,13 @@ function as_loadMeisai(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadMeisai"
-        , url: URL_LOAD_MEISAI
-        , data: vData
-        , success: as_loadMeisai_success
-        , error: as_loadMeisai_error
-        , complete: as_loadMeisai_complete
+        selector: "#resultContainer",
+        name: "as_loadMeisai",
+        url: URL_LOAD_MEISAI,
+        data: vData,
+        success: as_loadMeisai_success,
+        error: as_loadMeisai_error,
+        complete: as_loadMeisai_complete
     });
 }
 
@@ -689,11 +688,11 @@ function asOnClick_openCalendar_loadMeisai(obj) {
  */
 function asChange_nengappi_loadMeisai(obj) {
     const calendar = dateObj_loadMeisai.find(dateObj => {
-        return dateObj["idPrefix"] + "_Y" === obj.id ||
-            dateObj["idPrefix"] + "_M" === obj.id ||
-            dateObj["idPrefix"] + "_D" === obj.id;
+        return dateObj["idPrefix"] + "_Y" === obj.id || dateObj["idPrefix"] + "_M" === obj.id || dateObj["idPrefix"] + "_D" === obj.id;
     });
-    calendar.setWeekName();
+    if (calendar) {
+        calendar.setWeekName();
+    }
 }
 
 /**
@@ -832,21 +831,16 @@ function as_updateRecords(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateRecords"
-        , url: URL_UPDATE_RECORDS
-        , data: vData
-        , success: json => { // 正常系処理
+        name: "as_updateRecords", url: URL_UPDATE_RECORDS, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        }
-        , error: () => { // Ajaxエラー時処理
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
