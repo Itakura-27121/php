@@ -298,9 +298,9 @@ $kingakuFormat = function ($string): string {
                             <div id="depositTypeArea">
                                 <?php
                                 $depositTypeOptions = [
-                                    ExistsFilter::ALL        => '選択なし',
                                     ExistsFilter::NOT_EXISTS => '普通',
                                     ExistsFilter::EXISTS     => '当座',
+                                    ExistsFilter::ALL        => '選択なし',
                                 ];
                                 ?>
                                 預金種別： <?= $this->AspitFood->select('depositType', $depositTypeOptions, ['id' => 'depositType_loadLayerFcKanriMaster', 'val' => $fcKanriList['預金種別']]); ?>
@@ -380,8 +380,8 @@ $kingakuFormat = function ($string): string {
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $hasuShoriOptions = [
-                            '0' => '切捨',
                             '1' => '四捨五入',
+                            '0' => '切捨',
                             '2' => '切上',
                         ];
                         ?>
@@ -455,12 +455,12 @@ $kingakuFormat = function ($string): string {
                     <td colspan="<?= $colspan ?>">
                         <div>
                             <label>
-                                <?= $this->AspitFood->checkbox('pageBreak_shiiresaki', ['checked' => $fcKanriList['改頁条件_仕入先']]) ?>
-                                仕入先
-                            </label>
-                            <label>
                                 <?= $this->AspitFood->checkbox('pageBreak_tenpo', ['checked' => $fcKanriList['改頁条件_店舗']]) ?>
                                 店舗
+                            </label>
+                            <label>
+                                <?= $this->AspitFood->checkbox('pageBreak_shiiresaki', ['checked' => $fcKanriList['改頁条件_仕入先']]) ?>
+                                仕入先
                             </label>
                             <label>
                                 <?= $this->AspitFood->checkbox('pageBreak_total', ['checked' => $fcKanriList['改頁条件_最終計']]) ?>
@@ -602,11 +602,14 @@ $kingakuFormat = function ($string): string {
                     '0' => '',
                     '1' => '値引',
                     '2' => '調整',
+                    '3' => '控除',
                 ];
                 $taxRateKubunOptions = [
                     '0' => '',
                     '1' => TaxRateKubun::getList()[TaxRateKubun::STANDARD],
                     '2' => TaxRateKubun::getList()[TaxRateKubun::REDUCED],
+                    '3' => '非課税',
+                    '4' => '税区分なし',
                 ];
                 ?>
                 <?php for ($idx = 1; $idx <= 10; $idx++): ?>

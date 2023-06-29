@@ -923,7 +923,7 @@ function asOnClick_actionSearchBank(vObj) {
     }
     //テキスト：数値チェック
     $input.val(aspit.zenkakuToHankaku($input.val()));
-    if (!aspit.validateNumeric($input, "取引先銀行" + (xId === "bankBranch" ? "支店" : ""), 4)) {
+    if (!aspit.validateNumeric($input, "取引先銀行" + (xId === "bankBranch" ? "支店" : ""), 4,0,0)) {
         return false;
     }
     $select.val($input.val());
