@@ -46,21 +46,4 @@ class Tmf212Define
                 return false;
         }
     }
-
-    /**
-     * 追加可能 or 設定無し の背景色CSSのclassを返す
-     *
-     * @param string $settingKubun 設定区分
-     * @return string class or 空文字
-     */
-    public static function getDisabledRowClass(string $settingKubun): string
-    {
-        switch ($settingKubun) {
-            case Tmf212Define::SETTING_NOT_EXISTS:
-            case Tmf212Define::SETTING_ADD:
-                return 'shokuzai-cell-delete';
-            default:
-                return '';
-        }
-    }
 }

@@ -201,6 +201,7 @@ use App\View\AspitFoodView;
             <?php /* TODO:ダミー */ ?>
             <tr>
                 <td class="td-date">
+                    <?php /* TODO:最大年・最小年 が未定 */ ?>
                     <?= $this->AspitFood->nengappi('applyStartDate', 2021, 2025, '2023/01/01',
                         ['class' => '', 'prependBlank' => true]); ?>
                 </td>
@@ -209,6 +210,7 @@ use App\View\AspitFoodView;
                         ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
                 </td>
                 <td class="td-date" rowspan="2">
+                    <?php /* TODO:最大年・最小年 が未定 */ ?>
                     <?= $this->AspitFood->nengappi('newTankaStartDate', 2021, 2025, '2023/01/01',
                         ['class' => '', 'prependBlank' => true]); ?>
                 </td>
@@ -219,6 +221,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="td-date">
+                    <?php /* TODO:最大年・最小年 が未定 */ ?>
                     <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, '2023/01/01',
                         ['class' => '', 'prependBlank' => true]); ?>
                 </td>

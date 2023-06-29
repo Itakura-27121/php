@@ -61,75 +61,87 @@ $pagingData = $protoPagingData;
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr class="<?= Tmf212Define::getDisabledRowClass($row['設定区分']) ?>">
-                    <td class="td-setting" rowspan="2">
-                        <?php if ($row['設定区分'] === Tmf212Define::SETTING_EXISTS): ?>
-                            有
-                        <?php elseif ($row['設定区分'] === Tmf212Define::SETTING_NOT_EXISTS): ?>
+            <?php foreach ($pagingData->data as $groupList): ?>
+                <?php
+                // グループヘッダタイトル
+                $groupContents = $groupList['text'] ?: '';
+                ?>
+                <?php foreach ($groupList['list'] as $key => $row): ?>
+                    <?php
+                    $isEnabledRow = Tmf212Define::isEnabledRow($row['設定区分']);
+                    ?>
+                    <?php if ($groupContents > ''): ?>
+                        <tr class="row-group">
+                            <td colspan="12"><?= h($groupContents) ?></td>
+                        </tr>
+                    <?php endif; ?>
+                    <?php /* load_meisai と構成を合わせる */ ?>
+                    <tr class="row-disabled shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
+                        <td class="td-setting" rowspan="2">
                             無
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-tenpo-code" rowspan="2">
-                        <span><?= h($row['店舗CD']) ?></span>
-                    </td>
-                    <td class="td-tenpo-name" rowspan="2">
-                        <span><?= h($row['店舗名称']) ?></span>
-                    </td>
-                    <td class="td-date-confirm">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-tenpo-code" rowspan="2"></td>
+                        <td class="td-tenpo-name" rowspan="2"></td>
+                        <td class="td-date-confirm"></td>
+                        <td class="td-date-confirm shokuzai-cell-default"></td>
+                        <td class="td-tanka-confirm"></td>
+                        <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                        <td class="td-date-confirm" rowspan="2"></td>
+                        <td class="td-date-confirm shokuzai-cell-default" rowspan="2"></td>
+                        <td class="td-tanka-confirm"></td>
+                        <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                    </tr>
+                    <tr class="row-disabled shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
+                        <td class="td-date-confirm"></td>
+                        <td class="td-date-confirm shokuzai-cell-default"></td>
+                        <td class="td-tanka-confirm"></td>
+                        <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                        <td class="td-tanka-confirm"></td>
+                        <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                    </tr>
+                    <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
+                        <td class="td-setting" rowspan="2">
+                            有
+                        </td>
+                        <td class="td-tenpo-code" rowspan="2">
+                            <span><?= h($row['店舗CD']) ?></span>
+                        </td>
+                        <td class="td-tenpo-name" rowspan="2">
+                            <span><?= h($row['店舗名称']) ?></span>
+                        </td>
+                        <td class="td-date-confirm">
                             <span><?= h($row['業者取扱開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-date-confirm shokuzai-cell-default">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-date-confirm shokuzai-cell-default">
                             <span><?= h($row['取扱開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-tanka-confirm">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-tanka-confirm">
                             <span><?= h($row['業者本部旧売価']) ?></span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-tanka-confirm shokuzai-cell-default">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-tanka-confirm shokuzai-cell-default">
                             <span><?= h($row['企業本部旧売価']) ?></span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-date-confirm" rowspan="2">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-date-confirm" rowspan="2">
                             <span><?= h($row['業者新単価開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-date-confirm shokuzai-cell-default" rowspan="2">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-date-confirm shokuzai-cell-default" rowspan="2">
                             <span><?= h($row['企業新単価開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-tanka-confirm">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-tanka-confirm">
                             <span><?= h($row['業者本部新売価']) ?></span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-tanka-confirm shokuzai-cell-default">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-tanka-confirm shokuzai-cell-default">
                             <span><?= h($row['企業本部新売価']) ?></span>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-                <tr class="<?= Tmf212Define::getDisabledRowClass($row['設定区分']) ?>">
-                    <td class="td-date-confirm">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                    </tr>
+                    <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
+                        <td class="td-date-confirm">
                             <span><?= h($row['業者取扱終了日']->format(DateTimeUtility::DATE_JP)) ?></span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-date-confirm shokuzai-cell-default">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-date-confirm shokuzai-cell-default">
                             <span><?= h($row['取扱終了日']->format(DateTimeUtility::DATE_JP)) ?></span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-tanka-confirm">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-tanka-confirm">
                             <div>
                                 <span><?= h($row['業者店舗旧売価']) ?></span>
                                 <?php
@@ -139,10 +151,8 @@ $pagingData = $protoPagingData;
                                 <span>（9999999.00）</span>
                             </div>
                             <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-tanka-confirm shokuzai-cell-default">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-tanka-confirm shokuzai-cell-default">
                             <div>
                                 <span><?= h($row['企業店舗旧売価']) ?></span>
                                 <?php
@@ -152,10 +162,8 @@ $pagingData = $protoPagingData;
                                 <span>（9999999.00）</span>
                             </div>
                             <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-tanka-confirm">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-tanka-confirm">
                             <div>
                                 <span><?= h($row['業者店舗新売価']) ?></span>
                                 <?php
@@ -165,10 +173,8 @@ $pagingData = $protoPagingData;
                                 <span>（9999999.00）</span>
                             </div>
                             <span>（<?= h(TankaKubun::getList()[$row['業者店舗新単価適用区分']]) ?>）</span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="td-tanka-confirm shokuzai-cell-default">
-                        <?php if (Tmf212Define::isEnabledRow($row['設定区分'])): ?>
+                        </td>
+                        <td class="td-tanka-confirm shokuzai-cell-default">
                             <div>
                                 <span><?= h($row['企業店舗新売価']) ?></span>
                                 <?php
@@ -178,9 +184,15 @@ $pagingData = $protoPagingData;
                                 <span>（9999999.00）</span>
                             </div>
                             <span>（<?= h(TankaKubun::getList()[$row['企業店舗新単価適用区分']]) ?>）</span>
-                        <?php endif; ?>
-                    </td>
-                </tr>
+                        </td>
+                    </tr>
+                    <?php
+                    $groupContents = '';
+                    ?>
+                <?php endforeach; ?>
+                <?php
+                $groupContents = '';
+                ?>
             <?php endforeach; ?>
             </tbody>
         </table>
