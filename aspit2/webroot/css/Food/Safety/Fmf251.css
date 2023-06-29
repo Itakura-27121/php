@@ -17,12 +17,45 @@
 
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
-    width: 100px;
+    width: 200px;
+}
+
+.required-icon {
+    float: right;
+}
+
+.criteria-cell-label > span {
+    line-height: 24px;
+    padding: 0;
+    margin: 0;
+}
+
+.criteria-cell-label[colspan="2"] {
+    text-align: center;
 }
 
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2) {
-    width: 750px;
+    width: 650px;
+}
+
+.shonin-step-modify-button {
+    display: inline-block;
+    margin: 2px;
+    padding: 2px 20px;
+    background-color: #ff4747;
+    color: white;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+}
+
+.shonin-step-delete-button {
+    display: inline-block;
+    margin: 2px;
+    padding: 2px 20px;
+    color: #333333;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
 }
 
 /*endregion*/
