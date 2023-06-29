@@ -24,12 +24,6 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/safety/fmf250/ と対応。
  *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．masterブランチでないことの確認
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
  * TODO: 次にやるべきこと
  * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
  * TODO: ２．Fmf250Controller->initialize() の整備（詳細設計を確認してください）
@@ -90,18 +84,10 @@ class Fmf250Controller extends BaseAspitSafetyController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
+        //pc、タブレット許可
+        $this->AspitAuth->disableSmartphone();
         //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
         //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
     }
 
 
@@ -112,26 +98,19 @@ class Fmf250Controller extends BaseAspitSafetyController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('検索条件画面初期表示');
-        $this->logger->debug('Fmf250Controller->index：検索条件画面初期表示');
+        $this->logger->operation('「商品情報承認ルートマスタ」画面初期表示');
+        $this->logger->debug('Fmf250Controller->index：検索画面');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '商品情報承認ルートマスタ';
+            parent::initializeForIndexPage(22006, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Fmf250Dao($this);
             //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
-            } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            }
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
