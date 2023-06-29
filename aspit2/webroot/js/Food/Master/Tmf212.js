@@ -599,7 +599,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
     //カレンダーオブジェクト用意
     dateObj_loadMeisai = [];
-    getRowPrefixesInCurrentPage().forEach(rowPrefix => {
+    af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
         dateObj_loadMeisai.push(aspit.getDateObj("applyStartDate_" + rowPrefix, "適用開始日"));
         dateObj_loadMeisai.push(aspit.getDateObj("applyEndDate_" + rowPrefix, "適用終了日"));
         dateObj_loadMeisai.push(aspit.getDateObj("newTankaStartDate_" + rowPrefix, "新単価開始日"));
@@ -617,8 +617,8 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  * ・入力可能行に反映する
  */
 function asOnClick_copyToCurrentPage() {
-    getRowPrefixesInCurrentPage().forEach(rowPrefix => {
-        if (isUpdateRow(rowPrefix)) {
+    af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
+        if (af_isUpdateRow(rowPrefix)) {
             as_copyRow(rowPrefix);
         }
     });
@@ -667,6 +667,57 @@ function asOnClick_copyRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
 
     as_copyRow(rowPrefix);
+}
+
+/**
+ * 明細のカレンダーを表示
+ *
+ * @param {object} obj 押下ボタンオブジェクト
+ */
+function asOnClick_openCalendar_loadMeisai(obj) {
+    const fieldPrefix = $(obj).data("fieldPrefix");
+    const calendar = dateObj_loadMeisai.find(dateObj => dateObj["idPrefix"] === fieldPrefix);
+    if (calendar) {
+        calendar.openCalendar();
+    }
+}
+
+/**
+ * 明細の年月日セレクトの変更時処理
+ *
+ * @param {object} obj 押下ボタンオブジェクト
+ */
+function asChange_nengappi_loadMeisai(obj) {
+    const calendar = dateObj_loadMeisai.find(dateObj => {
+        return dateObj["idPrefix"] + "_Y" === obj.id ||
+            dateObj["idPrefix"] + "_M" === obj.id ||
+            dateObj["idPrefix"] + "_D" === obj.id;
+    });
+    calendar.setWeekName();
+}
+
+/**
+ * 現在ページの行プレフィックスを全て取得する
+ *
+ * @return {array} 行プレフィックスリスト
+ */
+function af_rowPrefixesInCurrentPage() {
+    const p = [];
+    const $actionCopies = $("[id^='actionCopy']");
+    for (let i = 0; i < $actionCopies.length; i++) {
+        p.push($actionCopies.eq(i).data("rowPrefix"));
+    }
+    return p;
+}
+
+/**
+ * 指定の行が更新対象かどうか判定する
+ *
+ * @param {string} rowPrefix 行プレフィックス
+ * @return {boolean} 更新対象のときtrue
+ */
+function af_isUpdateRow(rowPrefix) {
+    return !$(".row-enabled-" + rowPrefix).eq(0).hasClass("display-none");
 }
 
 /**
@@ -725,57 +776,6 @@ function as_copyRow(rowPrefix) {
     $("#newHonbuTanka_" + rowPrefix).val(newHonbuTanka);
     $("#newTenpoTanka_" + rowPrefix).val(newTenpoTanka);
     $("#newTenpoTankaKubun_" + rowPrefix).val(newTenpoTankaKubun);
-}
-
-/**
- * 明細のカレンダーを表示
- *
- * @param {object} obj 押下ボタンオブジェクト
- */
-function asOnClick_openCalendar_loadMeisai(obj) {
-    const fieldPrefix = $(obj).data("fieldPrefix");
-    const calendar = dateObj_loadMeisai.find(dateObj => dateObj["idPrefix"] === fieldPrefix);
-    if (calendar) {
-        calendar.openCalendar();
-    }
-}
-
-/**
- * 明細の年月日セレクトの変更時処理
- *
- * @param {object} obj 押下ボタンオブジェクト
- */
-function asChange_nengappi_loadMeisai(obj) {
-    const calendar = dateObj_loadMeisai.find(dateObj => {
-        return dateObj["idPrefix"] + "_Y" === obj.id ||
-            dateObj["idPrefix"] + "_M" === obj.id ||
-            dateObj["idPrefix"] + "_D" === obj.id;
-    });
-    calendar.setWeekName();
-}
-
-/**
- * 現在ページの行プレフィックスを全て取得する
- *
- * @return {array} 行プレフィックスリスト
- */
-function getRowPrefixesInCurrentPage() {
-    const p = [];
-    const $actionCopies = $("[id^='actionCopy']");
-    for (let i = 0; i < $actionCopies.length; i++) {
-        p.push($actionCopies.eq(i).data("rowPrefix"));
-    }
-    return p;
-}
-
-/**
- * 指定の行が更新対象かどうか判定する
- *
- * @param {string} rowPrefix 行プレフィックス
- * @return {boolean} 更新対象のときtrue
- */
-function isUpdateRow(rowPrefix) {
-    return !$(".row-enabled-" + rowPrefix).eq(0).hasClass("display-none");
 }
 
 //endregion
