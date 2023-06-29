@@ -2057,23 +2057,12 @@ PARTS;
  END
 PARTS;
         } else {
-            if ($existsList['M_店舗仕入単価設定']) {
-                //M_業者企業食材_単価：なし ＆ M_店舗仕入単価設定：あり の場合の売価項目
-                $sql = <<<PARTS
- CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
- THEN $queryName.本部新売価
- ELSE $queryName.本部旧売価
- END
-PARTS;
-            } else {
-                //M_業者企業食材_単価：なし ＆ M_店舗仕入単価設定：なし の場合の売価項目
-                $sql = <<<PARTS
+            $sql = <<<PARTS
  CASE WHEN $queryName.新単価開始日_店舗毎 <= $dateColumnName
  THEN $queryName.本部新売価_店舗毎
  ELSE $queryName.本部旧売価_店舗毎
  END
 PARTS;
-            }
         }
         return $sql;
     }
