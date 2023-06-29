@@ -197,6 +197,11 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
     });
+    $(document).on("click", "#detailTable_loadMeisai span.link-text", (event) => {
+        aspit.log(event.target, "onClick_loadMeisaiLink");
+        aspit.log($(event.target).parent().parent().find("td.published").find("input").val(), "onClick_loadMeisaiLink");
+        asOnClick_loadLayerSeikyuHeader();
+    });
 
     /*--------------------
      * スクロールイベント割り当て

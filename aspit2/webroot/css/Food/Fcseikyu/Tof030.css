@@ -123,10 +123,43 @@
     padding: 10px;
 }
 
-#actionInsert_loadLayerSeikyuHeader {
-    width: 80px;
+#detailTable_loadLayerSeikyuHeader {
+    margin-top: 10px;
+}
+
+#detailTable_loadLayerSeikyuHeader td.seikyu-item {
+    width: 100px;
+}
+
+#detailTable_loadLayerSeikyuHeader td.seikyu-kingaku {
+    width: 75px;
+    text-align: right;
+}
+
+#detailTable_loadLayerSeikyuHeader td.tax-rate-kubun {
+    width: 75px;
+    text-align: center;
+}
+
+#detailTable_loadLayerSeikyuHeader td.button {
+    width: 60px;
+    padding: 2px;
+    text-align: center;
+}
+
+#detailTable_loadLayerSeikyuHeader .delete-button {
+    width: 40px;
+}
+
+#buttonArea_loadLayerSeikyuHeader {
+    margin: 15px auto 0;
+    width: 400px;
+}
+
+#actionAddDetail_loadLayerSeikyuHeader,
+#actionUpdate_loadLayerSeikyuHeader {
+    width: 100px;
     height: 25px;
-    margin: 15px;
 }
 
 /*endregion*/
