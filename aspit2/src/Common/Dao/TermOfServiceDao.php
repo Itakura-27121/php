@@ -16,7 +16,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
- * TODO 実装者が記載すること @version  Rev ??.?.?   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by ？？
+ * @version  Rev 23.6.26  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 坊野
  */
 class TermOfServiceDao extends BaseAspitDao
 {
@@ -40,8 +40,19 @@ class TermOfServiceDao extends BaseAspitDao
      */
     public function selectIsNecessary(string $shiiresakiCode): bool
     {
-        //TODO: 正しく実装すること・以下はただのテスト用
-        return ($shiiresakiCode == '44605555');
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    TOP 1 *
+FROM [M_仕入先] WITH(NOLOCK)
+WHERE [仕入先CD] = :shiiresakiCode
+  AND [利用規約表示区分] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shiiresakiCode', $shiiresakiCode);
+        //存在チェック
+        return $stmt->selectExistData();
     }
 
     /**
@@ -51,7 +62,18 @@ class TermOfServiceDao extends BaseAspitDao
      */
     public function updateForAgree(string $shiiresakiCode)
     {
-        //TODO: 正しく実装すること
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_仕入先] SET
+    [利用規約表示区分] = 2
+WHERE [仕入先CD] = :shiiresakiCode
+  AND [利用規約表示区分] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shiiresakiCode', $shiiresakiCode);
+        //SQL実行
+        $stmt->executeSql();
     }
 
     /**

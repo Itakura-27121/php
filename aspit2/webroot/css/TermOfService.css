@@ -61,8 +61,21 @@ div, iframe {
 #detailText {
     text-align: center;
     font-size: 10pt;
+    padding: 10px;
 }
 
+/* 利用規約部分 */
+#termOfServiceText {
+    display: inline-block;
+    width: 80%;
+    height: 500px;
+    text-align: left;
+    font-size: 10pt;
+    overflow-y: scroll;
+    border: 1px solid;
+    padding: 10px;
+    margin-top: 10px;
+}
 
 /* 「利用規約に同意する」チェックボックスの外枠 */
 #agreeContainer {
@@ -72,6 +85,7 @@ div, iframe {
     border-radius: 5px;
     line-height: 50px;
     text-align: center;
+    margin: 5px auto;
 }
 
 /* 「アスピットの利用を開始する」ボタン */

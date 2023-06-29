@@ -16,30 +16,18 @@
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
  */
 
-/**
- * 検索条件フォームの要素定義
- *
- * @typedef {Object} searchForm
- * @property {Object} fcSeeKigyoCodeFrom
- * @property {Object} fcSeeKigyoCodeTo
- * @property {Object} fcSeeKigyoName
- * @property {Object} pageLimit
- */
-
-//DateObj
-//ＦＣ管理マスタ設定レイヤ編集フラグ
-var isModified_layerForm;
+let isModified_layerForm;
 //セレクトボックス用のDeferredインタフェース
-var dfd_bank;
-var dfd_bankBranch;
+let dfd_bank;
+let dfd_bankBranch;
 //選択中FCｼﾞｰ企業情報
-var fcSeeKigyoCode = 0;
-var fcSeeKigyoName = "";
+let fcSeeKigyoCode = 0;
+let fcSeeKigyoName = "";
 //企業仕入先マスタ
-var isExistSetting = false;     //企業仕入先マスタが存在する場合True。
-var selectedCalcMethod = "";    //消費税計算方法区分 : 全て一致しない場合、"-1"。マスタが取得できない場合、""。
-var selectedHasuShori = "";     //消費税端数処理区分 : 全て一致しない場合、"-1"。マスタが取得できない場合、""。
-var isDenpyoUnit = false;       //消費税計算区分 が 全て1:伝票単位 の場合True。
+let isExistSetting = false;     //企業仕入先マスタが存在する場合True。
+let selectedCalcMethod = "";    //消費税計算方法区分 : 全て一致しない場合、"-1"。マスタが取得できない場合、""。
+let selectedHasuShori = "";     //消費税端数処理区分 : 全て一致しない場合、"-1"。マスタが取得できない場合、""。
+let isDenpyoUnit = false;       //消費税計算区分 が 全て1:伝票単位 の場合True。
 
 //region 共通定義の上書き関数
 
@@ -215,8 +203,8 @@ function afOnloadOnce() { // jshint ignore:line
 
     //ソフトウェアキーボードの紐付け
     if (!aspit.isPc()) {
-        var $label;
-        var $hidden;
+        let $label;
+        let $hidden;
         $label = $("#fcSeeKigyoCodeFrom_div");
         $hidden = $("#fcSeeKigyoCodeFrom");
         if (!aspit.bindInputNumber($label, $hidden, "FCｼﾞｰ企業ｺｰﾄﾞFrom", 8, 0)) {
@@ -359,8 +347,8 @@ function asOnClick_loadMeisai() {
  */
 function afValidate_loadMeisai() {
     //FCｼﾞｰ企業ｺｰﾄﾞ：コードチェック(最大8桁)・大小比較チェック
-    var $fcSeeKigyoCodeFrom = $(searchForm.fcSeeKigyoCodeFrom);
-    var $fcSeeKigyoCodeTo = $(searchForm.fcSeeKigyoCodeTo);
+    let $fcSeeKigyoCodeFrom = $(searchForm.fcSeeKigyoCodeFrom);
+    let $fcSeeKigyoCodeTo = $(searchForm.fcSeeKigyoCodeTo);
     if (!aspit.validateNumericCode1($fcSeeKigyoCodeFrom, "FCｼﾞｰ企業ｺｰﾄﾞ(開始)", 8)) {
         return false;
     }
@@ -372,7 +360,7 @@ function afValidate_loadMeisai() {
     }
 
     //FCｼﾞｰ企業名称：最大長チェック(最大50桁)
-    var $fcSeeKigyoName = $(searchForm.fcSeeKigyoName);
+    let $fcSeeKigyoName = $(searchForm.fcSeeKigyoName);
     if ($fcSeeKigyoName.length) {
         if (!aspit.validateMaxLength($fcSeeKigyoName, "FCｼﾞｰ企業名称 ", 50)) {
             return false;
@@ -389,7 +377,7 @@ function afValidate_loadMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    var xPrevValue = vObj.prevValue;
+    let xPrevValue = vObj.prevValue;
     //入力明細データを検証する
     if (!afValidateMeisai_loadMeisai()) {
         if (vObj.tagName.toLowerCase() === "select") {
@@ -526,10 +514,10 @@ function asOnClick_loadLayerFcKanriMaster(vObj) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    var data = $(vObj).data();
-    var xKigyoCode = data.kigyoCode;
-    var xKigyoName = data.kigyoName;
-    var xMergeData = [
+    let data = $(vObj).data();
+    let xKigyoCode = data.kigyoCode;
+    let xKigyoName = data.kigyoName;
+    let xMergeData = [
         {"name": "fcSeeKigyoCode", "value": xKigyoCode},
         {"name": "fcSeeKigyoName", "value": xKigyoName}
     ];
@@ -548,7 +536,7 @@ function asOnClick_loadLayerFcKanriMaster(vObj) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerFcKanriMaster(vData) {
-    var xLayerLevel = 1;
+    let xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -561,7 +549,8 @@ function as_loadLayerFcKanriMaster(vData) {
         , url: URL_LOAD_LAYER_FC_KANRI_MASTER
         , data: vData
         , success: function () {
-            if (+$("#resultCode_loadLayerFcKanriMaster").val() === CODE_SUCCESSFUL) {
+            const resultCode = +$("#resultCode_loadLayerFcKanriMaster").val();
+            if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
                 //初期化処理
@@ -569,7 +558,13 @@ function as_loadLayerFcKanriMaster(vData) {
             } else {
                 //レイヤをクリア
                 aspit.closeLayer(xLayerLevel);
-                asShowMainMessage("仕入先関連マスタに必要なデータが存在しませんでした。");
+                if (resultCode === CODE_SQL_TIMEOUT) {
+                    asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                } else if (resultCode === CODE_DB_ERROR) {
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                } else if (resultCode === CODE_NO_RECORD) {
+                    asShowMainMessage("仕入先関連マスタに必要なデータが存在しませんでした。");
+                }
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }
@@ -602,15 +597,15 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
     asOnChange_balanceKanri();
     asOnChange_taxCalculateMethod();
     //選択仕入先の企業仕入先マスタを取得する
-    var xGetCurrentSelected = function () {
-        var currentSelected = $("#shiiresaki_loadLayerFcKanriMaster").val();
+    let xGetCurrentSelected = function () {
+        let currentSelected = $("#shiiresaki_loadLayerFcKanriMaster").val();
         if (currentSelected) {
             return currentSelected.join(",");
         } else {
             return "";
         }
     };
-    var xMergeData = [
+    let xMergeData = [
         {"name": "fcSeeKigyoCode", "value": fcSeeKigyoCode},
         {"name": "currentSelected", "value": xGetCurrentSelected()}
     ];
@@ -664,11 +659,11 @@ function as_createSelectboxDeferred_loadLayerFcKanriMaster() {
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    var $bank = $("#bank");
-    var $bankBranch = $("#bankBranch");
+    let $bank = $("#bank");
+    let $bankBranch = $("#bankBranch");
     //銀行セレクト用
     if ($bank.length) {
-        var bankCriteriaFactory = function () {
+        let bankCriteriaFactory = function () {
             return {
                 "defaultValue": $bank.data("defaultValue")
             };
@@ -680,7 +675,7 @@ function as_createSelectboxDeferred_loadLayerFcKanriMaster() {
     }
     //銀行支店セレクト用
     if ($bankBranch.length) {
-        var bankBranchCriteriaFactory = function () {
+        let bankBranchCriteriaFactory = function () {
             return {
                 "bankCode": $bank.val(),
                 "fixOnly": ($bank.val() === "0"),
@@ -701,8 +696,8 @@ function as_createSelectboxDeferred_loadLayerFcKanriMaster() {
  */
 function as_bindInputNumber_loadLayerFcKanriMaster() {
     if (!aspit.isPc()) {
-        var $label;
-        var $hidden;
+        let $label;
+        let $hidden;
 
         $label = $("#tradeSakiBankText_loadLayerFcKanriMaster_div");
         $hidden = $("#tradeSakiBankText_loadLayerFcKanriMaster");
@@ -751,7 +746,7 @@ function as_bindInputNumber_loadLayerFcKanriMaster() {
         $hidden.change();
 
         //個別請求
-        var xBindInputNumber = function (vIdx) {
+        let xBindInputNumber = function (vIdx) {
             $label = $("#kingaku_loadLayerFcKanriMaster_" + vIdx + "_div");
             $hidden = $("#kingaku_loadLayerFcKanriMaster_" + vIdx);
             if (!aspit.bindInputNumber($label, $hidden, "金額" + vIdx, 10, 0, false,
@@ -762,7 +757,7 @@ function as_bindInputNumber_loadLayerFcKanriMaster() {
                 aspit.log("金額" + vIdx + "の紐づけ失敗");
             }
         };
-        for (var xIdx = 1; xIdx <= 10; xIdx++) {
+        for (let xIdx = 1; xIdx <= 10; xIdx++) {
             xBindInputNumber(xIdx);
             //生成関数の中でカンマが除去されてしまうため、一度更新処理を発火する
             $hidden.change();
@@ -779,7 +774,7 @@ function as_bindInputNumber_loadLayerFcKanriMaster() {
  *           一括出力を選択。
  */
 function asOnChange_balanceKanri() {
-    var $outputType = $("#layerForm_loadLayerFcKanriMaster input[name='outputType']");
+    let $outputType = $("#layerForm_loadLayerFcKanriMaster input[name='outputType']");
     switch ($(layerForm_loadLayerFcKanriMaster.balanceKanri).filter(":checked").val()) {
         case "0":
             //無
@@ -808,7 +803,7 @@ function asOnChange_balanceKanri() {
  *   ※請求対象の全仕入先のマスタがない場合、上記の4のみ加味する。
  */
 function asToggle_taxCalculateUnit() {
-    var $taxCalculateUnit = $("#layerForm_loadLayerFcKanriMaster input[name='taxCalculateUnit']");
+    let $taxCalculateUnit = $("#layerForm_loadLayerFcKanriMaster input[name='taxCalculateUnit']");
     switch ($(layerForm_loadLayerFcKanriMaster.outputType).filter(":checked").val()) {
         case "1":
             //一括出力
@@ -839,9 +834,9 @@ function asToggle_taxCalculateUnit() {
  *     個別請求->金額
  */
 function asOnChange_taxCalculateMethod() {
-    var $royaltyMaxKingakuLabel = $("#royaltyMaxKingakuLabel");
-    var $royaltyMinKingakuLabel = $("#royaltyMinKingakuLabel");
-    var $kingakuLabel = $("#kingakuLabel");
+    let $royaltyMaxKingakuLabel = $("#royaltyMaxKingakuLabel");
+    let $royaltyMinKingakuLabel = $("#royaltyMinKingakuLabel");
+    let $kingakuLabel = $("#kingakuLabel");
     switch ($(layerForm_loadLayerFcKanriMaster.taxCalculateMethod).filter(":checked").val()) {
         case "1":
             //税抜金額の積み上げ
@@ -868,8 +863,8 @@ function asOnChange_taxCalculateMethod() {
  * @param {object} vObj 押下オブジェクト
  */
 function asOnChange_royaltyRate(vObj) {
-    var $obj = $(vObj);
-    var xValue = aspit.removeComma(aspit.zenkakuToHankaku($obj.val()));
+    let $obj = $(vObj);
+    let xValue = aspit.removeComma(aspit.zenkakuToHankaku($obj.val()));
     if (aspit.isValidNumeric(xValue)) {
         xValue = aspit.numberFormat(+xValue, 1, true);
         $obj.val(xValue);
@@ -892,8 +887,8 @@ function asOnChange_royaltyRate(vObj) {
  * @param {object} vObj 押下オブジェクト
  */
 function asOnChange_kingaku(vObj) {
-    var $obj = $(vObj);
-    var xValue = aspit.removeComma(aspit.zenkakuToHankaku($obj.val()));
+    let $obj = $(vObj);
+    let xValue = aspit.removeComma(aspit.zenkakuToHankaku($obj.val()));
     if (xValue === "") {
         //カンマだけなら空文字に置き換え
         $obj.val("");
@@ -918,10 +913,10 @@ function asOnChange_kingaku(vObj) {
  * @param {object} vObj 押下オブジェクト
  */
 function asOnClick_actionSearchBank(vObj) {
-    var $obj = $(vObj);
-    var $input = $obj.parent().find("input");
-    var $select = $obj.parent().find("select");
-    var xId = $select.prop("id");
+    let $obj = $(vObj);
+    let $input = $obj.parent().find("input");
+    let $select = $obj.parent().find("select");
+    let xId = $select.prop("id");
     if ($input.val() === "") {
         //テキストが空文字なら検索しない
         return false;
@@ -947,15 +942,15 @@ function asOnClick_actionSearchBank(vObj) {
  * 設定変更ボタン押下時処理。
  */
 function asOnClick_actionOpenLayerChoiceShiiresaki() {
-    var xGetCurrentSelected = function () {
-        var currentSelected = $("#shiiresaki_loadLayerFcKanriMaster").val();
+    let xGetCurrentSelected = function () {
+        let currentSelected = $("#shiiresaki_loadLayerFcKanriMaster").val();
         if (currentSelected) {
             return currentSelected.join(",");
         } else {
             return "";
         }
     };
-    var xMergeData = [
+    let xMergeData = [
         {"name": "fcSeeKigyoCode", "value": fcSeeKigyoCode},
         {"name": "fcSeeKigyoName", "value": fcSeeKigyoName},
         {"name": "currentSelected", "value": xGetCurrentSelected()}
@@ -970,7 +965,7 @@ function asOnClick_actionOpenLayerChoiceShiiresaki() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_actionOpenLayerChoiceShiiresaki(vData) {
-    var xLayerLevel = 2;
+    let xLayerLevel = 2;
     //処理待ち画像表示
     aspit.openLoadingWait();
     $("#layerLevel2Container").empty();
@@ -1018,10 +1013,10 @@ function asOnClick_updateFcKanriMaster() {
     isModified_layerForm = false;
 
     //未選択仕入先の取得
-    var xGetCurrentNotSelected = function () {
-        var $select = $("#shiiresaki_loadLayerFcKanriMaster");
-        var xSelected = $select.val();
-        var xNotSelected = [];
+    let xGetCurrentNotSelected = function () {
+        let $select = $("#shiiresaki_loadLayerFcKanriMaster");
+        let xSelected = $select.val();
+        let xNotSelected = [];
         $select.find("option").each(function () {
             if ($.inArray(this.value, xSelected) < 0) {
                 xNotSelected.push(this.value);
@@ -1033,7 +1028,7 @@ function asOnClick_updateFcKanriMaster() {
             return "";
         }
     };
-    var xMergeData = [
+    let xMergeData = [
         {"name": "fcOwnerKigyoCode", "value": fcSeeKigyoCode},
         {"name": "currentNotSelected", "value": xGetCurrentNotSelected}
     ];
@@ -1047,10 +1042,10 @@ function asOnClick_updateFcKanriMaster() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateFcKanriMaster() {
-    var $obj;
-    var $obj2;
-    var $obj3;
-    var xValue;
+    let $obj;
+    let $obj2;
+    let $obj3;
+    let xValue;
     //請求書名称：最大長チェック(最大50桁)
     $obj = $("#seikyuName_loadLayerFcKanriMaster");
     if (!aspit.validateMaxLength($obj, "請求書名称", 50)) {
@@ -1183,8 +1178,8 @@ function afValidate_updateFcKanriMaster() {
     $obj.val(xValue);
 
     //個別請求
-    var xIsNotRegister = false;
-    for (var xIdx = 1; xIdx <= 10; xIdx++) {
+    let xIsNotRegister = false;
+    for (let xIdx = 1; xIdx <= 10; xIdx++) {
         //・個別請求．項目名が未設定、個別請求．金額が設定済
         //・個別請求．項目名が設定済、個別請求．金額が未設定
         $obj = $("#columnName_loadLayerFcKanriMaster_" + xIdx);
@@ -1279,7 +1274,7 @@ function asOnClick_settingButton() {
     aspit.openLoadingWait();
 
     //選択仕入先情報を格納する
-    var checkedList = [];
+    let checkedList = [];
     $("#layerForm_loadLayerChoiceShiiresaki input.check").each(function () {
         if (this.checked) {
             checkedList.push($(this).data("shiiresakiCode"));
@@ -1287,10 +1282,10 @@ function asOnClick_settingButton() {
     });
 
     //選択仕入先のセレクト
-    var $option = $("#shiiresaki_loadLayerFcKanriMaster option");
+    let $option = $("#shiiresaki_loadLayerFcKanriMaster option");
     $option.each(function () {
-        var $this = $(this);
-        var xValue = +$this.val();
+        let $this = $(this);
+        let xValue = +$this.val();
         if (this.selected) {
             if (jQuery.inArray(xValue, checkedList) < 0) {
                 $this.prop("selected", false);
@@ -1304,14 +1299,14 @@ function asOnClick_settingButton() {
     isModified_layerForm = true;
 
     //選択仕入先の企業仕入先マスタを取得する
-    var xGetCurrentSelected = function () {
+    let xGetCurrentSelected = function () {
         if (checkedList) {
             return checkedList.join(",");
         } else {
             return "";
         }
     };
-    var xMergeData = [
+    let xMergeData = [
         {"name": "fcSeeKigyoCode", "value": fcSeeKigyoCode},
         {"name": "currentSelected", "value": xGetCurrentSelected()}
     ];

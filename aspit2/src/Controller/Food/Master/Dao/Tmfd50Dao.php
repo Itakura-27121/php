@@ -148,10 +148,10 @@ SQL;
         //設定
         switch ($criteria['setting']) {
             case ExistsFilter::NOT_EXISTS:  //設定無しのみ
-                $sql .= ' AND マスタ有無.設定 = 0';
+                $sql .= ' AND 対象企業.設定 = 0';
                 break;
             case ExistsFilter::EXISTS:      //設定有りのみ
-                $sql .= ' AND マスタ有無.設定 = 1';
+                $sql .= ' AND 対象企業.設定 = 1';
                 break;
         }
 
@@ -574,10 +574,10 @@ SQL;
     }
 
     /**
-     * 課金対象仕入先リストの取得処理。
+     * 対象仕入先リストの取得処理。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @return array 課金対象仕入先リスト
+     * @return array 対象仕入先リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectShiiresakiList(string $fcSeeKigyoCode): array
@@ -613,10 +613,6 @@ SELECT DISTINCT
  ) AS 店舗仕入先選択
  LEFT JOIN [M_仕入先] WITH(NOLOCK)
    ON 店舗仕入先選択.[仕入先CD] = [M_仕入先].[仕入先CD]
- WHERE NOT EXISTS ( SELECT * FROM [M_FC課金対象外仕入先] WITH(NOLOCK)
-   WHERE 店舗仕入先選択.[企業CD] = [M_FC課金対象外仕入先].[企業CD]
-   AND 店舗仕入先選択.[仕入先CD] = [M_FC課金対象外仕入先].[仕入先CD]
-   AND 店舗仕入先選択.[FCｵｰﾅｰ企業CD] = [M_FC課金対象外仕入先].[FCｵｰﾅｰ企業CD] )
 SQL;
         $workComCode = $this->getAspitSession()->workComCode();
         //プリペアドステートメント
