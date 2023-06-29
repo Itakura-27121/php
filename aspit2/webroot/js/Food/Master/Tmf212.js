@@ -84,13 +84,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_reflect":
                 //ページ内全明細一括反映（明細部）
-                //TODO:未実装
-                $(meisaiForm).find("input.delete").prop("checked", true);
+                asOnClick_copyToCurrentPage();
                 break;
             case "loadMeisai_reflectAll":
                 //全明細一括反映（明細部）
-                //TODO:未実装
-                $(meisaiForm).find("input.delete").prop("checked", false);
+                asOnClick_copyToAllPage();
                 break;
             default:
                 if (!this.id.indexOf("actionAdd")) {
@@ -569,6 +567,29 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //region 明細画面用の関数
 /**
+ * ページ内全明細一括反映ボタン押下時の処理。
+ * ・入力可能行に反映する
+ */
+function asOnClick_copyToCurrentPage() {
+    $("#detailTable_loadMeisai [id^='actionCopy']").each(function () {
+        const rowPrefix = $(this).data("rowPrefix");
+        if (isUpdateRow(rowPrefix)) {
+            as_copyRow(rowPrefix);
+        }
+    });
+}
+
+/**
+ * 全明細一括反映ボタン押下時の処理。
+ */
+function asOnClick_copyToAllPage() {
+    // TODO: ajax 更新処理
+    // TODO: 反映情報入力部 を送信
+    // TODO: ワークテーブル全体に更新かける
+    console.log("asOnClick_copyToAllPage");
+}
+
+/**
  * 追加ボタン押下時の処理。
  *
  * @param {object} obj 押下ボタンオブジェクト
@@ -659,6 +680,15 @@ function as_copyRow(rowPrefix) {
     $("#newHonbuTanka_" + rowPrefix).val(newHonbuTanka);
     $("#newTenpoTanka_" + rowPrefix).val(newTenpoTanka);
     $("#newTenpoTankaKubun_" + rowPrefix).val(newTenpoTankaKubun);
+}
+
+/**
+ * 指定の行が更新対象かどうか判定する
+ *
+ * @param {string} rowPrefix 行プレフィックス
+ */
+function isUpdateRow(rowPrefix) {
+    return !$(".row-enabled-" + rowPrefix).eq(0).hasClass("display-none");
 }
 
 //endregion
