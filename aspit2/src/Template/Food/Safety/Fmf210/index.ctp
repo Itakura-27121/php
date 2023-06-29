@@ -185,8 +185,9 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoFmf220Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Fmf220', '_base' => false])]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openFmf220Form', 'type' => 'post', 'target' => 'windowFmf220', 'url' => $this->Url->build(['controller' => 'fmf220', 'prefix' => 'food/safety', '_base' => false])]); ?>
+<input type="hidden" name="shoriMode">
+<input type="hidden" name="shokuzaiCode">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadCsvForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadCsv', '_base' => false])]); ?>

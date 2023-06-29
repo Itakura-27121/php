@@ -1,4 +1,5 @@
 /*以下、グローバル変数定義 */
+/*global requestForm: false */
 /*global dataForm: false */
 /*global URL_LOAD_SHOKUZAI: false */
 /*global URL_LOAD_INPUT: false */
@@ -22,6 +23,34 @@
  * @property {Object} maxAmount
  */
 
+/**
+ * 定数
+ */
+//TODO:後で使用する
+//region const
+/** 新規食材登録 */
+const INSERT_SHOKUZAI = '1';
+/** 食材更新 */
+const UPDATE_SHOKUZAI = '2';
+
+//処理フェーズ
+/** 参照 */
+const SHORI_PHASE_REFER = "1";
+/** 入力 */
+const SHORI_PHASE_INPUT = "2";
+/** 確認 */
+const SHORI_PHASE_CONFIRM = "3";
+/** 完了 */
+const SHORI_PHASE_COMPLETE = "4";
+
+let handlingDateStart;
+let handlingDateEnd;
+
+//入力時メッセージの保持
+let initial_inputMessage;
+
+//endregion
+
 //DateObj
 //編集フラグ
 let isModified_dataForm;
@@ -38,10 +67,10 @@ let isModified_dataForm;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
-    if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
-        return false;
-    }
+    // if (!$("#criteriaTable").length) {
+    //     //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
+    //     return false;
+    // }
 
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
@@ -60,6 +89,22 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "commandNext":
+                //次へ（コマンドリスト）
+
+                as_loadShokuzai(aspit.getFormData(requestForm, null, null));
+                break;
+            case "img_handlingDateStart_calender":
+                //対象期間（カレンダー）
+                handlingDateStart.openCalendar();
+                break;
+            case "img_handlingDateEnd_calender":
+                //取扱終了日（カレンダー）
+                handlingDateEnd.openCalendar();
+                break;
+            case "handlingDateStart_Y":
+            case "handlingDateStart_M":
+            case "handlingDateStart_D":
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -73,14 +118,26 @@ function afOnloadOnce() { // jshint ignore:line
     $("#dummy_loadShokuzai").click(function () {
         asOnClick_loadShokuzai();
     });
-    $("#dummy_loadInput").click(function () {
-        asOnClick_loadInput();
-    });
-
 
     /*--------------------
      * DateObj取得
      */
+    //DateObj
+
+
+    const functionSetDateObjParameter = function (vDateObj, vLayerLevel) {
+        vDateObj.minYear = MIN_YEAR;
+        vDateObj.maxYear = MAX_YEAR;
+        vDateObj.layerLevel = vLayerLevel;
+        vDateObj.choiceCallback = function () {
+            //日付のchangeイベントを呼ぶ
+            $("#" + vDateObj.idPrefix + "_Y").trigger("change");
+        };
+    };
+    handlingDateStart = aspit.getDateObj("handlingDateStart", "取扱開始日");
+    functionSetDateObjParameter(handlingDateStart, 1);
+    handlingDateEnd = aspit.getDateObj("handlingDateEnd", "取扱終了日");
+    functionSetDateObjParameter(handlingDateEnd, 1);
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -91,6 +148,12 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * データフォームイベント割り当て
      */
+
+    //取扱開始日
+    $(document).on("change", "#handlingDateStart_Y, #handlingDateStart_M, #handlingDateStart_D", handlingDateStart.setWeekName);
+    //取扱終了日
+    $(document).on("change", "#handlingDateEnd_Y, #handlingDateEnd_M, #handlingDateEnd_D", handlingDateEnd.setWeekName);
+
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true;
@@ -108,11 +171,19 @@ function afOnloadOnce() { // jshint ignore:line
  * @param vResetFlg リセット時のみtrue
  */
 function asInitialize(vResetFlg) {
+    const $shoriMode = $("input[name='shoriMode']").val();
     if (vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
         dataForm.reset();
+    } else {
+        if ($shoriMode === INSERT_SHOKUZAI) {
+            //初期処理時→初回の食材情報表示
+            as_loadInput(aspit.getFormData(requestForm, null, null));
+        } else {
+            as_loadShokuzai(aspit.getFormData(requestForm, null, null));
+        }
     }
     //表示制御
 
@@ -229,7 +300,7 @@ function asOnClick_loadShokuzai() {
     isModified_dataForm = false;
 
     //検索実行
-    as_loadShokuzai(aspit.getFormData(null, null, null));
+    as_loadInput(aspit.getFormData('requestForm', null, null));
 }
 
 /**
@@ -295,45 +366,16 @@ function as_loadShokuzai_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
+
+    asShowMainMessage("修正を行う場合は以下の「内容を修正する」ボタンを押してください。");
+
+    //「内容を修正する」ボタン表示
+    $("#register-information").removeClass("display-none");
 }
 
 //endregion
 
 //region loadInput用の関数（入力画面）
-
-/**
- * loadInputボタン押下時処理。
- */
-function asOnClick_loadInput() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadInput() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力検索条件を検証する
-    if (!afValidate_loadInput()) {
-        return;
-    }
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_dataForm = false;
-
-    //検索実行
-    as_loadInput(aspit.getFormData(null, null, null));
-}
-
-/**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadInput() {
-    //チェックOK
-    return true;
-}
 
 /**
  * 検索実行処理。
@@ -388,6 +430,21 @@ function as_loadInput_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
+
+    //表示メッセージ・コマンド部制御
+    const $shoriMode = $("input[name='shoriMode']").val();
+    if ($shoriMode === "1") {
+        $("#commandNext").removeClass("display-none");
+    }
+
+    $("#stepContainer").removeClass("display-none");
+
+    //処理フェーズ更新
+    $("input[name='shoriPhase']").val(SHORI_PHASE_INPUT);
+
+    //初期曜日表示処理
+    handlingDateStart.setWeekName();
+    handlingDateEnd.setWeekName();
 }
 
 //endregion
@@ -464,3 +521,13 @@ function as_updateRecord(vData) {
 }
 
 //endregion
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage(vMessage) {
+    $("#messageText").html(aspit.lfToBr(vMessage));
+    $("#messageContainer").removeClass("display-none");
+}

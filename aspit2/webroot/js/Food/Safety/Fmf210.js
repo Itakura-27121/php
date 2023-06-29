@@ -30,6 +30,8 @@
  * @property {Object} pageLimit
  *
  * @typedef {Object} openFmf220Form
+ * @property {Object} shoriMode
+ * @property {Object} shokuzaiCode
  */
 
 //DateObj
@@ -37,7 +39,7 @@
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 // ポップアップウィンドウ
-var windowFmf220;
+let windowFmf220;
 
 //region 共通定義の上書き関数
 
@@ -61,8 +63,8 @@ function afOnloadOnce() { // jshint ignore:line
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
             case "commandGotoFmf220":
-                //画面遷移（コマンドリスト）
-                asOnClick_gotoFmf220();
+                //新規登録（コマンドリスト）
+                openWindowFmf220();
                 break;
             case "commandKickExeDownload":
                 //ダウンロード（コマンドリスト）
@@ -393,31 +395,29 @@ function asHideMainMessage() {
 //endregion
 
 /**
- * 新規登録ボタンまたはリンク押下時、仕入先食材マスタをポップアップ起動する処理。
+ * 新規登録ボタンまたはリンク押下時、自社管理食材マスタをポップアップ起動する処理。
  *
  * //TODO:自社管理食材マスタ製造後に遷移確認を行う
  * @param obj 新規登録ボタン押下時はNULL、リンク押下時は押下リンクオブジェクト
  */
 function openWindowFmf220(obj) {
-    // if (windowFmf220 != null && !windowFmf220.closed) {
-    //     windowFmf220.close();
-    // }
+    if (windowFmf220 != null && !windowFmf220.closed) {
+        windowFmf220.close();
+    }
     windowFmf220= aspit.openWindow(URL_BLANK, "windowFmf220", 1250, 550);
-    // openFmf220Form.reset();
-    // if (obj) {
-    //     //食材：処理モード＝2
-    //     var key = $(obj).attr("data-key");
-    //     var $div = $("#link-parameter-" + key);
-    //     openFmf220Form.shoriMode.value = 2;
-    //     openFmf220Form.selectedShiiresakiCode.value = "";
-    //     openFmf220Form.shokuzaiCode.value = $div.find(".shokuzai-code").val();
-    // } else {
-    //     //新規登録：処理モード＝10
-    //     openFmf220Form.shoriMode.value = 10;
-    //     openFmf220Form.selectedShiiresakiCode.value = $("#kigyo").val();
-    //     openFmf220Form.shokuzaiCode.value = "";
-    // }
-    openTmf210Form.submit();
+    openFmf220Form.reset();
+    if (obj) {
+        //食材：処理モード＝2
+        const key = $(obj).attr("data-key");
+        const $div = $("#link-parameter-" + key);
+        openFmf220Form.shoriMode.value = 2;
+        openFmf220Form.shokuzaiCode.value = $div.find(".shokuzaiCode").val();
+        console.log($div.find(".shokuzaiCode").val());
+    } else {
+        //新規登録：処理モード＝1
+        openFmf220Form.shoriMode.value = 1;
+    }
+    openFmf220Form.submit();
 }
 
 //region loadMeisai用の関数（サンプル明細画面）
@@ -550,61 +550,12 @@ function afValidate_loadMeisai() {
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
+    if (vObj.tagName.toLowerCase() === "select") {
+        vObj.value = xPrevValue;
+        vObj.prevValue = xPrevValue;
     }
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    // let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        // //名称：最大長チェック(最大30桁)
-        // $obj = $("#name_" + xIdx);
-        // if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        //     return false;
-        // }
-        //
-        // //数量：数値チェック(整数8桁・最小値・最大値)
-        // $obj = $("#amount_" + xIdx);
-        // if (!aspit.validateNotEmpty($obj, "数量")) {
-        //     return false;
-        // }
-        // if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        //     return false;
-        // }
-        //
-        // //倍率：数値チェック(整数4桁,小数3桁)
-        // $obj = $("#rate_" + xIdx);
-        // if (!aspit.validateNotEmpty($obj, "倍率")) {
-        //     return false;
-        // }
-        // if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        //     return false;
-        // }
-        //
-        // //ファイル名：最大長チェック(最大100桁)
-        // $obj = $("#fileName_" + xIdx);
-        // if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        //     return false;
-        // }
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**

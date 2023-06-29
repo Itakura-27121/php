@@ -25,4 +25,60 @@
     width: 750px;
 }
 
+/* 登録確認、完了画面の見出し */
+#register-information {
+    text-align: center;
+    margin-bottom: 3em;
+}
+
+#messageContainer {
+    width: 97%;
+    width: -webkit-calc(100% - 20px);
+    width: calc(100% - 20px);
+    margin: 30px 10px 30px 10px;
+}
+
+/*endregion*/
+
+/*region load_input用 */
+
+#dataArea {
+    margin-top: 5px;
+    margin-bottom: 0;
+}
+
+.criteria-none-tab {
+    padding: 0 20px;
+}
+
+.required-icon {
+    float: right;
+}
+
+#criteriaTable tr td:nth-child(1) {
+    width: 200px;
+}
+
+#criteriaTable {
+    table-layout: fixed;
+}
+
+#criteriaTable {
+    margin-bottom: 20px;
+}
+
+.criteria-table tr td select.width-select-short {
+    width: 8em;
+}
+
+.shokuzai-input-button {
+    display: inline-block;
+    margin: 2px;
+    padding: 2px 20px;
+    background-color: #ff4747;
+    color: white;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+}
+
 /*endregion*/
