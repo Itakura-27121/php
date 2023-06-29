@@ -128,7 +128,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
-
+            case "actionAddDetail_loadLayerSeikyuHeader":
+                //請求項目追加（請求項目設定レイヤ）
+                asOnClick_loadLayerSeikyuDetail();
+                break;
+            case "actionUpdate_loadLayerSeikyuHeader":
+                //更新（請求項目設定レイヤ）
+                asOnClick_updateSeikyuHeader();
+                break;
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -202,6 +209,14 @@ function afOnloadOnce() { // jshint ignore:line
         aspit.log($(event.target).parent().parent().find("td.published").find("input").val(), "onClick_loadMeisaiLink");
         asOnClick_loadLayerSeikyuHeader();
     });
+
+    //請求項目設定レイヤ：リンク押下
+    $(document).on("click", "#detailTable_loadLayerSeikyuHeader span.link-text", (event) => {
+        aspit.log(event.target, "onClick_loadLayerSeikyuHeaderLink");
+        aspit.log($(event.target).data("key"), "onClick_loadLayerSeikyuHeaderLink");
+        asOnClick_loadLayerSeikyuDetail();
+    });
+
 
     /*--------------------
      * スクロールイベント割り当て
@@ -1049,8 +1064,7 @@ function afValidate_loadLayerSeikyuDetail() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerSeikyuDetail(vData) {
-    //TODO: 以下はレイヤレベル１の場合
-    const xLayerLevel = 1;
+    const xLayerLevel = 2;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //TODO: 必要ならば、コマンドボタンを非表示
@@ -1059,10 +1073,10 @@ function as_loadLayerSeikyuDetail(vData) {
     //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
-    $("#layerLevel1Container").empty();
+    $("#layerLevel2Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container"
+        selector: "#layerLevel2Container"
         , name: "as_loadLayerSeikyuDetail"
         , url: URL_LOAD_LAYER_SEIKYU_DETAIL
         , data: vData

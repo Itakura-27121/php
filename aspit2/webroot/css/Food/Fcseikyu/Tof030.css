@@ -166,10 +166,15 @@
 
 /*region loadLayerSeikyuDetail用 */
 #layerContainer_loadLayerSeikyuDetail {
-    width: 600px;
+    width: 500px;
     height: auto;
     padding: 10px;
 }
+
+#targetDate_loadLayerSeikyuDetail {
+    padding-right: 35px;
+}
+
 
 #actionInsert_loadLayerSeikyuDetail {
     width: 80px;
