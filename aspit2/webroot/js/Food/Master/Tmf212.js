@@ -584,7 +584,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_addRow(obj) {
-    const rowPrefix = obj.id.split("_")[1];
+    const rowPrefix = $(obj).data("rowPrefix");
     $(".row-disabled-" + rowPrefix).addClass("display-none");
     $(".row-enabled-" + rowPrefix).removeClass("display-none");
 }
@@ -599,7 +599,7 @@ function asOnClick_addRow(obj) {
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_cancelRow(obj) {
-    const rowPrefix = obj.id.split("_")[1];
+    const rowPrefix = $(obj).data("rowPrefix");
     $(".row-disabled-" + rowPrefix).removeClass("display-none");
     $(".row-enabled-" + rowPrefix).addClass("display-none");
 
@@ -615,7 +615,7 @@ function asOnClick_cancelRow(obj) {
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_copyRow(obj) {
-    const rowPrefix = obj.id.split("_")[1];
+    const rowPrefix = $(obj).data("rowPrefix");
 
     as_copyRow(rowPrefix);
 }

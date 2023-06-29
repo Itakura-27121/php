@@ -113,7 +113,9 @@ $pagingData = $protoPagingData;
                     <?php /* TODO:更新時に送信対象かどうかの判定が要る（クライアント側？サーバ側？決めてない */ ?>
                     <tr class="row-disabled-<?= h($rowPrefix) ?> shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
                         <td class="td-setting" rowspan="2">
-                            <div id="actionAdd_<?= h($rowPrefix) ?>" class="normal-button text-button">追加</div>
+                            <div id="actionAdd_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
+                                追加
+                            </div>
                         </td>
                         <td class="td-reflect" rowspan="2"></td>
                         <td class="td-tenpo-code" rowspan="2">
@@ -158,11 +160,15 @@ $pagingData = $protoPagingData;
                             <?php if ($row['設定区分'] === Tmf212Define::SETTING_EXISTS): ?>
                                 有
                             <?php else: ?>
-                                <div id="actionCancel_<?= h($rowPrefix); ?>" class="normal-button text-button">ｷｬﾝｾﾙ</div>
+                                <div id="actionCancel_<?= h($rowPrefix); ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
+                                    ｷｬﾝｾﾙ
+                                </div>
                             <?php endif; ?>
                         </td>
                         <td class="td-reflect" rowspan="2">
-                            <div id="actionCopy_<?= h($rowPrefix); ?>" class="normal-button text-button">反映</div>
+                            <div id="actionCopy_<?= h($rowPrefix); ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
+                                反映
+                            </div>
                         </td>
                         <td class="td-tenpo-code" rowspan="2">
                             <span><?= h($row['店舗CD']) ?></span>
