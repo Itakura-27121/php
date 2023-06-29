@@ -27,6 +27,7 @@ use App\Controller\Food\Api\Dao\SelectboxChubunruiDao;
 use App\Controller\Food\Api\Dao\SelectboxDaibunruiDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use DateTime;
 use DateTimeImmutable;
 
 
@@ -927,6 +928,222 @@ SQL;
                 $stmt->executeSql();
             }
         }
+    }
+
+    /**
+     * 自動計算が可能な食材を取得
+     * @param string $createDateTime 更新日時
+     * @param string $kigyoCode      企業CD
+     * @return array $automaticCalculationShokuzai 明細表示するデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectAutomaticCalculationShokuzai(string $createDateTime, string $kigyoCode): array
+    {
+        $automaticCalculationShokuzai = [];
+
+        //商品情報登録者の企業区分ごとに処理を行う
+        for ($idx = 0; $idx < 3; $idx++) {
+            $parameterInfoList = new ParameterInfoList();
+            //SQL構築(表示用リスト取得)
+            $sql = <<<SQL
+  Select distinct
+   M_業者企業食材.企業CD
+  , M_業者企業食材.企業食材CD AS 企業食材CD
+  , M_業者企業食材.業者CD AS 業者CD
+  , M_業者企業食材.業者食材CD AS 業者食材CD
+  , M_FDB商品情報_商品基本他.メーカーコード
+  , M_FDB商品情報_商品基本他.メーカープライベートコード
+  , M_FDB商品情報_商品基本他.共通商品コード
+SQL;
+            if ($idx === 0) {
+                $sql .= '
+   FROM M_FDB商品情報_商品基本他 WITH (NOLOCK)
+   LEFT JOIN M_FDBﾒｰｶｰ登録商品 WITH (NOLOCK)
+   ON M_FDB商品情報_商品基本他.業者CD = 0
+   AND M_FDB商品情報_商品基本他.メーカーコード = M_FDBﾒｰｶｰ登録商品.メーカーコード
+   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDBﾒｰｶｰ登録商品.メーカープライベートコード
+   AND M_FDB商品情報_商品基本他.共通商品コード = M_FDBﾒｰｶｰ登録商品.共通商品コード
+   INNER JOIN (
+    SELECT
+     CASE WHEN WK_TBL_FDB商品関連.企業CD <> 0 THEN WK_TBL_FDB商品関連.企業CD ELSE :kigyoCode_0 END AS 企業CD
+     , WK_TBL_FDB商品関連.業者CD
+     , CASE WHEN WK_TBL_FDB商品関連.FDBFLG = 0 THEN WK_TBL_FDB商品関連.業者CD ELSE 0 END AS 変換業者CD
+     , WK_TBL_FDB商品関連.業者食材CD
+     , WK_TBL_FDB商品関連.メーカーコード
+     , WK_TBL_FDB商品関連.メーカープライベートコード
+     , WK_TBL_FDB商品関連.共通商品コード
+     from(
+      SELECT
+       CASE WHEN M_FDB商品関連.企業CD <> 0 THEN M_FDB商品関連.企業CD ELSE :kigyoCode_1 END AS 企業CD
+       , M_FDB商品関連.業者CD
+       , CASE WHEN M_FDB商品関連.FDBFLG = 0 THEN M_FDB商品関連.業者CD ELSE 0 END AS 変換業者CD
+       , M_FDB商品関連.FDBFLG
+       , M_FDB商品関連.業者食材CD
+       , M_FDB商品関連.メーカーコード
+       , M_FDB商品関連.メーカープライベートコード
+       , M_FDB商品関連.共通商品コード
+       FROM (
+        SELECT
+         MAX(企業CD) AS 企業CD
+         , 業者CD
+         , 業者食材CD
+         FROM M_FDB商品関連 WITH (NOLOCK)
+         WHERE 企業CD = 0
+         OR 企業CD = :kigyoCode_2
+         GROUP BY 業者CD, 業者食材CD
+        ) TBL_FDB商品関連
+        LEFT JOIN M_FDB商品関連 WITH (NOLOCK)
+        ON TBL_FDB商品関連.業者CD = M_FDB商品関連.業者CD
+        AND TBL_FDB商品関連.企業CD = M_FDB商品関連.企業CD
+        AND TBL_FDB商品関連.業者食材CD = M_FDB商品関連.業者食材CD
+       ) WK_TBL_FDB商品関連
+       LEFT JOIN M_FDB商品関連_企業 WITH (NOLOCK)
+       ON WK_TBL_FDB商品関連.業者CD = M_FDB商品関連_企業.業者CD
+       AND WK_TBL_FDB商品関連.企業CD = M_FDB商品関連_企業.企業CD
+       AND WK_TBL_FDB商品関連.業者食材CD = M_FDB商品関連_企業.業者食材CD
+       WHERE M_FDB商品関連_企業.業者CD Is Null
+   ) M_FDB商品関連
+   ON M_FDB商品情報_商品基本他.業者CD = M_FDB商品関連.変換業者CD
+   AND M_FDB商品情報_商品基本他.メーカーコード = M_FDB商品関連.メーカーコード
+   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDB商品関連.メーカープライベートコード
+   AND M_FDB商品情報_商品基本他.共通商品コード = M_FDB商品関連.共通商品コード
+';
+                $parameterInfoList->addIntValue('kigyoCode_0', $kigyoCode);
+                $parameterInfoList->addIntValue('kigyoCode_1', $kigyoCode);
+                $parameterInfoList->addIntValue('kigyoCode_2', $kigyoCode);
+
+            } elseif ($idx === 1) {
+                $sql .= '
+   FROM M_FDB商品情報_商品基本他 WITH (NOLOCK)
+   INNER JOIN M_FDB商品関連_企業 M_FDB商品関連 WITH (NOLOCK)
+   ON (
+    M_FDB商品情報_商品基本他.業者CD = M_FDB商品関連.業者CD
+    OR M_FDB商品情報_商品基本他.業者CD = 0
+   )
+   AND M_FDB商品情報_商品基本他.メーカーコード = M_FDB商品関連.メーカーコード
+   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDB商品関連.メーカープライベートコード
+   AND M_FDB商品情報_商品基本他.共通商品コード = M_FDB商品関連.共通商品コード
+';
+            } else {
+                $sql .= '
+   FROM M_FDB商品情報_商品基本他_企業 M_FDB商品情報_商品基本他 WITH (NOLOCK)
+   INNER JOIN M_FDB商品関連_企業 M_FDB商品関連 WITH (NOLOCK)
+   ON M_FDB商品情報_商品基本他.企業CD = M_FDB商品関連.企業CD
+   AND M_FDB商品情報_商品基本他.メーカーコード = M_FDB商品関連.メーカーコード
+   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDB商品関連.メーカープライベートコード
+   AND M_FDB商品情報_商品基本他.共通商品コード = M_FDB商品関連.共通商品コード
+';
+            }
+
+            $sql .= '
+   INNER JOIN M_業者企業食材 WITH (NOLOCK)
+   ON M_FDB商品関連.企業CD = M_業者企業食材.企業CD
+   AND M_FDB商品関連.業者CD = M_業者企業食材.業者CD
+   AND M_FDB商品関連.業者食材CD = M_業者企業食材.業者食材CD
+   INNER JOIN M_企業食材 WITH (NOLOCK)
+   ON M_業者企業食材.企業CD = M_企業食材.企業CD
+   AND M_業者企業食材.企業食材CD = M_企業食材.企業食材CD
+   INNER JOIN M_仕入先 WITH (NOLOCK)
+   ON M_FDB商品関連.業者CD = M_仕入先.仕入先CD
+   LEFT JOIN M_単位
+   ON M_企業食材.調理単位CD = M_単位.単位CD
+';
+            if ($idx <> 2) {
+                $sql .= '
+   LEFT JOIN M_FDBASPIT使用期間 WITH (NOLOCK)
+   ON M_FDB商品情報_商品基本他.業者CD = M_FDBASPIT使用期間.業者CD
+   AND M_FDB商品情報_商品基本他.メーカーコード = M_FDBASPIT使用期間.メーカーコード
+   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDBASPIT使用期間.メーカープライベートコード
+   AND M_FDB商品情報_商品基本他.共通商品コード = M_FDBASPIT使用期間.共通商品コード
+   LEFT JOIN M_FDB商品情報_計算用栄養成分
+   ON M_FDB商品情報_商品基本他.業者CD = M_FDB商品情報_計算用栄養成分.業者CD
+   AND M_FDB商品情報_商品基本他.メーカーコード = M_FDB商品情報_計算用栄養成分.メーカーコード
+   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDB商品情報_計算用栄養成分.メーカープライベートコード
+   AND M_FDB商品情報_商品基本他.共通商品コード = M_FDB商品情報_計算用栄養成分.共通商品コード
+';
+            } else {
+                $sql .= '
+   LEFT JOIN M_FDBASPIT使用期間_企業 M_FDBASPIT使用期間 WITH (NOLOCK)
+   ON M_FDB商品情報_商品基本他.企業CD = M_FDBASPIT使用期間.企業CD
+   AND M_FDB商品情報_商品基本他.メーカーコード = M_FDBASPIT使用期間.メーカーコード
+   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDBASPIT使用期間.メーカープライベートコード
+   AND M_FDB商品情報_商品基本他.共通商品コード = M_FDBASPIT使用期間.共通商品コード
+   LEFT JOIN M_FDB商品情報_計算用栄養成分_企業 M_FDB商品情報_計算用栄養成分
+   ON M_FDB商品情報_商品基本他.企業CD = M_FDB商品情報_計算用栄養成分.企業CD
+   AND M_FDB商品情報_商品基本他.メーカーコード = M_FDB商品情報_計算用栄養成分.メーカーコード
+   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDB商品情報_計算用栄養成分.メーカープライベートコード
+   AND M_FDB商品情報_商品基本他.共通商品コード = M_FDB商品情報_計算用栄養成分.共通商品コード
+';
+            }
+
+            if ($idx === 0) {
+                $sql .= '
+   WHERE
+   (
+    M_業者企業食材.企業CD = :kigyoCode_3
+    OR (
+     M_FDB商品情報_商品基本他.業者CD = 0
+     AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ = 0
+     AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
+     AND M_FDBﾒｰｶｰ登録商品.指定業者CD = 0
+     AND M_業者企業食材.企業CD Is Not Null
+    )
+    OR (
+     M_FDB商品情報_商品基本他.業者CD = 0
+     AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ = 1
+     AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
+     AND M_FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD = 0
+     AND M_FDBﾒｰｶｰ登録商品.指定業者CD = 0
+    )
+   )
+';
+
+            } elseif ($idx === 1) {
+                $sql .= '
+   WHERE M_業者企業食材.企業CD = :kigyoCode_3
+   AND M_FDB商品関連.TBLFLG = 0
+';
+            } else {
+                $sql .= '
+   WHERE M_業者企業食材.企業CD = :kigyoCode_3
+   AND M_FDB商品関連.TBLFLG = 1
+';
+            }
+            $parameterInfoList->addIntValue('kigyoCode_3', $kigyoCode);
+
+            $sql .= /** @lang text */<<<SQL
+   AND CASE WHEN M_FDBASPIT使用期間.ASPIT使用開始日 IS NULL OR M_FDBASPIT使用期間.ASPIT使用開始日 = ''
+    THEN '0000/00/00'
+    ELSE M_FDBASPIT使用期間.ASPIT使用開始日
+    END <= :createDateTime_1
+   AND CASE WHEN M_FDBASPIT使用期間.ASPIT使用終了日 IS NULL OR M_FDBASPIT使用期間.ASPIT使用終了日 = ''
+    THEN '9999/99/99'
+    ELSE M_FDBASPIT使用期間.ASPIT使用終了日
+SQL;
+            $parameterInfoList->addStrValue('createDateTime_1', date('Y/m/d', strtotime($createDateTime)));
+
+            $sql .= /** @lang text */<<<SQL
+    END >= :createDateTime_2
+SQL;
+            if ($idx <> 2) {
+                $day = new DateTime($createDateTime);
+                $parameterInfoList->addStrValue('createDateTime_2', $day->modify('-1 year')->format('Y/m/d'));
+            } else {
+                $parameterInfoList->addStrValue('createDateTime_2', date('Y/m/d', strtotime($createDateTime)));
+            }
+
+            $sql .= '
+AND M_FDB商品情報_計算用栄養成分.[計算用栄養成分：エネルギー（ｋｃａｌ）] is not null
+AND M_業者企業食材.商品情報管理区分 = 0
+';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindParameterInfoList($parameterInfoList);
+
+            //複数項目取得
+            $automaticCalculationShokuzai = array_merge($automaticCalculationShokuzai, $stmt->selectArrayData());
+        }
+        return $automaticCalculationShokuzai;
     }
 
 

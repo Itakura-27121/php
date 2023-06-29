@@ -206,13 +206,16 @@ class Fmf150Controller extends BaseAspitSafetyController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
+            // 自動計算が可能な食材を取得
+            $automaticCalculationShokuzai = $dao->selectAutomaticCalculationShokuzai($createDateTime,$requestData['kigyo']);
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf150Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData','automaticCalculationShokuzai'));
     }
 
     /**

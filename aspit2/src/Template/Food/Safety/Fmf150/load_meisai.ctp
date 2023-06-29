@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
+ * @var array         $automaticCalculationShokuzai
  * @var PagingItem    $pagingData
  * @version  Rev 23.6.13  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 白水
  */
@@ -77,10 +78,24 @@ use App\View\AspitFoodView;
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
+            <?php foreach ($pagingData->data as $key => $row):
+                /** @lang text */
+                $checkAutomaticCalculation = false;
+                foreach ($automaticCalculationShokuzai as $keys => $rows) {
+                    if (
+                        $rows['企業CD'] === $row['企業CD'] &&
+                        $rows['企業食材CD'] === $row['企業食材CD'] &&
+                        $rows['業者CD'] === $row['業者CD'] &&
+                        $rows['業者食材CD'] === $row['業者食材CD']
+                    ) {
+                        $checkAutomaticCalculation = true;
+                    }
+
+                }
+                ?>
                 <tr class="row shokuzai-cell-<?= $row['不一致フラグ'] === '0' ? 'normal' : 'unused' ?>">
                     <td class="table-cell-center">
-                        <?= $this->AspitFood->checkbox('selection', ['id' => 'selection_' . $key]); ?>
+                        <?= $this->AspitFood->checkbox('selection', ['id' => 'selection_' . $key, 'disabled' => $checkAutomaticCalculation === true ? '' : 'disabled']); ?>
                     </td>
                     <td class="table-cell-left"><?= h($row['企業食材CD']) ?></td>
                     <td class="table-cell-left"><?= h($row['企業食材名称']) ?></td>
@@ -90,8 +105,18 @@ use App\View\AspitFoodView;
                     <td class="table-cell-right"><?= h($row['調理倍率']) ?></td>
                     <td class="table-cell-left"><?= h($row['単価単位']) ?></td>
                     <td class="table-cell-left"><?= h($row['計算単位']) ?></td>
-                    <td><?= $this->AspitFood->text('conversionMagnification_' . $key, 11, ['class' => 'conversion-magnification', 'val' => $row['変換倍率']]); ?></td>
-                    <td><?= $this->AspitFood->text('conversionFactor_' . $key, 10, ['id' => 'conversionFactor_' . $key, 'class' => 'conversion-factor', 'val' => $row['換算係数']]); ?></td>
+                    <td>
+                        <?php if ($checkAutomaticCalculation): ?>
+                            <?= $this->AspitFood->text('conversionMagnification_' . $key, 11, ['class' => 'conversion-magnification', 'val' => $row['変換倍率']]); ?></td>
+                        <?php else: ?>
+                            <?= $this->AspitFood->hidden('conversionMagnification_' . $key, ['class' => 'conversion-magnification', 'val' => '']); ?>
+                        <?php endif; ?>
+                    <td>
+                        <?php if ($checkAutomaticCalculation): ?>
+                            <?= $this->AspitFood->text('conversionFactor_' . $key, 10, ['id' => 'conversionFactor_' . $key, 'class' => 'conversion-factor', 'val' => $row['換算係数']]); ?></td>
+                        <?php else: ?>
+                            <?= $this->AspitFood->hidden('conversionFactor_' . $key, ['id' => 'conversionFactor_' . $key, 'class' => 'conversion-factor', 'val' => '']); ?>
+                        <?php endif; ?>
                     <td class="table-cell-left"><?= h($row['調理単位']) ?></td>
                     <td class="table-cell-left"><?= h($row['カロリー_表示']) ?></td>
                     <td><?= $this->AspitFood->text('calories_' . $key, 10, ['id' => 'calories_' . $key, 'class' => 'calories', 'val' => $row['カロリー_計算']]); ?></td>

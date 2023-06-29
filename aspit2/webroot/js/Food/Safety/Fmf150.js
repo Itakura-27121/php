@@ -606,14 +606,18 @@ function afValidateMeisai() {
 
         //変換倍率
         //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
-        if (!aspit.validateNumeric($conversionMagnification, "変換倍率", 6, 4, 0)) {
-            return false;
+        if($conversionMagnification.val()){
+            if (!aspit.validateNumeric($conversionMagnification, "変換倍率", 6, 4, 0)) {
+                return false;
+            }
         }
 
         //換算係数
         //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
-        if (!aspit.validateNumeric($conversionFactor, "換算係数", 6, 3, 0)) {
-            return false;
+        if($conversionMagnification.val()) {
+            if (!aspit.validateNumeric($conversionFactor, "換算係数", 6, 3, 0)) {
+                return false;
+            }
         }
 
         //カロリー
