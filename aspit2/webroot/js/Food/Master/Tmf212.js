@@ -5,8 +5,6 @@
 /*global URL_UPDATE_RECORDS: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「店舗毎単価設定（仕入先食材マスタ）」画面用JavaScriptファイル
  *
@@ -41,7 +39,6 @@ let isModified_meisaiForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -55,17 +52,9 @@ function afOnloadOnce() { // jshint ignore:line
                 //更新（コマンドリスト）
                 asOnClick_updateRecords();
                 break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
-                break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -93,20 +82,25 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
+            case "loadMeisai_reflect":
+                //ページ内全明細一括反映（明細部）
+                //TODO:未実装
                 $(meisaiForm).find("input.delete").prop("checked", true);
                 break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
+            case "loadMeisai_reflectAll":
+                //全明細一括反映（明細部）
+                //TODO:未実装
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
             default:
                 if (!this.id.indexOf("actionAdd")) {
+                    //追加
                     asOnClick_addRow(this);
                 } else if (!this.id.indexOf("actionCancel")) {
+                    //キャンセル
                     asOnClick_cancelRow(this);
                 } else if (!this.id.indexOf("actionCopy")) {
+                    //反映
                     asOnClick_copyRow(this);
                 }
         }
@@ -577,10 +571,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * 追加ボタン押下時の処理。
  *
- * TODO:ワークテーブルを更新する
- * TODO:・設定区分＝キャンセル
- * TODO:・単価など＝空欄
- *
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_addRow(obj) {
@@ -591,10 +581,6 @@ function asOnClick_addRow(obj) {
 
 /**
  * キャンセルボタン押下時の処理。
- *
- * TODO:ワークテーブルを更新する
- * TODO:・設定区分＝追加
- * TODO:・単価など＝空欄
  *
  * @param {object} obj 押下ボタンオブジェクト
  */
@@ -608,9 +594,6 @@ function asOnClick_cancelRow(obj) {
 
 /**
  * 反映ボタン押下時の処理。
- *
- * TODO:ワークテーブルは更新しない
- * TODO:更新時 or ページネーション時 に更新
  *
  * @param {object} obj 押下ボタンオブジェクト
  */
