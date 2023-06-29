@@ -177,9 +177,8 @@ $pagingData = $protoPagingData;
                             <span><?= h($row['店舗名称']) ?></span>
                         </td>
                         <td class="td-date">
-                            <?php /* TODO:最大年・最小年 が未定 */ ?>
-                            <?= $this->AspitFood->nengappi("applyStartDate_$rowPrefix", 2021, 2025, $row['業者取扱開始日']->format(DateTimeUtility::DATE),
-                                ['class' => '', 'prependBlank' => true]); ?>
+                            <?= $this->AspitFood->nengappi("applyStartDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'], $row['業者取扱開始日']->format(DateTimeUtility::DATE),
+                                ['unlimitedYear' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default">
@@ -196,9 +195,8 @@ $pagingData = $protoPagingData;
                             </td>
                         <?php endif; ?>
                         <td class="td-date" rowspan="2">
-                            <?php /* TODO:最大年・最小年 が未定 */ ?>
-                            <?= $this->AspitFood->nengappi("newTankaStartDate_$rowPrefix", 2021, 2025, $row['業者新単価開始日']->format(DateTimeUtility::DATE),
-                                ['class' => '', 'prependBlank' => true]); ?>
+                            <?= $this->AspitFood->nengappi("newTankaStartDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'], $row['業者新単価開始日']->format(DateTimeUtility::DATE),
+                                ['unlimitedYear' => true, 'prependBlank' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default" rowspan="2">
@@ -217,9 +215,8 @@ $pagingData = $protoPagingData;
                     </tr>
                     <tr class="row-enabled-<?= h($rowPrefix) ?> <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-date">
-                            <?php /* TODO:最大年・最小年 が未定 */ ?>
-                            <?= $this->AspitFood->nengappi("applyEndDate_$rowPrefix", 2021, 2025, $row['業者取扱終了日']->format(DateTimeUtility::DATE),
-                                ['class' => '', 'prependBlank' => true]); ?>
+                            <?= $this->AspitFood->nengappi("applyEndDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'], $row['業者取扱終了日']->format(DateTimeUtility::DATE),
+                                ['unlimitedYear' => true, 'prependBlank' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default">

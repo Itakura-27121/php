@@ -94,6 +94,13 @@ class Tmf212Controller extends BaseAspitMasterController
 
             //Tmf210からの引継ぎ
             $requestData = $this->request->getData();
+            $requestData += [
+                'minYear'           => '1900',
+                'maxYear'           => '2999',
+                'applyStartDate'    => date_create_immutable()->format(DateTimeUtility::DATE),
+                'applyEndDate'      => '',
+                'newTankaStartDate' => '',
+            ];
             // Tmf210の処理フェーズを引き回す
             $isUpdateMode = $this->isUpdateMode($requestData);
             $isInputPhase = $this->isInputPhase($requestData);
@@ -121,8 +128,8 @@ class Tmf212Controller extends BaseAspitMasterController
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+            $this->addJsNumberParameter('MIN_YEAR', $requestData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $requestData['maxYear']);
 
             //・画面固有View変数の初期化
             $this->set(compact('requestData', 'isUpdateMode', 'isInputPhase', 'pageLimit', 'settingList'));
