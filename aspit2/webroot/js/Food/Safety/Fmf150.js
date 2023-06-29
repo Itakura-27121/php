@@ -5,8 +5,6 @@
 /*global URL_UPDATE_RECORDS: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「栄養成分計算マスタ」画面用JavaScriptファイル
  *
@@ -95,22 +93,12 @@ function afOnloadOnce() { // jshint ignore:line
                 //自動計算（明細部）
                 asOnClick_automaticCalculation();
                 break;
-
-
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
     });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-
 
     /*--------------------
      * DateObj取得
@@ -606,7 +594,7 @@ function afValidateMeisai() {
 
         //変換倍率
         //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
-        if($conversionMagnification.val()){
+        if ($conversionMagnification.val()) {
             if (!aspit.validateNumeric($conversionMagnification, "変換倍率", 6, 4, 0)) {
                 return false;
             }
@@ -614,7 +602,7 @@ function afValidateMeisai() {
 
         //換算係数
         //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
-        if($conversionMagnification.val()) {
+        if ($conversionMagnification.val()) {
             if (!aspit.validateNumeric($conversionFactor, "換算係数", 6, 3, 0)) {
                 return false;
             }
@@ -733,12 +721,12 @@ function asOnClick_automaticCalculation() {
         let saltEquivalent_forCalculationValue = $parentObject.find("input.saltEquivalent-for-calculation").val();
 
         // 各栄養素ごとに計算する（WM_栄養成分計算.「栄養成分名」_計算用　÷　変換倍率 × 換算係数）
-        $parentObject.find("input.calories").val(calories_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
-        $parentObject.find("input.protein").val(protein_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
-        $parentObject.find("input.lipid").val(lipid_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
-        $parentObject.find("input.carbohydrates").val(carbohydrates_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
-        $parentObject.find("input.sodium").val(sodium_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
-        $parentObject.find("input.saltEquivalent").val(saltEquivalent_forCalculationValue / conversionMagnificationValue * conversionFactorValue);
+        $parentObject.find("input.calories").val(aspit.calculateHasuByDigit(calories_forCalculationValue / conversionMagnificationValue * conversionFactorValue, 3, 1));
+        $parentObject.find("input.protein").val(aspit.calculateHasuByDigit(protein_forCalculationValue / conversionMagnificationValue * conversionFactorValue, 3, 1));
+        $parentObject.find("input.lipid").val(aspit.calculateHasuByDigit(lipid_forCalculationValue / conversionMagnificationValue * conversionFactorValue, 3, 1));
+        $parentObject.find("input.carbohydrates").val(aspit.calculateHasuByDigit(carbohydrates_forCalculationValue / conversionMagnificationValue * conversionFactorValue, 3, 1));
+        $parentObject.find("input.sodium").val(aspit.calculateHasuByDigit(sodium_forCalculationValue / conversionMagnificationValue * conversionFactorValue, 3, 1));
+        $parentObject.find("input.saltEquivalent").val(aspit.calculateHasuByDigit(saltEquivalent_forCalculationValue / conversionMagnificationValue * conversionFactorValue, 3, 1));
     });
 
 }
