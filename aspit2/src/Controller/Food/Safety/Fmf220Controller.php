@@ -64,6 +64,17 @@ class Fmf220Controller extends BaseAspitSafetyController
     const INSERT_SHOKUZAI = '1';
     /** 食材更新 */
     const UPDATE_SHOKUZAI = '2';
+
+    //処理フェーズ
+    /** 参照 */
+    const SHORI_PHASE_REFER = "1";
+    /** 入力 */
+    const SHORI_PHASE_INPUT = "2";
+    /** 確認 */
+    const SHORI_PHASE_CONFIRM = "3";
+    /** 完了 */
+    const SHORI_PHASE_COMPLETE = "4";
+
     //endregion
 
     /** @var string FCMode。 */
@@ -109,6 +120,9 @@ class Fmf220Controller extends BaseAspitSafetyController
         $requestData += [
             'shoriMode'                 => self::INSERT_SHOKUZAI,
             'shokuzaiCode'              => '',
+            'minYear'                   => '1900',
+            'maxYear'                   => '2999',
+            'baseDate'                  => $this->getBaseDate(),
         ];
 
         try {
@@ -140,20 +154,8 @@ class Fmf220Controller extends BaseAspitSafetyController
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Fmf220Dao($this);
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
-            }
-
             // 食の安心機能の使用区分チェック
-            if (!($dao->selectFDBKubun() === '1')) {
+            if ($dao->selectFDBKubun() !== '1') {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage','食の安心機能を使用しない設定となっています。本画面は利用できません。');
             }
@@ -168,12 +170,15 @@ class Fmf220Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_INPUT', 'fmf220', 'loadInput');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf220', 'updateRecord');
 
+            $this->addJsNumberParameter('MIN_YEAR', $requestData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $requestData['maxYear']);
+
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'requestData', 'mainTitleSelect', 'subTitleSelect', 'titleSelect'));
+            $this->set(compact( 'requestData', 'mainTitleSelect', 'subTitleSelect', 'titleSelect'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf220Controller->index：初期表示画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -196,6 +201,16 @@ class Fmf220Controller extends BaseAspitSafetyController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Fmf220Dao($this);
 
+        //遷移元画面からの引継情報を取得
+        $requestData = $this->request->getData();
+        $requestData += [
+            'shoriMode'                 => self::UPDATE_SHOKUZAI,
+            'shokuzaiCode'              => '',
+            'minYear'                   => '1900',
+            'maxYear'                   => '2999',
+            'baseDate'                  => $this->getBaseDate(),
+        ];
+
         try {
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
@@ -211,7 +226,7 @@ class Fmf220Controller extends BaseAspitSafetyController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'settingList', 'requestData'));
     }
 
     /**
@@ -227,7 +242,29 @@ class Fmf220Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //・変数初期化処理
+        $requestData = $this->request->getData();
         $dao = new Fmf220Dao($this);
+
+        $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+        if ($this->isAspit()) {
+            $minYear = DateTimeUtility::MIN_YEAR;
+            $maxYear = DateTimeUtility::MAX_YEAR;
+        } else {
+            $minYear = date_create()->modify('-1 year')->format('Y');
+            $maxYear = date_create()->modify('+1 year')->format('Y');
+        }
+
+        $requestData += [
+            'shoriMode'                 => self::INSERT_SHOKUZAI,
+            'shoriPhase'                => self::SHORI_PHASE_INPUT,
+            'shokuzaiCode'              => '',
+            'minYear'                   => $minYear,
+            'maxYear'                   => $maxYear,
+            'baseDate'                  => $this->getBaseDate(),
+            'temperature'               => self::temperatureZoneList(),
+            'itemInfoKanriKubun'        => self::itemInfoKanriKubunList(),
+        ];
 
         try {
             //・設定リストの取得
@@ -244,7 +281,7 @@ class Fmf220Controller extends BaseAspitSafetyController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData'));
     }
 
     /**
@@ -382,4 +419,31 @@ class Fmf220Controller extends BaseAspitSafetyController
     }
 
     //endregion
+
+    /**
+     * 温度帯の列挙型。
+     * @return array 温度帯の列挙配列。
+     */
+    private static function temperatureZoneList(): array
+    {
+        return [
+            0   => "選択無し",
+            1   => "常温",
+            2   => "冷蔵",
+            3   => "冷凍",
+        ];
+    }
+
+    /**
+     * 商品情報管理区分の列挙型。
+     * @return array 商品情報管理区分の列挙配列。
+     */
+    public static function itemInfoKanriKubunList(): array
+    {
+        return [
+            0 => "対象外",
+            1 => "対象",
+        ];
+    }
+
 }

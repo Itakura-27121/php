@@ -70,6 +70,15 @@ use App\View\AspitFoodView;
     </div>
 </div>
 
+<div id="stepCount" class="title-remaining-step display-none"></div>
+<div id="stepContainer" class="flexbox-center display-none">
+    <div id="step1" class="setting-step step-1 setting-step-current">（１）食材情報の入力</div>
+    <div class="setting-step-arrow step-1"></div>
+    <div id="step2" class="setting-step step-2">（２）入力内容の確認</div>
+    <div class="setting-step-arrow step-2"></div>
+    <div id="step3" class="setting-step">（３）登録完了</div>
+</div>
+
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('criteriaContents'); /*▼▼▼ 抽出条件コンテンツの開始 ▼▼▼*/ ?>
@@ -79,8 +88,8 @@ use App\View\AspitFoodView;
         <span id="messageText" class="notice-message"></span>
     </div>
 </div>
-<div class="register-information">
-    <div id="actionEditData" class=" shokuzai-input-button text-button display-none">内容を修正する</div>
+<div id="register-information" class="display-none">
+    <div id="actionEditData" class="shokuzai-input-button text-button display-none">内容を修正する</div>
 </div>
 <div id="completeInfo" class="register-information display-none">
     <div id="actionConfirmData" class=" shokuzai-input-button text-button">登録内容の確認</div>
@@ -88,11 +97,6 @@ use App\View\AspitFoodView;
 </div>
 <div id="dataArea"></div>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
-
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadInput" value="入力画面用">
-</div>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
 <?php
@@ -107,6 +111,9 @@ use App\View\AspitFoodView;
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'requestForm', 'type' => 'post']); ?>
+    <?php foreach ($requestData as $name => $value): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
