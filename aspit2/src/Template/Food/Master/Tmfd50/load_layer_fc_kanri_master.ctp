@@ -609,7 +609,7 @@ $kingakuFormat = function ($string): string {
                     '1' => TaxRateKubun::getList()[TaxRateKubun::STANDARD],
                     '2' => TaxRateKubun::getList()[TaxRateKubun::REDUCED],
                     '3' => '非課税',
-                    '4' => '税区分なし',
+                    '4' => '不課税',
                 ];
                 ?>
                 <?php for ($idx = 1; $idx <= 10; $idx++): ?>
