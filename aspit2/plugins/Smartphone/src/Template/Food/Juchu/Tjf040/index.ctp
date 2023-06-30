@@ -59,6 +59,11 @@ use App\View\AspitFoodView;
 
 <?php $this->start('criteriaContents'); /*▼▼▼ 抽出条件コンテンツの開始 ▼▼▼*/ ?>
 <!--抽出条件コンテンツ-->
+<div class="criteria-none-tab-area">
+    <div id="actionResetCriteria" class="reset-criteria-button text-button">
+        <?= $this->AspitFood->resetIcon(); ?>入力リセット
+    </div>
+</div>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'searchForm', 'type' => 'post']); ?>
 <div class="criteria-none-tab">
     <div class="criteria-group-header flexbox-space-between">
@@ -132,7 +137,7 @@ use App\View\AspitFoodView;
                 <?php if ($settingList['existAllEigyoshoControlFlg']): ?>
                     <tr>
                         <td class="criteria-cell-label-search" id="idEigyoshoSearch">
-                            営業所<?= $this->AspitFood->loupeIcon(); ?>
+                            営業所名<?= $this->AspitFood->loupeIcon(); ?>
                             <?php $this->addSearchLayerList('eigyosho'); ?>
                         </td>
                         <td>
