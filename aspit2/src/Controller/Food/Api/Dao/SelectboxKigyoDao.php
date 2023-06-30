@@ -32,6 +32,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.8.20  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「excludeSoftMerit」を追加 by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
+ * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 「excludeSelf」を追加 by 吉村
  */
 class SelectboxKigyoDao extends BaseSelectboxDao
 {
@@ -48,23 +49,25 @@ class SelectboxKigyoDao extends BaseSelectboxDao
     /**
      * 「企業」リストデータ存在チェック処理。
      *
-     * @param array $criteria 検索条件
-     *                        企業本部・店舗・SVRユーザログオン時：
-     *                        [
-     *                        'fcmode'     =>'FCMode',
-     *                        'tenpoKubun' =>'抽出店舗区分',
-     *                        'baseDate'   =>'閉店基点日(yyyy/MM/dd)',
-     *                        ]
-     *                        仕入先ユーザログオン時：
-     *                        [
-     *                        'kigyoTenpo'                 =>'企業店舗選択',
-     *                        'tenpoKubun'                 =>'抽出店舗区分',
-     *                        'baseDate'                   =>'閉店基点日(yyyy/MM/dd)',
-     *                        'maintenanceOnly'            => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
-     *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
-     *                        'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
-     *                        ]
+     * @param array $criteria        検索条件
+     *                               企業本部・店舗・SVRユーザログオン時：
+     *                               [
+     *                               'fcmode'     =>'FCMode',
+     *                               'tenpoKubun' =>'抽出店舗区分',
+     *                               'baseDate'   =>'閉店基点日(yyyy/MM/dd)',
+     *                               'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）,
+     *                               'excludeSelf'      => 0 or 1（自分自身を除外するかどうか。0:除外しない、1:除外する）,
+     *                               ]
+     *                               仕入先ユーザログオン時：
+     *                               [
+     *                               'kigyoTenpo'                 =>'企業店舗選択',
+     *                               'tenpoKubun'                 =>'抽出店舗区分',
+     *                               'baseDate'                   =>'閉店基点日(yyyy/MM/dd)',
+     *                               'maintenanceOnly'            => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+     *                               'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
+     *                               'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
+     *                               'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
+     *                               ]
      * @return bool
      * @throws AspitException DBエラー発生時
      */
@@ -80,23 +83,25 @@ class SelectboxKigyoDao extends BaseSelectboxDao
     /**
      * 「企業」セレクトボックス用リストデータ取得処理。
      *
-     * @param array $criteria 検索条件
-     *                        企業本部・店舗・SVRユーザログオン時：
-     *                        [
-     *                        'fcmode'     =>'FCMode',
-     *                        'tenpoKubun' =>'抽出店舗区分',
-     *                        'baseDate'   =>'閉店基点日(yyyy/MM/dd)',
-     *                        ]
-     *                        仕入先ユーザログオン時：
-     *                        [
-     *                        'kigyoTenpo'                 =>'企業店舗選択',
-     *                        'tenpoKubun'                 =>'抽出店舗区分',
-     *                        'baseDate'                   =>'閉店基点日(yyyy/MM/dd)',
-     *                        'maintenanceOnly'            => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                        'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
-     *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
-     *                        'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
-     *                        ]
+     * @param array $criteria        検索条件
+     *                               企業本部・店舗・SVRユーザログオン時：
+     *                               [
+     *                               'fcmode'     =>'FCMode',
+     *                               'tenpoKubun' =>'抽出店舗区分',
+     *                               'baseDate'   =>'閉店基点日(yyyy/MM/dd)',
+     *                               'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）,
+     *                               'excludeSelf'      => 0 or 1（自分自身を除外するかどうか。0:除外しない、1:除外する）,
+     *                               ]
+     *                               仕入先ユーザログオン時：
+     *                               [
+     *                               'kigyoTenpo'                 =>'企業店舗選択',
+     *                               'tenpoKubun'                 =>'抽出店舗区分',
+     *                               'baseDate'                   =>'閉店基点日(yyyy/MM/dd)',
+     *                               'maintenanceOnly'            => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+     *                               'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
+     *                               'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
+     *                               'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
+     *                               ]
      * @return array
      * @throws AspitException DBエラー発生時
      */
@@ -139,6 +144,8 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                               'codeFrom'   =>'企業CD(From)',
      *                               'codeTo'     =>'企業CD(To)',
      *                               'name'       =>'企業名称',
+     *                               'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）,
+     *                               'excludeSelf'      => 0 or 1（自分自身を除外するかどうか。0:除外しない、1:除外する）,
      *                               ]
      *                               仕入先ユーザログオン時：
      *                               [
@@ -201,6 +208,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'codeTo'           =>'企業CD(To)',
      *                        'name'             =>'企業名称',
      *                        'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）,
+     *                        'excludeSelf'      => 0 or 1（自分自身を除外するかどうか。0:除外しない、1:除外する）,
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
@@ -231,6 +239,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
             'codeTo'                     => 99999999,
             'name'                       => '',
             'checkTrueFcKubun'           => 1,
+            'excludeSelf'                => 0,
             'maintenanceOnly'            => 0,
             'hasAuthorityInsertShokuzai' => 0,
             'eigyoshoCode'               => '',
@@ -283,6 +292,7 @@ SELECT
  ON 抽出企業.[企業CD] = [M_企業].[企業CD]
  WHERE [M_企業].[企業CD] BETWEEN :codeFrom AND :codeTo
  AND ([M_企業].[企業名称] LIKE :nameLike_01 OR [M_企業].[企業略称] LIKE :nameLike_02)
+ AND '__excludeSelf__'
  AND '__hasAuthorityInsertShokuzai__'
  AND '__excludeSoftMerit__'
  ORDER BY
@@ -306,6 +316,14 @@ SQL;
         if ($criteria['name'] === '') {
             $sql = str_replace(' AND ([M_企業].[企業名称] LIKE :nameLike_01 OR [M_企業].[企業略称] LIKE :nameLike_02)', '', $sql);
         }
+        $search = " AND '__excludeSelf__'";
+        if ($criteria['excludeSelf']) {
+            $replace = ' AND [M_企業].[企業CD] <> :kigyoCode_1';
+        } else {
+            $replace = '';
+        }
+        $sql = str_replace($search, $replace, $sql);
+
         $search = " AND '__hasAuthorityInsertShokuzai__'";
         if ($criteria['hasAuthorityInsertShokuzai']) {
             $replace = <<<PARTS
@@ -368,6 +386,9 @@ PARTS;
             $nameLike = $this->formatToFuzzySearch($criteria['name']);
             $stmt->bindStrValue('nameLike_01', $nameLike);
             $stmt->bindStrValue('nameLike_02', $nameLike);
+        }
+        if ($criteria['excludeSelf']) {
+            $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
         }
         if ($criteria['hasAuthorityInsertShokuzai']) {
             $stmt->bindIntValue('shiiresakiCode_1', $aspitSession->workComCode());

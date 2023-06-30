@@ -96,7 +96,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
 
             //・変数初期化処理
             $dao = new Tof030Dao($this);
-            $today = date_create('today');
+            $today = date_create_immutable('today');
             $nengetsu = [
                 'minYear' => $today->modify('-2 year')->format('Y'),
                 'maxYear' => $today->format('Y'),
@@ -104,20 +104,15 @@ class Tof030Controller extends BaseAspitFcseikyuController
             ];
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            //・必須マスタ存在チェック（[M_店舗]のFCジー企業）
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'excludeSelf' => 1];
+            if (!$dao->selectExistFcSeeKigyoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'FCジー企業'));
+                return;
             }
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tof030', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tof030', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_KICK_EXE_TOP_030', 'tof030', 'kickExeTop030');
@@ -129,11 +124,10 @@ class Tof030Controller extends BaseAspitFcseikyuController
             $this->addJsUrlParameter('URL_UPDATE_SEIKYU_HEADER', 'tof030', 'updateSeikyuHeader');
             $this->addJsUrlParameter('URL_UPDATE_TO_CONFIRMED', 'tof030', 'updateToConfirmed');
             $this->addJsUrlParameter('URL_UPDATE_FOR_CANCEL_OF_CONFIRMED', 'tof030', 'updateForCancelOfConfirmed');
-            $this->addJsNumberParameter('minYear', $nengetsu['minYear']);
-            $this->addJsNumberParameter('maxYear', $nengetsu['maxYear']);
+            $this->addJsNumberParameter('MIN_YEAR', $nengetsu['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $nengetsu['maxYear']);
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
             $this->set(compact('nengetsu', 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tof030Controller->index：検索条件画面初期表示エラー', $e);
@@ -648,7 +642,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
      */
     public function getFCMode(): string
     {
-        return FcMode::NORMAL;
+        return FcMode::FC_SER;
     }
 
     /**
