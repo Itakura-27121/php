@@ -213,10 +213,10 @@ use App\View\AspitFoodView;
                     </td>
                 <?php endif; ?>
             <?php else: ?>
+                <?php if ($fixedSettingList['existAllEigyoshoControlFlg']): ?>
+                    <input type="hidden" name="c" id="eigyosho" value="9999">
+                <?php endif; ?>
                 <?php if ($requestMode->isModify()): ?>
-                    <?php if ($fixedSettingList['existAllEigyoshoControlFlg']): ?>
-                        <input type="hidden" name="eigyosho" id="eigyosho" value="9999">
-                    <?php endif; ?>
                     <?php //訂正モード：ラベル表示 ?>
                     <td class="criteria-cell-label">
                         企業名
