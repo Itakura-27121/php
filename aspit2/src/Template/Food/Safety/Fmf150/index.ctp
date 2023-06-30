@@ -165,7 +165,7 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label">対象</td>
             <td class="cell-plain td-radio-status">
-                <?= $this->AspitFood->radio('targetShokuzai', [ExistsFilter::ALL => '全て', ExistsFilter::EXISTS => '設定済分', ExistsFilter::NOT_EXISTS => '未設定分'], ['val' => '0']); ?>
+                <?= $this->AspitFood->radio('targetShokuzai', [ExistsFilter::ALL => '全て', ExistsFilter::EXISTS => '設定済分', ExistsFilter::NOT_EXISTS => '未設定分'], ['val' => ExistsFilter::ALL]); ?>
             </td>
         </tr>
         <tr>

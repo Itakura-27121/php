@@ -495,14 +495,14 @@ SQLPARTS;
                 if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
                     //前方一致かつ食材コード入力あり時
                     $sql .= ' AND [M_企業食材].[企業食材CD] LIKE :shokuzaiCodeLike';
-                    $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
+                    $shokuzaiCodeLike = $this->formatToForwardMatch($criteria['shokuzaiCodeFrom']);
+                    $parameterInfoList->addStrValue('shokuzaiCodeLike', $shokuzaiCodeLike);
                 }
                 break;
             case CodeMethod::RANGE:
                 if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
                     //範囲指定かつ食材コードFROM入力時
                     $sql .= ' AND [M_企業食材].[企業食材CD] >= :shokuzaiCodeFrom';
-                    $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
                 }
                 if ($this->notEmpty($criteria['shokuzaiCodeTo'])) {
                     //範囲指定かつ食材コードTO入力時
@@ -776,26 +776,26 @@ SELECT
  ,[調理倍率]
  ,[単価単位]
  ,[計算単位]
- ,[変換倍率]
- ,[換算係数]
+ ,ISNULL(convert(varchar, [変換倍率]), '') AS 変換倍率
+ ,ISNULL(convert(varchar, [換算係数]), '') AS 換算係数
  ,[調理単位]
  ,[カロリー_表示]
- ,[カロリー_計算]
+ ,ISNULL(convert(varchar, [カロリー_計算]), '') AS カロリー_計算
  ,[カロリー_計算用]
  ,[たんぱく質_表示]
- ,[たんぱく質_計算]
+ ,ISNULL(convert(varchar, [たんぱく質_計算]), '') AS たんぱく質_計算
  ,[たんぱく質_計算用]
  ,[脂質_表示]
- ,[脂質_計算]
+ ,ISNULL(convert(varchar, [脂質_計算]), '') AS 脂質_計算
  ,[脂質_計算用]
  ,[炭水化物_表示]
- ,[炭水化物_計算]
+ ,ISNULL(convert(varchar, [炭水化物_計算]), '') AS 炭水化物_計算
  ,[炭水化物_計算用]
  ,[ナトリウム_表示]
- ,[ナトリウム_計算]
+ ,ISNULL(convert(varchar, [ナトリウム_計算]), '') AS ナトリウム_計算
  ,[ナトリウム_計算用]
  ,[食塩相当量_表示]
- ,[食塩相当量_計算]
+ ,ISNULL(convert(varchar, [食塩相当量_計算]), '') AS 食塩相当量_計算
  ,[食塩相当量_計算用]
  ,[不一致フラグ]
  ,[行番号]

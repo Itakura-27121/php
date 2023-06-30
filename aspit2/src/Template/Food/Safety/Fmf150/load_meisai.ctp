@@ -100,34 +100,34 @@ use App\View\AspitFoodView;
                     <td class="table-cell-left"><?= h($row['業者食材CD']) ?></td>
                     <td class="table-cell-left"><?= h($row['業者食材名称']) ?></td>
                     <td class="table-cell-left"><?= h($row['仕入先名']) ?></td>
-                    <td class="table-cell-right"><?= h($row['調理倍率']) ?></td>
+                    <td class="table-cell-right"><?= h(number_format_trim_zero($row['調理倍率'], 0)) ?></td>
                     <td class="table-cell-left"><?= h($row['単価単位']) ?></td>
                     <td class="table-cell-left"><?= h($row['計算単位']) ?></td>
                     <td>
                         <?php if ($checkAutomaticCalculation): ?>
-                        <?= $this->AspitFood->text('conversionMagnification_' . $key, 11, ['class' => 'conversion-magnification numeric-11', 'val' => $row['変換倍率']]); ?></td>
-                    <?php else: ?>
-                        <?= $this->AspitFood->hidden('conversionMagnification_' . $key, ['class' => 'conversion-magnification', 'val' => '']); ?>
-                    <?php endif; ?>
+                            <?= $this->AspitFood->text('conversionMagnification_' . $key, 11, ['class' => 'conversion-magnification numeric-11', 'val' => $row['変換倍率'] !== '' ? number_format_trim_zero($row['変換倍率'], 4) : '']); ?></td>
+                        <?php else: ?>
+                            <?= $this->AspitFood->hidden('conversionMagnification_' . $key, ['class' => 'conversion-magnification', 'val' => '']); ?>
+                        <?php endif; ?>
                     <td>
                         <?php if ($checkAutomaticCalculation): ?>
-                        <?= $this->AspitFood->text('conversionFactor_' . $key, 10, ['id' => 'conversionFactor_' . $key, 'class' => 'conversion-factor numeric-10', 'val' => $row['換算係数']]); ?></td>
-                <?php else: ?>
-                    <?= $this->AspitFood->hidden('conversionFactor_' . $key, ['id' => 'conversionFactor_' . $key, 'class' => 'conversion-factor', 'val' => '']); ?>
-                <?php endif; ?>
+                            <?= $this->AspitFood->text('conversionFactor_' . $key, 10, ['id' => 'conversionFactor_' . $key, 'class' => 'conversion-factor numeric-10', 'val' => $row['換算係数'] !== '' ? number_format_trim_zero($row['換算係数'], 3) : '']); ?></td>
+                        <?php else: ?>
+                            <?= $this->AspitFood->hidden('conversionFactor_' . $key, ['id' => 'conversionFactor_' . $key, 'class' => 'conversion-factor', 'val' => '']); ?>
+                        <?php endif; ?>
                     <td class="table-cell-left"><?= h($row['調理単位']) ?></td>
                     <td class="table-cell-left"><?= h($row['カロリー_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('calories_' . $key, 10, ['id' => 'calories_' . $key, 'class' => 'calories numeric-10', 'val' => $row['カロリー_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('calories_' . $key, 10, ['id' => 'calories_' . $key, 'class' => 'calories numeric-10', 'val' => $row['カロリー_計算'] !== '' ? number_format_trim_zero($row['カロリー_計算'], 3) : '']); ?></td>
                     <td class="table-cell-left"><?= h($row['たんぱく質_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('protein_' . $key, 10, ['id' => 'protein_' . $key, 'class' => 'protein numeric-10', 'val' => $row['たんぱく質_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('protein_' . $key, 10, ['id' => 'protein_' . $key, 'class' => 'protein numeric-10', 'val' => $row['たんぱく質_計算'] !== '' ? number_format_trim_zero($row['たんぱく質_計算'], 3) : '']); ?></td>
                     <td class="table-cell-left"><?= h($row['脂質_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('lipid_' . $key, 10, ['id' => 'lipid_' . $key, 'class' => 'lipid numeric-10', 'val' => $row['脂質_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('lipid_' . $key, 10, ['id' => 'lipid_' . $key, 'class' => 'lipid numeric-10', 'val' => $row['脂質_計算'] !== '' ? number_format_trim_zero($row['脂質_計算'], 3) : '']); ?></td>
                     <td class="table-cell-left"><?= h($row['炭水化物_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('carbohydrates_' . $key, 10, ['id' => 'carbohydrates_' . $key, 'class' => 'carbohydrates numeric-10', 'val' => $row['炭水化物_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('carbohydrates_' . $key, 10, ['id' => 'carbohydrates_' . $key, 'class' => 'carbohydrates numeric-10', 'val' => $row['炭水化物_計算'] !== '' ? number_format_trim_zero($row['炭水化物_計算'], 3) : '']); ?></td>
                     <td class="table-cell-left"><?= h($row['ナトリウム_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('sodium_' . $key, 10, ['id' => 'sodium_' . $key, 'class' => 'sodium numeric-10', 'val' => $row['ナトリウム_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('sodium_' . $key, 10, ['id' => 'sodium_' . $key, 'class' => 'sodium numeric-10', 'val' => $row['ナトリウム_計算'] !== '' ? number_format_trim_zero($row['ナトリウム_計算'], 3) : '']); ?></td>
                     <td class="table-cell-left"><?= h($row['食塩相当量_表示']) ?></td>
-                    <td><?= $this->AspitFood->text('saltEquivalent_' . $key, 10, ['id' => 'saltEquivalent_' . $key, 'class' => 'saltEquivalent numeric-10', 'val' => $row['食塩相当量_計算']]); ?></td>
+                    <td><?= $this->AspitFood->text('saltEquivalent_' . $key, 10, ['id' => 'saltEquivalent_' . $key, 'class' => 'saltEquivalent numeric-10', 'val' => $row['食塩相当量_計算'] !== '' ? number_format_trim_zero($row['食塩相当量_計算'], 3) : '']); ?></td>
                     <?= $this->AspitFood->hidden('kigyoShokuzaiCode_' . $key, ['id' => 'kigyoShokuzaiCode_' . $key, 'val' => $row['企業食材CD']]); ?>
                     <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode_' . $key, ['id' => 'shiiresakiShokuzaiCode_' . $key, 'val' => $row['業者食材CD']]); ?>
                     <?= $this->AspitFood->hidden('shiiresakiCode_' . $key, ['id' => 'shiiresakiCode_' . $key, 'val' => $row['業者CD']]); ?>
