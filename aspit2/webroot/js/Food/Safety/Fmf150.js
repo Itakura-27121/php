@@ -204,6 +204,9 @@ function asInitialize(vResetFlg) {
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     $(searchForm.checkUsed).prop("checked", aspit.loadCookie("checkUsed", false));
+    $(searchForm.shokuzaiCodeMethod).val([aspit.loadCookie("shokuzaiCodeMethod", 1)]);
+    $(searchForm.shokuzaiNameCondition).val([aspit.loadCookie("shokuzaiNameCondition", 1)]);
+    $(searchForm.targetShokuzai).val([aspit.loadCookie("targetShokuzai", 9)]);
     //表示制御
     asToggleSearchBlock(true);
     asChangeShokuzaiCodeMethod();
@@ -347,6 +350,9 @@ function asOnClick_loadMeisai() {
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
     aspit.saveCookie("checkUsed", $("[name=checkUsed]:checked").val());
+    aspit.saveCookie("shokuzaiCodeMethod", $(searchForm.shokuzaiCodeMethod).filter(":checked").val());
+    aspit.saveCookie("shokuzaiNameCondition", $(searchForm.shokuzaiNameCondition).filter(":checked").val());
+    aspit.saveCookie("targetShokuzai", $(searchForm.targetShokuzai).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));

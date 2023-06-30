@@ -343,19 +343,19 @@ FROM [M_業者企業食材] WITH (NOLOCK)
  ON [M_企業食材].[調理単位CD] = [M_単位2].[単位CD]
  LEFT JOIN (
   SELECT
-  CASE WHEN [新仕入先開始日] <= :createDateTime_2 THEN [新食材ID] ELSE [旧食材ID] END AS 食材ID
+  CASE WHEN [新仕入先開始日] <= :createDate_1 THEN [新食材ID] ELSE [旧食材ID] END AS 食材ID
    FROM [M_食材店舗単価] WITH (NOLOCK)
    WHERE
    [M_食材店舗単価].[企業CD] = :kigyoCode_1
   UNION
   SELECT
-  CASE WHEN [新仕入先開始日] <= :createDateTime_3 THEN [新食材ID] ELSE [旧食材ID] END AS 食材ID
+  CASE WHEN [新仕入先開始日] <= :createDate_2 THEN [新食材ID] ELSE [旧食材ID] END AS 食材ID
    FROM [M_食材地区単価] WITH (NOLOCK)
    WHERE
    [M_食材地区単価].[企業CD] = :kigyoCode_2
   UNION
   SELECT
-  CASE WHEN [新仕入先開始日] <= :createDateTime_4 THEN [新食材ID] ELSE [旧食材ID] END AS 食材ID
+  CASE WHEN [新仕入先開始日] <= :createDate_3 THEN [新食材ID] ELSE [旧食材ID] END AS 食材ID
    FROM [M_企業食材] WITH (NOLOCK)
    WHERE
    [M_企業食材].[企業CD] = :kigyoCode_3
@@ -365,14 +365,15 @@ FROM [M_業者企業食材] WITH (NOLOCK)
  ON [M_業者企業食材].[業者CD] = [M_仕入先].[仕入先CD]
 SQLPARTS;
 
+        $createDate = date('Y/m/d', strtotime($createDateTime));
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime_1', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('createDateTime_2', date('Y/m/d', strtotime($createDateTime)));
+        $parameterInfoList->addStrValue('createDate_1', $createDate);
         $parameterInfoList->addIntValue('kigyoCode_1', $criteria['kigyo']);
-        $parameterInfoList->addStrValue('createDateTime_3', date('Y/m/d', strtotime($createDateTime)));
+        $parameterInfoList->addStrValue('createDate_2', $createDate);
         $parameterInfoList->addIntValue('kigyoCode_2', $criteria['kigyo']);
-        $parameterInfoList->addStrValue('createDateTime_4', date('Y/m/d', strtotime($createDateTime)));
+        $parameterInfoList->addStrValue('createDate_3', $createDate);
         $parameterInfoList->addIntValue('kigyoCode_3', $criteria['kigyo']);
 
         $sql .= '
@@ -435,10 +436,10 @@ SQLPARTS;
         //--------------------
         if ($criteria['checkUsed']) {
             $sql .= <<<SQLPARTS
- AND [M_業者企業食材].[取扱終了日] > :createDateTime_5
+ AND [M_業者企業食材].[取扱終了日] > :createDateTime_2
  AND [M_食材地区店舗単価].[食材ID] IS NOT NULL
 SQLPARTS;
-            $parameterInfoList->addStrValue('createDateTime_5', $createDateTime);
+            $parameterInfoList->addStrValue('createDateTime_2', $createDateTime);
         }
 
         //--------------------
@@ -912,6 +913,35 @@ SQL;
     }
 
     /**
+     * FDB参加企業か判定する
+     *
+     * @param string $kigyoCode 企業CD
+     * @return bool Finet参加企業であればTrue
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    private function selectExistsFDBKigyo(string $kigyoCode): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_企業修正] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [FDB加入区分] = 1
+SQL;
+
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+
+        if ($stmt->selectExistData()) {
+            //チェックＮＧ
+            return true;
+        } else {
+            //チェックＯＫ
+            return false;
+        }
+    }
+
+    /**
      * 自動計算が可能な食材を取得
      * @param string $createDateTime 更新日時
      * @param string $kigyoCode      企業CD
@@ -921,7 +951,7 @@ SQL;
     public function selectAutomaticCalculationShokuzai(string $createDateTime, string $kigyoCode): array
     {
         $automaticCalculationShokuzai = [];
-
+        $checkFDBKigyo = $this->selectExistsFDBKigyo($kigyoCode);
         //商品情報登録者の企業区分ごとに処理を行う
         for ($idx = 0; $idx < 3; $idx++) {
             $parameterInfoList = new ParameterInfoList();
@@ -1068,14 +1098,19 @@ SQL;
      AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
      AND M_FDBﾒｰｶｰ登録商品.指定業者CD = 0
      AND M_業者企業食材.企業CD Is Not Null
-    )
+    )';
+                //ファイネット登録情報(企業がファイネットに参加している場合)
+                if ($checkFDBKigyo) {
+                    $sql .= '
     OR (
      M_FDB商品情報_商品基本他.業者CD = 0
      AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ = 1
      AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
      AND M_FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD = 0
      AND M_FDBﾒｰｶｰ登録商品.指定業者CD = 0
-    )
+    )';
+                }
+                $sql .= '
    )
 ';
 
@@ -1097,26 +1132,34 @@ SQL;
    AND CASE WHEN M_FDBASPIT使用期間.ASPIT使用開始日 IS NULL OR M_FDBASPIT使用期間.ASPIT使用開始日 = ''
     THEN '0000/00/00'
     ELSE M_FDBASPIT使用期間.ASPIT使用開始日
-    END <= :createDateTime_1
+    END <= :createDate_1
    AND CASE WHEN M_FDBASPIT使用期間.ASPIT使用終了日 IS NULL OR M_FDBASPIT使用期間.ASPIT使用終了日 = ''
     THEN '9999/99/99'
     ELSE M_FDBASPIT使用期間.ASPIT使用終了日
 SQL;
-            $parameterInfoList->addStrValue('createDateTime_1', date('Y/m/d', strtotime($createDateTime)));
+            $createDate = date('Y/m/d', strtotime($createDateTime));
+            $parameterInfoList->addStrValue('createDate_1', $createDate);
 
             $sql .= /** @lang text */
                 <<<SQL
-    END >= :createDateTime_2
+    END >= :createDate_2
 SQL;
             if ($idx <> 2) {
                 $day = new DateTime($createDateTime);
-                $parameterInfoList->addStrValue('createDateTime_2', $day->modify('-1 year')->format('Y/m/d'));
+                $parameterInfoList->addStrValue('createDate_2', $day->modify('-1 year')->format('Y/m/d'));
             } else {
-                $parameterInfoList->addStrValue('createDateTime_2', date('Y/m/d', strtotime($createDateTime)));
+                $parameterInfoList->addStrValue('createDate_2', $createDate);
             }
 
             $sql .= '
-AND M_FDB商品情報_計算用栄養成分.[計算用栄養成分：エネルギー（ｋｃａｌ）] is not null
+AND (
+ M_FDB商品情報_計算用栄養成分.[計算用栄養成分：エネルギー（ｋｃａｌ）] is not null
+ OR M_FDB商品情報_計算用栄養成分.[計算用栄養成分：たんぱく質（ｇ）] is not null
+ OR M_FDB商品情報_計算用栄養成分.[計算用栄養成分：脂質（ｇ）] is not null
+ OR M_FDB商品情報_計算用栄養成分.[計算用栄養成分：炭水化物（ｇ）] is not null
+ OR M_FDB商品情報_計算用栄養成分.[計算用栄養成分：ナトリウム（ｍｇ）] is not null
+ OR M_FDB商品情報_計算用栄養成分.[計算用栄養成分：食塩相当量（ｇ）] is not null
+)
 AND M_業者企業食材.商品情報管理区分 = 0
 ';
             //プリペアドステートメント
