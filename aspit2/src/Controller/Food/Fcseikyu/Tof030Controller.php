@@ -8,6 +8,8 @@ namespace App\Controller\Food\Fcseikyu;
 
 //インポート
 use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\Fcseikyu\SeikyuMeisaiKubun;
+use App\Common\Enum\Food\Fcseikyu\TaxRateKubun;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -431,7 +433,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
 
             $detailList = [
                 ['行番号' => '1', '請求項目' => 'ＮＮＮＮＮＮＮＮ', '請求金額' => '999999', '日付' => '9999/99', '店舗名称' => '', '明細区分名称' => ' ', '税率区分名称' => '標準税率'],
-                ['行番号' => '2', '請求項目' => 'ＮＮＮＮＮＮＮＮ', '請求金額' => '999999', '日付' => '9999/99', '店舗名称' => 'ＮＮＮＮＮＮＮＮ', '区分' => ' ', '税率区分名称' => '軽減税率'],
+                ['行番号' => '2', '請求項目' => 'ＮＮＮＮＮＮＮＮ', '請求金額' => '999999', '日付' => '9999/99', '店舗名称' => 'ＮＮＮＮＮＮＮＮ', '明細区分名称' => ' ', '税率区分名称' => '軽減税率'],
                 ['行番号' => '3', '請求項目' => 'ＮＮＮＮＮＮＮＮ', '請求金額' => '999999', '日付' => '9999/99', '店舗名称' => '', '明細区分名称' => ' ', '税率区分名称' => '標準税率'],
             ];
 
@@ -458,13 +460,58 @@ class Tof030Controller extends BaseAspitFcseikyuController
         $this->logger->debug('Tof030Controller->loadLayerSeikyuDetail：請求項目詳細レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $rowNumber = $this->request->getData('rowNumber');
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tof030Dao($this);
-        $settingList = [];
+        $detailData = [];
+        $targetDateList = [];
+        $tenpoList = [];
+        $taxCalcMethodName = '';
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            $detailData = [
+                '行番号'         => '2',
+                '日付'           => '2023/06/99',
+                '対象店舗企業CD' => '12345678',
+                '店舗CD'         => '99999',
+                '請求項目'       => 'ＮＮＮＮＮＮＮＮ',
+                '請求金額'       => '999999',
+                '消費税'         => '9999',
+                '明細区分'       => SeikyuMeisaiKubun::NORMAL,
+                '税率区分'       => TaxRateKubun::STANDARD,
+                '企業店舗'       => '',
+                '店舗名称'       => '',
+                '明細区分名称'   => '通常',
+                '税率区分名称'   => '標準税率',
+            ];
+
+            $seikyuItemList = [
+                ['行番号'   => '1',
+                 '請求内容' => '請求項目Ａ',
+                 '請求金額' => '123456',
+                 '請求区分' => '0',
+                 '発生区分' => '0',
+                 '明細区分' => SeikyuMeisaiKubun::NORMAL,
+                 '税率区分' => TaxRateKubun::STANDARD
+                ]
+            ];
+
+            $targetDateList = [
+                '2023/06/01' => '2023/06/01(木)',
+                '2023/06/02' => '2023/06/02(金)',
+                '2023/06/03' => '2023/06/03(土)',
+                '2023/06/99' => '2023年06月',
+            ];
+
+            $tenpoList = [
+                '1234567899999' => '',
+                '123456780001'  => '店舗名称Ａ',
+                '123456780002'  => '店舗名称Ｂ',
+            ];
+
+            $taxCalcMethodName = '税抜';
+
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -474,7 +521,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'rowNumber', 'taxCalcMethodName', 'detailData', 'seikyuItemList', 'targetDateList', 'tenpoList'));
     }
 
     /**

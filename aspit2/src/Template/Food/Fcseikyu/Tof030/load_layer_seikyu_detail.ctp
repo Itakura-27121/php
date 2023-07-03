@@ -11,19 +11,14 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var string        $rowNumber
+ * @var string        $taxCalcMethodName
+ * @var array         $detailData
+ * @var array         $seikyuItemList
+ * @var array         $targetDateList
+ * @var array         $tenpoList
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
  */
-
-$rowNumber = 0;
-$targetDateList = [
-    '2023/06/01' => '2023/06/01(木)',
-    '2023/06/02' => '2023/06/02(金)',
-    '2023/06/03' => '2023/06/03(土)',
-    '2023/06/99' => '2023年06月',
-];
-
-$taxCalcMethodName = '税抜';
 ?>
 
 <div id="layerContainer_loadLayerSeikyuDetail">
@@ -47,15 +42,21 @@ $taxCalcMethodName = '税抜';
         <div id="detailArea_loadLayerSeikyuDetail">
             <table id="criteriaTable_loadLayerSeikyuDetail" class="criteria-table">
                 <tbody>
-                <?php if ($rowNumber === 0): ?>
+                <?php if ($rowNumber === '0'): ?>
                     <tr>
                         <td class="criteria-cell-label" rowspan="2">請求項目</td>
                         <td>
                             <select id="seikyu_loadLayerSeikyuDetail" class="width-full">
                                 <option value="0" data-item="" data-kingaku="" data-meisai-kubun="" data-tax-rate="">その他請求項目</option>
-                                <option value="1" data-item="請求項目Ａ" data-kingaku="123,456" data-meisai-kubun="0" data-tax-rate="0">
-                                    請求項目Ａ
-                                </option>
+                                <?php foreach ($seikyuItemList as $item): ?>
+                                    <option value="<?= $item['行番号'] ?>"
+                                            data-item="<?= h($item['請求内容']) ?>"
+                                            data-kingaku="<?= $item['請求金額'] ?>"
+                                            data-meisai-kubun="<?= $item['明細区分'] ?>"
+                                            data-tax-rate="<?= $item['税率区分'] ?>">
+                                        <?= h($item['請求内容']) ?>
+                                    </option>
+                                <?php endforeach; ?>
                             </select>
                         </td>
                     </tr>
@@ -68,38 +69,42 @@ $taxCalcMethodName = '税抜';
                     <tr>
                         <td class="criteria-cell-label">請求項目</td>
                         <td>
-                            <?= h('ＮＮＮＮＮＮＮＮ') ?>
+                            <?= h($detailData['請求項目']) ?>
                         </td>
                     </tr>
                 <?php endif; ?>
                 <tr>
                     <td class="criteria-cell-label">日付</td>
                     <td>
-                        <?= $this->AspitFood->select('targetDate', $targetDateList, ['id' => 'targetDate_loadLayerSeikyuDetail', 'val' => '2023/06/99']); ?>
+                        <?= $this->AspitFood->select('targetDate', $targetDateList, ['id' => 'targetDate_loadLayerSeikyuDetail', 'val' => $detailData['日付']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">店舗名</td>
                     <td>
-                        <?= $this->AspitFood->select('tenpoCode', [''], ['id' => 'tenpoCode_loadLayerSeikyuDetail', 'class' => 'width-full', 'val' => '']); ?>
+                        <?= $this->AspitFood->select('tenpo', $tenpoList, ['id' => 'tenpo_loadLayerSeikyuDetail', 'class' => 'width-full', 'val' => $detailData['企業店舗']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求<?= h($taxCalcMethodName) ?>金額</td>
                     <td>
-                        <?= $this->AspitFood->text('seikyuKingaku', 10, ['id' => 'seikyuKingaku_loadLayerSeikyuDetail', 'class' => 'numeric-10', 'val' => '0']); ?>
+                        <?= $this->AspitFood->text('seikyuKingaku', 10, ['id' => 'seikyuKingaku_loadLayerSeikyuDetail', 'class' => 'numeric-10', 'val' => number_format($detailData['請求金額'])]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">区分</td>
                     <td>
-                        <?= $this->AspitFood->radio('meisaiKubun', SeikyuMeisaiKubun::getList(), ['class' => 'meisai-kubun', 'val' => SeikyuMeisaiKubun::NORMAL]); ?>
+                        <?= $this->AspitFood->radio('meisaiKubun', SeikyuMeisaiKubun::getList(), ['class' => 'meisai-kubun', 'val' => $detailData['明細区分']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">税率区分</td>
                     <td>
-                        <?= $this->AspitFood->radio('taxRateKubun', TaxRateKubun::getList(), ['class' => 'tax-rate-kubun', 'val' => TaxRateKubun::STANDARD]); ?>
+                        <?php if ($rowNumber === '0'): ?>
+                            <?= $this->AspitFood->radio('taxRateKubun', TaxRateKubun::getList(), ['class' => 'tax-rate-kubun', 'val' => $detailData['税率区分']]); ?>
+                        <?php else: ?>
+                            <?= h($detailData['税率区分名称']) ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 </tbody>
