@@ -17,14 +17,16 @@ use App\Common\Enum\BaseEnumTrait;
  */
 final class TaxRateKubun
 {
+    /* 0:空白 */
+    const EMPTY = "0";
     /* 1:標準税率 */
-    const STANDARD = \App\Common\Enum\Food\Master\TaxRateKubun::STANDARD;
-    /* 0:軽減税率 */
-    const REDUCED = \App\Common\Enum\Food\Master\TaxRateKubun::REDUCED;
-    /* 2:非課税 */
-    const TAX_EXEMPT = "2";
-    /* 3:不課税 */
-    const TAX_FREE = "3";
+    const STANDARD = "1";
+    /* 2:軽減税率 */
+    const REDUCED = "2";
+    /* 3:非課税 */
+    const TAX_EXEMPT = "3";
+    /* 4:不課税 */
+    const TAX_FREE = "4";
 
     /**
      * 「値 => テキスト」の一覧の返却。
