@@ -21,7 +21,7 @@ final class SeikyuMeisaiKubun
     const NORMAL = "0";
     /* 1:値引 */
     const DISCOUNT = "1";
-    /* 2:端数調整 */
+    /* 2:調整 */
     const CHOSEI = "2";
     /* 3:控除 */
     const DEDUCTION = "3";
@@ -38,7 +38,7 @@ final class SeikyuMeisaiKubun
         return [
             self::NORMAL    => "通常",
             self::DISCOUNT  => "値引",
-            self::CHOSEI    => "端数",
+            self::CHOSEI    => "調整",
             self::DEDUCTION => "控除",
         ];
     }
