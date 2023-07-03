@@ -7,18 +7,14 @@ use App\View\AspitFoodView;
  *
  * ・Viewクラス
  * @var AspitFoodView $this
+ *
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var string        $rowNumber  ワーク明細行番号
+ * @var array         $headerData ヘッダ情報
+ * @var array         $detailList 明細情報リスト
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
  */
-
-$dataList = [
-    ['請求項目' => 'ＮＮＮＮＮＮＮＮ', '請求明細金額' => '999,999', '日付' => '9999/99', '店舗名称' => '', '明細区分名称' => ' ', '税率区分名称' => '標準税率'],
-    ['請求項目' => 'ＮＮＮＮＮＮＮＮ', '請求明細金額' => '999,999', '日付' => '9999/99', '店舗名称' => 'ＮＮＮＮＮＮＮＮ', '区分' => ' ', '税率区分名称' => '軽減税率'],
-    ['請求項目' => 'ＮＮＮＮＮＮＮＮ', '請求明細金額' => '999,999', '日付' => '9999/99', '店舗名称' => '', '明細区分名称' => ' ', '税率区分名称' => '標準税率'],
-];
-
 ?>
 
 <div id="layerContainer_loadLayerSeikyuHeader">
@@ -45,43 +41,43 @@ $dataList = [
                 <tr>
                     <td class="criteria-cell-label">請求書番号</td>
                     <td>
-                        999999999
+                        <?= h($headerData['請求書番号']) ?>
                     </td>
                     <td class="criteria-cell-label">請求先企業コード</td>
                     <td>
-                        12345678
+                        <?= h($headerData['FCｵｰﾅｰ企業CD']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先企業名</td>
                     <td colspan="3">
-                        企業名企業名企業名
+                        <?= h($headerData['企業名称']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求書区分</td>
                     <td>
-                        一括
+                        <?= h($headerData['請求書区分名称']) ?>
                     </td>
                     <td class="criteria-cell-label">（請求書名）</td>
                     <td>
-                        請求書名請求書名請求書名
+                        <?= h($headerData['請求書名称']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求額</td>
                     <td>
-                        999,999,999
+                        <?= number_format($headerData['今回請求金額']); ?>
                     </td>
                     <td class="criteria-cell-label">消費税額</td>
                     <td>
-                        999,999
+                        <?= number_format($headerData['今回請求消費税額']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">税込請求額</td>
                     <td colspan="3">
-                        999,999,999
+                        <?= number_format($headerData['今回請求額合計']); ?>
                     </td>
                 </tr>
                 </tbody>
@@ -103,13 +99,17 @@ $dataList = [
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($dataList as $key => $row): ?>
+                <?php foreach ($detailList as $key => $row): ?>
                     <tr>
                         <td class="seikyu-item">
-                            <span class="link-text" data-key="<?= $key ?>"><?= h($row['請求項目']) ?></span>
+                            <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
+                                <?= h($row['請求項目']) ?>
+                            </span>
                         </td>
                         <td class="seikyu-kingaku">
-                            <span class="link-text" data-key="<?= $key ?>"><?= h($row['請求明細金額']) ?></span>
+                            <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
+                                <?= number_format($row['請求金額']) ?>
+                            </span>
                         </td>
                         <td class="target-date">
                             <?= h($row['日付']) ?>
@@ -140,6 +140,7 @@ $dataList = [
                 </div>
             </div>
         </div>
+        <input type="hidden" name="rowNumber" value="<?= h($rowNumber) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

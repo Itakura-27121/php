@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -71,99 +70,87 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?php
-                //TODO: 一括かどうか
-                $isBulk = ($key == 3 || $key == 5 || $key == 7);
-                if ($isBulk) {
-                    //一括
-                    $trClass = 'row-bulk';
-                    $rowspan = 1;
-                } else {
-                    //仕入分とその他で分割
-                    $trClass = 'row-split';
+                $trClassList = [];
+                $rowspan = 1;
+                if ($row['分割']) {
+                    $trClassList[] = 'row-split';
                     $rowspan = 2;
                 }
-                //TODO: 請求処理が未実行かどうか
-                $isNever = ($key < 2);
-                if ($isNever) {
-                    $trClass .= ' row-never';
+                if ($row['請求書番号'] === '0') {
+                    $trClassList[] = 'row-never';
                 }
-                //TODO: 確定済みかどうか
-                $isConfirmed = ($key > 5);
-                if ($isConfirmed) {
-                    $trClass .= ' row-confirmed';
+                if ($row['締区分']) {
+                    $trClassList[] = 'row-confirmed';
                 }
+                $trClass = implode(' ', $trClassList);
                 ?>
                 <tr class="<?= $trClass ?>">
                     <td class="published" rowspan="<?= $rowspan ?>">
-                        済
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
+                        <?= $row['請求書発行'] ? '済' : '' ?>
                     </td>
                     <td class="target-flag" rowspan="<?= $rowspan ?>">
-                        <?php //TODO ?= $this->AspitFood->checkbox('targetFlag_' . $key, ['class' => 'target-flag', 'checked' => $row['処理対象フラグ']]); ?>
-                        <?= $this->AspitFood->checkbox('targetFlag_' . $key, ['class' => 'target-flag', 'checked' => false]); ?>
+                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
+                        <?php if ($row['買掛締ﾌﾗｸﾞ'] && !$row['締区分']): ?>
+                            <?= $this->AspitFood->checkbox('targetFlag_' . $key, ['class' => 'target-flag', 'checked' => $row['処理対象ﾌﾗｸﾞ']]); ?>
+                        <?php endif; ?>
                     </td>
                     <td class="kigyo-code" rowspan="<?= $rowspan ?>">
-                        12345678
+                        <?= h($row['請求先企業CD']); ?>
                     </td>
                     <td class="kigyo-name" rowspan="<?= $rowspan ?>">
-                        企業名称
+                        <?= h($row['請求先企業名称']); ?>
                     </td>
                     <td class="tenpo-count" rowspan="<?= $rowspan ?>">
-                        9999
+                        <?= h($row['店舗件数']); ?>
                     </td>
                     <td class="seikyu-sho-kubun">
-                        仕入分
+                        <?= h($row['請求書区分名称']); ?>
                     </td>
                     <td class="seikyu-sho-number">
-                        <span class="link-text">999999999</span>
+                        <?php if ($row['請求書番号'] > 0): ?>
+                            <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
+                                <?= h($row['請求書番号']); ?>
+                            </span>
+                        <?php endif; ?>
                     </td>
                     <td class="seikyu-sho-kingaku">
-                        <span class="link-text">99,999,999</span>
+                        <?php if ($row['請求書番号'] > 0): ?>
+                            <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
+                                <?= number_format($row['請求額']); ?>
+                            </span>
+                        <?php endif; ?>
                     </td>
                     <td class="kaikake-shime" rowspan="<?= $rowspan ?>">
-                        済
+                        <?= $row['買掛締ﾌﾗｸﾞ'] ? '済' : '' ?>
                     </td>
                     <td class="remarks" rowspan="<?= $rowspan ?>">
                         仕入分消費税計算を伝票単位で行うことが出来ません。請求書単位で計算します。
                     </td>
                 </tr>
                 <?php if ($rowspan === 2): ?>
+                    <?php
+                    $row2 = $row['分割'];
+                    ?>
                     <tr class="<?= $trClass ?>">
                         <td class="seikyu-sho-kubun">
-                            その他
+                            <?= h($row2['請求書区分名称']); ?>
                         </td>
                         <td class="seikyu-sho-number">
-                            <span class="link-text">999999999</span>
+                            <?php if ($row2['請求書番号'] > 0): ?>
+                                <span class="link-text" data-row-number="<?= $row2['行番号'] ?>">
+                                    <?= h($row2['請求書番号']); ?>
+                                </span>
+                            <?php endif; ?>
                         </td>
                         <td class="seikyu-sho-kingaku">
-                            <span class="link-text">99,999,999</span>
+                            <?php if ($row2['請求書番号'] > 0): ?>
+                                <span class="link-text" data-row-number="<?= $row2['行番号'] ?>">
+                                    <?= number_format($row2['請求額']); ?>
+                                </span>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endif; ?>
-                <tr class="display-none">
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
-                    </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
-                </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
@@ -182,7 +169,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_', 'targetFlag_'];
+        $prefixList = ['targetFlag_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
