@@ -137,9 +137,9 @@ class Tof020Controller extends BaseAspitFcseikyuController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2020]ワークデータ作成');
+                $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2023]ワークデータ作成');
                 $dao->insertWorkTable($createDateTime, $requestData);
-                $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2020]ワークデータ作成.成功');
+                $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2023]ワークデータ作成.成功');
 
                 //・今回の入金予定額計算用項目を取得
                 $this->logger->debug('Tof020Controller->loadMeisai：今回入金予定額計算用項目取得');
@@ -164,7 +164,7 @@ class Tof020Controller extends BaseAspitFcseikyuController
                             $nyukinYoteiGaku = $zandakaSeikyu['今回残高'] - $nyukinKingaku;
 
                             //・今回の入金予定額取得によるワークデータ更新
-                            $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2020]ワークデータ更新');
+                            $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2023]ワークデータ更新');
                             $dao->updateWorkByNyukinYoteiGaku($createDateTime, $calcItem, $requestData, $nyukinYoteiGaku);
                         }
                     } catch(AspitDatabaseException $e) {
@@ -177,7 +177,7 @@ class Tof020Controller extends BaseAspitFcseikyuController
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2020]ワークデータ更新');
+                $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2023]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
