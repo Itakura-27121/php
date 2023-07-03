@@ -1099,7 +1099,7 @@ SQL;
      AND M_FDBﾒｰｶｰ登録商品.指定業者CD = 0
      AND M_業者企業食材.企業CD Is Not Null
     )';
-                //ファイネット登録情報(企業がファイネットに参加している場合)
+                //FDBを利用している場合
                 if ($checkFDBKigyo) {
                     $sql .= '
     OR (
