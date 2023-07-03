@@ -67,11 +67,11 @@ SELECT
  LEFT JOIN [M_FC管理] WITH(NOLOCK)
  ON M_FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
- LEFT JOIN [M_FC管理2020] WITH(NOLOCK)
- ON  M_FCｼﾞｰ企業.企業CD = [M_FC管理2020].[企業CD]
- AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2020].[FCｵｰﾅｰ企業CD]
+ LEFT JOIN [M_FC管理2023] WITH(NOLOCK)
+ ON  M_FCｼﾞｰ企業.企業CD = [M_FC管理2023].[企業CD]
+ AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
  WHERE
- [M_FC管理].[残高管理区分] = 1 OR [M_FC管理2020].[残高管理区分] = 1
+ [M_FC管理].[残高管理区分] = 1 OR [M_FC管理2023].[残高管理区分] = 1
  ORDER BY M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD
 SQL;
 
@@ -160,7 +160,7 @@ SELECT TOP 1
  [今回請求額合計]
 ,[前回残高]
 ,[請求締日]
- FROM [O_FC請求書2020] WITH(NOLOCK)
+ FROM [O_FC請求書2023] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCd02
  AND [FCｵｰﾅｰ企業CD] = :ownerKigyoCd02
  ) AS O_FC請求書
@@ -225,9 +225,9 @@ SQL;
     }
 
     /**
-     * [WO_入金2020]レコード取得処理（ページネーションあり）。
+     * [WO_入金2023]レコード取得処理（ページネーションあり）。
      *
-     * @param string     $createDateTime [WO_入金2020].[作成日時]
+     * @param string     $createDateTime [WO_入金2023].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
@@ -237,7 +237,7 @@ SQL;
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT COUNT(*)
- FROM [WO_入金2020] WITH(NOLOCK)
+ FROM [WO_入金2023] WITH(NOLOCK)
  WHERE [AspitID] = :aspitId
  AND [作成日時] = :createDateTime
 SQL;
@@ -270,7 +270,7 @@ SELECT
 ,[調整金額]
 ,[締区分]
 ,[入金予定額合計]
- FROM [WO_入金2020] WITH(NOLOCK)
+ FROM [WO_入金2023] WITH(NOLOCK)
  WHERE [AspitID] = :aspitId
  AND [作成日時] = :createDateTime
  ORDER BY [FCｵｰﾅｰ企業CD]
@@ -285,12 +285,12 @@ SQL;
 
     //endregion
 
-    //region [WO_入金2020]操作関連
+    //region [WO_入金2023]操作関連
 
     /**
      * ワークテーブル登録処理。
      *
-     * @param string $createDateTime [WO_入金2020].[作成日時]
+     * @param string $createDateTime [WO_入金2023].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -306,14 +306,14 @@ SQL;
     /**
      * ワークテーブル事前削除
      *
-     * @param string $createDateTime [WO_入金2020].[作成日時]
+     * @param string $createDateTime [WO_入金2023].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WO_入金2020]
+DELETE FROM [WO_入金2023]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -328,7 +328,7 @@ SQL;
     /**
      * 検索条件指定によるワークテーブル登録処理。
      *
-     * @param string $createDateTime [WO_入金2020].[作成日時]
+     * @param string $createDateTime [WO_入金2023].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -337,7 +337,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WO_入金2020](
+INSERT INTO [WO_入金2023](
  [作成日時]
 ,[AspitID]
 ,[企業CD]
@@ -387,7 +387,7 @@ SELECT
  SELECT 企業CD, FCｵｰﾅｰ企業CD, Max(請求締日) AS 請求締日 FROM (
  SELECT [企業CD], [FCｵｰﾅｰ企業CD], [請求締日] FROM [O_FC請求書] WITH(NOLOCK) WHERE [締区分] = 1
  UNION ALL
- SELECT [企業CD], [FCｵｰﾅｰ企業CD], [請求締日] FROM [O_FC請求書2020] WITH(NOLOCK) WHERE [締区分] = 1
+ SELECT [企業CD], [FCｵｰﾅｰ企業CD], [請求締日] FROM [O_FC請求書2023] WITH(NOLOCK) WHERE [締区分] = 1
  ) AS TMP_O_FC請求書
  GROUP BY 企業CD, FCｵｰﾅｰ企業CD
  ) AS O_FC請求書
@@ -396,11 +396,11 @@ SELECT
  LEFT JOIN [M_FC管理] WITH(NOLOCK)
  ON M_FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
  AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
- LEFT JOIN [M_FC管理2020] WITH(NOLOCK)
- ON  M_FCｼﾞｰ企業.企業CD = [M_FC管理2020].[企業CD]
- AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2020].[FCｵｰﾅｰ企業CD]
+ LEFT JOIN [M_FC管理2023] WITH(NOLOCK)
+ ON  M_FCｼﾞｰ企業.企業CD = [M_FC管理2023].[企業CD]
+ AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
  WHERE
- [M_FC管理].[残高管理区分] = 1 OR [M_FC管理2020].[残高管理区分] = 1
+ [M_FC管理].[残高管理区分] = 1 OR [M_FC管理2023].[残高管理区分] = 1
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -432,7 +432,7 @@ SQL;
     /**
      * リクエストデータによるワークテーブル更新処理。
      *
-     * @param string $createDateTime [WO_入金2020].[作成日時]
+     * @param string $createDateTime [WO_入金2023].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -440,7 +440,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WO_入金2020] SET
+UPDATE [WO_入金2023] SET
  [入金金額] = :nyukinKingaku
 ,[振込手数料] = :furikomiTesuryo
 ,[調整金額] = :choseiKingaku
@@ -481,7 +481,7 @@ SQL;
     /**
      * 今回の入金金額取得によるワークテーブル更新処理。
      *
-     * @param string $createDateTime   [WO_入金2020].[作成日時]
+     * @param string $createDateTime   [WO_入金2023].[作成日時]
      * @param array  $calcItem        今回の入金金額取得用項目
      * @param array  $criteria        リクエストデータ
      * @param int    $nyukinYoteiGaku 今回入金予定額
@@ -492,7 +492,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WO_入金2020] SET
+UPDATE [WO_入金2023] SET
  [入金予定残額] = :nyukinYoteiGaku01
 ,[入金予定額合計] =  [入金金額] + [振込手数料] + [調整金額] + :nyukinYoteiGaku02
  WHERE [AspitID] = :aspitId
@@ -519,7 +519,7 @@ SQL;
     //region 更新処理用
 
     /**
-     * [WO_入金2020]による[O_入金]のレコード更新処理。
+     * [WO_入金2023]による[O_入金]のレコード更新処理。
      *
      * @param array $criteria         リクエストデータ
      * @param string $updateDateTime  更新日付（システム日付）
@@ -544,13 +544,13 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [O_入金]
-WHERE EXISTS (SELECT * FROM [WO_入金2020] WITH(NOLOCK)
-                WHERE [O_入金].企業CD = [WO_入金2020].[企業CD]
-                AND [O_入金].[FCｵｰﾅｰ企業CD] = [WO_入金2020].[FCｵｰﾅｰ企業CD]
-                AND [O_入金].[入金日付] = [WO_入金2020].[入金日付]
-                AND [WO_入金2020].[AspitID] = :aspitId
-                AND [WO_入金2020].[作成日時] = :createDateTime
-                AND [WO_入金2020].[締区分] = 0
+WHERE EXISTS (SELECT * FROM [WO_入金2023] WITH(NOLOCK)
+                WHERE [O_入金].企業CD = [WO_入金2023].[企業CD]
+                AND [O_入金].[FCｵｰﾅｰ企業CD] = [WO_入金2023].[FCｵｰﾅｰ企業CD]
+                AND [O_入金].[入金日付] = [WO_入金2023].[入金日付]
+                AND [WO_入金2023].[AspitID] = :aspitId
+                AND [WO_入金2023].[作成日時] = :createDateTime
+                AND [WO_入金2023].[締区分] = 0
     );
 SQL;
         //プリペアドステートメント
@@ -591,7 +591,7 @@ INSERT INTO [O_入金]
 ,[調整金額]
 ,:logonUserId AS ﾕｰｻﾞID
 ,:updateDateTime AS 更新日付
-FROM [WO_入金2020] WITH(NOLOCK)
+FROM [WO_入金2023] WITH(NOLOCK)
 WHERE [AspitID] = :aspitId
 AND [作成日時] = :createDateTime
 AND ( [入金金額] <> 0 OR [振込手数料] <> 0 OR [調整金額] <> 0 )
