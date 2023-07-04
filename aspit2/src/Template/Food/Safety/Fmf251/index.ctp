@@ -22,7 +22,6 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -31,8 +30,8 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdate" class="text-button command-button command-important">登録</li>
-<li id="commandUpdate" class="text-button command-button">削除</li>
+<li id="commandInsert" class="text-button command-button command-important">登録</li>
+<li id="commandDelete" class="text-button command-button">削除</li>
 <li id="commandUpdate" class="text-button command-button command-important">更新</li>
 
 
@@ -73,7 +72,7 @@ use App\View\AspitFoodView;
                 承認ルートコード
             </td>
             <td>
-                <?= $this->AspitFood->text('protoName', 30); ?>
+                <?= $this->AspitFood->text('shoninRouteCode', 30); ?>
             </td>
         </tr>
         <tr>
@@ -82,49 +81,52 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
             </td>
             <td>
-                <?= $this->AspitFood->text('protoName', 30); ?>
+                <?= $this->AspitFood->text('shoninRouteName', 30); ?>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">
+        <tr class="shoninStepArea">
+            <td class="criteria-cell-label step-head">
                 <span>1段階目</span>
                 <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
             </td>
-            <td>
-                <span><?= h($settingList['数量最大値']) ?></span>
-                <div id="actionModify" class="shonin-step-modify-button text-button">
+            <td class="step-body">
+                <span><?= h($settingList['承認段階ユーザ']) ?></span>
+                <div id="actionStepModify_1" class="shonin-modify-button text-button display-none">
                     変更
                 </div>
-                <div id="actionDelete" class="shonin-step-delete-button text-button">
+                <div id="actionStepDelete_1" class="shonin-delete-button text-button display-none">
                     削除
                 </div>
-                <div id="actionAdd" class="shonin-step-modify-button text-button">
+                <div id="actionStepAdd_1" class="shonin-add-button text-button">
                     追加
                 </div>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label" colspan="2">
-                承認依頼先設定
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                承認依頼先ユーザ情報
-            </td>
-            <td>
-                <span><?= h($settingList['数量最大値']) ?></span>
-                <div id="actionModify" class="shonin-step-modify-button text-button">
-                    変更
-                </div>
-                <div id="actionDelete" class="shonin-step-delete-button text-button">
-                    削除
-                </div>
-                <div id="actionAdd" class="shonin-step-modify-button text-button">
-                    追加
-                </div>
-            </td>
-        </tr>
+        <?php /* ▼▼▼ TODO: ログオンユーザによる表示分岐 */ ?>
+        <?php if ($settingList['名称検索可否']): ?>
+            <tr>
+                <td class="criteria-cell-label" colspan="2">
+                    承認依頼先設定
+                </td>
+            </tr>
+            <tr class="shoninOrderArea">
+                <td class="criteria-cell-label">
+                    承認依頼先ユーザ情報
+                </td>
+                <td>
+                    <span><?= h($settingList['数量最大値']) ?></span>
+                    <div id="actionOrderModify" class="shonin-modify-button text-button display-none">
+                        変更
+                    </div>
+                    <div id="actionOrderDelete" class="shonin-delete-button text-button display-none">
+                        削除
+                    </div>
+                    <div id="actionOrderAdd" class="shonin-add-button text-button">
+                        追加
+                    </div>
+                </td>
+            </tr>
+        <?php endif; /*▲▲▲ ログインユーザによる表示分岐 ▲▲▲*/ ?>
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>

@@ -39,7 +39,8 @@
     width: 650px;
 }
 
-.shonin-step-modify-button {
+.shonin-add-button,
+.shonin-modify-button {
     display: inline-block;
     margin: 2px;
     padding: 2px 20px;
@@ -49,13 +50,19 @@
     border-radius: 5px;
 }
 
-.shonin-step-delete-button {
+.shonin-delete-button {
     display: inline-block;
     margin: 2px;
     padding: 2px 20px;
     color: #333333;
     border: 1px solid #cccccc;
     border-radius: 5px;
+}
+
+.shonin-delete-button.display-none,
+.shonin-modify-button.display-none,
+.shonin-add-button.display-none {
+    display: none !important;
 }
 
 /*endregion*/

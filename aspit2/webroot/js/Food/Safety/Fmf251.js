@@ -82,6 +82,22 @@ function afOnloadOnce() { // jshint ignore:line
      */
 
     /*--------------------
+     * 承認段階 行追加／削除用
+     */
+    //行追加
+    $(document).on("click", ".shoninStepArea .shonin-add-button", asClickShoninStepAddMethod);
+    //行削除
+    $(document).on("click", ".shoninStepArea .shonin-delete-button", asClickShoninStepDeleteMethod);
+
+    /*--------------------
+     * 承認依頼先 追加／削除用
+     */
+    //追加
+    $(document).on("click", ".shoninOrderArea .shonin-add-button", asClickShoninOrderAddMethod);
+    //削除
+    $(document).on("click", ".shoninOrderArea .shonin-delete-button", asClickShoninOrderDeleteMethod);
+
+    /*--------------------
      * データフォームイベント割り当て
      */
     //データフォーム：編集フラグの有効可
@@ -113,35 +129,6 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandDummy").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     aspit.closeLoadingWait();
 }
 
@@ -176,6 +163,93 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 //endregion
 
 //----- 以下、画面固有関数
+
+/**
+ * 承認段階追加
+ */
+function asClickShoninStepAddMethod() {
+    let $shoninStepArea = $(".shoninStepArea");
+    let $cloneArea = $shoninStepArea.last();
+    let $targetArea;
+    let num = $shoninStepArea.length;
+    if (num < 5) {
+        //複製元のボタン表示の変更
+        if (num === 1) {
+            //先頭行のみ
+            $cloneArea.find(".shonin-add-button").addClass("display-none");
+            $cloneArea.find(".shonin-modify-button").removeClass("display-none");
+            $cloneArea.find(".shonin-delete-button").addClass("display-none");
+        } else {
+            $cloneArea.find(".shonin-add-button").addClass("display-none");
+            $cloneArea.find(".shonin-modify-button").removeClass("display-none");
+            $cloneArea.find(".shonin-delete-button").removeClass("display-none");
+        }
+
+        //複製先の表示の変更
+        if (num < 4) {
+            $targetArea = $shoninStepArea.eq(num - 1);
+            $targetArea.clone(true).insertBefore($cloneArea);
+            //2段階目以降の必須アイコンを削除
+            $targetArea.find(".step-head").html((num + 1) + "段階目");
+            //ボタンのIDを再設定
+            $targetArea.find(".shonin-add-button").attr("id", "actionStepAdd_" + (num + 1));
+            $targetArea.find(".shonin-modify-button").attr("id", "actionStepModify_" + (num + 1));
+            $targetArea.find(".shonin-delete-button").attr("id", "actionStepDelete_" + (num + 1));
+            //表示の変更
+            $targetArea.find(".shonin-add-button").removeClass("display-none");
+            $targetArea.find(".shonin-modify-button").addClass("display-none");
+            $targetArea.find(".shonin-delete-button").addClass("display-none");
+        }
+    }
+}
+
+/**
+ * 承認段階削除
+ */
+function asClickShoninStepDeleteMethod() {
+    let $shoninStepArea = $(".shoninStepArea");
+    let num = $shoninStepArea.length;
+    if (num > 1) {
+        $(this).parents(".shoninStepArea").remove();
+    }
+    $shoninStepArea.each(function (index) {
+        if (index === 0) {
+            //必須アイコンを維持
+            $(this).find(".step-head span").html((index + 1) + "段階目");
+        } else {
+            $(this).find(".step-head").html((index + 1) + "段階目");
+        }
+        $(this).find(".shonin-add-button").attr("id", "actionStepAdd_" + (index + 1));
+        $(this).find(".shonin-modify-button").attr("id", "actionStepModify_" + (index + 1));
+        $(this).find(".shonin-delete-button").attr("id", "actionStepDelete_" + (index + 1));
+    });
+
+    //最終行に追加ボタンを表示
+    $(".shoninStepArea:eq(-1)").find(".shonin-add-button").removeClass("display-none");
+
+}
+
+/**
+ * 承認依頼先追加
+ */
+function asClickShoninOrderAddMethod() {
+    const $targetArea = $(".shoninOrderArea");
+    $targetArea.find(".shonin-add-button").addClass("display-none");
+    $targetArea.find(".shonin-modify-button").removeClass("display-none");
+    $targetArea.find(".shonin-delete-button").removeClass("display-none");
+
+}
+
+/**
+ * 承認依頼先削除
+ */
+function asClickShoninOrderDeleteMethod() {
+    const $targetArea = $(".shoninOrderArea");
+    $targetArea.find(".shonin-add-button").removeClass("display-none");
+    $targetArea.find(".shonin-modify-button").addClass("display-none");
+    $targetArea.find(".shonin-delete-button").addClass("display-none");
+
+}
 
 //region index用の関数（商品情報承認ルート登録）
 
