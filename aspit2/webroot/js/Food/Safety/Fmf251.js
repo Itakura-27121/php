@@ -207,17 +207,15 @@ function asClickShoninStepAddMethod() {
  * 承認段階削除
  */
 function asClickShoninStepDeleteMethod() {
-    let $shoninStepArea = $(".shoninStepArea");
-    let num = $shoninStepArea.length;
-    if (num > 1) {
+    const $shoninStepArea_1 = $(".shoninStepArea");
+    if ($shoninStepArea_1.length > 1) {
         $(this).parents(".shoninStepArea").remove();
     }
-    $shoninStepArea.each(function (index) {
-        if (index === 0) {
-            //必須アイコンを維持
-            $(this).find(".step-head span").html((index + 1) + "段階目");
-        } else {
-            $(this).find(".step-head").html((index + 1) + "段階目");
+
+    const $shoninStepArea_2 = $(".shoninStepArea");
+    $shoninStepArea_2.each(function (index) {
+        if (index > 0) {
+            $(this).find(".step-head").html(String(index + 1) + "段階目");
         }
         $(this).find(".shonin-add-button").attr("id", "actionStepAdd_" + (index + 1));
         $(this).find(".shonin-modify-button").attr("id", "actionStepModify_" + (index + 1));
@@ -237,7 +235,6 @@ function asClickShoninOrderAddMethod() {
     $targetArea.find(".shonin-add-button").addClass("display-none");
     $targetArea.find(".shonin-modify-button").removeClass("display-none");
     $targetArea.find(".shonin-delete-button").removeClass("display-none");
-
 }
 
 /**
@@ -248,7 +245,6 @@ function asClickShoninOrderDeleteMethod() {
     $targetArea.find(".shonin-add-button").removeClass("display-none");
     $targetArea.find(".shonin-modify-button").addClass("display-none");
     $targetArea.find(".shonin-delete-button").addClass("display-none");
-
 }
 
 //region index用の関数（商品情報承認ルート登録）
