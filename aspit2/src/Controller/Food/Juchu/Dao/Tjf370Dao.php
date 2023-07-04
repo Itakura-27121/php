@@ -18,6 +18,7 @@ use DateTime;
  * @category DataAccessObject
  * @version  Rev 17.12.8  No.17_075  発注締状況表示機能の改修(s-796) 新規作成 by 吉村み
  * @version  Rev 21.9.28  【保守対応】 No.290 発注締状況一覧で一度「済」になったものが「未」に戻る（help-7015） by 鈴木
+ * @version  Rev 23.7.3   V2A9-488トーホー様買掛システム（1次フェーズ）M_FTP企業管理_新の追加  by 山下
  */
 class Tjf370Dao extends BaseAspitFoodDao
 {
@@ -47,15 +48,19 @@ SELECT
     M_企業.企業略称 特殊発注企業,
     ISNULL(WK_ｽﾃｰﾀｽ.発注締時間,'') 直近締時間,
     CASE WHEN WK_ｽﾃｰﾀｽ.終了時間 IS NULL THEN '未'
-	     WHEN WK_ｽﾃｰﾀｽ.終了時間 = '' THEN '処理中' ELSE '済' END 締処理 
+	     WHEN WK_ｽﾃｰﾀｽ.終了時間 = '' THEN '処理中' ELSE '済' END 締処理,
+	M_FTP企業管理_新.企業CD FTP新企業CD
 FROM
     M_企業選択 WITH(NOLOCK)
     INNER JOIN
     M_企業 WITH(NOLOCK)
     ON  M_企業選択.企業CD = M_企業.企業CD
-    INNER JOIN
+    LEFT JOIN
         M_FTP企業管理 WITH(NOLOCK)
     ON  M_企業選択.企業CD = M_FTP企業管理.企業CD
+    LEFT JOIN
+        M_FTP企業管理_新 WITH(NOLOCK)
+    ON  M_企業選択.企業CD = M_FTP企業管理_新.企業CD
     LEFT JOIN
         (
             SELECT
@@ -82,6 +87,7 @@ FROM
     ON  M_企業選択.企業CD = WK_ｽﾃｰﾀｽ.企業CD
 WHERE
     M_企業選択.仕入先CD = :shiiresakiCode
+    AND (M_FTP企業管理.企業CD IS NOT NULL OR M_FTP企業管理_新.企業CD IS NOT NULL)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -101,21 +107,31 @@ SQL;
     {
         $sql = <<<SQL
 SELECT TOP 1
-  M_企業選択.企業CD 
+  M_企業選択.企業CD
 FROM
-  M_企業選択 WITH (NOLOCK) 
-  INNER JOIN M_企業 WITH (NOLOCK) 
-    ON M_企業選択.企業CD = M_企業.企業CD 
+  M_企業選択 WITH (NOLOCK)
+  INNER JOIN M_企業 WITH (NOLOCK)
+    ON M_企業選択.企業CD = M_企業.企業CD
 WHERE
   M_企業選択.仕入先CD = :shiiresakiCode
-  AND NOT EXISTS ( 
-    SELECT
-      * 
-    FROM
-      M_FTP企業管理 WITH (NOLOCK) 
-    WHERE
-      企業CD = M_企業選択.企業CD
-  ) 
+  AND (
+    NOT EXISTS (
+      SELECT
+        *
+      FROM
+        M_FTP企業管理 WITH (NOLOCK)
+      WHERE
+        企業CD = M_企業選択.企業CD
+    )
+    AND NOT EXISTS (
+      SELECT
+        *
+      FROM
+        M_FTP企業管理_新
+      WHERE
+        企業CD = M_企業選択.企業CD
+    )
+  )
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

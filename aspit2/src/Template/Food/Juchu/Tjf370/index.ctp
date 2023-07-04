@@ -67,7 +67,13 @@
         <tbody>
         <?php foreach ($specialKigyoDataList as $specialKigyoData): ?>
             <tr>
-                <td><?= h($specialKigyoData['FTP企業CD']) ?></td>
+                <td>
+                    <?php if (($specialKigyoData['FTP企業CD'] === '')or($specialKigyoData['FTP企業CD'] === null)): ?>
+                        <?= h($specialKigyoData['FTP新企業CD']) ?>
+                    <?php else: ?>
+                        <?= h($specialKigyoData['FTP企業CD']) ?>
+                    <?php endif; ?>
+                </td>
                 <td><?= h($specialKigyoData['特殊発注企業']) ?></td>
                 <td><?= h($specialKigyoData['直近締時間']) ?></td>
                 <td><?= h($specialKigyoData['締処理']) ?></td>
