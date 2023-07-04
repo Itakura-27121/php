@@ -64,7 +64,7 @@ table {
     background-color: white;
 }
 
-/*FTP企業CD or FTP新企業CD*/
+/*FTP企業CD*/
 #specialKigyoTable tbody tr td:nth-child(1) {
     text-align: right;
     width: 60px;

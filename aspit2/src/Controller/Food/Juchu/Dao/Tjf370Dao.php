@@ -44,12 +44,11 @@ class Tjf370Dao extends BaseAspitFoodDao
     {
         $sql = <<<SQL
 SELECT
-    M_FTP企業管理.企業CD FTP企業CD,
+    ISNULL(M_FTP企業管理.企業CD,M_FTP企業管理_新.企業CD) FTP企業CD,
     M_企業.企業略称 特殊発注企業,
     ISNULL(WK_ｽﾃｰﾀｽ.発注締時間,'') 直近締時間,
     CASE WHEN WK_ｽﾃｰﾀｽ.終了時間 IS NULL THEN '未'
-	     WHEN WK_ｽﾃｰﾀｽ.終了時間 = '' THEN '処理中' ELSE '済' END 締処理,
-	M_FTP企業管理_新.企業CD FTP新企業CD
+	     WHEN WK_ｽﾃｰﾀｽ.終了時間 = '' THEN '処理中' ELSE '済' END 締処理 
 FROM
     M_企業選択 WITH(NOLOCK)
     INNER JOIN
