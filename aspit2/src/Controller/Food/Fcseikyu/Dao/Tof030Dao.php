@@ -18,7 +18,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 
 
 /**
@@ -48,21 +48,18 @@ class Tof030Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region indexでの利用メソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * FCジー企業リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistTenpoList(array $criteria): bool
+    public function selectExistFcSeeKigyoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
-        $dao = new SelectboxTenpoDao($this->info);
+        $dao = new SelectboxKigyoDao($this->info);
         return $dao->selectExistList($criteria);
     }
 

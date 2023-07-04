@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -8,17 +7,19 @@ use App\View\AspitFoodView;
  *
  * ・Viewクラス
  * @var AspitFoodView $this
+ *
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var string        $rowNumber  ワーク明細行番号
+ * @var array         $headerData ヘッダ情報
+ * @var array         $detailList 明細情報リスト
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerSeikyuHeader">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerSeikyuHeader）</div>
+        <div class="title-main">請求項目設定</div>
         <div>
             <div id="actionCloseLayer_loadLayerSeikyuHeader" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -38,51 +39,108 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerSeikyuHeader" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
+                    <td class="criteria-cell-label">請求書番号</td>
                     <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerSeikyuHeader', 'class' => 'numeric-8']); ?>
+                        <?= h($headerData['請求書番号']) ?>
+                    </td>
+                    <td class="criteria-cell-label">請求先企業コード</td>
+                    <td>
+                        <?= h($headerData['FCｵｰﾅｰ企業CD']) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
-                    <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerSeikyuHeader', 'class' => 'width-full']); ?>
+                    <td class="criteria-cell-label">請求先企業名</td>
+                    <td colspan="3">
+                        <?= h($headerData['企業名称']) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
+                    <td class="criteria-cell-label">請求書区分</td>
                     <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                        <?= h($headerData['請求書区分名称']) ?>
+                    </td>
+                    <td class="criteria-cell-label">（請求書名）</td>
+                    <td>
+                        <?= h($headerData['請求書名称']) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
+                    <td class="criteria-cell-label">請求額</td>
                     <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerSeikyuHeader', 'class' => 'numeric-8', 'val' => '0']); ?>
+                        <?= number_format($headerData['今回請求金額']); ?>
                     </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
+                    <td class="criteria-cell-label">消費税額</td>
                     <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerSeikyuHeader', 'class' => 'numeric-8', 'val' => '1.000']); ?>
+                        <?= number_format($headerData['今回請求消費税額']); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerSeikyuHeader', 'class' => 'width-full']); ?>
+                    <td class="criteria-cell-label">税込請求額</td>
+                    <td colspan="3">
+                        <?= number_format($headerData['今回請求額合計']); ?>
                     </td>
                 </tr>
                 </tbody>
             </table>
-            <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerSeikyuHeader">
-                    登録
+
+            <table id="detailTable_loadLayerSeikyuHeader" class="detail-table">
+                <thead>
+                <tr>
+                    <td colspan="7">請求項目</td>
+                </tr>
+                <tr>
+                    <td class="seikyu-item">請求項目</td>
+                    <td class="seikyu-kingaku">請求金額</td>
+                    <td class="target-date">日付</td>
+                    <td class="tenpo-name">店舗名</td>
+                    <td class="meisai-kubun">区分</td>
+                    <td class="tax-rate-kubun">税率区分</td>
+                    <td class="button">&nbsp;</td>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($detailList as $key => $row): ?>
+                    <tr>
+                        <td class="seikyu-item">
+                            <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
+                                <?= h($row['請求項目']) ?>
+                            </span>
+                        </td>
+                        <td class="seikyu-kingaku">
+                            <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
+                                <?= number_format($row['請求金額']) ?>
+                            </span>
+                        </td>
+                        <td class="target-date">
+                            <?= h($row['日付']) ?>
+                        </td>
+                        <td class="tenpo-name">
+                            <?= h($row['店舗名称']) ?>
+                        </td>
+                        <td class="meisai-kubun">
+                            <?= h($row['明細区分名称']) ?>
+                        </td>
+                        <td class="tax-rate-kubun">
+                            <?= h($row['税率区分名称']) ?>
+                        </td>
+                        <td class="button">
+                            <div class="text-button normal-button delete-button" data-key="<?= $key ?>">削除</div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+
+            <div id="buttonArea_loadLayerSeikyuHeader" class="flexbox-space-between">
+                <div class="text-button command-button" id="actionAddDetail_loadLayerSeikyuHeader">
+                    請求項目追加
+                </div>
+                <div class="text-button command-important command-button" id="actionUpdate_loadLayerSeikyuHeader">
+                    更新
                 </div>
             </div>
         </div>
+        <input type="hidden" name="rowNumber" value="<?= h($rowNumber) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

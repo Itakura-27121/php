@@ -25,23 +25,6 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
-}
-
 #requestAdditionFlexContainer {
     margin-top: 20px;
     /* .flexbox-space-between も指定*/
@@ -59,46 +42,77 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
-    width: 850px;
+#paginationArea_loadMeisai,
+#paginationArea_loadMeisai_bottom,
+.guide-box-container {
+    width: 1200px;
+}
+
+.guide-box {
+    display: inline-block;
+    width: 40px;
+    border: 1px solid gray;
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    width: 1200px;
     /*table.detail-table 指定*/
 }
 
-#detailTable_loadMeisai tbody td {
+#detailTable_loadMeisai tbody tr.row-split td {
+    height: 22px;
+}
+
+#detailTable_loadMeisai tbody tr.row-never td,
+.guide-box-never {
+    background-color: #b5c6e7;
+}
+
+#detailTable_loadMeisai tbody tr.row-confirmed td,
+.guide-box-confirmed {
+    background-color: #c0c0c0;
+}
+
+#detailTable_loadMeisai tbody tr td.published,
+#detailTable_loadMeisai tbody tr td.target-flag {
+    width: 35px;
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
+#detailTable_loadMeisai tbody tr td.kigyo-code {
+    width: 80px;
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai tbody tr td.tenpo-count {
+    width: 50px;
+    text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.seikyu-sho-kubun {
+    width: 80px;
+    text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.seikyu-sho-number {
+    width: 80px;
+    text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.seikyu-sho-kingaku {
+    width: 85px;
+    text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.kaikake-shime {
+    width: 50px;
+    text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.remarks {
+    color: red;
 }
+
 
 /*endregion*/
 
@@ -109,20 +123,58 @@
     padding: 10px;
 }
 
-#actionInsert_loadLayerSeikyuHeader {
-    width: 80px;
+#detailTable_loadLayerSeikyuHeader {
+    margin-top: 10px;
+}
+
+#detailTable_loadLayerSeikyuHeader td.seikyu-item {
+    width: 100px;
+}
+
+#detailTable_loadLayerSeikyuHeader td.seikyu-kingaku {
+    width: 75px;
+    text-align: right;
+}
+
+#detailTable_loadLayerSeikyuHeader td.tax-rate-kubun {
+    width: 75px;
+    text-align: center;
+}
+
+#detailTable_loadLayerSeikyuHeader td.button {
+    width: 60px;
+    padding: 2px;
+    text-align: center;
+}
+
+#detailTable_loadLayerSeikyuHeader .delete-button {
+    width: 40px;
+}
+
+#buttonArea_loadLayerSeikyuHeader {
+    margin: 15px auto 0;
+    width: 400px;
+}
+
+#actionAddDetail_loadLayerSeikyuHeader,
+#actionUpdate_loadLayerSeikyuHeader {
+    width: 100px;
     height: 25px;
-    margin: 15px;
 }
 
 /*endregion*/
 
 /*region loadLayerSeikyuDetail用 */
 #layerContainer_loadLayerSeikyuDetail {
-    width: 600px;
+    width: 500px;
     height: auto;
     padding: 10px;
 }
+
+#targetDate_loadLayerSeikyuDetail {
+    padding-right: 35px;
+}
+
 
 #actionInsert_loadLayerSeikyuDetail {
     width: 80px;

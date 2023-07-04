@@ -91,7 +91,7 @@ use App\View\AspitFoodView;
                 請求年月
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->nengetsu('nengetsu', $nengetsu['minYear'], $nengetsu['maxYear'], $nengetsu['default'], ['val' => h($pageLimit)]); ?>
+                <?= $this->AspitFood->nengetsu('nengetsu', $nengetsu['minYear'], $nengetsu['maxYear'], $nengetsu['default']); ?>
             </td>
         </tr>
         <tr>
