@@ -60,10 +60,12 @@ class Fmf220Controller extends BaseAspitSafetyController
     const PAGE_LIMIT_DEFAULT = 10;
 
     //処理モード定数
-    /** 新規食材登録 */
+    /** 新規食材登録モード */
     const INSERT_SHOKUZAI = '1';
-    /** 食材更新 */
+    /** 食材更新モード */
     const UPDATE_SHOKUZAI = '2';
+    /** 食材削除モード */
+    const DELETE_SHOKUZAI = '3';
 
     //処理フェーズ
     /** 参照 */
@@ -117,38 +119,36 @@ class Fmf220Controller extends BaseAspitSafetyController
 
         //遷移元画面からの引継情報を取得
         $requestData = $this->request->getData();
+
+        //画面の処理フェーズを設定
+        if ($requestData['shoriMode'] === self::UPDATE_SHOKUZAI) {
+            $shoriPhase = self::SHORI_PHASE_REFER;
+        } else {
+            $shoriPhase = self::SHORI_PHASE_INPUT;
+        }
+
         $requestData += [
-            'shoriMode'                 => self::INSERT_SHOKUZAI,
             'shokuzaiCode'              => '',
-            'minYear'                   => '1900',
-            'maxYear'                   => '2999',
+            'shoriPhase'                => $shoriPhase,
+            'minYear'                   => DateTimeUtility::MIN_YEAR,
+            'maxYear'                   => DateTimeUtility::MAX_YEAR,
             'baseDate'                  => $this->getBaseDate(),
         ];
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(22004, 0);
+            //parent::initializeForIndexPage(22004, 0);
             switch ($requestData['shoriMode']) {
                 case self::UPDATE_SHOKUZAI:
-                    $titleSelect = 0;
+                    parent::initializeForIndexPage(22004, 0);
                     break;
                 case self::INSERT_SHOKUZAI:
-                    $titleSelect = 1;
+                    parent::initializeForIndexPage(22004, 1);
                     break;
                 default:
                     throw new AspitArgumentException($requestData['shoriMode']);
             }
-
-            // タイトル・サブタイトルを見出しにより切り替えるため、別途取得する
-            $MntSubtitleDao = new MntSubtitleDao($this);
-            $mainTitleSelect = $subTitleSelect = [];
-            $title0 = $MntSubtitleDao->selectTitle(22004, 0);
-            $mainTitleSelect['Update'] = $title0['ﾌﾟﾛｸﾞﾗﾑ名'];
-            $subTitleSelect['Update'] = $title0['ｻﾌﾞﾀｲﾄﾙ'];
-            $title1 = $MntSubtitleDao->selectTitle(22004, 1);
-            $mainTitleSelect['Insert'] = $title1['ﾌﾟﾛｸﾞﾗﾑ名'];
-            $subTitleSelect['Insert'] = $title1['ｻﾌﾞﾀｲﾄﾙ'];
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -167,18 +167,27 @@ class Fmf220Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_SHOKUZAI', 'fmf220', 'loadShokuzai');
-            $this->addJsUrlParameter('URL_LOAD_INPUT', 'fmf220', 'loadInput');
-            $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf220', 'updateRecord');
+            $this->addJsUrlParameter('URL_UPDATE_SHOKUZAI', 'fmf220', 'updateShokuzai');
 
             $this->addJsNumberParameter('MIN_YEAR', $requestData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $requestData['maxYear']);
+
+            //処理モード定数
+            $this->addJsStringParameter('INSERT_SHOKUZAI', self::INSERT_SHOKUZAI);
+            $this->addJsStringParameter('UPDATE_SHOKUZAI', self::UPDATE_SHOKUZAI);
+            $this->addJsStringParameter('DELETE_SHOKUZAI', self::DELETE_SHOKUZAI);
+            //処理フェーズ定数
+            $this->addJsStringParameter('SHORI_PHASE_REFER', self::SHORI_PHASE_REFER);
+            $this->addJsStringParameter('SHORI_PHASE_INPUT', self::SHORI_PHASE_INPUT);
+            $this->addJsStringParameter('SHORI_PHASE_CONFIRM', self::SHORI_PHASE_CONFIRM);
+            $this->addJsStringParameter('SHORI_PHASE_COMPLETE', self::SHORI_PHASE_COMPLETE);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact( 'requestData', 'mainTitleSelect', 'subTitleSelect', 'titleSelect'));
+            $this->set(compact( 'requestData'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf220Controller->index：初期表示画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -187,63 +196,16 @@ class Fmf220Controller extends BaseAspitSafetyController
     }
 
     /**
-     * 確認画面HTML読み込み処理。
+     * 画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf220/loadShokuzai で呼ばれる。
      */
     public function loadShokuzai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('確認画面HTML読み込み処理');
-        $this->logger->debug('Fmf220Controller->loadShokuzai：確認画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('画面HTML読み込み処理');
+        $this->logger->debug('Fmf220Controller->loadShokuzai：画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Fmf220Dao($this);
-
-        //遷移元画面からの引継情報を取得
-        $requestData = $this->request->getData();
-        $requestData += [
-            'shoriMode'                 => self::UPDATE_SHOKUZAI,
-            'shokuzaiCode'              => '',
-            'minYear'                   => '1900',
-            'maxYear'                   => '2999',
-            'baseDate'                  => $this->getBaseDate(),
-        ];
-
-        try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-            if ($settingList) {
-                $resultCode = CODE_SUCCESSFUL;
-            } else {
-                $resultCode = CODE_NO_RECORD;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf220Controller->loadShokuzai：HTML読み込みデータ取得処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList', 'requestData'));
-    }
-
-    /**
-     * 入力画面HTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf220/loadInput で呼ばれる。
-     */
-    public function loadInput()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('入力画面HTML読み込み処理');
-        $this->logger->debug('Fmf220Controller->loadInput：入力画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //・変数初期化処理
-        $requestData = $this->request->getData();
         $dao = new Fmf220Dao($this);
 
         $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
@@ -255,45 +217,70 @@ class Fmf220Controller extends BaseAspitSafetyController
             $maxYear = date_create()->modify('+1 year')->format('Y');
         }
 
+        //遷移元画面からの引継情報を取得
+        $requestData = $this->request->getData();
         $requestData += [
-            'shoriMode'                 => self::INSERT_SHOKUZAI,
-            'shoriPhase'                => self::SHORI_PHASE_INPUT,
-            'shokuzaiCode'              => '',
-            'minYear'                   => $minYear,
-            'maxYear'                   => $maxYear,
-            'baseDate'                  => $this->getBaseDate(),
-            'temperature'               => self::temperatureZoneList(),
-            'itemInfoKanriKubun'        => self::itemInfoKanriKubunList(),
+            'shoriMode'              => self::INSERT_SHOKUZAI,
+            'baseDate'               => $this->getBaseDate(),
+            'minYear'                => $minYear,
+            'maxYear'                => $maxYear,
+            'temperatureZoneList'    => self::getTemperatureZoneList(),
+            'itemInfoKanriKubunList' => self::getItemInfoKanriKubunList(),
         ];
 
+        //食材データの初期値をセット（新規登録時）
+        if ($requestData['shoriMode'] === self::INSERT_SHOKUZAI && $requestData['shoriPhase'] === self::SHORI_PHASE_INPUT) {
+            $defaultShokuzaiData = self::getDefaultShokuzaiData($this->getBaseDate());
+            $requestData = array_merge($requestData, $defaultShokuzaiData);
+        }
+
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-            if ($settingList) {
-                $resultCode = CODE_SUCCESSFUL;
+            if ($requestData['shoriMode'] === self::UPDATE_SHOKUZAI) {
+                //[M_仕入先自社管理食材]レコード取得
+                $shokuzaiMasterData = $dao->selectShokuzaiData($requestData);
+                if ($shokuzaiMasterData) {
+                    $resultCode = CODE_SUCCESSFUL;
+                } else {
+                    $resultCode = CODE_NO_RECORD;
+                }
+                //配列キーを画面と揃える
+                $shokuzaiMasterData = self::getShokuzaiDataByRecordData($shokuzaiMasterData);
+                $requestData = array_merge_recursive($requestData, $shokuzaiMasterData);
             } else {
-                $resultCode = CODE_NO_RECORD;
+                $resultCode = CODE_SUCCESSFUL;
             }
+
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf220Controller->loadInput：HTML読み込みデータ取得処理エラー', $e);
+            $this->logger->error('Fmf220Controller->loadShokuzai：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
+        // 遷移するctpファイルの選択
+        switch ($requestData['shoriPhase']) {
+            case self::SHORI_PHASE_REFER:
+            case self::SHORI_PHASE_CONFIRM:
+            case self::SHORI_PHASE_COMPLETE:
+                $this->viewBuilder()->setTemplate('load_shokuzai');
+                break;
+            case self::SHORI_PHASE_INPUT:
+                $this->viewBuilder()->setTemplate('load_input');
+                break;
+        }
+
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData'));
     }
 
     /**
-     * 更新処理。
+     * 食材の登録・更新・削除処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf220/updateRecord で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf220/updateShokuzai で呼ばれる。
      */
-    public function updateRecord()
+    public function updateShokuzai()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('更新処理');
-        $this->logger->debug('Fmf220Controller->updateRecord：更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('食材の登録・更新・削除処理');
+        $this->logger->debug('Fmf220Controller->updateShokuzai：食材の登録・更新・削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -308,20 +295,25 @@ class Fmf220Controller extends BaseAspitSafetyController
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecord($requestData, $updateDateTime);
+                return $dao->updateShokuzaiRecords($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
-                $this->logger->debug('Fmf220Controller->updateRecord：更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                if ($requestData['shoriMode'] === self::INSERT_SHOKUZAI) {
+                    $this->logger->debug('Fmf220Controller->updateShokuzai：登録処理成功');
+                    $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+                } else {
+                    $this->logger->debug('Fmf220Controller->updateShokuzai：更新処理成功');
+                    $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                }
             } else {
-                $this->logger->debug('Fmf220Controller->updateRecord：更新対象データ無し');
+                $this->logger->debug('Fmf220Controller->updateShokuzai：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Fmf220Controller->updateRecord：更新処理エラー', $e);
+            $this->logger->error('Fmf220Controller->updateShokuzai：更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -339,14 +331,6 @@ class Fmf220Controller extends BaseAspitSafetyController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
@@ -421,10 +405,76 @@ class Fmf220Controller extends BaseAspitSafetyController
     //endregion
 
     /**
-     * 温度帯の列挙型。
-     * @return array 温度帯の列挙配列。
+     * 食材データの初期値配列取得処理
+     *
+     * @param string  $baseDate  システム日付
+     * @return array 食材データの初期値の配列
      */
-    private static function temperatureZoneList(): array
+    private
+    static function getDefaultShokuzaiData(string $baseDate): array
+    {
+        return [
+            'shokuzaiCode'              => '',
+            'shokuzaiName'              => '',
+            'shokuzaiKana'              => '',
+            'kikaku'                    => '',
+            'kikakuKana'                => '',
+            'handlingDateStart'         => $baseDate,
+            'handlingDateEnd'           => '',
+            'temperatureZone'           => 0 ,
+            'itemInfoKanriKubun'        => 0 ,
+            'JANCode'                   => '',
+            'attachmentFileName1'  => '',
+            'attachmentFileName2'  => '',
+            'attachmentFileName3'  => '',
+            'attachmentFileId1'  => 0,
+            'attachmentFileId2'  => 0,
+            'attachmentFileId3'  => 0,
+
+            'shohinInfo_makerCode'          => '',
+            'shohinInfo_makerPrivateCode'   => '',
+            'shohinInfo_commonShohinCode'   => '',
+            'shohinInfo_ITFCode'            => '',
+            'shohinInfo_FDBFLG'             => 0 ,
+            'shohinInfo_shohinName'         => '',
+        ];
+    }
+
+    /**
+     * 画面項目と[M_仕入先自社管理食材]レコード項目名の紐付け処理。
+     *
+     * @param array $recordData [M_仕入先自社管理食材]のレコードデータ
+     * @return array レコードデータ
+     */
+    private
+    static function getShokuzaiDataByRecordData(array $recordData): array
+    {
+        return [
+            'shokuzaiCode'              => $recordData['自社管理食材CD'],
+            'shokuzaiName'              => $recordData['食材名称'],
+            'shokuzaiKana'              => $recordData['食材ｶﾅ名称'],
+            'kikaku'                    => $recordData['規格'],
+            'kikakuKana'                => $recordData['規格ｶﾅ名称'],
+            'handlingDateStart'         => $recordData['取扱開始日'],
+            'handlingDateEnd'           => $recordData['取扱終了日'],
+            'temperatureZone'           => $recordData['温度帯'],
+            'itemInfoKanriKubun'        => $recordData['商品情報管理区分'],
+            'JANCode'                   => $recordData['JANCD'],
+            'attachmentFileName1'  => $recordData['添付ﾌｧｲﾙ名称1'],
+            'attachmentFileName2'  => $recordData['添付ﾌｧｲﾙ名称2'],
+            'attachmentFileName3'  => $recordData['添付ﾌｧｲﾙ名称3'],
+        ];
+    }
+
+
+    /**
+     * 「値 => テキスト」の一覧の返却
+     *
+     * 「温度帯」項目で使用。
+     *
+     * @return array 「値 => テキスト」の一覧。
+     */
+    private static function getTemperatureZoneList(): array
     {
         return [
             0   => "選択無し",
@@ -435,10 +485,13 @@ class Fmf220Controller extends BaseAspitSafetyController
     }
 
     /**
-     * 商品情報管理区分の列挙型。
-     * @return array 商品情報管理区分の列挙配列。
+     * 「値 => テキスト」の一覧の返却
+     *
+     * 「商品情報管理区分」項目で使用。
+     *
+     * @return array 「値 => テキスト」の一覧。
      */
-    public static function itemInfoKanriKubunList(): array
+    private static function getItemInfoKanriKubunList(): array
     {
         return [
             0 => "対象外",

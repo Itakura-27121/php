@@ -32,18 +32,19 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-
+<li id="commandShiiresakiDuplicate" class="text-button command-button display-none">仕入先<br>複写登録</li>
+<li id="commandDuplicate" class="text-button command-button display-none">複写登録</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateRecord" class="text-button command-button command-important display-none">更新</li>
+<li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
 <li id="commandNext" class="text-button command-button command-important display-none">次へ</li>
 <li id="commandConfirmInput" class="text-button command-button command-important display-none">入力内容の<br>確認</li>
 <li id="commandConfirmDelete" class="text-button command-button display-none">削除確認</li>
 <li id="commandCorrect" class="text-button command-button display-none">入力内容の<br>修正</li>
 <li id="commandBack" class="text-button command-button display-none">戻る</li>
-<li id="commandRequest" class="text-button command-button command-important display-none">登録</li>
+<li id="commandInsert" class="text-button command-button command-important display-none">登録</li>
 <li id="commandDelete" class="text-button command-button display-none">削除</li>
 
 <?php if ($isPopup): ?>
@@ -60,13 +61,9 @@ use App\View\AspitFoodView;
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
 <!--タイトルコンテンツ-->
 <div class="flexbox-space-between">
-    <div class="title-insert <?= $titleSelect ? '' : 'display-none'; ?>">
-        <div class="title-main"><?= h($mainTitleSelect['Insert']); ?></div>
-        <div class="title-sub"><?= lfToBr(h($subTitleSelect['Insert'])); ?></div>
-    </div>
-    <div class="title-update <?= $titleSelect ? 'display-none' : ''; ?>">
-        <div class="title-main"><?= h($mainTitleSelect['Update']); ?></div>
-        <div class="title-sub"><?= lfToBr(h($subTitleSelect['Update'])); ?></div>
+    <div>
+        <div class="title-main"><?= h($mainTitle); ?></div>
+        <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
     </div>
 </div>
 
@@ -99,14 +96,24 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを「$this->element('名称')」で取り込むか、下記のように直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- */
-?>
+<div id="layerInformationContainer" class="layer-container layer-container-1 display-none">
+    <div id="layerContainer_information" class="">
+        <div class="flexbox-space-between">
+            <div class="title-main">「<span id="layerInformationLabel"></span>」の説明</div>
+            <div>
+                <div id="actionCloseLayer_information" class="layer-closer-1 layer-close-button text-button">
+                    閉じる
+                </div>
+            </div>
+        </div>
+        <div id="messageContainer_information">
+            <div class="description-text">
+                <span id="layerInformationText"></span>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="layerInformationBackground" class="layer-background display-none"></div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>

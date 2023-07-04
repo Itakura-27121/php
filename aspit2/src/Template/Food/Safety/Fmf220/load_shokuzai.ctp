@@ -12,11 +12,12 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $settingList
  * @var array         $requestData
+ * @var array         $requestData
  * @version  Rev 23.6.26  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
-
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'loadShokuzaiForm', 'type' => 'post']); ?>
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
         <tr>
@@ -25,8 +26,18 @@ use App\View\AspitFoodView;
                 自社管理食材コード
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->hidden('shokuzaiCode', ['value' => '']) ?>
+                <?= $this->AspitFood->hidden('shokuzaiCode', ['value' => $requestData['shokuzaiCode']]) ?>
                 <span><?=h($requestData['shokuzaiCode']) ?></span>
+            </td>
+        </tr>
+        <tr>
+            <?php //「食材ｶﾅ名称」 ?>
+            <td class="criteria-cell-label">
+                食材名称
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->hidden('shokuzaiName', ['value' => $requestData['shokuzaiName']]) ?>
+                <span><?=h($requestData['shokuzaiName']) ?></span>
             </td>
         </tr>
         <tr>
@@ -35,8 +46,8 @@ use App\View\AspitFoodView;
                 食材ｶﾅ名称
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->hidden('shokuzaiKana', ['value' => '']) ?>
-                <span>ﾃｽﾄ</span>
+                <?= $this->AspitFood->hidden('shokuzaiKana', ['value' => $requestData['shokuzaiKana']]) ?>
+                <span><?=h($requestData['shokuzaiKana']) ?></span>
             </td>
         </tr>
         <tr>
@@ -45,8 +56,8 @@ use App\View\AspitFoodView;
                 規格
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->hidden('kikaku', ['value' => '']) ?>
-                <span>500g</span>
+                <?= $this->AspitFood->hidden('kikaku', ['value' => $requestData['kikaku']]) ?>
+                <span><?=h($requestData['kikaku']) ?></span>
             </td>
         </tr>
         <tr>
@@ -55,8 +66,8 @@ use App\View\AspitFoodView;
                 規格ｶﾅ名称
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->hidden('kikakuKana', ['value' => '']) ?>
-                <span>500g</span>
+                <?= $this->AspitFood->hidden('kikakuKana', ['value' => $requestData['kikakuKana']]) ?>
+                <span><?=h($requestData['kikakuKana']) ?></span>
             </td>
         </tr>
         <tr>
@@ -65,8 +76,8 @@ use App\View\AspitFoodView;
                 取扱開始日
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->hidden('handlingDateStart', ['class' => 'width-full', 'value' => '']) ?>
-                <span>2023年06月21日</span>
+                <?= $this->AspitFood->hidden('handlingDateStart', ['class' => 'width-full', 'value' => $requestData['handlingDateStart']]) ?>
+                <span><?=h($requestData['handlingDateStart']) ?></span>
             </td>
         </tr>
         <tr>
@@ -75,8 +86,8 @@ use App\View\AspitFoodView;
                 取扱終了日
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->hidden('handlingDateEnd', ['class' => 'width-full', 'value' => '']) ?>
-                <span></span>
+                <?= $this->AspitFood->hidden('handlingDateEnd', ['class' => 'width-full', 'value' => $requestData['handlingDateEnd']]) ?>
+                <span><?=h($requestData['handlingDateEnd']) ?></span>
             </td>
         </tr>
         <tr>
@@ -85,8 +96,8 @@ use App\View\AspitFoodView;
                 温度帯
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->hidden('temperatureZone', ['value' => '']) ?>
-                <span>選択無し</span>
+                <?= $this->AspitFood->hidden('temperatureZone', ['value' => $requestData['temperatureZone']]) ?>
+                <span><?=h($requestData['temperatureZoneList'][$requestData['temperatureZone']])?></span>
             </td>
         </tr>
         <tr>
@@ -95,7 +106,8 @@ use App\View\AspitFoodView;
                 商品情報管理区分
             </td>
             <td class="cell-criteria-field">
-                <span>対象</span>
+                <?= $this->AspitFood->hidden('itemInfoKanriKubun', ['value' => $requestData['itemInfoKanriKubun']]) ?>
+                <span><?=h($requestData['itemInfoKanriKubunList'][$requestData['itemInfoKanriKubun']])?></span>
             </td>
         </tr>
         <tr>
@@ -104,7 +116,9 @@ use App\View\AspitFoodView;
                 関連商品情報
             </td>
             <td class="cell-criteria-field">
-
+                <?= $this->AspitFood->hidden('shohinInfo_shohinName', ['value' => $requestData['shohinInfo_shohinName']]) ?>
+                <?= $this->AspitFood->hidden('shohinInfo_shohinName', ['value' => $requestData['shohinInfo_shohinName']]) ?>
+                <span><?=h($requestData['shohinInfo_shohinName']) ?></span>
             </td>
         </tr>
         <tr>
@@ -113,8 +127,8 @@ use App\View\AspitFoodView;
                 JANコード
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->hidden('JANCode', ['value' => '']) ?>
-                <span></span>
+                <?= $this->AspitFood->hidden('JANCode', ['value' => $requestData['JANCode']]) ?>
+                <span><?=h($requestData['JANCode']) ?></span>
             </td>
         </tr>
         <tr>
@@ -123,6 +137,9 @@ use App\View\AspitFoodView;
                 添付ファイル
             </td>
             <td class="cell-criteria-field">
+                <div><?=h($requestData['attachmentFileName1']) ?></div>
+                <div><?=h($requestData['attachmentFileName2']) ?></div>
+                <div><?=h($requestData['attachmentFileName3']) ?></div>
             </td>
         </tr>
     </table>
@@ -130,5 +147,8 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->hidden('shoriMode', ['value' => $requestData['shoriMode']]); ?>
 <?= $this->AspitFood->hidden('shoriPhase', ['value' => $requestData['shoriPhase']]); ?>
+<?= $this->AspitFood->hidden('commandId'); ?>
+
+<?= $this->AspitFood->formEnd(); ?>
 
 <input type="hidden" id="resultCode_loadShokuzai" value="<?= h($resultCode) ?>"/>

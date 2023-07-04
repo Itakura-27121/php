@@ -2,9 +2,6 @@
 /*global requestForm: false */
 /*global dataForm: false */
 /*global URL_LOAD_SHOKUZAI: false */
-/*global URL_LOAD_INPUT: false */
-/*global URL_UPDATE_RECORD: false */
-
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -28,20 +25,6 @@
  */
 //TODO:後で使用する
 //region const
-/** 新規食材登録 */
-const INSERT_SHOKUZAI = '1';
-/** 食材更新 */
-const UPDATE_SHOKUZAI = '2';
-
-//処理フェーズ
-/** 参照 */
-const SHORI_PHASE_REFER = "1";
-/** 入力 */
-const SHORI_PHASE_INPUT = "2";
-/** 確認 */
-const SHORI_PHASE_CONFIRM = "3";
-/** 完了 */
-const SHORI_PHASE_COMPLETE = "4";
 
 let handlingDateStart;
 let handlingDateEnd;
@@ -77,6 +60,9 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
+        const $shoriMode = $("#shoriMode");
+        const $commandId = $("#commandId");
+
         switch (this.id) {
             case "commandUpdateRecord":
                 //更新（コマンドリスト）
@@ -91,8 +77,27 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandNext":
                 //次へ（コマンドリスト）
-
-                as_loadShokuzai(aspit.getFormData(requestForm, null, null));
+                $commandId.val("commandNext");
+                asOnClick_Next();
+                break;
+            case "commandCorrect":
+                //入力内容の修正（コマンドリスト）
+                //押下コマンドを指定して食材情報表示
+                $commandId.val("commandCorrect");
+                break;
+            case "commandConfirmDelete":
+                // 削除確認
+                $commandId.val("commandConfirmDelete");
+                as_loadShokuzai(aspit.getFormData(loadShokuzaiForm, null, null));
+                break;
+            case "commandDelete":
+                // 削除
+                $commandId.val("commandDelete");
+                break;
+            case "commandInsert":
+                // 登録
+                $commandId.val("commandInsert");
+                as_updateShokuzai(aspit.getFormData(loadShokuzaiForm, null, null));
                 break;
             case "img_handlingDateStart_calender":
                 //対象期間（カレンダー）
@@ -110,13 +115,6 @@ function afOnloadOnce() { // jshint ignore:line
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
-    });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadShokuzai").click(function () {
-        asOnClick_loadShokuzai();
     });
 
     /*--------------------
@@ -154,6 +152,18 @@ function afOnloadOnce() { // jshint ignore:line
     //取扱終了日
     $(document).on("change", "#handlingDateEnd_Y, #handlingDateEnd_M, #handlingDateEnd_D", handlingDateEnd.setWeekName);
 
+    /*--------------------
+    * 説明レイヤ用
+    */
+    //説明用レイヤーの表示
+    $(document).on("click", ".click-caution, .click-information", function () {
+        asOpenInformationLayer($(this));
+    });
+    //說明用レイヤーの非表示
+    $(document).on("click", "#actionCloseLayer_information, #layerInformationBackground", function () {
+        asCloseInformationLayer();
+    });
+
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true;
@@ -176,12 +186,14 @@ function asInitialize(vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
-        dataForm.reset();
+        inputForm.reset();
+        aspit.closeLoadingWait();
     } else {
         if ($shoriMode === INSERT_SHOKUZAI) {
             //初期処理時→初回の食材情報表示
-            as_loadInput(aspit.getFormData(requestForm, null, null));
+            as_loadShokuzai(aspit.getFormData(requestForm, null, null));
         } else {
+            //食材参照画面表示
             as_loadShokuzai(aspit.getFormData(requestForm, null, null));
         }
     }
@@ -220,7 +232,41 @@ function asInitialize(vResetFlg) {
     //TODO:         });
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    aspit.closeLoadingWait();
+
+    // aspit.closeLoadingWait();
+}
+
+/**
+ * 說明用レイヤーの表示
+ *
+ */
+function asOpenInformationLayer(vObj) {
+    const $layerInformationContainer = $("#layerInformationContainer");
+    const $layerInformationBackground = $("#layerInformationBackground");
+    const label = vObj.data("label");
+    const text = vObj.data("text");
+    $("#layerInformationLabel").html(label);
+    $("#layerInformationText").html(text);
+
+    const display_width = $(window).width();
+    const display_height = $(window).height();
+    const block_width = $layerInformationContainer.width();
+    const block_height = $layerInformationContainer.height();
+    const top = (display_height - block_height) / 2;
+    const left = (display_width - block_width) / 2;
+    $layerInformationContainer.css("top", top + "px");
+    $layerInformationContainer.css("left", left + "px");
+    $layerInformationBackground.css("height", display_height + "px");
+
+    $("#layerInformationContainer, #layerInformationBackground").show();
+}
+
+/**
+ * 說明用レイヤーの非表示
+ *
+ */
+function asCloseInformationLayer() {
+    $("#layerInformationContainer, #layerInformationBackground").hide();
 }
 
 /**
@@ -292,15 +338,10 @@ function asOnClick_loadShokuzai() {
     if (!afValidate_loadShokuzai()) {
         return;
     }
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
     isModified_dataForm = false;
 
-    //検索実行
-    as_loadInput(aspit.getFormData('requestForm', null, null));
+    //確認画面読込
+    as_loadShokuzai(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -311,10 +352,15 @@ function asOnClick_loadShokuzai() {
 function afValidate_loadShokuzai() {
     //チェックOK
     return true;
+
+    if ($("#")) {
+
+    }
+
 }
 
 /**
- * 検索実行処理。
+ * 入力画面表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -322,7 +368,7 @@ function as_loadShokuzai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateRecord").addClass("display-none");
+    $("#commandUpdate").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     //Ajax呼び出し
@@ -367,10 +413,29 @@ function as_loadShokuzai_success(responseText, textStatus, jqXHR) {
             break;
     }
 
-    asShowMainMessage("修正を行う場合は以下の「内容を修正する」ボタンを押してください。");
+    //表示メッセージ・コマンド部制御
+    const xMode = $("#shoriMode").val();
+    const xPhase = $("#shoriPhase").val();
+    // const xCommandId = $("#commandId").val();
 
-    //「内容を修正する」ボタン表示
-    $("#register-information").removeClass("display-none");
+    switch (xPhase) {
+        case SHORI_PHASE_INPUT:
+            asShowMainMessage("入力が完了したら「次へ」ボタンを押してください。");
+            if (xMode === INSERT_SHOKUZAI) {
+                $("#commandNext").removeClass("display-none");
+                $("#stepContainer").removeClass("display-none");
+            }
+            break;
+        case SHORI_PHASE_CONFIRM:
+            asShowMainMessage("修正を行う場合は以下の「内容を修正する」ボタンを押してください。");
+            $("#commandInsert").removeClass("display-none");
+            break;
+    }
+
+    //初期曜日表示処理
+    handlingDateStart.setWeekName();
+    handlingDateEnd.setWeekName();
+
 }
 
 //endregion
@@ -378,76 +443,20 @@ function as_loadShokuzai_success(responseText, textStatus, jqXHR) {
 //region loadInput用の関数（入力画面）
 
 /**
- * 検索実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * 次へボタン押下時の処理
  */
-function as_loadInput(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateRecord").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
-    //Ajax呼び出し
-    aspit.load({
-        selector: "#dataArea"
-        , name: "as_loadInput"
-        , url: URL_LOAD_INPUT
-        , data: vData
-        , success: as_loadInput_success
-        , error: () => {
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
+function asOnClick_Next() {
+    //TODO:フォームを読み込む前に入力チェック追加
 
-/**
- * as_loadInputの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadInput_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadInput").val() - 0) {
-        case CODE_SUCCESSFUL:
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
-            break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-            break;
-        default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            break;
+    const xCommandId = $("#commandId").val();
+    if (xCommandId === "commandNext") {
+        $("#shoriPhase").val(SHORI_PHASE_CONFIRM);
     }
 
-    //表示メッセージ・コマンド部制御
-    const $shoriMode = $("input[name='shoriMode']").val();
-    if ($shoriMode === "1") {
-        $("#commandNext").removeClass("display-none");
-    }
+    $("#commandNext").addClass("display-none");
 
-    $("#stepContainer").removeClass("display-none");
-
-    //処理フェーズ更新
-    $("input[name='shoriPhase']").val(SHORI_PHASE_INPUT);
-
-    //初期曜日表示処理
-    handlingDateStart.setWeekName();
-    handlingDateEnd.setWeekName();
+    asOnClick_loadShokuzai();
 }
-
-//endregion
 
 //region updateRecord用の関数（更新処理）
 
@@ -488,26 +497,25 @@ function afValidate_updateRecord() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_updateRecord(vData) {
+function as_updateShokuzai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateRecord").addClass("display-none");
+    $("#commandUpdate #commandInsert").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateRecord"
-        , url: URL_UPDATE_RECORD
+        name: "as_updateShokuzai"
+        , url: URL_UPDATE_SHOKUZAI
         , data: vData
-        , success: json => { // 正常系処理
+        , success: function (json) {
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-            as_loadShokuzai(aspit.getFormData(null, null, null));
+            asUpdateShokuzai_success(json);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -518,6 +526,16 @@ function as_updateRecord(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * asUpdateShokuzaiの成功時処理。
+ *
+ * @param {Object} json 返却データ
+ */
+function asUpdateShokuzai_success(json) {
+    asShowMainMessage(json.resultMessage);
+    as_loadShokuzai(aspit.getFormData(null, null, null));
 }
 
 //endregion
