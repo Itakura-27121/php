@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -24,7 +25,11 @@ use App\View\AspitFoodView;
                 <td class="shonin-route-code">承認ルートコード</td>
                 <td class="shonin-route-name">承認ルート名</td>
                 <td class="shonintanto-user-info">承認担当ユーザ情報</td>
-                <td class="shoninOrder-user-name">承認依頼先仕入先名</td>
+                <td class="shoninOrder-user-name">
+                    <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>承認依頼先企業名
+                    <?php elseif ($this->getAspitSession()->workUserType() === UserType::MAKER): ?>承認依頼先仕入先名
+                    <?php endif; ?>
+                </td>
                 <td class="shoninOrder-user-info">承認依頼先ユーザ情報</td>
             </tr>
             </thead>

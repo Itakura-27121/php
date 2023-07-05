@@ -59,12 +59,12 @@ class Fmf250Dao extends BaseAspitFoodDao
             . ",MAX(CASE WHEN [M_FDB承認ルート詳細].[承認段階] = 4 THEN CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],'] ',[承認担当ユーザ].[ユーザ名]) END) AS [4段階目]"
             . ",MAX(CONCAT('[', [承認依頼先ユーザ].[ユーザID], '] ', [承認依頼先ユーザ].[ユーザ名])) AS [承認依頼先ユーザ情報]";
         //メーカーログイン時 → 仕入先名の取得
-        if ($this->getAspitSession()->logonUserType() !== UserType::MAKER) {
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             $sql .= ",MAX([M_仕入先].[仕入先名称]) AS [承認依頼先仕入先名]";
         }
 
         //仕入先ログイン時 → 企業名の取得
-        if ($this->getAspitSession()->logonUserType() !== UserType::SHIIRE) {
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             $sql .= ",MAX([M_企業].[企業名称]) AS [承認依頼先仕入先名]";
         }
 
@@ -78,12 +78,12 @@ class Fmf250Dao extends BaseAspitFoodDao
             . "  ON [M_FDB承認ルート].[承認依頼先ユーザID] = [承認依頼先ユーザ].[ユーザID]";
 
         //メーカーログイン時 → 仕入先名の取得
-        if ($this->getAspitSession()->logonUserType() !== UserType::MAKER) {
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             $sql .= " LEFT JOIN [M_仕入先]"
                 . "  ON [M_FDB承認ルート].[承認依頼先ユーザ企業CD] = [M_仕入先].[仕入先CD]";
         }
         //仕入先ログイン時 → 企業名の取得
-        if ($this->getAspitSession()->logonUserType() !== UserType::SHIIRE) {
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             $sql .= " LEFT JOIN [M_企業]"
                 . " ON [M_FDB承認ルート].[承認依頼先ユーザ企業CD] = [M_企業].[企業CD]";
         }
