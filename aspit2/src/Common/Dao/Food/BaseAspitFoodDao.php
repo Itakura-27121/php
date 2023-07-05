@@ -41,6 +41,7 @@ use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
  * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 企業項目に削除予定日付を追加・仕入先項目に業者削除予定日付を追加 by 吉村
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
  * @version  Rev 23.5.25  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） getTenpoUsableShokuzaiSubQuery()の店舗毎単価対応 by 廣瀬
+ * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） getSelectedKigyoSubQuery_kigyo()とbindSelectedKigyoValue()に$option['includeOwner']を追加 by 吉村
  */
 abstract class BaseAspitFoodDao extends BaseAspitDao
 {
@@ -103,6 +104,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param array  $option     追加オプション。現在有効なのは、以下の通り。
      *                           [
      *                           'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）
+     *                           'includeOwner'     => 0 or 1（FCザー時のみ有効・[FCｵｰﾅｰ企業CD]を含めるかどうか。0:含めない、1:含める）
      *                           ]
      * @return string 表示対象企業セレクトのサブクエリ
      */
@@ -111,6 +113,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         //条件のデフォルト値をマージ
         $option += [
             'checkTrueFcKubun' => 1,
+            'includeOwner'     => 0,
         ];
         //・SQL構築
         $sql = "SELECT";
@@ -166,11 +169,19 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " WHERE [M_企業].[企業CD] = :${prefix}workComCode_2";
                 $sql .= " OR EXISTS ";
                 $sql .= "(SELECT * FROM [M_店舗] WITH(NOLOCK)";
-                $sql .= " WHERE [M_店舗].[FCｻﾞｰ企業CD] = :${prefix}workComCode_3";
+                if ($option['includeOwner']) {
+                    $sql .= " WHERE (";
+                    $sql .= "([M_店舗].[FCｻﾞｰ企業CD] = :${prefix}workComCode_3 AND [M_店舗].[企業CD] = [M_企業].[企業CD])";
+                    $sql .= " OR ";
+                    $sql .= "([M_店舗].[企業CD] = :${prefix}workComCode_4 AND [M_店舗].[FCｵｰﾅｰ企業CD] = [M_企業].[企業CD])";
+                    $sql .= ")";
+                } else {
+                    $sql .= " WHERE [M_店舗].[FCｻﾞｰ企業CD] = :${prefix}workComCode_3";
+                    $sql .= " AND [M_店舗].[企業CD] = [M_企業].[企業CD]";
+                }
                 if ($option['checkTrueFcKubun'] === 1) {
                     $sql .= " AND [M_店舗].[真FC区分] = 1";
                 }
-                $sql .= " AND [M_店舗].[企業CD] = [M_企業].[企業CD]";
                 switch ($tenpoKubun) {
                     case TenpoKubun::TENPO:
                         $sql .= " AND [M_店舗].[店舗区分] = 0";
@@ -415,12 +426,20 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $tenpoKubun 抽出店舗区分。
      * @param string         $baseDate   閉店基点日(yyyy/MM/dd)。
      * @param string         $prefix     パラメータプレフィックス。getSelectedKigyoSubQuery()と同じ値を設定する事。
+     * @param array          $option     追加オプション。現在有効なのは、以下の通り。
+     *                                   [
+     *                                   'includeOwner' => 0 or 1（FCザー時のみ有効・[FCｵｰﾅｰ企業CD]を含めるかどうか。0:含めない、1:含める）
+     *                                   ]
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      * @noinspection PhpSwitchWithCommonPartsInspection
      */
     protected function bindSelectedKigyoValue(AspitStatement $stmt, string $fcmode, /** @noinspection PhpUnusedParameterInspection パターン化の為 */
-                                              string         $tenpoKubun, string $baseDate, string $prefix)
+                                              string         $tenpoKubun, string $baseDate, string $prefix, array $option = [])
     {
+        //条件のデフォルト値をマージ
+        $option += [
+            'includeOwner' => 0,
+        ];
         //・ログオン情報
         $aspitSession = $this->info->getAspitSession();
         $logonUserId = $aspitSession->logonUserId();
@@ -445,6 +464,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                             $stmt->bindIntValue("${prefix}workComCode_1", $workComCode);
                             $stmt->bindIntValue("${prefix}workComCode_2", $workComCode);
                             $stmt->bindIntValue("${prefix}workComCode_3", $workComCode);
+                            if ($option['includeOwner']) {
+                                $stmt->bindIntValue("${prefix}workComCode_4", $workComCode);
+                            }
                             if ($baseDate) {
                                 $stmt->bindStrValue("${prefix}baseDate", $baseDate);
                             }
@@ -2693,13 +2715,13 @@ PARTS;
             '食材中間テーブル使用'          => true,
             '食材中間テーブル生成'          => true,
             'TMP_食材_配送部門配送パターン' => true,
-            'M_店舗別食材終了日設定'        => true,
-            'M_業態別食材終了日設定'        => true,
-            'M_店舗仕入単価設定'            => true,
-            'M_店舗仕入単価端数設定'        => true,
-            'M_業者企業食材_単価'           => true,
-            'M_店舗_配送店舗'               => true,
-            'M_食材別発注制限設定'          => true,
+            'M_店舗別食材終了日設定'    => true,
+            'M_業態別食材終了日設定'    => true,
+            'M_店舗仕入単価設定'        => true,
+            'M_店舗仕入単価端数設定'    => true,
+            'M_業者企業食材_単価'       => true,
+            'M_店舗_配送店舗'           => true,
+            'M_食材別発注制限設定'      => true,
         ];
         try {
             //業態CD、地区CDを取得
@@ -2820,7 +2842,7 @@ PARTS;
     {
         //デフォルト（参照不要とみなされない限りはFalseにしない）
         $defaultExistsList = [
-            '食材中間テーブル使用'    => false,
+            '食材中間テーブル使用'        => false,
             '新食材'                  => true,
             'M_食材地区単価'          => true,
             'M_食材店舗単価'          => true,

@@ -158,7 +158,7 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
     const kigyoCriteriaFactory = () => {
-        return {"excludeSelf": 1};
+        return {"excludeSelf": 1, "includeOwner": 1};
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
         value: "0", text: "全ての企業"

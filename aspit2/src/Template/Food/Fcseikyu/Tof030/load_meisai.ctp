@@ -89,9 +89,9 @@ use App\View\AspitFoodView;
                         <?= $row['請求書発行'] ? '済' : '' ?>
                     </td>
                     <td class="target-flag" rowspan="<?= $rowspan ?>">
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
                         <?php if ($row['買掛締ﾌﾗｸﾞ'] && !$row['締区分']): ?>
-                            <?= $this->AspitFood->checkbox('targetFlag_' . $key, ['class' => 'target-flag', 'checked' => $row['処理対象ﾌﾗｸﾞ']]); ?>
+                            <?= $this->AspitFood->hidden('targetFlagExist_' . $row['行番号'], ['val' => '1']); ?>
+                            <?= $this->AspitFood->checkbox('targetFlag_' . $row['行番号'], ['class' => 'target-flag', 'checked' => $row['処理対象ﾌﾗｸﾞ']]); ?>
                         <?php endif; ?>
                     </td>
                     <td class="kigyo-code" rowspan="<?= $rowspan ?>">
@@ -124,7 +124,7 @@ use App\View\AspitFoodView;
                         <?= $row['買掛締ﾌﾗｸﾞ'] ? '済' : '' ?>
                     </td>
                     <td class="remarks" rowspan="<?= $rowspan ?>">
-                        仕入分消費税計算を伝票単位で行うことが出来ません。請求書単位で計算します。
+                        <?php //TODO 仕入分消費税計算を伝票単位で行うことが出来ません。請求書単位で計算します。 ?>
                     </td>
                 </tr>
                 <?php if ($rowspan === 2): ?>
@@ -157,32 +157,11 @@ use App\View\AspitFoodView;
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
-    <?php
-    /**
-     * meisaiFormに含まれる名称かどうか判定
-     *
-     * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
-     */
-    $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-        if (in_array($name, $nameList)) {
-            return true;
-        }
-        $prefixList = ['targetFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
-        }
-        return false;
-    };
-    ?>
-    <?php foreach ($requestData as $name => $value): ?>
-        <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php endif; ?>
-    <?php endforeach; ?>
+    <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
+    <input type="hidden" name="nengetsu" value="<?= h($requestData['nengetsu']) ?>"/>
+    <input type="hidden" name="rowNumberFrom" value="<?= h($pagingData->rowNumberFrom()) ?>"/>
+    <input type="hidden" name="rowNumberTo" value="<?= h($pagingData->rowNumberTo()) ?>"/>
+    <?php /* 他のパラメータは引き継ぐ必要なし */ ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>

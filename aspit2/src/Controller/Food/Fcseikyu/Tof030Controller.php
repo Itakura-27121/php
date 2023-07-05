@@ -107,7 +107,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック（[M_店舗]のFCジー企業）
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'excludeSelf' => 1];
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'excludeSelf' => 1, 'includeOwner' => 1];
             if (!$dao->selectExistFcSeeKigyoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'FCジー企業'));
@@ -154,8 +154,9 @@ class Tof030Controller extends BaseAspitFcseikyuController
                 'never'          => '0',
                 'notConfirmed'   => '0',
                 'confirmed'      => '0',
-                'allToggleOn'    => '0',
-                'allToggleOff'   => '0',
+                'allToggle'      => '',
+                'rowNumberFrom'  => '',
+                'rowNumberTo'    => '',
             ];
         $dao = new Tof030Dao($this);
         $pagingData = new PagingItem();
@@ -163,12 +164,12 @@ class Tof030Controller extends BaseAspitFcseikyuController
 
         try {
             if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
                 $this->logger->debug('Tof030Controller->loadMeisai：[WO_FC請求処理2023]ワークデータ登録');
-                //TODO: 当面はコメントアウト  $dao->insertWorkTable($createDateTime, $requestData);
+                $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
@@ -176,7 +177,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
             } else {
                 //・ワークデータ更新
                 $this->logger->debug('Tof030Controller->loadMeisai：[WO_FC請求処理2023]ワークデータ更新');
-                //TODO: 当面はコメントアウト  $dao->updateWorkByRequestData($createDateTime, $requestData);
+                $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
@@ -185,67 +186,70 @@ class Tof030Controller extends BaseAspitFcseikyuController
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Tof030Controller->loadMeisai：[WO_FC請求処理2023]ワークデータのレコードを取得');
-            //TODO: 当面はダミーデータ  $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            $pagingData->total = 8;
-            $data = [];
-            for ($i = 0; $i < 8; $i++) {
-                $row = [
-                    '請求年月'        => '2023/05',
-                    '請求対象年月日F' => '2023/05/01',
-                    '請求対象年月日T' => '2023/05/31',
-                    '請求先企業CD'    => '44602222',
-                    '請求先企業名称'  => '試行企業_yosi_k2_zee略',
-                    '店舗件数'        => '1',
-                    '請求額'          => '0',
-                    '買掛締ﾌﾗｸﾞ'      => '0',
-                    '処理ｽﾃｰﾀｽ'       => '0',
-                    '処理対象ﾌﾗｸﾞ'    => '0',
-                    '請求書番号'      => '0',
-                    '請求書区分'      => '0',
-                    '請求書区分名称'  => '',
-                    '締区分'          => '0',
-                    '請求書発行'      => '0',
-                    '請求確定解除'    => '0',
-                    '行番号'          => ($i + 1),
-                    '分割'            => [],
-                ];
-                if ($i === 6) {
-                    $row['請求書発行'] = '1';
-                }
-                if ($i > 1) {
-                    $row['請求書番号'] = '123456789';
-                    $row['請求書区分'] = '1';
-                    $row['請求書区分名称'] = '一括';
-                    $row['請求額'] = '1234567890';
-                    switch ($i) {
-                        case 3:
-                        case 5:
-                        case 7:
-                            $row['請求書区分'] = '2';
-                            $row['請求書区分名称'] = '仕入分';
-                            $row['分割'] = [
-                                '請求書番号'     => '123456789',
-                                '請求書区分'     => '3',
-                                '請求書区分名称' => 'その他',
-                                '請求額'         => '1234567890',
-                                '行番号'         => ($i + 1),
-                            ];
-                            break;
+            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            if (0 > 1) {
+                //TODO: ダミーデータ
+                $pagingData->total = 8;
+                $data = [];
+                for ($i = 0; $i < 8; $i++) {
+                    $row = [
+                        '請求年月'        => '2023/05',
+                        '請求対象年月日F' => '2023/05/01',
+                        '請求対象年月日T' => '2023/05/31',
+                        '請求先企業CD'    => '44602222',
+                        '請求先企業名称'  => '試行企業_yosi_k2_zee略',
+                        '店舗件数'        => '1',
+                        '請求額'          => '0',
+                        '買掛締ﾌﾗｸﾞ'      => '0',
+                        '処理ｽﾃｰﾀｽ'       => '0',
+                        '処理対象ﾌﾗｸﾞ'    => '0',
+                        '請求書番号'      => '0',
+                        '請求書区分'      => '0',
+                        '請求書区分名称'  => '',
+                        '締区分'          => '0',
+                        '請求書発行'      => '0',
+                        '請求確定解除'    => '0',
+                        '行番号'          => ($i + 1),
+                        '分割'            => [],
+                    ];
+                    if ($i === 6) {
+                        $row['請求書発行'] = '1';
                     }
+                    if ($i > 1) {
+                        $row['請求書番号'] = '123456789';
+                        $row['請求書区分'] = '1';
+                        $row['請求書区分名称'] = '一括';
+                        $row['請求額'] = '1234567890';
+                        switch ($i) {
+                            case 3:
+                            case 5:
+                            case 7:
+                                $row['請求書区分'] = '2';
+                                $row['請求書区分名称'] = '仕入分';
+                                $row['分割'] = [
+                                    '請求書番号'     => '123456789',
+                                    '請求書区分'     => '3',
+                                    '請求書区分名称' => 'その他',
+                                    '請求額'         => '1234567890',
+                                    '行番号'         => ($i + 1),
+                                ];
+                                break;
+                        }
+                    }
+                    if ($i > 0) {
+                        $row['買掛締ﾌﾗｸﾞ'] = '1';
+                    }
+                    if ($i > 5) {
+                        $row['締区分'] = '1';
+                    }
+                    if ($i === 1 || $i === 5) {
+                        //備考はどういう条件で出力だ？？？
+                    }
+                    $data[] = $row;
                 }
-                if ($i > 0) {
-                    $row['買掛締ﾌﾗｸﾞ'] = '1';
-                }
-                if ($i > 5) {
-                    $row['締区分'] = '1';
-                }
-                if ($i === 1 || $i === 5) {
-                    //備考はどういう条件で出力だ？？？
-                }
-                $data[] = $row;
+                $pagingData->data = $data;
+                //TODO: ダミーデータ・ココマデ
             }
-            $pagingData->data = $data;
-            //TODO: ダミーデータ・ココマデ
             $this->logger->debug('Tof030Controller->loadMeisai：$pagingData->data＝' . var_export($pagingData->data, true));
 
             if ($pagingData->total === 0) {
