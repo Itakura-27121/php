@@ -4,8 +4,8 @@
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
 /**
  * 「店舗毎単価設定（仕入先食材マスタ）」画面用JavaScriptファイル
@@ -25,9 +25,13 @@
  */
 
 //DateObj
+let applyStartDate;
+let applyEndDate;
+let newTankaStartDate;
+let dateObj_loadMeisai = [];
+
 //編集フラグ
 let isModified_meisaiForm;
-//セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
 
@@ -41,7 +45,6 @@ let isModified_meisaiForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -55,17 +58,9 @@ function afOnloadOnce() { // jshint ignore:line
                 //更新（コマンドリスト）
                 asOnClick_updateRecords();
                 break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
-                break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -93,21 +88,45 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+            case "loadMeisai_reflect":
+                //ページ内全明細一括反映（明細部）
+                asOnClick_copyToCurrentPage();
                 break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+            case "loadMeisai_reflectAll":
+                //全明細一括反映（明細部）
+                asOnClick_copyToAllPage();
+                break;
+            case "img_applyStartDate_calender":
+                //適用開始日（カレンダー）
+                applyStartDate.openCalendar();
+                break;
+            case "img_applyEndDate_calender":
+                //適用終了日（カレンダー）
+                applyEndDate.openCalendar();
+                break;
+            case "img_newTankaStartDate_calender":
+                //新単価開始日（カレンダー）
+                newTankaStartDate.openCalendar();
                 break;
             default:
                 if (!this.id.indexOf("actionAdd")) {
+                    //明細：追加
                     asOnClick_addRow(this);
                 } else if (!this.id.indexOf("actionCancel")) {
+                    //明細：キャンセル
                     asOnClick_cancelRow(this);
                 } else if (!this.id.indexOf("actionCopy")) {
+                    //明細：反映
                     asOnClick_copyRow(this);
+                } else if (!this.id.indexOf("img_applyStartDate")) {
+                    //明細：適用開始日（カレンダー）
+                    asOnClick_openCalendar_loadMeisai(this);
+                } else if (!this.id.indexOf("img_applyEndDate")) {
+                    //明細：適用終了日（カレンダー）
+                    asOnClick_openCalendar_loadMeisai(this);
+                } else if (!this.id.indexOf("img_newTankaStartDate")) {
+                    //明細：新単価開始日（カレンダー）
+                    asOnClick_openCalendar_loadMeisai(this);
                 }
         }
         window.setTimeout(() => {
@@ -119,24 +138,24 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
-    aspit.setCalenderCallChangeEvent();
-    /* TODO: カレンダーから年月日を取得する例
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
-    */
-    /*--------------------
-     * セレクトボックスDeferredインタフェース作成
-     */
-    /*--------------------
-     * 検索レイヤ表示用
-     */
+    applyStartDate = aspit.getDateObj("applyStartDate", "適用開始日");
+    applyEndDate = aspit.getDateObj("applyEndDate", "適用終了日");
+    newTankaStartDate = aspit.getDateObj("newTankaStartDate", "新単価開始日");
 
     /*--------------------
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+
+    //反映情報入力部：取扱開始日
+    $(document).on("change", "#applyStartDate_Y, #applyStartDate_M, #applyStartDate_D", applyStartDate.setWeekName);
+    //反映情報入力部：取扱終了日
+    $(document).on("change", "#applyEndDate_Y, #applyEndDate_M, #applyEndDate_D", applyEndDate.setWeekName);
+    //反映情報入力部：新単価開始日
+    $(document).on("change", "#newTankaStartDate_Y, #newTankaStartDate_M, #newTankaStartDate_D", newTankaStartDate.setWeekName);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -149,6 +168,11 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
         this.prevValue = this.value;
     });
+    //明細部：取扱開始日・取扱終了日・新単価開始日
+    $(document).on("change", "#detailTable_loadMeisai .nengappi-year, #detailTable_loadMeisai .nengappi-month, #detailTable_loadMeisai .nengappi-day",
+        function () {
+            asChange_nengappi_loadMeisai(this);
+        });
 
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
@@ -178,6 +202,11 @@ function asInitialize(vResetFlg) {
     //表示制御
     asToggleSearchBlock(true);
     asChangeProtoCodeMethod();
+
+    //曜日表示
+    applyStartDate.setWeekName();
+    applyEndDate.setWeekName();
+    newTankaStartDate.setWeekName();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -567,6 +596,15 @@ function as_loadMeisai_error(responseText, textStatus, jqXHR) {
 function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
+
+    //カレンダーオブジェクト用意
+    dateObj_loadMeisai = [];
+    af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
+        dateObj_loadMeisai.push(aspit.getDateObj("applyStartDate_" + rowPrefix, "適用開始日"));
+        dateObj_loadMeisai.push(aspit.getDateObj("applyEndDate_" + rowPrefix, "適用終了日"));
+        dateObj_loadMeisai.push(aspit.getDateObj("newTankaStartDate_" + rowPrefix, "新単価開始日"));
+    });
+
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -575,16 +613,34 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //region 明細画面用の関数
 /**
+ * ページ内全明細一括反映ボタン押下時の処理。
+ * ・入力可能行に反映する
+ */
+function asOnClick_copyToCurrentPage() {
+    af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
+        if (af_isUpdateRow(rowPrefix)) {
+            as_copyRow(rowPrefix);
+        }
+    });
+}
+
+/**
+ * 全明細一括反映ボタン押下時の処理。
+ */
+function asOnClick_copyToAllPage() {
+    // TODO: ajax 更新処理
+    // TODO: 反映情報入力部 を送信
+    // TODO: ワークテーブル全体に更新かける
+    console.log("asOnClick_copyToAllPage");
+}
+
+/**
  * 追加ボタン押下時の処理。
- *
- * TODO:ワークテーブルを更新する
- * TODO:・設定区分＝キャンセル
- * TODO:・単価など＝空欄
  *
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_addRow(obj) {
-    const rowPrefix = obj.id.split("_")[1];
+    const rowPrefix = $(obj).data("rowPrefix");
     $(".row-disabled-" + rowPrefix).addClass("display-none");
     $(".row-enabled-" + rowPrefix).removeClass("display-none");
 }
@@ -592,14 +648,10 @@ function asOnClick_addRow(obj) {
 /**
  * キャンセルボタン押下時の処理。
  *
- * TODO:ワークテーブルを更新する
- * TODO:・設定区分＝追加
- * TODO:・単価など＝空欄
- *
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_cancelRow(obj) {
-    const rowPrefix = obj.id.split("_")[1];
+    const rowPrefix = $(obj).data("rowPrefix");
     $(".row-disabled-" + rowPrefix).removeClass("display-none");
     $(".row-enabled-" + rowPrefix).addClass("display-none");
 
@@ -609,15 +661,65 @@ function asOnClick_cancelRow(obj) {
 /**
  * 反映ボタン押下時の処理。
  *
- * TODO:ワークテーブルは更新しない
- * TODO:更新時 or ページネーション時 に更新
- *
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_copyRow(obj) {
-    const rowPrefix = obj.id.split("_")[1];
+    const rowPrefix = $(obj).data("rowPrefix");
 
     as_copyRow(rowPrefix);
+}
+
+/**
+ * 明細のカレンダーを表示
+ *
+ * @param {object} obj 押下ボタンオブジェクト
+ */
+function asOnClick_openCalendar_loadMeisai(obj) {
+    const fieldPrefix = $(obj).data("fieldPrefix");
+    const calendar = dateObj_loadMeisai.find(dateObj => dateObj["idPrefix"] === fieldPrefix);
+    if (calendar) {
+        calendar.openCalendar();
+    }
+}
+
+/**
+ * 明細の年月日セレクトの変更時処理
+ *
+ * @param {object} obj 押下ボタンオブジェクト
+ */
+function asChange_nengappi_loadMeisai(obj) {
+    const calendar = dateObj_loadMeisai.find(dateObj => {
+        return dateObj["idPrefix"] + "_Y" === obj.id ||
+            dateObj["idPrefix"] + "_M" === obj.id ||
+            dateObj["idPrefix"] + "_D" === obj.id;
+    });
+    if (calendar) {
+        calendar.setWeekName();
+    }
+}
+
+/**
+ * 現在ページの行プレフィックスを全て取得する
+ *
+ * @return {array} 行プレフィックスリスト
+ */
+function af_rowPrefixesInCurrentPage() {
+    const p = [];
+    const $actionCopies = $("[id^='actionCopy']");
+    for (let i = 0; i < $actionCopies.length; i++) {
+        p.push($actionCopies.eq(i).data("rowPrefix"));
+    }
+    return p;
+}
+
+/**
+ * 指定の行が更新対象かどうか判定する
+ *
+ * @param {string} rowPrefix 行プレフィックス
+ * @return {boolean} 更新対象のときtrue
+ */
+function af_isUpdateRow(rowPrefix) {
+    return !$(".row-enabled-" + rowPrefix).eq(0).hasClass("display-none");
 }
 
 /**
@@ -651,34 +753,28 @@ function as_clearRow(rowPrefix) {
  */
 function as_copyRow(rowPrefix) {
     //反映元
-    const applyStartDate_Y = $("#applyStartDate_Y").val();
-    const applyStartDate_M = $("#applyStartDate_M").val();
-    const applyStartDate_D = $("#applyStartDate_D").val();
-    const applyEndDate_Y = $("#applyEndDate_Y").val();
-    const applyEndDate_M = $("#applyEndDate_M").val();
-    const applyEndDate_D = $("#applyEndDate_D").val();
+    const applyStartDate = moment(aspit.getDateByPrefix("applyStartDate"));
+    const applyEndDate = moment(aspit.getDateByPrefix("applyEndDate"));
     const honbuTanka = $("#honbuTanka").val();
     const tenpoTanka = $("#tenpoTanka").val();
     const tenpoTankaKubun = $("#tenpoTankaKubun").val();
-    const newTankaStartDate_Y = $("#newTankaStartDate_Y").val();
-    const newTankaStartDate_M = $("#newTankaStartDate_M").val();
-    const newTankaStartDate_D = $("#newTankaStartDate_D").val();
+    const newTankaStartDate = moment(aspit.getDateByPrefix("newTankaStartDate"));
     const newHonbuTanka = $("#newHonbuTanka").val();
     const newTenpoTanka = $("#newTenpoTanka").val();
     const newTenpoTankaKubun = $("#newTenpoTankaKubun").val();
     //反映先
-    $("#applyStartDate_" + rowPrefix + "_Y").val(applyStartDate_Y);
-    $("#applyStartDate_" + rowPrefix + "_M").val(applyStartDate_M);
-    $("#applyStartDate_" + rowPrefix + "_D").val(applyStartDate_D);
-    $("#applyEndDate_" + rowPrefix + "_Y").val(applyEndDate_Y);
-    $("#applyEndDate_" + rowPrefix + "_M").val(applyEndDate_M);
-    $("#applyEndDate_" + rowPrefix + "_D").val(applyEndDate_D);
+    $("#applyStartDate_" + rowPrefix + "_Y").val(applyStartDate.format("YYYY"));
+    $("#applyStartDate_" + rowPrefix + "_M").val(applyStartDate.format("MM"));
+    $("#applyStartDate_" + rowPrefix + "_D").val(applyStartDate.format("DD"));
+    $("#applyEndDate_" + rowPrefix + "_Y").val(applyEndDate.format("YYYY"));
+    $("#applyEndDate_" + rowPrefix + "_M").val(applyEndDate.format("MM"));
+    $("#applyEndDate_" + rowPrefix + "_D").val(applyEndDate.format("DD"));
     $("#honbuTanka_" + rowPrefix).val(honbuTanka);
     $("#tenpoTanka_" + rowPrefix).val(tenpoTanka);
     $("#tenpoTankaKubun_" + rowPrefix).val(tenpoTankaKubun);
-    $("#newTankaStartDate_" + rowPrefix + "_Y").val(newTankaStartDate_Y);
-    $("#newTankaStartDate_" + rowPrefix + "_M").val(newTankaStartDate_M);
-    $("#newTankaStartDate_" + rowPrefix + "_D").val(newTankaStartDate_D);
+    $("#newTankaStartDate_" + rowPrefix + "_Y").val(newTankaStartDate.format("YYYY"));
+    $("#newTankaStartDate_" + rowPrefix + "_M").val(newTankaStartDate.format("MM"));
+    $("#newTankaStartDate_" + rowPrefix + "_D").val(newTankaStartDate.format("DD"));
     $("#newHonbuTanka_" + rowPrefix).val(newHonbuTanka);
     $("#newTenpoTanka_" + rowPrefix).val(newTenpoTanka);
     $("#newTenpoTankaKubun_" + rowPrefix).val(newTenpoTankaKubun);

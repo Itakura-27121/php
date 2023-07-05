@@ -198,21 +198,18 @@ use App\View\AspitFoodView;
             </tr>
             </thead>
             <tbody>
-            <?php /* TODO:ダミー */ ?>
             <tr>
                 <td class="td-date">
-                    <?php /* TODO:最大年・最小年 が未定 */ ?>
-                    <?= $this->AspitFood->nengappi('applyStartDate', 2021, 2025, '2023/01/01',
-                        ['class' => '', 'prependBlank' => true]); ?>
+                    <?= $this->AspitFood->nengappi('applyStartDate', $requestData['minYear'], $requestData['maxYear'], $requestData['applyStartDate'],
+                        ['unlimitedYear' => true]); ?>
                 </td>
                 <td class="td-tanka">
                     <?= $this->AspitFood->text('honbuTanka', 10,
                         ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
                 </td>
                 <td class="td-date" rowspan="2">
-                    <?php /* TODO:最大年・最小年 が未定 */ ?>
-                    <?= $this->AspitFood->nengappi('newTankaStartDate', 2021, 2025, '2023/01/01',
-                        ['class' => '', 'prependBlank' => true]); ?>
+                    <?= $this->AspitFood->nengappi('newTankaStartDate', $requestData['minYear'], $requestData['maxYear'], $requestData['newTankaStartDate'],
+                        ['unlimitedYear' => true, 'prependBlank' => true]); ?>
                 </td>
                 <td class="td-tanka">
                     <?= $this->AspitFood->text('newHonbuTanka', 10,
@@ -221,9 +218,8 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="td-date">
-                    <?php /* TODO:最大年・最小年 が未定 */ ?>
-                    <?= $this->AspitFood->nengappi('applyEndDate', 2021, 2025, '2023/01/01',
-                        ['class' => '', 'prependBlank' => true]); ?>
+                    <?= $this->AspitFood->nengappi('applyEndDate', $requestData['minYear'], $requestData['maxYear'], $requestData['applyEndDate'],
+                        ['unlimitedYear' => true, 'prependBlank' => true]); ?>
                 </td>
                 <td class="td-tanka">
                     <?= $this->AspitFood->text('tenpoTanka', 10,
