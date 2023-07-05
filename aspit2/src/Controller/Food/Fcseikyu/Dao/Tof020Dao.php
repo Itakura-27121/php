@@ -48,7 +48,7 @@ class Tof020Dao extends BaseAspitFoodDao
             //SQL構築
             $sql = <<<SQL
 SELECT
- M_FC管理.FCｵｰﾅｰ企業CD
+ DISTINCT FCｼﾞｰ企業.FCｵｰﾅｰ企業CD
 ,[M_企業].[企業名称]
  FROM
     (SELECT [M_店舗].[企業CD], [M_店舗].[FCｵｰﾅｰ企業CD]
@@ -61,18 +61,18 @@ SELECT
      FROM [M_店舗] WITH(NOLOCK) LEFT JOIN [M_企業] WITH(NOLOCK)
      ON [M_店舗].[企業CD] =  [M_企業].[企業CD]
      WHERE [M_店舗].[FCｻﾞｰ企業CD] = :kigyoCode02
-     ) AS M_FCｼﾞｰ企業
+     ) AS FCｼﾞｰ企業
  LEFT JOIN M_企業 WITH(NOLOCK)
- ON M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = M_企業.企業CD
+ ON FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = M_企業.企業CD
  LEFT JOIN [M_FC管理] WITH(NOLOCK)
- ON M_FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
- AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
+ ON FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
+ AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
  LEFT JOIN [M_FC管理2023] WITH(NOLOCK)
- ON  M_FCｼﾞｰ企業.企業CD = [M_FC管理2023].[企業CD]
- AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
+ ON  FCｼﾞｰ企業.企業CD = [M_FC管理2023].[企業CD]
+ AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
  WHERE
  [M_FC管理].[残高管理区分] = 1 OR [M_FC管理2023].[残高管理区分] = 1
- ORDER BY M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD
+ ORDER BY FCｼﾞｰ企業.FCｵｰﾅｰ企業CD
 SQL;
 
 
@@ -354,8 +354,8 @@ INSERT INTO [WO_入金2023](
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,M_FCｼﾞｰ企業.企業CD AS [企業CD]
-,M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD AS [FCｵｰﾅｰ企業CD]
+,FCｼﾞｰ企業.企業CD AS [企業CD]
+,FCｼﾞｰ企業.FCｵｰﾅｰ企業CD AS [FCｵｰﾅｰ企業CD]
 ,M_企業.企業略称 AS [企業名]
 ,:nyukinDate01 AS [入金日付]
 ,0 AS [入金予定残額]
@@ -377,12 +377,12 @@ SELECT
  LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_店舗].[企業CD] =  [M_企業].[企業CD]
  WHERE [FCｻﾞｰ企業CD] = :kigyoCd02
- ) AS M_FCｼﾞｰ企業
+ ) AS FCｼﾞｰ企業
  LEFT JOIN [M_企業] WITH(NOLOCK)
- ON M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_企業].[企業CD]
+ ON FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_企業].[企業CD]
  LEFT JOIN (SELECT * FROM [O_入金] WITH(NOLOCK) WHERE [O_入金].[入金日付] = :nyukinDate03) AS O_入金
- ON M_FCｼﾞｰ企業.企業CD = O_入金.企業CD
- AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = O_入金.FCｵｰﾅｰ企業CD
+ ON FCｼﾞｰ企業.企業CD = O_入金.企業CD
+ AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = O_入金.FCｵｰﾅｰ企業CD
  LEFT JOIN (
  SELECT 企業CD, FCｵｰﾅｰ企業CD, Max(請求締日) AS 請求締日 FROM (
  SELECT [企業CD], [FCｵｰﾅｰ企業CD], [請求締日] FROM [O_FC請求書] WITH(NOLOCK) WHERE [締区分] = 1
@@ -391,14 +391,14 @@ SELECT
  ) AS TMP_O_FC請求書
  GROUP BY 企業CD, FCｵｰﾅｰ企業CD
  ) AS O_FC請求書
- ON M_FCｼﾞｰ企業.企業CD = O_FC請求書.企業CD
- AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = O_FC請求書.FCｵｰﾅｰ企業CD
+ ON FCｼﾞｰ企業.企業CD = O_FC請求書.企業CD
+ AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = O_FC請求書.FCｵｰﾅｰ企業CD
  LEFT JOIN [M_FC管理] WITH(NOLOCK)
- ON M_FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
- AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
+ ON FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
+ AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
  LEFT JOIN [M_FC管理2023] WITH(NOLOCK)
- ON  M_FCｼﾞｰ企業.企業CD = [M_FC管理2023].[企業CD]
- AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
+ ON  FCｼﾞｰ企業.企業CD = [M_FC管理2023].[企業CD]
+ AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
  WHERE
  [M_FC管理].[残高管理区分] = 1 OR [M_FC管理2023].[残高管理区分] = 1
 SQL;
@@ -420,7 +420,7 @@ SQL;
                 $parameterList[] = ':' . $parameter;
                 $parameterInfoList->addIntValue($parameter, $criteria['kigyo'][$idx]);
             }
-            $sql .= ' AND M_FCｼﾞｰ企業.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
+            $sql .= ' AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
         }
 
         //プリペアドステートメント
