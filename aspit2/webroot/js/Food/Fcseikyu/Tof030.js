@@ -1,9 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_KICK_EXE_TOP_030: false */
 /*global URL_WAIT_TOP_030: false */
 /*global URL_LOAD_LAYER_SEIKYU_HEADER: false */
@@ -16,24 +14,10 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「FC請求処理」画面用JavaScriptファイル
  *
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
- */
-
-/**
- * 検索条件フォームの要素定義
- *
- * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
- * @property {Object} pageLimit
  */
 
 //DateObj
@@ -484,20 +468,15 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  */
 function asOnClick_kickExeTop030() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_kickExeTop030() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    //if (!afValidate_kickExeTop030()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    if (!confirm("請求処理を実行してよろしいですか？")) {
         return;
     }
 
     //Exe起動処理要求
-    as_kickExeTop030(aspit.getFormData(searchForm, null, null));
+    as_kickExeTop030(aspit.getFormData(meisaiForm));
 }
 
 /**
@@ -510,19 +489,27 @@ function as_kickExeTop030(vData) {
     aspit.openLoadingWait();
     //検索条件入力部非表示化
     aspit.toggleSearchBlock(false);
-    //メッセージを非表示
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_kickExeTop030", url: URL_KICK_EXE_TOP_030, //請求処理バッチ起動
-        data: vData,
-        success: json => { // 正常系処理
-            //履歴レイヤ表示
-            as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
-            // 待ち合わせ（初回は10秒）
-            setTimeout(() => {
-                as_wait_kickExeTop030(json);
-            }, 10000);
+        data: vData, success: json => { // 正常系処理
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    // 待ち合わせ（初回は10秒）
+                    setTimeout(() => {
+                        as_wait_kickExeTop030(json);
+                    }, 10000);
+                    break;
+                case CODE_UPDATE_NO_RECORD:
+                    asShowMainMessage("請求処理対象が選択されていません。");
+                    break;
+                default:
+                    asShowMainMessage(getAspitMessage(json.resultCode));
+                    break;
+            }
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
@@ -542,42 +529,56 @@ function as_kickExeTop030(vData) {
  * ※帳票待ち合わせのサンプル。
  * ※このサンプルはpreviewTop030が定義されていない場合、呼び出されません。
  *
- * @param {Object} jsonOfPdf
- * @typedef {Object} jsonOfPdf
- * @property {number} resultCode
- * @property {string} resultMessage
- * @property {string} batchId
- * @property {string} fileName
+ * @param {Object} json
  */
-function as_wait_kickExeTop030(jsonOfPdf) {
-    if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
+function as_wait_kickExeTop030(json) {
+    if (json.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
-        const xMergeData = [{"name": "batchId", "value": jsonOfPdf.batchId}, {"name": "fileName", "value": jsonOfPdf.fileName}];
+        const xMergeData = [{"name": "batchId", "value": json.batchId}, {"name": "createDateTime", "value": json.createDateTime}];
         const xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
-            name: "asWaitPdf", url: URL_WAIT_TOP_030,
-            data: xData,
-            success: json => { // 正常系処理
+            name: "as_wait_kickExeTop030", url: URL_WAIT_TOP_030, data: xData, success: json => { // 正常系処理
+                asShowMainMessage(json.resultMessage);
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
-                        aspit.showPdf(jsonOfPdf.fileName, "納品明細書");
+                        //請求処理終了
                         aspit.closeLoadingWait();
+                        //結果表示
+                        /**
+                         * @property {array} json.resultList
+                         * @property {string} row.number
+                         * @property {string} row.kubun
+                         * @property {string} row.kigyo
+                         */
+                        const $table = $("<table id='resultTable' class='detail-table'>");
+                        $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td></tr></thead>");
+                        const $tbody = $("<tbody>");
+                        json.resultList.forEach((row) => {
+                            const $tr = $("<tr>");
+                            const $number = $("<td class='seikyu-sho-number'>");
+                            $number.text(row.number);
+                            const $kubun = $("<td class='seikyu-sho-kubun'>");
+                            $kubun.text(row.kubun);
+                            const $kigyo = $("<td class='kigyo-name'>");
+                            $kigyo.text(row.kigyo);
+                            $tr.append($number).append($kubun).append($kigyo);
+                            $tbody.append($tr);
+                        });
+                        $table.append($tbody);
+                        $("#resultContainer").append($table).show();
                         break;
                     case CODE_PROCESSING:
                         //待ち合わせ続行
                         window.setTimeout(() => {
-                            as_waitTop030(jsonOfPdf);
+                            as_wait_kickExeTop030(json);
                         }, 5000);
                         break;
                     default:
                         //エラー
-                        asShowMainMessage(json.resultMessage);
-                        //処理待ち画像非表示化
                         aspit.closeLoadingWait();
                         break;
                 }
-            },
-            error: () => { // Ajaxエラー時処理
+            }, error: () => { // Ajaxエラー時処理
                 //Ajaxエラー
                 asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
                 //処理待ち画像非表示化
@@ -586,7 +587,7 @@ function as_wait_kickExeTop030(jsonOfPdf) {
         });
     } else {
         //エラー
-        asShowMainMessage(jsonOfPdf.resultMessage);
+        asShowMainMessage(json.resultMessage);
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }
@@ -628,8 +629,7 @@ function as_loadLayerSeikyuHeader(vData) {
     aspit.load({
         selector: "#layerLevel1Container", //レイヤレベル１
         name: "as_loadLayerSeikyuHeader", url: URL_LOAD_LAYER_SEIKYU_HEADER, //請求項目設定レイヤ表示
-        data: vData,
-        success: () => aspit.openLayer(xLayerLevel), //レイヤを初期化して表示
+        data: vData, success: () => aspit.openLayer(xLayerLevel), //レイヤを初期化して表示
         error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), //Ajaxエラー
         complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
     });
@@ -670,8 +670,7 @@ function as_loadLayerSeikyuDetail(vData) {
     aspit.load({
         selector: "#layerLevel2Container", //レイヤレベル２
         name: "as_loadLayerSeikyuDetail", url: URL_LOAD_LAYER_SEIKYU_DETAIL, //請求項目詳細レイヤ表示
-        data: vData,
-        success: () => aspit.openLayer(xLayerLevel), //レイヤを初期化して表示
+        data: vData, success: () => aspit.openLayer(xLayerLevel), //レイヤを初期化して表示
         error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), //Ajaxエラー
         complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
     });
@@ -719,20 +718,16 @@ function as_deleteSeikyuDetail(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_deleteSeikyuDetail", url: URL_DELETE_SEIKYU_DETAIL,
-        data: vData,
-        success: function (json) { // 正常系処理
+        name: "as_deleteSeikyuDetail", url: URL_DELETE_SEIKYU_DETAIL, data: vData, success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        },
-        error: function () { // Ajaxエラー時処理
+        }, error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        },
-        complete: function () { // 共通後処理
+        }, complete: function () { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
@@ -793,20 +788,16 @@ function as_updateSeikyuDetail(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateSeikyuDetail", url: URL_UPDATE_SEIKYU_DETAIL,
-        data: vData,
-        success: json => { // 正常系処理
+        name: "as_updateSeikyuDetail", url: URL_UPDATE_SEIKYU_DETAIL, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        },
-        error: () => { // Ajaxエラー時処理
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        },
-        complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
@@ -867,20 +858,16 @@ function as_updateSeikyuHeader(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateSeikyuHeader", url: URL_UPDATE_SEIKYU_HEADER,
-        data: vData,
-        success: json => { // 正常系処理
+        name: "as_updateSeikyuHeader", url: URL_UPDATE_SEIKYU_HEADER, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        },
-        error: () => { // Ajaxエラー時処理
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        },
-        complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
@@ -941,20 +928,16 @@ function as_updateToConfirmed(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateToConfirmed", url: URL_UPDATE_TO_CONFIRMED,
-        data: vData,
-        success: json => { // 正常系処理
+        name: "as_updateToConfirmed", url: URL_UPDATE_TO_CONFIRMED, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        },
-        error: () => { // Ajaxエラー時処理
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        },
-        complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
@@ -1015,20 +998,16 @@ function as_updateForCancelOfConfirmed(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateForCancelOfConfirmed", url: URL_UPDATE_FOR_CANCEL_OF_CONFIRMED,
-        data: vData,
-        success: json => { // 正常系処理
+        name: "as_updateForCancelOfConfirmed", url: URL_UPDATE_FOR_CANCEL_OF_CONFIRMED, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        },
-        error: () => { // Ajaxエラー時処理
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        },
-        complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化

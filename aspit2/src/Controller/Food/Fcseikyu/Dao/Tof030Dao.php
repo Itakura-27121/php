@@ -8,6 +8,7 @@ namespace App\Controller\Food\Fcseikyu\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\WZOperationMonitorHistoryDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\UserType;
@@ -195,8 +196,7 @@ INSERT INTO [WO_FC請求処理2023] (
 ,[請求書区分]
 ,[締区分]
 ,[請求書発行]
-,[請求確定解除]
-,[行番号]
+,[請求書出力方法]
 )
 SELECT
  :createDateTime AS [作成日時]
@@ -229,7 +229,7 @@ SELECT
  THEN 1
  ELSE 0
  END AS [買掛締ﾌﾗｸﾞ]
-,9 AS [処理ｽﾃｰﾀｽ]
+,0 AS [処理ｽﾃｰﾀｽ]
 ,0 AS [処理対象ﾌﾗｸﾞ]
 ,ISNULL([O_FC請求書2023].[請求書番号], 0) AS [請求書番号]
 ,ISNULL([O_FC請求書2023].[請求書区分], 0) AS [請求書区分]
@@ -238,17 +238,17 @@ SELECT
  ELSE ISNULL([O_FC請求書2023].[締区分], 0)
  END AS [締区分]
 ,ISNULL([O_FC請求書2023].[発行区分], 0) AS [請求書発行]
-,0 AS [請求確定解除]
-,0 AS [行番号]
+,マスタ.[請求書出力方法]
  FROM (
 SELECT
  [企業CD]
 ,[FCｵｰﾅｰ企業CD]
 ,[請求書名称]
 ,[締日]
+,[請求書出力方法]
 ,:nengetsu_1 AS [請求年月]
 ,dbo.fn_Get月度開始日(:nengetsu_2, [締日], 1) AS [請求対象年月日F]
-,:nengetsu_3 + FORMAT([締日], '00') AS [請求対象年月日T]
+,:nengetsu_3 + '/' + FORMAT([締日], '00') AS [請求対象年月日T]
  FROM [M_FC管理2023] WITH(NOLOCK)
 ) AS マスタ
  LEFT JOIN [M_企業] WITH(NOLOCK)
@@ -256,7 +256,7 @@ SELECT
  LEFT JOIN [O_FC請求書2023] WITH(NOLOCK)
  ON [O_FC請求書2023].[企業CD] = マスタ.[企業CD]
  AND [O_FC請求書2023].[FCｵｰﾅｰ企業CD] = マスタ.[FCｵｰﾅｰ企業CD]
- AND [O_FC請求書2023].[請求締日] = マスタ.[請求年月]
+ AND [O_FC請求書2023].[請求締日] = マスタ.[請求対象年月日T]
  WHERE マスタ.[企業CD] = :workComCode
 
 SQL;
@@ -459,9 +459,8 @@ SELECT
 ,[請求書区分]
 ,[締区分]
 ,[請求書発行]
-,[請求確定解除]
 ,[行番号]
-,CASE [請求書区分] WHEN 1 THEN '' ELSE '' END AS 請求書区分名称
+,CASE [請求書区分] WHEN 1 THEN '一括' WHEN 2 THEN '仕入分' WHEN 3 THEN 'その他' ELSE '' END AS 請求書区分名称
  FROM [WO_FC請求処理2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -491,8 +490,211 @@ SQL;
     }
     //endregion
 
-    //region updateメソッドでの利用を想定したサンプルメソッド
+    //region 請求処理バッチ起動での利用メソッド
+    /**
+     * 請求処理実行前に、ワークを更新する処理
+     *
+     * ○請求処理済みレコードの場合
+     * ・[請求書区分]=2(仕入分)の場合、同一の[請求先企業CD]について、[処理対象ﾌﾗｸﾞ]を立てる
+     *
+     * ○新規請求処理レコードの場合
+     * ・[請求書出力方法]=2(仕入分とその他を分割して出力)の場合、[請求書区分]=3(その他)のレコードを複写登録
+     * ・[請求書出力方法]に応じて、[請求書区分]を1(一括)または2(仕入分)に更新
+     *
+     * @param string $createDateTime [WO_FC請求処理2023].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWork_ForKickExeTop030(string $createDateTime)
+    {
+        //SQL構築([請求書区分]=2(仕入分)の場合、同一の[請求先企業CD]について、[処理対象ﾌﾗｸﾞ]を立てる)
+        $sql = <<<SQL
+UPDATE [WO_FC請求処理2023] SET
+ [処理対象ﾌﾗｸﾞ] = 1
+ WHERE EXISTS
+(SELECT * FROM [WO_FC請求処理2023] AS TMP
+ WHERE TMP.[作成日時] = :createDateTime
+ AND TMP.[AspitID] = :aspitId
+ AND TMP.[処理対象ﾌﾗｸﾞ] = 1
+ AND TMP.[請求書区分] = 2
+ AND [WO_FC請求処理2023].[作成日時] = TMP.[作成日時]
+ AND [WO_FC請求処理2023].[AspitID] = TMP.[AspitID]
+ AND [WO_FC請求処理2023].[請求先企業CD] = TMP.[請求先企業CD]
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
 
+        //SQL構築([請求書出力方法]=2(仕入分とその他を分割して出力)の場合、[請求書区分]=3(その他)のレコードを複写登録)
+        $sql = <<<SQL
+INSERT INTO [WO_FC請求処理2023]
+([作成日時]
+,[AspitID]
+,[請求元企業CD]
+,[ユーザID]
+,[請求年月]
+,[請求対象年月日F]
+,[請求対象年月日T]
+,[請求先企業CD]
+,[請求先企業名称]
+,[店舗件数]
+,[請求額]
+,[買掛締ﾌﾗｸﾞ]
+,[処理ｽﾃｰﾀｽ]
+,[処理対象ﾌﾗｸﾞ]
+,[請求書番号]
+,[請求書区分]
+,[締区分]
+,[請求書発行]
+,[請求書出力方法]
+,[行番号]
+)
+ SELECT
+ [作成日時]
+,[AspitID]
+,[請求元企業CD]
+,[ユーザID]
+,[請求年月]
+,[請求対象年月日F]
+,[請求対象年月日T]
+,[請求先企業CD]
+,[請求先企業名称]
+,[店舗件数]
+,[請求額]
+,[買掛締ﾌﾗｸﾞ]
+,[処理ｽﾃｰﾀｽ]
+,[処理対象ﾌﾗｸﾞ]
+,[請求書番号]
+,3 AS [請求書区分]
+,[締区分]
+,[請求書発行]
+,[請求書出力方法]
+,[行番号]
+ FROM [WO_FC請求処理2023]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [処理対象ﾌﾗｸﾞ] = 1
+ AND [請求書区分] = 0
+ AND [請求書出力方法] = 2
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //登録処理
+        $stmt->executeSql();
+
+        //SQL構築([請求書出力方法]に応じて、[請求書区分]を1(一括)または2(仕入分)に更新)
+        $sql = <<<SQL
+UPDATE [WO_FC請求処理2023] SET
+ [請求書区分] = CASE WHEN [請求書出力方法] = 2 THEN 2 ELSE 1 END
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [処理対象ﾌﾗｸﾞ] = 1
+ AND [請求書区分] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * 処理対象のリスト取得処理。
+     *
+     * @param string $createDateTime [WO_FC請求処理2023].[作成日時]
+     * @return array 処理対象のリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTargetList(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [請求書番号]
+,[請求書区分]
+,[請求先企業CD]
+,[請求先企業名称]
+,[処理ｽﾃｰﾀｽ]
+,CASE [請求書区分] WHEN 1 THEN '一括' WHEN 2 THEN '仕入分' WHEN 3 THEN 'その他' ELSE '' END AS 請求書区分名称
+ FROM [WO_FC請求処理2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [処理対象ﾌﾗｸﾞ] = 1
+ ORDER BY
+ [請求書番号]
+,[請求先企業CD]
+,[請求書区分]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * [O_FC請求書2023]について、今回処理する請求年月より前の未確定分を強制確定
+     *
+     * @param string $nengetsu 今回処理対象の年月
+     * @return int 更新件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateOlderSeikyuShoToConfirmed(string $nengetsu): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [O_FC請求書2023] SET
+ [締区分] = 1
+,[ﾕｰｻﾞID] = :logonUserId
+,[更新日付] = FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss')
+ WHERE [企業CD] = :kigyoCode
+ AND [請求締日] < :nengetsu
+ AND [締区分] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('nengetsu', $nengetsu);
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        //更新処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [WZ_操作監視履歴]レコード登録処理（操作監視開始用）。
+     *
+     * @param string $createDateTime 作成日時
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    public function insertWZOperationMonitorHistoryForBegin(string $createDateTime): int
+    {
+        $dao = new WZOperationMonitorHistoryDao($this->info);
+        return $dao->insertForBegin($createDateTime);
+    }
+
+    /**
+     * [WZ_操作監視履歴]レコード更新処理（操作監視終了用）。
+     *
+     * @param string $createDateTime 作成日時
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    public function updateWZOperationMonitorHistoryForEnd(string $createDateTime): int
+    {
+        $dao = new WZOperationMonitorHistoryDao($this->info);
+        return $dao->updateForEnd($createDateTime);
+    }
+    //endregion
+
+    //region updateメソッドでの利用を想定したサンプルメソッド
     /**
      * [Z_プロトタイプ設定]のレコード更新処理。
      *
