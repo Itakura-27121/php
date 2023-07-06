@@ -73,7 +73,6 @@ class Tof020Controller extends BaseAspitFcseikyuController
             $minYear = date_create()->modify('-2 year')->format('Y');
             $maxYear = date_create()->modify('+1 year')->format('Y');
             $searchFormData = date_create()->format('Y/m/d');
-            $kigyoList = [];
 
             //-->対象FCｼﾞｰ企業の存在チェック
             $this->logger->operation('対象企業取得');
@@ -92,8 +91,9 @@ class Tof020Controller extends BaseAspitFcseikyuController
                 }
             } catch (AspitDatabaseException $e) {
                 $this->logger->error('Tof020Controller->index：対象企業取得処理失敗', $e);
-                $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-                $resultMessage = $e->getMessage();
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR));
+                return;
             }
             $this->logger->debug('Tof020Controller->loadMeisai：対象企業取得：END：' . $resultCode);
 
@@ -104,7 +104,7 @@ class Tof020Controller extends BaseAspitFcseikyuController
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
             //・画面固有View変数の初期化
-            $this->set(compact('pageLimit','minYear', 'maxYear', 'searchFormData', 'kigyoList', 'resultMessage'));
+            $this->set(compact('pageLimit','minYear', 'maxYear', 'searchFormData', 'kigyoList', 'resultCode', 'resultMessage'));
         } catch (AspitException $e) {
             $this->logger->error('Tof020Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
