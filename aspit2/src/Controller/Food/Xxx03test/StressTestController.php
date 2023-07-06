@@ -33,6 +33,8 @@ class StressTestController extends BaseAspitXxx03testController
         $this->revision = self::REVISION;
         //画面利用可否チェック無効
         $this->AspitAuth->disableAuthorizeValidator();
+        //ログオン不要
+        $this->AspitAuth->disableLogonValidator();
     }
 
     /**
