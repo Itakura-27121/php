@@ -397,6 +397,58 @@ class Tof030Controller extends BaseAspitFcseikyuController
     }
 
     /**
+     * 請求書データを確定/確定解除。
+     *
+     * URL:/ASPIT_BASE/food/fcseikyu/tof030/updateToConfirmed で呼ばれる。
+     */
+    public function updateToConfirmed()
+    {
+        $this->logger->operation('請求書データを確定/確定解除');
+        $this->logger->debug('Tof030Controller->updateToConfirmed：請求書データを確定/確定解除' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData() + [
+                'createDateTime' => '',
+                'rowNumberFrom'  => '',
+                'rowNumberTo'    => '',
+                'shimeKubun'     => '0',
+            ];
+        $createDateTime = $requestData['createDateTime'];
+        $opeName = $requestData['shimeKubun'] === '1' ? '確定' : '確定解除';
+        $dao = new Tof030Dao($this);
+
+        try {
+            //・ワークデータ更新
+            $this->logger->debug('Tof030Controller->updateToConfirmed：[WO_FC請求処理2023]ワークデータ更新');
+            $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+            //処理対象チェック
+            if ($dao->selectExistConfirmTarget($requestData)) {
+                //トランザクション処理
+                $this->transaction(function () use ($dao, $requestData) {
+                    //[O_FC請求書2023]を確定/確定解除
+                    $dao->updateToConfirmed($requestData);
+                }, $dao->getConnectionNo());
+                $this->logger->debug('Tof030Controller->updateToConfirmed：請求書データを確定/確定解除成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = sprintf('%s処理が終了しました。', $opeName);
+            } else {
+                //処理対象なし
+                $this->logger->debug('Tof030Controller->updateToConfirmed：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = sprintf('%s処理対象が選択されていません。', $opeName);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tof030Controller->updateToConfirmed：請求書データを確定エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
      * 請求項目設定レイヤHTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/fcseikyu/tof030/loadLayerSeikyuHeader で呼ばれる。
@@ -640,58 +692,6 @@ class Tof030Controller extends BaseAspitFcseikyuController
             }
         } catch (AspitException $e) {
             $this->logger->error('Tof030Controller->updateSeikyuHeader：請求書更新処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
-    }
-
-    /**
-     * 請求書データを確定/確定解除。
-     *
-     * URL:/ASPIT_BASE/food/fcseikyu/tof030/updateToConfirmed で呼ばれる。
-     */
-    public function updateToConfirmed()
-    {
-        $this->logger->operation('請求書データを確定/確定解除');
-        $this->logger->debug('Tof030Controller->updateToConfirmed：請求書データを確定/確定解除' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $requestData = $this->request->getData() + [
-                'createDateTime' => '',
-                'rowNumberFrom'  => '',
-                'rowNumberTo'    => '',
-                'shimeKubun'     => '0',
-            ];
-        $createDateTime = $requestData['createDateTime'];
-        $opeName = $requestData['shimeKubun'] === '1' ? '確定' : '確定解除';
-        $dao = new Tof030Dao($this);
-
-        try {
-            //・ワークデータ更新
-            $this->logger->debug('Tof030Controller->updateToConfirmed：[WO_FC請求処理2023]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-            //処理対象チェック
-            if ($dao->selectExistConfirmTarget($requestData)) {
-                //トランザクション処理
-                $this->transaction(function () use ($dao, $requestData) {
-                    //[O_FC請求書2023]を確定/確定解除
-                    $dao->updateToConfirmed($requestData);
-                }, $dao->getConnectionNo());
-                $this->logger->debug('Tof030Controller->updateToConfirmed：請求書データを確定/確定解除成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = sprintf('%s処理が終了しました。', $opeName);
-            } else {
-                //処理対象なし
-                $this->logger->debug('Tof030Controller->updateToConfirmed：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = sprintf('%s処理対象が選択されていません。', $opeName);
-            }
-        } catch (AspitException $e) {
-            $this->logger->error('Tof030Controller->updateToConfirmed：請求書データを確定エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
