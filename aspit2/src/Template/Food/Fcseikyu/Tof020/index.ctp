@@ -89,7 +89,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label" id="idKigyoSearch">
-                <label for="kigyo">企業名称(E)</label>
+                <label for="kigyo">企業名(E)</label>
             </td>
             <td>
                 <?= $this->AspitFood->select('kigyo', $kigyoList, ['class' => 'width-full', 'multiple' => true, 'size' => '5', 'val' => '0']) ?>

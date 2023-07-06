@@ -49,7 +49,7 @@ class Tof020Dao extends BaseAspitFoodDao
             $sql = <<<SQL
 SELECT
  DISTINCT FCｼﾞｰ企業.FCｵｰﾅｰ企業CD
-,[M_企業].[企業名称]
+,[M_企業].[企業略称]
  FROM
     (SELECT [M_店舗].[企業CD], [M_店舗].[FCｵｰﾅｰ企業CD]
      FROM [dbo].[M_店舗] WITH(NOLOCK) LEFT JOIN [dbo].[M_企業] WITH(NOLOCK)
@@ -64,7 +64,7 @@ SELECT
      ) AS FCｼﾞｰ企業
  LEFT JOIN M_企業 WITH(NOLOCK)
  ON FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = M_企業.企業CD
- LEFT JOIN [M_FC管理] WITH(NOLOCK)
+ LEFT JOIN [M_FC管理]
  ON FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
  AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
  LEFT JOIN [M_FC管理2023] WITH(NOLOCK)
