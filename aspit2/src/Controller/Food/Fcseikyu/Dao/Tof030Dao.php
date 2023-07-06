@@ -903,20 +903,15 @@ SELECT
 ,[WO_FC請求書明細2023].[AspitID]
 ,0 AS [行番号]
 ,3 AS [合計区分]
-,[O_FC請求書2023].[今回請求金額] - ISNULL(SUM([WO_FC請求書明細2023].[請求金額]), 0) AS [請求金額]
-,[O_FC請求書2023].[今回請求消費税額] - ISNULL(SUM([WO_FC請求書明細2023].[消費税]), 0) AS [消費税]
+,[O_FC請求書2023].[今回請求金額] - ISNULL([WO_FC請求書明細2023].[請求金額], 0) AS [請求金額]
+,[O_FC請求書2023].[今回請求消費税額] - ISNULL([WO_FC請求書明細2023].[消費税], 0) AS [消費税]
  FROM [O_FC請求書2023]
  CROSS JOIN [WO_FC請求書明細2023]
  WHERE [O_FC請求書2023].[企業CD] = :kigyoCode
  AND [O_FC請求書2023].[請求書番号] = :seikyuShoNumber
  AND [WO_FC請求書明細2023].[作成日時] = :createDateTime
  AND [WO_FC請求書明細2023].[AspitID] = :aspitId
- AND [WO_FC請求書明細2023].[合計区分] IN (0, 2)
- GROUP BY
- [WO_FC請求書明細2023].[作成日時]
-,[WO_FC請求書明細2023].[AspitID]
-,[O_FC請求書2023].[今回請求金額]
-,[O_FC請求書2023].[今回請求消費税額]
+ AND [WO_FC請求書明細2023].[合計区分] = 2
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
