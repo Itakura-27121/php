@@ -4,8 +4,6 @@
 /*global URL_LOAD_SHOKUZAI: false */
 /*global toFmf220Form: false */
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「仕入先自社管理食材マスタ」画面用JavaScriptファイル
  *
@@ -129,6 +127,16 @@ function afOnloadOnce() { // jshint ignore:line
                 // 「削除」コマンド
                 $commandId.val("commandDelete");
                 asPrepareLoadShokuzai();
+                break;
+            case "commandDuplicate":
+                // 「複写登録」コマンド
+                $commandId.val("commandDuplicate");
+                asPrepareLoadShokuzai();
+                break;
+            case "commandShiiresakiDuplicate":
+                // 「仕入先複写登録」コマンド
+                $commandId.val("commandDuplicate");
+                //TODO: 仕入先複写登録ポップアップ処理
                 break;
             case "img_handlingDateStart_calender":
                 //対象期間（カレンダー）
@@ -417,6 +425,10 @@ function asControlPhase() {
     const $shoriMode = $("#shoriMode");
 
     switch (xCommandId) {
+        case "commandBack": // 戻る
+            $shoriPhase.val(SHORI_PHASE_REFER);
+            $mode.val(UPDATE_SHOKUZAI);
+            break;
         case "commandNext": // 次へ
         case "commandConfirmInput": // 入力内容の確認
         case "commandConfirmDelete": // 削除確認
@@ -433,16 +445,16 @@ function asControlPhase() {
             break;
         case "commandCorrect": // 入力内容の修正
         case "actionEditData": // 内容を修正する
+        case "commandDuplicate": // 複写登録
             $shoriPhase.val(SHORI_PHASE_INPUT);
+            if (xCommandId === "commandDuplicate") {
+                $shoriMode.val(INSERT_SHOKUZAI);
+            }
             break;
         case "commandInsert": // 登録
         case "commandUpdate": // 更新
         case "commandDelete": // 削除
             $shoriPhase.val(SHORI_PHASE_COMPLETE);
-            break;
-        case "commandBack": // 戻る
-            $mode.val(UPDATE_SHOKUZAI);
-            $shoriPhase.val(SHORI_PHASE_REFER);
             break;
     }
 }
@@ -668,8 +680,6 @@ function as_loadShokuzai(vData) {
 function as_loadShokuzai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadShokuzai").val() - 0) {
         case CODE_SUCCESSFUL:
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
