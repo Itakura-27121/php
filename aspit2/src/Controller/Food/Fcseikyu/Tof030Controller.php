@@ -403,42 +403,26 @@ class Tof030Controller extends BaseAspitFcseikyuController
      */
     public function loadLayerSeikyuHeader()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('請求項目設定レイヤHTML読み込み処理');
         $this->logger->debug('Tof030Controller->loadLayerSeikyuHeader：請求項目設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'rowNumber' => ''];
+        $createDateTime = $requestData['createDateTime'];
         $dao = new Tof030Dao($this);
         $headerData = [];
         $detailList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $headerData = [
-                '企業CD'               => '12345678',
-                'FCｵｰﾅｰ企業CD'         => '12345678',
-                '請求書番号'           => '999999999',
-                '請求締日'             => '',
-                '前回残高'             => '',
-                '今回請求金額'         => '123456789',
-                '今回請求消費税額'     => '456789',
-                '今回請求額合計'       => '987654321',
-                '締区分'               => '',
-                '発行区分'             => '',
-                '支払期日'             => '',
-                '請求書区分'           => '1',
-                '仕入分消費税計算単位' => '',
-                '企業名称'             => '企業名企業名企業名',
-                '請求書区分名称'       => '一括',
-                '請求書名称'           => '請求書名称',
-            ];
+            //・ヘッダデータ取得
+            $headerData = $dao->selectHeaderData($createDateTime, $requestData['rowNumber']);
 
-            $detailList = [
-                ['行番号' => '1', '請求項目' => 'ＮＮＮＮＮＮＮＮ', '請求金額' => '999999', '日付' => '9999/99', '店舗名称' => '', '明細区分名称' => ' ', '税率区分名称' => '標準税率'],
-                ['行番号' => '2', '請求項目' => 'ＮＮＮＮＮＮＮＮ', '請求金額' => '999999', '日付' => '9999/99', '店舗名称' => 'ＮＮＮＮＮＮＮＮ', '明細区分名称' => ' ', '税率区分名称' => '軽減税率'],
-                ['行番号' => '3', '請求項目' => 'ＮＮＮＮＮＮＮＮ', '請求金額' => '999999', '日付' => '9999/99', '店舗名称' => '', '明細区分名称' => ' ', '税率区分名称' => '標準税率'],
-            ];
+            //・明細ワークデータを登録
+            $this->logger->debug('Tof030Controller->loadMeisai：[WO_FC請求書明細2023]ワークデータ登録');
+            $dao->insertMeisaiWork($createDateTime, $headerData);
+
+            //・明細データリスト取得
+            $detailList = $dao->selectMeisaiWorkList($createDateTime);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -447,7 +431,6 @@ class Tof030Controller extends BaseAspitFcseikyuController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'headerData', 'detailList'));
     }
 

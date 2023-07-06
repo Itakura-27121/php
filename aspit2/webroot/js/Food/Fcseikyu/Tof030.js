@@ -674,7 +674,7 @@ function asOnClick_loadLayerSeikyuHeader(rowNumber) {
 
     //レイヤ表示
     const xMergeData = [{"name": "rowNumber", "value": rowNumber}];
-    as_loadLayerSeikyuHeader(aspit.getFormData(null, xMergeData));
+    as_loadLayerSeikyuHeader(aspit.getFormData(meisaiForm, xMergeData));
 }
 
 /**
