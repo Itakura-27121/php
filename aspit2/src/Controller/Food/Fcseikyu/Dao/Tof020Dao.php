@@ -64,7 +64,7 @@ SELECT
      ) AS FCｼﾞｰ企業
  LEFT JOIN M_企業 WITH(NOLOCK)
  ON FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = M_企業.企業CD
- LEFT JOIN [M_FC管理]
+ LEFT JOIN [M_FC管理] WITH(NOLOCK)
  ON FCｼﾞｰ企業.企業CD = [M_FC管理].[企業CD]
  AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理].[FCｵｰﾅｰ企業CD]
  LEFT JOIN [M_FC管理2023] WITH(NOLOCK)
