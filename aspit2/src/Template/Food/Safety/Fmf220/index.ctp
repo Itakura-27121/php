@@ -38,14 +38,14 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
 <li id="commandNext" class="text-button command-button command-important display-none">次へ</li>
-<li id="commandConfirmInput" class="text-button command-button command-important display-none">入力内容の<br>確認</li>
+<li id="commandConfirmInput" class="text-button command-button command-important display-none">入力内容<br>の確認</li>
 <li id="commandConfirmDelete" class="text-button command-button display-none">削除確認</li>
-<li id="commandCorrect" class="text-button command-button display-none">入力内容の<br>修正</li>
+<li id="commandCorrect" class="text-button command-button display-none">入力内容<br>の修正</li>
 <li id="commandBack" class="text-button command-button display-none">戻る</li>
+<li id="commandDelete" class="text-button command-button command-important display-none">削除</li>
 <li id="commandInsert" class="text-button command-button command-important display-none">登録</li>
-<li id="commandDelete" class="text-button command-button display-none">削除</li>
+<li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -124,6 +124,9 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
+<?= $this->AspitFood->hidden('workComCode', ['id' => 'workComCode', 'value' => $this->getAspitSession()->workComCode()]) ?>
 
-
+<?php /* ファイルアップロードレイヤの追加 */ ?>
+<?php $this->addModuleJsList('Master', 'ShokuzaiFileUpload'); ?>
+<?php $this->addModuleJsUrl('URL_SHOKUZAI_FILE_UPLOAD_LOAD_LAYER', 'Master', 'ShokuzaiFileUpload', 'loadLayer'); ?>
 

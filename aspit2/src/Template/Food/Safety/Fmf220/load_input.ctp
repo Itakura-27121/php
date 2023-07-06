@@ -33,16 +33,23 @@ use App\View\AspitFoodView;
         <?php //「自社管理食材コード」：更新時・ラベル表示 左記以外・テキストボックス ?>
         <td class="criteria-cell-label">
             自社管理食材コード
-            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+            <?php if ($requestData['shoriMode'] === $requestData['shoriModeList']['INSERT_SHOKUZAI']): ?>
+                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+            <?php endIf;?>
         </td>
         <td class="cell-criteria-field">
+            <?php if ($requestData['shoriMode'] === $requestData['shoriModeList']['INSERT_SHOKUZAI']): ?>
             <span class="click-caution"
                   data-label="自社管理食材コード"
                   data-text="自社管理食材コードは重複登録できません。"><?= $this->AspitFood->cautionIcon() ?></span>
-            <?= $this->AspitFood->text('shokuzaiCode', 13,
-                ['class' => 'alphabet numeric-13 required-item', 'data-validate' => 'stringCode', 'value' => $requestData['shokuzaiCode']]); ?>
+                    <?= $this->AspitFood->text('shokuzaiCode', 13,
+                    ['class' => 'alphabet numeric-13 required-item', 'value' => $requestData['shokuzaiCode']]); ?>
             <span class="form-input-validation">（半角13文字以内）</span>
             <span class="form-input-information">貴社の食材管理番号を入力します。</span>
+            <?php else:?>
+                <?=h($requestData['shokuzaiCode'])?>
+                <?= $this->AspitFood->hidden('shokuzaiCode', ['value' => $requestData['shokuzaiCode']]); ?>
+            <?php endIf;?>
         </td>
     </tr>
     <tr>
@@ -66,7 +73,7 @@ use App\View\AspitFoodView;
         </td>
         <td class="cell-criteria-field">
             <?= $this->AspitFood->text('shokuzaiKana', 30,
-                ['class' => 'text-30 required-item', 'placeholder' => 'ｶｯﾄｷｬﾍﾞﾂ', 'data-validate' => 'hankaku', 'value' => $requestData['shokuzaiKana']]); ?>
+                ['class' => 'text-30 required-item', 'placeholder' => 'ｶｯﾄｷｬﾍﾞﾂ', 'value' => $requestData['shokuzaiKana']]); ?>
             <span class="form-input-validation">（半角ｶﾅ30文字以内）</span>
             <span class="click-information" data-label="食材ｶﾅ名称"
                   data-text="半角ｶﾅ文字は、文字入力後にキーボードの「F8」を押すと変換されます。"><?= $this->AspitFood->questionIcon() ?></span>
@@ -91,7 +98,7 @@ use App\View\AspitFoodView;
             規格ｶﾅ名称
         </td>
         <td class="cell-criteria-field">
-            <?= $this->AspitFood->text('kikakuKana', 20, ['class' => 'text-20', 'placeholder' => '500g', 'data-validate' => 'hankaku', 'value' => $requestData['kikakuKana']]); ?>
+            <?= $this->AspitFood->text('kikakuKana', 20, ['class' => 'text-20', 'placeholder' => '500g', 'value' => $requestData['kikakuKana']]); ?>
             <span class="value-label"></span>
             <span class="form-input-validation">(半角ｶﾅ20文字以内)</span>
             <span class="click-information" data-label="規格ｶﾅ名称"
@@ -146,11 +153,13 @@ use App\View\AspitFoodView;
             関連商品情報
         </td>
         <td class="cell-criteria-field">
-            <div id="shokuzai_button" class="shokuzai-input-button text-button">食材選択</div>
-            <?= $this->AspitFood->text('txtShohinName', 20, ['id'    => 'shohinInfo_shohinName', 'readonly' => 'readonly',
-                                                             'value' => $requestData['shohinInfo_shohinName'], 'class' => 'text-30']); ?>
-            <br>
-            <div id="delete_relation_button" class="shokuzai-input-button text-button">関連削除</div>
+            <div id="itemInfoContainer" class="display-none">
+                <div id="shokuzai_button" class="shokuzai-input-button text-button">食材選択</div>
+                <?= $this->AspitFood->text('txtShohinName', 20, ['id'    => 'shohinInfo_shohinName', 'readonly' => 'readonly',
+                                                                 'value' => $requestData['shohinInfo_shohinName'], 'class' => 'text-30']); ?>
+                <br>
+                <div id="delete_relation_button" class="shokuzai-input-button text-button">関連削除</div>
+            </div>
         </td>
     </tr>
     <tr>
@@ -159,7 +168,7 @@ use App\View\AspitFoodView;
             JANコード
         </td>
         <td class="cell-criteria-field">
-            <?= $this->AspitFood->text('JANCode', 13, ['class' => 'text-JANCode', ['value' => $requestData['JANCode']], 'data-validate' => 'JANCode']); ?>
+            <?= $this->AspitFood->text('JANCode', 13, ['class' => 'text-JANCode', ['value' => $requestData['JANCode']]]); ?>
             <span class="form-input-validation">（半角数字13文字以内）</span>
         </td>
     </tr>
@@ -174,12 +183,12 @@ use App\View\AspitFoodView;
                       data-text="添付できるファイルのサイズは、1ファイルにつき3Mbyteまでとなります。"><?= $this->AspitFood->questionIcon() ?></span>
                 <br>
             <div>
-                <div id="attachmentFileNameLabel1"><?=h($requestData['attachmentFileNameLabel1']) ?></div>
-                <?= $this->AspitFood->hidden('attachmentFileId1', ['value' => $requestData['attachmentFileId1']]); ?>
-                <div id="attachmentFileNameLabel2"><?=h($requestData['attachmentFileNameLabel2']) ?></div>
-                <?= $this->AspitFood->hidden('attachmentFileId2', ['value' => $requestData['attachmentFileId2']]); ?>
-                <div id="attachmentFileNameLabel3"><?=h($requestData['attachmentFileNameLabel3']) ?></div>
-                <?= $this->AspitFood->hidden('attachmentFileId3', ['value' => $requestData['attachmentFileId3']]); ?>
+                <div id="attachmentFileNameLabel1"><?=h($requestData['attachmentFileName1']) ?></div>
+                <?= $this->AspitFood->hidden('attachmentFileName1', ['value' => $requestData['attachmentFileName1']]); ?>
+                <div id="attachmentFileNameLabel2"><?=h($requestData['attachmentFileName2']) ?></div>
+                <?= $this->AspitFood->hidden('attachmentFileName2', ['value' => $requestData['attachmentFileName2']]); ?>
+                <div id="attachmentFileNameLabel3"><?=h($requestData['attachmentFileName3']) ?></div>
+                <?= $this->AspitFood->hidden('attachmentFileName3', ['value' => $requestData['attachmentFileName3']]); ?>
             </div>
         </td>
     </tr>
@@ -188,6 +197,18 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('shoriMode', ['value' => $requestData['shoriMode']]); ?>
 <?= $this->AspitFood->hidden('shoriPhase', ['value' => $requestData['shoriPhase']]); ?>
 <?= $this->AspitFood->hidden('commandId'); ?>
+<?= $this->AspitFood->hidden('errorCount', ['value' => '0']); ?>
+
+<?php // 添付ファイル情報(入力リセット用情報も含む） ?>
+<?= $this->AspitFood->hidden('attachmentFileId1', ['value' => $requestData['attachmentFileId1']]) ?>
+<?= $this->AspitFood->hidden('attachmentFileId2', ['value' => $requestData['attachmentFileId2']]) ?>
+<?= $this->AspitFood->hidden('attachmentFileId3', ['value' => $requestData['attachmentFileId3']]) ?>
+<?= $this->AspitFood->hidden('attachmentFileId1_ForReset', ['value' => $requestData['attachmentFileId1']]) ?>
+<?= $this->AspitFood->hidden('attachmentFileId2_ForReset', ['value' => $requestData['attachmentFileId2']]) ?>
+<?= $this->AspitFood->hidden('attachmentFileId3_ForReset', ['value' => $requestData['attachmentFileId3']]) ?>
+<?= $this->AspitFood->hidden('attachmentFileName1_ForReset', ['value' => $requestData['attachmentFileName1']]) ?>
+<?= $this->AspitFood->hidden('attachmentFileName2_ForReset', ['value' => $requestData['attachmentFileName2']]) ?>
+<?= $this->AspitFood->hidden('attachmentFileName3_ForReset', ['value' => $requestData['attachmentFileName3']]) ?>
 
 <?= $this->AspitFood->formEnd(); ?>
 </div>

@@ -81,4 +81,10 @@
     border-radius: 5px;
 }
 
+.validate-alert, .caution-alert {
+    margin: 5px 0;
+    color: #c00000;
+    font-weight: bold;
+}
+
 /*endregion*/

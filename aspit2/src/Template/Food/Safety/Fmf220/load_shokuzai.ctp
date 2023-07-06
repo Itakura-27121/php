@@ -17,7 +17,7 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'loadShokuzaiForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post']); ?>
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
         <tr>
@@ -138,8 +138,11 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field">
                 <div><?=h($requestData['attachmentFileName1']) ?></div>
+                <?= $this->AspitFood->hidden('attachmentFileId1', ['value' => $requestData['attachmentFileId1']]); ?>
                 <div><?=h($requestData['attachmentFileName2']) ?></div>
+                <?= $this->AspitFood->hidden('attachmentFileId2', ['value' => $requestData['attachmentFileId2']]); ?>
                 <div><?=h($requestData['attachmentFileName3']) ?></div>
+                <?= $this->AspitFood->hidden('attachmentFileId3', ['value' => $requestData['attachmentFileId3']]); ?>
             </td>
         </tr>
     </table>
@@ -151,4 +154,6 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->formEnd(); ?>
 
+<?= $this->AspitFood->hidden('errorMessage', ['value' => $requestData['errorMessage']]); ?>
+<?= $this->AspitFood->hidden('resultMessage', ['value' => $requestData['resultMessage']]); ?>
 <input type="hidden" id="resultCode_loadShokuzai" value="<?= h($resultCode) ?>"/>
