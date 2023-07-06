@@ -89,7 +89,7 @@ use App\View\AspitFoodView;
                         <?= $row['請求書発行'] ? '済' : '' ?>
                     </td>
                     <td class="target-flag" rowspan="<?= $rowspan ?>">
-                        <?php if ($row['買掛締ﾌﾗｸﾞ'] && !$row['締区分']): ?>
+                        <?php if ($row['買掛締ﾌﾗｸﾞ']): ?>
                             <?= $this->AspitFood->hidden('targetFlagExist_' . $row['行番号'], ['val' => '1']); ?>
                             <?= $this->AspitFood->checkbox('targetFlag_' . $row['行番号'], ['class' => 'target-flag', 'checked' => $row['処理対象ﾌﾗｸﾞ']]); ?>
                         <?php endif; ?>

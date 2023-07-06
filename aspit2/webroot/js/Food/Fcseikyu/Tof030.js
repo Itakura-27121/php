@@ -10,7 +10,6 @@
 /*global URL_UPDATE_SEIKYU_DETAIL: false */
 /*global URL_UPDATE_SEIKYU_HEADER: false */
 /*global URL_UPDATE_TO_CONFIRMED: false */
-/*global URL_UPDATE_FOR_CANCEL_OF_CONFIRMED: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 
@@ -54,11 +53,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandUpdateToConfirmed":
                 //確定（コマンドリスト）
-                asOnClick_updateToConfirmed();
+                asOnClick_updateToConfirmed(1);
                 break;
             case "commandUpdateForCancelOfConfirmed":
                 //確定解除（コマンドリスト）
-                asOnClick_updateForCancelOfConfirmed();
+                asOnClick_updateToConfirmed(0);
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
@@ -310,15 +309,11 @@ function asHideMainMessage() {
 
 //region loadMeisai用の関数（明細画面）
 
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
-
 /**
  * loadMeisaiボタン押下時処理。
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -386,12 +381,10 @@ function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateSeikyuDetail").addClass("display-none");
+    $("#commandKickExeTop030,#commandUpdateToConfirmed,#commandUpdateForCancelOfConfirmed").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer",
@@ -416,8 +409,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandKickExeTop030,#commandUpdateToConfirmed,#commandUpdateForCancelOfConfirmed").removeClass("display-none");
             break;
@@ -464,7 +455,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 //region kickExeTop030用の関数（請求処理バッチ起動）
 
 /**
- * kickExeTop030ボタン押下時処理。
+ * 実行ボタン押下時処理。
  */
 function asOnClick_kickExeTop030() {
     asHideMainMessage();
@@ -480,7 +471,7 @@ function asOnClick_kickExeTop030() {
 }
 
 /**
- * 登録実行処理。
+ * 請求処理バッチ起動処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -489,8 +480,10 @@ function as_kickExeTop030(vData) {
     aspit.openLoadingWait();
     //検索条件入力部非表示化
     aspit.toggleSearchBlock(false);
+    //コマンドボタンを非表示
+    $("#commandKickExeTop030,#commandUpdateToConfirmed,#commandUpdateForCancelOfConfirmed").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    $("#resultContainer").hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -505,9 +498,16 @@ function as_kickExeTop030(vData) {
                     break;
                 case CODE_UPDATE_NO_RECORD:
                     asShowMainMessage("請求処理対象が選択されていません。");
+                    //明細Div・コマンドボタンを再表示
+                    $("#resultContainer").show();
+                    $("#commandKickExeTop030,#commandUpdateToConfirmed,#commandUpdateForCancelOfConfirmed").removeClass("display-none");
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
                     break;
                 default:
                     asShowMainMessage(getAspitMessage(json.resultCode));
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
                     break;
             }
         }, error: () => { // Ajaxエラー時処理
@@ -524,18 +524,16 @@ function as_kickExeTop030(vData) {
 //region waitTop030用の関数（請求処理バッチ待ち合わせ）
 
 /**
- * waitTop030の処理。
- *
- * ※帳票待ち合わせのサンプル。
- * ※このサンプルはpreviewTop030が定義されていない場合、呼び出されません。
+ * 請求処理バッチ待ち合わせの処理。
  *
  * @param {Object} json
  */
 function as_wait_kickExeTop030(json) {
     if (json.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
-        const xMergeData = [{"name": "batchId", "value": json.batchId}, {"name": "createDateTime", "value": json.createDateTime}];
-        const xData = aspit.getFormData(null, xMergeData, null);
+        const batchId = {"name": "batchId", "value": json.batchId};
+        const createDateTime = {"name": "createDateTime", "value": json.createDateTime};
+        const xData = aspit.getFormData(null, [batchId, createDateTime], null);
         aspit.ajaxJSON({
             name: "as_wait_kickExeTop030", url: URL_WAIT_TOP_030, data: xData, success: json => { // 正常系処理
                 asShowMainMessage(json.resultMessage);
@@ -591,6 +589,72 @@ function as_wait_kickExeTop030(json) {
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }
+}
+
+//endregion
+
+//region updateToConfirmed用の関数（請求書データを確定/確定解除）
+
+/**
+ * 確定ボタンまたは確定解除ボタン押下時処理。
+ *
+ * @param {number} shimeKubun 1:確定、0:確定解除
+ */
+function asOnClick_updateToConfirmed(shimeKubun) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!confirm((shimeKubun ? "確定" : "確定解除") + "してよろしいですか？")) {
+        return;
+    }
+    isModified_meisaiForm = false;
+
+    //更新実行
+    as_updateToConfirmed(aspit.getFormData(meisaiForm, [{"name": "shimeKubun", "value": shimeKubun}]));
+}
+
+/**
+ * 確定/確定解除実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateToConfirmed(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //検索条件入力部非表示化
+    aspit.toggleSearchBlock(false);
+    //コマンドボタンを非表示
+    $("#commandKickExeTop030,#commandUpdateToConfirmed,#commandUpdateForCancelOfConfirmed").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").hide();
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateToConfirmed", url: URL_UPDATE_TO_CONFIRMED, //請求書データを確定/確定解除
+        data: vData,
+        success: json => { // 正常系処理
+            if (json.resultCode === CODE_UPDATE_NO_RECORD) {
+                //明細Div・コマンドボタンを再表示
+                $("#resultContainer").show();
+                $("#commandKickExeTop030,#commandUpdateToConfirmed,#commandUpdateForCancelOfConfirmed").removeClass("display-none");
+            } else {
+                //明細Divをクリア
+                $("#resultContainer").empty();
+            }
+            asShowMainMessage(json.resultMessage);
+        },
+        error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        },
+        complete: () => { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 //endregion
@@ -859,146 +923,6 @@ function as_updateSeikyuHeader(vData) {
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateSeikyuHeader", url: URL_UPDATE_SEIKYU_HEADER, data: vData, success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
-        }, error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }, complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region updateToConfirmed用の関数（請求書データを確定）
-
-/**
- * updateToConfirmedボタン押下時処理。
- */
-function asOnClick_updateToConfirmed() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateToConfirmed() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力内容を検証する
-    if (!afValidate_updateToConfirmed()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
-    }
-    isModified_meisaiForm = false;
-
-    //更新実行
-    as_updateToConfirmed(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateToConfirmed() {
-    //TODO: 実装する
-    //チェックOK
-    return true;
-}
-
-/**
- * 更新実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateToConfirmed(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateSeikyuDetail").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateToConfirmed", url: URL_UPDATE_TO_CONFIRMED, data: vData, success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
-        }, error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }, complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region updateForCancelOfConfirmed用の関数（請求書データを確定解除）
-
-/**
- * updateForCancelOfConfirmedボタン押下時処理。
- */
-function asOnClick_updateForCancelOfConfirmed() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateForCancelOfConfirmed() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力内容を検証する
-    if (!afValidate_updateForCancelOfConfirmed()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
-    }
-    isModified_meisaiForm = false;
-
-    //更新実行
-    as_updateForCancelOfConfirmed(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateForCancelOfConfirmed() {
-    //TODO: 実装する
-    //チェックOK
-    return true;
-}
-
-/**
- * 更新実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateForCancelOfConfirmed(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateSeikyuDetail").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateForCancelOfConfirmed", url: URL_UPDATE_FOR_CANCEL_OF_CONFIRMED, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
