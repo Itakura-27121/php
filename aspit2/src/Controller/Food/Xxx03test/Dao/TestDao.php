@@ -58,7 +58,7 @@ class TestDao extends BaseAspitFoodDao
     public function insert2100Sample(array $requestData): int
     {
         $userId = $this->getAspitSession()->logonUserId();
-        $updateDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDateTime = date_create()->format(DateTimeUtility::DATE_TIME);
 
         //まずレコードのリストの形にする
         $recordList = [];
@@ -111,15 +111,15 @@ SQL;
             $valuesList = [];
             foreach ($record250 as $key => $record) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                $valuesList[] = "(:code_{$suffix},:name_{$suffix},:kubun_{$suffix},:amount_{$suffix},:rate_{$suffix},:fileName_{$suffix},:userId_{$suffix},:updateDateTime_{$suffix},";
-                $parameterInfoList->addIntValue("code_{$suffix}", $record['code']);
-                $parameterInfoList->addStrValue("name_{$suffix}", $record['name']);
-                $parameterInfoList->addIntValue("kubun_{$suffix}", $record['kubun']);
-                $parameterInfoList->addIntValue("amount_{$suffix}", $record['amount']);
-                $parameterInfoList->addDecValue("rate_{$suffix}", $record['rate']);
-                $parameterInfoList->addStrValue("fileName_{$suffix}", $record['fileName']);
-                $parameterInfoList->addStrValue("userId_{$suffix}", $userId);
-                $parameterInfoList->addStrValue("updateDateTime_{$suffix}", $updateDateTime);
+                $valuesList[] = "(:code_$suffix,:name_$suffix,:kubun_$suffix,:amount_$suffix,:rate_$suffix,:fileName_$suffix,:userId_$suffix,:updateDateTime_$suffix,";
+                $parameterInfoList->addIntValue("code_$suffix", $record['code']);
+                $parameterInfoList->addStrValue("name_$suffix", $record['name']);
+                $parameterInfoList->addIntValue("kubun_$suffix", $record['kubun']);
+                $parameterInfoList->addIntValue("amount_$suffix", $record['amount']);
+                $parameterInfoList->addDecValue("rate_$suffix", $record['rate']);
+                $parameterInfoList->addStrValue("fileName_$suffix", $record['fileName']);
+                $parameterInfoList->addStrValue("userId_$suffix", $userId);
+                $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
             }
             $sql = str_replace("(:code,:name,:kubun,:amount,:rate,:fileName,:userId,:updateDateTime)", implode(',', $valuesList), $baseSql);
 
@@ -130,6 +130,21 @@ SQL;
             $resultCount += $stmt->executeSql();
         }
         return $resultCount;
+    }
+
+    /**
+     * @throws AspitDatabaseException
+     */
+    public function selectHolidayList(string $dateFrom, string $dateTo): array
+    {
+        //SQL
+        $sql = 'SELECT [年月日] FROM [M_祝祭日] WITH(NOLOCK) WHERE [年月日] BETWEEN :dateFrom AND :dateTo';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dateFrom', $dateFrom);
+        $stmt->bindStrValue('dateTo', $dateTo);
+        //１項目の全行取得
+        return $stmt->selectFirstCol();
     }
 
 }
