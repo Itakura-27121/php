@@ -2,6 +2,7 @@
 /*global searchForm: false */
 /*global meisaiForm: false */
 /*global layerForm_loadLayerSeikyuHeader: false */
+/*global layerForm_loadLayerSeikyuDetail: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_KICK_EXE_TOP_030: false */
 /*global URL_WAIT_TOP_030: false */
@@ -11,8 +12,6 @@
 /*global URL_UPDATE_SEIKYU_DETAIL: false */
 /*global URL_UPDATE_SEIKYU_HEADER: false */
 /*global URL_UPDATE_TO_CONFIRMED: false */
-/*global MIN_YEAR: false */
-/*global MAX_YEAR: false */
 
 /**
  * 「FC請求処理」画面用JavaScriptファイル
@@ -23,6 +22,8 @@
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
+let isModified_layerLevel1;
+let isModified_layerLevel2;
 //セレクトボックス用のDeferredインタフェース
 let dfd_kigyo;
 
@@ -38,7 +39,6 @@ let dfd_kigyo;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -122,6 +122,12 @@ function afOnloadOnce() { // jshint ignore:line
                 //設定（請求項目詳細レイヤ）
                 asOnClick_updateSeikyuDetail();
                 break;
+            default:
+                if ($(this).hasClass("delete-button")) {
+                    //請求項目設定レイヤの削除ボタン
+                    asOnClick_deleteSeikyuDetail($(this).data("rowNumber"));
+                }
+                break;
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -129,15 +135,6 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
-    /*--------------------
-     * DateObj取得
-     */
-    aspit.setCalenderCallChangeEvent();
-    aspit.setStandardMinYear(MIN_YEAR);
-    aspit.setStandardMaxYear(MAX_YEAR);
-    /* TODO: カレンダーから年月日を取得する例
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
-    */
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -164,20 +161,44 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
         this.prevValue = this.value;
     });
-
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
     });
-
     //明細部フォーム：リンク押下
     $(document).on("click", "#detailTable_loadMeisai span.link-text", (event) => {
         asOnClick_loadLayerSeikyuHeader($(event.target).data("row-number"));
     });
 
-    //請求項目設定レイヤ：リンク押下
+    /*--------------------
+     * 請求項目設定レイヤイベント割り当て
+     */
+    //設定レイヤフォーム：リンク押下
     $(document).on("click", "#detailTable_loadLayerSeikyuHeader span.link-text", (event) => {
         asOnClick_loadLayerSeikyuDetail($(event.target).data("row-number"));
+    });
+
+    /*--------------------
+     * 請求項目詳細レイヤイベント割り当て
+     */
+    //詳細レイヤフォーム：編集フラグの有効可
+    $(document).on("change", "#layerForm_loadLayerSeikyuDetail input, #layerForm_loadLayerSeikyuDetail select", () => {
+        isModified_layerLevel2 = true;
+    });
+    //請求項目：変更
+    $(document).on("change", "#seikyu_loadLayerSeikyuDetail", (event) => {
+        asOnChange_seikyu_loadLayerSeikyuDetail(event.target);
+    });
+    //請求金額：フォーカスイベント
+    $(document).on("focus", "#seikyuKingaku_loadLayerSeikyuDetail", (event) => {
+        const $obj = $(event.target);
+        $obj.val(aspit.removeComma($obj.val()));
+    });
+    $(document).on("blur", "#seikyuKingaku_loadLayerSeikyuDetail", (event) => {
+        const $obj = $(event.target);
+        if (aspit.isValidNumeric($obj.val())) {
+            $obj.val(aspit.numberFormat($obj.val()));
+        }
     });
 
     return true;
@@ -235,6 +256,24 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    switch (vLayerLevel) {
+        case 1:
+            if (isModified_layerLevel1) {
+                if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                    return false;
+                }
+            }
+            isModified_layerLevel1 = false;
+            return true;
+        case 2:
+            if (isModified_layerLevel2) {
+                if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                    return false;
+                }
+            }
+            isModified_layerLevel2 = false;
+            return true;
+    }
     return true;
 }
 
@@ -489,7 +528,8 @@ function as_kickExeTop030(vData) {
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_kickExeTop030", url: URL_KICK_EXE_TOP_030, //請求処理バッチ起動
-        data: vData, success: json => { // 正常系処理
+        data: vData, //送信データ
+        success: json => { // 正常系処理
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
                     // 待ち合わせ（初回は10秒）
@@ -536,7 +576,9 @@ function as_wait_kickExeTop030(json) {
         const createDateTime = {"name": "createDateTime", "value": json.createDateTime};
         const xData = aspit.getFormData(null, [batchId, createDateTime], null);
         aspit.ajaxJSON({
-            name: "as_wait_kickExeTop030", url: URL_WAIT_TOP_030, data: xData, success: json => { // 正常系処理
+            name: "as_wait_kickExeTop030", url: URL_WAIT_TOP_030, //請求処理バッチ待ち合わせ処理
+            data: xData, //送信データ
+            success: json => { // 正常系処理
                 asShowMainMessage(json.resultMessage);
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
@@ -633,7 +675,7 @@ function as_updateToConfirmed(vData) {
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateToConfirmed", url: URL_UPDATE_TO_CONFIRMED, //請求書データを確定/確定解除
-        data: vData,
+        data: vData, //送信データ
         success: json => { // 正常系処理
             if (json.resultCode === CODE_UPDATE_NO_RECORD) {
                 //明細Div・コマンドボタンを再表示
@@ -644,17 +686,8 @@ function as_updateToConfirmed(vData) {
                 $("#resultContainer").empty();
             }
             asShowMainMessage(json.resultMessage);
-        },
-        error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        },
-        complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        }, error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), // Ajaxエラー時処理
+        complete: () => closeLoadingWait() // 共通後処理
     });
 }
 
@@ -694,10 +727,32 @@ function as_loadLayerSeikyuHeader(vData) {
     aspit.load({
         selector: "#layerLevel1Container", //レイヤレベル１
         name: "as_loadLayerSeikyuHeader", url: URL_LOAD_LAYER_SEIKYU_HEADER, //請求項目設定レイヤ表示
-        data: vData, success: () => aspit.openLayer(xLayerLevel), //レイヤを初期化して表示
-        error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), //Ajaxエラー
+        data: vData, //送信データ
+        success: () => {
+            //請求項目設定レイヤを初期化して表示
+            isModified_layerLevel1 = false;
+            aspit.openLayer(xLayerLevel);
+        }, error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), //Ajaxエラー
         complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
     });
+}
+
+/**
+ * 請求項目設定レイヤのメッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowLayerMessage_SeikyuHeader(vMessage) {
+    $("#messageText_loadLayerSeikyuHeader").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerSeikyuHeader").removeClass("display-none");
+}
+
+/**
+ * 請求項目設定レイヤのメッセージ表示ブロックを非表示にする。
+ */
+function asHideLayerMessage_SeikyuHeader() {
+    $("#messageText_loadLayerSeikyuHeader").empty();
+    $("#messageContainer_loadLayerSeikyuHeader").addClass("display-none");
 }
 
 //endregion
@@ -710,6 +765,7 @@ function as_loadLayerSeikyuHeader(vData) {
  * @param {number} rowNumber 行番号
  */
 function asOnClick_loadLayerSeikyuDetail(rowNumber) {
+    asHideLayerMessage_SeikyuHeader();
     aspit.log(rowNumber, "asOnClick_loadLayerSeikyuDetail");
 
     //レイヤ表示
@@ -718,7 +774,7 @@ function asOnClick_loadLayerSeikyuDetail(rowNumber) {
 }
 
 /**
- * レイヤ表示処理。
+ * 請求項目詳細レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -733,10 +789,29 @@ function as_loadLayerSeikyuDetail(vData) {
     aspit.load({
         selector: "#layerLevel2Container", //レイヤレベル２
         name: "as_loadLayerSeikyuDetail", url: URL_LOAD_LAYER_SEIKYU_DETAIL, //請求項目詳細レイヤ表示
-        data: vData, success: () => aspit.openLayer(xLayerLevel), //レイヤを初期化して表示
-        error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), //Ajaxエラー
+        data: vData, //送信データ
+        success: () => {
+            //請求項目詳細レイヤを初期化して表示
+            isModified_layerLevel2 = false;
+            aspit.openLayer(xLayerLevel);
+        }, error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), //Ajaxエラー
         complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
     });
+}
+
+/**
+ * 請求項目セレクトボックスの変更時処理
+ *
+ * @param {object} obj 請求項目セレクトボックス
+ */
+function asOnChange_seikyu_loadLayerSeikyuDetail(obj) {
+    const $obj = $(obj).find("option:selected");
+    if ($obj.val() > 0) {
+        $("#seikyuItem_loadLayerSeikyuDetail").val($obj.data("item"));
+        $("#seikyuKingaku_loadLayerSeikyuDetail").val(aspit.numberFormat($obj.data("kingaku")));
+        $("#criteriaTable_loadLayerSeikyuDetail input.meisai-kubun").val([$obj.data("meisaiKubun")]);
+        $("#criteriaTable_loadLayerSeikyuDetail input.tax-rate-kubun").val([$obj.data("taxRate")]);
+    }
 }
 
 //endregion
@@ -744,26 +819,18 @@ function as_loadLayerSeikyuDetail(vData) {
 //region deleteSeikyuDetail用の関数（請求明細削除処理）
 
 /**
- * deleteSeikyuDetailボタン押下時処理。
+ * 請求項目設定レイヤの削除ボタン押下時処理。
+ *
+ * @param {number} rowNumber 行番号
  */
-function asOnClick_deleteSeikyuDetail() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_deleteSeikyuDetail() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deleteSeikyuDetail()) {
-    //    return;
-    //}
+function asOnClick_deleteSeikyuDetail(rowNumber) {
+    asHideLayerMessage_SeikyuHeader();
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_meisaiForm = false;
-
     //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteSeikyuDetail(aspit.getFormData(searchForm, null, null));
+    const xMergeData = [{"name": "rowNumber", "value": rowNumber}];
+    as_deleteSeikyuDetail(aspit.getFormData(layerForm_loadLayerSeikyuHeader, xMergeData));
 }
 
 /**
@@ -774,28 +841,31 @@ function asOnClick_deleteSeikyuDetail() {
 function as_deleteSeikyuDetail(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_deleteSeikyuDetail", url: URL_DELETE_SEIKYU_DETAIL, data: vData, success: function (json) { // 正常系処理
+        name: "as_deleteSeikyuDetail", url: URL_DELETE_SEIKYU_DETAIL, //請求明細削除処理
+        data: vData, //送信データ
+        success: (json) => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
+             * @property {number} seikyuKingaku
+             * @property {number} seikyuTax
+             * @property {number} seikyuKingakuIncludeTax
+             * @property {number} rowNumber
              */
-            asShowMainMessage(json.resultMessage);
-        }, error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }, complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+            asShowLayerMessage_SeikyuHeader(json.resultMessage);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //・請求項目設定レイヤの請求額・消費税額・税込請求額を更新
+                $("#seikyuKingaku_loadLayerSeikyuHeader").text(aspit.numberFormat(json.seikyuKingaku));
+                $("#seikyuTax_loadLayerSeikyuHeader").text(aspit.numberFormat(json.seikyuTax));
+                $("#seikyuKingakuIncludeTax_loadLayerSeikyuHeader").text(aspit.numberFormat(json.seikyuKingakuIncludeTax));
+                //・請求項目設定レイヤの明細部を編集
+                $("#detailRow_" + json.rowNumber + "_loadLayerSeikyuHeader").remove();
+                isModified_layerLevel1 = true;
+            }
+        }, error: () => asShowLayerMessage_SeikyuHeader(getAspitMessage(CODE_DB_ERROR)), // Ajaxエラー時処理
+        complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
     });
 }
 
@@ -804,14 +874,10 @@ function as_deleteSeikyuDetail(vData) {
 //region updateSeikyuDetail用の関数（請求明細更新処理）
 
 /**
- * updateSeikyuDetailボタン押下時処理。
+ * 請求項目詳細レイヤの設定ボタン押下時処理。
  */
 function asOnClick_updateSeikyuDetail() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateSeikyuDetail() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
+    asHideLayerMessage_SeikyuHeader();
     //入力内容を検証する
     if (!afValidate_updateSeikyuDetail()) {
         return;
@@ -819,10 +885,9 @@ function asOnClick_updateSeikyuDetail() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
 
     //更新実行
-    as_updateSeikyuDetail(aspit.getFormData(meisaiForm, null, null));
+    as_updateSeikyuDetail(aspit.getFormData(layerForm_loadLayerSeikyuDetail));
 }
 
 /**
@@ -831,7 +896,23 @@ function asOnClick_updateSeikyuDetail() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateSeikyuDetail() {
-    //TODO: 実装する
+    //請求項目：必須チェック
+    const $seikyuItem = $("#seikyuItem_loadLayerSeikyuDetail");
+    if ($seikyuItem.length) {
+        if (!aspit.validateNotEmpty($seikyuItem, "請求項目")) {
+            return false;
+        }
+    }
+    //請求金額：数値チェック
+    const $seikyuKingaku = $("#seikyuKingaku_loadLayerSeikyuDetail");
+    $seikyuKingaku.val(aspit.removeComma($seikyuKingaku.val()));
+    if (!aspit.validateNotEmpty($seikyuKingaku, $seikyuKingaku.data("name"))) {
+        return false;
+    }
+    if (!aspit.validateNumeric($seikyuKingaku, $seikyuKingaku.data("name"), 8, 0, 0)) {
+        return false;
+    }
+
     //チェックOK
     return true;
 }
@@ -844,27 +925,70 @@ function afValidate_updateSeikyuDetail() {
 function as_updateSeikyuDetail(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateSeikyuDetail").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    //レイヤ明細Div・メッセージを非表示
+    $("#detailArea_loadLayerSeikyuDetail").empty().hide();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateSeikyuDetail", url: URL_UPDATE_SEIKYU_DETAIL, data: vData, success: json => { // 正常系処理
+        name: "as_updateSeikyuDetail", url: URL_UPDATE_SEIKYU_DETAIL,//請求明細更新処理
+        data: vData, //送信データ
+        success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
+             * @property {number} seikyuKingaku
+             * @property {number} seikyuTax
+             * @property {number} seikyuKingakuIncludeTax
+             * @property {number} rowNumber
+             * @property {string} item
+             * @property {number} kingaku
+             * @property {string} targetDate
+             * @property {string} tenpoName
+             * @property {string} meisaiKubunName
+             * @property {string} taxRateKubunName
              */
-            asShowMainMessage(json.resultMessage);
-        }, error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }, complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+            asShowLayerMessage_SeikyuHeader(json.resultMessage);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //・請求項目設定レイヤの請求額・消費税額・税込請求額を更新
+                $("#seikyuKingaku_loadLayerSeikyuHeader").text(aspit.numberFormat(json.seikyuKingaku));
+                $("#seikyuTax_loadLayerSeikyuHeader").text(aspit.numberFormat(json.seikyuTax));
+                $("#seikyuKingakuIncludeTax_loadLayerSeikyuHeader").text(aspit.numberFormat(json.seikyuKingakuIncludeTax));
+                //・請求項目設定レイヤの明細部を編集
+                let $tr = $("#detailRow_" + json.rowNumber + "_loadLayerSeikyuHeader");
+                if ($tr.length) {
+                    //請求金額・日付・店舗名称・明細区分名称を更新
+                    $tr.find("td.seikyu-kingaku > span.link-text").text(aspit.numberFormat(json.kingaku));
+                    $tr.find("td.target-date").text(json.targetDate);
+                    $tr.find("td.tenpo-name").text(json.tenpoName);
+                    $tr.find("td.meisai-kubun").text(json.meisaiKubunName);
+                } else {
+                    //行追加
+                    $tr = $("<tr id='detailRow_" + json.rowNumber + "_loadLayerSeikyuHeader'>");
+                    //請求項目
+                    $tr.append($("<td class='seikyu-item'>").append($("<span class='link-text' data-row-number='" + json.rowNumber + "'>").text(json.item)));
+                    //請求金額
+                    $tr.append($("<td class='seikyu-kingaku'>").append($("<span class='link-text' data-row-number='" + json.rowNumber + "'>").text(aspit.numberFormat(json.kingaku))));
+                    //日付
+                    $tr.append($("<td class='target-date'>").text(json.targetDate));
+                    //店舗名称
+                    $tr.append($("<td class='tenpo-name'>").text(json.tenpoName));
+                    //明細区分名称
+                    $tr.append($("<td class='meisai-kubun'>").text(json.meisaiKubunName));
+                    //税率区分名称
+                    $tr.append($("<td class='tax-rate-kubun'>").text(json.taxRateKubunName));
+                    //削除ボタン
+                    $tr.append($("<td class='button'>").append($("<div class='text-button normal-button delete-button' data-row-number='" + json.rowNumber + "'>").text("削除")));
+                    $("#detailTable_loadLayerSeikyuHeader > tbody").append($tr);
+                }
+                isModified_layerLevel1 = true;
+            }
+        }, error: () => asShowLayerMessage_SeikyuHeader(getAspitMessage(CODE_DB_ERROR)), //Ajaxエラー
+        complete: () => {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
+            //レイヤを閉じる
+            aspit.scrollTop();
+            isModified_layerLevel2 = false;
+            aspit.closeLayer(2);
         }
     });
 }
@@ -874,36 +998,17 @@ function as_updateSeikyuDetail(vData) {
 //region updateSeikyuHeader用の関数（請求書更新処理）
 
 /**
- * updateSeikyuHeaderボタン押下時処理。
+ * 請求項目設定レイヤの更新ボタン押下時処理。
  */
 function asOnClick_updateSeikyuHeader() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateSeikyuHeader() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力内容を検証する
-    if (!afValidate_updateSeikyuHeader()) {
-        return;
-    }
+    asHideLayerMessage_SeikyuHeader();
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layerLevel1 = false;
 
     //更新実行
-    as_updateSeikyuHeader(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateSeikyuHeader() {
-    //TODO: 実装する
-    //チェックOK
-    return true;
+    as_updateSeikyuHeader(aspit.getFormData(layerForm_loadLayerSeikyuHeader));
 }
 
 /**
@@ -914,28 +1019,29 @@ function afValidate_updateSeikyuHeader() {
 function as_updateSeikyuHeader(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
+    //検索条件入力部非表示化
+    aspit.toggleSearchBlock(false);
     //コマンドボタンを非表示
-    $("#commandUpdateSeikyuDetail").addClass("display-none");
+    $("#commandKickExeTop030,#commandUpdateToConfirmed,#commandUpdateForCancelOfConfirmed").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
+    //レイヤを閉じる
+    aspit.scrollTop();
+    isModified_layerLevel1 = false;
+    aspit.closeLayer(1);
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateSeikyuHeader", url: URL_UPDATE_SEIKYU_HEADER, data: vData, success: json => { // 正常系処理
+        name: "as_updateSeikyuHeader", url: URL_UPDATE_SEIKYU_HEADER, //請求書更新処理
+        data: vData, //送信データ
+        success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        }, error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }, complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        }, error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), // Ajaxエラー時処理
+        complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
     });
 }
 

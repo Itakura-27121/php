@@ -65,17 +65,17 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求額</td>
-                    <td>
+                    <td id="seikyuKingaku_loadLayerSeikyuHeader">
                         <?= number_format($headerData['今回請求金額']); ?>
                     </td>
                     <td class="criteria-cell-label">消費税額</td>
-                    <td>
+                    <td id="seikyuTax_loadLayerSeikyuHeader">
                         <?= number_format($headerData['今回請求消費税額']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">税込請求額</td>
-                    <td colspan="3">
+                    <td colspan="3" id="seikyuKingakuIncludeTax_loadLayerSeikyuHeader">
                         <?= number_format($headerData['今回請求額合計']); ?>
                     </td>
                 </tr>
@@ -99,7 +99,7 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <?php foreach ($detailList as $key => $row): ?>
-                    <tr>
+                    <tr id="detailRow_<?= $row['行番号'] ?>_loadLayerSeikyuHeader">
                         <td class="seikyu-item">
                             <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
                                 <?= h($row['請求項目']) ?>
@@ -123,7 +123,7 @@ use App\View\AspitFoodView;
                             <?= h($row['税率区分名称']) ?>
                         </td>
                         <td class="button">
-                            <div class="text-button normal-button delete-button" data-key="<?= $key ?>">削除</div>
+                            <div class="text-button normal-button delete-button" data-row-number="<?= $row['行番号'] ?>">削除</div>
                         </td>
                     </tr>
                 <?php endforeach; ?>

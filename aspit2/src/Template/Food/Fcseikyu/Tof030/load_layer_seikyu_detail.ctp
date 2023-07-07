@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string        $createDateTime
  * @var string        $rowNumber
  * @var string        $taxCalcMethodName
  * @var array         $detailData
@@ -88,7 +89,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">請求<?= h($taxCalcMethodName) ?>金額</td>
                     <td>
-                        <?= $this->AspitFood->text('seikyuKingaku', 10, ['id' => 'seikyuKingaku_loadLayerSeikyuDetail', 'class' => 'numeric-10', 'val' => number_format($detailData['請求金額'])]); ?>
+                        <?= $this->AspitFood->text('seikyuKingaku', 10, ['id' => 'seikyuKingaku_loadLayerSeikyuDetail', 'class' => 'numeric-10', 'val' => number_format((int)$detailData['請求金額']), 'data-name' => "請求{$taxCalcMethodName}金額"]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -115,6 +116,8 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
+        <input type="hidden" name="createDateTime" value="<?= h($createDateTime) ?>"/>
+        <input type="hidden" name="rowNumber" value="<?= h($rowNumber) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

@@ -493,35 +493,39 @@ class Tof030Controller extends BaseAspitFcseikyuController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'rowNumber', 'taxCalcMethodName', 'detailData', 'seikyuItemList', 'targetDateList', 'tenpoList'));
+        $this->set(compact('resultCode', 'createDateTime', 'rowNumber', 'taxCalcMethodName', 'detailData', 'seikyuItemList', 'targetDateList', 'tenpoList'));
     }
 
     /**
-     * 削除処理。
+     * 請求明細削除処理。
      *
      * URL:/ASPIT_BASE/food/fcseikyu/tof030/deleteSeikyuDetail で呼ばれる。
      */
     public function deleteSeikyuDetail()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('削除処理');
-        $this->logger->debug('Tof030Controller->deleteSeikyuDetail：削除処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('請求明細削除処理');
+        $this->logger->debug('Tof030Controller->deleteSeikyuDetail：請求明細削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'headerRowNumber' => '', 'rowNumber' => ''];
         $dao = new Tof030Dao($this);
+        $createDateTime = $requestData['createDateTime'];
+        $rowNumber = $requestData['rowNumber'];
+        $resultData = [];
 
-        //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
-            }, $dao->getConnectionNo());
+            //・明細ワーク[WO_FC請求書明細2023]削除
+            $this->logger->debug('Tof030Controller->deleteSeikyuDetail：[WO_FC請求書明細2023]ワークデータ削除');
+            //TODO: 実装する
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+            $resultData = [
+                'seikyuKingaku'           => '123456789',
+                'seikyuTax'               => '100000',
+                'seikyuKingakuIncludeTax' => 123456789 + 100000,
+                'rowNumber'               => $rowNumber,
+            ];
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
@@ -529,7 +533,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage') + $resultData);
     }
 
     /**
@@ -539,40 +543,50 @@ class Tof030Controller extends BaseAspitFcseikyuController
      */
     public function updateSeikyuDetail()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('請求明細更新処理');
         $this->logger->debug('Tof030Controller->updateSeikyuDetail：請求明細更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'rowNumber' => '', 'seikyuItem' => '', 'targetDate' => '', 'tenpo' => '', 'seikyuKingaku' => '', 'meisaiKubun' => '', 'taxRateKubun' => ''];
         $dao = new Tof030Dao($this);
         $createDateTime = $requestData['createDateTime'];
+        $resultData = [];
 
-        //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tof030Controller->updateSeikyuDetail：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-            //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
-            }, $dao->getConnectionNo());
-
-            if ($rowCount > 0) {
-                $this->logger->debug('Tof030Controller->updateSeikyuDetail：請求明細更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tof030Controller->updateSeikyuDetail：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            //・明細ワーク[WO_FC請求書明細2023]更新
+            $this->logger->debug('Tof030Controller->updateSeikyuDetail：[WO_FC請求書明細2023]ワークデータ更新');
+            //TODO: 実装する
+//            $dao->updateWorkByRequestData($createDateTime, $requestData);
+//
+//            //・トランザクションテーブルの更新
+//            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+//                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+//                return $dao->updateRecords($createDateTime, $updateDateTime);
+//            }, $dao->getConnectionNo());
+//
+//            if ($rowCount > 0) {
+//                $this->logger->debug('Tof030Controller->updateSeikyuDetail：請求明細更新処理成功');
+//                $resultCode = CODE_SUCCESSFUL;
+//                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+//            } else {
+//                $this->logger->debug('Tof030Controller->updateSeikyuDetail：更新対象データ無し');
+//                $resultCode = CODE_UPDATE_NO_RECORD;
+//                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+//            }
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = "設定に成功しました。";
+            $resultData = [
+                'seikyuKingaku'           => '123456789',
+                'seikyuTax'               => '100000',
+                'seikyuKingakuIncludeTax' => 123456789 + 100000,
+                'rowNumber'               => '1',
+                'item'                    => '請求編集',
+                'kingaku'                 => '1000',
+                'targetDate'              => '2023/06/20',
+                'tenpoName'               => '配送店25',
+                'meisaiKubunName'         => '控除',
+                'taxRateKubunName'        => '非課税',
+            ];
         } catch (AspitException $e) {
             $this->logger->error('Tof030Controller->updateSeikyuDetail：請求明細更新処理エラー', $e);
             $resultCode = $e->getCode();
@@ -580,7 +594,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage') + $resultData);
     }
 
     /**
@@ -590,12 +604,10 @@ class Tof030Controller extends BaseAspitFcseikyuController
      */
     public function updateSeikyuHeader()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('請求書更新処理');
         $this->logger->debug('Tof030Controller->updateSeikyuHeader：請求書更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tof030Dao($this);
         $createDateTime = $requestData['createDateTime'];
@@ -603,27 +615,27 @@ class Tof030Controller extends BaseAspitFcseikyuController
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tof030Controller->updateSeikyuHeader：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-            //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
-            }, $dao->getConnectionNo());
-
-            if ($rowCount > 0) {
-                $this->logger->debug('Tof030Controller->updateSeikyuHeader：請求書更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tof030Controller->updateSeikyuHeader：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+//            //・ワークデータ更新
+//            $this->logger->debug('Tof030Controller->updateSeikyuHeader：[WZ_PHPプロトタイプ用]ワークデータ更新');
+//            $dao->updateWorkByRequestData($createDateTime, $requestData);
+//
+//            //・トランザクションテーブルの更新
+//            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
+//            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+//            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+//                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+//                return $dao->updateRecords($createDateTime, $updateDateTime);
+//            }, $dao->getConnectionNo());
+//
+//            if ($rowCount > 0) {
+//                $this->logger->debug('Tof030Controller->updateSeikyuHeader：請求書更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+//            } else {
+//                $this->logger->debug('Tof030Controller->updateSeikyuHeader：更新対象データ無し');
+//                $resultCode = CODE_UPDATE_NO_RECORD;
+//                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+//            }
         } catch (AspitException $e) {
             $this->logger->error('Tof030Controller->updateSeikyuHeader：請求書更新処理エラー', $e);
             $resultCode = $e->getCode();
