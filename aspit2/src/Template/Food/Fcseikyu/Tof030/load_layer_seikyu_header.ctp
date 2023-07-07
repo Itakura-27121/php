@@ -10,7 +10,6 @@ use App\View\AspitFoodView;
  *
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var string        $rowNumber  ワーク明細行番号
  * @var array         $headerData ヘッダ情報
  * @var array         $detailList 明細情報リスト
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
@@ -140,7 +139,8 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
-        <input type="hidden" name="rowNumber" value="<?= h($rowNumber) ?>"/>
+        <input type="hidden" name="createDateTime" value="<?= h($headerData['作成日時']) ?>"/>
+        <input type="hidden" name="headerRowNumber" value="<?= h($headerData['行番号']) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

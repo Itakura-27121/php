@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global layerForm_loadLayerSeikyuHeader: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_KICK_EXE_TOP_030: false */
 /*global URL_WAIT_TOP_030: false */
@@ -710,12 +711,10 @@ function as_loadLayerSeikyuHeader(vData) {
  */
 function asOnClick_loadLayerSeikyuDetail(rowNumber) {
     aspit.log(rowNumber, "asOnClick_loadLayerSeikyuDetail");
-    //一番上にスクロールさせる
-    aspit.scrollTop();
 
     //レイヤ表示
     const xMergeData = [{"name": "rowNumber", "value": rowNumber}];
-    as_loadLayerSeikyuDetail(aspit.getFormData(null, xMergeData));
+    as_loadLayerSeikyuDetail(aspit.getFormData(layerForm_loadLayerSeikyuHeader, xMergeData));
 }
 
 /**

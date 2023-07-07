@@ -186,69 +186,6 @@ class Tof030Controller extends BaseAspitFcseikyuController
             //・ワークデータのレコードを取得
             $this->logger->debug('Tof030Controller->loadMeisai：[WO_FC請求処理2023]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (0 > 1) {
-                //TODO: ダミーデータ
-                $pagingData->total = 8;
-                $data = [];
-                for ($i = 0; $i < 8; $i++) {
-                    $row = [
-                        '請求年月'        => '2023/05',
-                        '請求対象年月日F' => '2023/05/01',
-                        '請求対象年月日T' => '2023/05/31',
-                        '請求先企業CD'    => '44602222',
-                        '請求先企業名称'  => '試行企業_yosi_k2_zee略',
-                        '店舗件数'        => '1',
-                        '請求額'          => '0',
-                        '買掛締ﾌﾗｸﾞ'      => '0',
-                        '処理ｽﾃｰﾀｽ'       => '0',
-                        '処理対象ﾌﾗｸﾞ'    => '0',
-                        '請求書番号'      => '0',
-                        '請求書区分'      => '0',
-                        '請求書区分名称'  => '',
-                        '締区分'          => '0',
-                        '請求書発行'      => '0',
-                        '請求確定解除'    => '0',
-                        '行番号'          => ($i + 1),
-                        '分割'            => [],
-                    ];
-                    if ($i === 6) {
-                        $row['請求書発行'] = '1';
-                    }
-                    if ($i > 1) {
-                        $row['請求書番号'] = '123456789';
-                        $row['請求書区分'] = '1';
-                        $row['請求書区分名称'] = '一括';
-                        $row['請求額'] = '1234567890';
-                        switch ($i) {
-                            case 3:
-                            case 5:
-                            case 7:
-                                $row['請求書区分'] = '2';
-                                $row['請求書区分名称'] = '仕入分';
-                                $row['分割'] = [
-                                    '請求書番号'     => '123456789',
-                                    '請求書区分'     => '3',
-                                    '請求書区分名称' => 'その他',
-                                    '請求額'         => '1234567890',
-                                    '行番号'         => ($i + 1),
-                                ];
-                                break;
-                        }
-                    }
-                    if ($i > 0) {
-                        $row['買掛締ﾌﾗｸﾞ'] = '1';
-                    }
-                    if ($i > 5) {
-                        $row['締区分'] = '1';
-                    }
-                    if ($i === 1 || $i === 5) {
-                        //備考はどういう条件で出力だ？？？
-                    }
-                    $data[] = $row;
-                }
-                $pagingData->data = $data;
-                //TODO: ダミーデータ・ココマデ
-            }
             $this->logger->debug('Tof030Controller->loadMeisai：$pagingData->data＝' . var_export($pagingData->data, true));
 
             if ($pagingData->total === 0) {
@@ -333,7 +270,6 @@ class Tof030Controller extends BaseAspitFcseikyuController
      */
     public function waitTop030()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('請求処理バッチ待ち合わせ処理');
         $this->logger->debug('Tof030Controller->waitTop030：請求処理バッチ待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
@@ -493,63 +429,62 @@ class Tof030Controller extends BaseAspitFcseikyuController
      */
     public function loadLayerSeikyuDetail()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('請求項目詳細レイヤHTML読み込み処理');
         $this->logger->debug('Tof030Controller->loadLayerSeikyuDetail：請求項目詳細レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $rowNumber = $this->request->getData('rowNumber');
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'headerRowNumber' => '', 'rowNumber' => ''];
+        $createDateTime = $requestData['createDateTime'];
+        $headerRowNumber = $requestData['headerRowNumber'];
+        $rowNumber = $requestData['rowNumber'];
         $dao = new Tof030Dao($this);
         $detailData = [];
+        $seikyuItemList = [];
         $targetDateList = [];
         $tenpoList = [];
         $taxCalcMethodName = '';
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $detailData = [
-                '行番号'         => '2',
-                '日付'           => '2023/06/99',
-                '対象店舗企業CD' => '12345678',
-                '店舗CD'         => '99999',
-                '請求項目'       => 'ＮＮＮＮＮＮＮＮ',
-                '請求金額'       => '999999',
-                '消費税'         => '9999',
-                '明細区分'       => SeikyuMeisaiKubun::NORMAL,
-                '税率区分'       => TaxRateKubun::STANDARD,
-                '企業店舗'       => '',
-                '店舗名称'       => '',
-                '明細区分名称'   => '通常',
-                '税率区分名称'   => '標準税率',
-            ];
+            //・ヘッダデータ取得
+            $headerData = $dao->selectHeaderData($createDateTime, $headerRowNumber);
+            //・明細データ取得
+            if ($rowNumber > 0) {
+                $detailData = $dao->selectMeisaiWork($createDateTime, $rowNumber);
+            } else {
+                $detailData = [
+                    '行番号'         => '0',
+                    '日付'           => $headerData['請求年月'] . '/99',
+                    '対象店舗企業CD' => '0',
+                    '店舗CD'         => '99999',
+                    '店舗名称'       => '',
+                    '請求項目'       => '',
+                    '請求金額'       => '',
+                    '消費税'         => '',
+                    '明細区分'       => SeikyuMeisaiKubun::NORMAL,
+                    '税率区分'       => TaxRateKubun::STANDARD,
+                    '企業店舗'       => '99999',
+                    '明細区分名称'   => '通常',
+                    '税率区分名称'   => '標準税率',
+                ];
+            }
+            //・FC管理マスタ情報取得
+            $fcMaster = $dao->selectFcMaster($headerData['FCｵｰﾅｰ企業CD']);
+            $taxCalcMethodName = $fcMaster['請求消費税計算方法'] === '2' ? '税込' : '税抜';
+            //・請求設定リストの取得処理
+            $seikyuItemList = $dao->selectSeikyuItemList($headerData['FCｵｰﾅｰ企業CD']);
 
-            $seikyuItemList = [
-                ['行番号'   => '1',
-                 '請求内容' => '請求項目Ａ',
-                 '請求金額' => '123456',
-                 '請求区分' => '0',
-                 '発生区分' => '0',
-                 '明細区分' => SeikyuMeisaiKubun::NORMAL,
-                 '税率区分' => TaxRateKubun::STANDARD
-                ]
-            ];
+            //・日付のリストの構築処理
+            $tmpDateString = $headerData['請求対象年月日F'];
+            $borderDateString = $headerData['請求対象年月日T'];
+            while ($tmpDateString < $borderDateString) {
+                $tmpDate = date_create_immutable($tmpDateString);
+                $targetDateList[$tmpDateString] = $tmpDateString . sprintf('(%s)', DateTimeUtility::getWeekdayAbbr($tmpDate));
+                $tmpDateString = $tmpDate->modify('+1 day')->format(DateTimeUtility::DATE);
+            }
+            $targetDateList[$headerData['請求年月'] . '/99'] = date_create_immutable($headerData['請求年月'] . '/01')->format('Y年m月');
 
-            $targetDateList = [
-                '2023/06/01' => '2023/06/01(木)',
-                '2023/06/02' => '2023/06/02(金)',
-                '2023/06/03' => '2023/06/03(土)',
-                '2023/06/99' => '2023年06月',
-            ];
-
-            $tenpoList = [
-                '1234567899999' => '',
-                '123456780001'  => '店舗名称Ａ',
-                '123456780002'  => '店舗名称Ｂ',
-            ];
-
-            $taxCalcMethodName = '税抜';
-
+            //・FC店舗リストの取得
+            $tenpoList = [99999 => ''] + $dao->selectFcSeeTenpoList($headerData['FCｵｰﾅｰ企業CD']);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -558,7 +493,6 @@ class Tof030Controller extends BaseAspitFcseikyuController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'rowNumber', 'taxCalcMethodName', 'detailData', 'seikyuItemList', 'targetDateList', 'tenpoList'));
     }
 

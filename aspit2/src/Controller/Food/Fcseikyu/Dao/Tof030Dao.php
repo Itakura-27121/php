@@ -17,6 +17,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 
 
@@ -711,7 +712,11 @@ SQL;
         $sql = <<<SQL
 SELECT
  [WO_FC請求処理2023].[作成日時]
+,[WO_FC請求処理2023].[行番号]
 ,[WO_FC請求処理2023].[請求先企業名称] AS 請求書名称
+,[WO_FC請求処理2023].[請求年月]
+,[WO_FC請求処理2023].[請求対象年月日F]
+,[WO_FC請求処理2023].[請求対象年月日T]
 ,[O_FC請求書2023].[企業CD]
 ,[O_FC請求書2023].[請求書番号]
 ,[O_FC請求書2023].[FCｵｰﾅｰ企業CD]
@@ -958,6 +963,165 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //複数項目取得
         return $stmt->selectArrayData();
+    }
+    //endregion
+
+    //region 請求項目詳細レイヤ関連のメソッド群
+    /**
+     * 請求項目詳細レイヤの明細データ取得処理
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param string $rowNumber      [WO_FC請求書明細2023].[行番号]
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMeisaiWork(string $createDateTime, string $rowNumber): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [行番号]
+,[日付]
+,[対象店舗企業CD]
+,[店舗CD]
+,[店舗名称]
+,[請求項目]
+,[請求金額]
+,[消費税]
+,[明細区分]
+,[税率区分]
+,[対象店舗企業CD] * 1000 + [店舗CD] AS 企業店舗
+,CASE [明細区分] WHEN 1 THEN '値引' WHEN 2 THEN '調整' WHEN 3 THEN '控除' ELSE '' END AS 明細区分名称
+,CASE [税率区分] WHEN 1 THEN '標準税率' WHEN 2 THEN '軽減税率' WHEN 3 THEN '非課税' WHEN 4 THEN '不課税' ELSE '' END AS 税率区分名称
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [行番号] = :rowNumber
+ AND [合計区分] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumber', $rowNumber);
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException('', $e);
+        }
+    }
+
+    /**
+     * 請求設定リストの取得処理
+     *
+     * @param string $fcOwnerKigyoCode [FCｵｰﾅｰ企業CD]
+     * @return array 請求設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSeikyuItemList(string $fcOwnerKigyoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [行番号]
+,[請求内容]
+,[請求金額]
+,[請求区分]
+,[発生区分]
+,[明細区分]
+,[税率区分]
+ FROM [M_FC個別請求設定2023] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode
+ ORDER BY
+ [行番号]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * FC管理マスタ情報取得処理
+     *
+     * @param string $fcOwnerKigyoCode [FCｵｰﾅｰ企業CD]
+     * @return array FC管理マスタ情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFcMaster(string $fcOwnerKigyoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [請求消費税計算方法]
+,[請求消費税端数処理]
+,[仕入分消費税計算単位]
+,[合計端数桁]
+,[合計端数処理]
+ FROM [M_FC管理2023] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException('', $e);
+        }
+    }
+
+    /**
+     * 請求設定リストの取得処理
+     *
+     * @param string $fcOwnerKigyoCode [FCｵｰﾅｰ企業CD]
+     * @return array 請求設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFcSeeTenpoList(string $fcOwnerKigyoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [企業CD] * 1000 + [店舗CD] AS pkey
+,[店舗名称] AS name
+ FROM [M_店舗] WITH(NOLOCK)
+ WHERE (
+ ([FCｻﾞｰ企業CD] = :kigyoCode_1 AND [企業CD] = :fcOwnerKigyoCode_1)
+ OR
+ ([企業CD] = :kigyoCode_2 AND [FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode_2)
+)
+ AND [真FC区分] = 1
+ AND NOT EXISTS
+(SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
+ LEFT JOIN [M_企業修正] WITH(NOLOCK)
+ ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
+ WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
+ AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
+ AND [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < FORMAT(DATEADD(MONTH, -1 * [M_企業修正].[終了店舗表示期間], :baseDate), 'yyyy/MM/dd')
+)
+ORDER BY
+ [企業CD]
+,[店舗CD]
+SQL;
+        $kigyoCode = $this->getAspitSession()->workComCode();
+        $baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue(':kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue(':kigyoCode_2', $kigyoCode);
+        $stmt->bindIntValue(':fcOwnerKigyoCode_1', $fcOwnerKigyoCode);
+        $stmt->bindIntValue(':fcOwnerKigyoCode_2', $fcOwnerKigyoCode);
+        $stmt->bindStrValue('baseDate', $baseDate);
+        //key-value取得
+        return $stmt->selectKeyValueData();
     }
     //endregion
 
