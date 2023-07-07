@@ -2,7 +2,7 @@
 /*global requestForm: false */
 /*global inputForm: false */
 /*global URL_LOAD_SHOKUZAI: false */
-/*global toFmf220Form: false */
+/*global openTmf210Form: false */
 
 /**
  * 「仕入先自社管理食材マスタ」画面用JavaScriptファイル
@@ -17,6 +17,26 @@
  * @property {Object} enableSearchName
  * @property {Object} minAmount
  * @property {Object} maxAmount
+ *
+ * @typedef {Object} openTmf210Form
+ * @property {Object} commandId
+ * @property {Object} shiiresakiShokuzaiCode
+ * @property {Object} shiiresakiShokuzaiName
+ * @property {Object} shiiresakiShokuzaiKana
+ * @property {Object} kikaku
+ * @property {Object} kikakuKana
+ * @property {Object} handlingDateStart
+ * @property {Object} handlingDateEnd
+ * @property {Object} temperatureZone
+ * @property {Object} itemInfoKanriKubun
+ * @property {Object} JANCode
+ * @property {Object} attachmentFile1
+ * @property {Object} attachmentFile2
+ * @property {Object} attachmentFile3
+ * @property {Object} attachmentFileName1
+ * @property {Object} attachmentFileName2
+ * @property {Object} attachmentFileName3
+ *
  */
 
 /**
@@ -37,6 +57,9 @@ const SHORI_PHASE_COMPLETE = "3";
 
 let handlingDateStart;
 let handlingDateEnd;
+
+// ポップアップウィンドウ
+let windowTmf210;
 
 //endregion
 
@@ -85,8 +108,9 @@ function afOnloadOnce() { // jshint ignore:line
                 asPrepareLoadShokuzai();
                 break;
             case "actionConfirmData":
+                $commandId.val("actionConfirmData");
                 // 「登録内容の確認」ボタン
-                toFmf220Form.submit();
+                asPrepareLoadShokuzai();
                 break;
             case "commandNext":
                 // 「次へ」コマンド
@@ -136,7 +160,7 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandShiiresakiDuplicate":
                 // 「仕入先複写登録」コマンド
                 $commandId.val("commandDuplicate");
-                //TODO: 仕入先複写登録ポップアップ処理
+                openWindowTmf210();
                 break;
             case "img_handlingDateStart_calender":
                 //対象期間（カレンダー）
@@ -358,7 +382,8 @@ function asHideMainMessage() {
  */
 function asPrepareLoadShokuzai() {
     const xCommandId = $("#commandId").val();
-    if (xCommandId === "commandNext" || xCommandId === "commandConfirmInput") {
+    if (xCommandId === "commandNext" ||
+        xCommandId === "commandConfirmInput") {
         if (!afValidationCheck()) {
             return;
         }
@@ -408,12 +433,11 @@ function afValidationCheck() {
  */
 function asCommandDisplayNone() {
     // 表示制御を行うコマンド・ボタンを一度全て非表示に
-    $(".command-button").not(".display-none, #commandWindowClose").each(function(i,xObj){
+    $(".command-button").not("#commandWindowClose").each(function(i,xObj){
         $(xObj).addClass("display-none");
     });
-    $("#actionEditData").addClass("display-none");
-    $("#actionConfirmData").addClass("display-none");
-    $("#register-information").addClass("display-none");
+    $("#referContainer").addClass("display-none");
+    $("#completeContainer").addClass("display-none");
 }
 
 /**
@@ -426,8 +450,9 @@ function asControlPhase() {
 
     switch (xCommandId) {
         case "commandBack": // 戻る
+        case "actionConfirmData": // 登録内容の確認
             $shoriPhase.val(SHORI_PHASE_REFER);
-            $mode.val(UPDATE_SHOKUZAI);
+            $shoriMode.val(UPDATE_SHOKUZAI);
             break;
         case "commandNext": // 次へ
         case "commandConfirmInput": // 入力内容の確認
@@ -465,9 +490,10 @@ function asControlPhase() {
 function asControlCommandButton() {
     const xShoriPhase = $("#shoriPhase").val();
     const xShoriMode = $("#shoriMode").val();
-    let $commandId;
+    const $commandCorrect = $("#commandCorrect");
     let xAddMessage = "";
-    // コントローラー側で設定した自社管理食材コード重複メッセージ
+
+    // コントローラー側で設定したメッセージ
     const xDuplicationMessage = $("#errorMessage").val();
     const xResultMessage = $("#resultMessage").val();
 
@@ -477,50 +503,66 @@ function asControlCommandButton() {
             $("#commandShiiresakiDuplicate").removeClass("display-none");
             $("#commandDuplicate").removeClass("display-none");
             $("#commandConfirmDelete").removeClass("display-none");
-            $("#register-information").removeClass("display-none");
+            $("#referContainer").removeClass("display-none");
             xAddMessage += "修正を行う場合は以下の「内容を修正する」ボタンを押してください。";
             break;
         case SHORI_PHASE_INPUT:
             // モードごとの処理
             switch (xShoriMode) {
                 case INSERT_SHOKUZAI:
-                    $commandId = $("#commandNext");
+                    // 「次へ」コマンド表示
+                    $("#commandNext").removeClass("display-none");
                     xAddMessage += "入力が完了したら「次へ」ボタンを押してください。";
                     break;
                 case UPDATE_SHOKUZAI:
-                    $commandId = $("#commandConfirmInput");
+                    // 「更新」コマンド表示
+                    $("#commandConfirmInput").removeClass("display-none");
                     xAddMessage += "入力が完了したら「入力内容の確認」ボタンを押してください。";
                     break;
-                case DELETE_SHOKUZAI:
+                default:
             }
-            $commandId.removeClass("display-none");
             break;
 
         case SHORI_PHASE_CONFIRM:
+            // モードごとの処理
             switch (xShoriMode) {
                 case INSERT_SHOKUZAI:
-                    $("#commandCorrect").removeClass("display-none");
-                    // 自社管理食材コードの重複確認
+                    // 「入力内容の修正」コマンド表示
+                    $commandCorrect.removeClass("display-none");
+                    // 自社管理食材コードが重複している場合は重複メッセージを表示
                     if (aspit.notEmpty(xDuplicationMessage)) {
                         xAddMessage += xDuplicationMessage;
                     } else {
+                        // 自社管理食材コードの重複がなければ「登録」コマンド表示
                         $("#commandInsert").removeClass("display-none");
-                        xAddMessage += "以下の内容で登録いたします。";
+                        xAddMessage += "以下の内容で登録いたします。\n" +
+                            "入力内容をご確認ください。\n" +
+                            "問題が無ければ「登録」ボタンを押してください。\n" +
+                            "修正を行う場合は、「入力内容の修正」ボタンを押してください。"
                     }
                     break;
                 case UPDATE_SHOKUZAI:
+                    // 「更新」コマンド表示
                     $("#commandUpdate").removeClass("display-none");
-                    xAddMessage += "以下の内容で更新いたします。";
+                    // 「入力内容の修正」コマンド表示
+                    $commandCorrect.removeClass("display-none");
+                    xAddMessage += "以下の内容で更新いたします。\n" +
+                        "入力内容をご確認ください。\n" +
+                        "問題が無ければ「更新」ボタンを押してください。\n" +
+                        "修正を行う場合は、「入力内容の修正」ボタンを押してください。";
                     break;
                 case DELETE_SHOKUZAI:
+                    // 「削除」コマンド表示
                     $("#commandDelete").removeClass("display-none");
+                    // 「戻る」コマンド表示
+                    $("#commandBack").removeClass("display-none");
                     xAddMessage += "以下の食材を削除いたします。\n" +
                         "食材の内容をご確認ください。\n" +
                         "誤りが無ければ「削除」ボタンを押してください。";
             }
             break;
         case SHORI_PHASE_COMPLETE:
-            $("#actionConfirmData").removeClass("display-none");
+            $("#completeContainer").removeClass("display-none");
             xAddMessage += xResultMessage;
     }
 
@@ -710,7 +752,7 @@ function as_loadShokuzai_success(responseText, textStatus, jqXHR) {
  */
 function asSetStepContainer() {
     const xStep = $("#shoriPhase").val();
-    const vShoriMode = $("#shoriMode").val();
+    const xShoriMode = $("#shoriMode").val();
     const $clsStep1Obj = $(".step-1");
     const $clsStep2Obj = $(".step-2");
     const $idStep1Label = $("#step1");
@@ -722,7 +764,7 @@ function asSetStepContainer() {
     $clsStep1Obj.removeClass("display-none");
     $clsStep2Obj.removeClass("display-none");
 
-    switch (vShoriMode) {
+    switch (xShoriMode) {
         case INSERT_SHOKUZAI:
             //ステップ表示文言制御
             $idStep1Label.text("（１）食材情報の入力");
@@ -738,6 +780,8 @@ function asSetStepContainer() {
             if (xStep !== SHORI_PHASE_REFER) {
                 //ステップ表示
                 $stepContainer.removeClass("display-none");
+            } else {
+                $stepContainer.addClass("display-none");
             }
             break;
         case DELETE_SHOKUZAI:
@@ -776,10 +820,6 @@ function asChangeItemInfoKanriKubun(){
 function as_updateShokuzai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandInsert").addClass("display-none");
-    $("#commandUpdate").addClass("display-none");
-    $("#commandDelete").addClass("display-none");
     //データエリアをクリア
     if ($("#shoriMode").val() === DELETE_SHOKUZAI) {
         $("#dataArea").empty();
@@ -821,6 +861,8 @@ function asUpdateShokuzai_success(json) {
 
     // ステップ表示制御
     asSetStepContainer(xShoriMode, xShoriPhase);
+    // 「登録内容の確認」ボタン表示
+    $("#completeContainer").removeClass("display-none");
 }
 
 //endregion
@@ -833,4 +875,35 @@ function asUpdateShokuzai_success(json) {
 function asShowMainMessage(vMessage) {
     $("#messageText").html(aspit.lfToBr(vMessage));
     $("#messageContainer").removeClass("display-none");
+}
+
+/**
+ * 「仕入先複写登録」コマンド押下時に仕入先食材マスタ(tmf210)をポップアップ起動する処理。
+ */
+function openWindowTmf210() {
+    if (windowTmf210 != null && !windowTmf210.closed) {
+        windowTmf210.close();
+    }
+    windowTmf210 = aspit.openWindow(URL_BLANK, "windowTmf210", 1250, 550);
+    openTmf210Form.reset();
+
+    openTmf210Form.commandId.value = "commandDuplicate";
+    openTmf210Form.shiiresakiShokuzaiCode.value = $("#shokuzaiCode").val();
+    openTmf210Form.shiiresakiShokuzaiName.value = $("#shokuzaiName").val();
+    openTmf210Form.shiiresakiShokuzaiKana.value = $("#shokuzaiKana").val();
+    openTmf210Form.kikaku.value = $("#kikaku").val();
+    openTmf210Form.kikakuKana.value = $("#kikakuKana").val();
+    openTmf210Form.handlingDateStart.value = $("#handlingDateStart").val();
+    openTmf210Form.handlingDateEnd.value = $("#handlingDateEnd").val();
+    openTmf210Form.temperatureZone.value = $("#temperatureZone").val();
+    openTmf210Form.itemInfoKanriKubun.value = $("#itemInfoKanriKubun").val();
+    openTmf210Form.JANCode.value = $("#JANCode").val();
+    openTmf210Form.attachmentFile1.value = $("#attachmentFileId1").val();
+    openTmf210Form.attachmentFile2.value = $("#attachmentFileId2").val();
+    openTmf210Form.attachmentFile3.value = $("#attachmentFileId3").val();
+    openTmf210Form.attachmentFileName1.value = $("#attachmentFileName1").val();
+    openTmf210Form.attachmentFileName2.value = $("#attachmentFileName2").val();
+    openTmf210Form.attachmentFileName3.value = $("#attachmentFileName3").val();
+
+    openTmf210Form.submit();
 }

@@ -85,11 +85,11 @@ use App\View\AspitFoodView;
         <span id="messageText" class="notice-message"></span>
     </div>
 </div>
-<div id="register-information" class="display-none">
-    <div id="actionEditData" class="shokuzai-input-button text-button display-none">内容を修正する</div>
+<div id="referContainer" class="register-information display-none">
+    <div id="actionEditData" class="shokuzai-input-button text-button">内容を修正する</div>
 </div>
-<div id="completeInfo" class="register-information display-none">
-    <div id="actionConfirmData" class=" shokuzai-input-button text-button">登録内容の確認</div>
+<div id="completeContainer" class="register-information display-none">
+    <div id="actionConfirmData" class="shokuzai-input-button text-button">登録内容の確認</div>
     <div id="endMessage">登録内容は以下の通りです。</div>
 </div>
 <div id="dataArea"></div>
@@ -121,6 +121,27 @@ use App\View\AspitFoodView;
     <?php foreach ($requestData as $name => $value): ?>
         <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
     <?php endforeach; ?>
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php /* 仕入先食材マスタへの引継情報 */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'tmf210', 'prefix' => 'food/master', '_base' => false])]); ?>
+<input type="hidden" name="commandId">
+<input type="hidden" name="shiiresakiShokuzaiCode">
+<input type="hidden" name="shiiresakiShokuzaiName">
+<input type="hidden" name="shiiresakiShokuzaiKana">
+<input type="hidden" name="kikaku">
+<input type="hidden" name="kikakuKana">
+<input type="hidden" name="handlingDateStart">
+<input type="hidden" name="handlingDateEnd">
+<input type="hidden" name="temperatureZone">
+<input type="hidden" name="itemInfoKanriKubun">
+<input type="hidden" name="JANCode">
+<input type="hidden" name="attachmentFile1">
+<input type="hidden" name="attachmentFileName1">
+<input type="hidden" name="attachmentFile2">
+<input type="hidden" name="attachmentFileName2">
+<input type="hidden" name="attachmentFile3">
+<input type="hidden" name="attachmentFileName3">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>

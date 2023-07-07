@@ -26,9 +26,9 @@
 }
 
 /* 登録確認、完了画面の見出し */
-#register-information {
+.register-information {
     text-align: center;
-    margin-bottom: 3em;
+    margin-bottom: 1em;
 }
 
 #messageContainer {
@@ -38,12 +38,19 @@
     margin: 30px 10px 30px 10px;
 }
 
+#referContainer {
+    margin-bottom: 2em;
+}
+
+#endMessage {
+    margin-top: 2em;
+}
+
 /*endregion*/
 
 /*region load_input用 */
 
 #dataArea {
-    margin-top: 5px;
     margin-bottom: 0;
 }
 

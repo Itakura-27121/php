@@ -138,10 +138,13 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field">
                 <div><?=h($requestData['attachmentFileName1']) ?></div>
+                <?= $this->AspitFood->hidden('attachmentFileName1', ['value' => $requestData['attachmentFileName1']]); ?>
                 <?= $this->AspitFood->hidden('attachmentFileId1', ['value' => $requestData['attachmentFileId1']]); ?>
                 <div><?=h($requestData['attachmentFileName2']) ?></div>
+                <?= $this->AspitFood->hidden('attachmentFileName2', ['value' => $requestData['attachmentFileName2']]); ?>
                 <?= $this->AspitFood->hidden('attachmentFileId2', ['value' => $requestData['attachmentFileId2']]); ?>
                 <div><?=h($requestData['attachmentFileName3']) ?></div>
+                <?= $this->AspitFood->hidden('attachmentFileName3', ['value' => $requestData['attachmentFileName3']]); ?>
                 <?= $this->AspitFood->hidden('attachmentFileId3', ['value' => $requestData['attachmentFileId3']]); ?>
             </td>
         </tr>
