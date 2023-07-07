@@ -56,7 +56,7 @@
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.nyukin-yotei-gaku{
+#detailTable_loadMeisai tbody tr td.nyukin-yotei-gaku ,#detailTable_loadMeisai tbody tr td.kingaku{
     text-align: right;
 }
 
