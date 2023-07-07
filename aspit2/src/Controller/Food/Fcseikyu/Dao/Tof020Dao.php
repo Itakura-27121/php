@@ -144,7 +144,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1
- (今回請求額合計 + 前回残高) AS 今回残高
+ ISNULL((今回請求額合計 + 前回残高), 0) AS 今回残高
 ,請求締日
 ,RIGHT(請求締日, 2) AS 締日
  FROM (
@@ -201,7 +201,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT SUM([入金金額] + [振込手数料] + [調整金額]) AS 入金金額
+SELECT ISNULL(SUM([入金金額] + [振込手数料] + [調整金額]) , 0) AS 入金金額
  FROM [O_入金] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCd
  AND [FCｵｰﾅｰ企業CD] = :ownerKigyoCd

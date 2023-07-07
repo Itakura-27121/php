@@ -150,7 +150,6 @@ class Tof020Controller extends BaseAspitFcseikyuController
                 for($idx = 0; $idx < count($calcItem); $idx++ ) {
                     $requestData['idx'] = $idx;
                     $this->logger->debug('Tof020Controller->loadMeisai：今回残高・請求日取得');
-                    try {
                         $zandakaSeikyu = $dao->selectZandaka($requestData, $calcItem);
                         if (!empty($zandakaSeikyu)) {
                             if ($zandakaSeikyu['締日'] === '99') {
@@ -159,17 +158,17 @@ class Tof020Controller extends BaseAspitFcseikyuController
                             } else {
                                 $zandakaSeikyu['請求締日'] = date_create_immutable($zandakaSeikyu['請求締日'])->modify('-1 month')->format('Y/m/d');
                             }
-                            $zandakaSeikyu['今回残高'] = $zandakaSeikyu['今回残高'] ?? '0';
-                            $nyukinKingaku = $dao->selectNyukinKingaku($requestData, $calcItem, $zandakaSeikyu) ?? '0';
+                            $nyukinKingaku = $dao->selectNyukinKingaku($requestData, $calcItem, $zandakaSeikyu);
                             $nyukinYoteiGaku = $zandakaSeikyu['今回残高'] - $nyukinKingaku;
 
-                            //・今回の入金予定額取得によるワークデータ更新
-                            $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2023]ワークデータ更新');
-                            $dao->updateWorkByNyukinYoteiGaku($createDateTime, $calcItem, $requestData, $nyukinYoteiGaku);
+                            if($zandakaSeikyu['今回残高'] === '0' && $nyukinKingaku === '0') {
+                                $this->logger->debug('Tof020Controller->loadMeisai：今回残高・請求日取得-データなし更新スキップ');
+                            } else {
+                                //・今回の入金予定額取得によるワークデータ更新
+                                $this->logger->debug('Tof020Controller->loadMeisai：[WO_入金2023]ワークデータ更新');
+                                $dao->updateWorkByNyukinYoteiGaku($createDateTime, $calcItem, $requestData, $nyukinYoteiGaku);
+                            }
                         }
-                    } catch(AspitDatabaseException $e) {
-                        $this->logger->debug('Tof020Controller->loadMeisai：今回残高・請求日取得-データなし更新スキップ');
-                    }
                 }
 
                 //・初回は１ページ目を表示
