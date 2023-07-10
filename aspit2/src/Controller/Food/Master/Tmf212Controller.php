@@ -95,8 +95,8 @@ class Tmf212Controller extends BaseAspitMasterController
             //Tmf210からの引継ぎ
             $requestData = $this->request->getData();
             $requestData += [
-                'minYear'           => '1900',
-                'maxYear'           => '2999',
+                'minYear'           => DateTimeUtility::MIN_YEAR,
+                'maxYear'           => DateTimeUtility::MAX_YEAR,
                 'applyStartDate'    => date_create_immutable()->format(DateTimeUtility::DATE),
                 'applyEndDate'      => '',
                 'newTankaStartDate' => '',
