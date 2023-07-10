@@ -880,7 +880,6 @@ function as_calcNewTenpoTanka_loadMeisai(rowPrefix) {
  * @param {string} tenpoTanka 店舗単価
  * @param {string} tenpoTankaKubun 店舗単価適用区分
  * @param {Object} targetObj 表示対象オブジェクト
- * @return {number} 計算済みの店舗単価
  */
 function as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, targetObj) {
     const value = aspit.calculateTenpoTanka(honbuTanka, tenpoTankaKubun, tenpoTanka, false);
