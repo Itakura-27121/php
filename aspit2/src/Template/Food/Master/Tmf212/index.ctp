@@ -224,14 +224,14 @@ use App\View\AspitFoodView;
                 <td class="td-tanka">
                     <?= $this->AspitFood->text('tenpoTanka', 10,
                         ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
-                    <span>（9999999.00）</span>
+                    <span id="calcTenpoTanka">（9999999.00）</span>
                     <?= $this->AspitFood->select('tenpoTankaKubun', TankaKubun::getList(),
                         ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
                 </td>
                 <td class="td-tanka">
                     <?= $this->AspitFood->text('newTenpoTanka', 10,
                         ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
-                    <span>（9999999.00）</span>
+                    <span id="calcNewTenpoTanka">（9999999.00）</span>
                     <?= $this->AspitFood->select('newTenpoTankaKubun', TankaKubun::getList(),
                         ['class' => 'tenpo-tanka-kubun', 'value' => TankaKubun::FIX_VALUE]) ?>
                 </td>

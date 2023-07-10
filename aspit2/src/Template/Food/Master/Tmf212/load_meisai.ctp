@@ -187,7 +187,7 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                         <td class="td-tanka">
                             <?= $this->AspitFood->text("honbuTanka_$rowPrefix", 10,
-                                ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者本部旧売価']]); ?>
+                                ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者本部旧売価']]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
@@ -205,7 +205,7 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                         <td class="td-tanka">
                             <?= $this->AspitFood->text("newHonbuTanka_$rowPrefix", 10,
-                                ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者本部新売価']]); ?>
+                                ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者本部新売価']]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
@@ -226,15 +226,15 @@ $pagingData = $protoPagingData;
                         <td class="td-tanka">
                             <div>
                                 <?= $this->AspitFood->text("tenpoTanka_$rowPrefix", 10,
-                                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者店舗旧売価']]); ?>
+                                    ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者店舗旧売価']]); ?>
                                 <?php
                                 // TODO: Js側で単価計算
                                 // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
                                 ?>
-                                <span>（9999999.00）</span>
+                                <span id="calcTenpoTanka_<?= h($rowPrefix) ?>">（9999999.00）</span>
                             </div>
                             <?= $this->AspitFood->select("tenpoTankaKubun_$rowPrefix", TankaKubun::getList(),
-                                ['class' => 'tenpo-tanka-kubun', 'value' => $row['業者店舗旧単価適用区分']]) ?>
+                                ['class' => 'tenpo-tanka-kubun', 'data-row-prefix' => $rowPrefix, 'value' => $row['業者店舗旧単価適用区分']]) ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
@@ -252,15 +252,15 @@ $pagingData = $protoPagingData;
                         <td class="td-tanka">
                             <div>
                                 <?= $this->AspitFood->text("newTenpoTanka_$rowPrefix", 10,
-                                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者店舗新売価']]); ?>
+                                    ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者店舗新売価']]); ?>
                                 <?php
                                 // TODO: Js側で単価計算
                                 // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
                                 ?>
-                                <span>（9999999.00）</span>
+                                <span id="calcNewTenpoTanka_<?= h($rowPrefix) ?>">（9999999.00）</span>
                             </div>
                             <?= $this->AspitFood->select("newTenpoTankaKubun_$rowPrefix", TankaKubun::getList(),
-                                ['class' => 'tenpo-tanka-kubun', 'value' => $row['業者店舗新単価適用区分']]) ?>
+                                ['class' => 'tenpo-tanka-kubun', 'data-row-prefix' => $rowPrefix, 'value' => $row['業者店舗新単価適用区分']]) ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
