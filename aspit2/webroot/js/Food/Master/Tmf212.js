@@ -138,6 +138,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
+    aspit.setCalenderCallChangeEvent();
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
     applyStartDate = aspit.getDateObj("applyStartDate", "適用開始日");
