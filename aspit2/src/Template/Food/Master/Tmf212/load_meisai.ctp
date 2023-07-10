@@ -160,13 +160,14 @@ $pagingData = $protoPagingData;
                             <?php if ($row['設定区分'] === Tmf212Define::SETTING_EXISTS): ?>
                                 有
                             <?php else: ?>
-                                <div id="actionCancel_<?= h($rowPrefix); ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
+                                <div id="actionCancel_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
                                     ｷｬﾝｾﾙ
                                 </div>
                             <?php endif; ?>
+                            <input type="hidden" id="rowPrefix_<?= h($rowPrefix) ?>" value="<?= h($rowPrefix) ?>"/>
                         </td>
                         <td class="td-reflect" rowspan="2">
-                            <div id="actionCopy_<?= h($rowPrefix); ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
+                            <div id="actionCopy_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
                                 反映
                             </div>
                         </td>
@@ -227,11 +228,7 @@ $pagingData = $protoPagingData;
                             <div>
                                 <?= $this->AspitFood->text("tenpoTanka_$rowPrefix", 10,
                                     ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者店舗旧売価']]); ?>
-                                <?php
-                                // TODO: Js側で単価計算
-                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                                ?>
-                                <span id="calcTenpoTanka_<?= h($rowPrefix) ?>">（9999999.00）</span>
+                                <span id="calcTenpoTanka_<?= h($rowPrefix) ?>"></span>
                             </div>
                             <?= $this->AspitFood->select("tenpoTankaKubun_$rowPrefix", TankaKubun::getList(),
                                 ['class' => 'tenpo-tanka-kubun', 'data-row-prefix' => $rowPrefix, 'value' => $row['業者店舗旧単価適用区分']]) ?>
@@ -253,11 +250,7 @@ $pagingData = $protoPagingData;
                             <div>
                                 <?= $this->AspitFood->text("newTenpoTanka_$rowPrefix", 10,
                                     ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者店舗新売価']]); ?>
-                                <?php
-                                // TODO: Js側で単価計算
-                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                                ?>
-                                <span id="calcNewTenpoTanka_<?= h($rowPrefix) ?>">（9999999.00）</span>
+                                <span id="calcNewTenpoTanka_<?= h($rowPrefix) ?>"></span>
                             </div>
                             <?= $this->AspitFood->select("newTenpoTankaKubun_$rowPrefix", TankaKubun::getList(),
                                 ['class' => 'tenpo-tanka-kubun', 'data-row-prefix' => $rowPrefix, 'value' => $row['業者店舗新単価適用区分']]) ?>

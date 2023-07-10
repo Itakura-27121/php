@@ -231,7 +231,7 @@ class Tmf212Controller extends BaseAspitMasterController
                 '業者店舗旧単価適用区分' => TankaKubun::FIX_VALUE,
                 '業者新単価開始日'       => date_create_immutable("+$i day"),
                 '業者本部新売価'         => 210000 + $i,
-                '業者店舗新売価'         => 220000 + $i,
+                '業者店舗新売価'         => 22 + $i,
                 '業者店舗新単価適用区分' => TankaKubun::UP_RATE,
                 '取扱開始日'             => date_create_immutable("+$i day"),
                 '取扱終了日'             => date_create_immutable("+$i day"),
