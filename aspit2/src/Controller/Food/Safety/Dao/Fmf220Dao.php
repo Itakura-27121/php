@@ -106,11 +106,11 @@ SELECT
 FROM
     [M_仕入先自社管理食材] WITH (NOLOCK)
     LEFT JOIN [M_食材添付ﾌｧｲﾙ] AS [添付ﾌｧｲﾙ1] WITH (NOLOCK)
-        ON [添付ﾌｧｲﾙ1].[添付ﾌｧｲﾙID] = [M_仕入先自社管理食材].[添付ﾌｧｲﾙID1]
+        ON [添付ﾌｧｲﾙ1].[添付ファイルID] = [M_仕入先自社管理食材].[添付ﾌｧｲﾙID1]
     LEFT JOIN [M_食材添付ﾌｧｲﾙ] AS [添付ﾌｧｲﾙ2] WITH (NOLOCK)
-        ON [添付ﾌｧｲﾙ2].[添付ﾌｧｲﾙID] = [M_仕入先自社管理食材].[添付ﾌｧｲﾙID2]
+        ON [添付ﾌｧｲﾙ2].[添付ファイルID] = [M_仕入先自社管理食材].[添付ﾌｧｲﾙID2]
     LEFT JOIN [M_食材添付ﾌｧｲﾙ] AS [添付ﾌｧｲﾙ3] WITH (NOLOCK)
-        ON [添付ﾌｧｲﾙ3].[添付ﾌｧｲﾙID] = [M_仕入先自社管理食材].[添付ﾌｧｲﾙID3]
+        ON [添付ﾌｧｲﾙ3].[添付ファイルID] = [M_仕入先自社管理食材].[添付ﾌｧｲﾙID3]
 WHERE
     [M_仕入先自社管理食材].[仕入先CD] = :shiiresakiCode
     AND [M_仕入先自社管理食材].[自社管理食材CD] = :jishaKanriShokuzaiCode
@@ -155,7 +155,7 @@ SQL;
 
     //endregion
 
-    //region
+    //region トランザクション各種
     /**
      * 新規食材登録のトランザクション。
      *
@@ -186,7 +186,9 @@ SQL;
         //UPDATE実行
         $this->updateShokuzaiRecord($requestData, $createDateTime);
 
-        // TODO:関連食材事前削除処理
+        // 商品関連情報の事前削除
+        $this->deleteFDBItemRelationData($requestData);
+
         // TODO:関連食材登録処理
 
         return true;
@@ -200,13 +202,16 @@ SQL;
      */
     public function deleteShokuzaiData(array $requestData): bool
     {
-        //DELETE実行
+        // 食材を削除
         $this->deleteShokuzaiRecord($requestData);
 
-        // TODO:関連食材削除処理
+        // 商品関連情報を削除
+        $this->deleteFDBItemRelationData($requestData);
 
         return true;
     }
+
+    // endregion
 
     //region 食材登録処理
 
@@ -283,6 +288,58 @@ SQL;
     }
     //endregion
 
+    //region 食材更新可能性確認
+
+    /**
+     * [M_仕入先自社管理食材]の更新可能性チェック。
+     * @param array  $requestData  画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectExistChangedColumn(array $requestData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM
+    [M_仕入先自社管理食材] WITH (NOLOCK)
+WHERE
+    [M_仕入先自社管理食材].[仕入先CD] = :shiiresakiCode
+    AND [M_仕入先自社管理食材].[自社管理食材CD] = :jishaKanriShokuzaiCode
+    AND ([M_仕入先自社管理食材].[食材名称] <> :shokuzaiName
+        OR [M_仕入先自社管理食材].[食材ｶﾅ名称] <> :shokuzaiKana
+        OR [M_仕入先自社管理食材].[規格] <> :kikaku
+        OR [M_仕入先自社管理食材].[規格ｶﾅ名称] <> :kikakuKana
+        OR [M_仕入先自社管理食材].[取扱開始日] <> :handlingDateStart
+        OR [M_仕入先自社管理食材].[取扱終了日] <> :handlingDateEnd
+        OR [M_仕入先自社管理食材].[温度帯] <> :temperatureZone
+        OR [M_仕入先自社管理食材].[商品情報管理区分] <> :itemInfoKanriKubun
+        OR [M_仕入先自社管理食材].[JANCD] <> :JANCode
+        OR [M_仕入先自社管理食材].[添付ﾌｧｲﾙID1] <> :attachmentFileId1
+        OR [M_仕入先自社管理食材].[添付ﾌｧｲﾙID2] <> :attachmentFileId2
+        OR [M_仕入先自社管理食材].[添付ﾌｧｲﾙID3] <> :attachmentFileId3
+        )
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('jishaKanriShokuzaiCode', $requestData['shokuzaiCode']);
+        $stmt->bindStrValue('shokuzaiName', $requestData['shokuzaiName']);
+        $stmt->bindStrValue('shokuzaiKana', $requestData['shokuzaiKana']);
+        $stmt->bindStrValue('kikaku', $requestData['kikaku']);
+        $stmt->bindStrValue('kikakuKana', $requestData['kikakuKana']);
+        $stmt->bindStrValue('handlingDateStart', $requestData['handlingDateStart']);
+        $stmt->bindStrValue('handlingDateEnd', $requestData['handlingDateEnd']);
+        $stmt->bindIntValue('temperatureZone', (int)$requestData['temperatureZone']);
+        $stmt->bindIntValue('itemInfoKanriKubun', (int)$requestData['itemInfoKanriKubun']);
+        $stmt->bindStrValue('JANCode', $requestData['JANCode']);
+        $stmt->bindIntValue('attachmentFileId1', (int)$requestData['attachmentFileId1']);
+        $stmt->bindIntValue('attachmentFileId2', (int)$requestData['attachmentFileId2']);
+        $stmt->bindIntValue('attachmentFileId3', (int)$requestData['attachmentFileId3']);
+
+        return $stmt->selectExistData();
+    }
+    //endregion
+
     //region 食材更新処理
 
     /**
@@ -343,7 +400,7 @@ SQL;
     // endregion
 
 
-    //region 食材登録処理
+    //region 食材削除処理
 
     /**
      * [M_仕入先自社管理食材]のレコード削除処理。
@@ -370,59 +427,31 @@ SQL;
     }
     //endregion
 
-    //region 食材更新可能性確認
+    //region 関連食材削除処理
 
     /**
-     * [M_仕入先自社管理食材]の更新可能性チェック。
-     * @param array  $requestData  画面からのリクエストデータ
-     * @throws AspitDatabaseException DBエラー発生時。
+     * [M_FDB商品関連_仕入先自社管理食材]のレコード削除処理。
+     *
+     * @param array  $requestData     画面からのリクエストデータ
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistChangedColumn(array $requestData): bool
+    public function deleteFDBItemRelationData(array $requestData): int
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-FROM
-    [M_仕入先自社管理食材] WITH (NOLOCK)
-WHERE
-    [M_仕入先自社管理食材].[仕入先CD] = :shiiresakiCode
-    AND [M_仕入先自社管理食材].[自社管理食材CD] = :jishaKanriShokuzaiCode
-    AND ([M_仕入先自社管理食材].[食材名称] <> :shokuzaiName
-        OR [M_仕入先自社管理食材].[食材ｶﾅ名称] <> :shokuzaiKana
-        OR [M_仕入先自社管理食材].[規格] <> :kikaku
-        OR [M_仕入先自社管理食材].[規格ｶﾅ名称] <> :kikakuKana
-        OR [M_仕入先自社管理食材].[取扱開始日] <> :handlingDateStart
-        OR [M_仕入先自社管理食材].[取扱終了日] <> :handlingDateEnd
-        OR [M_仕入先自社管理食材].[温度帯] <> :temperatureZone
-        OR [M_仕入先自社管理食材].[商品情報管理区分] <> :itemInfoKanriKubun
-        OR [M_仕入先自社管理食材].[JANCD] <> :JANCode
-        OR [M_仕入先自社管理食材].[添付ﾌｧｲﾙID1] <> :attachmentFileId1
-        OR [M_仕入先自社管理食材].[添付ﾌｧｲﾙID2] <> :attachmentFileId2
-        OR [M_仕入先自社管理食材].[添付ﾌｧｲﾙID3] <> :attachmentFileId3
-        )
+DELETE FROM [M_FDB商品関連_仕入先自社管理食材]
+WHERE [仕入先CD] = :shiiresakiCode
+  AND [自社管理食材CD] = :jishaKanriShokuzaiCode;
 SQL;
-        //SQL実行
+
+        //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('jishaKanriShokuzaiCode', $requestData['shokuzaiCode']);
-        $stmt->bindStrValue('shokuzaiName', $requestData['shokuzaiName']);
-        $stmt->bindStrValue('shokuzaiKana', $requestData['shokuzaiKana']);
-        $stmt->bindStrValue('kikaku', $requestData['kikaku']);
-        $stmt->bindStrValue('kikakuKana', $requestData['kikakuKana']);
-        $stmt->bindStrValue('handlingDateStart', $requestData['handlingDateStart']);
-        $stmt->bindStrValue('handlingDateEnd', $requestData['handlingDateEnd']);
-        $stmt->bindIntValue('temperatureZone', (int)$requestData['temperatureZone']);
-        $stmt->bindIntValue('itemInfoKanriKubun', (int)$requestData['itemInfoKanriKubun']);
-        $stmt->bindStrValue('JANCode', $requestData['JANCode']);
-        $stmt->bindIntValue('attachmentFileId1', (int)$requestData['attachmentFileId1']);
-        $stmt->bindIntValue('attachmentFileId2', (int)$requestData['attachmentFileId2']);
-        $stmt->bindIntValue('attachmentFileId3', (int)$requestData['attachmentFileId3']);
 
-        return $stmt->selectExistData();
+        return $stmt->executeSql();
     }
-
-
-
     //endregion
 
 }

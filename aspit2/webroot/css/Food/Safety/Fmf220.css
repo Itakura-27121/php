@@ -94,4 +94,10 @@
     font-weight: bold;
 }
 
+/* display定義の競合によってdisplay: none;が効かない問題の回避 */
+.shokuzai-input-button.display-none,
+.shokuzai-tanka-button.display-none {
+    display: none;
+}
+
 /*endregion*/

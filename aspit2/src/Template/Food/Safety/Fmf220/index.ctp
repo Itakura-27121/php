@@ -123,6 +123,14 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
 
+<?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
+<?= $this->AspitFood->hidden('workComCode', ['id' => 'workComCode', 'value' => $this->getAspitSession()->workComCode()]) ?>
+<?= $this->AspitFood->hidden('originalMessage', ['id' => 'originalMessage']) ?>
+
+<?php /* ファイルアップロードレイヤの追加 */ ?>
+<?php $this->addModuleJsList('Master', 'ShokuzaiFileUpload'); ?>
+<?php $this->addModuleJsUrl('URL_SHOKUZAI_FILE_UPLOAD_LOAD_LAYER', 'Master', 'ShokuzaiFileUpload', 'loadLayer'); ?>
+
 <?php /* 仕入先食材マスタへの引継情報 */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'tmf210', 'prefix' => 'food/master', '_base' => false])]); ?>
 <input type="hidden" name="commandId">
@@ -143,11 +151,4 @@ use App\View\AspitFoodView;
 <input type="hidden" name="attachmentFile3">
 <input type="hidden" name="attachmentFileName3">
 <?= $this->AspitFood->formEnd(); ?>
-
-<?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
-<?= $this->AspitFood->hidden('workComCode', ['id' => 'workComCode', 'value' => $this->getAspitSession()->workComCode()]) ?>
-
-<?php /* ファイルアップロードレイヤの追加 */ ?>
-<?php $this->addModuleJsList('Master', 'ShokuzaiFileUpload'); ?>
-<?php $this->addModuleJsUrl('URL_SHOKUZAI_FILE_UPLOAD_LOAD_LAYER', 'Master', 'ShokuzaiFileUpload', 'loadLayer'); ?>
 

@@ -189,6 +189,14 @@ function afOnloadOnce() { // jshint ignore:line
                 isModified_inputForm = true;
                 aspit.showShokuzaiFileUploadLayer(xParameterMap);
                 break;
+            case "delete_relation_button":
+                // 「関連削除」ボタン
+                afDeleteRelation(false);
+                break;
+            case "shokuzai_button":
+                // 「食材選択」ボタン
+                // TODO: 商品関連付けマスタ(FMF030)の製造後にポップアップ処理を追加予定。
+                break;
             case "handlingDateStart_Y":
             case "handlingDateStart_M":
             case "handlingDateStart_D":
@@ -276,15 +284,15 @@ function asInitialize(vResetFlg) {
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
         inputForm.reset();
+        //添付ファイル名のリセット
+        asInitializeAttachmentFile();
+        // エラーメッセージはすべて削除する
+        $("#inputForm").find(".validate-alert").remove();
+        asShowMainMessage($("#originalMessage").val());
+
         aspit.closeLoadingWait();
     } else {
         as_loadShokuzai(aspit.getFormData(requestForm, null, null));
-    }
-    //表示制御
-
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandDummy").removeClass("display-none");
     }
 }
 
@@ -355,16 +363,6 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 
 //region index用の関数（初期表示画面）
 
-// /**
-//  * メッセージ表示ブロックに指定メッセージを表示する。
-//  *
-//  * @param vMessage 指定メッセージ
-//  */
-// function asShowMainMessage(vMessage) {
-//     $("#messageText").html(aspit.lfToBr(vMessage));
-//     $("#messageThinContainer").removeClass("display-none");
-// }
-
 /**
  * メッセージ表示ブロックを非表示にする。
  */
@@ -375,13 +373,15 @@ function asHideMainMessage() {
 
 //endregion
 
-//region loadShokuzai用の関数（参照・確認・完了画面）
+//region loadShokuzai用の関数
 
 /**
- * loadShokuzaiボタン押下時処理。
+ * 画面遷移の前の準備処理。
  */
 function asPrepareLoadShokuzai() {
     const xCommandId = $("#commandId").val();
+
+    // 入力内容に問題が残っている場合は画面遷移を行わない
     if (xCommandId === "commandNext" ||
         xCommandId === "commandConfirmInput") {
         if (!afValidationCheck()) {
@@ -408,7 +408,7 @@ function asPrepareLoadShokuzai() {
 
 /**
  * 「次へ」「入力内容の確認」コマンド押下時の入力チェック処理
- * @returns boolean
+ * @returns {boolean} 問題が無い場合はtrue、false時は中断
  */
 function afValidationCheck() {
     const $errorCount = $("#errorCount");
@@ -416,16 +416,38 @@ function afValidationCheck() {
 
     isModified_inputForm = false;
     //入力チェック処理
-    $("input").each(function () {
+    $("input, select").each(function () {
         asValidateInput($(this), "next");
     });
 
-    // 入力内容にエラーが存在する場合は画面を読み込まない
+    // 入力内容にエラーが存在する場合はメッセージを表示
     if (($errorCount.val() - 0) > 0) {
         asShowMainMessage("入力項目にエラーが残っています。\n" + "各項目のエラーメッセージを確認してください。");
         return false;
     }
     return true;
+}
+
+/**
+ * 関連商品情報＞関連削除ボタンの処理
+ *
+ * @param vNotConfirmFlag true:confirmを出さない　false:confirmを出す
+ */
+function afDeleteRelation(vNotConfirmFlag) {
+    if (vNotConfirmFlag || confirm("関連食材の設定を破棄します。よろしいですか？")) {
+        //関連商品情報をクリア
+        $("#shohinInfo_shohinName").val("");
+        $("#hidShohinName").val("");
+        $("#hidMakerCd").val("");
+        $("#hidMakerPCd").val("");
+        $("#hidCoShohin").val("");
+        $("#hidFDBFLG").val("");
+        $("#hidITFCode").val("");
+        return true;
+    } else {
+        //確認キャンセル時は何もしない
+        return false;
+    }
 }
 
 /**
@@ -566,15 +588,17 @@ function asControlCommandButton() {
             xAddMessage += xResultMessage;
     }
 
+    // リセットボタン押下用にメッセージ内容を保持
+    $("#originalMessage").val(xAddMessage);
+
     asShowMainMessage(xAddMessage);
 
 }
 
 
 /**
- * 入力検索条件を検証する。
+ * 入力内容を検証する。
  *
- * @returns {boolean} true:チェックOK、false:チェックNG
  * @param vObj {Object} 検証対象
  * @param vEventType {string} "normal":各changeイベント、"next":次のフェーズへの遷移前
  */
@@ -584,8 +608,10 @@ function asValidateInput(vObj, vEventType) {
     let xHtml = "";
     const $errorCount = $("#errorCount");
     let xErrorCount = $errorCount.val() - 0;
-
-    vObj.parents("td").find(".validate-alert").remove();
+    const xType = vObj.data("validate");
+    let xThisYear = "";
+    let xThisMonth = "";
+    let xThisDay = "";
 
     const addMessage = function (vMessage) {
         if (vMessage === "") {
@@ -593,6 +619,14 @@ function asValidateInput(vObj, vEventType) {
         }
         xHtml += "<div class=\"validate-alert\">" + vMessage + "</div>";
     };
+
+    if (xType === "date") {
+        xThisYear = $("#" + xId.slice(0, -2) + "_Y").val();
+        xThisMonth = $("#" + xId.slice(0, -2) + "_M").val();
+        xThisDay = $("#" + xId.slice(0, -2) + "_D").val();
+    }
+
+    vObj.parents("td").find(".validate-alert").remove();
 
     switch (xId) {
         case "shokuzaiCode":
@@ -633,6 +667,9 @@ function asValidateInput(vObj, vEventType) {
             }
             break;
         case "JANCode":
+            if (!aspit.isValidMaxLength(xValue, 13)) {
+                addMessage("半角13文字以内で入力してください。");
+            }
             if (!aspit.isValidNumericCode(xValue)) {
                 addMessage("不正な文字が使用されています。");
             }
@@ -666,11 +703,25 @@ function asValidateInput(vObj, vEventType) {
             break;
     }
 
+    if (xType === "date") {
+        if (!aspit.isValidDate(xThisYear, xThisMonth, xThisDay)) {
+            addMessage("日付の設定が誤っています。");
+        }
+        if (!(xThisYear >= 1900 && xThisYear <= 2999) && xThisYear !== "") {
+            addMessage("1900～2999を入力してください。");
+        }
+    }
+
     // 必須項目の未入力チェック
-    if (vObj.hasClass("required-item") || xId === "handlingDateStart_Y") {
+    if (vObj.hasClass("required-item")) {
         if (!aspit.notEmpty(xValue)) {
             addMessage("入力してください。");
         }
+    }
+
+    if (vEventType === "next") {
+        // TODO:商品関連情報のチェック
+        // 商品情報管理区分=1の時に商品情報が画面に設定されているか
     }
 
     vObj.parents("td").append(xHtml);
@@ -679,6 +730,25 @@ function asValidateInput(vObj, vEventType) {
         xErrorCount ++;
         $errorCount.val(xErrorCount);
     }
+}
+
+/**
+ * 添付ファイルの初期化処理。
+ */
+function asInitializeAttachmentFile() {
+    const attachmentFileName1 = $("#attachmentFileName1_ForReset").val();
+    const attachmentFileName2 = $("#attachmentFileName2_ForReset").val();
+    const attachmentFileName3 = $("#attachmentFileName3_ForReset").val();
+
+    $("#attachmentFileId1").val($("#attachmentFileId1_ForReset").val());
+    $("#attachmentFileId2").val($("#attachmentFileId2_ForReset").val());
+    $("#attachmentFileId3").val($("#attachmentFileId3_ForReset").val());
+    $("#attachmentFileName1").val(attachmentFileName1);
+    $("#attachmentFileName2").val(attachmentFileName2);
+    $("#attachmentFileName3").val(attachmentFileName3);
+    $("#attachmentFileNameLabel1").text(attachmentFileName1);
+    $("#attachmentFileNameLabel2").text(attachmentFileName2);
+    $("#attachmentFileNameLabel3").text(attachmentFileName3);
 }
 
 /**
@@ -802,11 +872,20 @@ function asSetStepContainer() {
  * 商品情報管理区分の変更に伴う処理
  */
 function asChangeItemInfoKanriKubun(){
-    const itemInfoKanriKubunValue = $("input[name=itemInfoKanriKubun]:checked").val();
-    if (itemInfoKanriKubunValue === "1") {
-        $("#itemInfoContainer").removeClass("display-none");
-    } else {
-        $("#itemInfoContainer").addClass("display-none");
+    const xItemInfoKanriKubun = $("input[name=itemInfoKanriKubun]:checked").val();
+    // const $itemInfoContainer = $("#itemInfoContainer");
+    const $shokuzai_button = $("#shokuzai_button");
+    const $delete_relation_button = $("#delete_relation_button");
+
+    // TODO: 商品情報管理区分の区分値が0=対象？ごちゃごちゃしているので、最終的には既存食材マスタの区分値に揃えること。
+    switch (xItemInfoKanriKubun) {
+        case "0": // 対象外
+            $shokuzai_button.addClass("display-none");
+            $delete_relation_button.addClass("display-none");
+            break;
+        case "1": // 対象
+            $shokuzai_button.removeClass("display-none");
+            $delete_relation_button.removeClass("display-none");
     }
 }
 
@@ -862,7 +941,11 @@ function asUpdateShokuzai_success(json) {
     // ステップ表示制御
     asSetStepContainer(xShoriMode, xShoriPhase);
     // 「登録内容の確認」ボタン表示
-    $("#completeContainer").removeClass("display-none");
+    if (xShoriMode === DELETE_SHOKUZAI) {
+        $("#completeContainer").addClass("display-none");
+    } else {
+        $("#completeContainer").removeClass("display-none");
+    }
 }
 
 //endregion
