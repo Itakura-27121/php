@@ -7,47 +7,22 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
-use App\Common\Dao\Food\MntSubtitleDao;
 use App\Common\Enum\Food\FcMode;
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
-use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmf220Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
-
 
 /**
  * 「仕入先自社管理食材マスタ」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/safety/fmf220/ と対応。
- *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
  * @version  Rev 23.6.26  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
@@ -57,8 +32,8 @@ class Fmf220Controller extends BaseAspitSafetyController
     //region 定数
     /** 画面Revision。 */
     const REVISION = '23.6.26';
-    /** 表示件数初期値。 */
-    const PAGE_LIMIT_DEFAULT = 10;
+    /** @var string 閉店基点日。 */
+    private $baseDate = NULL;
 
     //処理モード定数
     /** 新規食材登録モード */
@@ -68,7 +43,7 @@ class Fmf220Controller extends BaseAspitSafetyController
     /** 食材削除モード */
     const DELETE_SHOKUZAI = '3';
 
-    //処理フェーズ
+    //処理フェーズ定数
     /** 参照 */
     const SHORI_PHASE_REFER = "0";
     /** 入力 */
@@ -79,11 +54,6 @@ class Fmf220Controller extends BaseAspitSafetyController
     const SHORI_PHASE_COMPLETE = "3";
 
     //endregion
-
-    /** @var string FCMode。 */
-    private $fcMode = NULL;
-    /** @var string 閉店基点日。 */
-    private $baseDate = NULL;
 
     /**
      * 共通で呼び出される初期処理。
@@ -102,9 +72,10 @@ class Fmf220Controller extends BaseAspitSafetyController
         $this->setIsPopup();
     }
 
+    //region index 初期表示処理
 
     /**
-     * 初期表示画面初期表示。
+     * 初期表示処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf220/index で呼ばれる。
      *
@@ -114,9 +85,8 @@ class Fmf220Controller extends BaseAspitSafetyController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('初期表示画面初期表示');
-        $this->logger->debug('Fmf220Controller->index：初期表示画面初期表示');
+        $this->logger->operation('初期表示処理');
+        $this->logger->debug('Fmf220Controller->index：初期表示処理');
 
         //遷移元画面からの引継情報を取得
         $requestData = $this->request->getData();
@@ -175,6 +145,10 @@ class Fmf220Controller extends BaseAspitSafetyController
         }
     }
 
+    //endregion
+
+    //region loadShokuzai 画面HTML読み込み処理
+
     /**
      * 画面HTML読み込み処理。
      *
@@ -205,10 +179,9 @@ class Fmf220Controller extends BaseAspitSafetyController
             'minYear'                => $minYear,
             'maxYear'                => $maxYear,
             'commandId'              => '',
+            'errorMessage'           => '',
             'temperatureZoneList'    => self::getTemperatureZoneList(),
             'itemInfoKanriKubunList' => self::getItemInfoKanriKubunList(),
-            'shoriModeList'          => self::getShoriModeList(),
-            'errorMessage'           => '',
         ];
 
         //食材データの初期値をセット（新規登録時の初期画面用）
@@ -264,6 +237,10 @@ class Fmf220Controller extends BaseAspitSafetyController
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData'));
     }
+
+    //endregion
+
+    //region updateShokuzai 食材の登録・更新・削除処理
 
     /**
      * 食材の登録・更新・削除処理。
@@ -346,6 +323,8 @@ class Fmf220Controller extends BaseAspitSafetyController
         $this->set(compact('resultCode', 'resultMessage', 'requestData'));
     }
 
+    //endregion
+
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
      *
@@ -393,8 +372,10 @@ class Fmf220Controller extends BaseAspitSafetyController
         return $this->baseDate;
     }
 
+    //region Item
+
     /**
-     * 食材データの初期値配列取得処理
+     * 食材データの初期値取得処理
      *
      * @param string  $baseDate  システム日付
      * @return array 食材データの初期値の配列
@@ -413,12 +394,12 @@ class Fmf220Controller extends BaseAspitSafetyController
             'temperatureZone'           => 0 ,
             'itemInfoKanriKubun'        => 0 ,
             'JANCode'                   => '',
-            'attachmentFileName1'  => '',
-            'attachmentFileName2'  => '',
-            'attachmentFileName3'  => '',
-            'attachmentFileId1'  => 0,
-            'attachmentFileId2'  => 0,
-            'attachmentFileId3'  => 0,
+            'attachmentFileName1'       => '',
+            'attachmentFileName2'       => '',
+            'attachmentFileName3'       => '',
+            'attachmentFileId1'         => 0 ,
+            'attachmentFileId2'         => 0 ,
+            'attachmentFileId3'         => 0 ,
 
             'shohinInfo_makerCode'          => '',
             'shohinInfo_makerPrivateCode'   => '',
@@ -459,21 +440,6 @@ class Fmf220Controller extends BaseAspitSafetyController
     }
 
     /**
-     * 処理モード、処理フェーズの定数の返却
-     *
-     * @return array 「テキスト => 定数」の一覧。
-     */
-    private static function getShoriModeList(): array
-    {
-        return [
-            // 処理モード定数
-            "INSERT_SHOKUZAI" => self::INSERT_SHOKUZAI,
-            "UPDATE_SHOKUZAI" => self::UPDATE_SHOKUZAI,
-            "DELETE_SHOKUZAI" => self::DELETE_SHOKUZAI,
-        ];
-    }
-
-    /**
      * 「値 => テキスト」の一覧の返却
      *
      * 「温度帯」項目で使用。
@@ -504,5 +470,7 @@ class Fmf220Controller extends BaseAspitSafetyController
             1 => "対象",
         ];
     }
+
+    //endregion
 
 }

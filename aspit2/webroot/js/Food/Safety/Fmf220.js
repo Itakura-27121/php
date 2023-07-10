@@ -36,7 +36,6 @@
  * @property {Object} attachmentFileName1
  * @property {Object} attachmentFileName2
  * @property {Object} attachmentFileName3
- *
  */
 
 /**
@@ -79,10 +78,6 @@ let isModified_inputForm;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
-    // if (!$("#criteriaTable").length) {
-    //     //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
-    //     return false;
-    // }
 
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
@@ -416,7 +411,7 @@ function afValidationCheck() {
 
     isModified_inputForm = false;
     //入力チェック処理
-    $("input, select").each(function () {
+    $("input, select").not($("input[type='hidden']")).each(function () {
         asValidateInput($(this), "next");
     });
 
@@ -584,15 +579,15 @@ function asControlCommandButton() {
             }
             break;
         case SHORI_PHASE_COMPLETE:
+            // 「登録内容の確認」ボタンなどの表示
             $("#completeContainer").removeClass("display-none");
             xAddMessage += xResultMessage;
     }
 
     // リセットボタン押下用にメッセージ内容を保持
     $("#originalMessage").val(xAddMessage);
-
+    // メッセージを表示
     asShowMainMessage(xAddMessage);
-
 }
 
 
@@ -633,6 +628,9 @@ function asValidateInput(vObj, vEventType) {
             if (!aspit.isValidStringCode(xValue)) {
                 addMessage("不正な文字が使用されています。");
             }
+            if (!aspit.isValidMaxLength(xValue, 13)) {
+                addMessage("半角ｶﾅ13文字以内で入力してください。");
+            }
             break;
         case "shokuzaiName":
             if (!aspit.isValidMaxLength(xValue, 50)) {
@@ -668,7 +666,7 @@ function asValidateInput(vObj, vEventType) {
             break;
         case "JANCode":
             if (!aspit.isValidMaxLength(xValue, 13)) {
-                addMessage("半角13文字以内で入力してください。");
+                addMessage("半角数字13文字以内で入力してください。");
             }
             if (!aspit.isValidNumericCode(xValue)) {
                 addMessage("不正な文字が使用されています。");
@@ -713,23 +711,72 @@ function asValidateInput(vObj, vEventType) {
     }
 
     // 必須項目の未入力チェック
-    if (vObj.hasClass("required-item")) {
+    if (vObj.hasClass("required-item") || vObj.hasClass("nengappi-year")) {
         if (!aspit.notEmpty(xValue)) {
             addMessage("入力してください。");
         }
     }
 
-    if (vEventType === "next") {
+    switch (vEventType) {
+        case "normal": // 項目変更時
+            // 半角ｶﾅ自動入力
+            asAutoKanaInput();
+            break;
+        case "next": // 「次へ」「入力内容の確認」押下時
         // TODO:商品関連情報のチェック
         // 商品情報管理区分=1の時に商品情報が画面に設定されているか
     }
 
+    // エラーメッセージの表示
     vObj.parents("td").append(xHtml);
-
+    // エラー対象のカウント
     if (xHtml !== "") {
         xErrorCount ++;
         $errorCount.val(xErrorCount);
     }
+}
+
+/**
+ * ふりがな自動入力
+ *
+ */
+function asAutoKanaInput() {
+
+    //フリガナ自動入力
+    $.fn.autoKana("#shokuzaiName", "#shokuzaiKana", {
+        katakana: true  //true：カタカナ、false：ひらがな（デフォルト）
+    });
+    $.fn.autoKana("#kikaku", "#kikakuKana", {
+        katakana: true  //true：カタカナ、false：ひらがな（デフォルト）
+    });
+    //フリガナの半角ｶﾅ変換
+    const search = [
+        "ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ", "サ", "シ", "ス", "セ", "ソ", "タ", "チ", "ツ", "テ", "ト"
+        , "ナ", "ニ", "ヌ", "ネ", "ノ", "ハ", "ヒ", "フ", "ヘ", "ホ", "マ", "ミ", "ム", "メ", "モ", "ヤ", "ヰ", "ユ", "ヱ", "ヨ"
+        , "ラ", "リ", "ル", "レ", "ロ", "ワ", "ヲ", "ン", "ガ", "ギ", "グ", "ゲ", "ゴ", "ザ", "ジ", "ズ", "ゼ", "ゾ"
+        , "ダ", "ヂ", "ヅ", "デ", "ド", "バ", "ビ", "ブ", "ベ", "ボ", "パ", "ピ", "プ", "ペ", "ポ"
+        , "ァ", "ィ", "ゥ", "ェ", "ォ", "ャ", "ュ", "ョ", "ッ", "ー", "　"
+    ];
+    const replace = [
+        "ｱ", "ｲ", "ｳ", "ｴ", "ｵ", "ｶ", "ｷ", "ｸ", "ｹ", "ｺ", "ｻ", "ｼ", "ｽ", "ｾ", "ｿ", "ﾀ", "ﾁ", "ﾂ", "ﾃ", "ﾄ"
+        , "ﾅ", "ﾆ", "ﾇ", "ﾈ", "ﾉ", "ﾊ", "ﾋ", "ﾌ", "ﾍ", "ﾎ", "ﾏ", "ﾐ", "ﾑ", "ﾒ", "ﾓ", "ﾔ", "ｲ", "ﾕ", "ｴ", "ﾖ"
+        , "ﾗ", "ﾘ", "ﾙ", "ﾚ", "ﾛ", "ﾜ", "ｦ", "ﾝ", "ｶﾞ", "ｷﾞ", "ｸﾞ", "ｹﾞ", "ｺﾞ", "ｻﾞ", "ｼﾞ", "ｽﾞ", "ｾﾞ", "ｿﾞ"
+        , "ﾀﾞ", "ﾁﾞ", "ﾂﾞ", "ﾃﾞ", "ﾄﾞ", "ﾊﾞ", "ﾋﾞ", "ﾌﾞ", "ﾍﾞ", "ﾎﾞ", "ﾊﾟ", "ﾋﾟ", "ﾌﾟ", "ﾍﾟ", "ﾎﾟ"
+        , "ｧ", "ｨ", "ｩ", "ｪ", "ｫ", "ｬ", "ｭ", "ｮ", "ｯ", "ｰ", " "
+    ];
+    $("#shokuzaiKana, #kikakuKana").off("change").on("change", function () {
+        let hankakuKana = "";
+        for (let idx = 0; idx < $(this).val().length; idx++) {
+            const char = $(this).val().charAt(idx);
+            const index = search.indexOf(char);
+            if (index !== -1) {
+                hankakuKana += replace[index];
+            } else {
+                hankakuKana += char;
+            }
+        }
+        $(this).val(hankakuKana);
+    });
 }
 
 /**
@@ -804,15 +851,13 @@ function as_loadShokuzai_success(responseText, textStatus, jqXHR) {
             break;
     }
 
+    // コマンドボタン表示制御
     asControlCommandButton();
-
     //Step表示制御
     asSetStepContainer();
-
     //初期曜日表示処理
     handlingDateStart.setWeekName();
     handlingDateEnd.setWeekName();
-
     // 関連商品情報の初期表示制御
     asChangeItemInfoKanriKubun();
 }

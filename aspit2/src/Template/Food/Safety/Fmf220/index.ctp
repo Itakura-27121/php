@@ -1,7 +1,7 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
+use App\Common\Enum\ExtJsLib;
 
 /**
  * 「仕入先自社管理食材マスタ」の初期表示画面のCTPファイル。
@@ -12,22 +12,16 @@ use App\View\AspitFoodView;
  * @var string        $urlOfBackToMenu
  * @var string        $mainTitle
  * @var string        $subTitle
- * @var string        $module
- * @var string        $fcmode
- * @var string        $tenpoKubun
  * @var string        $baseDate
  * @var bool          $isPopup
  * @var bool          $isAspit
- * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
  * @var array         $requestData
- * @var array         $mainTitleSelect
- * @var array         $subTitleSelect
- * @var int           $titleSelect
  * @version  Rev 23.6.26  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
+
+//ｶﾅ自動入力
+$this->addExtJsLib(ExtJsLib::AUTO_KANA);
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -131,7 +125,7 @@ use App\View\AspitFoodView;
 <?php $this->addModuleJsList('Master', 'ShokuzaiFileUpload'); ?>
 <?php $this->addModuleJsUrl('URL_SHOKUZAI_FILE_UPLOAD_LOAD_LAYER', 'Master', 'ShokuzaiFileUpload', 'loadLayer'); ?>
 
-<?php /* 仕入先食材マスタへの引継情報 */ ?>
+<?php /* 「仕入先複写登録」コマンド用 仕入先食材マスタへの引継情報 */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'tmf210', 'prefix' => 'food/master', '_base' => false])]); ?>
 <input type="hidden" name="commandId">
 <input type="hidden" name="shiiresakiShokuzaiCode">
@@ -150,5 +144,11 @@ use App\View\AspitFoodView;
 <input type="hidden" name="attachmentFileName2">
 <input type="hidden" name="attachmentFile3">
 <input type="hidden" name="attachmentFileName3">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php //「食材選択」ボタン用*/ ?>
+<?php //TODO: FMF030製造後に実装するための配置 ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openFmf030Form', 'type' => 'post', 'target' => 'windowFmf030', 'url' => $this->Url->build(['controller' => 'fmf030', 'prefix' => 'food/safety', '_base' => false])]); ?>
+
 <?= $this->AspitFood->formEnd(); ?>
 
