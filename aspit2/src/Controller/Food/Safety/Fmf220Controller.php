@@ -180,6 +180,7 @@ class Fmf220Controller extends BaseAspitSafetyController
             'maxYear'                => $maxYear,
             'commandId'              => '',
             'errorMessage'           => '',
+            'shoriModeList'          => self::getShoriModeList(),
             'temperatureZoneList'    => self::getTemperatureZoneList(),
             'itemInfoKanriKubunList' => self::getItemInfoKanriKubunList(),
         ];
@@ -436,6 +437,21 @@ class Fmf220Controller extends BaseAspitSafetyController
             'attachmentFileName1'       => $recordData['添付ﾌｧｲﾙ名称1'],
             'attachmentFileName2'       => $recordData['添付ﾌｧｲﾙ名称2'],
             'attachmentFileName3'       => $recordData['添付ﾌｧｲﾙ名称3'],
+        ];
+    }
+
+    /**
+     * 処理モード、処理フェーズの定数の返却
+     *
+     * @return array 「テキスト => 定数」の一覧。
+     */
+    private static function getShoriModeList(): array
+    {
+        return [
+            // 処理モード定数
+            "INSERT_SHOKUZAI" => self::INSERT_SHOKUZAI,
+            "UPDATE_SHOKUZAI" => self::UPDATE_SHOKUZAI,
+            "DELETE_SHOKUZAI" => self::DELETE_SHOKUZAI,
         ];
     }
 
