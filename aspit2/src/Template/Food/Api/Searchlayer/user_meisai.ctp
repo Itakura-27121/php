@@ -15,11 +15,25 @@ use App\View\AspitFoodView;
  * @var string[]      $currentSelected
  *
  * @version  Rev 18.12.25 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
+ * @version  Rev 23.7.11  V2A9-98食の安心情報サービス　リニューアル 仕入先対応 by 徳永
  */
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
 $formUrl = $this->Url->build(['controller' => 'searchlayer', 'action' => 'loadLayerMeisai', 'prefix' => 'food/api', '_base' => false]);
 $aspitSession = $this->getAspitSession();
+
+switch ($this->getAspitSession()->workUserType()) {
+    case UserType::HONBU:
+        $nameLabel = '本部・店舗名';
+        break;
+    case UserType::SHIIRE:
+        $nameLabel = '営業所名';
+        break;
+    default:
+        $nameLabel = '';
+        break;
+}
+
 ?>
 <?php if ($pagingData->total > 0): ?>
     <?= $this->Form->create(NULL, ['id' => 'searchUser_meisaiForm', 'type' => 'post', 'url' => $formUrl]); ?>
@@ -30,11 +44,7 @@ $aspitSession = $this->getAspitSession();
         <thead>
         <tr>
             <td>ユーザID</td>
-            <?php if ($aspitSession->workUserType() === UserType::SHIIRE): ?>
-                <td>営業所名</td>
-            <?php else: ?>
-                <td>本部・店舗名</td>
-            <?php endif; ?>
+            <td><?= $nameLabel ?></td>
             <td>ユーザ名</td>
         </tr>
         </thead>

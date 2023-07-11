@@ -13,6 +13,8 @@ use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitDatabaseUnexpectedException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 
 
@@ -34,13 +36,76 @@ class Fmf250Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region 食の安心機能使用区分の取得処理
+
+    /**
+     * 食の安心機能使用区分の取得処理。
+     *
+     * @return string 食の安心機能使用区分 1: 使用する 0: 使用しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFDBKubun(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [M_仕入先].[FDB使用区分]
+FROM [M_仕入先] WITH(NOLOCK)
+WHERE [M_仕入先].[仕入先CD] = :workComCode_1
+UNION ALL
+SELECT [M_ﾒｰｶｰ].[FDB使用区分]
+FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
+WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :workComCode_2
+UNION ALL
+SELECT [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分]
+FROM [M_企業修正] WITH(NOLOCK)
+WHERE [M_企業修正].[企業CD] = :workComCode_3
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workComCode_2', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workComCode_3', $this->getAspitSession()->workComCode());
+
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * 承認機能使用区分の取得処理。
+     *
+     * @return string 承認機能使用区分 1: 使用する 0: 使用しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShoninKubun(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [M_FDB商品情報基本].[承認機能利用フラグ]
+FROM [M_FDB商品情報基本] WITH(NOLOCK)
+WHERE [M_FDB商品情報基本].[企業CD] = :workComCode
+AND [M_FDB商品情報基本].[利用者区分] = :workUserType
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
 
     /**
      * 設定リストの取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
+     **
      * @param array $criteria フォームの情報
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時

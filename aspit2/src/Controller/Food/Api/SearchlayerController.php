@@ -26,7 +26,6 @@ use Cake\Http\Response;
  * @version  Rev 18.3.28  No.17_001 勤怠大改修PJ（s-682） index()のView変数に$isTenpoを追加。 by 吉村
  * @version  Rev 18.12.20 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 明細表示処理にて、'fixOnly'指定時は明細データ無しになるように修正。 by 吉村
  * @version  Rev 19.4.8   No.18_015 軽減税率対応(s-57) 検索レイヤのカスタムエラー画面対応 by 吉村
- * @version  V2A9-98食の安心情報サービス　リニューアル 仕入先対応 by 徳永
  */
 class SearchlayerController extends BaseAspitApiController
 {
@@ -43,7 +42,6 @@ class SearchlayerController extends BaseAspitApiController
         $this->viewBuilder()->setTemplate($requestData['type']);
         $this->set(compact('requestData'));
         $this->set('isTenpo', ($this->getAspitSession()->workUserType() === UserType::TENPO));
-        $this->set('userType', $this->getAspitSession()->workUserType());
     }
 
     /**

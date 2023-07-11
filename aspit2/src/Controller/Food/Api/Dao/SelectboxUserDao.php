@@ -27,6 +27,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.12.25 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
+ * @version  Rev 23.7.11  V2A9-98食の安心情報サービス　リニューアル 仕入先対応 by 徳永
  */
 class SelectboxUserDao extends BaseSelectboxDao
 {
@@ -126,7 +127,7 @@ class SelectboxUserDao extends BaseSelectboxDao
             'searchUser_belongName' => '',
         ];
 
-        $searchUserTypeList = $criteria['searchUserType'];
+        $searchUserTypeList = explode(',', $criteria['searchUserType']);
 
         //利用可否確認・SQL構築
         switch ($aspitSession->workUserType()) {
@@ -135,7 +136,6 @@ class SelectboxUserDao extends BaseSelectboxDao
                 throw new AspitUnexpectedException();
             case UserType::SHIIRE:
 
-                //仕入先はサポート無し
                 $sql = <<<SQL
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID]

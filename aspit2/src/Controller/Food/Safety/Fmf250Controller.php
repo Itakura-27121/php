@@ -72,10 +72,23 @@ class Fmf250Controller extends BaseAspitSafetyController
             parent::initializeForIndexPage(22006, 0);
 
             //・変数初期化処理
+            $dao = new Fmf250Dao($this);
             $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf250', 'loadMeisai');
+
+            // 承認機能の使用区分チェック
+            if ($dao->selectShoninKubun() !== '1') {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
+            }
+
+            // 食の安心機能の使用区分チェック
+            if ($dao->selectFDBKubun() !== '1') {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+            }
 
             //・画面固有View変数の初期化
             //$this->set(compact('searchFormData'));
