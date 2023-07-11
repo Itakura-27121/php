@@ -10,7 +10,8 @@ namespace App\Controller\Food\Fcseikyu\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\WZOperationMonitorHistoryDao;
 use App\Common\Dao\ParameterInfoList;
-use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\Fcseikyu\SeikyuMeisaiKubun;
+use App\Common\Enum\Food\Fcseikyu\TaxRateKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
@@ -726,12 +727,22 @@ SELECT
 ,[O_FC請求書2023].[今回請求金額]
 ,[O_FC請求書2023].[今回請求消費税額]
 ,[O_FC請求書2023].[今回請求額合計]
+,CASE WHEN [WO_FC請求処理2023].[請求対象年月日T] >= [M_ｺﾝﾄﾛｰﾙ].[新消費税開始日] THEN [M_ｺﾝﾄﾛｰﾙ].[新消費税率] ELSE [M_ｺﾝﾄﾛｰﾙ].[旧消費税率] END AS 標準税率
+,CASE WHEN [WO_FC請求処理2023].[請求対象年月日T] >= [M_ｺﾝﾄﾛｰﾙ].[新消費税開始日] THEN [M_ｺﾝﾄﾛｰﾙ].[新軽減税率] ELSE [M_ｺﾝﾄﾛｰﾙ].[旧軽減税率] END AS 軽減税率
+,[M_FC管理2023].[合計端数桁]
+,[M_FC管理2023].[合計端数処理]
+,[M_FC管理2023].[請求消費税端数処理]
  FROM [WO_FC請求処理2023] WITH(NOLOCK)
  INNER JOIN [O_FC請求書2023] WITH(NOLOCK)
  ON [O_FC請求書2023].[企業CD] = [WO_FC請求処理2023].[請求元企業CD]
  AND [O_FC請求書2023].[請求書番号] = [WO_FC請求処理2023].[請求書番号]
  INNER JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = [O_FC請求書2023].[FCｵｰﾅｰ企業CD]
+ LEFT JOIN [M_ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
+ ON [M_ｺﾝﾄﾛｰﾙ].[ID] = 1
+ LEFT JOIN [M_FC管理2023] WITH(NOLOCK)
+ ON [M_FC管理2023].[企業CD] = [WO_FC請求処理2023].[請求元企業CD]
+ AND [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [WO_FC請求処理2023].[請求先企業CD]
  WHERE [WO_FC請求処理2023].[作成日時] = :createDateTime
  AND [WO_FC請求処理2023].[AspitID] = :aspitId
  AND [WO_FC請求処理2023].[行番号] = :rowNumber
@@ -964,6 +975,38 @@ SQL;
         //複数項目取得
         return $stmt->selectArrayData();
     }
+
+    /**
+     * 明細更新御用の金額データの取得処理
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectKingakuData(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ SUM([請求金額]) AS seikyuKingaku
+,SUM([消費税]) AS seikyuTax
+,SUM([請求金額]) + SUM([消費税]) AS seikyuKingakuIncludeTax
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [合計区分] IN (2,3)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException('', $e);
+        }
+    }
     //endregion
 
     //region 請求項目詳細レイヤ関連のメソッド群
@@ -972,7 +1015,7 @@ SQL;
      *
      * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
      * @param string $rowNumber      [WO_FC請求書明細2023].[行番号]
-     * @return array
+     * @return array 請求項目詳細レイヤの明細データ
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectMeisaiWork(string $createDateTime, string $rowNumber): array
@@ -1090,7 +1133,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [企業CD] * 1000 + [店舗CD] AS pkey
+ [企業CD] * 10000 + [店舗CD] AS pkey
 ,[店舗名称] AS name
  FROM [M_店舗] WITH(NOLOCK)
  WHERE (
@@ -1127,162 +1170,215 @@ SQL;
 
     //region [WO_FC請求書明細2023]のレコード更新メソッド
     /**
-     * [Z_プロトタイプ設定]のレコード更新処理。
+     * [WO_FC請求書明細2023]のレコード削除処理
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ設定].[更新日付]
-     * @return int
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param string $rowNumber      [WO_FC請求書明細2023].[行番号]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecord(array $requestData, string $updateDateTime): int
+    public function deleteMeisaiWorkRecord(string $createDateTime, string $rowNumber, array $headerData)
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [Z_プロトタイプ設定] SET
- [名称検索可否] = :enableSearchName
-,[数量最小値] = :minAmount
-,[数量最大値] = :maxAmount
-,[ﾕｰｻﾞID] = :logonUserId
-,[更新日付] = :updateDateTime
- WHERE [ID] = 1
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindBoolValue('enableSearchName', $requestData['enableSearchName'] === EnableFilter::ENABLE);
-        $stmt->bindIntValue('minAmount', $requestData['minAmount']);
-        $stmt->bindIntValue('maxAmount', $requestData['maxAmount']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
-    }
-
-    /**
-     * [WZ_PHPプロトタイプ用]による[Z_プロトタイプ用]のレコード更新・削除処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: ※MERGE文のサンプルとしてINSERTも書いておく。
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING
-(SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[削除フラグ]
-,:logonUserId AS ﾕｰｻﾞID
-,:updateDateTime AS 更新日付
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+DELETE FROM [WO_FC請求書明細2023]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
-) AS TMP
- ON TMP.[プロトタイプCD] = [Z_プロトタイプ用].[プロトタイプCD]
- WHEN MATCHED AND [削除フラグ] = 1 THEN
- DELETE
- WHEN MATCHED AND [削除フラグ] = 0 THEN
- UPDATE SET
- [プロトタイプ名称] = TMP.[プロトタイプ名称]
-,[プロトタイプ区分] = TMP.[プロトタイプ区分]
-,[プロトタイプ数量] = TMP.[プロトタイプ数量]
-,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
-,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
- WHEN NOT MATCHED THEN
- INSERT
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
- VALUES
-(TMP.[プロトタイプCD]
-,TMP.[プロトタイプ名称]
-,TMP.[プロトタイプ区分]
-,TMP.[プロトタイプ数量]
-,TMP.[プロトタイプ倍率]
-,TMP.[プロトタイプファイル名]
-,TMP.[ﾕｰｻﾞID]
-,TMP.[更新日付]
-);
+ AND [行番号] = :rowNumber
+ AND [合計区分] = 0
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
-    }
-    //endregion
+        $stmt->bindIntValue('rowNumber', $rowNumber);
+        //SQL実行
+        $stmt->executeSql();
 
-    //region insertメソッドでの利用を想定したサンプルメソッド
+        //後処理再計算
+        $this->updateMeisaiWorkForTaxRecalculation($createDateTime, $headerData);
+    }
+
     /**
-     * [Z_プロトタイプ用]のレコード登録処理。
+     * [WO_FC請求書明細2023]のレコード登録または更新処理
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param string $rowNumber      [WO_FC請求書明細2023].[行番号]
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
+     * @return array 登録結果データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime): int
+    public function updateMeisaiWorkRecord(string $createDateTime, string $rowNumber, array $requestData, array $headerData): array
+    {
+        $tenpo = $requestData['tenpo'];
+        if ($tenpo === '99999') {
+            $targetTenpoKigyoCode = 0;
+            $tenpoCode = 99999;
+            $tenpoName = '';
+        } else {
+            $targetTenpoKigyoCode = intdiv((int)$tenpo, 10000);
+            $tenpoCode = $tenpo % 10000;
+            $sql = 'SELECT [店舗名称] FROM [M_店舗] WHERE [企業CD] = :targetTenpoKigyoCode AND [店舗CD] = :tenpoCode';
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('targetTenpoKigyoCode', $targetTenpoKigyoCode);
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+            try {
+                $tenpoName = $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                $tenpoName = '';
+            }
+        }
+        if ($rowNumber > 0) {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [日付] = :targetDate
+,[対象店舗企業CD] = :targetTenpoKigyoCode
+,[店舗CD] = :tenpoCode
+,[店舗名称] = :tenpoName
+,[請求金額] = :seikyuKingaku
+,[明細区分] = :meisaiKubun
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [行番号] = :rowNumber
+ AND [合計区分] = 0
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('rowNumber', $rowNumber);
+            $stmt->bindStrValue('targetDate', $requestData['targetDate']);
+            $stmt->bindIntValue('targetTenpoKigyoCode', $targetTenpoKigyoCode);
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+            $stmt->bindStrValue('tenpoName', $tenpoName);
+            $stmt->bindIntValue('seikyuKingaku', $requestData['seikyuKingaku']);
+            $stmt->bindIntValue('meisaiKubun', $requestData['meisaiKubun']);
+        } else {
+            $sql = 'SELECT MAX([行番号]) + 1 FROM [WO_FC請求書明細2023] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId AND [合計区分] = 0';
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            try {
+                $rowNumber = $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                $rowNumber = '1';
+            }
+            //SQL構築
+            $sql = <<<SQL
+
+INSERT INTO [WO_FC請求書明細2023]
+([作成日時]
+,[AspitID]
+,[行番号]
+,[日付]
+,[対象店舗企業CD]
+,[店舗CD]
+,[店舗名称]
+,[合計区分]
+,[請求区分]
+,[請求項目]
+,[請求金額]
+,[明細区分]
+,[税率区分]
+)
+VALUES
+(:createDateTime
+,:aspitId
+,:rowNumber
+,:targetDate
+,:targetTenpoKigyoCode
+,:tenpoCode
+,:tenpoName
+,0
+,1
+,:seikyuItem
+,:seikyuKingaku
+,:meisaiKubun
+,:taxRateKubun
+)
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('rowNumber', $rowNumber);
+            $stmt->bindStrValue('targetDate', $requestData['targetDate']);
+            $stmt->bindIntValue('targetTenpoKigyoCode', $targetTenpoKigyoCode);
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+            $stmt->bindStrValue('tenpoName', $tenpoName);
+            $stmt->bindStrValue('seikyuItem', $requestData['seikyuItem']);
+            $stmt->bindIntValue('seikyuKingaku', $requestData['seikyuKingaku']);
+            $stmt->bindIntValue('meisaiKubun', $requestData['meisaiKubun']);
+            $stmt->bindIntValue('taxRateKubun', $requestData['taxRateKubun']);
+        }
+        //SQL実行
+        $stmt->executeSql();
+
+        //後処理再計算
+        $this->updateMeisaiWorkForTaxRecalculation($createDateTime, $headerData);
+
+        return [
+            'rowNumber'        => $rowNumber,
+            'item'             => $requestData['seikyuItem'],
+            'kingaku'          => $requestData['seikyuKingaku'],
+            'targetDate'       => $requestData['targetDate'],
+            'tenpoName'        => $tenpoName,
+            'meisaiKubunName'  => $requestData['meisaiKubun'] === SeikyuMeisaiKubun::NORMAL ? '' : SeikyuMeisaiKubun::getList()[$requestData['meisaiKubun']],
+            'taxRateKubunName' => TaxRateKubun::getList()[$requestData['taxRateKubun']],
+        ];
+    }
+
+    /**
+     * 消費税の再計算のため、[WO_FC請求書明細2023]の消費税行の[請求金額],[消費税]更新処理
+     *
+     * ・FC個別請求の請求金額を税率区分毎に合計して消費税額を求め、M_FC管理2023の設定で丸める
+     * ・消費税のレコードの[WO_FC請求書明細2023].[請求金額],[消費税]を更新する
+     * ※その他のレコード・項目はこのメソッドでは更新しない
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTaxRecalculation(string $createDateTime, array $headerData)
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
- VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
-,:logonUserId
-,:updateDateTime
-);
+UPDATE [WO_FC請求書明細2023] SET
+ [請求金額] = TMP.[請求金額]
+,[消費税] = TMP.[消費税]
+ FROM
+(SELECT
+ dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [請求金額]), :sumHasuDigit_0, :sumHasuMethod_0) AS 請求金額
+,dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 1 AND [明細区分] = 1 THEN -1 WHEN [税率区分] = 1 AND [明細区分] <> 1 THEN 1 ELSE 0 END * [請求金額]), :sumHasuDigit_1, :sumHasuMethod_1) * :standardTaxRate / 100, 1, :taxHasuMethod_1)
++dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 2 AND [明細区分] = 1 THEN -1 WHEN [税率区分] = 2 AND [明細区分] <> 1 THEN 1 ELSE 0 END * [請求金額]), :sumHasuDigit_2, :sumHasuMethod_2) * :reducedTaxRate / 100, 1, :taxHasuMethod_2) AS 消費税
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_1
+ AND [AspitID] = :aspitId_1
+ AND [合計区分] = 0
+) AS TMP
+ WHERE [作成日時] = :createDateTime_2
+ AND [AspitID] = :aspitId_2
+ AND [合計区分] = 2
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //登録処理
-        return $stmt->executeSql();
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindIntValue('sumHasuDigit_0', $headerData['合計端数桁']);
+        $stmt->bindIntValue('sumHasuDigit_1', $headerData['合計端数桁']);
+        $stmt->bindIntValue('sumHasuDigit_2', $headerData['合計端数桁']);
+        $stmt->bindIntValue('sumHasuMethod_0', $headerData['合計端数処理']);
+        $stmt->bindIntValue('sumHasuMethod_1', $headerData['合計端数処理']);
+        $stmt->bindIntValue('sumHasuMethod_2', $headerData['合計端数処理']);
+        $stmt->bindDecValue('standardTaxRate', $headerData['標準税率']);
+        $stmt->bindDecValue('reducedTaxRate', $headerData['軽減税率']);
+        $stmt->bindIntValue('taxHasuMethod_1', $headerData['請求消費税端数処理']);
+        $stmt->bindIntValue('taxHasuMethod_2', $headerData['請求消費税端数処理']);
+        //SQL実行
+        $stmt->executeSql();
     }
     //endregion
 }

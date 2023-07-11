@@ -12,6 +12,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var string        $createDateTime
+ * @var string        $headerRowNumber
  * @var string        $rowNumber
  * @var string        $taxCalcMethodName
  * @var array         $detailData
@@ -117,6 +118,7 @@ use App\View\AspitFoodView;
             </div>
         </div>
         <input type="hidden" name="createDateTime" value="<?= h($createDateTime) ?>"/>
+        <input type="hidden" name="headerRowNumber" value="<?= h($headerRowNumber) ?>"/>
         <input type="hidden" name="rowNumber" value="<?= h($rowNumber) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
