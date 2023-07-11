@@ -6,7 +6,6 @@ use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
-
 /**
  * 「商品情報承認ルートマスタ」の検索条件画面のCTPファイル。
  *
@@ -105,7 +104,7 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <tr>
-            <td class="criteria-cell-label-search" id="shonintantoUserSearch">
+            <td class="criteria-cell-label-search shonintantoUserSearch">
                 <label>承認担当ユーザ情報<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('user'); ?>
             </td>
@@ -116,8 +115,8 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-        <!--企業ログイン以外-->
-        <?php if ($this->getAspitSession()->logonUserType() !== UserType::HONBU): ?>
+        <?php /* 企業ログイン以外 */ ?>
+        <?php if ($this->getAspitSession()->workUserType() !== UserType::HONBU): ?>
             <tr>
                 <td class="criteria-cell-label">
                     承認依頼先設定
@@ -129,7 +128,7 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
             <tr>
-                <td class="criteria-cell-label-search" id="shoninOrderUserSearch">
+                <td class="criteria-cell-label-search shoninOrderUserSearch">
                     <label>承認依頼先ユーザ情報<?= $this->AspitFood->loupeIcon(); ?></label>
                     <?php $this->addSearchLayerList('user'); ?>
                 </td>
@@ -144,6 +143,11 @@ use App\View\AspitFoodView;
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
+<?= $this->AspitFood->formCreate(null, ['id' => 'fmf251Form', 'target' => 'FMF251', 'url' => '/food/safety/fmf251']); ?>
+<?= $this->AspitFood->hidden('initialShoninRouteCode', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('showMeisaiFlag', ['val' => '0']); ?>
+<?= $this->AspitFood->formEnd(); ?>
+
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>

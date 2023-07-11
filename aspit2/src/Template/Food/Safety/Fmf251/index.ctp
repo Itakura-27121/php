@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -18,7 +19,10 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
+ * @var array         $formData
  * ・コントローラーで設定したView変数
+ * @var array         $shoninRouteData
+ * @var array         $shoninStepData
  * @var array         $settingList
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
@@ -30,9 +34,12 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandInsert" class="text-button command-button command-important">登録</li>
-<li id="commandDelete" class="text-button command-button">削除</li>
-<li id="commandUpdate" class="text-button command-button command-important">更新</li>
+<?php if ($formData['initialShoninRouteCode']): ?>
+    <li id="commandDelete" class="text-button command-button">削除</li>
+    <li id="commandUpdate" class="text-button command-button command-important">更新</li>
+<?php else: ?>
+    <li id="commandUpdate" class="text-button command-button command-important">登録</li>
+<?php endif; ?>
 
 
 <?php if ($isPopup): ?>
@@ -64,71 +71,94 @@ use App\View\AspitFoodView;
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label" colspan="2">
-                承認担当者設定
+                <label>承認担当者設定</label>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                承認ルートコード
+                <label>承認ルートコード</label>
             </td>
             <td>
-                <?= $this->AspitFood->text('shoninRouteCode', 30); ?>
+                <?php if (!$formData['initialShoninRouteCode']): ?>
+                    <?= $this->AspitFood->text('shoninRouteCode', 30); ?>
+                <?php else: ?>
+                    <label class="routeInfo"><?= h($formData['initialShoninRouteCode']) ?></label>
+                    <?= $this->AspitFood->hidden('shoninRouteCode', ['val' => h($formData['initialShoninRouteCode'])]); ?>
+                <?php endif; ?>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <span>承認ルート名</span>
+                <label>承認ルート名</label>
                 <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
             </td>
             <td>
-                <?= $this->AspitFood->text('shoninRouteName', 30); ?>
+                <?php if (!$formData['initialShoninRouteCode']): ?>
+                    <?= $this->AspitFood->text('shoninRouteName', 40); ?>
+                <?php else: ?>
+                    <?= $this->AspitFood->text('shoninRouteName', 40, ['val' => h($shoninRouteData['承認ルート名称'])]); ?>
+                <?php endif; ?>
+                <span>&nbsp;&nbsp;(全角20文字または半角40文字以内)</span>
             </td>
         </tr>
-        <tr class="shoninStepArea">
-            <td class="criteria-cell-label step-head">
-                <span>1段階目</span>
-                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
-            </td>
-            <td class="step-body">
-                <span><?= h($settingList['承認段階ユーザ']) ?></span>
-                <div id="actionStepModify_1" class="shonin-modify-button text-button display-none">
-                    変更
-                </div>
-                <div id="actionStepDelete_1" class="shonin-delete-button text-button display-none">
-                    削除
-                </div>
-                <div id="actionStepAdd_1" class="shonin-add-button text-button">
-                    追加
-                </div>
-            </td>
-        </tr>
-        <?php /* ▼▼▼ TODO: ログオンユーザによる表示分岐 */ ?>
-        <?php if ($settingList['名称検索可否']): ?>
+        <?php foreach ($shoninStepData as $key => $row): ?>
+            <tr class="shoninStepArea">
+                <td class="criteria-cell-label step-head">
+                    <label><?= h($row['承認段階']) ?>段階目</label>
+                    <?php if (h($row['承認段階']) == 1): ?>
+                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                    <?php endif; ?>
+                </td>
+                <td class="step-body">
+                    <span id="shonintantoUserInfo_<?= h($row['承認段階']) ?>" class="userInfo"><?= h($row['承認担当ユーザ情報']) ?></span>
+                    <?= $this->AspitFood->hidden('shoninStep_' . h($row['承認段階'])
+                        , ['val' => h($row['承認段階']), 'name' => 'shoninStep[]', 'class' => 'shoninStep']); ?>
+                    <?= $this->AspitFood->hidden('shonintantoUserId_' . h($row['承認段階'])
+                        , ['val' => h($row['承認ユーザID']), 'name' => 'shonintantoUserId[]', 'class' => 'shonintantoUserId']); ?>
+                    <div id="actionStepModify_<?= h($row['承認段階']) ?>" class="shonin-modify-button text-button <?= h($row['承認ユーザ変更']) ?>">
+                        変更
+                        <?php $this->addSearchLayerList('user'); ?>
+                    </div>
+                    <div id="actionStepDelete_<?= h($row['承認段階']) ?>" class="shonin-delete-button text-button <?= h($row['承認ユーザ削除']) ?>">
+                        削除
+                    </div>
+                    <div id="actionStepAdd_<?= h($row['承認段階']) ?>" class="shonin-add-button text-button <?= h($row['承認ユーザ追加']) ?>">
+                        追加
+                        <?php $this->addSearchLayerList('user'); ?>
+                    </div>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        <?php /* 企業ログイン以外 */ ?>
+        <?php if ($this->getAspitSession()->workUserType() !== UserType::HONBU): ?>
             <tr>
                 <td class="criteria-cell-label" colspan="2">
-                    承認依頼先設定
+                    <label>承認依頼先設定</label>
                 </td>
             </tr>
             <tr class="shoninOrderArea">
                 <td class="criteria-cell-label">
-                    承認依頼先ユーザ情報
+                    <label>承認依頼先ユーザ情報</label>
                 </td>
                 <td>
-                    <span><?= h($settingList['数量最大値']) ?></span>
-                    <div id="actionOrderModify" class="shonin-modify-button text-button display-none">
+                    <span class="userInfo"><?= h($shoninRouteData['承認依頼先ユーザ情報']) ?></span>
+                    <?= $this->AspitFood->hidden('shoninOrderUserId', ['val' => h($shoninRouteData['承認依頼先ユーザID'])]); ?>
+                    <?= $this->AspitFood->hidden('shoninOrderKigyoCd', ['val' => h($shoninRouteData['承認依頼先ユーザ企業CD'])]); ?>
+                    <div id="actionOrderModify" class="shonin-modify-button text-button <?= h($shoninRouteData['承認依頼先ユーザ変更']) ?>">
                         変更
                     </div>
-                    <div id="actionOrderDelete" class="shonin-delete-button text-button display-none">
+                    <div id="actionOrderDelete" class="shonin-delete-button text-button <?= h($shoninRouteData['承認依頼先ユーザ削除']) ?>">
                         削除
                     </div>
-                    <div id="actionOrderAdd" class="shonin-add-button text-button">
+                    <div id="actionOrderAdd" class="shonin-add-button text-button <?= h($shoninRouteData['承認依頼先ユーザ追加']) ?>">
                         追加
                     </div>
                 </td>
             </tr>
-        <?php endif; /*▲▲▲ ログインユーザによる表示分岐 ▲▲▲*/ ?>
+        <?php endif; ?>
     </table>
 </div>
+<?= $this->AspitFood->hidden('initialShoninRouteCode', ['val' => $formData['initialShoninRouteCode']]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 

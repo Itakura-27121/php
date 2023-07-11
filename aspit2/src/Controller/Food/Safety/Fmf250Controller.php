@@ -19,29 +19,7 @@ use App\Controller\Food\Safety\Dao\Fmf250Dao;
  * 「商品情報承認ルートマスタ」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/safety/fmf250/ と対応。
- *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Fmf250Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
- *
+ **
  * @category Controller
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
@@ -71,9 +49,9 @@ class Fmf250Controller extends BaseAspitSafetyController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         //pc、タブレット許可
+        //PCのみ
+        $this->AspitAuth->disableTablet();
         $this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
     }
 
 
@@ -100,7 +78,7 @@ class Fmf250Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf250', 'loadMeisai');
 
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData'));
+            //$this->set(compact('searchFormData'));
         } catch (AspitException $e) {
             $this->logger->error('{ProgramId}Controller->index：検索画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -126,9 +104,9 @@ class Fmf250Controller extends BaseAspitSafetyController
                 'shoninRouteCodeMethod' => '',
                 'shoninRouteName'       => '',
                 'shoninRouteNameMethod' => '',
-                'shonintantoUser'     => '',
+                'shonintantoUser'       => '',
                 'shoninOrderMethod'     => '',
-                'shoninOrderUser'     => '',
+                'shoninOrderUser'       => '',
             ];
 
         $dao = new Fmf250Dao($this);
@@ -181,13 +159,7 @@ class Fmf250Controller extends BaseAspitSafetyController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
         }
         return $this->baseDate;
     }

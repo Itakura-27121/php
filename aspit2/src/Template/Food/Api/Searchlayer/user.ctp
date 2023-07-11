@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -7,9 +8,10 @@ use App\View\AspitFoodView;
  *
  * ・Viewクラス
  * @var AspitFoodView $this 本当はAjaxViewだがAspitFoodHelperをloadしているので。
- * ・コントローラーで設定したView変数
+ *                          ・コントローラーで設定したView変数
  * @var mixed[]       $requestData
  * @var bool          $isTenpo
+ * @var string        $userType
  *
  * @version  Rev 18.12.25 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
  */
@@ -64,10 +66,14 @@ $today = date_create_immutable('today');
                 ＊
             </td>
         </tr>
-        <?php if (!$isTenpo): ?>
+        <?php if (!$isTenpo && $userType !== UserType::MAKER): ?>
             <tr>
                 <td class="criteria-cell-label">
-                    <label>本部・店舗名</label>
+                    <?php if ($userType === UserType::SHIIRE): ?>
+                        <label>営業所名</label>
+                    <?php elseif ($userType === UserType::HONBU): ?>
+                        <label>本部・店舗名</label>
+                    <?php endif; ?>
                 </td>
                 <td>
                     ＊ <?= $this->AspitFood->text('searchUser_belongName', 50, ['class' => 'search-layer-criteria-name']) ?>

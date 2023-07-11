@@ -126,7 +126,7 @@ class SelectboxUserDao extends BaseSelectboxDao
             'searchUser_belongName' => '',
         ];
 
-        $searchUserTypeList = explode(',', $criteria['searchUserType']);
+        $searchUserTypeList = $criteria['searchUserType'];
 
         //利用可否確認・SQL構築
         switch ($aspitSession->workUserType()) {
@@ -134,13 +134,32 @@ class SelectboxUserDao extends BaseSelectboxDao
                 //管理者はサポート無し
                 throw new AspitUnexpectedException();
             case UserType::SHIIRE:
+
                 //仕入先はサポート無し
-                throw new AspitUnexpectedException();
+                $sql = <<<SQL
+SELECT
+[M_ユーザ].[ﾕｰｻﾞID]
+,[M_仕入先営業所].[営業所名称] AS 所属名称
+,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
+FROM [M_ユーザ] WITH(NOLOCK)
+INNER JOIN [M_仕入先営業所] WITH(NOLOCK)
+   ON [M_仕入先営業所].[仕入先CD] = [M_ユーザ].[企業CD]
+   AND [M_仕入先営業所].[営業所CD] = [M_ユーザ].[店舗CD]
+WHERE [M_仕入先営業所].[仕入先CD] = :kigyoCode
+            AND [M_ユーザ].[利用者区分] IN (2)
+            AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
+            AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
+            AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
+ORDER BY
+            [M_ユーザ].[ﾕｰｻﾞID]
+SQL;
+                break;
+
             case UserType::HONBU:
             case UserType::TENPO:
                 //OK（Rev 18.12.25に実装）
                 $sql = <<<SQL
-SELECT 
+SELECT
  [M_ユーザ].[ﾕｰｻﾞID]
 ,[M_店舗].[店舗名称] AS 所属名称
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
@@ -154,7 +173,7 @@ WHERE [M_店舗].[企業CD] = :kigyoCode
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
-ORDER BY 
+ORDER BY
  [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
                 if ($aspitSession->workUserType() === UserType::HONBU) {
@@ -204,7 +223,9 @@ SQL;
                 throw new AspitUnexpectedException();
             case UserType::SHIIRE:
                 //仕入先はサポート無し
-                throw new AspitUnexpectedException();
+                $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+                //$stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+                break;
             case UserType::HONBU:
             case UserType::TENPO:
                 $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());

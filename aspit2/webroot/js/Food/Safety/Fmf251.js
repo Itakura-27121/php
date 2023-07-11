@@ -3,7 +3,6 @@
 /*global URL_UPDATE: false */
 /*global URL_DELETE: false */
 
-
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
@@ -26,6 +25,9 @@
 let isModified_dataForm;
 //セレクトボックス用のDeferredインタフェース
 
+//FMF250画面
+let windowFmf250;
+
 //region 共通定義の上書き関数
 
 /**
@@ -38,7 +40,6 @@ let isModified_dataForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -49,8 +50,13 @@ function afOnloadOnce() { // jshint ignore:line
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
             case "commandUpdate":
-                //更新（コマンドリスト）
+                //更新、登録（コマンドリスト）
                 asOnClick_update();
+                break;
+
+            case "commandDelete":
+                //削除（コマンドリスト）
+                asOnClick_delete();
                 break;
 
             case "actionResetCriteria":
@@ -67,19 +73,31 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-
-
-    /*--------------------
      * DateObj取得
      */
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+
+    //ユーザ検索用
+    let userCriteriaFactory = function () {
+        return {"searchUserType": "3"};
+    };
     /*--------------------
-     * 検索レイヤ表示用
+     * 検索レイヤ表示用(承認担当ユーザ情報)
      */
+    //ユーザ検索レイヤ表示
+    aspit.addTextSearchLayer("user", "#actionStepModify_1", 1, "#shonintantoUserId_1", "#shonintantoUserInfo_1", userCriteriaFactory);
+    aspit.addTextSearchLayer("user", "#actionStepModify_2, #actionStepAdd_2", 1, "#shonintantoUserId_2", "#shonintantoUserInfo_2", userCriteriaFactory);
+    aspit.addTextSearchLayer("user", "#actionStepModify_3, #actionStepAdd_3", 1, "#shonintantoUserId_3", "#shonintantoUserInfo_3", userCriteriaFactory);
+    aspit.addTextSearchLayer("user", "#actionStepModify_4, #actionStepAdd_4", 1, "#shonintantoUserId_4", "#shonintantoUserInfo_4", userCriteriaFactory);
+
+    /*--------------------
+     * 検索レイヤ表示用(承認依頼先ユーザ情報)
+     */
+    //ユーザ検索レイヤ表示
+    aspit.addTextSearchLayer("user", ".shoninOrderUserSearch", 1, "#shoninOrderUser", "#displayShoninOrderUser", userCriteriaFactory);
+
 
     /*--------------------
      * 承認段階 行追加／削除用
@@ -124,11 +142,6 @@ function asInitialize(vResetFlg) {
         dataForm.reset();
     }
     //表示制御
-
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandDummy").removeClass("display-none");
-    }
     aspit.closeLoadingWait();
 }
 
@@ -189,7 +202,7 @@ function asClickShoninStepAddMethod() {
         if (num < 4) {
             $targetArea = $shoninStepArea.eq(num - 1);
             $targetArea.clone(true).insertBefore($cloneArea);
-            //2段階目以降の必須アイコンを削除
+            //2段階目以降の必須アイコンごと置き換え
             $targetArea.find(".step-head").html((num + 1) + "段階目");
             //ボタンのIDを再設定
             $targetArea.find(".shonin-add-button").attr("id", "actionStepAdd_" + (num + 1));
@@ -199,6 +212,16 @@ function asClickShoninStepAddMethod() {
             $targetArea.find(".shonin-add-button").removeClass("display-none");
             $targetArea.find(".shonin-modify-button").addClass("display-none");
             $targetArea.find(".shonin-delete-button").addClass("display-none");
+            //hidden値の初期化
+            $targetArea.find(".shonintantoUserId")
+                .attr("id", "shonintantoUserId_" + (num + 1))
+                .val("");
+            $targetArea.find(".userInfo")
+                .attr("id", "shonintantoUserInfo_" + (num + 1))
+                .html("");
+            $targetArea.find(".shoninStep")
+                .attr("id", "shoninStep_" + (num + 1))
+                .val(num + 1);
         }
     }
 }
@@ -207,23 +230,34 @@ function asClickShoninStepAddMethod() {
  * 承認段階削除
  */
 function asClickShoninStepDeleteMethod() {
-    const $shoninStepArea_1 = $(".shoninStepArea");
-    if ($shoninStepArea_1.length > 1) {
+    const target = ".shoninStepArea";
+    const $shoninStepArea = $(target);
+    if ($shoninStepArea.length > 1) {
         $(this).parents(".shoninStepArea").remove();
     }
 
-    const $shoninStepArea_2 = $(".shoninStepArea");
-    $shoninStepArea_2.each(function (index) {
+    $(target).each(function (index) {
+        //1段階目は再設定から除外する
         if (index > 0) {
             $(this).find(".step-head").html(String(index + 1) + "段階目");
+            //ボタンIDの再設定
+            $(this).find(".shonin-add-button").attr("id", "actionStepAdd_" + (index + 1));
+            $(this).find(".shonin-modify-button").attr("id", "actionStepModify_" + (index + 1));
+            $(this).find(".shonin-delete-button").attr("id", "actionStepDelete_" + (index + 1));
+            //hidden値の再設定
+            $(this).find(".shonintantoUserId")
+                .attr("id", "shonintantoUserId_" + (index + 1));
+            $(this).find(".userInfo")
+                .attr("id", "shonintantoUserInfo_" + (index + 1));
+            $(this).find(".shoninStep")
+                .attr("id", "shoninStep_" + (index + 1))
+                .val(index + 1);
+
         }
-        $(this).find(".shonin-add-button").attr("id", "actionStepAdd_" + (index + 1));
-        $(this).find(".shonin-modify-button").attr("id", "actionStepModify_" + (index + 1));
-        $(this).find(".shonin-delete-button").attr("id", "actionStepDelete_" + (index + 1));
     });
 
     //最終行に追加ボタンを表示
-    $(".shoninStepArea:eq(-1)").find(".shonin-add-button").removeClass("display-none");
+    $(target).eq(-1).find(".shonin-add-button").removeClass("display-none");
 
 }
 
@@ -245,6 +279,7 @@ function asClickShoninOrderDeleteMethod() {
     $targetArea.find(".shonin-add-button").removeClass("display-none");
     $targetArea.find(".shonin-modify-button").addClass("display-none");
     $targetArea.find(".shonin-delete-button").addClass("display-none");
+    $targetArea.find("#shonintantoUserInfo_" + (num + 1)).html("");
 }
 
 //region index用の関数（商品情報承認ルート登録）
@@ -276,7 +311,6 @@ function asHideMainMessage() {
  */
 function asOnClick_update() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_update() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -299,6 +333,37 @@ function asOnClick_update() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_update() {
+    //引継ぎ値の食材承認ルートコード
+    let $takeoverShoninRouteCode = $("#initialShoninRouteCode").val();
+    if (!$takeoverShoninRouteCode) {
+        //登録モードのみ
+        //承認ルートコード：必須チェック
+        let $shoninRouteCode = $("#shoninRouteCode");
+        if (!aspit.validateNotEmpty($shoninRouteCode, "承認ルートコード")) {
+            return false;
+        }
+        //承認ルートコード：コード判定
+        if (!aspit.validateNumericCode1($shoninRouteCode, "承認ルートコード", 8)) {
+            return false;
+        }
+    }
+
+    //承認ルート名：必須チェック
+    let $shoninRouteName = $("#shoninRouteName");
+    if (!aspit.validateNotEmpty($shoninRouteName, "承認ルート名")) {
+        return false;
+    }
+    //承認ルート名：最大長チェック
+    if (!aspit.validateMaxLength($shoninRouteName, "承認ルート名", 40)) {
+        return false;
+    }
+
+    //承認段階：1段階目必須チェック
+    let $shonintantoUserId_1 = $("#shonintantoUserId_1");
+    if (!aspit.validateNotEmpty($shonintantoUserId_1, "1段階目")) {
+        return false;
+    }
+
     //チェックOK
     return true;
 }
@@ -312,9 +377,7 @@ function as_update(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdate").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
+    $("#commandUpdate , #commandDelete").addClass("display-none");
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -328,12 +391,16 @@ function as_update(vData) {
              */
             asShowMainMessage(json.resultMessage);
 
-        }
-        , error: () => { // Ajaxエラー時処理
+            //fmf250の検索実行
+            let windowFmf250 = window.opener;
+            windowFmf250.$("#actionSearch").trigger("click");
+
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
+            //コマンドボタン表示
+            $("#commandUpdate , #commandDelete").removeClass("display-none");
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -349,22 +416,16 @@ function as_update(vData) {
  */
 function asOnClick_delete() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_delete() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    //if (!afValidate_delete()) {
-    //    return;
-    //}
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
     isModified_meisaiForm = false;
 
     //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_delete(aspit.getFormData(searchForm, null, null));
+    as_delete(aspit.getFormData(dataForm, null, null));
 }
 
 /**
@@ -375,32 +436,35 @@ function asOnClick_delete() {
 function as_delete(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
+
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_delete"
-        , url: URL_DELETE
-        , data: vData
-        , success: function (json) { // 正常系処理
+        name: "as_delete", url: URL_DELETE, data: vData, success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        }
-        , error: function () { // Ajaxエラー時処理
+
+            //fmf250の検索実行
+            let windowFmf250 = window.opener;
+            windowFmf250.$("#actionSearch").trigger("click");
+
+        }, error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+
+        }, complete: function () { // 共通後処理
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
+
+            $("#dataForm").remove();
+            $("#commandDelete").remove();
+            $("#commandUpdate").remove();
+
         }
     });
 }

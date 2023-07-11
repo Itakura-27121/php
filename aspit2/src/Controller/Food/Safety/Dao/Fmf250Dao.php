@@ -56,16 +56,19 @@ class Fmf250Dao extends BaseAspitFoodDao
             . ",MAX(CASE WHEN [M_FDB承認ルート詳細].[承認段階] = 1 THEN CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],'] ',[承認担当ユーザ].[ユーザ名]) END) AS [1段階目]"
             . ",MAX(CASE WHEN [M_FDB承認ルート詳細].[承認段階] = 2 THEN CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],'] ',[承認担当ユーザ].[ユーザ名]) END) AS [2段階目]"
             . ",MAX(CASE WHEN [M_FDB承認ルート詳細].[承認段階] = 3 THEN CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],'] ',[承認担当ユーザ].[ユーザ名]) END) AS [3段階目]"
-            . ",MAX(CASE WHEN [M_FDB承認ルート詳細].[承認段階] = 4 THEN CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],'] ',[承認担当ユーザ].[ユーザ名]) END) AS [4段階目]"
-            . ",MAX(CONCAT('[', [承認依頼先ユーザ].[ユーザID], '] ', [承認依頼先ユーザ].[ユーザ名])) AS [承認依頼先ユーザ情報]";
-        //メーカーログイン時 → 仕入先名の取得
-        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
-            $sql .= ",MAX([M_仕入先].[仕入先名称]) AS [承認依頼先仕入先名]";
-        }
+            . ",MAX(CASE WHEN [M_FDB承認ルート詳細].[承認段階] = 4 THEN CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],'] ',[承認担当ユーザ].[ユーザ名]) END) AS [4段階目]";
 
-        //仕入先ログイン時 → 企業名の取得
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            $sql .= ",MAX([M_企業].[企業名称]) AS [承認依頼先仕入先名]";
+        //承認依頼先:企業以外のみ
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
+            $sql .= ",MAX(CONCAT('[', [承認依頼先ユーザ].[ユーザID], '] ', [承認依頼先ユーザ].[ユーザ名])) AS [承認依頼先ユーザ情報]";
+
+            if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+                //メーカーログイン時 → 仕入先名の取得
+                $sql .= ",MAX([M_仕入先].[仕入先名称]) AS [承認依頼先仕入先名]";
+            } elseif ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                //仕入先ログイン時 → 企業名の取得
+                $sql .= ",MAX([M_企業].[企業名称]) AS [承認依頼先仕入先名]";
+            }
         }
 
         /* FROM , LEFT JOIN */
@@ -73,19 +76,23 @@ class Fmf250Dao extends BaseAspitFoodDao
             . "  LEFT JOIN [M_FDB承認ルート詳細]"
             . "  ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]"
             . "  LEFT JOIN [M_ユーザ] AS [承認担当ユーザ]"
-            . "  ON [M_FDB承認ルート詳細].[承認ユーザID] = [承認担当ユーザ].[ユーザID]"
-            . "  LEFT JOIN [M_ユーザ] AS [承認依頼先ユーザ]"
-            . "  ON [M_FDB承認ルート].[承認依頼先ユーザID] = [承認依頼先ユーザ].[ユーザID]";
+            . "  ON [M_FDB承認ルート詳細].[承認ユーザID] = [承認担当ユーザ].[ユーザID]";
 
-        //メーカーログイン時 → 仕入先名の取得
-        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
-            $sql .= " LEFT JOIN [M_仕入先]"
-                . "  ON [M_FDB承認ルート].[承認依頼先ユーザ企業CD] = [M_仕入先].[仕入先CD]";
-        }
-        //仕入先ログイン時 → 企業名の取得
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            $sql .= " LEFT JOIN [M_企業]"
-                . " ON [M_FDB承認ルート].[承認依頼先ユーザ企業CD] = [M_企業].[企業CD]";
+        //承認依頼先:企業以外のみ
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
+            $sql .= " LEFT JOIN [M_ユーザ] AS [承認依頼先ユーザ]"
+                . "  ON [M_FDB承認ルート].[承認依頼先ユーザID] = [承認依頼先ユーザ].[ユーザID]";
+
+            if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+                //メーカーログイン時 → 仕入先名の取得
+                $sql .= " LEFT JOIN [M_仕入先]"
+                    . "  ON [M_FDB承認ルート].[承認依頼先ユーザ企業CD] = [M_仕入先].[仕入先CD]";
+
+            } elseif ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                //仕入先ログイン時 → 企業名の取得
+                $sql .= " LEFT JOIN [M_企業]"
+                    . "  ON [M_FDB承認ルート].[承認依頼先ユーザ企業CD] = [M_企業].[企業CD]";
+            }
         }
 
         /* WHERE */
@@ -116,16 +123,18 @@ class Fmf250Dao extends BaseAspitFoodDao
                 . " OR [承認担当ユーザ].[ユーザ名] = :shonintantoUser_2)";
         }
 
-        //承認依頼先ユーザ情報
-        if ($criteria['shoninOrderMethod'] === ExistsFilter::NOT_EXISTS) {
-            //未設定
-            $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] = ''";
-        } elseif ($criteria['shoninOrderUser']) {
-            $sql .= " AND ( [M_FDB承認ルート].[承認依頼先ユーザID] = :shoninOrderUser";
-            $sql .= " OR [承認依頼先ユーザ].[ユーザ名] = :shoninOrderUser_2 )";
-        } elseif ($criteria['shoninOrderMethod'] === ExistsFilter::EXISTS) {
-            //設定済み、記入なし
-            $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] <> ''";
+        //承認依頼先:企業以外のみ
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
+            if ($criteria['shoninOrderMethod'] === ExistsFilter::NOT_EXISTS) {
+                //未設定
+                $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] = ''";
+            } elseif ($criteria['shoninOrderUser']) {
+                $sql .= " AND ( [M_FDB承認ルート].[承認依頼先ユーザID] = :shoninOrderUser";
+                $sql .= " OR [承認依頼先ユーザ].[ユーザ名] = :shoninOrderUser_2 )";
+            } elseif ($criteria['shoninOrderMethod'] === ExistsFilter::EXISTS) {
+                //設定済み、記入なし
+                $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] <> ''";
+            }
         }
 
         /* GROUPBY , ORDERBY */
@@ -165,7 +174,7 @@ class Fmf250Dao extends BaseAspitFoodDao
             $stmt->bindStrValue("shonintantoUser_2", $criteria["shonintantoUser"]);
         }
 
-        if ($criteria["shoninOrderUser"]) {
+        if ($criteria["shoninOrderUser"] && $this->getAspitSession()->workUserType() !== UserType::HONBU) {
             if ($criteria['shoninOrderMethod'] === ExistsFilter::ALL || $criteria['shoninOrderMethod'] === ExistsFilter::EXISTS) {
                 //承認依頼先ユーザ情報
                 $stmt->bindStrValue("shoninOrderUser", $criteria["shoninOrderUser"]);

@@ -25,12 +25,14 @@ use App\View\AspitFoodView;
                 <td class="shonin-route-code">承認ルートコード</td>
                 <td class="shonin-route-name">承認ルート名</td>
                 <td class="shonintanto-user-info">承認担当ユーザ情報</td>
-                <td class="shoninOrder-user-name">
-                    <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>承認依頼先企業名
-                    <?php elseif ($this->getAspitSession()->workUserType() === UserType::MAKER): ?>承認依頼先仕入先名
-                    <?php endif; ?>
-                </td>
-                <td class="shoninOrder-user-info">承認依頼先ユーザ情報</td>
+                <?php if ($this->getAspitSession()->workUserType() !== UserType::HONBU): ?>
+                    <td class="shoninOrder-user-name">
+                        <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>承認依頼先企業名
+                        <?php elseif ($this->getAspitSession()->workUserType() === UserType::MAKER): ?>承認依頼先仕入先名
+                        <?php endif; ?>
+                    </td>
+                    <td class="shoninOrder-user-info">承認依頼先ユーザ情報</td>
+                <?php endif; ?>
             </tr>
             </thead>
             <tbody>
@@ -38,6 +40,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="shonin-route-code">
                         <span><?= h($row['承認ルートCD']) ?></span>
+                        <?= $this->AspitFood->hidden('meisaiShoninRouteCode' . $key, ['val' => $row['承認ルートCD']]); ?>
                     </td>
                     <td class="shonin-route-name">
                         <span class="link-text link-to-fmf251 code-link" id="codeLink<?= h($key) ?>">
@@ -58,12 +61,14 @@ use App\View\AspitFoodView;
                             <div>4段階目：<?= h($row['4段階目']) ?></div>
                         <?php endif; ?>
                     </td>
-                    <td class="shoninOrder-user-name">
-                        <span><?= h($row['承認依頼先仕入先名']) ?></span>
-                    </td>
-                    <td class="shoninOrder-user-info">
-                        <span><?= h($row['承認依頼先ユーザ情報']) ?></span>
-                    </td>
+                    <?php if ($this->getAspitSession()->workUserType() !== UserType::HONBU): ?>
+                        <td class="shoninOrder-user-name">
+                            <span><?= h($row['承認依頼先仕入先名']) ?></span>
+                        </td>
+                        <td class="shoninOrder-user-info">
+                            <span><?= h($row['承認依頼先ユーザ情報']) ?></span>
+                        </td>
+                    <?php endif; ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>

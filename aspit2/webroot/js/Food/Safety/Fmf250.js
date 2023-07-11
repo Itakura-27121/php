@@ -1,12 +1,8 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
-/*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
-
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+/*global fmf251Form: false */
+/*global URL_BLANK: false */
 
 /**
  * 「商品情報承認ルートマスタ」画面用JavaScriptファイル
@@ -33,6 +29,9 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+
+//FMF251画面
+let windowFmf251;
 
 //region 共通定義の上書き関数
 
@@ -100,13 +99,13 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索レイヤ表示用(承認担当ユーザ情報)
      */
     //ユーザ検索レイヤ表示
-    aspit.addTextSearchLayer("user", "#shonintantoUserSearch", 1, "#shonintantoUser", "#displayShonintantoUser", userCriteriaFactory);
+    aspit.addTextSearchLayer("user", ".shonintantoUserSearch", 1, "#shonintantoUser", "#displayShonintantoUser", userCriteriaFactory);
 
     /*--------------------
      * 検索レイヤ表示用(承認依頼先ユーザ情報)
      */
     //ユーザ検索レイヤ表示
-    aspit.addTextSearchLayer("user", "#shoninOrderUserSearch", 1, "#shoninOrderUser", "#displayShoninOrderUser", userCriteriaFactory);
+    aspit.addTextSearchLayer("user", ".shoninOrderUserSearch", 1, "#shoninOrderUser", "#displayShoninOrderUser", userCriteriaFactory);
 
     /*--------------------
      * 承認依頼先設定ラジオボタン設定
@@ -135,6 +134,11 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
+    });
+
+    //明細部フォーム：「コード」、「名称」リンク押下時
+    $(document).on("click", "#detailTable_loadMeisai span.link-to-fmf251", function () {
+        asOpenWindow($(this));
     });
 
     /*--------------------
@@ -168,11 +172,9 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
-    /*
-    $(searchForm.shoninRouteCodeMethod).val(aspit.loadCookie("shoninRouteCodeMethod", 1));
-    $(searchForm.shoninRouteNameMethod).val(aspit.loadCookie("shoninRouteNameMethod", 1));
-    $(searchForm.shoninOrderMethod).val(aspit.loadCookie("shoninOrderMethod", 9));
-    */
+    $(searchForm.shoninRouteCodeMethod).val([aspit.loadCookie("shoninRouteCodeMethod", 1)]);
+    $(searchForm.shoninRouteNameMethod).val([aspit.loadCookie("shoninRouteNameMethod", 1)]);
+    $(searchForm.shoninOrderMethod).val([aspit.loadCookie("shoninOrderMethod", 9)]);
 
     //表示制御
     asToggleSearchBlock(true);
@@ -367,6 +369,28 @@ function afValidate_loadMeisai() {
     //チェックOK
     return true;
 }
+
+/**
+ * fmf251画面表示処理。
+ */
+
+function asOpenWindow($vObject) {
+    let xId;
+    if ($vObject.hasClass("code-link")) {
+        xId = $vObject.prop("id").replace("codeLink", "");
+    }
+
+    $("#initialShoninRouteCode").val($("#meisaiShoninRouteCode" + xId).val());
+
+    if (windowFmf251 != null && !windowFmf251.closed) {
+        windowFmf251.close();
+    }
+    let xOption = "scrollbars=1,resizable=1,width=1100";
+    windowFmf251 = window.open(URL_BLANK, "FMF251", xOption);
+    fmf251Form.submit();
+}
+
+//endregion
 
 /**
  * loadMeisai用のページネーション開始処理。
@@ -598,27 +622,6 @@ function as_loadMeisai_forAppend_error(code) {
     const message = getAspitMessage(code);
     asShowMainMessage(message);
     asToggleSearchBlock(false);
-}
-
-//endregion
-
-//endregion
-
-//region openWindowFmf251用の関数（Fmf251のポップアップ）
-
-// ポップアップウィンドウ
-let windowFmf251;
-
-/**
- * openWindowFmf251ボタン押下時処理。
- */
-function asOpenWindow() {
-    if (windowFmf251 != null && !windowFmf251.closed) {
-        windowFmf251.close();
-    }
-    windowFmf251 = aspit.openWindow("", "windowFmf251", 1100, 600);
-
-    openWindowFmf251Form.submit();
 }
 
 //endregion
