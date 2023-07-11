@@ -125,7 +125,7 @@
 
 /*region loadLayerSeikyuHeader用 */
 #layerContainer_loadLayerSeikyuHeader {
-    width: 600px;
+    width: 720px;
     height: auto;
     padding: 10px;
 }
@@ -141,6 +141,20 @@
 #detailTable_loadLayerSeikyuHeader td.seikyu-kingaku {
     width: 75px;
     text-align: right;
+}
+
+#detailTable_loadLayerSeikyuHeader td.target-date {
+    width: 75px;
+    text-align: center;
+}
+
+#detailTable_loadLayerSeikyuHeader td.tenpo-name {
+    width: 205px;
+}
+
+#detailTable_loadLayerSeikyuHeader td.meisai-kubun {
+    width: 60px;
+    text-align: center;
 }
 
 #detailTable_loadLayerSeikyuHeader td.tax-rate-kubun {

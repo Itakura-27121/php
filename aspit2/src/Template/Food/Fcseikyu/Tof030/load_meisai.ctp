@@ -89,7 +89,7 @@ use App\View\AspitFoodView;
                         <?= $row['請求書発行'] ? '済' : '' ?>
                     </td>
                     <td class="target-flag" rowspan="<?= $rowspan ?>">
-                        <?php if ($row['買掛締ﾌﾗｸﾞ'] && !$row['締区分']): ?>
+                        <?php if ($row['買掛締ﾌﾗｸﾞ']): ?>
                             <?= $this->AspitFood->hidden('targetFlagExist_' . $row['行番号'], ['val' => '1']); ?>
                             <?= $this->AspitFood->checkbox('targetFlag_' . $row['行番号'], ['class' => 'target-flag', 'checked' => $row['処理対象ﾌﾗｸﾞ']]); ?>
                         <?php endif; ?>
@@ -108,16 +108,20 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="seikyu-sho-number">
                         <?php if ($row['請求書番号'] > 0): ?>
-                            <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
+                            <?php if ($row['締区分']): ?>
                                 <?= h($row['請求書番号']); ?>
-                            </span>
+                            <?php else: ?>
+                                <span class="link-text" data-row-number="<?= $row['行番号'] ?>"><?= h($row['請求書番号']); ?></span>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </td>
                     <td class="seikyu-sho-kingaku">
                         <?php if ($row['請求書番号'] > 0): ?>
-                            <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
+                            <?php if ($row['締区分']): ?>
                                 <?= number_format($row['請求額']); ?>
-                            </span>
+                            <?php else: ?>
+                                <span class="link-text" data-row-number="<?= $row['行番号'] ?>"><?= number_format($row['請求額']); ?></span>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </td>
                     <td class="kaikake-shime" rowspan="<?= $rowspan ?>">
@@ -137,16 +141,20 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="seikyu-sho-number">
                             <?php if ($row2['請求書番号'] > 0): ?>
-                                <span class="link-text" data-row-number="<?= $row2['行番号'] ?>">
+                                <?php if ($row2['締区分']): ?>
                                     <?= h($row2['請求書番号']); ?>
-                                </span>
+                                <?php else: ?>
+                                    <span class="link-text" data-row-number="<?= $row2['行番号'] ?>"><?= h($row2['請求書番号']); ?></span>
+                                <?php endif; ?>
                             <?php endif; ?>
                         </td>
                         <td class="seikyu-sho-kingaku">
                             <?php if ($row2['請求書番号'] > 0): ?>
-                                <span class="link-text" data-row-number="<?= $row2['行番号'] ?>">
+                                <?php if ($row2['締区分']): ?>
                                     <?= number_format($row2['請求額']); ?>
-                                </span>
+                                <?php else: ?>
+                                    <span class="link-text" data-row-number="<?= $row2['行番号'] ?>"><?= number_format($row2['請求額']); ?></span>
+                                <?php endif; ?>
                             <?php endif; ?>
                         </td>
                     </tr>

@@ -10,7 +10,6 @@ use App\View\AspitFoodView;
  *
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var string        $rowNumber  ワーク明細行番号
  * @var array         $headerData ヘッダ情報
  * @var array         $detailList 明細情報リスト
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
@@ -66,17 +65,17 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求額</td>
-                    <td>
+                    <td id="seikyuKingaku_loadLayerSeikyuHeader">
                         <?= number_format($headerData['今回請求金額']); ?>
                     </td>
                     <td class="criteria-cell-label">消費税額</td>
-                    <td>
+                    <td id="seikyuTax_loadLayerSeikyuHeader">
                         <?= number_format($headerData['今回請求消費税額']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">税込請求額</td>
-                    <td colspan="3">
+                    <td colspan="3" id="seikyuKingakuIncludeTax_loadLayerSeikyuHeader">
                         <?= number_format($headerData['今回請求額合計']); ?>
                     </td>
                 </tr>
@@ -100,7 +99,7 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <?php foreach ($detailList as $key => $row): ?>
-                    <tr>
+                    <tr id="detailRow_<?= $row['行番号'] ?>_loadLayerSeikyuHeader">
                         <td class="seikyu-item">
                             <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
                                 <?= h($row['請求項目']) ?>
@@ -124,7 +123,7 @@ use App\View\AspitFoodView;
                             <?= h($row['税率区分名称']) ?>
                         </td>
                         <td class="button">
-                            <div class="text-button normal-button delete-button" data-key="<?= $key ?>">削除</div>
+                            <div class="text-button normal-button delete-button" data-row-number="<?= $row['行番号'] ?>">削除</div>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -140,7 +139,8 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
-        <input type="hidden" name="rowNumber" value="<?= h($rowNumber) ?>"/>
+        <input type="hidden" name="createDateTime" value="<?= h($headerData['作成日時']) ?>"/>
+        <input type="hidden" name="headerRowNumber" value="<?= h($headerData['行番号']) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
