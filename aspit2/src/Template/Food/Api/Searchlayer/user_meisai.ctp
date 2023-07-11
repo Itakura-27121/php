@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\UserType;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -8,7 +9,7 @@ use App\View\AspitFoodView;
  *
  * ・Viewクラス
  * @var AspitFoodView $this 本当はAjaxViewだがAspitFoodHelper＆AspitPaginatorHelperをloadしているので。
- * ・コントローラーで設定したView変数
+ *                          ・コントローラーで設定したView変数
  * @var mixed[]       $requestData
  * @var PagingItem    $pagingData
  * @var string[]      $currentSelected
@@ -18,6 +19,7 @@ use App\View\AspitFoodView;
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
 $formUrl = $this->Url->build(['controller' => 'searchlayer', 'action' => 'loadLayerMeisai', 'prefix' => 'food/api', '_base' => false]);
+$aspitSession = $this->getAspitSession();
 ?>
 <?php if ($pagingData->total > 0): ?>
     <?= $this->Form->create(NULL, ['id' => 'searchUser_meisaiForm', 'type' => 'post', 'url' => $formUrl]); ?>
@@ -28,7 +30,11 @@ $formUrl = $this->Url->build(['controller' => 'searchlayer', 'action' => 'loadLa
         <thead>
         <tr>
             <td>ユーザID</td>
-            <td>本部・店舗名</td>
+            <?php if ($aspitSession->workUserType() === UserType::SHIIRE): ?>
+                <td>営業所名</td>
+            <?php else: ?>
+                <td>本部・店舗名</td>
+            <?php endif; ?>
             <td>ユーザ名</td>
         </tr>
         </thead>
@@ -38,7 +44,12 @@ $formUrl = $this->Url->build(['controller' => 'searchlayer', 'action' => 'loadLa
             $userId = $row['ﾕｰｻﾞID'];
             $userName = trim($row['ﾕｰｻﾞ名']);
             $belongName = $row['所属名称'];
-            $recordText = $belongName . ($userName === '' ? '' : '（' . $userName . '）');
+            //仕入先ログインの場合
+            if ($aspitSession->workUserType() === UserType::SHIIRE) {
+                $recordText = '[' . $userId . '] ' . ($userName === '' ? '' : $userName);
+            } else {
+                $recordText = $belongName . ($userName === '' ? '' : '（' . $userName . '）');
+            }
             ?>
             <tr>
                 <td class="table-cell-right">
