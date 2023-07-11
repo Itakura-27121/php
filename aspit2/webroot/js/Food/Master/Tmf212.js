@@ -823,33 +823,40 @@ function as_clearRow(rowPrefix) {
 
 /**
  * 指定の行に反映情報を入力する
+ * ※不正な日付でも複写したいので aspit.getDateByPrefix(vFieldPrefix) は使わない。
  *
  * @param {string} rowPrefix 行プレフィックス
  */
 function as_copyRow(rowPrefix) {
     //反映元
-    const applyStartDate = moment(aspit.getDateByPrefix("applyStartDate"));
-    const applyEndDate = moment(aspit.getDateByPrefix("applyEndDate"));
+    const applyStartDate_Y = $("#applyStartDate_Y").val();
+    const applyStartDate_M = $("#applyStartDate_M").val();
+    const applyStartDate_D = $("#applyStartDate_D").val();
+    const applyEndDate_Y = $("#applyEndDate_Y").val();
+    const applyEndDate_M = $("#applyEndDate_M").val();
+    const applyEndDate_D = $("#applyEndDate_D").val();
     const honbuTanka = $("#honbuTanka").val();
     const tenpoTanka = $("#tenpoTanka").val();
     const tenpoTankaKubun = $("#tenpoTankaKubun").val();
-    const newTankaStartDate = moment(aspit.getDateByPrefix("newTankaStartDate"));
+    const newTankaStartDate_Y = $("#newTankaStartDate_Y").val();
+    const newTankaStartDate_M = $("#newTankaStartDate_M").val();
+    const newTankaStartDate_D = $("#newTankaStartDate_D").val();
     const newHonbuTanka = $("#newHonbuTanka").val();
     const newTenpoTanka = $("#newTenpoTanka").val();
     const newTenpoTankaKubun = $("#newTenpoTankaKubun").val();
     //反映先
-    $("#applyStartDate_" + rowPrefix + "_Y").val(applyStartDate.format("YYYY"));
-    $("#applyStartDate_" + rowPrefix + "_M").val(applyStartDate.format("MM"));
-    $("#applyStartDate_" + rowPrefix + "_D").val(applyStartDate.format("DD"));
-    $("#applyEndDate_" + rowPrefix + "_Y").val(applyEndDate.format("YYYY"));
-    $("#applyEndDate_" + rowPrefix + "_M").val(applyEndDate.format("MM"));
-    $("#applyEndDate_" + rowPrefix + "_D").val(applyEndDate.format("DD"));
+    $("#applyStartDate_" + rowPrefix + "_Y").val(applyStartDate_Y);
+    $("#applyStartDate_" + rowPrefix + "_M").val(applyStartDate_M);
+    $("#applyStartDate_" + rowPrefix + "_D").val(applyStartDate_D);
+    $("#applyEndDate_" + rowPrefix + "_Y").val(applyEndDate_Y);
+    $("#applyEndDate_" + rowPrefix + "_M").val(applyEndDate_M);
+    $("#applyEndDate_" + rowPrefix + "_D").val(applyEndDate_D);
     $("#honbuTanka_" + rowPrefix).val(honbuTanka);
     $("#tenpoTanka_" + rowPrefix).val(tenpoTanka);
     $("#tenpoTankaKubun_" + rowPrefix).val(tenpoTankaKubun);
-    $("#newTankaStartDate_" + rowPrefix + "_Y").val(newTankaStartDate.format("YYYY"));
-    $("#newTankaStartDate_" + rowPrefix + "_M").val(newTankaStartDate.format("MM"));
-    $("#newTankaStartDate_" + rowPrefix + "_D").val(newTankaStartDate.format("DD"));
+    $("#newTankaStartDate_" + rowPrefix + "_Y").val(newTankaStartDate_Y);
+    $("#newTankaStartDate_" + rowPrefix + "_M").val(newTankaStartDate_M);
+    $("#newTankaStartDate_" + rowPrefix + "_D").val(newTankaStartDate_D);
     $("#newHonbuTanka_" + rowPrefix).val(newHonbuTanka);
     $("#newTenpoTanka_" + rowPrefix).val(newTenpoTanka);
     $("#newTenpoTankaKubun_" + rowPrefix).val(newTenpoTankaKubun);
