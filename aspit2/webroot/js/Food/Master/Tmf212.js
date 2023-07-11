@@ -179,12 +179,12 @@ function afOnloadOnce() { // jshint ignore:line
             asChange_nengappi_loadMeisai(this);
         });
     //明細部：店舗単価計算
-    $(document).on("change", "#detailTable_loadMeisai [id^='honbuTanka'], #detailTable_loadMeisai [id^='tenpoTanka'], #detailTable_loadMeisai [id^='tenpoTankaKubun']",
+    $(document).on("change", "#detailTable_loadMeisai [id^='honbuTanka_'], #detailTable_loadMeisai [id^='tenpoTanka_'], #detailTable_loadMeisai [id^='tenpoTankaKubun_']",
         function () {
             asChange_tenpoTanka_loadMeisai(this);
         });
     //明細部：新店舗単価計算
-    $(document).on("change", "#detailTable_loadMeisai [id^='newHonbuTanka'], #detailTable_loadMeisai [id^='newTenpoTanka'], #detailTable_loadMeisai [id^='newTenpoTankaKubun']",
+    $(document).on("change", "#detailTable_loadMeisai [id^='newHonbuTanka_'], #detailTable_loadMeisai [id^='newTenpoTanka_'], #detailTable_loadMeisai [id^='newTenpoTankaKubun_']",
         function () {
             asChange_newTenpoTanka_loadMeisai(this);
         });
@@ -645,7 +645,11 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 function asOnClick_copyToCurrentPage() {
     af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
         if (af_isUpdateRow(rowPrefix)) {
+            //複写
             as_copyRow(rowPrefix);
+            //店舗単価の計算
+            as_calcTenpoTanka_loadMeisai(rowPrefix);
+            as_calcNewTenpoTanka_loadMeisai(rowPrefix);
         }
     });
 }
@@ -691,8 +695,11 @@ function asOnClick_cancelRow(obj) {
  */
 function asOnClick_copyRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
-
+    //複写
     as_copyRow(rowPrefix);
+    //店舗単価の計算
+    as_calcTenpoTanka_loadMeisai(rowPrefix);
+    as_calcNewTenpoTanka_loadMeisai(rowPrefix);
 }
 
 /**
@@ -731,7 +738,7 @@ function asChange_nengappi_loadMeisai(obj) {
  */
 function af_rowPrefixesInCurrentPage() {
     const p = [];
-    const $rowPrefixes = $("[id^='rowPrefix']");
+    const $rowPrefixes = $("[id^='rowPrefix_']");
     for (let i = 0; i < $rowPrefixes.length; i++) {
         p.push($rowPrefixes.eq(i).val());
     }
