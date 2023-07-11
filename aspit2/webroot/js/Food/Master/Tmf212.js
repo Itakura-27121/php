@@ -732,6 +732,46 @@ function asChange_nengappi_loadMeisai(obj) {
 }
 
 /**
+ * 店舗単価の変更時処理（反映情報入力部）
+ */
+function asChange_tenpoTanka() {
+    const honbuTanka = $("#honbuTanka").val();
+    const tenpoTanka = $("#tenpoTanka").val();
+    const tenpoTankaKubun = $("#tenpoTankaKubun").val();
+    const $calcTenpoTanka = $("#calcTenpoTanka");
+    as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $calcTenpoTanka);
+}
+
+/**
+ * 新店舗単価の変更時処理（反映情報入力部）
+ */
+function asChange_newTenpoTanka() {
+    const honbuTanka = $("#newHonbuTanka").val();
+    const tenpoTanka = $("#newTenpoTanka").val();
+    const tenpoTankaKubun = $("#newTenpoTankaKubun").val();
+    const $calcTenpoTanka = $("#calcNewTenpoTanka");
+    as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $calcTenpoTanka);
+}
+
+/**
+ * 店舗単価の変更時処理（明細部）
+ *
+ * @param {object} obj 押下ボタンオブジェクト
+ */
+function asChange_tenpoTanka_loadMeisai(obj) {
+    as_calcTenpoTanka_loadMeisai($(obj).data("rowPrefix"));
+}
+
+/**
+ * 新店舗単価の変更時処理（明細部）
+ *
+ * @param {object} obj 押下ボタンオブジェクト
+ */
+function asChange_newTenpoTanka_loadMeisai(obj) {
+    as_calcNewTenpoTanka_loadMeisai($(obj).data("rowPrefix"));
+}
+
+/**
  * 現在ページの行プレフィックスを全て取得する
  *
  * @return {array} 行プレフィックスリスト
@@ -814,38 +854,7 @@ function as_copyRow(rowPrefix) {
 }
 
 /**
- * 店舗単価の計算（反映情報入力部）
- */
-function asChange_tenpoTanka() {
-    const honbuTanka = $("#honbuTanka").val();
-    const tenpoTanka = $("#tenpoTanka").val();
-    const tenpoTankaKubun = $("#tenpoTankaKubun").val();
-    const $calcTenpoTanka = $("#calcTenpoTanka");
-    as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $calcTenpoTanka);
-}
-
-/**
- * 新店舗単価の計算（反映情報入力部）
- */
-function asChange_newTenpoTanka() {
-    const honbuTanka = $("#newHonbuTanka").val();
-    const tenpoTanka = $("#newTenpoTanka").val();
-    const tenpoTankaKubun = $("#newTenpoTankaKubun").val();
-    const $calcTenpoTanka = $("#calcNewTenpoTanka");
-    as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $calcTenpoTanka);
-}
-
-/**
- * 店舗単価の計算（明細部）
- *
- * @param {object} obj 押下ボタンオブジェクト
- */
-function asChange_tenpoTanka_loadMeisai(obj) {
-    as_calcTenpoTanka_loadMeisai($(obj).data("rowPrefix"));
-}
-
-/**
- * 店舗単価の計算（明細部）
+ * 業者店舗旧単価の計算（明細部）
  *
  * @param {string} rowPrefix 行プレフィックス
  */
@@ -858,16 +867,7 @@ function as_calcTenpoTanka_loadMeisai(rowPrefix) {
 }
 
 /**
- * 新店舗単価の計算（明細部）
- *
- * @param {object} obj 押下ボタンオブジェクト
- */
-function asChange_newTenpoTanka_loadMeisai(obj) {
-    as_calcNewTenpoTanka_loadMeisai($(obj).data("rowPrefix"));
-}
-
-/**
- * 新店舗単価の計算（明細部）
+ * 業者店舗新単価の計算（明細部）
  *
  * @param {string} rowPrefix 行プレフィックス
  */
@@ -880,8 +880,7 @@ function as_calcNewTenpoTanka_loadMeisai(rowPrefix) {
 }
 
 /**
- * 店舗単価の計算を行い表示する
- * ・input要素にセットする考慮はしていない。
+ * 店舗単価の計算を行う
  *
  * @param {string} honbuTanka 本部単価
  * @param {string} tenpoTanka 店舗単価
