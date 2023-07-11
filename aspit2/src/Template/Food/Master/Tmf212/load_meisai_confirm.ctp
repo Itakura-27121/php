@@ -68,6 +68,7 @@ $pagingData = $protoPagingData;
                 ?>
                 <?php foreach ($groupList['list'] as $key => $row): ?>
                     <?php
+                    $rowPrefix = $row['店舗CD'];
                     $isEnabledRow = Tmf212Define::isEnabledRow($row['設定区分']);
                     ?>
                     <?php if ($groupContents > ''): ?>
@@ -102,6 +103,7 @@ $pagingData = $protoPagingData;
                     <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-setting" rowspan="2">
                             有
+                            <input type="hidden" id="rowPrefix_<?= h($rowPrefix) ?>" value="<?= h($rowPrefix) ?>"/>
                         </td>
                         <td class="td-tenpo-code" rowspan="2">
                             <span><?= h($row['店舗CD']) ?></span>
@@ -117,9 +119,11 @@ $pagingData = $protoPagingData;
                         </td>
                         <td class="td-tanka-confirm">
                             <span><?= h($row['業者本部旧売価']) ?></span>
+                            <input type="hidden" id="honbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['業者本部旧売価']) ?>"/>
                         </td>
                         <td class="td-tanka-confirm shokuzai-cell-default">
                             <span><?= h($row['企業本部旧売価']) ?></span>
+                            <input type="hidden" id="kigyoHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部旧売価']) ?>"/>
                         </td>
                         <td class="td-date-confirm" rowspan="2">
                             <span><?= h($row['業者新単価開始日']->format(DateTimeUtility::DATE_JP)) ?></span>
@@ -129,9 +133,11 @@ $pagingData = $protoPagingData;
                         </td>
                         <td class="td-tanka-confirm">
                             <span><?= h($row['業者本部新売価']) ?></span>
+                            <input type="hidden" id="newHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['業者本部新売価']) ?>"/>
                         </td>
                         <td class="td-tanka-confirm shokuzai-cell-default">
                             <span><?= h($row['企業本部新売価']) ?></span>
+                            <input type="hidden" id="kigyoNewHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部新売価']) ?>"/>
                         </td>
                     </tr>
                     <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
@@ -144,46 +150,38 @@ $pagingData = $protoPagingData;
                         <td class="td-tanka-confirm">
                             <div>
                                 <span><?= h($row['業者店舗旧売価']) ?></span>
-                                <?php
-                                // TODO: Js側で単価計算
-                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                                ?>
-                                <span>（9999999.00）</span>
+                                <input type="hidden" id="tenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['業者店舗旧売価']) ?>"/>
+                                <span id="calcTenpoTanka_<?= h($rowPrefix) ?>"></span>
                             </div>
                             <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
+                            <input type="hidden" id="tenpoTankaKubun_<?= h($rowPrefix) ?>" value="<?= h($row['業者店舗旧単価適用区分']) ?>"/>
                         </td>
                         <td class="td-tanka-confirm shokuzai-cell-default">
                             <div>
                                 <span><?= h($row['企業店舗旧売価']) ?></span>
-                                <?php
-                                // TODO: Js側で単価計算
-                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                                ?>
-                                <span>（9999999.00）</span>
+                                <input type="hidden" id="kigyoTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗旧売価']) ?>"/>
+                                <span id="calcKigyoTenpoTanka_<?= h($rowPrefix) ?>"></span>
                             </div>
                             <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
+                            <input type="hidden" id="kigyoTenpoTankaKubun_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗旧単価適用区分']) ?>"/>
                         </td>
                         <td class="td-tanka-confirm">
                             <div>
                                 <span><?= h($row['業者店舗新売価']) ?></span>
-                                <?php
-                                // TODO: Js側で単価計算
-                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                                ?>
-                                <span>（9999999.00）</span>
+                                <input type="hidden" id="newTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['業者店舗新売価']) ?>"/>
+                                <span id="calcNewTenpoTanka_<?= h($rowPrefix) ?>"></span>
                             </div>
                             <span>（<?= h(TankaKubun::getList()[$row['業者店舗新単価適用区分']]) ?>）</span>
+                            <input type="hidden" id="newTenpoTankaKubun_<?= h($rowPrefix) ?>" value="<?= h($row['業者店舗新単価適用区分']) ?>"/>
                         </td>
                         <td class="td-tanka-confirm shokuzai-cell-default">
                             <div>
                                 <span><?= h($row['企業店舗新売価']) ?></span>
-                                <?php
-                                // TODO: Js側で単価計算
-                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                                ?>
-                                <span>（9999999.00）</span>
+                                <input type="hidden" id="kigyoNewTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗新売価']) ?>"/>
+                                <span id="calcKigyoNewTenpoTanka_<?= h($rowPrefix) ?>"></span>
                             </div>
                             <span>（<?= h(TankaKubun::getList()[$row['企業店舗新単価適用区分']]) ?>）</span>
+                            <input type="hidden" id="kigyoNewTenpoTankaKubun_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗新単価適用区分']) ?>"/>
                         </td>
                     </tr>
                     <?php

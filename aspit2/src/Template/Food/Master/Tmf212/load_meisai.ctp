@@ -160,13 +160,14 @@ $pagingData = $protoPagingData;
                             <?php if ($row['設定区分'] === Tmf212Define::SETTING_EXISTS): ?>
                                 有
                             <?php else: ?>
-                                <div id="actionCancel_<?= h($rowPrefix); ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
+                                <div id="actionCancel_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
                                     ｷｬﾝｾﾙ
                                 </div>
                             <?php endif; ?>
+                            <input type="hidden" id="rowPrefix_<?= h($rowPrefix) ?>" value="<?= h($rowPrefix) ?>"/>
                         </td>
                         <td class="td-reflect" rowspan="2">
-                            <div id="actionCopy_<?= h($rowPrefix); ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
+                            <div id="actionCopy_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
                                 反映
                             </div>
                         </td>
@@ -187,11 +188,12 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                         <td class="td-tanka">
                             <?= $this->AspitFood->text("honbuTanka_$rowPrefix", 10,
-                                ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者本部旧売価']]); ?>
+                                ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者本部旧売価']]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
                                 <span><?= h($row['企業本部旧売価']) ?></span>
+                                <input type="hidden" id="kigyoHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部旧売価']) ?>"/>
                             </td>
                         <?php endif; ?>
                         <td class="td-date" rowspan="2">
@@ -205,11 +207,12 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                         <td class="td-tanka">
                             <?= $this->AspitFood->text("newHonbuTanka_$rowPrefix", 10,
-                                ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者本部新売価']]); ?>
+                                ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者本部新売価']]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
                                 <span><?= h($row['企業本部新売価']) ?></span>
+                                <input type="hidden" id="kigyoNewHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部新売価']) ?>"/>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -226,53 +229,42 @@ $pagingData = $protoPagingData;
                         <td class="td-tanka">
                             <div>
                                 <?= $this->AspitFood->text("tenpoTanka_$rowPrefix", 10,
-                                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者店舗旧売価']]); ?>
-                                <?php
-                                // TODO: Js側で単価計算
-                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                                ?>
-                                <span>（9999999.00）</span>
+                                    ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者店舗旧売価']]); ?>
+                                <span id="calcTenpoTanka_<?= h($rowPrefix) ?>"></span>
                             </div>
                             <?= $this->AspitFood->select("tenpoTankaKubun_$rowPrefix", TankaKubun::getList(),
-                                ['class' => 'tenpo-tanka-kubun', 'value' => $row['業者店舗旧単価適用区分']]) ?>
+                                ['class' => 'tenpo-tanka-kubun', 'data-row-prefix' => $rowPrefix, 'value' => $row['業者店舗旧単価適用区分']]) ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
                                 <div>
                                     <span><?= h($row['企業店舗旧売価']) ?></span>
-                                    <?php
-                                    // TODO: Js側で単価計算
-                                    // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                                    ?>
-                                    <span>（9999999.00）</span>
+                                    <input type="hidden" id="kigyoTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗旧売価']) ?>"/>
+                                    <span id="calcKigyoTenpoTanka_<?= h($rowPrefix) ?>"></span>
                                 </div>
                                 <span>（<?= h(TankaKubun::getList()[$row['企業店舗旧単価適用区分']]) ?>）</span>
+                                <input type="hidden" id="kigyoTenpoTankaKubun_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗旧単価適用区分']) ?>"/>
                             </td>
                         <?php endif; ?>
                         <td class="td-tanka">
                             <div>
                                 <?= $this->AspitFood->text("newTenpoTanka_$rowPrefix", 10,
-                                    ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $row['業者店舗新売価']]); ?>
-                                <?php
-                                // TODO: Js側で単価計算
-                                // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                                ?>
-                                <span>（9999999.00）</span>
+                                    ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者店舗新売価']]); ?>
+                                <span id="calcNewTenpoTanka_<?= h($rowPrefix) ?>"></span>
                             </div>
                             <?= $this->AspitFood->select("newTenpoTankaKubun_$rowPrefix", TankaKubun::getList(),
-                                ['class' => 'tenpo-tanka-kubun', 'value' => $row['業者店舗新単価適用区分']]) ?>
+                                ['class' => 'tenpo-tanka-kubun', 'data-row-prefix' => $rowPrefix, 'value' => $row['業者店舗新単価適用区分']]) ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
                                 <div>
                                     <span><?= h($row['企業店舗新売価']) ?></span>
-                                    <?php
-                                    // TODO: Js側で単価計算
-                                    // TODO: 初期表示時に Aspit.prototype.calculateTenpoTanka 呼び出し？
-                                    ?>
-                                    <span>（9999999.00）</span>
+                                    <input type="hidden" id="kigyoNewTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗新売価']) ?>"/>
+                                    <span id="calcKigyoNewTenpoTanka_<?= h($rowPrefix) ?>"></span>
                                 </div>
                                 <span>（<?= h(TankaKubun::getList()[$row['企業店舗新単価適用区分']]) ?>）</span>
+                                <input type="hidden" id="kigyoNewTenpoTankaKubun_<?= h($rowPrefix) ?>"
+                                       value="<?= h($row['企業店舗新単価適用区分']) ?>"/>
                             </td>
                         <?php endif; ?>
                     </tr>
