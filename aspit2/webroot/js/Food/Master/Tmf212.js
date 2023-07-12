@@ -161,6 +161,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#honbuTanka, #tenpoTanka, #tenpoTankaKubun", asChange_tenpoTanka);
     //反映情報入力部：新店舗単価計算
     $(document).on("change", "#newHonbuTanka, #newTenpoTanka, #newTenpoTankaKubun", asChange_newTenpoTanka);
+    //反映情報入力部：単価フォーマット
+    $(document).on("change", "#honbuTanka, #tenpoTanka, #newHonbuTanka, #newTenpoTanka", function () {
+        as_formatTanka(this);
+    });
     //反映情報入力部：本部単価⇒店舗単価の同期
     $(document).on("blur", "#honbuTanka", function () {
         as_overWriteTenpoTanka($(this).val(), $("#tenpoTanka"), $("#tenpoTankaKubun"));
@@ -650,9 +654,6 @@ function asOnClick_copyToCurrentPage() {
         if (af_isUpdateRow(rowPrefix)) {
             //複写
             as_copyRow(rowPrefix);
-            //店舗単価の計算
-            as_calcTenpoTanka_loadMeisai(rowPrefix);
-            as_calcNewTenpoTanka_loadMeisai(rowPrefix);
         }
     });
 }
@@ -697,12 +698,8 @@ function asOnClick_cancelRow(obj) {
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_copyRow(obj) {
-    const rowPrefix = $(obj).data("rowPrefix");
     //複写
-    as_copyRow(rowPrefix);
-    //店舗単価の計算
-    as_calcTenpoTanka_loadMeisai(rowPrefix);
-    as_calcNewTenpoTanka_loadMeisai(rowPrefix);
+    as_copyRow($(obj).data("rowPrefix"));
 }
 
 /**
@@ -721,7 +718,7 @@ function asOnClick_openCalendar_loadMeisai(obj) {
 /**
  * 明細の年月日セレクトの変更時処理
  *
- * @param {object} obj 押下ボタンオブジェクト
+ * @param {object} obj 変更オブジェクト
  */
 function asChange_nengappi_loadMeisai(obj) {
     const calendar = dateObj_loadMeisai.find(dateObj => {
@@ -844,6 +841,31 @@ function as_copyRow(rowPrefix) {
     $("#newHonbuTanka_" + rowPrefix).val(newHonbuTanka);
     $("#newTenpoTanka_" + rowPrefix).val(newTenpoTanka);
     $("#newTenpoTankaKubun_" + rowPrefix).val(newTenpoTankaKubun);
+
+    //入力チェックを実施
+    $("#detailTable_loadMeisai input:text, #detailTable_loadMeisai select").each(function () {
+        as_validateInput(this);
+    });
+
+    //店舗単価の計算
+    as_calcTenpoTanka_loadMeisai(rowPrefix);
+    as_calcNewTenpoTanka_loadMeisai(rowPrefix);
+}
+
+/**
+ * 単価フォーマット
+ *
+ * @param {object} obj 対象オブジェクト
+ */
+function as_formatTanka(obj) {
+    const $obj = $(obj);
+    const xValue = aspit.convertByRule($obj.val(), {"removeComma": true});
+    const xNumber = aspit.numberFormat(xValue, 2, true);
+    if (xValue === "") {
+        $obj.val(xValue);
+    } else if (!isNaN(xNumber)) {
+        $obj.val(xNumber);
+    }
 }
 
 /**
@@ -928,6 +950,10 @@ function as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, targetObj) {
 /**
  * 入力値の検証
  *
+ * TODO: どういうタイミングで呼ばれるか
+ * TODO: おおよそどんな検証処理をするか
+ * TODO: 異常時にどのような挙動になるか
+ *
  * @param {Object} obj 検証対象
  */
 function as_validateInput(obj) {
@@ -962,7 +988,7 @@ function as_validateInput(obj) {
      */
     const validateNumeric = ($target, intDigit, decDigit) => {
         let valid = true;
-        let xValue = aspit.convertByRule($target.val(), {"removeComma": true});
+        const xValue = aspit.convertByRule($target.val(), {"removeComma": true});
         $target.val(xValue);
 
         if (xValue === "") {
@@ -994,15 +1020,7 @@ function as_validateInput(obj) {
             }
 
             if (valid) {
-                //小数以下はゼロ埋めする TODO
-                for (let idx = numericData["decDigit"]; idx < decDigit; idx++) {
-                    if (("" + numericData["value"]).indexOf(".") === -1) {
-                        numericData["value"] += ".0";
-                    } else {
-                        numericData["value"] += "0";
-                    }
-                }
-                $target.val(numericData["value"]);
+                $target.val(aspit.numberFormat(numericData["value"], decDigit, true));
             }
         }
 
