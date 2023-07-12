@@ -148,8 +148,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    //検索フォーム：店舗コード・指定方法
+    $(document).on("change", "#searchForm input[name=tenpoCodeMethod]", asChangeTenpoCodeMethod);
 
     //反映情報入力部：取扱開始日
     $(document).on("change", "#applyStartDate_Y, #applyStartDate_M, #applyStartDate_D", applyStartDate.setWeekName);
@@ -220,7 +220,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangeTenpoCodeMethod();
 
     //曜日表示
     applyStartDate.setWeekName();
@@ -313,36 +313,19 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 店舗コード・指定方法の変更時処理。
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangeTenpoCodeMethod() {
+    switch ($(searchForm.tenpoCodeMethod).filter(":checked").val()) {
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
+            //値指定
+            $(searchForm.tenpoCodeFrom).prop("disabled", false);
+            $(searchForm.tenpoCodeTo).prop("disabled", true);
             break;
         case "4":
             //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            $(searchForm.tenpoCodeFrom).prop("disabled", false);
+            $(searchForm.tenpoCodeTo).prop("disabled", false);
             break;
     }
 }
