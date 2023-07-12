@@ -1106,72 +1106,64 @@ function as_validateInput(rowPrefix, objId) {
         }
     };
 
-    if (objId) {
-        switch (objId) {
-            case "applyStartDate_" + rowPrefix + "_Y":
-            case "applyStartDate_" + rowPrefix + "_M":
-            case "applyStartDate_" + rowPrefix + "_D":
-                //相関チェック：適用開始日
-                validateApplyStartDate();
-                //相関チェック：適用終了日
-                validateApplyEndDate();
-                //相関チェック：新単価開始日
-                validateNewTankaStartDate();
-                break;
-            case "applyEndDate_" + rowPrefix + "_Y":
-            case "applyEndDate_" + rowPrefix + "_M":
-            case "applyEndDate_" + rowPrefix + "_D":
-                //相関チェック：適用終了日
-                validateApplyEndDate();
-                break;
-            case "honbuTanka_" + rowPrefix:
-                //相関チェック：本部単価
-                validateHonbuTanka();
-                break;
-            case "tenpoTanka_" + rowPrefix:
-            case "tenpoTankaKubun_" + rowPrefix:
-                //相関チェック：店舗単価
-                validateTenpoTanka();
-                break;
-            case "newTankaStartDate_" + rowPrefix + "_Y":
-            case "newTankaStartDate_" + rowPrefix + "_M":
-            case "newTankaStartDate_" + rowPrefix + "_D":
-                //相関チェック：新単価開始日
-                validateNewTankaStartDate();
-                //相関チェック：新本部単価
-                validateNewHonbuTanka();
-                //相関チェック：新店舗単価
-                validateNewTenpoTanka();
-                break;
-            case "newHonbuTanka_" + rowPrefix:
-                //相関チェック：新単価開始日
-                validateNewTankaStartDate();
-                //相関チェック：新本部単価
-                validateNewHonbuTanka();
-                break;
-            case "newTenpoTanka_" + rowPrefix:
-            case "newTenpoTankaKubun_" + rowPrefix:
-                //相関チェック：新単価開始日
-                validateNewTankaStartDate();
-                //相関チェック：新店舗単価
-                validateNewTenpoTanka();
-                break;
-        }
-    } else {
-        //相関チェック：適用開始日
-        validateApplyStartDate();
-        //相関チェック：適用終了日
-        validateApplyEndDate();
-        //相関チェック：本部単価
-        validateHonbuTanka();
-        //相関チェック：店舗単価
-        validateTenpoTanka();
-        //相関チェック：新単価開始日
-        validateNewTankaStartDate();
-        //相関チェック：新本部単価
-        validateNewHonbuTanka();
-        //相関チェック：新店舗単価
-        validateNewTenpoTanka();
+    switch (objId) {
+        case "applyStartDate_" + rowPrefix + "_Y":
+        case "applyStartDate_" + rowPrefix + "_M":
+        case "applyStartDate_" + rowPrefix + "_D":
+            //相関チェック：適用開始日
+            validateApplyStartDate();
+            //相関チェック：適用終了日
+            validateApplyEndDate();
+            //相関チェック：新単価開始日
+            validateNewTankaStartDate();
+            break;
+        case "applyEndDate_" + rowPrefix + "_Y":
+        case "applyEndDate_" + rowPrefix + "_M":
+        case "applyEndDate_" + rowPrefix + "_D":
+            //相関チェック：適用終了日
+            validateApplyEndDate();
+            break;
+        case "honbuTanka_" + rowPrefix:
+            //相関チェック：本部単価
+            validateHonbuTanka();
+            break;
+        case "tenpoTanka_" + rowPrefix:
+        case "tenpoTankaKubun_" + rowPrefix:
+            //相関チェック：店舗単価
+            validateTenpoTanka();
+            break;
+        case "newTankaStartDate_" + rowPrefix + "_Y":
+        case "newTankaStartDate_" + rowPrefix + "_M":
+        case "newTankaStartDate_" + rowPrefix + "_D":
+            //相関チェック：新単価開始日
+            validateNewTankaStartDate();
+            //相関チェック：新本部単価
+            validateNewHonbuTanka();
+            //相関チェック：新店舗単価
+            validateNewTenpoTanka();
+            break;
+        case "newHonbuTanka_" + rowPrefix:
+            //相関チェック：新単価開始日
+            validateNewTankaStartDate();
+            //相関チェック：新本部単価
+            validateNewHonbuTanka();
+            break;
+        case "newTenpoTanka_" + rowPrefix:
+        case "newTenpoTankaKubun_" + rowPrefix:
+            //相関チェック：新単価開始日
+            validateNewTankaStartDate();
+            //相関チェック：新店舗単価
+            validateNewTenpoTanka();
+            break;
+        default:
+            //相関チェック：全項目
+            validateApplyStartDate();
+            validateApplyEndDate();
+            validateHonbuTanka();
+            validateTenpoTanka();
+            validateNewTankaStartDate();
+            validateNewHonbuTanka();
+            validateNewTenpoTanka();
     }
 }
 
