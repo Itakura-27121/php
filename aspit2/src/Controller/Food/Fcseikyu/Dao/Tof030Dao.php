@@ -25,15 +25,6 @@ use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 /**
  * 「FC請求処理」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
- *
  * @category DataAccessObject
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
  */
@@ -430,7 +421,7 @@ SQL;
     }
     //endregion
 
-    //region 請求処理バッチ起動での利用メソッド
+    //region 請求処理バッチ起動での利用メソッド群
     /**
      * 請求処理実行前に、ワークを更新する処理
      *
@@ -634,7 +625,7 @@ SQL;
     }
     //endregion
 
-    //region 確定/確定解除での利用メソッド
+    //region 確定/確定解除での利用メソッド群
     /**
      * 確定/確定解除の処理対象の存在チェック処理
      *
@@ -698,7 +689,7 @@ SQL;
     }
     //endregion
 
-    //region 請求項目設定レイヤ関連のメソッド群
+    //region 請求項目設定レイヤ関連の利用メソッド群
     /**
      * 請求項目設定レイヤのヘッダ情報取得処理
      *
@@ -729,6 +720,7 @@ SELECT
 ,[O_FC請求書2023].[今回請求額合計]
 ,CASE WHEN [WO_FC請求処理2023].[請求対象年月日T] >= [M_ｺﾝﾄﾛｰﾙ].[新消費税開始日] THEN [M_ｺﾝﾄﾛｰﾙ].[新消費税率] ELSE [M_ｺﾝﾄﾛｰﾙ].[旧消費税率] END AS 標準税率
 ,CASE WHEN [WO_FC請求処理2023].[請求対象年月日T] >= [M_ｺﾝﾄﾛｰﾙ].[新消費税開始日] THEN [M_ｺﾝﾄﾛｰﾙ].[新軽減税率] ELSE [M_ｺﾝﾄﾛｰﾙ].[旧軽減税率] END AS 軽減税率
+,[M_FC管理2023].[請求消費税計算方法]
 ,[M_FC管理2023].[合計端数桁]
 ,[M_FC管理2023].[合計端数処理]
 ,[M_FC管理2023].[請求消費税端数処理]
@@ -830,6 +822,7 @@ INSERT INTO [WO_FC請求書明細2023]
 ,[軽減税率対象金額]
 ,[軽減税率消費税]
 ,[非課税対象金額]
+,[不課税対象金額]
 ,[明細区分]
 ,[税率区分]
 )
@@ -852,6 +845,7 @@ SELECT
 ,[O_FC請求書明細2023].[軽減税率対象金額]
 ,[O_FC請求書明細2023].[軽減税率消費税]
 ,[O_FC請求書明細2023].[非課税対象金額]
+,[O_FC請求書明細2023].[不課税対象金額]
 ,[O_FC請求書明細2023].[明細区分]
 ,[O_FC請求書明細2023].[税率区分]
  FROM [O_FC請求書明細2023]
@@ -1009,7 +1003,7 @@ SQL;
     }
     //endregion
 
-    //region 請求項目詳細レイヤ関連のメソッド群
+    //region 請求項目詳細レイヤ関連の利用メソッド群
     /**
      * 請求項目詳細レイヤの明細データ取得処理
      *
@@ -1033,7 +1027,7 @@ SELECT
 ,[消費税]
 ,[明細区分]
 ,[税率区分]
-,[対象店舗企業CD] * 1000 + [店舗CD] AS 企業店舗
+,[対象店舗企業CD] * 10000 + [店舗CD] AS 企業店舗
 ,CASE [明細区分] WHEN 1 THEN '値引' WHEN 2 THEN '調整' WHEN 3 THEN '控除' ELSE '' END AS 明細区分名称
 ,CASE [税率区分] WHEN 1 THEN '標準税率' WHEN 2 THEN '軽減税率' WHEN 3 THEN '非課税' WHEN 4 THEN '不課税' ELSE '' END AS 税率区分名称
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
@@ -1089,39 +1083,6 @@ SQL;
     }
 
     /**
-     * FC管理マスタ情報取得処理
-     *
-     * @param string $fcOwnerKigyoCode [FCｵｰﾅｰ企業CD]
-     * @return array FC管理マスタ情報
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectFcMaster(string $fcOwnerKigyoCode): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [請求消費税計算方法]
-,[請求消費税端数処理]
-,[仕入分消費税計算単位]
-,[合計端数桁]
-,[合計端数処理]
- FROM [M_FC管理2023] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
- AND [FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException('', $e);
-        }
-    }
-
-    /**
      * 請求設定リストの取得処理
      *
      * @param string $fcOwnerKigyoCode [FCｵｰﾅｰ企業CD]
@@ -1168,7 +1129,7 @@ SQL;
     }
     //endregion
 
-    //region [WO_FC請求書明細2023]のレコード更新メソッド
+    //region [WO_FC請求書明細2023]のレコード更新メソッド群
     /**
      * [WO_FC請求書明細2023]のレコード削除処理
      *
@@ -1255,7 +1216,7 @@ SQL;
             $stmt->bindIntValue('seikyuKingaku', $requestData['seikyuKingaku']);
             $stmt->bindIntValue('meisaiKubun', $requestData['meisaiKubun']);
         } else {
-            $sql = 'SELECT MAX([行番号]) + 1 FROM [WO_FC請求書明細2023] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId AND [合計区分] = 0';
+            $sql = 'SELECT ISNULL(MAX([行番号]), 0) + 1 FROM [WO_FC請求書明細2023] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId AND [合計区分] = 0';
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('createDateTime', $createDateTime);
             $stmt->bindStrValue('aspitId', $this->getAspitID());
@@ -1377,6 +1338,685 @@ SQL;
         $stmt->bindDecValue('reducedTaxRate', $headerData['軽減税率']);
         $stmt->bindIntValue('taxHasuMethod_1', $headerData['請求消費税端数処理']);
         $stmt->bindIntValue('taxHasuMethod_2', $headerData['請求消費税端数処理']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+    //endregion
+
+    //region 請求書更新処理前の利用メソッド群
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateMeisaiWorkForTransaction(string $createDateTime, array $headerData)
+    {
+        //・明細レコード更新：[標準税率対象金額]、[軽減税率対象金額]、[非課税対象金額]、[不課税対象金額]
+        $this->updateMeisaiWorkForTransaction_updateSeikyuRecord($createDateTime);
+
+        //・消費税レコード更新：[請求金額]、[標準税率対象金額]、[軽減税率対象金額]、[非課税対象金額]、[不課税対象金額]
+        $this->updateMeisaiWorkForTransaction_updateTaxRecord_Kingaku($createDateTime, $headerData);
+
+        //・消費税レコード更新：[消費税]、[標準税率消費税]、[軽減税率消費税]
+        $this->updateMeisaiWorkForTransaction_updateTaxRecord_Tax($createDateTime, $headerData);
+
+        //・【その他請求額合計】レコード更新：[請求金額],[消費税]
+        $this->updateMeisaiWorkForTransaction_updateSeikyuSum($createDateTime, $headerData);
+
+        //・【値引合計】レコード更新：[請求金額]
+        $this->updateMeisaiWorkForTransaction_updateNebikiSum($createDateTime, $headerData);
+
+        //・【10%対象合計】レコード更新：[請求金額],[消費税]
+        $this->updateMeisaiWorkForTransaction_updateStandard($createDateTime);
+
+        //・【8%対象合計】レコード更新：[請求金額],[消費税]
+        $this->updateMeisaiWorkForTransaction_updateReduceed($createDateTime);
+
+        //・【非課税対象合計】レコード更新：[請求金額]
+        $this->updateMeisaiWorkForTransaction_updateTaxExempt($createDateTime);
+
+        //・【不課税対象合計】レコード更新：[請求金額]
+        $this->updateMeisaiWorkForTransaction_updateTaxFree($createDateTime);
+
+        //・【御請求合計】レコード更新：[請求金額],[消費税]
+        $this->updateMeisaiWorkForTransaction_updateSeikyuTotal($createDateTime);
+
+        //・[登録用行番号]の採番
+        $this->updateMeisaiWorkForTransaction_updateRowNumber($createDateTime);
+    }
+
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（明細レコード更新：[標準税率対象金額]、[軽減税率対象金額]、[非課税対象金額]、[不課税対象金額]）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTransaction_updateSeikyuRecord(string $createDateTime): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [標準税率対象金額] = CASE WHEN [税率区分] = 1 THEN [請求金額] ELSE 0 END
+,[軽減税率対象金額] = CASE WHEN [税率区分] = 2 THEN [請求金額] ELSE 0 END
+,[非課税対象金額] = CASE WHEN [税率区分] = 3 THEN [請求金額] ELSE 0 END
+,[不課税対象金額] = CASE WHEN [税率区分] = 4 THEN [請求金額] ELSE 0 END
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [合計区分] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（消費税レコード更新：[請求金額]、[標準税率対象金額]、[軽減税率対象金額]、[非課税対象金額]、[不課税対象金額]）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTransaction_updateTaxRecord_Kingaku(string $createDateTime, array $headerData): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [請求金額] = ISNULL(TMP.[標準税率対象金額], 0) + ISNULL(TMP.[軽減税率対象金額], 0) + ISNULL(TMP.[非課税対象金額], 0) + ISNULL(TMP.[不課税対象金額], 0)
+,[標準税率対象金額] = ISNULL(TMP.[標準税率対象金額], 0)
+,[軽減税率対象金額] = ISNULL(TMP.[軽減税率対象金額], 0)
+,[非課税対象金額] = ISNULL(TMP.[非課税対象金額], 0)
+,[不課税対象金額] = ISNULL(TMP.[不課税対象金額], 0)
+ FROM
+(SELECT
+ dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [標準税率対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 標準税率対象金額
+,dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [軽減税率対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 軽減税率対象金額
+,dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [非課税対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 非課税対象金額
+,dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [不課税対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 不課税対象金額
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ CROSS JOIN (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
+ WHERE [作成日時] = :createDateTime_1
+ AND [AspitID] = :aspitId_1
+ AND [合計区分] = 0
+) AS TMP
+ WHERE [作成日時] = :createDateTime_2
+ AND [AspitID] = :aspitId_2
+ AND [合計区分] = 2
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindIntValue('sumHasuDigit', $headerData['合計端数桁']);
+        $stmt->bindIntValue('sumHasuMethod', $headerData['合計端数処理']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（消費税レコード更新：[消費税]、[標準税率消費税]、[軽減税率消費税]）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTransaction_updateTaxRecord_Tax(string $createDateTime, array $headerData): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [消費税] = dbo.fn_CalculateHasuu([標準税率対象金額] * TMP.[標準税率] / 100, 1, TMP.[請求消費税端数処理]) + dbo.fn_CalculateHasuu([軽減税率対象金額] * TMP.[軽減税率] / 100, 1, TMP.[請求消費税端数処理])
+,[標準税率消費税] = dbo.fn_CalculateHasuu([標準税率対象金額] * TMP.[標準税率] / 100, 1, TMP.[請求消費税端数処理])
+,[軽減税率消費税] = dbo.fn_CalculateHasuu([軽減税率対象金額] * TMP.[軽減税率] / 100, 1, TMP.[請求消費税端数処理])
+ FROM (SELECT :standardTaxRate AS [標準税率], :reducedTaxRate AS [軽減税率], :taxHasuMethod AS [請求消費税端数処理]) AS TMP
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [合計区分] = 2
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindDecValue('standardTaxRate', $headerData['標準税率']);
+        $stmt->bindDecValue('reducedTaxRate', $headerData['軽減税率']);
+        $stmt->bindIntValue('taxHasuMethod', $headerData['請求消費税端数処理']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（【その他請求額合計】レコード更新：[請求金額],[消費税]）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTransaction_updateSeikyuSum(string $createDateTime, array $headerData): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [請求金額] = ISNULL(TMP.[請求金額], 0)
+,[消費税] = CASE WHEN TMP.[値引有無] = 1
+ THEN 0
+ ELSE (SELECT [消費税] FROM [WO_FC請求書明細2023] AS TAX WHERE TAX.[作成日時] = [WO_FC請求書明細2023].[作成日時] AND TAX.[AspitID] = [WO_FC請求書明細2023].[AspitID] AND TAX.[合計区分] = 2)
+ END
+ FROM
+(SELECT
+ dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN 0 ELSE 1 END * [請求金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 請求金額
+,CASE WHEN COUNT(CASE WHEN [明細区分] = 1 THEN 1 ELSE 0 END) > 0 THEN 1 ELSE 0 END AS 値引有無
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ CROSS JOIN (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
+ WHERE [作成日時] = :createDateTime_1
+ AND [AspitID] = :aspitId_1
+ AND [合計区分] = 0
+) AS TMP
+ WHERE [作成日時] = :createDateTime_2
+ AND [AspitID] = :aspitId_2
+ AND [合計区分] = 1
+ AND [請求項目] = '【その他請求額合計】'
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindIntValue('sumHasuDigit', $headerData['合計端数桁']);
+        $stmt->bindIntValue('sumHasuMethod', $headerData['合計端数処理']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（【値引合計】レコード更新：[請求金額]）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTransaction_updateNebikiSum(string $createDateTime, array $headerData): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [請求金額] = ISNULL(TMP.[請求金額], 0)
+ FROM
+(SELECT
+ dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN 1 ELSE 0 END * [請求金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 請求金額
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ CROSS JOIN (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
+ WHERE [作成日時] = :createDateTime_1
+ AND [AspitID] = :aspitId_1
+ AND [合計区分] = 0
+) AS TMP
+ WHERE [作成日時] = :createDateTime_2
+ AND [AspitID] = :aspitId_2
+ AND [合計区分] = 1
+ AND [請求項目] = '【値引合計】'
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindIntValue('sumHasuDigit', $headerData['合計端数桁']);
+        $stmt->bindIntValue('sumHasuMethod', $headerData['合計端数処理']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（【10%対象合計】レコード更新：[請求金額],[消費税]）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTransaction_updateStandard(string $createDateTime): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [請求金額] = 消費税.[標準税率対象金額] + ISNULL(仕入買掛.[標準税率対象金額], 0) + ISNULL(ロイヤリティ.[請求金額], 0)
+,[消費税] = 消費税.[標準税率消費税] + ISNULL(仕入買掛.[標準税率消費税], 0) + ISNULL(ロイヤリティ.[消費税], 0)
+ FROM (
+SELECT
+ [作成日時]
+,[AspitID]
+,[標準税率対象金額]
+,[標準税率消費税]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_1
+ AND [AspitID] = :aspitId_1
+ AND [合計区分] = 2
+) AS 消費税
+ CROSS JOIN
+(SELECT
+ SUM([標準税率対象金額]) AS [標準税率対象金額]
+,SUM([標準税率消費税]) AS [標準税率消費税]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_2
+ AND [AspitID] = :aspitId_2
+ AND [合計区分] = 1
+ AND [請求区分] = 0
+) AS 仕入買掛
+ CROSS JOIN
+(SELECT
+ [請求金額]
+,[消費税]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_3
+ AND [AspitID] = :aspitId_3
+ AND [合計区分] = 1
+ AND [請求項目] = '【ロイヤリティ合計】'
+) AS ロイヤリティ
+ WHERE [WO_FC請求書明細2023].[作成日時] = 消費税.[作成日時]
+ AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
+ AND [WO_FC請求書明細2023].[合計区分] = 1
+ AND [WO_FC請求書明細2023].[請求項目] = '【10%対象合計】'
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('createDateTime_3', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_3', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（【8%対象合計】レコード更新：[請求金額],[消費税]）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTransaction_updateReduceed(string $createDateTime): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [請求金額] = 消費税.[軽減税率対象金額] + ISNULL(仕入買掛.[軽減税率対象金額], 0)
+,[消費税] = 消費税.[軽減税率消費税] + ISNULL(仕入買掛.[軽減税率消費税], 0)
+ FROM (
+SELECT
+ [作成日時]
+,[AspitID]
+,[軽減税率対象金額]
+,[軽減税率消費税]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_1
+ AND [AspitID] = :aspitId_1
+ AND [合計区分] = 2
+) AS 消費税
+ CROSS JOIN
+(SELECT
+ SUM([軽減税率対象金額]) AS [軽減税率対象金額]
+,SUM([軽減税率消費税]) AS [軽減税率消費税]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_2
+ AND [AspitID] = :aspitId_2
+ AND [合計区分] = 1
+ AND [請求区分] = 0
+) AS 仕入買掛
+ WHERE [WO_FC請求書明細2023].[作成日時] = 消費税.[作成日時]
+ AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
+ AND [WO_FC請求書明細2023].[合計区分] = 1
+ AND [WO_FC請求書明細2023].[請求項目] = '【8%対象合計】'
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（【非課税対象合計】レコード更新：[請求金額]）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTransaction_updateTaxExempt(string $createDateTime): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [請求金額] = 消費税.[非課税対象金額] + ISNULL(仕入買掛.[非課税対象金額], 0)
+ FROM (
+SELECT
+ [作成日時]
+,[AspitID]
+,[非課税対象金額]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_1
+ AND [AspitID] = :aspitId_1
+ AND [合計区分] = 2
+) AS 消費税
+ CROSS JOIN
+(SELECT
+ SUM([非課税対象金額]) AS [非課税対象金額]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_2
+ AND [AspitID] = :aspitId_2
+ AND [合計区分] = 1
+ AND [請求区分] = 0
+) AS 仕入買掛
+ WHERE [WO_FC請求書明細2023].[作成日時] = 消費税.[作成日時]
+ AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
+ AND [WO_FC請求書明細2023].[合計区分] = 1
+ AND [WO_FC請求書明細2023].[請求項目] = '【非課税対象合計】'
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（【不課税対象合計】レコード更新：[請求金額]）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTransaction_updateTaxFree(string $createDateTime): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [請求金額] = 消費税.[不課税対象金額]
+ FROM (
+SELECT
+ [作成日時]
+,[AspitID]
+,[不課税対象金額]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_1
+ AND [AspitID] = :aspitId_1
+ AND [合計区分] = 2
+) AS 消費税
+ WHERE [WO_FC請求書明細2023].[作成日時] = 消費税.[作成日時]
+ AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
+ AND [WO_FC請求書明細2023].[合計区分] = 1
+ AND [WO_FC請求書明細2023].[請求項目] = '【非課税対象合計】'
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（【御請求合計】レコード更新：[請求金額],[消費税]）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTransaction_updateSeikyuTotal(string $createDateTime): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [請求金額] = 消費税.[請求金額] + ISNULL(仕入買掛.[請求金額], 0) + ISNULL(ロイヤリティ.[請求金額], 0)
+,[消費税] = 消費税.[消費税] + ISNULL(仕入買掛.[消費税], 0) + ISNULL(ロイヤリティ.[消費税], 0)
+ FROM (
+SELECT
+ [作成日時]
+,[AspitID]
+,[請求金額]
+,[消費税]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_1
+ AND [AspitID] = :aspitId_1
+ AND [合計区分] = 2
+) AS 消費税
+ CROSS JOIN
+(SELECT
+ SUM([請求金額]) AS [請求金額]
+,SUM([消費税]) AS [消費税]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_2
+ AND [AspitID] = :aspitId_2
+ AND [合計区分] = 1
+ AND [請求区分] = 0
+) AS 仕入買掛
+ CROSS JOIN
+(SELECT
+ [請求金額]
+,[消費税]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_3
+ AND [AspitID] = :aspitId_3
+ AND [合計区分] = 1
+ AND [請求項目] = '【ロイヤリティ合計】'
+) AS ロイヤリティ
+ WHERE [WO_FC請求書明細2023].[作成日時] = 消費税.[作成日時]
+ AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
+ AND [WO_FC請求書明細2023].[合計区分] = 1
+ AND [WO_FC請求書明細2023].[請求項目] = '【御請求合計】'
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('createDateTime_3', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_3', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+
+    /**
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（[登録用行番号]の採番）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMeisaiWorkForTransaction_updateRowNumber(string $createDateTime): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WO_FC請求書明細2023] SET
+ [登録用行番号] = TMP.登録用行番号
+ FROM (
+SELECT
+ [作成日時]
+,[AspitID]
+,[行番号]
+,[合計区分]
+,ROW_NUMBER () OVER (ORDER BY CASE WHEN [合計区分] = 0 THEN 0 ELSE 1 END,[行番号]) AS 登録用行番号
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [合計区分] IN (0, 1, 2)
+) AS TMP
+ WHERE [WO_FC請求書明細2023].[作成日時] = TMP.[作成日時]
+ AND [WO_FC請求書明細2023].[AspitID] = TMP.[AspitID]
+ AND [WO_FC請求書明細2023].[行番号] = TMP.[行番号]
+ AND [WO_FC請求書明細2023].[合計区分] = TMP.[合計区分]
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+    //endregion
+
+    //region 請求書更新処理の利用メソッド群
+    /**
+     * 請求書更新処理
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateSeikyuTables(string $createDateTime, array $headerData, string $updateDateTime)
+    {
+        //・[O_FC請求書明細2023]の事前削除処理
+        $this->updateSeikyuTables_deleteMeisai($headerData);
+        //・[O_FC請求書明細2023]の登録処理
+        $this->updateSeikyuTables_insertMeisai($createDateTime, $headerData, $updateDateTime);
+        //・[O_FC請求書2023]の登録処理
+        $this->updateSeikyuTables_insertHeader($createDateTime, $headerData, $updateDateTime);
+    }
+
+    /**
+     * 請求書更新処理（[O_FC請求書明細2023]の事前削除処理）
+     *
+     * @param array $headerData 請求項目設定レイヤのヘッダ情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateSeikyuTables_deleteMeisai(array $headerData): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [O_FC請求書明細2023]
+ WHERE [企業CD] = :kigyoCode
+ AND [請求書番号] = :seikyuShoNumber
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $headerData['企業CD']);
+        $stmt->bindIntValue('seikyuShoNumber', $headerData['請求書番号']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 請求書更新処理（[O_FC請求書明細2023]の登録処理）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateSeikyuTables_insertMeisai(string $createDateTime, array $headerData, string $updateDateTime): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [O_FC請求書明細2023]
+([企業CD]
+,[請求書番号]
+,[行番号]
+,[日付]
+,[対象店舗企業CD]
+,[店舗CD]
+,[仕入先CD]
+,[合計区分]
+,[請求区分]
+,[請求項目]
+,[請求金額]
+,[消費税]
+,[標準税率対象金額]
+,[標準税率消費税]
+,[軽減税率対象金額]
+,[軽減税率消費税]
+,[非課税対象金額]
+,[不課税対象金額]
+,[明細区分]
+,[税率区分]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ :kigyoCode AS [企業CD]
+,:seikyuShoNumber AS [請求書番号]
+,[登録用行番号] AS [行番号]
+,[日付]
+,[対象店舗企業CD]
+,[店舗CD]
+,[仕入先CD]
+,CASE WHEN [合計区分] = 2 THEN 1 ELSE [合計区分] END AS [合計区分]
+,[請求区分]
+,[請求項目]
+,[請求金額]
+,[消費税]
+,[標準税率対象金額]
+,[標準税率消費税]
+,[軽減税率対象金額]
+,[軽減税率消費税]
+,[非課税対象金額]
+,[不課税対象金額]
+,[明細区分]
+,[税率区分]
+,:userId AS [ﾕｰｻﾞID]
+,:updateDateTime AS [更新日付]
+ FROM [WO_FC請求書明細2023]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [合計区分] IN (0, 1, 2)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $headerData['企業CD']);
+        $stmt->bindIntValue('seikyuShoNumber', $headerData['請求書番号']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 請求書更新処理（[O_FC請求書2023]の登録処理）
+     *
+     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateSeikyuTables_insertHeader(string $createDateTime, array $headerData, string $updateDateTime): void
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [O_FC請求書2023] SET
+ [今回請求金額] = [WO_FC請求書明細2023].[請求金額]
+,[今回請求消費税額] = [WO_FC請求書明細2023].[消費税]
+,[今回請求額合計] = [WO_FC請求書明細2023].[請求金額] + [WO_FC請求書明細2023].[消費税]
+,[発行区分] = 0
+,[ﾕｰｻﾞID] = :userId
+,[更新日付] = :updateDateTime
+ FROM [WO_FC請求書明細2023]
+ WHERE [O_FC請求書2023].[企業CD] = :kigyoCode
+ AND [O_FC請求書2023].[請求書番号] = :seikyuShoNumber
+ AND [WO_FC請求書明細2023].[作成日時] = :createDateTime
+ AND [WO_FC請求書明細2023].[AspitID] = :aspitId
+ AND [WO_FC請求書明細2023].[合計区分] = 1
+ AND [WO_FC請求書明細2023].[請求項目] = '【御請求合計】'
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $headerData['企業CD']);
+        $stmt->bindIntValue('seikyuShoNumber', $headerData['請求書番号']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
         $stmt->executeSql();
     }
