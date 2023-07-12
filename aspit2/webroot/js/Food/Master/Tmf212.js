@@ -161,6 +161,14 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#honbuTanka, #tenpoTanka, #tenpoTankaKubun", asChange_tenpoTanka);
     //反映情報入力部：新店舗単価計算
     $(document).on("change", "#newHonbuTanka, #newTenpoTanka, #newTenpoTankaKubun", asChange_newTenpoTanka);
+    //反映情報入力部：本部単価⇒店舗単価の同期
+    $(document).on("blur", "#honbuTanka", function () {
+        as_overWriteTenpoTanka($(this).val(), $("#tenpoTanka"), $("#tenpoTankaKubun"));
+    });
+    //反映情報入力部：新本部単価⇒新店舗単価の同期
+    $(document).on("blur", "#newHonbuTanka", function () {
+        as_overWriteTenpoTanka($(this).val(), $("#newTenpoTanka"), $("#newTenpoTankaKubun"));
+    });
 
     /*--------------------
      * 明細部イベント割り当て
@@ -174,17 +182,26 @@ function afOnloadOnce() { // jshint ignore:line
         this.prevValue = this.value;
     });
     //明細部：取扱開始日・取扱終了日・新単価開始日
-    $(document).on("change", "#detailTable_loadMeisai .nengappi-year, #detailTable_loadMeisai .nengappi-month, #detailTable_loadMeisai .nengappi-day",
-        function () {
-            asChange_nengappi_loadMeisai(this);
-        });
+    $(document).on("change", "#detailTable_loadMeisai .nengappi-year, #detailTable_loadMeisai .nengappi-month, #detailTable_loadMeisai .nengappi-day", function () {
+        asChange_nengappi_loadMeisai(this);
+    });
     //明細部：店舗単価計算
-    $(document).on("change", "#detailTable_loadMeisai .calculate-tenpo-tanka", function () {
+    $(document).on("change", "#detailTable_loadMeisai [id^='honbuTanka_'], #detailTable_loadMeisai [id^='tenpoTanka_'], #detailTable_loadMeisai [id^='tenpoTankaKubun_']", function () {
         as_calcTenpoTanka_loadMeisai($(this).data("rowPrefix"));
     });
     //明細部：新店舗単価計算
-    $(document).on("change", "#detailTable_loadMeisai .calculate-new-tenpo-tanka", function () {
+    $(document).on("change", "#detailTable_loadMeisai [id^='newHonbuTanka_'], #detailTable_loadMeisai [id^='newTenpoTanka_'], #detailTable_loadMeisai [id^='newTenpoTankaKubun_']", function () {
         as_calcNewTenpoTanka_loadMeisai($(this).data("rowPrefix"));
+    });
+    //明細部：本部単価⇒店舗単価の同期
+    $(document).on("blur", "#detailTable_loadMeisai [id^='honbuTanka_']", function () {
+        const rowPrefix = $(this).data("rowPrefix");
+        as_overWriteTenpoTanka($(this).val(), $("#tenpoTanka_" + rowPrefix), $("#tenpoTankaKubun_" + rowPrefix));
+    });
+    //明細部：新本部単価⇒新店舗単価の同期
+    $(document).on("blur", "#detailTable_loadMeisai [id^='newHonbuTanka_']", function () {
+        const rowPrefix = $(this).data("rowPrefix");
+        as_overWriteTenpoTanka($(this).val(), $("#newTenpoTanka_" + rowPrefix), $("#newTenpoTankaKubun_" + rowPrefix));
     });
     //明細部：入力チェック
     $(document).on("change", "#detailTable_loadMeisai input:text, #detailTable_loadMeisai select", function () {
@@ -739,6 +756,7 @@ function asChange_newTenpoTanka() {
         $("#calcNewTenpoTanka"));
 }
 
+
 /**
  * 現在ページの行プレフィックスを全て取得する
  *
@@ -826,6 +844,28 @@ function as_copyRow(rowPrefix) {
     $("#newHonbuTanka_" + rowPrefix).val(newHonbuTanka);
     $("#newTenpoTanka_" + rowPrefix).val(newTenpoTanka);
     $("#newTenpoTankaKubun_" + rowPrefix).val(newTenpoTankaKubun);
+}
+
+/**
+ * 本部単価⇒店舗単価の反映
+ *
+ * @param {string} honbuTanka 本部単価
+ * @param {Object} tenpoTankaObj 店舗単価オブジェクト
+ * @param {Object} tankaKubunObj 単価適用区分オブジェクト
+ */
+function as_overWriteTenpoTanka(honbuTanka, tenpoTankaObj, tankaKubunObj) {
+    // TODO: 本部単価を店舗単価に反映
+    // if (otherMaster["tenpoTankaAutoReflectionKubun"] === "1") {
+    if (true) {
+        //店舗単価強制自動反映区分=1（強制自動反映する）の場合は「店舗単価：本部単価の入力値、店舗単価適用区分：「固定金額」にする」
+        tankaKubunObj.val("2");
+        tenpoTankaObj.val(honbuTanka);
+        tenpoTankaObj.trigger("change");
+    } else if (tankaKubunObj.val() === "2" && (tenpoTankaObj.val() === "" || tenpoTankaObj.val() - 0 === 0)) {
+        //店舗単価適用区分が「固定金額」で店舗単価が未入力（もしくは0）の場合に本部単価の値を反映する
+        tenpoTankaObj.val(honbuTanka);
+        tenpoTankaObj.trigger("change");
+    }
 }
 
 /**
