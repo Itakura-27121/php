@@ -198,5 +198,12 @@
     margin-bottom: 10px;
 }
 
+/* 入力エラーメッセージ */
+#detailTable_loadMeisai tbody tr td .validate-alert {
+    margin-top: 4px;
+    color: #c00000;
+    font-weight: bold;
+}
+
 /*endregion*/
 

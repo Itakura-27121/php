@@ -934,13 +934,13 @@ function as_validateInput(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
 
     /**
-     * エラーメッセージ要素を取得する
+     * 同セルにエラーメッセージ要素を追加する
      *
-     * @param {string} message    メッセージ
-     * @returns {string} メッセージdiv要素
+     * @param {object} $target 対象オブジェクト
+     * @param {string} message メッセージ
      */
-    const getDivValidateAlert = (message) => {
-        return message === "" ? "" : "<div class='validate-alert'>" + message + "</div>";
+    const appendDivValidateAlert = ($target, message) => {
+        $target.parents("td").append("<div class='validate-alert'>" + message + "</div>");
     };
 
     /**
@@ -971,12 +971,12 @@ function as_validateInput(obj) {
         }
         //数値チェック
         if (!aspit.isValidNumeric(xValue)) {
-            $target.parents("td").append(getDivValidateAlert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "").slice(1)));
+            appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "").slice(1));
             valid = false;
         }
         //正数チェック
         if (xValue < 0) {
-            $target.parents("td").append(getDivValidateAlert("正数を入力してください。"));
+            appendDivValidateAlert($target, "正数を入力してください。");
             valid = false;
         }
 
@@ -984,12 +984,12 @@ function as_validateInput(obj) {
             const numericData = aspit.getNumericData("" + (xValue - 0));
             if (numericData["intDigit"] > intDigit) {
                 //整数部桁数オーバー
-                $target.parents("td").append(getDivValidateAlert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_DIGIT, "").slice(1)));
+                appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_DIGIT, "").slice(1));
                 valid = false;
             }
             if (numericData["decDigit"] > decDigit) {
                 //小数部桁数オーバー
-                $target.parents("td").append(getDivValidateAlert(getAspitMessage(CODE_VALIDATE_OUT_OF_DEC_DIGIT, "", decDigit).slice(1)));
+                appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_OUT_OF_DEC_DIGIT, "", decDigit).slice(1));
                 valid = false;
             }
 
@@ -1022,12 +1022,12 @@ function as_validateInput(obj) {
         let valid = true;
         //妥当性チェック（全空欄はOK）
         if (!aspit.isValidDate(y, m, d)) {
-            $target.parents("td").append(getDivValidateAlert(getAspitMessage(CODE_VALIDATE_NOT_A_DATE, "").slice(1)));
+            appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_NOT_A_DATE, "").slice(1));
             valid = false;
         }
         //範囲チェック
         if ((y < MIN_YEAR || y > MAX_YEAR) && y !== "") {
-            $target.parents("td").append(getDivValidateAlert(getAspitMessage(CODE_VALIDATE_OUT_OF_YEAR_RANGE, "", MIN_YEAR, MAX_YEAR).slice(2)));
+            appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_OUT_OF_YEAR_RANGE, "", MIN_YEAR, MAX_YEAR).slice(2));
             valid = false;
         }
         return valid;
@@ -1062,7 +1062,7 @@ function as_validateInput(obj) {
         //相関チェック：適用開始日＜＝適用終了日
         if (xApplyStartDate !== "" && xApplyEndDate !== "") {
             if (moment(xApplyStartDate).isAfter(moment(xApplyEndDate), "day")) {
-                $y.parents("td").append(getDivValidateAlert(getAspitMessage(CODE_VALIDATE_REVERSE_DATE, "").slice(1)));
+                appendDivValidateAlert($y, getAspitMessage(CODE_VALIDATE_REVERSE_DATE, "").slice(1));
             }
         }
     };
@@ -1109,13 +1109,13 @@ function as_validateInput(obj) {
         //相関チェック：新単価開始日が必須
         if (+$("#newHonbuTanka_" + rowPrefix).val() > 0 || +$("#newTenpoTanka_" + rowPrefix).val() > 0) {
             if ($y.val() === "" && $m.val() === "" && $d.val() === "") {
-                $y.parents("td").append(getDivValidateAlert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "").slice(1)));
+                appendDivValidateAlert($y, getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "").slice(1));
             }
         }
         //相関チェック：新単価開始日＞＝取扱開始日
         if (xApplyStartDate !== "" && xNewTankaStartDate !== "") {
             if (moment(xApplyStartDate).isAfter(moment(xNewTankaStartDate), "day")) {
-                $y.parents("td").append(getDivValidateAlert("取扱開始日以降の日付を入力してください。"));
+                appendDivValidateAlert($y, "取扱開始日以降の日付を入力してください。");
             }
         }
     };
@@ -1160,7 +1160,7 @@ function as_validateInput(obj) {
         //相関チェック：新単価が必須
         if (aspit.getDateByPrefix("newTankaStartDate_" + rowPrefix) !== "") {
             if ($target.val() === "") {
-                $target.parents("td").append(getDivValidateAlert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "").slice(1)));
+                appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "").slice(1));
             }
         }
     };
