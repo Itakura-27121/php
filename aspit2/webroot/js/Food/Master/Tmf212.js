@@ -148,8 +148,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    //検索フォーム：店舗コード・指定方法
+    $(document).on("change", "#searchForm input[name=tenpoCodeMethod]", asChangeTenpoCodeMethod);
 
     //反映情報入力部：取扱開始日
     $(document).on("change", "#applyStartDate_Y, #applyStartDate_M, #applyStartDate_D", applyStartDate.setWeekName);
@@ -161,6 +161,14 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#honbuTanka, #tenpoTanka, #tenpoTankaKubun", asChange_tenpoTanka);
     //反映情報入力部：新店舗単価計算
     $(document).on("change", "#newHonbuTanka, #newTenpoTanka, #newTenpoTankaKubun", asChange_newTenpoTanka);
+    //反映情報入力部：本部単価⇒店舗単価の同期
+    $(document).on("blur", "#honbuTanka", function () {
+        as_overWriteTenpoTanka($(this).val(), $("#tenpoTanka"), $("#tenpoTankaKubun"));
+    });
+    //反映情報入力部：新本部単価⇒新店舗単価の同期
+    $(document).on("blur", "#newHonbuTanka", function () {
+        as_overWriteTenpoTanka($(this).val(), $("#newTenpoTanka"), $("#newTenpoTankaKubun"));
+    });
 
     /*--------------------
      * 明細部イベント割り当て
@@ -174,20 +182,31 @@ function afOnloadOnce() { // jshint ignore:line
         this.prevValue = this.value;
     });
     //明細部：取扱開始日・取扱終了日・新単価開始日
-    $(document).on("change", "#detailTable_loadMeisai .nengappi-year, #detailTable_loadMeisai .nengappi-month, #detailTable_loadMeisai .nengappi-day",
-        function () {
-            asChange_nengappi_loadMeisai(this);
-        });
+    $(document).on("change", "#detailTable_loadMeisai .nengappi-year, #detailTable_loadMeisai .nengappi-month, #detailTable_loadMeisai .nengappi-day", function () {
+        asChange_nengappi_loadMeisai(this);
+    });
     //明細部：店舗単価計算
-    $(document).on("change", "#detailTable_loadMeisai [id^='honbuTanka_'], #detailTable_loadMeisai [id^='tenpoTanka_'], #detailTable_loadMeisai [id^='tenpoTankaKubun_']",
-        function () {
-            asChange_tenpoTanka_loadMeisai(this);
-        });
+    $(document).on("change", "#detailTable_loadMeisai [id^='honbuTanka_'], #detailTable_loadMeisai [id^='tenpoTanka_'], #detailTable_loadMeisai [id^='tenpoTankaKubun_']", function () {
+        as_calcTenpoTanka_loadMeisai($(this).data("rowPrefix"));
+    });
     //明細部：新店舗単価計算
-    $(document).on("change", "#detailTable_loadMeisai [id^='newHonbuTanka_'], #detailTable_loadMeisai [id^='newTenpoTanka_'], #detailTable_loadMeisai [id^='newTenpoTankaKubun_']",
-        function () {
-            asChange_newTenpoTanka_loadMeisai(this);
-        });
+    $(document).on("change", "#detailTable_loadMeisai [id^='newHonbuTanka_'], #detailTable_loadMeisai [id^='newTenpoTanka_'], #detailTable_loadMeisai [id^='newTenpoTankaKubun_']", function () {
+        as_calcNewTenpoTanka_loadMeisai($(this).data("rowPrefix"));
+    });
+    //明細部：本部単価⇒店舗単価の同期
+    $(document).on("blur", "#detailTable_loadMeisai [id^='honbuTanka_']", function () {
+        const rowPrefix = $(this).data("rowPrefix");
+        as_overWriteTenpoTanka($(this).val(), $("#tenpoTanka_" + rowPrefix), $("#tenpoTankaKubun_" + rowPrefix));
+    });
+    //明細部：新本部単価⇒新店舗単価の同期
+    $(document).on("blur", "#detailTable_loadMeisai [id^='newHonbuTanka_']", function () {
+        const rowPrefix = $(this).data("rowPrefix");
+        as_overWriteTenpoTanka($(this).val(), $("#newTenpoTanka_" + rowPrefix), $("#newTenpoTankaKubun_" + rowPrefix));
+    });
+    //明細部：入力チェック
+    $(document).on("change", "#detailTable_loadMeisai input:text, #detailTable_loadMeisai select", function () {
+        as_validateInput(this);
+    });
 
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
@@ -216,7 +235,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangeTenpoCodeMethod();
 
     //曜日表示
     applyStartDate.setWeekName();
@@ -309,36 +328,19 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 店舗コード・指定方法の変更時処理。
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangeTenpoCodeMethod() {
+    switch ($(searchForm.tenpoCodeMethod).filter(":checked").val()) {
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
+            //値指定
+            $(searchForm.tenpoCodeFrom).prop("disabled", false);
+            $(searchForm.tenpoCodeTo).prop("disabled", true);
             break;
         case "4":
             //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            $(searchForm.tenpoCodeFrom).prop("disabled", false);
+            $(searchForm.tenpoCodeTo).prop("disabled", false);
             break;
     }
 }
@@ -627,8 +629,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
         //店舗単価の計算
         as_calcTenpoTanka_loadMeisai(rowPrefix);
         as_calcNewTenpoTanka_loadMeisai(rowPrefix);
-        as_calcKigyoTenpoTanka_loadMeisai(rowPrefix);
-        as_calcKigyoNewTenpoTanka_loadMeisai(rowPrefix);
+        as_calcKigyoTenpoTankaValues(rowPrefix);
     });
     //曜日表示
     dateObj_loadMeisai.map(dateObj => dateObj.setWeekName());
@@ -737,41 +738,24 @@ function asChange_nengappi_loadMeisai(obj) {
  * 店舗単価の変更時処理（反映情報入力部）
  */
 function asChange_tenpoTanka() {
-    const honbuTanka = $("#honbuTanka").val();
-    const tenpoTanka = $("#tenpoTanka").val();
-    const tenpoTankaKubun = $("#tenpoTankaKubun").val();
-    const $calcTenpoTanka = $("#calcTenpoTanka");
-    as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $calcTenpoTanka);
+    as_calcTenpoTanka(
+        $("#honbuTanka").val(),
+        $("#tenpoTanka").val(),
+        $("#tenpoTankaKubun").val(),
+        $("#calcTenpoTanka"));
 }
 
 /**
  * 新店舗単価の変更時処理（反映情報入力部）
  */
 function asChange_newTenpoTanka() {
-    const honbuTanka = $("#newHonbuTanka").val();
-    const tenpoTanka = $("#newTenpoTanka").val();
-    const tenpoTankaKubun = $("#newTenpoTankaKubun").val();
-    const $calcTenpoTanka = $("#calcNewTenpoTanka");
-    as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $calcTenpoTanka);
+    as_calcTenpoTanka(
+        $("#newHonbuTanka").val(),
+        $("#newTenpoTanka").val(),
+        $("#newTenpoTankaKubun").val(),
+        $("#calcNewTenpoTanka"));
 }
 
-/**
- * 店舗単価の変更時処理（明細部）
- *
- * @param {object} obj 押下ボタンオブジェクト
- */
-function asChange_tenpoTanka_loadMeisai(obj) {
-    as_calcTenpoTanka_loadMeisai($(obj).data("rowPrefix"));
-}
-
-/**
- * 新店舗単価の変更時処理（明細部）
- *
- * @param {object} obj 押下ボタンオブジェクト
- */
-function asChange_newTenpoTanka_loadMeisai(obj) {
-    as_calcNewTenpoTanka_loadMeisai($(obj).data("rowPrefix"));
-}
 
 /**
  * 現在ページの行プレフィックスを全て取得する
@@ -780,7 +764,7 @@ function asChange_newTenpoTanka_loadMeisai(obj) {
  */
 function af_rowPrefixesInCurrentPage() {
     const p = [];
-    const $rowPrefixes = $("[id^='rowPrefix_']");
+    const $rowPrefixes = $("input:hidden.row-prefix");
     for (let i = 0; i < $rowPrefixes.length; i++) {
         p.push($rowPrefixes.eq(i).val());
     }
@@ -823,36 +807,65 @@ function as_clearRow(rowPrefix) {
 
 /**
  * 指定の行に反映情報を入力する
+ * ※不正な日付でも複写したいので aspit.getDateByPrefix(vFieldPrefix) は使わない。
  *
  * @param {string} rowPrefix 行プレフィックス
  */
 function as_copyRow(rowPrefix) {
     //反映元
-    const applyStartDate = moment(aspit.getDateByPrefix("applyStartDate"));
-    const applyEndDate = moment(aspit.getDateByPrefix("applyEndDate"));
+    const applyStartDate_Y = $("#applyStartDate_Y").val();
+    const applyStartDate_M = $("#applyStartDate_M").val();
+    const applyStartDate_D = $("#applyStartDate_D").val();
+    const applyEndDate_Y = $("#applyEndDate_Y").val();
+    const applyEndDate_M = $("#applyEndDate_M").val();
+    const applyEndDate_D = $("#applyEndDate_D").val();
     const honbuTanka = $("#honbuTanka").val();
     const tenpoTanka = $("#tenpoTanka").val();
     const tenpoTankaKubun = $("#tenpoTankaKubun").val();
-    const newTankaStartDate = moment(aspit.getDateByPrefix("newTankaStartDate"));
+    const newTankaStartDate_Y = $("#newTankaStartDate_Y").val();
+    const newTankaStartDate_M = $("#newTankaStartDate_M").val();
+    const newTankaStartDate_D = $("#newTankaStartDate_D").val();
     const newHonbuTanka = $("#newHonbuTanka").val();
     const newTenpoTanka = $("#newTenpoTanka").val();
     const newTenpoTankaKubun = $("#newTenpoTankaKubun").val();
     //反映先
-    $("#applyStartDate_" + rowPrefix + "_Y").val(applyStartDate.format("YYYY"));
-    $("#applyStartDate_" + rowPrefix + "_M").val(applyStartDate.format("MM"));
-    $("#applyStartDate_" + rowPrefix + "_D").val(applyStartDate.format("DD"));
-    $("#applyEndDate_" + rowPrefix + "_Y").val(applyEndDate.format("YYYY"));
-    $("#applyEndDate_" + rowPrefix + "_M").val(applyEndDate.format("MM"));
-    $("#applyEndDate_" + rowPrefix + "_D").val(applyEndDate.format("DD"));
+    $("#applyStartDate_" + rowPrefix + "_Y").val(applyStartDate_Y);
+    $("#applyStartDate_" + rowPrefix + "_M").val(applyStartDate_M);
+    $("#applyStartDate_" + rowPrefix + "_D").val(applyStartDate_D);
+    $("#applyEndDate_" + rowPrefix + "_Y").val(applyEndDate_Y);
+    $("#applyEndDate_" + rowPrefix + "_M").val(applyEndDate_M);
+    $("#applyEndDate_" + rowPrefix + "_D").val(applyEndDate_D);
     $("#honbuTanka_" + rowPrefix).val(honbuTanka);
     $("#tenpoTanka_" + rowPrefix).val(tenpoTanka);
     $("#tenpoTankaKubun_" + rowPrefix).val(tenpoTankaKubun);
-    $("#newTankaStartDate_" + rowPrefix + "_Y").val(newTankaStartDate.format("YYYY"));
-    $("#newTankaStartDate_" + rowPrefix + "_M").val(newTankaStartDate.format("MM"));
-    $("#newTankaStartDate_" + rowPrefix + "_D").val(newTankaStartDate.format("DD"));
+    $("#newTankaStartDate_" + rowPrefix + "_Y").val(newTankaStartDate_Y);
+    $("#newTankaStartDate_" + rowPrefix + "_M").val(newTankaStartDate_M);
+    $("#newTankaStartDate_" + rowPrefix + "_D").val(newTankaStartDate_D);
     $("#newHonbuTanka_" + rowPrefix).val(newHonbuTanka);
     $("#newTenpoTanka_" + rowPrefix).val(newTenpoTanka);
     $("#newTenpoTankaKubun_" + rowPrefix).val(newTenpoTankaKubun);
+}
+
+/**
+ * 本部単価⇒店舗単価の反映
+ *
+ * @param {string} honbuTanka 本部単価
+ * @param {Object} tenpoTankaObj 店舗単価オブジェクト
+ * @param {Object} tankaKubunObj 単価適用区分オブジェクト
+ */
+function as_overWriteTenpoTanka(honbuTanka, tenpoTankaObj, tankaKubunObj) {
+    // TODO: 本部単価を店舗単価に反映
+    // if (otherMaster["tenpoTankaAutoReflectionKubun"] === "1") {
+    if (true) {
+        //店舗単価強制自動反映区分=1（強制自動反映する）の場合は「店舗単価：本部単価の入力値、店舗単価適用区分：「固定金額」にする」
+        tankaKubunObj.val("2");
+        tenpoTankaObj.val(honbuTanka);
+        tenpoTankaObj.trigger("change");
+    } else if (tankaKubunObj.val() === "2" && (tenpoTankaObj.val() === "" || tenpoTankaObj.val() - 0 === 0)) {
+        //店舗単価適用区分が「固定金額」で店舗単価が未入力（もしくは0）の場合に本部単価の値を反映する
+        tenpoTankaObj.val(honbuTanka);
+        tenpoTankaObj.trigger("change");
+    }
 }
 
 /**
@@ -861,11 +874,11 @@ function as_copyRow(rowPrefix) {
  * @param {string} rowPrefix 行プレフィックス
  */
 function as_calcTenpoTanka_loadMeisai(rowPrefix) {
-    const honbuTanka = $("#honbuTanka_" + rowPrefix).val();
-    const tenpoTanka = $("#tenpoTanka_" + rowPrefix).val();
-    const tenpoTankaKubun = $("#tenpoTankaKubun_" + rowPrefix).val();
-    const $calcTenpoTanka = $("#calcTenpoTanka_" + rowPrefix);
-    as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $calcTenpoTanka);
+    as_calcTenpoTanka(
+        $("#honbuTanka_" + rowPrefix).val(),
+        $("#tenpoTanka_" + rowPrefix).val(),
+        $("#tenpoTankaKubun_" + rowPrefix).val(),
+        $("#calcTenpoTanka_" + rowPrefix));
 }
 
 /**
@@ -874,37 +887,29 @@ function as_calcTenpoTanka_loadMeisai(rowPrefix) {
  * @param {string} rowPrefix 行プレフィックス
  */
 function as_calcNewTenpoTanka_loadMeisai(rowPrefix) {
-    const honbuTanka = $("#newHonbuTanka_" + rowPrefix).val();
-    const tenpoTanka = $("#newTenpoTanka_" + rowPrefix).val();
-    const tenpoTankaKubun = $("#newTenpoTankaKubun_" + rowPrefix).val();
-    const $calcTenpoTanka = $("#calcNewTenpoTanka_" + rowPrefix);
-    as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $calcTenpoTanka);
+    as_calcTenpoTanka(
+        $("#newHonbuTanka_" + rowPrefix).val(),
+        $("#newTenpoTanka_" + rowPrefix).val(),
+        $("#newTenpoTankaKubun_" + rowPrefix).val(),
+        $("#calcNewTenpoTanka_" + rowPrefix));
 }
 
 /**
- * 企業店舗旧単価の計算（明細部）
+ * 企業店舗旧単価／企業店舗新単価の計算（明細部）
  *
  * @param {string} rowPrefix 行プレフィックス
  */
-function as_calcKigyoTenpoTanka_loadMeisai(rowPrefix) {
-    const honbuTanka = $("#kigyoHonbuTanka_" + rowPrefix).val();
-    const tenpoTanka = $("#kigyoTenpoTanka_" + rowPrefix).val();
-    const tenpoTankaKubun = $("#kigyoTenpoTankaKubun_" + rowPrefix).val();
-    const $calcTenpoTanka = $("#calcKigyoTenpoTanka_" + rowPrefix);
-    as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $calcTenpoTanka);
-}
-
-/**
- * 企業店舗新単価の計算（明細部）
- *
- * @param {string} rowPrefix 行プレフィックス
- */
-function as_calcKigyoNewTenpoTanka_loadMeisai(rowPrefix) {
-    const honbuTanka = $("#kigyoNewHonbuTanka_" + rowPrefix).val();
-    const tenpoTanka = $("#kigyoNewTenpoTanka_" + rowPrefix).val();
-    const tenpoTankaKubun = $("#kigyoNewTenpoTankaKubun_" + rowPrefix).val();
-    const $calcTenpoTanka = $("#calcKigyoNewTenpoTanka_" + rowPrefix);
-    as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $calcTenpoTanka);
+function as_calcKigyoTenpoTankaValues(rowPrefix) {
+    as_calcTenpoTanka(
+        $("#kigyoHonbuTanka_" + rowPrefix).val(),
+        $("#kigyoTenpoTanka_" + rowPrefix).val(),
+        $("#kigyoTenpoTankaKubun_" + rowPrefix).val(),
+        $("#calcKigyoTenpoTanka_" + rowPrefix));
+    as_calcTenpoTanka(
+        $("#kigyoNewHonbuTanka_" + rowPrefix).val(),
+        $("#kigyoNewTenpoTanka_" + rowPrefix).val(),
+        $("#kigyoNewTenpoTankaKubun_" + rowPrefix).val(),
+        $("#calcKigyoNewTenpoTanka_" + rowPrefix));
 }
 
 /**
@@ -917,7 +922,299 @@ function as_calcKigyoNewTenpoTanka_loadMeisai(rowPrefix) {
  */
 function as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, targetObj) {
     const value = aspit.calculateTenpoTanka(honbuTanka, tenpoTankaKubun, tenpoTanka, false);
-    targetObj.text("(" + aspit.numberFormat(value, 2) + ")");
+    targetObj.text("(" + aspit.numberFormat(isNaN(value) ? 0 : value, 2) + ")");
+}
+
+/**
+ * 入力値の検証
+ *
+ * @param {Object} obj 検証対象
+ */
+function as_validateInput(obj) {
+    const rowPrefix = $(obj).data("rowPrefix");
+
+    /**
+     * 同セルにエラーメッセージ要素を追加する
+     *
+     * @param {object} $target 対象オブジェクト
+     * @param {string} message メッセージ
+     */
+    const appendDivValidateAlert = ($target, message) => {
+        $target.parents("td").append("<div class='validate-alert'>" + message + "</div>");
+    };
+
+    /**
+     * エラーメッセージ要素を削除する
+     *
+     * @param {object} $target 対象オブジェクト
+     */
+    const removeDivValidateAlert = ($target) => {
+        $target.parents("td").find(".validate-alert").remove();
+    };
+
+    /**
+     * 数値の妥当性チェック
+     *
+     * @param {object} $target 対象オブジェクト
+     * @param {number} intDigit 整数部桁数
+     * @param {number} decDigit 小数部桁数
+     * @returns {boolean} 妥当な場合true
+     */
+    const validateNumeric = ($target, intDigit, decDigit) => {
+        let valid = true;
+        let xValue = aspit.convertByRule($target.val(), {"removeComma": true});
+        $target.val(xValue);
+
+        if (xValue === "") {
+            //空文字はOK
+            return true;
+        }
+        //数値チェック
+        if (!aspit.isValidNumeric(xValue)) {
+            appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "").slice(1));
+            valid = false;
+        }
+        //正数チェック
+        if (xValue < 0) {
+            appendDivValidateAlert($target, "正数を入力してください。");
+            valid = false;
+        }
+
+        if (valid) {
+            const numericData = aspit.getNumericData("" + (xValue - 0));
+            if (numericData["intDigit"] > intDigit) {
+                //整数部桁数オーバー
+                appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_DIGIT, "").slice(1));
+                valid = false;
+            }
+            if (numericData["decDigit"] > decDigit) {
+                //小数部桁数オーバー
+                appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_OUT_OF_DEC_DIGIT, "", decDigit).slice(1));
+                valid = false;
+            }
+
+            if (valid) {
+                //小数以下はゼロ埋めする TODO
+                for (let idx = numericData["decDigit"]; idx < decDigit; idx++) {
+                    if (("" + numericData["value"]).indexOf(".") === -1) {
+                        numericData["value"] += ".0";
+                    } else {
+                        numericData["value"] += "0";
+                    }
+                }
+                $target.val(numericData["value"]);
+            }
+        }
+
+        return valid;
+    };
+
+    /**
+     * 日付の妥当性チェック
+     *
+     * @param {object} $target 対象オブジェクト
+     * @param {string} y 年
+     * @param {string} m 月
+     * @param {string} d 日
+     * @returns {boolean} 妥当な場合true
+     */
+    const validateDate = ($target, y, m, d) => {
+        let valid = true;
+        //妥当性チェック（全空欄はOK）
+        if (!aspit.isValidDate(y, m, d)) {
+            appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_NOT_A_DATE, "").slice(1));
+            valid = false;
+        }
+        //範囲チェック
+        if ((y < MIN_YEAR || y > MAX_YEAR) && y !== "") {
+            appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_OUT_OF_YEAR_RANGE, "", MIN_YEAR, MAX_YEAR).slice(2));
+            valid = false;
+        }
+        return valid;
+    };
+
+    /**
+     * 適用開始日の妥当性チェック
+     */
+    const validateApplyStartDate = () => {
+        const $y = $("#applyStartDate_" + rowPrefix + "_Y");
+        const $m = $("#applyStartDate_" + rowPrefix + "_M");
+        const $d = $("#applyStartDate_" + rowPrefix + "_D");
+        removeDivValidateAlert($y);
+        //日付チェック
+        validateDate($y, $y.val(), $m.val(), $d.val());
+    };
+
+    /**
+     * 適用終了日の妥当性チェック
+     */
+    const validateApplyEndDate = () => {
+        const $y = $("#applyEndDate_" + rowPrefix + "_Y");
+        const $m = $("#applyEndDate_" + rowPrefix + "_M");
+        const $d = $("#applyEndDate_" + rowPrefix + "_D");
+        const xApplyStartDate = aspit.getDateByPrefix("applyStartDate_" + rowPrefix);
+        const xApplyEndDate = aspit.getDateByPrefix("applyEndDate_" + rowPrefix);
+        removeDivValidateAlert($y);
+        //日付チェック
+        if (!validateDate($y, $y.val(), $m.val(), $d.val())) {
+            return;
+        }
+        //相関チェック：適用開始日＜＝適用終了日
+        if (xApplyStartDate !== "" && xApplyEndDate !== "") {
+            if (moment(xApplyStartDate).isAfter(moment(xApplyEndDate), "day")) {
+                appendDivValidateAlert($y, getAspitMessage(CODE_VALIDATE_REVERSE_DATE, "").slice(1));
+            }
+        }
+    };
+
+    /**
+     * 本部単価の妥当性チェック
+     */
+    const validateHonbuTanka = () => {
+        const $honbuTanka = $("#honbuTanka_" + rowPrefix);
+        removeDivValidateAlert($honbuTanka);
+        //入力チェック
+        if (!validateNumeric($honbuTanka, 7, 2)) {
+            aspit.setFocus($honbuTanka);
+        }
+    };
+
+    /**
+     * 店舗単価の妥当性チェック
+     */
+    const validateTenpoTanka = () => {
+        const $tenpoTanka = $("#tenpoTanka_" + rowPrefix);
+        const isUpRate = $("#tenpoTankaKubun_" + rowPrefix).val() === "0";
+        removeDivValidateAlert($tenpoTanka);
+        //入力チェック
+        if (!validateNumeric($tenpoTanka, isUpRate ? 3 : 7, 2)) {
+            aspit.setFocus($tenpoTanka);
+        }
+    };
+
+    /**
+     * 新単価開始日の妥当性チェック
+     */
+    const validateNewTankaStartDate = () => {
+        const $y = $("#newTankaStartDate_" + rowPrefix + "_Y");
+        const $m = $("#newTankaStartDate_" + rowPrefix + "_M");
+        const $d = $("#newTankaStartDate_" + rowPrefix + "_D");
+        const xApplyStartDate = aspit.getDateByPrefix("applyStartDate_" + rowPrefix);
+        const xNewTankaStartDate = aspit.getDateByPrefix("newTankaStartDate_" + rowPrefix);
+        removeDivValidateAlert($y);
+        //日付チェック
+        if (!validateDate($y, $y.val(), $m.val(), $d.val())) {
+            return;
+        }
+        //相関チェック：新単価開始日が必須
+        if (+$("#newHonbuTanka_" + rowPrefix).val() > 0 || +$("#newTenpoTanka_" + rowPrefix).val() > 0) {
+            if ($y.val() === "" && $m.val() === "" && $d.val() === "") {
+                appendDivValidateAlert($y, getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "").slice(1));
+            }
+        }
+        //相関チェック：新単価開始日＞＝取扱開始日
+        if (xApplyStartDate !== "" && xNewTankaStartDate !== "") {
+            if (moment(xApplyStartDate).isAfter(moment(xNewTankaStartDate), "day")) {
+                appendDivValidateAlert($y, "取扱開始日以降の日付を入力してください。");
+            }
+        }
+    };
+
+    /**
+     * 新本部単価の妥当性チェック
+     */
+    const validateNewHonbuTanka = () => {
+        const $newHonbuTanka = $("#newHonbuTanka_" + rowPrefix);
+        removeDivValidateAlert($newHonbuTanka);
+        //入力チェック
+        if (!validateNumeric($newHonbuTanka, 7, 2)) {
+            aspit.setFocus($newHonbuTanka);
+            return;
+        }
+        //相関チェック：新単価が必須
+        validateNewTanka($newHonbuTanka);
+    };
+
+    /**
+     * 新店舗単価の妥当性チェック
+     */
+    const validateNewTenpoTanka = () => {
+        const $newTenpoTanka = $("#newTenpoTanka_" + rowPrefix);
+        const isUpRate = $("#newTenpoTankaKubun_" + rowPrefix).val() === "0";
+        removeDivValidateAlert($newTenpoTanka);
+        //入力チェック
+        if (!validateNumeric($newTenpoTanka, isUpRate ? 3 : 7, 2)) {
+            aspit.setFocus($newTenpoTanka);
+            return;
+        }
+        //相関チェック：新単価が必須
+        validateNewTanka($newTenpoTanka);
+    };
+
+    /**
+     * 新単価の必須チェック
+     *
+     * @param {object} $target 対象オブジェクト
+     */
+    const validateNewTanka = ($target) => {
+        //相関チェック：新単価が必須
+        if (aspit.getDateByPrefix("newTankaStartDate_" + rowPrefix) !== "") {
+            if ($target.val() === "") {
+                appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "").slice(1));
+            }
+        }
+    };
+
+    switch (obj.id) {
+        case "applyStartDate_" + rowPrefix + "_Y":
+        case "applyStartDate_" + rowPrefix + "_M":
+        case "applyStartDate_" + rowPrefix + "_D":
+            //相関チェック：適用開始日
+            validateApplyStartDate();
+            //相関チェック：適用終了日
+            validateApplyEndDate();
+            //相関チェック：新単価開始日
+            validateNewTankaStartDate();
+            break;
+        case "applyEndDate_" + rowPrefix + "_Y":
+        case "applyEndDate_" + rowPrefix + "_M":
+        case "applyEndDate_" + rowPrefix + "_D":
+            //相関チェック：適用終了日
+            validateApplyEndDate();
+            break;
+        case "honbuTanka_" + rowPrefix:
+            //相関チェック：本部単価
+            validateHonbuTanka();
+            break;
+        case "tenpoTanka_" + rowPrefix:
+        case "tenpoTankaKubun_" + rowPrefix:
+            //相関チェック：店舗単価
+            validateTenpoTanka();
+            break;
+        case "newTankaStartDate_" + rowPrefix + "_Y":
+        case "newTankaStartDate_" + rowPrefix + "_M":
+        case "newTankaStartDate_" + rowPrefix + "_D":
+            //相関チェック：新単価開始日
+            validateNewTankaStartDate();
+            //相関チェック：新本部単価
+            validateNewHonbuTanka();
+            //相関チェック：新店舗単価
+            validateNewTenpoTanka();
+            break;
+        case "newHonbuTanka_" + rowPrefix:
+            //相関チェック：新単価開始日
+            validateNewTankaStartDate();
+            //相関チェック：新本部単価
+            validateNewHonbuTanka();
+            break;
+        case "newTenpoTanka_" + rowPrefix:
+        case "newTenpoTankaKubun_" + rowPrefix:
+            //相関チェック：新単価開始日
+            validateNewTankaStartDate();
+            //相関チェック：新店舗単価
+            validateNewTenpoTanka();
+            break;
+    }
 }
 
 //endregion

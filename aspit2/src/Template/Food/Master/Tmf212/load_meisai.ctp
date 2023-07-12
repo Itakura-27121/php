@@ -164,7 +164,7 @@ $pagingData = $protoPagingData;
                                     ｷｬﾝｾﾙ
                                 </div>
                             <?php endif; ?>
-                            <input type="hidden" id="rowPrefix_<?= h($rowPrefix) ?>" value="<?= h($rowPrefix) ?>"/>
+                            <input type="hidden" class="row-prefix" value="<?= h($rowPrefix) ?>"/>
                         </td>
                         <td class="td-reflect" rowspan="2">
                             <div id="actionCopy_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
@@ -179,7 +179,7 @@ $pagingData = $protoPagingData;
                         </td>
                         <td class="td-date">
                             <?= $this->AspitFood->nengappi("applyStartDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'], $row['業者取扱開始日']->format(DateTimeUtility::DATE),
-                                ['unlimitedYear' => true]); ?>
+                                ['data-row-prefix' => $rowPrefix, 'unlimitedYear' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default">
@@ -198,7 +198,7 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                         <td class="td-date" rowspan="2">
                             <?= $this->AspitFood->nengappi("newTankaStartDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'], $row['業者新単価開始日']->format(DateTimeUtility::DATE),
-                                ['unlimitedYear' => true, 'prependBlank' => true]); ?>
+                                ['data-row-prefix' => $rowPrefix, 'unlimitedYear' => true, 'prependBlank' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default" rowspan="2">
@@ -219,7 +219,7 @@ $pagingData = $protoPagingData;
                     <tr class="row-enabled-<?= h($rowPrefix) ?> <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-date">
                             <?= $this->AspitFood->nengappi("applyEndDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'], $row['業者取扱終了日']->format(DateTimeUtility::DATE),
-                                ['unlimitedYear' => true, 'prependBlank' => true]); ?>
+                                ['data-row-prefix' => $rowPrefix, 'unlimitedYear' => true, 'prependBlank' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default">
