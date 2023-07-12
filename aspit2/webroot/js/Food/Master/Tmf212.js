@@ -931,8 +931,7 @@ function as_calcTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, targetObj) {
  * @param {Object} obj 検証対象
  */
 function as_validateInput(obj) {
-    const $obj = $(obj);
-    const rowPrefix = $obj.data("rowPrefix");
+    const rowPrefix = $(obj).data("rowPrefix");
 
     /**
      * エラーメッセージ要素を取得する
