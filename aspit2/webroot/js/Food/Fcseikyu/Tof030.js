@@ -19,7 +19,6 @@
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
  */
 
-//DateObj
 //編集フラグ
 let isModified_meisaiForm;
 let isModified_layerLevel1;
@@ -75,18 +74,22 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_loadMeisai();
                 break;
             case "loadMeisai_first":
+            case "loadMeisai_bottom_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "first");
                 break;
             case "loadMeisai_prev":
+            case "loadMeisai_bottom_prev":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "prev");
                 break;
             case "loadMeisai_next":
+            case "loadMeisai_bottom_next":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "next");
                 break;
             case "loadMeisai_last":
+            case "loadMeisai_bottom_last":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
@@ -154,13 +157,19 @@ function afOnloadOnce() { // jshint ignore:line
      * 明細部イベント割り当て
      */
     //明細部：ページ指定・表示件数変更<select>の変更イベント
-    $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
-        asStartPagination_loadMeisai(this, this.name);
+    $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", (event) => {
+        //明細上部から明細下部へセレクトボックスの値を同期
+        $("#loadMeisai_bottom_page").val($("#loadMeisai_page").val());
+        $("#loadMeisai_bottom_limit").val($("#loadMeisai_limit").val());
+        asStartPagination_loadMeisai(event.target, event.target.name);
     });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
-        this.prevValue = this.value;
+    $(document).on("change", "#loadMeisai_bottom_page, #loadMeisai_bottom_limit", (event) => {
+        //明細下部から明細上部へセレクトボックスの値を同期
+        $("#loadMeisai_page").val($("#loadMeisai_bottom_page").val());
+        $("#loadMeisai_limit").val($("#loadMeisai_bottom_limit").val());
+        asStartPagination_loadMeisai(event.target, event.target.name);
     });
+
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
@@ -223,7 +232,6 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
 
     //セレクトボックス初期化処理
     dfd_kigyo()
@@ -293,41 +301,6 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
- * コード・指定方法の変更時処理。
- */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
-        case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
-            break;
-        case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-    }
-}
-
-/**
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
@@ -350,7 +323,7 @@ function asHideMainMessage() {
 //region loadMeisai用の関数（明細画面）
 
 /**
- * loadMeisaiボタン押下時処理。
+ * 検索ボタン押下時処理。
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
@@ -372,7 +345,7 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
 
     //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    as_loadMeisai(aspit.getFormData(searchForm));
 }
 
 /**
@@ -400,10 +373,12 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     let xPaginatorName = vPaginatorName;
     switch (vPaginatorName) {
         case "allToggleOn":
+            //全件選択は「allToggle=on」を渡す指定ページ遷移扱い
             xMergeData = [{"name": "allToggle", "value": "on"}];
             xPaginatorName = "page";
             break;
         case "allToggleOff":
+            //全件選択解除は「allToggle=off」を渡す指定ページ遷移扱い
             xMergeData = [{"name": "allToggle", "value": "off"}];
             xPaginatorName = "page";
             break;
@@ -533,9 +508,7 @@ function as_kickExeTop030(vData) {
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
                     // 待ち合わせ（初回は10秒）
-                    setTimeout(() => {
-                        as_wait_kickExeTop030(json);
-                    }, 10000);
+                    setTimeout(() => as_wait_kickExeTop030(json), 10000);
                     break;
                 case CODE_UPDATE_NO_RECORD:
                     asShowMainMessage("請求処理対象が選択されていません。");
@@ -596,13 +569,9 @@ function as_wait_kickExeTop030(json) {
                         const $tbody = $("<tbody>");
                         json.resultList.forEach((row) => {
                             const $tr = $("<tr>");
-                            const $number = $("<td class='seikyu-sho-number'>");
-                            $number.text(row.number);
-                            const $kubun = $("<td class='seikyu-sho-kubun'>");
-                            $kubun.text(row.kubun);
-                            const $kigyo = $("<td class='kigyo-name'>");
-                            $kigyo.text(row.kigyo);
-                            $tr.append($number).append($kubun).append($kigyo);
+                            $tr.append($("<td class='seikyu-sho-number'>").text(row.number));
+                            $tr.append($("<td class='seikyu-sho-kubun'>").text(row.kubun));
+                            $tr.append($("<td class='kigyo-name'>").text(row.kigyo));
                             $tbody.append($tr);
                         });
                         $table.append($tbody);
@@ -610,9 +579,7 @@ function as_wait_kickExeTop030(json) {
                         break;
                     case CODE_PROCESSING:
                         //待ち合わせ続行
-                        window.setTimeout(() => {
-                            as_wait_kickExeTop030(json);
-                        }, 5000);
+                        window.setTimeout(() => as_wait_kickExeTop030(json), 5000);
                         break;
                     default:
                         //エラー
@@ -687,7 +654,7 @@ function as_updateToConfirmed(vData) {
             }
             asShowMainMessage(json.resultMessage);
         }, error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), // Ajaxエラー時処理
-        complete: () => closeLoadingWait() // 共通後処理
+        complete: () => aspit.closeLoadingWait() // 共通後処理
     });
 }
 
@@ -696,7 +663,7 @@ function as_updateToConfirmed(vData) {
 //region loadLayerSeikyuHeader用の関数（請求項目設定レイヤ）
 
 /**
- * loadLayerSeikyuHeaderボタン押下時処理。
+ * 明細部フォームのリンク押下時処理。
  *
  * @param {number} rowNumber 行番号
  */
@@ -760,7 +727,7 @@ function asHideLayerMessage_SeikyuHeader() {
 //region loadLayerSeikyuDetail用の関数（請求項目詳細レイヤ）
 
 /**
- * loadLayerSeikyuDetailボタン押下時処理。
+ * 請求項目追加ボタンまたは、設定レイヤフォームのリンク押下時処理。
  *
  * @param {number} rowNumber 行番号
  */
@@ -918,7 +885,7 @@ function afValidate_updateSeikyuDetail() {
 }
 
 /**
- * 更新実行処理。
+ * 請求明細更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
