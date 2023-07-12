@@ -601,8 +601,8 @@ function asOnClick_copyToAllPage() {
  */
 function asOnClick_addRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
-    $(".row-disabled-" + rowPrefix).addClass("display-none");
-    $(".row-enabled-" + rowPrefix).removeClass("display-none");
+    $("#detailTable_loadMeisai tr.row-disabled-" + rowPrefix).addClass("display-none");
+    $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).removeClass("display-none");
 }
 
 /**
@@ -612,8 +612,8 @@ function asOnClick_addRow(obj) {
  */
 function asOnClick_cancelRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
-    $(".row-disabled-" + rowPrefix).removeClass("display-none");
-    $(".row-enabled-" + rowPrefix).addClass("display-none");
+    $("#detailTable_loadMeisai tr.row-disabled-" + rowPrefix).removeClass("display-none");
+    $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).addClass("display-none");
 
     as_clearRow(rowPrefix);
 }
@@ -687,7 +687,7 @@ function asChange_newTenpoTanka() {
  */
 function af_rowPrefixesInCurrentPage() {
     const p = [];
-    const $rowPrefixes = $("input:hidden.row-prefix");
+    const $rowPrefixes = $("#detailTable_loadMeisai input.row-prefix");
     for (let i = 0; i < $rowPrefixes.length; i++) {
         p.push($rowPrefixes.eq(i).val());
     }
@@ -701,7 +701,7 @@ function af_rowPrefixesInCurrentPage() {
  * @return {boolean} 更新対象のときtrue
  */
 function af_isUpdateRow(rowPrefix) {
-    return !$(".row-enabled-" + rowPrefix).eq(0).hasClass("display-none");
+    return !$("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).eq(0).hasClass("display-none");
 }
 
 /**
