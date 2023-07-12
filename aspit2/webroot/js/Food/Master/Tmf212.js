@@ -179,15 +179,13 @@ function afOnloadOnce() { // jshint ignore:line
             asChange_nengappi_loadMeisai(this);
         });
     //明細部：店舗単価計算
-    $(document).on("change", "#detailTable_loadMeisai [id^='honbuTanka_'], #detailTable_loadMeisai [id^='tenpoTanka_'], #detailTable_loadMeisai [id^='tenpoTankaKubun_']",
-        function () {
-            asChange_tenpoTanka_loadMeisai(this);
-        });
+    $(document).on("change", "#detailTable_loadMeisai .calculate-tenpo-tanka", function () {
+        asChange_tenpoTanka_loadMeisai(this);
+    });
     //明細部：新店舗単価計算
-    $(document).on("change", "#detailTable_loadMeisai [id^='newHonbuTanka_'], #detailTable_loadMeisai [id^='newTenpoTanka_'], #detailTable_loadMeisai [id^='newTenpoTankaKubun_']",
-        function () {
-            asChange_newTenpoTanka_loadMeisai(this);
-        });
+    $(document).on("change", "#detailTable_loadMeisai .calculate-new-tenpo-tanka", function () {
+        asChange_newTenpoTanka_loadMeisai(this);
+    });
     //明細部：入力チェック
     $(document).on("change", "#detailTable_loadMeisai input:text, #detailTable_loadMeisai select", function () {
         as_validateInput(this);
@@ -767,7 +765,7 @@ function asChange_newTenpoTanka_loadMeisai(obj) {
  */
 function af_rowPrefixesInCurrentPage() {
     const p = [];
-    const $rowPrefixes = $("[id^='rowPrefix_']");
+    const $rowPrefixes = $("input:hidden.row-prefix");
     for (let i = 0; i < $rowPrefixes.length; i++) {
         p.push($rowPrefixes.eq(i).val());
     }

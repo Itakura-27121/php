@@ -103,7 +103,7 @@ $pagingData = $protoPagingData;
                     <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-setting" rowspan="2">
                             有
-                            <input type="hidden" id="rowPrefix_<?= h($rowPrefix) ?>" value="<?= h($rowPrefix) ?>"/>
+                            <input type="hidden" class="row-prefix" value="<?= h($rowPrefix) ?>"/>
                         </td>
                         <td class="td-tenpo-code" rowspan="2">
                             <span><?= h($row['店舗CD']) ?></span>

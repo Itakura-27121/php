@@ -164,7 +164,7 @@ $pagingData = $protoPagingData;
                                     ｷｬﾝｾﾙ
                                 </div>
                             <?php endif; ?>
-                            <input type="hidden" id="rowPrefix_<?= h($rowPrefix) ?>" value="<?= h($rowPrefix) ?>"/>
+                            <input type="hidden" class="row-prefix" value="<?= h($rowPrefix) ?>"/>
                         </td>
                         <td class="td-reflect" rowspan="2">
                             <div id="actionCopy_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
@@ -179,7 +179,7 @@ $pagingData = $protoPagingData;
                         </td>
                         <td class="td-date">
                             <?= $this->AspitFood->nengappi("applyStartDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'], $row['業者取扱開始日']->format(DateTimeUtility::DATE),
-                                ['data-row-prefix' => $rowPrefix, 'data-validate-type' => 'date', 'unlimitedYear' => true]); ?>
+                                ['data-row-prefix' => $rowPrefix, 'unlimitedYear' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default">
@@ -188,7 +188,7 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                         <td class="td-tanka">
                             <?= $this->AspitFood->text("honbuTanka_$rowPrefix", 10,
-                                ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'data-validate-type' => 'numeric', 'placeholder' => '120', 'value' => $row['業者本部旧売価']]); ?>
+                                ['class' => 'numeric-9 calculate-tenpo-tanka', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者本部旧売価']]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
@@ -198,7 +198,7 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                         <td class="td-date" rowspan="2">
                             <?= $this->AspitFood->nengappi("newTankaStartDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'], $row['業者新単価開始日']->format(DateTimeUtility::DATE),
-                                ['data-row-prefix' => $rowPrefix, 'data-validate-type' => 'date', 'unlimitedYear' => true, 'prependBlank' => true]); ?>
+                                ['data-row-prefix' => $rowPrefix, 'unlimitedYear' => true, 'prependBlank' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default" rowspan="2">
@@ -207,7 +207,7 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                         <td class="td-tanka">
                             <?= $this->AspitFood->text("newHonbuTanka_$rowPrefix", 10,
-                                ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'data-validate-type' => 'numeric', 'placeholder' => '120', 'value' => $row['業者本部新売価']]); ?>
+                                ['class' => 'numeric-9 calculate-new-tenpo-tanka', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者本部新売価']]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
@@ -219,7 +219,7 @@ $pagingData = $protoPagingData;
                     <tr class="row-enabled-<?= h($rowPrefix) ?> <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-date">
                             <?= $this->AspitFood->nengappi("applyEndDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'], $row['業者取扱終了日']->format(DateTimeUtility::DATE),
-                                ['data-row-prefix' => $rowPrefix, 'data-validate-type' => 'date', 'unlimitedYear' => true, 'prependBlank' => true]); ?>
+                                ['data-row-prefix' => $rowPrefix, 'unlimitedYear' => true, 'prependBlank' => true]); ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default">
@@ -229,11 +229,11 @@ $pagingData = $protoPagingData;
                         <td class="td-tanka">
                             <div>
                                 <?= $this->AspitFood->text("tenpoTanka_$rowPrefix", 10,
-                                    ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'data-validate-type' => 'numeric', 'placeholder' => '120', 'value' => $row['業者店舗旧売価']]); ?>
+                                    ['class' => 'numeric-9 calculate-tenpo-tanka', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者店舗旧売価']]); ?>
                                 <span id="calcTenpoTanka_<?= h($rowPrefix) ?>"></span>
                             </div>
                             <?= $this->AspitFood->select("tenpoTankaKubun_$rowPrefix", TankaKubun::getList(),
-                                ['class' => 'tenpo-tanka-kubun', 'data-row-prefix' => $rowPrefix, 'value' => $row['業者店舗旧単価適用区分']]) ?>
+                                ['class' => 'tenpo-tanka-kubun calculate-tenpo-tanka', 'data-row-prefix' => $rowPrefix, 'value' => $row['業者店舗旧単価適用区分']]) ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
@@ -249,11 +249,11 @@ $pagingData = $protoPagingData;
                         <td class="td-tanka">
                             <div>
                                 <?= $this->AspitFood->text("newTenpoTanka_$rowPrefix", 10,
-                                    ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'data-validate-type' => 'numeric', 'placeholder' => '120', 'value' => $row['業者店舗新売価']]); ?>
+                                    ['class' => 'numeric-9 calculate-new-tenpo-tanka', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => $row['業者店舗新売価']]); ?>
                                 <span id="calcNewTenpoTanka_<?= h($rowPrefix) ?>"></span>
                             </div>
                             <?= $this->AspitFood->select("newTenpoTankaKubun_$rowPrefix", TankaKubun::getList(),
-                                ['class' => 'tenpo-tanka-kubun', 'data-row-prefix' => $rowPrefix, 'value' => $row['業者店舗新単価適用区分']]) ?>
+                                ['class' => 'tenpo-tanka-kubun calculate-new-tenpo-tanka', 'data-row-prefix' => $rowPrefix, 'value' => $row['業者店舗新単価適用区分']]) ?>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
