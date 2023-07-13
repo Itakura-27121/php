@@ -480,6 +480,7 @@ function asOnClick_kickExeTop030() {
     if (!confirm("請求処理を実行してよろしいですか？")) {
         return;
     }
+    isModified_meisaiForm = false;
 
     //Exe起動処理要求
     as_kickExeTop030(aspit.getFormData(meisaiForm));

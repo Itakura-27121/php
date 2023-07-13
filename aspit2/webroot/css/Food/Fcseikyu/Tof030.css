@@ -127,6 +127,11 @@
     padding: 10px;
 }
 
+#criteriaTable_loadLayerSeikyuHeader tbody tr:nth-child(1) td:nth-child(1),
+#criteriaTable_loadLayerSeikyuHeader tbody tr:nth-child(1) td:nth-child(3) {
+    width: 120px;
+}
+
 #detailTable_loadLayerSeikyuHeader {
     margin-top: 10px;
 }
@@ -187,6 +192,10 @@
     width: 500px;
     height: auto;
     padding: 10px;
+}
+
+#criteriaTable_loadLayerSeikyuDetail tbody tr td:nth-child(1) {
+    width: 120px;
 }
 
 #targetDate_loadLayerSeikyuDetail {
