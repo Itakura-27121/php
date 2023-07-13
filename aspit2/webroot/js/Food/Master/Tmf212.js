@@ -874,18 +874,26 @@ function as_calculateTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $target
 /**
  * 入力値の検証
  *
- * TODO: どういうタイミングで呼ばれるか
- * TODO: おおよそどんな検証処理をするか
- * TODO: 異常時にどのような挙動になるか
- * TODO: 引数未指定時の挙動
+ * ・反映情報入力部または明細部の入力項目を変更した際に呼ばれる。
+ * ・引数の要素ID別に検証する。
+ * ・入力内容が妥当である場合に相関チェックを実施する。
+ * ・異常時は該当する要素IDと同じテーブルセルにエラーメッセージ要素を追加し表示する。
+ * （検証内容）
+ *     - 適用開始日：日付
+ *     - 適用終了日：日付、相関 => 適用開始日以降
+ *     - 本部単価：数値、桁数
+ *     - 店舗単価：数値、桁数
+ *     - 新単価開始日：日付、相関 => 新本部単価または新店舗単価入力時は必須, 適用開始日以降
+ *     - 新本部単価：数値、桁数、相関 => 新単価開始日入力時は必須
+ *     - 新店舗単価：数値、桁数、相関 => 新単価開始日入力時は必須
  *
- * @param {string} rowPrefix 行プレフィックス（未指定時、反映情報入力部を検証する）
- * @param {string} [objId] 要素ID（未指定時、全項目を検証する）
+ * @param {string} rowPrefix 行プレフィックス。未指定時は反映情報入力部を検証する
+ * @param {string} [objId]   要素ID。未指定時は全項目を検証する
  */
 function as_validateInput(rowPrefix, objId) {
 
     /**
-     * 同セルにエラーメッセージ要素を追加する
+     * エラーメッセージ要素を追加する
      *
      * @param {object} $target 対象オブジェクト
      * @param {string} message メッセージ
@@ -933,13 +941,13 @@ function as_validateInput(rowPrefix, objId) {
 
         if (valid) {
             const numericData = aspit.getNumericData("" + (xValue - 0));
+            //整数部桁数チェック
             if (numericData["intDigit"] > intDigit) {
-                //整数部桁数オーバー
                 appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_DIGIT, "").slice(1));
                 valid = false;
             }
+            //小数部桁数チェック
             if (numericData["decDigit"] > decDigit) {
-                //小数部桁数オーバー
                 appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_OUT_OF_DEC_DIGIT, "", decDigit).slice(1));
                 valid = false;
             }
@@ -962,12 +970,12 @@ function as_validateInput(rowPrefix, objId) {
      */
     const validateDate = ($target, y, m, d) => {
         let valid = true;
-        //妥当性チェック（全空欄はOK）
+        //日付チェック
         if (!aspit.isValidDate(y, m, d)) {
             appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_NOT_A_DATE, "").slice(1));
             valid = false;
         }
-        //範囲チェック
+        //年範囲チェック
         if ((y < MIN_YEAR || y > MAX_YEAR) && y !== "") {
             appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_OUT_OF_YEAR_RANGE, "", MIN_YEAR, MAX_YEAR).slice(2));
             valid = false;
@@ -976,19 +984,19 @@ function as_validateInput(rowPrefix, objId) {
     };
 
     /**
-     * 適用開始日の妥当性チェック
+     * 適用開始日の検証
      */
     const validateApplyStartDate = () => {
         const $y = $("#" + af_prefixedId("applyStartDate", rowPrefix, "Y"));
         const $m = $("#" + af_prefixedId("applyStartDate", rowPrefix, "M"));
         const $d = $("#" + af_prefixedId("applyStartDate", rowPrefix, "D"));
         removeDivValidateAlert($y);
-        //日付チェック
+        //日付の妥当性チェック
         validateDate($y, $y.val(), $m.val(), $d.val());
     };
 
     /**
-     * 適用終了日の妥当性チェック
+     * 適用終了日の検証
      */
     const validateApplyEndDate = () => {
         const $y = $("#" + af_prefixedId("applyEndDate", rowPrefix, "Y"));
@@ -997,7 +1005,7 @@ function as_validateInput(rowPrefix, objId) {
         const xApplyStartDate = aspit.getDateByPrefix(af_prefixedId("applyStartDate", rowPrefix));
         const xApplyEndDate = aspit.getDateByPrefix(af_prefixedId("applyEndDate", rowPrefix));
         removeDivValidateAlert($y);
-        //日付チェック
+        //日付の妥当性チェック
         if (!validateDate($y, $y.val(), $m.val(), $d.val())) {
             return;
         }
@@ -1010,32 +1018,32 @@ function as_validateInput(rowPrefix, objId) {
     };
 
     /**
-     * 本部単価の妥当性チェック
+     * 本部単価の検証
      */
     const validateHonbuTanka = () => {
         const $honbuTanka = $("#" + af_prefixedId("honbuTanka", rowPrefix));
         removeDivValidateAlert($honbuTanka);
-        //入力チェック
+        //数値の妥当性チェック
         if (!validateNumeric($honbuTanka, 7, 2)) {
             aspit.setFocus($honbuTanka);
         }
     };
 
     /**
-     * 店舗単価の妥当性チェック
+     * 店舗単価の検証
      */
     const validateTenpoTanka = () => {
         const $tenpoTanka = $("#" + af_prefixedId("tenpoTanka", rowPrefix));
         const isUpRate = $("#" + af_prefixedId("tenpoTankaKubun", rowPrefix)).val() === "0";
         removeDivValidateAlert($tenpoTanka);
-        //入力チェック
+        //数値の妥当性チェック
         if (!validateNumeric($tenpoTanka, isUpRate ? 3 : 7, 2)) {
             aspit.setFocus($tenpoTanka);
         }
     };
 
     /**
-     * 新単価開始日の妥当性チェック
+     * 新単価開始日の検証
      */
     const validateNewTankaStartDate = () => {
         const $y = $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "Y"));
@@ -1046,7 +1054,7 @@ function as_validateInput(rowPrefix, objId) {
         const xApplyStartDate = aspit.getDateByPrefix(af_prefixedId("applyStartDate", rowPrefix));
         const xNewTankaStartDate = aspit.getDateByPrefix(af_prefixedId("newTankaStartDate", rowPrefix));
         removeDivValidateAlert($y);
-        //日付チェック
+        //日付の妥当性チェック
         if (!validateDate($y, $y.val(), $m.val(), $d.val())) {
             return;
         }
@@ -1065,12 +1073,12 @@ function as_validateInput(rowPrefix, objId) {
     };
 
     /**
-     * 新本部単価の妥当性チェック
+     * 新本部単価の検証
      */
     const validateNewHonbuTanka = () => {
         const $newHonbuTanka = $("#" + af_prefixedId("newHonbuTanka", rowPrefix));
         removeDivValidateAlert($newHonbuTanka);
-        //入力チェック
+        //数値の妥当性チェック
         if (!validateNumeric($newHonbuTanka, 7, 2)) {
             aspit.setFocus($newHonbuTanka);
             return;
@@ -1080,13 +1088,13 @@ function as_validateInput(rowPrefix, objId) {
     };
 
     /**
-     * 新店舗単価の妥当性チェック
+     * 新店舗単価の検証
      */
     const validateNewTenpoTanka = () => {
         const $newTenpoTanka = $("#" + af_prefixedId("newTenpoTanka", rowPrefix));
         const isUpRate = $("#" + af_prefixedId("newTenpoTankaKubun", rowPrefix)).val() === "0";
         removeDivValidateAlert($newTenpoTanka);
-        //入力チェック
+        //数値の妥当性チェック
         if (!validateNumeric($newTenpoTanka, isUpRate ? 3 : 7, 2)) {
             aspit.setFocus($newTenpoTanka);
             return;
@@ -1102,7 +1110,6 @@ function as_validateInput(rowPrefix, objId) {
      */
     const validateNewTanka = ($target) => {
         const xNewTankaStartDate = aspit.getDateByPrefix(af_prefixedId("newTankaStartDate", rowPrefix));
-        //相関チェック：新単価が必須
         if (xNewTankaStartDate !== "") {
             if ($target.val() === "") {
                 appendDivValidateAlert($target, getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "").slice(1));
@@ -1114,53 +1121,53 @@ function as_validateInput(rowPrefix, objId) {
         case af_prefixedId("applyStartDate", rowPrefix, "Y"):
         case af_prefixedId("applyStartDate", rowPrefix, "M"):
         case af_prefixedId("applyStartDate", rowPrefix, "D"):
-            //相関チェック：適用開始日
+            //適用開始日
             validateApplyStartDate();
-            //相関チェック：適用終了日
+            //適用終了日
             validateApplyEndDate();
-            //相関チェック：新単価開始日
+            //新単価開始日
             validateNewTankaStartDate();
             break;
         case af_prefixedId("applyEndDate", rowPrefix, "Y"):
         case af_prefixedId("applyEndDate", rowPrefix, "M"):
         case af_prefixedId("applyEndDate", rowPrefix, "D"):
-            //相関チェック：適用終了日
+            //適用終了日
             validateApplyEndDate();
             break;
         case af_prefixedId("honbuTanka", rowPrefix):
-            //相関チェック：本部単価
+            //本部単価
             validateHonbuTanka();
             break;
         case af_prefixedId("tenpoTanka", rowPrefix):
         case af_prefixedId("tenpoTankaKubun", rowPrefix):
-            //相関チェック：店舗単価
+            //店舗単価
             validateTenpoTanka();
             break;
         case af_prefixedId("newTankaStartDate", rowPrefix, "Y"):
         case af_prefixedId("newTankaStartDate", rowPrefix, "M"):
         case af_prefixedId("newTankaStartDate", rowPrefix, "D"):
-            //相関チェック：新単価開始日
+            //新単価開始日
             validateNewTankaStartDate();
-            //相関チェック：新本部単価
+            //新本部単価
             validateNewHonbuTanka();
-            //相関チェック：新店舗単価
+            //新店舗単価
             validateNewTenpoTanka();
             break;
         case af_prefixedId("newHonbuTanka", rowPrefix):
-            //相関チェック：新単価開始日
+            //新単価開始日
             validateNewTankaStartDate();
-            //相関チェック：新本部単価
+            //新本部単価
             validateNewHonbuTanka();
             break;
         case af_prefixedId("newTenpoTanka", rowPrefix):
         case af_prefixedId("newTenpoTankaKubun", rowPrefix):
-            //相関チェック：新単価開始日
+            //新単価開始日
             validateNewTankaStartDate();
-            //相関チェック：新店舗単価
+            //新店舗単価
             validateNewTenpoTanka();
             break;
         default:
-            //相関チェック：全項目
+            //全項目
             validateApplyStartDate();
             validateApplyEndDate();
             validateHonbuTanka();
