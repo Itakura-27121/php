@@ -575,7 +575,7 @@ function as_wait_kickExeTop030(json) {
                             $tbody.append($tr);
                         });
                         $table.append($tbody);
-                        $("#resultContainer").append($table).show();
+                        $("#resultContainer").empty().append($table).show();
                         break;
                     case CODE_PROCESSING:
                         //待ち合わせ続行
