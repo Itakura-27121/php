@@ -113,7 +113,6 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->hidden('shohinInfo_shohinName', ['value' => $requestData['shohinInfo_shohinName']]) ?>
-                <?= $this->AspitFood->hidden('shohinInfo_shohinName', ['value' => $requestData['shohinInfo_shohinName']]) ?>
                 <span><?=h($requestData['shohinInfo_shohinName']) ?></span>
             </td>
         </tr>
@@ -150,6 +149,20 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('shoriMode', ['value' => $requestData['shoriMode']]); ?>
 <?= $this->AspitFood->hidden('shoriPhase', ['value' => $requestData['shoriPhase']]); ?>
 <?= $this->AspitFood->hidden('commandId'); ?>
+
+<?php // 食の安心情報（FDB企業CDは画面表示時の情報を引き継ぐ） ?>
+<?= $this->AspitFood->hidden('hidShohinName', ['value' => $requestData['shohinInfo_shohinName']]); ?>
+<?= $this->AspitFood->hidden('hidMakerCd', ['value' => $requestData['shohinInfo_makerCode']]); ?>
+<?= $this->AspitFood->hidden('hidMakerPCd', ['value' => $requestData['shohinInfo_makerPrivateCode']]); ?>
+<?= $this->AspitFood->hidden('hidCoShohin', ['value' => $requestData['shohinInfo_commonShohinCode']]); ?>
+<?= $this->AspitFood->hidden('hidFDBFLG', ['value' => $requestData['shohinInfo_FDBFLG']]); ?>
+<?= $this->AspitFood->hidden('hidITFCode', ['value' => $requestData['shohinInfo_ITFCode']]); ?>
+<?php // 食の安心情報 （画面初期表示時情報・更新時に変更があったか否かの判断に利用）?>
+<?= $this->AspitFood->hidden('shohinInfo_makerCodeOriginal', ['value' => $requestData['shohinInfo_makerCode']]); ?>
+<?= $this->AspitFood->hidden('shohinInfo_makerPrivateCodeOriginal', ['value' => $requestData['shohinInfo_makerPrivateCode']]); ?>
+<?= $this->AspitFood->hidden('shohinInfo_commonShohinCodeOriginal', ['value' => $requestData['shohinInfo_commonShohinCode']]); ?>
+<?= $this->AspitFood->hidden('shohinInfo_FDBFLGOriginal', ['value' => $requestData['shohinInfo_FDBFLG']]); ?>
+<?= $this->AspitFood->hidden('shohinInfo_ITFCodeOriginal', ['value' => $requestData['shohinInfo_ITFCode']]); ?>
 
 <?= $this->AspitFood->formEnd(); ?>
 

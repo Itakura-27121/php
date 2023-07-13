@@ -112,6 +112,44 @@ SQL;
         }
     }
 
+    /**
+     * FDB商品関連情報の取得処理。
+     * @param array $requestData 画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectFDBItemRelationData(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [M_FDB商品関連_仕入先自社管理食材].[ﾒｰｶｰCD]
+    , [M_FDB商品関連_仕入先自社管理食材].[ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄCD]
+    , [M_FDB商品関連_仕入先自社管理食材].[共通商品CD]
+    , [M_FDB商品関連_仕入先自社管理食材].[ITFCD]
+    , [M_FDB商品関連_仕入先自社管理食材].[FDBFLG]
+    , [M_FDB商品情報_商品基本他].[商品名・長] AS [FDB商品名]
+FROM
+    [M_FDB商品情報_商品基本他] WITH (NOLOCK)
+    LEFT JOIN [M_FDB商品関連_仕入先自社管理食材] WITH (NOLOCK)
+        ON [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] = [M_FDB商品情報_商品基本他].[業者CD]
+        AND [M_FDB商品関連_仕入先自社管理食材].[ﾒｰｶｰCD] = [M_FDB商品情報_商品基本他].[メーカーコード]
+        AND [M_FDB商品関連_仕入先自社管理食材].[ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄCD] = [M_FDB商品情報_商品基本他].[メーカープライベートコード]
+        AND [M_FDB商品関連_仕入先自社管理食材].[共通商品CD] = [M_FDB商品情報_商品基本他].[共通商品コード]
+WHERE
+    [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] = :shiiresakiCode
+    AND [M_FDB商品関連_仕入先自社管理食材].[自社管理食材CD] = :jishaKanriShokuzaiCode
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('jishaKanriShokuzaiCode', $requestData['shokuzaiCode']);
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
+
     //endregion
 
     //region 食材コード重複確認
@@ -141,63 +179,23 @@ SQL;
 
     //endregion
 
-    //region トランザクション各種
     /**
-     * 新規食材登録のトランザクション。
+     * 商品情報の事前削除・登録処理。
      *
-     * @param string $createDateTime 更新日時
      * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertShokuzaiData(array $requestData, string $createDateTime): bool
+    public function deleteInsertFDBItemRelationData(array $requestData, string $updateDateTime): int
     {
-        //INSERT実行
-        $this->insertShokuzaiRecord($requestData, $createDateTime);
-
-        // TODO:関連食材事前削除処理
-        // TODO:関連食材登録処理
-
-        return true;
-    }
-
-    /**
-     * 食材更新のトランザクション。
-     *
-     * @param string $createDateTime 更新日時
-     * @param array  $requestData    画面からのリクエストデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateShokuzaiData(array $requestData, string $createDateTime): bool
-    {
-        //UPDATE実行
-        $this->updateShokuzaiRecord($requestData, $createDateTime);
-
-        // 商品関連情報の事前削除
+        // 更新レコード数
+        $count = 0;
+        // 商品関連情報の事前削除(事前削除なので更新レコード数には含めない)
         $this->deleteFDBItemRelationData($requestData);
-
-        // TODO:関連食材登録処理
-
-        return true;
+//        // 商品関連情報を登録 TODO:追加
+//        $count += $this->InsertFDBItemRelationData($requestData ,$createDateTime);
+        return $count;
     }
-
-    /**
-     * 食材削除のトランザクション。
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function deleteShokuzaiData(array $requestData): bool
-    {
-        // 食材を削除
-        $this->deleteShokuzaiRecord($requestData);
-
-        // 商品関連情報を削除
-        $this->deleteFDBItemRelationData($requestData);
-
-        return true;
-    }
-
-    // endregion
 
     //region 食材登録処理
 
@@ -281,7 +279,7 @@ SQL;
      * @param array  $requestData  画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectExistChangedColumn(array $requestData): bool
+    public function selectExistChangedColumnShokuzaiData(array $requestData): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -324,6 +322,7 @@ SQL;
 
         return $stmt->selectExistData();
     }
+
     //endregion
 
     //region 食材更新処理

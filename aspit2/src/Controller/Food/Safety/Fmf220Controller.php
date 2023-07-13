@@ -108,7 +108,6 @@ class Fmf220Controller extends BaseAspitSafetyController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            //parent::initializeForIndexPage(22004, 0);
             switch ($requestData['shoriMode']) {
                 case self::UPDATE_SHOKUZAI:
                     parent::initializeForIndexPage(22004, 0);
@@ -123,18 +122,29 @@ class Fmf220Controller extends BaseAspitSafetyController
             //・変数初期化処理
             $dao = new Fmf220Dao($this);
 
-            // 食の安心機能の使用区分チェック
-            if ($dao->selectFDBKubun() !== '1') {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage','食の安心機能を使用しない設定となっています。本画面は利用できません。');
-            }
-
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_SHOKUZAI', 'fmf220', 'loadShokuzai');
             $this->addJsUrlParameter('URL_UPDATE_SHOKUZAI', 'fmf220', 'updateShokuzai');
 
             $this->addJsNumberParameter('MIN_YEAR', $requestData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $requestData['maxYear']);
+
+            // 食の安心機能の使用区分チェック
+            if ($dao->selectFDBKubun() !== '1') {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage','食の安心機能を使用しない設定となっています。本画面は利用できません。');
+                return;
+            }
+
+            // 更新時、既に食材が削除されていないかをチェック
+            if ($requestData['shoriMode'] === self::UPDATE_SHOKUZAI) {
+                if (!$dao->selectExistShokuzaiCode($requestData['shokuzaiCode'])) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage',"仕入先コード「{$this->getWorkComCode()}」・自社管理食材コード「{$requestData['shokuzaiCode']}」は、\n" .
+                        "すでにデータが削除されています。");
+                    return;
+                }
+            }
 
             //・画面固有View変数の初期化
             $this->set(compact( 'requestData'));
@@ -193,17 +203,28 @@ class Fmf220Controller extends BaseAspitSafetyController
 
         try {
             if ($requestData['shoriMode'] === self::UPDATE_SHOKUZAI) {
-                //[M_仕入先自社管理食材]レコード取得
+                // [M_仕入先自社管理食材]レコード取得
                 $shokuzaiMasterData = $dao->selectShokuzaiData($requestData);
                 if ($shokuzaiMasterData) {
                     $resultCode = CODE_SUCCESSFUL;
                 } else {
                     $resultCode = CODE_NO_RECORD;
                 }
+                // 関連商品情報のレコード取得
+                if ($requestData['itemInfoKanriKubun'] === '1') {
+                    $FDBItemRelationData = $dao->selectFDBItemRelationData($requestData);
+                    if (empty($FDBItemRelationData)) {
+                        $FDBItemRelationData = self::getDefaultFDBItemRelationData();
+                    }
+                } else {
+                    $FDBItemRelationData = self::getDefaultFDBItemRelationData();
+                }
+                $requestData = array_merge($requestData, $FDBItemRelationData);
                 if ($requestData['commandId'] === '') {
                     //更新時、配列キーとDB項目名を揃えて初期値から上書きを行う
                     $shokuzaiMasterData = self::getShokuzaiDataByRecordData($shokuzaiMasterData);
                     $requestData = array_merge($requestData, $shokuzaiMasterData);
+                    $requestData = array_merge($requestData, $FDBItemRelationData);
                 }
             } else {
                 $resultCode = CODE_SUCCESSFUL;
@@ -258,53 +279,65 @@ class Fmf220Controller extends BaseAspitSafetyController
         $dao = new Fmf220Dao($this);
         $resultMessage = "";
         $resultCode = "";
+        $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         //・DB処理
         try {
             switch ($requestData['shoriMode']) {
                 case self::INSERT_SHOKUZAI:
                     // 新規食材登録処理のトランザクション
-                    $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                        $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                        return $dao->insertShokuzaiData($requestData, $updateDateTime);
+                    $rowCount = $this->transaction(function () use ($dao, $requestData, $updateDateTime) {
+                        $count = 0;
+                        // 食材のデータ登録
+                        $count += $dao->insertShokuzaiRecord($requestData, $updateDateTime);
+                        // FDB関連情報の登録
+                        $count += $dao->deleteInsertFDBItemRelationData($requestData, $updateDateTime);
+                        return $count;
                     }, $dao->getConnectionNo());
 
                     if ($rowCount > 0) {
                         $resultCode = CODE_SUCCESSFUL;
-                        $this->logger->debug('Fmf220Controller->insertShokuzaiData：登録処理成功');
+                        $this->logger->debug('Fmf220Controller->insertShokuzaiRecord：登録処理成功');
                         $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
                     }
                     break;
 
                 case self::UPDATE_SHOKUZAI:
-                    if ($dao->selectExistChangedColumn($requestData)) {
-                        // 食材更新処理のトランザクション
-                        $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                            $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                            return $dao->updateShokuzaiData($requestData, $updateDateTime);
-                        }, $dao->getConnectionNo());
-                    } else {
-                        $rowCount = 0;
-                    }
+                    // 画面入力データに変更箇所が存在するかをチェックする
+                    $shokuzaiDataChangeFlg = $dao->selectExistChangedColumnShokuzaiData($requestData);
+                    // 食材更新処理のトランザクション
+                    $rowCount = $this->transaction(function () use ($dao, $requestData, $updateDateTime, $shokuzaiDataChangeFlg) {
+                        $count = 0;
+                        if ($shokuzaiDataChangeFlg) {
+                            // 食材のデータ更新
+                            $count += $dao->updateShokuzaiRecord($requestData, $updateDateTime);
+                        }
+                        // FDB関連情報の更新
+                        $count += $dao->deleteInsertFDBItemRelationData($requestData, $updateDateTime);
+                        return $count;
+                    }, $dao->getConnectionNo());
                     if ($rowCount > 0) {
                         $resultCode = CODE_SUCCESSFUL;
-                        $this->logger->debug('Fmf220Controller->updateShokuzaiData：更新処理成功');
+                        $this->logger->debug('Fmf220Controller->updateShokuzaiRecord：更新処理成功');
                         $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
                     } else {
-                        $this->logger->debug('Fmf220Controller->updateShokuzaiData：更新対象データ無し');
+                        $this->logger->debug('Fmf220Controller->updateShokuzaiRecord：更新対象データ無し');
                         $resultCode = CODE_UPDATE_NO_RECORD;
                         $resultMessage = "食材の内容に変更がないため、登録は行いませんでした。\n".
                             "変更、登録が必要な場合は再度食材の内容を見直してください。";
                     }
-
                     break;
 
                 case self::DELETE_SHOKUZAI:
                     // 食材削除時のトランザクション
                     $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                        return $dao->deleteShokuzaiData($requestData);
+                        $count = 0;
+                        // 食材データの削除
+                        $count += $dao->deleteShokuzaiRecord($requestData);
+                        // FDB関連情報の削除
+                        $count += $dao->deleteFDBItemRelationData($requestData);
+                        return $count;
                     }, $dao->getConnectionNo());
-
                     if ($rowCount > 0) {
                         $resultCode = CODE_SUCCESSFUL;
                         $this->logger->debug('Fmf220Controller->DeleteShokuzaiData：削除処理成功');
@@ -401,7 +434,18 @@ class Fmf220Controller extends BaseAspitSafetyController
             'attachmentFileId1'         => 0 ,
             'attachmentFileId2'         => 0 ,
             'attachmentFileId3'         => 0 ,
+        ];
+    }
 
+    /**
+     * FDB商品関連情報の初期値取得処理
+     *
+     * @return array FDB商品関連情報データの初期値の配列
+     */
+    private
+    static function getDefaultFDBItemRelationData(): array
+    {
+        return [
             'shohinInfo_makerCode'          => '',
             'shohinInfo_makerPrivateCode'   => '',
             'shohinInfo_commonShohinCode'   => '',
@@ -412,7 +456,7 @@ class Fmf220Controller extends BaseAspitSafetyController
     }
 
     /**
-     * 画面項目と[M_仕入先自社管理食材]レコード項目名の紐付け処理。
+     * 画面項目とDBレコード項目名の紐付け処理。
      *
      * @param array $recordData [M_仕入先自社管理食材]のレコードデータ
      * @return array レコードデータ
@@ -437,6 +481,13 @@ class Fmf220Controller extends BaseAspitSafetyController
             'attachmentFileName1'       => $recordData['添付ﾌｧｲﾙ名称1'],
             'attachmentFileName2'       => $recordData['添付ﾌｧｲﾙ名称2'],
             'attachmentFileName3'       => $recordData['添付ﾌｧｲﾙ名称3'],
+
+            'shohinInfo_shohinName'         => $recordData['FDB商品名'],
+            'shohinInfo_makerCode'          => $recordData['ﾒｰｶｰCD'],
+            'shohinInfo_makerPrivateCode'   => $recordData['ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄCD'],
+            'shohinInfo_commonShohinCode'   => $recordData['共通商品CD'],
+            'shohinInfo_ITFCode'            => $recordData['ITFCD'],
+            'shohinInfo_FDBFLG'             => $recordData['FDBFLG'],
         ];
     }
 

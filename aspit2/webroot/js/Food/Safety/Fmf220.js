@@ -287,7 +287,12 @@ function asInitialize(vResetFlg) {
 
         aspit.closeLoadingWait();
     } else {
-        as_loadShokuzai(aspit.getFormData(requestForm, null, null));
+        // 事前チェックで問題が無い場合は読込を行う
+        if ($("#requestForm").length > 0) {
+            as_loadShokuzai(aspit.getFormData(requestForm, null, null));
+        } else {
+            aspit.closeLoadingWait();
+        }
     }
 }
 
@@ -711,7 +716,7 @@ function asValidateInput(vObj, vEventType) {
     }
 
     // 必須項目の未入力チェック
-    if (vObj.hasClass("required-item") || vObj.hasClass("nengappi-year")) {
+    if (vObj.hasClass("required-item")) {
         if (!aspit.notEmpty(xValue)) {
             addMessage("入力してください。");
         }
@@ -978,7 +983,8 @@ function as_updateShokuzai(vData) {
  * @param {Object} json 返却データ
  */
 function asUpdateShokuzai_success(json) {
-    const xShoriMode = $("#shoriMode").val();
+    const $shoriMode = $("#shoriMode");
+    const xShoriMode = $shoriMode.val();
     const xShoriPhase = $("#shoriPhase").val();
 
     asShowMainMessage(json.resultMessage);
@@ -986,10 +992,10 @@ function asUpdateShokuzai_success(json) {
     // ステップ表示制御
     asSetStepContainer(xShoriMode, xShoriPhase);
     // 「登録内容の確認」ボタン表示
-    if (xShoriMode === DELETE_SHOKUZAI) {
-        $("#completeContainer").addClass("display-none");
-    } else {
+    if ($shoriMode.length > 0) {
         $("#completeContainer").removeClass("display-none");
+    } else {
+        $("#completeContainer").addClass("display-none");
     }
 }
 
