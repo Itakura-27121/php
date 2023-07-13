@@ -442,41 +442,10 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateMeisai_loadMeisai() {
-    // let $obj;
-    // const detailCount = $("#detailCount").val() - 0;
-    // let xIdx;
-    // for (xIdx = 0; xIdx < detailCount; xIdx++) {
-    //     //名称：最大長チェック(最大30桁)
-    //     $obj = $("#name_" + xIdx);
-    //     if (!aspit.validateMaxLength($obj, "名称", 30)) {
-    //         return false;
-    //     }
-    //
-    //     //数量：数値チェック(整数8桁・最小値・最大値)
-    //     $obj = $("#amount_" + xIdx);
-    //     if (!aspit.validateNotEmpty($obj, "数量")) {
-    //         return false;
-    //     }
-    //     if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-    //         return false;
-    //     }
-    //
-    //     //倍率：数値チェック(整数4桁,小数3桁)
-    //     $obj = $("#rate_" + xIdx);
-    //     if (!aspit.validateNotEmpty($obj, "倍率")) {
-    //         return false;
-    //     }
-    //     if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-    //         return false;
-    //     }
-    //
-    //     //ファイル名：最大長チェック(最大100桁)
-    //     $obj = $("#fileName_" + xIdx);
-    //     if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-    //         return false;
-    //     }
-    // }
-
+    if ($("#detailTable_loadMeisai .validate-alert").length > 0) {
+        alert("明細部にエラーが残っているため更新できません。\n各項目のエラーメッセージを確認してください。");
+        return false;
+    }
     //チェックOK
     return true;
 }
@@ -584,6 +553,10 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  * ・入力可能行に反映する
  */
 function asOnClick_copyToCurrentPage() {
+    //反映情報入力部データを検証する
+    if (!afValidate_reflectInformationInputTable()) {
+        return;
+    }
     af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
         if (af_isUpdateRow(rowPrefix)) {
             //複写
@@ -596,6 +569,10 @@ function asOnClick_copyToCurrentPage() {
  * 全明細一括反映ボタン押下時の処理。
  */
 function asOnClick_copyToAllPage() {
+    //反映情報入力部データを検証する
+    if (!afValidate_reflectInformationInputTable()) {
+        return;
+    }
     // TODO: ajax 更新処理
     // TODO: 反映情報入力部 を送信
     // TODO: ワークテーブル全体に更新かける
@@ -632,6 +609,10 @@ function asOnClick_cancelRow(obj) {
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_copyRow(obj) {
+    //反映情報入力部データを検証する
+    if (!afValidate_reflectInformationInputTable()) {
+        return;
+    }
     //複写
     as_copyRow($(obj).data("rowPrefix"));
 }
@@ -663,6 +644,20 @@ function asChange_nengappi_loadMeisai(obj) {
     if (calendar) {
         calendar.setWeekName();
     }
+}
+
+/**
+ * 反映情報入力部の入力データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_reflectInformationInputTable() {
+    if ($("#reflectInformationInputTable .validate-alert").length > 0) {
+        alert("反映情報入力部にエラーが残っているため反映できません。\n各項目のエラーメッセージを確認してください。");
+        return false;
+    }
+    //チェックOK
+    return true;
 }
 
 /**
@@ -753,12 +748,14 @@ function as_copyRow(rowPrefix) {
     const honbuTanka = $("#honbuTanka").val();
     const tenpoTanka = $("#tenpoTanka").val();
     const tenpoTankaKubun = $("#tenpoTankaKubun").val();
+    const calcTenpoTanka = $("#calcTenpoTanka").text();
     const newTankaStartDate_Y = $("#newTankaStartDate_Y").val();
     const newTankaStartDate_M = $("#newTankaStartDate_M").val();
     const newTankaStartDate_D = $("#newTankaStartDate_D").val();
     const newHonbuTanka = $("#newHonbuTanka").val();
     const newTenpoTanka = $("#newTenpoTanka").val();
     const newTenpoTankaKubun = $("#newTenpoTankaKubun").val();
+    const calcNewTenpoTanka = $("#calcNewTenpoTanka").text();
     //反映先
     $("#" + af_prefixedId("applyStartDate", rowPrefix, "Y")).val(applyStartDate_Y);
     $("#" + af_prefixedId("applyStartDate", rowPrefix, "M")).val(applyStartDate_M);
@@ -769,19 +766,14 @@ function as_copyRow(rowPrefix) {
     $("#" + af_prefixedId("honbuTanka", rowPrefix)).val(honbuTanka);
     $("#" + af_prefixedId("tenpoTanka", rowPrefix)).val(tenpoTanka);
     $("#" + af_prefixedId("tenpoTankaKubun", rowPrefix)).val(tenpoTankaKubun);
+    $("#" + af_prefixedId("calcTenpoTanka", rowPrefix)).text(calcTenpoTanka);
     $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "Y")).val(newTankaStartDate_Y);
     $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "M")).val(newTankaStartDate_M);
     $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "D")).val(newTankaStartDate_D);
     $("#" + af_prefixedId("newHonbuTanka", rowPrefix)).val(newHonbuTanka);
     $("#" + af_prefixedId("newTenpoTanka", rowPrefix)).val(newTenpoTanka);
     $("#" + af_prefixedId("newTenpoTankaKubun", rowPrefix)).val(newTenpoTankaKubun);
-
-    //入力チェックを実施
-    as_validateInput(rowPrefix);
-
-    //店舗単価の計算
-    as_calcTenpoTanka(rowPrefix);
-    as_calcNewTenpoTanka(rowPrefix);
+    $("#" + af_prefixedId("calcNewTenpoTanka", rowPrefix)).text(calcNewTenpoTanka);
 }
 
 /**
