@@ -71,6 +71,8 @@ class Tof030Dao extends BaseAspitFoodDao
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
         $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
+        //[WO_FC請求仕入先2023]を経由して、[買掛締ﾌﾗｸﾞ]更新
+        $this->updateWorkByShiiresakiWork($createDateTime);
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
         return $rowCount;
@@ -150,20 +152,7 @@ SELECT
     AND [M_店舗].[真FC区分] = 1
  ) AS [店舗件数]
 ,ISNULL([O_FC請求書2023].[今回請求額合計], 0) AS [請求額]
-,CASE WHEN EXISTS
-(SELECT * FROM [S_買掛締F] WITH(NOLOCK)
- WHERE [S_買掛締F].[企業CD] = マスタ.[企業CD]
- AND [S_買掛締F].[買掛締年月日] = マスタ.[請求対象年月日T]
-)
- OR EXISTS
-(SELECT * FROM [S_FC買掛締F] WITH(NOLOCK)
- WHERE [S_FC買掛締F].[FCｵｰﾅｰ企業CD] = マスタ.[FCｵｰﾅｰ企業CD]
- AND [S_FC買掛締F].[企業CD] = マスタ.[企業CD]
- AND [S_FC買掛締F].[買掛締年月日] = マスタ.[請求対象年月日T]
-)
- THEN 1
- ELSE 0
- END AS [買掛締ﾌﾗｸﾞ]
+,0 AS [買掛締ﾌﾗｸﾞ]
 ,0 AS [処理ｽﾃｰﾀｽ]
 ,0 AS [処理対象ﾌﾗｸﾞ]
 ,ISNULL([O_FC請求書2023].[請求書番号], 0) AS [請求書番号]
@@ -252,6 +241,181 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
+    }
+
+    /**
+     * [WO_FC請求仕入先2023]を経由して、[買掛締ﾌﾗｸﾞ]更新。
+     *
+     * @param string $createDateTime [WO_FC請求処理2023].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkByShiiresakiWork(string $createDateTime)
+    {
+        //SQL構築（[WO_FC請求仕入先2023]登録）
+        $sql = <<<SQL
+INSERT INTO [WO_FC請求仕入先2023]
+([作成日時]
+,[AspitID]
+,[請求元企業CD]
+,[請求年月]
+,[請求対象年月日T]
+,[請求先企業CD]
+,[仕入先CD]
+,[仕入伝票有無]
+)
+SELECT
+ TMP.[作成日時]
+,TMP.[AspitID]
+,TMP.[請求元企業CD]
+,TMP.[請求年月]
+,TMP.[請求対象年月日T]
+,TMP.[請求先企業CD]
+,TMP.[仕入先CD]
+,CASE WHEN SUM(TMP.[仕入伝票有無]) > 0 THEN 1 ELSE 0 END AS [仕入伝票有無]
+ FROM (
+SELECT
+ [WO_FC請求処理2023].[作成日時]
+,[WO_FC請求処理2023].[AspitID]
+,[WO_FC請求処理2023].[請求元企業CD]
+,[WO_FC請求処理2023].[請求年月]
+,[WO_FC請求処理2023].[請求対象年月日T]
+,[WO_FC請求処理2023].[請求先企業CD]
+,[M_店舗仕入先選択].[仕入先CD]
+,CASE WHEN EXISTS (
+SELECT * FROM [S_仕入伝票HF] WITH(NOLOCK)
+ WHERE [S_仕入伝票HF].[企業CD] = [M_店舗仕入先選択].[企業CD]
+ AND [S_仕入伝票HF].[店舗CD] = [M_店舗仕入先選択].[店舗CD]
+ AND [S_仕入伝票HF].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]
+ AND [S_仕入伝票HF].[精算仕入日] <= [WO_FC請求処理2023].[請求年月] + '/' + CONVERT(varchar, [M_企業仕入先].[締日])
+ AND [S_仕入伝票HF].[伝票区分] <> 2
+ AND [S_仕入伝票HF].[支払区分] = 0
+) THEN 1 ELSE 0 END AS [仕入伝票有無]
+ FROM [WO_FC請求処理2023] WITH(NOLOCK)
+ INNER JOIN [M_FC管理2023] WITH(NOLOCK)
+ ON [M_FC管理2023].[企業CD] = [WO_FC請求処理2023].[請求元企業CD]
+ AND [M_FC管理2023].[FCｵｰﾅｰ企業CD] = [WO_FC請求処理2023].[請求先企業CD]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON ([M_店舗].[FCｻﾞｰ企業CD] = [WO_FC請求処理2023].[請求元企業CD] AND [M_店舗].[企業CD] = [WO_FC請求処理2023].[請求先企業CD])
+ OR ([M_店舗].[企業CD] = [WO_FC請求処理2023].[請求元企業CD] AND [M_店舗].[FCｵｰﾅｰ企業CD] = [WO_FC請求処理2023].[請求先企業CD])
+ INNER JOIN [M_店舗仕入先選択] WITH(NOLOCK)
+ ON [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]
+ AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
+ INNER JOIN [M_企業仕入先] WITH(NOLOCK)
+ ON [M_企業仕入先].[企業CD] = [M_店舗仕入先選択].[企業CD]
+ AND [M_企業仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]
+ WHERE [WO_FC請求処理2023].[作成日時] = :createDateTime
+ AND [WO_FC請求処理2023].[AspitID] = :aspitId
+ AND NOT EXISTS (
+SELECT * FROM [M_FC課金対象外仕入先2023] WITH(NOLOCK)
+ WHERE [M_FC課金対象外仕入先2023].[企業CD] = [WO_FC請求処理2023].[請求元企業CD]
+ AND [M_FC課金対象外仕入先2023].[FCｵｰﾅｰ企業CD] = [WO_FC請求処理2023].[請求先企業CD]
+ AND [M_FC課金対象外仕入先2023].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]
+)
+) AS TMP
+ GROUP BY
+ TMP.[作成日時]
+,TMP.[AspitID]
+,TMP.[請求元企業CD]
+,TMP.[請求年月]
+,TMP.[請求対象年月日T]
+,TMP.[請求先企業CD]
+,TMP.[仕入先CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+
+        //SQL構築（[買掛締年月日]登録）
+        $sql = <<<SQL
+UPDATE [WO_FC請求仕入先2023] SET
+ [買掛締年月日] = (
+SELECT MAX([買掛締年月日]) FROM [S_買掛締F] WITH(NOLOCK)
+ WHERE [S_買掛締F].[企業CD] = [WO_FC請求仕入先2023].[請求元企業CD]
+ AND [S_買掛締F].[仕入先CD] = [WO_FC請求仕入先2023].[仕入先CD]
+)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+
+        //SQL構築（[FC買掛締年月日]登録）
+        $sql = <<<SQL
+UPDATE [WO_FC請求仕入先2023] SET
+ [FC買掛締年月日] = (
+SELECT MAX([買掛締年月日]) FROM [S_FC買掛締F] WITH(NOLOCK)
+ WHERE [S_FC買掛締F].[企業CD] = [WO_FC請求仕入先2023].[請求元企業CD]
+ AND [S_FC買掛締F].[FCｵｰﾅｰ企業CD] = [WO_FC請求仕入先2023].[請求先企業CD]
+ AND [S_FC買掛締F].[仕入先CD] = [WO_FC請求仕入先2023].[仕入先CD]
+)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+
+        //SQL構築（[締済判定]登録）
+        $sql = <<<SQL
+UPDATE [WO_FC請求仕入先2023] SET
+ [締済判定] =
+ CASE WHEN ([買掛締年月日] IS NULL AND [仕入伝票有無] = 0) OR [請求年月] <= LEFT([買掛締年月日], 7)
+ THEN 1
+ ELSE (CASE WHEN [請求対象年月日T] <= [FC買掛締年月日] THEN 1 ELSE 0 END)
+ END
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+
+        //SQL構築（[WO_FC請求処理2023].[買掛締ﾌﾗｸﾞ]登録）
+        $sql = <<<SQL
+UPDATE [WO_FC請求処理2023] SET
+ [買掛締ﾌﾗｸﾞ] =
+ CASE WHEN EXISTS (
+SELECT * FROM [WO_FC請求仕入先2023] WITH(NOLOCK)
+ WHERE [WO_FC請求仕入先2023].[作成日時] = [WO_FC請求処理2023].[作成日時]
+ AND [WO_FC請求仕入先2023].[AspitID] = [WO_FC請求処理2023].[AspitID]
+ AND [WO_FC請求仕入先2023].[請求先企業CD] = [WO_FC請求処理2023].[請求先企業CD]
+ AND [WO_FC請求仕入先2023].[締済判定] = 1
+) AND NOT EXISTS (
+SELECT * FROM [WO_FC請求仕入先2023] WITH(NOLOCK)
+ WHERE [WO_FC請求仕入先2023].[作成日時] = [WO_FC請求処理2023].[作成日時]
+ AND [WO_FC請求仕入先2023].[AspitID] = [WO_FC請求処理2023].[AspitID]
+ AND [WO_FC請求仕入先2023].[請求先企業CD] = [WO_FC請求処理2023].[請求先企業CD]
+ AND [WO_FC請求仕入先2023].[締済判定] = 0
+)
+ THEN 1
+ ELSE 0
+ END
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
     }
 
     /**
