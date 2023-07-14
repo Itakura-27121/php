@@ -480,6 +480,7 @@ function asOnClick_kickExeTop030() {
     if (!confirm("請求処理を実行してよろしいですか？")) {
         return;
     }
+    isModified_meisaiForm = false;
 
     //Exe起動処理要求
     as_kickExeTop030(aspit.getFormData(meisaiForm));
@@ -575,7 +576,7 @@ function as_wait_kickExeTop030(json) {
                             $tbody.append($tr);
                         });
                         $table.append($tbody);
-                        $("#resultContainer").append($table).show();
+                        $("#resultContainer").empty().append($table).show();
                         break;
                     case CODE_PROCESSING:
                         //待ち合わせ続行
