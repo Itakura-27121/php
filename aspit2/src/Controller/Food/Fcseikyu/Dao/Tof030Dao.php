@@ -1506,13 +1506,13 @@ SQL;
         $this->updateMeisaiWorkForTransaction_updateSeikyuSum($createDateTime, $headerData);
 
         //・【値引合計】レコード更新：[請求金額]
-        $this->updateMeisaiWorkForTransaction_updateNebikiSum($createDateTime, $headerData);
+        $this->updateMeisaiWorkForTransaction_updateDiscountSum($createDateTime, $headerData);
 
         //・【10%対象合計】レコード更新：[請求金額],[消費税]
         $this->updateMeisaiWorkForTransaction_updateStandard($createDateTime);
 
         //・【8%対象合計】レコード更新：[請求金額],[消費税]
-        $this->updateMeisaiWorkForTransaction_updateReduceed($createDateTime);
+        $this->updateMeisaiWorkForTransaction_updateReduced($createDateTime);
 
         //・【非課税対象合計】レコード更新：[請求金額]
         $this->updateMeisaiWorkForTransaction_updateTaxExempt($createDateTime);
@@ -1680,7 +1680,7 @@ SQL;
      * @param array  $headerData     請求項目設定レイヤのヘッダ情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateMeisaiWorkForTransaction_updateNebikiSum(string $createDateTime, array $headerData): void
+    private function updateMeisaiWorkForTransaction_updateDiscountSum(string $createDateTime, array $headerData): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -1775,7 +1775,7 @@ SQL;
      * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateMeisaiWorkForTransaction_updateReduceed(string $createDateTime): void
+    private function updateMeisaiWorkForTransaction_updateReduced(string $createDateTime): void
     {
         //SQL構築
         $sql = <<<SQL
