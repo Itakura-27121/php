@@ -127,6 +127,10 @@
     padding: 10px;
 }
 
+#layerContainer_loadLayerSeikyuHeader.read-only {
+    width: 600px;
+}
+
 #criteriaTable_loadLayerSeikyuHeader tbody tr:nth-child(1) td:nth-child(1),
 #criteriaTable_loadLayerSeikyuHeader tbody tr:nth-child(1) td:nth-child(3) {
     width: 120px;

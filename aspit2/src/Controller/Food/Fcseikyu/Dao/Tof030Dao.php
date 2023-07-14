@@ -130,6 +130,8 @@ INSERT INTO [WO_FC請求処理2023] (
 ,[締区分]
 ,[請求書発行]
 ,[請求書出力方法]
+,[仕入分消費税計算単位]
+,[伝票単位計算]
 )
 SELECT
  :createDateTime AS [作成日時]
@@ -172,6 +174,8 @@ SELECT
  END AS [締区分]
 ,ISNULL([O_FC請求書2023].[発行区分], 0) AS [請求書発行]
 ,マスタ.[請求書出力方法]
+,マスタ.[仕入分消費税計算単位]
+,0 AS [伝票単位計算]
  FROM (
 SELECT
  [企業CD]
@@ -182,6 +186,7 @@ SELECT
 ,:nengetsu_1 AS [請求年月]
 ,dbo.fn_Get月度開始日(:nengetsu_2, [締日], 1) AS [請求対象年月日F]
 ,:nengetsu_3 + '/' + FORMAT([締日], '00') AS [請求対象年月日T]
+,[仕入分消費税計算単位]
  FROM [M_FC管理2023] WITH(NOLOCK)
 ) AS マスタ
  LEFT JOIN [M_企業] WITH(NOLOCK)
@@ -390,6 +395,8 @@ SELECT
 ,[請求書区分]
 ,[締区分]
 ,[請求書発行]
+,[仕入分消費税計算単位]
+,[伝票単位計算]
 ,[行番号]
 ,CASE [請求書区分] WHEN 1 THEN '一括' WHEN 2 THEN '仕入分' WHEN 3 THEN 'その他' ELSE '' END AS 請求書区分名称
  FROM [WO_FC請求処理2023] WITH(NOLOCK)
@@ -765,8 +772,6 @@ SQL;
         $this->deleteMeisaiWork($createDateTime);
         //INSERT実行
         $this->insertMeisaiWorkByTransTable($headerData);
-        //消費税行の[合計区分]を「2:集計用消費税」に更新
-        $this->updateMeisaiWorkTotalKubunForTax($createDateTime);
         //集計用差分の追加
         $this->insertMeisaiWorkForDiff($headerData);
     }
@@ -812,8 +817,7 @@ INSERT INTO [WO_FC請求書明細2023]
 ,[店舗CD]
 ,[店舗名称]
 ,[仕入先CD]
-,[合計区分]
-,[請求区分]
+,[請求明細区分]
 ,[請求項目]
 ,[請求金額]
 ,[消費税]
@@ -835,8 +839,7 @@ SELECT
 ,[O_FC請求書明細2023].[店舗CD]
 ,ISNULL([M_店舗].[店舗名称], '') AS 店舗名称
 ,[O_FC請求書明細2023].[仕入先CD]
-,[O_FC請求書明細2023].[合計区分]
-,[O_FC請求書明細2023].[請求区分]
+,[O_FC請求書明細2023].[請求明細区分]
 ,[O_FC請求書明細2023].[請求項目]
 ,[O_FC請求書明細2023].[請求金額]
 ,[O_FC請求書明細2023].[消費税]
@@ -866,31 +869,6 @@ SQL;
     }
 
     /**
-     * [WO_FC請求書明細2023]の消費税行の[合計区分]を「2:集計用消費税」に更新
-     *
-     * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateMeisaiWorkTotalKubunForTax(string $createDateTime)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WO_FC請求書明細2023]
- SET [合計区分] = 2
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [合計区分] = 1
- AND [請求項目] = '消費税'
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //SQL実行
-        $stmt->executeSql();
-    }
-
-    /**
      * [WO_FC請求書明細2023]に集計用差分の追加登録処理
      *
      * @param array $headerData 請求項目設定レイヤのヘッダ情報
@@ -904,7 +882,7 @@ INSERT INTO [WO_FC請求書明細2023]
 ([作成日時]
 ,[AspitID]
 ,[行番号]
-,[合計区分]
+,[請求明細区分]
 ,[請求金額]
 ,[消費税]
 )
@@ -912,7 +890,7 @@ SELECT
  [WO_FC請求書明細2023].[作成日時]
 ,[WO_FC請求書明細2023].[AspitID]
 ,0 AS [行番号]
-,3 AS [合計区分]
+,0 AS [請求明細区分]
 ,[O_FC請求書2023].[今回請求金額] - ISNULL([WO_FC請求書明細2023].[請求金額], 0) AS [請求金額]
 ,[O_FC請求書2023].[今回請求消費税額] - ISNULL([WO_FC請求書明細2023].[消費税], 0) AS [消費税]
  FROM [O_FC請求書2023]
@@ -921,7 +899,7 @@ SELECT
  AND [O_FC請求書2023].[請求書番号] = :seikyuShoNumber
  AND [WO_FC請求書明細2023].[作成日時] = :createDateTime
  AND [WO_FC請求書明細2023].[AspitID] = :aspitId
- AND [WO_FC請求書明細2023].[合計区分] = 2
+ AND [WO_FC請求書明細2023].[請求明細区分] = 2
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -959,7 +937,7 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [合計区分] = 0
+ AND [請求明細区分] = 1
  ORDER BY [行番号]
 SQL;
         //プリペアドステートメント
@@ -988,7 +966,7 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [合計区分] IN (2,3)
+ AND [請求明細区分] IN (0,2)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1034,7 +1012,7 @@ SELECT
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] = :rowNumber
- AND [合計区分] = 0
+ AND [請求明細区分] = 1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1146,7 +1124,7 @@ DELETE FROM [WO_FC請求書明細2023]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] = :rowNumber
- AND [合計区分] = 0
+ AND [請求明細区分] = 1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1202,7 +1180,7 @@ UPDATE [WO_FC請求書明細2023] SET
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] = :rowNumber
- AND [合計区分] = 0
+ AND [請求明細区分] = 1
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -1216,7 +1194,7 @@ SQL;
             $stmt->bindIntValue('seikyuKingaku', $requestData['seikyuKingaku']);
             $stmt->bindIntValue('meisaiKubun', $requestData['meisaiKubun']);
         } else {
-            $sql = 'SELECT ISNULL(MAX([行番号]), 0) + 1 FROM [WO_FC請求書明細2023] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId AND [合計区分] = 0';
+            $sql = 'SELECT ISNULL(MAX([行番号]), 0) + 1 FROM [WO_FC請求書明細2023] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId AND [請求明細区分] = 1';
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('createDateTime', $createDateTime);
             $stmt->bindStrValue('aspitId', $this->getAspitID());
@@ -1236,8 +1214,7 @@ INSERT INTO [WO_FC請求書明細2023]
 ,[対象店舗企業CD]
 ,[店舗CD]
 ,[店舗名称]
-,[合計区分]
-,[請求区分]
+,[請求明細区分]
 ,[請求項目]
 ,[請求金額]
 ,[明細区分]
@@ -1251,7 +1228,6 @@ VALUES
 ,:targetTenpoKigyoCode
 ,:tenpoCode
 ,:tenpoName
-,0
 ,1
 ,:seikyuItem
 ,:seikyuKingaku
@@ -1316,11 +1292,11 @@ UPDATE [WO_FC請求書明細2023] SET
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_1
  AND [AspitID] = :aspitId_1
- AND [合計区分] = 0
+ AND [請求明細区分] = 1
 ) AS TMP
  WHERE [作成日時] = :createDateTime_2
  AND [AspitID] = :aspitId_2
- AND [合計区分] = 2
+ AND [請求明細区分] = 2
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1404,7 +1380,7 @@ UPDATE [WO_FC請求書明細2023] SET
 ,[不課税対象金額] = CASE WHEN [税率区分] = 4 THEN [請求金額] ELSE 0 END
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [合計区分] = 0
+ AND [請求明細区分] = 1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1441,11 +1417,11 @@ UPDATE [WO_FC請求書明細2023] SET
  CROSS JOIN (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
  WHERE [作成日時] = :createDateTime_1
  AND [AspitID] = :aspitId_1
- AND [合計区分] = 0
+ AND [請求明細区分] = 1
 ) AS TMP
  WHERE [作成日時] = :createDateTime_2
  AND [AspitID] = :aspitId_2
- AND [合計区分] = 2
+ AND [請求明細区分] = 2
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1477,7 +1453,7 @@ UPDATE [WO_FC請求書明細2023] SET
  FROM (SELECT :standardTaxRate AS [標準税率], :reducedTaxRate AS [軽減税率], :taxHasuMethod AS [請求消費税端数処理]) AS TMP
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [合計区分] = 2
+ AND [請求明細区分] = 2
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1505,7 +1481,7 @@ UPDATE [WO_FC請求書明細2023] SET
  [請求金額] = ISNULL(TMP.[請求金額], 0)
 ,[消費税] = CASE WHEN TMP.[値引有無] = 1
  THEN 0
- ELSE (SELECT [消費税] FROM [WO_FC請求書明細2023] AS TAX WHERE TAX.[作成日時] = [WO_FC請求書明細2023].[作成日時] AND TAX.[AspitID] = [WO_FC請求書明細2023].[AspitID] AND TAX.[合計区分] = 2)
+ ELSE (SELECT [消費税] FROM [WO_FC請求書明細2023] AS TAX WHERE TAX.[作成日時] = [WO_FC請求書明細2023].[作成日時] AND TAX.[AspitID] = [WO_FC請求書明細2023].[AspitID] AND TAX.[請求明細区分] = 2)
  END
  FROM
 (SELECT
@@ -1515,12 +1491,11 @@ UPDATE [WO_FC請求書明細2023] SET
  CROSS JOIN (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
  WHERE [作成日時] = :createDateTime_1
  AND [AspitID] = :aspitId_1
- AND [合計区分] = 0
+ AND [請求明細区分] = 1
 ) AS TMP
  WHERE [作成日時] = :createDateTime_2
  AND [AspitID] = :aspitId_2
- AND [合計区分] = 1
- AND [請求項目] = '【その他請求額合計】'
+ AND [請求明細区分] = 41
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1554,12 +1529,11 @@ UPDATE [WO_FC請求書明細2023] SET
  CROSS JOIN (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
  WHERE [作成日時] = :createDateTime_1
  AND [AspitID] = :aspitId_1
- AND [合計区分] = 0
+ AND [請求明細区分] = 1
 ) AS TMP
  WHERE [作成日時] = :createDateTime_2
  AND [AspitID] = :aspitId_2
- AND [合計区分] = 1
- AND [請求項目] = '【値引合計】'
+ AND [請求明細区分] = 42
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1595,7 +1569,7 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_1
  AND [AspitID] = :aspitId_1
- AND [合計区分] = 2
+ AND [請求明細区分] = 2
 ) AS 消費税
  CROSS JOIN
 (SELECT
@@ -1604,8 +1578,7 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_2
  AND [AspitID] = :aspitId_2
- AND [合計区分] = 1
- AND [請求区分] = 0
+ AND [請求明細区分] = 11
 ) AS 仕入買掛
  CROSS JOIN
 (SELECT
@@ -1614,13 +1587,11 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_3
  AND [AspitID] = :aspitId_3
- AND [合計区分] = 1
- AND [請求項目] = '【ロイヤリティ合計】'
+ AND [請求明細区分] = 31
 ) AS ロイヤリティ
  WHERE [WO_FC請求書明細2023].[作成日時] = 消費税.[作成日時]
  AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
- AND [WO_FC請求書明細2023].[合計区分] = 1
- AND [WO_FC請求書明細2023].[請求項目] = '【10%対象合計】'
+ AND [WO_FC請求書明細2023].[請求明細区分] = 91
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1656,7 +1627,7 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_1
  AND [AspitID] = :aspitId_1
- AND [合計区分] = 2
+ AND [請求明細区分] = 2
 ) AS 消費税
  CROSS JOIN
 (SELECT
@@ -1665,13 +1636,11 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_2
  AND [AspitID] = :aspitId_2
- AND [合計区分] = 1
- AND [請求区分] = 0
+ AND [請求明細区分] = 11
 ) AS 仕入買掛
  WHERE [WO_FC請求書明細2023].[作成日時] = 消費税.[作成日時]
  AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
- AND [WO_FC請求書明細2023].[合計区分] = 1
- AND [WO_FC請求書明細2023].[請求項目] = '【8%対象合計】'
+ AND [WO_FC請求書明細2023].[請求明細区分] = 92
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1703,7 +1672,7 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_1
  AND [AspitID] = :aspitId_1
- AND [合計区分] = 2
+ AND [請求明細区分] = 2
 ) AS 消費税
  CROSS JOIN
 (SELECT
@@ -1711,13 +1680,11 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_2
  AND [AspitID] = :aspitId_2
- AND [合計区分] = 1
- AND [請求区分] = 0
+ AND [請求明細区分] = 11
 ) AS 仕入買掛
  WHERE [WO_FC請求書明細2023].[作成日時] = 消費税.[作成日時]
  AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
- AND [WO_FC請求書明細2023].[合計区分] = 1
- AND [WO_FC請求書明細2023].[請求項目] = '【非課税対象合計】'
+ AND [WO_FC請求書明細2023].[請求明細区分] = 93
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1749,12 +1716,11 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_1
  AND [AspitID] = :aspitId_1
- AND [合計区分] = 2
+ AND [請求明細区分] = 2
 ) AS 消費税
  WHERE [WO_FC請求書明細2023].[作成日時] = 消費税.[作成日時]
  AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
- AND [WO_FC請求書明細2023].[合計区分] = 1
- AND [WO_FC請求書明細2023].[請求項目] = '【非課税対象合計】'
+ AND [WO_FC請求書明細2023].[請求明細区分] = 94
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1786,7 +1752,7 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_1
  AND [AspitID] = :aspitId_1
- AND [合計区分] = 2
+ AND [請求明細区分] = 2
 ) AS 消費税
  CROSS JOIN
 (SELECT
@@ -1795,8 +1761,7 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_2
  AND [AspitID] = :aspitId_2
- AND [合計区分] = 1
- AND [請求区分] = 0
+ AND [請求明細区分] = 11
 ) AS 仕入買掛
  CROSS JOIN
 (SELECT
@@ -1805,13 +1770,11 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_3
  AND [AspitID] = :aspitId_3
- AND [合計区分] = 1
- AND [請求項目] = '【ロイヤリティ合計】'
+ AND [請求明細区分] = 31
 ) AS ロイヤリティ
  WHERE [WO_FC請求書明細2023].[作成日時] = 消費税.[作成日時]
  AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
- AND [WO_FC請求書明細2023].[合計区分] = 1
- AND [WO_FC請求書明細2023].[請求項目] = '【御請求合計】'
+ AND [WO_FC請求書明細2023].[請求明細区分] = 99
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1843,17 +1806,17 @@ SELECT
  [作成日時]
 ,[AspitID]
 ,[行番号]
-,[合計区分]
-,ROW_NUMBER () OVER (ORDER BY CASE WHEN [合計区分] = 0 THEN 0 ELSE 1 END,[行番号]) AS 登録用行番号
+,[請求明細区分]
+,ROW_NUMBER () OVER (ORDER BY [請求明細区分],[行番号]) AS 登録用行番号
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [合計区分] IN (0, 1, 2)
+ AND [請求明細区分] > 0
 ) AS TMP
  WHERE [WO_FC請求書明細2023].[作成日時] = TMP.[作成日時]
  AND [WO_FC請求書明細2023].[AspitID] = TMP.[AspitID]
  AND [WO_FC請求書明細2023].[行番号] = TMP.[行番号]
- AND [WO_FC請求書明細2023].[合計区分] = TMP.[合計区分]
+ AND [WO_FC請求書明細2023].[請求明細区分] = TMP.[請求明細区分]
 
 SQL;
         //プリペアドステートメント
@@ -1926,8 +1889,7 @@ INSERT INTO [O_FC請求書明細2023]
 ,[対象店舗企業CD]
 ,[店舗CD]
 ,[仕入先CD]
-,[合計区分]
-,[請求区分]
+,[請求明細区分]
 ,[請求項目]
 ,[請求金額]
 ,[消費税]
@@ -1950,8 +1912,7 @@ SELECT
 ,[対象店舗企業CD]
 ,[店舗CD]
 ,[仕入先CD]
-,CASE WHEN [合計区分] = 2 THEN 1 ELSE [合計区分] END AS [合計区分]
-,[請求区分]
+,[請求明細区分]
 ,[請求項目]
 ,[請求金額]
 ,[消費税]
@@ -1968,7 +1929,7 @@ SELECT
  FROM [WO_FC請求書明細2023]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [合計区分] IN (0, 1, 2)
+ AND [請求明細区分] > 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2006,8 +1967,7 @@ UPDATE [O_FC請求書2023] SET
  AND [O_FC請求書2023].[請求書番号] = :seikyuShoNumber
  AND [WO_FC請求書明細2023].[作成日時] = :createDateTime
  AND [WO_FC請求書明細2023].[AspitID] = :aspitId
- AND [WO_FC請求書明細2023].[合計区分] = 1
- AND [WO_FC請求書明細2023].[請求項目] = '【御請求合計】'
+ AND [WO_FC請求書明細2023].[請求明細区分] = 99
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
