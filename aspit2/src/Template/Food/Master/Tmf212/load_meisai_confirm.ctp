@@ -7,7 +7,7 @@ use App\Controller\Food\Master\Item\Tmf212Define;
 use App\View\AspitFoodView;
 
 /**
- * 「店舗毎単価設定（仕入先食材マスタ）」の明細画面のCTPファイル。
+ * 「店舗毎単価設定（仕入先食材マスタ）」の明細画面（確認用）のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

@@ -164,10 +164,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#newHonbuTanka, #newTenpoTanka, #newTenpoTankaKubun", function () {
         as_calcNewTenpoTanka(null);
     });
-    //反映情報入力部：単価フォーマット
-    $(document).on("change", "#honbuTanka, #tenpoTanka, #newHonbuTanka, #newTenpoTanka", function () {
-        as_formatTanka(this);
-    });
     //反映情報入力部：本部単価⇒店舗単価の同期
     $(document).on("blur", "#honbuTanka", function () {
         as_overWriteTenpoTanka($(this).val(), $("#tenpoTanka"), $("#tenpoTankaKubun"));
@@ -259,7 +255,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandUpdateRecords").removeClass("display-none");
+        // $"#commandUpdateRecords").removeClass("display-none");
     }
 
     aspit.closeLoadingWait();
@@ -777,22 +773,6 @@ function as_copyRow(rowPrefix) {
 }
 
 /**
- * 単価フォーマット
- *
- * @param {object} obj 対象オブジェクト
- */
-function as_formatTanka(obj) {
-    const $obj = $(obj);
-    const xValue = aspit.convertByRule($obj.val(), {"removeComma": true});
-    const xNumber = aspit.numberFormat(xValue, 2, true);
-    if (xValue === "") {
-        $obj.val(xValue);
-    } else if (!isNaN(xNumber)) {
-        $obj.val(xNumber);
-    }
-}
-
-/**
  * 本部単価⇒店舗単価の反映
  *
  * @param {string} honbuTanka 本部単価
@@ -1067,7 +1047,7 @@ function as_validateInput(rowPrefix, objId) {
         //相関チェック：新単価開始日＞＝取扱開始日
         if (xApplyStartDate !== "" && xNewTankaStartDate !== "") {
             if (moment(xApplyStartDate).isAfter(moment(xNewTankaStartDate), "day")) {
-                appendDivValidateAlert($y, "取扱開始日以降の日付を入力してください。");
+                appendDivValidateAlert($y, "適用開始日以降の日付を入力してください。");
             }
         }
     };
