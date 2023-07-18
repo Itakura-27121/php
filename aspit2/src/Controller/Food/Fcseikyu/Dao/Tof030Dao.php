@@ -244,7 +244,7 @@ SQL;
     }
 
     /**
-     * [WO_FC請求仕入先2023]を経由して、[買掛締ﾌﾗｸﾞ]更新。
+     * [WO_FC請求仕入先2023]を経由して、[買掛締ﾌﾗｸﾞ]と[伝票単位計算]更新。
      *
      * @param string $createDateTime [WO_FC請求処理2023].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
@@ -274,6 +274,7 @@ INSERT INTO [WO_FC請求仕入先2023]
 ,[請求対象年月日T]
 ,[請求先企業CD]
 ,[仕入先CD]
+,[伝票単位計算]
 ,[仕入伝票有無]
 )
 SELECT
@@ -284,6 +285,7 @@ SELECT
 ,TMP.[請求対象年月日T]
 ,TMP.[請求先企業CD]
 ,TMP.[仕入先CD]
+,MIN(TMP.[伝票単位計算]) AS [伝票単位計算]
 ,CASE WHEN SUM(TMP.[仕入伝票有無]) > 0 THEN 1 ELSE 0 END AS [仕入伝票有無]
  FROM (
 SELECT
@@ -294,6 +296,13 @@ SELECT
 ,[WO_FC請求処理2023].[請求対象年月日T]
 ,[WO_FC請求処理2023].[請求先企業CD]
 ,[M_店舗仕入先選択].[仕入先CD]
+,CASE WHEN [M_企業仕入先].[消費税計算方法区分] = [M_FC管理2023].[請求消費税計算方法]
+ AND [M_企業仕入先].[消費税計算区分] = 1
+ AND [M_FC管理2023].[請求書出力方法] = 2
+ AND [M_FC管理2023].[仕入分消費税計算単位] = 2
+ THEN 1
+ ELSE 0
+ END AS [伝票単位計算]
 ,CASE WHEN EXISTS (
 SELECT * FROM [S_仕入伝票HF] WITH(NOLOCK)
  WHERE [S_仕入伝票HF].[企業CD] = [M_店舗仕入先選択].[企業CD]
@@ -416,6 +425,36 @@ SELECT * FROM [WO_FC請求仕入先2023] WITH(NOLOCK)
  AND [WO_FC請求仕入先2023].[AspitID] = [WO_FC請求処理2023].[AspitID]
  AND [WO_FC請求仕入先2023].[請求先企業CD] = [WO_FC請求処理2023].[請求先企業CD]
  AND [WO_FC請求仕入先2023].[締済判定] = 0
+)
+ THEN 1
+ ELSE 0
+ END
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+
+        //SQL構築（[WO_FC請求処理2023].[伝票単位計算]登録）
+        //※請求先企業ごとに全ての仕入先で以下を満たせば、伝票単位での消費税計算が可能
+        //・M_企業仕入先.消費税計算方法区分＝M_FC管理2023.請求消費税計算方法
+        //・M_企業仕入先.消費税計算区分＝1:伝票単位
+        //・M_FC管理2023.請求書出力方法＝2:仕入分とその他を分割して出力
+        //・M_FC管理2023.仕入分消費税計算単位＝2:伝票単位
+        $sql = <<<SQL
+UPDATE [WO_FC請求処理2023] SET
+ [伝票単位計算] =
+ CASE WHEN NOT EXISTS (
+SELECT * FROM [WO_FC請求仕入先2023] WITH(NOLOCK)
+ WHERE [WO_FC請求仕入先2023].[作成日時] = [WO_FC請求処理2023].[作成日時]
+ AND [WO_FC請求仕入先2023].[AspitID] = [WO_FC請求処理2023].[AspitID]
+ AND [WO_FC請求仕入先2023].[請求先企業CD] = [WO_FC請求処理2023].[請求先企業CD]
+ AND [WO_FC請求仕入先2023].[伝票単位計算] = 0
 )
  THEN 1
  ELSE 0
