@@ -1209,7 +1209,7 @@ function as_updateRecords(vData) {
     //コマンドボタンを非表示
     $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    //$("#resultContainer").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1230,6 +1230,8 @@ function as_updateRecords(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
+            //コマンドボタンを表示
+            $("#commandUpdateRecords").removeClass("display-none");
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

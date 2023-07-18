@@ -46,4 +46,47 @@ class Tmf212Define
                 return false;
         }
     }
+
+    /**
+     * 日付をフォーマットする。
+     *
+     * @param string $value  日付
+     * @param string $format フォーマット
+     * @return string フォーマット後の日付
+     */
+    public static function getFormatDate(string $value, string $format): string
+    {
+        $data = $value !== '9999/99/99' ? $value : '';
+        return $data !== '' ? date_create($data)->format($format) : '';
+    }
+
+    /**
+     * 単価をフォーマットする。
+     *
+     * @param string $value    単価
+     * @param bool   $separate カンマ区切り有無
+     * @return string フォーマット後の単価
+     */
+    public static function getFormatTanka(string $value, bool $separate = false): string
+    {
+        $data = str_replace(',', '', $value);
+        return is_numeric($data) ? number_format((float)$data, 2, '.', $separate ? ',' : '') : '';
+    }
+
+    /**
+     * 業者項目と企業項目が異なることを表すClassを返す
+     *
+     * @param array|bool $diff         差異有り
+     * @param bool       $isUpdateMode 更新モードであるか
+     * @return string
+     */
+    public static function getClassShokuzaiCellChanged($diff, bool $isUpdateMode = true): string
+    {
+        if (!$isUpdateMode) {
+            return '';
+        }
+        //配列に変換
+        $diffs = is_array($diff) ? $diff : [$diff];
+        return in_array(true, $diffs) ? 'shokuzai-cell-changed' : '';
+    }
 }
