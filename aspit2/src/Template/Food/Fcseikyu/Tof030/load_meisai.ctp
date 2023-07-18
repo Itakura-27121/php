@@ -127,7 +127,10 @@ use App\View\AspitFoodView;
                         <?= $row['買掛締ﾌﾗｸﾞ'] ? '済' : '' ?>
                     </td>
                     <td class="remarks" rowspan="<?= $rowspan ?>">
-                        <?php //TODO 仕入分消費税計算を伝票単位で行うことが出来ません。請求書単位で計算します。 ?>
+                        <?php if ($row['仕入分消費税計算単位'] == 2 && $row['伝票単位計算'] == 0): ?>
+                            仕入分消費税計算を伝票単位で行うことが出来ません。<br>
+                            請求書単位で計算します。
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <?php if ($rowspan === 2): ?>

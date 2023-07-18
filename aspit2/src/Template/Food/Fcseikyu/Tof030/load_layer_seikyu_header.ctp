@@ -16,7 +16,7 @@ use App\View\AspitFoodView;
  */
 ?>
 
-<div id="layerContainer_loadLayerSeikyuHeader">
+<div id="layerContainer_loadLayerSeikyuHeader" <?= ($headerData['請求書区分'] === '2' ? 'class="read-only"' : '') ?>>
     <div class="flexbox-space-between">
         <div class="title-main">請求項目設定</div>
         <div>
@@ -82,62 +82,64 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
 
-            <table id="detailTable_loadLayerSeikyuHeader" class="detail-table">
-                <thead>
-                <tr>
-                    <td colspan="7">請求項目</td>
-                </tr>
-                <tr>
-                    <td class="seikyu-item">請求項目</td>
-                    <td class="seikyu-kingaku">請求金額</td>
-                    <td class="target-date">日付</td>
-                    <td class="tenpo-name">店舗名</td>
-                    <td class="meisai-kubun">区分</td>
-                    <td class="tax-rate-kubun">税率区分</td>
-                    <td class="button">&nbsp;</td>
-                </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($detailList as $key => $row): ?>
-                    <tr id="detailRow_<?= $row['行番号'] ?>_loadLayerSeikyuHeader">
-                        <td class="seikyu-item">
+            <?php if ($headerData['請求書区分'] <> '2'): ?>
+                <table id="detailTable_loadLayerSeikyuHeader" class="detail-table">
+                    <thead>
+                    <tr>
+                        <td colspan="7">請求項目</td>
+                    </tr>
+                    <tr>
+                        <td class="seikyu-item">請求項目</td>
+                        <td class="seikyu-kingaku">請求金額</td>
+                        <td class="target-date">日付</td>
+                        <td class="tenpo-name">店舗名</td>
+                        <td class="meisai-kubun">区分</td>
+                        <td class="tax-rate-kubun">税率区分</td>
+                        <td class="button">&nbsp;</td>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($detailList as $key => $row): ?>
+                        <tr id="detailRow_<?= $row['行番号'] ?>_loadLayerSeikyuHeader">
+                            <td class="seikyu-item">
                             <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
                                 <?= h($row['請求項目']) ?>
                             </span>
-                        </td>
-                        <td class="seikyu-kingaku">
+                            </td>
+                            <td class="seikyu-kingaku">
                             <span class="link-text" data-row-number="<?= $row['行番号'] ?>">
                                 <?= number_format($row['請求金額']) ?>
                             </span>
-                        </td>
-                        <td class="target-date">
-                            <?= h($row['日付']) ?>
-                        </td>
-                        <td class="tenpo-name">
-                            <?= h($row['店舗名称']) ?>
-                        </td>
-                        <td class="meisai-kubun">
-                            <?= h($row['明細区分名称']) ?>
-                        </td>
-                        <td class="tax-rate-kubun">
-                            <?= h($row['税率区分名称']) ?>
-                        </td>
-                        <td class="button">
-                            <div class="text-button normal-button delete-button" data-row-number="<?= $row['行番号'] ?>">削除</div>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
+                            </td>
+                            <td class="target-date">
+                                <?= h($row['日付']) ?>
+                            </td>
+                            <td class="tenpo-name">
+                                <?= h($row['店舗名称']) ?>
+                            </td>
+                            <td class="meisai-kubun">
+                                <?= h($row['明細区分名称']) ?>
+                            </td>
+                            <td class="tax-rate-kubun">
+                                <?= h($row['税率区分名称']) ?>
+                            </td>
+                            <td class="button">
+                                <div class="text-button normal-button delete-button" data-row-number="<?= $row['行番号'] ?>">削除</div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
 
-            <div id="buttonArea_loadLayerSeikyuHeader" class="flexbox-space-between">
-                <div class="text-button command-button" id="actionAddDetail_loadLayerSeikyuHeader">
-                    請求項目追加
+                <div id="buttonArea_loadLayerSeikyuHeader" class="flexbox-space-between">
+                    <div class="text-button command-button" id="actionAddDetail_loadLayerSeikyuHeader">
+                        請求項目追加
+                    </div>
+                    <div class="text-button command-important command-button" id="actionUpdate_loadLayerSeikyuHeader">
+                        更新
+                    </div>
                 </div>
-                <div class="text-button command-important command-button" id="actionUpdate_loadLayerSeikyuHeader">
-                    更新
-                </div>
-            </div>
+            <?php endif; ?>
         </div>
         <input type="hidden" name="createDateTime" value="<?= h($headerData['作成日時']) ?>"/>
         <input type="hidden" name="headerRowNumber" value="<?= h($headerData['行番号']) ?>"/>
