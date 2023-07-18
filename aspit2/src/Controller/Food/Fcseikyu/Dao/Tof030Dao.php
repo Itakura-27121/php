@@ -251,7 +251,7 @@ SQL;
      */
     private function updateWorkByShiiresakiWork(string $createDateTime)
     {
-        //SQL構築（[WO_FC請求処理2023]事前削除）
+        //SQL構築（[WO_FC請求仕入先2023]事前削除）
         $sql = <<<SQL
 DELETE FROM [WO_FC請求仕入先2023]
  WHERE [作成日時] = :createDateTime
