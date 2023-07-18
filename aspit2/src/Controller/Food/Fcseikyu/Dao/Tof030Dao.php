@@ -251,6 +251,19 @@ SQL;
      */
     private function updateWorkByShiiresakiWork(string $createDateTime)
     {
+        //SQL構築（[WO_FC請求処理2023]事前削除）
+        $sql = <<<SQL
+DELETE FROM [WO_FC請求仕入先2023]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+
         //SQL構築（[WO_FC請求仕入先2023]登録）
         $sql = <<<SQL
 INSERT INTO [WO_FC請求仕入先2023]
