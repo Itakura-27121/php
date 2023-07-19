@@ -26,11 +26,12 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ * @version  Rev 23.7.14  V2A9-753 残業時間算出の整合性向上の改修(s-1249) by 吉田
  */
 class Tmfl21Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '19.1.4';
+    const REVISION = '23.7.14';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */

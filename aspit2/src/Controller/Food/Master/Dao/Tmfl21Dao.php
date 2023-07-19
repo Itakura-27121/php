@@ -19,6 +19,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ * @version  Rev 23.7.14  V2A9-753 残業時間算出の整合性向上の改修(s-1249) by 吉田
  */
 class Tmfl21Dao extends BaseKintaiDao
 {
@@ -318,6 +319,9 @@ SQL;
                 //データ登録済みエラー
                 return -1;
             }
+        }else{
+            //[M_履歴_変形労働ﾊﾟﾀｰﾝ]データ登録
+            $this->insertHistoryChangeWorkPatternData($data, $data['patternCode']);
         }
         //[M_変形労働ﾊﾟﾀｰﾝ]データ削除
         $this->deleteChangeWorkPatternData($data['patternCode']);
@@ -479,4 +483,61 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->executeSql();
     }
+
+    /**
+     * [M_履歴_変形労働ﾊﾟﾀｰﾝ]データ登録
+     *
+     * @param array $data 登録データ配列
+     * @param string $patternCode パターンCD
+     * @return int
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    private function insertHistoryChangeWorkPatternData(array $data, string $patternCode)
+    {
+        $sql = <<<SQL
+INSERT INTO [M_履歴_変形労働ﾊﾟﾀｰﾝ] (
+ [変更日付]
+ ,[企業CD]
+ ,[変形労働ﾊﾟﾀｰﾝCD]
+ ,[変形労働ﾊﾟﾀｰﾝ名称]
+ ,[日労働時間]
+ ,[日労働時間PA]
+ ,[週労働時間]
+ ,[週労働時間PA]
+ ,[月換算用労働時間]
+ ,[月換算用労働時間PA]
+ ,[日労働時間留学生]
+ ,[週労働時間留学生]
+ ,[ﾕｰｻﾞID]
+ ,[更新日付]
+ )
+ SELECT
+   :createDateTime AS 変更日付
+   ,[企業CD]
+   ,[変形労働ﾊﾟﾀｰﾝCD]
+   ,[変形労働ﾊﾟﾀｰﾝ名称]
+   ,[日労働時間]
+   ,[日労働時間PA]
+   ,[週労働時間]
+   ,[週労働時間PA]
+   ,[月換算用労働時間]
+   ,[月換算用労働時間PA]
+   ,[日労働時間留学生]
+   ,[週労働時間留学生]
+   ,[ﾕｰｻﾞID]
+   ,[更新日付]
+ FROM [M_変形労働ﾊﾟﾀｰﾝ]
+ WHERE [企業CD] = :kigyoCode
+ AND [変形労働ﾊﾟﾀｰﾝCD] = :patternCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $data['createDateTime']);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $patternCode);
+        return $stmt->executeSql();
+    }
+
 }
