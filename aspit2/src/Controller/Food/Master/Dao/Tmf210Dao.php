@@ -328,15 +328,15 @@ SQL;
 SELECT *
 FROM M_業者企業食材_単価
   INNER JOIN M_食材店舗単価
-    ON M_業者企業食材_単価.食材ID = 
-       CASE WHEN M_食材店舗単価.新仕入先開始日 >= :currentDate1 
-       THEN M_食材店舗単価.新食材ID 
-       ELSE M_食材店舗単価.旧食材ID 
+    ON M_業者企業食材_単価.食材ID =
+       CASE WHEN M_食材店舗単価.新仕入先開始日 >= :currentDate1
+       THEN M_食材店舗単価.新食材ID
+       ELSE M_食材店舗単価.旧食材ID
        END
-    AND M_業者企業食材_単価.食材ID枝番 = 
-      CASE WHEN M_食材店舗単価.新仕入先開始日 >= :currentDate2 
-      THEN M_食材店舗単価.新食材ID枝番 
-      ELSE M_食材店舗単価.旧食材ID枝番 
+    AND M_業者企業食材_単価.食材ID枝番 =
+      CASE WHEN M_食材店舗単価.新仕入先開始日 >= :currentDate2
+      THEN M_食材店舗単価.新食材ID枝番
+      ELSE M_食材店舗単価.旧食材ID枝番
       END
   INNER JOIN (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS WK_店舗
      ON WK_店舗.企業CD = M_食材店舗単価.企業CD
@@ -381,15 +381,15 @@ SQL;
 SELECT *
 FROM M_業者企業食材_単価
   INNER JOIN M_食材地区単価
-     ON M_業者企業食材_単価.食材ID = 
-        CASE WHEN M_食材地区単価.新仕入先開始日 >= :currentDate1 
-        THEN M_食材地区単価.新食材ID 
-        ELSE M_食材地区単価.旧食材ID 
+     ON M_業者企業食材_単価.食材ID =
+        CASE WHEN M_食材地区単価.新仕入先開始日 >= :currentDate1
+        THEN M_食材地区単価.新食材ID
+        ELSE M_食材地区単価.旧食材ID
        END
-    AND M_業者企業食材_単価.食材ID枝番 = 
-       CASE WHEN M_食材地区単価.新仕入先開始日 >= :currentDate2 
-      THEN M_食材地区単価.新食材ID枝番 
-      ELSE M_食材地区単価.旧食材ID枝番 
+    AND M_業者企業食材_単価.食材ID枝番 =
+       CASE WHEN M_食材地区単価.新仕入先開始日 >= :currentDate2
+      THEN M_食材地区単価.新食材ID枝番
+      ELSE M_食材地区単価.旧食材ID枝番
       END
   INNER JOIN M_店舗
      ON M_店舗.企業CD = M_食材地区単価.企業CD
@@ -760,7 +760,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT ISNULL(N価使用区分, 0) AS N価使用区分
-       ,CASE WHEN M_取引設定.消費税率区分 IS NULL 
+       ,CASE WHEN M_取引設定.消費税率区分 IS NULL
              THEN ISNULL(M_仕入先.消費税率区分, 0)
              ELSE M_取引設定.消費税率区分 END AS 消費税率区分
   FROM M_仕入先 WITH(NOLOCK)
@@ -1104,7 +1104,7 @@ SQL;
         }
         //SQL構築
         $sql = <<<SQL
-SELECT 
+SELECT
  実績データ.店舗CD AS tenpoCode
 ,実績データ.納品日 AS nouhinDate
 ,実績データ.配送ﾊﾟﾀｰﾝCD AS deliveryPatternCode
@@ -2125,7 +2125,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1 指定業者CD
-FROM M_FDBﾒｰｶｰ登録商品
+FROM VM_FDBﾒｰｶｰ登録商品
 WHERE 指定業者CD = :shiiresakiCode
   AND メーカーコード = :makerCode
   AND メーカープライベートコード = :makerPrivateCode
@@ -4008,7 +4008,7 @@ UPDATE M_企業食材
 SET 新仕入先開始日 = :handlingDateStart
    ,旧食材ID = CASE WHEN 新食材ID=0 THEN 旧食材ID ELSE 新食材ID END
    ,新食材ID = :shokuzaiId
-   ,ﾕｰｻﾞID = :UserId 
+   ,ﾕｰｻﾞID = :UserId
    ,更新日付 = :updateDateTime
    ,最終更新ﾕｰｻﾞID = :lastUpdateUserId
    ,最終更新日付 = :lastUpdateDateTime
@@ -4512,7 +4512,7 @@ SQL;
         $sql = <<<SQL
 SELECT 食材承認ﾙｰﾄ名
 FROM M_食材承認ルート
-WHERE 企業CD = :kigyoCode 
+WHERE 企業CD = :kigyoCode
  AND 食材承認ﾙｰﾄCD = :shoninRouteCode
 SQL;
         //SQL実行
