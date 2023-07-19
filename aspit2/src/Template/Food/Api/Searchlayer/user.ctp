@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -7,13 +8,30 @@ use App\View\AspitFoodView;
  *
  * ・Viewクラス
  * @var AspitFoodView $this 本当はAjaxViewだがAspitFoodHelperをloadしているので。
- * ・コントローラーで設定したView変数
+ *                          ・コントローラーで設定したView変数
  * @var mixed[]       $requestData
  * @var bool          $isTenpo
+ * @var string        $userType
  *
  * @version  Rev 18.12.25 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
+ * @version  Rev 23.7.11  V2A9-98食の安心情報サービス　リニューアル 仕入先対応 by 徳永
  */
 $this->loadHelper('AspitFood');
+
+switch ($this->getAspitSession()->workUserType()) {
+    case UserType::HONBU:
+        $showBelongName = true;
+        $belongNameLabel = '本部・店舗名';
+        break;
+    case UserType::SHIIRE:
+        $showBelongName = true;
+        $belongNameLabel = '営業所名';
+        break;
+    default:
+        $showBelongName = false;
+        $belongNameLabel = '';
+        break;
+}
 
 $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
 $formUrl = $this->Url->build(['controller' => 'searchlayer', 'action' => 'loadLayerMeisai', 'prefix' => 'food/api', '_base' => false]);
@@ -64,10 +82,10 @@ $today = date_create_immutable('today');
                 ＊
             </td>
         </tr>
-        <?php if (!$isTenpo): ?>
+        <?php if ($showBelongName): ?>
             <tr>
                 <td class="criteria-cell-label">
-                    <label>本部・店舗名</label>
+                    <label><?= $belongNameLabel ?></label>
                 </td>
                 <td>
                     ＊ <?= $this->AspitFood->text('searchUser_belongName', 50, ['class' => 'search-layer-criteria-name']) ?>
