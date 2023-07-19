@@ -181,7 +181,7 @@ class Tmfl20Controller extends BaseAspitMasterController
             $rowCount = $this->transaction(function () use ($dao, $data) {
                 return $dao->updateChangeWorkSetting($data, date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
             }, $dao->getConnectionNo());
-            if ($rowCount > 1) {
+            if ($rowCount > 0) {
                 //更新成功
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);

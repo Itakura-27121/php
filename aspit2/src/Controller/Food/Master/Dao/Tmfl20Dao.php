@@ -90,11 +90,10 @@ SQL;
         //[M_変形労働基本設定]の存在チェック
         $existChangeWorkMaster = $this->selectExistChangeWorkMaster();
         if ($existChangeWorkMaster) {
-            //TODO:履歴の登録処理を呼ぶ。by吉田
             //[M_履歴_変形労働基本設定]の登録処理
-            $count = $this->insertHistoryChangeWorkMaster($updateDate);
+            $this->insertHistoryChangeWorkMaster($updateDate);
             //[M_変形労働基本設定]の更新処理
-            $count += $this->updateChangeWorkMaster($data, $updateDate);
+            $count = $this->updateChangeWorkMaster($data, $updateDate);
         } else {
             //[M_変形労働基本設定]の登録処理
             $count = $this->insertChangeWorkMaster($data, $updateDate);
@@ -226,8 +225,6 @@ SQL;
         //UPDATE実行
         return $stmt->executeSql();
     }
-
-    //TODO:M_履歴_変形労働基本設定に登録する処理を追加 by吉田
 
     /**
      * [M_履歴_変形労働基本設定]の登録処理。
