@@ -20,9 +20,9 @@ use App\View\AspitFoodView;
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
 $formUrl = $this->Url->build(['controller' => 'searchlayer', 'action' => 'loadLayerMeisai', 'prefix' => 'food/api', '_base' => false]);
-$aspitSession = $this->getAspitSession();
+$workUserType = $this->getAspitSession()->workUserType();
 
-switch ($this->getAspitSession()->workUserType()) {
+switch ($workUserType) {
     case UserType::HONBU:
         $showBelongName = true;
         $nameLabel = '本部・店舗名';

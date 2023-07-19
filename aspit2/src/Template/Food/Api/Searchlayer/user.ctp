@@ -94,7 +94,7 @@ $today = date_create_immutable('today');
             </tr>
         <?php endif; ?>
     </table>
-    <?php if ($isTenpo): ?>
+    <?php if (!$showBelongName): ?>
         <input type="hidden" name="searchUser_belongName" value=""/>
     <?php endif; ?>
     <?php foreach ($requestData as $name => $value): ?>
