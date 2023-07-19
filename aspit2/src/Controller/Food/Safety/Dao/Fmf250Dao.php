@@ -47,24 +47,32 @@ class Fmf250Dao extends BaseAspitFoodDao
     public function selectFDBKubun(): string
     {
         //SQL構築
-        $sql = <<<SQL
+        $sql = <<<SHIIRE
 SELECT [M_仕入先].[FDB使用区分]
 FROM [M_仕入先] WITH(NOLOCK)
-WHERE [M_仕入先].[仕入先CD] = :workComCode_1
-UNION ALL
+WHERE [M_仕入先].[仕入先CD] = :workComCode
+SHIIRE;
+
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::MAKER:
+                $sql = <<<MAKER
 SELECT [M_ﾒｰｶｰ].[FDB使用区分]
 FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
-WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :workComCode_2
-UNION ALL
+WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :workComCode
+MAKER;
+                break;
+            case UserType::HONBU:
+                $sql = <<<HONBU
 SELECT [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分]
 FROM [M_企業修正] WITH(NOLOCK)
-WHERE [M_企業修正].[企業CD] = :workComCode_3
-SQL;
+WHERE [M_企業修正].[企業CD] = :workComCode
+HONBU;
+                break;
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workComCode_1', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workComCode_2', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workComCode_3', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
 
         try {
             //単一項目取得
@@ -114,54 +122,139 @@ SQL;
     {
 
         //SQL構築
-        $sql = " SELECT "
-            . " [M_FDB承認ルート].[承認ルートCD]"
-            . ",MAX([M_FDB承認ルート].[利用者区分]) AS 利用者区分"
-            . ",MAX([M_FDB承認ルート].[承認ルート名称]) AS 承認ルート名称"
-            . ",MAX(CASE WHEN [M_FDB承認ルート詳細].[承認段階] = 1 THEN CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],'] ',[承認担当ユーザ].[ユーザ名]) END) AS [1段階目]"
-            . ",MAX(CASE WHEN [M_FDB承認ルート詳細].[承認段階] = 2 THEN CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],'] ',[承認担当ユーザ].[ユーザ名]) END) AS [2段階目]"
-            . ",MAX(CASE WHEN [M_FDB承認ルート詳細].[承認段階] = 3 THEN CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],'] ',[承認担当ユーザ].[ユーザ名]) END) AS [3段階目]"
-            . ",MAX(CASE WHEN [M_FDB承認ルート詳細].[承認段階] = 4 THEN CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],'] ',[承認担当ユーザ].[ユーザ名]) END) AS [4段階目]";
+        $sql = <<<SQL
+SELECT
+[M_FDB承認ルート].[承認ルートCD]
+,[M_FDB承認ルート].[利用者区分] AS 利用者区分
+,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名称
+,CASE WHEN 承認段階_1.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_1.[承認ユーザID],']',承認担当所属_1.[承認担当所属名称],'（',承認担当ユーザ_1.[ﾕｰｻﾞ名],'）') ELSE '' END AS [1段階目]
+,CASE WHEN 承認段階_2.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_2.[承認ユーザID],']',承認担当所属_2.[承認担当所属名称],'（',承認担当ユーザ_2.[ﾕｰｻﾞ名],'）') ELSE '' END AS [2段階目]
+,CASE WHEN 承認段階_3.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_3.[承認ユーザID],']',承認担当所属_3.[承認担当所属名称],'（',承認担当ユーザ_3.[ﾕｰｻﾞ名],'）') ELSE '' END AS [3段階目]
+,CASE WHEN 承認段階_4.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_4.[承認ユーザID],']',承認担当所属_4.[承認担当所属名称],'（',承認担当ユーザ_4.[ﾕｰｻﾞ名],'）') ELSE '' END AS [4段階目]
+,承認依頼先企業.[承認依頼先企業名称] AS 承認依頼先名称
+,CASE WHEN 承認依頼先ユーザ.[ﾕｰｻﾞID] <> '' THEN CONCAT('[', 承認依頼先ユーザ.[ﾕｰｻﾞID], ']',承認依頼先所属.[承認依頼先所属名称], '（', 承認依頼先ユーザ.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報
+FROM [M_FDB承認ルート] WITH(NOLOCK)
+LEFT JOIN [M_FDB承認ルート詳細] AS 承認段階_1
+ON 承認段階_1.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+AND 承認段階_1.[承認段階] = 1
+LEFT JOIN [M_FDB承認ルート詳細] AS 承認段階_2
+ON 承認段階_2.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+AND 承認段階_2.[承認段階] = 2
+LEFT JOIN [M_FDB承認ルート詳細] AS 承認段階_3
+ON 承認段階_3.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+AND 承認段階_3.[承認段階] = 3
+LEFT JOIN [M_FDB承認ルート詳細] AS 承認段階_4
+ON 承認段階_4.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+AND 承認段階_4.[承認段階] = 4
+LEFT JOIN [M_ユーザ] AS 承認担当ユーザ_1
+ON 承認担当ユーザ_1.[ﾕｰｻﾞID] = 承認段階_1.[承認ユーザID]
+AND 承認担当ユーザ_1.[企業CD] = :kigyoCode_1
+AND 承認担当ユーザ_1.[利用者区分] = :workUserType_1
+LEFT JOIN [M_ユーザ] AS 承認担当ユーザ_2
+ON 承認担当ユーザ_2.[ﾕｰｻﾞID] = 承認段階_2.[承認ユーザID]
+AND 承認担当ユーザ_2.[企業CD] = :kigyoCode_2
+AND 承認担当ユーザ_2.[利用者区分] = :workUserType_2
+LEFT JOIN [M_ユーザ] AS 承認担当ユーザ_3
+ON 承認担当ユーザ_3.[ﾕｰｻﾞID] = 承認段階_3.[承認ユーザID]
+AND 承認担当ユーザ_3.[企業CD] = :kigyoCode_3
+AND 承認担当ユーザ_3.[利用者区分] = :workUserType_3
+LEFT JOIN [M_ユーザ] AS 承認担当ユーザ_4
+ON 承認担当ユーザ_4.[ﾕｰｻﾞID] = 承認段階_4.[承認ユーザID]
+AND 承認担当ユーザ_4.[企業CD] = :kigyoCode_4
+AND 承認担当ユーザ_4.[利用者区分] = :workUserType_4
+LEFT JOIN [承認担当所属] AS 承認担当所属_1
+ON 承認担当所属_1.[承認担当企業CD] = 承認担当ユーザ_1.[企業CD]
+AND 承認担当所属_1.[承認担当所属CD] = 承認担当ユーザ_1.[店舗CD]
+LEFT JOIN [承認担当所属] AS 承認担当所属_2
+ON 承認担当所属_2.[承認担当企業CD] = 承認担当ユーザ_2.[企業CD]
+AND 承認担当所属_2.[承認担当所属CD] = 承認担当ユーザ_2.[店舗CD]
+LEFT JOIN [承認担当所属] AS 承認担当所属_3
+ON 承認担当所属_3.[承認担当企業CD] = 承認担当ユーザ_3.[企業CD]
+AND 承認担当所属_3.[承認担当所属CD] = 承認担当ユーザ_3.[店舗CD]
+LEFT JOIN [承認担当所属] AS 承認担当所属_4
+ON 承認担当所属_4.[承認担当企業CD] = 承認担当ユーザ_4.[企業CD]
+AND 承認担当所属_4.[承認担当所属CD] = 承認担当ユーザ_4.[店舗CD]
+LEFT JOIN [M_ユーザ] AS 承認依頼先ユーザ
+ON 承認依頼先ユーザ.[ﾕｰｻﾞID] = [M_FDB承認ルート].[承認依頼先ユーザID]
+AND 承認依頼先ユーザ.[企業CD] = [M_FDB承認ルート].[承認依頼先ユーザ企業CD]
+AND 承認依頼先ユーザ.[利用者区分] = 承認依頼先ユーザ利用者区分
+LEFT JOIN [承認依頼先企業] AS 承認依頼先企業
+ON [M_FDB承認ルート].[承認依頼先ユーザ企業CD] = 承認依頼先企業.[承認依頼先企業CD]
+LEFT JOIN [承認依頼先所属] AS 承認依頼先所属
+ON 承認依頼先所属.[承認依頼先企業CD] = 承認依頼先ユーザ.[企業CD]
+AND 承認依頼先所属.[承認依頼先所属CD] = 承認依頼先ユーザ.[店舗CD]
+WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode_0
+SQL;
 
-        //承認依頼先:企業以外のみ
-        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
-            $sql .= ",MAX(CONCAT('[', [承認依頼先ユーザ].[ユーザID], '] ', [承認依頼先ユーザ].[ユーザ名])) AS [承認依頼先ユーザ情報]";
-
-            if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
-                //メーカーログイン時 → 仕入先名の取得
-                $sql .= ",MAX([M_仕入先].[仕入先名称]) AS [承認依頼先仕入先名]";
-            } elseif ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-                //仕入先ログイン時 → 企業名の取得
-                $sql .= ",MAX([M_企業].[企業名称]) AS [承認依頼先仕入先名]";
-            }
+        //自社：承認担当
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            //仕入先ログインの場合、所属は営業所
+            $sql = str_replace('[承認担当所属名称]', '[営業所名称]', $sql);
+            $sql = str_replace('[承認担当所属]', '[M_仕入先営業所]', $sql);
+            $sql = str_replace('[承認担当企業CD]', '[仕入先CD]', $sql);
+            $sql = str_replace('[承認担当所属CD]', '[営業所CD]', $sql);
+        } else if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            //企業本部ログインの場合、所属は店舗
+            $sql = str_replace('[承認担当所属名称]', '[店舗名称]', $sql);
+            $sql = str_replace('[承認担当所属]', '[M_店舗]', $sql);
+            $sql = str_replace('[承認担当企業CD]', '[企業CD]', $sql);
+            $sql = str_replace('[承認担当所属CD]', '[店舗CD]', $sql);
+        } else if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            //メーカーログインの場合、所属なし
+            $sql = str_replace('承認担当所属_1.[承認担当所属名称],', '', $sql);
+            $sql = str_replace('承認担当所属_2.[承認担当所属名称],', '', $sql);
+            $sql = str_replace('承認担当所属_3.[承認担当所属名称],', '', $sql);
+            $sql = str_replace('承認担当所属_4.[承認担当所属名称],', '', $sql);
+            $sql = str_replace('LEFT JOIN [承認担当所属] AS 承認担当所属_1', '', $sql);
+            $sql = str_replace('ON 承認担当所属_1.[承認担当企業CD] = 承認担当ユーザ_1.[企業CD]', '', $sql);
+            $sql = str_replace('AND 承認担当所属_1.[承認担当所属CD] = 承認担当ユーザ_1.[店舗CD]', '', $sql);
+            $sql = str_replace('LEFT JOIN [承認担当所属] AS 承認担当所属_2', '', $sql);
+            $sql = str_replace('ON 承認担当所属_2.[承認担当企業CD] = 承認担当ユーザ_2.[企業CD]', '', $sql);
+            $sql = str_replace('AND 承認担当所属_2.[承認担当所属CD] = 承認担当ユーザ_2.[店舗CD]', '', $sql);
+            $sql = str_replace('LEFT JOIN [承認担当所属] AS 承認担当所属_3', '', $sql);
+            $sql = str_replace('ON 承認担当所属_3.[承認担当企業CD] = 承認担当ユーザ_3.[企業CD]', '', $sql);
+            $sql = str_replace('AND 承認担当所属_3.[承認担当所属CD] = 承認担当ユーザ_3.[店舗CD]', '', $sql);
+            $sql = str_replace('LEFT JOIN [承認担当所属] AS 承認担当所属_4', '', $sql);
+            $sql = str_replace('ON 承認担当所属_4.[承認担当企業CD] = 承認担当ユーザ_4.[企業CD]', '', $sql);
+            $sql = str_replace('AND 承認担当所属_4.[承認担当所属CD] = 承認担当ユーザ_4.[店舗CD]', '', $sql);
         }
 
-        /* FROM , LEFT JOIN */
-        $sql .= " FROM [M_FDB承認ルート] WITH(NOLOCK)"
-            . "  LEFT JOIN [M_FDB承認ルート詳細]"
-            . "  ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]"
-            . "  LEFT JOIN [M_ユーザ] AS [承認担当ユーザ]"
-            . "  ON [M_FDB承認ルート詳細].[承認ユーザID] = [承認担当ユーザ].[ユーザID]";
+        //他社：承認依頼先
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            //仕入先ログインの場合、企業本部
+            $sql = str_replace('[承認依頼先企業]', '[M_企業]', $sql);
+            $sql = str_replace('[承認依頼先企業CD]', '[企業CD]', $sql);
+            $sql = str_replace('[承認依頼先企業名称]', '[企業名称]', $sql);
+            $sql = str_replace('[承認依頼先所属]', '[M_店舗]', $sql);
+            $sql = str_replace('[承認依頼先所属CD]', '[店舗CD]', $sql);
+            $sql = str_replace('[承認依頼先所属名称]', '[店舗名称]', $sql);
+            $sql = str_replace('承認依頼先ユーザ利用者区分', '3', $sql);
 
-        //承認依頼先:企業以外のみ
-        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
-            $sql .= " LEFT JOIN [M_ユーザ] AS [承認依頼先ユーザ]"
-                . "  ON [M_FDB承認ルート].[承認依頼先ユーザID] = [承認依頼先ユーザ].[ユーザID]";
+        } else if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            //企業本部ログインの場合、表示なし
+            $sql = str_replace(',承認依頼先企業.[承認依頼先企業名称] AS 承認依頼先名称', '', $sql);
+            $sql = str_replace(",CASE WHEN 承認依頼先ユーザ.[ﾕｰｻﾞID] <> '' THEN CONCAT('[', 承認依頼先ユーザ.[ﾕｰｻﾞID], ']',承認依頼先所属.[承認依頼先所属名称], '（', 承認依頼先ユーザ.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報
+", "", $sql);
+            $sql = str_replace('LEFT JOIN [M_ユーザ] AS 承認依頼先ユーザ', '', $sql);
+            $sql = str_replace('ON 承認依頼先ユーザ.[ﾕｰｻﾞID] = [M_FDB承認ルート].[承認依頼先ユーザID]', '', $sql);
+            $sql = str_replace('AND 承認依頼先ユーザ.[企業CD] = [M_FDB承認ルート].[承認依頼先ユーザ企業CD]', '', $sql);
+            $sql = str_replace('AND 承認依頼先ユーザ.[利用者区分] = 承認依頼先ユーザ利用者区分', '', $sql);
+            $sql = str_replace('LEFT JOIN [承認依頼先企業] AS 承認依頼先企業', '', $sql);
+            $sql = str_replace('ON [M_FDB承認ルート].[承認依頼先ユーザ企業CD] = 承認依頼先企業.[承認依頼先企業CD]', '', $sql);
+            $sql = str_replace('LEFT JOIN [承認依頼先所属] AS 承認依頼先所属', '', $sql);
+            $sql = str_replace('ON 承認依頼先所属.[承認依頼先企業CD] = 承認依頼先ユーザ.[企業CD]', '', $sql);
+            $sql = str_replace('AND 承認依頼先所属.[承認依頼先所属CD] = 承認依頼先ユーザ.[店舗CD]', '', $sql);
 
-            if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
-                //メーカーログイン時 → 仕入先名の取得
-                $sql .= " LEFT JOIN [M_仕入先]"
-                    . "  ON [M_FDB承認ルート].[承認依頼先ユーザ企業CD] = [M_仕入先].[仕入先CD]";
-
-            } elseif ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-                //仕入先ログイン時 → 企業名の取得
-                $sql .= " LEFT JOIN [M_企業]"
-                    . "  ON [M_FDB承認ルート].[承認依頼先ユーザ企業CD] = [M_企業].[企業CD]";
-            }
+        } else if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            //メーカーログインの場合、仕入先
+            $sql = str_replace('[承認依頼先企業]', '[M_仕入先]', $sql);
+            $sql = str_replace('[承認依頼先企業CD]', '[仕入先CD]', $sql);
+            $sql = str_replace('[承認依頼先企業名称]', '[仕入先名称]', $sql);
+            $sql = str_replace('[承認依頼先所属]', '[M_仕入先営業所]', $sql);
+            $sql = str_replace('[承認依頼先所属CD]', '[営業所CD]', $sql);
+            $sql = str_replace('[承認依頼先所属名称]', '[営業所名称]', $sql);
+            $sql = str_replace('承認依頼先ユーザ利用者区分', '2', $sql);
         }
-
-        /* WHERE */
-        $sql .= " WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode";
 
         //入力フォームより検索条件絞込
         if ($criteria['shoninRouteCodeFrom']) {
@@ -194,21 +287,27 @@ SQL;
                 //未設定
                 $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] = ''";
             } elseif ($criteria['shoninOrderUser']) {
-                $sql .= " AND ( [M_FDB承認ルート].[承認依頼先ユーザID] = :shoninOrderUser";
-                $sql .= " OR [承認依頼先ユーザ].[ユーザ名] = :shoninOrderUser_2 )";
+                $sql .= " AND ([M_FDB承認ルート].[承認依頼先ユーザID] = :shoninOrderUser";
+                $sql .= " OR [承認依頼先ユーザ].[ユーザ名] = :shoninOrderUser_2)";
             } elseif ($criteria['shoninOrderMethod'] === ExistsFilter::EXISTS) {
                 //設定済み、記入なし
                 $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] <> ''";
             }
         }
 
-        /* GROUPBY , ORDERBY */
-        $sql .= " GROUP BY [M_FDB承認ルート].[承認ルートCD]"
-            . " ORDER BY [M_FDB承認ルート].[承認ルートCD] ASC";
+        $sql .= " ORDER BY [M_FDB承認ルート].[承認ルートCD] ASC";
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_0', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_3', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_4', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workUserType_1', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('workUserType_2', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('workUserType_3', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('workUserType_4', $this->getAspitSession()->workUserType());
 
         if ($criteria['shoninRouteCodeFrom']) {
             //承認ルートFrom

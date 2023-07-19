@@ -3,6 +3,7 @@
 /*global URL_LOAD_MEISAI: false */
 /*global fmf251Form: false */
 /*global URL_BLANK: false */
+/*global USER_TYPE: false */
 
 /**
  * 「商品情報承認ルートマスタ」画面用JavaScriptファイル
@@ -54,7 +55,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandNew":
+            case "commandInsert":
                 //新規作成
                 asOpenWindow($(this));
                 break;

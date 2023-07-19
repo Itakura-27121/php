@@ -80,7 +80,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <?php if (!$formData['initialShoninRouteCode']): ?>
-                    <?= $this->AspitFood->text('shoninRouteCode', 30); ?>
+                    <?= $this->AspitFood->text('shoninRouteCode', 4); ?>
                 <?php else: ?>
                     <label class="routeInfo"><?= h($formData['initialShoninRouteCode']) ?></label>
                     <?= $this->AspitFood->hidden('shoninRouteCode', ['val' => h($formData['initialShoninRouteCode'])]); ?>
@@ -105,24 +105,29 @@ use App\View\AspitFoodView;
             <tr class="shoninStepArea">
                 <td class="criteria-cell-label step-head">
                     <label><?= h($row['承認段階']) ?>段階目</label>
-                    <?php if (h($row['承認段階']) == 1): ?>
+                    <?php if (h($row['承認段階']) == "1"): ?>
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     <?php endif; ?>
                 </td>
                 <td class="step-body">
                     <span id="shonintantoUserInfo_<?= h($row['承認段階']) ?>" class="userInfo"><?= h($row['承認担当ユーザ情報']) ?></span>
                     <?= $this->AspitFood->hidden('shoninStep_' . h($row['承認段階'])
-                        , ['val' => h($row['承認段階']), 'name' => 'shoninStep[]', 'class' => 'shoninStep']); ?>
+                        , ['val' => h($row['承認段階']), 'name' => 'shoninStep_' . h($row['承認段階']), 'class' => 'shoninStep']); ?>
                     <?= $this->AspitFood->hidden('shonintantoUserId_' . h($row['承認段階'])
-                        , ['val' => h($row['承認ユーザID']), 'name' => 'shonintantoUserId[]', 'class' => 'shonintantoUserId']); ?>
-                    <div id="actionStepModify_<?= h($row['承認段階']) ?>" class="shonin-modify-button text-button <?= h($row['承認ユーザ変更']) ?>">
+                        , ['val' => h($row['承認担当ユーザID']), 'name' => 'shonintantoUserId[]', 'class' => 'shonintantoUserId']); ?>
+                    <?= $this->AspitFood->hidden('shonintantoUserText_' . h($row['承認段階'])
+                        , ['val' => h($row['承認担当ユーザ情報']), 'class' => 'userText', 'name' => 'userText_' . h($row['承認段階'])]); ?>
+                    <div id="actionStepModify_<?= h($row['承認段階']) ?>"
+                         class="shonin-modify-button text-button <?php if (h($row['承認ユーザ変更']) == "0"): ?>display-none<?php endif; ?>">
                         変更
                         <?php $this->addSearchLayerList('user'); ?>
                     </div>
-                    <div id="actionStepDelete_<?= h($row['承認段階']) ?>" class="shonin-delete-button text-button <?= h($row['承認ユーザ削除']) ?>">
+                    <div id="actionStepDelete_<?= h($row['承認段階']) ?>"
+                         class="shonin-delete-button text-button <?php if (h($row['承認ユーザ削除']) == "0"): ?>display-none<?php endif; ?>">
                         削除
                     </div>
-                    <div id="actionStepAdd_<?= h($row['承認段階']) ?>" class="shonin-add-button text-button <?= h($row['承認ユーザ追加']) ?>">
+                    <div id="actionStepAdd_<?= h($row['承認段階']) ?>"
+                         class="shonin-add-button text-button <?php if (h($row['承認ユーザ追加']) == "0"): ?>display-none<?php endif; ?>">
                         追加
                         <?php $this->addSearchLayerList('user'); ?>
                     </div>
@@ -144,13 +149,16 @@ use App\View\AspitFoodView;
                     <span class="userInfo"><?= h($shoninRouteData['承認依頼先ユーザ情報']) ?></span>
                     <?= $this->AspitFood->hidden('shoninOrderUserId', ['val' => h($shoninRouteData['承認依頼先ユーザID'])]); ?>
                     <?= $this->AspitFood->hidden('shoninOrderKigyoCd', ['val' => h($shoninRouteData['承認依頼先ユーザ企業CD'])]); ?>
-                    <div id="actionOrderModify" class="shonin-modify-button text-button <?= h($shoninRouteData['承認依頼先ユーザ変更']) ?>">
+                    <div id="actionOrderModify"
+                         class="shonin-modify-button text-button <?php if (h($shoninRouteData['承認依頼先ユーザ変更']) === "0"): ?>display-none<?php endif; ?>">
                         変更
                     </div>
-                    <div id="actionOrderDelete" class="shonin-delete-button text-button <?= h($shoninRouteData['承認依頼先ユーザ削除']) ?>">
+                    <div id="actionOrderDelete"
+                         class="shonin-delete-button text-button <?php if (h($shoninRouteData['承認依頼先ユーザ削除']) === "0"): ?>display-none<?php endif; ?>">
                         削除
                     </div>
-                    <div id="actionOrderAdd" class="shonin-add-button text-button <?= h($shoninRouteData['承認依頼先ユーザ追加']) ?>">
+                    <div id="actionOrderAdd"
+                         class="shonin-add-button text-button <?php if (h($shoninRouteData['承認依頼先ユーザ追加']) === "0"): ?> display-none<?php endif; ?>">
                         追加
                     </div>
                 </td>

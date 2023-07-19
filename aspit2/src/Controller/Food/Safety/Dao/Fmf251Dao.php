@@ -42,60 +42,97 @@ class Fmf251Dao extends BaseAspitFoodDao
      * @throws AspitDatabaseException DBエラー発生時
      */
 
-    public function selectExistShoninRoute(string $shoninRouteCode): array
+    public function selectShoninRoute(string $shoninRouteCode): array
     {
         //SQL構築
-        $sql = " SELECT "
-            . " [M_FDB承認ルート].[承認ルートCD]"
-            . ",[M_FDB承認ルート詳細].[承認段階]"
-            . ",MAX([M_FDB承認ルート].[承認ルート名称]) AS 承認ルート名称"
-            . ",MAX(CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],'] ',承認担当ユーザ.[ユーザ名])) AS 承認担当ユーザ情報"
-            . ",MAX([M_FDB承認ルート詳細].[承認ユーザID]) AS 承認ユーザID"
-            . ",'display-none' AS 承認ユーザ追加"
-            . ",'' AS 承認ユーザ変更"
-            . ",MAX(CASE WHEN [M_FDB承認ルート詳細].[承認段階] <> 1 THEN '' ELSE 'display-none' END) AS 承認ユーザ削除";
+        $sql = <<<SQL
+SELECT
+[M_FDB承認ルート].[承認ルートCD]
+,[M_FDB承認ルート詳細].[承認段階]
+,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名称
+,CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],']',承認担当所属.[承認担当所属名称],'（',承認担当ユーザ.[ﾕｰｻﾞ名],'）') AS 承認担当ユーザ情報
+,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
+,1 AS 承認ユーザ変更
+,CASE WHEN [M_FDB承認ルート詳細].[承認段階] <> 1 THEN 1 ELSE 0 END AS 承認ユーザ削除
+,0 AS 承認ユーザ追加
+,承認依頼先ユーザ.[ﾕｰｻﾞID] AS 承認依頼先ユーザID
+,承認依頼先ユーザ.[企業CD] AS 承認依頼先ユーザ企業CD
+,CASE WHEN 承認依頼先ユーザ.[ﾕｰｻﾞID] <> '' THEN CONCAT('[', 承認依頼先ユーザ.[ﾕｰｻﾞID], ']',承認依頼先所属.[承認依頼先所属名称], '（', 承認依頼先ユーザ.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報
+,CASE WHEN 承認依頼先ユーザID <> '' THEN 1 ELSE 0 END AS 承認依頼先ユーザ変更
+,CASE WHEN 承認依頼先ユーザID <> '' THEN 1 ELSE 0 END AS 承認依頼先ユーザ削除
+,CASE WHEN 承認依頼先ユーザID <> '' THEN 0 ELSE 1 END AS 承認依頼先ユーザ追加
+FROM [M_FDB承認ルート] WITH(NOLOCK)
+LEFT JOIN [M_FDB承認ルート詳細]
+ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+LEFT JOIN [M_ユーザ] AS 承認担当ユーザ
+ON 承認担当ユーザ.[ﾕｰｻﾞID] = [M_FDB承認ルート詳細].[承認ユーザID]
+AND 承認担当ユーザ.[企業CD] = :kigyoCode
+AND 承認担当ユーザ.[利用者区分] = :workUserType
+LEFT JOIN [承認担当所属] AS 承認担当所属
+ON 承認担当所属.[承認担当企業CD] = 承認担当ユーザ.[企業CD]
+AND 承認担当所属.[承認担当所属CD] = 承認担当ユーザ.[店舗CD]
+LEFT JOIN [M_ユーザ] AS 承認依頼先ユーザ
+ON 承認依頼先ユーザ.[ﾕｰｻﾞID] = [M_FDB承認ルート].[承認依頼先ユーザID]
+AND 承認依頼先ユーザ.[企業CD] = [M_FDB承認ルート].[承認依頼先ユーザ企業CD]
+AND 承認依頼先ユーザ.[利用者区分] = 承認依頼先ユーザ利用者区分
+LEFT JOIN [承認依頼先所属] AS 承認依頼先所属
+ON 承認依頼先所属.[承認依頼先企業CD] = 承認依頼先ユーザ.[企業CD]
+AND 承認依頼先所属.[承認依頼先所属CD] = 承認依頼先ユーザ.[店舗CD]
+WHERE [M_FDB承認ルート].[承認ルートCD] = :shoninRouteCode
+ORDER BY [M_FDB承認ルート詳細].[承認段階] ASC
+SQL;
 
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            //仕入先ログインの場合、所属は営業所
+            $sql = str_replace('[承認担当所属名称]', '[営業所名称]', $sql);
+            $sql = str_replace('[承認担当所属]', '[M_仕入先営業所]', $sql);
+            $sql = str_replace('[承認担当企業CD]', '[仕入先CD]', $sql);
+            $sql = str_replace('[承認担当所属CD]', '[営業所CD]', $sql);
+            //承認依頼先は企業本部
+            $sql = str_replace('[承認依頼先所属]', '[M_店舗]', $sql);
+            $sql = str_replace('[承認依頼先所属名称]', '[店舗名称]', $sql);
+            $sql = str_replace('承認依頼先ユーザ利用者区分', '3', $sql);
+            $sql = str_replace('[承認依頼先企業CD]', '[企業CD]', $sql);
+            $sql = str_replace('[承認依頼先所属CD]', '[店舗CD]', $sql);
+        } else if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            //企業本部ログインの場合、所属は店舗
+            $sql = str_replace('[承認担当所属名称]', '[店舗名称]', $sql);
+            $sql = str_replace('[承認担当所属]', '[M_店舗]', $sql);
+            $sql = str_replace('[承認担当企業CD]', '[企業CD]', $sql);
+            $sql = str_replace('[承認担当所属CD]', '[店舗CD]', $sql);
+            //承認依頼先は、表示なし
+            $sql = str_replace(',承認依頼先ユーザ.[ﾕｰｻﾞID] AS 承認依頼先ユーザID', '', $sql);
+            $sql = str_replace(',承認依頼先ユーザ.[企業CD] AS 承認依頼先ユーザ企業CD', '', $sql);
+            $sql = str_replace(",CONCAT('[', 承認依頼先ユーザ.[ﾕｰｻﾞID], ']',承認依頼先所属.[承認依頼先所属名称], '（', 承認依頼先ユーザ.[ﾕｰｻﾞ名], '）') AS 承認依頼先ユーザ情報", '', $sql);
+            $sql = str_replace('LEFT JOIN [M_ユーザ] AS 承認依頼先ユーザ', '', $sql);
+            $sql = str_replace('ON 承認依頼先ユーザ.[ﾕｰｻﾞID] = [M_FDB承認ルート].[承認依頼先ユーザID]', '', $sql);
+            $sql = str_replace('AND 承認依頼先ユーザ.[企業CD] = [M_FDB承認ルート].[承認依頼先ユーザ企業CD]', '', $sql);
+            $sql = str_replace('AND 承認依頼先ユーザ.[利用者区分] = 承認依頼先ユーザ利用者区分', '', $sql);
+            $sql = str_replace('LEFT JOIN [承認依頼先所属] AS 承認依頼先所属', '', $sql);
+            $sql = str_replace('ON 承認依頼先所属.[承認依頼先企業CD] = 承認依頼先ユーザ.[企業CD]', '', $sql);
+            $sql = str_replace('AND 承認依頼先所属.[承認依頼先所属CD] = 承認依頼先ユーザ.[店舗CD]', '', $sql);
 
-        //承認依頼先:企業以外のみ
-        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
-            $sql .= ",MAX(CONCAT('[', 承認依頼先ユーザ.[ユーザID], '] ', 承認依頼先ユーザ.[ユーザ名])) AS 承認依頼先ユーザ情報"
-                . ",MAX(承認依頼先ユーザ.[ユーザID]) AS 承認依頼先ユーザID"
-                . ",MAX(承認依頼先ユーザ.[企業CD]) AS 承認依頼先ユーザ企業CD"
-                . ",MAX(CASE WHEN 承認依頼先ユーザID <> '' THEN 'display-none' ELSE '' END) AS 承認依頼先ユーザ追加"
-                . ",MAX(CASE WHEN 承認依頼先ユーザID <> '' THEN '' ELSE 'display-none' END) AS 承認依頼先ユーザ変更"
-                . ",MAX(CASE WHEN 承認依頼先ユーザID <> '' THEN '' ELSE 'display-none' END) AS 承認依頼先ユーザ削除";
+        } else if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            //メーカーログインの場合、所属なし
+            $sql = str_replace("承認担当所属.[承認担当所属名称],", "", $sql);
+            $sql = str_replace("LEFT JOIN [承認担当所属] AS 承認担当所属", "", $sql);
+            $sql = str_replace("ON 承認担当所属.[承認担当企業CD] = 承認担当ユーザ.[企業CD]", "", $sql);
+            $sql = str_replace("AND 承認担当所属.[営業所CD 承認担当所属CD] = 承認担当ユーザ.[店舗CD]", "", $sql);
+            //承認依頼先は、仕入先
+            $sql = str_replace('[承認依頼先所属]', '[M_仕入先]', $sql);
+            $sql = str_replace('[承認依頼先所属名称]', '[営業所名称]', $sql);
+            $sql = str_replace('承認依頼先ユーザ利用者区分', '2', $sql);
+            $sql = str_replace('[承認依頼先企業CD]', '[仕入先CD]', $sql);
+            $sql = str_replace('[承認依頼先所属CD]', '[営業所CD]', $sql);
         }
-
-        /* FROM , LEFT JOIN */
-        $sql .= " FROM [M_FDB承認ルート] WITH(NOLOCK)"
-            . "  LEFT JOIN [M_FDB承認ルート詳細]"
-            . "  ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]"
-            . "  LEFT JOIN [M_ユーザ] AS 承認担当ユーザ"
-            . "  ON [M_FDB承認ルート詳細].[承認ユーザID] = 承認担当ユーザ.[ユーザID]";
-
-        //承認依頼先:企業以外のみ
-        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
-            $sql .= " LEFT JOIN [M_ユーザ] AS 承認依頼先ユーザ"
-                . "  ON [M_FDB承認ルート].[承認依頼先ユーザID] = 承認依頼先ユーザ.[ユーザID]";
-        }
-
-        /* WHERE */
-        $sql .= " WHERE [M_FDB承認ルート].[承認ルートCD] = :shoninRouteCode";
-
-        /* GROUPBY , ORDERBY */
-        $sql .= " GROUP BY [M_FDB承認ルート].[承認ルートCD], [M_FDB承認ルート詳細].[承認段階]";
-        $sql .= " ORDER BY [M_FDB承認ルート詳細].[承認段階] ASC";
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoninRouteCode', $shoninRouteCode);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
 
-        //単一項目取得
-        $firstRow = $stmt->selectFirstRow();
-        //承認段階
-        $arrayData = $stmt->selectArrayData();
-
-        return array($firstRow, $arrayData);
+        return $stmt->selectArrayData();
     }
 
     /**
@@ -104,7 +141,7 @@ class Fmf251Dao extends BaseAspitFoodDao
      * @return int 更新系SQL実行によって作用した行数
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function shoninRouteDelete(array $criteria): int
+    public function deleteShoninRoute(array $criteria): int
     {
         //SQL構築（※DELETE文はなぜかdbo.から始めないと警告になる）
         $sql = <<<SQL
@@ -117,9 +154,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('shoninRouteCode', $criteria['shoninRouteCode']);
         //削除処理
-        $rowCount = $stmt->executeSql();
-        $stmt = NULL;
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
 
@@ -130,7 +165,7 @@ SQL;
      * @return int 実行結果
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function shoninRouteInsert(array $criteria, string $createDateTime): int
+    public function insertShoninRoute(array $criteria, string $createDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -157,6 +192,14 @@ VALUES
 :createDateTime
 )
 SQL;
+
+        if ($criteria['shoninOrderUserId'] === "") {
+            $sql = str_replace(":shoninOrderUserId", "Null", $sql);
+            $sql = str_replace(":shoninOrderKigyoCd", "Null", $sql);
+            $criteria['shoninOrderUserId'] = "";
+            $criteria['shoninOrderKigyoCd'] = 0;
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
@@ -167,6 +210,7 @@ SQL;
         $stmt->bindIntValue('shoninOrderKigyoCd', $criteria['shoninOrderKigyoCd']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('createDateTime', $createDateTime);
+
         //登録処理
         return $stmt->executeSql();
     }
@@ -178,7 +222,7 @@ SQL;
      * @return int 更新した行数
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function shoninRouteUpdate(array $criteria, string $createDateTime): int
+    public function updateShoninRoute(array $criteria, string $createDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -189,15 +233,25 @@ SQL;
         ,[更新日付] = :createDateTime
   WHERE [企業CD] = :kigyoCode
     AND [承認ルートCD] = :shoninRouteCode
+    AND [利用者区分] = :userType
 SQL;
+
+        if ($criteria['shoninOrderUserId'] === "") {
+            $sql = str_replace(":shoninOrderUserId", "Null", $sql);
+            $sql = str_replace(":shoninOrderKigyoCd", "Null", $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('shoninRouteName', $criteria['shoninRouteName']);
-        $stmt->bindStrValue('shoninOrderUserId', $criteria['shoninOrderUserId']);
-        $stmt->bindIntValue('shoninOrderKigyoCd', $criteria['shoninOrderKigyoCd']);
+        if ($criteria['shoninOrderUserId'] !== "") {
+            $stmt->bindStrValue('shoninOrderUserId', $criteria['shoninOrderUserId']);
+            $stmt->bindIntValue('shoninOrderKigyoCd', $criteria['shoninOrderKigyoCd']);
+        }
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('shoninRouteCode', $criteria['shoninRouteCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
         //更新処理
         return $stmt->executeSql();
     }
@@ -208,7 +262,7 @@ SQL;
      * @return int 更新系SQL実行によって作用した行数
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function shoninRouteDetailDelete(array $criteria): int
+    public function deleteShoninRouteDetail(array $criteria): int
     {
         //SQL構築（※DELETE文はなぜかdbo.から始めないと警告になる）
         $sql = <<<SQL
@@ -233,7 +287,7 @@ SQL;
      * @return int 実行結果
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function shoninRouteDetailInsert(array $criteria, string $createDateTime): int
+    public function insertShoninRouteDetail(array $criteria, string $createDateTime): int
     {
 
         //SQL構築

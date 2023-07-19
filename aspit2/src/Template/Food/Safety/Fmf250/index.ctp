@@ -36,7 +36,7 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 
-<li id="commandNew" class="text-button command-button command-important">新規作成</li>
+<li id="commandInsert" class="text-button command-button command-important">新規作成</li>
 <?php if ($urlOfBackToMenu): ?>
     <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
 <?php else: ?>

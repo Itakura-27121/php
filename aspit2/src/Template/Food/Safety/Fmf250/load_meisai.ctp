@@ -63,7 +63,7 @@ use App\View\AspitFoodView;
                     </td>
                     <?php if ($this->getAspitSession()->workUserType() !== UserType::HONBU): ?>
                         <td class="shoninOrder-user-name">
-                            <span><?= h($row['承認依頼先仕入先名']) ?></span>
+                            <span><?= h($row['承認依頼先名称']) ?></span>
                         </td>
                         <td class="shoninOrder-user-info">
                             <span><?= h($row['承認依頼先ユーザ情報']) ?></span>

@@ -19,7 +19,7 @@ use App\Controller\Food\Safety\Dao\Fmf251Dao;
  * 「商品情報承認ルート登録」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/safety/fmf251/ と対応。
- **
+ *
  * @category Controller
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
@@ -46,8 +46,7 @@ class Fmf251Controller extends BaseAspitSafetyController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //PCのみ
-        $this->AspitAuth->disableTablet();
+        //pc、タブレット許可
         $this->AspitAuth->disableSmartphone();
         $this->setIsPopup();
     }
@@ -71,75 +70,64 @@ class Fmf251Controller extends BaseAspitSafetyController
                 + [
                     'initialShoninRouteCode' => '',
                 ];
-            /*
-            + [
-                'shoninRouteCode'   => '',
-                'shoninRouteName'   => '',
-                'shoninOrderUserId' => '',
-                'shoninOrderKigyoCd'       => '',
-            ];
-            */
 
             //・変数初期化処理
-            $this->getBaseDate();
-
-            //・必須マスタ存在チェック
             $fmf251dao = new Fmf251Dao($this);
-            /*
-            try {
-                $this->saveSessionCache('食材承認ルート設定使用有無', $fmf251dao->selectMRouteSetting());
-            } catch (AspitNoRecordException $e) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
-                return;
-            } catch (AspitDatabaseException $e) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $e->isSystemRetryPossible() ? $this->getMessage(CODE_SQL_TIMEOUT) : $this->getMessage(CODE_DB_ERROR));
-                return;
-            }
-            */
+            $shoninRouteData = [];
+            $shoninStepData = [];
 
-            /*　表示用配列の初期化 */
-            $shoninRouteData = [
-                "承認ルートCD"           => "",
-                "承認ルート名称"         => "",
-                "承認依頼先ユーザ情報"   => "",
-                "承認依頼先ユーザID"     => "",
-                "承認依頼先ユーザ企業CD" => "",
-                "承認依頼先ユーザ追加"   => "",
-                "承認依頼先ユーザ変更"   => "display-none",
-                "承認依頼先ユーザ削除"   => "display-none",
-            ];
-            $shoninStepData = [
-                [
-                    "承認段階"        => "1",
+            if ($formData['initialShoninRouteCode'] === "") {
+                //新規作成
+                $shoninRouteData = [
+                    "承認依頼先ユーザ変更" => "0",
+                    "承認依頼先ユーザ削除" => "0",
+                    "承認依頼先ユーザ追加" => "1"
+                ];
+
+                $shoninStepData[] = [
+                    "承認段階"        => 1,
                     "承認担当ユーザ情報" => "",
                     "承認担当ユーザID"   => "",
-                    "承認ユーザ追加"     => "",
-                    "承認ユーザ変更"     => "display-none",
-                    "承認ユーザ削除"     => "display-none",
-                ]
-            ];
-
-            if ($formData['initialShoninRouteCode'] !== "") {
+                    "承認ユーザ変更"     => "0",
+                    "承認ユーザ削除"     => "0",
+                    "承認ユーザ追加"     => "1",
+                ];
+            } else {
                 //更新時
-                list($shoninRouteData, $shoninStepData) = $fmf251dao->selectExistShoninRoute($formData['initialShoninRouteCode']);
-                if (!$shoninRouteData) {
+                $shoninRouteArray = $fmf251dao->selectShoninRoute($formData['initialShoninRouteCode']);
+                if (!$shoninRouteArray) {
                     //更新モードかつ承認ルートが存在しない：コード削除エラー
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_DELETED, '食材承認ルート', $formData['initialShoninRouteCode']));
+                    $this->set('resultMessage', $this->getMessage(CODE_DELETED, '商品情報承認ルートマスタ登録', $formData['initialShoninRouteCode']));
                     return;
                 }
-                //承認段階の登録が3以下の場合、追加ボタン表示用の行を追加
-                $rowCount = count($shoninStepData);
+
+                //承認ルートコード
+                $shoninRouteData = $shoninRouteArray[0];
+
+                //承認段階
+                foreach ($shoninRouteArray as $value) {
+
+                    $shoninStepData[] = [
+                        "承認段階"        => $value["承認段階"],
+                        "承認担当ユーザ情報" => $value["承認担当ユーザ情報"],
+                        "承認担当ユーザID"   => $value["承認ユーザID"],
+                        "承認ユーザ変更"     => $value["承認ユーザ変更"],
+                        "承認ユーザ削除"     => $value["承認ユーザ削除"],
+                        "承認ユーザ追加"     => $value["承認ユーザ追加"],
+                    ];
+                }
+
+                //承認段階の登録が4未満の場合、追加ボタン表示用の行を追加
+                $rowCount = count($shoninRouteArray);
                 if ($rowCount < 4) {
                     $shoninStepData[] = [
                         "承認段階"        => $rowCount + 1,
                         "承認担当ユーザ情報" => "",
                         "承認担当ユーザID"   => "",
-                        "承認ユーザ追加"     => "",
-                        "承認ユーザ変更"     => "display-none",
-                        "承認ユーザ削除"     => "display-none",
+                        "承認ユーザ変更"     => "0",
+                        "承認ユーザ削除"     => "0",
+                        "承認ユーザ追加"     => "1",
                     ];
                 }
             }
@@ -147,6 +135,8 @@ class Fmf251Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_UPDATE', 'fmf251', 'update');
             $this->addJsUrlParameter('URL_DELETE', 'fmf251', 'delete');
+            //ユーザ区分の受け渡し
+            $this->addJsStringParameter('USER_TYPE', $this->getAspitSession()->workUserType());
 
             //・画面固有View変数の初期化
             $this->set(compact('formData', 'shoninRouteData', 'shoninStepData'));
@@ -176,11 +166,11 @@ class Fmf251Controller extends BaseAspitSafetyController
         try {
             $validateFlag = true;
             //更新(登録)対象の食材承認ルートの存在チェック
-            list($shoninRouteData, $shoninStepData) = $dao->selectExistShoninRoute($requestData['shoninRouteCode']);
+            $shoninRouteArray = $dao->selectShoninRoute($requestData['shoninRouteCode']);
 
             if (!$requestData["initialShoninRouteCode"]) {
-                //登録モード
-                if ($shoninRouteData || $shoninStepData) {
+                //新規モード
+                if ($shoninRouteArray) {
                     //登録モードかつ食材承認ルートが存在する：コード重複エラー
                     $resultMessage = $this->getMessage(CODE_INSERTED, '承認ルート', $requestData['shoninRouteCode']);
                     $resultCode = CODE_INSERTED;
@@ -189,32 +179,36 @@ class Fmf251Controller extends BaseAspitSafetyController
             }
 
             if ($validateFlag) {
-                //チェックOK
-                if (!$requestData["initialShoninRouteCode"]) {
-                    //更新実行:登録モード
-                    $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                        //[M_FDB承認ルート] の該当データを登録する
-                        $dao->shoninRouteInsert($requestData, $createDateTime);
-                    }, $dao->getConnectionNo());
-                } else {
-                    //更新実行:更新モード
-                    $this->transaction(function () use ($dao, $requestData, $createDateTime) {
 
+                $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                    //チェックOK
+                    if (!$requestData["initialShoninRouteCode"]) {
+                        //更新実行:登録モード
+                        //[M_FDB承認ルート] の該当データを登録する
+                        $dao->insertShoninRoute($requestData, $createDateTime);
+                    } else {
+                        //更新実行:更新モード
                         //[M_FDB承認ルート] の該当データを更新する
-                        $dao->shoninRouteUpdate($requestData, $createDateTime);
-                    }, $dao->getConnectionNo());
+                        $dao->updateShoninRoute($requestData, $createDateTime);
+                    }
+
+                    //[M_FDB承認ルート詳細] の該当データを削除する
+                    $dao->deleteShoninRouteDetail($requestData);
+                    //[M_FDB承認ルート詳細] の該当データを登録する
+                    $dao->insertShoninRouteDetail($requestData, $createDateTime);
+
+                }, $dao->getConnectionNo());
+
+                if (!$requestData["initialShoninRouteCode"]) {
+                    $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+                } else {
+                    $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
                 }
 
-                //[M_FDB承認ルート詳細] の該当データを削除する
-                $dao->shoninRouteDetailDelete($requestData);
-                //[M_FDB承認ルート詳細] の該当データを登録する
-                $dao->shoninRouteDetailInsert($requestData, $createDateTime);
-
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             }
         } catch (AspitException $e) {
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
-            $this->logger->error('fmf251Controller->update：更新失敗', $e);
+            $this->logger->error('fmf251Controller->update：登録・更新失敗', $e);
         }
 
         //返却形式をJSON指定
@@ -241,9 +235,9 @@ class Fmf251Controller extends BaseAspitSafetyController
         try {
             $this->transaction(function () use ($dao, $requestData) {
                 //[M_FDB承認ルート] の該当データを更新する
-                $dao->shoninRouteDelete($requestData);
+                $dao->deleteShoninRoute($requestData);
                 //[M_FDB承認ルート詳細] の該当データを削除する
-                $dao->shoninRouteDetailDelete($requestData);
+                $dao->deleteShoninRouteDetail($requestData);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;

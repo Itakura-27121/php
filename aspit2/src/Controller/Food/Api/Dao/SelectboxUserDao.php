@@ -135,7 +135,7 @@ class SelectboxUserDao extends BaseSelectboxDao
                 //管理者はサポート無し
                 throw new AspitUnexpectedException();
             case UserType::SHIIRE:
-
+                //（Rev 23.7.11に実装）
                 $sql = <<<SQL
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID]
@@ -146,7 +146,7 @@ INNER JOIN [M_仕入先営業所] WITH(NOLOCK)
    ON [M_仕入先営業所].[仕入先CD] = [M_ユーザ].[企業CD]
    AND [M_仕入先営業所].[営業所CD] = [M_ユーザ].[店舗CD]
 WHERE [M_仕入先営業所].[仕入先CD] = :kigyoCode
-            AND [M_ユーザ].[利用者区分] IN (2)
+            AND [M_ユーザ].[利用者区分] = 2
             AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
             AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
             AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
@@ -202,14 +202,28 @@ SQL;
                 //SVRはサポート無し
                 throw new AspitUnexpectedException();
             default:
-                //メーカーはサポート無し
-                throw new AspitUnexpectedException();
+                //（Rev 23.7.11に実装）
+                $sql = <<<SQL
+SELECT
+[M_ユーザ].[ﾕｰｻﾞID]
+,ISNULL([M_ﾒｰｶｰ].[ﾒｰｶｰ名称], '') AS [ﾕｰｻﾞ名]
+FROM [M_ユーザ] WITH(NOLOCK)
+INNER JOIN [M_ﾒｰｶｰ] WITH(NOLOCK)
+   ON [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ユーザ].[企業CD]
+WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :kigyoCode
+            AND [M_ユーザ].[利用者区分] = 6
+            AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
+            AND [M_ﾒｰｶｰ].[ﾒｰｶｰ名称] LIKE :userNameLike
+ORDER BY
+            [M_ユーザ].[ﾕｰｻﾞID]
+SQL;
         }
         if ($criteria['searchUser_userId'] === '') {
             $sql = str_replace(' AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike', '', $sql);
         }
         if ($criteria['searchUser_userName'] === '') {
             $sql = str_replace(' AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike', '', $sql);
+            $sql = str_replace(' AND [M_ﾒｰｶｰ].[ﾒｰｶｰ名称] LIKE :userNameLike', '', $sql);
         }
         if ($criteria['searchUser_belongName'] === '') {
             $sql = str_replace(' AND [M_ユーザ].[店舗名称] LIKE :belongNameLike', '', $sql);
@@ -222,23 +236,20 @@ SQL;
                 //管理者はサポート無し
                 throw new AspitUnexpectedException();
             case UserType::SHIIRE:
-                //仕入先はサポート無し
                 $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-                //$stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
                 break;
             case UserType::HONBU:
             case UserType::TENPO:
                 $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
                 if ($aspitSession->workUserType() === UserType::TENPO) {
-                    $stmt->bindIntValue('kigyoCode', $aspitSession->workBrcCode());
+                    $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
                 }
                 break;
             case UserType::SVR:
                 //SVRはサポート無し
                 throw new AspitUnexpectedException();
             default:
-                //メーカーはサポート無し
-                throw new AspitUnexpectedException();
+                $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         }
         if ($criteria['searchUser_userId'] !== '') {
             $userIdLike = $this->formatToFuzzySearch($criteria['searchUser_userId']);

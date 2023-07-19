@@ -24,12 +24,17 @@ $aspitSession = $this->getAspitSession();
 
 switch ($this->getAspitSession()->workUserType()) {
     case UserType::HONBU:
+        $showBelongName = true;
         $nameLabel = '本部・店舗名';
+
         break;
     case UserType::SHIIRE:
+        $showBelongName = true;
         $nameLabel = '営業所名';
+
         break;
     default:
+        $showBelongName = false;
         $nameLabel = '';
         break;
 }
@@ -44,7 +49,9 @@ switch ($this->getAspitSession()->workUserType()) {
         <thead>
         <tr>
             <td>ユーザID</td>
-            <td><?= $nameLabel ?></td>
+            <?php if ($showBelongName): ?>
+                <td><?= $nameLabel ?></td>
+            <?php endif; ?>
             <td>ユーザ名</td>
         </tr>
         </thead>
@@ -54,12 +61,7 @@ switch ($this->getAspitSession()->workUserType()) {
             $userId = $row['ﾕｰｻﾞID'];
             $userName = trim($row['ﾕｰｻﾞ名']);
             $belongName = $row['所属名称'];
-            //仕入先ログインの場合
-            if ($aspitSession->workUserType() === UserType::SHIIRE) {
-                $recordText = '[' . $userId . '] ' . ($userName === '' ? '' : $userName);
-            } else {
-                $recordText = $belongName . ($userName === '' ? '' : '（' . $userName . '）');
-            }
+            $recordText = $belongName . ($userName === '' ? '' : '（' . $userName . '）');
             ?>
             <tr>
                 <td class="table-cell-right">
@@ -67,9 +69,11 @@ switch ($this->getAspitSession()->workUserType()) {
                     <input type="hidden" class="record-value" value="<?= h($userId); ?>">
                     <input type="hidden" class="record-text" value="<?= h($recordText); ?>">
                 </td>
-                <td class="table-cell-left">
-                    <span class="link-text"><?= h($belongName) ?></span>
-                </td>
+                <?php if ($showBelongName): ?>
+                    <td class="table-cell-left">
+                        <span class="link-text"><?= h($belongName) ?></span>
+                    </td>
+                <?php endif; ?>
                 <td class="table-cell-left table-cell-search-user-name">
                     <span class="link-text"><?= h($userName) ?></span>
                 </td>

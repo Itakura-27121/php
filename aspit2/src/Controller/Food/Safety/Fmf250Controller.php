@@ -8,6 +8,7 @@ namespace App\Controller\Food\Safety;
 
 //インポート
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -19,7 +20,7 @@ use App\Controller\Food\Safety\Dao\Fmf250Dao;
  * 「商品情報承認ルートマスタ」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/safety/fmf250/ と対応。
- **
+ *
  * @category Controller
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
@@ -30,8 +31,6 @@ class Fmf250Controller extends BaseAspitSafetyController
     const REVISION = '23.6.28';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。 */
-    const FIRST_LOAD_COUNT = 50;
     //endregion
 
     /** @var string FCMode。 */
@@ -49,11 +48,8 @@ class Fmf250Controller extends BaseAspitSafetyController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         //pc、タブレット許可
-        //PCのみ
-        $this->AspitAuth->disableTablet();
         $this->AspitAuth->disableSmartphone();
     }
-
 
     /**
      * 検索条件画面初期表示。
@@ -73,25 +69,24 @@ class Fmf250Controller extends BaseAspitSafetyController
 
             //・変数初期化処理
             $dao = new Fmf250Dao($this);
-            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf250', 'loadMeisai');
+            //ユーザ区分の受け渡し
+            $this->addJsStringParameter('USER_TYPE', $this->getAspitSession()->workUserType());
 
             // 承認機能の使用区分チェック
-            if ($dao->selectShoninKubun() !== '1') {
+            if (!($dao->selectShoninKubun() === '1')) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
+                return $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
             }
 
             // 食の安心機能の使用区分チェック
-            if ($dao->selectFDBKubun() !== '1') {
+            if (!($dao->selectFDBKubun() === '1')) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+                return $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
             }
 
-            //・画面固有View変数の初期化
-            //$this->set(compact('searchFormData'));
         } catch (AspitException $e) {
             $this->logger->error('{ProgramId}Controller->index：検索画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -130,7 +125,7 @@ class Fmf250Controller extends BaseAspitSafetyController
             } else {
                 $resultCode = CODE_NO_RECORD;
             }
-        } catch (AspitException $e) {
+        } catch (AspitDatabaseException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 

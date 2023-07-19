@@ -20,15 +20,15 @@ $this->loadHelper('AspitFood');
 
 switch ($this->getAspitSession()->workUserType()) {
     case UserType::HONBU:
-        $hideBelongName = false;
+        $showBelongName = true;
         $belongNameLabel = '本部・店舗名';
         break;
     case UserType::SHIIRE:
-        $hideBelongName = false;
+        $showBelongName = true;
         $belongNameLabel = '営業所名';
         break;
     default:
-        $hideBelongName = true;
+        $showBelongName = false;
         $belongNameLabel = '';
         break;
 }
@@ -82,7 +82,7 @@ $today = date_create_immutable('today');
                 ＊
             </td>
         </tr>
-        <?php if (!$hideBelongName): ?>
+        <?php if ($showBelongName): ?>
             <tr>
                 <td class="criteria-cell-label">
                     <label><?= $belongNameLabel ?></label>
