@@ -18,6 +18,7 @@ use App\Common\Item\AspitItem;
  * @category DataAccessObject
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
  * @version  Rev 22.2.3  No.298 従業員ごとに変形労働(週・月)を設定したい（s-1137） 新規作成 by 松尾
+ * @version  Rev 23.7.14  V2A9-753 残業時間算出の整合性向上の改修(s-1249) 新規作成 by 吉田
  */
 class Tmfl20Dao extends BaseKintaiDao
 {
@@ -89,8 +90,11 @@ SQL;
         //[M_変形労働基本設定]の存在チェック
         $existChangeWorkMaster = $this->selectExistChangeWorkMaster();
         if ($existChangeWorkMaster) {
+            //TODO:履歴の登録処理を呼ぶ。by吉田
+            //[M_履歴_変形労働基本設定]の登録処理
+            $count = $this->insertHistoryChangeWorkMaster($updateDate);
             //[M_変形労働基本設定]の更新処理
-            $count = $this->updateChangeWorkMaster($data, $updateDate);
+            $count += $this->updateChangeWorkMaster($data, $updateDate);
         } else {
             //[M_変形労働基本設定]の登録処理
             $count = $this->insertChangeWorkMaster($data, $updateDate);
@@ -220,6 +224,56 @@ SQL;
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDate', $updateDate);
         //UPDATE実行
+        return $stmt->executeSql();
+    }
+
+    //TODO:M_履歴_変形労働基本設定に登録する処理を追加 by吉田
+
+    /**
+     * [M_履歴_変形労働基本設定]の登録処理。
+     *
+     * @param string $updateDate 更新日付
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     */
+    public function insertHistoryChangeWorkMaster(string $updateDate): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_履歴_変形労働基本設定] (
+  [変更日付]
+  , [企業CD]
+  , [変形労働種別]
+  , [年開始月]
+  , [月開始日]
+  , [月変形適用開始日]
+  , [月変形適用終了日]
+  , [月所定時間設定区分]
+  , [留学生管理区分]
+  , [ﾕｰｻﾞID]
+  , [更新日付]
+ )
+ SELECT
+   :updateDate AS 変更日付
+   , [企業CD]
+   , [変形労働種別]
+   , [年開始月]
+   , [月開始日]
+   , [月変形適用開始日]
+   , [月変形適用終了日]
+   , [月所定時間設定区分]
+   , [留学生管理区分]
+   , [ﾕｰｻﾞID]
+   , [更新日付]
+ FROM [M_変形労働基本設定] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('updateDate', $updateDate);
+        //INSERT実行
         return $stmt->executeSql();
     }
 }
