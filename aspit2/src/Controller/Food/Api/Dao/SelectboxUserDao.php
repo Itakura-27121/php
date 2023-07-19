@@ -142,16 +142,18 @@ SELECT
 ,[M_仕入先営業所].[営業所名称] AS 所属名称
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
-INNER JOIN [M_仕入先営業所] WITH(NOLOCK)
-   ON [M_仕入先営業所].[仕入先CD] = [M_ユーザ].[企業CD]
-   AND [M_仕入先営業所].[営業所CD] = [M_ユーザ].[店舗CD]
-WHERE [M_仕入先営業所].[仕入先CD] = :kigyoCode
-            AND [M_ユーザ].[利用者区分] = 2
-            AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
-            AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
-            AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
+LEFT JOIN [M_仕入先] WITH(NOLOCK)
+  ON [M_仕入先].[仕入先CD] = [M_ユーザ].[企業CD]
+LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
+  ON [M_仕入先営業所].[仕入先CD] = [M_ユーザ].[企業CD]
+  AND [M_仕入先営業所].[営業所CD] = [M_ユーザ].[店舗CD]
+WHERE [M_仕入先].[仕入先CD] = :kigyoCode
+  AND [M_ユーザ].[利用者区分] = 2
+  AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
+  AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
+  AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
 ORDER BY
-            [M_ユーザ].[ﾕｰｻﾞID]
+  [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
                 break;
 
@@ -201,7 +203,7 @@ SQL;
             case UserType::SVR:
                 //SVRはサポート無し
                 throw new AspitUnexpectedException();
-            default:
+            case UserType::MAKER:
                 //（Rev 23.7.11に実装）
                 $sql = <<<SQL
 SELECT
@@ -209,14 +211,17 @@ SELECT
 ,ISNULL([M_ﾒｰｶｰ].[ﾒｰｶｰ名称], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
 INNER JOIN [M_ﾒｰｶｰ] WITH(NOLOCK)
-   ON [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ユーザ].[企業CD]
+  ON [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ユーザ].[企業CD]
 WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :kigyoCode
-            AND [M_ユーザ].[利用者区分] = 6
-            AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
-            AND [M_ﾒｰｶｰ].[ﾒｰｶｰ名称] LIKE :userNameLike
+  AND [M_ユーザ].[利用者区分] = 6
+  AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
+  AND [M_ﾒｰｶｰ].[ﾒｰｶｰ名称] LIKE :userNameLike
 ORDER BY
-            [M_ユーザ].[ﾕｰｻﾞID]
+  [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
+                break;
+            default:
+                throw new AspitUnexpectedException();
         }
         if ($criteria['searchUser_userId'] === '') {
             $sql = str_replace(' AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike', '', $sql);
@@ -236,6 +241,7 @@ SQL;
                 //管理者はサポート無し
                 throw new AspitUnexpectedException();
             case UserType::SHIIRE:
+            case UserType::MAKER:
                 $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
                 break;
             case UserType::HONBU:
@@ -249,7 +255,8 @@ SQL;
                 //SVRはサポート無し
                 throw new AspitUnexpectedException();
             default:
-                $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+                throw new AspitUnexpectedException();
+
         }
         if ($criteria['searchUser_userId'] !== '') {
             $userIdLike = $this->formatToFuzzySearch($criteria['searchUser_userId']);
