@@ -271,8 +271,8 @@ INSERT INTO [M_履歴_変形労働基本設定] (
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('updateDate', $updateDate);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         //INSERT実行
         return $stmt->executeSql();
     }
