@@ -537,10 +537,16 @@ SQL;
             $sql = <<<SQL
 UPDATE [WO_FC請求処理2023] SET
  [処理対象ﾌﾗｸﾞ] = :targetFlag
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [買掛締ﾌﾗｸﾞ] = 1
- AND [行番号] = :rowNumber
+ WHERE EXISTS
+(SELECT * FROM [WO_FC請求処理2023] AS TMP
+ WHERE TMP.[作成日時] = :createDateTime
+ AND TMP.[AspitID] = :aspitId
+ AND TMP.[買掛締ﾌﾗｸﾞ] = 1
+ AND TMP.[行番号] = :rowNumber
+ AND [WO_FC請求処理2023].[作成日時] = TMP.[作成日時]
+ AND [WO_FC請求処理2023].[AspitID] = TMP.[AspitID]
+ AND [WO_FC請求処理2023].[請求先企業CD] = TMP.[請求先企業CD]
+)
 SQL;
             $rowNumberList = range($requestData['rowNumberFrom'], $requestData['rowNumberTo']);
             foreach ($rowNumberList as $rowNumber) {
