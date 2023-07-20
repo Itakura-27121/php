@@ -458,7 +458,7 @@ SQL;
     /**
      * [TMP_店舗別変形労働ﾊﾟﾀｰﾝ]削除
      *
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function deleteTmpChangeWorkPattern()
     {
