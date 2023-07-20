@@ -1,12 +1,9 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
-/*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
-
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+/*global fmf251Form: false */
+/*global URL_BLANK: false */
+/*global USER_TYPE: false */
 
 /**
  * 「商品情報承認ルートマスタ」画面用JavaScriptファイル
@@ -18,17 +15,24 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
- * @property {Object} pageLimit
+ * @property {Object} shoninRouteCodeFrom
+ * @property {Object} shoninRouteCodeTo
+ * @property {Object} shoninRouteCodeMethod
+ * @property {Object} shoninRouteName
+ * @property {Object} shoninRouteNameMethod
+ * @property {Object} shonintantoUser
+ * @property {Object} shoninOrderMethod
+ * @property {Object} shoninOrderUser
+ * @property {Object} userId
  */
 
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+
+//FMF251画面
+let windowFmf251;
 
 //region 共通定義の上書き関数
 
@@ -42,7 +46,6 @@ let isModified_meisaiForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -52,18 +55,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandOpenWindowFmf251":
-                //ポップアップ（コマンドリスト）
-                asOnClick_openWindowFmf251();
-                break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
+            case "commandInsert":
+                //新規作成
+                asOpenWindow($(this));
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -87,31 +81,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
                 break;
-            case "loadMeisai_first":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "first");
-                break;
-            case "loadMeisai_prev":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
-                break;
-            case "loadMeisai_next":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
-                break;
-            case "loadMeisai_last":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "last");
-                break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
-                break;
-
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -120,37 +89,36 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_openWindowFmf251").click(function () {
-        asOnClick_openWindowFmf251();
-    });
-
-
-    /*--------------------
-     * DateObj取得
-     */
-    aspit.setCalenderCallChangeEvent();
-    /* TODO: カレンダーから年月日を取得する例
-    aspit.setStandardMinYear(MIN_YEAR);
-    aspit.setStandardMaxYear(MAX_YEAR);
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
-    */
-    /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+
+    //ユーザ検索用
+    let userCriteriaFactory = function () {
+        return {"searchUserType": "3"};
+    };
     /*--------------------
-     * 検索レイヤ表示用
+     * 検索レイヤ表示用(承認担当ユーザ情報)
      */
+    //ユーザ検索レイヤ表示
+    aspit.addTextSearchLayer("user", ".shonintantoUserSearch", 1, "#shonintantoUser", "#displayShonintantoUser", userCriteriaFactory);
+
+    /*--------------------
+     * 検索レイヤ表示用(承認依頼先ユーザ情報)
+     */
+    //ユーザ検索レイヤ表示
+    aspit.addTextSearchLayer("user", ".shoninOrderUserSearch", 1, "#shoninOrderUser", "#displayShoninOrderUser", userCriteriaFactory);
+
+    /*--------------------
+     * 承認依頼先設定ラジオボタン設定
+     */
+    //ラジオボタン：変更時
+    $(document).on("change", "#searchForm input[name=shoninOrderMethod]", asChangeShoninOrderMethod);
 
     /*--------------------
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#searchForm input[name=shoninRouteCodeMethod]", asChangeShoninRouteCodeMethod);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -167,6 +135,11 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
+    });
+
+    //明細部フォーム：「コード」、「名称」リンク押下時
+    $(document).on("click", "#detailTable_loadMeisai span.link-to-fmf251", function () {
+        asOpenWindow($(this));
     });
 
     /*--------------------
@@ -200,45 +173,20 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
-    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.shoninRouteCodeMethod).val([aspit.loadCookie("shoninRouteCodeMethod", 1)]);
+    $(searchForm.shoninRouteNameMethod).val([aspit.loadCookie("shoninRouteNameMethod", 1)]);
+    $(searchForm.shoninOrderMethod).val([aspit.loadCookie("shoninOrderMethod", 9)]);
+
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangeShoninRouteCodeMethod();
+    asChangeShoninOrderMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandOpenWindowFmf251,#commandDummy").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
+
     aspit.closeLoadingWait();
 }
 
@@ -290,41 +238,43 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 承認ルートコード・指定方法の変更時処理。
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangeShoninRouteCodeMethod() {
+    switch ($(searchForm.shoninRouteCodeMethod).filter(":checked").val()) {
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
+            //値指定
+            $(searchForm.shoninRouteCodeFrom).prop("disabled", false);
+            $(searchForm.shoninRouteCodeTo).prop("disabled", true).val("");
             break;
         case "4":
             //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            $(searchForm.shoninRouteCodeFrom).prop("disabled", false);
+            $(searchForm.shoninRouteCodeTo).prop("disabled", false);
+            break;
+    }
+}
+
+/**
+ * 承認依頼先設定の変更時処理。
+ */
+
+function asChangeShoninOrderMethod() {
+    switch ($(searchForm.shoninOrderMethod).filter(":checked").val()) {
+        case "1":
+        //設定済み
+        case "9":
+            //全て
+            $(searchForm.shoninOrderUser).prop("disabled", false);
+            break;
+        case "0":
+            //未設定
+            $(searchForm.shoninOrderUser).prop("disabled", true).val("");
             break;
     }
 }
@@ -375,7 +325,9 @@ function asOnClick_loadMeisai() {
     isModified_meisaiForm = false;
 
     //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("shoninRouteCodeMethod", $(searchForm.shoninRouteCodeMethod).val());
+    aspit.saveCookie("shoninRouteNameMethod", $(searchForm.shoninRouteNameMethod).val());
+    aspit.saveCookie("shoninOrderMethod", $(searchForm.shoninOrderMethod).val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -388,82 +340,58 @@ function asOnClick_loadMeisai() {
  */
 function afValidate_loadMeisai() {
     //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
+    const protoCodeMethod = $(searchForm.shoninRouteCodeMethod).filter(":checked").val();
+    const $shoninRouteCodeFrom = $(searchForm.shoninRouteCodeFrom);
+    const $shoninRouteCodeTo = $(searchForm.shoninRouteCodeTo);
     switch (protoCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
+            if (!aspit.validateNumericCode1($shoninRouteCodeFrom, "コード", 8)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
+            if (!aspit.validateNumericCode1($shoninRouteCodeFrom, "コード(開始)", 8)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
+            if (!aspit.validateNumericCode1($shoninRouteCodeTo, "コード(終了)", 8)) {
                 return false;
             }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
+            if (!aspit.validateCompareNumeric($shoninRouteCodeFrom, $shoninRouteCodeTo, "コード")) {
                 return false;
             }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, str => (str !== ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
             break;
     }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
+    const shoninRouteName = $(searchForm.shoninRouteName);
+    if (!aspit.validateMaxLength(shoninRouteName, "承認ルート名", 40)) {
+        return false;
     }
     //チェックOK
     return true;
 }
+
+/**
+ * fmf251画面表示処理。
+ */
+
+function asOpenWindow($vObject) {
+    let xId;
+    if ($vObject.hasClass("code-link")) {
+        xId = $vObject.prop("id").replace("codeLink", "");
+    }
+
+    $("#initialShoninRouteCode").val($("#meisaiShoninRouteCode" + xId).val());
+
+    if (windowFmf251 != null && !windowFmf251.closed) {
+        windowFmf251.close();
+    }
+    let xOption = "scrollbars=1,resizable=1,width=1100";
+    windowFmf251 = window.open(URL_BLANK, "FMF251", xOption);
+    fmf251Form.submit();
+}
+
+//endregion
 
 /**
  * loadMeisai用のページネーション開始処理。
@@ -538,8 +466,6 @@ function afValidateMeisai_loadMeisai() {
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -571,8 +497,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             $("#resultContainer").show();
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -699,27 +623,6 @@ function as_loadMeisai_forAppend_error(code) {
     const message = getAspitMessage(code);
     asShowMainMessage(message);
     asToggleSearchBlock(false);
-}
-
-//endregion
-
-//endregion
-
-//region openWindowFmf251用の関数（Fmf251のポップアップ）
-
-// ポップアップウィンドウ
-let windowFmf251;
-
-/**
- * openWindowFmf251ボタン押下時処理。
- */
-function asOnClick_openWindowFmf251() {
-    if (windowFmf251 != null && !windowFmf251.closed) {
-        windowFmf251.close();
-    }
-    windowFmf251 = aspit.openWindow("", "windowFmf251", 1100, 600);
-
-    openWindowFmf251Form.submit();
 }
 
 //endregion

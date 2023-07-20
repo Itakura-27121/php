@@ -44,8 +44,8 @@ class Tmfl61Dao extends BaseAspitFoodDao
     public function selectMRouteSetting(): string
     {
         //SQL構築
-        $sql = 'SELECT [食材承認ルート設定使用段階] 
-                FROM [M_企業修正] WITH(NOLOCK) 
+        $sql = 'SELECT [食材承認ルート設定使用段階]
+                FROM [M_企業修正] WITH(NOLOCK)
                 WHERE [企業CD] = :kigyoCode';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -343,7 +343,7 @@ INSERT INTO [M_食材承認ルート]
 [ﾕｰｻﾞID],
 [更新日付]
 )
-VALUES 
+VALUES
 (
 :kigyoCode,
 :shoninRouteCode,
@@ -439,10 +439,10 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
- UPDATE [M_食材承認ルート] 
+ UPDATE [M_食材承認ルート]
     SET [食材承認ﾙｰﾄ名] = :shoninRouteName
         ,[更新日付] = :createDateTime
-  WHERE [企業CD] = :kigyoCode 
+  WHERE [企業CD] = :kigyoCode
     AND [食材承認ﾙｰﾄCD] = :shoninRouteCode
 SQL;
         //プリペアドステートメント
