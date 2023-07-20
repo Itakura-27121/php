@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\NameMethod;
+use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
@@ -55,8 +56,7 @@ class Tmfl21Dao extends BaseKintaiDao
      * @param array      $requestData 検索条件
      * @param PagingItem $pagingItem  ページングデータ
      * @return PagingItem
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     public function selectPatternPagingData(array $requestData, PagingItem $pagingItem)
     {
@@ -154,8 +154,7 @@ SQL;
      * @param array $requestData
      * @return array
      * @throws AspitNoRecordException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     public function selectChangeWorkSetting(array $requestData)
     {
@@ -186,8 +185,7 @@ SQL;
      * ※データがない場合は初期値を設定して返却
      *
      * @return array
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     private function selectChangeWorkMaster()
     {
@@ -218,8 +216,7 @@ SQL;
      * @param string $patternCode パターンCD
      * @return array
      * @throws AspitNoRecordException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     private function selectChangeWorkSettingFromMaster(string $kigyoCode, string $patternCode)
     {
@@ -254,8 +251,7 @@ SQL;
      * @param string $changeWorkType 変形労働種別
      * @return array
      * @throws AspitNoRecordException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     private function selectChangeWorkSettingFromLimit(string $changeWorkType)
     {
@@ -284,8 +280,7 @@ SQL;
      * [M_変形労働ﾊﾟﾀｰﾝ]に企業の基本設定があるか判定
      *
      * @return bool
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     private function selectExistsKigyoBasePattern()
     {
@@ -307,8 +302,7 @@ SQL;
      *
      * @param array $data 更新データ配列
      * @return int
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     public function updateChangeWorkPatternData(array $data)
     {
@@ -319,7 +313,7 @@ SQL;
                 //データ登録済みエラー
                 return -1;
             }
-        }else{
+        } else {
             //[M_履歴_変形労働ﾊﾟﾀｰﾝ]データ登録
             $this->insertHistoryChangeWorkPatternData($data, $data['patternCode']);
         }
@@ -342,8 +336,7 @@ SQL;
      *
      * @param string $patternCode パターンCD
      * @return bool
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     private function selectExistsChangeWorkPatternData(string $patternCode)
     {
@@ -365,8 +358,7 @@ SQL;
      * [M_変形労働ﾊﾟﾀｰﾝ]データ削除
      *
      * @param string $patternCode パターンCD
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     private function deleteChangeWorkPatternData(string $patternCode)
     {
@@ -387,8 +379,7 @@ SQL;
      * [M_変形労働ﾊﾟﾀｰﾝ選択]データ削除
      *
      * @param string $patternCode パターンCD
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     private function deleteChangeWorkPatternSelectData(string $patternCode)
     {
@@ -410,8 +401,7 @@ SQL;
      *
      * @param array $data 登録データ配列
      * @return int
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     private function insertChangeWorkPatternData(array $data)
     {
@@ -468,8 +458,7 @@ SQL;
     /**
      * [TMP_店舗別変形労働ﾊﾟﾀｰﾝ]削除
      *
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     public function deleteTmpChangeWorkPattern()
     {
@@ -490,8 +479,7 @@ SQL;
      * @param array $data 登録データ配列
      * @param string $patternCode パターンCD
      * @return int
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     private function insertHistoryChangeWorkPatternData(array $data, string $patternCode)
     {
