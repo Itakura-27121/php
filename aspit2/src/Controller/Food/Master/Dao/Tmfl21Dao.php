@@ -56,7 +56,7 @@ class Tmfl21Dao extends BaseKintaiDao
      * @param array      $requestData 検索条件
      * @param PagingItem $pagingItem  ページングデータ
      * @return PagingItem
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectPatternPagingData(array $requestData, PagingItem $pagingItem)
     {
@@ -154,7 +154,7 @@ SQL;
      * @param array $requestData
      * @return array
      * @throws AspitNoRecordException
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectChangeWorkSetting(array $requestData)
     {
@@ -185,7 +185,7 @@ SQL;
      * ※データがない場合は初期値を設定して返却
      *
      * @return array
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectChangeWorkMaster()
     {
@@ -216,7 +216,7 @@ SQL;
      * @param string $patternCode パターンCD
      * @return array
      * @throws AspitNoRecordException
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectChangeWorkSettingFromMaster(string $kigyoCode, string $patternCode)
     {
@@ -251,7 +251,7 @@ SQL;
      * @param string $changeWorkType 変形労働種別
      * @return array
      * @throws AspitNoRecordException
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectChangeWorkSettingFromLimit(string $changeWorkType)
     {
@@ -280,7 +280,7 @@ SQL;
      * [M_変形労働ﾊﾟﾀｰﾝ]に企業の基本設定があるか判定
      *
      * @return bool
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectExistsKigyoBasePattern()
     {
@@ -302,7 +302,7 @@ SQL;
      *
      * @param array $data 更新データ配列
      * @return int
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateChangeWorkPatternData(array $data)
     {
@@ -336,7 +336,7 @@ SQL;
      *
      * @param string $patternCode パターンCD
      * @return bool
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectExistsChangeWorkPatternData(string $patternCode)
     {
@@ -358,7 +358,7 @@ SQL;
      * [M_変形労働ﾊﾟﾀｰﾝ]データ削除
      *
      * @param string $patternCode パターンCD
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteChangeWorkPatternData(string $patternCode)
     {
@@ -379,7 +379,7 @@ SQL;
      * [M_変形労働ﾊﾟﾀｰﾝ選択]データ削除
      *
      * @param string $patternCode パターンCD
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteChangeWorkPatternSelectData(string $patternCode)
     {
@@ -401,7 +401,7 @@ SQL;
      *
      * @param array $data 登録データ配列
      * @return int
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertChangeWorkPatternData(array $data)
     {
@@ -479,7 +479,7 @@ SQL;
      * @param array $data 登録データ配列
      * @param string $patternCode パターンCD
      * @return int
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertHistoryChangeWorkPatternData(array $data, string $patternCode)
     {
