@@ -77,10 +77,10 @@ class Tmf212Define
      * 業者項目と企業項目が異なることを表すClassを返す
      *
      * @param array|bool $diff         差異有り
-     * @param bool       $isUpdateMode 更新モードであるか
+     * @param bool       $isUpdateMode 更新モード
      * @return string
      */
-    public static function getClassShokuzaiCellChanged($diff, bool $isUpdateMode = true): string
+    public static function getClassShokuzaiCellChanged($diff, bool $isUpdateMode): string
     {
         if (!$isUpdateMode) {
             return '';

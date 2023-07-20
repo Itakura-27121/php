@@ -22,6 +22,10 @@ use App\View\AspitFoodView;
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
 
+// 更新の場合、colspan='2'
+$colspan = $isUpdateMode ? 2 : 1;
+$groupColspan = $isUpdateMode ? 11 : 7;
+
 // TODO:ダミーデータで上書き
 $pagingData = $protoPagingData;
 
@@ -36,10 +40,12 @@ $pagingData = $protoPagingData;
         <div id="cellInformationArea_loadMeisai">
             <label class="shokuzai-cell-delete"></label>
             <span>：&nbsp;&nbsp;単価設定が存在しない店舗</span>
-            <label class="shokuzai-cell-default"></label>
-            <span>：&nbsp;&nbsp;登録先企業での設定情報</span>
-            <label class="shokuzai-cell-changed"></label>
-            <span>：&nbsp;&nbsp;企業と設定内容が異なる項目</span>
+            <?php if ($isUpdateMode): ?>
+                <label class="shokuzai-cell-default"></label>
+                <span>：&nbsp;&nbsp;登録先企業での設定情報</span>
+                <label class="shokuzai-cell-changed"></label>
+                <span>：&nbsp;&nbsp;企業と設定内容が異なる項目</span>
+            <?php endif; ?>
         </div>
     </div>
     <div id="detailArea_loadMeisai">
@@ -49,15 +55,15 @@ $pagingData = $protoPagingData;
                 <td class="td-setting" rowspan="2">設定</td>
                 <td class="td-tenpo-code" rowspan="2">店舗コード</td>
                 <td class="td-tenpo-name" rowspan="2">店舗名</td>
-                <td class="td-date" colspan="2">適用開始日</td>
-                <td class="td-tanka" colspan="2">本部単価</td>
-                <td class="td-date" colspan="2" rowspan="2">新単価開始日</td>
-                <td class="td-tanka" colspan="2">新本部単価</td>
+                <td class="td-date" colspan="<?= h($colspan) ?>">適用開始日</td>
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">本部単価</td>
+                <td class="td-date" colspan="<?= h($colspan) ?>" rowspan="2">新単価開始日</td>
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">新本部単価</td>
             </tr>
             <tr>
-                <td class="td-date" colspan="2">適用終了日</td>
-                <td class="td-tanka" colspan="2">店舗単価</td>
-                <td class="td-tanka" colspan="2">新店舗単価</td>
+                <td class="td-date" colspan="<?= h($colspan) ?>">適用終了日</td>
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">店舗単価</td>
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">新店舗単価</td>
             </tr>
             </thead>
             <tbody>
@@ -73,7 +79,7 @@ $pagingData = $protoPagingData;
                     ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="row-group">
-                            <td colspan="12"><?= h($groupContents) ?></td>
+                            <td colspan="<?= h($groupColspan) ?>"><?= h($groupContents) ?></td>
                         </tr>
                     <?php endif; ?>
                     <?php /* load_meisai と構成を合わせる */ ?>
@@ -81,24 +87,42 @@ $pagingData = $protoPagingData;
                         <td class="td-setting" rowspan="2">
                             無
                         </td>
-                        <td class="td-tenpo-code" rowspan="2"></td>
-                        <td class="td-tenpo-name" rowspan="2"></td>
+                        <td class="td-tenpo-code" rowspan="2">
+                            <span><?= h($row['店舗CD']) ?></span>
+                        </td>
+                        <td class="td-tenpo-name" rowspan="2">
+                            <span><?= h($row['店舗名称']) ?></span>
+                        </td>
                         <td class="td-date-confirm"></td>
-                        <td class="td-date-confirm shokuzai-cell-default"></td>
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-date-confirm shokuzai-cell-default"></td>
+                        <?php endif; ?>
                         <td class="td-tanka-confirm"></td>
-                        <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                        <?php endif; ?>
                         <td class="td-date-confirm" rowspan="2"></td>
-                        <td class="td-date-confirm shokuzai-cell-default" rowspan="2"></td>
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-date-confirm shokuzai-cell-default" rowspan="2"></td>
+                        <?php endif; ?>
                         <td class="td-tanka-confirm"></td>
-                        <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                        <?php endif; ?>
                     </tr>
                     <tr class="row-disabled shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
                         <td class="td-date-confirm"></td>
-                        <td class="td-date-confirm shokuzai-cell-default"></td>
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-date-confirm shokuzai-cell-default"></td>
+                        <?php endif; ?>
                         <td class="td-tanka-confirm"></td>
-                        <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                        <?php endif; ?>
                         <td class="td-tanka-confirm"></td>
-                        <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-tanka-confirm shokuzai-cell-default"></td>
+                        <?php endif; ?>
                     </tr>
                     <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
                         <td class="td-setting" rowspan="2">
@@ -111,44 +135,54 @@ $pagingData = $protoPagingData;
                         <td class="td-tenpo-name" rowspan="2">
                             <span><?= h($row['店舗名称']) ?></span>
                         </td>
-                        <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者取扱開始日'] !== $row['取扱開始日'])) ?>">
+                        <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者取扱開始日'] !== $row['取扱開始日'], $isUpdateMode)) ?>">
                             <span><?= h(Tmf212Define::getFormatDate($row['業者取扱開始日'], DateTimeUtility::DATE_JP)) ?></span>
                         </td>
-                        <td class="td-date-confirm shokuzai-cell-default">
-                            <span><?= h(Tmf212Define::getFormatDate($row['取扱開始日'], DateTimeUtility::DATE_JP)) ?></span>
-                        </td>
-                        <td class="td-tanka-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者本部旧売価'] !== $row['企業本部旧売価'])) ?>">
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-date-confirm shokuzai-cell-default">
+                                <span><?= h(Tmf212Define::getFormatDate($row['取扱開始日'], DateTimeUtility::DATE_JP)) ?></span>
+                            </td>
+                        <?php endif; ?>
+                        <td class="td-tanka-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者本部旧売価'] !== $row['企業本部旧売価'], $isUpdateMode)) ?>">
                             <span><?= h(Tmf212Define::getFormatTanka($row['業者本部旧売価'], true)) ?></span>
                             <input type="hidden" id="honbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['業者本部旧売価']) ?>"/>
                         </td>
-                        <td class="td-tanka-confirm shokuzai-cell-default">
-                            <span><?= h(Tmf212Define::getFormatTanka($row['企業本部旧売価'], true)) ?></span>
-                            <input type="hidden" id="kigyoHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部旧売価']) ?>"/>
-                        </td>
-                        <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者新単価開始日'] !== $row['企業新単価開始日'])) ?>"
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-tanka-confirm shokuzai-cell-default">
+                                <span><?= h(Tmf212Define::getFormatTanka($row['企業本部旧売価'], true)) ?></span>
+                                <input type="hidden" id="kigyoHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部旧売価']) ?>"/>
+                            </td>
+                        <?php endif; ?>
+                        <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者新単価開始日'] !== $row['企業新単価開始日'], $isUpdateMode)) ?>"
                             rowspan="2">
                             <span><?= h(Tmf212Define::getFormatDate($row['業者新単価開始日'], DateTimeUtility::DATE_JP)) ?></span>
                         </td>
-                        <td class="td-date-confirm shokuzai-cell-default" rowspan="2">
-                            <span><?= h(Tmf212Define::getFormatDate($row['企業新単価開始日'], DateTimeUtility::DATE_JP)) ?></span>
-                        </td>
-                        <td class="td-tanka-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者本部新売価'] !== $row['企業本部新売価'])) ?>">
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-date-confirm shokuzai-cell-default" rowspan="2">
+                                <span><?= h(Tmf212Define::getFormatDate($row['企業新単価開始日'], DateTimeUtility::DATE_JP)) ?></span>
+                            </td>
+                        <?php endif; ?>
+                        <td class="td-tanka-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者本部新売価'] !== $row['企業本部新売価'], $isUpdateMode)) ?>">
                             <span><?= h(Tmf212Define::getFormatTanka($row['業者本部新売価'], true)) ?></span>
                             <input type="hidden" id="newHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['業者本部新売価']) ?>"/>
                         </td>
-                        <td class="td-tanka-confirm shokuzai-cell-default">
-                            <span><?= h(Tmf212Define::getFormatTanka($row['企業本部新売価'], true)) ?></span>
-                            <input type="hidden" id="kigyoNewHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部新売価']) ?>"/>
-                        </td>
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-tanka-confirm shokuzai-cell-default">
+                                <span><?= h(Tmf212Define::getFormatTanka($row['企業本部新売価'], true)) ?></span>
+                                <input type="hidden" id="kigyoNewHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部新売価']) ?>"/>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                     <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
-                        <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者取扱終了日'] !== $row['取扱終了日'])) ?>">
+                        <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者取扱終了日'] !== $row['取扱終了日'], $isUpdateMode)) ?>">
                             <span><?= h(Tmf212Define::getFormatDate($row['業者取扱終了日'], DateTimeUtility::DATE_JP)) ?></span>
                         </td>
-                        <td class="td-date-confirm shokuzai-cell-default">
-                            <span><?= h(Tmf212Define::getFormatDate($row['取扱終了日'], DateTimeUtility::DATE_JP)) ?></span>
-                        </td>
-                        <td class="td-tanka-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged([$row['業者店舗旧売価'] !== $row['企業店舗旧売価'], $row['業者店舗旧単価適用区分'] !== $row['企業店舗旧単価適用区分']])) ?>">
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-date-confirm shokuzai-cell-default">
+                                <span><?= h(Tmf212Define::getFormatDate($row['取扱終了日'], DateTimeUtility::DATE_JP)) ?></span>
+                            </td>
+                        <?php endif; ?>
+                        <td class="td-tanka-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged([$row['業者店舗旧売価'] !== $row['企業店舗旧売価'], $row['業者店舗旧単価適用区分'] !== $row['企業店舗旧単価適用区分']], $isUpdateMode)) ?>">
                             <div>
                                 <span><?= h(Tmf212Define::getFormatTanka($row['業者店舗旧売価'], true)) ?></span>
                                 <input type="hidden" id="tenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['業者店舗旧売価']) ?>"/>
@@ -157,16 +191,18 @@ $pagingData = $protoPagingData;
                             <span>（<?= h(TankaKubun::getList()[$row['業者店舗旧単価適用区分']]) ?>）</span>
                             <input type="hidden" id="tenpoTankaKubun_<?= h($rowPrefix) ?>" value="<?= h($row['業者店舗旧単価適用区分']) ?>"/>
                         </td>
-                        <td class="td-tanka-confirm shokuzai-cell-default">
-                            <div>
-                                <span><?= h(Tmf212Define::getFormatTanka($row['企業店舗旧売価'], true)) ?></span>
-                                <input type="hidden" id="kigyoTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗旧売価']) ?>"/>
-                                <span id="calcKigyoTenpoTanka_<?= h($rowPrefix) ?>"></span>
-                            </div>
-                            <span>（<?= h(TankaKubun::getList()[$row['企業店舗旧単価適用区分']]) ?>）</span>
-                            <input type="hidden" id="kigyoTenpoTankaKubun_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗旧単価適用区分']) ?>"/>
-                        </td>
-                        <td class="td-tanka-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged([$row['業者店舗新売価'] !== $row['企業店舗新売価'], $row['業者店舗新単価適用区分'] !== $row['企業店舗新単価適用区分']])) ?>">
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-tanka-confirm shokuzai-cell-default">
+                                <div>
+                                    <span><?= h(Tmf212Define::getFormatTanka($row['企業店舗旧売価'], true)) ?></span>
+                                    <input type="hidden" id="kigyoTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗旧売価']) ?>"/>
+                                    <span id="calcKigyoTenpoTanka_<?= h($rowPrefix) ?>"></span>
+                                </div>
+                                <span>（<?= h(TankaKubun::getList()[$row['企業店舗旧単価適用区分']]) ?>）</span>
+                                <input type="hidden" id="kigyoTenpoTankaKubun_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗旧単価適用区分']) ?>"/>
+                            </td>
+                        <?php endif; ?>
+                        <td class="td-tanka-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged([$row['業者店舗新売価'] !== $row['企業店舗新売価'], $row['業者店舗新単価適用区分'] !== $row['企業店舗新単価適用区分']], $isUpdateMode)) ?>">
                             <div>
                                 <span><?= h(Tmf212Define::getFormatTanka($row['業者店舗新売価'], true)) ?></span>
                                 <input type="hidden" id="newTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['業者店舗新売価']) ?>"/>
@@ -175,15 +211,18 @@ $pagingData = $protoPagingData;
                             <span>（<?= h(TankaKubun::getList()[$row['業者店舗新単価適用区分']]) ?>）</span>
                             <input type="hidden" id="newTenpoTankaKubun_<?= h($rowPrefix) ?>" value="<?= h($row['業者店舗新単価適用区分']) ?>"/>
                         </td>
-                        <td class="td-tanka-confirm shokuzai-cell-default">
-                            <div>
-                                <span><?= h(Tmf212Define::getFormatTanka($row['企業店舗新売価'], true)) ?></span>
-                                <input type="hidden" id="kigyoNewTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗新売価']) ?>"/>
-                                <span id="calcKigyoNewTenpoTanka_<?= h($rowPrefix) ?>"></span>
-                            </div>
-                            <span>（<?= h(TankaKubun::getList()[$row['企業店舗新単価適用区分']]) ?>）</span>
-                            <input type="hidden" id="kigyoNewTenpoTankaKubun_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗新単価適用区分']) ?>"/>
-                        </td>
+                        <?php if ($isUpdateMode): ?>
+                            <td class="td-tanka-confirm shokuzai-cell-default">
+                                <div>
+                                    <span><?= h(Tmf212Define::getFormatTanka($row['企業店舗新売価'], true)) ?></span>
+                                    <input type="hidden" id="kigyoNewTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗新売価']) ?>"/>
+                                    <span id="calcKigyoNewTenpoTanka_<?= h($rowPrefix) ?>"></span>
+                                </div>
+                                <span>（<?= h(TankaKubun::getList()[$row['企業店舗新単価適用区分']]) ?>）</span>
+                                <input type="hidden" id="kigyoNewTenpoTankaKubun_<?= h($rowPrefix) ?>"
+                                       value="<?= h($row['企業店舗新単価適用区分']) ?>"/>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                     <?php
                     $groupContents = '';
