@@ -202,15 +202,45 @@ class Tmf212Controller extends BaseAspitMasterController
 
         //TODO: ▼▼▼ ここから
         if ($isInputPhase) {
-            $settingKubunList = [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_ADD, Tmf212Define::SETTING_CANCEL];
+            $settingKubunList = [Tmf212Define::SETTING_ADD, Tmf212Define::SETTING_CANCEL];
+            if ($isUpdateMode) {
+                $settingKubunList[] = Tmf212Define::SETTING_EXISTS;
+            }
         } else {
             $settingKubunList = [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_NOT_EXISTS];
         }
         $protoPagingData = new PagingItem();
         $protoPagingData->limit = $pagingData->limit;
         $protoPagingData->page = $pagingData->page;
-        $count = 1000;
+        $count = 999;
         $protoData = [];
+        $protoData[] = [
+            '設定区分'               => $isUpdateMode ? Tmf212Define::SETTING_EXISTS : Tmf212Define::SETTING_CANCEL,
+            '業態CD'                 => 1,
+            '業態名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参業態1",
+            '地区CD'                 => 2,
+            '地区名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参地区2",
+            '店舗CD'                 => '1000',
+            '店舗名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参1000",
+            '業者取扱開始日'         => date_create_immutable("+1 day")->format(DateTimeUtility::DATE),
+            '業者取扱終了日'         => date_create_immutable("+2 day")->format(DateTimeUtility::DATE),
+            '業者本部旧売価'         => 9999999,
+            '業者店舗旧売価'         => 999999,
+            '業者店舗旧単価適用区分' => TankaKubun::FIX_VALUE,
+            '業者新単価開始日'       => date_create_immutable("+3 day")->format(DateTimeUtility::DATE),
+            '業者本部新売価'         => 99999,
+            '業者店舗新売価'         => 100,
+            '業者店舗新単価適用区分' => TankaKubun::UP_RATE,
+            '取扱開始日'             => date_create_immutable("+4 day")->format(DateTimeUtility::DATE),
+            '取扱終了日'             => date_create_immutable("+5 day")->format(DateTimeUtility::DATE),
+            '企業本部旧売価'         => 9999,
+            '企業店舗旧売価'         => 999,
+            '企業店舗旧単価適用区分' => TankaKubun::UP_VALUE,
+            '企業新単価開始日'       => date_create_immutable("+6 day")->format(DateTimeUtility::DATE),
+            '企業本部新売価'         => 99,
+            '企業店舗新売価'         => 1,
+            '企業店舗新単価適用区分' => TankaKubun::UP_RATE,
+        ];
         for ($i = 1; $i <= $count; $i++) {
             $settingKubun = $settingKubunList[array_rand($settingKubunList)];
 
@@ -224,24 +254,24 @@ class Tmf212Controller extends BaseAspitMasterController
                 '地区名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参地区$chiku",
                 '店舗CD'                 => (string)(8999 + $i),
                 '店舗名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参$i",
-                '業者取扱開始日'         => date_create_immutable("+$i day"),
-                '業者取扱終了日'         => date_create_immutable("+$i day"),
-                '業者本部旧売価'         => 110000 + $i,
-                '業者店舗旧売価'         => 120000 + $i,
+                '業者取扱開始日'         => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
+                '業者取扱終了日'         => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
+                '業者本部旧売価'         => 9999999,
+                '業者店舗旧売価'         => 9999999,
                 '業者店舗旧単価適用区分' => TankaKubun::FIX_VALUE,
-                '業者新単価開始日'       => date_create_immutable("+$i day"),
-                '業者本部新売価'         => 210000 + $i,
-                '業者店舗新売価'         => 22 + $i,
+                '業者新単価開始日'       => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
+                '業者本部新売価'         => 9999999,
+                '業者店舗新売価'         => 100,
                 '業者店舗新単価適用区分' => TankaKubun::UP_RATE,
-                '取扱開始日'             => date_create_immutable("+$i day"),
-                '取扱終了日'             => date_create_immutable("+$i day"),
-                '企業本部旧売価'         => 310000 + $i,
-                '企業店舗旧売価'         => 320000 + $i,
-                '企業店舗旧単価適用区分' => TankaKubun::UP_VALUE,
-                '企業新単価開始日'       => date_create_immutable("+$i day"),
-                '企業本部新売価'         => 410000 + $i,
-                '企業店舗新売価'         => 420000 + $i,
-                '企業店舗新単価適用区分' => TankaKubun::FIX_VALUE,
+                '取扱開始日'             => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
+                '取扱終了日'             => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
+                '企業本部旧売価'         => 9999999,
+                '企業店舗旧売価'         => 9999999,
+                '企業店舗旧単価適用区分' => TankaKubun::FIX_VALUE,
+                '企業新単価開始日'       => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
+                '企業本部新売価'         => 9999999,
+                '企業店舗新売価'         => 100,
+                '企業店舗新単価適用区分' => TankaKubun::UP_RATE,
             ];
         }
         $protoPagingData->total = count($protoData);
