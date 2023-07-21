@@ -21,6 +21,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ * @version  Rev 23.7.14  V2A9-753 残業時間算出の整合性向上の改修(s-1249) by 吉田
  */
 class Tmfl22Dao extends BaseKintaiDao
 {
@@ -482,6 +483,46 @@ SQL;
         if ($rowCount > 0) {
             throw new AspitException($this->getMessage(CODE_UPDATED), CODE_UPDATED);
         }
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_履歴_変形労働ﾊﾟﾀｰﾝ選択] (
+ [変更日付]
+ ,[企業CD]
+ ,[業態CD]
+ ,[店舗CD]
+ ,[設定企業CD]
+ ,[変形労働ﾊﾟﾀｰﾝCD]
+ ,[ﾕｰｻﾞID]
+ ,[更新日付]
+ )
+ SELECT
+  :updateDate AS 変更日付
+  , [M_変形労働ﾊﾟﾀｰﾝ選択].[企業CD]
+  , [M_変形労働ﾊﾟﾀｰﾝ選択].[業態CD]
+  , [M_変形労働ﾊﾟﾀｰﾝ選択].[店舗CD]
+  , [M_変形労働ﾊﾟﾀｰﾝ選択].[設定企業CD]
+  , [M_変形労働ﾊﾟﾀｰﾝ選択].[変形労働ﾊﾟﾀｰﾝCD]
+  , [M_変形労働ﾊﾟﾀｰﾝ選択].[ﾕｰｻﾞID]
+  , [M_変形労働ﾊﾟﾀｰﾝ選択].[更新日付]
+ FROM [M_変形労働ﾊﾟﾀｰﾝ選択] WITH(NOLOCK)
+ INNER JOIN [WM_変形労働ﾊﾟﾀｰﾝ選択] WITH(NOLOCK)
+ ON [WM_変形労働ﾊﾟﾀｰﾝ選択].[企業CD] = [M_変形労働ﾊﾟﾀｰﾝ選択].[企業CD]
+ AND [WM_変形労働ﾊﾟﾀｰﾝ選択].[店舗CD] = [M_変形労働ﾊﾟﾀｰﾝ選択].[店舗CD]
+ WHERE [M_変形労働ﾊﾟﾀｰﾝ選択].[企業CD] = :kigyoCode
+ AND [WM_変形労働ﾊﾟﾀｰﾝ選択].AspitId = :aspitId
+ AND [WM_変形労働ﾊﾟﾀｰﾝ選択].作成日時 = :createDatetime
+ AND [WM_変形労働ﾊﾟﾀｰﾝ選択].更新対象ﾌﾗｸﾞ = 1
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('updateDate', $updateDateTime);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDatetime', $createDateTime);
+        //INSERT実行
+        $stmt->executeSql();
+        $stmt = NULL;
         //レコード削除処理
         $this->logger->debug('Tmfl22Dao->updateByWork：レコード削除処理');
         //SQL構築

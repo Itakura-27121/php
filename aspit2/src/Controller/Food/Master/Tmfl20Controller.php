@@ -29,7 +29,7 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
  * @version  Rev 22.2.3  No.298 従業員ごとに変形労働(週・月)を設定したい（s-1137） 新規作成 by 松尾
- * @version  Rev 23.7.14  V2A9-753 残業時間算出の整合性向上の改修(s-1249) 新規作成 by 吉田
+ * @version  Rev 23.7.14  V2A9-753 残業時間算出の整合性向上の改修(s-1249) by 吉田
  */
 class Tmfl20Controller extends BaseAspitMasterController
 {
