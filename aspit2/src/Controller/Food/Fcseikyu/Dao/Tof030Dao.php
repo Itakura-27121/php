@@ -856,30 +856,41 @@ SQL;
 
     //region 確定/確定解除での利用メソッド群
     /**
-     * 確定/確定解除の処理対象の存在チェック処理
+     * 確定/確定解除の処理対象のリスト取得処理
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return bool レコード有無
+     * @return array 処理対象のリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistConfirmTarget(array $requestData): bool
+    public function selectConfirmTargetList(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * FROM [WO_FC請求処理2023] WITH(NOLOCK)
+SELECT
+ [請求書番号]
+,[請求書区分]
+,[請求先企業CD]
+,[請求先企業名称]
+,[処理ｽﾃｰﾀｽ]
+,CASE [請求書区分] WHEN 1 THEN '一括' WHEN 2 THEN '仕入分' WHEN 3 THEN 'その他' ELSE '' END AS 請求書区分名称
+ FROM [WO_FC請求処理2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [処理対象ﾌﾗｸﾞ] = 1
  AND [締区分] = :shimeKubun
  AND [請求書番号] > 0
+ ORDER BY
+ [請求書番号]
+,[請求先企業CD]
+,[請求書区分]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindBoolValue('shimeKubun', !($requestData['shimeKubun'] === '1'));
-        //存在チェック
-        return $stmt->selectExistData();
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
 
     /**
