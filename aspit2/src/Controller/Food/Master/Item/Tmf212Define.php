@@ -56,8 +56,11 @@ class Tmf212Define
      */
     public static function getFormatDate(string $value, string $format): string
     {
-        $data = $value !== '9999/99/99' ? $value : '';
-        return $data !== '' ? date_create($data)->format($format) : '';
+        if ($value === '' || $value === '9999/99/99') {
+            return '';
+        } else {
+            return date_create($value)->format($format);
+        }
     }
 
     /**

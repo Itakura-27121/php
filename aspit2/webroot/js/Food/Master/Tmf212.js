@@ -253,11 +253,6 @@ function asInitialize(vResetFlg) {
     as_calcTenpoTanka(null);
     as_calcNewTenpoTanka(null);
 
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        // $"#commandUpdateRecords").removeClass("display-none");
-    }
-
     aspit.closeLoadingWait();
 }
 
@@ -1208,7 +1203,7 @@ function as_updateRecords(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandUpdateRecords").addClass("display-none");
-    //明細Div・メッセージを非表示
+    //明細Div・メッセージを非表示 TODO:明細は再表示したい、非表示にしないだけで良いか？
     //$("#resultContainer").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
