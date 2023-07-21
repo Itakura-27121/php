@@ -650,8 +650,30 @@ function as_updateToConfirmed(vData) {
                 $("#resultContainer").show();
                 $("#commandKickExeTop030,#commandUpdateToConfirmed,#commandUpdateForCancelOfConfirmed").removeClass("display-none");
             } else {
-                //明細Divをクリア
-                $("#resultContainer").empty();
+                if (json.resultCode === CODE_SUCCESSFUL) {
+                    //結果表示
+                    /**
+                     * @property {array} json.resultList
+                     * @property {string} row.number
+                     * @property {string} row.kubun
+                     * @property {string} row.kigyo
+                     */
+                    const $table = $("<table id='resultTable' class='detail-table'>");
+                    $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td></tr></thead>");
+                    const $tbody = $("<tbody>");
+                    json.resultList.forEach((row) => {
+                        const $tr = $("<tr>");
+                        $tr.append($("<td class='seikyu-sho-number'>").text(row.number));
+                        $tr.append($("<td class='seikyu-sho-kubun'>").text(row.kubun));
+                        $tr.append($("<td class='kigyo-name'>").text(row.kigyo));
+                        $tbody.append($tr);
+                    });
+                    $table.append($tbody);
+                    $("#resultContainer").empty().append($table).show();
+                } else {
+                    //明細Divをクリア
+                    $("#resultContainer").empty();
+                }
             }
             asShowMainMessage(json.resultMessage);
         }, error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), // Ajaxエラー時処理

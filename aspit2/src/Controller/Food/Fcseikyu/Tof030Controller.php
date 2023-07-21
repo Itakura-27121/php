@@ -330,6 +330,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
         $createDateTime = $requestData['createDateTime'];
         $opeName = $requestData['shimeKubun'] === '1' ? '確定' : '確定解除';
         $dao = new Tof030Dao($this);
+        $resultList = [];
 
         try {
             //・ワークデータ更新
@@ -337,7 +338,8 @@ class Tof030Controller extends BaseAspitFcseikyuController
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //処理対象チェック
-            if ($dao->selectExistConfirmTarget($requestData)) {
+            $targetList = $dao->selectConfirmTargetList($requestData);
+            if ($this->notEmpty($targetList)) {
                 //トランザクション処理
                 $this->transaction(function () use ($dao, $requestData) {
                     //[O_FC請求書2023]を確定/確定解除
@@ -346,6 +348,13 @@ class Tof030Controller extends BaseAspitFcseikyuController
                 $this->logger->debug('Tof030Controller->updateToConfirmed：請求書データを確定/確定解除成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = sprintf('%s処理が終了しました。', $opeName);
+                $resultList = array_map(function ($row) {
+                    return [
+                        'number' => $row['請求書番号'],
+                        'kubun'  => $row['請求書区分名称'],
+                        'kigyo'  => $row['請求先企業名称'],
+                    ];
+                }, $targetList);
             } else {
                 //処理対象なし
                 $this->logger->debug('Tof030Controller->updateToConfirmed：更新対象データ無し');
@@ -359,7 +368,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'resultList'));
     }
 
     /**
