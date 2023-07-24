@@ -274,7 +274,7 @@ function asSaveCookie() {
  */
 function asLoadCookie() {
     $(searchForm.kingakuDisplayKubun).val([aspit.loadCookie("kingakuDisplayKubun", "0")]);
-    $(searchForm.meisaiOutputContentsMethod).val([aspit.loadCookie("meisaiOutputContentsMethod", "1")]);
+    $(searchForm.meisaiOutputContentsMethod).val([aspit.loadCookie("meisaiOutputContentsMethod", (IS_TENPO ? "2" : "1"))]);
 }
 
 //endregion
