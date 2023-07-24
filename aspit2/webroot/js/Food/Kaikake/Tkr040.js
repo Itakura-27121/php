@@ -274,7 +274,13 @@ function asSaveCookie() {
  */
 function asLoadCookie() {
     $(searchForm.kingakuDisplayKubun).val([aspit.loadCookie("kingakuDisplayKubun", "0")]);
-    $(searchForm.meisaiOutputContentsMethod).val([aspit.loadCookie("meisaiOutputContentsMethod", "1")]);
+    if ($(searchForm.meisaiOutputContentsMethod).val() === "1") {
+        //本部ユーザ
+        $(searchForm.meisaiOutputContentsMethod).val([aspit.loadCookie("meisaiOutputContentsMethod", "1")]);
+    } else {
+        //店舗ユーザ
+        $(searchForm.meisaiOutputContentsMethod).val([aspit.loadCookie("meisaiOutputContentsMethod", "2")]);
+    }
 }
 
 //endregion
