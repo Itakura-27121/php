@@ -250,10 +250,12 @@ use App\View\AspitFoodView;
     </div>
     <div class="description-text">
         <div>帳票の出力内容です。</div>
-        <div>
-            ・店舗合計<br>
-            　・・・　店舗単位の合計金額を一覧表示したい場合に選択してください。<br>
-        </div>
+        <?php if (!$isTenpo): ?>
+            <div>
+                ・店舗合計<br>
+                　・・・　店舗単位の合計金額を一覧表示したい場合に選択してください。<br>
+            </div>
+        <?php endif; ?>
         <div class="line-space">
             ・部門合計<br>
             　・・・　部門単位の合計金額を一覧表示したい場合に選択してください。<br>
@@ -262,10 +264,12 @@ use App\View\AspitFoodView;
             ・仕入先合計<br>
             　・・・　仕入先単位の合計金額を一覧表示したい場合に選択してください。<br>
         </div>
-        <div class="line-space">
-            ・仕入先合計（適格請求書事業者表示有）<br>
-            　・・・　仕入先単位の合計金額および適格請求書発行事業者登録番号を表示したい場合に選択してください。<br>
-        </div>
+        <?php if (!$isTenpo): ?>
+            <div class="line-space">
+                ・仕入先合計（適格請求書事業者表示有）<br>
+                　・・・　仕入先単位の合計金額および適格請求書発行事業者登録番号を表示したい場合に選択してください。<br>
+            </div>
+        <?php endif; ?>
         <div class="line-space">
             ・科目合計<br>
             　・・・　科目単位の合計金額を一覧表示したい場合に選択してください。<br>
