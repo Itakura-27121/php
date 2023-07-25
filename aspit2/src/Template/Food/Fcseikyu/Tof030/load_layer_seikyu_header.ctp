@@ -64,7 +64,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">請求額</td>
+                    <td class="criteria-cell-label">税抜請求額</td>
                     <td id="seikyuKingaku_loadLayerSeikyuHeader">
                         <?= number_format($headerData['今回請求金額']); ?>
                     </td>
