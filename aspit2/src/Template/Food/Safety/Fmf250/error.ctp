@@ -45,7 +45,9 @@ use App\View\AspitFoodView;
 <div class="flexbox-space-between">
     <div>
         <div class="title-main"><?= h($mainTitle); ?></div>
-        <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
+        <?php if ($subTitle): ?>
+            <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
+        <?php endif; ?>
     </div>
     <div class="flexbox-flex-end">
     </div>

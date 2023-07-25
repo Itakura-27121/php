@@ -148,11 +148,13 @@ SQL;
 DELETE FROM dbo.[M_FDB承認ルート]
  WHERE dbo.[M_FDB承認ルート].[企業CD] = :kigyoCode
    AND dbo.[M_FDB承認ルート].[承認ルートCD] = :shoninRouteCode
+   AND dbo.[M_FDB承認ルート].[利用者区分] = :userType
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('shoninRouteCode', $criteria['shoninRouteCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
         //削除処理
         return $stmt->executeSql();
     }
@@ -269,11 +271,13 @@ SQL;
 DELETE FROM dbo.[M_FDB承認ルート詳細]
  WHERE dbo.[M_FDB承認ルート詳細].[企業CD] = :kigyoCode
    AND dbo.[M_FDB承認ルート詳細].[承認ルートCD] = :shoninRouteCode
+   AND dbo.[M_FDB承認ルート詳細].[利用者区分] = :userType
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('shoninRouteCode', $criteria['shoninRouteCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
         //削除処理
         $rowCount = $stmt->executeSql();
         $stmt = NULL;

@@ -106,12 +106,12 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label-search shonintantoUserSearch">
                 <label>承認担当ユーザ情報<?= $this->AspitFood->loupeIcon(); ?></label>
-                <?php $this->addSearchLayerList('user'); ?>
             </td>
             <td>
                 <div>
                     <?= $this->AspitFood->text('shonintantoUser', 8); ?>
                     <label id="displayShonintantoUser"></label>
+                    <?php $this->addSearchLayerList('user'); ?>
                 </div>
             </td>
         </tr>
@@ -130,7 +130,7 @@ use App\View\AspitFoodView;
             <tr>
                 <td class="criteria-cell-label-search shoninOrderUserSearch">
                     <label>承認依頼先ユーザ情報<?= $this->AspitFood->loupeIcon(); ?></label>
-                    <?php $this->addSearchLayerList('user'); ?>
+                    <div id="loadSearchlayer"><span></span></div>
                 </td>
                 <td>
                     <div>
@@ -169,7 +169,6 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf251Form', 'type' => 'post', 'target' => 'windowFmf251', 'url' => $this->Url->build(['controller' => 'Fmf251', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <?= $this->AspitFood->formEnd(); ?>
