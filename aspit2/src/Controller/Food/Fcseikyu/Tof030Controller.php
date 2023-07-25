@@ -507,7 +507,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
             $this->logger->debug('Tof030Controller->deleteSeikyuDetail：[WO_FC請求書明細2023]ワークデータ削除');
             $dao->deleteMeisaiWorkRecord($createDateTime, $rowNumber, $headerData);
             //・削除後の金額データ取得処理
-            $kingakuData = $dao->selectKingakuData($createDateTime);
+            $kingakuData = $dao->selectKingakuData($createDateTime, $headerData);
 
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
@@ -548,7 +548,7 @@ class Tof030Controller extends BaseAspitFcseikyuController
             $this->logger->debug('Tof030Controller->updateSeikyuDetail：[WO_FC請求書明細2023]ワークデータ登録または更新');
             $resultData = $dao->updateMeisaiWorkRecord($createDateTime, $rowNumber, $requestData, $headerData);
             //・登録または更新後の金額データ取得処理
-            $kingakuData = $dao->selectKingakuData($createDateTime);
+            $kingakuData = $dao->selectKingakuData($createDateTime, $headerData);
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = "設定に成功しました。";

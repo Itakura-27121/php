@@ -1183,6 +1183,10 @@ SELECT
  AND [WO_FC請求書明細2023].[AspitID] = :aspitId
  AND [WO_FC請求書明細2023].[請求明細区分] = 2
 SQL;
+        if ($headerData['請求消費税計算方法'] === '2') {
+            //2:税込金額の積み上げ
+            $sql = str_replace('[O_FC請求書2023].[今回請求金額]', '[O_FC請求書2023].[今回請求額合計]', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $headerData['企業CD']);
@@ -1234,10 +1238,11 @@ SQL;
      * 明細更新御用の金額データの取得処理
      *
      * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKingakuData(string $createDateTime): array
+    public function selectKingakuData(string $createDateTime, array $headerData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1250,6 +1255,11 @@ SELECT
  AND [AspitID] = :aspitId
  AND [請求明細区分] IN (0,2)
 SQL;
+        if ($headerData['請求消費税計算方法'] === '2') {
+            //2:税込金額の積み上げ
+            $sql = str_replace('SUM([請求金額]) AS seikyuKingaku', 'SUM([請求金額]) - SUM([消費税]) AS seikyuKingaku', $sql);
+            $sql = str_replace('SUM([請求金額]) + SUM([消費税]) AS seikyuKingakuIncludeTax', 'SUM([請求金額]) AS seikyuKingakuIncludeTax', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -1568,34 +1578,36 @@ UPDATE [WO_FC請求書明細2023] SET
 ,[消費税] = ISNULL(TMP.[消費税], 0)
  FROM
 (SELECT
- dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [請求金額]), :sumHasuDigit_0, :sumHasuMethod_0) AS 請求金額
-,dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 1 AND [明細区分] = 1 THEN -1 WHEN [税率区分] = 1 AND [明細区分] <> 1 THEN 1 ELSE 0 END * [請求金額]), :sumHasuDigit_1, :sumHasuMethod_1) * :standardTaxRate / 100, 1, :taxHasuMethod_1)
-+dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 2 AND [明細区分] = 1 THEN -1 WHEN [税率区分] = 2 AND [明細区分] <> 1 THEN 1 ELSE 0 END * [請求金額]), :sumHasuDigit_2, :sumHasuMethod_2) * :reducedTaxRate / 100, 1, :taxHasuMethod_2) AS 消費税
+ dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) AS 請求金額
+,dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 1 AND [明細区分] = 1 THEN -1 WHEN [税率区分] = 1 AND [明細区分] <> 1 THEN 1 ELSE 0 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) * マスタ.標準税率 / 100, 1, マスタ.請求消費税端数処理)
++dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 2 AND [明細区分] = 1 THEN -1 WHEN [税率区分] = 2 AND [明細区分] <> 1 THEN 1 ELSE 0 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) * マスタ.軽減税率 / 100, 1, マスタ.請求消費税端数処理) AS 消費税
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ CROSS JOIN (SELECT :sumHasuDigit AS 合計端数桁, :sumHasuMethod AS 合計端数処理, :taxHasuMethod AS 請求消費税端数処理, :standardTaxRate AS 標準税率, :reducedTaxRate AS 軽減税率) AS マスタ
  WHERE [作成日時] = :createDateTime_1
  AND [AspitID] = :aspitId_1
  AND [請求明細区分] = 1
+ GROUP BY マスタ.合計端数桁, マスタ.合計端数処理, マスタ.請求消費税端数処理, マスタ.標準税率, マスタ.軽減税率
 ) AS TMP
  WHERE [作成日時] = :createDateTime_2
  AND [AspitID] = :aspitId_2
  AND [請求明細区分] = 2
 SQL;
+        if ($headerData['請求消費税計算方法'] === '2') {
+            //2:税込金額の積み上げの場合、消費税＝税込金額×税率÷（100＋税率） の丸め
+            $sql = str_replace('* マスタ.標準税率 / 100', '* マスタ.標準税率 / (100.0 + マスタ.標準税率)', $sql);
+            $sql = str_replace('* マスタ.軽減税率 / 100', '* マスタ.軽減税率 / (100.0 + マスタ.軽減税率)', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindStrValue('createDateTime_2', $createDateTime);
         $stmt->bindStrValue('aspitId_1', $this->getAspitID());
         $stmt->bindStrValue('aspitId_2', $this->getAspitID());
-        $stmt->bindIntValue('sumHasuDigit_0', $headerData['合計端数桁']);
-        $stmt->bindIntValue('sumHasuDigit_1', $headerData['合計端数桁']);
-        $stmt->bindIntValue('sumHasuDigit_2', $headerData['合計端数桁']);
-        $stmt->bindIntValue('sumHasuMethod_0', $headerData['合計端数処理']);
-        $stmt->bindIntValue('sumHasuMethod_1', $headerData['合計端数処理']);
-        $stmt->bindIntValue('sumHasuMethod_2', $headerData['合計端数処理']);
+        $stmt->bindIntValue('sumHasuDigit', $headerData['合計端数桁']);
+        $stmt->bindIntValue('sumHasuMethod', $headerData['合計端数処理']);
         $stmt->bindDecValue('standardTaxRate', $headerData['標準税率']);
         $stmt->bindDecValue('reducedTaxRate', $headerData['軽減税率']);
-        $stmt->bindIntValue('taxHasuMethod_1', $headerData['請求消費税端数処理']);
-        $stmt->bindIntValue('taxHasuMethod_2', $headerData['請求消費税端数処理']);
+        $stmt->bindIntValue('taxHasuMethod', $headerData['請求消費税端数処理']);
         //SQL実行
         $stmt->executeSql();
     }
