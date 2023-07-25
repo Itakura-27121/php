@@ -268,7 +268,7 @@ SELECT TOP (1000)
 , 0 AS [ﾏｽﾀ単価差異]
 , [S_売上伝票HF].[摘要設定]
 , [S_売上伝票HF].[企業伝票番号]
-, [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO]
+, [S_ﾄｰﾎｰ発注伝票付加情報HF].[発注NO]
 , [S_売上伝票HF].[伝票区分]
 , [S_売上伝票HF].[出荷日]
 , [S_売上伝票HF].[企業CD]
@@ -386,9 +386,9 @@ LEFT JOIN (
 ) AS [売上伝票ｻﾌﾞMF]
   ON [S_売上伝票HF].[企業CD] = [売上伝票ｻﾌﾞMF].[企業CD]
   AND [S_売上伝票HF].[企業伝票番号] = [売上伝票ｻﾌﾞMF].[企業伝票番号]
-LEFT JOIN [S_ﾄｰﾎｰ発注NO伝票関連]
-  ON [S_売上伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注NO伝票関連].[企業CD]
-  AND [S_売上伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注NO伝票関連].[企業伝票番号]
+LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF]
+  ON [S_売上伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+  AND [S_売上伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
 
 SQL;
         //検索結果の最大件数
@@ -628,7 +628,7 @@ PARTS;
         switch ($criteria['hacchuNoMethod']) {
             case CodeMethod::VALUE:
                 if ($criteria['hacchuNoFrom'] !== '') {
-                    $sql .= " AND [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] = :hacchuNoFrom ";
+                    $sql .= " AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[発注NO] = :hacchuNoFrom ";
                     $parameterInfoList->addIntValue('hacchuNoFrom', $criteria['hacchuNoFrom']);
                 }
                 break;
@@ -639,7 +639,7 @@ PARTS;
                 if ($criteria['hacchuNoTo'] === '') {
                     $criteria['hacchuNoTo'] = 99999999;
                 }
-                $sql .= " AND [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] BETWEEN :hacchuNoFrom AND :hacchuNoTo ";
+                $sql .= " AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[発注NO] BETWEEN :hacchuNoFrom AND :hacchuNoTo ";
                 $parameterInfoList->addIntValue('hacchuNoFrom', $criteria['hacchuNoFrom']);
                 $parameterInfoList->addIntValue('hacchuNoTo', $criteria['hacchuNoTo']);
                 break;
@@ -652,7 +652,7 @@ PARTS;
                         $paramList[] = ":hacchuNo_" . $prefix;
                         $parameterInfoList->addIntValue('hacchuNo_' . $prefix, $value);
                     }
-                    $sql .= " AND [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] IN (" . implode(', ', $paramList) . ")";
+                    $sql .= " AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[発注NO] IN (" . implode(', ', $paramList) . ")";
                 }
                 break;
         }
