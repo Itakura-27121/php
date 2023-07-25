@@ -146,12 +146,13 @@ use App\View\AspitFoodView;
                     <label>承認依頼先ユーザ情報</label>
                 </td>
                 <td>
-                    <span class="userInfo"><?= h($shoninRouteData['承認依頼先ユーザ情報']) ?></span>
+                    <span id="displayShoninOrderUser"><?= h($shoninRouteData['承認依頼先ユーザ情報']) ?></span>
                     <?= $this->AspitFood->hidden('shoninOrderUserId', ['val' => h($shoninRouteData['承認依頼先ユーザID'])]); ?>
                     <?= $this->AspitFood->hidden('shoninOrderKigyoCd', ['val' => h($shoninRouteData['承認依頼先ユーザ企業CD'])]); ?>
                     <div id="actionOrderModify"
                          class="shonin-modify-button text-button <?php if (h($shoninRouteData['承認依頼先ユーザ変更']) === "0"): ?>display-none<?php endif; ?>">
                         変更
+                        <div id="loadSearchlayerModify"><span></span></div>
                     </div>
                     <div id="actionOrderDelete"
                          class="shonin-delete-button text-button <?php if (h($shoninRouteData['承認依頼先ユーザ削除']) === "0"): ?>display-none<?php endif; ?>">
@@ -160,7 +161,9 @@ use App\View\AspitFoodView;
                     <div id="actionOrderAdd"
                          class="shonin-add-button text-button <?php if (h($shoninRouteData['承認依頼先ユーザ追加']) === "0"): ?> display-none<?php endif; ?>">
                         追加
+                        <div id="loadSearchlayerAdd"><span></span></div>
                     </div>
+
                 </td>
             </tr>
         <?php endif; ?>

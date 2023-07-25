@@ -15,7 +15,6 @@ use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmf250Dao;
 
-
 /**
  * 「商品情報承認ルートマスタ」画面の業務画面コントローラー。
  *
@@ -74,17 +73,21 @@ class Fmf250Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf250', 'loadMeisai');
             //ユーザ区分の受け渡し
             $this->addJsStringParameter('USER_TYPE', $this->getAspitSession()->workUserType());
+            //ユーザ検索レイヤ（他社検索：固有版）
+            $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER', 'searchOtherUser', 'loadSearchLayer');
+            //ユーザ検索レイヤ詳細（他社検索：固有版）
+            $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER_MEISAI', 'searchOtherUser', 'loadSearchLayerMeisai');
 
             // 承認機能の使用区分チェック
             if (!($dao->selectShoninKubun() === '1')) {
                 $this->viewBuilder()->setTemplate('error');
-                return $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
+                $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
             }
 
             // 食の安心機能の使用区分チェック
             if (!($dao->selectFDBKubun() === '1')) {
                 $this->viewBuilder()->setTemplate('error');
-                return $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+                $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
             }
 
         } catch (AspitException $e) {
@@ -118,6 +121,7 @@ class Fmf250Controller extends BaseAspitSafetyController
             ];
 
         $dao = new Fmf250Dao($this);
+        $meisaiData = [];
         try {
             $meisaiData = $dao->selectMeisaiData($meisaiFormData);
             if ($meisaiData) {

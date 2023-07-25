@@ -15,6 +15,7 @@ use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 
 
@@ -43,17 +44,19 @@ class Fmf250Dao extends BaseAspitFoodDao
      *
      * @return string 食の安心機能使用区分 1: 使用する 0: 使用しない
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
      */
     public function selectFDBKubun(): string
     {
         //SQL構築
-        $sql = <<<SHIIRE
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::SHIIRE:
+                $sql = <<<SHIIRE
 SELECT [M_仕入先].[FDB使用区分]
 FROM [M_仕入先] WITH(NOLOCK)
 WHERE [M_仕入先].[仕入先CD] = :workComCode
 SHIIRE;
-
-        switch ($this->getAspitSession()->workUserType()) {
+                break;
             case UserType::MAKER:
                 $sql = <<<MAKER
 SELECT [M_ﾒｰｶｰ].[FDB使用区分]
@@ -68,6 +71,9 @@ FROM [M_企業修正] WITH(NOLOCK)
 WHERE [M_企業修正].[企業CD] = :workComCode
 HONBU;
                 break;
+            default:
+                //サポート無し
+                throw new AspitUnexpectedException();
         }
 
         //プリペアドステートメント
@@ -111,6 +117,8 @@ SQL;
     }
     //endregion
 
+    //region 商品情報承認ルートマスタ詳細
+
     /**
      * 設定リストの取得処理。
      **
@@ -136,15 +144,23 @@ SELECT
 FROM [M_FDB承認ルート] WITH(NOLOCK)
 LEFT JOIN [M_FDB承認ルート詳細] AS 承認段階_1
 ON 承認段階_1.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+AND 承認段階_1.[企業CD] = [M_FDB承認ルート].[企業CD]
+AND 承認段階_1.[利用者区分] = [M_FDB承認ルート].[利用者区分]
 AND 承認段階_1.[承認段階] = 1
 LEFT JOIN [M_FDB承認ルート詳細] AS 承認段階_2
 ON 承認段階_2.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+AND 承認段階_2.[企業CD] = [M_FDB承認ルート].[企業CD]
+AND 承認段階_2.[利用者区分] = [M_FDB承認ルート].[利用者区分]
 AND 承認段階_2.[承認段階] = 2
 LEFT JOIN [M_FDB承認ルート詳細] AS 承認段階_3
 ON 承認段階_3.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+AND 承認段階_3.[企業CD] = [M_FDB承認ルート].[企業CD]
+AND 承認段階_3.[利用者区分] = [M_FDB承認ルート].[利用者区分]
 AND 承認段階_3.[承認段階] = 3
 LEFT JOIN [M_FDB承認ルート詳細] AS 承認段階_4
 ON 承認段階_4.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+AND 承認段階_4.[企業CD] = [M_FDB承認ルート].[企業CD]
+AND 承認段階_4.[利用者区分] = [M_FDB承認ルート].[利用者区分]
 AND 承認段階_4.[承認段階] = 4
 LEFT JOIN [M_ユーザ] AS 承認担当ユーザ_1
 ON 承認担当ユーザ_1.[ﾕｰｻﾞID] = 承認段階_1.[承認ユーザID]
@@ -277,8 +293,10 @@ SQL;
 
         if ($criteria['shonintantoUser']) {
             //承認担当ユーザ情報
-            $sql .= " AND ([M_FDB承認ルート詳細].[承認ユーザID] = :shonintantoUser"
-                . " OR [承認担当ユーザ].[ユーザ名] = :shonintantoUser_2)";
+            $sql .= " AND (承認段階_1.[承認ユーザID] = :shonintantoUser_1"
+                . "   OR 承認段階_2.[承認ユーザID] = :shonintantoUser_2"
+                . "   OR 承認段階_3.[承認ユーザID] = :shonintantoUser_3"
+                . "   OR 承認段階_4.[承認ユーザID] = :shonintantoUser_4 )";
         }
 
         //承認依頼先:企業以外のみ
@@ -287,8 +305,7 @@ SQL;
                 //未設定
                 $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] = ''";
             } elseif ($criteria['shoninOrderUser']) {
-                $sql .= " AND ([M_FDB承認ルート].[承認依頼先ユーザID] = :shoninOrderUser";
-                $sql .= " OR [承認依頼先ユーザ].[ユーザ名] = :shoninOrderUser_2)";
+                $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] = :shoninOrderUser";
             } elseif ($criteria['shoninOrderMethod'] === ExistsFilter::EXISTS) {
                 //設定済み、記入なし
                 $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] <> ''";
@@ -334,20 +351,22 @@ SQL;
 
         if ($criteria["shonintantoUser"]) {
             //承認担当ユーザ情報
-            $stmt->bindStrValue("shonintantoUser", $criteria["shonintantoUser"]);
+            $stmt->bindStrValue("shonintantoUser_1", $criteria["shonintantoUser"]);
             $stmt->bindStrValue("shonintantoUser_2", $criteria["shonintantoUser"]);
+            $stmt->bindStrValue("shonintantoUser_3", $criteria["shonintantoUser"]);
+            $stmt->bindStrValue("shonintantoUser_4", $criteria["shonintantoUser"]);
         }
 
         if ($criteria["shoninOrderUser"] && $this->getAspitSession()->workUserType() !== UserType::HONBU) {
             if ($criteria['shoninOrderMethod'] === ExistsFilter::ALL || $criteria['shoninOrderMethod'] === ExistsFilter::EXISTS) {
                 //承認依頼先ユーザ情報
                 $stmt->bindStrValue("shoninOrderUser", $criteria["shoninOrderUser"]);
-                $stmt->bindStrValue("shoninOrderUser_2", $criteria["shoninOrderUser"]);
             }
         }
 
         //複数項目取得
         return $stmt->selectArrayData();
     }
+
     //endregion
 }

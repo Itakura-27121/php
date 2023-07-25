@@ -3,6 +3,7 @@
 /*global URL_UPDATE: false */
 /*global URL_DELETE: false */
 /*global USER_TYPE: false */
+/*global URL_LOAD_SEARCH_LAYER: false */
 
 /**
  * 「商品情報承認ルート登録」画面用JavaScriptファイル
@@ -17,6 +18,19 @@
  * @property {Object} enableSearchName
  * @property {Object} minAmount
  * @property {Object} maxAmount
+ */
+
+/**
+ * 検索条件フォームの要素定義
+ *
+ * @typedef {Object} searchOtherUser_criteriaForm
+ */
+
+/**
+ * 明細フォームの要素定義
+ *
+ * @typedef {Object} searchOtherUser_meisaiForm
+ * @property {Object} currentSelected
  */
 
 //DateObj
@@ -64,6 +78,18 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "searchOtherUser_actionClearCriteria":
+                //クリアボタン（ユーザ検索レイヤ固有版）
+                searchOtherUser_criteriaForm.reset();
+                break;
+            case "searchOtherUser_actionSearch":
+                //検索ボタン（ユーザ検索レイヤ固有版）
+                let xMergeData = [{
+                    "name": "search",
+                    "value": "1"
+                }];
+                asSearchOtherUserMeisai(aspit.getFormData(searchOtherUser_criteriaForm, xMergeData, null));
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -71,9 +97,6 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
-    /*--------------------
-     * DateObj取得
-     */
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -92,11 +115,54 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.addTextSearchLayer("user", "#actionStepModify_4, #actionStepAdd_4", 1, "#shonintantoUserId_4", "#shonintantoUserInfo_4", userCriteriaFactory);
 
     /*--------------------
-     * 検索レイヤ表示用(承認依頼先ユーザ情報)
+     * 検索レイヤ表示用:固有版(承認依頼先ユーザ情報)
      */
     //ユーザ検索レイヤ表示
-    aspit.addTextSearchLayer("user", ".shoninOrderUserSearch", 1, "#shoninOrderUser", "#displayShoninOrderUser", userCriteriaFactory);
+    $(document).on("click", "#actionOrderModify", function () {
+        aspit.openSearchLayerSpecial(1, URL_LOAD_SEARCH_LAYER, "#loadSearchlayerModify");
+    });
+    $(document).on("click", "#actionOrderAdd", function () {
+        aspit.openSearchLayerSpecial(1, URL_LOAD_SEARCH_LAYER, "#loadSearchlayerAdd");
+    });
 
+    //ページネーションイベント処理
+    $(document).on("click", "#searchOtherUser_paginationArea .pagination-button", function () {
+        let xName = "";
+        switch (this.id) {
+            case "searchOtherUser_meisai_first":
+                xName = "first";
+                break;
+            case "searchOtherUser_meisai_prev":
+                xName = "prev";
+                break;
+            case "searchOtherUser_meisai_next":
+                xName = "next";
+                break;
+            case "searchOtherUser_meisai_last":
+                xName = "last";
+                break;
+        }
+        let xMergeData = [{
+            "name": "search",
+            "value": "0"
+        }];
+        asSearchOtherUserMeisai(aspit.getFormData(searchOtherUser_meisaiForm, xMergeData, xName));
+    });
+    $(document).on("change", "#searchOtherUser_meisai_page", function () {
+        asSearchOtherUserMeisai(aspit.getFormData(searchOtherUser_meisaiForm, null, "page"));
+    });
+
+    //リンク押下時処理
+    let $text = jQuery("#shoninOrderUserId");
+    let $label = jQuery("#displayShoninOrderUser");
+    let $code = jQuery("#shoninOrderKigyoCd");
+    $(document).on("click", "#searchOtherUser_meisaiContainer span.link-text", function () {
+        let $row = $(this).parent().parent();
+        $text.val($row.find("input.record-value").val());
+        $label.text($row.find("input.record-text").val());
+        $code.val($row.find("input.record-code").val());
+        aspit.closeLayer(1);
+    });
 
     /*--------------------
      * 承認段階 行追加／削除用
@@ -107,8 +173,6 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 承認依頼先 追加／削除用
      */
-    //追加
-    $(document).on("click", ".shoninOrderArea .shonin-add-button", asClickShoninOrderAddMethod);
     //削除
     $(document).on("click", ".shoninOrderArea .shonin-delete-button", asClickShoninOrderDeleteMethod);
 
@@ -318,16 +382,6 @@ function asClickShoninStepDeleteMethod() {
 }
 
 /**
- * 承認依頼先追加
- */
-function asClickShoninOrderAddMethod() {
-    const $targetArea = $(".shoninOrderArea");
-    $targetArea.find(".shonin-add-button").addClass("display-none");
-    $targetArea.find(".shonin-modify-button").removeClass("display-none");
-    $targetArea.find(".shonin-delete-button").removeClass("display-none");
-}
-
-/**
  * 承認依頼先削除
  */
 function asClickShoninOrderDeleteMethod() {
@@ -496,7 +550,7 @@ function asOnClick_delete() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_dataForm = false;
 
     //削除実行
     as_delete(aspit.getFormData(dataForm, null, null));
@@ -539,6 +593,41 @@ function as_delete(vData) {
             $("#commandDelete").remove();
             $("#commandUpdate").remove();
 
+        }
+    });
+}
+
+//endregion
+
+//region ユーザ検索レイヤ：個別版用の関数（明細画面）
+/**
+ * 検索ボタン押下時処理（入力条件検証済）。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function asSearchOtherUserMeisai(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細部をクリア
+    $("#searchOtherUser_meisaiContainer").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#searchOtherUser_meisaiContainer"
+        , name: "aspitSearchOtherUser.searchMeisai"
+        , url: searchOtherUser_criteriaForm.action
+        , data: vData
+        , success: function () {
+            //明細表示＆縦位置調整
+            let $xLayerContainer = $("#layerLevel" + searchOtherUser_criteriaForm.layerLevel.value + "Container");
+            aspit.adjustLayerVerticalPosition($xLayerContainer, vData["layerTop"]);
+        }
+        , error: function (responseText) {
+            //Ajaxエラー
+            $("body").empty().append(responseText);
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
         }
     });
 }
