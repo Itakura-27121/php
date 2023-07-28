@@ -8,7 +8,8 @@ use App\View\AspitFoodView;
  *
  * ・Viewクラス
  * @var AspitFoodView $this 本当はAjaxViewだがAspitFoodHelperをloadしているので。
- *                          ・コントローラーで設定したView変数
+ *
+ * ・コントローラーで設定したView変数
  * @var mixed[]       $requestData
  * @var bool          $isTenpo
  * @var string        $userType
