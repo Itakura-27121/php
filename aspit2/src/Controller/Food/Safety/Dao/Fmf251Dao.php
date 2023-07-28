@@ -48,89 +48,122 @@ class Fmf251Dao extends BaseAspitFoodDao
         $sql = <<<SQL
 SELECT
 [M_FDB承認ルート].[承認ルートCD]
-,[M_FDB承認ルート詳細].[承認段階]
+,承認担当.[承認段階]
 ,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名称
-,CONCAT('[',[M_FDB承認ルート詳細].[承認ユーザID],']',承認担当所属.[承認担当所属名称],'（',承認担当ユーザ.[ﾕｰｻﾞ名],'）') AS 承認担当ユーザ情報
-,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
+,CONCAT('[',承認担当.[承認ユーザID],']',承認担当.所属名称,'（',承認担当.[ﾕｰｻﾞ名],'）') AS 承認担当ユーザ情報
+,承認担当.[承認ユーザID] AS 承認ユーザID
 ,1 AS 承認ユーザ変更
-,CASE WHEN [M_FDB承認ルート詳細].[承認段階] <> 1 THEN 1 ELSE 0 END AS 承認ユーザ削除
+,CASE WHEN 承認担当.[承認段階] <> 1 THEN 1 ELSE 0 END AS 承認ユーザ削除
 ,0 AS 承認ユーザ追加
-,承認依頼先ユーザ.[ﾕｰｻﾞID] AS 承認依頼先ユーザID
-,承認依頼先ユーザ.[企業CD] AS 承認依頼先ユーザ企業CD
-,CASE WHEN 承認依頼先ユーザ.[ﾕｰｻﾞID] <> '' THEN CONCAT('[', 承認依頼先ユーザ.[ﾕｰｻﾞID], ']',承認依頼先所属.[承認依頼先所属名称], '（', 承認依頼先ユーザ.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報
-,CASE WHEN 承認依頼先ユーザID <> '' THEN 1 ELSE 0 END AS 承認依頼先ユーザ変更
-,CASE WHEN 承認依頼先ユーザID <> '' THEN 1 ELSE 0 END AS 承認依頼先ユーザ削除
-,CASE WHEN 承認依頼先ユーザID <> '' THEN 0 ELSE 1 END AS 承認依頼先ユーザ追加
+
+,承認依頼先.[承認依頼先ユーザID] AS 承認依頼先ユーザID
+,承認依頼先.[承認依頼先ユーザ企業CD] AS 承認依頼先ユーザ企業CD
+,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報
+,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN 1 ELSE 0 END AS 承認依頼先ユーザ変更
+,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN 1 ELSE 0 END AS 承認依頼先ユーザ削除
+,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN 0 ELSE 1 END AS 承認依頼先ユーザ追加
 FROM [M_FDB承認ルート] WITH(NOLOCK)
 LEFT JOIN [M_FDB承認ルート詳細]
 ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
-LEFT JOIN [M_ユーザ] AS 承認担当ユーザ
-ON 承認担当ユーザ.[ﾕｰｻﾞID] = [M_FDB承認ルート詳細].[承認ユーザID]
-AND 承認担当ユーザ.[企業CD] = :kigyoCode
-AND 承認担当ユーザ.[利用者区分] = :workUserType
-LEFT JOIN [承認担当所属] AS 承認担当所属
-ON 承認担当所属.[承認担当企業CD] = 承認担当ユーザ.[企業CD]
-AND 承認担当所属.[承認担当所属CD] = 承認担当ユーザ.[店舗CD]
-LEFT JOIN [M_ユーザ] AS 承認依頼先ユーザ
-ON 承認依頼先ユーザ.[ﾕｰｻﾞID] = [M_FDB承認ルート].[承認依頼先ユーザID]
-AND 承認依頼先ユーザ.[企業CD] = [M_FDB承認ルート].[承認依頼先ユーザ企業CD]
-AND 承認依頼先ユーザ.[利用者区分] = 承認依頼先ユーザ利用者区分
-LEFT JOIN [承認依頼先所属] AS 承認依頼先所属
-ON 承認依頼先所属.[承認依頼先企業CD] = 承認依頼先ユーザ.[企業CD]
-AND 承認依頼先所属.[承認依頼先所属CD] = 承認依頼先ユーザ.[店舗CD]
+
+LEFT JOIN (
+  SELECT
+    担当.[承認段階],
+    担当.[承認ユーザID],
+    担当.[承認ルートCD],
+    担当.[企業CD],
+    担当ユーザ.[ﾕｰｻﾞ名],
+    担当所属.[店舗名称] AS 所属名称
+  FROM [M_FDB承認ルート詳細] AS 担当
+  LEFT JOIN [M_ユーザ] AS 担当ユーザ
+    ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
+    AND 担当ユーザ.[企業CD] = 担当.[企業CD]
+    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
+  LEFT JOIN [M_店舗] AS 担当所属
+    ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
+    AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
+) AS 承認担当
+ON 承認担当.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+AND 承認担当.[承認ユーザID] = [M_FDB承認ルート詳細].[承認ユーザID]
+
+CROSS JOIN (SELECT '' AS 承認依頼先ユーザID, '' AS 承認依頼先ユーザ企業CD, '' AS 企業名称 , '' AS 所属名称 , '' AS ﾕｰｻﾞ名) AS 承認依頼先
+
 WHERE [M_FDB承認ルート].[承認ルートCD] = :shoninRouteCode
 ORDER BY [M_FDB承認ルート詳細].[承認段階] ASC
 SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             //仕入先ログインの場合、所属は営業所
-            $sql = str_replace('[承認担当所属名称]', '[営業所名称]', $sql);
-            $sql = str_replace('[承認担当所属]', '[M_仕入先営業所]', $sql);
-            $sql = str_replace('[承認担当企業CD]', '[仕入先CD]', $sql);
-            $sql = str_replace('[承認担当所属CD]', '[営業所CD]', $sql);
+            $sql = str_replace('担当所属.[店舗名称] AS 所属名称', '担当所属.[営業所名称] AS 所属名称', $sql);
+            $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', 'LEFT JOIN [M_仕入先営業所] AS 担当所属', $sql);
+            $sql = str_replace('担当所属.[企業CD]', '担当所属.[仕入先CD]', $sql);
+            $sql = str_replace('担当所属.[店舗CD]', '担当所属.[営業所CD]', $sql);
             //承認依頼先は企業本部
-            $sql = str_replace('[承認依頼先所属]', '[M_店舗]', $sql);
-            $sql = str_replace('[承認依頼先所属名称]', '[店舗名称]', $sql);
-            $sql = str_replace('承認依頼先ユーザ利用者区分', '3', $sql);
-            $sql = str_replace('[承認依頼先企業CD]', '[企業CD]', $sql);
-            $sql = str_replace('[承認依頼先所属CD]', '[店舗CD]', $sql);
+            $honbu = <<<HONBU
+LEFT JOIN (
+  SELECT
+    依頼先.[承認依頼先ユーザID],
+    依頼先.[承認ルートCD],
+    依頼先.[承認依頼先ユーザ企業CD],
+    依頼先ユーザ.[ﾕｰｻﾞ名],
+    依頼先企業.[企業名称] AS 企業名称,
+    依頼先所属.[店舗名称] AS 所属名称
+  FROM [M_FDB承認ルート] AS 依頼先
+  LEFT JOIN [M_ユーザ] AS 依頼先ユーザ
+    ON 依頼先ユーザ.[ﾕｰｻﾞID] = 依頼先.[承認依頼先ユーザID]
+            AND 依頼先ユーザ.[企業CD] = 依頼先.[承認依頼先ユーザ企業CD]
+            AND 依頼先ユーザ.[利用者区分] = 3
+  LEFT JOIN [M_企業] AS 依頼先企業
+    ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]
+  LEFT JOIN [M_店舗] AS 依頼先所属
+    ON 依頼先所属.[企業CD] = 依頼先ユーザ.[企業CD]
+            AND 依頼先所属.[店舗CD] = 依頼先ユーザ.[店舗CD]
+) AS 承認依頼先
+ON 承認依頼先.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+HONBU;
+
+            $sql = str_replace("CROSS JOIN (SELECT '' AS 承認依頼先ユーザID, '' AS 承認依頼先ユーザ企業CD, '' AS 企業名称 , '' AS 所属名称 , '' AS ﾕｰｻﾞ名) AS 承認依頼先
+", $honbu, $sql);
         } else if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
             //企業本部ログインの場合、所属は店舗
-            $sql = str_replace('[承認担当所属名称]', '[店舗名称]', $sql);
-            $sql = str_replace('[承認担当所属]', '[M_店舗]', $sql);
-            $sql = str_replace('[承認担当企業CD]', '[企業CD]', $sql);
-            $sql = str_replace('[承認担当所属CD]', '[店舗CD]', $sql);
             //承認依頼先は、表示なし
-            $sql = str_replace(',承認依頼先ユーザ.[ﾕｰｻﾞID] AS 承認依頼先ユーザID', '', $sql);
-            $sql = str_replace(',承認依頼先ユーザ.[企業CD] AS 承認依頼先ユーザ企業CD', '', $sql);
-            $sql = str_replace(",CONCAT('[', 承認依頼先ユーザ.[ﾕｰｻﾞID], ']',承認依頼先所属.[承認依頼先所属名称], '（', 承認依頼先ユーザ.[ﾕｰｻﾞ名], '）') AS 承認依頼先ユーザ情報", '', $sql);
-            $sql = str_replace('LEFT JOIN [M_ユーザ] AS 承認依頼先ユーザ', '', $sql);
-            $sql = str_replace('ON 承認依頼先ユーザ.[ﾕｰｻﾞID] = [M_FDB承認ルート].[承認依頼先ユーザID]', '', $sql);
-            $sql = str_replace('AND 承認依頼先ユーザ.[企業CD] = [M_FDB承認ルート].[承認依頼先ユーザ企業CD]', '', $sql);
-            $sql = str_replace('AND 承認依頼先ユーザ.[利用者区分] = 承認依頼先ユーザ利用者区分', '', $sql);
-            $sql = str_replace('LEFT JOIN [承認依頼先所属] AS 承認依頼先所属', '', $sql);
-            $sql = str_replace('ON 承認依頼先所属.[承認依頼先企業CD] = 承認依頼先ユーザ.[企業CD]', '', $sql);
-            $sql = str_replace('AND 承認依頼先所属.[承認依頼先所属CD] = 承認依頼先ユーザ.[店舗CD]', '', $sql);
-
         } else if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             //メーカーログインの場合、所属なし
-            $sql = str_replace("承認担当所属.[承認担当所属名称],", "", $sql);
-            $sql = str_replace("LEFT JOIN [承認担当所属] AS 承認担当所属", "", $sql);
-            $sql = str_replace("ON 承認担当所属.[承認担当企業CD] = 承認担当ユーザ.[企業CD]", "", $sql);
-            $sql = str_replace("AND 承認担当所属.[営業所CD 承認担当所属CD] = 承認担当ユーザ.[店舗CD]", "", $sql);
+            $sql = str_replace('担当所属.[店舗名称] AS 所属名称', '', $sql);
+            $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', '', $sql);
+            $sql = str_replace('担当所属.[企業CD]', '', $sql);
+            $sql = str_replace('担当所属.[店舗CD]', '', $sql);
             //承認依頼先は、仕入先
-            $sql = str_replace('[承認依頼先所属]', '[M_仕入先]', $sql);
-            $sql = str_replace('[承認依頼先所属名称]', '[営業所名称]', $sql);
-            $sql = str_replace('承認依頼先ユーザ利用者区分', '2', $sql);
-            $sql = str_replace('[承認依頼先企業CD]', '[仕入先CD]', $sql);
-            $sql = str_replace('[承認依頼先所属CD]', '[営業所CD]', $sql);
+            $shiire = <<<SHIIRE
+LEFT JOIN (
+  SELECT
+    依頼先.[承認依頼先ユーザID],
+    依頼先.[承認ルートCD],
+    依頼先.[承認依頼先ユーザ企業CD],
+    依頼先ユーザ.[ﾕｰｻﾞ名],
+    依頼先企業.[仕入先名称] AS 企業名称,
+    依頼先所属.[営業所名称] AS 所属名称
+  FROM [M_FDB承認ルート] AS 依頼先
+  LEFT JOIN [M_ユーザ] AS 依頼先ユーザ
+    ON 依頼先ユーザ.[ﾕｰｻﾞID] = 依頼先.[承認依頼先ユーザID]
+    AND 依頼先ユーザ.[企業CD] = 依頼先.[承認依頼先ユーザ企業CD]
+    AND 依頼先ユーザ.[利用者区分] = 2
+  LEFT JOIN [M_仕入先] AS 依頼先企業
+    ON 依頼先企業.[仕入先CD] = 依頼先ユーザ.[企業CD]
+  LEFT JOIN [M_仕入先営業所] AS 依頼先所属
+    ON 依頼先所属.[仕入先CD] = 依頼先ユーザ.[企業CD]
+    AND 依頼先所属.[仕入先営業所CD] = 依頼先ユーザ.[店舗CD]
+) AS 承認依頼先
+ON 承認依頼先.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+SHIIRE;
+
+            $sql = str_replace("CROSS JOIN (SELECT '' AS 承認依頼先ユーザID, '' AS 承認依頼先ユーザ企業CD, '' AS 企業名称 , '' AS 所属名称 , '' AS ﾕｰｻﾞ名) AS 承認依頼先
+", $shiire, $sql);
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoninRouteCode', $shoninRouteCode);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
 
         return $stmt->selectArrayData();
     }

@@ -7,9 +7,8 @@ use App\View\AspitFoodView;
  * 「ユーザ」検索レイヤ の検索部
  *
  * ・Viewクラス
- * @var AspitFoodView $this 本当はAjaxViewだがAspitFoodHelperをloadしているので。.
- *
- * ・コントローラーで設定したView変数
+ * @var AspitFoodView $this 本当はAjaxViewだがAspitFoodHelperをloadしているので。
+ *                          ・コントローラーで設定したView変数
  * @var mixed[]       $requestData
  * @var bool          $isTenpo
  * @var string        $userType

@@ -75,8 +75,6 @@ class Fmf250Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('USER_TYPE', $this->getAspitSession()->workUserType());
             //ユーザ検索レイヤ（他社検索：固有版）
             $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER', 'searchOtherUser', 'loadSearchLayer');
-            //ユーザ検索レイヤ詳細（他社検索：固有版）
-            $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER_MEISAI', 'searchOtherUser', 'loadSearchLayerMeisai');
 
             // 承認機能の使用区分チェック
             if (!($dao->selectShoninKubun() === '1')) {
