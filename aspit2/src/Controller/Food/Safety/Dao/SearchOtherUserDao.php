@@ -14,16 +14,14 @@ use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
-use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 
 
 /**
- * 「商品情報承認ルートマスタ」画面のDAOクラス。
+ * 「ユーザ検索レイヤ（固有版）」画面のDAOクラス。
  *
  * @category DataAccessObject
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
@@ -39,81 +37,6 @@ class SearchOtherUserDao extends BaseAspitFoodDao
     {
         parent::__construct($info);
     }
-
-    //region 食の安心機能使用区分の取得処理
-
-    /**
-     * 食の安心機能使用区分の取得処理。
-     *
-     * @return string 食の安心機能使用区分 1: 使用する 0: 使用しない
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectFDBKubun(): string
-    {
-        //SQL構築
-        $sql = <<<SHIIRE
-SELECT [M_仕入先].[FDB使用区分]
-FROM [M_仕入先] WITH(NOLOCK)
-WHERE [M_仕入先].[仕入先CD] = :workComCode
-SHIIRE;
-
-        switch ($this->getAspitSession()->workUserType()) {
-            case UserType::MAKER:
-                $sql = <<<MAKER
-SELECT [M_ﾒｰｶｰ].[FDB使用区分]
-FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
-WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :workComCode
-MAKER;
-                break;
-            case UserType::HONBU:
-                $sql = <<<HONBU
-SELECT [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分]
-FROM [M_企業修正] WITH(NOLOCK)
-WHERE [M_企業修正].[企業CD] = :workComCode
-HONBU;
-                break;
-        }
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
-
-        try {
-            //単一項目取得
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-
-    /**
-     * 承認機能使用区分の取得処理。
-     *
-     * @return string 承認機能使用区分 1: 使用する 0: 使用しない
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectShoninKubun(): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT [M_FDB商品情報基本].[承認機能利用フラグ]
-FROM [M_FDB商品情報基本] WITH(NOLOCK)
-WHERE [M_FDB商品情報基本].[企業CD] = :workComCode
-AND [M_FDB商品情報基本].[利用者区分] = :workUserType
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-
-        try {
-            //単一項目取得
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
 
     /**
      * 設定リストの取得処理。
@@ -429,9 +352,9 @@ SELECT
 ,[M_企業].[企業名称] AS 企業名称
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
-LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
+INNER JOIN [M_企業仕入先] WITH(NOLOCK)
   ON [M_企業仕入先].[企業CD] = [M_ユーザ].[企業CD]
-LEFT JOIN [M_企業] WITH(NOLOCK)
+INNER JOIN [M_企業] WITH(NOLOCK)
   ON [M_ユーザ].[企業CD] = [M_企業].[企業CD]
 WHERE [M_企業仕入先].[仕入先CD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] = 3
@@ -457,9 +380,9 @@ SELECT
 ,[M_仕入先].[仕入先名称] AS 企業名称
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
-LEFT JOIN [M_ﾒｰｶｰ仕入先] WITH(NOLOCK)
+INNER JOIN [M_ﾒｰｶｰ仕入先] WITH(NOLOCK)
   ON [M_ﾒｰｶｰ仕入先].[関連仕入先CD] = [M_ユーザ].[企業CD]
-LEFT JOIN [M_仕入先] WITH(NOLOCK)
+INNER JOIN [M_仕入先] WITH(NOLOCK)
   ON [M_ユーザ].[企業CD] = [M_仕入先].[仕入先CD]
 WHERE [M_ﾒｰｶｰ仕入先].[AspitﾒｰｶｰCD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] = 2
