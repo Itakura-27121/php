@@ -63,10 +63,6 @@ SELECT
 ,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN 1 ELSE 0 END AS 承認依頼先ユーザ削除
 ,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN 0 ELSE 1 END AS 承認依頼先ユーザ追加
 FROM [M_FDB承認ルート] WITH(NOLOCK)
-LEFT JOIN [M_FDB承認ルート詳細]
-ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
-AND [M_FDB承認ルート詳細].[企業CD] = [M_FDB承認ルート].[企業CD]
-AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
 
 LEFT JOIN (
   SELECT
@@ -87,9 +83,6 @@ LEFT JOIN (
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
 ) AS 承認担当
 ON 承認担当.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
-AND 承認担当.[承認ユーザID] = [M_FDB承認ルート詳細].[承認ユーザID]
-AND 承認担当.[利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
-AND 承認担当.[企業CD] = [M_FDB承認ルート詳細].[企業CD]
 
 LEFT JOIN (
   SELECT
@@ -116,7 +109,7 @@ AND 承認依頼先.[承認依頼先ユーザ企業CD] = [M_FDB承認ルート].
 AND 承認依頼先.[利用者区分] = [M_FDB承認ルート].[利用者区分]
 
 WHERE [M_FDB承認ルート].[承認ルートCD] = :shoninRouteCode
-ORDER BY [M_FDB承認ルート詳細].[承認段階] ASC
+ORDER BY 承認担当.[承認段階] ASC
 SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
