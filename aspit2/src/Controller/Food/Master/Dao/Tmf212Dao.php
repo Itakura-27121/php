@@ -17,12 +17,10 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
-use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
 
@@ -53,23 +51,7 @@ class Tmf212Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
-
-    /**
-     * 店舗リストの存在チェック処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistTenpoList(array $criteria): bool
-    {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
-        $dao = new SelectboxTenpoDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
+    //region index等での利用を想定したメソッド群
 
     /**
      * 設定リストの取得処理。
@@ -83,7 +65,7 @@ class Tmf212Dao extends BaseAspitFoodDao
         //SQL構築
         $sql = <<<SQL
 SELECT 店舗単価強制自動反映区分
-       ,店舗毎単価使用区分
+      ,店舗毎単価使用区分
 FROM M_企業仕入先 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
   AND 仕入先CD = :shiiresakiCode
@@ -100,6 +82,35 @@ SQL;
                 '店舗単価強制自動反映区分' => '0',
                 '店舗毎単価使用区分'       => '0',
             ];
+        }
+    }
+
+    /**
+     * 登録対象食材情報の取得処理。
+     *
+     * @param array $requestData リクエストデータ
+     * @return array 設定リスト
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectShokuzaiInfo(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT 企業名称 AS 登録先企業名称
+FROM M_企業 WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)$requestData['kigyoCode']);
+
+        try {
+            return $stmt->selectFirstRow() + [
+                    '仕入先食材コード'  => $requestData['shiiresakiShokuzaiCode'],
+                    '仕入先食材名称' => $requestData['shiiresakiShokuzaiName'],
+                ];
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
         }
     }
     //endregion

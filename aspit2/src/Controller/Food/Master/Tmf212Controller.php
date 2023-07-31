@@ -115,24 +115,24 @@ class Tmf212Controller extends BaseAspitMasterController
             //・設定リストの取得
             $settingList = $dao->selectSettingList($requestData['kigyoCode']);
 
-            if ($settingList['店舗毎単価使用区分'] === '0') {
+            //・利用可能チェック
+            if ($settingList['店舗毎単価使用区分'] !== '1') {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', 'ご指定の企業では店舗毎の単価設定はできません。');
                 return;
             }
 
+            //・登録対象食材情報の取得
+            $shokuzaiInfo = $dao->selectShokuzaiInfo($requestData);
+
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf212', 'loadMeisai');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tmf212', 'updateRecords');
-
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
             $this->addJsNumberParameter('MIN_YEAR', $requestData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $requestData['maxYear']);
 
             //・画面固有View変数の初期化
-            $this->set(compact('requestData', 'isUpdateMode', 'isInputPhase', 'pageLimit', 'settingList'));
+            $this->set(compact('requestData', 'isUpdateMode', 'isInputPhase', 'pageLimit', 'settingList', 'shokuzaiInfo'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf212Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

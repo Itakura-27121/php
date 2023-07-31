@@ -29,6 +29,7 @@ use App\View\AspitFoodView;
  * @var bool          $isInputPhase
  * @var int           $pageLimit
  * @var array         $settingList
+ * @var array         $shokuzaiInfo
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
 ?>
@@ -160,11 +161,10 @@ use App\View\AspitFoodView;
         </tr>
         </thead>
         <tbody>
-        <?php /* TODO:ダミー */ ?>
         <tr>
-            <td>999999ZZZZZZZ</td>
-            <td>壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍</td>
-            <td>壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍</td>
+            <td><?= h($shokuzaiInfo['仕入先食材コード']) ?></td>
+            <td><?= h($shokuzaiInfo['仕入先食材名称']) ?></td>
+            <td><?= h($shokuzaiInfo['登録先企業名称']) ?></td>
         </tr>
         </tbody>
     </table>
