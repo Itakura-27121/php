@@ -301,10 +301,11 @@ SQL;
      * [M_変形労働ﾊﾟﾀｰﾝ]データ更新処理
      *
      * @param array $data 更新データ配列
+     * @param string $updateDate 更新日付
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateChangeWorkPatternData(array $data, $updateDate)
+    public function updateChangeWorkPatternData(array $data, string $updateDate)
     {
         if ($data['execMode'] === self::EXEC_MODE_INSERT) {
             //[M_変形労働ﾊﾟﾀｰﾝ]存在確認
