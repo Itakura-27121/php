@@ -1557,7 +1557,12 @@ function asControlItemByKigyoData() {
     if (otherMaster["shokuzaiAutoShoninKubun"] !== "0") {
         asDisplayRequireItem(".autoShoninItem", true);
     }
-
+    //店舗毎単価使用区分による制御
+    if (otherMaster["perTenpoTankaKubun"] === "1") {
+        $("#perTenpoTankaSettingArea").removeClass("display-none");
+    } else {
+        $("#perTenpoTankaSettingArea").addClass("display-none");
+    }
     return closedLoadingWaitFlag;
 }
 
@@ -1575,6 +1580,11 @@ function asControlItemByKigyoDataForReference() {
         $("#tankaNHeaderTr").removeClass("display-none");
     } else {
         $("#tankaNHeaderTr").addClass("display-none");
+    }
+    if (otherMaster["perTenpoTankaKubun"] === "1") {
+        $("#perTenpoTankaSettingArea").removeClass("display-none");
+    } else {
+        $("#perTenpoTankaSettingArea").addClass("display-none");
     }
 }
 

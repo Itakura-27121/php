@@ -1009,11 +1009,9 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
 
     </table>
 
-    <?php if (true): ?>
-        <div id="perTenpoTankaSettingArea">
-            <div id="actionPopupPerTenpoTankaSetting" class="normal-button text-button">店舗毎単価設定</div>
-        </div>
-    <?php endif; ?>
+    <div id="perTenpoTankaSettingArea" class="display-none">
+        <div id="actionPopupPerTenpoTankaSetting" class="normal-button text-button">店舗毎単価設定</div>
+    </div>
 
     <table id="criteriaOtherTankaInfoTable" class="criteria-table">
         <colgroup class="table-col-width">
