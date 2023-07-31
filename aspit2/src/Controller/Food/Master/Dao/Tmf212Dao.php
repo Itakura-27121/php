@@ -74,59 +74,32 @@ class Tmf212Dao extends BaseAspitFoodDao
     /**
      * 設定リストの取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
+     * @param string $kigyoCode 企業コード
      * @return array 設定リスト
-     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectSettingList(): array
+    public function selectSettingList(string $kigyoCode): array
     {
-        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_仕入先].[FDB使用区分]
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_仕入先] WITH(NOLOCK)
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_仕入先].[仕入先CD] = :kigyoCode
+        //SQL構築
+        $sql = <<<SQL
+SELECT 店舗単価強制自動反映区分
+       ,店舗毎単価使用区分
+FROM M_企業仕入先 WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+  AND 仕入先CD = :shiiresakiCode
 SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_企業].[決算日]
-,[M_企業].[月度ﾌﾗｸﾞ]
-,[M_企業修正].[終了店舗表示期間]
-,CASE WHEN EXISTS (SELECT * FROM [M_中分類] WITH(NOLOCK) WHERE [M_中分類].[企業CD] = [M_企業].[企業CD])
- THEN 1
- ELSE 0
- END AS 中分類有無
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_企業] WITH(NOLOCK)
- INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [M_企業].[企業CD]
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_企業].[企業CD] = :kigyoCode
-SQL;
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', (int)$kigyoCode);
+        $stmt->bindIntValue('shiiresakiCode', (int)$this->getAspitSession()->workComCode());
 
         try {
-            //１行の全項目取得
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
+            return [
+                '店舗単価強制自動反映区分' => '0',
+                '店舗毎単価使用区分'       => '0',
+            ];
         }
     }
     //endregion

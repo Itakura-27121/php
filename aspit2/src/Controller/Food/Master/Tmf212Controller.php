@@ -112,21 +112,14 @@ class Tmf212Controller extends BaseAspitMasterController
             $isUpdateMode = $this->isUpdateMode($requestData);
             $isInputPhase = $this->isInputPhase($requestData);
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
-            }
-
             //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            $settingList = $dao->selectSettingList($requestData['kigyoCode']);
+
+            if ($settingList['店舗毎単価使用区分'] === '0') {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ご指定の企業では店舗毎の単価設定はできません。');
+                return;
+            }
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
