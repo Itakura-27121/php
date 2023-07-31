@@ -208,7 +208,7 @@ use App\View\AspitFoodView;
                         ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
                 </td>
                 <td class="td-date" rowspan="2">
-                    <?= $this->AspitFood->nengappi('newTankaStartDate', $requestData['minYear'], $requestData['maxYear'], $requestData['newTankaStartDate'],
+                    <?= $this->AspitFood->nengappi('newTankaStartDate', $requestData['minYear'], $requestData['maxYear'], '',
                         ['unlimitedYear' => true, 'prependBlank' => true]); ?>
                 </td>
                 <td class="td-tanka">

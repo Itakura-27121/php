@@ -92,14 +92,21 @@ class Tmf212Controller extends BaseAspitMasterController
             //検索初期値
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
-            //Tmf210からの引継ぎ
             $requestData = $this->request->getData();
             $requestData += [
-                'minYear'           => DateTimeUtility::MIN_YEAR,
-                'maxYear'           => DateTimeUtility::MAX_YEAR,
-                'applyStartDate'    => date_create_immutable()->format(DateTimeUtility::DATE),
-                'applyEndDate'      => '',
-                'newTankaStartDate' => '',
+                'minYear' => DateTimeUtility::MIN_YEAR,
+                'maxYear' => DateTimeUtility::MAX_YEAR,
+            ];
+            //Tmf210からの引継ぎ
+            $requestData += [
+                'shoriMode'              => ShokuzaiMasterShoriMode::INSERT,
+                'shoriPhase'             => ShoriPhase::INPUT_PHASE,
+                'shokuzaiId'             => '0',
+                'shiiresakiShokuzaiCode' => '',
+                'shiiresakiShokuzaiName' => '',
+                'kigyoCode'              => '0',
+                'applyStartDate'         => date_create_immutable()->format(DateTimeUtility::DATE),
+                'applyEndDate'           => '',
             ];
             // Tmf210の処理フェーズを引き回す
             $isUpdateMode = $this->isUpdateMode($requestData);

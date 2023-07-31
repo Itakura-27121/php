@@ -118,6 +118,7 @@ function afOnloadOnce() { // jshint ignore:line
         const workComCode = $("#workComCode").val();
         const kigyoCode = $("#kigyoCode").val();
         const shiiresakiShokuzaiCode = $("#shiiresakiShokuzaiCode").val();
+        const shiiresakiShokuzaiName = $("#shiiresakiShokuzaiName").val();
         let xMergeData = [];
         switch (this.id) {
             case "commandCheckHistory":
@@ -292,7 +293,7 @@ function afOnloadOnce() { // jshint ignore:line
                 $("#fmf030ShiiresakiCode").val(workComCode);
                 $("#fmf030SelectKigyoCode").val(selectKigyoCode);
                 $("#fmf030ShiiresakiShokuzaiCode").val(shiiresakiShokuzaiCode);
-                $("#fmf030ShiiresakiShokuzaiName").val($("#shiiresakiShokuzaiName").val());
+                $("#fmf030ShiiresakiShokuzaiName").val(shiiresakiShokuzaiName);
                 windowPopupFmf030 = aspit.openWindow(URL_BLANK, "popupFmf030", 1000, 680);
                 popupFormFmf030.submit();
                 break;
@@ -333,7 +334,11 @@ function afOnloadOnce() { // jshint ignore:line
                 $("#tmf212ShoriMode").val($shoriMode.val());
                 $("#tmf212ShoriPhase").val($shoriPhase.val());
                 $("#tmf212ShokuzaiId").val(shokuzaiId);
+                $("#tmf212ShiiresakiShokuzaiCode").val(shiiresakiShokuzaiCode);
+                $("#tmf212ShiiresakiShokuzaiName").val(shiiresakiShokuzaiName);
                 $("#tmf212KigyoCode").val(kigyoCode);
+                $("#tmf212ApplyStartDate").val(aspit.getDateByPrefix("handlingDateStart"));
+                $("#tmf212ApplyEndDate").val(aspit.getDateByPrefix("handlingDateEnd"));
                 windowPopupTmf212 = aspit.openWindow(URL_BLANK, "popupTmf212", 1450, 550);
                 popupFormTmf212.submit();
                 break;
