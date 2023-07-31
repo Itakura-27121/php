@@ -23,6 +23,7 @@ use DateTimeImmutable;
  *
  * @category Controller
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 新規作成 吉村
+ * @version  Rev 23.7.31  V2A9-867 Aspitimeで勤怠申請ができない（help-9807） by 松尾
  */
 class ApplyWorkController extends BaseAppApiController
 {
@@ -229,6 +230,14 @@ class ApplyWorkController extends BaseAppApiController
 
             //・応援先店舗リストの取得
             $tenpoList = $dao->selectOuenSakiTenpoList($accessData->kigyoCode(), $accessData->employeeCode(), $baseDate);
+
+            //・所属店舗がリストに存在しない場合、追加する
+            $tempTenpoCodeList = array_values(array_map(function ($tenpoData) {
+                return $tenpoData['tenpoCode'];
+            }, $tenpoList));
+            if (!in_array(intval($accessData->tenpoCode()), $tempTenpoCodeList)) {
+                $tenpoList[] = ['tenpoCode' => intval($accessData->tenpoCode()), 'tenpoName' => $accessData->tenpoName()];
+            };
 
             //・応援先部署リストの取得
             $bushoList = $dao->selectOuenSakiBushoList($accessData, $baseDate, $tenpoList);
