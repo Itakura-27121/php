@@ -216,7 +216,7 @@ class Tmfl21Controller extends BaseAspitMasterController
         try {
             //[M_変形労働ﾊﾟﾀｰﾝ]の更新トランザクション処理
             $resultCode = $this->transaction(function () use ($dao, $requestData) {
-                return $dao->updateChangeWorkPatternData($requestData);
+                return $dao->updateChangeWorkPatternData($requestData, date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
             }, $dao->getConnectionNo());
             if ($resultCode === 0) {
                 //更新成功
