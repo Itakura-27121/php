@@ -130,9 +130,10 @@ class Tmf212Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tmf212', 'updateRecords');
             $this->addJsNumberParameter('MIN_YEAR', $requestData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $requestData['maxYear']);
+            $this->addJsBoolParameter('IS_AUTO_REFLECT_TENPO_TANKA', $settingList['店舗単価強制自動反映区分'] === '1');
 
             //・画面固有View変数の初期化
-            $this->set(compact('requestData', 'isUpdateMode', 'isInputPhase', 'pageLimit', 'settingList', 'shokuzaiInfo'));
+            $this->set(compact('requestData', 'isUpdateMode', 'isInputPhase', 'pageLimit', 'shokuzaiInfo'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf212Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

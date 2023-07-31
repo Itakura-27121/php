@@ -28,7 +28,6 @@ use App\View\AspitFoodView;
  * @var bool          $isUpdateMode
  * @var bool          $isInputPhase
  * @var int           $pageLimit
- * @var array         $settingList
  * @var array         $shokuzaiInfo
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */

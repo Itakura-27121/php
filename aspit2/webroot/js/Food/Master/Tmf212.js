@@ -6,6 +6,7 @@
 
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global IS_AUTO_REFLECT_TENPO_TANKA: false */
 
 /**
  * 「店舗毎単価設定（仕入先食材マスタ）」画面用JavaScriptファイル
@@ -775,15 +776,13 @@ function as_copyRow(rowPrefix) {
  * @param {Object} tankaKubunObj 単価適用区分オブジェクト
  */
 function as_overWriteTenpoTanka(honbuTanka, tenpoTankaObj, tankaKubunObj) {
-    // TODO: 本部単価を店舗単価に反映
-    // if (otherMaster["tenpoTankaAutoReflectionKubun"] === "1") {
-    if (true) {
-        //店舗単価強制自動反映区分=1（強制自動反映する）の場合は「店舗単価：本部単価の入力値、店舗単価適用区分：「固定金額」にする」
-        tankaKubunObj.val("2");
+    if (IS_AUTO_REFLECT_TENPO_TANKA) {
+        //店舗単価を強制自動反映する場合、店舗単価を本部単価の入力値、店舗単価適用区分を「固定金額」にする。
         tenpoTankaObj.val(honbuTanka);
+        tankaKubunObj.val("2");
         tenpoTankaObj.trigger("change");
     } else if (tankaKubunObj.val() === "2" && (tenpoTankaObj.val() === "" || tenpoTankaObj.val() - 0 === 0)) {
-        //店舗単価適用区分が「固定金額」で店舗単価が未入力（もしくは0）の場合に本部単価の値を反映する
+        //店舗単価適用区分が「固定金額」かつ店舗単価が未入力（もしくは0）の場合、店舗単価を本部単価の入力値にする。
         tenpoTankaObj.val(honbuTanka);
         tenpoTankaObj.trigger("change");
     }
