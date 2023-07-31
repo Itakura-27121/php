@@ -304,7 +304,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateChangeWorkPatternData(array $data)
+    public function updateChangeWorkPatternData(array $data, $updateDate)
     {
         if ($data['execMode'] === self::EXEC_MODE_INSERT) {
             //[M_変形労働ﾊﾟﾀｰﾝ]存在確認
@@ -321,7 +321,7 @@ SQL;
         $this->deleteChangeWorkPatternData($data['patternCode']);
         if ($data['execMode'] === self::EXEC_MODE_INSERT || $data['execMode'] === self::EXEC_MODE_UPDATE) {
             //[M_変形労働ﾊﾟﾀｰﾝ]データ登録
-            $this->insertChangeWorkPatternData($data);
+            $this->insertChangeWorkPatternData($data, $updateDate);
         } else {
             //[M_変形労働ﾊﾟﾀｰﾝ選択]データ削除
             $this->deleteChangeWorkPatternSelectData($data['patternCode']);
@@ -403,7 +403,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertChangeWorkPatternData(array $data)
+    private function insertChangeWorkPatternData(array $data, string $updateDate)
     {
         $sql = <<<SQL
 INSERT INTO M_変形労働ﾊﾟﾀｰﾝ (
@@ -433,7 +433,7 @@ INSERT INTO M_変形労働ﾊﾟﾀｰﾝ (
 , :dayWorkTime_Foreign
 , :weekWorkTime_Foreign
 , :userId
-, :createDateTime
+, :updateDate
 )
 SQL;
 
@@ -451,7 +451,7 @@ SQL;
         $stmt->bindIntValue('dayWorkTime_Foreign', $data['dayWorkTime_Foreign']);
         $stmt->bindIntValue('weekWorkTime_Foreign', $data['weekWorkTime_Foreign']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', $data['createDateTime']);
+        $stmt->bindStrValue('updateDate', $updateDate);
         return $stmt->executeSql();
     }
 
