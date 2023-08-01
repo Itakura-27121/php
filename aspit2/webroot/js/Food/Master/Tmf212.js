@@ -587,6 +587,8 @@ function asOnClick_addRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
     $("#detailTable_loadMeisai tr.row-disabled-" + rowPrefix).addClass("display-none");
     $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).removeClass("display-none");
+    //入力チェック
+    as_validateInput(false, null, rowPrefix);
 }
 
 /**
@@ -598,8 +600,11 @@ function asOnClick_cancelRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
     $("#detailTable_loadMeisai tr.row-disabled-" + rowPrefix).removeClass("display-none");
     $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).addClass("display-none");
-
-    as_clearRow(rowPrefix);
+    //初期化
+    as_resetRow(rowPrefix);
+    //店舗単価計算
+    as_calcTenpoTanka(rowPrefix);
+    as_calcNewTenpoTanka(rowPrefix);
 }
 
 /**
@@ -711,68 +716,70 @@ function af_isUpdateRow(rowPrefix) {
 }
 
 /**
- * 指定の行をクリアする
+ * 指定の行を初期化する
  *
  * @param {string} rowPrefix 行プレフィックス
  */
-function as_clearRow(rowPrefix) {
-    // TODO: 空欄ではなく初期値をセットさせるべき
-    $("#" + af_prefixedId("applyStartDate", rowPrefix, "Y")).val("");
-    $("#" + af_prefixedId("applyStartDate", rowPrefix, "M")).val("");
-    $("#" + af_prefixedId("applyStartDate", rowPrefix, "D")).val("");
-    $("#" + af_prefixedId("applyEndDate", rowPrefix, "Y")).val("");
-    $("#" + af_prefixedId("applyEndDate", rowPrefix, "M")).val("");
-    $("#" + af_prefixedId("applyEndDate", rowPrefix, "D")).val("");
-    $("#" + af_prefixedId("honbuTanka", rowPrefix)).val("");
-    $("#" + af_prefixedId("tenpoTanka", rowPrefix)).val("");
-    $("#" + af_prefixedId("tenpoTankaKubun", rowPrefix)).val("");
-    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "Y")).val("");
-    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "M")).val("");
-    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "D")).val("");
-    $("#" + af_prefixedId("newHonbuTanka", rowPrefix)).val("");
-    $("#" + af_prefixedId("newTenpoTanka", rowPrefix)).val("");
-    $("#" + af_prefixedId("newTenpoTankaKubun", rowPrefix)).val("");
+function as_resetRow(rowPrefix) {
+    //初期値
+    const applyStartDate = moment($("#" + af_prefixedId("hidApplyStartDate", rowPrefix)).val());
+    const applyEndDate = moment($("#" + af_prefixedId("hidApplyEndDate", rowPrefix)).val());
+    const honbuTanka = $("#" + af_prefixedId("hidHonbuTanka", rowPrefix)).val();
+    const tenpoTanka = $("#" + af_prefixedId("hidTenpoTanka", rowPrefix)).val();
+    const tenpoTankaKubun = $("#" + af_prefixedId("hidTenpoTankaKubun", rowPrefix)).val();
+    const newTankaStartDate = moment($("#" + af_prefixedId("hidNewTankaStartDate", rowPrefix)).val());
+    const newHonbuTanka = $("#" + af_prefixedId("hidNewHonbuTanka", rowPrefix)).val();
+    const newTenpoTanka = $("#" + af_prefixedId("hidNewTenpoTanka", rowPrefix)).val();
+    const newTenpoTankaKubun = $("#" + af_prefixedId("hidNewTenpoTankaKubun", rowPrefix)).val();
+    $("#" + af_prefixedId("applyStartDate", rowPrefix, "Y")).val(applyStartDate.format("YYYY"));
+    $("#" + af_prefixedId("applyStartDate", rowPrefix, "M")).val(applyStartDate.format("MM"));
+    $("#" + af_prefixedId("applyStartDate", rowPrefix, "D")).val(applyStartDate.format("DD"));
+    $("#" + af_prefixedId("applyEndDate", rowPrefix, "Y")).val(applyEndDate.format("YYYY"));
+    $("#" + af_prefixedId("applyEndDate", rowPrefix, "M")).val(applyEndDate.format("MM"));
+    $("#" + af_prefixedId("applyEndDate", rowPrefix, "D")).val(applyEndDate.format("DD"));
+    $("#" + af_prefixedId("honbuTanka", rowPrefix)).val(honbuTanka);
+    $("#" + af_prefixedId("tenpoTanka", rowPrefix)).val(tenpoTanka);
+    $("#" + af_prefixedId("tenpoTankaKubun", rowPrefix)).val(tenpoTankaKubun);
+    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "Y")).val(newTankaStartDate.format("YYYY"));
+    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "M")).val(newTankaStartDate.format("MM"));
+    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "D")).val(newTankaStartDate.format("DD"));
+    $("#" + af_prefixedId("newHonbuTanka", rowPrefix)).val(newHonbuTanka);
+    $("#" + af_prefixedId("newTenpoTanka", rowPrefix)).val(newTenpoTanka);
+    $("#" + af_prefixedId("newTenpoTankaKubun", rowPrefix)).val(newTenpoTankaKubun);
 }
 
 /**
  * 指定の行に反映情報を入力する
- * ※不正な日付でも複写したいので aspit.getDateByPrefix(vFieldPrefix) は使わない。
  *
  * @param {string} rowPrefix 行プレフィックス
  */
 function as_copyRow(rowPrefix) {
     //反映元
-    const applyStartDate_Y = $("#applyStartDate_Y").val();
-    const applyStartDate_M = $("#applyStartDate_M").val();
-    const applyStartDate_D = $("#applyStartDate_D").val();
-    const applyEndDate_Y = $("#applyEndDate_Y").val();
-    const applyEndDate_M = $("#applyEndDate_M").val();
-    const applyEndDate_D = $("#applyEndDate_D").val();
+    const applyStartDate = moment(aspit.getDateByPrefix("applyStartDate"));
+    const applyEndDate = moment(aspit.getDateByPrefix("applyEndDate"));
     const honbuTanka = $("#honbuTanka").val();
     const tenpoTanka = $("#tenpoTanka").val();
     const tenpoTankaKubun = $("#tenpoTankaKubun").val();
     const calcTenpoTanka = $("#calcTenpoTanka").text();
-    const newTankaStartDate_Y = $("#newTankaStartDate_Y").val();
-    const newTankaStartDate_M = $("#newTankaStartDate_M").val();
-    const newTankaStartDate_D = $("#newTankaStartDate_D").val();
+    const newTankaStartDate = moment(aspit.getDateByPrefix("newTankaStartDate"));
     const newHonbuTanka = $("#newHonbuTanka").val();
     const newTenpoTanka = $("#newTenpoTanka").val();
     const newTenpoTankaKubun = $("#newTenpoTankaKubun").val();
     const calcNewTenpoTanka = $("#calcNewTenpoTanka").text();
     //反映先
-    $("#" + af_prefixedId("applyStartDate", rowPrefix, "Y")).val(applyStartDate_Y);
-    $("#" + af_prefixedId("applyStartDate", rowPrefix, "M")).val(applyStartDate_M);
-    $("#" + af_prefixedId("applyStartDate", rowPrefix, "D")).val(applyStartDate_D);
-    $("#" + af_prefixedId("applyEndDate", rowPrefix, "Y")).val(applyEndDate_Y);
-    $("#" + af_prefixedId("applyEndDate", rowPrefix, "M")).val(applyEndDate_M);
-    $("#" + af_prefixedId("applyEndDate", rowPrefix, "D")).val(applyEndDate_D);
+    $("#" + af_prefixedId("applyStartDate", rowPrefix, "Y")).val(applyStartDate.isValid() ? applyStartDate.format("YYYY") : "");
+    $("#" + af_prefixedId("applyStartDate", rowPrefix, "M")).val(applyStartDate.isValid() ? applyStartDate.format("MM") : "");
+    $("#" + af_prefixedId("applyStartDate", rowPrefix, "D")).val(applyStartDate.isValid() ? applyStartDate.format("DD") : "");
+    $("#" + af_prefixedId("applyEndDate", rowPrefix, "Y")).val(applyEndDate.isValid() ? applyEndDate.format("YYYY") : "");
+    $("#" + af_prefixedId("applyEndDate", rowPrefix, "M")).val(applyEndDate.isValid() ? applyEndDate.format("MM") : "");
+    $("#" + af_prefixedId("applyEndDate", rowPrefix, "D")).val(applyEndDate.isValid() ? applyEndDate.format("DD") : "");
     $("#" + af_prefixedId("honbuTanka", rowPrefix)).val(honbuTanka);
     $("#" + af_prefixedId("tenpoTanka", rowPrefix)).val(tenpoTanka);
     $("#" + af_prefixedId("tenpoTankaKubun", rowPrefix)).val(tenpoTankaKubun);
     $("#" + af_prefixedId("calcTenpoTanka", rowPrefix)).text(calcTenpoTanka);
-    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "Y")).val(newTankaStartDate_Y);
-    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "M")).val(newTankaStartDate_M);
-    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "D")).val(newTankaStartDate_D);
+    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "Y")).val(newTankaStartDate.isValid() ? newTankaStartDate.format("YYYY") : "");
+    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "M")).val(newTankaStartDate.isValid() ? newTankaStartDate.format("MM") : "");
+    $("#" + af_prefixedId("newTankaStartDate", rowPrefix, "D")).val(newTankaStartDate.isValid() ? newTankaStartDate.format("DD") : "");
     $("#" + af_prefixedId("newHonbuTanka", rowPrefix)).val(newHonbuTanka);
     $("#" + af_prefixedId("newTenpoTanka", rowPrefix)).val(newTenpoTanka);
     $("#" + af_prefixedId("newTenpoTankaKubun", rowPrefix)).val(newTenpoTankaKubun);
