@@ -169,8 +169,16 @@ use App\View\AspitFoodView;
     </table>
 </div>
 
+<?php /* メッセージ部 */ ?>
+<div id="messageContainer" class="display-none">
+    <div class="flexbox-center">
+        <span id="messageText" class="notice-message"></span>
+    </div>
+</div>
+
 <?php /* 反映情報入力部 */ ?>
 <?php if ($isInputPhase): ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'reflectInformationInputForm', 'type' => 'post']); ?>
     <div id="reflectInformationInputContainer">
         <div id="reflectInformationInputTitleArea">
             <p>反映情報入力</p>
@@ -238,13 +246,9 @@ use App\View\AspitFoodView;
             </tbody>
         </table>
     </div>
+    <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
-<div id="messageContainer" class="display-none">
-    <div class="flexbox-center">
-        <span id="messageText" class="notice-message"></span>
-    </div>
-</div>
 <div id="resultContainer">
 </div>

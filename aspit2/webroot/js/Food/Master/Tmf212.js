@@ -1,8 +1,10 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global reflectInformationInputForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
+/*global URL_UPDATE_WORK_RECORDS: false */
 
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -548,6 +550,53 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //region 明細画面用の関数
 /**
+ * 全明細一括反映ボタン押下時の処理。
+ */
+function asOnClick_copyToAllPage() {
+    asHideMainMessage();
+    //反映情報入力部データを検証する
+    if (!afValidate_reflectInformationInputTable()) {
+        return;
+    }
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+    //更新実行
+    as_updateWorkRecords(aspit.getFormData(reflectInformationInputForm, null, null));
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateWorkRecords(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateWorkRecords"
+        , url: URL_UPDATE_WORK_RECORDS
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => { // 共通後処理
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
  * ページ内全明細一括反映ボタン押下時の処理。
  * ・入力可能行に反映する
  */
@@ -565,20 +614,6 @@ function asOnClick_copyToCurrentPage() {
 }
 
 /**
- * 全明細一括反映ボタン押下時の処理。
- */
-function asOnClick_copyToAllPage() {
-    //反映情報入力部データを検証する
-    if (!afValidate_reflectInformationInputTable()) {
-        return;
-    }
-    // TODO: ajax 更新処理
-    // TODO: 反映情報入力部 を送信
-    // TODO: ワークテーブル全体に更新かける
-    console.log("asOnClick_copyToAllPage");
-}
-
-/**
  * 追加ボタン押下時の処理。
  *
  * @param {object} obj 押下ボタンオブジェクト
@@ -587,7 +622,7 @@ function asOnClick_addRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
     $("#detailTable_loadMeisai tr.row-disabled-" + rowPrefix).addClass("display-none");
     $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).removeClass("display-none");
-    //入力チェック
+    //エラー有りのままキャンセル⇒追加した場合の考慮
     as_validateInput(false, null, rowPrefix);
 }
 

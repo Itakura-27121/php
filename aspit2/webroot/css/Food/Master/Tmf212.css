@@ -52,6 +52,11 @@
     margin: 0 20px 0 8px;
 }
 
+/* メッセージ部 */
+#messageContainer {
+    margin-bottom: 20px;
+}
+
 /* メインコンテンツ部分 */
 #resultContainer {
     margin-top: 20px;
