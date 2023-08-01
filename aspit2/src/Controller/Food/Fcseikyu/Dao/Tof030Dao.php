@@ -1468,7 +1468,6 @@ UPDATE [WO_FC請求書明細2023] SET
 ,[店舗CD] = :tenpoCode
 ,[店舗名称] = :tenpoName
 ,[請求金額] = :seikyuKingaku
-,[明細区分] = :meisaiKubun
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] = :rowNumber
@@ -1484,7 +1483,6 @@ SQL;
             $stmt->bindIntValue('tenpoCode', $tenpoCode);
             $stmt->bindStrValue('tenpoName', $tenpoName);
             $stmt->bindIntValue('seikyuKingaku', $requestData['seikyuKingaku']);
-            $stmt->bindIntValue('meisaiKubun', $requestData['meisaiKubun']);
         } else {
             $sql = 'SELECT ISNULL(MAX([行番号]), 0) + 1 FROM [WO_FC請求書明細2023] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId AND [請求明細区分] = 1';
             $stmt = $this->prepare($sql);
