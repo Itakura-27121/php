@@ -1765,7 +1765,7 @@ SQL;
     }
 
     /**
-     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（【その他請求額合計】レコード更新：[請求金額],[消費税]）
+     * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（【その他請求額合計】レコード更新：[請求金額]）
      *
      * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
      * @param array  $headerData     請求項目設定レイヤのヘッダ情報
@@ -1777,14 +1777,9 @@ SQL;
         $sql = <<<SQL
 UPDATE [WO_FC請求書明細2023] SET
  [請求金額] = ISNULL(TMP.[請求金額], 0)
-,[消費税] = CASE WHEN ISNULL(TMP.[値引有無], 0) = 1
- THEN 0
- ELSE (SELECT [消費税] FROM [WO_FC請求書明細2023] AS TAX WHERE TAX.[作成日時] = [WO_FC請求書明細2023].[作成日時] AND TAX.[AspitID] = [WO_FC請求書明細2023].[AspitID] AND TAX.[請求明細区分] = 2)
- END
  FROM
 (SELECT
  dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN 0 ELSE 1 END * [請求金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 請求金額
-,CASE WHEN COUNT(CASE WHEN [明細区分] = 1 THEN 1 ELSE 0 END) > 0 THEN 1 ELSE 0 END AS 値引有無
  FROM (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
  LEFT JOIN [WO_FC請求書明細2023] WITH(NOLOCK)
  ON [作成日時] = :createDateTime_1
