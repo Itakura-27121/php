@@ -217,7 +217,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", () => {
+    $(document).on("change", "#meisaiForm input, #meisaiForm select", () => {
         isModified_meisaiForm = true;
     });
 
@@ -859,15 +859,15 @@ function as_calculateTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $target
 /**
  * 入力値の検証
  *
- * ・反映情報入力部または明細部の入力項目を変更した際に呼ばれる。
+ * ・反映情報入力部または明細部の入力項目を変更した、更新または反映する際に呼ばれる。
  * ・引数の要素ID別に検証する。
  * ・入力内容が妥当である場合に相関チェックを実施する。
  * ・異常時は該当する要素IDと同じテーブルセルにエラーメッセージ要素を追加し表示する。
  * （検証内容）
- *     - 適用開始日：日付
+ *     - 適用開始日：[必須]、日付
  *     - 適用終了日：日付、相関 => 適用開始日以降
- *     - 本部単価：数値、桁数
- *     - 店舗単価：数値、桁数
+ *     - 本部単価：[必須]、数値、桁数
+ *     - 店舗単価：[必須]、数値、桁数
  *     - 新単価開始日：日付、相関 => 新本部単価または新店舗単価入力時は必須, 適用開始日以降
  *     - 新本部単価：数値、桁数、相関 => 新単価開始日入力時は必須
  *     - 新店舗単価：数値、桁数、相関 => 新単価開始日入力時は必須
@@ -1203,14 +1203,13 @@ function as_validateInput(isChange, objId, rowPrefix) {
  */
 function asOnClick_updateRecords() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
     //入力内容を検証する
     if (!afValidate_updateRecords()) {
         return;
     }
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
