@@ -187,10 +187,15 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?php //店舗毎単価設定用*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormTmf212', 'type' => 'post', 'target' => 'popupTmf212',
                                         'url' => $this->Url->build(['controller' => 'tmf212/', 'action' => 'index', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('createDateTime_tmf210', ['id' => 'tmf212CreateDateTime', 'value' => $requestData['createDateTime']]) ?>
 <?= $this->AspitFood->hidden('shoriMode', ['id' => 'tmf212ShoriMode', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('shoriPhase', ['id' => 'tmf212ShoriPhase', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('shokuzaiId', ['id' => 'tmf212ShokuzaiId', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('shiiresakiShokuzaiCode', ['id' => 'tmf212ShiiresakiShokuzaiCode', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('shiiresakiShokuzaiName', ['id' => 'tmf212ShiiresakiShokuzaiName', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('kigyoCode', ['id' => 'tmf212KigyoCode', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('applyStartDate', ['id' => 'tmf212ApplyStartDate', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('applyEndDate', ['id' => 'tmf212ApplyEndDate', 'value' => '']) ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php //画面遷移用*/ ?>

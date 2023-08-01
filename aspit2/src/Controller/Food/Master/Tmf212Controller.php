@@ -92,47 +92,49 @@ class Tmf212Controller extends BaseAspitMasterController
             //検索初期値
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
-            //Tmf210からの引継ぎ
             $requestData = $this->request->getData();
             $requestData += [
-                'minYear'           => DateTimeUtility::MIN_YEAR,
-                'maxYear'           => DateTimeUtility::MAX_YEAR,
-                'applyStartDate'    => date_create_immutable()->format(DateTimeUtility::DATE),
-                'applyEndDate'      => '',
-                'newTankaStartDate' => '',
+                'minYear' => DateTimeUtility::MIN_YEAR,
+                'maxYear' => DateTimeUtility::MAX_YEAR,
+            ];
+            //Tmf210からの引継ぎ
+            $requestData += [
+                'shoriMode'              => ShokuzaiMasterShoriMode::INSERT,
+                'shoriPhase'             => ShoriPhase::INPUT_PHASE,
+                'shokuzaiId'             => '0',
+                'shiiresakiShokuzaiCode' => '',
+                'shiiresakiShokuzaiName' => '',
+                'kigyoCode'              => '0',
+                'applyStartDate'         => date_create_immutable()->format(DateTimeUtility::DATE),
+                'applyEndDate'           => '',
             ];
             // Tmf210の処理フェーズを引き回す
             $isUpdateMode = $this->isUpdateMode($requestData);
             $isInputPhase = $this->isInputPhase($requestData);
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            //・設定リストの取得
+            $settingList = $dao->selectSettingList($requestData['kigyoCode']);
+
+            //・利用可能チェック
+            if ($settingList['店舗毎単価使用区分'] !== '1') {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ご指定の企業では店舗毎の単価設定はできません。');
+                return;
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            //・登録対象食材情報の取得
+            $shokuzaiInfo = $dao->selectShokuzaiInfo($requestData);
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf212', 'loadMeisai');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tmf212', 'updateRecords');
-
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
+            $this->addJsUrlParameter('URL_UPDATE_WORK_RECORDS', 'tmf212', 'updateWorkRecords');
             $this->addJsNumberParameter('MIN_YEAR', $requestData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $requestData['maxYear']);
+            $this->addJsBoolParameter('IS_AUTO_REFLECT_TENPO_TANKA', $settingList['店舗単価強制自動反映区分'] === '1');
 
             //・画面固有View変数の初期化
-            $this->set(compact('requestData', 'isUpdateMode', 'isInputPhase', 'pageLimit', 'settingList'));
+            $this->set(compact('requestData', 'isUpdateMode', 'isInputPhase', 'pageLimit', 'shokuzaiInfo'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf212Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -356,6 +358,58 @@ class Tmf212Controller extends BaseAspitMasterController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'isUpdateMode', 'isInputPhase', 'pagingData', 'protoPagingData'));
+    }
+
+    /**
+     * 全明細一括反映処理。
+     *
+     * TODO : まだupdateRecordsの複製
+     *
+     * URL:/ASPIT_BASE/food/master/tmf212/updateWorkRecords で呼ばれる。
+     */
+    public function updateWorkRecords()
+    {
+        $this->logger->operation('全明細一括反映処理');
+        $this->logger->debug('Tmf212Controller->updateWorkRecords：全明細一括反映処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $dao = new Tmf212Dao($this);
+        $createDateTime = $requestData['createDateTime'];
+
+        //・更新処理
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //・ワークデータ更新
+            $this->logger->debug('Tmf212Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+            //・トランザクションテーブルの更新
+            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
+            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                return $dao->updateRecords($createDateTime, $updateDateTime);
+            }, $dao->getConnectionNo());
+
+            if ($rowCount > 0) {
+                $this->logger->debug('Tmf212Controller->updateRecords：更新処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Tmf212Controller->updateRecords：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmf212Controller->updateRecords：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
     }
 
     /**

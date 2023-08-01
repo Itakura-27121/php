@@ -519,15 +519,15 @@ SQL;
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             return [
-                '企業CD'     => 0,
-                '企業食材CD'   => '',
+                '企業CD'         => 0,
+                '企業食材CD'     => '',
                 '企業食材名称'   => '',
                 '企業食材ｶﾅ名称' => '',
-                '規格'       => '',
-                '大分類CD'    => 0,
-                '本部単価'     => 0,
-                '店舗単価'     => 0,
-                '発注単位CD'   => 0,
+                '規格'           => '',
+                '大分類CD'       => 0,
+                '本部単価'       => 0,
+                '店舗単価'       => 0,
+                '発注単位CD'     => 0,
             ];
         }
     }
@@ -688,6 +688,7 @@ SQL;
         $otherMaster['食材自動切換区分'] = $kigyoShiiresakiData['食材自動切換区分'];
         $otherMaster['承認ﾙｰﾄ使用区分'] = $kigyoShiiresakiData['食材承認ルート使用有無区分'];
         $otherMaster['相場品使用区分'] = $kigyoShiiresakiData['相場品使用区分'];
+        $otherMaster['店舗毎単価使用区分'] = $kigyoShiiresakiData['店舗毎単価使用区分'];
 
         return $otherMaster;
     }
@@ -713,6 +714,7 @@ SQL;
         $otherMaster['shokuzaiAutoSwitchKubun'] = $otherMaster_raw['食材自動切換区分'];
         $otherMaster['useShoninRouteKubun'] = $otherMaster_raw['承認ﾙｰﾄ使用区分'];
         $otherMaster['useSoubahinKubun'] = $otherMaster_raw['相場品使用区分'];
+        $otherMaster['perTenpoTankaKubun'] = $otherMaster_raw['店舗毎単価使用区分'];
         return $otherMaster;
     }
 
@@ -777,7 +779,7 @@ SQL;
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             return [
-                'N価使用区分' => '0',
+                'N価使用区分'  => '0',
                 '消費税率区分' => '0',
             ];
         }
@@ -801,6 +803,7 @@ SELECT 業者委任ﾌﾗｸﾞ
        ,食材自動切換区分
        ,食材承認ルート使用有無区分
        ,相場品使用区分
+       ,店舗毎単価使用区分
 FROM M_企業仕入先 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
   AND 仕入先CD = :shiiresakiCode
@@ -815,13 +818,14 @@ SQL;
             return $result;
         } catch (AspitNoRecordException $e) {
             return [
-                '業者委任ﾌﾗｸﾞ'       => '0',
-                '店舗単価強制自動反映区分'   => '0',
-                '食材自動承認区分'       => '0',
-                '食材自動切換区分'       => '0',
+                '業者委任ﾌﾗｸﾞ'             => '0',
+                '店舗単価強制自動反映区分' => '0',
+                '食材自動承認区分'         => '0',
+                '食材自動切換区分'         => '0',
                 '食材承認ルート使用有無区分'  => '0',
-                '相場品使用区分'        => '0',
-                '企業仕入先マスタ存在ﾌﾗｸﾞ' => '0'
+                '相場品使用区分'           => '0',
+                '店舗毎単価使用区分'       => '0',
+                '企業仕入先マスタ存在ﾌﾗｸﾞ'    => '0'
             ];
         }
     }

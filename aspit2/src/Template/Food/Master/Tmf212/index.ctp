@@ -28,7 +28,7 @@ use App\View\AspitFoodView;
  * @var bool          $isUpdateMode
  * @var bool          $isInputPhase
  * @var int           $pageLimit
- * @var array         $settingList
+ * @var array         $shokuzaiInfo
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
 ?>
@@ -160,18 +160,25 @@ use App\View\AspitFoodView;
         </tr>
         </thead>
         <tbody>
-        <?php /* TODO:ダミー */ ?>
         <tr>
-            <td>999999ZZZZZZZ</td>
-            <td>壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍</td>
-            <td>壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍</td>
+            <td><?= h($shokuzaiInfo['仕入先食材コード']) ?></td>
+            <td><?= h($shokuzaiInfo['仕入先食材名称']) ?></td>
+            <td><?= h($shokuzaiInfo['登録先企業名称']) ?></td>
         </tr>
         </tbody>
     </table>
 </div>
 
+<?php /* メッセージ部 */ ?>
+<div id="messageContainer" class="display-none">
+    <div class="flexbox-center">
+        <span id="messageText" class="notice-message"></span>
+    </div>
+</div>
+
 <?php /* 反映情報入力部 */ ?>
 <?php if ($isInputPhase): ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'reflectInformationInputForm', 'type' => 'post']); ?>
     <div id="reflectInformationInputContainer">
         <div id="reflectInformationInputTitleArea">
             <p>反映情報入力</p>
@@ -208,7 +215,7 @@ use App\View\AspitFoodView;
                         ['class' => 'numeric-9', 'placeholder' => '120', 'value' => '']); ?>
                 </td>
                 <td class="td-date" rowspan="2">
-                    <?= $this->AspitFood->nengappi('newTankaStartDate', $requestData['minYear'], $requestData['maxYear'], $requestData['newTankaStartDate'],
+                    <?= $this->AspitFood->nengappi('newTankaStartDate', $requestData['minYear'], $requestData['maxYear'], '',
                         ['unlimitedYear' => true, 'prependBlank' => true]); ?>
                 </td>
                 <td class="td-tanka">
@@ -239,13 +246,9 @@ use App\View\AspitFoodView;
             </tbody>
         </table>
     </div>
+    <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
-<div id="messageContainer" class="display-none">
-    <div class="flexbox-center">
-        <span id="messageText" class="notice-message"></span>
-    </div>
-</div>
 <div id="resultContainer">
 </div>

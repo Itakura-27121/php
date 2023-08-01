@@ -139,6 +139,11 @@ class Tmf210Controller extends BaseAspitMasterController
             ];
             $hideCommandConfirmSetting = $requestData['hideCommandConfirmSetting'];
 
+            //遷移先画面への引継情報を設定
+            $requestData += [
+                'createDateTime' => date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS),
+            ];
+
             if ($requestData['shoriMode'] == ShokuzaiMasterShoriMode::INSERT_WITH_FDB) {
                 //FDBパラメータ
                 /** @noinspection SpellCheckingInspection ASPからのパラメータ名なので特例 */
