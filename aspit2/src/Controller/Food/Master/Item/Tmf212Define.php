@@ -25,9 +25,13 @@ class Tmf212Define
     /** 設定有 */
     const SETTING_EXISTS = '1';
     /** 追加 */
-    const SETTING_ADD = '2';
+    const SETTING_ADD = '10';
     /** キャンセル */
-    const SETTING_CANCEL = '3';
+    const SETTING_CANCEL = '11';
+    /** 削除 */
+    const SETTING_DELETE = '20';
+    /** 削除可能 */
+    const SETTING_DELETABLE = '21';
     //endregion
 
     /**
@@ -41,6 +45,7 @@ class Tmf212Define
         switch ($settingKubun) {
             case Tmf212Define::SETTING_EXISTS:
             case Tmf212Define::SETTING_CANCEL:
+            case Tmf212Define::SETTING_DELETABLE:
                 return true;
             default:
                 return false;

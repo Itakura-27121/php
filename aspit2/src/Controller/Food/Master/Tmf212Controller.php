@@ -206,7 +206,7 @@ class Tmf212Controller extends BaseAspitMasterController
         if ($isInputPhase) {
             $settingKubunList = [Tmf212Define::SETTING_ADD, Tmf212Define::SETTING_CANCEL];
             if ($isUpdateMode) {
-                $settingKubunList[] = Tmf212Define::SETTING_EXISTS;
+                $settingKubunList += [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_DELETE, Tmf212Define::SETTING_DELETABLE];
             }
         } else {
             $settingKubunList = [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_NOT_EXISTS];
