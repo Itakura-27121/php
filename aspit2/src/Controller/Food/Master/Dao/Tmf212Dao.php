@@ -11,11 +11,14 @@ use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\NameMethod;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Master\Item\Tmf212Define;
 
 
 /**
@@ -111,36 +114,33 @@ SQL;
 
     //region ワークテーブルの操作関連のメソッド群
     /**
-     * ワークテーブル登録処理。
+     * [WM_業者企業食材_店舗毎_一時保存]登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ
+     * @param bool   $isInputPhase   登録処理フェーズ
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkTable(string $createDateTime, array $criteria): int
+    public function insertWorkTable(string $createDateTime, array $criteria, bool $isInputPhase): int
     {
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        return $this->insertWorkByCriteria($createDateTime, $criteria);
+        return $this->insertWorkByCriteria($createDateTime, $criteria, $isInputPhase);
     }
 
     /**
-     * ワークテーブル事前削除
+     * [WM_業者企業食材_店舗毎_一時保存]事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
+DELETE FROM [WM_業者企業食材_店舗毎_一時保存]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -153,49 +153,144 @@ SQL;
     }
 
     /**
-     * 検索条件指定によるワークテーブル登録処理。
+     * 検索条件指定による[WM_業者企業食材_店舗毎_一時保存]登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param bool   $isInputPhase   登録処理フェーズ
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkByCriteria(string $createDateTime, array $criteria): int
+    private function insertWorkByCriteria(string $createDateTime, array $criteria, bool $isInputPhase): int
     {
+        //定数を展開する
+        $def = function ($s) {
+            return $s;
+        };
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用]
+INSERT INTO [WM_業者企業食材_店舗毎_一時保存]
 ([作成日時]
 ,[AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+,[食材ID]
+,[企業CD]
+,[店舗CD]
+,[店舗名]
+,[業態CD]
+,[業態名]
+,[地区CD]
+,[地区名]
+,[設定区分]
+,[適用開始日]
+,[適用終了日]
+,[新単価開始日]
+,[本部旧売価]
+,[本部新売価]
+,[店舗旧売価]
+,[店舗新売価]
+,[店舗旧単価適用区分]
+,[店舗新単価適用区分]
 )
 SELECT
- :createDateTime AS [作成日時]
-,:aspitId AS [AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
- FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE [プロトタイプCD] > 0
+ :createDateTime_00 AS [作成日時]
+,:aspitId_00 AS [AspitID]
+,:shokuzaiId_00 AS [食材ID]
+,[業者企業食材_店舗毎].[企業CD]
+,[業者企業食材_店舗毎].[店舗CD]
+,[業者企業食材_店舗毎].[店舗名称] AS [店舗名]
+,[M_業態].[業態CD]
+,[M_業態].[業態名称] AS [業態名]
+,[M_地区].[地区CD]
+,[M_地区].[地区名称] AS [地区名]
+,[業者企業食材_店舗毎].[設定区分]
+,[業者企業食材_店舗毎].[適用開始日]
+,[業者企業食材_店舗毎].[適用終了日]
+,[業者企業食材_店舗毎].[新単価開始日]
+,[業者企業食材_店舗毎].[本部旧売価]
+,[業者企業食材_店舗毎].[本部新売価]
+,[業者企業食材_店舗毎].[店舗旧売価]
+,[業者企業食材_店舗毎].[店舗新売価]
+,[業者企業食材_店舗毎].[店舗旧単価適用区分]
+,[業者企業食材_店舗毎].[店舗新単価適用区分]
+ FROM (
+    SELECT
+     [M_店舗].[企業CD]
+    ,[M_店舗].[店舗CD]
+    ,[M_店舗].[店舗名称]
+    ,[M_店舗].[業態CD]
+    ,[M_店舗].[地区CD]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[設定区分]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN
+               CASE WHEN :isInputPhase_10 = 1
+                     AND ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') <> '' THEN {$def(Tmf212Define::SETTING_DELETABLE)}
+                    ELSE {$def(Tmf212Define::SETTING_EXISTS)} END
+          ELSE CASE WHEN :isInputPhase_11 = 1 THEN {$def(Tmf212Define::SETTING_ADD)}
+                    ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)} END
+          END AS [設定区分]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[適用開始日]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[適用開始日]
+          ELSE :applyStartDate END AS [適用開始日]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[適用終了日]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[適用終了日]
+          ELSE :applyEndDate END AS [適用終了日]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[新単価開始日]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[新単価開始日]
+          ELSE '9999/99/99' END AS [新単価開始日]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[本部旧売価]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[本部旧売価]
+          ELSE 0 END AS [本部旧売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[本部新売価]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[本部新売価]
+          ELSE 0 END AS [本部新売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧売価]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[店舗旧売価]
+          ELSE 0 END AS [店舗旧売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新売価]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[店舗新売価]
+          ELSE 0 END AS [店舗新売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧単価適用区分]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[店舗旧単価適用区分]
+          ELSE 2 END AS [店舗旧単価適用区分]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新単価適用区分]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[店舗新単価適用区分]
+          ELSE 2 END AS [店舗新単価適用区分]
+    FROM ( SELECT 0 AS 企業CD, 0 AS 店舗CD ) AS [WK_店舗]
+    INNER JOIN [M_店舗] WITH(NOLOCK)
+    ON [M_店舗].[企業CD] = [WK_店舗].[企業CD]
+    AND [M_店舗].[店舗CD] = [WK_店舗].[店舗CD]
+    LEFT JOIN [M_業者企業食材_店舗毎] WITH(NOLOCK)
+    ON [M_業者企業食材_店舗毎].[食材ID] = :shokuzaiId_20
+    AND [M_業者企業食材_店舗毎].[店舗CD] = [M_店舗].[店舗CD]
+    LEFT JOIN [WM_業者企業食材_店舗毎_対象店舗] WITH(NOLOCK)
+    ON [WM_業者企業食材_店舗毎_対象店舗].[作成日時] = :createDateTime_20
+    AND [WM_業者企業食材_店舗毎_対象店舗].[AspitID] = :aspitId_20
+    AND [WM_業者企業食材_店舗毎_対象店舗].[企業CD] = [M_店舗].[企業CD]
+    AND [WM_業者企業食材_店舗毎_対象店舗].[店舗CD] = [M_店舗].[店舗CD]
+ ) AS [業者企業食材_店舗毎]
+ INNER JOIN [M_業態] WITH(NOLOCK)
+ ON [M_業態].[企業CD] = [業者企業食材_店舗毎].[企業CD]
+ AND [M_業態].[業態CD] = [業者企業食材_店舗毎].[業態CD]
+ INNER JOIN [M_地区] WITH(NOLOCK)
+ ON [M_地区].[企業CD] = [業者企業食材_店舗毎].[企業CD]
+ AND [M_地区].[地区CD] = [業者企業食材_店舗毎].[地区CD]
+ WHERE [業者企業食材_店舗毎].[企業CD] = :kigyoCode
 SQL;
-        //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
+        //店舗サブクエリで置換
+        $sql = str_replace('SELECT 0 AS 企業CD, 0 AS 店舗CD',
+            $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []), $sql);
+
         $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addStrValue('createDateTime_00', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId_00', $this->getAspitID());
+        $parameterInfoList->addIntValue('shokuzaiId_00', $criteria['shokuzaiId']);
+        $parameterInfoList->addIntValue('isInputPhase_10', ($isInputPhase ? 1 : 0));
+        $parameterInfoList->addIntValue('isInputPhase_11', ($isInputPhase ? 1 : 0));
+        $parameterInfoList->addStrValue('applyStartDate', $criteria['applyStartDate']);
+        $parameterInfoList->addStrValue('applyEndDate', $criteria['applyEndDate']);
+        $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyoCode']);
+        $parameterInfoList->addIntValue('shokuzaiId_20', $criteria['shokuzaiId']);
+        $parameterInfoList->addStrValue('createDateTime_20', $criteria['createDateTime_tmf210']);
+        $parameterInfoList->addStrValue('aspitId_20', $this->getAspitID());
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -203,62 +298,86 @@ SQL;
         //---------------------------------------------------------
 
         //--------------------
-        // コード
+        // 店舗コード
         //--------------------
-        $protoCodeList = [];
-        switch ($criteria['protoCodeMethod']) {
+        switch ($criteria['tenpoCodeMethod']) {
             case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] = :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($protoCodeList); $idx++) {
-                        $parameter = 'protoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $protoCodeList[$idx]);
-                    }
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] IN (' . implode(',', $parameterList) . ')';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] LIKE :protoCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $protoCodeLike = $this->formatToForwardMatch($criteria['protoCodeFrom']);
-                    $parameterInfoList->addStrValue('protoCodeLike', $protoCodeLike);
+                if ($this->notEmpty($criteria['tenpoCodeFrom'])) {
+                    $sql .= ' AND [業者企業食材_店舗毎].[店舗CD] = :tenpoCodeFrom ';
+                    $parameterInfoList->addIntValue('tenpoCodeFrom', $criteria['tenpoCodeFrom']);
                 }
                 break;
             case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] >= :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
+                if ($this->notEmpty($criteria['tenpoCodeFrom'])) {
+                    $sql .= ' AND [業者企業食材_店舗毎].[店舗CD] >= :tenpoCodeFrom ';
+                    $parameterInfoList->addIntValue('tenpoCodeFrom', $criteria['tenpoCodeFrom']);
                 }
-                if ($this->notEmpty($criteria['protoCodeTo'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] <= :protoCodeTo';
-                    $parameterInfoList->addIntValue('protoCodeTo', $criteria['protoCodeTo']);
+                if ($this->notEmpty($criteria['tenpoCodeTo'])) {
+                    $sql .= ' AND [業者企業食材_店舗毎].[店舗CD] <= :tenpoCodeTo ';
+                    $parameterInfoList->addIntValue('tenpoCodeTo', $criteria['tenpoCodeTo']);
                 }
                 break;
         }
 
         //--------------------
-        // 名称
+        // 店舗名
         //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
-            $sql .= ' AND [Z_プロトタイプ用].[プロトタイプ名称] like :protoName';
-            //TODO: あいまい検索では formatToFuzzySearch() を使うこと
-            $protoNameLike = $this->formatToFuzzySearch($criteria['protoName']);
-            $parameterInfoList->addStrValue('protoName', $protoNameLike);
+        switch ($criteria['tenpoNameMethod']) {
+            case NameMethod::FUZZY_SEARCH: // 部分一致
+                if ($this->notEmpty($criteria['tenpoName'])) {
+                    $sql .= " AND ISNULL([業者企業食材_店舗毎].[店舗名称], '') LIKE :tenpoName ";
+                    $parameterInfoList->addStrValue('tenpoName', $this->formatToFuzzySearch($criteria['tenpoName']));
+                }
+                break;
+            case NameMethod::EXACT_MATCH: // 完全一致
+                if ($this->notEmpty($criteria['tenpoName'])) {
+                    $sql .= " AND ISNULL([業者企業食材_店舗毎].[店舗名称], '') = :tenpoName ";
+                    $parameterInfoList->addStrValue('tenpoName', $criteria['tenpoName']);
+                }
+                break;
+            case NameMethod::FORWARD_MATCH: // 前方一致
+                if ($this->notEmpty($criteria['tenpoName'])) {
+                    $sql .= " AND ISNULL([業者企業食材_店舗毎].[店舗名称], '') LIKE :tenpoName ";
+                    $parameterInfoList->addStrValue('tenpoName', $this->formatToForwardMatch($criteria['tenpoName']));
+                }
+                break;
+            case NameMethod::BACKWARD_MATCH: // 後方一致
+                if ($this->notEmpty($criteria['tenpoName'])) {
+                    $sql .= " AND ISNULL([業者企業食材_店舗毎].[店舗名称], '') LIKE :tenpoName ";
+                    $parameterInfoList->addStrValue('tenpoName', $this->formatToBackwardMatch($criteria['tenpoName']));
+                }
+                break;
+        }
+
+        //--------------------
+        // 設定
+        //--------------------
+        switch ($criteria['settingExistsFilter']) {
+            case ExistsFilter::EXISTS: // 設定済
+                $sql .= <<<PARTS
+ AND [業者企業食材_店舗毎].[設定区分] IN (
+ {$def(Tmf212Define::SETTING_EXISTS)}
+,{$def(Tmf212Define::SETTING_CANCEL)}
+,{$def(Tmf212Define::SETTING_DELETABLE)}
+)
+PARTS;
+                break;
+            case ExistsFilter::NOT_EXISTS: // 未設定
+                $sql .= <<<PARTS
+ AND [業者企業食材_店舗毎].[設定区分] IN (
+ {$def(Tmf212Define::SETTING_NOT_EXISTS)}
+,{$def(Tmf212Define::SETTING_ADD)}
+,{$def(Tmf212Define::SETTING_DELETE)}
+)
+PARTS;
+                break;
+            case ExistsFilter::ALL: // 全て
+                break;
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $this->getAspitSession()->workComCode(), $this->getAspitSession()->workBrcCode());
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
     }
