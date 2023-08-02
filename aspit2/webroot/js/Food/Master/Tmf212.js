@@ -622,6 +622,8 @@ function asOnClick_addRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
     $("#detailTable_loadMeisai tr.row-disabled-" + rowPrefix).addClass("display-none");
     $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).removeClass("display-none");
+    $("#" + af_prefixedId("settingAdd", rowPrefix)).prop("disabled", true);
+    $("#" + af_prefixedId("settingCancel", rowPrefix)).prop("disabled", false);
     //エラー有りのままキャンセル⇒追加した場合の考慮
     as_validateInput(false, null, rowPrefix);
 }
@@ -635,6 +637,8 @@ function asOnClick_cancelRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
     $("#detailTable_loadMeisai tr.row-disabled-" + rowPrefix).removeClass("display-none");
     $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).addClass("display-none");
+    $("#" + af_prefixedId("settingAdd", rowPrefix)).prop("disabled", false);
+    $("#" + af_prefixedId("settingCancel", rowPrefix)).prop("disabled", true);
     //初期化
     as_resetRow(rowPrefix);
     //店舗単価計算

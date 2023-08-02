@@ -112,6 +112,8 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                             <div id="actionAdd_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
                                 追加
                             </div>
+                            <?= $this->AspitFood->hidden("settingAdd_$rowPrefix",
+                                ['val' => Tmf212Define::getSettingForAdd($row['設定区分']), 'disabled' => $isEnabledRow]); ?>
                         </td>
                         <td class="td-reflect" rowspan="2"></td>
                         <td class="td-tenpo-code" rowspan="2">
@@ -159,6 +161,8 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                                 <div id="actionCancel_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
                                     ｷｬﾝｾﾙ
                                 </div>
+                                <?= $this->AspitFood->hidden("settingCancel_$rowPrefix",
+                                    ['val' => Tmf212Define::getSettingForCancel($row['設定区分']), 'disabled' => !$isEnabledRow]); ?>
                             <?php endif; ?>
                             <input type="hidden" class="row-prefix" value="<?= h($rowPrefix) ?>"/>
                         </td>
