@@ -548,9 +548,10 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //複数項目取得
-        $data = $stmt->selectArrayData();
+        $pagingData = $stmt->selectPageData($pagingData);
 
-        $detailData = array_reduce($data, function ($carry, $item) use ($criteria) {
+        // 業態コードor地区コードでグルーピング
+        $pagingData->data = array_reduce($pagingData->data, function ($carry, $item) use ($criteria) {
             $code = '';
             $text = '';
             switch ($criteria['displayOrder']) {
@@ -571,8 +572,6 @@ SQL;
             $carry[$code]['list'][] = $item;
             return $carry;
         }, []);
-
-        $pagingData->data = $detailData;
 
         return $pagingData;
     }
