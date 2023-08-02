@@ -228,31 +228,31 @@ SELECT
                     ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)} END
           END AS [設定区分]
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[適用開始日]
-          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[適用開始日]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者適用開始日]
           ELSE :applyStartDate END AS [適用開始日]
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[適用終了日]
-          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[適用終了日]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者適用終了日]
           ELSE :applyEndDate END AS [適用終了日]
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[新単価開始日]
-          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[新単価開始日]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者新単価開始日]
           ELSE '9999/99/99' END AS [新単価開始日]
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[本部旧売価]
-          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[本部旧売価]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者本部旧売価]
           ELSE 0 END AS [本部旧売価]
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[本部新売価]
-          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[本部新売価]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者本部新売価]
           ELSE 0 END AS [本部新売価]
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧売価]
-          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[店舗旧売価]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗旧売価]
           ELSE 0 END AS [店舗旧売価]
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新売価]
-          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[店舗新売価]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗新売価]
           ELSE 0 END AS [店舗新売価]
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧単価適用区分]
-          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[店舗旧単価適用区分]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗旧単価適用区分]
           ELSE 2 END AS [店舗旧単価適用区分]
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新単価適用区分]
-          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[店舗新単価適用区分]
+          WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗新単価適用区分]
           ELSE 2 END AS [店舗新単価適用区分]
     FROM ( SELECT 0 AS 企業CD, 0 AS 店舗CD ) AS [WK_店舗]
     INNER JOIN [M_店舗] WITH(NOLOCK)
@@ -441,25 +441,23 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * [WM_業者企業食材_店舗毎_一時保存]レコード取得処理（ページネーションあり）。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
+     * @param array      $criteria       検索条件（画面からのリクエストデータ）
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
+    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData, array $criteria): PagingItem
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WM_業者企業食材_店舗毎_一時保存] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [行番号] > 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -478,36 +476,79 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ [WM_業者企業食材_店舗毎_一時保存].[店舗CD]
+,[店舗名]
+,[業態CD]
+,[業態名]
+,[地区CD]
+,[地区名]
+,[設定区分]
+,[WM_業者企業食材_店舗毎_一時保存].[適用開始日] AS [業者適用開始日]
+,[WM_業者企業食材_店舗毎_一時保存].[適用終了日] AS [業者適用終了日]
+,[WM_業者企業食材_店舗毎_一時保存].[新単価開始日] AS [業者新単価開始日]
+,[WM_業者企業食材_店舗毎_一時保存].[本部旧売価] AS [業者本部旧売価]
+,[WM_業者企業食材_店舗毎_一時保存].[本部新売価] AS [業者本部新売価]
+,[WM_業者企業食材_店舗毎_一時保存].[店舗旧売価] AS [業者店舗旧売価]
+,[WM_業者企業食材_店舗毎_一時保存].[店舗新売価] AS [業者店舗新売価]
+,[WM_業者企業食材_店舗毎_一時保存].[店舗旧単価適用区分] AS [業者店舗旧単価適用区分]
+,[WM_業者企業食材_店舗毎_一時保存].[店舗新単価適用区分] AS [業者店舗新単価適用区分]
+,ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') AS [企業適用開始日]
+,ISNULL([M_業者企業食材_店舗毎].[適用終了日], '') AS [企業適用終了日]
+,ISNULL([M_業者企業食材_店舗毎].[新単価開始日], '9999/99/99') AS [企業新単価開始日]
+,ISNULL([M_業者企業食材_店舗毎].[本部旧売価], 0) AS [企業本部旧売価]
+,ISNULL([M_業者企業食材_店舗毎].[本部新売価], 0) AS [企業本部新売価]
+,ISNULL([M_業者企業食材_店舗毎].[店舗旧売価], 0) AS [企業店舗旧売価]
+,ISNULL([M_業者企業食材_店舗毎].[店舗新売価], 0) AS [企業店舗新売価]
+,ISNULL([M_業者企業食材_店舗毎].[店舗旧単価適用区分], 2) AS [企業店舗旧単価適用区分]
+,ISNULL([M_業者企業食材_店舗毎].[店舗新単価適用区分], 2) AS [企業店舗新単価適用区分]
+ FROM [WM_業者企業食材_店舗毎_一時保存] WITH(NOLOCK)
+ LEFT JOIN [M_業者企業食材_店舗毎] WITH(NOLOCK)
+ ON [M_業者企業食材_店舗毎].[食材ID] = [WM_業者企業食材_店舗毎_一時保存].[食材ID]
+ AND [M_業者企業食材_店舗毎].[店舗CD] = [WM_業者企業食材_店舗毎_一時保存].[店舗CD]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
 SQL;
+        switch ($criteria['displayOrder']) {
+            case '1': // 業態コード
+                $sql .= ' ORDER BY [業態CD], [店舗CD]';
+                break;
+            case '2': // 地区コード
+                $sql .= ' ORDER BY [地区CD], [店舗CD]';
+                break;
+            case '3': // 店舗コード
+                $sql .= ' ORDER BY [店舗CD]';
+                break;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
-        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
         $data = $stmt->selectArrayData();
 
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
-        $pagingData->data = $data;
+        $detailData = array_reduce($data, function ($carry, $item) use ($criteria) {
+            $code = '';
+            $text = '';
+            switch ($criteria['displayOrder']) {
+                case '1': // 業態コード
+                    $code = $item['業態CD'];
+                    $text = "{$item['業態CD']} {$item['業態名']}";
+                    break;
+                case '2': // 地区コード
+                    $code = $item['地区CD'];
+                    $text = "{$item['地区CD']} {$item['地区名']}";
+                    break;
+                case '3': // 店舗コード
+                    break;
+            }
+            if (!array_key_exists($code, $carry)) {
+                $carry[$code] = ['text' => $text];
+            }
+            $carry[$code]['list'][] = $item;
+            return $carry;
+        }, []);
+
+        $pagingData->data = $detailData;
 
         return $pagingData;
     }

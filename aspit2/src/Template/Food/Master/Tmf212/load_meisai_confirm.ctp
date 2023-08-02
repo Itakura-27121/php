@@ -17,17 +17,12 @@ use App\View\AspitFoodView;
  * @var bool          $isUpdateMode
  * @var bool          $isInputPhase
  * @var PagingItem    $pagingData
- * TODO:ダミー
- * @var PagingItem    $protoPagingData
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
 
 // 更新の場合、colspan='2'
 $colspan = $isUpdateMode ? 2 : 1;
 $groupColspan = $isUpdateMode ? 11 : 7;
-
-// TODO:ダミーデータで上書き
-$pagingData = $protoPagingData;
 
 ?>
 
@@ -135,12 +130,12 @@ $pagingData = $protoPagingData;
                         <td class="td-tenpo-name" rowspan="2">
                             <span><?= h($row['店舗名称']) ?></span>
                         </td>
-                        <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者取扱開始日'] !== $row['取扱開始日'], $isUpdateMode)) ?>">
-                            <span><?= h(Tmf212Define::getFormatDate($row['業者取扱開始日'], DateTimeUtility::DATE_JP)) ?></span>
+                        <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者適用開始日'] !== $row['企業適用開始日'], $isUpdateMode)) ?>">
+                            <span><?= h(Tmf212Define::getFormatDate($row['業者適用開始日'], DateTimeUtility::DATE_JP)) ?></span>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default">
-                                <span><?= h(Tmf212Define::getFormatDate($row['取扱開始日'], DateTimeUtility::DATE_JP)) ?></span>
+                                <span><?= h(Tmf212Define::getFormatDate($row['企業適用開始日'], DateTimeUtility::DATE_JP)) ?></span>
                             </td>
                         <?php endif; ?>
                         <td class="td-tanka-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者本部旧売価'] !== $row['企業本部旧売価'], $isUpdateMode)) ?>">
@@ -174,12 +169,12 @@ $pagingData = $protoPagingData;
                         <?php endif; ?>
                     </tr>
                     <tr class="row-enabled <?= h($isEnabledRow ? '' : 'display-none') ?>">
-                        <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者取扱終了日'] !== $row['取扱終了日'], $isUpdateMode)) ?>">
-                            <span><?= h(Tmf212Define::getFormatDate($row['業者取扱終了日'], DateTimeUtility::DATE_JP)) ?></span>
+                        <td class="td-date-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者適用終了日'] !== $row['企業適用終了日'], $isUpdateMode)) ?>">
+                            <span><?= h(Tmf212Define::getFormatDate($row['業者適用終了日'], DateTimeUtility::DATE_JP)) ?></span>
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default">
-                                <span><?= h(Tmf212Define::getFormatDate($row['取扱終了日'], DateTimeUtility::DATE_JP)) ?></span>
+                                <span><?= h(Tmf212Define::getFormatDate($row['企業適用終了日'], DateTimeUtility::DATE_JP)) ?></span>
                             </td>
                         <?php endif; ?>
                         <td class="td-tanka-confirm <?= h(Tmf212Define::getClassShokuzaiCellChanged([$row['業者店舗旧売価'] !== $row['企業店舗旧売価'], $row['業者店舗旧単価適用区分'] !== $row['企業店舗旧単価適用区分']], $isUpdateMode)) ?>">
