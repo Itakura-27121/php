@@ -127,7 +127,10 @@ SQL;
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        return $this->insertWorkByCriteria($createDateTime, $criteria, $isInputPhase);
+        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria, $isInputPhase);
+        //行番号の更新
+        $this->updateWorkRowNumber($createDateTime, $criteria);
+        return $rowCount;
     }
 
     /**
@@ -410,6 +413,53 @@ PARTS;
     }
 
     /**
+     * [WM_業者企業食材_店舗毎_一時保存]の行番号更新処理。
+     *
+     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkRowNumber(string $createDateTime, array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_業者企業食材_店舗毎_一時保存] SET
+ [行番号] = TMP.行番号
+ FROM
+(SELECT
+ [作成日時]
+,[AspitID]
+,[企業CD]
+,[店舗CD]
+,ROW_NUMBER() OVER ( ORDER BY [店舗CD] ) AS 行番号
+ FROM [WM_業者企業食材_店舗毎_一時保存]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+) AS TMP
+ WHERE TMP.[作成日時] = [WM_業者企業食材_店舗毎_一時保存].[作成日時]
+ AND TMP.[AspitID] = [WM_業者企業食材_店舗毎_一時保存].[AspitID]
+ AND TMP.[企業CD] = [WM_業者企業食材_店舗毎_一時保存].[企業CD]
+ AND TMP.[店舗CD] = [WM_業者企業食材_店舗毎_一時保存].[店舗CD]
+SQL;
+        switch ($criteria['displayOrder']) {
+            case '1': // 業態コード
+                $sql = str_replace('ORDER BY [店舗CD]', 'ORDER BY [業態CD], [店舗CD]', $sql);
+                break;
+            case '2': // 地区コード
+                $sql = str_replace('ORDER BY [店舗CD]', 'ORDER BY [地区CD], [店舗CD]', $sql);
+                break;
+            case '3': // 店舗コード
+                break;
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
      * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
@@ -531,27 +581,20 @@ SELECT
  FROM [WM_業者企業食材_店舗毎_一時保存] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
+ AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
+ ORDER BY [行番号]
 SQL;
-        switch ($criteria['displayOrder']) {
-            case '1': // 業態コード
-                $sql .= ' ORDER BY [業態CD], [店舗CD]';
-                break;
-            case '2': // 地区コード
-                $sql .= ' ORDER BY [地区CD], [店舗CD]';
-                break;
-            case '3': // 店舗コード
-                $sql .= ' ORDER BY [店舗CD]';
-                break;
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
-        $pagingData = $stmt->selectPageData($pagingData);
+        $data = $stmt->selectArrayData();
 
         // 業態コードor地区コードでグルーピング
-        $pagingData->data = array_reduce($pagingData->data, function ($carry, $item) use ($criteria) {
+        $pagingData->data = array_reduce($data, function ($carry, $item) use ($criteria) {
             $code = '';
             $text = '';
             switch ($criteria['displayOrder']) {
