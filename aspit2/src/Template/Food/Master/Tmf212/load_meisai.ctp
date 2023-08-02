@@ -98,6 +98,7 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                     <?php
                     $rowPrefix = $row['店舗CD'];
                     $isEnabledRow = Tmf212Define::isEnabledRow($row['設定区分']);
+                    $isExistsKigyo = $isUpdateMode && $row['企業適用開始日'] !== '';
                     ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="row-group">
@@ -170,9 +171,9 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                             <span><?= h($row['店舗CD']) ?></span>
                         </td>
                         <td class="td-tenpo-name" rowspan="2">
-                            <span><?= h($row['店舗名称']) ?></span>
+                            <span><?= h($row['店舗名']) ?></span>
                         </td>
-                        <td class="td-date <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者適用開始日'] !== $row['企業適用開始日'], $isUpdateMode)) ?>">
+                        <td class="td-date <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者適用開始日'] !== $row['企業適用開始日'], $isExistsKigyo)) ?>">
                             <?= $this->AspitFood->nengappi("applyStartDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'],
                                 Tmf212Define::getFormatDate($row['業者適用開始日'], DateTimeUtility::DATE),
                                 ['data-row-prefix' => $rowPrefix, 'unlimitedYear' => true]); ?>
@@ -181,10 +182,12 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default">
-                                <span><?= h(Tmf212Define::getFormatDate($row['企業適用開始日'], DateTimeUtility::DATE_JP)) ?></span>
+                                <?php if ($isExistsKigyo): ?>
+                                    <span><?= h(Tmf212Define::getFormatDate($row['企業適用開始日'], DateTimeUtility::DATE_JP)) ?></span>
+                                <?php endif; ?>
                             </td>
                         <?php endif; ?>
-                        <td class="td-tanka <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者本部旧売価'] !== $row['企業本部旧売価'], $isUpdateMode)) ?>">
+                        <td class="td-tanka <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者本部旧売価'] !== $row['企業本部旧売価'], $isExistsKigyo)) ?>">
                             <?= $this->AspitFood->text("honbuTanka_$rowPrefix", 10,
                                 ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => Tmf212Define::getFormatTanka($row['業者本部旧売価'])]); ?>
                             <input type="hidden" id="hidHonbuTanka_<?= h($rowPrefix) ?>"
@@ -192,11 +195,13 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
-                                <span><?= h(Tmf212Define::getFormatTanka($row['企業本部旧売価'], true)) ?></span>
-                                <input type="hidden" id="kigyoHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部旧売価']) ?>"/>
+                                <?php if ($isExistsKigyo): ?>
+                                    <span><?= h(Tmf212Define::getFormatTanka($row['企業本部旧売価'], true)) ?></span>
+                                    <input type="hidden" id="kigyoHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部旧売価']) ?>"/>
+                                <?php endif; ?>
                             </td>
                         <?php endif; ?>
-                        <td class="td-date <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者新単価開始日'] !== $row['企業新単価開始日'], $isUpdateMode)) ?>"
+                        <td class="td-date <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者新単価開始日'] !== $row['企業新単価開始日'], $isExistsKigyo)) ?>"
                             rowspan="2">
                             <?= $this->AspitFood->nengappi("newTankaStartDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'],
                                 Tmf212Define::getFormatDate($row['業者新単価開始日'], DateTimeUtility::DATE),
@@ -206,10 +211,12 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default" rowspan="2">
-                                <span><?= h(Tmf212Define::getFormatDate($row['企業新単価開始日'], DateTimeUtility::DATE_JP)) ?></span>
+                                <?php if ($isExistsKigyo): ?>
+                                    <span><?= h(Tmf212Define::getFormatDate($row['企業新単価開始日'], DateTimeUtility::DATE_JP)) ?></span>
+                                <?php endif; ?>
                             </td>
                         <?php endif; ?>
-                        <td class="td-tanka <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者本部新売価'] !== $row['企業本部新売価'], $isUpdateMode)) ?>">
+                        <td class="td-tanka <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者本部新売価'] !== $row['企業本部新売価'], $isExistsKigyo)) ?>">
                             <?= $this->AspitFood->text("newHonbuTanka_$rowPrefix", 10,
                                 ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => Tmf212Define::getFormatTanka($row['業者本部新売価'])]); ?>
                             <input type="hidden" id="hidNewHonbuTanka_<?= h($rowPrefix) ?>"
@@ -217,13 +224,15 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
-                                <span><?= h(Tmf212Define::getFormatTanka($row['企業本部新売価'], true)) ?></span>
-                                <input type="hidden" id="kigyoNewHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部新売価']) ?>"/>
+                                <?php if ($isExistsKigyo): ?>
+                                    <span><?= h(Tmf212Define::getFormatTanka($row['企業本部新売価'], true)) ?></span>
+                                    <input type="hidden" id="kigyoNewHonbuTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業本部新売価']) ?>"/>
+                                <?php endif; ?>
                             </td>
                         <?php endif; ?>
                     </tr>
                     <tr class="row-enabled-<?= h($rowPrefix) ?> <?= h($isEnabledRow ? '' : 'display-none') ?>">
-                        <td class="td-date <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者適用終了日'] !== $row['企業適用終了日'], $isUpdateMode)) ?>">
+                        <td class="td-date <?= h(Tmf212Define::getClassShokuzaiCellChanged($row['業者適用終了日'] !== $row['企業適用終了日'], $isExistsKigyo)) ?>">
                             <?= $this->AspitFood->nengappi("applyEndDate_$rowPrefix", $requestData['minYear'], $requestData['maxYear'],
                                 Tmf212Define::getFormatDate($row['業者適用終了日'], DateTimeUtility::DATE),
                                 ['data-row-prefix' => $rowPrefix, 'unlimitedYear' => true, 'prependBlank' => true]); ?>
@@ -232,10 +241,12 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-date-confirm shokuzai-cell-default">
-                                <span><?= h(Tmf212Define::getFormatDate($row['企業適用終了日'], DateTimeUtility::DATE_JP)) ?></span>
+                                <?php if ($isExistsKigyo): ?>
+                                    <span><?= h(Tmf212Define::getFormatDate($row['企業適用終了日'], DateTimeUtility::DATE_JP)) ?></span>
+                                <?php endif; ?>
                             </td>
                         <?php endif; ?>
-                        <td class="td-tanka <?= h(Tmf212Define::getClassShokuzaiCellChanged([$row['業者店舗旧売価'] !== $row['企業店舗旧売価'], $row['業者店舗旧単価適用区分'] !== $row['企業店舗旧単価適用区分']], $isUpdateMode)) ?>">
+                        <td class="td-tanka <?= h(Tmf212Define::getClassShokuzaiCellChanged([$row['業者店舗旧売価'] !== $row['企業店舗旧売価'], $row['業者店舗旧単価適用区分'] !== $row['企業店舗旧単価適用区分']], $isExistsKigyo)) ?>">
                             <div>
                                 <?= $this->AspitFood->text("tenpoTanka_$rowPrefix", 10,
                                     ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => Tmf212Define::getFormatTanka($row['業者店舗旧売価'])]); ?>
@@ -249,16 +260,19 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
-                                <div>
-                                    <span><?= h(Tmf212Define::getFormatTanka($row['企業店舗旧売価'], true)) ?></span>
-                                    <input type="hidden" id="kigyoTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗旧売価']) ?>"/>
-                                    <span id="calcKigyoTenpoTanka_<?= h($rowPrefix) ?>"></span>
-                                </div>
-                                <span>（<?= h(TankaKubun::getList()[$row['企業店舗旧単価適用区分']]) ?>）</span>
-                                <input type="hidden" id="kigyoTenpoTankaKubun_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗旧単価適用区分']) ?>"/>
+                                <?php if ($isExistsKigyo): ?>
+                                    <div>
+                                        <span><?= h(Tmf212Define::getFormatTanka($row['企業店舗旧売価'], true)) ?></span>
+                                        <input type="hidden" id="kigyoTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗旧売価']) ?>"/>
+                                        <span id="calcKigyoTenpoTanka_<?= h($rowPrefix) ?>"></span>
+                                    </div>
+                                    <span>（<?= h(TankaKubun::getList()[$row['企業店舗旧単価適用区分']]) ?>）</span>
+                                    <input type="hidden" id="kigyoTenpoTankaKubun_<?= h($rowPrefix) ?>"
+                                           value="<?= h($row['企業店舗旧単価適用区分']) ?>"/>
+                                <?php endif; ?>
                             </td>
                         <?php endif; ?>
-                        <td class="td-tanka <?= h(Tmf212Define::getClassShokuzaiCellChanged([$row['業者店舗新売価'] !== $row['企業店舗新売価'], $row['業者店舗新単価適用区分'] !== $row['企業店舗新単価適用区分']], $isUpdateMode)) ?>">
+                        <td class="td-tanka <?= h(Tmf212Define::getClassShokuzaiCellChanged([$row['業者店舗新売価'] !== $row['企業店舗新売価'], $row['業者店舗新単価適用区分'] !== $row['企業店舗新単価適用区分']], $isExistsKigyo)) ?>">
                             <div>
                                 <?= $this->AspitFood->text("newTenpoTanka_$rowPrefix", 10,
                                     ['class' => 'numeric-9', 'data-row-prefix' => $rowPrefix, 'placeholder' => '120', 'value' => Tmf212Define::getFormatTanka($row['業者店舗新売価'])]); ?>
@@ -272,14 +286,16 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         </td>
                         <?php if ($isUpdateMode): ?>
                             <td class="td-tanka-confirm shokuzai-cell-default">
-                                <div>
-                                    <span><?= h(Tmf212Define::getFormatTanka($row['企業店舗新売価'], true)) ?></span>
-                                    <input type="hidden" id="kigyoNewTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗新売価']) ?>"/>
-                                    <span id="calcKigyoNewTenpoTanka_<?= h($rowPrefix) ?>"></span>
-                                </div>
-                                <span>（<?= h(TankaKubun::getList()[$row['企業店舗新単価適用区分']]) ?>）</span>
-                                <input type="hidden" id="kigyoNewTenpoTankaKubun_<?= h($rowPrefix) ?>"
-                                       value="<?= h($row['企業店舗新単価適用区分']) ?>"/>
+                                <?php if ($isExistsKigyo): ?>
+                                    <div>
+                                        <span><?= h(Tmf212Define::getFormatTanka($row['企業店舗新売価'], true)) ?></span>
+                                        <input type="hidden" id="kigyoNewTenpoTanka_<?= h($rowPrefix) ?>" value="<?= h($row['企業店舗新売価']) ?>"/>
+                                        <span id="calcKigyoNewTenpoTanka_<?= h($rowPrefix) ?>"></span>
+                                    </div>
+                                    <span>（<?= h(TankaKubun::getList()[$row['企業店舗新単価適用区分']]) ?>）</span>
+                                    <input type="hidden" id="kigyoNewTenpoTankaKubun_<?= h($rowPrefix) ?>"
+                                           value="<?= h($row['企業店舗新単価適用区分']) ?>"/>
+                                <?php endif; ?>
                             </td>
                         <?php endif; ?>
                     </tr>
