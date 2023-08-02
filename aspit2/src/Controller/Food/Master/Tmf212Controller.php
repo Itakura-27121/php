@@ -10,7 +10,6 @@ namespace App\Controller\Food\Master;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode;
-use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -19,7 +18,6 @@ use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf212Dao;
-use App\Controller\Food\Master\Item\Tmf212Define;
 
 
 /**
@@ -149,7 +147,6 @@ class Tmf212Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmf212Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -160,7 +157,9 @@ class Tmf212Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
+            'tenpoKubun'     => $this->getTenpoKubun(),
+            'baseDate'       => $this->getBaseDate(),
+            'kigyoTenpo'     => $this->getKigyoTenpo(),
         ];
         $createDateTime = $requestData['createDateTime'];
         // Tmf210の処理フェーズを引き回す
@@ -169,19 +168,19 @@ class Tmf212Controller extends BaseAspitMasterController
 
         try {
             if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Tmf212Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                $this->logger->debug('Tmf212Controller->loadMeisai：[WM_業者企業食材_店舗毎_一時保存]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData, $isInputPhase);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Tmf212Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $this->logger->debug('Tmf212Controller->loadMeisai：[WM_業者企業食材_店舗毎_一時保存]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
@@ -190,8 +189,8 @@ class Tmf212Controller extends BaseAspitMasterController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmf212Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            $this->logger->debug('Tmf212Controller->loadMeisai：[WM_業者企業食材_店舗毎_一時保存]ワークデータのレコードを取得');
+            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData, $requestData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -202,162 +201,11 @@ class Tmf212Controller extends BaseAspitMasterController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
-        //TODO: ▼▼▼ ここから
-        if ($isInputPhase) {
-            $settingKubunList = [Tmf212Define::SETTING_ADD, Tmf212Define::SETTING_CANCEL];
-            if ($isUpdateMode) {
-                $settingKubunList[] = Tmf212Define::SETTING_EXISTS;
-            }
-        } else {
-            $settingKubunList = [Tmf212Define::SETTING_EXISTS, Tmf212Define::SETTING_NOT_EXISTS];
-        }
-        $protoPagingData = new PagingItem();
-        $protoPagingData->limit = $pagingData->limit;
-        $protoPagingData->page = $pagingData->page;
-        $count = 999;
-        $protoData = [];
-        $protoData[] = [
-            '設定区分'               => $isUpdateMode ? Tmf212Define::SETTING_EXISTS : Tmf212Define::SETTING_CANCEL,
-            '業態CD'                 => 1,
-            '業態名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参業態1",
-            '地区CD'                 => 2,
-            '地区名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参地区2",
-            '店舗CD'                 => '1000',
-            '店舗名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参1000",
-            '業者取扱開始日'         => date_create_immutable("+1 day")->format(DateTimeUtility::DATE),
-            '業者取扱終了日'         => date_create_immutable("+2 day")->format(DateTimeUtility::DATE),
-            '業者本部旧売価'         => 9999999,
-            '業者店舗旧売価'         => 999999,
-            '業者店舗旧単価適用区分' => TankaKubun::FIX_VALUE,
-            '業者新単価開始日'       => date_create_immutable("+3 day")->format(DateTimeUtility::DATE),
-            '業者本部新売価'         => 99999,
-            '業者店舗新売価'         => 100,
-            '業者店舗新単価適用区分' => TankaKubun::UP_RATE,
-            '取扱開始日'             => date_create_immutable("+4 day")->format(DateTimeUtility::DATE),
-            '取扱終了日'             => date_create_immutable("+5 day")->format(DateTimeUtility::DATE),
-            '企業本部旧売価'         => 9999,
-            '企業店舗旧売価'         => 999,
-            '企業店舗旧単価適用区分' => TankaKubun::UP_VALUE,
-            '企業新単価開始日'       => date_create_immutable("+6 day")->format(DateTimeUtility::DATE),
-            '企業本部新売価'         => 99,
-            '企業店舗新売価'         => 1,
-            '企業店舗新単価適用区分' => TankaKubun::UP_RATE,
-        ];
-        for ($i = 1; $i <= $count; $i++) {
-            $settingKubun = $settingKubunList[array_rand($settingKubunList)];
-
-            $gyotai = rand(10, 20);
-            $chiku = rand(30, 40);
-            $protoData[] = [
-                '設定区分'               => $settingKubun,
-                '業態CD'                 => $gyotai,
-                '業態名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参業態$gyotai",
-                '地区CD'                 => $chiku,
-                '地区名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参地区$chiku",
-                '店舗CD'                 => (string)(8999 + $i),
-                '店舗名称'               => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参$i",
-                '業者取扱開始日'         => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
-                '業者取扱終了日'         => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
-                '業者本部旧売価'         => 9999999,
-                '業者店舗旧売価'         => 9999999,
-                '業者店舗旧単価適用区分' => TankaKubun::FIX_VALUE,
-                '業者新単価開始日'       => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
-                '業者本部新売価'         => 9999999,
-                '業者店舗新売価'         => 100,
-                '業者店舗新単価適用区分' => TankaKubun::UP_RATE,
-                '取扱開始日'             => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
-                '取扱終了日'             => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
-                '企業本部旧売価'         => 9999999,
-                '企業店舗旧売価'         => 9999999,
-                '企業店舗旧単価適用区分' => TankaKubun::FIX_VALUE,
-                '企業新単価開始日'       => date_create_immutable("+$i day")->format(DateTimeUtility::DATE),
-                '企業本部新売価'         => 9999999,
-                '企業店舗新売価'         => 100,
-                '企業店舗新単価適用区分' => TankaKubun::UP_RATE,
-            ];
-        }
-        $protoPagingData->total = count($protoData);
-        $protoPagingData->page = min($protoPagingData->page, $protoPagingData->maxpage);
-        $protoPagingData->data = array_slice($protoData, $protoPagingData->rowNumberFrom() - 1, $protoPagingData->limit);
-
-        $detailData = array_reduce($protoPagingData->data, function ($carry, $item) use ($requestData) {
-            $code = '';
-            $text = '';
-            switch ($requestData['displayOrder']) {
-                case '1': // 業態コード
-                    $code = $item['業態CD'];
-                    $text = $item['業態名称'];
-                    break;
-                case '2': // 地区コード
-                    $code = $item['地区CD'];
-                    $text = $item['地区名称'];
-                    break;
-                case '3': // 店舗コード
-                    break;
-            }
-            if (!array_key_exists($code, $carry)) {
-                $carry[$code] = ['text' => $text];
-            }
-            $carry[$code]['list'][] = $item;
-            // 店舗並び替え
-            switch ($requestData['displayOrder']) {
-                case '1': // 業態コード
-                    $sort = array_column($carry[$code]['list'], '業態CD');
-                    array_multisort($sort, $carry[$code]['list']);
-                    break;
-                case '2': // 地区コード
-                    $sort = array_column($carry[$code]['list'], '地区CD');
-                    array_multisort($sort, $carry[$code]['list']);
-                    break;
-                case '3': // 店舗コード
-                    $sort = array_column($carry[$code]['list'], '店舗CD');
-                    array_multisort($sort, $carry[$code]['list']);
-                    break;
-            }
-            return $carry;
-        }, []);
-        // 業態・地区並び替え
-        asort($detailData);
-
-        $protoPagingData->data = $detailData;
-
-        //TODO:※ $protoPagingData->data は以下の想定
-        //TODO:※ Dtoから取得する際はこの構成とする
-        //TODO:※ 店舗コード
-        //TODO: $protoPagingData->data = [
-        //TODO:    業態CD・地区CD1 = {
-        //TODO:       'text' => 業態名称・地区名称1,
-        //TODO:       'list' => [
-        //TODO:           行インデックス1 = {
-        //TODO:               '店舗CD' => 9998,
-        //TODO:               '業者本部旧売価' => 120,
-        //TODO:               ・・・,
-        //TODO:           },
-        //TODO:           行インデックス2 = {
-        //TODO:               '店舗CD' => 9999,
-        //TODO:               '業者本部旧売価' => 120,
-        //TODO:               ・・・,
-        //TODO:           },
-        //TODO:       ],
-        //TODO:    },
-        //TODO:    業態CD・地区CD2 = {
-        //TODO:       'text' => 業態名称・地区名称2,
-        //TODO:       'list' => [
-        //TODO:           行インデックス1 = {
-        //TODO:               ・・・,
-        //TODO:           },
-        //TODO:       ],
-        //TODO:    },
-        //TODO: ]
-
-        //TODO: ▲▲▲ ここまでダミー
-
         // 明細画面を切替える
         $this->viewBuilder()->setTemplate($isInputPhase ? 'load_meisai' : 'load_meisai_confirm');
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'isUpdateMode', 'isInputPhase', 'pagingData', 'protoPagingData'));
+        $this->set(compact('resultCode', 'requestData', 'isUpdateMode', 'isInputPhase', 'pagingData'));
     }
 
     /**
