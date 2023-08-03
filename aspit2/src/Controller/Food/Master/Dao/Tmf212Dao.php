@@ -23,15 +23,6 @@ use App\Controller\Food\Master\Item\Tmf212Define;
 /**
  * 「店舗毎単価設定（仕入先食材マスタ）」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
- *
  * @category DataAccessObject
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
@@ -112,6 +103,7 @@ SQL;
     //endregion
 
     //region ワークテーブルの操作関連のメソッド群
+
     /**
      * [WM_業者企業食材_店舗毎_一時保存]登録処理。
      *
@@ -239,7 +231,7 @@ SELECT
     ,[M_店舗].[店舗名称]
     ,[M_店舗].[業態CD]
     ,[M_店舗].[地区CD]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[設定区分]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[設定区分]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN
                CASE WHEN :isInputPhase_10 = 1
                      AND ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') <> '' THEN {$def(Tmf212Define::SETTING_DELETABLE)}
@@ -247,31 +239,31 @@ SELECT
           ELSE CASE WHEN :isInputPhase_11 = 1 THEN {$def(Tmf212Define::SETTING_ADD)}
                     ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)} END
           END AS [設定区分]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[適用開始日]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[適用開始日]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者適用開始日]
           ELSE :applyStartDate END AS [業者適用開始日]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[適用終了日]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[適用終了日]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者適用終了日]
           ELSE :applyEndDate END AS [業者適用終了日]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[新単価開始日]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[新単価開始日]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者新単価開始日]
           ELSE '9999/99/99' END AS [業者新単価開始日]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[本部旧売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[本部旧売価]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者本部旧売価]
           ELSE 0 END AS [業者本部旧売価]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[本部新売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[本部新売価]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者本部新売価]
           ELSE 0 END AS [業者本部新売価]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧売価]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗旧売価]
           ELSE 0 END AS [業者店舗旧売価]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新売価]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗新売価]
           ELSE 0 END AS [業者店舗新売価]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧単価適用区分]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧単価適用区分]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗旧単価適用区分]
           ELSE 2 END AS [業者店舗旧単価適用区分]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新単価適用区分]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新単価適用区分]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗新単価適用区分]
           ELSE 2 END AS [業者店舗新単価適用区分]
     ,ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') AS [適用開始日]
@@ -726,6 +718,7 @@ SQL;
     //endregion
 
     //region updateメソッドでの利用を想定したメソッド
+
     /**
      * [WM_業者企業食材_店舗毎_対象店舗]登録処理。
      *
