@@ -561,12 +561,22 @@ function asOnClick_copyToAllPage() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
+    //入力可能行に複写する
+    af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
+        if (af_isUpdateRow(rowPrefix)) {
+            as_copyRow(rowPrefix);
+        }
+    });
+
     //更新実行
-    as_updateWorkRecords(aspit.getFormData(reflectInformationInputForm, null, null));
+    const xMergeData = [
+        {"name": "createDateTime", "value": meisaiForm.createDateTime.value}
+    ];
+    as_updateWorkRecords(aspit.getFormData(reflectInformationInputForm, xMergeData, null));
 }
 
 /**
- * 更新実行処理。
+ * 全明細一括反映実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -605,9 +615,9 @@ function asOnClick_copyToCurrentPage() {
     if (!afValidate_reflectInformationInputTable()) {
         return;
     }
+    //入力可能行に複写する
     af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
         if (af_isUpdateRow(rowPrefix)) {
-            //複写
             as_copyRow(rowPrefix);
         }
     });
@@ -622,6 +632,8 @@ function asOnClick_addRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
     $("#detailTable_loadMeisai tr.row-disabled-" + rowPrefix).addClass("display-none");
     $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).removeClass("display-none");
+    $("#" + af_prefixedId("settingAdd", rowPrefix)).prop("disabled", true);
+    $("#" + af_prefixedId("settingCancel", rowPrefix)).prop("disabled", false);
     //エラー有りのままキャンセル⇒追加した場合の考慮
     as_validateInput(false, null, rowPrefix);
 }
@@ -635,6 +647,8 @@ function asOnClick_cancelRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
     $("#detailTable_loadMeisai tr.row-disabled-" + rowPrefix).removeClass("display-none");
     $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).addClass("display-none");
+    $("#" + af_prefixedId("settingAdd", rowPrefix)).prop("disabled", false);
+    $("#" + af_prefixedId("settingCancel", rowPrefix)).prop("disabled", true);
     //初期化
     as_resetRow(rowPrefix);
     //店舗単価計算

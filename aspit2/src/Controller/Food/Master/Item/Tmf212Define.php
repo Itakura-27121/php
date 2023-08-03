@@ -53,6 +53,46 @@ class Tmf212Define
     }
 
     /**
+     * 追加ボタン用の設定区分定数を返却する
+     *
+     * @param string $settingKubun 設定区分
+     * @return string 設定区分定数
+     */
+    public static function getSettingForAdd(string $settingKubun): string
+    {
+        switch ($settingKubun) {
+            case Tmf212Define::SETTING_ADD:
+            case Tmf212Define::SETTING_CANCEL:
+                return Tmf212Define::SETTING_ADD;
+            case Tmf212Define::SETTING_DELETE:
+            case Tmf212Define::SETTING_DELETABLE:
+                return Tmf212Define::SETTING_DELETE;
+            default:
+                return Tmf212Define::SETTING_NOT_EXISTS;
+        }
+    }
+
+    /**
+     * キャンセルボタン用の設定区分定数を返却する
+     *
+     * @param string $settingKubun 設定区分
+     * @return string 設定区分定数
+     */
+    public static function getSettingForCancel(string $settingKubun): string
+    {
+        switch ($settingKubun) {
+            case Tmf212Define::SETTING_ADD:
+            case Tmf212Define::SETTING_CANCEL:
+                return Tmf212Define::SETTING_CANCEL;
+            case Tmf212Define::SETTING_DELETE:
+            case Tmf212Define::SETTING_DELETABLE:
+                return Tmf212Define::SETTING_DELETABLE;
+            default:
+                return Tmf212Define::SETTING_NOT_EXISTS;
+        }
+    }
+
+    /**
      * 日付をフォーマットする。
      *
      * @param string $value  日付
