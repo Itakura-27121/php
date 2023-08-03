@@ -219,7 +219,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input, #meisaiForm select", () => {
+    $(document).on("change", "#detailTable_loadMeisai input, #detailTable_loadMeisai select", () => {
         isModified_meisaiForm = true;
     });
 
@@ -564,6 +564,8 @@ function asOnClick_copyToAllPage() {
     //入力可能行に複写する
     as_copyRows();
 
+    isModified_meisaiForm = true;
+
     //更新実行
     const xMergeData = [
         {"name": "createDateTime", "value": meisaiForm.createDateTime.value}
@@ -613,6 +615,8 @@ function asOnClick_copyToCurrentPage() {
     }
     //入力可能行に複写する
     as_copyRows();
+
+    isModified_meisaiForm = true;
 }
 
 /**
@@ -626,6 +630,8 @@ function asOnClick_addRow(obj) {
     $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).removeClass("display-none");
     $("#" + af_prefixedId("settingAdd", rowPrefix)).prop("disabled", true);
     $("#" + af_prefixedId("settingCancel", rowPrefix)).prop("disabled", false);
+
+    isModified_meisaiForm = true;
 }
 
 /**
@@ -642,6 +648,9 @@ function asOnClick_cancelRow(obj) {
     //初期化
     as_resetRow(rowPrefix);
     as_removeDivValidateAlert(rowPrefix);
+
+    isModified_meisaiForm = true;
+
     //店舗単価計算
     as_calcTenpoTanka(rowPrefix);
     as_calcNewTenpoTanka(rowPrefix);
@@ -658,9 +667,11 @@ function asOnClick_copyRow(obj) {
     if (!afValidate_reflectInformationInputTable()) {
         return;
     }
-    as_removeDivValidateAlert(rowPrefix);
     //複写
     as_copyRow(rowPrefix);
+    as_removeDivValidateAlert(rowPrefix);
+
+    isModified_meisaiForm = true;
 }
 
 /**
