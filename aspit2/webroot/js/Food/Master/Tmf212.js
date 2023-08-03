@@ -1326,8 +1326,7 @@ function as_updateRecords(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandUpdateRecords").addClass("display-none");
-    //明細Div・メッセージを非表示 TODO:明細は再表示したい、非表示にしないだけで良いか？
-    //$("#resultContainer").empty().hide();
+    //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({

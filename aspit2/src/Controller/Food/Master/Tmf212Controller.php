@@ -279,9 +279,14 @@ class Tmf212Controller extends BaseAspitMasterController
     //region privateメソッド
 
     /**
-     * 更新系の処理モード判定
+     * 更新モード判定
      *
-     * TODO:説明を詳しくする（後で検討
+     * ・登録モード or 更新モード を判定する。
+     *     - 登録モード：新規食材の登録
+     *     - 更新モード：既存食材の更新
+     * ・元画面の "モード" に合わせて、当画面も同じモードとして表示させる。
+     * ・以下のパラメータよりモードを確定する。
+     *     - shoriMode：TMF210より引継ぎ
      *
      * @param array $requestData 引継ぎ値
      * @return bool 更新系の処理モードの場合true
@@ -299,12 +304,17 @@ class Tmf212Controller extends BaseAspitMasterController
     }
 
     /**
-     * 登録系の処理フェーズ判定
+     * 入力フェーズ判定
      *
-     * TODO:説明を詳しくする（後で検討
+     * ・入力フェーズ or 確認フェーズ を判定する。
+     *     - 入力フェーズ：登録内容が変更可能
+     *     - 確認フェーズ：登録内容の確認のみ
+     * ・元画面の "フェーズ" に合わせて、当画面も同じフェーズとして表示させる。
+     * ・以下のパラメータよりフェーズを確定する。
+     *     - shoriPhase：TMF210より引継ぎ
      *
      * @param array $requestData 引継ぎ値
-     * @return bool 更新系の処理モードの場合true
+     * @return bool 入力フェーズの場合true
      */
     private function isInputPhase(array $requestData): bool
     {
