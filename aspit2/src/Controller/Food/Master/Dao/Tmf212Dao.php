@@ -724,15 +724,14 @@ SQL;
      *
      * @param string $createDateTime [WM_業者企業食材_店舗毎_対象店舗].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertTargetWorkTable(string $createDateTime, array $requestData): int
+    public function insertTargetWorkTable(string $createDateTime, array $requestData): void
     {
         //事前削除
         $this->deleteTargetWorkTable($requestData);
         //INSERT実行
-        return $this->insertTargetWork($createDateTime, $requestData);
+        $this->insertTargetWork($createDateTime, $requestData);
     }
 
 
@@ -765,10 +764,9 @@ SQL;
      *
      * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertTargetWork(string $createDateTime, array $requestData): int
+    private function insertTargetWork(string $createDateTime, array $requestData): void
     {
         //定数を展開する
         $def = function ($s) {
@@ -828,7 +826,7 @@ SQL;
         $stmt->bindStrValue('aspitId_20', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode_20', $requestData['kigyoCode']);
         //SQL実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
     //endregion
 }

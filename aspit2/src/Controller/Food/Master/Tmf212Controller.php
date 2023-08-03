@@ -255,17 +255,11 @@ class Tmf212Controller extends BaseAspitMasterController
 
             //・[WM_業者企業食材_店舗毎_対象店舗]ワークデータ登録
             $this->logger->debug('Tmf212Controller->updateRecords：[WM_業者企業食材_店舗毎_対象店舗]ワークデータ更新');
-            $rowCount = $dao->insertTargetWorkTable($createDateTime, $requestData);
+            $dao->insertTargetWorkTable($createDateTime, $requestData);
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmf212Controller->updateRecords：更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmf212Controller->updateRecords：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $this->logger->debug('Tmf212Controller->updateRecords：更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         } catch (AspitException $e) {
             $this->logger->error('Tmf212Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();
