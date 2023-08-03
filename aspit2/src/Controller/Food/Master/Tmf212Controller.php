@@ -180,8 +180,10 @@ class Tmf212Controller extends BaseAspitMasterController
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Tmf212Controller->loadMeisai：[WM_業者企業食材_店舗毎_一時保存]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+                if ($isInputPhase) {
+                    $this->logger->debug('Tmf212Controller->loadMeisai：[WM_業者企業食材_店舗毎_一時保存]ワークデータ更新');
+                    $dao->updateWorkByRequestData($createDateTime, $requestData);
+                }
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];

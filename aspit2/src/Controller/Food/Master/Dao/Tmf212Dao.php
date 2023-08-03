@@ -460,56 +460,94 @@ SQL;
     }
 
     /**
-     * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
+     * ページ遷移や更新要求のリクエストによる[WM_業者企業食材_店舗毎_一時保存]更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateWorkByRequestData(string $createDateTime, array $requestData)
     {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
+        //SQL構築：キャンセル
+        $sqlToCancel = <<<SQL
+UPDATE [WM_業者企業食材_店舗毎_一時保存] SET
+ [設定区分] = :setting
+,[業者適用開始日] = :applyStartDate
+,[業者適用終了日] = :applyEndDate
+,[業者新単価開始日] = :newTankaStartDate
+,[業者本部旧売価] = :honbuTanka
+,[業者本部新売価] = :newHonbuTanka
+,[業者店舗旧売価] = :tenpoTanka
+,[業者店舗新売価] = :newTenpoTanka
+,[業者店舗旧単価適用区分] = :tenpoTankaKubun
+,[業者店舗新単価適用区分] = :newTenpoTankaKubun
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
+ AND [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
 SQL;
+
+        //SQL構築：追加
+        $search = <<<PARTS
+,[業者適用開始日] = :applyStartDate
+,[業者適用終了日] = :applyEndDate
+,[業者新単価開始日] = :newTankaStartDate
+,[業者本部旧売価] = :honbuTanka
+,[業者本部新売価] = :newHonbuTanka
+,[業者店舗旧売価] = :tenpoTanka
+,[業者店舗新売価] = :newTenpoTanka
+,[業者店舗旧単価適用区分] = :tenpoTankaKubun
+,[業者店舗新単価適用区分] = :newTenpoTankaKubun
+PARTS;
+        $sqlToAdd = str_replace($search, '', $sqlToCancel);
+
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
             for ($key = 0; $key <= $maxKey; $key++) {
                 //行番号の情報があるレコードを１行ずつ更新する
-                //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
                 $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
+                    'settingAdd_' . $key         => '',
+                    'settingCancel_' . $key      => '',
+                    'applyStartDate_' . $key     => '',
+                    'applyEndDate_' . $key       => '9999/99/99',
+                    'honbuTanka_' . $key         => 0,
+                    'tenpoTanka_' . $key         => 0,
+                    'tenpoTankaKubun_' . $key    => 2,
+                    'newTankaStartDate_' . $key  => '9999/99/99',
+                    'newHonbuTanka_' . $key      => 0,
+                    'newTenpoTanka_' . $key      => 0,
+                    'newTenpoTankaKubun_' . $key => 2,
                 ];
 
-                if ($this->notEmpty($requestData['code_' . $key])) {
+                if ($this->notEmpty($requestData['settingCancel_' . $key])) {
+                    //キャンセルボタンが表示されている場合、全項目更新
                     //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
+                    $stmt = $this->prepare($sqlToCancel);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
+                    $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode_' . $key]);
+                    $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode_' . $key]);
+                    $stmt->bindIntValue('setting', $requestData['settingCancel_' . $key]);
+                    $stmt->bindStrValue('applyStartDate', $requestData['applyStartDate_' . $key]);
+                    $stmt->bindStrValue('applyEndDate', $requestData['applyEndDate_' . $key]);
+                    $stmt->bindStrValue('newTankaStartDate', $requestData['newTankaStartDate_' . $key]);
+                    $stmt->bindDecValue('honbuTanka', $requestData['honbuTanka_' . $key]);
+                    $stmt->bindDecValue('newHonbuTanka', $requestData['newHonbuTanka_' . $key]);
+                    $stmt->bindDecValue('tenpoTanka', $requestData['tenpoTanka_' . $key]);
+                    $stmt->bindDecValue('newTenpoTanka', $requestData['newTenpoTanka_' . $key]);
+                    $stmt->bindIntValue('tenpoTankaKubun', $requestData['tenpoTankaKubun_' . $key]);
+                    $stmt->bindIntValue('newTenpoTankaKubun', $requestData['newTenpoTankaKubun_' . $key]);
+                    //更新処理
+                    $stmt->executeSql();
+                } else if ($this->notEmpty($requestData['settingAdd_' . $key])) {
+                    //追加ボタンが表示されている場合、設定区分のみ更新
+                    //プリペアドステートメント
+                    $stmt = $this->prepare($sqlToAdd);
+                    $stmt->bindStrValue('createDateTime', $createDateTime);
+                    $stmt->bindStrValue('aspitId', $this->getAspitID());
+                    $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode_' . $key]);
+                    $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode_' . $key]);
+                    $stmt->bindIntValue('setting', $requestData['settingAdd_' . $key]);
                     //更新処理
                     $stmt->executeSql();
                 }
@@ -553,7 +591,8 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [店舗CD]
+ [企業CD]
+,[店舗CD]
 ,[店舗名]
 ,[業態CD]
 ,[業態名]
@@ -578,6 +617,7 @@ SELECT
 ,[企業店舗新売価]
 ,[企業店舗旧単価適用区分]
 ,[企業店舗新単価適用区分]
+,[行番号]
  FROM [WM_業者企業食材_店舗毎_一時保存] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId

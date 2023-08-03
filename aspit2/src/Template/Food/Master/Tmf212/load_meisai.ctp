@@ -96,7 +96,7 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                 ?>
                 <?php foreach ($groupList['list'] as $key => $row): ?>
                     <?php
-                    $rowPrefix = $row['店舗CD'];
+                    $rowPrefix = $row['行番号'];
                     $isEnabledRow = Tmf212Define::isEnabledRow($row['設定区分']);
                     $isExistsKigyo = $isUpdateMode && $row['企業適用開始日'] !== '';
                     ?>
@@ -164,7 +164,7 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                                 <?= $this->AspitFood->hidden("settingCancel_$rowPrefix",
                                     ['val' => Tmf212Define::getSettingForCancel($row['設定区分']), 'disabled' => !$isEnabledRow]); ?>
                             <?php endif; ?>
-                            <input type="hidden" class="row-prefix" value="<?= h($rowPrefix) ?>"/>
+                            <input type="hidden" name="key" class="row-prefix" value="<?= h($rowPrefix) ?>"/>
                         </td>
                         <td class="td-reflect" rowspan="2">
                             <div id="actionCopy_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
@@ -173,6 +173,8 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         </td>
                         <td class="td-tenpo-code" rowspan="2">
                             <span><?= h($row['店舗CD']) ?></span>
+                            <?= $this->AspitFood->hidden("kigyoCode_$rowPrefix", ['val' => $row['企業CD']]); ?>
+                            <?= $this->AspitFood->hidden("tenpoCode_$rowPrefix", ['val' => $row['店舗CD']]); ?>
                         </td>
                         <td class="td-tenpo-name" rowspan="2">
                             <span><?= h($row['店舗名']) ?></span>
@@ -324,11 +326,11 @@ $groupColspan = $isUpdateMode ? 12 : 8;
      * @return bool meisaiFormに含まれる名称の場合true
      */
     $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        $nameList = ['page', 'limit', 'aspitDummy', 'key'];
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['settingAdd_', 'settingCancel_', 'applyStartDate_', 'applyEndDate_', 'honbuTanka_', 'tenpoTanka_', 'tenpoTankaKubun_', 'newTankaStartDate_', 'newHonbuTanka_', 'newTenpoTanka_', 'newTenpoTankaKubun_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
@@ -344,7 +346,6 @@ $groupColspan = $isUpdateMode ? 12 : 8;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
