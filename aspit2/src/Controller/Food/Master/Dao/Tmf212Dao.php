@@ -307,7 +307,7 @@ SQL;
         $parameterInfoList->addIntValue('isInputPhase_10', ($isInputPhase ? 1 : 0));
         $parameterInfoList->addIntValue('isInputPhase_11', ($isInputPhase ? 1 : 0));
         $parameterInfoList->addStrValue('applyStartDate', $criteria['applyStartDate']);
-        $parameterInfoList->addStrValue('applyEndDate', $criteria['applyEndDate']);
+        $parameterInfoList->addStrValue('applyEndDate', $criteria['applyEndDate'] ?: '9999/99/99');
         $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyoCode']);
         $parameterInfoList->addIntValue('shokuzaiId_20', $criteria['shokuzaiId']);
         $parameterInfoList->addStrValue('createDateTime_20', $criteria['createDateTime_tmf210']);
@@ -466,11 +466,11 @@ UPDATE [WM_業者企業食材_店舗毎_一時保存] SET
 ,[業者適用開始日] = :applyStartDate
 ,[業者適用終了日] = :applyEndDate
 ,[業者新単価開始日] = :newTankaStartDate
-,[業者本部旧売価] = :honbuTanka
+,[業者本部旧売価] = :oldHonbuTanka
 ,[業者本部新売価] = :newHonbuTanka
-,[業者店舗旧売価] = :tenpoTanka
+,[業者店舗旧売価] = :oldTenpoTanka
 ,[業者店舗新売価] = :newTenpoTanka
-,[業者店舗旧単価適用区分] = :tenpoTankaKubun
+,[業者店舗旧単価適用区分] = :oldTenpoTankaKubun
 ,[業者店舗新単価適用区分] = :newTenpoTankaKubun
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -483,11 +483,11 @@ SQL;
 ,[業者適用開始日] = :applyStartDate
 ,[業者適用終了日] = :applyEndDate
 ,[業者新単価開始日] = :newTankaStartDate
-,[業者本部旧売価] = :honbuTanka
+,[業者本部旧売価] = :oldHonbuTanka
 ,[業者本部新売価] = :newHonbuTanka
-,[業者店舗旧売価] = :tenpoTanka
+,[業者店舗旧売価] = :oldTenpoTanka
 ,[業者店舗新売価] = :newTenpoTanka
-,[業者店舗旧単価適用区分] = :tenpoTankaKubun
+,[業者店舗旧単価適用区分] = :oldTenpoTankaKubun
 ,[業者店舗新単価適用区分] = :newTenpoTankaKubun
 PARTS;
         $sqlToAdd = str_replace($search, '', $sqlToCancel);
@@ -523,11 +523,11 @@ PARTS;
                     $stmt->bindStrValue('applyStartDate', $requestData['applyStartDate_' . $key]);
                     $stmt->bindStrValue('applyEndDate', $requestData['applyEndDate_' . $key] ?: '9999/99/99');
                     $stmt->bindStrValue('newTankaStartDate', $requestData['newTankaStartDate_' . $key] ?: '9999/99/99');
-                    $stmt->bindDecValue('honbuTanka', $requestData['honbuTanka_' . $key]);
+                    $stmt->bindDecValue('oldHonbuTanka', $requestData['honbuTanka_' . $key]);
                     $stmt->bindDecValue('newHonbuTanka', $requestData['newHonbuTanka_' . $key]);
-                    $stmt->bindDecValue('tenpoTanka', $requestData['tenpoTanka_' . $key]);
+                    $stmt->bindDecValue('oldTenpoTanka', $requestData['tenpoTanka_' . $key]);
                     $stmt->bindDecValue('newTenpoTanka', $requestData['newTenpoTanka_' . $key]);
-                    $stmt->bindIntValue('tenpoTankaKubun', $requestData['tenpoTankaKubun_' . $key]);
+                    $stmt->bindIntValue('oldTenpoTankaKubun', $requestData['tenpoTankaKubun_' . $key]);
                     $stmt->bindIntValue('newTenpoTankaKubun', $requestData['newTenpoTankaKubun_' . $key]);
                     //更新処理
                     $stmt->executeSql();
