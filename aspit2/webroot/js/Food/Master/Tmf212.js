@@ -562,11 +562,7 @@ function asOnClick_copyToAllPage() {
         return;
     }
     //入力可能行に複写する
-    af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
-        if (af_isUpdateRow(rowPrefix)) {
-            as_copyRow(rowPrefix);
-        }
-    });
+    as_copyRows();
 
     //更新実行
     const xMergeData = [
@@ -616,11 +612,7 @@ function asOnClick_copyToCurrentPage() {
         return;
     }
     //入力可能行に複写する
-    af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
-        if (af_isUpdateRow(rowPrefix)) {
-            as_copyRow(rowPrefix);
-        }
-    });
+    as_copyRows();
 }
 
 /**
@@ -634,8 +626,6 @@ function asOnClick_addRow(obj) {
     $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).removeClass("display-none");
     $("#" + af_prefixedId("settingAdd", rowPrefix)).prop("disabled", true);
     $("#" + af_prefixedId("settingCancel", rowPrefix)).prop("disabled", false);
-    //エラー有りのままキャンセル⇒追加した場合の考慮
-    as_validateInput(false, null, rowPrefix);
 }
 
 /**
@@ -651,6 +641,7 @@ function asOnClick_cancelRow(obj) {
     $("#" + af_prefixedId("settingCancel", rowPrefix)).prop("disabled", true);
     //初期化
     as_resetRow(rowPrefix);
+    as_removeDivValidateAlert(rowPrefix);
     //店舗単価計算
     as_calcTenpoTanka(rowPrefix);
     as_calcNewTenpoTanka(rowPrefix);
@@ -662,12 +653,14 @@ function asOnClick_cancelRow(obj) {
  * @param {object} obj 押下ボタンオブジェクト
  */
 function asOnClick_copyRow(obj) {
+    const rowPrefix = $(obj).data("rowPrefix");
     //反映情報入力部データを検証する
     if (!afValidate_reflectInformationInputTable()) {
         return;
     }
+    as_removeDivValidateAlert(rowPrefix);
     //複写
-    as_copyRow($(obj).data("rowPrefix"));
+    as_copyRow(rowPrefix);
 }
 
 /**
@@ -798,7 +791,7 @@ function as_resetRow(rowPrefix) {
 }
 
 /**
- * 指定の行に反映情報を入力する
+ * 明細の指定行に反映情報を入力する
  *
  * @param {string} rowPrefix 行プレフィックス
  */
@@ -833,6 +826,20 @@ function as_copyRow(rowPrefix) {
     $("#" + af_prefixedId("newTenpoTanka", rowPrefix)).val(newTenpoTanka);
     $("#" + af_prefixedId("newTenpoTankaKubun", rowPrefix)).val(newTenpoTankaKubun);
     $("#" + af_prefixedId("calcNewTenpoTanka", rowPrefix)).text(calcNewTenpoTanka);
+}
+
+
+/**
+ * 明細の入力可能行に反映情報を入力する
+ */
+function as_copyRows() {
+    //入力可能行に複写する
+    af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
+        if (af_isUpdateRow(rowPrefix)) {
+            as_copyRow(rowPrefix);
+        }
+    });
+    as_removeDivValidateAlert();
 }
 
 /**
@@ -910,6 +917,19 @@ function as_calcKigyoTenpoTankaValues(rowPrefix) {
 function as_calculateTenpoTanka(honbuTanka, tenpoTanka, tenpoTankaKubun, $target) {
     const value = aspit.calculateTenpoTanka(honbuTanka, tenpoTankaKubun, tenpoTanka, false);
     $target.text("(" + aspit.numberFormat(isNaN(value) ? 0 : value, 2) + ")");
+}
+
+/**
+ * エラーメッセージ要素を削除する
+ *
+ * @param {string} [rowPrefix] 行プレフィックス。未指定時は明細全体を対象にする
+ */
+function as_removeDivValidateAlert(rowPrefix) {
+    let $target = $("#detailTable_loadMeisai");
+    if (rowPrefix !== null && rowPrefix !== undefined) {
+        $target = $target.find(".row-enabled-" + rowPrefix);
+    }
+    $target.find(".validate-alert").remove();
 }
 
 /**
