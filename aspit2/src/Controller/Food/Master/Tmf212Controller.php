@@ -213,8 +213,6 @@ class Tmf212Controller extends BaseAspitMasterController
     /**
      * 全明細一括反映処理。
      *
-     * TODO : まだupdateRecordsの複製
-     *
      * URL:/ASPIT_BASE/food/master/tmf212/updateWorkRecords で呼ばれる。
      */
     public function updateWorkRecords()
@@ -223,35 +221,19 @@ class Tmf212Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf212Controller->updateWorkRecords：全明細一括反映処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmf212Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tmf212Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            $this->logger->debug('Tmf212Controller->updateWorkRecords：[WM_業者企業食材_店舗毎_一時保存]ワークデータ全明細一括反映');
+            $dao->updateWorkWhereAllByRequestData($createDateTime, $requestData);
 
-            //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
-            }, $dao->getConnectionNo());
-
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmf212Controller->updateRecords：更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmf212Controller->updateRecords：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $this->logger->debug('Tmf212Controller->updateWorkRecords：更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '全明細一括反映処理が完了しました。';
         } catch (AspitException $e) {
             $this->logger->error('Tmf212Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();

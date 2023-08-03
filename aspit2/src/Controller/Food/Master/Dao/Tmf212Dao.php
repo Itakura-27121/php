@@ -556,6 +556,71 @@ PARTS;
     }
 
     /**
+     * 全明細一括反映による[WM_業者企業食材_店舗毎_一時保存]更新処理。
+     *
+     * ・表示中のページ（明細フォーム）は送信しないため、DBと画面が一致するとは限らない。
+     *
+     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkWhereAllByRequestData(string $createDateTime, array $requestData)
+    {
+        //定数を展開する
+        $def = function ($s) {
+            return $s;
+        };
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_業者企業食材_店舗毎_一時保存] SET
+ [業者適用開始日] = :applyStartDate
+,[業者適用終了日] = :applyEndDate
+,[業者新単価開始日] = :newTankaStartDate
+,[業者本部旧売価] = :honbuTanka
+,[業者本部新売価] = :newHonbuTanka
+,[業者店舗旧売価] = :tenpoTanka
+,[業者店舗新売価] = :newTenpoTanka
+,[業者店舗旧単価適用区分] = :tenpoTankaKubun
+,[業者店舗新単価適用区分] = :newTenpoTankaKubun
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [設定区分] IN (
+     {$def(Tmf212Define::SETTING_EXISTS)}
+    ,{$def(Tmf212Define::SETTING_CANCEL)}
+    ,{$def(Tmf212Define::SETTING_DELETABLE)}
+ )
+SQL;
+        //初期値をマージ
+        $requestData += [
+            'applyStartDate'     => '',
+            'applyEndDate'       => '9999/99/99',
+            'honbuTanka'         => 0,
+            'tenpoTanka'         => 0,
+            'tenpoTankaKubun'    => 2,
+            'newTankaStartDate'  => '9999/99/99',
+            'newHonbuTanka'      => 0,
+            'newTenpoTanka'      => 0,
+            'newTenpoTankaKubun' => 2,
+        ];
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('applyStartDate', $requestData['applyStartDate']);
+        $stmt->bindStrValue('applyEndDate', $requestData['applyEndDate']);
+        $stmt->bindStrValue('newTankaStartDate', $requestData['newTankaStartDate']);
+        $stmt->bindDecValue('honbuTanka', $requestData['honbuTanka']);
+        $stmt->bindDecValue('newHonbuTanka', $requestData['newHonbuTanka']);
+        $stmt->bindDecValue('tenpoTanka', $requestData['tenpoTanka']);
+        $stmt->bindDecValue('newTenpoTanka', $requestData['newTenpoTanka']);
+        $stmt->bindIntValue('tenpoTankaKubun', $requestData['tenpoTankaKubun']);
+        $stmt->bindIntValue('newTenpoTankaKubun', $requestData['newTenpoTankaKubun']);
+        //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
      * [WM_業者企業食材_店舗毎_一時保存]レコード取得処理（ページネーションあり）。
      *
      * @param string     $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]

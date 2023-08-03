@@ -561,12 +561,22 @@ function asOnClick_copyToAllPage() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
+    //入力可能行に複写する
+    af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
+        if (af_isUpdateRow(rowPrefix)) {
+            as_copyRow(rowPrefix);
+        }
+    });
+
     //更新実行
-    as_updateWorkRecords(aspit.getFormData(reflectInformationInputForm, null, null));
+    const xMergeData = [
+        {"name": "createDateTime", "value": meisaiForm.createDateTime.value}
+    ];
+    as_updateWorkRecords(aspit.getFormData(reflectInformationInputForm, xMergeData, null));
 }
 
 /**
- * 更新実行処理。
+ * 全明細一括反映実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -605,9 +615,9 @@ function asOnClick_copyToCurrentPage() {
     if (!afValidate_reflectInformationInputTable()) {
         return;
     }
+    //入力可能行に複写する
     af_rowPrefixesInCurrentPage().forEach(rowPrefix => {
         if (af_isUpdateRow(rowPrefix)) {
-            //複写
             as_copyRow(rowPrefix);
         }
     });
