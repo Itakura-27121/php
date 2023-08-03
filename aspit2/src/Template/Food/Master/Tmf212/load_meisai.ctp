@@ -172,7 +172,6 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         </td>
                         <td class="td-tenpo-code" rowspan="2">
                             <span><?= h($row['店舗CD']) ?></span>
-                            <?= $this->AspitFood->hidden("kigyoCode_$rowPrefix", ['val' => $row['企業CD']]); ?>
                             <?= $this->AspitFood->hidden("tenpoCode_$rowPrefix", ['val' => $row['店舗CD']]); ?>
                         </td>
                         <td class="td-tenpo-name" rowspan="2">
@@ -329,7 +328,7 @@ $groupColspan = $isUpdateMode ? 12 : 8;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['kigyoCode_', 'tenpoCode_', 'settingAdd_', 'settingCancel_', 'applyStartDate_', 'applyEndDate_', 'honbuTanka_', 'tenpoTanka_', 'tenpoTankaKubun_', 'newTankaStartDate_', 'newHonbuTanka_', 'newTenpoTanka_', 'newTenpoTankaKubun_'];
+        $prefixList = ['tenpoCode_', 'settingAdd_', 'settingCancel_', 'applyStartDate_', 'applyEndDate_', 'honbuTanka_', 'tenpoTanka_', 'tenpoTankaKubun_', 'newTankaStartDate_', 'newHonbuTanka_', 'newTenpoTanka_', 'newTenpoTankaKubun_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

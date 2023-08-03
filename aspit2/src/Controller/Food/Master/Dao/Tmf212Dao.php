@@ -10,7 +10,6 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Exception\AspitDatabaseException;
@@ -506,6 +505,7 @@ PARTS;
             for ($key = 0; $key <= $maxKey; $key++) {
                 //行番号の情報があるレコードを１行ずつ更新する
                 $requestData += [
+                    'tenpoCode_' . $key          => 0,
                     'settingAdd_' . $key         => '',
                     'settingCancel_' . $key      => '',
                     'applyStartDate_' . $key     => '',
@@ -525,7 +525,7 @@ PARTS;
                     $stmt = $this->prepare($sqlToCancel);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode_' . $key]);
+                    $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']); // tmf210から引き継ぎ
                     $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode_' . $key]);
                     $stmt->bindIntValue('setting', $requestData['settingCancel_' . $key]);
                     $stmt->bindStrValue('applyStartDate', $requestData['applyStartDate_' . $key]);
@@ -545,7 +545,7 @@ PARTS;
                     $stmt = $this->prepare($sqlToAdd);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode_' . $key]);
+                    $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']); // tmf210から引き継ぎ
                     $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode_' . $key]);
                     $stmt->bindIntValue('setting', $requestData['settingAdd_' . $key]);
                     //更新処理
@@ -726,163 +726,115 @@ SQL;
     //endregion
 
     //region updateメソッドでの利用を想定したメソッド
-
     /**
-     * [Z_プロトタイプ設定]のレコード更新処理。
+     * [WM_業者企業食材_店舗毎_対象店舗]登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
+     * @param string $createDateTime [WM_業者企業食材_店舗毎_対象店舗].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ設定].[更新日付]
-     * @return int
+     * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecord(array $requestData, string $updateDateTime): int
+    public function insertTargetWorkTable(string $createDateTime, array $requestData): int
     {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [Z_プロトタイプ設定] SET
- [名称検索可否] = :enableSearchName
-,[数量最小値] = :minAmount
-,[数量最大値] = :maxAmount
-,[ﾕｰｻﾞID] = :logonUserId
-,[更新日付] = :updateDateTime
- WHERE [ID] = 1
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindBoolValue('enableSearchName', $requestData['enableSearchName'] === EnableFilter::ENABLE);
-        $stmt->bindIntValue('minAmount', $requestData['minAmount']);
-        $stmt->bindIntValue('maxAmount', $requestData['maxAmount']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
+        //事前削除
+        $this->deleteTargetWorkTable($requestData);
+        //INSERT実行
+        return $this->insertTargetWork($createDateTime, $requestData);
     }
 
+
     /**
-     * [WZ_PHPプロトタイプ用]による[Z_プロトタイプ用]のレコード更新・削除処理。
+     * [WM_業者企業食材_店舗毎_対象店舗]事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: ※MERGE文のサンプルとしてINSERTも書いておく。
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
+     * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
+    private function deleteTargetWorkTable(array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING
-(SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[削除フラグ]
-,:logonUserId AS ﾕｰｻﾞID
-,:updateDateTime AS 更新日付
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+DELETE FROM [WM_業者企業食材_店舗毎_対象店舗]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
-) AS TMP
- ON TMP.[プロトタイプCD] = [Z_プロトタイプ用].[プロトタイプCD]
- WHEN MATCHED AND [削除フラグ] = 1 THEN
- DELETE
- WHEN MATCHED AND [削除フラグ] = 0 THEN
- UPDATE SET
- [プロトタイプ名称] = TMP.[プロトタイプ名称]
-,[プロトタイプ区分] = TMP.[プロトタイプ区分]
-,[プロトタイプ数量] = TMP.[プロトタイプ数量]
-,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
-,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
- WHEN NOT MATCHED THEN
- INSERT
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
- VALUES
-(TMP.[プロトタイプCD]
-,TMP.[プロトタイプ名称]
-,TMP.[プロトタイプ区分]
-,TMP.[プロトタイプ数量]
-,TMP.[プロトタイプ倍率]
-,TMP.[プロトタイプファイル名]
-,TMP.[ﾕｰｻﾞID]
-,TMP.[更新日付]
-);
+ AND [企業CD] = :kigyoCode
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime_tmf210']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        //SQL実行
+        $stmt->executeSql();
     }
-    //endregion
 
-    //region insertメソッドでの利用を想定したメソッド
     /**
-     * [Z_プロトタイプ用]のレコード登録処理。
+     * [WM_業者企業食材_店舗毎_対象店舗]登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
+     * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
+     * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime): int
+    private function insertTargetWork(string $createDateTime, array $requestData): int
     {
+        //定数を展開する
+        $def = function ($s) {
+            return $s;
+        };
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+INSERT INTO [WM_業者企業食材_店舗毎_対象店舗]
+([作成日時]
+,[AspitID]
+,[食材ID]
+,[企業CD]
+,[店舗CD]
+,[設定区分]
+,[適用開始日]
+,[適用終了日]
+,[新単価開始日]
+,[本部旧売価]
+,[本部新売価]
+,[店舗旧売価]
+,[店舗新売価]
+,[店舗旧単価適用区分]
+,[店舗新単価適用区分]
 )
- VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
-,:logonUserId
-,:updateDateTime
-);
+SELECT
+ :createDateTime_00 AS [作成日時]
+,:aspitId_00 AS [AspitID]
+,[食材ID]
+,[企業CD]
+,[店舗CD]
+,[設定区分]
+,[業者適用開始日]
+,[業者適用終了日]
+,[業者新単価開始日]
+,[業者本部旧売価]
+,[業者本部新売価]
+,[業者店舗旧売価]
+,[業者店舗新売価]
+,[業者店舗旧単価適用区分]
+,[業者店舗新単価適用区分]
+ FROM [WM_業者企業食材_店舗毎_一時保存] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_20
+ AND [AspitID] = :aspitId_20
+ AND [企業CD] = :kigyoCode_20
+ AND [設定区分] IN (
+     {$def(Tmf212Define::SETTING_EXISTS)}
+    ,{$def(Tmf212Define::SETTING_CANCEL)}
+    ,{$def(Tmf212Define::SETTING_DELETE)}
+    ,{$def(Tmf212Define::SETTING_DELETABLE)}
+ )
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //登録処理
+        $stmt->bindStrValue('createDateTime_00', $requestData['createDateTime_tmf210']);
+        $stmt->bindStrValue('aspitId_00', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_20', $createDateTime);
+        $stmt->bindStrValue('aspitId_20', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode_20', $requestData['kigyoCode']);
+        //SQL実行
         return $stmt->executeSql();
     }
     //endregion
