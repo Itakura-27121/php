@@ -130,6 +130,7 @@ INSERT INTO [WO_FC請求処理2023] (
 ,[請求書番号]
 ,[請求書区分]
 ,[締区分]
+,[実行不可フラグ]
 ,[請求書発行]
 ,[請求書出力方法]
 ,[仕入分消費税計算単位]
@@ -157,10 +158,11 @@ SELECT
 ,0 AS [処理対象ﾌﾗｸﾞ]
 ,ISNULL([O_FC請求書2023].[請求書番号], 0) AS [請求書番号]
 ,ISNULL([O_FC請求書2023].[請求書区分], 0) AS [請求書区分]
+,ISNULL([O_FC請求書2023].[締区分], 0) AS [締区分]
 ,CASE WHEN (SELECT MAX([請求締日]) FROM [O_FC請求書2023] WITH(NOLOCK) WHERE [O_FC請求書2023].[企業CD] = マスタ.[企業CD] AND [O_FC請求書2023].[FCｵｰﾅｰ企業CD] = マスタ.[FCｵｰﾅｰ企業CD]) > マスタ.[請求対象年月日T]
  THEN 1
- ELSE ISNULL([O_FC請求書2023].[締区分], 0)
- END AS [締区分]
+ ELSE 0
+ END [実行不可フラグ]
 ,ISNULL([O_FC請求書2023].[発行区分], 0) AS [請求書発行]
 ,マスタ.[請求書出力方法]
 ,マスタ.[仕入分消費税計算単位]
@@ -616,6 +618,7 @@ SELECT
 ,[請求書番号]
 ,[請求書区分]
 ,[締区分]
+,[実行不可フラグ]
 ,[請求書発行]
 ,[仕入分消費税計算単位]
 ,[伝票単位計算]
@@ -1468,7 +1471,6 @@ UPDATE [WO_FC請求書明細2023] SET
 ,[店舗CD] = :tenpoCode
 ,[店舗名称] = :tenpoName
 ,[請求金額] = :seikyuKingaku
-,[明細区分] = :meisaiKubun
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] = :rowNumber
@@ -1484,7 +1486,6 @@ SQL;
             $stmt->bindIntValue('tenpoCode', $tenpoCode);
             $stmt->bindStrValue('tenpoName', $tenpoName);
             $stmt->bindIntValue('seikyuKingaku', $requestData['seikyuKingaku']);
-            $stmt->bindIntValue('meisaiKubun', $requestData['meisaiKubun']);
         } else {
             $sql = 'SELECT ISNULL(MAX([行番号]), 0) + 1 FROM [WO_FC請求書明細2023] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId AND [請求明細区分] = 1';
             $stmt = $this->prepare($sql);
