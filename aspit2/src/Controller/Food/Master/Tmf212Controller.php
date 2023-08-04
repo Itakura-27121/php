@@ -117,6 +117,7 @@ class Tmf212Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORDS', 'tmf212', 'updateWorkRecords');
             $this->addJsNumberParameter('MIN_YEAR', $requestData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $requestData['maxYear']);
+            $this->addJsBoolParameter('IS_INPUT_PHASE', $isInputPhase);
             $this->addJsBoolParameter('IS_AUTO_REFLECT_TENPO_TANKA', $settingList['店舗単価強制自動反映区分'] === '1');
 
             //・画面固有View変数の初期化
