@@ -121,6 +121,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //更新（請求項目設定レイヤ）
                 asOnClick_updateSeikyuHeader();
                 break;
+            case "actionReset_loadLayerSeikyuDetail":
+                //入力リセット（請求項目詳細レイヤ）
+                layerForm_loadLayerSeikyuDetail.reset();
+                const $seikyu = $("#seikyu_loadLayerSeikyuDetail");
+                if ($seikyu.length) {
+                    asOnChange_seikyu_loadLayerSeikyuDetail($seikyu.get(0));
+                }
+                break;
             case "actionInsert_loadLayerSeikyuDetail":
                 //設定（請求項目詳細レイヤ）
                 asOnClick_updateSeikyuDetail();
@@ -800,7 +808,10 @@ function asOnChange_seikyu_loadLayerSeikyuDetail(obj) {
         $("#seikyuItem_loadLayerSeikyuDetail").val($obj.data("item"));
         $("#seikyuKingaku_loadLayerSeikyuDetail").val(aspit.numberFormat($obj.data("kingaku")));
         $("#criteriaTable_loadLayerSeikyuDetail input.meisai-kubun").val([$obj.data("meisaiKubun")]);
-        $("#criteriaTable_loadLayerSeikyuDetail input.tax-rate-kubun").val([$obj.data("taxRate")]);
+        $("#criteriaTable_loadLayerSeikyuDetail input.tax-rate-kubun").val([$obj.data("taxRate")]).prop("disabled", true);
+        $("#criteriaTable_loadLayerSeikyuDetail input.tax-rate-kubun:checked").prop("disabled", false);
+    } else {
+        $("#criteriaTable_loadLayerSeikyuDetail input.tax-rate-kubun").prop("disabled", false);
     }
 }
 

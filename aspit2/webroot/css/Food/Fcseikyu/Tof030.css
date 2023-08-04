@@ -198,6 +198,10 @@
     padding: 10px;
 }
 
+#actionReset_loadLayerSeikyuDetail {
+    margin-bottom: 5px;
+}
+
 #criteriaTable_loadLayerSeikyuDetail tbody tr:nth-child(1) td:nth-child(1) {
     width: 120px;
 }

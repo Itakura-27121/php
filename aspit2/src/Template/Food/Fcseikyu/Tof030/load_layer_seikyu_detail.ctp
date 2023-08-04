@@ -42,6 +42,9 @@ use App\View\AspitFoodView;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerSeikyuDetail', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerSeikyuDetail">
+            <div id="actionReset_loadLayerSeikyuDetail" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
             <table id="criteriaTable_loadLayerSeikyuDetail" class="criteria-table">
                 <tbody>
                 <?php if ($rowNumber === '0'): ?>
@@ -90,13 +93,20 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">請求<?= h($taxCalcMethodName) ?>金額</td>
                     <td>
-                        <?= $this->AspitFood->text('seikyuKingaku', 10, ['id' => 'seikyuKingaku_loadLayerSeikyuDetail', 'class' => 'numeric-10', 'val' => number_format((int)$detailData['請求金額']), 'data-name' => "請求{$taxCalcMethodName}金額"]); ?>
+                        <?php
+                        $seikyuKingakuDefault = ($rowNumber === '0') ? '' : number_format((int)$detailData['請求金額']);
+                        ?>
+                        <?= $this->AspitFood->text('seikyuKingaku', 10, ['id' => 'seikyuKingaku_loadLayerSeikyuDetail', 'class' => 'numeric-10', 'val' => $seikyuKingakuDefault, 'data-name' => "請求{$taxCalcMethodName}金額"]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">区分</td>
                     <td>
-                        <?= $this->AspitFood->radio('meisaiKubun', SeikyuMeisaiKubun::getList(), ['class' => 'meisai-kubun', 'val' => $detailData['明細区分']]); ?>
+                        <?php if ($rowNumber === '0'): ?>
+                            <?= $this->AspitFood->radio('meisaiKubun', SeikyuMeisaiKubun::getList(), ['class' => 'meisai-kubun', 'val' => $detailData['明細区分']]); ?>
+                        <?php else: ?>
+                            <?= h($detailData['明細区分名称']) ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <tr>
