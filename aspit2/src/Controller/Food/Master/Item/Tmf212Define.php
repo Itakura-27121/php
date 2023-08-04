@@ -11,9 +11,6 @@ namespace App\Controller\Food\Master\Item;
 /**
  * 「店舗毎単価設定（仕入先食材マスタ）」画面用の店舗毎単価情報のアイテムクラス。
  *
- * TODO: load_maisai、load_meisai_confirm で呼び出したい
- * TODO: HTMLクラス返却処理 などを定義する予定
- *
  * @category Item
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */

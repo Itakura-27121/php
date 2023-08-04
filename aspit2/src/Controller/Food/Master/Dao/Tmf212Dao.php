@@ -23,15 +23,6 @@ use App\Controller\Food\Master\Item\Tmf212Define;
 /**
  * 「店舗毎単価設定（仕入先食材マスタ）」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
- *
  * @category DataAccessObject
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） 新規作成 by 川村
  */
@@ -112,6 +103,7 @@ SQL;
     //endregion
 
     //region ワークテーブルの操作関連のメソッド群
+
     /**
      * [WM_業者企業食材_店舗毎_一時保存]登録処理。
      *
@@ -239,7 +231,7 @@ SELECT
     ,[M_店舗].[店舗名称]
     ,[M_店舗].[業態CD]
     ,[M_店舗].[地区CD]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[設定区分]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[設定区分]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN
                CASE WHEN :isInputPhase_10 = 1
                      AND ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') <> '' THEN {$def(Tmf212Define::SETTING_DELETABLE)}
@@ -247,31 +239,31 @@ SELECT
           ELSE CASE WHEN :isInputPhase_11 = 1 THEN {$def(Tmf212Define::SETTING_ADD)}
                     ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)} END
           END AS [設定区分]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[適用開始日]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[適用開始日]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者適用開始日]
           ELSE :applyStartDate END AS [業者適用開始日]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[適用終了日]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[適用終了日]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者適用終了日]
           ELSE :applyEndDate END AS [業者適用終了日]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[新単価開始日]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[新単価開始日]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者新単価開始日]
           ELSE '9999/99/99' END AS [業者新単価開始日]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[本部旧売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[本部旧売価]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者本部旧売価]
           ELSE 0 END AS [業者本部旧売価]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[本部新売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[本部新売価]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者本部新売価]
           ELSE 0 END AS [業者本部新売価]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧売価]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗旧売価]
           ELSE 0 END AS [業者店舗旧売価]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新売価]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新売価]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗新売価]
           ELSE 0 END AS [業者店舗新売価]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧単価適用区分]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗旧単価適用区分]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗旧単価適用区分]
           ELSE 2 END AS [業者店舗旧単価適用区分]
-    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[食材ID], 0) <> 0 THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新単価適用区分]
+    ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[店舗新単価適用区分]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN [M_業者企業食材_店舗毎].[業者店舗新単価適用区分]
           ELSE 2 END AS [業者店舗新単価適用区分]
     ,ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') AS [適用開始日]
@@ -315,7 +307,7 @@ SQL;
         $parameterInfoList->addIntValue('isInputPhase_10', ($isInputPhase ? 1 : 0));
         $parameterInfoList->addIntValue('isInputPhase_11', ($isInputPhase ? 1 : 0));
         $parameterInfoList->addStrValue('applyStartDate', $criteria['applyStartDate']);
-        $parameterInfoList->addStrValue('applyEndDate', $criteria['applyEndDate']);
+        $parameterInfoList->addStrValue('applyEndDate', $criteria['applyEndDate'] ?: '9999/99/99');
         $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyoCode']);
         $parameterInfoList->addIntValue('shokuzaiId_20', $criteria['shokuzaiId']);
         $parameterInfoList->addStrValue('createDateTime_20', $criteria['createDateTime_tmf210']);
@@ -474,11 +466,11 @@ UPDATE [WM_業者企業食材_店舗毎_一時保存] SET
 ,[業者適用開始日] = :applyStartDate
 ,[業者適用終了日] = :applyEndDate
 ,[業者新単価開始日] = :newTankaStartDate
-,[業者本部旧売価] = :honbuTanka
+,[業者本部旧売価] = :oldHonbuTanka
 ,[業者本部新売価] = :newHonbuTanka
-,[業者店舗旧売価] = :tenpoTanka
+,[業者店舗旧売価] = :oldTenpoTanka
 ,[業者店舗新売価] = :newTenpoTanka
-,[業者店舗旧単価適用区分] = :tenpoTankaKubun
+,[業者店舗旧単価適用区分] = :oldTenpoTankaKubun
 ,[業者店舗新単価適用区分] = :newTenpoTankaKubun
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -491,11 +483,11 @@ SQL;
 ,[業者適用開始日] = :applyStartDate
 ,[業者適用終了日] = :applyEndDate
 ,[業者新単価開始日] = :newTankaStartDate
-,[業者本部旧売価] = :honbuTanka
+,[業者本部旧売価] = :oldHonbuTanka
 ,[業者本部新売価] = :newHonbuTanka
-,[業者店舗旧売価] = :tenpoTanka
+,[業者店舗旧売価] = :oldTenpoTanka
 ,[業者店舗新売価] = :newTenpoTanka
-,[業者店舗旧単価適用区分] = :tenpoTankaKubun
+,[業者店舗旧単価適用区分] = :oldTenpoTankaKubun
 ,[業者店舗新単価適用区分] = :newTenpoTankaKubun
 PARTS;
         $sqlToAdd = str_replace($search, '', $sqlToCancel);
@@ -529,13 +521,13 @@ PARTS;
                     $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode_' . $key]);
                     $stmt->bindIntValue('setting', $requestData['settingCancel_' . $key]);
                     $stmt->bindStrValue('applyStartDate', $requestData['applyStartDate_' . $key]);
-                    $stmt->bindStrValue('applyEndDate', $requestData['applyEndDate_' . $key]);
-                    $stmt->bindStrValue('newTankaStartDate', $requestData['newTankaStartDate_' . $key]);
-                    $stmt->bindDecValue('honbuTanka', $requestData['honbuTanka_' . $key]);
+                    $stmt->bindStrValue('applyEndDate', $requestData['applyEndDate_' . $key] ?: '9999/99/99');
+                    $stmt->bindStrValue('newTankaStartDate', $requestData['newTankaStartDate_' . $key] ?: '9999/99/99');
+                    $stmt->bindDecValue('oldHonbuTanka', $requestData['honbuTanka_' . $key]);
                     $stmt->bindDecValue('newHonbuTanka', $requestData['newHonbuTanka_' . $key]);
-                    $stmt->bindDecValue('tenpoTanka', $requestData['tenpoTanka_' . $key]);
+                    $stmt->bindDecValue('oldTenpoTanka', $requestData['tenpoTanka_' . $key]);
                     $stmt->bindDecValue('newTenpoTanka', $requestData['newTenpoTanka_' . $key]);
-                    $stmt->bindIntValue('tenpoTankaKubun', $requestData['tenpoTankaKubun_' . $key]);
+                    $stmt->bindIntValue('oldTenpoTankaKubun', $requestData['tenpoTankaKubun_' . $key]);
                     $stmt->bindIntValue('newTenpoTankaKubun', $requestData['newTenpoTankaKubun_' . $key]);
                     //更新処理
                     $stmt->executeSql();
@@ -726,20 +718,20 @@ SQL;
     //endregion
 
     //region updateメソッドでの利用を想定したメソッド
+
     /**
      * [WM_業者企業食材_店舗毎_対象店舗]登録処理。
      *
      * @param string $createDateTime [WM_業者企業食材_店舗毎_対象店舗].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertTargetWorkTable(string $createDateTime, array $requestData): int
+    public function insertTargetWorkTable(string $createDateTime, array $requestData): void
     {
         //事前削除
         $this->deleteTargetWorkTable($requestData);
         //INSERT実行
-        return $this->insertTargetWork($createDateTime, $requestData);
+        $this->insertTargetWork($createDateTime, $requestData);
     }
 
 
@@ -772,10 +764,9 @@ SQL;
      *
      * @param string $createDateTime [WM_業者企業食材_店舗毎_一時保存].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertTargetWork(string $createDateTime, array $requestData): int
+    private function insertTargetWork(string $createDateTime, array $requestData): void
     {
         //定数を展開する
         $def = function ($s) {
@@ -835,7 +826,7 @@ SQL;
         $stmt->bindStrValue('aspitId_20', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode_20', $requestData['kigyoCode']);
         //SQL実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
     //endregion
 }
