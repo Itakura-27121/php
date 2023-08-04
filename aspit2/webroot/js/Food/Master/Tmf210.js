@@ -203,6 +203,9 @@ function afOnloadOnce() { // jshint ignore:line
                 xMergeData = [{
                     "name": "isDeliveryPatternChangeControl",
                     "value": $("#isDeliveryPatternChangeControl").val()
+                }, {
+                    "name": "createDateTime",
+                    "value": requestForm.createDateTime.value
                 }];
                 asUpdateShokuzai(aspit.getFormData(inputForm, xMergeData, null));
                 break;

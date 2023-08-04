@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\Master\ShokuzaiRuleMasterDao;
 use App\Common\Dao\Food\MControlDao;
+use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode;
 use App\Common\Enum\Food\Master\ShoninStatus;
@@ -2214,13 +2215,14 @@ SQL;
      *
      * @param Tmf210ShokuzaiData $shokuzaiData     食材データ
      * @param array              $shiiresakiMaster 仕入先マスタデータ取得処理。
+     * @param array              $otherMaster      その他マスタ情報
      * @param bool               $shoninAlertFlag
      * @return int 更新件数
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
      * @throws AspitDatabaseArgumentException
      */
-    public function transactionForInsert(Tmf210ShokuzaiData $shokuzaiData, array $shiiresakiMaster, bool $shoninAlertFlag): int
+    public function transactionForInsert(Tmf210ShokuzaiData $shokuzaiData, array $shiiresakiMaster, array $otherMaster, bool $shoninAlertFlag): int
     {
         $updateInfo = [
             'logonUserId'      => $this->getAspitSession()->logonUserId(),
@@ -2271,6 +2273,10 @@ SQL;
         }
         // 承認履歴の登録
         $this->executePMGyoshaKigyoShokuzaiShoninHistoryUpdate($shokuzaiData->getValue('shoriMode'), 'commandRequest', (int)$shokuzaiId, $shoninAlertFlag);
+        // 店舗毎単価の登録
+        if ($otherMaster['店舗毎単価使用区分'] === '1') {
+            $this->insertGyoshaKigyoShokuzaiPerTenpo($shokuzaiData, $otherMaster, $updateInfo);
+        }
         return 1;
     }
 
@@ -4354,6 +4360,136 @@ SQL;
         return $stmt->executeSql();
     }
 
+    /**
+     * M_業者企業食材_店舗毎の登録
+     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
+     * @param array              $otherMaster  その他マスタ
+     * @param array              $updateInfo   更新情報
+     * @return int 更新件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function insertGyoshaKigyoShokuzaiPerTenpo(Tmf210ShokuzaiData $shokuzaiData, array $otherMaster, array $updateInfo): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO M_業者企業食材_店舗毎
+(食材ID
+,店舗CD
+,業者適用開始日
+,業者適用終了日
+,業者新単価開始日
+,業者本部旧売価
+,業者本部新売価
+,業者店舗旧売価
+,業者店舗新売価
+,業者店舗旧単価適用区分
+,業者店舗新単価適用区分
+,業者前回新単価開始日
+,前回新単価開始日
+,登録ﾕｰｻﾞID
+,登録日付
+
+,適用開始日
+,適用終了日
+,新単価開始日
+,本部旧売価
+,本部新売価
+,店舗旧売価
+,店舗新売価
+,店舗旧単価適用区分
+,店舗新単価適用区分
+,企業反映ﾕｰｻﾞID
+,企業反映日付
+)
+SELECT
+ :shokuzaiId AS 食材ID
+,店舗CD
+,適用開始日 AS 業者適用開始日
+,適用終了日 AS 業者適用終了日
+,新単価開始日 AS 業者新単価開始日
+,本部旧売価 AS 業者本部旧売価
+,本部新売価 AS 業者本部新売価
+,店舗旧売価 AS 業者店舗旧売価
+,店舗新売価 AS 業者店舗新売価
+,店舗旧単価適用区分 AS 業者店舗旧単価適用区分
+,店舗新単価適用区分 AS 業者店舗新単価適用区分
+,'9999/99/99' AS 業者前回新単価開始日
+,'9999/99/99' AS 前回新単価開始日
+,:registerUserId AS 登録ﾕｰｻﾞID
+,:registerDateTime AS 登録日付
+
+,適用開始日 AS 企業適用開始日
+,適用終了日 AS 企業適用終了日
+,新単価開始日 AS 企業新単価開始日
+,本部旧売価 AS 企業本部旧売価
+,本部新売価 AS 企業本部新売価
+,店舗旧売価 AS 企業店舗旧売価
+,店舗新売価 AS 企業店舗新売価
+,店舗旧単価適用区分 AS 企業店舗旧単価適用区分
+,店舗新単価適用区分 AS 企業店舗新単価適用区分
+,:kigyoReflectUserId AS 企業反映ﾕｰｻﾞID
+,:kigyoReflectDateTime AS 企業反映日付
+FROM WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
+WHERE 作成日時 = :createDateTime
+AND AspitID = :aspitId
+AND 企業CD = :kigyoCode
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
+        $parameterInfoList->addStrValue('registerUserId', $updateInfo['logonUserId']);
+        $parameterInfoList->addStrValue('registerDateTime', $updateInfo['updateDateTime']);
+        $parameterInfoList->addStrValue('createDateTime', $shokuzaiData->getValue('createDateTime'));
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addIntValue('kigyoCode', (int)$shokuzaiData->getValue('kigyoCode'));
+
+        //自動承認しない場合、企業情報は登録対象外とする
+        if (!$shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
+            //企業情報が登録対象外でも初期値以外を設定する項目
+            // ・新単価開始日：'9999/99/99'
+            $search = <<<PARTS
+,適用開始日
+,適用終了日
+,新単価開始日
+,本部旧売価
+,本部新売価
+,店舗旧売価
+,店舗新売価
+,店舗旧単価適用区分
+,店舗新単価適用区分
+,企業反映ﾕｰｻﾞID
+,企業反映日付
+PARTS;
+            $replace = <<<PARTS
+,新単価開始日
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+            $search = <<<PARTS
+,適用開始日 AS 企業適用開始日
+,適用終了日 AS 企業適用終了日
+,新単価開始日 AS 企業新単価開始日
+,本部旧売価 AS 企業本部旧売価
+,本部新売価 AS 企業本部新売価
+,店舗旧売価 AS 企業店舗旧売価
+,店舗新売価 AS 企業店舗新売価
+,店舗旧単価適用区分 AS 企業店舗旧単価適用区分
+,店舗新単価適用区分 AS 企業店舗新単価適用区分
+,:kigyoReflectUserId AS 企業反映ﾕｰｻﾞID
+,:kigyoReflectDateTime AS 企業反映日付
+PARTS;
+            $replace = <<<PARTS
+,'9999/99/99' AS 企業新単価開始日
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+        } else {
+            $parameterInfoList->addStrValue('kigyoReflectUserId', 'aspit');
+            $parameterInfoList->addStrValue('kigyoReflectDateTime', $updateInfo['updateDateTime']);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        return $stmt->executeSql();
+    }
 #endregion
 
 #region "名称取得系"

@@ -962,7 +962,10 @@ class Tmf210Controller extends BaseAspitMasterController
         $kigyoShokuzaiCode = '';
         $isDeliveryPatternChangeControl = false;
         $validateError = false;
-        $requestData = $this->request->getData() + ['isDeliveryPatternChangeControl' => '0'];
+        $requestData = $this->request->getData() + [
+                'isDeliveryPatternChangeControl' => '0',
+                'createDateTime'                 => '',
+            ];
         $errorDeliveryPatternList = [];
 
         try {
@@ -1069,7 +1072,7 @@ class Tmf210Controller extends BaseAspitMasterController
                             }, $dao->getConnectionNo());
                         } else {
                             $this->transaction(function () use ($dao, $shokuzai, $shiiresakiMaster, $otherMaster, $shoninAlertFlag) {
-                                return $dao->transactionForInsert($shokuzai, $shiiresakiMaster, $shoninAlertFlag);
+                                return $dao->transactionForInsert($shokuzai, $shiiresakiMaster, $otherMaster, $shoninAlertFlag);
                             }, $dao->getConnectionNo());
                         }
                     }
