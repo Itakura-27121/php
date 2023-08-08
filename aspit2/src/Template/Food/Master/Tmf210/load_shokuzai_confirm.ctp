@@ -1139,6 +1139,7 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
     <?= $this->AspitFood->hidden('tankaExistFlagOriginal_3', ['value' => $shokuzai->getValue('tankaExistFlagOriginal_3')]) ?>
     <?= $this->AspitFood->hidden('tankaDeleteNGFlag_3', ['value' => $shokuzai->getValue('tankaDeleteNGFlag_3')]) ?>
     <?= $this->AspitFood->hidden('isDuplicate', ['id' => 'isDuplicate', 'value' => $requestData['isDuplicate']]) ?>
+    <?= $this->AspitFood->hidden('createDateTime', ['id' => 'createDateTime', 'value' => $requestData['createDateTime']]) ?>
     <?php // 食の安心情報 （FDB企業CDは画面表示時の情報を引き継ぐ）?>
     <?= $this->AspitFood->hidden('hidShohinName', ['value' => $shokuzai->getValue('shohinInfo_shohinName')]); ?>
     <?= $this->AspitFood->hidden('hidMakerCd', ['value' => $shokuzai->getValue('shohinInfo_makerCode')]); ?>
