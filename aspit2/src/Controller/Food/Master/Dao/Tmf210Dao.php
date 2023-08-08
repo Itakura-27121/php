@@ -1489,7 +1489,7 @@ PARTS;
         if ($otherMaster['店舗毎単価使用区分'] === '1') {
             //店舗毎単価設定をしている場合
             $replace .= <<<PARTS
-   OR NOT EXISTS
+   OR EXISTS
        (SELECT * FROM M_業者企業食材_店舗毎 WITH(NOLOCK)
         INNER JOIN WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
            ON WM_業者企業食材_店舗毎_対象店舗.作成日時 = :createDateTime_perTenpo
@@ -3363,7 +3363,7 @@ PARTS;
         if ($otherMaster['店舗毎単価使用区分'] === '1') {
             //店舗毎単価設定をしている場合
             $replace .= <<<PARTS
-   OR NOT EXISTS
+   OR EXISTS
        (SELECT * FROM M_業者企業食材_店舗毎 WITH(NOLOCK)
         INNER JOIN WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
            ON WM_業者企業食材_店舗毎_対象店舗.作成日時 = :createDateTime_perTenpo
@@ -4666,6 +4666,130 @@ SQL;
         $count += $stmt->executeSql();
 
         //---------------------------------------------------------
+        // 更新
+        //  ・WM_業者企業食材_店舗毎_対象店舗.設定区分＝設定有り、削除可能
+        //  ・M_業者企業食材_店舗毎が存在する
+        //---------------------------------------------------------
+        $sql = <<<SQL
+UPDATE M_業者企業食材_店舗毎 SET
+ 業者適用開始日 = WM_業者企業食材_店舗毎_対象店舗.適用開始日
+,業者適用終了日 = WM_業者企業食材_店舗毎_対象店舗.適用終了日
+,業者新単価開始日 = WM_業者企業食材_店舗毎_対象店舗.新単価開始日
+,業者本部旧売価 = WM_業者企業食材_店舗毎_対象店舗.本部旧売価
+,業者本部新売価 = WM_業者企業食材_店舗毎_対象店舗.本部新売価
+,業者店舗旧売価 = WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
+,業者店舗新売価 = WM_業者企業食材_店舗毎_対象店舗.店舗新売価
+,業者店舗旧単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
+,業者店舗新単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
+,業者前回新単価開始日 = M_業者企業食材_店舗毎.業者新単価開始日
+,業者前回本部旧売価 = M_業者企業食材_店舗毎.業者本部旧売価
+,業者前回本部新売価 = M_業者企業食材_店舗毎.業者本部新売価
+,業者前回店舗旧売価 = CASE M_業者企業食材_店舗毎.業者店舗旧単価適用区分
+                    WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.業者本部旧売価 + M_業者企業食材_店舗毎.業者本部旧売価 * M_業者企業食材_店舗毎.業者店舗旧売価 / 100, 2)
+                    WHEN 1 THEN M_業者企業食材_店舗毎.業者本部旧売価 + M_業者企業食材_店舗毎.業者店舗旧売価
+                    ELSE M_業者企業食材_店舗毎.業者店舗旧売価 END
+,業者前回店舗新売価 = CASE M_業者企業食材_店舗毎.業者店舗新単価適用区分
+                    WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.業者本部新売価 + M_業者企業食材_店舗毎.業者本部新売価 * M_業者企業食材_店舗毎.業者店舗新売価 / 100, 2)
+                    WHEN 1 THEN M_業者企業食材_店舗毎.業者本部新売価 + M_業者企業食材_店舗毎.業者店舗新売価
+                    ELSE M_業者企業食材_店舗毎.業者店舗新売価 END
+,適用開始日 = WM_業者企業食材_店舗毎_対象店舗.適用開始日
+,適用終了日 = WM_業者企業食材_店舗毎_対象店舗.適用終了日
+,新単価開始日 = WM_業者企業食材_店舗毎_対象店舗.新単価開始日
+,本部旧売価 = WM_業者企業食材_店舗毎_対象店舗.本部旧売価
+,本部新売価 = WM_業者企業食材_店舗毎_対象店舗.本部新売価
+,店舗旧売価 = WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
+,店舗新売価 = WM_業者企業食材_店舗毎_対象店舗.店舗新売価
+,店舗旧単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
+,店舗新単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
+,前回新単価開始日 = M_業者企業食材_店舗毎.新単価開始日
+,前回本部旧売価 = M_業者企業食材_店舗毎.本部旧売価
+,前回本部新売価 = M_業者企業食材_店舗毎.本部新売価
+,前回店舗旧売価 = CASE M_業者企業食材_店舗毎.店舗旧単価適用区分
+                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.本部旧売価 * M_業者企業食材_店舗毎.店舗旧売価 / 100, 2)
+                WHEN 1 THEN M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.店舗旧売価
+                ELSE M_業者企業食材_店舗毎.店舗旧売価 END
+,前回店舗新売価 = CASE M_業者企業食材_店舗毎.店舗新単価適用区分
+                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.本部新売価 * M_業者企業食材_店舗毎.店舗新売価 / 100, 2)
+                WHEN 1 THEN M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.店舗新売価
+                ELSE M_業者企業食材_店舗毎.店舗新売価 END
+,登録ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL THEN :registerUserId ELSE 登録ﾕｰｻﾞID END
+,登録日付 = CASE WHEN 登録日付 IS NULL THEN :registerDateTime ELSE 登録日付 END
+,修正ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL AND 修正日付 IS NULL THEN 修正ﾕｰｻﾞID ELSE :modifyUserId END
+,修正日付 = CASE WHEN 登録日付 IS NULL AND 修正日付 IS NULL THEN 修正日付 ELSE :modifyDateTime END
+,企業反映ﾕｰｻﾞID = :kigyoReflectUserId
+,企業反映日付 = :kigyoReflectDateTime
+FROM WM_業者企業食材_店舗毎_対象店舗
+WHERE WM_業者企業食材_店舗毎_対象店舗.作成日時 = :createDateTime
+AND WM_業者企業食材_店舗毎_対象店舗.AspitID = :aspitId
+AND WM_業者企業食材_店舗毎_対象店舗.企業CD = :kigyoCode
+AND WM_業者企業食材_店舗毎_対象店舗.設定区分 IN (
+    {$def(Tmf212Define::SETTING_EXISTS)}
+   ,{$def(Tmf212Define::SETTING_DELETABLE)}
+)
+AND WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材_店舗毎.食材ID
+AND WM_業者企業食材_店舗毎_対象店舗.店舗CD = M_業者企業食材_店舗毎.店舗CD
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('registerUserId', $updateInfo['logonUserId']);
+        $parameterInfoList->addStrValue('registerDateTime', $updateInfo['updateDateTime']);
+        $parameterInfoList->addStrValue('modifyUserId', $updateInfo['logonUserId']);
+        $parameterInfoList->addStrValue('modifyDateTime', $updateInfo['updateDateTime']);
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addIntValue('kigyoCode', (int)$shokuzaiData->getValue('kigyoCode'));
+
+        // 企業情報（単価情報以外）
+        if (!$shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
+            $search = <<<PARTS
+,適用開始日 = WM_業者企業食材_店舗毎_対象店舗.適用開始日
+,適用終了日 = WM_業者企業食材_店舗毎_対象店舗.適用終了日
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        }
+
+        // 企業情報(単価情報）
+        if ($shokuzaiData->getValue("kigyoDataUpdateKubun") === Tmf210ShokuzaiData::KIGYO_DATA_UPDATE_KUBUN_UPDATE_NORMAL) {
+            $search = <<<PARTS
+,新単価開始日 = WM_業者企業食材_店舗毎_対象店舗.新単価開始日
+,本部旧売価 = WM_業者企業食材_店舗毎_対象店舗.本部旧売価
+,本部新売価 = WM_業者企業食材_店舗毎_対象店舗.本部新売価
+,店舗旧売価 = WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
+,店舗新売価 = WM_業者企業食材_店舗毎_対象店舗.店舗新売価
+,店舗旧単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
+,店舗新単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
+,前回新単価開始日 = M_業者企業食材_店舗毎.新単価開始日
+,前回本部旧売価 = M_業者企業食材_店舗毎.本部旧売価
+,前回本部新売価 = M_業者企業食材_店舗毎.本部新売価
+,前回店舗旧売価 = CASE M_業者企業食材_店舗毎.店舗旧単価適用区分
+                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.本部旧売価 * M_業者企業食材_店舗毎.店舗旧売価 / 100, 2)
+                WHEN 1 THEN M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.店舗旧売価
+                ELSE M_業者企業食材_店舗毎.店舗旧売価 END
+,前回店舗新売価 = CASE M_業者企業食材_店舗毎.店舗新単価適用区分
+                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.本部新売価 * M_業者企業食材_店舗毎.店舗新売価 / 100, 2)
+                WHEN 1 THEN M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.店舗新売価
+                ELSE M_業者企業食材_店舗毎.店舗新売価 END
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        }
+
+        //承認通知する（自動承認でない）場合は登録対象から企業反映ﾕｰｻﾞID、企業反映日付を除外
+        // ※M_業者企業食材の更新処理と同様
+        if ($shoninAlertFlag) {
+            $search = <<<PARTS
+,企業反映ﾕｰｻﾞID = :kigyoReflectUserId
+,企業反映日付 = :kigyoReflectDateTime
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        } else {
+            $parameterInfoList->addStrValue('kigyoReflectUserId', 'aspit');
+            $parameterInfoList->addStrValue('kigyoReflectDateTime', $updateInfo['updateDateTime']);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        $count += $stmt->executeSql();
+
+        //---------------------------------------------------------
         // 登録
         //  ・WM_業者企業食材_店舗毎_対象店舗.設定区分＝キャンセル
         //  ・M_業者企業食材_店舗毎が存在しない
@@ -4794,131 +4918,6 @@ PARTS;
             $search = <<<PARTS
 ,:kigyoReflectUserId AS 企業反映ﾕｰｻﾞID
 ,:kigyoReflectDateTime AS 企業反映日付
-PARTS;
-            $sql = str_replace($search, '', $sql);
-        } else {
-            $parameterInfoList->addStrValue('kigyoReflectUserId', 'aspit');
-            $parameterInfoList->addStrValue('kigyoReflectDateTime', $updateInfo['updateDateTime']);
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-        $count += $stmt->executeSql();
-
-        //---------------------------------------------------------
-        // 更新
-        //  ・WM_業者企業食材_店舗毎_対象店舗.設定区分＝設定有り、削除可能
-        //  ・M_業者企業食材_店舗毎が存在する
-        //---------------------------------------------------------
-        $sql = <<<SQL
-UPDATE M_業者企業食材_店舗毎 SET
- 業者適用開始日 = WM_業者企業食材_店舗毎_対象店舗.適用開始日
-,業者適用終了日 = WM_業者企業食材_店舗毎_対象店舗.適用終了日
-,業者新単価開始日 = WM_業者企業食材_店舗毎_対象店舗.新単価開始日
-,業者本部旧売価 = WM_業者企業食材_店舗毎_対象店舗.本部旧売価
-,業者本部新売価 = WM_業者企業食材_店舗毎_対象店舗.本部新売価
-,業者店舗旧売価 = WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
-,業者店舗新売価 = WM_業者企業食材_店舗毎_対象店舗.店舗新売価
-,業者店舗旧単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
-,業者店舗新単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
-,業者前回新単価開始日 = M_業者企業食材_店舗毎.業者新単価開始日
-,業者前回本部旧売価 = M_業者企業食材_店舗毎.業者本部旧売価
-,業者前回本部新売価 = M_業者企業食材_店舗毎.業者本部新売価
-,業者前回店舗旧売価 = CASE M_業者企業食材_店舗毎.業者店舗旧単価適用区分
-                    WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.業者本部旧売価 + M_業者企業食材_店舗毎.業者本部旧売価 * M_業者企業食材_店舗毎.業者店舗旧売価 / 100, 2)
-                    WHEN 1 THEN M_業者企業食材_店舗毎.業者本部旧売価 + M_業者企業食材_店舗毎.業者店舗旧売価
-                    ELSE M_業者企業食材_店舗毎.業者店舗旧売価 END
-,業者前回店舗新売価 = CASE M_業者企業食材_店舗毎.業者店舗新単価適用区分
-                    WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.業者本部新売価 + M_業者企業食材_店舗毎.業者本部新売価 * M_業者企業食材_店舗毎.業者店舗新売価 / 100, 2)
-                    WHEN 1 THEN M_業者企業食材_店舗毎.業者本部新売価 + M_業者企業食材_店舗毎.業者店舗新売価
-                    ELSE M_業者企業食材_店舗毎.業者店舗新売価 END
-,適用開始日 = WM_業者企業食材_店舗毎_対象店舗.適用開始日
-,適用終了日 = WM_業者企業食材_店舗毎_対象店舗.適用終了日
-,新単価開始日 = WM_業者企業食材_店舗毎_対象店舗.新単価開始日
-,本部旧売価 = WM_業者企業食材_店舗毎_対象店舗.本部旧売価
-,本部新売価 = WM_業者企業食材_店舗毎_対象店舗.本部新売価
-,店舗旧売価 = WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
-,店舗新売価 = WM_業者企業食材_店舗毎_対象店舗.店舗新売価
-,店舗旧単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
-,店舗新単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
-,前回新単価開始日 = M_業者企業食材_店舗毎.新単価開始日
-,前回本部旧売価 = M_業者企業食材_店舗毎.本部旧売価
-,前回本部新売価 = M_業者企業食材_店舗毎.本部新売価
-,前回店舗旧売価 = CASE M_業者企業食材_店舗毎.店舗旧単価適用区分
-                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.本部旧売価 * M_業者企業食材_店舗毎.店舗旧売価 / 100, 2)
-                WHEN 1 THEN M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.店舗旧売価
-                ELSE M_業者企業食材_店舗毎.店舗旧売価 END
-,前回店舗新売価 = CASE M_業者企業食材_店舗毎.店舗新単価適用区分
-                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.本部新売価 * M_業者企業食材_店舗毎.店舗新売価 / 100, 2)
-                WHEN 1 THEN M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.店舗新売価
-                ELSE M_業者企業食材_店舗毎.店舗新売価 END
-,登録ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL THEN :registerUserId ELSE 登録ﾕｰｻﾞID END
-,登録日付 = CASE WHEN 登録日付 IS NULL THEN :registerDateTime ELSE 登録日付 END
-,修正ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL AND 修正日付 IS NULL THEN 修正ﾕｰｻﾞID ELSE :modifyUserId END
-,修正日付 = CASE WHEN 登録日付 IS NULL AND 修正日付 IS NULL THEN 修正日付 ELSE :modifyDateTime END
-,企業反映ﾕｰｻﾞID = :kigyoReflectUserId
-,企業反映日付 = :kigyoReflectDateTime
-FROM WM_業者企業食材_店舗毎_対象店舗
-WHERE WM_業者企業食材_店舗毎_対象店舗.作成日時 = :createDateTime
-AND WM_業者企業食材_店舗毎_対象店舗.AspitID = :aspitId
-AND WM_業者企業食材_店舗毎_対象店舗.企業CD = :kigyoCode
-AND WM_業者企業食材_店舗毎_対象店舗.設定区分 IN (
-    {$def(Tmf212Define::SETTING_EXISTS)}
-   ,{$def(Tmf212Define::SETTING_CANCEL)}
-   ,{$def(Tmf212Define::SETTING_DELETABLE)}
-)
-AND WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材_店舗毎.食材ID
-AND WM_業者企業食材_店舗毎_対象店舗.店舗CD = M_業者企業食材_店舗毎.店舗CD
-SQL;
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('registerUserId', $updateInfo['logonUserId']);
-        $parameterInfoList->addStrValue('registerDateTime', $updateInfo['updateDateTime']);
-        $parameterInfoList->addStrValue('modifyUserId', $updateInfo['logonUserId']);
-        $parameterInfoList->addStrValue('modifyDateTime', $updateInfo['updateDateTime']);
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addIntValue('kigyoCode', (int)$shokuzaiData->getValue('kigyoCode'));
-
-        // 企業情報（単価情報以外）
-        if (!$shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
-            $search = <<<PARTS
-,適用開始日 = WM_業者企業食材_店舗毎_対象店舗.適用開始日
-,適用終了日 = WM_業者企業食材_店舗毎_対象店舗.適用終了日
-PARTS;
-            $sql = str_replace($search, '', $sql);
-        }
-
-        // 企業情報(単価情報）
-        if ($shokuzaiData->getValue("kigyoDataUpdateKubun") === Tmf210ShokuzaiData::KIGYO_DATA_UPDATE_KUBUN_UPDATE_NORMAL) {
-            $search = <<<PARTS
-,新単価開始日 = WM_業者企業食材_店舗毎_対象店舗.新単価開始日
-,本部旧売価 = WM_業者企業食材_店舗毎_対象店舗.本部旧売価
-,本部新売価 = WM_業者企業食材_店舗毎_対象店舗.本部新売価
-,店舗旧売価 = WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
-,店舗新売価 = WM_業者企業食材_店舗毎_対象店舗.店舗新売価
-,店舗旧単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
-,店舗新単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
-,前回新単価開始日 = M_業者企業食材_店舗毎.新単価開始日
-,前回本部旧売価 = M_業者企業食材_店舗毎.本部旧売価
-,前回本部新売価 = M_業者企業食材_店舗毎.本部新売価
-,前回店舗旧売価 = CASE M_業者企業食材_店舗毎.店舗旧単価適用区分
-                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.本部旧売価 * M_業者企業食材_店舗毎.店舗旧売価 / 100, 2)
-                WHEN 1 THEN M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.店舗旧売価
-                ELSE M_業者企業食材_店舗毎.店舗旧売価 END
-,前回店舗新売価 = CASE M_業者企業食材_店舗毎.店舗新単価適用区分
-                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.本部新売価 * M_業者企業食材_店舗毎.店舗新売価 / 100, 2)
-                WHEN 1 THEN M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.店舗新売価
-                ELSE M_業者企業食材_店舗毎.店舗新売価 END
-PARTS;
-            $sql = str_replace($search, '', $sql);
-        }
-
-        //承認通知する（自動承認でない）場合は登録対象から企業反映ﾕｰｻﾞID、企業反映日付を除外
-        // ※M_業者企業食材の更新処理と同様
-        if ($shoninAlertFlag) {
-            $search = <<<PARTS
-,企業反映ﾕｰｻﾞID = :kigyoReflectUserId
-,企業反映日付 = :kigyoReflectDateTime
 PARTS;
             $sql = str_replace($search, '', $sql);
         } else {
