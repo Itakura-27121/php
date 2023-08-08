@@ -234,8 +234,8 @@ SELECT
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[設定区分]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN
                CASE WHEN :isInputPhase_10 = 1
-                     AND ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') <> '' THEN {$def(Tmf212Define::SETTING_DELETABLE)}
-                    ELSE {$def(Tmf212Define::SETTING_EXISTS)} END
+                     AND ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') <> '' THEN {$def(Tmf212Define::SETTING_EXISTS)}
+                    ELSE {$def(Tmf212Define::SETTING_DELETABLE)} END
           ELSE CASE WHEN :isInputPhase_11 = 1 THEN {$def(Tmf212Define::SETTING_ADD)}
                     ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)} END
           END AS [設定区分]
