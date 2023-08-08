@@ -192,11 +192,11 @@ class Tmfd50Controller extends BaseAspitMasterController
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                //FC管理2020マスタ更新
+                //FC管理2023マスタ更新
                 $rowCount = $dao->updateFCKanri($requestData, $updateDateTime);
-                //FC個別請求設定2020マスタ更新
+                //FC個別請求設定2023マスタ更新
                 $dao->updateFCSeikyuSetting($requestData, $updateDateTime);
-                //FC課金対象外仕入先2020マスタ更新
+                //FC課金対象外仕入先2023マスタ更新
                 $dao->updateFCNotTargetShiiresaki($requestData, $updateDateTime);
                 return $rowCount;
             }, $dao->getConnectionNo());
@@ -249,12 +249,12 @@ class Tmfd50Controller extends BaseAspitMasterController
             //対象仕入先の取得
             $list = $dao->selectShiiresakiList($fcSeeKigyoCode);
             if ($list) {
-                //M_FC管理2020 > M_FC管理 の取得
+                //M_FC管理2023 > M_FC管理 の取得
                 $fcKanriList = $dao->selectFCKanriData($fcSeeKigyoCode);
-                //M_FC個別請求設定2020 > M_FC個別請求設定 の取得
-                $fcSeikyuSettingList = $dao->selectFCSeikyuSettingData($fcSeeKigyoCode);
-                //M_FC課金対象外仕入先2020 > M_FC課金対象外仕入先 の取得
-                $fcNotTargetShiiresakiList = $dao->selectFCNotTargetShiiresakiData($fcSeeKigyoCode);
+                //M_FC個別請求設定2023 > M_FC個別請求設定 の取得
+                $fcSeikyuSettingList = $dao->selectFCSeikyuSettingData($fcSeeKigyoCode, $fcKanriList['FC管理2023利用フラグ']);
+                //M_FC課金対象外仕入先2023 > M_FC課金対象外仕入先 の取得
+                $fcNotTargetShiiresakiList = $dao->selectFCNotTargetShiiresakiData($fcSeeKigyoCode, $fcKanriList['FC管理2023利用フラグ']);
 
                 //課金対象仕入先セレクト用オプション配列
                 $shiiresakiOptions = array_column($list, '仕入先名称', '仕入先CD');
