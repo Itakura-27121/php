@@ -95,8 +95,13 @@ function as_{methodName}(vData) {
         , url: URL_{METHOD_NAME}
         , data: vData
         , success: () => {
-            //レイヤを初期化して表示
-            aspit.openLayer(xLayerLevel);
+            const resultCode = +$("#resultCode_{methodName}").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+            } else {
+                asShowMainMessage(getAspitMessage(resultCode));
+            }
         }
         , error: () => {
             //Ajaxエラー
