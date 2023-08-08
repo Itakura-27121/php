@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\Master\ShokuzaiRuleMasterDao;
 use App\Common\Dao\Food\MControlDao;
+use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode;
 use App\Common\Enum\Food\Master\ShoninStatus;
@@ -23,6 +24,7 @@ use App\Common\Item\AspitItem;
 use App\Common\Item\Food\Master\ShokuzaiRuleMaster;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Master\Item\Tmf210ShokuzaiData;
+use App\Controller\Food\Master\Item\Tmf212Define;
 
 /**
  * 「仕入先食材マスタ」画面のDAOクラス。
@@ -1275,11 +1277,12 @@ SQL;
      * @param Tmf210ShokuzaiData $shokuzaiData         食材データ
      * @param array              $otherMaster          その他マスタ
      * @param string             $useFDBKubun          FDB使用区分
+     * @param string             $createDateTime       ワークテーブル作成日時
      * @param string             $kigyoDataUpdateKubun 企業データ更新区分
      * @return bool
      * @throws AspitDatabaseException
      */
-    public function selectExistChangedColumn(Tmf210ShokuzaiData $shokuzaiData, array $otherMaster, string $useFDBKubun, string $kigyoDataUpdateKubun): bool
+    public function selectExistChangedColumn(Tmf210ShokuzaiData $shokuzaiData, array $otherMaster, string $useFDBKubun, string $createDateTime, string $kigyoDataUpdateKubun): bool
     {
         $AddedOptionalDeliveryPatternCodeArray = $shokuzaiData->getOptionalDeliveryPatternCodeArrayAdded();
         //SQL構築
@@ -1481,7 +1484,52 @@ PARTS;
             }
             $replace .= ') ';
         }
-        $replace .= ') ) ';
+        $replace .= ')';
+
+        if ($otherMaster['店舗毎単価使用区分'] === '1') {
+            //店舗毎単価設定をしている場合
+            $replace .= <<<PARTS
+   OR EXISTS
+       (SELECT * FROM M_業者企業食材_店舗毎 WITH(NOLOCK)
+        INNER JOIN WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
+           ON WM_業者企業食材_店舗毎_対象店舗.作成日時 = :createDateTime_perTenpo
+          AND WM_業者企業食材_店舗毎_対象店舗.AspitID = :aspitId_perTenpo
+          AND WM_業者企業食材_店舗毎_対象店舗.企業CD = :kigyoCode_perTenpo
+          AND WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材_店舗毎.食材ID
+          AND WM_業者企業食材_店舗毎_対象店舗.店舗CD = M_業者企業食材_店舗毎.店舗CD
+        WHERE M_業者企業食材_店舗毎.食材ID = M_業者企業食材.食材ID
+          AND (M_業者企業食材_店舗毎.業者適用開始日 <> WM_業者企業食材_店舗毎_対象店舗.適用開始日
+           OR M_業者企業食材_店舗毎.業者適用終了日 <> WM_業者企業食材_店舗毎_対象店舗.適用終了日
+           OR M_業者企業食材_店舗毎.業者新単価開始日 <> WM_業者企業食材_店舗毎_対象店舗.新単価開始日
+           OR M_業者企業食材_店舗毎.業者本部旧売価 <> WM_業者企業食材_店舗毎_対象店舗.本部旧売価
+           OR M_業者企業食材_店舗毎.業者本部新売価 <> WM_業者企業食材_店舗毎_対象店舗.本部新売価
+           OR M_業者企業食材_店舗毎.業者店舗旧売価 <> WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
+           OR M_業者企業食材_店舗毎.業者店舗新売価 <> WM_業者企業食材_店舗毎_対象店舗.店舗新売価
+           OR M_業者企業食材_店舗毎.業者店舗旧単価適用区分 <> WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
+           OR M_業者企業食材_店舗毎.業者店舗新単価適用区分 <> WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
+PARTS;
+            if ($shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
+                // 企業情報
+                $replace .= <<<PARTS
+           OR M_業者企業食材_店舗毎.適用開始日 <> WM_業者企業食材_店舗毎_対象店舗.適用開始日
+           OR M_業者企業食材_店舗毎.適用終了日 <> WM_業者企業食材_店舗毎_対象店舗.適用終了日
+PARTS;
+            }
+            if ($kigyoDataUpdateKubun !== Tmf210ShokuzaiData::KIGYO_DATA_UPDATE_KUBUN_UPDATE_NORMAL) {
+                $replace .= <<<PARTS
+           OR M_業者企業食材_店舗毎.新単価開始日 <> WM_業者企業食材_店舗毎_対象店舗.新単価開始日
+           OR M_業者企業食材_店舗毎.本部旧売価 <> WM_業者企業食材_店舗毎_対象店舗.本部旧売価
+           OR M_業者企業食材_店舗毎.本部新売価 <> WM_業者企業食材_店舗毎_対象店舗.本部新売価
+           OR M_業者企業食材_店舗毎.店舗旧売価 <> WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
+           OR M_業者企業食材_店舗毎.店舗新売価 <> WM_業者企業食材_店舗毎_対象店舗.店舗新売価
+           OR M_業者企業食材_店舗毎.店舗旧単価適用区分 <> WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
+           OR M_業者企業食材_店舗毎.店舗新単価適用区分 <> WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
+PARTS;
+            }
+            $replace .= ') )';
+        }
+
+        $replace .= ')'; // 全体の括弧閉じ
         $sql = str_replace($search, $replace, $sql);
 
         // FDB使用区分 = 0 の場合
@@ -1608,6 +1656,11 @@ PARTS;
             foreach ($shokuzaiData->getOptionalDeliveryPatternCodeArray() as $index => $code) {
                 $stmt->bindIntValue("optionalDeliveryPatternCode_2_$index", (int)$code);
             }
+        }
+        if ($otherMaster['店舗毎単価使用区分'] === '1') {
+            $stmt->bindStrValue('createDateTime_perTenpo', $createDateTime);
+            $stmt->bindStrValue('aspitId_perTenpo', $this->getAspitID());
+            $stmt->bindIntValue('kigyoCode_perTenpo', (int)$shokuzaiData->getValue('kigyoCode'));
         }
         return $stmt->selectExistData();
     }
@@ -2214,13 +2267,15 @@ SQL;
      *
      * @param Tmf210ShokuzaiData $shokuzaiData     食材データ
      * @param array              $shiiresakiMaster 仕入先マスタデータ取得処理。
+     * @param array              $otherMaster      その他マスタ情報
+     * @param string             $createDateTime   ワークテーブル作成日時
      * @param bool               $shoninAlertFlag
      * @return int 更新件数
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
      * @throws AspitDatabaseArgumentException
      */
-    public function transactionForInsert(Tmf210ShokuzaiData $shokuzaiData, array $shiiresakiMaster, bool $shoninAlertFlag): int
+    public function transactionForInsert(Tmf210ShokuzaiData $shokuzaiData, array $shiiresakiMaster, array $otherMaster, string $createDateTime, bool $shoninAlertFlag): int
     {
         $updateInfo = [
             'logonUserId'      => $this->getAspitSession()->logonUserId(),
@@ -2271,6 +2326,10 @@ SQL;
         }
         // 承認履歴の登録
         $this->executePMGyoshaKigyoShokuzaiShoninHistoryUpdate($shokuzaiData->getValue('shoriMode'), 'commandRequest', (int)$shokuzaiId, $shoninAlertFlag);
+        // 店舗毎単価の登録
+        if ($otherMaster['店舗毎単価使用区分'] === '1') {
+            $this->insertGyoshaKigyoShokuzaiPerTenpo($shokuzaiData, $otherMaster, $createDateTime, $updateInfo, $shoninAlertFlag);
+        }
         return 1;
     }
 
@@ -2283,12 +2342,13 @@ SQL;
      * @param Tmf210ShokuzaiData $shokuzaiData     食材データ
      * @param array              $shiiresakiMaster 仕入先マスタデータ取得処理。
      * @param array              $otherMaster      その他マスタ情報
+     * @param string             $createDateTime   ワークテーブル作成日時
      * @param bool               $shoninAlertFlag
      * @return int  更新完了件数
      * @throws AspitDatabaseException
      * @throws AspitDatabaseArgumentException
      */
-    public function transactionForUpdate(Tmf210ShokuzaiData $shokuzaiData, array $shiiresakiMaster, array $otherMaster, bool $shoninAlertFlag): int
+    public function transactionForUpdate(Tmf210ShokuzaiData $shokuzaiData, array $shiiresakiMaster, array $otherMaster, string $createDateTime, bool $shoninAlertFlag): int
     {
         $shokuzaiId = $shokuzaiData->getShokuzaiId();
         $updateInfo = [
@@ -2316,7 +2376,7 @@ SQL;
             $this->updateFDBShohinRelationMaster($this->getAspitSession()->workComCode(), $shokuzaiData, $updateInfo);
         }
         // 仕入先食材マスタの更新
-        $count = $this->updateGyoshaKigyoShokuzaiMaster($shokuzaiData, $otherMaster, $updateInfo, $shiiresakiMaster['FDB使用区分'], $shoninAlertFlag, $shokuzaiData->getValue('kigyoDataUpdateKubun'));
+        $count = $this->updateGyoshaKigyoShokuzaiMaster($shokuzaiData, $otherMaster, $createDateTime, $updateInfo, $shiiresakiMaster['FDB使用区分'], $shoninAlertFlag, $shokuzaiData->getValue('kigyoDataUpdateKubun'));
         //以降は「updateGyoshaKigyoShokuzaiMaster」で更新対象が存在した場合のみ処理を行う（無駄なSQLが走るのを防ぐのと承認履歴が不正にできるのを防ぐため）
         if ($count > 0) {
             //一次承認データの削除
@@ -2368,6 +2428,10 @@ SQL;
             }
             // 承認履歴の登録
             $this->executePMGyoshaKigyoShokuzaiShoninHistoryUpdate($shokuzaiData->getValue('shoriMode'), 'commandRequest', $shokuzaiId, $shoninAlertFlag);
+            // 店舗毎単価のマージ
+            if ($otherMaster['店舗毎単価使用区分'] === '1') {
+                $this->mergeGyoshaKigyoShokuzaiPerTenpo($shokuzaiData, $otherMaster, $createDateTime, $updateInfo, $shoninAlertFlag);
+            }
         }
 
         return $count;
@@ -2868,6 +2932,7 @@ SQL;
      * M_業者企業食材の更新
      * @param Tmf210ShokuzaiData $shokuzaiData         食材データ
      * @param array              $otherMaster          その他マスタ
+     * @param string             $createDateTime       ワークテーブル作成日時
      * @param array              $updateInfo           更新情報
      * @param string             $useFDBKubun          FDB使用区分
      * @param bool               $shoninAlertFlag      承認通知フラグ
@@ -2876,7 +2941,7 @@ SQL;
      * @throws AspitDatabaseException
      * @throws AspitDatabaseArgumentException
      */
-    public function updateGyoshaKigyoShokuzaiMaster(Tmf210ShokuzaiData $shokuzaiData, array $otherMaster, array $updateInfo, string $useFDBKubun, bool $shoninAlertFlag, string $kigyoDataUpdateKubun): int
+    public function updateGyoshaKigyoShokuzaiMaster(Tmf210ShokuzaiData $shokuzaiData, array $otherMaster, string $createDateTime, array $updateInfo, string $useFDBKubun, bool $shoninAlertFlag, string $kigyoDataUpdateKubun): int
     {
         $AddedOptionalDeliveryPatternCodeArray = $shokuzaiData->getOptionalDeliveryPatternCodeArrayAdded();
         //SQL構築
@@ -3293,7 +3358,52 @@ PARTS;
             }
             $replace .= ') ';
         }
-        $replace .= ') ) ';
+        $replace .= ') ';
+
+        if ($otherMaster['店舗毎単価使用区分'] === '1') {
+            //店舗毎単価設定をしている場合
+            $replace .= <<<PARTS
+   OR EXISTS
+       (SELECT * FROM M_業者企業食材_店舗毎 WITH(NOLOCK)
+        INNER JOIN WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
+           ON WM_業者企業食材_店舗毎_対象店舗.作成日時 = :createDateTime_perTenpo
+          AND WM_業者企業食材_店舗毎_対象店舗.AspitID = :aspitId_perTenpo
+          AND WM_業者企業食材_店舗毎_対象店舗.企業CD = :kigyoCode_perTenpo
+          AND WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材_店舗毎.食材ID
+          AND WM_業者企業食材_店舗毎_対象店舗.店舗CD = M_業者企業食材_店舗毎.店舗CD
+        WHERE M_業者企業食材_店舗毎.食材ID = M_業者企業食材.食材ID
+          AND (M_業者企業食材_店舗毎.業者適用開始日 <> WM_業者企業食材_店舗毎_対象店舗.適用開始日
+           OR M_業者企業食材_店舗毎.業者適用終了日 <> WM_業者企業食材_店舗毎_対象店舗.適用終了日
+           OR M_業者企業食材_店舗毎.業者新単価開始日 <> WM_業者企業食材_店舗毎_対象店舗.新単価開始日
+           OR M_業者企業食材_店舗毎.業者本部旧売価 <> WM_業者企業食材_店舗毎_対象店舗.本部旧売価
+           OR M_業者企業食材_店舗毎.業者本部新売価 <> WM_業者企業食材_店舗毎_対象店舗.本部新売価
+           OR M_業者企業食材_店舗毎.業者店舗旧売価 <> WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
+           OR M_業者企業食材_店舗毎.業者店舗新売価 <> WM_業者企業食材_店舗毎_対象店舗.店舗新売価
+           OR M_業者企業食材_店舗毎.業者店舗旧単価適用区分 <> WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
+           OR M_業者企業食材_店舗毎.業者店舗新単価適用区分 <> WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
+PARTS;
+            if ($shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
+                // 企業情報
+                $replace .= <<<PARTS
+           OR M_業者企業食材_店舗毎.適用開始日 <> WM_業者企業食材_店舗毎_対象店舗.適用開始日
+           OR M_業者企業食材_店舗毎.適用終了日 <> WM_業者企業食材_店舗毎_対象店舗.適用終了日
+PARTS;
+            }
+            if ($kigyoDataUpdateKubun !== Tmf210ShokuzaiData::KIGYO_DATA_UPDATE_KUBUN_UPDATE_NORMAL) {
+                $replace .= <<<PARTS
+           OR M_業者企業食材_店舗毎.新単価開始日 <> WM_業者企業食材_店舗毎_対象店舗.新単価開始日
+           OR M_業者企業食材_店舗毎.本部旧売価 <> WM_業者企業食材_店舗毎_対象店舗.本部旧売価
+           OR M_業者企業食材_店舗毎.本部新売価 <> WM_業者企業食材_店舗毎_対象店舗.本部新売価
+           OR M_業者企業食材_店舗毎.店舗旧売価 <> WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
+           OR M_業者企業食材_店舗毎.店舗新売価 <> WM_業者企業食材_店舗毎_対象店舗.店舗新売価
+           OR M_業者企業食材_店舗毎.店舗旧単価適用区分 <> WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
+           OR M_業者企業食材_店舗毎.店舗新単価適用区分 <> WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
+PARTS;
+            }
+            $replace .= ') )';
+        }
+
+        $replace .= ')'; // 全体の括弧閉じ
         $sql = str_replace($search, $replace, $sql);
 
         // FDB使用区分 = 0 の場合
@@ -3504,6 +3614,11 @@ PARTS;
             foreach ($shokuzaiData->getOptionalDeliveryPatternCodeArray() as $index => $code) {
                 $stmt->bindIntValue("optionalDeliveryPatternCode_2_$index", (int)$code);
             }
+        }
+        if ($otherMaster['店舗毎単価使用区分'] === '1') {
+            $stmt->bindStrValue('createDateTime_perTenpo', $createDateTime);
+            $stmt->bindStrValue('aspitId_perTenpo', $this->getAspitID());
+            $stmt->bindIntValue('kigyoCode_perTenpo', (int)$shokuzaiData->getValue('kigyoCode'));
         }
         return $stmt->executeSql();
     }
@@ -4352,6 +4467,467 @@ SQL;
         $stmt->bindIntValue('branchNumber', $branchNumber);
         $stmt->bindIntValue('gyoshaCode', (int)$gyoshaCode);
         return $stmt->executeSql();
+    }
+
+    /**
+     * M_業者企業食材_店舗毎の登録
+     * @param Tmf210ShokuzaiData $shokuzaiData    食材データ
+     * @param array              $otherMaster     その他マスタ
+     * @param string             $createDateTime  ワークテーブル作成日時
+     * @param array              $updateInfo      更新情報
+     * @param bool               $shoninAlertFlag 承認通知フラグ
+     * @return int 更新件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function insertGyoshaKigyoShokuzaiPerTenpo(Tmf210ShokuzaiData $shokuzaiData, array $otherMaster, string $createDateTime, array $updateInfo, bool $shoninAlertFlag): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO M_業者企業食材_店舗毎
+(食材ID
+,店舗CD
+,業者適用開始日
+,業者適用終了日
+,業者新単価開始日
+,業者本部旧売価
+,業者本部新売価
+,業者店舗旧売価
+,業者店舗新売価
+,業者店舗旧単価適用区分
+,業者店舗新単価適用区分
+,業者前回新単価開始日
+,前回新単価開始日
+,登録ﾕｰｻﾞID
+,登録日付
+
+,適用開始日
+,適用終了日
+,新単価開始日
+,本部旧売価
+,本部新売価
+,店舗旧売価
+,店舗新売価
+,店舗旧単価適用区分
+,店舗新単価適用区分
+,企業反映ﾕｰｻﾞID
+,企業反映日付
+)
+SELECT
+ :shokuzaiId AS 食材ID
+,店舗CD
+,適用開始日 AS 業者適用開始日
+,適用終了日 AS 業者適用終了日
+,新単価開始日 AS 業者新単価開始日
+,本部旧売価 AS 業者本部旧売価
+,本部新売価 AS 業者本部新売価
+,店舗旧売価 AS 業者店舗旧売価
+,店舗新売価 AS 業者店舗新売価
+,店舗旧単価適用区分 AS 業者店舗旧単価適用区分
+,店舗新単価適用区分 AS 業者店舗新単価適用区分
+,'9999/99/99' AS 業者前回新単価開始日
+,'9999/99/99' AS 前回新単価開始日
+,:registerUserId AS 登録ﾕｰｻﾞID
+,:registerDateTime AS 登録日付
+
+,適用開始日 AS 企業適用開始日
+,適用終了日 AS 企業適用終了日
+,新単価開始日 AS 企業新単価開始日
+,本部旧売価 AS 企業本部旧売価
+,本部新売価 AS 企業本部新売価
+,店舗旧売価 AS 企業店舗旧売価
+,店舗新売価 AS 企業店舗新売価
+,店舗旧単価適用区分 AS 企業店舗旧単価適用区分
+,店舗新単価適用区分 AS 企業店舗新単価適用区分
+,:kigyoReflectUserId AS 企業反映ﾕｰｻﾞID
+,:kigyoReflectDateTime AS 企業反映日付
+FROM WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
+WHERE 作成日時 = :createDateTime
+AND AspitID = :aspitId
+AND 企業CD = :kigyoCode
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
+        $parameterInfoList->addStrValue('registerUserId', $updateInfo['logonUserId']);
+        $parameterInfoList->addStrValue('registerDateTime', $updateInfo['updateDateTime']);
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addIntValue('kigyoCode', (int)$shokuzaiData->getValue('kigyoCode'));
+
+        //自動承認しない場合、企業情報は登録対象外とする
+        if (!$shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
+            //企業情報が登録対象外でも初期値以外を設定する項目
+            // ・新単価開始日：'9999/99/99'
+            $search = <<<PARTS
+,適用開始日
+,適用終了日
+,新単価開始日
+,本部旧売価
+,本部新売価
+,店舗旧売価
+,店舗新売価
+,店舗旧単価適用区分
+,店舗新単価適用区分
+PARTS;
+            $replace = <<<PARTS
+,新単価開始日
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+            $search = <<<PARTS
+,適用開始日 AS 企業適用開始日
+,適用終了日 AS 企業適用終了日
+,新単価開始日 AS 企業新単価開始日
+,本部旧売価 AS 企業本部旧売価
+,本部新売価 AS 企業本部新売価
+,店舗旧売価 AS 企業店舗旧売価
+,店舗新売価 AS 企業店舗新売価
+,店舗旧単価適用区分 AS 企業店舗旧単価適用区分
+,店舗新単価適用区分 AS 企業店舗新単価適用区分
+PARTS;
+            $replace = <<<PARTS
+,'9999/99/99' AS 企業新単価開始日
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+        }
+
+        //承認通知する（自動承認でない）場合は登録対象から企業反映ﾕｰｻﾞID、企業反映日付を除外
+        // ※M_業者企業食材の登録処理と同様
+        if ($shoninAlertFlag) {
+            $search = <<<PARTS
+,企業反映ﾕｰｻﾞID
+,企業反映日付
+PARTS;
+            $sql = str_replace($search, '', $sql);
+            $search = <<<PARTS
+,:kigyoReflectUserId AS 企業反映ﾕｰｻﾞID
+,:kigyoReflectDateTime AS 企業反映日付
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        } else {
+            $parameterInfoList->addStrValue('kigyoReflectUserId', 'aspit');
+            $parameterInfoList->addStrValue('kigyoReflectDateTime', $updateInfo['updateDateTime']);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        return $stmt->executeSql();
+    }
+
+    /**
+     * M_業者企業食材_店舗毎のマージ
+     *
+     * 店舗毎単価設定画面での操作により、登録・更新・削除を実行する。
+     *  - 登録：店舗毎単価を追加した場合
+     *  - 更新：店舗毎単価を変更した場合
+     *  - 削除：店舗毎単価をキャンセルした場合
+     *
+     * @param Tmf210ShokuzaiData $shokuzaiData    食材データ
+     * @param array              $otherMaster     その他マスタ
+     * @param string             $createDateTime  ワークテーブル作成日時
+     * @param array              $updateInfo      更新情報
+     * @param bool               $shoninAlertFlag 承認通知フラグ
+     * @return int 更新件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function mergeGyoshaKigyoShokuzaiPerTenpo(Tmf210ShokuzaiData $shokuzaiData, array $otherMaster, string $createDateTime, array $updateInfo, bool $shoninAlertFlag): int
+    {
+        //定数を展開する
+        $def = function ($s) {
+            return $s;
+        };
+
+        $count = 0;
+        //---------------------------------------------------------
+        // 削除
+        //  ・WM_業者企業食材_店舗毎_対象店舗.設定区分＝削除
+        //---------------------------------------------------------
+        $sql = <<<SQL
+DELETE FROM M_業者企業食材_店舗毎
+WHERE 食材ID = :shokuzaiId
+AND EXISTS(
+SELECT *
+FROM WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
+WHERE 作成日時 = :createDateTime
+AND AspitID = :aspitId
+AND 企業CD = :kigyoCode
+AND 設定区分 = {$def(Tmf212Define::SETTING_DELETE)}
+AND WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材_店舗毎.食材ID
+AND WM_業者企業食材_店舗毎_対象店舗.店舗CD = M_業者企業食材_店舗毎.店舗CD
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', (int)$shokuzaiData->getValue('kigyoCode'));
+        //SQL実行
+        $count += $stmt->executeSql();
+
+        //---------------------------------------------------------
+        // 更新
+        //  ・WM_業者企業食材_店舗毎_対象店舗.設定区分＝設定有り、削除可能
+        //  ・M_業者企業食材_店舗毎が存在する
+        //---------------------------------------------------------
+        $sql = <<<SQL
+UPDATE M_業者企業食材_店舗毎 SET
+ 業者適用開始日 = WM_業者企業食材_店舗毎_対象店舗.適用開始日
+,業者適用終了日 = WM_業者企業食材_店舗毎_対象店舗.適用終了日
+,業者新単価開始日 = WM_業者企業食材_店舗毎_対象店舗.新単価開始日
+,業者本部旧売価 = WM_業者企業食材_店舗毎_対象店舗.本部旧売価
+,業者本部新売価 = WM_業者企業食材_店舗毎_対象店舗.本部新売価
+,業者店舗旧売価 = WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
+,業者店舗新売価 = WM_業者企業食材_店舗毎_対象店舗.店舗新売価
+,業者店舗旧単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
+,業者店舗新単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
+,業者前回新単価開始日 = M_業者企業食材_店舗毎.業者新単価開始日
+,業者前回本部旧売価 = M_業者企業食材_店舗毎.業者本部旧売価
+,業者前回本部新売価 = M_業者企業食材_店舗毎.業者本部新売価
+,業者前回店舗旧売価 = CASE M_業者企業食材_店舗毎.業者店舗旧単価適用区分
+                    WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.業者本部旧売価 + M_業者企業食材_店舗毎.業者本部旧売価 * M_業者企業食材_店舗毎.業者店舗旧売価 / 100, 2)
+                    WHEN 1 THEN M_業者企業食材_店舗毎.業者本部旧売価 + M_業者企業食材_店舗毎.業者店舗旧売価
+                    ELSE M_業者企業食材_店舗毎.業者店舗旧売価 END
+,業者前回店舗新売価 = CASE M_業者企業食材_店舗毎.業者店舗新単価適用区分
+                    WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.業者本部新売価 + M_業者企業食材_店舗毎.業者本部新売価 * M_業者企業食材_店舗毎.業者店舗新売価 / 100, 2)
+                    WHEN 1 THEN M_業者企業食材_店舗毎.業者本部新売価 + M_業者企業食材_店舗毎.業者店舗新売価
+                    ELSE M_業者企業食材_店舗毎.業者店舗新売価 END
+,適用開始日 = WM_業者企業食材_店舗毎_対象店舗.適用開始日
+,適用終了日 = WM_業者企業食材_店舗毎_対象店舗.適用終了日
+,新単価開始日 = WM_業者企業食材_店舗毎_対象店舗.新単価開始日
+,本部旧売価 = WM_業者企業食材_店舗毎_対象店舗.本部旧売価
+,本部新売価 = WM_業者企業食材_店舗毎_対象店舗.本部新売価
+,店舗旧売価 = WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
+,店舗新売価 = WM_業者企業食材_店舗毎_対象店舗.店舗新売価
+,店舗旧単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
+,店舗新単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
+,前回新単価開始日 = M_業者企業食材_店舗毎.新単価開始日
+,前回本部旧売価 = M_業者企業食材_店舗毎.本部旧売価
+,前回本部新売価 = M_業者企業食材_店舗毎.本部新売価
+,前回店舗旧売価 = CASE M_業者企業食材_店舗毎.店舗旧単価適用区分
+                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.本部旧売価 * M_業者企業食材_店舗毎.店舗旧売価 / 100, 2)
+                WHEN 1 THEN M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.店舗旧売価
+                ELSE M_業者企業食材_店舗毎.店舗旧売価 END
+,前回店舗新売価 = CASE M_業者企業食材_店舗毎.店舗新単価適用区分
+                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.本部新売価 * M_業者企業食材_店舗毎.店舗新売価 / 100, 2)
+                WHEN 1 THEN M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.店舗新売価
+                ELSE M_業者企業食材_店舗毎.店舗新売価 END
+,登録ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL THEN :registerUserId ELSE 登録ﾕｰｻﾞID END
+,登録日付 = CASE WHEN 登録日付 IS NULL THEN :registerDateTime ELSE 登録日付 END
+,修正ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL AND 修正日付 IS NULL THEN 修正ﾕｰｻﾞID ELSE :modifyUserId END
+,修正日付 = CASE WHEN 登録日付 IS NULL AND 修正日付 IS NULL THEN 修正日付 ELSE :modifyDateTime END
+,企業反映ﾕｰｻﾞID = :kigyoReflectUserId
+,企業反映日付 = :kigyoReflectDateTime
+FROM WM_業者企業食材_店舗毎_対象店舗
+WHERE WM_業者企業食材_店舗毎_対象店舗.作成日時 = :createDateTime
+AND WM_業者企業食材_店舗毎_対象店舗.AspitID = :aspitId
+AND WM_業者企業食材_店舗毎_対象店舗.企業CD = :kigyoCode
+AND WM_業者企業食材_店舗毎_対象店舗.設定区分 IN (
+    {$def(Tmf212Define::SETTING_EXISTS)}
+   ,{$def(Tmf212Define::SETTING_DELETABLE)}
+)
+AND WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材_店舗毎.食材ID
+AND WM_業者企業食材_店舗毎_対象店舗.店舗CD = M_業者企業食材_店舗毎.店舗CD
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('registerUserId', $updateInfo['logonUserId']);
+        $parameterInfoList->addStrValue('registerDateTime', $updateInfo['updateDateTime']);
+        $parameterInfoList->addStrValue('modifyUserId', $updateInfo['logonUserId']);
+        $parameterInfoList->addStrValue('modifyDateTime', $updateInfo['updateDateTime']);
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addIntValue('kigyoCode', (int)$shokuzaiData->getValue('kigyoCode'));
+
+        // 企業情報（単価情報以外）
+        if (!$shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
+            $search = <<<PARTS
+,適用開始日 = WM_業者企業食材_店舗毎_対象店舗.適用開始日
+,適用終了日 = WM_業者企業食材_店舗毎_対象店舗.適用終了日
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        }
+
+        // 企業情報(単価情報）
+        if ($shokuzaiData->getValue("kigyoDataUpdateKubun") === Tmf210ShokuzaiData::KIGYO_DATA_UPDATE_KUBUN_UPDATE_NORMAL) {
+            $search = <<<PARTS
+,新単価開始日 = WM_業者企業食材_店舗毎_対象店舗.新単価開始日
+,本部旧売価 = WM_業者企業食材_店舗毎_対象店舗.本部旧売価
+,本部新売価 = WM_業者企業食材_店舗毎_対象店舗.本部新売価
+,店舗旧売価 = WM_業者企業食材_店舗毎_対象店舗.店舗旧売価
+,店舗新売価 = WM_業者企業食材_店舗毎_対象店舗.店舗新売価
+,店舗旧単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗旧単価適用区分
+,店舗新単価適用区分 = WM_業者企業食材_店舗毎_対象店舗.店舗新単価適用区分
+,前回新単価開始日 = M_業者企業食材_店舗毎.新単価開始日
+,前回本部旧売価 = M_業者企業食材_店舗毎.本部旧売価
+,前回本部新売価 = M_業者企業食材_店舗毎.本部新売価
+,前回店舗旧売価 = CASE M_業者企業食材_店舗毎.店舗旧単価適用区分
+                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.本部旧売価 * M_業者企業食材_店舗毎.店舗旧売価 / 100, 2)
+                WHEN 1 THEN M_業者企業食材_店舗毎.本部旧売価 + M_業者企業食材_店舗毎.店舗旧売価
+                ELSE M_業者企業食材_店舗毎.店舗旧売価 END
+,前回店舗新売価 = CASE M_業者企業食材_店舗毎.店舗新単価適用区分
+                WHEN 0 THEN ROUND(M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.本部新売価 * M_業者企業食材_店舗毎.店舗新売価 / 100, 2)
+                WHEN 1 THEN M_業者企業食材_店舗毎.本部新売価 + M_業者企業食材_店舗毎.店舗新売価
+                ELSE M_業者企業食材_店舗毎.店舗新売価 END
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        }
+
+        //承認通知する（自動承認でない）場合は登録対象から企業反映ﾕｰｻﾞID、企業反映日付を除外
+        // ※M_業者企業食材の更新処理と同様
+        if ($shoninAlertFlag) {
+            $search = <<<PARTS
+,企業反映ﾕｰｻﾞID = :kigyoReflectUserId
+,企業反映日付 = :kigyoReflectDateTime
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        } else {
+            $parameterInfoList->addStrValue('kigyoReflectUserId', 'aspit');
+            $parameterInfoList->addStrValue('kigyoReflectDateTime', $updateInfo['updateDateTime']);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        $count += $stmt->executeSql();
+
+        //---------------------------------------------------------
+        // 登録
+        //  ・WM_業者企業食材_店舗毎_対象店舗.設定区分＝キャンセル
+        //  ・M_業者企業食材_店舗毎が存在しない
+        //---------------------------------------------------------
+        $sql = <<<SQL
+INSERT INTO M_業者企業食材_店舗毎
+(食材ID
+,店舗CD
+,業者適用開始日
+,業者適用終了日
+,業者新単価開始日
+,業者本部旧売価
+,業者本部新売価
+,業者店舗旧売価
+,業者店舗新売価
+,業者店舗旧単価適用区分
+,業者店舗新単価適用区分
+,登録ﾕｰｻﾞID
+,登録日付
+
+,適用開始日
+,適用終了日
+,新単価開始日
+,本部旧売価
+,本部新売価
+,店舗旧売価
+,店舗新売価
+,店舗旧単価適用区分
+,店舗新単価適用区分
+,企業反映ﾕｰｻﾞID
+,企業反映日付
+)
+SELECT
+ 食材ID
+,店舗CD
+,適用開始日 AS 業者適用開始日
+,適用終了日 AS 業者適用終了日
+,新単価開始日 AS 業者新単価開始日
+,本部旧売価 AS 業者本部旧売価
+,本部新売価 AS 業者本部新売価
+,店舗旧売価 AS 業者店舗旧売価
+,店舗新売価 AS 業者店舗新売価
+,店舗旧単価適用区分 AS 業者店舗旧単価適用区分
+,店舗新単価適用区分 AS 業者店舗新単価適用区分
+,:registerUserId AS 登録ﾕｰｻﾞID
+,:registerDateTime AS 登録日付
+
+,適用開始日 AS 企業適用開始日
+,適用終了日 AS 企業適用終了日
+,新単価開始日 AS 企業新単価開始
+,本部旧売価 AS 企業本部旧売価
+,本部新売価 AS 企業本部新売価
+,店舗旧売価 AS 企業店舗旧売価
+,店舗新売価 AS 企業店舗新売価
+,店舗旧単価適用区分 AS 企業店舗旧単価
+,店舗新単価適用区分 AS 企業店舗新単価
+,:kigyoReflectUserId AS 企業反映ﾕｰｻﾞID
+,:kigyoReflectDateTime AS 企業反映日付
+ FROM WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [企業CD] = :kigyoCode
+ AND [設定区分] = {$def(Tmf212Define::SETTING_CANCEL)}
+ AND NOT EXISTS (
+     SELECT *
+     FROM M_業者企業食材_店舗毎 WITH(NOLOCK)
+     WHERE M_業者企業食材_店舗毎.食材ID = WM_業者企業食材_店舗毎_対象店舗.食材ID
+     AND M_業者企業食材_店舗毎.店舗CD = WM_業者企業食材_店舗毎_対象店舗.店舗CD
+ )
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('registerUserId', $updateInfo['logonUserId']);
+        $parameterInfoList->addStrValue('registerDateTime', $updateInfo['updateDateTime']);
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addIntValue('kigyoCode', (int)$shokuzaiData->getValue('kigyoCode'));
+
+        //自動承認しない場合、企業情報（単価情報以外）は登録対象外
+        if (!$shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分'])) {
+            $search = <<<PARTS
+,適用開始日
+,適用終了日
+PARTS;
+            $sql = str_replace($search, '', $sql);
+            $search = <<<PARTS
+,適用開始日 AS 企業適用開始日
+,適用終了日 AS 企業適用終了日
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        }
+
+        //企業データ更新区分=通常 の場合、企業情報（単価情報）は登録対象外
+        if ($shokuzaiData->getValue("kigyoDataUpdateKubun") === Tmf210ShokuzaiData::KIGYO_DATA_UPDATE_KUBUN_UPDATE_NORMAL) {
+            $search = <<<PARTS
+,本部旧売価
+,本部新売価
+,店舗旧売価
+,店舗新売価
+,店舗旧単価適用区分
+,店舗新単価適用区分
+PARTS;
+            $sql = str_replace($search, '', $sql);
+            $search = <<<PARTS
+,新単価開始日 AS 企業新単価開始
+,本部旧売価 AS 企業本部旧売価
+,本部新売価 AS 企業本部新売価
+,店舗旧売価 AS 企業店舗旧売価
+,店舗新売価 AS 企業店舗新売価
+,店舗旧単価適用区分 AS 企業店舗旧単価
+,店舗新単価適用区分 AS 企業店舗新単価
+PARTS;
+            $replace = <<<PARTS
+,'9999/99/99' AS 企業新単価開始
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+        }
+
+        //承認通知する（自動承認でない）場合は登録対象から企業反映ﾕｰｻﾞID、企業反映日付を除外
+        // ※M_業者企業食材の更新処理と同様
+        if ($shoninAlertFlag) {
+            $search = <<<PARTS
+,企業反映ﾕｰｻﾞID
+,企業反映日付
+PARTS;
+            $sql = str_replace($search, '', $sql);
+            $search = <<<PARTS
+,:kigyoReflectUserId AS 企業反映ﾕｰｻﾞID
+,:kigyoReflectDateTime AS 企業反映日付
+PARTS;
+            $sql = str_replace($search, '', $sql);
+        } else {
+            $parameterInfoList->addStrValue('kigyoReflectUserId', 'aspit');
+            $parameterInfoList->addStrValue('kigyoReflectDateTime', $updateInfo['updateDateTime']);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        return $count + $stmt->executeSql();
     }
 
 #endregion

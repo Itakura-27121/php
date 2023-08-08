@@ -4,6 +4,7 @@
 /*global reflectInformationInputForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
+/*global IS_INPUT_PHASE: false */
 /*global URL_UPDATE_WORK_RECORDS: false */
 
 /*global MIN_YEAR: false */
@@ -1145,6 +1146,11 @@ function as_validateInput(isChange, objId, rowPrefix) {
             validateRequire($newTenpoTanka);
         }
     };
+
+    // 確認フェーズなら入力チェックしない
+    if (!IS_INPUT_PHASE) {
+        return;
+    }
 
     switch (objId) {
         case af_prefixedId("applyStartDate", rowPrefix, "Y"):

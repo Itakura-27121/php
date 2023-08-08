@@ -278,6 +278,7 @@ class Tmf210Controller extends BaseAspitMasterController
         $errorDeliveryPatternList = [];
         $isDeliveryPatternChangeControl = false;
         $requestData['isDuplicate'] = ($requestData['commandId'] === 'commandDuplicate' || $requestData['isDuplicate'] === '1') ? '1' : '0';
+        $createDateTime = $requestData['createDateTime'];
 
         try {
             $dao = new Tmf210Dao($this);
@@ -521,7 +522,7 @@ class Tmf210Controller extends BaseAspitMasterController
                         break;
                     case 'commandConfirmInput':
                         //「入力内容の確認」
-                        $temp = $this->validateDataForUpdate($shokuzai, $shokuzaiRuleMaster, $shiiresakiMaster, $otherMaster, false, $errorDeliveryPatternList);
+                        $temp = $this->validateDataForUpdate($shokuzai, $shokuzaiRuleMaster, $shiiresakiMaster, $otherMaster, $createDateTime, false, $errorDeliveryPatternList);
                         $validateError = $temp['validateError'];
                         $resultMessage = $temp['errorMessage'];
                         $isDeliveryPatternChangeControl = $temp['currentIsDeliveryPatternChangeControl'];
@@ -534,7 +535,7 @@ class Tmf210Controller extends BaseAspitMasterController
                         break;
                     case 'commandConfirmCancelDelete':
                         //「削除予定解除確認」－＞更新前のデータチェック処理を実施
-                        $temp = $this->validateDataForUpdate($shokuzai, $shokuzaiRuleMaster, $shiiresakiMaster, $otherMaster, true, $errorDeliveryPatternList);
+                        $temp = $this->validateDataForUpdate($shokuzai, $shokuzaiRuleMaster, $shiiresakiMaster, $otherMaster, $createDateTime, true, $errorDeliveryPatternList);
                         $validateError = $temp['validateError'];
                         $resultMessage = $temp['errorMessage'];
                         if (!$validateError) {
@@ -756,6 +757,7 @@ class Tmf210Controller extends BaseAspitMasterController
      * @param ShokuzaiRuleMaster $shokuzaiRuleMaster             登録ルールマスタ
      * @param array              $shiiresakiMaster               仕入先マスタデータ取得処理。
      * @param array              $otherMaster                    その他マスタ情報
+     * @param string             $createDateTime                 ワークテーブル作成日時
      * @param bool               $cancelDeleteFlag               削除予定解除時はtrueを渡す
      * @param array              $errorDeliveryPatternList       エラーとなる配送パターン（参照渡し）
      * @param bool               $isDeliveryPatternChangeControl エラー配送パターンの警告表示を無視して遷移してきた場合True（規定値：False）
@@ -767,8 +769,8 @@ class Tmf210Controller extends BaseAspitMasterController
      * @throws AspitNoRecordException
      * @throws AspitDatabaseArgumentException
      */
-    private function validateDataForUpdate(Tmf210ShokuzaiData $shokuzaiData, ShokuzaiRuleMaster $shokuzaiRuleMaster, array $shiiresakiMaster, array $otherMaster, bool $cancelDeleteFlag,
-                                           array              &$errorDeliveryPatternList, bool $isDeliveryPatternChangeControl = false): array
+    private function validateDataForUpdate(Tmf210ShokuzaiData $shokuzaiData, ShokuzaiRuleMaster $shokuzaiRuleMaster, array $shiiresakiMaster, array $otherMaster, string $createDateTime,
+                                           bool               $cancelDeleteFlag, array &$errorDeliveryPatternList, bool $isDeliveryPatternChangeControl = false): array
     {
         $dao = new Tmf210Dao($this);
         $shokuzaiId = $shokuzaiData->getShokuzaiId();
@@ -922,7 +924,7 @@ class Tmf210Controller extends BaseAspitMasterController
         $shokuzaiData->setValue('kigyoDataUpdateKubun', $kigyoDataUpdateKubun);
         //更新項目があるかどうかの取得
 
-        if ($dao->selectExistChangedColumn($shokuzaiData, $otherMaster, $shiiresakiMaster['FDB使用区分'], $kigyoDataUpdateKubun)) {
+        if ($dao->selectExistChangedColumn($shokuzaiData, $otherMaster, $shiiresakiMaster['FDB使用区分'], $createDateTime, $kigyoDataUpdateKubun)) {
             //更新項目が承認が必要な項目かどうかを判断する
             if ($dao->selectExistUpdateShoninRequiredItem($shokuzaiData, $otherMaster, $shokuzaiRuleMaster, $kigyoDataUpdateKubun)) {
                 $shokuzaiData->setValue('differenceType', '1'); //NEED_APPROVAL
@@ -962,8 +964,12 @@ class Tmf210Controller extends BaseAspitMasterController
         $kigyoShokuzaiCode = '';
         $isDeliveryPatternChangeControl = false;
         $validateError = false;
-        $requestData = $this->request->getData() + ['isDeliveryPatternChangeControl' => '0'];
+        $requestData = $this->request->getData() + [
+                'isDeliveryPatternChangeControl' => '0',
+                'createDateTime'                 => '',
+            ];
         $errorDeliveryPatternList = [];
+        $createDateTime = $requestData['createDateTime'];
 
         try {
             // 前画面の入力内容を引き継ぐ
@@ -994,7 +1000,7 @@ class Tmf210Controller extends BaseAspitMasterController
                     if ($shokuzai->isUpdateMode()) {
                         //更新
                         //更新前のデータチェック処理
-                        $temp = $this->validateDataForUpdate($shokuzai, $shokuzaiRuleMaster, $shiiresakiMaster, $otherMaster, false, $errorDeliveryPatternList, $requestData['isDeliveryPatternChangeControl'] === '1');
+                        $temp = $this->validateDataForUpdate($shokuzai, $shokuzaiRuleMaster, $shiiresakiMaster, $otherMaster, $createDateTime, false, $errorDeliveryPatternList, $requestData['isDeliveryPatternChangeControl'] === '1');
                         $resultMessage = $temp['errorMessage'];
                         $validateError = $temp['validateError'];
                         $isDeliveryPatternChangeControl = $temp['currentIsDeliveryPatternChangeControl'];
@@ -1064,12 +1070,12 @@ class Tmf210Controller extends BaseAspitMasterController
                         $shoninAlertFlag = $shokuzai->isShoninAlert($otherMaster['食材自動承認区分'], $shokuzai->getValue('differenceType'), $requestData['commandId']);
                         //トランザクション処理
                         if ($shokuzai->isUpdateMode()) {
-                            $this->transaction(function () use ($dao, $shokuzai, $shiiresakiMaster, $otherMaster, $shoninAlertFlag) {
-                                return $dao->transactionForUpdate($shokuzai, $shiiresakiMaster, $otherMaster, $shoninAlertFlag);
+                            $this->transaction(function () use ($dao, $shokuzai, $shiiresakiMaster, $otherMaster, $createDateTime, $shoninAlertFlag) {
+                                return $dao->transactionForUpdate($shokuzai, $shiiresakiMaster, $otherMaster, $createDateTime, $shoninAlertFlag);
                             }, $dao->getConnectionNo());
                         } else {
-                            $this->transaction(function () use ($dao, $shokuzai, $shiiresakiMaster, $otherMaster, $shoninAlertFlag) {
-                                return $dao->transactionForInsert($shokuzai, $shiiresakiMaster, $shoninAlertFlag);
+                            $this->transaction(function () use ($dao, $shokuzai, $shiiresakiMaster, $otherMaster, $createDateTime, $shoninAlertFlag) {
+                                return $dao->transactionForInsert($shokuzai, $shiiresakiMaster, $otherMaster, $createDateTime, $shoninAlertFlag);
                             }, $dao->getConnectionNo());
                         }
                     }
@@ -1090,7 +1096,7 @@ class Tmf210Controller extends BaseAspitMasterController
                 case 'commandCancelDelete':
                     //削除予定解除
                     //「削除予定解除確認」－＞更新前のデータチェック処理を実施
-                    $temp = $this->validateDataForUpdate($shokuzai, $shokuzaiRuleMaster, $shiiresakiMaster, $otherMaster, true, $errorDeliveryPatternList);
+                    $temp = $this->validateDataForUpdate($shokuzai, $shokuzaiRuleMaster, $shiiresakiMaster, $otherMaster, $createDateTime, true, $errorDeliveryPatternList);
                     $validateError = $temp['validateError'];
                     $resultMessage = $temp['errorMessage'];
                     if (!$validateError) {

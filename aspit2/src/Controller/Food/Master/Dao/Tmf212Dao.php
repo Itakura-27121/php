@@ -234,8 +234,8 @@ SELECT
     ,CASE WHEN ISNULL([WM_業者企業食材_店舗毎_対象店舗].[作成日時], '') <> '' THEN [WM_業者企業食材_店舗毎_対象店舗].[設定区分]
           WHEN ISNULL([M_業者企業食材_店舗毎].[食材ID], 0) <> 0 THEN
                CASE WHEN :isInputPhase_10 = 1
-                     AND ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') <> '' THEN {$def(Tmf212Define::SETTING_DELETABLE)}
-                    ELSE {$def(Tmf212Define::SETTING_EXISTS)} END
+                     AND ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') <> '' THEN {$def(Tmf212Define::SETTING_EXISTS)}
+                    ELSE {$def(Tmf212Define::SETTING_DELETABLE)} END
           ELSE CASE WHEN :isInputPhase_11 = 1 THEN {$def(Tmf212Define::SETTING_ADD)}
                     ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)} END
           END AS [設定区分]
@@ -512,7 +512,9 @@ PARTS;
                 ];
 
                 if ($this->notEmpty($requestData['settingCancel_' . $key])) {
-                    //キャンセルボタンが表示されている場合、全項目更新
+                    //・キャンセルボタンが表示されている場合、全項目更新
+                    //新単価開始日が未設定時、新単価系は初期値で設定する
+                    $isEnabledNewTanka = $requestData['newTankaStartDate_' . $key] !== '' && $requestData['newTankaStartDate_' . $key] !== '9999/99/99';
                     //プリペアドステートメント
                     $stmt = $this->prepare($sqlToCancel);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -522,17 +524,17 @@ PARTS;
                     $stmt->bindIntValue('setting', $requestData['settingCancel_' . $key]);
                     $stmt->bindStrValue('applyStartDate', $requestData['applyStartDate_' . $key]);
                     $stmt->bindStrValue('applyEndDate', $requestData['applyEndDate_' . $key] ?: '9999/99/99');
-                    $stmt->bindStrValue('newTankaStartDate', $requestData['newTankaStartDate_' . $key] ?: '9999/99/99');
+                    $stmt->bindStrValue('newTankaStartDate', $isEnabledNewTanka ? $requestData['newTankaStartDate_' . $key] : '9999/99/99');
                     $stmt->bindDecValue('oldHonbuTanka', $requestData['honbuTanka_' . $key]);
-                    $stmt->bindDecValue('newHonbuTanka', $requestData['newHonbuTanka_' . $key]);
+                    $stmt->bindDecValue('newHonbuTanka', $isEnabledNewTanka ? $requestData['newHonbuTanka_' . $key] : '0.00');
                     $stmt->bindDecValue('oldTenpoTanka', $requestData['tenpoTanka_' . $key]);
-                    $stmt->bindDecValue('newTenpoTanka', $requestData['newTenpoTanka_' . $key]);
+                    $stmt->bindDecValue('newTenpoTanka', $isEnabledNewTanka ? $requestData['newTenpoTanka_' . $key] : '0.00');
                     $stmt->bindIntValue('oldTenpoTankaKubun', $requestData['tenpoTankaKubun_' . $key]);
-                    $stmt->bindIntValue('newTenpoTankaKubun', $requestData['newTenpoTankaKubun_' . $key]);
+                    $stmt->bindIntValue('newTenpoTankaKubun', $isEnabledNewTanka ? $requestData['newTenpoTankaKubun_' . $key] : 2);
                     //更新処理
                     $stmt->executeSql();
                 } else if ($this->notEmpty($requestData['settingAdd_' . $key])) {
-                    //追加ボタンが表示されている場合、設定区分のみ更新
+                    //・追加ボタンが表示されている場合、設定区分のみ更新
                     //プリペアドステートメント
                     $stmt = $this->prepare($sqlToAdd);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
