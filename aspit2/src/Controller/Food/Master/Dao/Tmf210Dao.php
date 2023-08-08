@@ -35,6 +35,7 @@ use App\Controller\Food\Master\Item\Tmf212Define;
  * @version  Rev 20.4.27  No.126  FTP連携時の仕入先食材コード上書き対応（s-1046）transactionForUpdate()に関数コメント追加 by 川村
  * @version  Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
  * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  */
 class Tmf210Dao extends BaseAspitFoodDao
 {
