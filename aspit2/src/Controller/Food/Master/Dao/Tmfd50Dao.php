@@ -312,6 +312,7 @@ SQL;
             'ﾛｲﾔﾘﾃｨ対象売上'   => '0',
             'ﾛｲﾔﾘﾃｨ端数桁数'   => '1',
             'ﾛｲﾔﾘﾃｨ端数処理区分' => '1',
+            'FC管理2023利用フラグ' => '1',
         ];
 
         $result = $this->selectFCKanri($fcSeeKigyoCode, true);
@@ -387,6 +388,7 @@ SELECT
 ,[ﾛｲﾔﾘﾃｨ対象売上]
 ,[ﾛｲﾔﾘﾃｨ端数桁数]
 ,[ﾛｲﾔﾘﾃｨ端数処理区分]
+,1 AS FC管理2023利用フラグ
  FROM [M_FC管理2023] WITH(NOLOCK)
  WHERE [企業CD] = :workComCode
  AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
@@ -411,6 +413,7 @@ SQL;
             $sql = str_replace('[合計端数処理]', '[合計端数処理区分] AS 合計端数処理', $sql);
             //・旧テーブルを参照
             $sql = str_replace('M_FC管理2023', 'M_FC管理', $sql);
+            $sql = str_replace('1 AS FC管理2023利用フラグ', '0 AS FC管理2023利用フラグ', $sql);
         }
 
         //プリペアドステートメント
@@ -435,7 +438,7 @@ SQL;
      * @return array FC個別請求設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFCSeikyuSettingData(string $fcSeeKigyoCode): array
+    public function selectFCSeikyuSettingData(string $fcSeeKigyoCode, String $existFC2023): array
     {
         $default = [];
         for ($idx = 1; $idx <= 10; $idx++) {
@@ -449,16 +452,18 @@ SQL;
             ];
         }
 
-        $result = $this->selectFCSeikyuSetting($fcSeeKigyoCode, true);
-        if ($result) {
-            //PHP画面での登録データを返却
-            return $result + $default;
-        }
-
-        $result = $this->selectFCSeikyuSetting($fcSeeKigyoCode, false);
-        if ($result) {
-            //ASP画面での登録データを返却
-            return $result + $default;
+        if ($existFC2023 == '1') {
+            $result = $this->selectFCSeikyuSetting($fcSeeKigyoCode, true);
+            if ($result) {
+                //PHP画面での登録データを返却
+                return $result + $default;
+            }
+        } else {
+            $result = $this->selectFCSeikyuSetting($fcSeeKigyoCode, false);
+            if ($result) {
+                //ASP画面での登録データを返却
+                return $result + $default;
+            }
         }
 
         //初期値を返却
@@ -525,18 +530,20 @@ SQL;
      * @return array FC課金対象外仕入先リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFCNotTargetShiiresakiData(string $fcSeeKigyoCode): array
+    public function selectFCNotTargetShiiresakiData(string $fcSeeKigyoCode, String $existFC2023): array
     {
-        $result = $this->selectFCNotTargetShiiresaki($fcSeeKigyoCode, true);
-        if ($result) {
-            //PHP画面での登録データを返却
-            return $result;
-        }
-
-        $result = $this->selectFCNotTargetShiiresaki($fcSeeKigyoCode, false);
-        if ($result) {
-            //ASP画面での登録データを返却
-            return $result;
+        if ($existFC2023 == '1') {
+            $result = $this->selectFCNotTargetShiiresaki($fcSeeKigyoCode, true);
+            if ($result) {
+                //PHP画面での登録データを返却
+                return $result;
+            }
+        } else {
+            $result = $this->selectFCNotTargetShiiresaki($fcSeeKigyoCode, false);
+            if ($result) {
+                //ASP画面での登録データを返却
+                return $result;
+            }
         }
 
         //初期値を返却
