@@ -727,9 +727,14 @@ function as_loadLayerSeikyuHeader(vData) {
         name: "as_loadLayerSeikyuHeader", url: URL_LOAD_LAYER_SEIKYU_HEADER, //請求項目設定レイヤ表示
         data: vData, //送信データ
         success: () => {
-            //請求項目設定レイヤを初期化して表示
-            isModified_layerLevel1 = false;
-            aspit.openLayer(xLayerLevel);
+            const resultCode = +$("#resultCode_loadLayerSeikyuHeader").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //請求項目設定レイヤを初期化して表示
+                isModified_layerLevel1 = false;
+                aspit.openLayer(xLayerLevel);
+            } else {
+                asShowMainMessage(getAspitMessage(resultCode));
+            }
         }, error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), //Ajaxエラー
         complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
     });
@@ -789,10 +794,15 @@ function as_loadLayerSeikyuDetail(vData) {
         name: "as_loadLayerSeikyuDetail", url: URL_LOAD_LAYER_SEIKYU_DETAIL, //請求項目詳細レイヤ表示
         data: vData, //送信データ
         success: () => {
-            //請求項目詳細レイヤを初期化して表示
-            isModified_layerLevel2 = false;
-            aspit.openLayer(xLayerLevel);
-        }, error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR)), //Ajaxエラー
+            const resultCode = +$("#resultCode_loadLayerSeikyuDetail").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //請求項目詳細レイヤを初期化して表示
+                isModified_layerLevel2 = false;
+                aspit.openLayer(xLayerLevel);
+            } else {
+                asShowLayerMessage_SeikyuHeader(getAspitMessage(resultCode));
+            }
+        }, error: () => asShowLayerMessage_SeikyuHeader(getAspitMessage(CODE_DB_ERROR)), //Ajaxエラー
         complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
     });
 }
