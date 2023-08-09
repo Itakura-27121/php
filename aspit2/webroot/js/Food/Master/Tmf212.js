@@ -629,8 +629,8 @@ function asOnClick_addRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
     $("#detailTable_loadMeisai tr.row-disabled-" + rowPrefix).addClass("display-none");
     $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).removeClass("display-none");
-    $("#" + af_prefixedId("settingAdd", rowPrefix)).prop("disabled", true);
-    $("#" + af_prefixedId("settingCancel", rowPrefix)).prop("disabled", false);
+    $("#" + af_prefixedId("settingDisabled", rowPrefix)).prop("disabled", true);
+    $("#" + af_prefixedId("settingEnabled", rowPrefix)).prop("disabled", false);
 
     isModified_meisaiForm = true;
 }
@@ -644,8 +644,8 @@ function asOnClick_cancelRow(obj) {
     const rowPrefix = $(obj).data("rowPrefix");
     $("#detailTable_loadMeisai tr.row-disabled-" + rowPrefix).removeClass("display-none");
     $("#detailTable_loadMeisai tr.row-enabled-" + rowPrefix).addClass("display-none");
-    $("#" + af_prefixedId("settingAdd", rowPrefix)).prop("disabled", false);
-    $("#" + af_prefixedId("settingCancel", rowPrefix)).prop("disabled", true);
+    $("#" + af_prefixedId("settingDisabled", rowPrefix)).prop("disabled", false);
+    $("#" + af_prefixedId("settingEnabled", rowPrefix)).prop("disabled", true);
     //初期化
     as_resetRow(rowPrefix);
     as_removeDivValidateAlert(rowPrefix);
