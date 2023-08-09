@@ -511,7 +511,6 @@ PARTS;
                     'newTenpoTankaKubun_' . $key => 2,
                 ];
 
-
                 if ($this->notEmpty($requestData['settingEnabled_' . $key])) {
                     //・設定有 or キャンセルボタンが表示されている場合 -> 全項目更新
                     //新単価開始日が未設定時、新単価系は初期値で設定する
