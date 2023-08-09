@@ -2464,6 +2464,8 @@ SQL;
         // FDB関連の削除
         $this->deleteFDBItemRelationMaster($this->getAspitSession()->workComCode(), $shokuzaiData->getValue('kigyoCode'), $shokuzaiData->getValue('shiiresakiShokuzaiCode'), Tmf210ShokuzaiData::RELATED_ITEM_INFO_KIGYO, true);
         $this->deleteFDBItemRelationMaster($this->getAspitSession()->workComCode(), $shokuzaiData->getValue('kigyoCode'), $shokuzaiData->getValue('shiiresakiShokuzaiCode'), Tmf210ShokuzaiData::RELATED_ITEM_INFO_ALL, true);
+        // 店舗毎単価マスタの削除
+        $this->deleteGyoshaKigyoShokuzaiPerTenpo($shokuzaiId);
         return $count;
     }
 
@@ -4843,6 +4845,26 @@ SQL;
         } else {
             return $count;
         }
+    }
+
+    /**
+     * M_業者企業食材_店舗毎の削除
+     * @param int $shokuzaiId 食材ID
+     * @return int 削除件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function deleteGyoshaKigyoShokuzaiPerTenpo(int $shokuzaiId): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM dbo.[M_業者企業食材_店舗毎]
+WHERE dbo.[M_業者企業食材_店舗毎].[食材ID] = :shokuzaiId
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+        return $stmt->executeSql();
     }
 
     /**
