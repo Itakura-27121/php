@@ -42,12 +42,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 神宮
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  */
 class Tmf490Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.5.25';
+    const REVISION = '23.6.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。（※：2019/02/26現在の本番最大データは約２４万件） */
@@ -511,6 +512,8 @@ class Tmf490Controller extends BaseAspitMasterController
 MESSAGE
                         , CODE_DELETED);
                 }
+                //・[M_業者企業食材_店舗毎] を更新
+                $dao->updateGyoshaColumns_GyoshaKigyoShokuzaiPerTenpo($shokuzaiId);
                 if ($settingList['N価使用'] > 0) {
                     //・[M_業者企業食材_単価] を更新
                     $dao->updateGyoshaColumns_GyoshaKigyoShokuzaiTanka($updateDateTime, $shokuzaiId, 2);
