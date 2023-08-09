@@ -1274,7 +1274,7 @@ SQL;
     }
 
     /**
-     * 更新対象項の確認（変更する項目があるかどうか）
+     * 更新対象項目の確認（変更する項目があるかどうか）
      * @param Tmf210ShokuzaiData $shokuzaiData         食材データ
      * @param array              $otherMaster          その他マスタ
      * @param string             $useFDBKubun          FDB使用区分
@@ -1491,15 +1491,17 @@ PARTS;
             //店舗毎単価設定をしている場合
             $replace .= <<<PARTS
    OR EXISTS
-       (SELECT * FROM M_業者企業食材_店舗毎 WITH(NOLOCK)
-        INNER JOIN WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
-           ON WM_業者企業食材_店舗毎_対象店舗.作成日時 = :createDateTime_perTenpo
+       (SELECT * FROM WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
+        LEFT JOIN M_業者企業食材_店舗毎 WITH(NOLOCK)
+           ON WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材_店舗毎.食材ID
+          AND WM_業者企業食材_店舗毎_対象店舗.店舗CD = M_業者企業食材_店舗毎.店舗CD
+        WHERE WM_業者企業食材_店舗毎_対象店舗.作成日時 = :createDateTime_perTenpo
           AND WM_業者企業食材_店舗毎_対象店舗.AspitID = :aspitId_perTenpo
           AND WM_業者企業食材_店舗毎_対象店舗.企業CD = :kigyoCode_perTenpo
-          AND WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材_店舗毎.食材ID
-          AND WM_業者企業食材_店舗毎_対象店舗.店舗CD = M_業者企業食材_店舗毎.店舗CD
-        WHERE M_業者企業食材_店舗毎.食材ID = M_業者企業食材.食材ID
-          AND (M_業者企業食材_店舗毎.業者適用開始日 <> WM_業者企業食材_店舗毎_対象店舗.適用開始日
+          AND WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材.食材ID
+          AND (WM_業者企業食材_店舗毎_対象店舗.設定区分 = :settingDelete_perTenpo
+           OR M_業者企業食材_店舗毎.食材ID IS NULL
+           OR M_業者企業食材_店舗毎.業者適用開始日 <> WM_業者企業食材_店舗毎_対象店舗.適用開始日
            OR M_業者企業食材_店舗毎.業者適用終了日 <> WM_業者企業食材_店舗毎_対象店舗.適用終了日
            OR M_業者企業食材_店舗毎.業者新単価開始日 <> WM_業者企業食材_店舗毎_対象店舗.新単価開始日
            OR M_業者企業食材_店舗毎.業者本部旧売価 <> WM_業者企業食材_店舗毎_対象店舗.本部旧売価
@@ -1662,6 +1664,7 @@ PARTS;
             $stmt->bindStrValue('createDateTime_perTenpo', $createDateTime);
             $stmt->bindStrValue('aspitId_perTenpo', $this->getAspitID());
             $stmt->bindIntValue('kigyoCode_perTenpo', (int)$shokuzaiData->getValue('kigyoCode'));
+            $stmt->bindIntValue('settingDelete_perTenpo', Tmf212Define::SETTING_DELETE);
         }
         return $stmt->selectExistData();
     }
@@ -3365,15 +3368,16 @@ PARTS;
             //店舗毎単価設定をしている場合
             $replace .= <<<PARTS
    OR EXISTS
-       (SELECT * FROM M_業者企業食材_店舗毎 WITH(NOLOCK)
-        INNER JOIN WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
-           ON WM_業者企業食材_店舗毎_対象店舗.作成日時 = :createDateTime_perTenpo
+       (SELECT * FROM WM_業者企業食材_店舗毎_対象店舗 WITH(NOLOCK)
+        LEFT JOIN M_業者企業食材_店舗毎 WITH(NOLOCK)
+           ON WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材_店舗毎.食材ID
+          AND WM_業者企業食材_店舗毎_対象店舗.店舗CD = M_業者企業食材_店舗毎.店舗CD
+        WHERE WM_業者企業食材_店舗毎_対象店舗.作成日時 = :createDateTime_perTenpo
           AND WM_業者企業食材_店舗毎_対象店舗.AspitID = :aspitId_perTenpo
           AND WM_業者企業食材_店舗毎_対象店舗.企業CD = :kigyoCode_perTenpo
-          AND WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材_店舗毎.食材ID
-          AND WM_業者企業食材_店舗毎_対象店舗.店舗CD = M_業者企業食材_店舗毎.店舗CD
-        WHERE M_業者企業食材_店舗毎.食材ID = M_業者企業食材.食材ID
-          AND (M_業者企業食材_店舗毎.業者適用開始日 <> WM_業者企業食材_店舗毎_対象店舗.適用開始日
+          AND WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材.食材ID
+          AND (M_業者企業食材_店舗毎.食材ID IS NULL
+           OR M_業者企業食材_店舗毎.業者適用開始日 <> WM_業者企業食材_店舗毎_対象店舗.適用開始日
            OR M_業者企業食材_店舗毎.業者適用終了日 <> WM_業者企業食材_店舗毎_対象店舗.適用終了日
            OR M_業者企業食材_店舗毎.業者新単価開始日 <> WM_業者企業食材_店舗毎_対象店舗.新単価開始日
            OR M_業者企業食材_店舗毎.業者本部旧売価 <> WM_業者企業食材_店舗毎_対象店舗.本部旧売価
