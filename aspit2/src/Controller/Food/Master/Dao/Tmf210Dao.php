@@ -2464,7 +2464,7 @@ SQL;
         // FDB関連の削除
         $this->deleteFDBItemRelationMaster($this->getAspitSession()->workComCode(), $shokuzaiData->getValue('kigyoCode'), $shokuzaiData->getValue('shiiresakiShokuzaiCode'), Tmf210ShokuzaiData::RELATED_ITEM_INFO_KIGYO, true);
         $this->deleteFDBItemRelationMaster($this->getAspitSession()->workComCode(), $shokuzaiData->getValue('kigyoCode'), $shokuzaiData->getValue('shiiresakiShokuzaiCode'), Tmf210ShokuzaiData::RELATED_ITEM_INFO_ALL, true);
-        // 店舗毎単価マスタの削除
+        // 店舗毎単価の削除
         $this->deleteGyoshaKigyoShokuzaiPerTenpo($shokuzaiId);
         return $count;
     }
@@ -2515,7 +2515,8 @@ SQL;
         $this->updateGyoshaKigyoShokuzaiTankaMasterByKigyoInfo($shokuzaiData, $this->getAspitSession()->workComCode(), '3', $updateInfo);
         // 承認履歴の登録
         $this->executePMGyoshaKigyoShokuzaiShoninHistoryUpdate($shokuzaiData->getValue('shoriMode'), 'commandUpdateKigyoInfo', $shokuzaiId, false);
-
+        // 店舗毎単価の更新
+        $this->updateGyoshaKigyoShokuzaiPerTenpoByKigyoInfo($shokuzaiData, $updateInfo);
         return $count;
 
     }
@@ -4991,6 +4992,43 @@ SQL;
         $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
         $stmt->bindIntValue('branchNumber', $branchNumber);
         $stmt->bindIntValue('gyoshaCode', (int)$gyoshaCode);
+        return $stmt->executeSql();
+    }
+
+    /**
+     * M_業者企業食材_店舗毎 企業情報上書更新
+     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
+     * @param array              $updateInfo   更新情報
+     * @return int 更新件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function updateGyoshaKigyoShokuzaiPerTenpoByKigyoInfo(Tmf210ShokuzaiData $shokuzaiData, array $updateInfo): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE M_業者企業食材_店舗毎 SET
+ 業者新単価開始日 = 新単価開始日
+,業者本部旧売価 = 本部旧売価
+,業者本部新売価 = 本部新売価
+,業者店舗旧売価 = 店舗旧売価
+,業者店舗新売価 = 店舗新売価
+,業者店舗旧単価適用区分 = 店舗旧単価適用区分
+,業者店舗新単価適用区分 = 店舗新単価適用区分
+,業者適用開始日 = 適用開始日
+,業者適用終了日 = 適用終了日
+,登録ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL THEN :registerUserId ELSE 登録ﾕｰｻﾞID END
+,登録日付 = CASE WHEN 登録日付 IS NULL THEN 企業反映日付 ELSE 登録日付 END
+,修正ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL AND 修正日付 IS NULL THEN NULL ELSE :modifyUserId END
+,修正日付 = CASE WHEN 登録日付 IS NULL AND 修正日付 IS NULL THEN NULL ELSE 企業反映日付 END
+WHERE M_業者企業食材_店舗毎.食材ID = :shokuzaiId
+  AND ISNULL(適用開始日,'') <> ''
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('registerUserId', $updateInfo['logonUserId']);
+        $stmt->bindStrValue('modifyUserId', $updateInfo['logonUserId']);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
         return $stmt->executeSql();
     }
 
