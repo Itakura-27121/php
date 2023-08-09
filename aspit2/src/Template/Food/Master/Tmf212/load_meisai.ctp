@@ -115,7 +115,7 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                             <div id="actionAdd_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
                                 追加
                             </div>
-                            <?= $this->AspitFood->hidden("settingAdd_$rowPrefix",
+                            <?= $this->AspitFood->hidden("settingDisabled_$rowPrefix",
                                 ['val' => Tmf212Define::getSettingForAdd($row['設定区分']), 'disabled' => $isEnabledRow]); ?>
                         </td>
                         <td class="td-reflect" rowspan="2"></td>
@@ -160,11 +160,12 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                         <td class="td-setting" rowspan="2">
                             <?php if ($row['設定区分'] === Tmf212Define::SETTING_EXISTS): ?>
                                 有
+                                <?= $this->AspitFood->hidden("settingEnabled_$rowPrefix", ['val' => Tmf212Define::SETTING_EXISTS]); ?>
                             <?php else: ?>
                                 <div id="actionCancel_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
                                     ｷｬﾝｾﾙ
                                 </div>
-                                <?= $this->AspitFood->hidden("settingCancel_$rowPrefix",
+                                <?= $this->AspitFood->hidden("settingEnabled_$rowPrefix",
                                     ['val' => Tmf212Define::getSettingForCancel($row['設定区分']), 'disabled' => !$isEnabledRow]); ?>
                             <?php endif; ?>
                             <input type="hidden" name="key" class="row-prefix" value="<?= h($rowPrefix) ?>"/>
@@ -336,7 +337,7 @@ $groupColspan = $isUpdateMode ? 12 : 8;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['tenpoCode_', 'settingAdd_', 'settingCancel_', 'applyStartDate_', 'applyEndDate_', 'honbuTanka_', 'tenpoTanka_', 'tenpoTankaKubun_', 'newTankaStartDate_', 'newHonbuTanka_', 'newTenpoTanka_', 'newTenpoTankaKubun_'];
+        $prefixList = ['tenpoCode_', 'settingDisabled_', 'settingEnabled_', 'applyStartDate_', 'applyEndDate_', 'honbuTanka_', 'tenpoTanka_', 'tenpoTankaKubun_', 'newTankaStartDate_', 'newHonbuTanka_', 'newTenpoTanka_', 'newTenpoTankaKubun_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

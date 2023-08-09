@@ -498,8 +498,8 @@ PARTS;
                 //行番号の情報があるレコードを１行ずつ更新する
                 $requestData += [
                     'tenpoCode_' . $key          => 0,
-                    'settingAdd_' . $key         => '',
-                    'settingCancel_' . $key      => '',
+                    'settingDisabled_' . $key    => '',
+                    'settingEnabled_' . $key     => '',
                     'applyStartDate_' . $key     => '',
                     'applyEndDate_' . $key       => '9999/99/99',
                     'honbuTanka_' . $key         => 0,
@@ -511,8 +511,8 @@ PARTS;
                     'newTenpoTankaKubun_' . $key => 2,
                 ];
 
-                if ($this->notEmpty($requestData['settingCancel_' . $key])) {
-                    //・キャンセルボタンが表示されている場合、全項目更新
+                if ($this->notEmpty($requestData['settingEnabled_' . $key])) {
+                    //・設定有 or キャンセルボタンが表示されている場合 -> 全項目更新
                     //新単価開始日が未設定時、新単価系は初期値で設定する
                     $isEnabledNewTanka = $requestData['newTankaStartDate_' . $key] !== '' && $requestData['newTankaStartDate_' . $key] !== '9999/99/99';
                     //プリペアドステートメント
@@ -521,7 +521,7 @@ PARTS;
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
                     $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']); // tmf210から引き継ぎ
                     $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode_' . $key]);
-                    $stmt->bindIntValue('setting', $requestData['settingCancel_' . $key]);
+                    $stmt->bindIntValue('setting', $requestData['settingEnabled_' . $key]);
                     $stmt->bindStrValue('applyStartDate', $requestData['applyStartDate_' . $key]);
                     $stmt->bindStrValue('applyEndDate', $requestData['applyEndDate_' . $key] ?: '9999/99/99');
                     $stmt->bindStrValue('newTankaStartDate', $isEnabledNewTanka ? $requestData['newTankaStartDate_' . $key] : '9999/99/99');
@@ -533,15 +533,16 @@ PARTS;
                     $stmt->bindIntValue('newTenpoTankaKubun', $isEnabledNewTanka ? $requestData['newTenpoTankaKubun_' . $key] : 2);
                     //更新処理
                     $stmt->executeSql();
-                } else if ($this->notEmpty($requestData['settingAdd_' . $key])) {
+                } else if ($this->notEmpty($requestData['settingDisabled_' . $key])) {
                     //・追加ボタンが表示されている場合、設定区分のみ更新
+                    //（追加⇒キャンセルとしたとき初期値を維持するため他項目はそのまま）
                     //プリペアドステートメント
                     $stmt = $this->prepare($sqlToAdd);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
                     $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']); // tmf210から引き継ぎ
                     $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode_' . $key]);
-                    $stmt->bindIntValue('setting', $requestData['settingAdd_' . $key]);
+                    $stmt->bindIntValue('setting', $requestData['settingDisabled_' . $key]);
                     //更新処理
                     $stmt->executeSql();
                 }
