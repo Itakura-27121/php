@@ -3376,7 +3376,8 @@ PARTS;
           AND WM_業者企業食材_店舗毎_対象店舗.AspitID = :aspitId_perTenpo
           AND WM_業者企業食材_店舗毎_対象店舗.企業CD = :kigyoCode_perTenpo
           AND WM_業者企業食材_店舗毎_対象店舗.食材ID = M_業者企業食材.食材ID
-          AND (M_業者企業食材_店舗毎.食材ID IS NULL
+          AND (WM_業者企業食材_店舗毎_対象店舗.設定区分 = :settingDelete_perTenpo
+           OR M_業者企業食材_店舗毎.食材ID IS NULL
            OR M_業者企業食材_店舗毎.業者適用開始日 <> WM_業者企業食材_店舗毎_対象店舗.適用開始日
            OR M_業者企業食材_店舗毎.業者適用終了日 <> WM_業者企業食材_店舗毎_対象店舗.適用終了日
            OR M_業者企業食材_店舗毎.業者新単価開始日 <> WM_業者企業食材_店舗毎_対象店舗.新単価開始日
@@ -3624,6 +3625,7 @@ PARTS;
             $stmt->bindStrValue('createDateTime_perTenpo', $createDateTime);
             $stmt->bindStrValue('aspitId_perTenpo', $this->getAspitID());
             $stmt->bindIntValue('kigyoCode_perTenpo', (int)$shokuzaiData->getValue('kigyoCode'));
+            $stmt->bindIntValue('settingDelete_perTenpo', Tmf212Define::SETTING_DELETE);
         }
         return $stmt->executeSql();
     }
