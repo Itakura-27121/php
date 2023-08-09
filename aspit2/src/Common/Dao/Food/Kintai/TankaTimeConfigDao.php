@@ -21,6 +21,7 @@ use DateTimeInterface;
  * @category DataAccessObject
  * @version  Rev 18.4.3   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村
  * @version  Rev 19.2.15  No.17_001 No.17_088 勤怠大改修PJ_2次 by 力久
+ * @version  Rev 23.8.9   V2A9-874 単価時間帯設定適用区分（曜日up）が正しく表示されていない(help-9645) by 末永
  */
 class TankaTimeConfigDao extends BaseKintaiDao
 {
@@ -72,7 +73,15 @@ SQL;
         }
 
         if (!$this->selectExistsAllTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo)) {
-            $this->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
+            try {
+                $this->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
+            } catch (AspitDatabaseException $e) {
+                //リトライログ出力
+                $this->logger->error('TankaTimeConfigDao->selectTmpTankaTimeConfig：リトライ処理');
+                //１回リトライ
+                $this->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
+            }
+
         }
         //SQL生成
         $sql = <<< SQL
