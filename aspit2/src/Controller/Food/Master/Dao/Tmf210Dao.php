@@ -4159,324 +4159,6 @@ SQL;
     }
 
     /**
-     * 仕入先食材マスタの削除
-     * @param int $shokuzaiId 食材ID
-     * @return int 削除件数
-     * @throws AspitDatabaseException
-     * @throws AspitDatabaseArgumentException
-     */
-    public function deleteShiiresakiShokuzaiMaster(int $shokuzaiId): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-DELETE FROM dbo.[M_業者企業食材]
-WHERE dbo.[M_業者企業食材].[食材ID] = :shokuzaiId
-SQL;
-        //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-        return $stmt->executeSql();
-    }
-
-    /**
-     * M_業者企業食材の削除予定解除処理
-     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
-     * @param array              $updateInfo   更新情報
-     * @return int 削除予定解除件数
-     * @throws AspitDatabaseException
-     * @throws AspitDatabaseArgumentException
-     */
-    public function updateDeleteDate(Tmf210ShokuzaiData $shokuzaiData, array $updateInfo): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE M_業者企業食材
-SET 削除予定日付 = '9999/99/99'
-   ,最終更新ﾕｰｻﾞID = :lastUpdateUserId
-   ,最終更新日付 = :lastUpdateDateTime
-   ,最終更新利用者区分 = :lastUpdateUserType
-   ,最終更新ｽﾃｰﾀｽ = :lastUpdateStatus
-WHERE 食材ID = :shokuzaiId
-SQL;
-        //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('lastUpdateUserId', $updateInfo['logonUserId']);
-        $stmt->bindStrValue('lastUpdateDateTime', $updateInfo['updateDateTime']);
-        $stmt->bindIntValue('lastUpdateUserType', $updateInfo['logonUserType']);
-        $stmt->bindIntValue('lastUpdateStatus', $updateInfo['lastUpdateStatus']);
-        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
-        return $stmt->executeSql();
-    }
-
-    /**
-     * N価設定の削除
-     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
-     * @param int                $branchNumber 食材ID枝番
-     * @return int 削除件数
-     * @throws AspitDatabaseException
-     * @throws AspitDatabaseArgumentException
-     */
-    public function deleteGyoshaKigyoShokuzaiTankaMaster(Tmf210ShokuzaiData $shokuzaiData, int $branchNumber): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-DELETE FROM dbo.[M_業者企業食材_単価]
-WHERE dbo.[M_業者企業食材_単価].[食材ID] = :shokuzaiId
-  AND dbo.[M_業者企業食材_単価].[食材ID枝番] = :branchNumber
-SQL;
-        //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
-        $stmt->bindIntValue('branchNumber', $branchNumber);
-        return $stmt->executeSql();
-    }
-
-    /**
-     * 一次承認データの削除（TMP_M_業者企業食材_1次承認）
-     * @param int $shokuzaiId 食材ID
-     * @return int 削除件数
-     * @throws AspitDatabaseException
-     * @throws AspitDatabaseArgumentException
-     */
-    public function deleteTMPShiiresakiShokuzaiMasterFirstApproved(int $shokuzaiId): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-DELETE FROM dbo.[TMP_M_業者企業食材_1次承認]
-WHERE dbo.[TMP_M_業者企業食材_1次承認].[食材ID] = :shokuzaiId
-SQL;
-        //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-        return $stmt->executeSql();
-    }
-
-    /**
-     * 一次承認データの削除（TMP_M_業者企業食材_単価_1次承認）
-     *  仕入先からの更新時に企業の一次承認データの履歴を作成するための処理なので食材ID単位で削除する（2価3価共に削除する）
-     * @param int $shokuzaiId 食材ID
-     * @return int 削除件数
-     * @throws AspitDatabaseException
-     * @throws AspitDatabaseArgumentException
-     */
-    public function deleteTMPGyoshaKigyoShokuzaiTankaMasterFirstApproved(int $shokuzaiId): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-DELETE FROM dbo.[TMP_M_業者企業食材_単価_1次承認]
-WHERE dbo.[TMP_M_業者企業食材_単価_1次承認].[食材ID] = :shokuzaiId
-SQL;
-        //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-        return $stmt->executeSql();
-    }
-
-    /**
-     * M_仕入先追加配送パターンの削除
-     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
-     * @return int 削除件数
-     * @throws AspitDatabaseException
-     * @throws AspitDatabaseArgumentException
-     */
-    public function deleteOptionalShiiresakiDeliveryPattern(Tmf210ShokuzaiData $shokuzaiData): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-DELETE FROM dbo.[M_仕入先追加配送ﾊﾟﾀｰﾝ]
-WHERE dbo.[M_仕入先追加配送ﾊﾟﾀｰﾝ].[食材ID] = :shokuzaiId
-SQL;
-        //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
-        return $stmt->executeSql();
-    }
-
-    /**
-     * FDB関連の削除
-     * @param string $gyoshaCode         業者コード
-     * @param string $kigyoCode          企業コード
-     * @param string $gyoshaShokuzaiCode 業者食材コード
-     * @param string $relatedItemInfo    関連商品情報区分（0：企業毎 1：全企業）
-     * @param bool   $deleteFlag         食材の削除処理の場合:true 規定値：false
-     * @return int 削除件数
-     * @throws AspitDatabaseException
-     * @throws AspitDatabaseArgumentException
-     */
-    public function deleteFDBItemRelationMaster(string $gyoshaCode, string $kigyoCode, string $gyoshaShokuzaiCode, string $relatedItemInfo, bool $deleteFlag = false): int
-    {
-        $count = 0;
-        if ($relatedItemInfo === Tmf210ShokuzaiData::RELATED_ITEM_INFO_ALL && $deleteFlag) {
-            //「全企業」の食材を削除しようとしている時は他企業の設定が無いかを確認
-            //SQL構築
-            $sql = <<<SQL
-SELECT *
-FROM M_業者企業食材 WITH(NOLOCK)
-WHERE 業者CD = :gyoshaCode
-  AND 業者食材CD = :gyoshaShokuzaiCode
-SQL;
-            //SQL実行
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('gyoshaCode', (int)$gyoshaCode);
-            $stmt->bindStrValue('gyoshaShokuzaiCode', $gyoshaShokuzaiCode);
-            if ($stmt->selectExistData()) {
-                //別企業に同一業者食材CDのデータが存在するので、削除不可
-                $count = 1;
-            }
-
-        }
-
-        if ($count === 0) {
-            //SQL構築
-            $sql = <<<SQL
-DELETE FROM dbo.[M_FDB商品関連]
-WHERE dbo.[M_FDB商品関連].[業者CD] = :gyoshaCode
-  AND dbo.[M_FDB商品関連].[企業CD] = :kigyoCode
-  AND dbo.[M_FDB商品関連].[業者食材CD] = :gyoshaShokuzaiCode
-SQL;
-            //SQL実行
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('gyoshaCode', (int)$gyoshaCode);
-            if ($relatedItemInfo === Tmf210ShokuzaiData::RELATED_ITEM_INFO_ALL) {
-                $stmt->bindIntValue('kigyoCode', 0);
-            } else {
-                $stmt->bindIntValue('kigyoCode', (int)$kigyoCode);
-            }
-            $stmt->bindStrValue('gyoshaShokuzaiCode', $gyoshaShokuzaiCode);
-            return $stmt->executeSql();
-        } else {
-            return $count;
-        }
-    }
-
-    /**
-     * M_業者企業食材 企業情報上書更新
-     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
-     * @param string             $gyoshaCode   業者コード
-     * @param array              $updateInfo   更新情報
-     * @return int 更新件数
-     * @throws AspitDatabaseException
-     * @throws AspitDatabaseArgumentException
-     */
-    public function updateGyoshaKigyoShokuzaiMasterByKigyoInfo(Tmf210ShokuzaiData $shokuzaiData, string $gyoshaCode, array $updateInfo): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE M_業者企業食材
-SET 企業更新ﾌﾗｸﾞ = 0
-   ,業者新単価開始日 = M_業者企業食材.新単価開始日
-   ,業者本部旧売価 = M_業者企業食材.本部旧売価
-   ,業者本部新売価 = M_業者企業食材.本部新売価
-   ,業者店舗旧売価 = M_業者企業食材.店舗旧売価
-   ,業者店舗新売価 = M_業者企業食材.店舗新売価
-   ,業者店舗旧単価適用区分 = M_業者企業食材.店舗旧単価適用区分
-   ,業者店舗新単価適用区分 = M_業者企業食材.店舗新単価適用区分
-   ,業者相場品区分 = M_業者企業食材.相場品区分
-   ,業者単価単位 = M_業者企業食材.単価単位
-   ,業者発注入数 = M_業者企業食材.発注入数
-   ,業者発注単位 = M_業者企業食材.発注単位
-   ,業者小数発注 = M_業者企業食材.小数発注
-   ,業者消費税区分 = M_業者企業食材.消費税区分
-   ,業者発注区分 = M_業者企業食材.発注区分
-   ,業者物流区分 = M_業者企業食材.物流区分
-   ,企業食材名称 = CASE WHEN M_企業仕入先.業者委任ﾌﾗｸﾞ = 1 AND M_企業食材.企業食材名称 IS NOT NULL THEN M_企業食材.企業食材名称 ELSE M_業者企業食材.企業食材名称 END
-   ,企業食材ｶﾅ名称 = CASE WHEN M_企業仕入先.業者委任ﾌﾗｸﾞ = 1 AND M_企業食材.企業食材ｶﾅ名称 IS NOT NULL THEN M_企業食材.企業食材ｶﾅ名称 ELSE M_業者企業食材.企業食材ｶﾅ名称 END
-   ,大分類CD = CASE WHEN M_企業仕入先.業者委任ﾌﾗｸﾞ = 1 AND M_企業食材.大分類CD IS NOT NULL THEN M_企業食材.大分類CD ELSE M_業者企業食材.大分類CD END
-   ,中分類CD = CASE WHEN M_企業仕入先.業者委任ﾌﾗｸﾞ = 1 AND M_企業食材.中分類CD IS NOT NULL THEN M_企業食材.中分類CD ELSE M_業者企業食材.中分類CD END
-   ,業者取扱開始日 = M_業者企業食材.取扱開始日
-   ,業者取扱終了日 = M_業者企業食材.取扱終了日
-   ,業者備考 = M_業者企業食材.備考
-   ,業者新消費税区分開始日 = M_業者企業食材.新消費税区分開始日
-   ,業者新消費税区分 = M_業者企業食材.新消費税区分
-   ,登録ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL THEN :registerUserId ELSE 登録ﾕｰｻﾞID END
-   ,登録日付 = CASE WHEN 登録日付 IS NULL THEN 企業反映日付 ELSE 登録日付 END
-   ,修正ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL AND 修正日付 IS NULL THEN NULL ELSE :modifyUserId END
-   ,修正日付 = CASE WHEN 登録日付 IS NULL AND 修正日付 IS NULL THEN NULL ELSE 企業反映日付 END
-   ,最終更新ﾕｰｻﾞID = :lastUpdateUserId
-   ,最終更新日付 = :lastUpdateDateTime
-   ,最終更新利用者区分 = :lastUpdateUserType
-   ,最終更新ｽﾃｰﾀｽ = :lastUpdateStatus
-FROM M_業者企業食材
-  LEFT JOIN M_企業食材
-    ON M_企業食材.企業CD = M_業者企業食材.企業CD
-   AND M_企業食材.企業食材CD = M_業者企業食材.企業食材CD
-  LEFT JOIN M_企業仕入先
-    ON M_企業仕入先.企業CD = M_業者企業食材.企業CD
-   AND M_企業仕入先.仕入先CD = M_業者企業食材.業者CD
-WHERE 業者CD = :gyoshaCode
-  AND 食材ID = :shokuzaiId
-  AND 企業更新ﾌﾗｸﾞ = 1
-  AND ISNULL(業者食材CD,'') <> ''
-  AND ISNULL(業者食材名称,'') <> ''
-  AND ISNULL(業者食材ｶﾅ名称,'') <> ''
-SQL;
-        //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('registerUserId', $updateInfo['logonUserId']);
-        $stmt->bindStrValue('modifyUserId', $updateInfo['logonUserId']);
-        $stmt->bindStrValue('lastUpdateUserId', $updateInfo['logonUserId']);
-        $stmt->bindStrValue('lastUpdateDateTime', $updateInfo['updateDateTime']);
-        $stmt->bindIntValue('lastUpdateUserType', $updateInfo['logonUserType']);
-        $stmt->bindIntValue('lastUpdateStatus', $updateInfo['lastUpdateStatus']);
-        $stmt->bindIntValue('gyoshaCode', (int)$gyoshaCode);
-        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
-        return $stmt->executeSql();
-    }
-
-    /**
-     * M_業者企業食材_単価 企業情報上書更新
-     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
-     * @param string             $gyoshaCode   業者コード
-     * @param string             $branchNumber 食材ID枝番
-     * @param array              $updateInfo   更新情報
-     * @return int 更新件数
-     * @throws AspitDatabaseException
-     * @throws AspitDatabaseArgumentException
-     */
-    public function updateGyoshaKigyoShokuzaiTankaMasterByKigyoInfo(Tmf210ShokuzaiData $shokuzaiData, string $gyoshaCode, string $branchNumber, array $updateInfo): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE M_業者企業食材_単価
-SET 業者新単価開始日 = M_業者企業食材_単価.新単価開始日
-   ,業者本部旧売価 = M_業者企業食材_単価.本部旧売価
-   ,業者本部新売価 = M_業者企業食材_単価.本部新売価
-   ,業者店舗旧売価 = M_業者企業食材_単価.店舗旧売価
-   ,業者店舗新売価 = M_業者企業食材_単価.店舗新売価
-   ,業者店舗旧単価適用区分 = M_業者企業食材_単価.店舗旧単価適用区分
-   ,業者店舗新単価適用区分 = M_業者企業食材_単価.店舗新単価適用区分
-   ,業者発注入数 = M_業者企業食材_単価.発注入数
-   ,業者発注単位 = M_業者企業食材_単価.発注単位
-   ,業者取扱開始日 = M_業者企業食材_単価.取扱開始日
-   ,業者取扱終了日 = M_業者企業食材_単価.取扱終了日
-   ,業者備考 = M_業者企業食材_単価.備考
-   ,最終更新ﾕｰｻﾞID = :lastUpdateUserId
-   ,最終更新日付 = :lastUpdateDateTime
-   ,最終更新利用者区分 = :lastUpdateUserType
-   ,最終更新ｽﾃｰﾀｽ = :lastUpdateStatus
-FROM M_業者企業食材_単価
-  LEFT JOIN M_業者企業食材
-    ON M_業者企業食材.食材ID = M_業者企業食材_単価.食材ID
-WHERE M_業者企業食材_単価.食材ID = :shokuzaiId
-  AND 食材ID枝番 = :branchNumber
-  AND 業者CD = :gyoshaCode
-  AND ISNULL(業者食材CD,'') <> ''
-  AND ISNULL(業者食材名称,'') <> ''
-  AND ISNULL(業者食材ｶﾅ名称,'') <> ''
-SQL;
-        //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('lastUpdateUserId', $updateInfo['logonUserId']);
-        $stmt->bindStrValue('lastUpdateDateTime', $updateInfo['updateDateTime']);
-        $stmt->bindIntValue('lastUpdateUserType', $updateInfo['logonUserType']);
-        $stmt->bindIntValue('lastUpdateStatus', $updateInfo['lastUpdateStatus']);
-        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
-        $stmt->bindIntValue('branchNumber', $branchNumber);
-        $stmt->bindIntValue('gyoshaCode', (int)$gyoshaCode);
-        return $stmt->executeSql();
-    }
-
-    /**
      * M_業者企業食材_店舗毎の登録
      * @param Tmf210ShokuzaiData $shokuzaiData    食材データ
      * @param array              $otherMaster     その他マスタ
@@ -4970,6 +4652,324 @@ PARTS;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         return $count + $stmt->executeSql();
+    }
+
+    /**
+     * 仕入先食材マスタの削除
+     * @param int $shokuzaiId 食材ID
+     * @return int 削除件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function deleteShiiresakiShokuzaiMaster(int $shokuzaiId): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM dbo.[M_業者企業食材]
+WHERE dbo.[M_業者企業食材].[食材ID] = :shokuzaiId
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+        return $stmt->executeSql();
+    }
+
+    /**
+     * M_業者企業食材の削除予定解除処理
+     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
+     * @param array              $updateInfo   更新情報
+     * @return int 削除予定解除件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function updateDeleteDate(Tmf210ShokuzaiData $shokuzaiData, array $updateInfo): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE M_業者企業食材
+SET 削除予定日付 = '9999/99/99'
+   ,最終更新ﾕｰｻﾞID = :lastUpdateUserId
+   ,最終更新日付 = :lastUpdateDateTime
+   ,最終更新利用者区分 = :lastUpdateUserType
+   ,最終更新ｽﾃｰﾀｽ = :lastUpdateStatus
+WHERE 食材ID = :shokuzaiId
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('lastUpdateUserId', $updateInfo['logonUserId']);
+        $stmt->bindStrValue('lastUpdateDateTime', $updateInfo['updateDateTime']);
+        $stmt->bindIntValue('lastUpdateUserType', $updateInfo['logonUserType']);
+        $stmt->bindIntValue('lastUpdateStatus', $updateInfo['lastUpdateStatus']);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
+        return $stmt->executeSql();
+    }
+
+    /**
+     * N価設定の削除
+     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
+     * @param int                $branchNumber 食材ID枝番
+     * @return int 削除件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function deleteGyoshaKigyoShokuzaiTankaMaster(Tmf210ShokuzaiData $shokuzaiData, int $branchNumber): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM dbo.[M_業者企業食材_単価]
+WHERE dbo.[M_業者企業食材_単価].[食材ID] = :shokuzaiId
+  AND dbo.[M_業者企業食材_単価].[食材ID枝番] = :branchNumber
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
+        $stmt->bindIntValue('branchNumber', $branchNumber);
+        return $stmt->executeSql();
+    }
+
+    /**
+     * 一次承認データの削除（TMP_M_業者企業食材_1次承認）
+     * @param int $shokuzaiId 食材ID
+     * @return int 削除件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function deleteTMPShiiresakiShokuzaiMasterFirstApproved(int $shokuzaiId): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM dbo.[TMP_M_業者企業食材_1次承認]
+WHERE dbo.[TMP_M_業者企業食材_1次承認].[食材ID] = :shokuzaiId
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+        return $stmt->executeSql();
+    }
+
+    /**
+     * 一次承認データの削除（TMP_M_業者企業食材_単価_1次承認）
+     *  仕入先からの更新時に企業の一次承認データの履歴を作成するための処理なので食材ID単位で削除する（2価3価共に削除する）
+     * @param int $shokuzaiId 食材ID
+     * @return int 削除件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function deleteTMPGyoshaKigyoShokuzaiTankaMasterFirstApproved(int $shokuzaiId): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM dbo.[TMP_M_業者企業食材_単価_1次承認]
+WHERE dbo.[TMP_M_業者企業食材_単価_1次承認].[食材ID] = :shokuzaiId
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+        return $stmt->executeSql();
+    }
+
+    /**
+     * M_仕入先追加配送パターンの削除
+     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
+     * @return int 削除件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function deleteOptionalShiiresakiDeliveryPattern(Tmf210ShokuzaiData $shokuzaiData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM dbo.[M_仕入先追加配送ﾊﾟﾀｰﾝ]
+WHERE dbo.[M_仕入先追加配送ﾊﾟﾀｰﾝ].[食材ID] = :shokuzaiId
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
+        return $stmt->executeSql();
+    }
+
+    /**
+     * FDB関連の削除
+     * @param string $gyoshaCode         業者コード
+     * @param string $kigyoCode          企業コード
+     * @param string $gyoshaShokuzaiCode 業者食材コード
+     * @param string $relatedItemInfo    関連商品情報区分（0：企業毎 1：全企業）
+     * @param bool   $deleteFlag         食材の削除処理の場合:true 規定値：false
+     * @return int 削除件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function deleteFDBItemRelationMaster(string $gyoshaCode, string $kigyoCode, string $gyoshaShokuzaiCode, string $relatedItemInfo, bool $deleteFlag = false): int
+    {
+        $count = 0;
+        if ($relatedItemInfo === Tmf210ShokuzaiData::RELATED_ITEM_INFO_ALL && $deleteFlag) {
+            //「全企業」の食材を削除しようとしている時は他企業の設定が無いかを確認
+            //SQL構築
+            $sql = <<<SQL
+SELECT *
+FROM M_業者企業食材 WITH(NOLOCK)
+WHERE 業者CD = :gyoshaCode
+  AND 業者食材CD = :gyoshaShokuzaiCode
+SQL;
+            //SQL実行
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('gyoshaCode', (int)$gyoshaCode);
+            $stmt->bindStrValue('gyoshaShokuzaiCode', $gyoshaShokuzaiCode);
+            if ($stmt->selectExistData()) {
+                //別企業に同一業者食材CDのデータが存在するので、削除不可
+                $count = 1;
+            }
+
+        }
+
+        if ($count === 0) {
+            //SQL構築
+            $sql = <<<SQL
+DELETE FROM dbo.[M_FDB商品関連]
+WHERE dbo.[M_FDB商品関連].[業者CD] = :gyoshaCode
+  AND dbo.[M_FDB商品関連].[企業CD] = :kigyoCode
+  AND dbo.[M_FDB商品関連].[業者食材CD] = :gyoshaShokuzaiCode
+SQL;
+            //SQL実行
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('gyoshaCode', (int)$gyoshaCode);
+            if ($relatedItemInfo === Tmf210ShokuzaiData::RELATED_ITEM_INFO_ALL) {
+                $stmt->bindIntValue('kigyoCode', 0);
+            } else {
+                $stmt->bindIntValue('kigyoCode', (int)$kigyoCode);
+            }
+            $stmt->bindStrValue('gyoshaShokuzaiCode', $gyoshaShokuzaiCode);
+            return $stmt->executeSql();
+        } else {
+            return $count;
+        }
+    }
+
+    /**
+     * M_業者企業食材 企業情報上書更新
+     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
+     * @param string             $gyoshaCode   業者コード
+     * @param array              $updateInfo   更新情報
+     * @return int 更新件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function updateGyoshaKigyoShokuzaiMasterByKigyoInfo(Tmf210ShokuzaiData $shokuzaiData, string $gyoshaCode, array $updateInfo): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE M_業者企業食材
+SET 企業更新ﾌﾗｸﾞ = 0
+   ,業者新単価開始日 = M_業者企業食材.新単価開始日
+   ,業者本部旧売価 = M_業者企業食材.本部旧売価
+   ,業者本部新売価 = M_業者企業食材.本部新売価
+   ,業者店舗旧売価 = M_業者企業食材.店舗旧売価
+   ,業者店舗新売価 = M_業者企業食材.店舗新売価
+   ,業者店舗旧単価適用区分 = M_業者企業食材.店舗旧単価適用区分
+   ,業者店舗新単価適用区分 = M_業者企業食材.店舗新単価適用区分
+   ,業者相場品区分 = M_業者企業食材.相場品区分
+   ,業者単価単位 = M_業者企業食材.単価単位
+   ,業者発注入数 = M_業者企業食材.発注入数
+   ,業者発注単位 = M_業者企業食材.発注単位
+   ,業者小数発注 = M_業者企業食材.小数発注
+   ,業者消費税区分 = M_業者企業食材.消費税区分
+   ,業者発注区分 = M_業者企業食材.発注区分
+   ,業者物流区分 = M_業者企業食材.物流区分
+   ,企業食材名称 = CASE WHEN M_企業仕入先.業者委任ﾌﾗｸﾞ = 1 AND M_企業食材.企業食材名称 IS NOT NULL THEN M_企業食材.企業食材名称 ELSE M_業者企業食材.企業食材名称 END
+   ,企業食材ｶﾅ名称 = CASE WHEN M_企業仕入先.業者委任ﾌﾗｸﾞ = 1 AND M_企業食材.企業食材ｶﾅ名称 IS NOT NULL THEN M_企業食材.企業食材ｶﾅ名称 ELSE M_業者企業食材.企業食材ｶﾅ名称 END
+   ,大分類CD = CASE WHEN M_企業仕入先.業者委任ﾌﾗｸﾞ = 1 AND M_企業食材.大分類CD IS NOT NULL THEN M_企業食材.大分類CD ELSE M_業者企業食材.大分類CD END
+   ,中分類CD = CASE WHEN M_企業仕入先.業者委任ﾌﾗｸﾞ = 1 AND M_企業食材.中分類CD IS NOT NULL THEN M_企業食材.中分類CD ELSE M_業者企業食材.中分類CD END
+   ,業者取扱開始日 = M_業者企業食材.取扱開始日
+   ,業者取扱終了日 = M_業者企業食材.取扱終了日
+   ,業者備考 = M_業者企業食材.備考
+   ,業者新消費税区分開始日 = M_業者企業食材.新消費税区分開始日
+   ,業者新消費税区分 = M_業者企業食材.新消費税区分
+   ,登録ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL THEN :registerUserId ELSE 登録ﾕｰｻﾞID END
+   ,登録日付 = CASE WHEN 登録日付 IS NULL THEN 企業反映日付 ELSE 登録日付 END
+   ,修正ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL AND 修正日付 IS NULL THEN NULL ELSE :modifyUserId END
+   ,修正日付 = CASE WHEN 登録日付 IS NULL AND 修正日付 IS NULL THEN NULL ELSE 企業反映日付 END
+   ,最終更新ﾕｰｻﾞID = :lastUpdateUserId
+   ,最終更新日付 = :lastUpdateDateTime
+   ,最終更新利用者区分 = :lastUpdateUserType
+   ,最終更新ｽﾃｰﾀｽ = :lastUpdateStatus
+FROM M_業者企業食材
+  LEFT JOIN M_企業食材
+    ON M_企業食材.企業CD = M_業者企業食材.企業CD
+   AND M_企業食材.企業食材CD = M_業者企業食材.企業食材CD
+  LEFT JOIN M_企業仕入先
+    ON M_企業仕入先.企業CD = M_業者企業食材.企業CD
+   AND M_企業仕入先.仕入先CD = M_業者企業食材.業者CD
+WHERE 業者CD = :gyoshaCode
+  AND 食材ID = :shokuzaiId
+  AND 企業更新ﾌﾗｸﾞ = 1
+  AND ISNULL(業者食材CD,'') <> ''
+  AND ISNULL(業者食材名称,'') <> ''
+  AND ISNULL(業者食材ｶﾅ名称,'') <> ''
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('registerUserId', $updateInfo['logonUserId']);
+        $stmt->bindStrValue('modifyUserId', $updateInfo['logonUserId']);
+        $stmt->bindStrValue('lastUpdateUserId', $updateInfo['logonUserId']);
+        $stmt->bindStrValue('lastUpdateDateTime', $updateInfo['updateDateTime']);
+        $stmt->bindIntValue('lastUpdateUserType', $updateInfo['logonUserType']);
+        $stmt->bindIntValue('lastUpdateStatus', $updateInfo['lastUpdateStatus']);
+        $stmt->bindIntValue('gyoshaCode', (int)$gyoshaCode);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
+        return $stmt->executeSql();
+    }
+
+    /**
+     * M_業者企業食材_単価 企業情報上書更新
+     * @param Tmf210ShokuzaiData $shokuzaiData 食材データ
+     * @param string             $gyoshaCode   業者コード
+     * @param string             $branchNumber 食材ID枝番
+     * @param array              $updateInfo   更新情報
+     * @return int 更新件数
+     * @throws AspitDatabaseException
+     * @throws AspitDatabaseArgumentException
+     */
+    public function updateGyoshaKigyoShokuzaiTankaMasterByKigyoInfo(Tmf210ShokuzaiData $shokuzaiData, string $gyoshaCode, string $branchNumber, array $updateInfo): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE M_業者企業食材_単価
+SET 業者新単価開始日 = M_業者企業食材_単価.新単価開始日
+   ,業者本部旧売価 = M_業者企業食材_単価.本部旧売価
+   ,業者本部新売価 = M_業者企業食材_単価.本部新売価
+   ,業者店舗旧売価 = M_業者企業食材_単価.店舗旧売価
+   ,業者店舗新売価 = M_業者企業食材_単価.店舗新売価
+   ,業者店舗旧単価適用区分 = M_業者企業食材_単価.店舗旧単価適用区分
+   ,業者店舗新単価適用区分 = M_業者企業食材_単価.店舗新単価適用区分
+   ,業者発注入数 = M_業者企業食材_単価.発注入数
+   ,業者発注単位 = M_業者企業食材_単価.発注単位
+   ,業者取扱開始日 = M_業者企業食材_単価.取扱開始日
+   ,業者取扱終了日 = M_業者企業食材_単価.取扱終了日
+   ,業者備考 = M_業者企業食材_単価.備考
+   ,最終更新ﾕｰｻﾞID = :lastUpdateUserId
+   ,最終更新日付 = :lastUpdateDateTime
+   ,最終更新利用者区分 = :lastUpdateUserType
+   ,最終更新ｽﾃｰﾀｽ = :lastUpdateStatus
+FROM M_業者企業食材_単価
+  LEFT JOIN M_業者企業食材
+    ON M_業者企業食材.食材ID = M_業者企業食材_単価.食材ID
+WHERE M_業者企業食材_単価.食材ID = :shokuzaiId
+  AND 食材ID枝番 = :branchNumber
+  AND 業者CD = :gyoshaCode
+  AND ISNULL(業者食材CD,'') <> ''
+  AND ISNULL(業者食材名称,'') <> ''
+  AND ISNULL(業者食材ｶﾅ名称,'') <> ''
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('lastUpdateUserId', $updateInfo['logonUserId']);
+        $stmt->bindStrValue('lastUpdateDateTime', $updateInfo['updateDateTime']);
+        $stmt->bindIntValue('lastUpdateUserType', $updateInfo['logonUserType']);
+        $stmt->bindIntValue('lastUpdateStatus', $updateInfo['lastUpdateStatus']);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiData->getShokuzaiId());
+        $stmt->bindIntValue('branchNumber', $branchNumber);
+        $stmt->bindIntValue('gyoshaCode', (int)$gyoshaCode);
+        return $stmt->executeSql();
     }
 
 #endregion
