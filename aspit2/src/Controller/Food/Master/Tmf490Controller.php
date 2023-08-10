@@ -512,8 +512,10 @@ class Tmf490Controller extends BaseAspitMasterController
 MESSAGE
                         , CODE_DELETED);
                 }
-                //・[M_業者企業食材_店舗毎] を更新
-                $dao->updateGyoshaColumns_GyoshaKigyoShokuzaiPerTenpo($shokuzaiId);
+                if ($settingList['店舗毎単価ダウンロードボタン表示有無'] > 0) {
+                    //・[M_業者企業食材_店舗毎] を更新
+                    $dao->updateGyoshaColumns_GyoshaKigyoShokuzaiPerTenpo($shokuzaiId);
+                }
                 if ($settingList['N価使用'] > 0) {
                     //・[M_業者企業食材_単価] を更新
                     $dao->updateGyoshaColumns_GyoshaKigyoShokuzaiTanka($updateDateTime, $shokuzaiId, 2);
