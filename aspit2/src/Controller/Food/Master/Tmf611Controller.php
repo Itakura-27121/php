@@ -12,6 +12,7 @@ use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
+use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\Food\Kintai\KintaiMaster;
@@ -124,7 +125,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @return Response|null
      * @throws AspitException DBエラー発生時
      */
-    public function beforeFilter(Event $event)
+    public function beforeFilter(Event $event): ?Response
     {
         //・DB接続（勤怠DB接続）
         $this->connectDatabase(ConnectionNo::KINTAI);
@@ -163,7 +164,7 @@ class Tmf611Controller extends BaseAspitMasterController
         $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
         $searchFormData = [
             'pageLimit' => self::PAGE_LIMIT_DEFAULT,
-            'now'       => date_create_immutable('now')->format(DateTimeUtility::DATE),
+            'now'       => date_create_immutable()->format(DateTimeUtility::DATE),
         ];
         $searchFormData['lastYear'] = date_create_immutable($searchFormData['now'])->modify('-1 year')->format('Y');
         $searchFormData['thisYear'] = date_create_immutable($searchFormData['now'])->format('Y');
@@ -751,6 +752,8 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $tenpoDataList = [];
+            $isAllTenpoOuen = FALSE;
         }
 
         //View変数の初期化
@@ -761,7 +764,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * 最終番号検索レイヤ表示処理。
      *
      * URL:/ASPIT_BASE/food/master/tmf611/loadView03 で呼ばれる。
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     public function loadView03()
     {
@@ -769,6 +772,8 @@ class Tmf611Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf611Controller->loadView03：最終番号検索レイヤ表示処理');
         $requestData = $this->request->getData();
         $dao = new Tmf611Dao($this);
+        $tenpo = [];
+        $finalEmployeeCodeData_tenpo = [];
 
         //最終番号データ取得
         $finalEmployeeCodeDataList = $dao->selectFinalEmployeeCodeDataList($this->getWorkComCode(), $this->getWorkBrcCode(), $requestData['fcMode'], $this->getBaseDate());
@@ -821,7 +826,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * 有休管理レイヤ表示処理。
      *
      * URL:/ASPIT_BASE/food/master/tmf611/loadLayerPaidHolidayKanri で呼ばれる。
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     public function loadLayerPaidHolidayKanri()
     {
@@ -858,6 +863,7 @@ class Tmf611Controller extends BaseAspitMasterController
         } catch (AspitNoRecordException $e) {
             //[B_期間別有休残F]の該当レコードがない場合（運用開始時）
             $paidHolidayData = [];
+            $automaticAddFlag = false;
         }
         //有休パターンリストを取得
         $paidHolidayPatternList = $dao->selectPaidHolidayPatternList($requestData['argument_kigyoCode'], $requestData['tenpo'], $shainKubun);
@@ -892,7 +898,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * 有休履歴一覧レイヤ表示処理。
      *
      * URL:/ASPIT_BASE/food/master/tmf611/loadLayerPaidHolidayHistory で呼ばれる。
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     public function loadLayerPaidHolidayHistory()
     {
@@ -1053,11 +1059,11 @@ class Tmf611Controller extends BaseAspitMasterController
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmf611Controller->deletePaidHolidayData：有休データ削除処理失敗：' . strval($e));
+            $this->logger->error('Tmf611Controller->deletePaidHolidayData：有休データ削除処理失敗：' . $e);
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
@@ -1091,11 +1097,11 @@ class Tmf611Controller extends BaseAspitMasterController
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmf611Controller->updatePaidHolidayData：更新失敗：' . strval($e));
+            $this->logger->error('Tmf611Controller->updatePaidHolidayData：更新失敗：' . $e);
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
@@ -1126,10 +1132,11 @@ class Tmf611Controller extends BaseAspitMasterController
             $traineeData = $dao->selectKintaiBaseMasterData($requestData['kigyo'], $requestData['tenpo'], $requestData['employeeKubun']);
         } catch (AspitException $e) {
             $resultMessage = $e->getMessage();
+            $traineeData = [];
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('traineeData', 'resultMessage'));
     }
@@ -1165,10 +1172,11 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         } catch (AspitException $e) {
             $resultMessage = $e->getMessage();
+            $kigyoChangePatternList = [];
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('kigyoChangePatternList', 'resultMessage'));
     }
@@ -1198,14 +1206,13 @@ class Tmf611Controller extends BaseAspitMasterController
             $KintaiMasterDao->selectTmpKintaiMaster($requestData['kigyo'], ['0' => $requestData['tenpo']]);
             //[M_勤怠基本].[交通費支払元]を取得する
             $trafficCostPaymentMoto = $dao->selectTrafficCostPaymentMoto($requestData['kigyo'], $requestData['tenpo']);
-        } catch (AspitNoRecordException $e) {
+        } catch (AspitNoRecordException|AspitException $e) {
             $resultMessage = $e->getMessage();
-        } catch (AspitException $e) {
-            $resultMessage = $e->getMessage();
+            $trafficCostPaymentMoto = '';
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('trafficCostPaymentMoto', 'resultMessage'));
     }
@@ -1214,7 +1221,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * 所定時間設定を取得する。
      *
      * URL:/ASPIT_BASE/food/master/tmf611/loadView07 で呼ばれる。
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      * @throws AspitNoRecordException
      */
     public function loadView07()
@@ -1267,6 +1274,7 @@ class Tmf611Controller extends BaseAspitMasterController
                 }
             }
         } catch (AspitNoRecordException $e) {
+            $kintaiShimeResult = [];
             $shimeStartYMS = '';
         }
         //[M_企業].[年度ﾌﾗｸﾞ]を取得する
@@ -1320,7 +1328,7 @@ class Tmf611Controller extends BaseAspitMasterController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('fixedTime_lastYear', 'fixedTime_thisYear', 'fixedTime_nextYear', 'kintaiShimeResult'));
     }
@@ -1339,7 +1347,7 @@ class Tmf611Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $dao = new Tmf611Dao($this);
-        $createDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = date_create()->format(DateTimeUtility::DATE_TIME);
         $requestData = $this->request->getData();
         $resultCode = CODE_UNEXPECTED_ERROR;
         if ($requestData['insertMode'] === 'copy') {
@@ -1489,20 +1497,20 @@ class Tmf611Controller extends BaseAspitMasterController
                     $resultCode = CODE_SUCCESSFUL;
                     $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
                 } else {
-                    $resultCode = CODE_UNEXPECTED_ERROR;
+                    //$resultCode = CODE_UNEXPECTED_ERROR;
                     $resultMessage = $this->getMessage(CODE_UNEXPECTED_ERROR);
                 }
             } catch (AspitException $e) {
                 $resultCode = $e->getCode();
                 $resultMessage = $e->getMessage();
-                $this->logger->error('Tmf611Controller->insert：dao->insertByWork失敗：' . strval($e));
+                $this->logger->error('Tmf611Controller->insert：dao->insertByWork失敗：' . $e);
             }
         }
         //登録した社員の企業CD、社員CDをセット
         $kigyoCode = $criteria['kigyoCode'];
         $shainCode = $criteria['shainCode'];
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'kigyoCode', 'shainCode'));
     }
@@ -1521,7 +1529,7 @@ class Tmf611Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $dao = new Tmf611Dao($this);
-        $createDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = date_create()->format(DateTimeUtility::DATE_TIME);
         $requestData = $this->request->getData();
         $resultCode = CODE_UNEXPECTED_ERROR;
         $recalculationFlag = '0';
@@ -1575,7 +1583,8 @@ class Tmf611Controller extends BaseAspitMasterController
                     }
                     //[M_勤怠申請承認設定]の更新処理
                     if ($requestData['kintaiShinseiApproval'] === '0' or $requestData['kintaiShinseiApproval'] === '1') {
-                        $count = $dao->margeKintaiShinseiApproval($requestData, $createDateTime);
+                        $dao->margeKintaiShinseiApproval($requestData, $createDateTime);
+                        /** @noinspection PhpConditionAlreadyCheckedInspection 以下は常にfalseになるが既存コードの意図が分からないため警告抑止のみ行う */
                         if ($result['rowCount'] === 0) {
                             //想定外のエラー
                             return $result;
@@ -1682,17 +1691,17 @@ class Tmf611Controller extends BaseAspitMasterController
                         $resultMessage .= '<br/>必要に応じて「違算人件費チェック／再計算」で再計算処理を行ってください。';
                     }
                 } else {
-                    $resultCode = CODE_UNEXPECTED_ERROR;
+                    //$resultCode = CODE_UNEXPECTED_ERROR;
                     $resultMessage = $this->getMessage(CODE_UNEXPECTED_ERROR);
                 }
             } catch (AspitException $e) {
                 $resultCode = $e->getCode();
                 $resultMessage = $e->getMessage();
-                $this->logger->error('Tmf611Controller->update：dao->updateByWork失敗：' . strval($e));
+                $this->logger->error('Tmf611Controller->update：dao->updateByWork失敗：' . $e);
             }
         }
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'recalculationFlag'));
     }
@@ -1787,7 +1796,7 @@ class Tmf611Controller extends BaseAspitMasterController
         } else {
             //締日が月末以外の場合
             $day = (int)$kintaiBaseMasterData['締日'] + 1;
-            $day = substr('00' . (string)$day, -2);
+            $day = substr('00' . $day, -2);
         }
 
         //新単価開始日(or 新交通費開始日)の日と月度開始日の日を比較
@@ -1817,8 +1826,7 @@ class Tmf611Controller extends BaseAspitMasterController
                 $tenpoOwner = $dao->selectTenpoOwner($criteria['kigyoCode'], substr($requestData['tenpo'], -4), substr($requestData['newTenpo'], -4));
                 if ($tenpoOwner['旧店舗ＦＣ店舗設定'] === '1' || $tenpoOwner['新店舗ＦＣ店舗設定'] === '1') {
                     if ($tenpoOwner['旧店舗FCｵｰﾅｰ企業CD'] !== $tenpoOwner['新店舗FCｵｰﾅｰ企業CD']) {
-                        $resultMessage = $this->getMessage(CODE_FOOD_NOT_ALLOWED_CHANGE_OWNER_OVER);
-                        return $resultMessage;
+                        return $this->getMessage(CODE_FOOD_NOT_ALLOWED_CHANGE_OWNER_OVER);
                     } else {
                         $this->logger->debug('Tmf611Controller->insert：登録処理：同ＦＣオーナー企業内の異動：[' . $tenpoOwner['旧店舗CD'] . '] → [' . $tenpoOwner['新店舗CD'] . ']');
                     }
@@ -1827,14 +1835,12 @@ class Tmf611Controller extends BaseAspitMasterController
                 }
             }
         } catch (AspitNoRecordException $e) {
-            $resultMessage = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗');
-            return $resultMessage;
+            return $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗');
         }
         if ($criteria['shoriMode'] === 'insert') {
             //部署チェック
             if ($requestData['busho'] === '') {
-                $resultMessage = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '部署');
-                return $resultMessage;
+                return $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '部署');
             }
         }
         try {
@@ -1849,34 +1855,27 @@ class Tmf611Controller extends BaseAspitMasterController
                     if (array_key_exists('newTenpo', $requestData)) {
                         $existTenpoBushoSettings_new = $dao->selectExistTenpoBushoSettings($criteria['kigyoCode'], substr($requestData['newTenpo'], -4), substr($requestData['newBusho'], -4));
                         if (!$existTenpoBushoSettings_new) {
-                            $resultMessage = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗部署設定');
-                            return $resultMessage;
+                            return $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗部署設定');
                         }
                     }
                 } else {
-                    $resultMessage = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗部署設定');
-                    return $resultMessage;
+                    return $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗部署設定');
                 }
             }
         } catch (AspitNoRecordException $e) {
-            $resultMessage = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本');
-            return $resultMessage;
+            return $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本');
         }
         //新単価開始日のチェック
         if (array_key_exists('newTankaStartDate', $requestData) && $requestData['newTankaStartDate'] !== '') {
             //締日チェック
             if (!$this->checkShime($requestData, $requestData['newTankaStartDate'], $criteria)) {
-                $resultMessage = $this->getMessage(CODE_FOOD_DISABLED_DATE_BEFORE_SHIME_DATE, '新単価開始日');
-                return $resultMessage;
+                return $this->getMessage(CODE_FOOD_DISABLED_DATE_BEFORE_SHIME_DATE, '新単価開始日');
             }
-            if ($resultMessage === '') {
-                if ($requestData['salaryKubun'] === ShainMaster::SALARY_KUBUN_MONTH) {
-                    //給与区分：月給の場合
-                    //新単価開始日・月度開始日チェック
-                    if (!$this->checkNewStartDate($requestData, $requestData['newTankaStartDate'], $criteria)) {
-                        $resultMessage = '月給の場合、新単価開始日は月度開始日しか入力出来ません。';
-                        return $resultMessage;
-                    }
+            if ($requestData['salaryKubun'] === ShainMaster::SALARY_KUBUN_MONTH) {
+                //給与区分：月給の場合
+                //新単価開始日・月度開始日チェック
+                if (!$this->checkNewStartDate($requestData, $requestData['newTankaStartDate'], $criteria)) {
+                    return '月給の場合、新単価開始日は月度開始日しか入力出来ません。';
                 }
             }
         }
@@ -1884,16 +1883,15 @@ class Tmf611Controller extends BaseAspitMasterController
         if (array_key_exists('newTrafficCostStartDate', $requestData) && $requestData['newTrafficCostStartDate'] !== '') {
             //締日チェック
             if (!$this->checkShime($requestData, $requestData['newTrafficCostStartDate'], $criteria)) {
-                $resultMessage = '新交通費開始日は締日以前の日付には設定できません。';
-                return $resultMessage;
+                return '新交通費開始日は締日以前の日付には設定できません。';
             }
+            /** @noinspection PhpConditionAlreadyCheckedInspection 以下は常にtrueになるが、既存コードの意図が分からないため警告の抑止にとどめる */
             if ($resultMessage === '') {
                 if ($requestData['trafficCostSupplyKubun'] === ShainMaster::TRAFFIC_COST_KUBUN_MONTH) {
                     //交通費支給区分：月単位の場合
                     //新交通費開始日・月度開始日チェック
                     if (!$this->checkNewStartDate($requestData, $requestData['newTrafficCostStartDate'], $criteria)) {
-                        $resultMessage = '交通費支給が月単位の場合、新交通費開始日は月度開始日しか入力出来ません。';
-                        return $resultMessage;
+                        return '交通費支給が月単位の場合、新交通費開始日は月度開始日しか入力出来ません。';
                     }
                 }
             }
@@ -1906,13 +1904,11 @@ class Tmf611Controller extends BaseAspitMasterController
             $existDisplayShainCode = $dao->selectExistDisplayShainCode($criteria['kigyoCode'], $displayShainCode);
             if ($existDisplayShainCode) {
                 //存在する場合
-                $resultMessage = $this->getMessage(CODE_INSERTED, '従業員', $displayShainCode);
-                return $resultMessage;
+                return $this->getMessage(CODE_INSERTED, '従業員', $displayShainCode);
             }
             if ($requestData['shiftUseKubun'] === KintaiMaster::SHIFT_USE_KUBUN_BEFORE_2012) {
                 if ($dao->selectExistShainMaster($requestData['kigyo'], $displayShainCode)) {
-                    $resultMessage = '従業員コードは使用できません。別のコードで登録してください。';
-                    return $resultMessage;
+                    return '従業員コードは使用できません。別のコードで登録してください。';
                 }
             }
         } else {
@@ -1928,14 +1924,12 @@ class Tmf611Controller extends BaseAspitMasterController
                     $existDisplayShainCode = $dao->selectExistDisplayShainCode($criteria['kigyoCode'], $displayShainCode);
                     if ($existDisplayShainCode) {
                         //存在する場合
-                        $resultMessage = $this->getMessage(CODE_INSERTED, '従業員', $displayShainCode);
-                        return $resultMessage;
+                        return $this->getMessage(CODE_INSERTED, '従業員', $displayShainCode);
                     }
                 }
             } else {
                 //存在しない場合、更新対象なし
-                $resultMessage = $this->getMessage(CODE_DELETED, '従業員', $shainCode);
-                return $resultMessage;
+                return $this->getMessage(CODE_DELETED, '従業員', $shainCode);
             }
         }
 
@@ -1988,7 +1982,7 @@ class Tmf611Controller extends BaseAspitMasterController
                 $fixedTime_lastYear[$i]['企業CD'] = $criteria['kigyoCode'];
                 $fixedTime_lastYear[$i]['社員CD'] = $criteria['shainCode'];
                 $fixedTime_lastYear[$i]['年'] = $requestData['hidLastYear'];
-                $fixedTime_lastYear[$i]['年月'] = $requestData['hidLastYear'] . '/' . substr('00' . (string)($requestData['month_lastYear_' . $i]), -2);
+                $fixedTime_lastYear[$i]['年月'] = $requestData['hidLastYear'] . '/' . substr('00' . $requestData['month_lastYear_' . $i], -2);
                 $fixedTime_lastYear[$i]['所定時間'] = $requestData['fixedTime_lastYear_' . $i];
                 $fixedTime_lastYear[$i]['所定日数'] = $requestData['fixedDayCount_lastYear_' . $i];
             }
@@ -1997,7 +1991,7 @@ class Tmf611Controller extends BaseAspitMasterController
                 $fixedTime_thisYear[$i]['企業CD'] = $criteria['kigyoCode'];
                 $fixedTime_thisYear[$i]['社員CD'] = $criteria['shainCode'];
                 $fixedTime_thisYear[$i]['年'] = $requestData['hidThisYear'];
-                $fixedTime_thisYear[$i]['年月'] = $requestData['hidThisYear'] . '/' . substr('00' . (string)($requestData['month_thisYear_' . $i]), -2);
+                $fixedTime_thisYear[$i]['年月'] = $requestData['hidThisYear'] . '/' . substr('00' . $requestData['month_thisYear_' . $i], -2);
                 $fixedTime_thisYear[$i]['所定時間'] = $requestData['fixedTime_thisYear_' . $i];
                 $fixedTime_thisYear[$i]['所定日数'] = $requestData['fixedDayCount_thisYear_' . $i];
             }
@@ -2006,7 +2000,7 @@ class Tmf611Controller extends BaseAspitMasterController
                 $fixedTime_nextYear[$i]['企業CD'] = $criteria['kigyoCode'];
                 $fixedTime_nextYear[$i]['社員CD'] = $criteria['shainCode'];
                 $fixedTime_nextYear[$i]['年'] = $requestData['hidNextYear'];
-                $fixedTime_nextYear[$i]['年月'] = $requestData['hidNextYear'] . '/' . substr('00' . (string)($requestData['month_nextYear_' . $i]), -2);
+                $fixedTime_nextYear[$i]['年月'] = $requestData['hidNextYear'] . '/' . substr('00' . $requestData['month_nextYear_' . $i], -2);
                 $fixedTime_nextYear[$i]['所定時間'] = $requestData['fixedTime_nextYear_' . $i];
                 $fixedTime_nextYear[$i]['所定日数'] = $requestData['fixedDayCount_nextYear_' . $i];
             }
@@ -2467,7 +2461,7 @@ class Tmf611Controller extends BaseAspitMasterController
             //人件費
             if (!$data['再計算対象区分_人件費']) {
                 //項目ごとに判定処理
-                if ($this->checkRecalculation_personalCost($shainData_before, $shainData_after, $data, $key)) {
+                if ($this->checkRecalculation_personalCost($shainData_before, $shainData_after, $data)) {
                     //再計算対象なしの場合は、『人件費』に対象外をセット
                     $data['再計算対象区分_人件費'] = true;
                 } else {
@@ -2779,7 +2773,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array $shainData_before
      * @param array $shainData_after
      * @return array
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     private function checkItem_ouenTrafficCost(array $shainData_before, array $shainData_after): array
     {
@@ -2825,8 +2819,7 @@ class Tmf611Controller extends BaseAspitMasterController
             return $result;
         }
         //②画面項目を取得
-        $result = $this->checkOuenTenpoList($ouenTenpoDataList, $shainData_after);
-        return $result;
+        return $this->checkOuenTenpoList($ouenTenpoDataList, $shainData_after);
     }
 
     /**
@@ -2907,13 +2900,12 @@ class Tmf611Controller extends BaseAspitMasterController
     /**
      * 再計算対象チェック(人件費)。
      *
-     * @param array  $shainData_before
-     * @param array  $shainData_after
-     * @param array  $data
-     * @param string $key
+     * @param array $shainData_before
+     * @param array $shainData_after
+     * @param array $data
      * @return bool true:再計算対象なし、false:再計算対象あり
      */
-    private function checkRecalculation_personalCost(array $shainData_before, array $shainData_after, array $data, string $key): bool
+    private function checkRecalculation_personalCost(array $shainData_before, array $shainData_after, array $data): bool
     {
         //人件費
         //社員区分
@@ -3175,7 +3167,7 @@ class Tmf611Controller extends BaseAspitMasterController
      * @param array  $data
      * @param string $kubun
      * @return bool true:再計算対象なし、false:再計算対象あり
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     private function checkRecalculation_changeTenpo(array $shainData_before, array $shainData_after, array $data, string $kubun): bool
     {
@@ -3392,12 +3384,11 @@ class Tmf611Controller extends BaseAspitMasterController
             if (!$ouenTenpoList_before) {
                 $result['trafficCost'] = true;
                 $result['personalCost'] = true;
-                return $result;
             } else {
                 $result['trafficCost'] = false;
                 $result['personalCost'] = false;
-                return $result;
             }
+            return $result;
         }
         //①件数チェック
         if (count($ouenTenpoList_before) !== count($ouenTenpoList_after)) {
@@ -3507,6 +3498,7 @@ class Tmf611Controller extends BaseAspitMasterController
             }
             //■②変更後の値を取得
             //新単価(or新店舗or新交通費)開始日= "" OR 月度終了日＜新単価(or新店舗or新交通費)開始日
+            /** @noinspection PhpIfWithCommonPartsInspection ifに共通部分をもつという警告をここでは抑止 */
             if (($shainData_after['開始日'] === '') || ($data['月度終了日'] < $shainData_after['開始日'])) {
                 //＜①:旧項目＞
                 //変更後の給与データ（旧）
