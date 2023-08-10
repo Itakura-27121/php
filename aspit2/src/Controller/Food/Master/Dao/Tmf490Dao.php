@@ -2535,17 +2535,17 @@ UPDATE [M_業者企業食材_店舗毎] SET
 ,[業者店舗新単価適用区分] = [店舗新単価適用区分]
 ,[業者適用開始日] = [適用開始日]
 ,[業者適用終了日] = [適用終了日]
-,[登録ﾕｰｻﾞID] = ISNULL([登録ﾕｰｻﾞID], :logonUserId_1)
+,[登録ﾕｰｻﾞID] = ISNULL([登録ﾕｰｻﾞID], :registerUserId)
 ,[登録日付] = ISNULL([登録日付], [企業反映日付])
-,[修正ﾕｰｻﾞID] = CASE WHEN [登録ﾕｰｻﾞID] IS NULL AND [修正日付] IS NULL THEN NULL ELSE :logonUserId_2 END
+,[修正ﾕｰｻﾞID] = CASE WHEN [登録ﾕｰｻﾞID] IS NULL AND [修正日付] IS NULL THEN NULL ELSE :modifyUserId END
 ,[修正日付] = CASE WHEN [登録日付] IS NULL AND [修正日付] IS NULL THEN NULL ELSE [企業反映日付] END
-WHERE [M_業者企業食材_店舗毎].[食材ID] = :shokuzaiId
- AND ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') <> ''
+WHERE [食材ID] = :shokuzaiId
+ AND ISNULL([適用開始日], '') <> ''
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('logonUserId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('logonUserId_2', $aspitSession->logonUserId());
+        $stmt->bindStrValue('registerUserId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('modifyUserId', $aspitSession->logonUserId());
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
         //SQL実行
         return $stmt->executeSql();

@@ -5017,11 +5017,11 @@ UPDATE M_業者企業食材_店舗毎 SET
 ,業者店舗新単価適用区分 = 店舗新単価適用区分
 ,業者適用開始日 = 適用開始日
 ,業者適用終了日 = 適用終了日
-,登録ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL THEN :registerUserId ELSE 登録ﾕｰｻﾞID END
-,登録日付 = CASE WHEN 登録日付 IS NULL THEN 企業反映日付 ELSE 登録日付 END
+,登録ﾕｰｻﾞID = ISNULL(登録ﾕｰｻﾞID, :registerUserId)
+,登録日付 = ISNULL(登録日付, 企業反映日付)
 ,修正ﾕｰｻﾞID = CASE WHEN 登録ﾕｰｻﾞID IS NULL AND 修正日付 IS NULL THEN NULL ELSE :modifyUserId END
 ,修正日付 = CASE WHEN 登録日付 IS NULL AND 修正日付 IS NULL THEN NULL ELSE 企業反映日付 END
-WHERE M_業者企業食材_店舗毎.食材ID = :shokuzaiId
+WHERE 食材ID = :shokuzaiId
   AND ISNULL(適用開始日,'') <> ''
 SQL;
         //SQL実行
