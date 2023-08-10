@@ -39,6 +39,7 @@ use App\Controller\Food\Master\Tmf490Controller;
  * @version  Rev 19.6.6   （help-4134）の関連：一般ユーザで管理者ユーザのアップロード関連ファイルをＤＬ可能だった問題に対応 by 吉村
  * @version  Rev 20.3.26  No.124 仕入先食材マスタ検索実行時内部エラー対応(help-5421) by 川村
  * @version  Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  */
 class Tmf490Dao extends BaseAspitFoodDao
 {
@@ -2512,6 +2513,43 @@ SQL;
         return $stmt->executeSql();
     }
 
+    /**
+     * [M_業者企業食材_店舗毎]の業者項目更新処理。
+     *
+     * @param string $shokuzaiId 食材ID
+     * @return int 更新行数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateGyoshaColumns_GyoshaKigyoShokuzaiPerTenpo(string $shokuzaiId): int
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_業者企業食材_店舗毎] SET
+ [業者新単価開始日] = [新単価開始日]
+,[業者本部旧売価] = [本部旧売価]
+,[業者本部新売価] = [本部新売価]
+,[業者店舗旧売価] = [店舗旧売価]
+,[業者店舗新売価] = [店舗新売価]
+,[業者店舗旧単価適用区分] = [店舗旧単価適用区分]
+,[業者店舗新単価適用区分] = [店舗新単価適用区分]
+,[業者適用開始日] = [適用開始日]
+,[業者適用終了日] = [適用終了日]
+,[登録ﾕｰｻﾞID] = ISNULL([登録ﾕｰｻﾞID], :registerUserId)
+,[登録日付] = ISNULL([登録日付], [企業反映日付])
+,[修正ﾕｰｻﾞID] = CASE WHEN [登録ﾕｰｻﾞID] IS NULL AND [修正日付] IS NULL THEN NULL ELSE :modifyUserId END
+,[修正日付] = CASE WHEN [登録日付] IS NULL AND [修正日付] IS NULL THEN NULL ELSE [企業反映日付] END
+WHERE [食材ID] = :shokuzaiId
+ AND ISNULL([適用開始日], '') <> ''
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('registerUserId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('modifyUserId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+        //SQL実行
+        return $stmt->executeSql();
+    }
 
     /**
      * [M_業者企業食材_単価]の業者項目更新処理。
