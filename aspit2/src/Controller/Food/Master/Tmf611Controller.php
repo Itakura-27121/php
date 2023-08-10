@@ -46,6 +46,7 @@ use Cake\Http\Response;
  * @version  Rev 22.3.10  No.349 【保守】有給管理機能 残日数について（help-7463） by 松尾
  * @version  Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
  * @version  Rev 23.5.22  V2A9-741 従業員マスタ半角カンマチェック追加対応 (help-9385) by 吉田
+ * @version  Rev 23.8.9   V2A9-276 有休管理新機能の追加（s-1106）
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
@@ -897,25 +898,45 @@ class Tmf611Controller extends BaseAspitMasterController
     /**
      * 有休履歴一覧レイヤ表示処理。
      *
+     * 従業員マスタ内で呼ばれる場合は、企業CD＆社員CD指定
+     * 有給管理から呼ばれるときは、企業CD＆社員CD＆年度指定
      * URL:/ASPIT_BASE/food/master/tmf611/loadLayerPaidHolidayHistory で呼ばれる。
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException|AspitNoRecordException
      */
     public function loadLayerPaidHolidayHistory()
     {
         $this->logger->operation('有休履歴一覧レイヤ表示');
         $this->logger->debug('Tmf611Controller->loadLayerPaidHolidayHistory：有休履歴一覧レイヤ表示処理');
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['kigyoCode' => '', 'shainCode' => '', 'nendo' => '',];
+        $kigyoCode = $requestData['kigyoCode'];
+        $shainCode = $requestData['shainCode'];
+        $nendo = $requestData['nendo'];
+        $nendoDateF = '';
+        $nendoDateT = '';
         $dao = new Tmf611Dao($this);
+        if ($this->notEmpty($nendo)) {
+            list($nendoDateF, $nendoDateT) = $dao->selectNendoDateRange($kigyoCode, $shainCode, $nendo);
+            $this->logger->debug("Tmf611Controller->loadLayerPaidHolidayHistory：年度=$nendo の開始日～終了日=[$nendoDateF ～ $nendoDateT]");
+        }
         //有休履歴（[B_期間別有休残F]）取得処理
-        $paidHolidayHistoryByPeriodList = $dao->selectPaidHolidayHistoryByPeriod($requestData['kigyoCode'], $requestData['shainCode']);
+        $paidHolidayHistoryByPeriodList = $dao->selectPaidHolidayHistoryByPeriod($kigyoCode, $shainCode, $nendoDateF, $nendoDateT);
         $paidHolidayHistoryList = [];
         if ($paidHolidayHistoryByPeriodList) {
-            //二期分を昇順にする
+            //昇順にする
             $paidHolidayHistoryByPeriodList = array_reverse($paidHolidayHistoryByPeriodList);
-            //二期分の古い日付を取得する
-            $nengappi = $paidHolidayHistoryByPeriodList[0]['開始日'];
+            //最古の開始日と最新の終了日を取得
+            list($dateF, $dateT) = array_reduce($paidHolidayHistoryByPeriodList, function ($carry, $item) {
+                if ($carry[0] > $item['開始日']) {
+                    $carry[0] = $item['開始日'];
+                }
+                if ($carry[1] < $item['終了日']) {
+                    $carry[1] = $item['終了日'];
+                }
+                return $carry;
+            }, ['9999/99/99', '']);
+            $this->logger->debug("Tmf611Controller->loadLayerPaidHolidayHistory：B_日別有休消化F取得の範囲＝[$dateF ～ $dateT]");
             //有休履歴（[B_日別有休消化F]）取得処理
-            $paidHolidayHistoryByDayList = $dao->selectPaidHolidayHistoryByDay($requestData['kigyoCode'], $requestData['shainCode'], $nengappi);
+            $paidHolidayHistoryByDayList = $dao->selectPaidHolidayHistoryByDay($kigyoCode, $shainCode, $dateF, $dateT);
             $count = -1;
             foreach ($paidHolidayHistoryByPeriodList as $paidHolidayHistoryByPeriodData) {
                 $temp = [];
@@ -1026,6 +1047,12 @@ class Tmf611Controller extends BaseAspitMasterController
                         }
                     }
                 }
+            }
+            if ($this->notEmpty($nendo)) {
+                //年月日が年度の範囲外のものを除外する
+                $paidHolidayHistoryList = array_filter($paidHolidayHistoryList, function ($temp) use ($nendoDateF, $nendoDateT) {
+                    return ($nendoDateF <= $temp['年月日'] && $temp['年月日'] <= $nendoDateT);
+                });
             }
             //年月日の降順にする
             $paidHolidayHistoryList = array_reverse($paidHolidayHistoryList);

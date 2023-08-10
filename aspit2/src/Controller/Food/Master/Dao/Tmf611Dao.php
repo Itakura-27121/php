@@ -30,6 +30,7 @@ use App\Controller\Food\Master\Tmf611Controller;
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 23.8.9   V2A9-276 有休管理新機能の追加（s-1106）
  */
 class Tmf611Dao extends Tmf610Dao
 {
@@ -3422,14 +3423,45 @@ SQL;
     }
 
     /**
+     * 指定従業員の指定年度の開始日、終了日を取得する
+     *
+     * ※所定時間用のロジックを参考
+     * ※Tmf611Dao->getFixedTimeFixedDayCountAdditionShain()
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @param string $nendo     年度
+     * @return string[] 開始日、終了日
+     * @throws AspitNoRecordException 従業員データ無し時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectNendoDateRange(string $kigyoCode, string $shainCode, string $nendo): array
+    {
+        //社員情報取得
+        $shainData = $this->selectShainData($kigyoCode, $shainCode);
+        //勤怠基本マスタ取得
+        $kintaiBaseMasterData = $this->selectKintaiBaseMasterData($shainData['企業CD'], $shainData['店舗CD'], $shainData['社員区分']);
+        //[M_企業].[年度ﾌﾗｸﾞ]を取得
+        $nendoFlag = $this->selectKigyoNendoFlag($shainData['企業CD']);
+        //年度開始月度、年度終了月度の取得
+        $nendoGetsudo = $this->getNendoGetsudoByNendoForKintai($nendo, $kintaiBaseMasterData['人件費累計開始日'], $nendoFlag);
+        //年度開始月度の開始日、年度終了月度の終了日取得
+        $dateF = $this->getGetsudoDate($nendoGetsudo['from'], $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ'])['from'];
+        $dateT = $this->getGetsudoDate($nendoGetsudo['to'], $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ'])['to'];
+        return [$dateF, $dateT];
+    }
+
+    /**
      * 有休履歴（[B_期間別有休残F]）取得処理。
      *
      * @param string $kigyoCode 企業CD
      * @param string $shainCode 社員CD
+     * @param string $dateF     年月日(開始)
+     * @param string $dateT     年月日(終了)
      * @return array [項目名 => 値]形式の２次元配列。
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectPaidHolidayHistoryByPeriod(string $kigyoCode, string $shainCode): array
+    public function selectPaidHolidayHistoryByPeriod(string $kigyoCode, string $shainCode, string $dateF, string $dateT): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -3453,6 +3485,17 @@ WHERE
 ORDER BY
   開始日 DESC
 SQL;
+        if ($this->notEmpty($dateF)) {
+            //有給管理表での呼び出し時は指定年度とその前年の２年分取得
+            $search = 'SELECT TOP 2';
+            $replace = 'SELECT';
+            $sql = str_replace($search, $replace, $sql);
+            $search = 'AND 社員CD = :shainCode_2';
+            $replace = 'AND 社員CD = :shainCode_2 AND 開始日 BETWEEN :dateF AND :dateT';
+            $sql = str_replace($search, $replace, $sql);
+        } else {
+            //従業員マスタでの呼び出し時は２期分出力
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -3460,6 +3503,10 @@ SQL;
         $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
         $stmt->bindIntValue('shainCode_1', $shainCode);
         $stmt->bindIntValue('shainCode_2', $shainCode);
+        if ($this->notEmpty($dateF)) {
+            $stmt->bindStrValue('dateF', date_create($dateF)->modify('-1 year')->format(DateTimeUtility::DATE));
+            $stmt->bindStrValue('dateT', $dateT);
+        }
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -3469,11 +3516,12 @@ SQL;
      *
      * @param string $kigyoCode 企業CD
      * @param string $shainCode 社員CD
-     * @param string $nengappi  年月日
+     * @param string $dateF     年月日(開始)
+     * @param string $dateT     年月日(終了)
      * @return array [項目名 => 値]形式の２次元配列。
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectPaidHolidayHistoryByDay(string $kigyoCode, string $shainCode, string $nengappi): array
+    public function selectPaidHolidayHistoryByDay(string $kigyoCode, string $shainCode, string $dateF, string $dateT): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -3487,7 +3535,7 @@ FROM B_日別有休消化F WITH(NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 社員CD = :shainCode
-  AND 年月日 >= :nengappi
+  AND 年月日 BETWEEN :dateF AND :dateT
   AND 消化日 <> 0
 ORDER BY
   年月日
@@ -3498,7 +3546,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
-        $stmt->bindStrValue('nengappi', $nengappi);
+        $stmt->bindStrValue('dateF', $dateF);
+        $stmt->bindStrValue('dateT', $dateT);
         //複数項目取得
         return $stmt->selectArrayData();
     }
