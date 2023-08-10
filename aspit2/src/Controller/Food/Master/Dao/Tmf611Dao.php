@@ -8,6 +8,7 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\AspitStatement;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\NameMethod;
@@ -59,6 +60,10 @@ class Tmf611Dao extends Tmf610Dao
      */
     public function selectKintaiBaseMasterData(string $kigyoCode, string $tenpoCode, string $employeeKubun): array
     {
+        //事前の[TMP_店舗別勤怠基本]作成
+        $dao = new KintaiMasterDao($this->info);
+        $dao->selectTmpKintaiMaster($kigyoCode, ['0', $tenpoCode]);
+
         $sql = ' SELECT TOP 1';
         if ($employeeKubun === ShainMaster::SHAIN_KUBUN_SHAIN) {
             $sql .= ' TMP_店舗別勤怠基本.締日'
