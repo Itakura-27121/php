@@ -76,10 +76,15 @@ SQL;
             try {
                 $this->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
             } catch (AspitDatabaseException $e) {
-                //リトライログ出力
-                $this->logger->error('TankaTimeConfigDao->selectTmpTankaTimeConfig：リトライ処理');
-                //１回リトライ
-                $this->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
+            	try {
+                    //リトライログ出力
+                    $this->logger->info('TankaTimeConfigDao->selectTmpTankaTimeConfig：リトライ処理');
+                    //１回リトライ
+                    $this->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
+                } catch (AspitDatabaseException $e) {
+                    $this->logger->error('TankaTimeConfigDao->selectTmpTankaTimeConfig：リトライ処理に失敗しました。');
+                    throw new AspitDatabaseException($e->getMessage(), $e->getCode());
+                }
             }
 
         }
