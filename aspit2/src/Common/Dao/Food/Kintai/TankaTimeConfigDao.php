@@ -76,6 +76,7 @@ SQL;
             try {
                 $this->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
             } catch (AspitDatabaseException $e) {
+                // タイムアウトエラーの発生は極めて稀と考えられるため、暫定対応としてスリープ制御は置かずリトライ回数は1回としています。。
             	try {
                     //リトライログ出力
                     $this->logger->info('TankaTimeConfigDao->selectTmpTankaTimeConfig：リトライ処理');
