@@ -30,6 +30,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  *
  * @category DataAccessObject
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 23.8.17  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
  */
 class Tbf370Dao extends BaseKintaiDao
 {
@@ -888,8 +889,8 @@ SQL;
         $ouenDataList = $this->selectApplyOuenDataList($kigyoCode, $targetDate, $employeeCode, $applyDateTime, $kintaiData['出勤時間']);
 
         //勤怠データの差異をチェック
-        $applyData = $kintaiData + ['店舗CD'      => '0', '店舗名称' => $summary['店舗名称'],
-                                    '部署CD'      => '0', '部署名称' => $summary['部署名称'],
+        $applyData = $kintaiData + ['店舗CD'    => '0', '店舗名称' => $summary['店舗名称'],
+                                    '部署CD'    => '0', '部署名称' => $summary['部署名称'],
                                     'cellClass' => ['name', 'name', 'time', 'time', 'time', 'time', 'time', 'time', 'time', 'time'],];
         if ($actualResultList) {
             $actualResult = $actualResultList[0];
@@ -940,19 +941,19 @@ SQL;
             if (!in_array($index, $usedIndexList)) {
                 $actualResult = $actualResultList[$index];
                 $removedData = [
-                    '店舗CD'      => $actualResult['店舗CD'],
+                    '店舗CD'        => $actualResult['店舗CD'],
                     '店舗名称'      => $actualResult['店舗名称'],
-                    '部署CD'      => $actualResult['部署CD'],
+                    '部署CD'        => $actualResult['部署CD'],
                     '部署名称'      => $actualResult['部署名称'],
                     '出勤時間'      => '',
                     '退勤時間'      => '',
-                    '休憩1開始時間'   => '',
-                    '休憩1終了時間'   => '',
-                    '休憩2開始時間'   => '',
-                    '休憩2終了時間'   => '',
-                    '休憩3開始時間'   => '',
-                    '休憩3終了時間'   => '',
-                    'cellClass' => ['name', 'name', 'time', 'time', 'time', 'time', 'time', 'time', 'time', 'time']
+                    '休憩1開始時間' => '',
+                    '休憩1終了時間' => '',
+                    '休憩2開始時間' => '',
+                    '休憩2終了時間' => '',
+                    '休憩3開始時間' => '',
+                    '休憩3終了時間' => '',
+                    'cellClass'     => ['name', 'name', 'time', 'time', 'time', 'time', 'time', 'time', 'time', 'time']
                 ];
                 for ($i = 0; $i < 10; $i++) {
                     $removedData['cellClass'][$i] .= ' removed';
@@ -1421,6 +1422,8 @@ SQL;
         //[B_勤怠実績申請F]と[B_応援実績申請F]より、[WB_勤怠実績ﾃﾞｰﾀ更新F]登録
         $this->insertWBKintaiUpdateTableFromApplyKintai($summary, $updateKintaiDateTime);
         $this->insertWBKintaiUpdateTableFromApplyOuen($summary, $updateKintaiDateTime);
+        //『他店応援ありで交通費加算区分＝０の場合の交通費クリア更新』
+        $this->updateWorkForKintaiResultUpdateTrafficCost($updateKintaiDateTime);
     }
 
     /**
@@ -1985,6 +1988,55 @@ SQL;
         $stmt->bindIntValue('employeeCode', $summary['社員CD']);
         $stmt->bindStrValue('applyDateTime', $summary['申請日時']);
         //登録処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * 『他店応援ありで交通費加算区分＝０の場合の交通費クリア更新』
+     *
+     * ・他店応援あり
+     * ・交通費加算区分＝０
+     * ・[交通費変更フラグ]＝０
+     * をすべて満たすとき
+     * ・[交通費変更フラグ]＝１
+     * ・[自店交通費]＝０
+     * にする
+     * ※V2A9-854 自店交通費の仕様改修（s-1216）の対応
+     *
+     * @param string $createDateTime 作成日時
+     * @return void
+     * @throws AspitDatabaseException DBエラー時
+     */
+    public function updateWorkForKintaiResultUpdateTrafficCost(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WB_勤怠実績ﾃﾞｰﾀ更新F] SET
+ [自店交通費] = 0
+,[交通費変更フラグ] = 1
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [応援ﾌﾗｸﾞ] = 0
+ AND [交通費加算区分] = 0
+ AND [交通費変更フラグ] = 0
+ AND EXISTS (
+SELECT * FROM [WB_勤怠実績ﾃﾞｰﾀ更新F] AS 応援
+ WHERE 応援.[作成日時] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
+ AND 応援.[AspitID] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[AspitID]
+ AND 応援.[応援ﾌﾗｸﾞ] = 1
+ AND 応援.[企業CD] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[企業CD]
+ AND 応援.[社員CD] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[社員CD]
+ AND 応援.[年月日] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[年月日]
+ AND 応援.[応援先店舗CD] <> [WB_勤怠実績ﾃﾞｰﾀ更新F].[店舗CD]
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        //UPDATE実行
         $stmt->executeSql();
     }
 
