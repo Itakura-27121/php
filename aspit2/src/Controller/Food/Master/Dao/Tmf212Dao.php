@@ -598,19 +598,21 @@ SQL;
             'newTenpoTankaKubun' => 2,
         ];
 
+        //新単価開始日が未設定時、新単価系は初期値で設定する
+        $isEnabledNewTanka = $requestData['newTankaStartDate'] !== '' && $requestData['newTankaStartDate'] !== '9999/99/99';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('applyStartDate', $requestData['applyStartDate']);
         $stmt->bindStrValue('applyEndDate', $requestData['applyEndDate']);
-        $stmt->bindStrValue('newTankaStartDate', $requestData['newTankaStartDate']);
+        $stmt->bindStrValue('newTankaStartDate', $isEnabledNewTanka ? $requestData['newTankaStartDate'] : '9999/99/99');
         $stmt->bindDecValue('honbuTanka', $requestData['honbuTanka']);
-        $stmt->bindDecValue('newHonbuTanka', $requestData['newHonbuTanka']);
+        $stmt->bindDecValue('newHonbuTanka', $isEnabledNewTanka ? $requestData['newHonbuTanka'] : '0.00');
         $stmt->bindDecValue('tenpoTanka', $requestData['tenpoTanka']);
-        $stmt->bindDecValue('newTenpoTanka', $requestData['newTenpoTanka']);
+        $stmt->bindDecValue('newTenpoTanka', $isEnabledNewTanka ? $requestData['newTenpoTanka'] : '0.00');
         $stmt->bindIntValue('tenpoTankaKubun', $requestData['tenpoTankaKubun']);
-        $stmt->bindIntValue('newTenpoTankaKubun', $requestData['newTenpoTankaKubun']);
+        $stmt->bindIntValue('newTenpoTankaKubun', $isEnabledNewTanka ? $requestData['newTenpoTankaKubun'] : 2);
         //更新処理
         $stmt->executeSql();
     }
