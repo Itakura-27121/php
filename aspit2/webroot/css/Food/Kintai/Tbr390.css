@@ -9,38 +9,27 @@
 
 
 /*region index用 */
-#criteriaTable {
+#criteriaTable,
+#sortTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
 /*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
+#criteriaTable tr td:nth-child(1),
+#sortTable tr td:nth-child(1) {
     width: 100px;
 }
 
-/*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
-    width: 750px;
+#criteriaTable tr.norm-row td:nth-child(2) {
+    width: 250px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
+#criteriaTable tr.norm-row td:nth-child(3) {
+    width: 100px;
 }
 
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
-}
 
 #requestAdditionFlexContainer {
     margin-top: 20px;

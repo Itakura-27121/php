@@ -11,15 +11,10 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var string        $resultMessage
- * @var array         $downloadLogList
- * @var array         $downloadCriteriaList
- * @var array         $uploadLogList
  * @var array         $previewLogList
  * @var array         $previewCriteriaList
  * @var bool          $existsProcessing
  * @var array         $openTimestamp
- * @var int           $downloadKeepDays
- * @var int           $limitCount
  * @var int           $previewKeepDays
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */

@@ -37,6 +37,10 @@ class Tbr390Controller extends BaseAspitKintaiController
     const PAGE_LIMIT_DEFAULT = 10;
     /** 帳票履歴表示日数　直近7日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 7;
+    /** 表示順：従業員コード */
+    const SORT_ORDER_EMPLOYEE = 1;
+    /** 表示順：部署コード／従業員コード */
+    const SORT_ORDER_BUSHO_EMPLOYEE = 2;
     //endregion
 
     /** @var string FCMode。 */
@@ -286,7 +290,7 @@ class Tbr390Controller extends BaseAspitKintaiController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'previewKeepDays'));
     }
 
 
