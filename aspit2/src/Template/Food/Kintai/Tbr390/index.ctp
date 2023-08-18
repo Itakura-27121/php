@@ -6,7 +6,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
- * 「有給管理表」の検索条件画面のCTPファイル。
+ * 「有休管理表」の検索条件画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

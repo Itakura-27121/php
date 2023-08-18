@@ -21,7 +21,7 @@ use Cake\Http\Response;
 
 
 /**
- * 「有給管理表」画面の業務画面コントローラー。
+ * 「有休管理表」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/kintai/tbr390/ と対応。
  *

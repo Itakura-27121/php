@@ -4,7 +4,7 @@ use App\Common\Enum\Food\LStatusCode;
 use App\View\AspitFoodView;
 
 /**
- * 「有給管理表」の出力履歴レイヤのCTPファイル。
+ * 「有休管理表」の出力履歴レイヤのCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

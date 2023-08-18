@@ -9,7 +9,7 @@
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
- * 「有給管理表」画面用JavaScriptファイル
+ * 「有休管理表」画面用JavaScriptファイル
  *
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */
@@ -221,7 +221,7 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "有給管理表"))) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "有休管理表"))) {
             return false;
         }
     }

@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「有給管理表」のエラー画面のCTPファイル。
+ * 「有休管理表」のエラー画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
