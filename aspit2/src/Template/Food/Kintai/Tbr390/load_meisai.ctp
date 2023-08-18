@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -12,56 +11,105 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
+ * @var array         $criteriaViewData
+ * @var array         $pageList
+ * @var int           $pageCode
+ * @var array         $detailDataList
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+$pageCodeList = array_keys($pageList);
+$dummyPagingData = new PagingItem();
+$dummyPagingData->page = array_search($pageCode, $pageCodeList) + 1;
+$dummyPagingData->maxpage = count($pageCodeList);
 ?>
 
-<?php if ($pagingData->total > 0): ?>
+<?php if ($resultCode === CODE_SUCCESSFUL): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+    <div class="flexbox-flex-start">
+        <div id="criteriaViewArea_loadMeisai" class="base-color-border">
+            <table>
+                <tr>
+                    <td>年度：</td>
+                    <td><?= h($criteriaViewData['年度']) ?>年度</td>
+                    <td>企業名(R)：</td>
+                    <td><?= h($criteriaViewData['企業名']) ?></td>
+                </tr>
+                <tr>
+                    <td>店舗名：</td>
+                    <td>
+                        <?= $this->AspitFood->select('pageCode_loadMeisai', $pageList, ['class' => 'width-full', 'val' => $pageCode]); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td>部署名：</td>
+                    <td>
+                        <select>
+                            <option value="0">全ての部署</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>従業員区分：</td>
+                    <td><?= h($criteriaViewData['従業員区分']) ?></td>
+                </tr>
+                <tr>
+                    <td>従業員：</td>
+                    <td><?= h($criteriaViewData['従業員']) ?></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
+        <?php if ($dummyPagingData->maxpage > 1): ?>
+            <div id="previewAll_loadMeisai" class="preview-pdf-button text-button">全データ出力</div>
+            <div id="previewPage_loadMeisai" class="preview-pdf-button text-button">選択データ出力</div>
+        <?php else: ?>
+            <div id="previewAll_loadMeisai" class="preview-pdf-button text-button">データ出力</div>
+        <?php endif; ?>
+        <?= $this->AspitPaginator->prev($dummyPagingData, 'loadMeisai_'); ?>
+        <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
+                <td class="code">従業員<br>コード</td>
+                <td class="name">氏名</td>
                 <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="date">前期有休<br>付与日</td>
+                <td class="date">今期有休<br>付与日</td>
+                <td class="days">前期<br>繰越日数</td>
+                <td class="days">今期<br>付与日数</td>
+                <td class="days">今期有休<br>取得日数</td>
+                <td class="days">有休残日数</td>
+                <td class="days">集計<br>労働日数</td>
+                <td class="hours">集計<br>労働時間</td>
+                <td class="description aggregation-period">集計期間<input type="hidden" class="id" value="description_aggregation_period"></td>
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
+            <?php foreach ($detailDataList as $detailData): ?>
                 <tr>
                     <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                        <span class="link-text" data-code="<?= h($detailData['社員CD']) ?>">
+                            <?= h($detailData['社員CD']) ?>
+                        </span>
                     </td>
                     <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                        <span class="link-text" data-code="<?= h($detailData['社員CD']) ?>">
+                            <?= h($detailData['氏名']) ?>
+                        </span>
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
+                    <td class="kubun"><?= h($detailData['従業員区分']) ?></td>
+                    <td class="date"><?= h($detailData['前期有休付与日']) ?></td>
+                    <td class="date"><?= h($detailData['今期有休付与日']) ?></td>
+                    <td class="days"><?= h($detailData['前期繰越日数']) ?></td>
+                    <td class="days"><?= h($detailData['今期付与日数']) ?></td>
+                    <td class="days"><?= h($detailData['今期有休取得日数']) ?></td>
+                    <td class="days"><?= h($detailData['有休残日数']) ?></td>
+                    <td class="days"><?= h($detailData['集計労働日数']) ?></td>
+                    <td class="hours"><?= h($detailData['集計労働時間']) ?></td>
+                    <td class="aggregation-period"><?= h($detailData['集計期間']) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -69,35 +117,21 @@ use App\View\AspitFoodView;
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
-    <?php
-    /**
-     * meisaiFormに含まれる名称かどうか判定
-     *
-     * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
-     */
-    $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-        if (in_array($name, $nameList)) {
-            return true;
-        }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
-        }
-        return false;
-    };
-    ?>
-    <?php foreach ($requestData as $name => $value): ?>
-        <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php endif; ?>
+    <input type="hidden" name="nendo" value="<?= h($requestData['nendo']) ?>"/>
+    <input type="hidden" name="kigyo" value="<?= h($requestData['kigyo']) ?>"/>
+    <?php foreach ($requestData['tenpo'] as $value): ?>
+        <input type="hidden" name="tenpo[]" value="<?= h($value) ?>"/>
     <?php endforeach; ?>
+    <?php foreach ($requestData['busho'] as $value): ?>
+        <input type="hidden" name="busho[]" value="<?= h($value) ?>"/>
+    <?php endforeach; ?>
+    <input type="hidden" name="employeeKubun" value="<?= h($requestData['employeeKubun']) ?>"/>
+    <input type="hidden" name="outputBusho" value="<?= h($requestData['outputBusho'] ? 1 : 0) ?>"/>
+    <input type="hidden" name="employeeCode" value="<?= h($requestData['employeeCode']) ?>"/>
+    <input type="hidden" name="filterUnused" value="<?= h($requestData['filterUnused'] ? 1 : 0) ?>"/>
+    <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>

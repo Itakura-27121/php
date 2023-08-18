@@ -11,7 +11,6 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
@@ -138,9 +137,13 @@ class Tbr390Controller extends BaseAspitKintaiController
             'protoName'      => '',
         ];
         $dao = new Tbr390Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
+        $resultCode = CODE_SUCCESSFUL;
+        $criteriaViewData = [];
+        $pageList = [];
+        $detailDataList = [];
 
+        /*
+        TODO: とりあえずDBアクセスを封印
         try {
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
@@ -175,10 +178,37 @@ class Tbr390Controller extends BaseAspitKintaiController
             $this->logger->error('Tbr390Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
+        */
+        $criteriaViewData['年度'] = '2022';
+        $criteriaViewData['企業名'] = 'コスミックＦＣジー企業';
+        $criteriaViewData['従業員区分'] = '全員';
+        $criteriaViewData['従業員'] = '(1234)コスミック　太郎';
+        $pageList[123456781000] = '店舗1000';
+        $pageList[123456782000] = '店舗2000';
+        $pageList[123456783000] = '店舗3000';
+        $pageCode = 123456782000;
+        $detailDataList = [];
+        $range = range(1, 4);
+        foreach ($range as $idx) {
+            $detailData = [];
+            $detailData['社員CD'] = 12340000 + $idx;
+            $detailData['氏名'] = '従業員名称' . $idx;
+            $detailData['従業員区分'] = $idx <= 2 ? '社' : ($idx === 3 ? 'Ｐ' : 'Ａ');
+            $detailData['前期有休付与日'] = $idx <= 2 ? '2021/04/01' : '';
+            $detailData['今期有休付与日'] = $idx <= 2 ? '2022/04/01' : ($idx === 3 ? '2022/10/01' : '');
+            $detailData['前期繰越日数'] = $idx <= 2 ? '5.0' : '0.0';
+            $detailData['今期付与日数'] = $idx <= 2 ? '20.0' : ($idx === 3 ? '10.0' : '');
+            $detailData['今期有休取得日数'] = $idx === 1 ? '20.0' : '0.0';
+            $detailData['有休残日数'] = $idx <= 3 ? '3.0' : '0.0';
+            $detailData['集計労働日数'] = $idx <= 2 ? '120' : ($idx === 3 ? '15' : '0');
+            $detailData['集計労働時間'] = $idx <= 2 ? '963.00' : ($idx === 3 ? '20.00' : '0.00');
+            $detailData['集計期間'] = $idx <= 2 ? '2021/04/01 ～ 2022/03/31' : ($idx === 3 ? '2021/04/01 ～ 2022/09/30' : ' ～ ');
+            $detailDataList[] = $detailData;
+        }
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'criteriaViewData', 'pageList', 'pageCode', 'detailDataList'));
     }
 
     /**

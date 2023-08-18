@@ -57,7 +57,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
             <?php
             //★帳票履歴の領域・ココカラ
             ?>
-            <div class="criteria-tab-content" id="criteriaTabContent_preview">
+            <div id="criteriaTabContent_preview">
                 <div class="table-caption">直近<?= number_format($previewKeepDays); ?>日分を表示</div>
                 <?php if ($previewLogList): ?>
                     <table id="previewTable_loadHistoryLayer" class="detail-table">
