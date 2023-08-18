@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandOpenWindowFmf231" class="text-button command-button display-none">ポップ<br>アップ</li>
+<li id="commandOpenWindowFmf231" class="text-button command-button display-none">新規登録</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -82,8 +82,29 @@ use App\View\AspitFoodView;
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
+                表示件数
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
+                件
+            </td>
+        </tr>
+        <?php /* 企業ログイン判定に変更する */ ?>
+        <?php if ($settingList['名称検索可否']): ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="shiiresakiSearchContainer">
+                    仕入先名<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('shiiresaki'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                </td>
+            </tr>
+        <?php endif; ?>
+        <tr>
+            <td class="criteria-cell-label">
                     <span class="description">
-                        コード
+                        連絡先コード
                         <input type="hidden" class="id" value="description_protoCode">
                         <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
                     </span>
@@ -105,26 +126,13 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
-                </td>
-            </tr>
-        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
-                表示件数
+                <span>担当者名</span>
             </td>
-            <td class="cell-criteria-field">
-                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
-                件
+            <td colspan="3">
+                <?= $this->AspitFood->text('tantoshaName', 30, ['class' => 'search-layer-criteria-name']); ?>
+                <?= $this->AspitFood->radio('tantoshaNameMethod', ['1' => '部分一致', '2' => '完全一致', '3' => '前方一致', '4' => '後方一致'], ['val' => '1']); ?>
             </td>
         </tr>
     </table>
@@ -143,7 +151,7 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_loadMeisai" value="loadMeisai">
+    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
     <input type="button" id="dummy_openWindowFmf231" value="openWindowFmf231">
 
 </div>
