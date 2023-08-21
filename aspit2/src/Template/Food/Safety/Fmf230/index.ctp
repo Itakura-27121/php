@@ -92,12 +92,14 @@ use App\View\AspitFoodView;
         <?php /* 企業ログイン判定に変更する */ ?>
         <?php if ($settingList['名称検索可否']): ?>
             <tr>
-                <td class="criteria-cell-label-search" id="shiiresakiSearchContainer">
-                    仕入先名<?= $this->AspitFood->loupeIcon(); ?>
+                <td class="criteria-cell-label-search" id="idShiiresakiSearch">
+                    <label for="shiiresakiCode">仕入先名</label><?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('shiiresaki'); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                    <select name="shiiresakiCode" id="shiiresakiCode" class="width-full">
+                        <option>選択なし</option>
+                    </select>
                 </td>
             </tr>
         <?php endif; ?>

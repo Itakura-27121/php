@@ -29,6 +29,7 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+let dfd_shiiresaki;
 
 //region 共通定義の上書き関数
 
@@ -150,9 +151,19 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //仕入先セレクト用
+    const shiiresakiCriteriaFactory = function () {
+        return {"kigyoCode": 0};
+    };
+    dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresakiCode", "pkey", "name", shiiresakiCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての仕入先"
+    }]);
+
     /*--------------------
      * 検索レイヤ表示用
      */
+    aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresakiCode", "pkey", "name", shiiresakiCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -250,7 +261,12 @@ function asInitialize(vResetFlg) {
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     //TODO:     aspit.closeLoadingWait();
-    aspit.closeLoadingWait();
+    $("#shiiresakiCode").empty();
+    dfd_shiiresaki()
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
 }
 
 /**
