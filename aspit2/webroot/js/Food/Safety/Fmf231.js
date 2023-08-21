@@ -53,6 +53,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //更新（コマンドリスト）
                 asOnClick_updateRecords();
                 break;
+            case "commandDeleteRecords":
+                //削除（コマンドリスト）
+                asOnClick_deleteRecords();
+                break;
+            case "commandInsertRecords":
+                //登録（コマンドリスト）
+                asOnClick_insertRecord();
+                break;
 
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）

@@ -1,6 +1,6 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
+//use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -33,7 +33,9 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
+<li id="commandDeleteRecords" class="text-button command-button command-important display-none">削除</li>
 <li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
+<li id="commandInsertRecords" class="text-button command-button command-important">登録</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -74,39 +76,73 @@ use App\View\AspitFoodView;
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
         <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    名称検索可否
-                    <input type="hidden" class="id" value="description_enableSearchName">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
+            <td class="criteria-cell-label-search" id="shiiresakiSearchContainer">
+                仕入先名<?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('shiiresaki'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
+                <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                    <span class="description">
+                        連絡先コード
+                        <input type="hidden" class="id" value="description_protoCode">
+                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
+                    </span>
+            </td>
+            <td colspan="3">
+                <?= $this->AspitFood->text('contactCode', 4, ['class' => 'numeric-4']); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>担当者名</span>
+            </td>
+            <td colspan="3">
+                <?= $this->AspitFood->text('tantoshaName', 30, ['class' => 'search-layer-criteria-name']); ?>
+                <!--TODO:クラス名の確認-->
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>所在地郵便番号</span>
+            </td>
+            <td colspan="3">
+                <?= $this->AspitFood->text('postalCode', 30, ['class' => 'search-layer-criteria-name']); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>所在地</span>
+            </td>
+            <td colspan="3">
+                <?= $this->AspitFood->text('location', 30, ['class' => 'search-layer-criteria-name']); ?>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">
                 <span class="description">
-                    数量最小値
+                    電話番号
                     <input type="hidden" class="id" value="description_minAmount">
                     <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
                 </span>
             </td>
             <td>
-                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
+                <?= $this->AspitFood->text('phoneNumber', 30, ['class' => 'search-layer-criteria-name', 'val' => $settingList['数量最小値']]); ?>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">
                 <span class="description">
-                    数量最大値
+                    担当者メールアドレス
                     <input type="hidden" class="id" value="description_maxAmount">
                     <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
                 </span>
             </td>
             <td>
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
+                <?= $this->AspitFood->text('mailAddress', 30, ['class' => 'search-layer-criteria-name', 'val' => $settingList['数量最大値']]); ?>
             </td>
         </tr>
     </table>

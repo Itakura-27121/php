@@ -1,6 +1,6 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
+//use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -37,24 +37,24 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
+                        <span class="link-text name-link" id="codeLink<?= h($key) ?>"><?= h($row['プロトタイプCD']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
                         <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
                     </td>
                     <td class="name">
-                        <span><?= h($row['プロトタイプ名称']) ?></span>
+                        <span class="link-text name-link" id="nameLink<?= h($key) ?>"><?= h($row['プロトタイプ名称']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
                         <?= $this->AspitFood->hidden('name_' . $key, ['val' => $row['プロトタイプ名称']]); ?>
                     </td>
                     <td class="contactCode">
-                        <span><?= h($row['プロトタイプ数量']) ?></span>
+                        <span class="link-text name-link" id="contactCodeLink<?= h($key) ?>"><?= h($row['プロトタイプ数量']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
                         <?= $this->AspitFood->hidden('contactCode_' . $key, ['val' => $row['プロトタイプ数量']]); ?>
                     </td>
                     <td class="responsible ">
                         <span><?= h($row['プロトタイプファイル名']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('responsible _' . $key, ['val' => $row['プロトタイプファイル名']]); ?>
+                        <?= $this->AspitFood->hidden('responsible_' . $key, ['val' => $row['プロトタイプファイル名']]); ?>
                     </td>
 
                 </tr>
@@ -76,7 +76,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['code_', 'name_', 'contactCode_', 'responsible_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

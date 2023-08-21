@@ -7,21 +7,23 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
+//use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmf230Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
+
+//TODO:未使用のインポートを削除
+//use App\Common\Exception\AspitUnexpectedException;
+//use App\Common\Utility\AspitPath;
+//use Cake\Filesystem\File;
+//use Exception;
 
 
 /**
@@ -211,8 +213,8 @@ class Fmf230Controller extends BaseAspitSafetyController
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Fmf230Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+//                $this->logger->debug('Fmf230Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+//                $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];

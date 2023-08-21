@@ -65,6 +65,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //更新ダミー（コマンドリスト）
                 alert("コマンド部の更新ダミーです");
                 break;
+            case "commandDelete":
+                //削除ダミー（コマンドリスト）
+                alert("コマンド部の削除ダミーです");
+                break;
+            case "commandInsert":
+                //登録ダミー（コマンドリスト）
+                alert("コマンド部の登録ダミーです");
+                break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
                 asToggleSearchBlock(true);
@@ -162,6 +170,9 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
     $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
         this.prevValue = this.value;
+    });
+    $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
+        asOnClick_openWindowFmf231();
     });
 
     //明細部フォーム：編集フラグの有効可
@@ -290,7 +301,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -472,16 +483,16 @@ function afValidate_loadMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
-    //検索実行
+    // const xPrevValue = vObj.prevValue;
+    // //入力明細データを検証する
+    // if (!afValidateMeisai_loadMeisai()) {
+    //     if (vObj.tagName.toLowerCase() === "select") {
+    //         vObj.value = xPrevValue;
+    //         vObj.prevValue = xPrevValue;
+    //     }
+    //     return;
+    // }
+    //
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
 }
 
@@ -490,45 +501,45 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidateMeisai_loadMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
-}
+// function afValidateMeisai_loadMeisai() {
+//     let $obj;
+//     const detailCount = $("#detailCount").val() - 0;
+//     let xIdx;
+//     for (xIdx = 0; xIdx < detailCount; xIdx++) {
+//         //名称：最大長チェック(最大30桁)
+//         $obj = $("#name_" + xIdx);
+//         if (!aspit.validateMaxLength($obj, "名称", 30)) {
+//             return false;
+//         }
+//
+//         //数量：数値チェック(整数8桁・最小値・最大値)
+//         $obj = $("#amount_" + xIdx);
+//         if (!aspit.validateNotEmpty($obj, "数量")) {
+//             return false;
+//         }
+//         if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
+//             return false;
+//         }
+//
+//         //倍率：数値チェック(整数4桁,小数3桁)
+//         $obj = $("#rate_" + xIdx);
+//         if (!aspit.validateNotEmpty($obj, "倍率")) {
+//             return false;
+//         }
+//         if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
+//             return false;
+//         }
+//
+//         //ファイル名：最大長チェック(最大100桁)
+//         $obj = $("#fileName_" + xIdx);
+//         if (!aspit.validateFileName($obj, "ファイル名", 100)) {
+//             return false;
+//         }
+//     }
+//
+//     //チェックOK
+//     return true;
+// }
 
 /**
  * 検索実行処理。
@@ -536,6 +547,7 @@ function afValidateMeisai_loadMeisai() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadMeisai(vData) {
+    console.log(vData);
     //処理待ち画像表示
     aspit.openLoadingWait();
     //TODO: 必要ならば、コマンドボタンを非表示
@@ -547,13 +559,13 @@ function as_loadMeisai(vData) {
     appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadMeisai"
-        , url: URL_LOAD_MEISAI
-        , data: vData
-        , success: as_loadMeisai_success
-        , error: as_loadMeisai_error
-        , complete: as_loadMeisai_complete
+        selector: "#resultContainer",
+        name: "as_loadMeisai",
+        url: URL_LOAD_MEISAI,
+        data: vData,
+        success: as_loadMeisai_success,
+        error: as_loadMeisai_error,
+        complete: as_loadMeisai_complete
     });
 }
 
@@ -652,10 +664,7 @@ function as_loadMeisai_forAppend(vData) {
     $loadingWait.removeClass("display-none");
     //Ajax呼び出し
     aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: responseHtml => {
+        name: "as_loadMeisai_forAppend", url: URL_LOAD_MEISAI_FOR_APPEND, data: vData, success: responseHtml => {
             const $temp = $("<div>").append(responseHtml);
             const resultCode = $temp.find(".resultCode").val() - 0;
             const page = $temp.find(".page").val() - 0;
@@ -682,8 +691,7 @@ function as_loadMeisai_forAppend(vData) {
                     as_loadMeisai_forAppend_error(resultCode);
                     break;
             }
-        }
-        , error: () => {
+        }, error: () => {
             as_loadMeisai_forAppend_error(CODE_DB_ERROR);
         }
     });
