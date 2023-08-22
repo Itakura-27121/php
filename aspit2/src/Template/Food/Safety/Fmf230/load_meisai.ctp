@@ -37,24 +37,24 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="code">
-                        <span class="link-text name-link" id="codeLink<?= h($key) ?>"><?= h($row['プロトタイプCD']) ?></span>
+                        <span class="link-text name-link" id="codeLink<?= h($key) ?>"><?= h($row['取引先CD']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['取引先CD']]); ?>
                     </td>
                     <td class="name">
-                        <span class="link-text name-link" id="nameLink<?= h($key) ?>"><?= h($row['プロトタイプ名称']) ?></span>
+                        <span class="link-text name-link" id="nameLink<?= h($key) ?>"><?= h($row['取引先名称']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('name_' . $key, ['val' => $row['プロトタイプ名称']]); ?>
+                        <?= $this->AspitFood->hidden('name_' . $key, ['val' => $row['取引先名称']]); ?>
                     </td>
                     <td class="contactCode">
-                        <span class="link-text name-link" id="contactCodeLink<?= h($key) ?>"><?= h($row['プロトタイプ数量']) ?></span>
+                        <span class="link-text name-link" id="contactCodeLink<?= h($key) ?>"><?= h($row['連絡先CD']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('contactCode_' . $key, ['val' => $row['プロトタイプ数量']]); ?>
+                        <?= $this->AspitFood->hidden('contactCode_' . $key, ['val' => $row['連絡先CD']]); ?>
                     </td>
                     <td class="responsible ">
-                        <span><?= h($row['プロトタイプファイル名']) ?></span>
+                        <span><?= h($row['担当者名']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('responsible_' . $key, ['val' => $row['プロトタイプファイル名']]); ?>
+                        <?= $this->AspitFood->hidden('responsible_' . $key, ['val' => $row['担当者名']]); ?>
                     </td>
 
                 </tr>

@@ -114,16 +114,16 @@ use App\View\AspitFoodView;
             <td>
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
+                    <div id="contactCodeRangeArea">
+                        <?= $this->AspitFood->text('contactCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
                         ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->text('contactCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
                     </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
+                    <div id="contactCodeListArea" class="display-none">
+                        <?= $this->AspitFood->textarea('contactCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
                     </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
+                    <div id="contactCodeMethodArea">
+                        <?= $this->AspitFood->radio('contactCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
             </td>
@@ -133,8 +133,8 @@ use App\View\AspitFoodView;
                 <span>担当者名</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('tantoshaName', 30, ['class' => 'search-layer-criteria-name']); ?>
-                <?= $this->AspitFood->radio('tantoshaNameMethod', ['1' => '部分一致', '2' => '完全一致', '3' => '前方一致', '4' => '後方一致'], ['val' => '1']); ?>
+                <?= $this->AspitFood->text('responsible', 30, ['class' => 'search-layer-criteria-name']); ?>
+                <?= $this->AspitFood->radio('responsibleMethod', ['1' => '部分一致', '2' => '完全一致', '3' => '前方一致', '4' => '後方一致'], ['val' => '1']); ?>
             </td>
         </tr>
     </table>
