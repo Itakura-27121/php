@@ -9,7 +9,7 @@
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
- * 「有給管理表」画面用JavaScriptファイル
+ * 「有休管理表」画面用JavaScriptファイル
  *
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */
@@ -29,6 +29,9 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+let dfd_kigyo;
+let dfd_tenpo;
+let dfd_busho;
 
 //region 共通定義の上書き関数
 
@@ -60,9 +63,9 @@ function afOnloadOnce() { // jshint ignore:line
                 //履歴レイヤ（コマンドリスト）
                 asOnClick_loadHistoryLayer();
                 break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
+            case "commandConfigurePdf":
+                //帳票設定（コマンドリスト）
+                aspit.openConfigurePdfLayer();
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
@@ -114,15 +117,60 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    var $kigyo = $("#kigyo");
+    var $tenpo = $("#tenpo");
+    //企業セレクト用
+    const kigyoCriteriaFactory = () => {
+        return {};
+    };
+    if ($kigyo.length) {
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "code", "name", kigyoCriteriaFactory, xKigyoCode, false);
+    } else {
+        dfd_kigyo = aspit.createDummyDeferred();
+    }
+    //店舗セレクト用
+    const kigyoCodeCriteriaFactory = () => {
+        const kigyoCode = ($kigyo.length) ? +$kigyo.val() : 0;
+        return {"kigyoCode": kigyoCode};
+    };
+    if ($tenpo.length) {
+        dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", kigyoCodeCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての店舗"
+        }]);
+    } else {
+        dfd_tenpo = aspit.createDummyDeferred();
+    }
+    //部署セレクト用
+    dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "code", "name", kigyoCodeCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての部署"
+    }]);
     /*--------------------
      * 検索レイヤ表示用
      */
+    //店舗検索レイヤ表示
+    if ($tenpo.length) {
+        aspit.apiSearch["tenpo"] = new AspitSearchTenpo();
+        $(document).on("click", "#tenpoSearchContainer", function () {
+            aspit.openSearchLayer(1, "tenpo", "#tenpo", "pkey", "name", kigyoCodeCriteriaFactory);
+        });
+    }
+    //従業員検索レイヤ表示
+    const employeeCriteriaFactory = () => {
+        const kigyoCode = ($kigyo.length) ? +$kigyo.val() : 0;
+        if (($kigyo.length) && kigyoCode === 0) {
+            //企業CDは必須選択
+            alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "企業"));
+            return false;
+        }
+        return {"kigyoCode": kigyoCode};
+    };
+    aspit.addTextSearchLayer("employee", "#employeeSearchContainer", 1, "#employeeCode", "#displayEmployeeName", employeeCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -180,36 +228,13 @@ function asInitialize(vResetFlg) {
         $("#commandPreviewMeisai,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
-    aspit.closeLoadingWait();
+    dfd_kigyo()
+        .then(dfd_tenpo)
+        .then(dfd_busho)
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
 }
 
 /**
@@ -221,7 +246,7 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "有給管理表"))) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "有休管理表"))) {
             return false;
         }
     }
@@ -693,8 +718,6 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
                 $progressMessage.empty().addClass("display-none");
             }
             aspit.openLayer(xLayerLevel);
-            //初期表示タブを指定
-            asSwitch_loadHistoryLayer_tab(open);
 
             // 処理中データが存在する場合１分毎に再表示
             if (xExistsProcessing) {

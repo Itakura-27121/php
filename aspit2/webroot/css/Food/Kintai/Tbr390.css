@@ -1,6 +1,6 @@
 @charset "utf-8";
 /**
- * 「有給管理表」画面用レイアウト調整用スタイルシート
+ * 「有休管理表」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */
@@ -9,38 +9,27 @@
 
 
 /*region index用 */
-#criteriaTable {
+#criteriaTable,
+#sortTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
 /*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
+#criteriaTable tr td:nth-child(1),
+#sortTable tr td:nth-child(1) {
     width: 100px;
 }
 
-/*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
-    width: 750px;
+#criteriaTable tr.norm-row td:nth-child(2) {
+    width: 250px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
+#criteriaTable tr.norm-row td:nth-child(3) {
+    width: 100px;
 }
 
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
-}
 
 #requestAdditionFlexContainer {
     margin-top: 20px;
@@ -59,12 +48,33 @@
 
 /*region loadMeisai用 */
 
+#criteriaViewArea_loadMeisai {
+    min-width: 600px;
+    padding: 10px;
+}
+
+#criteriaViewArea_loadMeisai table td {
+    border: 4px solid transparent;
+}
+
 #paginationArea_loadMeisai {
-    width: 850px;
+    width: 1100px;
+}
+
+#paginationArea_loadMeisai .preview-pdf-button {
+    width: auto;
+    height: 15px;
+    margin: 5px;
+    border: 1px solid #c8c8c8;
+    padding: 3px;
+    border-radius: 3px;
+    font-size: 9pt;
+    font-weight: bold;
+    color: #696969;
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    width: 1100px;
     /*table.detail-table 指定*/
 }
 
@@ -73,32 +83,32 @@
 }
 
 #detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
+    width: 58px;
     text-align: right;
 }
 
 #detailTable_loadMeisai tbody tr td.name {
+    text-align: left;
 }
 
 #detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
     width: 40px;
 }
+
+#detailTable_loadMeisai tbody tr td.date {
+    width: 70px;
+}
+
+#detailTable_loadMeisai tbody tr td.days,
+#detailTable_loadMeisai tbody tr td.hours {
+    width: 70px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.aggregation-period {
+    width: 170px;
+}
+
 
 /*endregion*/
 
@@ -117,7 +127,7 @@
     margin-top: 8px;
 }
 
-#criteriaTabContent_download, #criteriaTabContent_upload, #criteriaTabContent_preview {
+#criteriaTabContent_preview {
     min-height: 50px;
 }
 

@@ -22,7 +22,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 
 /**
- * 「有給管理表」画面のDAOクラス。
+ * 「有休管理表」画面のDAOクラス。
  *
  * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
  * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること

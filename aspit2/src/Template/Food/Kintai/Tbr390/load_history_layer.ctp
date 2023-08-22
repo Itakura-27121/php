@@ -4,22 +4,17 @@ use App\Common\Enum\Food\LStatusCode;
 use App\View\AspitFoodView;
 
 /**
- * 「有給管理表」の出力履歴レイヤのCTPファイル。
+ * 「有休管理表」の出力履歴レイヤのCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var string        $resultMessage
- * @var array         $downloadLogList
- * @var array         $downloadCriteriaList
- * @var array         $uploadLogList
  * @var array         $previewLogList
  * @var array         $previewCriteriaList
  * @var bool          $existsProcessing
  * @var array         $openTimestamp
- * @var int           $downloadKeepDays
- * @var int           $limitCount
  * @var int           $previewKeepDays
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */
@@ -62,7 +57,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
             <?php
             //★帳票履歴の領域・ココカラ
             ?>
-            <div class="criteria-tab-content" id="criteriaTabContent_preview">
+            <div id="criteriaTabContent_preview">
                 <div class="table-caption">直近<?= number_format($previewKeepDays); ?>日分を表示</div>
                 <?php if ($previewLogList): ?>
                     <table id="previewTable_loadHistoryLayer" class="detail-table">
