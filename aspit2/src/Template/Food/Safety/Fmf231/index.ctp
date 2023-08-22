@@ -81,7 +81,7 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('shiiresaki'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                <?= $this->AspitFood->select('shiiresakiCode', [], ['class' => 'width-full', 'multiple' => false]) ?>
             </td>
         </tr>
         <tr>
@@ -101,7 +101,7 @@ use App\View\AspitFoodView;
                 <span>担当者名</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('tantoshaName', 30, ['class' => 'search-layer-criteria-name']); ?>
+                <?= $this->AspitFood->text('responsible', 30, ['class' => 'search-layer-criteria-name']); ?>
                 <!--TODO:クラス名の確認-->
             </td>
         </tr>

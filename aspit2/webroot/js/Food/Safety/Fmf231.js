@@ -86,9 +86,18 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //仕入先セレクト用
+    const shiiresakiCriteriaFactory = function () {
+        return {"kigyoCode": 0};
+    };
+    dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresakiCode", "pkey", "name", shiiresakiCriteriaFactory, "0", false, [{
+        value: "0", text: "全ての仕入先"
+    }]);
+
     /*--------------------
      * 検索レイヤ表示用
      */
+    aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresakiCode", "pkey", "name", shiiresakiCriteriaFactory);
 
     /*--------------------
      * データフォームイベント割り当て
@@ -122,6 +131,12 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandDummy").removeClass("display-none");
     }
+
+    // let receivedValue2 = window.xValue2;
+    // if (receivedValue2 == "2") {
+    //     $("#commandInsertRecords").addClass("display-none");
+    // }
+
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
@@ -151,7 +166,12 @@ function asInitialize(vResetFlg) {
     //TODO:         });
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    aspit.closeLoadingWait();
+    $("#shiiresakiCode").empty();
+    dfd_shiiresaki()
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
 }
 
 /**
