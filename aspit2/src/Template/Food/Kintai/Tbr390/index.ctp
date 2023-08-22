@@ -151,7 +151,7 @@ use App\View\AspitFoodView;
                         <label id="displayEmployeeName"></label>
                     </span>
                     <label for="filterUnused"><?= $this->AspitFood->checkbox('filterUnused', ['id' => 'filterUnused']); ?>
-                        次回付与日まで残り３か月市内かつ有給取得日数が５日に満たない従業員を表示する</label>
+                        次回付与日まで残り３か月以内かつ有休取得日数が５日に満たない従業員を表示する</label>
                 </td>
             </tr>
         </table>
@@ -214,7 +214,7 @@ use App\View\AspitFoodView;
     </div>
     <div class="description-text">
         初回付与は入社日～入社日＋半年までの期間を集計します。<br>
-        初回付与以降は前期有給付与日～今期有給付与日前日までの期間を集計します。
+        初回付与以降は前期有休付与日～今期有休付与日前日までの期間を集計します。
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

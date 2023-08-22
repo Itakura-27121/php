@@ -29,7 +29,7 @@ $dummyPagingData->maxpage = count($pageCodeList);
         <div id="criteriaViewArea_loadMeisai" class="base-color-border">
             <table>
                 <tr>
-                    <td>年度：</td>
+                    <td>対象年度：</td>
                     <td><?= h($criteriaViewData['年度']) ?>年度</td>
                     <td>企業名(R)：</td>
                     <td><?= h($criteriaViewData['企業名']) ?></td>
