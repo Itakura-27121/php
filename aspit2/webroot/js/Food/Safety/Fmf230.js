@@ -183,6 +183,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //明細部：クリックイベント
     $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
+        $("[name='branchNumber']").val(2);
         asOnClick_openWindowFmf231();
     });
 
@@ -737,7 +738,7 @@ let windowFmf231;
 /**
  * openWindowFmf231ボタン押下時処理。
  */
-function asOnClick_openWindowFmf231() {
+function asOnClick_openWindowFmf231(kbn) {
     if (windowFmf231 != null && !windowFmf231.closed) {
         windowFmf231.close();
     }

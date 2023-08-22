@@ -7,21 +7,22 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
+//use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
-use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
-use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmf231Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
+
+//use App\Common\Exception\AspitDatabaseException;
+//use App\Common\Exception\AspitUnexpectedException;
+//use App\Common\Item\PagingItem;
+//use App\Common\Utility\AspitPath;
+//use Cake\Filesystem\File;
+//use Exception;
 
 
 /**
@@ -64,7 +65,7 @@ class Fmf231Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = 'YY.M.D';
+    const REVISION = '23.8.13';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
@@ -124,13 +125,14 @@ class Fmf231Controller extends BaseAspitSafetyController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
+            parent::initializeForIndexPage(22008, (int)$this->request->getQuery('branchNumber'));
             //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = 'ポップアップ画面';
+//            $this->mainTitle = 'ポップアップ画面';
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Fmf231Dao($this);
+            $formData = $this->request->getData();
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
