@@ -223,7 +223,29 @@ class Fmf230Controller extends BaseAspitSafetyController
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf230Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            $contactCode = '';
+            if ($requestData['contactCodeMethod'] === "1") {
+                $contactCode = $requestData['contactCodeFrom'];
+            } elseif ($requestData['contactCodeMethod'] === "2") {
+                $contactCode = str_replace("\r\n", ",", $requestData['contactCodeList']);
+            } elseif ($requestData['contactCodeMethod'] === "3" && $requestData['contactCodeFrom'] !== '') {
+                $contactCode = $requestData['contactCodeFrom'] . "%";
+            } elseif ($requestData['contactCodeMethod'] === "4" && $requestData['contactCodeTo'] !== '') {
+                $contactCode = $requestData['contactCodeFrom'] . " AND " . $requestData['contactCodeTo'];
+            } else {
+                $contactCode = $requestData['contactCodeFrom'];
+            }
+            $responsible = '';
+            if ($requestData['responsible'] === '' or $requestData['responsibleMethod'] === '2') {
+                $responsible = $requestData['responsible'];
+            } elseif ($requestData['responsibleMethod'] === '1') {
+                $responsible = "%" . $requestData['responsible'] . "%";
+            } elseif ($requestData['responsibleMethod'] === '3') {
+                $responsible = $requestData['responsible'] . "%";
+            } else {
+                $responsible = "%" . $requestData['responsible'];
+            }
+            $pagingData = $dao->selectSearchMeisai($pagingData, (int)$requestData['shiiresakiCode'], $contactCode, $responsible);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {

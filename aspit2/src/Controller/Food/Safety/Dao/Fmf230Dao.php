@@ -7,11 +7,11 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
+//use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
+//use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -416,30 +416,47 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param PagingItem $pagingData     ページネーション用
+     * [M_取引先連絡先]レコード取得処理（ページネーションあり）。
+     * @param PagingItem $pagingData  ページネーション用
+     * @param int        $code        取引先CD
+     * @param string     $contactCode 連絡先CD
+     * @param string     $responsible 担当者名
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
+    public function selectSearchMeisai(PagingItem $pagingData, int $code, string $contactCode, string $responsible): PagingItem
     {
+        $aspitSession = $this->getAspitSession();
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] > 0
+ FROM [M_取引先連絡先] WITH(NOLOCK)
+ WHERE [利用者区分] = :userType
+ AND [企業CD] = :kigyoCode
+ AND [取引先CD] = :code
+ AND [連絡先CD] LIKE :contactCode
+ AND [担当者名] Like :responsible
 SQL;
+        // $codeが0の場合に条件を削除
+        if ($code === 0) $sql = str_replace('AND [取引先CD] = :code', '', $sql);
+
+        // 連絡先CDの条件を変更
+        if ($contactCode === "") $sql = str_replace('AND [連絡先CD] LIKE :contactCode', '', $sql);
+        if (strpos($contactCode, ',') !== false) $sql = str_replace('LIKE :contactCode', 'IN (' . $contactCode . ')', $sql);
+        if (strpos($contactCode, 'AND') !== false) $sql = str_replace('LIKE :contactCode', 'BETWEEN ' . $contactCode, $sql);
+
+        // 担当者名の条件を変更
+        if ($responsible === "") $sql = str_replace('AND [担当者名] Like :responsible', '', $sql);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('userType', $aspitSession->workUserType());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        if ($code !== 0) $stmt->bindIntValue('code', $code);
+        if ($contactCode !== "" and strpos($contactCode, ',') === false and strpos($contactCode, 'AND') === false) $stmt->bindStrValue('contactCode', $contactCode);
+        if ($responsible !== "") $stmt->bindStrValue('responsible', $responsible);
+
         try {
             //集約結果取得
             $pagingData->total = $stmt->selectCaluculateFirst();
@@ -452,29 +469,46 @@ SQL;
 
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
-SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
+WITH NumberedRows AS (
+ SELECT
+ [取引先CD]
+ ,[連絡先CD]
+ ,[担当者名]
+ ,[担当者メールアドレス]
+ ,[M_仕入先].[仕入先名称] AS [取引先名称]
+ ,ROW_NUMBER() OVER (ORDER BY [取引先CD],[連絡先CD]) AS [行番号]
+ FROM [M_取引先連絡先] WITH(NOLOCK)
+ JOIN [M_仕入先] ON [M_取引先連絡先].[取引先CD] = [M_仕入先].[仕入先CD]
+ WHERE [利用者区分] = :userType
+ AND [企業CD] = :kigyoCode
+ AND [取引先CD] = :code
+ AND [連絡先CD] LIKE :contactCode
+ AND [担当者名] Like :responsible
+ )
+ SELECT * FROM NumberedRows
+ WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
 SQL;
+        // $codeが0の場合に条件を削除
+        if ($code === 0) $sql = str_replace('AND [取引先CD] = :code', '', $sql);
+
+        // 連絡先CDの条件を変更
+        if ($contactCode === "") $sql = str_replace('AND [連絡先CD] LIKE :contactCode', '', $sql);
+        if (strpos($contactCode, ',') !== false) $sql = str_replace('LIKE :contactCode', 'IN (' . $contactCode . ')', $sql);
+        if (strpos($contactCode, 'AND') !== false) $sql = str_replace('LIKE :contactCode', 'BETWEEN ' . $contactCode, $sql);
+
+        // 担当者名の条件を変更
+        if ($responsible === "") $sql = str_replace('AND [担当者名] Like :responsible', '', $sql);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('userType', $aspitSession->workUserType());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        if ($code !== 0) $stmt->bindIntValue('code', $code);
+        if ($contactCode !== "" and strpos($contactCode, ',') === false and strpos($contactCode, 'AND') === false) $stmt->bindStrValue('contactCode', $contactCode);
+        if ($responsible !== "") $stmt->bindStrValue('responsible', $responsible);
+
         //複数項目取得
         $data = $stmt->selectArrayData();
 
@@ -823,7 +857,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
