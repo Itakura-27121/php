@@ -21,6 +21,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
+ * @var array         $contactData
  * @version  Rev 23.8.13  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -87,9 +88,8 @@ use App\View\AspitFoodView;
                 <?php if ($settingList['画面区分'] === "1"): ?>
                     <?= $this->AspitFood->select('shiiresakiCode', [], ['class' => 'width-full', 'multiple' => false]) ?>
                 <?php else: ?>
-                    <!--TODO:仮置き-->
-                    <?= $settingList['画面区分']; ?>
-                    <?= $this->AspitFood->hidden('shiiresakiCode', ['value' => $settingList['画面区分']]) ?>
+                    <?= $contactData['仕入先名']; ?>
+                    <?= $this->AspitFood->hidden('shiiresakiCode', ['val' => $contactData['仕入先名']]) ?>
                 <?php endif; ?>
             </td>
         </tr>
@@ -105,9 +105,8 @@ use App\View\AspitFoodView;
                 <?php if ($settingList['画面区分'] === "1"): ?>
                     <?= $this->AspitFood->text('contactCode', 4, ['class' => 'numeric-4']); ?>
                 <?php else: ?>
-                    <!--TODO:仮置き-->
-                    <?= $settingList['画面区分']; ?>
-                    <?= $this->AspitFood->hidden('contactCode', ['value' => $settingList['画面区分']]) ?>
+                    <?= $contactData['連絡先CD']; ?>
+                    <?= $this->AspitFood->hidden('contactCode', ['val' => $contactData['連絡先CD']]) ?>
                 <?php endif; ?>
             </td>
         </tr>
@@ -116,7 +115,7 @@ use App\View\AspitFoodView;
                 <span>担当者名</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('responsible', 30, ['class' => 'search-layer-criteria-name']); ?>
+                <?= $this->AspitFood->text('responsible', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['担当者名']]); ?>
                 <!--TODO:クラス名の確認-->
             </td>
         </tr>
@@ -125,7 +124,7 @@ use App\View\AspitFoodView;
                 <span>所在地郵便番号</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('postalCode', 30, ['class' => 'search-layer-criteria-name']); ?>
+                <?= $this->AspitFood->text('postalCode', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['所在地郵便番号']]); ?>
             </td>
         </tr>
         <tr>
@@ -133,7 +132,7 @@ use App\View\AspitFoodView;
                 <span>所在地</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('location', 30, ['class' => 'search-layer-criteria-name']); ?>
+                <?= $this->AspitFood->text('location', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['所在地']]); ?>
             </td>
         </tr>
         <tr>
@@ -145,7 +144,7 @@ use App\View\AspitFoodView;
                 </span>
             </td>
             <td>
-                <?= $this->AspitFood->text('phoneNumber', 30, ['class' => 'search-layer-criteria-name', 'val' => $settingList['数量最小値']]); ?>
+                <?= $this->AspitFood->text('phoneNumber', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['電話番号']]); ?>
             </td>
         </tr>
         <tr>
@@ -157,7 +156,7 @@ use App\View\AspitFoodView;
                 </span>
             </td>
             <td>
-                <?= $this->AspitFood->text('mailAddress', 30, ['class' => 'search-layer-criteria-name', 'val' => $settingList['数量最大値']]); ?>
+                <?= $this->AspitFood->text('mailAddress', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['担当者メールアドレス']]); ?>
             </td>
         </tr>
     </table>

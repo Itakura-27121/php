@@ -153,6 +153,9 @@ class Fmf231Controller extends BaseAspitSafetyController
             $settingList['画面区分'] = $formData['branchNumber'];
             $settingList['isKigyo'] = ($this->getAspitSession()->workUserType() === UserType::HONBU);
 
+            //・取引先連絡先の取得
+            $contactData = ['仕入先名' => 'テスト仕入先', '連絡先CD' => '3'];
+
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_DELETE_RECORDS', 'fmf231', 'deleteRecords');
@@ -164,7 +167,8 @@ class Fmf231Controller extends BaseAspitSafetyController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList'));
+            $this->set(compact('settingList', 'contactData'));
+
         } catch (AspitException $e) {
             $this->logger->error('Fmf231Controller->index：ポップアップ画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
