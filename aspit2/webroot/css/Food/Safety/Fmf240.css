@@ -5,14 +5,27 @@
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
+}
+
+#criteriaTable tr td.cell-criteria-field {
+    line-height: 20px;
+}
+
+#selectShoninUser {
+    width: auto;
+}
+
+.input-button {
+    display: inline-block;
+    margin: 2px;
+    padding: 4px;
+    font-size: 92%;
+    border-radius: 2px;
 }
 
 /*抽出条件ラベル列*/
@@ -59,45 +72,86 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
-    width: 850px;
+#paginationArea_loadMeisaiShonin,
+#paginationArea_loadMeisaiShonin_bottom,
+#paginationArea_loadMeisaiHistory,
+#paginationArea_loadMeisaiHistory_bottom {
+    width: 1200px;
 }
 
-#detailTable_loadMeisai {
-    width: 850px;
+#detailTable_loadMeisaiShonin,
+#detailTable_loadMeisaiHistory {
+    width: 1200px;
     /*table.detail-table 指定*/
 }
 
-#detailTable_loadMeisai tbody td {
+#detailTable_loadMeisaiShonin tbody td,
+#detailTable_loadMeisaiHistory tbody td {
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
+#detailTable_loadMeisaiShonin tbody tr td.image,
+#detailTable_loadMeisaiHistory tbody tr td.image {
+    width: 50px;
+    text-align: center;
+}
+
+#detailTable_loadMeisaiShonin tbody tr td.image img,
+#detailTable_loadMeisaiHistory tbody tr td.image img {
+    width: 40px;
+    height: auto;
+}
+
+#detailTable_loadMeisaiShonin tbody tr td.code,
+#detailTable_loadMeisaiHistory tbody tr td.code {
     width: 54px;
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisaiShonin tbody tr td.shonin,
+#detailTable_loadMeisaiHistory tbody tr td.shonin {
+    width: 30px;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
+#detailTable_loadMeisaiHistory tbody tr td.userId {
+    width: 100px;
+}
+
+#detailTable_loadMeisaiShonin tbody tr td.status,
+#detailTable_loadMeisaiShonin tbody tr td.shoninStatus,
+#detailTable_loadMeisaiHistory tbody tr td.status,
+#detailTable_loadMeisaiHistory tbody tr td.shoninStatus {
+    width: 120px;
+}
+
+#detailTable_loadMeisaiShonin tbody tr td.date,
+#detailTable_loadMeisaiHistory tbody tr td.date {
+    width: 120px;
+}
+
+#detailTable_loadMeisaiShonin tbody tr td.shoninRoute,
+#detailTable_loadMeisaiHistory tbody tr td.shoninRoute {
     width: 180px;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+#detailTable_loadMeisaiShonin tbody tr td.makerName,
+#detailTable_loadMeisaiHistory tbody tr td.makerName {
+    width: 150px;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+#detailTable_loadMeisaiShonin tbody tr td.shohinName,
+#detailTable_loadMeisaiHistory tbody tr td.shohinName {
+    width: 120px;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
+#detailTable_loadMeisaiShonin tbody tr td.makerPrivateCode,
+#detailTable_loadMeisaiHistory tbody tr td.makerPrivateCode {
     width: 180px;
 }
 
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisaiShonin tbody tr td.commonShohinCode,
+#detailTable_loadMeisaiHistory tbody tr td.commonShohinCode {
+    width: 180px;
 }
 
 /*endregion*/
@@ -105,11 +159,11 @@
 /*region loadMeisaiHistory用 */
 
 #paginationArea_loadMeisai {
-    width: 850px;
+    width: 90%;
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    width: 90%;
     /*table.detail-table 指定*/
 }
 
