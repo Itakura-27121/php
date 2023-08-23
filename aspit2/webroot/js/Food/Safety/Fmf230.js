@@ -743,14 +743,7 @@ function asOnClick_openWindowFmf231(kbn) {
     if (windowFmf231 != null && !windowFmf231.closed) {
         windowFmf231.close();
     }
-    // let xValue = "1";
-    // let xValue2 = "2";
     windowFmf231 = aspit.openWindow("", "windowFmf231", 1100, 600);
-    // windowFmf231.onload = function () {
-    //     windowFmf231.document.getElementById("contactCode").value = xValue;
-    //     windowFmf231.xValue2 = xValue2;
-    // };
-
     openWindowFmf231Form.submit();
 }
 

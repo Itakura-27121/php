@@ -213,7 +213,9 @@ use App\View\AspitFoodView;
 <?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf231Form', 'type' => 'post', 'target' => 'windowFmf231', 'url' => $this->Url->build(['controller' => 'Fmf231', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
-<input type="hidden" name="branchNumber" value="1">
+<input type="hidden" name="branchNumber" value="">
+<input type="hidden" name="code" value="">
+<input type="hidden" name="contactCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 
