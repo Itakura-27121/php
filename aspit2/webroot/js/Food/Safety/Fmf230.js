@@ -184,7 +184,10 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //明細部：クリックイベント
     $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
+        let key = $(this).closest("tr").find("input[name='key']").val();
         $("[name='branchNumber']").val(2);
+        $("[name='code']").val($("#code_" + key).val());
+        $("[name='contactCode']").val($("#contactCode_" + key).val());
         asOnClick_openWindowFmf231();
     });
 
