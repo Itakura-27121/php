@@ -235,17 +235,17 @@ class Fmf230Controller extends BaseAspitSafetyController
             } else {
                 $contactCode = $requestData['contactCodeFrom'];
             }
-            $responsible = '';
-            if ($requestData['responsible'] === '' or $requestData['responsibleMethod'] === '2') {
-                $responsible = $requestData['responsible'];
-            } elseif ($requestData['responsibleMethod'] === '1') {
-                $responsible = "%" . $requestData['responsible'] . "%";
-            } elseif ($requestData['responsibleMethod'] === '3') {
-                $responsible = $requestData['responsible'] . "%";
+
+            if ($requestData['tantosha'] === '' or $requestData['tantoshaMethod'] === '2') {
+                $tantosha = $requestData['tantosha'];
+            } elseif ($requestData['tantoshaMethod'] === '1') {
+                $tantosha = "%" . $requestData['tantosha'] . "%";
+            } elseif ($requestData['tantoshaMethod'] === '3') {
+                $tantosha = $requestData['tantosha'] . "%";
             } else {
-                $responsible = "%" . $requestData['responsible'];
+                $tantosha = "%" . $requestData['tantosha'];
             }
-            $pagingData = $dao->selectSearchMeisai($pagingData, (int)$requestData['shiiresakiCode'], $contactCode, $responsible);
+            $pagingData = $dao->selectSearchMeisai($pagingData, (int)$requestData['shiiresakiCode'], $contactCode, $tantosha);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {

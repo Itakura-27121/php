@@ -115,8 +115,7 @@ use App\View\AspitFoodView;
                 <span>担当者名</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('responsible', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['担当者名']]); ?>
-                <!--TODO:クラス名の確認-->
+                <?= $this->AspitFood->text('tantosha', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['担当者名']]); ?>
             </td>
         </tr>
         <tr>

@@ -11,7 +11,6 @@ namespace App\Controller\Food\Safety\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
-//use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -26,6 +25,8 @@ use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
+
+//use App\Common\Dao\Food\ZBatchSqlDao;
 
 
 /**
@@ -417,14 +418,14 @@ SQL;
 
     /**
      * [M_取引先連絡先]レコード取得処理（ページネーションあり）。
-     * @param PagingItem $pagingData  ページネーション用
-     * @param int        $code        取引先CD
-     * @param string     $contactCode 連絡先CD
-     * @param string     $responsible 担当者名
+     * @param PagingItem $pagingData       ページネーション用
+     * @param int        $torihikisakiCode 取引先CD
+     * @param string     $contactCode      連絡先CD
+     * @param string     $tantosha         担当者名
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(PagingItem $pagingData, int $code, string $contactCode, string $responsible): PagingItem
+    public function selectSearchMeisai(PagingItem $pagingData, int $torihikisakiCode, string $contactCode, string $tantosha): PagingItem
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築(件数取得)
@@ -434,12 +435,12 @@ SELECT
  FROM [M_取引先連絡先] WITH(NOLOCK)
  WHERE [利用者区分] = :userType
  AND [企業CD] = :kigyoCode
- AND [取引先CD] = :code
+ AND [取引先CD] = :torihikisakiCode
  AND [連絡先CD] LIKE :contactCode
- AND [担当者名] Like :responsible
+ AND [担当者名] Like :tantosha
 SQL;
-        // $codeが0の場合に条件を削除
-        if ($code === 0) $sql = str_replace('AND [取引先CD] = :code', '', $sql);
+        // $torihikisakiCodeが0の場合に条件を削除
+        if ($torihikisakiCode === 0) $sql = str_replace('AND [取引先CD] = :torihikisakiCode', '', $sql);
 
         // 連絡先CDの条件を変更
         if ($contactCode === "") $sql = str_replace('AND [連絡先CD] LIKE :contactCode', '', $sql);
@@ -447,15 +448,15 @@ SQL;
         if (strpos($contactCode, 'AND') !== false) $sql = str_replace('LIKE :contactCode', 'BETWEEN ' . $contactCode, $sql);
 
         // 担当者名の条件を変更
-        if ($responsible === "") $sql = str_replace('AND [担当者名] Like :responsible', '', $sql);
+        if ($tantosha === "") $sql = str_replace('AND [担当者名] Like :tantosha', '', $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType', $aspitSession->workUserType());
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        if ($code !== 0) $stmt->bindIntValue('code', $code);
+        if ($torihikisakiCode !== 0) $stmt->bindIntValue('torihikisakiCode', $torihikisakiCode);
         if ($contactCode !== "" and strpos($contactCode, ',') === false and strpos($contactCode, 'AND') === false) $stmt->bindStrValue('contactCode', $contactCode);
-        if ($responsible !== "") $stmt->bindStrValue('responsible', $responsible);
+        if ($tantosha !== "") $stmt->bindStrValue('tantosha', $tantosha);
 
         try {
             //集約結果取得
@@ -481,15 +482,15 @@ WITH NumberedRows AS (
  JOIN [M_仕入先] ON [M_取引先連絡先].[取引先CD] = [M_仕入先].[仕入先CD]
  WHERE [利用者区分] = :userType
  AND [企業CD] = :kigyoCode
- AND [取引先CD] = :code
+ AND [取引先CD] = :torihikisakiCode
  AND [連絡先CD] LIKE :contactCode
- AND [担当者名] Like :responsible
+ AND [担当者名] Like :tantosha
  )
  SELECT * FROM NumberedRows
  WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
 SQL;
-        // $codeが0の場合に条件を削除
-        if ($code === 0) $sql = str_replace('AND [取引先CD] = :code', '', $sql);
+        // $torihikisakiCodeが0の場合に条件を削除
+        if ($torihikisakiCode === 0) $sql = str_replace('AND [取引先CD] = :torihikisakiCode', '', $sql);
 
         // 連絡先CDの条件を変更
         if ($contactCode === "") $sql = str_replace('AND [連絡先CD] LIKE :contactCode', '', $sql);
@@ -497,7 +498,7 @@ SQL;
         if (strpos($contactCode, 'AND') !== false) $sql = str_replace('LIKE :contactCode', 'BETWEEN ' . $contactCode, $sql);
 
         // 担当者名の条件を変更
-        if ($responsible === "") $sql = str_replace('AND [担当者名] Like :responsible', '', $sql);
+        if ($tantosha === "") $sql = str_replace('AND [担当者名] Like :tantosha', '', $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -505,9 +506,9 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
-        if ($code !== 0) $stmt->bindIntValue('code', $code);
+        if ($torihikisakiCode !== 0) $stmt->bindIntValue('torihikisakiCode', $torihikisakiCode);
         if ($contactCode !== "" and strpos($contactCode, ',') === false and strpos($contactCode, 'AND') === false) $stmt->bindStrValue('contactCode', $contactCode);
-        if ($responsible !== "") $stmt->bindStrValue('responsible', $responsible);
+        if ($tantosha !== "") $stmt->bindStrValue('tantosha', $tantosha);
 
         //複数項目取得
         $data = $stmt->selectArrayData();
