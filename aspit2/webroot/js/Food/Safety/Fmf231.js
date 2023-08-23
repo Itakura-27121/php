@@ -90,9 +90,7 @@ function afOnloadOnce() { // jshint ignore:line
     const shiiresakiCriteriaFactory = function () {
         return {"kigyoCode": 0};
     };
-    dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresakiCode", "pkey", "name", shiiresakiCriteriaFactory, "0", false, [{
-        value: "0", text: "全ての仕入先"
-    }]);
+    dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresakiCode", "pkey", "name", shiiresakiCriteriaFactory, "0", false,);
 
     /*--------------------
      * 検索レイヤ表示用
@@ -263,21 +261,16 @@ function as_deleteRecords(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_deleteRecords"
-        , url: URL_DELETE_RECORDS
-        , data: vData
-        , success: function (json) { // 正常系処理
+        name: "as_deleteRecords", url: URL_DELETE_RECORDS, data: vData, success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        }
-        , error: function () { // Ajaxエラー時処理
+        }, error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
+        }, complete: function () { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
@@ -337,22 +330,17 @@ function as_updateRecords(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateRecords"
-        , url: URL_UPDATE_RECORDS
-        , data: vData
-        , success: json => { // 正常系処理
+        name: "as_updateRecords", url: URL_UPDATE_RECORDS, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
 
-        }
-        , error: () => { // Ajaxエラー時処理
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -413,22 +401,17 @@ function as_insertRecord(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_insertRecord"
-        , url: URL_INSERT_RECORD
-        , data: vData
-        , success: json => { // 正常系処理
+        name: "as_insertRecord", url: URL_INSERT_RECORD, data: vData, success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
 
-        }
-        , error: () => { // Ajaxエラー時処理
+        }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
+        }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化

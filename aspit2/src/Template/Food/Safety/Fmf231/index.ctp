@@ -80,8 +80,8 @@ use App\View\AspitFoodView;
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
         <tr>
-            <td class="criteria-cell-label-search" id="shiiresakiSearchContainer">
-                仕入先名<?= $this->AspitFood->loupeIcon(); ?>
+            <td class="criteria-cell-label-search" id="idShiiresakiSearch">
+                <label for="shiiresakiCode">仕入先名</label><?= $this->AspitFood->loupeIcon(); ?>
                 <?php $this->addSearchLayerList('shiiresaki'); ?>
             </td>
             <td>
