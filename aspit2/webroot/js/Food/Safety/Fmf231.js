@@ -3,6 +3,7 @@
 /*global URL_DELETE_RECORDS: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global URL_INSERT_RECORD: false */
+/*global URL_GET_TRIHIKISAKI: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -90,7 +91,7 @@ function afOnloadOnce() { // jshint ignore:line
     const shiiresakiCriteriaFactory = function () {
         return {"kigyoCode": 0};
     };
-    dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresakiCode", "pkey", "name", shiiresakiCriteriaFactory, "0", false,);
+    dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresakiCode", "pkey", "name", shiiresakiCriteriaFactory, "0", false);
 
     /*--------------------
      * 検索レイヤ表示用
@@ -103,6 +104,13 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true;
+    });
+
+    /*--------------------
+     * セレクトボックス変更イベント割り当て
+     */
+    $(document).on("change", "#shiiresakiCode", (event) => {
+        asOnChangeShiiresaki(event.target);
     });
 
     return true;
@@ -161,6 +169,9 @@ function asInitialize(vResetFlg) {
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     $("#shiiresakiCode").empty();
     dfd_shiiresaki()
+        .done(function () {
+            asOnChangeShiiresaki($("#shiiresakiCode"));
+        })
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
@@ -421,3 +432,30 @@ function as_insertRecord(vData) {
 }
 
 //endregion
+
+/**
+ * 取引先情報取得処理。
+ *
+ *
+ */
+function asOnChangeShiiresaki(vObj) {
+    const xData = aspit.getFormData(dataForm, [{"name": "shiiresakiCode", "value": $(vObj).val()}]);
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //その他必要があれば準備
+    aspit.ajaxJSON({
+        name: "asOnChangeShiiresaki", url: URL_GET_TRIHIKISAKI, data: xData, success: json => { // 正常系処理
+            console.log(json.torihikisakiData["所在地郵便番号"]);
+            $("[name='postalCode']").val(json.torihikisakiData["所在地郵便番号"]);
+            $("[name='location']").val(json.torihikisakiData["所在地"]);
+            $("[name='phoneNumber']").val(json.torihikisakiData["電話番号"]);
+
+        }, error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }, complete: () => { // 共通後処理
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
