@@ -421,11 +421,11 @@ SQL;
      * @param PagingItem $pagingData       ページネーション用
      * @param int        $torihikisakiCode 取引先CD
      * @param string     $contactCode      連絡先CD
-     * @param string     $tantosha         担当者名
+     * @param string     $tantoshaName     担当者名
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(PagingItem $pagingData, int $torihikisakiCode, string $contactCode, string $tantosha): PagingItem
+    public function selectSearchMeisai(PagingItem $pagingData, int $torihikisakiCode, string $contactCode, string $tantoshaName): PagingItem
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築(件数取得)
@@ -437,7 +437,7 @@ SELECT
  AND [企業CD] = :kigyoCode
  AND [取引先CD] = :torihikisakiCode
  AND [連絡先CD] LIKE :contactCode
- AND [担当者名] Like :tantosha
+ AND [担当者名] Like :tantoshaName
 SQL;
         // $torihikisakiCodeが0の場合に条件を削除
         if ($torihikisakiCode === 0) $sql = str_replace('AND [取引先CD] = :torihikisakiCode', '', $sql);
@@ -448,7 +448,7 @@ SQL;
         if (strpos($contactCode, 'AND') !== false) $sql = str_replace('LIKE :contactCode', 'BETWEEN ' . $contactCode, $sql);
 
         // 担当者名の条件を変更
-        if ($tantosha === "") $sql = str_replace('AND [担当者名] Like :tantosha', '', $sql);
+        if ($tantoshaName === "") $sql = str_replace('AND [担当者名] Like :tantoshaName', '', $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -456,7 +456,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         if ($torihikisakiCode !== 0) $stmt->bindIntValue('torihikisakiCode', $torihikisakiCode);
         if ($contactCode !== "" and strpos($contactCode, ',') === false and strpos($contactCode, 'AND') === false) $stmt->bindStrValue('contactCode', $contactCode);
-        if ($tantosha !== "") $stmt->bindStrValue('tantosha', $tantosha);
+        if ($tantoshaName !== "") $stmt->bindStrValue('tantoshaName', $tantoshaName);
 
         try {
             //集約結果取得
@@ -484,7 +484,7 @@ WITH NumberedRows AS (
  AND [企業CD] = :kigyoCode
  AND [取引先CD] = :torihikisakiCode
  AND [連絡先CD] LIKE :contactCode
- AND [担当者名] Like :tantosha
+ AND [担当者名] Like :tantoshaName
  )
  SELECT * FROM NumberedRows
  WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
@@ -498,7 +498,7 @@ SQL;
         if (strpos($contactCode, 'AND') !== false) $sql = str_replace('LIKE :contactCode', 'BETWEEN ' . $contactCode, $sql);
 
         // 担当者名の条件を変更
-        if ($tantosha === "") $sql = str_replace('AND [担当者名] Like :tantosha', '', $sql);
+        if ($tantoshaName === "") $sql = str_replace('AND [担当者名] Like :tantoshaName', '', $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -508,7 +508,7 @@ SQL;
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         if ($torihikisakiCode !== 0) $stmt->bindIntValue('torihikisakiCode', $torihikisakiCode);
         if ($contactCode !== "" and strpos($contactCode, ',') === false and strpos($contactCode, 'AND') === false) $stmt->bindStrValue('contactCode', $contactCode);
-        if ($tantosha !== "") $stmt->bindStrValue('tantosha', $tantosha);
+        if ($tantoshaName !== "") $stmt->bindStrValue('tantoshaName', $tantoshaName);
 
         //複数項目取得
         $data = $stmt->selectArrayData();

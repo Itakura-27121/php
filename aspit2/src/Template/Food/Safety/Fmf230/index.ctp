@@ -133,7 +133,7 @@ use App\View\AspitFoodView;
                 <span>担当者名</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('tantosha', 30, ['class' => 'search-layer-criteria-name']); ?>
+                <?= $this->AspitFood->text('tantoshaName', 30, ['class' => 'search-layer-criteria-name']); ?>
                 <?= $this->AspitFood->radio('tantoshaMethod', ['1' => '部分一致', '2' => '完全一致', '3' => '前方一致', '4' => '後方一致'], ['val' => '1']); ?>
             </td>
         </tr>
