@@ -131,11 +131,7 @@ class Tbr390Controller extends BaseAspitKintaiController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
-        ];
+        $requestData = $this->request->getData() + ['kigyo' => '0', 'tenpo' => '0', 'filterUnused' => '',];
         $dao = new Tbr390Dao($this);
         $resultCode = CODE_SUCCESSFUL;
         $criteriaViewData = [];
@@ -203,6 +199,7 @@ class Tbr390Controller extends BaseAspitKintaiController
             $detailData['集計労働日数'] = $idx <= 2 ? '120' : ($idx === 3 ? '15' : '0');
             $detailData['集計労働時間'] = $idx <= 2 ? '963.00' : ($idx === 3 ? '20.00' : '0.00');
             $detailData['集計期間'] = $idx <= 2 ? '2021/04/01 ～ 2022/03/31' : ($idx === 3 ? '2021/04/01 ～ 2022/09/30' : ' ～ ');
+            $detailData['有給取得目標未達'] = $idx == 2 ? '1' : '0';
             $detailDataList[] = $detailData;
         }
 

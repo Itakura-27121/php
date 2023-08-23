@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -21,6 +22,12 @@ $pageCodeList = array_keys($pageList);
 $dummyPagingData = new PagingItem();
 $dummyPagingData->page = array_search($pageCode, $pageCodeList) + 1;
 $dummyPagingData->maxpage = count($pageCodeList);
+$existsUnused = array_reduce($detailDataList, function (bool $carry, array $detailData) {
+    if ($detailData['有給取得目標未達']) {
+        return true;
+    }
+    return $carry;
+}, false);
 ?>
 
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
@@ -31,8 +38,10 @@ $dummyPagingData->maxpage = count($pageCodeList);
                 <tr>
                     <td>対象年度：</td>
                     <td><?= h($criteriaViewData['年度']) ?>年度</td>
-                    <td>企業名(R)：</td>
-                    <td><?= h($criteriaViewData['企業名']) ?></td>
+                    <?php if ($requestData['fcMode'] === FcMode::FC_SEE): ?>
+                        <td>企業名(R)：</td>
+                        <td><?= h($criteriaViewData['企業名']) ?></td>
+                    <?php endif; ?>
                 </tr>
                 <tr>
                     <td>店舗名：</td>
@@ -73,6 +82,9 @@ $dummyPagingData->maxpage = count($pageCodeList);
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
+                <?php if ($existsUnused): ?>
+                    <td class=""></td>
+                <?php endif; ?>
                 <td class="code">従業員<br>コード</td>
                 <td class="name">氏名</td>
                 <td class="kubun">区分</td>
@@ -90,6 +102,9 @@ $dummyPagingData->maxpage = count($pageCodeList);
             <tbody>
             <?php foreach ($detailDataList as $detailData): ?>
                 <tr>
+                    <?php if ($existsUnused): ?>
+                        <td class=""><?= h($detailData['有給取得目標未達'] ? '※' : '') ?></td>
+                    <?php endif; ?>
                     <td class="code">
                         <span class="link-text" data-code="<?= h($detailData['社員CD']) ?>">
                             <?= h($detailData['社員CD']) ?>
@@ -114,6 +129,11 @@ $dummyPagingData->maxpage = count($pageCodeList);
             <?php endforeach; ?>
             </tbody>
         </table>
+        <?php if ($existsUnused): ?>
+            <div id="footnote_loadMeisai">
+                ※次回付与日まで残り３か月以内かつ有休取得日数が5日に満たない従業員
+            </div>
+        <?php endif; ?>
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
