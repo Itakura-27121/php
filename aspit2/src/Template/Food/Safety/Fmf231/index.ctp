@@ -33,9 +33,12 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandDeleteRecords" class="text-button command-button command-important display-none">削除</li>
-<li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
-<li id="commandInsertRecords" class="text-button command-button command-important">登録</li>
+<?php if ($settingList['画面区分'] === "1"): ?>
+    <li id="commandInsertRecords" class="text-button command-button command-important">登録</li>
+<?php else: ?>
+    <li id="commandDeleteRecords" class="text-button command-button command-important">削除</li>
+    <li id="commandUpdateRecords" class="text-button command-button command-important">更新</li>
+<?php endif; ?>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -81,7 +84,13 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('shiiresaki'); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('shiiresakiCode', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                <?php if ($settingList['画面区分'] === "1"): ?>
+                    <?= $this->AspitFood->select('shiiresakiCode', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                <?php else: ?>
+                    <!--TODO:仮置き-->
+                    <?= $settingList['画面区分']; ?>
+                    <?= $this->AspitFood->hidden('shiiresakiCode', ['value' => $settingList['画面区分']]) ?>
+                <?php endif; ?>
             </td>
         </tr>
         <tr>
@@ -93,7 +102,13 @@ use App\View\AspitFoodView;
                     </span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('contactCode', 4, ['class' => 'numeric-4']); ?>
+                <?php if ($settingList['画面区分'] === "1"): ?>
+                    <?= $this->AspitFood->text('contactCode', 4, ['class' => 'numeric-4']); ?>
+                <?php else: ?>
+                    <!--TODO:仮置き-->
+                    <?= $settingList['画面区分']; ?>
+                    <?= $this->AspitFood->hidden('contactCode', ['value' => $settingList['画面区分']]) ?>
+                <?php endif; ?>
             </td>
         </tr>
         <tr>

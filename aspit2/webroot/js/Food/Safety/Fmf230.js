@@ -55,6 +55,7 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "commandOpenWindowFmf231":
                 //ポップアップ（コマンドリスト）
+                $("[name='branchNumber']").val(1);
                 asOnClick_openWindowFmf231();
                 break;
 

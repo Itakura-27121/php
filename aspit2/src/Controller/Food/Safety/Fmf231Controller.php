@@ -9,6 +9,7 @@ namespace App\Controller\Food\Safety;
 //インポート
 //use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitException;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -125,7 +126,7 @@ class Fmf231Controller extends BaseAspitSafetyController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(22008, (int)$this->request->getQuery('branchNumber'));
+            parent::initializeForIndexPage(22008, (int)$this->request->getData('branchNumber'));
             //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
 //            $this->mainTitle = 'ポップアップ画面';
 
@@ -149,6 +150,8 @@ class Fmf231Controller extends BaseAspitSafetyController
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
             $settingList = $dao->selectSettingList();
+            $settingList['画面区分'] = $formData['branchNumber'];
+            $settingList['isKigyo'] = ($this->getAspitSession()->workUserType() === UserType::HONBU);
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて

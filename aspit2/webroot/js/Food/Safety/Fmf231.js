@@ -132,11 +132,6 @@ function asInitialize(vResetFlg) {
         $("#commandDummy").removeClass("display-none");
     }
 
-    // let receivedValue2 = window.xValue2;
-    // if (receivedValue2 == "2") {
-    //     $("#commandInsertRecords").addClass("display-none");
-    // }
-
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
