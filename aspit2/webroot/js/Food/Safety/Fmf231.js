@@ -447,7 +447,7 @@ function asOnChangeShiiresaki(vObj) {
         name: "asOnChangeShiiresaki", url: URL_GET_TRIHIKISAKI, data: xData, success: json => { // 正常系処理
             console.log(json.torihikisakiData["所在地郵便番号"]);
             $("[name='postalCode']").val(json.torihikisakiData["所在地郵便番号"]);
-            $("[name='location']").val(json.torihikisakiData["所在地"]);
+            $("[name='location']").val(json.torihikisakiData["所在地1"]);
             $("[name='phoneNumber']").val(json.torihikisakiData["電話番号"]);
 
         }, error: () => { // Ajaxエラー時処理

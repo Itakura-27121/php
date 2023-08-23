@@ -182,10 +182,15 @@ class Fmf231Controller extends BaseAspitSafetyController
 
     public function getTorihikisaki()
     {
-//        $dao = new Fmf231Dao($this);
-//        $torihikisakiData = $dao->getTorihikisaki($this->request->getData('shiiresakiCode'));
-        $torihikisakiData = ["所在地郵便番号" => "000-0007", "所在地" => "○×○×株式＊＊＊＊＊＊", "電話番号" => "***-***-0007"];
-        //・JSON形式で結果返却
+        $torihikisakiData = [];
+        try {
+            $dao = new Fmf231Dao($this);
+            $torihikisakiData = $dao->getTorihikisaki($this->request->getData('shiiresakiCode'));
+//        $torihikisakiData = ["所在地郵便番号" => "000-0007", "所在地" => "○×○×株式＊＊＊＊＊＊", "電話番号" => "***-***-0007"];
+            //・JSON形式で結果返却
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf231Controller->getTorihikisaki：取引先情報取得処理', $e);
+        }
         $this->set(compact('torihikisakiData'));
     }
 

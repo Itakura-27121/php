@@ -134,15 +134,49 @@ SQL;
     }
 
     /**
-     * [M_取引先連絡先] の取得処理（対象明細の詳細）。
+     * 取引先企業の情報取得処理。
      *
-     * @param string $code        取引先CD
-     * @param string $contactCode 連絡先CD
+     * @param string $torihikisakiCode 取引先CD
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し時
      */
-    public function selectContactMaster(string $code, string $contactCode): array
+    public function getTorihikisaki(string $torihikisakiCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [所在地郵便番号]
+ ,[所在地1]
+ ,[電話番号]
+ FROM [M_仕入先] WITH(NOLOCK)
+ WHERE [仕入先CD] = :torihikisakiCode
+SQL;
+        $aspitSession = $this->getAspitSession();
+
+        // ログインユーザーが仕入先の場合に対象テーブルを[M_ﾒｰｶｰ]に変更
+        if ($aspitSession->workUserType() === "2") {
+            $sql = str_replace('M_仕入先', 'M_ﾒｰｶｰ', $sql);
+            $sql = str_replace('仕入先CD', 'ASPITﾒｰｶｰCD', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('torihikisakiCode', $torihikisakiCode);
+        //１次元配列取得用
+        return $stmt->selectFirstRow();
+    }
+
+    /**
+     * [M_取引先連絡先] の取得処理（対象明細の詳細）。
+     *
+     * @param string $torihikisakiCode 取引先CD
+     * @param string $contactCode      連絡先CD
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコード無し時
+     */
+    public function selectContactMaster(string $torihikisakiCode, string $contactCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -159,7 +193,7 @@ SELECT
  JOIN [M_仕入先] ON [M_取引先連絡先].[取引先CD] = [M_仕入先].[仕入先CD]
  WHERE [利用者区分] = :userType
  AND [企業CD] = :kigyoCode
- AND [取引先CD] = :code
+ AND [取引先CD] = :torihikisakiCode
  AND [連絡先CD] = :contactCode
 SQL;
         $aspitSession = $this->getAspitSession();
@@ -168,7 +202,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType', $aspitSession->workUserType());
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('code', $code);
+        $stmt->bindIntValue('torihikisakiCode', $torihikisakiCode);
         $stmt->bindStrValue('contactCode', $contactCode);
         //１次元配列取得用
         return $stmt->selectFirstRow();
