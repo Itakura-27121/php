@@ -7,11 +7,10 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
+//use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -26,6 +25,8 @@ use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
+
+//use App\Common\Dao\Food\ZBatchSqlDao;
 
 
 /**
@@ -130,6 +131,47 @@ SQL;
             //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
             throw new AspitDatabaseUnexpectedException();
         }
+    }
+
+    /**
+     * [M_取引先連絡先] の取得処理（対象明細の詳細）。
+     *
+     * @param string $code        取引先CD
+     * @param string $contactCode 連絡先CD
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコード無し時
+     */
+    public function selectContactMaster(string $code, string $contactCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [取引先CD]
+ ,[連絡先CD]
+ ,[担当者名]
+ ,[M_取引先連絡先].[所在地郵便番号]
+ ,[所在地]
+ ,[M_取引先連絡先].[電話番号]
+ ,[担当者メールアドレス]
+ ,[M_仕入先].[仕入先名称] AS [取引先名]
+ FROM [M_取引先連絡先] WITH(NOLOCK)
+ JOIN [M_仕入先] ON [M_取引先連絡先].[取引先CD] = [M_仕入先].[仕入先CD]
+ WHERE [利用者区分] = :userType
+ AND [企業CD] = :kigyoCode
+ AND [取引先CD] = :code
+ AND [連絡先CD] = :contactCode
+SQL;
+        $aspitSession = $this->getAspitSession();
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('userType', $aspitSession->workUserType());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('code', $code);
+        $stmt->bindStrValue('contactCode', $contactCode);
+        //１次元配列取得用
+        return $stmt->selectFirstRow();
     }
     //endregion
 
@@ -823,7 +865,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

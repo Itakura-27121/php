@@ -88,8 +88,8 @@ use App\View\AspitFoodView;
                 <?php if ($settingList['画面区分'] === "1"): ?>
                     <?= $this->AspitFood->select('shiiresakiCode', [], ['class' => 'width-full', 'multiple' => false]) ?>
                 <?php else: ?>
-                    <?= $contactData['仕入先名']; ?>
-                    <?= $this->AspitFood->hidden('shiiresakiCode', ['val' => $contactData['仕入先名']]) ?>
+                    <?= $contactData['取引先名']; ?>
+                    <?= $this->AspitFood->hidden('shiiresakiCode', ['val' => $contactData['取引先名']]) ?>
                 <?php endif; ?>
             </td>
         </tr>
@@ -103,7 +103,7 @@ use App\View\AspitFoodView;
             </td>
             <td colspan="3">
                 <?php if ($settingList['画面区分'] === "1"): ?>
-                    <?= $this->AspitFood->text('contactCode', 4, ['class' => 'numeric-4']); ?>
+                    <?= $this->AspitFood->text('contactCode', 4, ['class' => 'numeric-4', 'val' => '']); ?>
                 <?php else: ?>
                     <?= $contactData['連絡先CD']; ?>
                     <?= $this->AspitFood->hidden('contactCode', ['val' => $contactData['連絡先CD']]) ?>

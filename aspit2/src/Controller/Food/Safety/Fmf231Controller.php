@@ -156,8 +156,7 @@ class Fmf231Controller extends BaseAspitSafetyController
             //・取引先連絡先の取得
             $contactData = [];
             if ($settingList['画面区分'] === '2') {
-//                $contactData = $dao->selectContactMaster();
-                $contactData = ['仕入先名' => 'テスト仕入先', '連絡先CD' => '3', '担当者名' => '中間', '所在地郵便番号' => '000-0000', '所在地' => '福岡県福岡市', '電話番号' => '090-1234-5678', '担当者メールアドレス' => 'test1@test.co.jp'];
+                $contactData = $dao->selectContactMaster($formData['code'], $formData['contactCode']);
             }
 
             //・画面JavaScriptの変数初期化用配列への追加
