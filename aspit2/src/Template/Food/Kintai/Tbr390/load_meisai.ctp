@@ -12,16 +12,20 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $criteriaViewData
  * @var array         $pageList
- * @var int           $pageCode
  * @var array         $detailDataList
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */
 $pageCodeList = array_keys($pageList);
 $dummyPagingData = new PagingItem();
-$dummyPagingData->page = array_search($pageCode, $pageCodeList) + 1;
+$dummyPagingData->page = array_search($requestData['pageCode_loadMeisai'], $pageCodeList) + 1;
 $dummyPagingData->maxpage = count($pageCodeList);
+$bushoList = array_reduce($detailDataList, function (array $carry, array $detailData) {
+    if (!array_key_exists($detailData['部署CD'], $carry)) {
+        $carry[$detailData['部署CD']] = $detailData['部署名称'];
+    }
+    return $carry;
+}, [0 => '全ての部署']);
 $existsUnused = array_reduce($detailDataList, function (bool $carry, array $detailData) {
     if ($detailData['有給取得目標未達']) {
         return true;
@@ -37,33 +41,31 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
             <table>
                 <tr>
                     <td>対象年度：</td>
-                    <td><?= h($criteriaViewData['年度']) ?>年度</td>
+                    <td><?= h($requestData['nendo']) ?>年度</td>
                     <?php if ($requestData['fcMode'] === FcMode::FC_SEE): ?>
                         <td>企業名(R)：</td>
-                        <td><?= h($criteriaViewData['企業名']) ?></td>
+                        <td><?= h($requestData['kigyoName']) ?></td>
                     <?php endif; ?>
                 </tr>
                 <tr>
                     <td>店舗名：</td>
                     <td>
-                        <?= $this->AspitFood->select('pageCode_loadMeisai', $pageList, ['class' => 'width-full', 'val' => $pageCode]); ?>
+                        <?= $this->AspitFood->select('pageCode_loadMeisai', $pageList, ['class' => 'width-full', 'val' => $requestData['pageCode_loadMeisai']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td>部署名：</td>
                     <td>
-                        <select>
-                            <option value="0">全ての部署</option>
-                        </select>
+                        <?= $this->AspitFood->select('bushoCode_loadMeisai', $bushoList, ['class' => 'width-full', 'val' => '0']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td>従業員区分：</td>
-                    <td><?= h($criteriaViewData['従業員区分']) ?></td>
+                    <td><?= h($requestData['employeeKubun'] === '0' ? '社員' : ($requestData['employeeKubun'] === '1' ? 'PA' : '全員')) ?></td>
                 </tr>
                 <tr>
                     <td>従業員：</td>
-                    <td><?= h($criteriaViewData['従業員']) ?></td>
+                    <td><?= h($requestData['employeeName']) ?></td>
                 </tr>
             </table>
         </div>
@@ -101,13 +103,13 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
             </thead>
             <tbody>
             <?php foreach ($detailDataList as $detailData): ?>
-                <tr>
+                <tr class="busho-<?= h($detailData['部署CD']) ?>">
                     <?php if ($existsUnused): ?>
                         <td class=""><?= h($detailData['有給取得目標未達'] ? '※' : '') ?></td>
                     <?php endif; ?>
                     <td class="code">
                         <span class="link-text" data-code="<?= h($detailData['社員CD']) ?>">
-                            <?= h($detailData['社員CD']) ?>
+                            <?= h($detailData['表示用社員CD']) ?>
                         </span>
                     </td>
                     <td class="name">
@@ -139,6 +141,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <input type="hidden" name="nendo" value="<?= h($requestData['nendo']) ?>"/>
     <input type="hidden" name="kigyo" value="<?= h($requestData['kigyo']) ?>"/>
+    <input type="hidden" name="kigyoName" value="<?= h($requestData['kigyoName']) ?>"/>
     <?php foreach ($requestData['tenpo'] as $value): ?>
         <input type="hidden" name="tenpo[]" value="<?= h($value) ?>"/>
     <?php endforeach; ?>
@@ -150,6 +153,9 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
     <input type="hidden" name="employeeCode" value="<?= h($requestData['employeeCode']) ?>"/>
     <input type="hidden" name="filterUnused" value="<?= h($requestData['filterUnused'] ? 1 : 0) ?>"/>
     <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
+    <input type="hidden" name="fcmode" value="<?= h($requestData['fcmode']) ?>"/>
+    <input type="hidden" name="baseDate" value="<?= h($requestData['baseDate']) ?>"/>
+    <input type="hidden" name="tenpoKubun" value="<?= h($requestData['tenpoKubun']) ?>"/>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <?= $this->AspitFood->formEnd(); ?>

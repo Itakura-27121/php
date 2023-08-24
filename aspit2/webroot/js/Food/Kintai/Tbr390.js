@@ -176,6 +176,7 @@ function afOnloadOnce() { // jshint ignore:line
         //企業セレクト変更時、店舗セレクトと部署セレクトを更新
         $kigyo.change(() => {
             aspit.openLoadingWait();
+            $("#kigyoName").val($kigyo.find("option:selected").text());
             $.when(dfd_tenpo(), dfd_busho())
                 .fail(function () {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -191,6 +192,15 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 明細部イベント割り当て
      */
+    //明細部：部署名セレクトの変更イベント
+    $(document).on("change", "#bushoCode_loadMeisai", (event) => {
+        const bushoCode = $(event.target).val();
+        if (bushoCode > 0) {
+            $("#detailTable_loadMeisai > tbody > tr").addClass("display-none").filter(`.busho-${bushoCode}`).removeClass("display-none");
+        } else {
+            $("#detailTable_loadMeisai > tbody > tr").removeClass("display-none");
+        }
+    });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
         asStartPagination_loadMeisai(this, this.name);

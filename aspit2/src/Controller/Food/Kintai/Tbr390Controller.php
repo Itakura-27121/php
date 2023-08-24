@@ -67,7 +67,6 @@ class Tbr390Controller extends BaseAspitKintaiController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tbr390Controller->index：検索条件画面初期表示');
 
@@ -78,10 +77,8 @@ class Tbr390Controller extends BaseAspitKintaiController
 
             //・変数初期化処理
             $dao = new Tbr390Dao($this);
-            $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             if (!$this->isTenpo()) {
                 //-->店舗リストの存在チェック
@@ -92,19 +89,12 @@ class Tbr390Controller extends BaseAspitKintaiController
                 }
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr390', 'loadMeisai');
             $this->addJsUrlParameter('URL_PREVIEW_MEISAI', 'tbr390', 'previewMeisai');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr390', 'loadHistoryLayer');
             $this->addJsNumberParameter('SORT_ORDER_BUSHO_EMPLOYEE', Tbr390Controller::SORT_ORDER_BUSHO_EMPLOYEE);
 
-            //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tbr390Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -119,88 +109,52 @@ class Tbr390Controller extends BaseAspitKintaiController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tbr390Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData() + ['kigyo' => '0', 'tenpo' => '0', 'filterUnused' => '',];
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'kigyo' => '0', 'kigyoName' => '', 'tenpo' => '0', 'filterUnused' => '', 'pageCode_loadMeisai' => ''];
         $dao = new Tbr390Dao($this);
         $resultCode = CODE_SUCCESSFUL;
         $criteriaViewData = [];
         $pageList = [];
         $detailDataList = [];
 
-        /*
-        TODO: とりあえずDBアクセスを封印
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
+            if ($requestData['createDateTime'] === '') {
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                 //・ワークデータを登録
-                $this->logger->debug('Tbr390Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tbr390Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
+                $this->logger->debug('Tbr390Controller->loadMeisai：[WB_有休管理表]ワークデータ登録');
+                $dao->insertWorkTable($requestData);
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tbr390Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
+            $this->logger->debug('Tbr390Controller->loadMeisai：[WB_有休管理表]ワークデータからページリストを取得');
+            $pageList = $dao->selectPageList($requestData);
+            if ($this->notEmpty($pageList)) {
+                if ($requestData['pageCode_loadMeisai'] === '') {
+                    $requestData['pageCode_loadMeisai'] = array_key_first($pageList);
+                }
+
+                $this->logger->debug('Tbr390Controller->loadMeisai：[WB_有休管理表]ワークデータのレコードを取得');
+                $detailDataList = $dao->selectDetailDataList($requestData);
+                if ($this->notEmpty($requestData['employeeCode'])) {
+                    $requestData['employeeName'] = sprintf('(%s)%s', $requestData['employeeCode'], $detailDataList[0]['氏名']);
+                } else {
+                    $requestData['employeeName'] = '';
+                }
             } else {
-                $resultCode = CODE_SUCCESSFUL;
+                $resultCode = CODE_NO_RECORD;
             }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tbr390Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
-        */
-        $criteriaViewData['年度'] = '2022';
-        $criteriaViewData['企業名'] = 'コスミックＦＣジー企業';
-        $criteriaViewData['従業員区分'] = '全員';
-        $criteriaViewData['従業員'] = '(1234)コスミック　太郎';
-        $pageList[123456781000] = '店舗1000';
-        $pageList[123456782000] = '店舗2000';
-        $pageList[123456783000] = '店舗3000';
-        $pageCode = 123456782000;
-        $detailDataList = [];
-        $range = range(1, 4);
-        foreach ($range as $idx) {
-            $detailData = [];
-            $detailData['社員CD'] = 12340000 + $idx;
-            $detailData['氏名'] = '従業員名称' . $idx;
-            $detailData['従業員区分'] = $idx <= 2 ? '社' : ($idx === 3 ? 'Ｐ' : 'Ａ');
-            $detailData['前期有休付与日'] = $idx <= 2 ? '2021/04/01' : '';
-            $detailData['今期有休付与日'] = $idx <= 2 ? '2022/04/01' : ($idx === 3 ? '2022/10/01' : '');
-            $detailData['前期繰越日数'] = $idx <= 2 ? '5.0' : '0.0';
-            $detailData['今期付与日数'] = $idx <= 2 ? '20.0' : ($idx === 3 ? '10.0' : '');
-            $detailData['今期有休取得日数'] = $idx === 1 ? '20.0' : '0.0';
-            $detailData['有休残日数'] = $idx <= 3 ? '3.0' : '0.0';
-            $detailData['集計労働日数'] = $idx <= 2 ? '120' : ($idx === 3 ? '15' : '0');
-            $detailData['集計労働時間'] = $idx <= 2 ? '963.00' : ($idx === 3 ? '20.00' : '0.00');
-            $detailData['集計期間'] = $idx <= 2 ? '2021/04/01 ～ 2022/03/31' : ($idx === 3 ? '2021/04/01 ～ 2022/09/30' : ' ～ ');
-            $detailData['有給取得目標未達'] = $idx == 2 ? '1' : '0';
-            $detailDataList[] = $detailData;
-        }
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'criteriaViewData', 'pageList', 'pageCode', 'detailDataList'));
+        $this->set(compact('resultCode', 'requestData', 'pageList', 'detailDataList'));
     }
 
     /**

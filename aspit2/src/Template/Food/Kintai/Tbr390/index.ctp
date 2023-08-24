@@ -20,9 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
- * ・コントローラーで設定したView変数
- * @var array         $settingList
- * @var int           $pageLimit
+ *
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */
 ?>
@@ -104,6 +102,7 @@ use App\View\AspitFoodView;
                     <td>
                     <td colspan="3" class="cell-criteria-field">
                         <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']); ?>
+                        <input type="hidden" id="kigyoName" name="kigyoName" value=""/>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -176,6 +175,9 @@ use App\View\AspitFoodView;
         </table>
     </div>
 </div>
+<input type="hidden" name="fcmode" value="<?= h($fcmode) ?>"/>
+<input type="hidden" name="baseDate" value="<?= h($baseDate) ?>"/>
+<input type="hidden" name="tenpoKubun" value="<?= h($tenpoKubun) ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
