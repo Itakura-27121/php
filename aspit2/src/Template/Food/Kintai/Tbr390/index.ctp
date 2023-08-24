@@ -126,18 +126,12 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('busho', [], ['class' => 'width-full', 'multiple' => true, 'size' => 3]); ?>
                 </td>
             </tr>
-            <tr class="norm-row">
+            <tr>
                 <td class="criteria-cell-label">
                     従業員区分
                 </td>
                 <td class="cell-criteria-field">
                     <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'PA', '9' => '全員'], ['val' => '9']) ?>
-                </td>
-                <td class="criteria-cell-label">
-                    出力単位
-                </td>
-                <td class="cell-criteria-field">
-                    <label for="outputBusho"><?= $this->AspitFood->checkbox('outputBusho', ['id' => 'outputBusho']); ?>部署</label>
                 </td>
             </tr>
             <tr>
@@ -158,7 +152,7 @@ use App\View\AspitFoodView;
     </div>
     <div class="criteria-group-header">表示条件</div>
     <div class="criteria-group-content">
-        <table id="sortTable" class="criteria-table">
+        <table id="displayConditionTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">
                     表示順
@@ -171,6 +165,12 @@ use App\View\AspitFoodView;
                     ];
                     ?>
                     <?= $this->AspitFood->select('sortOrder', $sortOrderList, ['class' => 'width-full']) ?>
+                </td>
+                <td class="criteria-cell-label">
+                    出力単位
+                </td>
+                <td class="cell-criteria-field">
+                    <label for="outputBusho"><?= $this->AspitFood->checkbox('outputBusho', ['id' => 'outputBusho']); ?>部署</label>
                 </td>
             </tr>
         </table>
