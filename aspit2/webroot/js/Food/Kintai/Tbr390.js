@@ -142,7 +142,7 @@ function afOnloadOnce() { // jshint ignore:line
         dfd_tenpo = aspit.createDummyDeferred();
     }
     //部署セレクト用
-    dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "code", "name", kigyoCodeCriteriaFactory, "0", false, [{
+    dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "pkey", "name", kigyoCodeCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての部署"
     }]);
@@ -171,6 +171,17 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
+    if ($kigyo.length) {
+        //企業セレクト変更時、店舗セレクトと部署セレクトを更新
+        $kigyo.change(() => {
+            aspit.openLoadingWait();
+            $.when(dfd_tenpo(), dfd_busho())
+                .fail(function () {
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                })
+                .always(aspit.closeLoadingWait);
+        });
+    }
 
     /*--------------------
      * 明細部イベント割り当て
@@ -229,8 +240,7 @@ function asInitialize(vResetFlg) {
     }
     //セレクトボックス初期化処理
     dfd_kigyo()
-        .then(dfd_tenpo)
-        .then(dfd_busho)
+        .then(() => $.when(dfd_tenpo(), dfd_busho()))
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
