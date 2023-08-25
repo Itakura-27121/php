@@ -221,7 +221,7 @@ class Fmf231Controller extends BaseAspitSafetyController
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
             } else {
-                $resultMessage = "商品情報登録依頼の送信待ちリストで利用されているため、削除できません。\r\nメールを送信するか、送信待ちリストから削除してください";
+                $resultMessage = "商品情報登録依頼の送信待ちリストで利用されているため、削除できません。\nメールを送信するか、送信待ちリストから削除してください";
             }
 
 

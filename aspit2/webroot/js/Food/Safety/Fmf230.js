@@ -427,25 +427,25 @@ function afValidate_loadMeisai() {
     switch (contactCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($contactCodeFrom, "コード", 8)) {
+            if (!aspit.validateNumericCode1($contactCodeFrom, "連絡先コード", 8)) {
                 return false;
             }
             break;
         case "3":
             //前方一致
-            if (!aspit.validateNumericCode1($contactCodeFrom, "コード", 8)) {
+            if (!aspit.validateNumericCode1($contactCodeFrom, "連絡先コード", 8)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($contactCodeFrom, "コード(開始)", 8)) {
+            if (!aspit.validateNumericCode1($contactCodeFrom, "連絡先コード(開始)", 8)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($contactCodeTo, "コード(終了)", 8)) {
+            if (!aspit.validateNumericCode1($contactCodeTo, "連絡先コード(終了)", 8)) {
                 return false;
             }
-            if (!aspit.validateCompareNumeric($contactCodeFrom, $contactCodeTo, "コード")) {
+            if (!aspit.validateCompareNumeric($contactCodeFrom, $contactCodeTo, "連絡先コード")) {
                 return false;
             }
             break;
@@ -460,7 +460,7 @@ function afValidate_loadMeisai() {
                 const xTempValue = xArray[xIdx].trim();
                 if (xTempValue !== "") {
                     if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
+                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "連絡先コード"));
                         aspit.setFocus($contactCodeList);
                         return false;
                     }
@@ -469,8 +469,8 @@ function afValidate_loadMeisai() {
                         aspit.setFocus($contactCodeList);
                         return false;
                     }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
+                    if (!aspit.isValidMaxLength(xTempValue, 4)) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角4文字"));
                         aspit.setFocus($contactCodeList);
                         return false;
                     }
@@ -486,10 +486,10 @@ function afValidate_loadMeisai() {
             $contactCodeList.val(xArray.join("\n"));
             break;
     }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
+    const $tantoshaName = $("#tantoshaName");
+    if ($tantoshaName.length) {
+        //名称：最大長チェック(最大25桁)
+        if (!aspit.validateMaxLength($tantoshaName, "担当者名", 25)) {
             return false;
         }
     }

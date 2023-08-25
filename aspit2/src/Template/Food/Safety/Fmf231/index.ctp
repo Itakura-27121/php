@@ -115,7 +115,7 @@ use App\View\AspitFoodView;
                 <span>担当者名</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('tantoshaName', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['担当者名']]); ?>
+                <?= $this->AspitFood->text('tantoshaName', 25, ['class' => 'search-layer-criteria-name', 'val' => $contactData['担当者名']]); ?>
             </td>
         </tr>
         <tr>
@@ -123,7 +123,7 @@ use App\View\AspitFoodView;
                 <span>所在地郵便番号</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('postalCode', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['所在地郵便番号']]); ?>
+                <?= $this->AspitFood->text('postalCode', 8, ['class' => 'search-layer-criteria-name', 'val' => $contactData['所在地郵便番号']]); ?>
             </td>
         </tr>
         <tr>
@@ -131,7 +131,7 @@ use App\View\AspitFoodView;
                 <span>所在地</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('location', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['所在地']]); ?>
+                <?= $this->AspitFood->text('location', 25, ['class' => 'search-layer-criteria-name', 'val' => $contactData['所在地']]); ?>
             </td>
         </tr>
         <tr>
@@ -143,7 +143,7 @@ use App\View\AspitFoodView;
                 </span>
             </td>
             <td>
-                <?= $this->AspitFood->text('phoneNumber', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['電話番号']]); ?>
+                <?= $this->AspitFood->text('phoneNumber', 13, ['class' => 'search-layer-criteria-name', 'val' => $contactData['電話番号']]); ?>
             </td>
         </tr>
         <tr>
@@ -155,7 +155,7 @@ use App\View\AspitFoodView;
                 </span>
             </td>
             <td>
-                <?= $this->AspitFood->text('mailAddress', 30, ['class' => 'search-layer-criteria-name', 'val' => $contactData['担当者メールアドレス']]); ?>
+                <?= $this->AspitFood->text('mailAddress', 50, ['class' => 'search-layer-criteria-name', 'val' => $contactData['担当者メールアドレス']]); ?>
             </td>
         </tr>
     </table>

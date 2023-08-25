@@ -115,9 +115,9 @@ use App\View\AspitFoodView;
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
                     <div id="contactCodeRangeArea">
-                        <?= $this->AspitFood->text('contactCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->text('contactCodeFrom', 4, ['class' => 'alphabet numeric-8']); ?>
                         ～
-                        <?= $this->AspitFood->text('contactCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->text('contactCodeTo', 4, ['class' => 'alphabet numeric-8']); ?>
                     </div>
                     <div id="contactCodeListArea" class="display-none">
                         <?= $this->AspitFood->textarea('contactCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
@@ -133,7 +133,7 @@ use App\View\AspitFoodView;
                 <span>担当者名</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->text('tantoshaName', 30, ['class' => 'search-layer-criteria-name']); ?>
+                <?= $this->AspitFood->text('tantoshaName', 25, ['class' => 'search-layer-criteria-name']); ?>
                 <?= $this->AspitFood->radio('tantoshaMethod', ['1' => '部分一致', '2' => '完全一致', '3' => '前方一致', '4' => '後方一致'], ['val' => '1']); ?>
             </td>
         </tr>

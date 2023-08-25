@@ -326,6 +326,52 @@ function asOnClick_updateRecords() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateRecords() {
+    //担当者名必須チェック
+    let $tantoshaName = $("#tantoshaName");
+    if (!aspit.validateNotEmpty($tantoshaName, "担当者名")) {
+        return false;
+    }
+    //担当者名入力長チェック
+    if (!aspit.validateMaxLength($tantoshaName, "担当者名", 50)) {
+        return false;
+    }
+    //所在地郵便番号：全角文字を半角文字に変換
+    let $postalCode = $("#postalCode");
+    $postalCode.val(aspit.zenkakuToHankaku($postalCode.val()));
+    //所在地郵便番号：英数字と一部の記号チェック
+    if (!aspit.validateStringCode($postalCode, "郵便番号", 8)) {
+        return false;
+    }
+    //所在地：シングルクォート「'」、ダブルクォート「"」を除去
+    let $location = $("#location");
+    $location.val(aspit.removeQuote($location.val()));
+    //所在地：最大長チェック
+    if (!aspit.validateMaxLength($location, "所在地", 50)) {
+        return false;
+    }
+    //所在地：半角カンマチェック
+    if ($location.val().indexOf(",") !== -1) {
+        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "所在地"));
+        aspit.setFocus($location);
+        return false;
+    }
+    //電話番号：全角文字を半角文字に変換
+    let $phoneNumber = $("#phoneNumber");
+    $phoneNumber.val(aspit.zenkakuToHankaku($phoneNumber.val()));
+    //電話番号：英数字と一部の記号チェック
+    if (!aspit.validateStringCode($phoneNumber, "電話番号", 12)) {
+        return false;
+    }
+    //担当者メールアドレス必須チェック
+    let $mailAddress = $("#mailAddress");
+    if (!aspit.validateNotEmpty($mailAddress, "担当者メールアドレス")) {
+        return false;
+    }
+    //担当者メールアドレス入力長チェック
+    if (!aspit.validateMailAddress($mailAddress, "担当者メールアドレス", 100)) {
+        return false;
+    }
+
     //チェックOK
     return true;
 }
@@ -396,6 +442,106 @@ function asOnClick_insertRecord() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_insertRecord() {
+    //連絡先コード必須チェック
+    let $contactCode = $("#contactCode");
+    if (!aspit.validateNotEmpty($contactCode, "連絡先コード")) {
+        return false;
+    }
+    //連絡先コード整数チェック
+    if (!aspit.validateNumeric($contactCode, "連絡先コード", 4)) {
+        return false;
+    }
+    //担当者名必須チェック
+    let $tantoshaName = $("#tantoshaName");
+    if (!aspit.validateNotEmpty($tantoshaName, "担当者名")) {
+        return false;
+    }
+    //担当者名入力長チェック
+    if (!aspit.validateMaxLength($tantoshaName, "担当者名", 50)) {
+        return false;
+    }
+    //所在地郵便番号：全角文字を半角文字に変換
+    let $postalCode = $("#postalCode");
+    $postalCode.val(aspit.zenkakuToHankaku($postalCode.val()));
+    //所在地郵便番号：英数字と一部の記号チェック
+    if (!aspit.validateStringCode($postalCode, "郵便番号", 8)) {
+        return false;
+    }
+    //所在地：シングルクォート「'」、ダブルクォート「"」を除去
+    let $location = $("#location");
+    $location.val(aspit.removeQuote($location.val()));
+    //所在地：最大長チェック
+    if (!aspit.validateMaxLength($location, "所在地", 50)) {
+        return false;
+    }
+    //所在地：半角カンマチェック
+    if ($location.val().indexOf(",") !== -1) {
+        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "所在地"));
+        aspit.setFocus($location);
+        return false;
+    }
+    //電話番号：全角文字を半角文字に変換
+    let $phoneNumber = $("#phoneNumber");
+    $phoneNumber.val(aspit.zenkakuToHankaku($phoneNumber.val()));
+    //電話番号：英数字と一部の記号チェック
+    if (!aspit.validateStringCode($phoneNumber, "電話番号", 12)) {
+        return false;
+    }
+    //担当者メールアドレス必須チェック
+    let $mailAddress = $("#mailAddress");
+    if (!aspit.validateNotEmpty($mailAddress, "担当者メールアドレス")) {
+        return false;
+    }
+    //担当者メールアドレス入力長チェック
+    if (!aspit.validateMailAddress($mailAddress, "担当者メールアドレス", 100)) {
+        return false;
+    }
+
+    //チェックOK
+    return true;
+}
+
+/**
+ * 明細フォーム入力データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidateMeisai_loadMeisai() {
+    let $obj;
+    const detailCount = $("#detailCount").val() - 0;
+    let xIdx;
+    for (xIdx = 0; xIdx < detailCount; xIdx++) {
+        //名称：最大長チェック(最大30桁)
+        $obj = $("#name_" + xIdx);
+        if (!aspit.validateMaxLength($obj, "名称", 30)) {
+            return false;
+        }
+
+        //数量：数値チェック(整数8桁・最小値・最大値)
+        $obj = $("#amount_" + xIdx);
+        if (!aspit.validateNotEmpty($obj, "数量")) {
+            return false;
+        }
+        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
+            return false;
+        }
+
+        //倍率：数値チェック(整数4桁,小数3桁)
+        $obj = $("#rate_" + xIdx);
+        if (!aspit.validateNotEmpty($obj, "倍率")) {
+            return false;
+        }
+        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
+            return false;
+        }
+
+        //ファイル名：最大長チェック(最大100桁)
+        $obj = $("#fileName_" + xIdx);
+        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
+            return false;
+        }
+    }
+
     //チェックOK
     return true;
 }
