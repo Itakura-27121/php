@@ -3,7 +3,7 @@
 /*global URL_DELETE_RECORDS: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global URL_INSERT_RECORD: false */
-/*global URL_GET_TRIHIKISAKI: false */
+/*global URL_GET_TORIHIKISAKI: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -170,7 +170,10 @@ function asInitialize(vResetFlg) {
     $("#shiiresakiCode").empty();
     dfd_shiiresaki()
         .done(function () {
-            asOnChangeShiiresaki($("#shiiresakiCode"));
+            //登録コマンドが存在する場合、取引先情報のデフォルト値取得。
+            if ($("#commandInsertRecords").length) {
+                asOnChangeShiiresaki($("#shiiresakiCode"));
+            }
         })
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -382,7 +385,7 @@ function asOnClick_insertRecord() {
 
     //登録実行
     //TODO: aspit.getFormData()の第一引数にはフォームを渡す必要がある
-    as_insertRecord(aspit.getFormData(null, null, null));
+    as_insertRecord(aspit.getFormData(dataForm, null, null));
 }
 
 /**
@@ -401,13 +404,13 @@ function afValidate_insertRecord() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_insertRecord(vData) {
-
+    console.log(vData);
     //処理待ち画像表示
     aspit.openLoadingWait();
     //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
+    $("#commandInsertRecords").addClass("display-none");
     //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
+    $("#dataForm").empty().hide();
     //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
@@ -424,7 +427,7 @@ function as_insertRecord(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }, complete: () => { // 共通後処理
             //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+            // asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -436,7 +439,7 @@ function as_insertRecord(vData) {
 /**
  * 取引先情報取得処理。
  *
- *
+ * @param vObj 送信対象
  */
 function asOnChangeShiiresaki(vObj) {
     const xData = aspit.getFormData(dataForm, [{"name": "shiiresakiCode", "value": $(vObj).val()}]);
@@ -444,7 +447,7 @@ function asOnChangeShiiresaki(vObj) {
     aspit.openLoadingWait();
     //その他必要があれば準備
     aspit.ajaxJSON({
-        name: "asOnChangeShiiresaki", url: URL_GET_TRIHIKISAKI, data: xData, success: json => { // 正常系処理
+        name: "asOnChangeShiiresaki", url: URL_GET_TORIHIKISAKI, data: xData, success: json => { // 正常系処理
             console.log(json.torihikisakiData["所在地郵便番号"]);
             $("[name='postalCode']").val(json.torihikisakiData["所在地郵便番号"]);
             $("[name='location']").val(json.torihikisakiData["所在地1"]);

@@ -164,7 +164,7 @@ class Fmf231Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_DELETE_RECORDS', 'fmf231', 'deleteRecords');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'fmf231', 'updateRecords');
             $this->addJsUrlParameter('URL_INSERT_RECORD', 'fmf231', 'insertRecord');
-            $this->addJsUrlParameter('URL_GET_TRIHIKISAKI', 'fmf231', 'getTorihikisaki');
+            $this->addJsUrlParameter('URL_GET_TORIHIKISAKI', 'fmf231', 'getTorihikisaki');
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -186,8 +186,6 @@ class Fmf231Controller extends BaseAspitSafetyController
         try {
             $dao = new Fmf231Dao($this);
             $torihikisakiData = $dao->getTorihikisaki($this->request->getData('shiiresakiCode'));
-//        $torihikisakiData = ["所在地郵便番号" => "000-0007", "所在地" => "○×○×株式＊＊＊＊＊＊", "電話番号" => "***-***-0007"];
-            //・JSON形式で結果返却
         } catch (AspitException $e) {
             $this->logger->error('Fmf231Controller->getTorihikisaki：取引先情報取得処理', $e);
         }

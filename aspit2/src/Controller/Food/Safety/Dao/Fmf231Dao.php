@@ -689,38 +689,47 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+INSERT INTO [M_取引先連絡先]
+([利用者区分]
+,[企業CD]
+,[取引先CD]
+,[連絡先CD]
+,[担当者名]
+,[所在地郵便番号]
+,[所在地]
+,[電話番号]
+,[担当者メールアドレス]
 )
  VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
-,:logonUserId
-,:updateDateTime
+(:userType
+,:kigyoCode
+,:torihikisakiCode
+,:contactCode
+,:tantoshaName
+,:postalCode
+,:location
+,:phoneNumber
+,:mailAddress
 );
 SQL;
 
+        $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() === "3") {
+            $torihikisakiCode = $requestData['shiiresakiCode'];
+        } else {
+            $torihikisakiCode = $requestData['makerCode'];
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('userType', $aspitSession->workUserType());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('torihikisakiCode', $torihikisakiCode);
+        $stmt->bindIntValue('contactCode', $requestData['contactCode']);
+        $stmt->bindStrValue('tantoshaName', $requestData['tantoshaName']);
+        $stmt->bindStrValue('postalCode', $requestData['postalCode']);
+        $stmt->bindStrValue('location', $requestData['location']);
+        $stmt->bindStrValue('phoneNumber', $requestData['phoneNumber']);
+        $stmt->bindStrValue('mailAddress', $requestData['mailAddress']);
         //登録処理
         return $stmt->executeSql();
     }
