@@ -11,8 +11,6 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・BaseAspitFoodControllerで設定したView変数
  * @var string        $urlOfBackToMenu
- * @var string        $mainTitle
- * @var string        $subTitle
  * @var string        $module
  * @var string        $fcmode
  * @var string        $tenpoKubun
@@ -21,8 +19,8 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var string        $mainTitleList
- * @var string        $subTitleList
+ * @var string        $mainTitleShonin
+ * @var string        $subTitleShonin
  * @var string        $mainTitleHistory
  * @var string        $subTitleHistory
  * @var mixed[]       $searchFormData
@@ -62,9 +60,13 @@ use App\View\AspitFoodView;
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
 <!--タイトルコンテンツ-->
 <div class="flexbox-space-between">
-    <div>
-        <div class="title-main"><?= h($mainTitle); ?></div>
-        <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
+    <div class="itemShonin">
+        <div class="title-main"><?= h($mainTitleShonin); ?></div>
+        <div class="title-sub"><?= lfToBr(h($subTitleShonin)); ?></div>
+    </div>
+    <div class="itemHistory">
+        <div class="title-main"><?= h($mainTitleHistory); ?></div>
+        <div class="title-sub"><?= lfToBr(h($subTitleHistory)); ?></div>
     </div>
     <div class="flexbox-flex-end">
         <div>
@@ -83,8 +85,8 @@ use App\View\AspitFoodView;
 <div id="searchFormContainer">
 
     <div class="criteria-tab-area flexbox-flex-start">
-        <div id="criteriaTab_shohinShonin" class="criteria-tab-item criteria-tab-item-on">商品情報承認</div>
-        <div id="criteriaTab_shoninHistory" class="criteria-tab-item criteria-tab-item-off">承認履歴</div>
+        <div id="criteriaTab_shonin" class="criteria-tab-item criteria-tab-item-on">商品情報承認</div>
+        <div id="criteriaTab_history" class="criteria-tab-item criteria-tab-item-off">承認履歴</div>
         <div class="criteria-tab-after">
             <div id="actionResetCriteria" class="reset-criteria-button text-button">
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
@@ -103,7 +105,7 @@ use App\View\AspitFoodView;
                     件
                 </td>
             </tr>
-            <tr class="itemShohinShonin">
+            <tr class="itemShonin">
                 <td class="criteria-cell-label">
                     <label>承認ルート</label>
                 </td>
@@ -115,15 +117,15 @@ use App\View\AspitFoodView;
                     </select>
                 </td>
             </tr>
-            <tr class="itemShoninHistory">
+            <tr class="itemHistory">
                 <td class="criteria-cell-label">
                     <label>ステータス（履歴）</label>
                 </td>
                 <td class="cell-criteria-field" colspan="3">
-                    <div id="shokuzaiNameArea">
-                        <?= $this->AspitFood->radio('historyStatus',
+                    <div id="shoninStatus">
+                        <?= $this->AspitFood->radio('shoninStatus',
                             [1 => '承認済', 0 => '全件'],
-                            ['val' => $searchFormData['historyStatus']]); ?>
+                            ['val' => $searchFormData['shoninStatus']]); ?>
                     </div>
                 </td>
             </tr>
@@ -150,12 +152,12 @@ use App\View\AspitFoodView;
                     </label>
                 </td>
             </tr>
-            <tr class="itemShohinShonin">
+            <tr class="itemShonin">
                 <td class="criteria-cell-label">
                     <label>未承認（新規/更新）</label>
                 </td>
                 <td class="cell-criteria-field">
-                    <?= $this->AspitFood->radio('notShonin', ['1' => '新規／更新', '2' => '新規のみ', '3' => '更新のみ'], ['val' => $searchFormData['notShonin']]) ?>
+                    <?= $this->AspitFood->radio('notShonin', ['0' => '新規／更新', '1' => '新規のみ', '2' => '更新のみ'], ['val' => $searchFormData['notShonin']]) ?>
                 </td>
             </tr>
             <tr>

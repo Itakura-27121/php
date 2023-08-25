@@ -81,8 +81,8 @@ class Fmf240Controller extends BaseAspitSafetyController
             // タイトル・サブタイトルを見出しにより切り替えるため、別途取得する
             $subtitleDao = new MntSubtitleDao($this);
             $title0 = $subtitleDao->selectTitle(22009, 0);
-            $mainTitleList = $title0['ﾌﾟﾛｸﾞﾗﾑ名'];
-            $subTitleList = $title0['ｻﾌﾞﾀｲﾄﾙ'];
+            $mainTitleShonin = $title0['ﾌﾟﾛｸﾞﾗﾑ名'];
+            $subTitleShonin = $title0['ｻﾌﾞﾀｲﾄﾙ'];
             $title1 = $subtitleDao->selectTitle(22009, 1);
             $mainTitleHistory = $title1['ﾌﾟﾛｸﾞﾗﾑ名'];
             $subTitleHistory = $title1['ｻﾌﾞﾀｲﾄﾙ'];
@@ -215,7 +215,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             */
 
             //・画面固有View変数の初期化
-            $this->set(compact('mainTitleList', 'subTitleList', 'mainTitleHistory', 'subTitleHistory',
+            $this->set(compact('mainTitleShonin', 'subTitleShonin', 'mainTitleHistory', 'subTitleHistory',
                 'searchFormData', 'minYear', 'maxYear', 'selectShoninUser', 'selectShoninRoute', 'selectCom'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf240Controller->index：検索条件画面初期表示エラー', $e);
@@ -239,7 +239,6 @@ class Fmf240Controller extends BaseAspitSafetyController
         $requestData += [
             'createDateTime'   => '',
             'pageLimit'        => self::PAGE_LIMIT_DEFAULT,
-            'shonin'           => '',
             'image'            => '',
             'status'           => '',
             'shoninStatus'     => '',
@@ -318,6 +317,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             'makerPrivateCode' => '',
             'commonShohinCode' => '',
         ];
+
         $dao = new Fmf240Dao($this);
         $pagingData = new PagingItem();
 

@@ -71,7 +71,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="commonShohinCode">
                         <span class="link-text"><?= h($row['共通商品コード']) ?></span>
-                        <?= $this->AspitFood->hidden('shokuzaiCode_' . $key, ['val' => $row['企業食材CD']]); ?>
+                        <?= $this->AspitFood->hidden('shokuzaiCode_' . $key, ['val' => $row['共通商品コード']]); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

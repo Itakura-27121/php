@@ -22,6 +22,8 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
+ * @property {Object} shoninStatus
+ * @property {Object} radioShoninUser
  * @property {Object} makerPrivateCodeFrom
  * @property {Object} makerPrivateCodeTo
  * @property {Object} makerPrivateCodeList
@@ -30,6 +32,7 @@
  * @property {Object} commonShohinCodeTo
  * @property {Object} commonShohinCodeList
  * @property {Object} commonShohinCodeMethod
+ * @property {Object} sequence
  * @property {Object} pageLimit
  */
 
@@ -60,6 +63,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
+            case "actionShonin":
+                //承認（コマンドリスト）
+                asOnClick_shonin();
+                break;
             case "commandKickExeDownload":
                 //ダウンロード（コマンドリスト）
                 asOnClick_kickExeDownload();
@@ -298,14 +305,18 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
-    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.notShonin).val([aspit.loadCookie("notShonin", 1)]);
+    $(searchForm.shoninStatus).val([aspit.loadCookie("shoninStatus", 1)]);
+    $(searchForm.radioShoninUser).val([aspit.loadCookie("radioShoninUser", 0)]);
+    $(searchForm.sequence).val([aspit.loadCookie("sequence", 2)]);
+
     //表示制御
     asToggleSearchBlock(true);
     asChangeMakerPrivateCodeMethod();
     asChangeCommonShohinCodeMethod();
     asChangeSelectShoninRoute();
     //メーカープライベートコード・共通商品コードの表示初期化
-    asOnClickTab($("#criteriaTab_shohinShonin").get(0));
+    asOnClickTab($("#criteriaTab_shonin").get(0));
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -533,15 +544,7 @@ function createMakerSelectboxDeferred(vType, vSelector, vValueKey, vTextKey, vCr
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
 }
 
 /**
@@ -550,8 +553,8 @@ function asToggleSearchBlock(vFlg) {
  * @param obj クリックしたタブのオブジェクト
  */
 function asOnClickTab(obj) {
-    let $shoninObjects = $(".title-list, .itemShohinShonin");
-    let $historyObjects = $(".title-history, .itemShoninHistory");
+    let $shoninObjects = $(".title-list, .itemShonin");
+    let $historyObjects = $(".title-history, .itemHistory");
     let $makerPrivateCodeObjects = $("#makerPrivateCodeMethodArea > label");
     let $commonShohinCodeObjects = $("#commonShohinCodeMethodArea > label");
     let $sequence = $("#sequenceMethodArea > label");
@@ -563,7 +566,7 @@ function asOnClickTab(obj) {
     $(obj).addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
 
     switch (obj.id) {
-        case "criteriaTab_shohinShonin":
+        case "criteriaTab_shonin":
             $shoninObjects.removeClass("display-none");
             $historyObjects.addClass("display-none");
             //メーカープライベートコード、共通商品コードはタブで表示内容が変化するため
@@ -571,10 +574,14 @@ function asOnClickTab(obj) {
             $commonShohinCodeObjects.slice(1, 3).addClass("display-none");
             $sequence.eq(0).addClass("display-none");
             $searchType.val("0");
+            //表示順が処理日時（承認履歴タブにのみ存在）の場合、メーカープライベートを選択
+            if ($("input:radio[name='sequence']:checked").val() === "1") {
+                $("input:radio[name='sequence']").val(["2"]);
+            }
             //承認ルートの選択値によって承認待ちチェックボックスを非表示
             asChangeSelectShoninRoute();
             break;
-        case "criteriaTab_shoninHistory":
+        case "criteriaTab_history":
             $shoninObjects.addClass("display-none");
             $historyObjects.removeClass("display-none");
             //メーカープライベートコード、共通商品コードはタブで表示内容が変化するため
@@ -592,24 +599,24 @@ function asOnClickTab(obj) {
  * タブとアイテムの初期表示
  */
 function asInitializeTabAndItem() {
-    let $criteriaTab_shohinShonin = $("#criteriaTab_shohinShonin");
-    let $criteriaTab_shoninHistory = $("#criteriaTab_shoninHistory");
-    let $itemShohinShonin = $(".itemShohinShonin");
-    let $itemShoninHistory = $(".itemShoninHistory");
+    let $criteriaTab_shonin = $("#criteriaTab_shonin");
+    let $criteriaTab_history = $("#criteriaTab_history");
+    let $itemShonin = $(".itemShonin");
+    let $itemHistory = $(".itemHistory");
     let $searchType = $("#searchType");
     switch ($searchType.val()) {
         case "0":
-            $criteriaTab_shohinShonin.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_shoninHistory.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $itemShohinShonin.removeClass("display-none");
-            $itemShoninHistory.addClass("display-none");
+            $criteriaTab_shonin.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $criteriaTab_history.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $itemShonin.removeClass("display-none");
+            $itemHistory.addClass("display-none");
             $searchType.val("0");
             break;
         case "1":
-            $criteriaTab_shohinShonin.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_shoninHistory.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $itemShoninHistory.removeClass("display-none");
-            $itemShohinShonin.addClass("display-none");
+            $criteriaTab_shonin.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_history.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $itemHistory.removeClass("display-none");
+            $itemShonin.addClass("display-none");
             $searchType.val("1");
             break;
     }
@@ -753,7 +760,9 @@ function asOnClick_loadMeisai() {
     isModified_meisaiForm = false;
 
     //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("notShonin", $(searchForm.notShonin).val());
+    aspit.saveCookie("radioShoninUser", $(searchForm.radioShoninUser).val());
+    aspit.saveCookie("sequence", $(searchForm.sequence).val());
 
     //検索実行
     if ($(searchForm.searchType).val() === "0") {
@@ -850,7 +859,7 @@ function afValidate_loadMeisai() {
 }
 
 /**
- * loadMeisai用のページネーション開始処理。
+ * loadMeisaiShonin用のページネーション開始処理。
  *
  * @param vObj           押下ボタン<img> or 選択変更<select>
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
@@ -977,17 +986,38 @@ function as_loadMeisaiShonin_error(responseText, textStatus, jqXHR) {
 }
 
 /**
- * as_loadMeisaiShoninの完了時処理。
+ * loadMeisaiShonin用の承認実行処理
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
+
 function as_loadMeisaiShonin_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+}
+
+/**
+ * 承認実行処理。
+ *
+ */
+function asOnClick_shonin() {
+    // 画面上のチェックボックスを確認
+    if ($("#detailTable_loadMeisaiShonin input[type=checkbox]:checked").size() === 0) {
+        alert("対象が選択されていません。\n検索結果より、承認する商品を選択してください。\n（複数選択可）");
+        return false;
+    }
+
+    /*
+    // 別ページのチェックボックス状態を確認
+    let existCheck = ($("#existCheck").val() !== "");
+    */
+
+    //承認実行バッチ
+
 }
 
 //endregion
@@ -1018,7 +1048,9 @@ function asOnClick_loadMeisaiHistory() {
     isModified_meisaiForm = false;
 
     //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("shoninStatus", $(searchForm.shoninStatus).val());
+    aspit.saveCookie("radioShoninUser", $(searchForm.radioShoninUser).val());
+    aspit.saveCookie("sequence", $(searchForm.sequence).val());
 
     //検索実行
     as_loadMeisaiHistory(aspit.getFormData(searchForm, null, null));

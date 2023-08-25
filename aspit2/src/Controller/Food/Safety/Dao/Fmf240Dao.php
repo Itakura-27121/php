@@ -240,7 +240,8 @@ SQL;
         $rowCount = $this->insertWorkTable_forShonin($createDateTime, $criteria);
 
         //行番号の更新
-        $this->updateWorkRowNumber_forShonin($createDateTime);
+        //MEMO:不要
+        //$this->updateWorkRowNumber_forShonin($createDateTime);
         return $rowCount;
     }
 
@@ -277,7 +278,7 @@ SQL;
     ,[メーカーコード]
     ,[メーカープライベートコード]
     ,[共通商品コード]
-    ,[表示順]
+    ,[行番号]
 )
 SELECT
     :createDateTime
@@ -298,7 +299,7 @@ SELECT
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカーコード]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード]
-    ,:sequence
+    ,99999 AS 行番号
 FROM
 (SELECT
     [M_FDB画像情報].[画像ファイル] AS 画像
@@ -318,6 +319,8 @@ FROM
     ,[M_FDB商品情報_商品基本他].[メーカーコード] AS メーカーコード
     ,[M_FDB商品情報_商品基本他].[メーカープライベートコード] AS メーカープライベートコード
     ,[M_FDB商品情報_商品基本他].[共通商品コード] AS 共通商品コード
+    ,[M_FDB商品情報_表示1].[一括表示：内容量] AS 規格
+    ,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
 FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
     INNER JOIN [M_FDB商品情報_承認依頼] WITH(NOLOCK)
       ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
@@ -330,6 +333,11 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
         END
       AND [M_FDB承認ルート].[企業CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
       AND [M_FDB承認ルート].[利用者区分] = [M_FDB商品情報_承認履歴].[承認担当利用者区分]
+    INNER JOIN [M_FDB承認ルート詳細] WITH(NOLOCK)
+      ON [M_FDB承認ルート].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]
+      AND [M_FDB承認ルート].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
+      AND [M_FDB承認ルート].[利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
+      AND [M_FDB商品情報_承認履歴].[承認段階] = [M_FDB承認ルート詳細].[承認段階]
     INNER JOIN [M_FDB商品情報_商品基本他] WITH(NOLOCK)
       ON [M_FDB商品情報_商品基本他].[業者CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
     LEFT JOIN [M_FDB画像情報] WITH(NOLOCK)
@@ -338,19 +346,178 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
       AND [M_FDB画像情報].[メーカープライベートコード] = [M_FDB商品情報_商品基本他].[メーカープライベートコード]
       AND [M_FDB画像情報].[共通商品コード] = [M_FDB商品情報_商品基本他].[共通商品コード]
       AND [M_FDB画像情報].[画像区分] = 'G01'
+    LEFT JOIN [M_FDB商品情報_表示1] WITH(NOLOCK)
+      ON [M_FDB商品情報_表示1].[業者CD] = [M_FDB商品情報_商品基本他].[業者CD]
+      AND [M_FDB商品情報_表示1].[メーカーコード] = [M_FDB商品情報_商品基本他].[メーカーコード]
+      AND [M_FDB商品情報_表示1].[メーカープライベートコード] = [M_FDB商品情報_商品基本他].[メーカープライベートコード]
+      AND [M_FDB商品情報_表示1].[共通商品コード] = [M_FDB商品情報_商品基本他].[共通商品コード]
 ) AS [WK_商品情報承認一覧ﾃﾞｰﾀ取得]
 
 WHERE [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認担当企業CD] = :kigyoCode_2
    AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] = 0
 SQL;
+        /*MEMO:
+        M_FDB商品情報_商品基本他_承認前には承認依頼IDが存在する
+        結合条件
+        承認依頼ID、業者CD、メーカーコード、メーカープライベートコード、商品共通コード
+        M_FDB商品情報_商品基本他には承認依頼IDが存在しない。
+        結合条件
+        業者CD、メーカーコード、メーカープライベートコード、商品共通コード
+        */
+
+        $param['aspitID'] = ['type' => 'str', 'value' => $this->getAspitID()];
+        $param['createDateTime'] = ['type' => 'str', 'value' => $createDateTime];
+        $param['kigyoCode'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $param['kigyoCode_2'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $param['workUserType'] = ['type' => 'int', 'value' => $this->getAspitSession()->workUserType()];
+
+        //承認ルート：商品情報承認タブのみ
+        if ($criteria['searchType'] === "1" && $criteria['selectShoninRoute'] <> "0") {
+            $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ルートCD] = :selectShoninRoute";
+            $param['selectShoninRoute'] = ['type' => 'int', 'value' => $criteria['selectShoninRoute']];
+        }
+
+        //最終承認ステータス
+        $shoninWait = [];
+        for ($i = 1; $i <= 4; $i++) {
+            if ($criteria['shoninWait_' . $i]) {
+                $shoninWait[] = $i;
+            }
+        }
+        if (count($shoninWait) > 0) {
+            $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認段階] IN ( " . implode(',', $shoninWait) . ")";
+        }
+
+        //未承認（新規/更新）：商品情報承認タブのみ
+        if ($criteria['searchType'] === "1" && $criteria['notShonin'] <> "0") {
+            $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[ステータス] = :notShonin";
+            $param['notShonin'] = ['type' => 'int', 'value' => $criteria['notShonin']];
+        }
+
+        //承認担当
+        switch ($criteria['radioShoninUser']) {
+            case 1:
+                $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ユーザID] = :logonUserId";
+                $param['logonUserId'] = ['type' => 'str', 'value' => $this->getAspitSession()->logonUserId()];
+                break;
+            case 2:
+                $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ユーザID] = :selectShoninUser";
+                $param['selectShoninUser'] = ['type' => 'str', 'value' => $criteria['selectShoninUser']];
+                break;
+        }
+
+        //メーカープライベートコード
+        switch ($criteria['makerPrivateCodeMethod']) {
+            //値指定
+            case CodeMethod::VALUE:
+                if ($criteria['makerPrivateCodeFrom'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] = :makerPrivateCodeFrom";
+                    $param['makerPrivateCodeFrom'] = ['type' => 'str', 'value' => $criteria['makerPrivateCodeFrom']];
+                }
+                break;
+            //範囲指定
+            case CodeMethod::RANGE:
+                if ($criteria['makerPrivateCodeFrom'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] <= :makerPrivateCodeFrom";
+                    $param['makerPrivateCodeFrom'] = ['type' => 'str', 'value' => $criteria['makerPrivateCodeFrom']];
+                }
+                if ($criteria['makerPrivateCodeTo'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] >= :commonShohinCodeTo";
+                    $param['makerPrivateCodeTo'] = ['type' => 'str', 'value' => $criteria['makerPrivateCodeTo']];
+                }
+                break;
+        }
+
+        //共通商品コード
+        switch ($criteria['commonShohinCodeMethod']) {
+            case 1:
+                if ($criteria['commonShohinCodeFrom'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード] = :commonShohinCodeFrom";
+                    $param['commonShohinCodeFrom'] = ['type' => 'str', 'value' => $criteria['commonShohinCodeFrom']];
+                }
+                break;
+            case 4:
+                if ($criteria['commonShohinCodeFrom'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード] <= :commonShohinCodeFrom";
+                    $param['commonShohinCodeFrom'] = ['type' => 'str', 'value' => $criteria['commonShohinCodeFrom']];
+                }
+                if ($criteria['commonShohinCodeTo'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード] >= :commonShohinCodeTo";
+                    $param['commonShohinCodeTo'] = ['type' => 'str', 'value' => $criteria['commonShohinCodeTo']];
+                }
+                break;
+        }
+
+        //商品名称
+        if ($criteria['textShohinName'] <> "") {
+            switch ($criteria['radioShohinName']) {
+                case 1:
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[商品名] = :textShohinName";
+                    break;
+                case 2:
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[商品名] LIKE :textShohinName";
+                    break;
+            }
+            $param['textShohinName'] = ['type' => 'str', 'value' => $criteria['textShohinName']];
+        }
+
+        //規格
+        if ($criteria['textStandard'] <> "") {
+            switch ($criteria['radioStandard']) {
+                case 1:
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[規格] = :textStandard";
+                    break;
+                case 2:
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[規格] LIKE :textStandard";
+                    break;
+            }
+            $param['textStandard'] = ['type' => 'str', 'value' => $criteria['textStandard']];
+        }
+
+        //メーカー
+        //MEMO:セレクトボックスの値
+
+        //対象期間
+        if ($criteria['dateBaseDateFrom_Y'] <> "" && $criteria['dateBaseDateFrom_M'] && $criteria['dateBaseDateFrom_D'] <> "") {
+            $dateBaseDateFromStr = $criteria['dateBaseDateFrom_Y'] . '/' . $criteria['dateBaseDateFrom_M'] . '/' . $criteria['dateBaseDateFrom_D'] . ' 00:00:00';
+        } else {
+            $dateBaseDateFromStr = '1900/01/01 00:00:00';
+        }
+        $sql .= " AND ([WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理日時] BETWEEN :dateBaseDateFrom AND :dateBaseDateTo)";
+        $param['dateBaseDateFrom'] = ['type' => 'str', 'value' => $dateBaseDateFromStr];
+        $param['dateBaseDateTo'] = ['type' => 'str', 'value' => $criteria['dateBaseDateTo_Y'] . '/' . $criteria['dateBaseDateTo_M'] . '/' . $criteria['dateBaseDateTo_D'] . ' 23:59:59'];
+
+        //表示順（行番号）
+        switch ($criteria['sequence']) {
+            case 1:
+                $replace = ',ROW_NUMBER() OVER (ORDER BY [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理日時] DESC) AS 行番号';
+                break;
+            case 2:
+                $replace = ',ROW_NUMBER() OVER (ORDER BY [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード]) AS 行番号';
+                break;
+            case 3:
+                $replace = ',ROW_NUMBER() OVER (ORDER BY [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード]) AS 行番号';
+                break;
+            case 4:
+                $replace = ',ROW_NUMBER() OVER (ORDER BY [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカーコード]) AS 行番号';
+                break;
+            default:
+                $replace = ',ROW_NUMBER() OVER (ORDER BY [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理日時] DESC) AS 行番号';
+
+        }
+        $sql = str_replace(',99999 AS 行番号', $replace, $sql);
 
         $stmt = $this->prepare($sql, 60);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitID', $this->getAspitID());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        $stmt->bindIntValue('sequence', $criteria['sequence']);
+        foreach ($param as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } elseif ($value['type'] === 'like') {
+                $value['value'] = $this->formatToFuzzySearch($value['value']);
+                $stmt->bindStrValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
+        }
 
         //登録処理実行
         return $stmt->executeSql();
@@ -362,7 +529,8 @@ SQL;
      * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRowNumber_forShonin(string $createDateTime, string $sortKey = '', string $sortSequence = ''): void
+    /* MEMO:不要 */
+    public function updateWorkRowNumber_forShonin(string $createDateTime): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -382,21 +550,6 @@ UPDATE [WM_FDB商品情報承認一覧] SET
  AND TMP.[AspitID] = [WM_FDB商品情報承認一覧].[AspitID]
  AND TMP.[承認ルートCD] = [WM_FDB商品情報承認一覧].[承認ルートCD]
 SQL;
-        /*
-        if ($sortKey && $sortSequence) {
-            $search = 'ORDER BY [WM_仕入先自社管理食材一覧].[自社管理食材CD],[食材名称]';
-            //[自社管理食材CD]、[食材名称]は常にソート条件に加えるため重複防止
-            if ($sortKey === '自社管理食材CD') {
-                $replace = "ORDER BY [自社管理食材CD] $sortSequence,[食材名称]";
-            } else if ($sortKey === '食材名称') {
-                $replace = "ORDER BY [食材名称] $sortSequence,[自社管理食材CD]";
-            } else {
-                $replace = "ORDER BY $sortKey $sortSequence,[自社管理食材CD],[食材名称]";
-            }
-
-            $sql = str_replace($search, $replace, $sql);
-        }
-        */
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -518,10 +671,10 @@ SQL;
 
         foreach ($data as &$row) {
             switch ($row['ステータス']) {
-                case 0:
+                case 1:
                     $status = '新規';
                     break;
-                case 1:
+                case 2:
                     $status = '更新';
                     break;
             }
@@ -625,6 +778,7 @@ SQL;
         $rowCount = $this->insertWorkTable_forHistory($createDateTime, $criteria);
 
         //行番号の更新
+        //MEMO:不要
         //$this->updateWorkRowNumber_forHistory($createDateTime);
         return $rowCount;
     }
@@ -662,7 +816,7 @@ SQL;
     ,[メーカーコード]
     ,[メーカープライベートコード]
     ,[共通商品コード]
-    ,[表示順]
+    ,[行番号]
 )
 SELECT
     :createDateTime
@@ -683,7 +837,7 @@ SELECT
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカーコード]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード]
-    ,:sequence
+    ,99999 AS 行番号
 FROM
 (SELECT
     [M_FDB画像情報].[画像ファイル] AS 画像
@@ -703,6 +857,8 @@ FROM
     ,[M_FDB商品情報_商品基本他].[メーカーコード] AS メーカーコード
     ,[M_FDB商品情報_商品基本他].[メーカープライベートコード] AS メーカープライベートコード
     ,[M_FDB商品情報_商品基本他].[共通商品コード] AS 共通商品コード
+    ,[M_FDB商品情報_表示1].[一括表示：内容量] AS 規格
+    ,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
 FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
     INNER JOIN [M_FDB商品情報_承認依頼] WITH(NOLOCK)
       ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
@@ -715,6 +871,11 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
         END
       AND [M_FDB承認ルート].[企業CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
       AND [M_FDB承認ルート].[利用者区分] = [M_FDB商品情報_承認履歴].[承認担当利用者区分]
+    INNER JOIN [M_FDB承認ルート詳細] WITH(NOLOCK)
+      ON [M_FDB承認ルート].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]
+      AND [M_FDB承認ルート].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
+      AND [M_FDB承認ルート].[利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
+      AND [M_FDB商品情報_承認履歴].[承認段階] = [M_FDB承認ルート詳細].[承認段階]
     INNER JOIN [M_FDB商品情報_商品基本他] WITH(NOLOCK)
       ON [M_FDB商品情報_商品基本他].[業者CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
     LEFT JOIN [M_FDB画像情報] WITH(NOLOCK)
@@ -723,19 +884,191 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
       AND [M_FDB画像情報].[メーカープライベートコード] = [M_FDB商品情報_商品基本他].[メーカープライベートコード]
       AND [M_FDB画像情報].[共通商品コード] = [M_FDB商品情報_商品基本他].[共通商品コード]
       AND [M_FDB画像情報].[画像区分] = 'G01'
+    LEFT JOIN [M_FDB商品情報_表示1] WITH(NOLOCK)
+      ON [M_FDB商品情報_表示1].[業者CD] = [M_FDB商品情報_商品基本他].[業者CD]
+      AND [M_FDB商品情報_表示1].[メーカーコード] = [M_FDB商品情報_商品基本他].[メーカーコード]
+      AND [M_FDB商品情報_表示1].[メーカープライベートコード] = [M_FDB商品情報_商品基本他].[メーカープライベートコード]
+      AND [M_FDB商品情報_表示1].[共通商品コード] = [M_FDB商品情報_商品基本他].[共通商品コード]
 ) AS [WK_商品情報承認一覧ﾃﾞｰﾀ取得]
 
 WHERE [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認担当企業CD] = :kigyoCode_2
    AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] <> 0
 SQL;
+        /*MEMO:
+        M_FDB商品情報_商品基本他_承認前には承認依頼IDが存在する
+        結合条件
+        承認依頼ID、業者CD、メーカーコード、メーカープライベートコード、商品共通コード
+        M_FDB商品情報_商品基本他には承認依頼IDが存在しない。
+        結合条件
+        業者CD、メーカーコード、メーカープライベートコード、商品共通コード
+        */
+
+        $param['aspitID'] = ['type' => 'str', 'value' => $this->getAspitID()];
+        $param['createDateTime'] = ['type' => 'str', 'value' => $createDateTime];
+        $param['kigyoCode'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $param['kigyoCode_2'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $param['workUserType'] = ['type' => 'int', 'value' => $this->getAspitSession()->workUserType()];
+
+        //ステータス（履歴）：承認履歴タブのみ
+        if ($criteria['shoninStatus'] === "1") {
+            $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] = :shoninStatus";
+            $param['shoninStatus'] = ['type' => 'str', 'value' => $criteria['shoninStatus']];
+        }
+
+        //最終承認ステータス
+        $shoninWait = [];
+        for ($i = 1; $i <= 4; $i++) {
+            if ($criteria['shoninWait_' . $i]) {
+                $shoninWait[] = $i;
+            }
+        }
+        if (count($shoninWait) > 0) {
+            $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認段階] IN ( " . implode(',', $shoninWait) . ")";
+        }
+
+        //承認担当
+        switch ($criteria['radioShoninUser']) {
+            case 1:
+                $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ユーザID] = :logonUserId";
+                $param['logonUserId'] = ['type' => 'str', 'value' => $this->getAspitSession()->logonUserId()];
+                break;
+            case 2:
+                $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ユーザID] = :selectShoninUser";
+                $param['selectShoninUser'] = ['type' => 'str', 'value' => $criteria['selectShoninUser']];
+                break;
+        }
+
+        //メーカープライベートコード
+        switch ($criteria['makerPrivateCodeMethod']) {
+            //値指定
+            case CodeMethod::VALUE:
+                if ($criteria['makerPrivateCodeFrom'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] = :makerPrivateCodeFrom";
+                    $param['makerPrivateCodeFrom'] = ['type' => 'str', 'value' => $criteria['makerPrivateCodeFrom']];
+                }
+                break;
+            //複数指定
+            case CodeMethod::MULTIPLE:
+                if ($criteria['makerPrivateCodeList'] <> "") {
+                    $makerPrivateCodeList = array_values(explode("\r\n", $criteria['makerPrivateCodeList']));
+                    $paramMakerPrivateCodeList = [];
+                    foreach ($makerPrivateCodeList as $i => $value) {
+                        $paramMakerPrivateCodeList[] = ":makerPrivateCode_" . $i;
+                        $param['makerPrivateCode_' . $i] = ['type' => 'str', 'value' => $value];
+                    }
+                    $sql .= " AND ( [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] IN (" . implode(', ', $paramMakerPrivateCodeList) . "))";
+                }
+                break;
+            //前方一致
+            case CodeMethod::FORWARD_MATCH:
+                if ($criteria['makerPrivateCodeFrom'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] like :makerPrivateCodeFrom_2";
+                    $param['makerPrivateCodeFrom_2'] = ['type' => 'str', 'value' => $criteria['makerPrivateCodeFrom'] . '%'];
+                }
+                break;
+            //範囲指定
+            case CodeMethod::RANGE:
+                if ($criteria['makerPrivateCodeFrom'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] <= :makerPrivateCodeFrom";
+                    $param['makerPrivateCodeFrom'] = ['type' => 'str', 'value' => $criteria['makerPrivateCodeFrom']];
+                }
+                if ($criteria['makerPrivateCodeTo'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード] >= :commonShohinCodeTo";
+                    $param['makerPrivateCodeTo'] = ['type' => 'str', 'value' => $criteria['makerPrivateCodeTo']];
+                }
+                break;
+        }
+
+        //共通商品コード
+        switch ($criteria['commonShohinCodeMethod']) {
+            case 1:
+                if ($criteria['commonShohinCodeFrom'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード] = :commonShohinCodeFrom";
+                    $param['commonShohinCodeFrom'] = ['type' => 'str', 'value' => $criteria['commonShohinCodeFrom']];
+                }
+                break;
+            case 4:
+                if ($criteria['commonShohinCodeFrom'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード] <= :commonShohinCodeFrom";
+                    $param['commonShohinCodeFrom'] = ['type' => 'str', 'value' => $criteria['commonShohinCodeFrom']];
+                }
+                if ($criteria['commonShohinCodeTo'] <> "") {
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード] >= :commonShohinCodeTo";
+                    $param['commonShohinCodeTo'] = ['type' => 'str', 'value' => $criteria['commonShohinCodeTo']];
+                }
+                break;
+        }
+
+        //商品名称
+        if ($criteria['textShohinName'] <> "") {
+            switch ($criteria['radioShohinName']) {
+                case 1:
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[商品名] = :textShohinName";
+                    break;
+                case 2:
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[商品名] LIKE :textShohinName";
+                    break;
+            }
+            $param['textShohinName'] = ['type' => 'str', 'value' => $criteria['textShohinName']];
+        }
+
+        //規格
+        if ($criteria['textStandard'] <> "") {
+            switch ($criteria['radioStandard']) {
+                case 1:
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[規格] = :textStandard";
+                    break;
+                case 2:
+                    $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[規格] LIKE :textStandard";
+                    break;
+            }
+            $param['textStandard'] = ['type' => 'str', 'value' => $criteria['textStandard']];
+        }
+
+        //メーカー
+        //MEMO:セレクトボックスの値
+
+        //対象期間
+        if ($criteria['dateBaseDateFrom_Y'] <> "" && $criteria['dateBaseDateFrom_M'] && $criteria['dateBaseDateFrom_D'] <> "") {
+            $dateBaseDateFromStr = $criteria['dateBaseDateFrom_Y'] . '/' . $criteria['dateBaseDateFrom_M'] . '/' . $criteria['dateBaseDateFrom_D'] . ' 00:00:00';
+        } else {
+            $dateBaseDateFromStr = '1900/01/01 00:00:00';
+        }
+        $sql .= " AND ([WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理日時] BETWEEN :dateBaseDateFrom AND :dateBaseDateTo)";
+        $param['dateBaseDateFrom'] = ['type' => 'str', 'value' => $dateBaseDateFromStr];
+        $param['dateBaseDateTo'] = ['type' => 'str', 'value' => $criteria['dateBaseDateTo_Y'] . '/' . $criteria['dateBaseDateTo_M'] . '/' . $criteria['dateBaseDateTo_D'] . ' 23:59:59'];
+
+        //表示順（行番号）
+        switch ($criteria['sequence']) {
+            case 1:
+                $replace = ',ROW_NUMBER() OVER (ORDER BY [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理日時] DESC) AS 行番号';
+                break;
+            case 2:
+                $replace = ',ROW_NUMBER() OVER (ORDER BY [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード]) AS 行番号';
+                break;
+            case 3:
+                $replace = ',ROW_NUMBER() OVER (ORDER BY [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード]) AS 行番号';
+                break;
+            case 4:
+                $replace = ',ROW_NUMBER() OVER (ORDER BY [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカーコード]) AS 行番号';
+                break;
+            default:
+                $replace = ',ROW_NUMBER() OVER (ORDER BY [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理日時] DESC) AS 行番号';
+
+        }
+        $sql = str_replace(',99999 AS 行番号', $replace, $sql);
 
         $stmt = $this->prepare($sql, 60);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitID', $this->getAspitID());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        $stmt->bindIntValue('sequence', $criteria['sequence']);
+        foreach ($param as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } elseif ($value['type'] === 'like') {
+                $value['value'] = $this->formatToFuzzySearch($value['value']);
+                $stmt->bindStrValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
+        }
 
         //登録処理実行
         return $stmt->executeSql();
@@ -747,7 +1080,7 @@ SQL;
      * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRowNumber_forHistory(string $createDateTime, string $sortKey = '', string $sortSequence = ''): void
+    public function updateWorkRowNumber_forHistory(string $createDateTime): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -767,21 +1100,6 @@ UPDATE [WM_FDB商品情報承認一覧] SET
  AND TMP.[AspitID] = [WM_FDB商品情報承認一覧].[AspitID]
  AND TMP.[承認ルートCD] = [WM_FDB商品情報承認一覧].[承認ルートCD]
 SQL;
-        /*
-        if ($sortKey && $sortSequence) {
-            $search = 'ORDER BY [WM_仕入先自社管理食材一覧].[自社管理食材CD],[食材名称]';
-            //[自社管理食材CD]、[食材名称]は常にソート条件に加えるため重複防止
-            if ($sortKey === '自社管理食材CD') {
-                $replace = "ORDER BY [自社管理食材CD] $sortSequence,[食材名称]";
-            } else if ($sortKey === '食材名称') {
-                $replace = "ORDER BY [食材名称] $sortSequence,[自社管理食材CD]";
-            } else {
-                $replace = "ORDER BY $sortKey $sortSequence,[自社管理食材CD],[食材名称]";
-            }
-
-            $sql = str_replace($search, $replace, $sql);
-        }
-        */
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

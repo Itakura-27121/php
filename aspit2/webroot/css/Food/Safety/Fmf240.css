@@ -108,9 +108,8 @@
     text-align: right;
 }
 
-#detailTable_loadMeisaiShonin tbody tr td.shonin,
-#detailTable_loadMeisaiHistory tbody tr td.shonin {
-    width: 30px;
+#detailTable_loadMeisaiShonin tbody tr td.shonin {
+    width: 50px;
 }
 
 #detailTable_loadMeisaiHistory tbody tr td.userId {
@@ -146,7 +145,7 @@
 
 #detailTable_loadMeisaiShonin tbody tr td.makerPrivateCode,
 #detailTable_loadMeisaiHistory tbody tr td.makerPrivateCode {
-    width: 180px;
+    width: 200px;
 }
 
 #detailTable_loadMeisaiShonin tbody tr td.commonShohinCode,
