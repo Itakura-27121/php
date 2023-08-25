@@ -691,6 +691,7 @@ SQL;
      * @param array $requestData 画面からのリクエストデータ
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコード無し
      */
     public function checkDeleteRecord(array $requestData): bool
     {
