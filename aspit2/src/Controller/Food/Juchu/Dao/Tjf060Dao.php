@@ -40,6 +40,7 @@ use App\Controller\Food\Juchu\Item\Tjf060RequestData;
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.5.31  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
+ * @version  Rev 23.8.25  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） ﾄｰﾎｰ発注単位追加 by 山下
  */
 class Tjf060Dao extends JuchuDao
 {
@@ -802,7 +803,7 @@ SELECT
  ,WORK.[行番号]
  ,WORK.[発注数量]
  ,WORK.[出荷数量]
- ,[発注単位].[単位名称] AS [発注単位名称]
+ ,ISNULL(RTRIM(LTRIM([ﾄｰﾎｰ発注単位].[発注単位])), [発注単位].[単位名称]) AS [発注単位名称]
  ,[単価単位].[単位名称] AS [単価単位名称]
  ,[店舗使用食材一覧].[業者食材名称]
  ,[店舗使用食材一覧].[規格]
@@ -991,6 +992,11 @@ AS [店舗使用食材一覧]
   AND [店舗使用食材一覧].[終了日] > WORK.[仕入日]
 LEFT JOIN [M_単位] AS [発注単位] WITH(NOLOCK)
   ON [発注単位].[単位CD] = [店舗使用食材一覧].[発注単位]
+LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報MF] AS [ﾄｰﾎｰ発注単位] WITH(NOLOCK)
+  ON [ﾄｰﾎｰ発注単位].[企業CD] = WORK.[企業CD]
+  AND [ﾄｰﾎｰ発注単位].[企業伝票番号] = WORK.[企業伝票番号]
+  AND [ﾄｰﾎｰ発注単位].[行番号] = WORK.[行番号]
+  AND RTRIM(LTRIM([ﾄｰﾎｰ発注単位].[発注単位])) <> ''
 LEFT JOIN [M_単位] AS [単価単位] WITH(NOLOCK)
   ON [単価単位].[単位CD] = [店舗使用食材一覧].[単価単位]
 LEFT JOIN [S_仕入伝票MF] WITH(NOLOCK)
