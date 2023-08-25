@@ -675,17 +675,44 @@ SQL;
     //endregion
 
     //region insertメソッドでの利用を想定したサンプルメソッド
+    public function deleteRecord(array $requestData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_取引先連絡先]
+ WHERE [利用者区分] = :userType
+ AND [企業CD] = :kigyoCode
+ AND [取引先CD] = :torihikisakiCode
+ AND [連絡先CD] = :contactCode
+;
+SQL;
+        $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() === "3") {
+            $torihikisakiCode = $requestData['shiiresakiCode'];
+        } else {
+            $torihikisakiCode = $requestData['makerCode'];
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('userType', $aspitSession->workUserType());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('torihikisakiCode', $torihikisakiCode);
+        $stmt->bindIntValue('contactCode', $requestData['contactCode']);
+
+        //削除処理
+        return $stmt->executeSql();
+    }
+
     /**
-     * [Z_プロトタイプ用]のレコード登録処理。
+     * [M_取引先連絡先]のレコード登録処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
+     * @param array $requestData 画面からのリクエストデータ
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime): int
+    public function insertRecord(array $requestData): int
     {
         //SQL構築
         $sql = <<<SQL

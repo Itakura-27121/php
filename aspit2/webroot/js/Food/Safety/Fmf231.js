@@ -257,7 +257,7 @@ function asOnClick_deleteRecords() {
 
     //削除実行
     //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteRecords(aspit.getFormData(searchForm, null, null));
+    as_deleteRecords(aspit.getFormData(dataForm, null, null));
 }
 
 /**
@@ -269,9 +269,10 @@ function as_deleteRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
+    $("#commandDeleteRecords").addClass("display-none");
+    $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    $("#dataForm").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -286,7 +287,7 @@ function as_deleteRecords(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }, complete: function () { // 共通後処理
             //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+            // asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

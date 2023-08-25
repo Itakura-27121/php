@@ -205,6 +205,7 @@ class Fmf231Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Fmf231Dao($this);
 
         //・削除処理
@@ -212,8 +213,8 @@ class Fmf231Controller extends BaseAspitSafetyController
         try {
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
+            $this->transaction(function () use ($dao, $requestData) {
+                return $dao->deleteRecord($requestData);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;

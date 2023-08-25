@@ -89,7 +89,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('shiiresakiCode', [], ['class' => 'width-full', 'multiple' => false]) ?>
                 <?php else: ?>
                     <?= $contactData['取引先名']; ?>
-                    <?= $this->AspitFood->hidden('shiiresakiCode', ['val' => $contactData['取引先名']]) ?>
+                    <?= $this->AspitFood->hidden('shiiresakiCode', ['val' => $contactData['取引先CD']]) ?>
                 <?php endif; ?>
             </td>
         </tr>
