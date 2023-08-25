@@ -213,12 +213,18 @@ class Fmf231Controller extends BaseAspitSafetyController
         try {
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao, $requestData) {
-                return $dao->deleteRecord($requestData);
-            }, $dao->getConnectionNo());
-            //削除成功
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+            if ($dao->checkDeleteRecord($requestData)) {
+                $this->transaction(function () use ($dao, $requestData) {
+                    return $dao->deleteRecord($requestData);
+                }, $dao->getConnectionNo());
+                //削除成功
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+            } else {
+                $resultMessage = "商品情報登録依頼の送信待ちリストで利用されているため、削除できません。\r\nメールを送信するか、送信待ちリストから削除してください";
+            }
+
+
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();

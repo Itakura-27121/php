@@ -687,6 +687,65 @@ SQL;
 
     //region insertメソッドでの利用を想定したサンプルメソッド
     /**
+     * 削除可否判定。
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function checkDeleteRecord(array $requestData): bool
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ CASE
+ WHEN EXISTS (
+ SELECT 1
+ FROM [FD_ﾒｰﾙ送信ﾘｽﾄ]
+ WHERE [企業CD] = :kigyoCode0
+ AND [業者CD] = :torihikisakiCode0
+ AND [送信ﾌﾗｸﾞ] = 0
+ )
+ AND NOT EXISTS (
+ SELECT 1
+ FROM [M_取引先連絡先]
+ WHERE [利用者区分] = :userType
+ AND [企業CD] = :kigyoCode1
+ AND [取引先CD] = :torihikisakiCode1
+ AND [連絡先CD] != :contactCode
+ )
+ THEN 1
+ ELSE 0
+ END
+SQL;
+        // 仕入先ログインの場合に条件変更
+        $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() === "3") {
+            $torihikisakiCode = $requestData['shiiresakiCode'];
+        } else {
+            $torihikisakiCode = $requestData['makerCode'];
+        }
+
+        if ($aspitSession->workUserType() === "2") {
+            $sql = str_replace('[FD_ﾒｰﾙ送信ﾘｽﾄ]', '[FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先]', $sql);
+            $sql = str_replace('[企業CD] = :kigyoCode0', '[業者CD] = :kigyoCode0', $sql);
+            $sql = str_replace('[業者CD] = :torihikisakiCode0', '[ﾒｰｶｰCD] = :torihikisakiCode0', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('userType', $aspitSession->workUserType());
+        $stmt->bindIntValue('kigyoCode0', $aspitSession->workComCode());
+        $stmt->bindIntValue('kigyoCode1', $aspitSession->workComCode());
+        $stmt->bindIntValue('torihikisakiCode0', $torihikisakiCode);
+        $stmt->bindIntValue('torihikisakiCode1', $torihikisakiCode);
+        $stmt->bindIntValue('contactCode', $requestData['contactCode']);
+        $result = $stmt->selectFirstData();
+        return $result === "0";
+
+    }
+
+
+    /**
      * [M_取引先連絡先]のレコード削除処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
