@@ -13,7 +13,6 @@ use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -567,35 +566,47 @@ SQL;
     //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
-     * [Z_プロトタイプ設定]のレコード更新処理。
+     * [M_取引先連絡先]のレコード更新処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ設定].[更新日付]
+     * @param array $requestData 画面からのリクエストデータ
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecord(array $requestData, string $updateDateTime): int
+    public function updateRecord(array $requestData): int
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [Z_プロトタイプ設定] SET
- [名称検索可否] = :enableSearchName
-,[数量最小値] = :minAmount
-,[数量最大値] = :maxAmount
-,[ﾕｰｻﾞID] = :logonUserId
-,[更新日付] = :updateDateTime
- WHERE [ID] = 1
+UPDATE [M_取引先連絡先] SET
+ [担当者名] = :tantoshaName
+,[所在地郵便番号] = :postalCode
+,[所在地] = :location
+,[電話番号] = :phoneNumber
+,[担当者メールアドレス] = :mailAddress
+ WHERE [利用者区分] = :userType
+ AND [企業CD] = :kigyoCode
+ AND [取引先CD] = :torihikisakiCode
+ AND [連絡先CD] = :contactCode
 SQL;
 
+        $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() === "3") {
+            $torihikisakiCode = $requestData['shiiresakiCode'];
+        } else {
+            $torihikisakiCode = $requestData['makerCode'];
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindBoolValue('enableSearchName', $requestData['enableSearchName'] === EnableFilter::ENABLE);
-        $stmt->bindIntValue('minAmount', $requestData['minAmount']);
-        $stmt->bindIntValue('maxAmount', $requestData['maxAmount']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('userType', $aspitSession->workUserType());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('torihikisakiCode', $torihikisakiCode);
+        $stmt->bindIntValue('contactCode', $requestData['contactCode']);
+        $stmt->bindStrValue('tantoshaName', $requestData['tantoshaName']);
+        $stmt->bindStrValue('postalCode', $requestData['postalCode']);
+        $stmt->bindStrValue('location', $requestData['location']);
+        $stmt->bindStrValue('phoneNumber', $requestData['phoneNumber']);
+        $stmt->bindStrValue('mailAddress', $requestData['mailAddress']);
         //更新処理
         return $stmt->executeSql();
     }
@@ -675,6 +686,15 @@ SQL;
     //endregion
 
     //region insertメソッドでの利用を想定したサンプルメソッド
+    /**
+     * [M_取引先連絡先]のレコード削除処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function deleteRecord(array $requestData): int
     {
         //SQL構築
@@ -684,7 +704,6 @@ DELETE FROM [M_取引先連絡先]
  AND [企業CD] = :kigyoCode
  AND [取引先CD] = :torihikisakiCode
  AND [連絡先CD] = :contactCode
-;
 SQL;
         $aspitSession = $this->getAspitSession();
         if ($aspitSession->workUserType() === "3") {

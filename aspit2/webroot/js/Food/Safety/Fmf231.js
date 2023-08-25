@@ -339,9 +339,10 @@ function as_updateRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
+    $("#commandDeleteRecords").addClass("display-none");
     $("#commandUpdateRecords").addClass("display-none");
     //データエリアをクリア
-    $("#dataArea").empty();
+    $("#dataForm").empty();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
