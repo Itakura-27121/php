@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
+ * @var array         $shokuzaiRule
  * @var bool          $isUpdateMode
  * @var bool          $isInputPhase
  * @var PagingItem    $pagingData
@@ -112,9 +113,11 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                     <?php /* 追加可能行と入力可能行 を準備し、Jsで表示切り替えを行う */ ?>
                     <tr class="row-disabled-<?= h($rowPrefix) ?> shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
                         <td class="td-setting" rowspan="2">
-                            <div id="actionAdd_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
-                                追加
-                            </div>
+                            <?php if ($shokuzaiRule->get('新規登録権限区分') <> '1'): ?>
+                                <div id="actionAdd_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
+                                    追加
+                                </div>
+                            <?php endif; ?>
                             <?= $this->AspitFood->hidden("settingDisabled_$rowPrefix",
                                 ['val' => Tmf212Define::getSettingForAdd($row['設定区分']), 'disabled' => $isEnabledRow]); ?>
                         </td>
