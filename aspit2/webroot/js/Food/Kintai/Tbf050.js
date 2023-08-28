@@ -125,8 +125,9 @@ var WORK_TYPE_LEGAL_HOLIDAY = "02111"; //公休
  * @version Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） 部署セレクトに「ignoreWorkTenpo」オプションの追加 by 吉村
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
- * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
- * @version Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
+ * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version Rev 22.7.7   V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
+ * @version Rev 23.8.28  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉村
  */
 
 /**
@@ -4374,9 +4375,12 @@ function afFmtData(vValue, vDigit, v0Display) {
     if (vValue - 0 === 0 && v0Display === 0) {
         return " ";
     } else {
-        //先に端数処理する
-        const xValue = "" + aspit.calculateHasuByDigit(vValue, vDigit, HASU_SHORI_METHOD_ROUND);
-        return afFmtPoint(xValue, vDigit, 0);
+        try {
+            //先に端数処理する
+            return afFmtPoint("" + aspit.calculateHasuByDigit(vValue, vDigit, HASU_SHORI_METHOD_ROUND), vDigit, 0);
+        } catch (e) {
+            return "";
+        }
     }
 }
 
