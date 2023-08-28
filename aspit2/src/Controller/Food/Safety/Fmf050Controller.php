@@ -18,6 +18,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmf050Dao;
+use App\Common\Enum\UserType;
 use Cake\Event\Event;
 use Cake\Filesystem\File;
 use Cake\Http\Response;
@@ -28,12 +29,6 @@ use Exception;
  * 「商品データ照会」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/safety/fmf050/ と対応。
- *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．masterブランチでないことの確認
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
  *
  * TODO: 次にやるべきこと
  * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
@@ -124,9 +119,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '商品データ照会';
+            parent::initializeForIndexPage(22007, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -138,15 +131,41 @@ class Fmf050Controller extends BaseAspitSafetyController
                 $pageLimit = self::PAGE_LIMIT_DEFAULT;
             }
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            if ($this->isAspit()) {
+                $minYear = DateTimeUtility::MIN_YEAR;
+                $maxYear = DateTimeUtility::MAX_YEAR;
+                $handlingDateMinYear = DateTimeUtility::MIN_YEAR;
+                $handlingDateMaxYear = DateTimeUtility::MAX_YEAR;
+            } else {
+                $minYear = date_create()->modify('-1 year')->format('Y');
+                $maxYear = date_create()->modify('+1 year')->format('Y');
+                $handlingDateMinYear = date_create()->modify('-2 year')->format('Y');
+                $handlingDateMaxYear = date_create()->modify('+2 year')->format('Y');
+            }
+
+            $requestData = [];
+            $requestData += [
+                'minYear'               => $minYear,
+                'maxYear'               => $maxYear,
+                'handlingDateMinYear'   => $handlingDateMinYear,
+                'handlingDateMaxYear'   => $handlingDateMaxYear,
+                'dateBaseDateFrom'      => '',
+                'dateBaseDateTo'        => '',
+            ];
+
+            if ($this->getAspitSession()->workUserType() !== UserType::MAKER) {
+
+                //・必須マスタ存在チェック
+                //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+                $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+                if (!$this->isTenpo()) {
+                    //-->店舗リストの存在チェック
+                    if (!$dao->selectExistTenpoList($criteria)) {
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                        return;
+                    }
                 }
             }
 
@@ -166,14 +185,49 @@ class Fmf050Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'fmf050', 'waitUpload');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'fmf050', 'loadHistoryLayer');
 
+            $this->addJsNumberParameter('MIN_YEAR', $minYear);
+            $this->addJsNumberParameter('MAX_YEAR', $maxYear);
+
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
             $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
+            // 利用者区分を取得
+            $workUserType = $this->getAspitSession()->workUserType();
+            // 仕入先自社管理食材の存在ﾌﾗｸﾞ
+            $isExistShokuzai = false;
+            if ($workUserType === UserType::SHIIRE) {
+                // 仕入先自社管理食材の有無を確認
+                $isExistShokuzai = $dao->selectExistJishaShokuzai();
+            }
+            // 原産国コードリストの取得
+            $countryList = $dao->selectCountryList();
+            // 主原料の遺伝子組換区分の取得
+            $geneticRecombinationList = $dao->selectGeneticRecombinationList();
+            $geneticRecombinationList += [
+                'null' => '未入力'
+            ];
+            // アレルギー物質区分の取得
+            $allergenKubunList = $dao->selectAllergenKubunList();
+            // アレルギー物質一覧の取得
+            $allergenList = $dao->selectAllergenList();
+            // 栄養成分一覧の取得
+            $nutritionList = $dao->selectNutritionList();
+
+            $settingList += [
+                'referenceTargetList'       => self::referenceTargetList($workUserType, $isExistShokuzai),
+                'isExistShokuzai'           => $isExistShokuzai,
+                'countryList'               => $countryList,
+                'geneticRecombinationList'  => $geneticRecombinationList,
+                'allergenKubunList'         => $allergenKubunList,
+                'allergenList'              => $allergenList,
+                'nutritionList'             => $nutritionList,
+            ];
+
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('settingList', 'pageLimit', 'requestData', 'minYear', 'maxYear', 'workUserType', 'countryList'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf050Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -239,9 +293,12 @@ class Fmf050Controller extends BaseAspitSafetyController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
+        // 利用者区分を取得
+        $workUserType = $this->getAspitSession()->workUserType();
+
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'workUserType'));
     }
 
     /**
@@ -852,4 +909,26 @@ class Fmf050Controller extends BaseAspitSafetyController
     }
 
     //endregion
+
+    /**
+     * 参照対象の列挙型。
+     * @param string  $userType
+     * @param bool $isExistShokuzai
+     * @return array 参照対象の列挙配列。
+     */
+    private static function referenceTargetList(string $userType, bool $isExistShokuzai): array
+    {
+        $array = [
+            0   => "全商品情報",
+            1   => "企業食材マスタ登録分",
+        ];
+
+        if ($userType === UserType::SHIIRE && $isExistShokuzai) {
+            $array += [
+                2 => '自社登録食材マスタ登録分'
+            ];
+        }
+        return $array;
+    }
+
 }

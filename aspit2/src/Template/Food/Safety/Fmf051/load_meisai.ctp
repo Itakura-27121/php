@@ -1,7 +1,7 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
+ * @var string        $workUserType
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -20,6 +21,44 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+
+    <div id="detailArea_addressMeisai">
+        <table id="detailTable_addressMeisai" class="detail-table">
+            <thead>
+                <tr>
+                    <td class="<?= h($workUserType === UserType::HONBU ? 'shiiresakiCode_contactInfo' : 'makerCode_contactInfo'); ?>">
+                        <?= h($workUserType === UserType::HONBU ? '仕入先コード' : 'メーカーコード'); ?>
+                    </td>
+                    <td class="<?= h($workUserType === UserType::HONBU ? 'shiiresakiName' : 'makerName'); ?>">
+                        <?= h($workUserType === UserType::HONBU ? '仕入先名称' : 'メーカー名称'); ?>
+                    </td>
+                    <td class="contactInformation">連絡先</td>
+                    <td class="mail-address">メールアドレス</td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="<?= h($workUserType === UserType::HONBU ? 'shiiresakiCode' : 'makerCode'); ?>">
+                        8270
+                    </td>
+                    <td class="<?= h($workUserType === UserType::HONBU ? 'shiiresakiName' : 'makerName'); ?>">
+                        村山仕入
+                    </td>
+                    <td class="contactInformation">
+                        <?= $this->AspitFood->select('', ['村山大智', 'コスミック太郎'],
+                            ['class' => 'width-full', 'multiple' => false]) ?>
+                    </td>
+                    <td class="contactInformation">
+                        <label id="mail-addressContent">
+                            cosmic@cosmicb.co.jp
+                        </label>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+<?php /*
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
     </div>
@@ -68,6 +107,8 @@ use App\View\AspitFoodView;
         </table>
     </div>
 
+ */?>
+
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
     /**
@@ -101,4 +142,6 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultCode_loadMeisai_shokuzai" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultCode_loadMeisai_mail" value="<?= h($resultCode) ?>"/>
 

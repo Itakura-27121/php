@@ -55,17 +55,109 @@
     width: 400px;
 }
 
+.text-center {
+    text-align: center;
+}
+
+#criteriaTable tr td:nth-child(1) {
+    width: 10%;
+}
+
+#criteriaTable tr td:nth-child(2) {
+    width: 40%;
+}
+
+#criteriaTable tr td:nth-child(3) {
+    width: 10%;
+}
+
+#criteriaTable tr td:nth-child(4) {
+    width: 40%;
+}
+
+#shiireJissekiKubun {
+    display:inline-block;
+}
+
+#detailArea_messageContent {
+    margin-top: 30px;
+}
+
+#detailArea_messageContent {
+    padding: 10px;
+}
+
 /*endregion*/
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
+#resultContainer {
+    width: 97%;
+    width: -webkit-calc(100% - 20px);
+    width: calc(100% - 20px);
+    margin: 20px 20px 20px 20px;
+}
+
+#detailArea_addressMeisai {
+    margin-top: 28px;
+}
+
+#detailArea_addressMeisai {
     width: 850px;
+}
+
+#detailTable_message .criteria-cell-label {
+    color: white;
+    background-color: #ff4747;
+    width: 10%;
+}
+
+.shiiresakiCode_shokuzaiTable {
+    width: 20%;
+}
+
+.shiiresakiName_mail {
+    width: 30%;
+}
+
+#divLoadMeisai_mail .operation_mail {
+    text-align: center;
+    width: 90px;
+}
+
+#divLoadMeisai_shokuzai .operation_shokuzai {
+    text-align: center;
+    width: 40px;
+}
+
+#divLoadMeisai_shokuzai .emailSentStatus {
+    text-align: center;
+    width: 70px;
+}
+
+.normal-color-button {
+    display:inline-block;
+}
+
+.cell_field {
+    font-weight: bold;
+    padding: 4px 15px;
+    color: black;
+    background-color: #ffbcbc;
+    border: 3px #bbbbbb solid;
 }
 
 #detailTable_loadMeisai {
     width: 850px;
     /*table.detail-table 指定*/
+}
+
+#mailListContainer {
+    margin-bottom: 20px;
+}
+
+#detailArea_addressMeisai {
+    width: 850px;
 }
 
 #detailTable_loadMeisai tbody td {
@@ -98,6 +190,14 @@
 
 #detailTable_loadMeisai tbody tr td.delete {
     width: 40px;
+}
+
+#divLoadMeisai_shokuzai {
+    padding-left: 10px;
+}
+
+#divLoadMeisai_mail {
+    padding-right: 10px;
 }
 
 /*endregion*/

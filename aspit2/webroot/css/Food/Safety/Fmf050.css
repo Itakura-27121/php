@@ -55,49 +55,187 @@
     width: 400px;
 }
 
+#commandLoadHistoryLayer{
+    width: 30%;
+}
+
+#criteriaTable tr td:nth-child(1) {
+    width: 10%;
+}
+
+#criteriaTable tr td:nth-child(2) {
+    width: 40%;
+}
+
+#criteriaTable tr td:nth-child(3) {
+    width: 10%;
+}
+
+#criteriaTable tr td:nth-child(4) {
+    width: 40%;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.normal-color-button {
+    display:inline-block;
+}
+
+#shiireJissekiKubun {
+    display:inline-block;
+}
+
+.shokuzai-input-button {
+    display: inline-block;
+    /*margin: 2px;*/
+    padding: 2px 20px;
+    background-color: #ff4747;
+    color: white;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+}
+
+.input-button {
+    display: inline-block;
+    margin: 2px;
+    padding: 4px;
+    font-size: 92%;
+    border-radius: 2px;
+}
+
+#gensankokuArea {
+    display: inline-block;
+}
+
+.selectList {
+    width: 100px;
+}
+
+.nameLabel {
+    display: inline-block;
+    width: 120px;
+}
+
 /*endregion*/
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
-    width: 850px;
+.paginationArea {
+    width: 1200px;
+    margin-top: 10px;
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    width: 1200px;
     /*table.detail-table 指定*/
 }
 
-#detailTable_loadMeisai tbody td {
+/*#detailTable_loadMeisai tbody td {*/
+/*    text-align: center;*/
+/*}*/
+
+/*#detailTable_loadMeisai tbody tr td.code {*/
+/*    width: 54px;*/
+/*    text-align: right;*/
+/*}*/
+
+/*#detailTable_loadMeisai tbody tr td.name {*/
+/*}*/
+
+/*#detailTable_loadMeisai tbody tr td.kubun {*/
+/*    width: 180px;*/
+/*}*/
+
+/*#detailTable_loadMeisai tbody tr td.amount {*/
+/*    width: 70px;*/
+/*}*/
+
+/*#detailTable_loadMeisai tbody tr td.rate {*/
+/*    width: 70px;*/
+/*}*/
+
+/*#detailTable_loadMeisai tbody tr td.file {*/
+/*    width: 180px;*/
+/*}*/
+
+/*#detailTable_loadMeisai tbody tr td.delete {*/
+/*    width: 40px;*/
+/*}*/
+
+/*#detailTable_loadMeisai tbody tr td.shiiresakiShokuzaiName,*/
+/*#detailTable_loadMeisai tbody tr td.makerName,*/
+/*#detailTable_loadMeisai tbody tr td.shohinName {*/
+/*    display: inline-block;*/
+/*}*/
+
+.cell_field {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+.cell_field:before {
+    content: "\003000\003000\003000";
+}
+
+.cell_span {
+    margin-right: 40px;
+}
+
+.cell_span:last-child {
+    margin-right: 0;
+}
+
+.image,
+.confirm {
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+.shiiresakiShokuzaiCode,
+.shiiresakiShokuzaiName,
+.makerName,
+.shohinName,
+.makerPrivateCode,
+.commonShohinCode {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#divSearchFrame2 {
+    margin-top: 50px;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+.cell-jishaRegistered {
+    background-color: #ccffff;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+.cell-nonRelation {
+    background-color: #c0c0c0;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+.cell-makerRegistered {
+    background-color: #ffe4e1;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
+.cell-shiiresakiRegistered {
+    background-color: #ffffff;
 }
 
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.nonRelationShokuzai {
+    background-color: #c0c0c0;
+}
+
+#detailTable_loadMeisai tbody tr td.jishaRegistered {
+    background-color: #ccffff;
+}
+
+#detailTable_loadMeisai tbody tr td.makerRegistered {
+    background-color: #ffe4e1;
+}
+
+#detailTable_loadMeisai tbody tr td.shiiresakiRegistered {
+    background-color: #ffffff;
 }
 
 /*endregion*/

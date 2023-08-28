@@ -38,6 +38,26 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+// let dfd_shiiresaki;
+// let dfd_daibunrui;
+//
+// //仕入先
+// let shiiresakiCriteriaFactory = function () {
+//     return {"flagRefineOnlyKigyo": "1"};
+// };
+// dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
+//     value: "0",
+//     text: "全ての仕入先"
+// }]);
+//
+// //大分類
+// let daibunruiCriteriaFactory = function () {
+//     return {"kigyoCode": 0};
+// };
+// dfd_daibunrui = aspit.createSelectboxDeferred("daibunrui", "#daibunrui", "code", "name", daibunruiCriteriaFactory, "0", false, [{
+//     value: "0",
+//     text: "全ての大分類"
+// }]);
 
 //region 共通定義の上書き関数
 
@@ -50,8 +70,10 @@ let isModified_meisaiForm;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
+
     if (!$("#criteriaTable").length) {
         //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
+
         return false;
     }
 
@@ -192,6 +214,11 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索レイヤ表示用
      */
 
+    // //仕入先
+    // aspit.addSearchLayer("shiiresaki", "#shiiresakiLabel", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
+    // //大分類
+    // aspit.addSearchLayer("daibunrui", "#daibunruiLabel", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
+
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -253,7 +280,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandOpenWindowFmf051,#commandKickExeDownload,#commandLoadUploadLayer,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
+        $("#allergen_on,#nutrition_on,#commandGotoFmf100,#commandOpenWindowFmf051,#commandKickExeDownload,#commandLoadUploadLayer,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
@@ -285,6 +312,7 @@ function asInitialize(vResetFlg) {
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     //TODO:     aspit.closeLoadingWait();
+
     aspit.closeLoadingWait();
 }
 
@@ -630,6 +658,11 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
+
+    const $div = $("#divSearchFrame>*").clone();
+    const $div2 = $("#divSearchFrame2");
+
+    $div2.append($div);
 }
 
 /**

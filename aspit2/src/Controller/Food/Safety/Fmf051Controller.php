@@ -124,19 +124,37 @@ class Fmf051Controller extends BaseAspitSafetyController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
+            parent::initializeForIndexPage(22007, 1);
             //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '商品情報登録依頼';
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Fmf051Dao($this);
             //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
+
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            if ($this->isAspit()) {
+                $minYear = DateTimeUtility::MIN_YEAR;
+                $maxYear = DateTimeUtility::MAX_YEAR;
+                $handlingDateMinYear = DateTimeUtility::MIN_YEAR;
+                $handlingDateMaxYear = DateTimeUtility::MAX_YEAR;
             } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
+                $minYear = date_create()->modify('-1 year')->format('Y');
+                $maxYear = date_create()->modify('+1 year')->format('Y');
+                $handlingDateMinYear = date_create()->modify('-2 year')->format('Y');
+                $handlingDateMaxYear = date_create()->modify('+2 year')->format('Y');
             }
+
+            $requestData = [];
+            $requestData += [
+                'minYear'               => $minYear,
+                'maxYear'               => $maxYear,
+                'handlingDateMinYear'   => $handlingDateMinYear,
+                'handlingDateMaxYear'   => $handlingDateMaxYear,
+                'dateBaseDateFrom'      => '',
+                'dateBaseDateTo'        => '',
+            ];
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -157,16 +175,20 @@ class Fmf051Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf051', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'fmf051', 'loadMeisaiForAppend');
+            $this->addJsUrlParameter('URL_LOAD_MEISAI_SHOKUZAI', 'fmf051', 'loadMeisaiShokuzai');
+            $this->addJsUrlParameter('URL_LOAD_MEISAI_MAIL', 'fmf051', 'loadMeisaiMail');
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
             $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
+            // 利用者区分を取得
+            $workUserType = $this->getAspitSession()->workUserType();
+
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('settingList', 'pageLimit', 'workUserType', 'requestData'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf051Controller->index：ポップアップ画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -232,59 +254,132 @@ class Fmf051Controller extends BaseAspitSafetyController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
+        // 利用者区分を取得
+        $workUserType = $this->getAspitSession()->workUserType();
+
+        //・画面固有View変数の初期化
+        //TODO: CTPファイルの処理に渡す値を指定
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'workUserType'));
+    }
+
+    /**
+     * 食材リスト明細画面。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf050/load_meisai_shokuzai で呼ばれる。
+     */
+    public function loadMeisaiShokuzai()
+    {
+        $this->logger->operation('食材一覧明細画面HTML読み込み処理');
+        $this->logger->debug('Fmf051Controller->loadMeisai_shokuzai：食材一覧明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        $dao = new Fmf051Dao($this);
+        $pagingData = new PagingItem();
+        $createDateTime = '';
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'protoName'      => '',
+        ];
+
+
+        try {
+            if ($createDateTime === '') {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $requestData['createDateTime'] = $createDateTime;
+
+                //・ワークデータを登録
+                $this->logger->debug('Fmf051Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData);
+
+                //・初回は１ページ目を表示
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
+            } else {
+                //・ワークデータ更新
+                $this->logger->debug('Fmf051Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+                //・指定ページへのページネーション
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
+            }
+
+            //・ワークデータのレコードを取得
+            $this->logger->debug('Fmf051Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            if ($pagingData->total === 0) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf051Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
     /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
+     * 食材リスト明細画面。
      *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf051/loadMeisaiForAppend で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf050/load_meisai_shokuzai で呼ばれる。
      */
-    public function loadMeisaiForAppend()
+    public function loadMeisaiMail()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Fmf051Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('メール送信待ちリスト画面HTML読み込み処理');
+        $this->logger->debug('Fmf051Controller->loadMeisai_shokuzai：メール送信待ちリスト画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $dao = new Fmf051Dao($this);
+        $pagingData = new PagingItem();
+        $createDateTime = '';
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
+            'protoName'      => '',
         ];
-        $dao = new Fmf051Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
+
 
         try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
+            if ($createDateTime === '') {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $requestData['createDateTime'] = $createDateTime;
+
+                //・ワークデータを登録
+                $this->logger->debug('Fmf051Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData);
+
+                //・初回は１ページ目を表示
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
+            } else {
+                //・ワークデータ更新
+                $this->logger->debug('Fmf051Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+                //・指定ページへのページネーション
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
+            }
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf051Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
+            if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf051Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
+            $this->logger->error('Fmf051Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
 

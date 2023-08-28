@@ -162,6 +162,213 @@ SQL;
     }
     //endregion
 
+    //region 仕入先自社管理食材の有無の確認
+
+    /**
+     * 仕入先自社管理食材の有無を確認する。
+     *
+     * @return bool true:存在する false:存在しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistJishaShokuzai(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    *
+FROM
+    [M_仕入先自社管理食材] WITH (NOLOCK)
+WHERE [仕入先CD] = :shiiresakiCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+
+        try {
+            return $stmt->selectExistData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
+    //region 原産国コードリストの取得
+
+    /**
+     * 原産国リストの取得処理。
+     *
+     * @return array 原産国リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCountryList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+    , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
+FROM
+    [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH (NOLOCK)
+    INNER JOIN [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
+        ON [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ﾏｽﾀ識別CD]
+        AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[項目連番]
+    LEFT JOIN [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ優先順位] WITH (NOLOCK)
+        ON [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ優先順位].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ﾏｽﾀ識別CD]
+        AND [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ優先順位].[項目連番] = [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[項目連番]
+        AND [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ優先順位].[ｺｰﾄﾞ値] = [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+WHERE
+    [M_FDBﾏｽﾀ項目名管理].[項目名] = '原産国コード'
+ORDER BY
+    ISNULL([M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ優先順位].[優先順位], 9999)
+    , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        try {
+            return $stmt->selectKeyValueData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
+    //region 主原料の遺伝子組換区分の取得
+
+    /**
+     * 主原料の遺伝子組換区分の取得処理。
+     *
+     * @return array 遺伝子組換区分リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectGeneticRecombinationList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+    , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
+FROM
+    [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH (NOLOCK)
+    INNER JOIN [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
+        ON [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ﾏｽﾀ識別CD]
+        AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[項目連番]
+WHERE
+    [M_FDBﾏｽﾀ項目名管理].[項目名] = '主原料の遺伝子組み換え区分'
+ORDER BY
+    [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        try {
+            return $stmt->selectKeyValueData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
+    //region アレルギー物質区分の取得
+
+    /**
+     * アレルギー物質区分の取得。
+     *
+     * @return array アレルギー物質区分リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectAllergenKubunList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+    , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
+FROM
+    [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH (NOLOCK)
+    INNER JOIN [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
+        ON [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ﾏｽﾀ識別CD]
+        AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[項目連番]
+WHERE
+    [M_FDBﾏｽﾀ項目名管理].[項目名] LIKE 'アレルギー物質：%'
+GROUP BY
+    [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+    , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
+ORDER BY
+    CASE [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+        WHEN '0' THEN 98
+        WHEN '*' THEN 99
+        ELSE [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+        END
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        try {
+            return $stmt->selectKeyValueData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
+    //region アレルギー物質一覧の取得
+
+    /**
+     * アレルギー物質一覧の取得処理。
+     *
+     * @return array アレルギー物質リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectAllergenList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [ｱﾚﾙｹﾞﾝID]
+    , [ｱﾚﾙｹﾞﾝ名称]
+FROM
+    [M_FDBｱﾚﾙｹﾞﾝ] WITH (NOLOCK)
+ORDER BY
+    [表示順]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        try {
+            return $stmt->selectKeyValueData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
+    //region 栄養成分一覧の取得
+
+    /**
+     * 栄養成分一覧の取得処理。
+     *
+     * @return array アレルギー物質リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectNutritionList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [栄養成分ID]
+    , [栄養成分名称]
+FROM
+    [M_FDB栄養成分] WITH (NOLOCK)
+ORDER BY
+    [表示順]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        try {
+            return $stmt->selectKeyValueData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
     //region ワークテーブルの操作関連のサンプルメソッド群
     /**
      * ワークテーブル登録処理。
@@ -431,15 +638,15 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WM_FDB商品情報] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] > 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', '2023/08/18 09:15:50');
+        $stmt->bindStrValue('aspitId', '545921584');
         try {
             //集約結果取得
             $pagingData->total = $stmt->selectCaluculateFirst();
@@ -453,17 +660,19 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+    [メーカーコード]
+    , [メーカープライベートコード]
+    , [共通商品コード]
+    , [商品名]
+    , [業者食材CD]
+    , [業者食材名称]
+    , [メーカー名]
+    , [画像ﾌｧｲﾙﾌﾗｸﾞ]
+    , [企業登録ﾌﾗｸﾞ]
+    , [FDBFLG]
+    , [最新確認日付更新ﾌﾗｸﾞ]
+    , [行番号]
+ FROM [WM_FDB商品情報] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
@@ -471,8 +680,8 @@ SELECT
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', '2023/08/18 12:58:21');
+        $stmt->bindStrValue('aspitId', '545921592');
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
@@ -823,7 +1032,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
