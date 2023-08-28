@@ -21,7 +21,7 @@ use App\Common\Exception\AspitException;
 class TermOfServiceController extends BaseAspitController
 {
     /** Revision。 */
-    const REVISION = '23.6.5';
+    const REVISION = '23.8.28';
 
     /**
      * 初期処理
