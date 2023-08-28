@@ -42,8 +42,9 @@ div, iframe {
 /*region 画面構造*/
 #mainAreaContainer {
     width: 100%;
-    max-width: 1000px;
+    max-width: 1200px;
     padding: 10px;
+    margin-top: 20px;
 }
 
 #mainAreaContainer > div {
@@ -53,8 +54,11 @@ div, iframe {
 /* タイトル */
 #title {
     text-align: center;
-    font-size: 20pt;
-    font-weight: bold;
+    font-size: 18pt;
+    width: 400px;
+    background-color: #337ab7;
+    color: white;
+    padding: 5px;
 }
 
 /* 文章部分 */
@@ -67,7 +71,7 @@ div, iframe {
 /* 利用規約部分 */
 #termOfServiceText {
     display: inline-block;
-    width: 80%;
+    width: 85%;
     height: 500px;
     text-align: left;
     font-size: 10pt;
@@ -75,6 +79,7 @@ div, iframe {
     border: 1px solid;
     padding: 10px;
     margin-top: 10px;
+    background-color: white;
 }
 
 /* 「利用規約に同意する」チェックボックスの外枠 */
