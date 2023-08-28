@@ -18,7 +18,6 @@ use App\View\AspitView;
  *
  * @version Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
  * @version Rev 23.6.26  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 坊野
- * @version Rev 23.8.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 坊野
  */
 ?>
 <!DOCTYPE html>
@@ -33,7 +32,7 @@ use App\View\AspitView;
     <?= $this->Html->meta('format-detection', 'telephone=no') . PHP_EOL ?>
     <title>アスピット利用規約</title>
     <?= $this->Html->css('Aspit.css') . PHP_EOL ?>
-    <?= $this->Html->css('TermOfService.css?Rev=23.8.28' . $revision) . PHP_EOL ?>
+    <?= $this->Html->css('TermOfService.css?Rev=' . $revision) . PHP_EOL ?>
 </head>
 <body>
 
