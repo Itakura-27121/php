@@ -2121,9 +2121,9 @@ function asCreateInputNumberLayer(vIdx, vKbn) {
         var $hidOuenTrafficCost = $("input[name=hidOuenTrafficCost_" + vIdx + "]");
         var $ouenTrafficCostId = "ouenTrafficCost_" + vIdx;
         if ($ouenTrafficCost.length) {
-            if (!aspit.bindInputNumber($ouenTrafficCost, $hidOuenTrafficCost, "応援交通費", 5, 0, false , function(){
+            if (!aspit.bindInputNumber($ouenTrafficCost, $hidOuenTrafficCost, "応援交通費", 5, 0, false, function () {
                 document.getElementById($ouenTrafficCostId).innerHTML = aspit.numberFormat(Number(document.getElementById($ouenTrafficCostId).innerHTML));
-            } )) {
+            })) {
                 alert("数値入力の紐づけ失敗");
             }
             $ouenTrafficCost.attr("readonly", true);
@@ -4374,7 +4374,9 @@ function afFmtData(vValue, vDigit, v0Display) {
     if (vValue - 0 === 0 && v0Display === 0) {
         return " ";
     } else {
-        return afFmtPoint(vValue, vDigit, 0);
+        //先に端数処理する
+        const xValue = "" + aspit.calculateHasuByDigit(vValue, vDigit, HASU_SHORI_METHOD_ROUND)
+        return afFmtPoint(xValue, vDigit, 0);
     }
 }
 
