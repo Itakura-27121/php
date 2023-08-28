@@ -969,11 +969,11 @@ SQL;
             if ($idx === 0) {
                 $sql .= '
    FROM M_FDB商品情報_商品基本他 WITH (NOLOCK)
-   LEFT JOIN M_FDBﾒｰｶｰ登録商品 WITH (NOLOCK)
+   LEFT JOIN VM_FDBﾒｰｶｰ登録商品 WITH (NOLOCK)
    ON M_FDB商品情報_商品基本他.業者CD = 0
-   AND M_FDB商品情報_商品基本他.メーカーコード = M_FDBﾒｰｶｰ登録商品.メーカーコード
-   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDBﾒｰｶｰ登録商品.メーカープライベートコード
-   AND M_FDB商品情報_商品基本他.共通商品コード = M_FDBﾒｰｶｰ登録商品.共通商品コード
+   AND M_FDB商品情報_商品基本他.メーカーコード = VM_FDBﾒｰｶｰ登録商品.メーカーコード
+   AND M_FDB商品情報_商品基本他.メーカープライベートコード = VM_FDBﾒｰｶｰ登録商品.メーカープライベートコード
+   AND M_FDB商品情報_商品基本他.共通商品コード = VM_FDBﾒｰｶｰ登録商品.共通商品コード
    INNER JOIN (
     SELECT
      CASE WHEN WK_TBL_FDB商品関連.企業CD <> 0 THEN WK_TBL_FDB商品関連.企業CD ELSE :kigyoCode_0 END AS 企業CD
@@ -1094,9 +1094,9 @@ SQL;
     M_業者企業食材.企業CD = :kigyoCode_3
     OR (
      M_FDB商品情報_商品基本他.業者CD = 0
-     AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ = 0
-     AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
-     AND M_FDBﾒｰｶｰ登録商品.指定業者CD = 0
+     AND VM_FDBﾒｰｶｰ登録商品.FDB取込ﾌﾗｸﾞ = 0
+     AND VM_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
+     AND VM_FDBﾒｰｶｰ登録商品.指定業者CD = 0
      AND M_業者企業食材.企業CD Is Not Null
     )';
                 //FDBを利用している場合
@@ -1104,10 +1104,10 @@ SQL;
                     $sql .= '
     OR (
      M_FDB商品情報_商品基本他.業者CD = 0
-     AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ = 1
-     AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
-     AND M_FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD = 0
-     AND M_FDBﾒｰｶｰ登録商品.指定業者CD = 0
+     AND VM_FDBﾒｰｶｰ登録商品.FDB取込ﾌﾗｸﾞ = 1
+     AND VM_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
+     AND VM_FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD = 0
+     AND VM_FDBﾒｰｶｰ登録商品.指定業者CD = 0
     )';
                 }
                 $sql .= '
