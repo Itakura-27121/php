@@ -4375,7 +4375,7 @@ function afFmtData(vValue, vDigit, v0Display) {
         return " ";
     } else {
         //先に端数処理する
-        const xValue = "" + aspit.calculateHasuByDigit(vValue, vDigit, HASU_SHORI_METHOD_ROUND)
+        const xValue = "" + aspit.calculateHasuByDigit(vValue, vDigit, HASU_SHORI_METHOD_ROUND);
         return afFmtPoint(xValue, vDigit, 0);
     }
 }
