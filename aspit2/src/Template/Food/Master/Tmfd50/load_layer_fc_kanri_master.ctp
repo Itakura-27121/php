@@ -469,7 +469,7 @@ $kingakuFormat = function ($string): string {
                         </div>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">2行目以降のヘッダ表示</td>
+                    <td class="criteria-cell-label">2頁目以降のヘッダ表示</td>
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $headerDisplayOptions = [
