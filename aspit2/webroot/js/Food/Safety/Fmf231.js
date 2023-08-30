@@ -6,7 +6,7 @@
 /*global URL_GET_TORIHIKISAKI: false */
 
 /**
- * 「ポップアップ画面」画面用JavaScriptファイル
+ * 「取引先連絡先登録/更新」画面用JavaScriptファイル
  *
  * @version  Rev 23.8.13  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
@@ -124,11 +124,6 @@ function asInitialize(vResetFlg) {
     }
     //表示制御
 
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandDummy").removeClass("display-none");
-    }
-
     //セレクトボックス初期化処理
     $("#torihikisakiCode").empty();
     dfd_shiiresaki()
@@ -196,6 +191,33 @@ function asHideMainMessage() {
     $("#messageThinContainer").addClass("display-none");
 }
 
+/**
+ * 取引先情報取得処理。
+ *
+ * @param vObj 送信対象
+ */
+function asOnChangeTorihikisaki(vObj) {
+    const xData = aspit.getFormData(dataForm, [{"name": "torihikisakiCode", "value": $(vObj).val()}]);
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //その他必要があれば準備
+    aspit.ajaxJSON({
+        name: "asOnChangeTorihikisaki", url: URL_GET_TORIHIKISAKI, data: xData, success: json => { // 正常系処理
+            console.log(json.torihikisakiData["所在地郵便番号"]);
+            $("[name='postalCode']").val(json.torihikisakiData["所在地郵便番号"]);
+            $("[name='location']").val(json.torihikisakiData["所在地1"]);
+            $("[name='phoneNumber']").val(json.torihikisakiData["電話番号"]);
+
+        }, error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }, complete: () => { // 共通後処理
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
 //endregion
 
 //region deleteRecords用の関数（削除処理）
@@ -211,7 +233,7 @@ function asOnClick_deleteRecords() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_dataForm = false;
 
     //削除実行
     as_deleteRecords(aspit.getFormData(dataForm, null, null));
@@ -380,7 +402,7 @@ function asOnClick_insertRecord() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_dataForm = false;
 
     //登録実行
     as_insertRecord(aspit.getFormData(dataForm, null, null));
@@ -485,29 +507,3 @@ function as_insertRecord(vData) {
 
 //endregion
 
-/**
- * 取引先情報取得処理。
- *
- * @param vObj 送信対象
- */
-function asOnChangeTorihikisaki(vObj) {
-    const xData = aspit.getFormData(dataForm, [{"name": "torihikisakiCode", "value": $(vObj).val()}]);
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //その他必要があれば準備
-    aspit.ajaxJSON({
-        name: "asOnChangeTorihikisaki", url: URL_GET_TORIHIKISAKI, data: xData, success: json => { // 正常系処理
-            console.log(json.torihikisakiData["所在地郵便番号"]);
-            $("[name='postalCode']").val(json.torihikisakiData["所在地郵便番号"]);
-            $("[name='location']").val(json.torihikisakiData["所在地1"]);
-            $("[name='phoneNumber']").val(json.torihikisakiData["電話番号"]);
-
-        }, error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }, complete: () => { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}

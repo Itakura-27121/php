@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「ポップアップ画面」のポップアップ画面のCTPファイル。
+ * 「取引先連絡先登録/更新」のポップアップ画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

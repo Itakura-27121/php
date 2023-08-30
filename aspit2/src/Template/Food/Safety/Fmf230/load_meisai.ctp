@@ -4,7 +4,7 @@ use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
- * 「サンプル画面(明細あり)」のサンプル明細画面のCTPファイル。
+ * 「取引先連絡先マスタ」の明細画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

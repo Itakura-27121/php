@@ -5,7 +5,7 @@ use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
 /**
- * 「サンプル画面(明細あり)」の検索条件画面のCTPファイル。
+ * 「取引先連絡先マスタ」の検索条件画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -26,8 +26,6 @@ use App\View\AspitFoodView;
  * @var int           $pageLimit
  * @version  Rev 23.8.13  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -159,7 +157,6 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf231Form', 'type' => 'post', 'target' => 'windowFmf231', 'url' => $this->Url->build(['controller' => 'Fmf231', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <input type="hidden" name="insertFlag" value="">

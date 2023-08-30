@@ -3,8 +3,6 @@
 /*global meisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「サンプル画面(明細あり)」画面用JavaScriptファイル
  *
@@ -40,7 +38,6 @@ let dfd_shiiresaki;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -54,23 +51,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //ポップアップ（コマンドリスト）
                 $("[name='insertFlag']").val(1);
                 asOnClick_openWindowFmf231();
-                break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
-            case "commandDelete":
-                //削除ダミー（コマンドリスト）
-                alert("コマンド部の削除ダミーです");
-                break;
-            case "commandInsert":
-                //登録ダミー（コマンドリスト）
-                alert("コマンド部の登録ダミーです");
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -109,14 +89,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "loadMeisai_last":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
-                break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
 
         }
@@ -215,7 +187,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandOpenWindowFmf231,#commandDummy").removeClass("display-none");
+        $("#commandOpenWindowFmf231").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     $("#torihikisakiCode").empty();
@@ -271,7 +243,7 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 連絡先コード・指定方法の変更時処理。
  */
 function asChangeContactCodeMethod() {
     const $contactCodeRangeArea = $("#contactCodeRangeArea");
@@ -335,7 +307,6 @@ let appendable_loadMeisai = false;
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
