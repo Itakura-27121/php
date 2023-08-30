@@ -1,6 +1,5 @@
 <?php
 //インポート
-//use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -13,6 +12,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
+ * @var array         $settingList
  * @version  Rev 23.8.13  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -27,10 +27,15 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">仕入先コード</td>
-                <td class="name">仕入先名</td>
+                <?php if ($settingList['isKigyo']): ?>
+                    <td class="torihikisakiCode">仕入先コード</td>
+                    <td class="torihikisakiName">仕入先名</td>
+                <?php else: ?>
+                    <td class="torihikisakiCode">メーカーコード</td>
+                    <td class="torihikisakiName">メーカー名</td>
+                <?php endif; ?>
                 <td class="contactCode">連絡先コード</td>
-                <td class="responsible">担当者名</td>
+                <td class="tantoshaName">担当者名</td>
             </tr>
             </thead>
             <tbody>
@@ -38,25 +43,21 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="code">
                         <span class="link-text name-link" id="codeLink<?= h($key) ?>"><?= h($row['取引先CD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['取引先CD']]); ?>
+                        <?= $this->AspitFood->hidden('torihikisakiCode_' . $key, ['val' => $row['取引先CD']]); ?>
                     </td>
                     <td class="name">
                         <span class="link-text name-link" id="nameLink<?= h($key) ?>"><?= h($row['取引先名称']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('name_' . $key, ['val' => $row['取引先名称']]); ?>
+                        <?= $this->AspitFood->hidden('torihikisakiName_' . $key, ['val' => $row['取引先名称']]); ?>
                     </td>
                     <td class="contactCode">
                         <span class="link-text name-link" id="contactCodeLink<?= h($key) ?>"><?= h($row['連絡先CD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
                         <?= $this->AspitFood->hidden('contactCode_' . $key, ['val' => $row['連絡先CD']]); ?>
                     </td>
                     <td class="responsible ">
                         <span><?= h($row['担当者名']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('responsible_' . $key, ['val' => $row['担当者名']]); ?>
+                        <?= $this->AspitFood->hidden('tantoshaName_' . $key, ['val' => $row['担当者名']]); ?>
                     </td>
-
+                    <input type="hidden" name="key" value="<?= h($key) ?>"/>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -76,7 +77,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'contactCode_', 'responsible_'];
+        $prefixList = ['torihikisakiCode_', 'torihikisakiName_', 'contactCode_', 'tantoshaName_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
