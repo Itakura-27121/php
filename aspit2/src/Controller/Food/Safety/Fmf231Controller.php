@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
-//use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitException;
@@ -18,16 +17,9 @@ use App\Controller\Food\Safety\Dao\Fmf231Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
-//use App\Common\Exception\AspitDatabaseException;
-//use App\Common\Exception\AspitUnexpectedException;
-//use App\Common\Item\PagingItem;
-//use App\Common\Utility\AspitPath;
-//use Cake\Filesystem\File;
-//use Exception;
-
 
 /**
- * 「ポップアップ画面」画面の業務画面コントローラー。
+ * 「取引先連絡先登録/更新」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/safety/fmf231/ と対応。
  *
@@ -69,18 +61,6 @@ class Fmf231Controller extends BaseAspitSafetyController
     const REVISION = '23.8.13';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
-    //TODO: 使わない定数は削除すること
     //endregion
 
     /** @var string FCMode。 */
@@ -97,18 +77,8 @@ class Fmf231Controller extends BaseAspitSafetyController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        $this->AspitAuth->disableSmartphone();
+        $this->setIsPopup();
     }
 
 
@@ -119,58 +89,39 @@ class Fmf231Controller extends BaseAspitSafetyController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ポップアップ画面初期表示');
         $this->logger->debug('Fmf231Controller->index：ポップアップ画面初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(22008, (int)$this->request->getData('branchNumber'));
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-//            $this->mainTitle = 'ポップアップ画面';
+            if ($this->request->getData('insertFlag') === "1") {
+                parent::initializeForIndexPage(22008, 1);
+            } else {
+                parent::initializeForIndexPage(22008, 2);
+            }
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Fmf231Dao($this);
             $formData = $this->request->getData();
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
-            }
-
             //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-            $settingList['画面区分'] = $formData['branchNumber'];
+            $settingList['insertFlag'] = $formData['insertFlag'];
             $settingList['isKigyo'] = ($this->getAspitSession()->workUserType() === UserType::HONBU);
 
             //・取引先連絡先の取得
             $contactData = [];
-            if ($settingList['画面区分'] === '2') {
-                $contactData = $dao->selectContactMaster($formData['code'], $formData['contactCode']);
+            if ($formData['insertFlag'] === '') {
+                $contactData = $dao->selectContactMaster($formData['torihikisakiCode'], $formData['contactCode']);
             }
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_DELETE_RECORDS', 'fmf231', 'deleteRecords');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'fmf231', 'updateRecords');
             $this->addJsUrlParameter('URL_INSERT_RECORD', 'fmf231', 'insertRecord');
             $this->addJsUrlParameter('URL_GET_TORIHIKISAKI', 'fmf231', 'getTorihikisaki');
 
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
             $this->set(compact('settingList', 'contactData'));
 
         } catch (AspitException $e) {
@@ -185,7 +136,12 @@ class Fmf231Controller extends BaseAspitSafetyController
         $torihikisakiData = [];
         try {
             $dao = new Fmf231Dao($this);
-            $torihikisakiData = $dao->getTorihikisaki($this->request->getData('shiiresakiCode'));
+            if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+                $torihikisakiData = $dao->getShiiresakiInfo($this->request->getData('torihikisakiCode'));
+            } else {
+                $torihikisakiData = $dao->getMakerInfo($this->request->getData('torihikisakiCode'));
+            }
+
         } catch (AspitException $e) {
             $this->logger->error('Fmf231Controller->getTorihikisaki：取引先情報取得処理', $e);
         }
@@ -199,20 +155,15 @@ class Fmf231Controller extends BaseAspitSafetyController
      */
     public function deleteRecords()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('削除処理');
         $this->logger->debug('Fmf231Controller->deleteRecords：削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Fmf231Dao($this);
 
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             if ($dao->checkDeleteRecord($requestData)) {
                 $this->transaction(function () use ($dao, $requestData) {
                     return $dao->deleteRecord($requestData);
@@ -223,8 +174,6 @@ class Fmf231Controller extends BaseAspitSafetyController
             } else {
                 $resultMessage = "商品情報登録依頼の送信待ちリストで利用されているため、削除できません。\nメールを送信するか、送信待ちリストから削除してください";
             }
-
-
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
@@ -242,24 +191,18 @@ class Fmf231Controller extends BaseAspitSafetyController
      */
     public function updateRecords()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('更新処理');
         $this->logger->debug('Fmf231Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Fmf231Dao($this);
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecord($requestData, $updateDateTime);
+                return $dao->updateRecord($requestData);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -288,24 +231,18 @@ class Fmf231Controller extends BaseAspitSafetyController
      */
     public function insertRecord()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('登録処理');
         $this->logger->debug('Fmf231Controller->insertRecord：登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Fmf231Dao($this);
 
         //・登録処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルへの登録
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->insertRecord($requestData, $updateDateTime);
+                return $dao->insertRecord($requestData);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Fmf231Controller->insertRecord：登録処理成功');
@@ -330,14 +267,6 @@ class Fmf231Controller extends BaseAspitSafetyController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
@@ -365,14 +294,11 @@ class Fmf231Controller extends BaseAspitSafetyController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
+
     }
 
     /**
@@ -383,7 +309,6 @@ class Fmf231Controller extends BaseAspitSafetyController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -397,14 +322,6 @@ class Fmf231Controller extends BaseAspitSafetyController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }
