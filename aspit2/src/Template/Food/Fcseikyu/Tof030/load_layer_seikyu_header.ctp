@@ -112,7 +112,7 @@ use App\View\AspitFoodView;
                             </span>
                             </td>
                             <td class="target-date">
-                                <?= h($row['日付']) ?>
+                                <?= h(substr($row['日付'], -2) === '99' ? substr($row['日付'], 0, 7) : $row['日付']) ?>
                             </td>
                             <td class="tenpo-name">
                                 <?= h($row['店舗名称']) ?>
