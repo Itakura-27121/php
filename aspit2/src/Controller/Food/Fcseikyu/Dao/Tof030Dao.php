@@ -151,6 +151,17 @@ SELECT
       OR ([M_店舗].[企業CD] = マスタ.[企業CD] AND [M_店舗].[FCｵｰﾅｰ企業CD] = マスタ.[FCｵｰﾅｰ企業CD])
         )
     AND [M_店舗].[真FC区分] = 1
+    AND NOT EXISTS
+    (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
+     LEFT JOIN [M_企業修正] WITH(NOLOCK)
+     ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
+     WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
+     AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
+     AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
+         THEN CONVERT(VARCHAR, DATEADD(MONTH, ISNULL([M_企業修正].[終了店舗表示期間],0), [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付]), 111)
+         ELSE '9999/99/99'
+         END < CONVERT(VARCHAR, マスタ.請求月度終了日, 111)
+    )
  ) AS [店舗件数]
 ,ISNULL([O_FC請求書2023].[今回請求額合計], 0) AS [請求額]
 ,0 AS [買掛締ﾌﾗｸﾞ]
@@ -177,6 +188,7 @@ SELECT
 ,:nengetsu_1 AS [請求年月]
 ,dbo.fn_Get月度開始日(:nengetsu_2, [締日], 1) AS [請求対象年月日F]
 ,:nengetsu_3 + '/' + FORMAT([締日], '00') AS [請求対象年月日T]
+,dbo.fn_Get月度終了日(:nengetsu_4, [締日], 1) AS 請求月度終了日
 ,[仕入分消費税計算単位]
  FROM [M_FC管理2023] WITH(NOLOCK)
 ) AS マスタ
@@ -197,6 +209,7 @@ SQL;
         $parameterInfoList->addStrValue('nengetsu_1', $criteria['nengetsu']);
         $parameterInfoList->addStrValue('nengetsu_2', $criteria['nengetsu']);
         $parameterInfoList->addStrValue('nengetsu_3', $criteria['nengetsu']);
+        $parameterInfoList->addStrValue('nengetsu_4', $criteria['nengetsu']);
         $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
 
         //---------------------------------------------------------

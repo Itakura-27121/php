@@ -633,7 +633,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]";
                 $sql .= " AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]";
                 $sql .= " AND CASE WHEN [M_店舗詳細].[aspitデータ終了日付] < '9999/99/99'";
-                $sql .= "     THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間], [M_店舗詳細].[aspitデータ終了日付]), 111)";
+                $sql .= "     THEN CONVERT(VARCHAR, DATEADD(MONTH, ISNULL([M_企業修正].[終了店舗表示期間],0), [M_店舗詳細].[aspitデータ終了日付]), 111)";
                 $sql .= "     ELSE '9999/99/99'";
                 $sql .= "     END < CONVERT(VARCHAR, :${prefix}baseDate_1, 111)";
                 $sql .= ")";
@@ -2715,13 +2715,13 @@ PARTS;
             '食材中間テーブル使用'          => true,
             '食材中間テーブル生成'          => true,
             'TMP_食材_配送部門配送パターン' => true,
-            'M_店舗別食材終了日設定'    => true,
-            'M_業態別食材終了日設定'    => true,
-            'M_店舗仕入単価設定'        => true,
-            'M_店舗仕入単価端数設定'    => true,
-            'M_業者企業食材_単価'       => true,
-            'M_店舗_配送店舗'           => true,
-            'M_食材別発注制限設定'      => true,
+            'M_店舗別食材終了日設定'        => true,
+            'M_業態別食材終了日設定'        => true,
+            'M_店舗仕入単価設定'            => true,
+            'M_店舗仕入単価端数設定'        => true,
+            'M_業者企業食材_単価'           => true,
+            'M_店舗_配送店舗'               => true,
+            'M_食材別発注制限設定'          => true,
         ];
         try {
             //業態CD、地区CDを取得
@@ -2842,7 +2842,7 @@ PARTS;
     {
         //デフォルト（参照不要とみなされない限りはFalseにしない）
         $defaultExistsList = [
-            '食材中間テーブル使用'        => false,
+            '食材中間テーブル使用'    => false,
             '新食材'                  => true,
             'M_食材地区単価'          => true,
             'M_食材店舗単価'          => true,
