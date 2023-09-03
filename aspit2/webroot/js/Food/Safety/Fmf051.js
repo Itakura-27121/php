@@ -1,7 +1,6 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_SHOKUZAI: false */
 /*global URL_LOAD_MEISAI_MAIL: false */

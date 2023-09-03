@@ -24,8 +24,9 @@ use App\Common\Enum\UserType;
  * ・コントローラーで設定したView変数
  * @var string        $workUserType
  * @var array         $settingList
+ * @var array         $searchFormData
  * @var int           $pageLimit
- * @var array         $requestData
+ * @var array         searchFormData
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -98,7 +99,7 @@ use App\Common\Enum\UserType;
                 表示件数
             </td>
             <td class="cell-criteria-field" colspan="3">
-                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
+                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
                 件
             </td>
         </tr>
@@ -141,35 +142,38 @@ use App\Common\Enum\UserType;
             <?php endif;?>
             <tr>
                 <td class="criteria-cell-label">
-                    <?= h($workUserType === UserType::SHIIRE ? '仕入先食材コード' : '企業食材コード'); ?>
+                    <label id="shokuzaiCodeLabel">
+                        <?= h($workUserType === UserType::SHIIRE ? '仕入先食材コード' : '企業食材コード'); ?>
+                    </label>
                 </td>
                 <td colspan="3">
-                    <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                     <div class="flexbox-flex-start">
                         <div id="shokuzaiCodeRangeArea">
-                            <?= $this->AspitFood->text('shokuzaiCodeFrom', 13, ['class' => 'alphabet']); ?>
+                            <?= $this->AspitFood->text('shokuzaiCodeFrom', 13, []); ?>
                             ～
-                            <?= $this->AspitFood->text('shokuzaiCodeTo', 13, ['class' => 'alphabet']); ?>
+                            <?= $this->AspitFood->text('shokuzaiCodeTo', 13, []); ?>
                         </div>
                         <div id="shokuzaiCodeListArea" class="display-none">
-                            <?= $this->AspitFood->textarea('shokuzaiCodeList', 5, ['class' => 'alphabet']); ?>
+                            <?= $this->AspitFood->textarea('shokuzaiCodeList', 5, []); ?>
                         </div>
                         <div id="shokuzaiCodeMethodArea">
                             <?= $this->AspitFood->radio('shokuzaiCodeMethod', CodeMethod::getList(),
-                                ['val' => 1]); ?>
+                                ['val' => $searchFormData['shokuzaiCodeMethod']]); ?>
                         </div>
                     </div>
                 </td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    <?= h($workUserType === UserType::SHIIRE ? '仕入先食材名称' : '企業食材名称'); ?>
+                    <label id="shokuzaiNameLabel">
+                        <?= h($workUserType === UserType::SHIIRE ? '仕入先食材名称' : '企業食材名称'); ?>
+                    </label>
                 </td>
                 <td colspan="3">
                     <div id="shokuzaiNameArea">
                         <?= $this->AspitFood->text('shokuzaiName', 50); ?>
                         <?= $this->AspitFood->radio('shokuzaiNameCondition',
-                            [0 => '全て含む', 1 => 'いずれかを含む'], ['val' => 0]); ?>
+                            [0 => '全て含む', 1 => 'いずれかを含む'], ['val' => $searchFormData['shokuzaiNameCondition']]); ?>
                     </div>
                 </td>
             </tr>
@@ -181,8 +185,7 @@ use App\Common\Enum\UserType;
                     </span>
                 </td>
                 <td>
-                    <?= $this->AspitFood->radio('referenceTarget',
-                        $settingList['referenceTargetList'], ['val' => 0]); ?>
+                    <?= $this->AspitFood->radio('referenceTarget', $settingList['referenceTargetList'], ['val' => $searchFormData['referenceTarget']]); ?>
                 </td>
                 <td id="handlingBaseDate" class="criteria-cell-label">
                     <span class="description">
@@ -191,9 +194,9 @@ use App\Common\Enum\UserType;
                     </span>
                 </td>
                 <td>
-                    <?= $this->AspitFood->nengappi('dateBaseDateFrom', $requestData['handlingDateMinYear'], $requestData['handlingDateMaxYear'],
+                    <?= $this->AspitFood->nengappi('dateHandlingBaseDate', $searchFormData['handlingDateMinYear'], $searchFormData['handlingDateMaxYear'],
                         '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
-                    <div id="noSelectHandlingBaseDate" class="text-button input-button normal-color-button">指定無し</div>
+                    <div id="noSelectHandlingBaseDate" class="text-button input-button normal-color-button reset-baseDate">指定無し</div>
                 </td>
             </tr>
             <tr>
@@ -206,7 +209,7 @@ use App\Common\Enum\UserType;
                 <td colspan="3">
                     <?= $this->AspitFood->radio('relationShohinKbn',
                         [0 => '有り', 1 => '無し', 2 => '全て'],
-                        ['val' => 2]); ?>
+                        ['val' => $searchFormData['relationShohinKbn']]); ?>
                 </td>
             </tr>
             <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO): ?>
@@ -218,50 +221,52 @@ use App\Common\Enum\UserType;
                         仕入実績期間
                     </td>
                     <td colspan="3">
-                        <?= $this->AspitFood->nengappi('dateBaseDateFrom', $requestData['minYear'], $requestData['maxYear'],
+                        <?= $this->AspitFood->nengappi('dateShiireBaseDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'],
                             '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                        <div id="noSelectShiireDate_from" class="text-button input-button normal-color-button reset-baseDate">開始日指定無し</div>
                         ～
-                        <?= $this->AspitFood->nengappi('dateBaseDateTo', $requestData['minYear'], $requestData['maxYear'],
+                        <?= $this->AspitFood->nengappi('dateShiireBaseDateTo', $searchFormData['minYear'], $searchFormData['maxYear'],
                             '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                        <div id="noSelectShiireDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
                         <div id="shiireJissekiKubun">
-                            <?= $this->AspitFood->radio('shiireKikan',
-                                [ 1 => '値指定', 2 => '範囲指定'], ['val' => 2]); ?>
+                            <?= $this->AspitFood->radio('shiireJissekiKikanKbn',
+                                [ 1 => '値指定', 2 => '範囲指定'], ['val' => $searchFormData['shiireJissekiKikanKbn']]); ?>
                         </div>
                     </td>
                 <?php if ($workUserType === UserType::HONBU): ?>
                     <tr>
-                        <td class="criteria-cell-label-search" id="idGyotaiSearch">
+                        <td id="gyotaiLabel" class="criteria-cell-label-search">
                             <label>業態名<?= $this->AspitFood->loupeIcon(); ?></label>
                             <?php $this->addSearchLayerList('gyotai'); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('gyotaiList', ['全ての業態','業態1','業態2','業態3','業態4'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                            <?= $this->AspitFood->select('gyotai', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
                         </td>
-                        <td class="criteria-cell-label-search" id="idChikuSearch">
+                        <td id="chikuLabel" class="criteria-cell-label-search">
                             <label>地区名<?= $this->AspitFood->loupeIcon(); ?></label>
                             <?php $this->addSearchLayerList('chiku'); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('chikuList', ['全ての地区','九州','関東','近畿','中国','四国'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                            <?= $this->AspitFood->select('chiku', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
                         </td>
                     </tr>
                 <?php endif; ?>
                 <tr>
                     <?php if ($workUserType === UserType::HONBU): ?>
-                        <td class="criteria-cell-label-search" id="idTenpoSearch">
+                        <td id="tenpoLabel" class="criteria-cell-label-search">
                             <label>店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
                             <?php $this->addSearchLayerList('tenpo'); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('tenpoList', ['全ての店舗','店舗1','店舗2','店舗3','店舗4','店舗5'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                            <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
                         </td>
                     <?php endif; ?>
-                    <td class="criteria-cell-label-search" id="idBumonSearch">
-                        <label>部門名<?= $this->AspitFood->loupeIcon(); ?></label>
-                        <?php $this->addSearchLayerList('bumon'); ?>
+                    <td id="bumonLabel" class="criteria-cell-label">
+                        <label>部門名</label>
                     </td>
                     <td colspan="<?= h($workUserType === UserType::HONBU ? 1 : 3); ?>">
-                        <?= $this->AspitFood->select('bumonList', ['全ての部門','部門1','部門2','部門3','部門4'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                        <?= $this->AspitFood->select('bumon', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                        <?= $this->AspitFood->hidden('hidBumonName'); ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -274,19 +279,18 @@ use App\Common\Enum\UserType;
                 メーカー<br>プライベートコード
             </td>
             <td colspan="3">
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
                     <div id="makerPrivateCodeRangeArea">
-                        <?= $this->AspitFood->text('makerPrivateCodeFrom', 13, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->text('makerPrivateCodeFrom', 13, []); ?>
                         ～
-                        <?= $this->AspitFood->text('makerPrivateCodeTo', 13, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->text('makerPrivateCodeTo', 13, []); ?>
                     </div>
                     <div id="makerPrivateCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('makerPrivateCodeList', 5, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->textarea('makerPrivateCodeList', 5, []); ?>
                     </div>
                     <div id="makerPrivateCodeMethodArea">
-                        <?= $this->AspitFood->radio('makerPrivateCodeMethod2', CodeMethod::getList(),
-                            ['val' => 1]); ?>
+                        <?= $this->AspitFood->radio('makerPrivateCodeMethod', CodeMethod::getList(),
+                            ['val' => $searchFormData['makerPrivateCodeMethod']]); ?>
                     </div>
                 </div>
             </td>
@@ -296,19 +300,18 @@ use App\Common\Enum\UserType;
                 共通商品コード
             </td>
             <td colspan="3">
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
                     <div id="commonShohinCodeRangeArea">
-                        <?= $this->AspitFood->text('commonShohinCodeFrom', 13, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->text('commonShohinCodeFrom', 100, []); ?>
                         ～
-                        <?= $this->AspitFood->text('commonShohinCodeTo', 13, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->text('commonShohinCodeTo', 13, []); ?>
                     </div>
                     <div id="commonShohinCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('commonShohinCodeList', 5, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->textarea('commonShohinCodeList', 5, []); ?>
                     </div>
                     <div id="commonShohinCodeMethodArea">
-                        <?= $this->AspitFood->radio('commonShohinCodeMethod3', CodeMethod::getList(),
-                            ['val' => 1]); ?>
+                        <?= $this->AspitFood->radio('commonShohinCodeMethod', CodeMethod::getList(),
+                            ['val' => $searchFormData['commonShohinCodeMethod']]); ?>
                     </div>
                 </div>
             </td>
@@ -319,10 +322,10 @@ use App\Common\Enum\UserType;
             </td>
             <td colspan="3">
                 <div id="shohinNameArea">
-                    <?= $this->AspitFood->text('shohinName', 50); ?>
+                    <?= $this->AspitFood->text('shohinName', 100); ?>
                     <?= $this->AspitFood->radio('shohinNameCondition',
                         [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
-                        ['val' => 2]); ?>
+                        ['val' => $searchFormData['shohinNameCondition']]); ?>
                 </div>
             </td>
         </tr>
@@ -332,10 +335,10 @@ use App\Common\Enum\UserType;
             </td>
             <td colspan="3">
                 <div id="kikakuArea">
-                    <?= $this->AspitFood->text('kikaku', 50); ?>
+                    <?= $this->AspitFood->text('kikaku', 100); ?>
                     <?= $this->AspitFood->radio('kikakuCondition',
                         [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
-                        ['val' => 2]); ?>
+                        ['val' => $searchFormData['kikakuCondition']]); ?>
                 </div>
             </td>
         </tr>
@@ -345,7 +348,7 @@ use App\Common\Enum\UserType;
                     <label>メーカー名<?= $this->AspitFood->loupeIcon(); ?></label>
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('makerNameList', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                    <?= $this->AspitFood->select('maker', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
                 </td>
             <?php endif; ?>
             <td class="criteria-cell-label-search">
@@ -363,11 +366,11 @@ use App\Common\Enum\UserType;
         <tr>
             <td class="criteria-cell-label">原産国</td>
             <td colspan="3">
-                <?= $this->AspitFood->select('gensankokuList', [0 => '全て'] + $settingList['countryList'],
+                <?= $this->AspitFood->select('gensankokuSelect', [0 => '全て'] + $settingList['countryList'] + [-1 => '未入力'],
                     ['multiple' => false]) ?>
                 <div id="gensankokuArea">
                     ＊
-                    <?= $this->AspitFood->text('gensankokuInput', 50); ?> ＊
+                    <?= $this->AspitFood->text('gensankokuInput', 500); ?> ＊
                     <label>
                         <?= $this->AspitFood->checkbox('gensankokuNotIncluded', []); ?>
                         含まない
@@ -379,10 +382,10 @@ use App\Common\Enum\UserType;
             <td class="criteria-cell-label">原材料</td>
             <td colspan="3">
                 <div id="genzairyoArea">
-                    <?= $this->AspitFood->text('genzairyo', 50); ?>
+                    <?= $this->AspitFood->text('genzairyo', 500); ?>
                     <?= $this->AspitFood->radio('genzairyoCondition',
                         [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
-                        ['val' => 2]); ?>
+                        ['val' => $searchFormData['genzairyoCondition']]); ?>
                 </div>
             </td>
         </tr>
@@ -390,10 +393,10 @@ use App\Common\Enum\UserType;
             <td class="criteria-cell-label">原材料原産地</td>
             <td colspan="3">
                 <div id="genzairyoGensanchiArea">
-                    <?= $this->AspitFood->text('genzairyoGensanchi', 50); ?>
+                    <?= $this->AspitFood->text('genzairyoGensanchi', 500); ?>
                     <?= $this->AspitFood->radio('genzairyoGensanchiCondition',
                         [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
-                        ['val' => 2]); ?>
+                        ['val' => $searchFormData['genzairyoGensanchi']]); ?>
                 </div>
             </td>
         </tr>
@@ -402,7 +405,7 @@ use App\Common\Enum\UserType;
                 主原料の遺伝子組換
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->select('GeneticRecombination', [0 => '全て'] + $settingList['geneticRecombinationList'],
+                <?= $this->AspitFood->select('geneticRecombination', [0 => '全て'] + $settingList['geneticRecombinationList'] + [-1  => '未入力'],
                     ['class' => 'selectList', 'multiple' => false]) ?>
             </td>
         </tr>
@@ -414,13 +417,13 @@ use App\Common\Enum\UserType;
                 </span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->nengappi('lastUpdateDateFrom', $requestData['minYear'], $requestData['maxYear'],
-                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
-                <div id="noSelectDateBaseDate" class="text-button input-button normal-color-button">開始日指定無し</div>
+                <?= $this->AspitFood->nengappi('lastUpdateDateFrom', $searchFormData['minYear2'], $searchFormData['maxYear2'],
+                    '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                <div id="noSelectUpdateDate_from" class="text-button input-button normal-color-button reset-baseDate">開始日指定無し</div>
                 ～
-                <?= $this->AspitFood->nengappi('lastUpdateDateTo', $requestData['minYear'], $requestData['maxYear'],
-                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
-                <div id="noSelectDateBaseDate" class="text-button input-button normal-color-button">終了日指定無し</div>
+                <?= $this->AspitFood->nengappi('lastUpdateDateTo', $searchFormData['minYear2'], $searchFormData['maxYear2'],
+                    '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                <div id="noSelectUpdateDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
             </td>
         </tr>
         <tr>
@@ -431,13 +434,13 @@ use App\Common\Enum\UserType;
                 </span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->nengappi('lastConfirmDateFrom', $requestData['minYear'], $requestData['maxYear'],
-                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
-                <div id="noSelectDateBaseDate" class="text-button input-button normal-color-button" style="display:inline-block">開始日指定無し</div>
+                <?= $this->AspitFood->nengappi('lastConfirmDateFrom', $searchFormData['minYear2'], $searchFormData['maxYear2'],
+                    '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                <div id="noSelectConfirmDate_from" class="text-button input-button normal-color-button reset-baseDate">開始日指定無し</div>
                 ～
-                <?= $this->AspitFood->nengappi('lastConfirmDateTo', $requestData['minYear'], $requestData['maxYear'],
-                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
-                <div id="noSelectDateBaseDate" class="text-button input-button normal-color-button" style="display:inline-block">終了日指定無し</div>
+                <?= $this->AspitFood->nengappi('lastConfirmDateTo', $searchFormData['minYear2'], $searchFormData['maxYear2'],
+                    '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                <div id="noSelectConfirmDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
             </td>
         </tr>
         <tr>
@@ -501,24 +504,25 @@ use App\Common\Enum\UserType;
             <td colspan="3">
                 <?= $this->AspitFood->select('allergenSelect', [9 => '全て'] + $settingList['allergenKubunList'],
                     ['multiple' => false]) ?>
-                <?= $this->AspitFood->checkbox('allergenNotIncluded', []); ?>
+                <?= $this->AspitFood->checkbox('allergenIncluded', ['disabled' => true]); ?>
                 アレルゲンコンタミ注意喚起を含む
             </td>
         </tr>
             <td colspan="3" class="allergenContents">
-                <div id="selectAll_Allergen" class="text-button input-button normal-color-button">全選択</div>
-                <div id="removeAll_Allergen" class="text-button input-button normal-color-button">全選択解除</div>
+                <div id="selectAll_allergen" class="text-button input-button normal-color-button">全選択</div>
+                <div id="removeAll_allergen" class="text-button input-button normal-color-button">全選択解除</div>
                 <?php $count = 0;?>
                 <?php $allergenList2 = array_flip($settingList['allergenList']);?>
-                    <?php foreach ($settingList['allergenList'] as $allergenName):?>
+                    <?php foreach ($settingList['allergenList'] as $key => $name):?>
                         <?php if ($count % 5 === 0):?><br><?php endif;?>
-                        <?= $this->AspitFood->checkbox('allergenIncluded_'.h($allergenList2[$allergenName])
-                            ,['class' => 'allergenCheckBox', 'value' => $allergenList2[$allergenName]]); ?>
+                        <?= $this->AspitFood->checkbox('allergenName[]'
+                            ,['class' => 'allergenCheckBox', 'value' => $name]); ?>
                     <span class="nameLabel">
-                        <?= h($allergenName); ?>
+                        <?= h($name); ?>
                     </span>
                     <?php $count++; ?>
                 <?php endforeach; ?>
+                <?= $this->AspitFood->hidden('hidAllergenChecked'); ?>
             </td>
         <tr>
             <td class="criteria-group-header" colspan="4">
@@ -535,24 +539,25 @@ use App\Common\Enum\UserType;
             <td colspan="3">
                 <?= $this->AspitFood->select('nutritionSelect', [9 => '全て', 1 => '設定有り', 2 => '設定無し'],
                     ['multiple' => false]) ?>
-                <?= $this->AspitFood->checkbox('allergenNotIncluded', []); ?>
+                <?= $this->AspitFood->checkbox('nutritionIncluded', []); ?>
                 表示用栄養成分を含む
             </td>
         </tr>
         <td colspan="3" class="nutritionContents">
-            <div id="selectAll_Allergen" class="text-button input-button normal-color-button">全選択</div>
-            <div id="removeAll_Allergen" class="text-button input-button normal-color-button">全選択解除</div>
+            <div id="selectAll_nutrition" class="text-button input-button normal-color-button">全選択</div>
+            <div id="removeAll_nutrition" class="text-button input-button normal-color-button">全選択解除</div>
             <?php $count = 0;?>
             <?php $nutritionList2 = array_flip($settingList['nutritionList']);?>
             <?php foreach ($settingList['nutritionList'] as $nutritionName):?>
                 <?php if ($count % 5 === 0):?><br><?php endif;?>
-                <?= $this->AspitFood->checkbox('nutritionIncluded_'.h($nutritionList2[$nutritionName])
+                <?= $this->AspitFood->checkbox('nutritionId[]'
                     ,['class' => 'nutritionCheckBox','value' => $nutritionList2[$nutritionName]]); ?>
                 <span class="nameLabel">
                     <?= h($nutritionName); ?>
                 </span>
                 <?php $count++; ?>
             <?php endforeach; ?>
+            <?= $this->AspitFood->hidden('hidNutritionChecked'); ?>
         </td>
   </table>
 </div>
@@ -567,19 +572,7 @@ use App\Common\Enum\UserType;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 
-<br><br><br><br><br>
-
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_kickExeDownload" value="kickExeDownload">
-    <input type="button" id="dummy_loadUploadLayer" value="loadUploadLayer">
-    <input type="button" id="dummy_loadHistoryLayer" value="loadHistoryLayer">
-    <input type="button" id="dummy_openWindowFmf051" value="openWindowFmf051">
-
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
