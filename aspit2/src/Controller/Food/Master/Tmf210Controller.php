@@ -201,13 +201,17 @@ class Tmf210Controller extends BaseAspitMasterController
                 'baseDate'   => $this->getBaseDate(),
             ];
             //-->企業リストの存在チェック
-            if ($requestData['shoriMode'] === ShokuzaiMasterShoriMode::INSERT) {
-                $criteria += [
-                    'hasAuthorityInsertShokuzai' => '1'
-                ];
-                $resultMessage = "食材登録ルール設定により、食材の新規登録ができません。";
-            } else {
-                $resultMessage = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業');
+            switch ($requestData['shoriMode']) {
+                case ShokuzaiMasterShoriMode::UPDATE_SHOKUZAI:
+                case ShokuzaiMasterShoriMode::UPDATE_WITH_SOFT_MERIT:
+                case ShokuzaiMasterShoriMode::COMPLETE:
+                    $resultMessage = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業');
+                    break;
+                default:
+                    $criteria += [
+                        'hasAuthorityInsertShokuzai' => '1'
+                    ];
+                    $resultMessage = "食材登録ルール設定により、食材の新規登録ができません。";
             }
             $selectboxKigyoDao = new SelectboxKigyoDao($this);
             if (!$selectboxKigyoDao->selectExistList($criteria)) {
