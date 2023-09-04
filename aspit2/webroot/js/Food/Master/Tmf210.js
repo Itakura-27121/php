@@ -104,6 +104,15 @@ let windowPopupTmfa20;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
+    /*--------------------
+     * 画面固有の中断判定
+     * ・Tmf210Controller の index() にてerror画面が表示された場合の対応
+     * ・asInitialize -> asLoadShokuzai と処理される想定のため、
+     *   if (!$("#criteriaTable").length) では判定できない（index.ctpには無いので常時trueとなってしまう）。
+     */
+    if ($("#resultCode").val() - 0 === CODE_DB_ERROR) {
+        return false;
+    }
 
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
