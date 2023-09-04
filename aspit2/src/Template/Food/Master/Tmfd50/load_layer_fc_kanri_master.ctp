@@ -54,12 +54,6 @@ $kingakuFormat = function ($string): string {
         return $string;
     }
 };
-
-// 残高管理用クラス内定数
-// 設定なし
-const NOT_EXISTS = 0;
-// 設定あり
-const EXISTS = 1;
 ?>
 
 <div id="layerContainer_loadLayerFcKanriMaster" class="base-color-border">
@@ -350,8 +344,8 @@ const EXISTS = 1;
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $balanceKanriOptions = [
-                            EXISTS     => '有',
-                            NOT_EXISTS => '無',
+                            ExistsFilter::EXISTS     => '有',
+                            ExistsFilter::NOT_EXISTS => '無',
                         ];
                         ?>
                         <?= $this->AspitFood->radio('balanceKanri', $balanceKanriOptions, ['val' => $fcKanriList['残高管理区分']]); ?>
