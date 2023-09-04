@@ -54,6 +54,12 @@ $kingakuFormat = function ($string): string {
         return $string;
     }
 };
+
+// 残高管理用クラス内定数
+// 設定なし
+const NOT_EXISTS = 0;
+// 設定あり
+const EXISTS = 1;
 ?>
 
 <div id="layerContainer_loadLayerFcKanriMaster" class="base-color-border">
@@ -344,8 +350,8 @@ $kingakuFormat = function ($string): string {
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $balanceKanriOptions = [
-                            ExistsFilter::EXISTS     => '有',
-                            ExistsFilter::NOT_EXISTS => '無',
+                            EXISTS     => '有',
+                            NOT_EXISTS => '無',
                         ];
                         ?>
                         <?= $this->AspitFood->radio('balanceKanri', $balanceKanriOptions, ['val' => $fcKanriList['残高管理区分']]); ?>
@@ -505,6 +511,9 @@ $kingakuFormat = function ($string): string {
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ上限金額</td>
+                    <?php if ($fcKanriList['ﾛｲﾔﾘﾃｨ上限金額'] == 0): ?>
+                        <?php $fcKanriList['ﾛｲﾔﾘﾃｨ上限金額'] = ''; ?>
+                    <?php endif; ?>
                     <td colspan="<?= $colspan; ?>">
                         <?php if ($this->isPc()): ?>
                             <?= $this->AspitFood->text('royaltyMaxKingaku', 13, ['id' => 'royaltyMaxKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13 text-kingaku', 'val' => $kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ上限金額'])]); ?>
@@ -524,6 +533,9 @@ $kingakuFormat = function ($string): string {
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ下限金額</td>
+                    <?php if ($fcKanriList['ﾛｲﾔﾘﾃｨ下限金額'] == 0): ?>
+                        <?php $fcKanriList['ﾛｲﾔﾘﾃｨ下限金額'] = ''; ?>
+                    <?php endif; ?>
                     <td colspan="<?= $colspan; ?>">
                         <?php if ($this->isPc()): ?>
                             <?= $this->AspitFood->text('royaltyMinKingaku', 13, ['id' => 'royaltyMinKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13 text-kingaku', 'val' => $kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ下限金額'])]); ?>
