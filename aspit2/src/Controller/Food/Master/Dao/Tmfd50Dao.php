@@ -323,7 +323,6 @@ SQL;
 
         $result = $this->selectFCKanri($fcSeeKigyoCode, false);
         if ($result) {
-            //
             //ASP画面での登録データを返却
             return $result + $default;
         }
