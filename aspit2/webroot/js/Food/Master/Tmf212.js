@@ -1316,6 +1316,16 @@ function asOnClick_updateRecords() {
     }
     isModified_meisaiForm = false;
 
+    /**
+     * ★ポップアップ元画面の関数が見つからない警告を抑止する★
+     * @typedef {Object} parent.owner
+     * @property {function} asModifyMeisaiForm
+     */
+    if (aspit.isFunction(parent.opener.asModifyMeisaiForm)) {
+        // 呼び出し元画面の編集フラグを立てる
+        parent.opener.asModifyMeisaiForm();
+    }
+
     //更新実行
     as_updateRecords(aspit.getFormData(meisaiForm, null, null));
 }
