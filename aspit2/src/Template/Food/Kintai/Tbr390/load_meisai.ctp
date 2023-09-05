@@ -81,6 +81,11 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
         <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
+        <?php if ($existsUnused): ?>
+            <div id="headnote_loadMeisai">
+                ※次回付与日まで残り３か月以内かつ有休取得日数が5日に満たない従業員
+            </div>
+        <?php endif; ?>
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
