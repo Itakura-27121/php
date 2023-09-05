@@ -3036,6 +3036,15 @@ function asHideAutoNumberErrorMessage() {
     $("#autoNumberErrorMessageContainer").addClass("display-none");
 }
 
+/**
+ * 編集フラグを立てる
+ * ・ポップアップ画面から編集フラグを立てたい場合に利用する。
+ *
+ */
+function asModifyMeisaiForm() {
+    isModified_meisaiForm = true;
+}
+
 //endregion
 
 //region loadLayerAddDeliveryPattern用の関数
