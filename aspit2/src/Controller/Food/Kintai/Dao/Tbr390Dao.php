@@ -267,21 +267,143 @@ SQL;
      */
     private function updateWorkPaidHolidayColumns(array $criteria)
     {
+        //SQL構築（年度の開始終了）
+        $sql = <<<SQL
+UPDATE [WB_有休管理表] SET
+ [年度開始日] = TMP.年度開始日
+,[年度終了日] = TMP.年度終了日
+ FROM (
+SELECT DISTINCT
+ [WB_有休管理表].[作成日時]
+,[WB_有休管理表].[AspitID]
+,[WB_有休管理表].[企業CD]
+,[WB_有休管理表].[店舗CD]
+,[WB_有休管理表].[社員区分]
+,dbo.fn_Get年度開始日(:varNendo_1,
+ CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
+ [M_企業].[年度ﾌﾗｸﾞ],
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
+) AS 年度開始日
+,dbo.fn_Get年度終了日(:varNendo_2,
+ CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
+ [M_企業].[年度ﾌﾗｸﾞ],
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
+) AS 年度終了日
+ FROM [WB_有休管理表]
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [WB_有休管理表].[企業CD]
+ LEFT JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本_企業 WITH(NOLOCK)
+ ON TMP_店舗別勤怠基本_企業.[企業CD] = [WB_有休管理表].[企業CD]
+ AND TMP_店舗別勤怠基本_企業.[店舗CD] = 0
+ LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+ ON [TMP_店舗別勤怠基本].[企業CD] = [WB_有休管理表].[企業CD]
+ AND [TMP_店舗別勤怠基本].[店舗CD] = [WB_有休管理表].[店舗CD]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ ) AS TMP
+ WHERE [WB_有休管理表].[作成日時] = TMP.[作成日時]
+ AND [WB_有休管理表].[AspitID] = TMP.[AspitID]
+ AND [WB_有休管理表].[企業CD] = TMP.[企業CD]
+ AND [WB_有休管理表].[店舗CD] = TMP.[店舗CD]
+ AND [WB_有休管理表].[社員区分] = TMP.[社員区分]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('varNendo_1', $criteria['nendo']);
+        $stmt->bindStrValue('varNendo_2', $criteria['nendo']);
+        //更新処理
+        $stmt->executeSql();
+
+/*
+前期有休付与日：前年度の年度範囲で『最初の』有休付与日、有休付与が無い場合空白
+今期有休付与日：当年度の年度範囲で『最初の』有休付与日、有休付与が無い場合空白
+前期繰越日数：上記の前期有休付与日時点のB_期間別有休残F.今期繰越日数
+今期付与日数：当年度の年度範囲ですべての有休付与日の有給付与日数＝SUM(B_期間別有休残F.今期付与日数)
+今期有休取得日数：（今期有休付与日とは関係なく）当年度の年度範囲での有休消化日数＝SUM(B_日別有休消化F.消化日)
+有休残日数＝『前期繰越日数＋今期付与日数－今期有休取得日数－今期失効日数』
+B_期間別有休残F.今期繰越日数＋SUM(B_期間別有休残F.今期付与日数)－SUM(B_日別有休消化F.消化日)－SUM(B_期間別有休残F.失効日数)
+※日付/日付範囲を適切に指定（年度範囲初回付与日や年度開始～終了日）するものとする
+*/
+        //SQL構築
+        //TODO: ひとまずダミーSQL
+        $sql = <<<SQL
+UPDATE [WB_有休管理表] SET
+ [前期有休付与日] = '2022/01/01'
+,[今期有休付与日] = '2023/01/01'
+,[前期繰越日数] = 5.0
+,[今期付与日数] = 20.0
+,[今期有休取得日数] = 20.0
+,[有休残日数] = 3.0
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+/*
+★集計労働日数
+指定期間でB_勤怠実績F.勤務区分が[M_勤怠基本勤務区分設定].[分類]が以下のいずれかの値の日数
+1：通常勤務
+2：休日出勤(加算有り)
+3：休日出勤(加算無し)
+4：遅刻早退
+5：休暇(有休・残管理有り)
+6：休暇(有休・残管理無し)
+7：半日休暇(有休・残管理有り)
+8：半日休暇(有休・残管理無し)
+※つまり、9：欠勤、10：休暇(無給)、11：休日を除くことになる
+基本設計書に「勤務区分：種別=出勤をカウントする」と書いてあるが、「※有休取得日は労働日数に含む」とも書いてあるので、分類の方でないと集計できない
+
+★集計労働時間
+指定期間でSUM(B_勤怠実績F.実労働時間)の値
+
+★集計期間
+集計労働日数と集計労働時間の期間を表示する
+
+・初回付与の場合 期間の範囲＝「入社年月日≦B_勤怠実績F.年月日＜入社年月日＋６か月」 ※「半年」はプログラム上未定義。月か週か日に変換必要
+・２回目以降の場合 「前期有休付与日≦B_勤怠実績F.年月日＜今期有休付与日」
+
+*/
         //SQL構築
         //TODO: ひとまずダミーSQL
         $sql = <<<SQL
 UPDATE [WB_有休管理表] SET
  [集計期間_開始] = '2023/01/01'
 ,[集計期間_終了] = '2023/12/31'
-,[前期有休付与日] = '2022/01/01'
-,[今期有休付与日] = '2023/01/01'
-,[前期繰越日数] = 5.0
-,[今期付与日数] = 20.0
-,[今期有休取得日数] = 20.0
-,[有休残日数] = 3.0
 ,[集計労働日数] = 120
 ,[集計労働時間] = 963.0
-,[有給取得目標未達] = 0
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+
+/*
+次回付与日まで残り３か月以内かつ有休取得日数が5日に満たない従業員に[有給取得目標未達]フラグを立てる
+これは、
+・自動付与ありの場合、システム日付が来期付与日から3か月前になった従業員を対象とする
+・自動付与なしの場合、システム日付が年度の終了日から３か月前になった従業員を対象とする
+*/
+        //SQL構築
+        //TODO: ひとまずダミーSQL
+        $sql = <<<SQL
+UPDATE [WB_有休管理表] SET
+ [有給取得目標未達] = 1
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
