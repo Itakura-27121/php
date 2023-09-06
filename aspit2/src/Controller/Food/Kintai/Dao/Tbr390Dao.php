@@ -8,6 +8,7 @@ namespace App\Controller\Food\Kintai\Dao;
 
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Exception\AspitDatabaseException;
@@ -75,6 +76,8 @@ class Tbr390Dao extends BaseKintaiDao
         $this->deleteWorkTable($criteria['createDateTime']);
         //INSERT実行
         $rowCount = $this->insertWorkByCriteria($criteria);
+        //[TMP_店舗別勤怠基本]のレコード作成
+        $this->createTmpKintaiMaster($criteria['createDateTime']);
         //有給関連項目更新
         $this->updateWorkPaidHolidayColumns($criteria);
         return $rowCount;
@@ -83,7 +86,7 @@ class Tbr390Dao extends BaseKintaiDao
     /**
      * ワークテーブル事前削除
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WB_有休管理表].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
@@ -259,6 +262,37 @@ SQL;
         return $stmt->executeSql();
     }
 
+
+    /**
+     * [TMP_店舗別勤怠基本]のレコード作成
+     *
+     * @param string $createDateTime [WB_有休管理表].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function createTmpKintaiMaster(string $createDateTime)
+    {
+        //SQL構築（企業リスト取得）
+        $sql = 'SELECT DISTINCT [企業CD] FROM [WB_有休管理表] WITH(NOLOCK) WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId';
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $kigyoCodeList = $stmt->selectFirstCol();
+
+        //SQL構築（店舗リスト取得）
+        $sql = 'SELECT DISTINCT [店舗CD] FROM [WB_有休管理表] WITH(NOLOCK) WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId AND [企業CD] = :kigyoCode';
+        foreach ($kigyoCodeList as $kigyoCode) {
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $tenpoCodeList = $stmt->selectFirstCol();
+
+            //[TMP_店舗別勤怠基本]のレコード作成
+            $dao = new KintaiMasterDao($this->info);
+            $dao->selectTmpKintaiMaster($kigyoCode, $tenpoCodeList);
+        }
+    }
+
     /**
      * ワークテーブルの有給関連項目更新処理。
      *
@@ -268,10 +302,13 @@ SQL;
     private function updateWorkPaidHolidayColumns(array $criteria)
     {
         //SQL構築（年度の開始終了）
+        //※決算月の代わりに人件費累計開始日の前月を使って年度の開始終了を求める
         $sql = <<<SQL
 UPDATE [WB_有休管理表] SET
- [年度開始日] = TMP.年度開始日
-,[年度終了日] = TMP.年度終了日
+ [前年度開始日] = MAIN.前年度開始日
+,[前年度終了日] = MAIN.前年度終了日
+,[年度開始日] = MAIN.年度開始日
+,[年度終了日] = MAIN.年度終了日
  FROM (
 SELECT DISTINCT
  [WB_有休管理表].[作成日時]
@@ -279,6 +316,18 @@ SELECT DISTINCT
 ,[WB_有休管理表].[企業CD]
 ,[WB_有休管理表].[店舗CD]
 ,[WB_有休管理表].[社員区分]
+,dbo.fn_Get年度開始日(:varZenNendo_1,
+ CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
+ [M_企業].[年度ﾌﾗｸﾞ],
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
+) AS 前年度開始日
+,dbo.fn_Get年度終了日(:varZenNendo_2,
+ CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
+ [M_企業].[年度ﾌﾗｸﾞ],
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
+) AS 前年度終了日
 ,dbo.fn_Get年度開始日(:varNendo_1,
  CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
  CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
@@ -302,42 +351,202 @@ SELECT DISTINCT
  AND [TMP_店舗別勤怠基本].[店舗CD] = [WB_有休管理表].[店舗CD]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- ) AS TMP
- WHERE [WB_有休管理表].[作成日時] = TMP.[作成日時]
- AND [WB_有休管理表].[AspitID] = TMP.[AspitID]
- AND [WB_有休管理表].[企業CD] = TMP.[企業CD]
- AND [WB_有休管理表].[店舗CD] = TMP.[店舗CD]
- AND [WB_有休管理表].[社員区分] = TMP.[社員区分]
+ ) AS MAIN
+ WHERE [WB_有休管理表].[作成日時] = MAIN.[作成日時]
+ AND [WB_有休管理表].[AspitID] = MAIN.[AspitID]
+ AND [WB_有休管理表].[企業CD] = MAIN.[企業CD]
+ AND [WB_有休管理表].[店舗CD] = MAIN.[店舗CD]
+ AND [WB_有休管理表].[社員区分] = MAIN.[社員区分]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $zenNendo = (string)($criteria['nendo'] - 1);
+        $stmt->bindStrValue('varZenNendo_1', $zenNendo);
+        $stmt->bindStrValue('varZenNendo_2', $zenNendo);
         $stmt->bindStrValue('varNendo_1', $criteria['nendo']);
         $stmt->bindStrValue('varNendo_2', $criteria['nendo']);
         //更新処理
         $stmt->executeSql();
 
-/*
-前期有休付与日：前年度の年度範囲で『最初の』有休付与日、有休付与が無い場合空白
-今期有休付与日：当年度の年度範囲で『最初の』有休付与日、有休付与が無い場合空白
-前期繰越日数：上記の前期有休付与日時点のB_期間別有休残F.今期繰越日数
-今期付与日数：当年度の年度範囲ですべての有休付与日の有給付与日数＝SUM(B_期間別有休残F.今期付与日数)
-今期有休取得日数：（今期有休付与日とは関係なく）当年度の年度範囲での有休消化日数＝SUM(B_日別有休消化F.消化日)
-有休残日数＝『前期繰越日数＋今期付与日数－今期有休取得日数－今期失効日数』
-B_期間別有休残F.今期繰越日数＋SUM(B_期間別有休残F.今期付与日数)－SUM(B_日別有休消化F.消化日)－SUM(B_期間別有休残F.失効日数)
-※日付/日付範囲を適切に指定（年度範囲初回付与日や年度開始～終了日）するものとする
-*/
+        //SQL構築（指定年度が入社前か退職後の社員を削除）
+        $sql = <<<SQL
+DELETE FROM [WB_有休管理表]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND EXISTS
+(SELECT * FROM [M_社員] WITH(NOLOCK)
+ WHERE [M_社員].[企業CD] = [WB_有休管理表].[企業CD]
+ AND [M_社員].[社員CD] = [WB_有休管理表].[社員CD]
+ AND ([M_社員].[退社年月日] < [WB_有休管理表].[年度開始日] OR [WB_有休管理表].[年度終了日] < [M_社員].[入社年月日])
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+
         //SQL構築
-        //TODO: ひとまずダミーSQL
+        //・前期有休付与日：前年度の年度範囲で『最初の』有休付与日、有休付与が無い場合空白
+        //・今期有休付与日：当年度の年度範囲で『最初の』有休付与日、有休付与が無い場合空白
+        //・前期繰越日数：今期有休付与日時点の繰越日数
+        //・今期付与日数：当年度の年度範囲での有給付与日数合計
+        //・今期失効日数：当年度の年度範囲での失効日数合計
+        //・今期有休取得日数：当年度の年度範囲での有休消化日数合計
         $sql = <<<SQL
 UPDATE [WB_有休管理表] SET
- [前期有休付与日] = '2022/01/01'
-,[今期有休付与日] = '2023/01/01'
-,[前期繰越日数] = 5.0
-,[今期付与日数] = 20.0
-,[今期有休取得日数] = 20.0
-,[有休残日数] = 3.0
+ [前期有休付与日] = MAIN.前期有休付与日
+,[今期有休付与日] = MAIN.今期有休付与日
+,[前期繰越日数] = MAIN.前期繰越日数
+,[今期付与日数] = ISNULL((SELECT SUM([今期付与日数]) FROM [B_期間別有休残F] AS 今期付与 WITH(NOLOCK)
+ WHERE 今期付与.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 今期付与.[社員CD] = [WB_有休管理表].[社員CD]
+ AND 今期付与.[開始日] BETWEEN [WB_有休管理表].[年度開始日] AND [WB_有休管理表].[年度終了日]
+),0)
+,[今期失効日数] = ISNULL((SELECT SUM([失効日数]) FROM [B_期間別有休残F] AS 今期付与 WITH(NOLOCK)
+ WHERE 今期付与.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 今期付与.[社員CD] = [WB_有休管理表].[社員CD]
+ AND 今期付与.[開始日] BETWEEN [WB_有休管理表].[年度開始日] AND [WB_有休管理表].[年度終了日]
+),0)
+,[今期有休取得日数] = ISNULL((SELECT SUM([消化日]) FROM [B_日別有休消化F] AS 今期有休 WITH(NOLOCK)
+ WHERE 今期有休.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 今期有休.[社員CD] = [WB_有休管理表].[社員CD]
+ AND 今期有休.[年月日] BETWEEN [WB_有休管理表].[年度開始日] AND [WB_有休管理表].[年度終了日]
+),0)
+ FROM (
+SELECT
+ [WB_有休管理表].[作成日時]
+,[WB_有休管理表].[AspitID]
+,[WB_有休管理表].[企業CD]
+,[WB_有休管理表].[社員CD]
+,ISNULL(前期付与.[開始日],'') AS 前期有休付与日
+,ISNULL(今期付与.[開始日],'') AS 今期有休付与日
+,ISNULL(今期付与.[今期繰越日数],0) AS 前期繰越日数
+ FROM [WB_有休管理表]
+ LEFT JOIN [B_期間別有休残F] AS 前期付与 WITH(NOLOCK)
+ ON 前期付与.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 前期付与.[社員CD] = [WB_有休管理表].[社員CD]
+ AND 前期付与.[開始日] BETWEEN [WB_有休管理表].[前年度開始日] AND [WB_有休管理表].[前年度終了日]
+ AND NOT EXISTS
+(SELECT * FROM [B_期間別有休残F] AS TMP WITH(NOLOCK)
+ WHERE TMP.[企業CD] = [WB_有休管理表].[企業CD]
+ AND TMP.[社員CD] = [WB_有休管理表].[社員CD]
+ AND TMP.[開始日] BETWEEN [WB_有休管理表].[前年度開始日] AND [WB_有休管理表].[前年度終了日]
+ AND TMP.[開始日] < 前期付与.[開始日]
+)
+ LEFT JOIN [B_期間別有休残F] AS 今期付与 WITH(NOLOCK)
+ ON 今期付与.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 今期付与.[社員CD] = [WB_有休管理表].[社員CD]
+ AND 今期付与.[開始日] BETWEEN [WB_有休管理表].[年度開始日] AND [WB_有休管理表].[年度終了日]
+ AND NOT EXISTS
+(SELECT * FROM [B_期間別有休残F] AS TMP WITH(NOLOCK)
+ WHERE TMP.[企業CD] = [WB_有休管理表].[企業CD]
+ AND TMP.[社員CD] = [WB_有休管理表].[社員CD]
+ AND TMP.[開始日] BETWEEN [WB_有休管理表].[年度開始日] AND [WB_有休管理表].[年度終了日]
+ AND TMP.[開始日] < 今期付与.[開始日]
+)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+) AS MAIN
+ WHERE [WB_有休管理表].[作成日時] = MAIN.[作成日時]
+ AND [WB_有休管理表].[AspitID] = MAIN.[AspitID]
+ AND [WB_有休管理表].[企業CD] = MAIN.[企業CD]
+ AND [WB_有休管理表].[社員CD] = MAIN.[社員CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+        //SQL構築
+        //・有休残日数＝『前期繰越日数＋今期付与日数－今期失効日数－今期有休取得日数』
+        //・集計期間_開始
+        //・・初回付与の場合：入社年月日
+        //・・２回目以降の場合：前期有休付与日
+        //・集計期間_終了
+        //・・初回付与の場合：入社年月日＋６か月－１日
+        //・・２回目以降の場合：今期有休付与日－１日
+        $sql = <<<SQL
+UPDATE [WB_有休管理表] SET
+ [有休残日数] = [WB_有休管理表].[前期繰越日数] + [WB_有休管理表].[今期付与日数] - [WB_有休管理表].[今期失効日数] - [WB_有休管理表].[今期有休取得日数]
+,[集計期間_開始] = MAIN.集計期間_開始
+,[集計期間_終了] = MAIN.集計期間_終了
+ FROM (
+SELECT
+ [WB_有休管理表].[作成日時]
+,[WB_有休管理表].[AspitID]
+,[WB_有休管理表].[企業CD]
+,[WB_有休管理表].[社員CD]
+,CASE
+ WHEN [WB_有休管理表].[今期有休付与日] = 初回付与.[開始日]
+ THEN [M_社員].[入社年月日]
+ WHEN [WB_有休管理表].[今期有休付与日] > 初回付与.[開始日]
+ THEN [WB_有休管理表].[前期有休付与日]
+ ELSE ''
+ END AS 集計期間_開始
+,CASE
+ WHEN [WB_有休管理表].[今期有休付与日] = 初回付与.[開始日]
+ THEN FORMAT(DATEADD(DAY, -1, DATEADD(MONTH, 6, [M_社員].[入社年月日])), 'yyyy/MM/dd')
+ WHEN [WB_有休管理表].[今期有休付与日] > 初回付与.[開始日]
+ THEN FORMAT(DATEADD(DAY, -1, [WB_有休管理表].[今期有休付与日]), 'yyyy/MM/dd')
+ ELSE ''
+ END AS 集計期間_終了
+ FROM [WB_有休管理表]
+ LEFT JOIN [M_社員] WITH(NOLOCK)
+ ON [M_社員].[企業CD] = [WB_有休管理表].[企業CD]
+ AND [M_社員].[社員CD] = [WB_有休管理表].[社員CD]
+ LEFT JOIN [B_期間別有休残F] AS 初回付与 WITH(NOLOCK)
+ ON 初回付与.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 初回付与.[社員CD] = [WB_有休管理表].[社員CD]
+ AND NOT EXISTS
+(SELECT * FROM [B_期間別有休残F] AS TMP WITH(NOLOCK)
+ WHERE TMP.[企業CD] = [WB_有休管理表].[企業CD]
+ AND TMP.[社員CD] = [WB_有休管理表].[社員CD]
+ AND TMP.[開始日] < 初回付与.[開始日]
+)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+) AS MAIN
+ WHERE [WB_有休管理表].[作成日時] = MAIN.[作成日時]
+ AND [WB_有休管理表].[AspitID] = MAIN.[AspitID]
+ AND [WB_有休管理表].[企業CD] = MAIN.[企業CD]
+ AND [WB_有休管理表].[社員CD] = MAIN.[社員CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+        //SQL構築
+        //・集計労働日数＝[B_勤怠実績F].[勤務区分]の[M_勤怠基本勤務区分設定].[分類]が１～８の日数
+        //・集計労働時間＝[B_勤怠実績F].[実労働時間]の合計
+        $sql = <<<SQL
+UPDATE [WB_有休管理表] SET
+ [集計労働日数] = ISNULL((SELECT COUNT(*) FROM [B_勤怠実績F] WITH(NOLOCK)
+ LEFT JOIN [M_勤怠基本勤務区分設定] AS 勤務区分設定_企業
+ ON 勤務区分設定_企業.[企業CD] = [B_勤怠実績F].[企業CD]
+ AND 勤務区分設定_企業.[区分] = [B_勤怠実績F].[勤務区分]
+ LEFT JOIN [M_勤怠基本勤務区分設定] AS 勤務区分設定_標準
+ ON 勤務区分設定_標準.[企業CD] = 0
+ AND 勤務区分設定_標準.[区分] = [B_勤怠実績F].[勤務区分]
+ WHERE [B_勤怠実績F].[企業CD] = [WB_有休管理表].[企業CD]
+ AND [B_勤怠実績F].[社員CD] = [WB_有休管理表].[社員CD]
+ AND [B_勤怠実績F].[年月日] BETWEEN [WB_有休管理表].[集計期間_開始] AND [WB_有休管理表].[集計期間_終了]
+ AND ISNULL(勤務区分設定_企業.[分類], 勤務区分設定_標準.[分類]) IN (1,2,3,4,5,6,7,8)
+),0)
+,[集計労働時間] = ISNULL((SELECT SUM([実労働時間]) FROM [B_勤怠実績F] WITH(NOLOCK)
+ WHERE [B_勤怠実績F].[企業CD] = [WB_有休管理表].[企業CD]
+ AND [B_勤怠実績F].[社員CD] = [WB_有休管理表].[社員CD]
+ AND [B_勤怠実績F].[年月日] BETWEEN [WB_有休管理表].[集計期間_開始] AND [WB_有休管理表].[集計期間_終了]
+),0)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -349,65 +558,17 @@ SQL;
         //更新処理
         $stmt->executeSql();
 
-/*
-★集計労働日数
-指定期間でB_勤怠実績F.勤務区分が[M_勤怠基本勤務区分設定].[分類]が以下のいずれかの値の日数
-1：通常勤務
-2：休日出勤(加算有り)
-3：休日出勤(加算無し)
-4：遅刻早退
-5：休暇(有休・残管理有り)
-6：休暇(有休・残管理無し)
-7：半日休暇(有休・残管理有り)
-8：半日休暇(有休・残管理無し)
-※つまり、9：欠勤、10：休暇(無給)、11：休日を除くことになる
-基本設計書に「勤務区分：種別=出勤をカウントする」と書いてあるが、「※有休取得日は労働日数に含む」とも書いてあるので、分類の方でないと集計できない
-
-★集計労働時間
-指定期間でSUM(B_勤怠実績F.実労働時間)の値
-
-★集計期間
-集計労働日数と集計労働時間の期間を表示する
-
-・初回付与の場合 期間の範囲＝「入社年月日≦B_勤怠実績F.年月日＜入社年月日＋６か月」 ※「半年」はプログラム上未定義。月か週か日に変換必要
-・２回目以降の場合 「前期有休付与日≦B_勤怠実績F.年月日＜今期有休付与日」
-
-*/
-        //SQL構築
-        //TODO: ひとまずダミーSQL
-        $sql = <<<SQL
-UPDATE [WB_有休管理表] SET
- [集計期間_開始] = '2023/01/01'
-,[集計期間_終了] = '2023/12/31'
-,[集計労働日数] = 120
-,[集計労働時間] = 963.0
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //更新処理
-        $stmt->executeSql();
-
-
-/*
-次回付与日まで残り３か月以内かつ有休取得日数が5日に満たない従業員に[有給取得目標未達]フラグを立てる
-これは、
-・自動付与ありの場合、システム日付が来期付与日から3か月前になった従業員を対象とする
-・自動付与なしの場合、システム日付が年度の終了日から３か月前になった従業員を対象とする
-*/
-        //SQL構築
-        //TODO: ひとまずダミーSQL
+        //TODO SQL構築
+        //・以下の条件を満たす「[今期有休取得日数] < 5」のレコードに[有給取得目標未達]フラグを立てる
+        //・・自動付与ありの場合、システム日付が来期付与日から3か月前
+        //・・自動付与なしの場合、システム日付が年度の終了日から３か月前
         $sql = <<<SQL
 UPDATE [WB_有休管理表] SET
  [有給取得目標未達] = 1
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
+ AND [今期有休取得日数] < 5
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
@@ -464,7 +625,7 @@ SELECT
 ,[氏名]
 ,[社員区分]
 ,CASE [社員区分] WHEN 0 THEN '社' WHEN 1 THEN 'Ｐ' WHEN 2 THEN 'Ａ' END AS 従業員区分
-,[集計期間_開始] + ' ～ ' + [集計期間_終了] AS 集計期間
+,CASE WHEN [集計期間_開始] > '' AND [集計期間_終了] > '' THEN [集計期間_開始] + ' ～ ' + [集計期間_終了] ELSE '' END AS 集計期間
 ,[前期有休付与日]
 ,[今期有休付与日]
 ,[前期繰越日数]
