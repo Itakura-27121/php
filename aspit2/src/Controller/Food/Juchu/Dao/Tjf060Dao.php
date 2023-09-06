@@ -40,7 +40,6 @@ use App\Controller\Food\Juchu\Item\Tjf060RequestData;
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.5.31  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
- * @version  Rev 23.8.25  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） ﾄｰﾎｰ発注単位追加 by 山下
  */
 class Tjf060Dao extends JuchuDao
 {
