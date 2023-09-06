@@ -27,7 +27,7 @@ $bushoList = array_reduce($detailDataList, function (array $carry, array $detail
     return $carry;
 }, [0 => '全ての部署']);
 $existsUnused = array_reduce($detailDataList, function (bool $carry, array $detailData) {
-    if ($detailData['有給取得目標未達']) {
+    if ($detailData['有休取得目標未達']) {
         return true;
     }
     return $carry;
@@ -110,7 +110,7 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
             <?php foreach ($detailDataList as $detailData): ?>
                 <tr class="busho-<?= h($detailData['部署CD']) ?>">
                     <?php if ($existsUnused): ?>
-                        <td class=""><?= h($detailData['有給取得目標未達'] ? '※' : '') ?></td>
+                        <td class=""><?= h($detailData['有休取得目標未達'] ? '※' : '') ?></td>
                     <?php endif; ?>
                     <td class="code">
                         <span class="link-text" data-code="<?= h($detailData['社員CD']) ?>">
