@@ -15,6 +15,7 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Kintai\Tbr390Controller;
 
@@ -72,15 +73,71 @@ class Tbr390Dao extends BaseKintaiDao
      */
     public function insertWorkTable(array $criteria): int
     {
+        //[TMP_店舗別勤怠基本]のレコード作成
+        $this->createTmpKintaiMaster($criteria);
         //事前削除
         $this->deleteWorkTable($criteria['createDateTime']);
         //INSERT実行
         $rowCount = $this->insertWorkByCriteria($criteria);
-        //[TMP_店舗別勤怠基本]のレコード作成
-        $this->createTmpKintaiMaster($criteria['createDateTime']);
         //有給関連項目更新
         $this->updateWorkPaidHolidayColumns($criteria);
         return $rowCount;
+    }
+
+    /**
+     * [TMP_店舗別勤怠基本]のレコード作成
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function createTmpKintaiMaster(array $criteria)
+    {
+        //SQL構築（対象の企業店舗取得・insertWorkByCriteria()と一部共通）
+        $sql = "SELECT 企業CD,店舗CD FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗";
+        $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗";
+        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
+        $sql = str_replace($search, $replace, $sql);
+        $parameterInfoList = new ParameterInfoList();
+        $conditionList = [];
+        if ($criteria['kigyo'] > 0) {
+            $conditionList[] = "抽出店舗.[企業CD] = :kigyoCode";
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
+        }
+        if (!in_array('0', $criteria['tenpo'])) {
+            $tenpoSqlList = [];
+            for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                $kigyoCode = floor($criteria['tenpo'][$idx] / 10000);
+                $tenpoCode = $criteria['tenpo'][$idx] % 10000;
+                $parameterKigyo = 'tenpoKigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameterTenpo = 'tenpoTenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $tenpoSqlList[] = "(抽出店舗.[企業CD] = :$parameterKigyo AND 抽出店舗.[店舗CD] = :$parameterTenpo)";
+                $parameterInfoList->addIntValue(":$parameterKigyo", $kigyoCode);
+                $parameterInfoList->addIntValue(":$parameterTenpo", $tenpoCode);
+            }
+            $conditionList[] = '(' . implode(' OR ', $tenpoSqlList) . ')';
+        }
+        if ($this->notEmpty($conditionList)) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditionList);
+        }
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+        $stmt->bindParameterInfoList($parameterInfoList);
+        $list = $stmt->selectArrayData();
+
+        //リストを企業CDでグループ化
+        $kigyoTenpoList = array_reduce($list, function (array $carry, array $item) {
+            if (!array_key_exists($item['企業CD'], $carry)) {
+                $carry[$item['企業CD']] = [];
+            }
+            $carry[$item['企業CD']][] = $item['店舗CD'];
+            return $carry;
+        }, []);
+
+        //[TMP_店舗別勤怠基本]のレコード作成
+        $dao = new KintaiMasterDao($this->info);
+        foreach ($kigyoTenpoList as $kigyoCode => $tenpoCodeList) {
+            $dao->selectTmpKintaiMaster($kigyoCode, $tenpoCodeList);
+        }
     }
 
     /**
@@ -121,6 +178,7 @@ INSERT INTO [WB_有休管理表]
 ,[AspitID]
 ,[企業CD]
 ,[社員CD]
+,[FC企業CD]
 ,[企業Lコード]
 ,[企業L名称]
 ,[企業R名称]
@@ -131,12 +189,18 @@ INSERT INTO [WB_有休管理表]
 ,[表示用社員CD]
 ,[氏名]
 ,[社員区分]
+,[人件費累計開始日]
+,[締日]
+,[年度フラグ]
+,[月度フラグ]
+,[有休管理設定]
 )
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,[M_社員].[企業CD]
 ,[M_社員].[社員CD]
+,ISNULL([TMP_店舗別勤怠基本].[FC企業CD], [M_社員].[企業CD]) AS [FC企業CD]
 ,帳票表示用.[企業Lコード]
 ,帳票表示用.[企業L名称]
 ,ISNULL(帳票表示用.企業Rラベル + '  : ' + CONVERT(VARCHAR,帳票表示用.企業Rコード) + '  ' + 帳票表示用.企業R名称, '') AS [企業R名称]
@@ -147,6 +211,11 @@ SELECT
 ,[M_社員].[表示用社員CD]
 ,[M_社員].[氏名]
 ,[M_社員].[社員区分]
+,ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) AS [人件費累計開始日]
+,CASE WHEN [M_社員].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END AS [締日]
+,[M_企業].[年度ﾌﾗｸﾞ] AS [年度フラグ]
+,CASE WHEN [M_社員].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END AS [月度フラグ]
+,ISNULL([TMP_店舗別勤怠基本].[有休管理設定ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[有休管理設定ﾌﾗｸﾞ]) AS [有休管理設定フラグ]
  FROM [M_社員] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [M_社員].[企業CD]
@@ -154,25 +223,28 @@ SELECT
  INNER JOIN [M_部署] WITH(NOLOCK)
  ON [M_部署].[企業CD] = [M_社員].[企業CD]
  AND [M_部署].[部署CD] = CASE WHEN [M_社員].[新店舗開始日] <= FORMAT(GETDATE(), 'yyyy/MM/dd') THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END
- LEFT JOIN (
-SELECT
- 0 AS [企業CD]
-,0 AS [店舗CD]
-,0 AS 企業Lコード
-,'' AS 企業L名称
-,'' AS 企業Rラベル
-,0 AS 企業Rコード
-,'' AS 企業R名称
-,'とりあえず' AS ダミー
-) AS 帳票表示用
+ LEFT JOIN (SELECT 0 AS [企業CD],0 AS [店舗CD],0 AS 企業Lコード,'' AS 企業L名称,'' AS 企業Rラベル,0 AS 企業Rコード,'' AS 企業R名称) AS 帳票表示用
   ON 帳票表示用.[企業CD] = [M_社員].[企業CD]
  AND 帳票表示用.[店舗CD] = [M_社員].[店舗CD]
+ LEFT JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本_企業 WITH(NOLOCK)
+ ON TMP_店舗別勤怠基本_企業.[企業CD] = [M_社員].[企業CD]
+ AND TMP_店舗別勤怠基本_企業.[店舗CD] = 0
+ LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+ ON [TMP_店舗別勤怠基本].[企業CD] = [M_社員].[企業CD]
+ AND [TMP_店舗別勤怠基本].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = ISNULL([TMP_店舗別勤怠基本].[FC企業CD], [M_社員].[企業CD])
  WHERE EXISTS
 (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  WHERE [M_店舗].[企業CD] = 抽出店舗.企業CD
  AND [M_店舗].[店舗CD] = 抽出店舗.店舗CD
 )
+ AND ISNULL([TMP_店舗別勤怠基本].[有休管理設定ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[有休管理設定ﾌﾗｸﾞ]) > 0
 SQL;
+        $item = $this->selectReportDisplaySetting();
+        $search = "(SELECT 0 AS [企業CD],0 AS [店舗CD],0 AS 企業Lコード,'' AS 企業L名称,'' AS 企業Rラベル,0 AS 企業Rコード,'' AS 企業R名称) AS 帳票表示用";
+        $replace = "(" . $this->getReportDisplaySubQuery($criteria['fcmode'], $item, 'forReportDisplay') . ") AS 帳票表示用";
+        $sql = str_replace($search, $replace, $sql);
         $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗";
         $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
         $sql = str_replace($search, $replace, $sql);
@@ -257,40 +329,10 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $this->bindReportDisplayValue($stmt, $criteria['fcmode'], $item, 'forReportDisplay');
         $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
-    }
-
-
-    /**
-     * [TMP_店舗別勤怠基本]のレコード作成
-     *
-     * @param string $createDateTime [WB_有休管理表].[作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function createTmpKintaiMaster(string $createDateTime)
-    {
-        //SQL構築（企業リスト取得）
-        $sql = 'SELECT DISTINCT [企業CD] FROM [WB_有休管理表] WITH(NOLOCK) WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId';
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $kigyoCodeList = $stmt->selectFirstCol();
-
-        //SQL構築（店舗リスト取得）
-        $sql = 'SELECT DISTINCT [店舗CD] FROM [WB_有休管理表] WITH(NOLOCK) WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId AND [企業CD] = :kigyoCode';
-        foreach ($kigyoCodeList as $kigyoCode) {
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $this->getAspitID());
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-            $tenpoCodeList = $stmt->selectFirstCol();
-
-            //[TMP_店舗別勤怠基本]のレコード作成
-            $dao = new KintaiMasterDao($this->info);
-            $dao->selectTmpKintaiMaster($kigyoCode, $tenpoCodeList);
-        }
     }
 
     /**
@@ -305,58 +347,12 @@ SQL;
         //※決算月の代わりに人件費累計開始日の前月を使って年度の開始終了を求める
         $sql = <<<SQL
 UPDATE [WB_有休管理表] SET
- [前年度開始日] = MAIN.前年度開始日
-,[前年度終了日] = MAIN.前年度終了日
-,[年度開始日] = MAIN.年度開始日
-,[年度終了日] = MAIN.年度終了日
- FROM (
-SELECT DISTINCT
- [WB_有休管理表].[作成日時]
-,[WB_有休管理表].[AspitID]
-,[WB_有休管理表].[企業CD]
-,[WB_有休管理表].[店舗CD]
-,[WB_有休管理表].[社員区分]
-,dbo.fn_Get年度開始日(:varZenNendo_1,
- CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
- CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
- [M_企業].[年度ﾌﾗｸﾞ],
- CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
-) AS 前年度開始日
-,dbo.fn_Get年度終了日(:varZenNendo_2,
- CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
- CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
- [M_企業].[年度ﾌﾗｸﾞ],
- CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
-) AS 前年度終了日
-,dbo.fn_Get年度開始日(:varNendo_1,
- CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
- CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
- [M_企業].[年度ﾌﾗｸﾞ],
- CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
-) AS 年度開始日
-,dbo.fn_Get年度終了日(:varNendo_2,
- CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
- CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
- [M_企業].[年度ﾌﾗｸﾞ],
- CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
-) AS 年度終了日
- FROM [WB_有休管理表]
- LEFT JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本_企業 WITH(NOLOCK)
- ON TMP_店舗別勤怠基本_企業.[企業CD] = [WB_有休管理表].[企業CD]
- AND TMP_店舗別勤怠基本_企業.[店舗CD] = 0
- LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
- ON [TMP_店舗別勤怠基本].[企業CD] = [WB_有休管理表].[企業CD]
- AND [TMP_店舗別勤怠基本].[店舗CD] = [WB_有休管理表].[店舗CD]
- LEFT JOIN [M_企業] WITH(NOLOCK)
- ON [M_企業].[企業CD] = ISNULL([TMP_店舗別勤怠基本].[FC企業CD], [WB_有休管理表].[企業CD])
+ [前年度開始日] = dbo.fn_Get年度開始日(:varZenNendo_1, CASE WHEN [WB_有休管理表].[人件費累計開始日] = 1 THEN 12 ELSE [WB_有休管理表].[人件費累計開始日] - 1 END, [WB_有休管理表].[締日], [WB_有休管理表].[年度フラグ], [WB_有休管理表].[月度フラグ])
+,[前年度終了日] = dbo.fn_Get年度終了日(:varZenNendo_2, CASE WHEN [WB_有休管理表].[人件費累計開始日] = 1 THEN 12 ELSE [WB_有休管理表].[人件費累計開始日] - 1 END, [WB_有休管理表].[締日], [WB_有休管理表].[年度フラグ], [WB_有休管理表].[月度フラグ])
+,[年度開始日] = dbo.fn_Get年度開始日(:varNendo_1, CASE WHEN [WB_有休管理表].[人件費累計開始日] = 1 THEN 12 ELSE [WB_有休管理表].[人件費累計開始日] - 1 END, [WB_有休管理表].[締日], [WB_有休管理表].[年度フラグ], [WB_有休管理表].[月度フラグ])
+,[年度終了日] = dbo.fn_Get年度終了日(:varNendo_2, CASE WHEN [WB_有休管理表].[人件費累計開始日] = 1 THEN 12 ELSE [WB_有休管理表].[人件費累計開始日] - 1 END, [WB_有休管理表].[締日], [WB_有休管理表].[年度フラグ], [WB_有休管理表].[月度フラグ])
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- ) AS MAIN
- WHERE [WB_有休管理表].[作成日時] = MAIN.[作成日時]
- AND [WB_有休管理表].[AspitID] = MAIN.[AspitID]
- AND [WB_有休管理表].[企業CD] = MAIN.[企業CD]
- AND [WB_有休管理表].[店舗CD] = MAIN.[店舗CD]
- AND [WB_有休管理表].[社員区分] = MAIN.[社員区分]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -526,13 +522,14 @@ SQL;
         $stmt->executeSql();
 
         //SQL構築
+        //TODO: 付与済みの場合、L_有休自動付与時実績Fからデータを表示する
         //・集計労働日数＝[B_勤怠実績F].[勤務区分]の[M_勤怠基本勤務区分設定].[分類]が１～８の日数
         //・集計労働時間＝[B_勤怠実績F].[実労働時間]の合計
         $sql = <<<SQL
 UPDATE [WB_有休管理表] SET
  [集計労働日数] = ISNULL((SELECT COUNT(*) FROM [B_勤怠実績F] WITH(NOLOCK)
  LEFT JOIN [M_勤怠基本勤務区分設定] AS 勤務区分設定_企業
- ON 勤務区分設定_企業.[企業CD] = [B_勤怠実績F].[企業CD]
+ ON 勤務区分設定_企業.[企業CD] = [WB_有休管理表].[FC企業CD]
  AND 勤務区分設定_企業.[区分] = [B_勤怠実績F].[勤務区分]
  LEFT JOIN [M_勤怠基本勤務区分設定] AS 勤務区分設定_標準
  ON 勤務区分設定_標準.[企業CD] = 0
@@ -558,21 +555,29 @@ SQL;
         //更新処理
         $stmt->executeSql();
 
-        //TODO SQL構築
+        //SQL構築
         //・以下の条件を満たす「[今期有休取得日数] < 5」のレコードに[有休取得目標未達]フラグを立てる
-        //・・自動付与ありの場合、システム日付が来期付与日から3か月前
-        //・・自動付与なしの場合、システム日付が年度の終了日から３か月前
+        //・・自動付与ありの場合、システム日付＋３か月≧来期付与日
+        //・・自動付与なしの場合、システム日付＋３か月≧年度の終了日
+        //TODO: 来期付与日の算出
         $sql = <<<SQL
 UPDATE [WB_有休管理表] SET
  [有休取得目標未達] = 1
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [今期有休取得日数] < 5
+ AND CASE [有休管理設定]
+     WHEN 1
+     THEN [年度終了日]
+     WHEN 2
+     THEN '来期付与日'
+     END <= :after3month
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('after3month', date_create('today + 3 month')->format(DateTimeUtility::DATE));
         //更新処理
         $stmt->executeSql();
     }
