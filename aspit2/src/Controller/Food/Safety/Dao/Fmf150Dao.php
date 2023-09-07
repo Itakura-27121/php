@@ -70,7 +70,7 @@ class Fmf150Dao extends BaseAspitFoodDao
     }
 
     /**
-     * 大分類リストの存在チェック処理。
+     * 中分類リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -397,8 +397,8 @@ SQLPARTS;
 
         //仕入先CDが選択されたの場合、条件追加
         if ($criteria['shiiresaki']) {
-            $sql = str_replace('     WHERE 企業CD = :kigyoCode_4', '     WHERE 企業CD = :kigyoCode_4  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_1', $sql);
-            $sql = str_replace('     WHERE 企業CD = :kigyoCode_7', '     WHERE 企業CD = :kigyoCode_7  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_2', $sql);
+            $sql = str_replace('     WHERE [企業CD] = :kigyoCode_4', '     WHERE [企業CD] = :kigyoCode_4  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_1', $sql);
+            $sql = str_replace('     WHERE [企業CD] = :kigyoCode_7', '     WHERE [企業CD] = :kigyoCode_7  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_2', $sql);
             $parameterInfoList->addIntValue('shiiresaki_1', $criteria['shiiresaki']);
             $parameterInfoList->addIntValue('shiiresaki_2', $criteria['shiiresaki']);
         }
