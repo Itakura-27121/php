@@ -279,7 +279,7 @@ use App\View\AspitFoodView;
                         <?php $this->addSearchLayerList("maker"); ?>
                     </td>
                     <td class="cell-criteria-field" colspan="3">
-                        <?= $this->AspitFood->select("maker", [],
+                        <?= $this->AspitFood->select("fdb_maker", [],
                             ['class' => 'width-full', 'size' => '5', 'multiple' => true]) ?>
                     </td>
                 </tr>
