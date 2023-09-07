@@ -239,7 +239,6 @@ SELECT
  WHERE [M_店舗].[企業CD] = 抽出店舗.企業CD
  AND [M_店舗].[店舗CD] = 抽出店舗.店舗CD
 )
- AND ISNULL([TMP_店舗別勤怠基本].[有休管理設定ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[有休管理設定ﾌﾗｸﾞ]) > 0
 SQL;
         $item = $this->selectReportDisplaySetting();
         $search = "(SELECT 0 AS [企業CD],0 AS [店舗CD],0 AS 企業Lコード,'' AS 企業L名称,'' AS 企業Rラベル,0 AS 企業Rコード,'' AS 企業R名称) AS 帳票表示用";
