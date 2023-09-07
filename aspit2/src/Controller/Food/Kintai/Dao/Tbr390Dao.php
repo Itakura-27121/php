@@ -341,14 +341,14 @@ SELECT DISTINCT
  CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
 ) AS 年度終了日
  FROM [WB_有休管理表]
- LEFT JOIN [M_企業] WITH(NOLOCK)
- ON [M_企業].[企業CD] = [WB_有休管理表].[企業CD]
  LEFT JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本_企業 WITH(NOLOCK)
  ON TMP_店舗別勤怠基本_企業.[企業CD] = [WB_有休管理表].[企業CD]
  AND TMP_店舗別勤怠基本_企業.[店舗CD] = 0
  LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
  ON [TMP_店舗別勤怠基本].[企業CD] = [WB_有休管理表].[企業CD]
  AND [TMP_店舗別勤怠基本].[店舗CD] = [WB_有休管理表].[店舗CD]
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = ISNULL([TMP_店舗別勤怠基本].[FC企業CD], [WB_有休管理表].[企業CD])
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  ) AS MAIN
@@ -559,12 +559,12 @@ SQL;
         $stmt->executeSql();
 
         //TODO SQL構築
-        //・以下の条件を満たす「[今期有休取得日数] < 5」のレコードに[有給取得目標未達]フラグを立てる
+        //・以下の条件を満たす「[今期有休取得日数] < 5」のレコードに[有休取得目標未達]フラグを立てる
         //・・自動付与ありの場合、システム日付が来期付与日から3か月前
         //・・自動付与なしの場合、システム日付が年度の終了日から３か月前
         $sql = <<<SQL
 UPDATE [WB_有休管理表] SET
- [有給取得目標未達] = 1
+ [有休取得目標未達] = 1
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [今期有休取得日数] < 5
@@ -634,7 +634,7 @@ SELECT
 ,[有休残日数]
 ,[集計労働日数]
 ,[集計労働時間]
-,[有給取得目標未達]
+,[有休取得目標未達]
  FROM [WB_有休管理表] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -644,10 +644,10 @@ SELECT
 SQL;
         switch ($criteria['sortOrder']) {
             case Tbr390Controller::SORT_ORDER_EMPLOYEE:
-                $sql .= ' ORDER BY [社員CD]';
+                $sql .= ' ORDER BY [表示用社員CD]';
                 break;
             case Tbr390Controller::SORT_ORDER_BUSHO_EMPLOYEE:
-                $sql .= ' ORDER BY [部署CD],[社員CD]';
+                $sql .= ' ORDER BY [部署CD],[表示用社員CD]';
                 break;
         }
 
