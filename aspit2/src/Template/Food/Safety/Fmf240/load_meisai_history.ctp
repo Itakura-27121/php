@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -15,90 +14,68 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisaiHistory" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiHistory_', 'ページ内'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiHistory_'); ?>
     </div>
     <div id="detailArea_loadMeisaiHistory">
         <table id="detailTable_loadMeisaiHistory" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="image">画像</td>
+                <td class="date">処理日時</td>
+                <td class="userId">処理ユーザID</td>
+                <td class="shoninStatus">承認ステータス</td>
+                <td class="shoninRoute">承認ルート</td>
+                <td class="comName">メーカー名</td>
+                <td class="shohinName">商品名</td>
+                <td class="makerPrivateCode">メーカープライベートコード</td>
+                <td class="commonShohinCode">共通商品コード</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                    <td class="image">
+                        <img src="https://placehold.jp/40x40.png">
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                    <td class="date">
+                        <span><?= h($row['処理日時']) ?></span>
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                    <td class="userId">
+                        <span><?= h($row['処理ユーザID']) ?></span>
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="shoninStatus">
+                        <span><?= h($row['承認ステータス_表示']) ?></span>
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
+                    <td class="shoninRoute">
+                        <span><?= h($row['承認ルート名']) ?></span>
                     </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
+                    <td class="makerName">
+                        <span><?= h($row['メーカー名']) ?></span>
                     </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="shohinName">
+                        <span><?= h($row['商品名']); ?></span>
+                    </td>
+                    <td class="makerPrivateCode">
+                        <span><?= h($row['メーカープライベートコード']) ?></span>
+                    </td>
+                    <td class="commonShohinCode">
+                        <span><?= h($row['共通商品コード']) ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
-
-    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
-    <?php
-    /**
-     * meisaiFormに含まれる名称かどうか判定
-     *
-     * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
-     */
-    $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-        if (in_array($name, $nameList)) {
-            return true;
-        }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
-        }
-        return false;
-    };
-    ?>
-    <?php foreach ($requestData as $name => $value): ?>
-        <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php endif; ?>
-    <?php endforeach; ?>
-    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
-
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
+    <div id="paginationArea_loadMeisaiHistory_bottom" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiHistory_bottom_'); ?>
+    </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisaiHistory" value="<?= h($resultCode) ?>"/>
 

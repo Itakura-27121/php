@@ -200,7 +200,7 @@ SQL;
         $param = [];
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WM_食材承認一覧] 
+INSERT INTO [WM_食材承認一覧]
 (
      [作成日時]
     ,[AspitID]
@@ -337,7 +337,7 @@ INSERT INTO [WM_食材承認一覧]
     ,[価格非公開フラグ設定]
     ,[FDBチェック済フラグ]
     ,[前回食材承認ﾙｰﾄCD]
-) 
+)
 SELECT
      :createDateTime
     ,:aspitID
@@ -631,7 +631,7 @@ SELECT
     ,[仕入先発注単位_3価目].[単位名称] AS [仕入先発注単位名称_3価目]
     ,[M_業者企業食材_単価_2価目].[発注入数] AS [仕入先発注入数_3価目]
     FROM [M_業者企業食材] WITH(NOLOCK)
-    LEFT JOIN 
+    LEFT JOIN
     (SELECT * FROM [M_業者企業食材_承認履歴] WITH(NOLOCK)
       WHERE NOT EXISTS
         (SELECT * FROM [M_業者企業食材_承認履歴] AS TMP WITH(NOLOCK)
@@ -695,7 +695,7 @@ SELECT
    FROM [M_企業食材] WITH(NOLOCK)
   WHERE [企業CD] = :kigyoCD_03
  ) AS [新規食材]
-   ON [新規食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID] 
+   ON [新規食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]
  LEFT JOIN
  (SELECT
     [企業CD]
@@ -761,7 +761,7 @@ SELECT
    AS [M_履歴] WITH(NOLOCK)
    ON [M_履歴].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]
   AND [M_履歴].[ステータス] IN (8,9)
-  AND [M_履歴].[ID] = 
+  AND [M_履歴].[ID] =
       (SELECT MAX(ID) AS MAX_ID
          FROM [M_業者企業食材_承認履歴] WITH(NOLOCK)
         WHERE [M_業者企業食材_承認履歴].[食材ID] = [M_履歴].[食材ID]
@@ -861,7 +861,7 @@ SQL;
                     $param['dateBaseDateFrom_' . $prefix] = ['type' => 'str', 'value' => $criteria['dateBaseDateFrom'] . ' 00:00:00'];
                     $param['dateBaseDateTo_' . $prefix] = ['type' => 'str', 'value' => $criteria['dateBaseDateTo'] . ' 23:59:59'];
                 }
-                $sql .= " 
+                $sql .= "
    AND ( " . implode(' OR ', $sqlWhereList) . " ) ";
             }
             //未承認（新規／更新）
@@ -873,7 +873,7 @@ SQL;
                     break;
                 case '2':
                     //更新のみ :ステータス IN (1,5,7,9)
-                    $sql .= " 
+                    $sql .= "
    AND [WK_仕入先ﾃﾞｰﾀ取得].[ステータス] IN (" . Tmf420StatusDefine::DB_STATUS_UNAPPROVED_UPDATE . ", " . Tmf420StatusDefine::DB_STATUS_APPROVED_1ST_UPDATE . ", " . Tmf420StatusDefine::DB_STATUS_REMANDED_UPDATE . ", " . Tmf420StatusDefine::DB_STATUS_REJECTED_UPDATE . ")";
                     $sql .= $this->createSqlEndDateUpdate_insertWorkTable($criteria);
                     break;
@@ -923,12 +923,12 @@ PARTS;
                 $sql .= /** @lang text */
                     <<<PARTS
    AND EXISTS (
-        SELECT * 
+        SELECT *
         FROM [M_食材承認ルート設定] AS [ルート設定]
         WHERE [ルート設定].[食材承認担当CD] = :shoninUserCode
           AND [ルート設定].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
           AND [ルート設定].[食材承認ﾙｰﾄCD] = [WK_仕入先ﾃﾞｰﾀ取得].[食材承認ﾙｰﾄCD]
-   )  
+   )
 PARTS;
                 $param['shoninUserCode'] = ['type' => 'int', 'value' => $criteria['selectShoninUser']];
                 break;
@@ -1172,9 +1172,9 @@ PARTS;
                 //チェック済
                 $sql .= /** @lang text */
                     <<<PARTS
- AND [WK_仕入先ﾃﾞｰﾀ取得].[確認日付] IS NOT NULL 
- AND [WK_仕入先ﾃﾞｰﾀ取得].[確認日付] > [WK_仕入先ﾃﾞｰﾀ取得].[企業反映日付]  
- AND [WK_仕入先ﾃﾞｰﾀ取得].[確認日付] BETWEEN :dateBaseDateFrom_{$prefix} AND :dateBaseDateTo_{$prefix} 
+ AND [WK_仕入先ﾃﾞｰﾀ取得].[確認日付] IS NOT NULL
+ AND [WK_仕入先ﾃﾞｰﾀ取得].[確認日付] > [WK_仕入先ﾃﾞｰﾀ取得].[企業反映日付]
+ AND [WK_仕入先ﾃﾞｰﾀ取得].[確認日付] BETWEEN :dateBaseDateFrom_{$prefix} AND :dateBaseDateTo_{$prefix}
 PARTS;
                 break;
             default:
@@ -1256,7 +1256,7 @@ PARTS;
   OR [WK_仕入先ﾃﾞｰﾀ取得].[二次店仕入先CD] <> [WK_仕入先ﾃﾞｰﾀ取得].[業者二次店仕入先CD]
   OR [WK_仕入先ﾃﾞｰﾀ取得].[小数発注] <> [WK_仕入先ﾃﾞｰﾀ取得].[業者小数発注]
   OR [WK_仕入先ﾃﾞｰﾀ取得].[備考] <> [WK_仕入先ﾃﾞｰﾀ取得].[業者備考]
-  OR [WK_仕入先ﾃﾞｰﾀ取得].[取扱開始日] <> [WK_仕入先ﾃﾞｰﾀ取得].[業者取扱開始日] 
+  OR [WK_仕入先ﾃﾞｰﾀ取得].[取扱開始日] <> [WK_仕入先ﾃﾞｰﾀ取得].[業者取扱開始日]
  )
 PARTS;
         }
@@ -1291,7 +1291,7 @@ SQL;
             $sql = <<<SQL
 UPDATE [WM_食材承認一覧]
 SET
-   [引上げ承認対象ﾌﾗｸﾞ] = 1 
+   [引上げ承認対象ﾌﾗｸﾞ] = 1
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitID
   AND [ステータス] IN (0,1,6,7)
@@ -1342,23 +1342,23 @@ SQL;
 UPDATE [WM_食材承認一覧]
 SET
    [承認権限ありﾌﾗｸﾞ] = 1
-FROM ( 
-  SELECT 
+FROM (
+  SELECT
    *
    , :shoninStage AS [食材承認ルート設定使用段階]
-  FROM [WM_食材承認一覧] 
+  FROM [WM_食材承認一覧]
   WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
 ) AS [WK_承認一覧]
 LEFT JOIN (
-  SELECT 
+  SELECT
     [ルート設定].[企業CD]
   , [ルート設定].[食材承認ﾙｰﾄCD]
   , MAX(CASE WHEN ISNULL([ルート設定].[承認段階], 0) = 1 THEN 1 ELSE 0 END) AS [承認1段階担当可]
   , MAX(CASE WHEN ISNULL([ルート設定].[承認段階], 0) = 2 THEN 1 ELSE 0 END) AS [承認2段階担当可]
   FROM [M_食材承認ルート設定] AS [ルート設定]
-  LEFT JOIN [M_食材承認担当ユーザ関連付け] AS [関連付け] 
-    ON [ルート設定].[企業CD] = [関連付け].[企業CD] 
+  LEFT JOIN [M_食材承認担当ユーザ関連付け] AS [関連付け]
+    ON [ルート設定].[企業CD] = [関連付け].[企業CD]
     AND [ルート設定].[食材承認担当CD] = [関連付け].[食材承認担当CD]
   WHERE [ルート設定].[企業CD] = :kigyoCode
     AND [関連付け].[関連付けﾕｰｻﾞID] = :userID
@@ -1369,10 +1369,10 @@ LEFT JOIN (
 WHERE [WM_食材承認一覧].[作成日時] = [WK_承認一覧].[作成日時]
   AND [WM_食材承認一覧].[AspitID] = [WK_承認一覧].[AspitID]
   AND [WM_食材承認一覧].[食材ID] = [WK_承認一覧].[食材ID]
-  AND [WM_食材承認一覧].[処理中ﾌﾗｸﾞ] = 0 
+  AND [WM_食材承認一覧].[処理中ﾌﾗｸﾞ] = 0
 SQL;
         if ($isCheckMode) {
-            $sql .= " 
+            $sql .= "
   AND [WM_食材承認一覧].[ステータス] = 2 ";
         } else {
             if ($this->getAspitSession()->logonUserType() === UserType::ASPIT) {
@@ -1381,19 +1381,19 @@ SQL;
   AND [WM_食材承認一覧].[ステータス] IN (0, 1, 4, 5, 6, 7) ";
             } else {
                 $sql .= "
-  AND (  
-           ([WK_承認一覧].[食材承認ルート設定使用段階] = 0 OR [WM_食材承認一覧].[食材承認ﾙｰﾄCD] = 0) 
+  AND (
+           ([WK_承認一覧].[食材承認ルート設定使用段階] = 0 OR [WM_食材承認一覧].[食材承認ﾙｰﾄCD] = 0)
         AND [WM_食材承認一覧].[ステータス] IN (0, 1, 4, 5, 6, 7)
-     OR 
+     OR
             [WK_承認一覧].[食材承認ルート設定使用段階] > 0
         AND [WM_食材承認一覧].[食材承認ﾙｰﾄCD] <> 0
         AND [WM_食材承認一覧].[ステータス] IN (4, 5)
         AND [WK_承認段階].[承認2段階担当可] = 1
-     OR 
+     OR
             [WK_承認一覧].[食材承認ルート設定使用段階] > 0
         AND [WM_食材承認一覧].[食材承認ﾙｰﾄCD] <> 0
         AND [WM_食材承認一覧].[ステータス] IN (0, 1, 6, 7)
-        AND [WK_承認段階].[承認1段階担当可] = 1 
+        AND [WK_承認段階].[承認1段階担当可] = 1
   )";
             }
         }
@@ -2028,7 +2028,7 @@ UPDATE [WM_食材承認一覧] SET
   ,[選択中分類CD] = :chubunruiCode
  WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitID
-  AND [食材ID] = :shokuzaiID
+  AND [企業CD] = :shokuzaiID
 SQL;
         $count = 0;
         foreach ($rowData as $item) {
@@ -2303,7 +2303,7 @@ SELECT
   AND [M_中分類].[大分類CD] = [M_業者企業食材_承認履歴].[大分類CD]
   AND [M_中分類].[中分類CD] = [M_業者企業食材_承認履歴].[中分類CD]
  LEFT JOIN [M_食材承認ルート] WITH(NOLOCK)
-   ON [M_食材承認ルート].[企業CD] = [M_業者企業食材_承認履歴].[企業CD] 
+   ON [M_食材承認ルート].[企業CD] = [M_業者企業食材_承認履歴].[企業CD]
   AND [M_食材承認ルート].[食材承認ﾙｰﾄCD] = [M_業者企業食材_承認履歴].[食材承認ﾙｰﾄCD]
  LEFT JOIN [M_仕入先] WITH(NOLOCK)
    ON [M_仕入先].[仕入先CD] = [M_業者企業食材_承認履歴].[業者CD]
@@ -2565,7 +2565,7 @@ PARTS;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WM_食材承認履歴] 
+INSERT INTO [WM_食材承認履歴]
 (
      [作成日時]
     ,[AspitID]
@@ -2626,7 +2626,7 @@ INSERT INTO [WM_食材承認履歴]
     ,[却下理由]
     ,[差し戻し理由]
     ,[行番号]
-) 
+)
 SELECT
      :createDateTime AS [作成日時]
     ,:aspitId AS [AspitID]
@@ -2687,7 +2687,7 @@ SELECT
     ,仕入先データ.[却下理由]
     ,仕入先データ.[差し戻し理由]
     ,99999 AS 行番号
- FROM 
+ FROM
     (SELECT
          [M_業者企業食材].[食材ID]
         ,[M_業者企業食材].[業者CD]
@@ -2888,7 +2888,7 @@ SELECT
          ELSE 業者企業食材_３価.[発注単位]
          END AS 発注単位_３価
      FROM [M_業者企業食材] WITH(NOLOCK)
-     LEFT JOIN 
+     LEFT JOIN
     (SELECT * FROM [M_業者企業食材_承認履歴] WITH(NOLOCK)
       WHERE NOT EXISTS
         (SELECT * FROM [M_業者企業食材_承認履歴] AS TMP WITH(NOLOCK)
@@ -2920,12 +2920,12 @@ SELECT
   AND [M_中分類].[大分類CD] = 仕入先データ.[大分類CD]
   AND [M_中分類].[中分類CD] = 仕入先データ.[中分類CD]
  LEFT JOIN [M_食材承認ルート] WITH(NOLOCK)
-   ON [M_食材承認ルート].[企業CD] = 仕入先データ.[企業CD] 
+   ON [M_食材承認ルート].[企業CD] = 仕入先データ.[企業CD]
   AND [M_食材承認ルート].[食材承認ﾙｰﾄCD] = 仕入先データ.[食材承認ﾙｰﾄCD]
  LEFT JOIN [M_業者企業食材_承認履歴] WITH(NOLOCK)
    ON [M_業者企業食材_承認履歴].[食材ID] = 仕入先データ.[食材ID]
   AND [M_業者企業食材_承認履歴].[ステータス] IN (8,9)
-  AND [M_業者企業食材_承認履歴].[ID] = 
+  AND [M_業者企業食材_承認履歴].[ID] =
       (SELECT MAX(ID) AS MAX_ID
          FROM [M_業者企業食材_承認履歴]
            AS TMP WITH(NOLOCK)
@@ -3087,7 +3087,7 @@ PARTS;
    OR 仕入先データ.[二次店仕入先CD] <> 仕入先データ.[業者二次店仕入先CD]
    OR 仕入先データ.[小数発注] <> 仕入先データ.[業者小数発注]
    OR 仕入先データ.[備考] <> 仕入先データ.[業者備考]
-   OR 仕入先データ.[取扱開始日] <> 仕入先データ.[業者取扱開始日] 
+   OR 仕入先データ.[取扱開始日] <> 仕入先データ.[業者取扱開始日]
  )
 PARTS;
                             }
@@ -3599,18 +3599,18 @@ SQL;
  ,[FDB商品関連].[共通商品コード]
  ,[FDB商品関連].[ITFコード]
  ,[FDB商品関連].[FDBFLG]
- ,:flag AS [登録フラグ]	
+ ,:flag AS [登録フラグ]
  ,:number AS [優先フラグ]
 FROM
   [M_FDB商品関連_企業] AS [FDB商品関連]
 INNER JOIN
   [M_FDB商品情報_商品基本他_企業] AS [FDB商品情報]
-ON 
+ON
 SQL;
             if ($i === 1) {
                 $parts .= /** @lang text */
                     <<<SQL
-  [FDB商品関連].[企業CD] = [FDB商品情報].[企業CD] 
+  [FDB商品関連].[企業CD] = [FDB商品情報].[企業CD]
 SQL;
             } else {
                 $parts .= /** @lang text */
@@ -3685,7 +3685,7 @@ AND
   ) <= :dateTimeStart
 AND
   (
-    CASE    
+    CASE
       WHEN IsNull([M_FDBASPIT使用期間].[ASPIT使用終了日], '') = ''
       THEN '9999/99/99'
       ELSE [M_FDBASPIT使用期間].[ASPIT使用終了日]
@@ -3809,7 +3809,7 @@ SQL;
 SELECT
    [品質非公開ﾌﾗｸﾞ]
   ,[価格非公開ﾌﾗｸﾞ]
-FROM 
+FROM
    [M_FDB公開商品]
 WHERE [企業CD] = :kigyoCD
   AND [業者CD] = :gyoshaCD
@@ -3855,7 +3855,7 @@ SET
   ,[共通商品コード] = :shohinCD
   ,[ITFコード] = :ITFCode
   ,[FDBFLG] = :FDBFLG
-  ,[登録フラグ] = :submitFLG 
+  ,[登録フラグ] = :submitFLG
   ,[品質非公開フラグ設定] = :qualityCloseFlag
   ,[価格非公開フラグ設定] = :priceCloseFlag
   ,[FDBチェック済フラグ] = 1
@@ -4015,8 +4015,8 @@ INSERT INTO [L_食材承認実行ログ]
   ,[ComType]
   ,[処理ｽﾃｰﾀｽ]
   ,[処理ﾓｰﾄﾞ]
-  ) 
-VALUES 
+  )
+VALUES
   (:sessionId
   ,:createDateTime
   ,:serverName
@@ -4426,7 +4426,7 @@ SELECT
  AND ログ.[ComType] = :logonUserType
  AND ログ.[企業CD] = :kigyoCode
  AND ログ.[処理ﾓｰﾄﾞ] = :shoriMode
- ORDER BY ログ.[実行日時] DESC 
+ ORDER BY ログ.[実行日時] DESC
 SQL;
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
@@ -4463,7 +4463,7 @@ SELECT
 ,[検索条件名]
 ,[検索条件値]
  FROM [L_食材承認実行ログ_検索条件] WITH(NOLOCK)
- WHERE EXISTS 
+ WHERE EXISTS
 (SELECT * FROM [L_食材承認実行ログ] AS ログ WITH(NOLOCK)
  WHERE ログ.[処理ID] = [L_食材承認実行ログ_検索条件].[処理ID]
  AND ログ.[実行日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
@@ -4517,7 +4517,7 @@ SELECT
 ,[仕入先略称]
 ,[未承認件数]
  FROM [L_食材承認実行ログ_未承認件数] WITH(NOLOCK)
- WHERE EXISTS 
+ WHERE EXISTS
 (SELECT * FROM [L_食材承認実行ログ] AS ログ WITH(NOLOCK)
  WHERE ログ.[処理ID] = [L_食材承認実行ログ_未承認件数].[処理ID]
  AND ログ.[実行日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
