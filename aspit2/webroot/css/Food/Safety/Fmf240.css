@@ -76,12 +76,12 @@
 #paginationArea_loadMeisaiShonin_bottom,
 #paginationArea_loadMeisaiHistory,
 #paginationArea_loadMeisaiHistory_bottom {
-    width: 1200px;
+    width: 1400px;
 }
 
 #detailTable_loadMeisaiShonin,
 #detailTable_loadMeisaiHistory {
-    width: 1200px;
+    width: 1400px;
     /*table.detail-table 指定*/
 }
 
@@ -108,7 +108,7 @@
     text-align: right;
 }
 
-#detailTable_loadMeisaiShonin tbody tr td.shonin {
+#detailTable_loadMeisaiShonin tbody tr td.check {
     width: 50px;
 }
 
@@ -131,10 +131,16 @@
 #detailTable_loadMeisaiShonin tbody tr td.shoninRoute,
 #detailTable_loadMeisaiHistory tbody tr td.shoninRoute {
     width: 180px;
+    text-align: left;
 }
 
 #detailTable_loadMeisaiShonin tbody tr td.makerName,
 #detailTable_loadMeisaiHistory tbody tr td.makerName {
+    width: 150px;
+}
+
+#detailTable_loadMeisaiShonin tbody tr td.requesterName,
+#detailTable_loadMeisaiHistory tbody tr td.requesterName {
     width: 150px;
 }
 
@@ -200,18 +206,18 @@
 
 /*endregion*/
 
-/*region loadHistoryLayerDl用 */
-#layerContainer_loadHistoryLayerDl {
+/*region loadLayerDownloadHistory用 */
+#layerContainer_loadLayerDownloadHistory {
     width: 1000px;
     height: auto;
     padding: 10px;
 }
 
-#progressMessage_loadHistoryLayerDl {
+#progressMessage_loadLayerDownloadHistory {
     margin-top: 8px;
 }
 
-#tabArea_loadHistoryLayerDl {
+#tabArea_loadLayerDownloadHistory {
     margin-top: 8px;
 }
 
@@ -219,80 +225,80 @@
     min-height: 50px;
 }
 
-#detailArea_loadHistoryLayerDl .table-caption {
+#detailArea_loadLayerDownloadHistory .table-caption {
     margin-bottom: 5px;
     text-align: right;
 }
 
 /* ダウンロードテーブル */
-#downloadTable_loadHistoryLayerDl > tbody > tr > td {
+#downloadTable_loadLayerDownloadHistory > tbody > tr > td {
     text-align: center;
 }
 
-#downloadTable_loadHistoryLayerDl > tbody > tr:nth-child(4n+1) > td,
-#downloadTable_loadHistoryLayerDl > tbody > tr:nth-child(4n+2) > td {
+#downloadTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n+1) > td,
+#downloadTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n+2) > td {
     background-color: white;
 }
 
-#downloadTable_loadHistoryLayerDl > tbody > tr:nth-child(4n+3) > td,
-#downloadTable_loadHistoryLayerDl > tbody > tr:nth-child(4n) > td {
+#downloadTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n+3) > td,
+#downloadTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n) > td {
     background-color: #f5f9fc;
 }
 
-#downloadTable_loadHistoryLayerDl > tbody td.table-cell-file-name {
+#downloadTable_loadLayerDownloadHistory > tbody td.table-cell-file-name {
     word-break: break-all;
     text-align: left;
 }
 
-#downloadTable_loadHistoryLayerDl > tbody td.table-cell-create-time {
+#downloadTable_loadLayerDownloadHistory > tbody td.table-cell-create-time {
     width: 130px;
 }
 
-#downloadTable_loadHistoryLayerDl > tbody td.table-cell-execute-user-id {
+#downloadTable_loadLayerDownloadHistory > tbody td.table-cell-execute-user-id {
     width: 100px;
 }
 
-#downloadTable_loadHistoryLayerDl > tbody td.table-cell-process-status {
+#downloadTable_loadLayerDownloadHistory > tbody td.table-cell-process-status {
     width: 170px;
 }
 
-#downloadTable_loadHistoryLayerDl > tbody td.table-cell-detail-information {
+#downloadTable_loadLayerDownloadHistory > tbody td.table-cell-detail-information {
     width: 100px;
 }
 
 /* 帳票テーブル */
-#previewTable_loadHistoryLayerDl > tbody > tr > td {
+#previewTable_loadLayerDownloadHistory > tbody > tr > td {
     text-align: center;
 }
 
-#previewTable_loadHistoryLayerDl > tbody > tr:nth-child(4n+1) > td,
-#previewTable_loadHistoryLayerDl > tbody > tr:nth-child(4n+2) > td {
+#previewTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n+1) > td,
+#previewTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n+2) > td {
     background-color: white;
 }
 
-#previewTable_loadHistoryLayerDl > tbody > tr:nth-child(4n+3) > td,
-#previewTable_loadHistoryLayerDl > tbody > tr:nth-child(4n) > td {
+#previewTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n+3) > td,
+#previewTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n) > td {
     background-color: #f5f9fc;
 }
 
-#previewTable_loadHistoryLayerDl > tbody td.table-cell-file-name {
+#previewTable_loadLayerDownloadHistory > tbody td.table-cell-file-name {
     word-break: break-all;
     text-align: left;
 }
 
-#previewTable_loadHistoryLayerDl > tbody td.table-cell-create-time {
+#previewTable_loadLayerDownloadHistory > tbody td.table-cell-create-time {
     width: 130px;
 }
 
-#previewTable_loadHistoryLayerDl > tbody td.table-cell-execute-user-id {
+#previewTable_loadLayerDownloadHistory > tbody td.table-cell-execute-user-id {
     width: 100px;
 }
 
-#previewTable_loadHistoryLayerDl > tbody td.table-cell-process-status {
+#previewTable_loadLayerDownloadHistory > tbody td.table-cell-process-status {
     width: 170px;
 }
 
-#previewTable_loadHistoryLayerDl > tbody td.table-cell-detail-information {
+#previewTable_loadLayerDownloadHistory > tbody td.table-cell-detail-information {
     width: 100px;
 }
 
@@ -324,65 +330,65 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 }
 
 /* アップロードテーブル */
-#uploadTable_loadHistoryLayerDl > tbody td {
+#uploadTable_loadLayerDownloadHistory > tbody td {
     text-align: center;
 }
 
-#uploadTable_loadHistoryLayerDl > tbody td.table-cell-file-name {
+#uploadTable_loadLayerDownloadHistory > tbody td.table-cell-file-name {
     word-break: break-all;
     text-align: left;
 }
 
-#uploadTable_loadHistoryLayerDl > tbody td.table-cell-create-time {
+#uploadTable_loadLayerDownloadHistory > tbody td.table-cell-create-time {
     width: 130px;
 }
 
-#uploadTable_loadHistoryLayerDl > tbody td.table-cell-execute-user-id {
+#uploadTable_loadLayerDownloadHistory > tbody td.table-cell-execute-user-id {
     width: 100px;
 }
 
-#uploadTable_loadHistoryLayerDl > tbody td.table-cell-process-status {
+#uploadTable_loadLayerDownloadHistory > tbody td.table-cell-process-status {
     width: 170px;
 }
 
-#uploadTable_loadHistoryLayerDl > tbody td.table-cell-target-count,
-#uploadTable_loadHistoryLayerDl > tbody td.table-cell-processed-count,
-#uploadTable_loadHistoryLayerDl > tbody td.table-cell-error-count {
+#uploadTable_loadLayerDownloadHistory > tbody td.table-cell-target-count,
+#uploadTable_loadLayerDownloadHistory > tbody td.table-cell-processed-count,
+#uploadTable_loadLayerDownloadHistory > tbody td.table-cell-error-count {
     width: 75px;
     text-align: right;
 }
 
-#uploadTable_loadHistoryLayerDl > tbody td.table-cell-target-detail {
+#uploadTable_loadLayerDownloadHistory > tbody td.table-cell-target-detail {
     width: 75px;
 }
 
 /* ステータスカラー */
-#downloadTable_loadHistoryLayerDl td.status-processing,
-#uploadTable_loadHistoryLayerDl td.status-processing,
-#previewTable_loadHistoryLayerDl td.status-processing {
+#downloadTable_loadLayerDownloadHistory td.status-processing,
+#uploadTable_loadLayerDownloadHistory td.status-processing,
+#previewTable_loadLayerDownloadHistory td.status-processing {
     color: blue;
 }
 
-#downloadTable_loadHistoryLayerDl td.status-processing-error,
-#uploadTable_loadHistoryLayerDl td.status-processing-error,
-#previewTable_loadHistoryLayerDl td.status-processing-error {
+#downloadTable_loadLayerDownloadHistory td.status-processing-error,
+#uploadTable_loadLayerDownloadHistory td.status-processing-error,
+#previewTable_loadLayerDownloadHistory td.status-processing-error {
     color: red;
 }
 
 /*endregion*/
 
-/*region loadHistoryLayerShonin用 */
-#layerContainer_loadHistoryLayerShonin {
+/*region loadLayerShoninHistory用 */
+#layerContainer_loadLayerShoninHistory {
     width: 1000px;
     height: auto;
     padding: 10px;
 }
 
-#progressMessage_loadHistoryLayerShonin {
+#progressMessage_loadLayerShoninHistory {
     margin-top: 8px;
 }
 
-#tabArea_loadHistoryLayerShonin {
+#tabArea_loadLayerShoninHistory {
     margin-top: 8px;
 }
 
@@ -390,80 +396,44 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
     min-height: 50px;
 }
 
-#detailArea_loadHistoryLayerShonin .table-caption {
+#detailArea_loadLayerShoninHistory .table-caption {
     margin-bottom: 5px;
     text-align: right;
 }
 
 /* ダウンロードテーブル */
-#downloadTable_loadHistoryLayerShonin > tbody > tr > td {
+#downloadTable_loadLayerShoninHistory > tbody > tr > td {
     text-align: center;
 }
 
-#downloadTable_loadHistoryLayerShonin > tbody > tr:nth-child(4n+1) > td,
-#downloadTable_loadHistoryLayerShonin > tbody > tr:nth-child(4n+2) > td {
+#downloadTable_loadLayerShoninHistory > tbody > tr:nth-child(4n+1) > td,
+#downloadTable_loadLayerShoninHistory > tbody > tr:nth-child(4n+2) > td {
     background-color: white;
 }
 
-#downloadTable_loadHistoryLayerShonin > tbody > tr:nth-child(4n+3) > td,
-#downloadTable_loadHistoryLayerShonin > tbody > tr:nth-child(4n) > td {
+#downloadTable_loadLayerShoninHistory > tbody > tr:nth-child(4n+3) > td,
+#downloadTable_loadLayerShoninHistory > tbody > tr:nth-child(4n) > td {
     background-color: #f5f9fc;
 }
 
-#downloadTable_loadHistoryLayerShonin > tbody td.table-cell-file-name {
+#downloadTable_loadLayerShoninHistory > tbody td.table-cell-file-name {
     word-break: break-all;
     text-align: left;
 }
 
-#downloadTable_loadHistoryLayerShonin > tbody td.table-cell-create-time {
+#downloadTable_loadLayerShoninHistory > tbody td.table-cell-create-time {
     width: 130px;
 }
 
-#downloadTable_loadHistoryLayerShonin > tbody td.table-cell-execute-user-id {
+#downloadTable_loadLayerShoninHistory > tbody td.table-cell-execute-user-id {
     width: 100px;
 }
 
-#downloadTable_loadHistoryLayerShonin > tbody td.table-cell-process-status {
+#downloadTable_loadLayerShoninHistory > tbody td.table-cell-process-status {
     width: 170px;
 }
 
-#downloadTable_loadHistoryLayerShonin > tbody td.table-cell-detail-information {
-    width: 100px;
-}
-
-/* 帳票テーブル */
-#previewTable_loadHistoryLayerShonin > tbody > tr > td {
-    text-align: center;
-}
-
-#previewTable_loadHistoryLayerShonin > tbody > tr:nth-child(4n+1) > td,
-#previewTable_loadHistoryLayerShonin > tbody > tr:nth-child(4n+2) > td {
-    background-color: white;
-}
-
-#previewTable_loadHistoryLayerShonin > tbody > tr:nth-child(4n+3) > td,
-#previewTable_loadHistoryLayerShonin > tbody > tr:nth-child(4n) > td {
-    background-color: #f5f9fc;
-}
-
-#previewTable_loadHistoryLayerShonin > tbody td.table-cell-file-name {
-    word-break: break-all;
-    text-align: left;
-}
-
-#previewTable_loadHistoryLayerShonin > tbody td.table-cell-create-time {
-    width: 130px;
-}
-
-#previewTable_loadHistoryLayerShonin > tbody td.table-cell-execute-user-id {
-    width: 100px;
-}
-
-#previewTable_loadHistoryLayerShonin > tbody td.table-cell-process-status {
-    width: 170px;
-}
-
-#previewTable_loadHistoryLayerShonin > tbody td.table-cell-detail-information {
+#downloadTable_loadLayerShoninHistory > tbody td.table-cell-detail-information {
     width: 100px;
 }
 
@@ -495,48 +465,48 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 }
 
 /* アップロードテーブル */
-#uploadTable_loadHistoryLayerShonin > tbody td {
+#uploadTable_loadLayerShoninHistory > tbody td {
     text-align: center;
 }
 
-#uploadTable_loadHistoryLayerShonin > tbody td.table-cell-file-name {
+#uploadTable_loadLayerShoninHistory > tbody td.table-cell-file-name {
     word-break: break-all;
     text-align: left;
 }
 
-#uploadTable_loadHistoryLayerShonin > tbody td.table-cell-create-time {
+#uploadTable_loadLayerShoninHistory > tbody td.table-cell-create-time {
     width: 130px;
 }
 
-#uploadTable_loadHistoryLayerShonin > tbody td.table-cell-execute-user-id {
+#uploadTable_loadLayerShoninHistory > tbody td.table-cell-execute-user-id {
     width: 100px;
 }
 
-#uploadTable_loadHistoryLayerShonin > tbody td.table-cell-process-status {
+#uploadTable_loadLayerShoninHistory > tbody td.table-cell-process-status {
     width: 170px;
 }
 
-#uploadTable_loadHistoryLayerShonin > tbody td.table-cell-target-count,
-#uploadTable_loadHistoryLayerShonin > tbody td.table-cell-processed-count,
-#uploadTable_loadHistoryLayerShonin > tbody td.table-cell-error-count {
+#uploadTable_loadLayerShoninHistory > tbody td.table-cell-target-count,
+#uploadTable_loadLayerShoninHistory > tbody td.table-cell-processed-count,
+#uploadTable_loadLayerShoninHistory > tbody td.table-cell-error-count {
     width: 75px;
     text-align: right;
 }
 
-#uploadTable_loadHistoryLayerShonin > tbody td.table-cell-target-detail {
+#uploadTable_loadLayerShoninHistory > tbody td.table-cell-target-detail {
     width: 75px;
 }
 
 /* ステータスカラー */
-#downloadTable_loadHistoryLayerShonin td.status-processing,
-#uploadTable_loadHistoryLayerShonin td.status-processing,
-#previewTable_loadHistoryLayerShonin td.status-processing {
+#downloadTable_loadLayerShoninHistory td.status-processing,
+#uploadTable_loadLayerShoninHistory td.status-processing,
+#previewTable_loadLayerShoninHistory td.status-processing {
     color: blue;
 }
 
-#downloadTable_loadHistoryLayerShonin td.status-processing-error,
-#uploadTable_loadHistoryLayerShonin td.status-processing-error,
-#previewTable_loadHistoryLayerShonin td.status-processing-error {
+#downloadTable_loadLayerShoninHistory td.status-processing-error,
+#uploadTable_loadLayerShoninHistory td.status-processing-error,
+#previewTable_loadLayerShoninHistory td.status-processing-error {
     color: red;
 }
 

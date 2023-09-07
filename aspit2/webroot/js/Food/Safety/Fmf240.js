@@ -4,10 +4,11 @@
 /*global URL_LOAD_MEISAI_SHONIN: false */
 /*global URL_LOAD_MEISAI_HISTORY: false */
 /*global URL_KICK_EXE_DOWNLOAD: false */
+/*global URL_KICK_EXE_SHONIN_AND_CHECK: false */
 /*global URL_WAIT_DOWNLOAD: false */
-/*global URL_LOAD_HISTORY_LAYER_DL: false */
-/*global downloadCsvForm: false */
-/*global URL_LOAD_HISTORY_LAYER_SHONIN: false */
+/*global URL_WAIT_SHONIN: false */
+/*global URL_LOAD_LAYER_DOWNLOAD_HISTORY: false */
+/*global URL_LOAD_LAYER_SHONIN_HISTORY: false */
 /*global USER_TYPE: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -65,19 +66,19 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "actionShonin":
                 //承認（コマンドリスト）
-                asOnClick_shonin();
+                asOnClick_updateCheckbox();
                 break;
             case "commandKickExeDownload":
                 //ダウンロード（コマンドリスト）
                 asOnClick_kickExeDownload();
                 break;
-            case "commandLoadHistoryLayerDl":
+            case "commandLoadLayerDownloadHistory":
                 //ダウンロード履歴（コマンドリスト）
-                asOnClick_loadHistoryLayerDl();
+                asOnClick_loadLayerDownloadHistory();
                 break;
-            case "commandLoadHistoryLayerShonin":
+            case "commandLoadLayerShoninHistory":
                 //承認実行履歴（コマンドリスト）
-                asOnClick_loadHistoryLayerShonin();
+                asOnClick_loadLayerShoninHistory();
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -132,12 +133,13 @@ function afOnloadOnce() { // jshint ignore:line
             case "loadMeisaiShonin_toggleOn":
             case "loadMeisaiShonin_bottom_toggleOn":
                 //ページ内全選択（承認-明細部）
+                asChangeToggle(true);
                 $(meisaiForm).find("input.shonin").prop("checked", true);
                 break;
             case "loadMeisaiShonin_toggleOff":
             case "loadMeisaiShonin_bottom_toggleOff":
                 //ページ内全選択解除（承認-明細部）
-                $(meisaiForm).find("input.shonin").prop("checked", false);
+                asChangeToggle(false);
                 break;
             case "loadMeisaiHistory_first":
             case "loadMeisaiHistory_bottom_first":
@@ -166,42 +168,19 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
     });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
+    //ダウンロード履歴レイヤ
+    $(document).on("click", "#downloadTable_loadLayerDownloadHistory .show-detail", function () {
+        asOnClick_loadLayerDownloadHistory_detailLink(this);
     });
-    $("#dummy_loadMeisaiHistory").click(function () {
-        asOnClick_loadMeisaiHistory();
+    $(document).on("click", "#detailArea_loadLayerDownloadHistory .download-file", function () {
+        asDownloadFile(this);
     });
-    $("#dummy_kickExeDownload").click(function () {
-        asOnClick_kickExeDownload();
+    //承認実行履歴レイヤ
+    $(document).on("click", "#detailArea_loadLayerShoninHistory .show-detail", function () {
+        asOnClick_loadLayerShoninHistory_detailLink(this);
     });
-    $("#dummy_loadHistoryLayerDl").click(function () {
-        asOnClick_loadHistoryLayerDl();
-    });
-    $(document).on("click", "#tabArea_loadHistoryLayerDl .criteria-tab-item-off", function () {
-        asOnClick_loadHistoryLayerDl_tab(this);
-    });
-    $(document).on("click", "#downloadTable_loadHistoryLayerDl .show-detail, #previewTable_loadHistoryLayerDl .show-detail", function () {
-        asOnClick_loadHistoryLayerDl_detailLink(this);
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayerDl .download-file", function () {
-        downloadCsv(this);
-    });
-    $("#dummy_loadHistoryLayerShonin").click(function () {
-        asOnClick_loadHistoryLayerShonin();
-    });
-    $(document).on("click", "#tabArea_loadHistoryLayerShonin .criteria-tab-item-off", function () {
-        asOnClick_loadHistoryLayerShonin_tab(this);
-    });
-    $(document).on("click", "#downloadTable_loadHistoryLayerShonin .show-detail, #previewTable_loadHistoryLayerShonin .show-detail", function () {
-        asOnClick_loadHistoryLayerShonin_detailLink(this);
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayerShonin .download-file", function () {
-        downloadCsv(this);
+    $(document).on("click", "#detailArea_loadLayerShoninHistory .download-file", function () {
+        asDownloadFile(this);
     });
 
     /*--------------------
@@ -234,18 +213,17 @@ function afOnloadOnce() { // jshint ignore:line
 
     if (USER_TYPE === "3") {
         //企業本部ログオン時、仕入先セレクトボックスの設定
-        dfd_com = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", comCriteriaFactory, "0", false, [{
-            value: "0", text: "全ての仕入先"
-        }]);
-        //検索レイヤ
-        aspit.addSearchLayer("shiiresaki", "#comLabel", 1, "#shiiresaki", "pkey", "name", comCriteriaFactory);
+        dfd_com = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", comCriteriaFactory, "0", false, [
+            {value: "all", text: "全ての依頼元"},
+            {value: "self", text: "自企業"},
+        ]);
 
     } else if (USER_TYPE === "2") {
         //仕入先ログオン時、メーカーセレクトボックスの設定
-        dfd_com = createMakerSelectboxDeferred("maker", "#maker", "code", "name", comCriteriaFactory, "0", false, [{
-            value: "0", text: "全てのメーカー"
-        }]);
-        //検索レイヤ
+        dfd_com = createMakerSelectboxDeferred("maker", "#maker", "code", "name", comCriteriaFactory, "0", false, [
+            {value: "all", text: "全ての依頼元"},
+            {value: "self", text: "自企業"},
+        ]);
     }
 
     /*--------------------
@@ -255,6 +233,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#searchForm input[name=makerPrivateCodeMethod]", asChangeMakerPrivateCodeMethod);
     $(document).on("change", "#searchForm input[name=commonShohinCodeMethod]", asChangeCommonShohinCodeMethod);
     $(document).on("change", "#searchForm #selectShoninRoute", asChangeSelectShoninRoute);
+    $(document).on("change", "#searchForm #selectShoninUser", asChangeSelectShoninUser);
+    //承認依頼元変更時
+    $(document).on("change", "#searchForm #shiiresaki , #searchForm #maker", asChangeSelectRequester);
 
     //タブ切り替え
     $(document).on("click", ".criteria-tab-item-off", function () {
@@ -264,20 +245,46 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 明細部イベント割り当て
      */
+    //承認-------------------------
     //承認-明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisaiShonin_page, #loadMeisaiShonin_limit", function () {
+        //明細上部から明細下部へセレクトボックスの値を同期
+        $("#loadMeisaiShonin_bottom_page").val($("#loadMeisaiShonin_page").val());
+        $("#loadMeisaiShonin_bottom_limit").val($("#loadMeisaiShonin_limit").val());
+        //遷移開始
         asStartPagination_loadMeisaiShonin(this, this.name);
     });
+    $(document).on("change", "#loadMeisaiShonin_bottom_page, #loadMeisaiShonin_bottom_limit", function () {
+        //明細上部から明細下部へセレクトボックスの値を同期
+        $("#loadMeisaiShonin_page").val($("#loadMeisaiShonin_bottom_page").val());
+        $("#loadMeisaiShonin_limit").val($("#loadMeisaiShonin_bottom_limit").val());
+        //遷移開始
+        asStartPagination_loadMeisaiShonin(this, this.name);
+    });
+
     //承認-明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisaiShonin_page, #loadMeisaiShonin_limit", function () {
+    $(document).on("focus", "#loadMeisaiShonin_page, #loadMeisaiShonin_limit, #loadMeisaiShonin_bottom_page, #loadMeisaiShonin_bottom_limit", function () {
         this.prevValue = this.value;
     });
+
+    //履歴-------------------------
     //履歴-明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisaiHistory_page, #loadMeisaiHistory_limit", function () {
+        //明細上部から明細下部へセレクトボックスの値を同期
+        $("#loadMeisaiHistory_bottom_page").val($("#loadMeisaiHistory_page").val());
+        $("#loadMeisaiHistory_bottom_limit").val($("#loadMeisaiHistory_limit").val());
+        //遷移開始
+        asStartPagination_loadMeisaiHistory(this, this.name);
+    });
+    $(document).on("change", "#loadMeisaiHistory_bottom_page, #loadMeisaiHistory_bottom_limit", function () {
+        //明細上部から明細下部へセレクトボックスの値を同期
+        $("#loadMeisaiHistory_page").val($("#loadMeisaiHistory_bottom_page").val());
+        $("#loadMeisaiHistory_limit").val($("#loadMeisaiHistory_bottom_limit").val());
+        //遷移開始
         asStartPagination_loadMeisaiHistory(this, this.name);
     });
     //履歴-明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisaiHistory_page, #loadMeisaiHistory_limit", function () {
+    $(document).on("focus", "#loadMeisaiHistory_page, #loadMeisaiHistory_limit, #loadMeisaiHistory_bottom_page, #loadMeisaiHistory_bottom_limit", function () {
         this.prevValue = this.value;
     });
 
@@ -305,22 +312,23 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
-    $(searchForm.notShonin).val([aspit.loadCookie("notShonin", 1)]);
-    $(searchForm.shoninStatus).val([aspit.loadCookie("shoninStatus", 1)]);
-    $(searchForm.radioShoninUser).val([aspit.loadCookie("radioShoninUser", 0)]);
-    $(searchForm.sequence).val([aspit.loadCookie("sequence", 2)]);
+    $("input[name=notShonin]").val([aspit.loadCookie("notShonin", 1)]);
+    $("input[name=shoninStatus]").val([aspit.loadCookie("shoninStatus", 1)]);
+    $("input[name=radioShoninUser]").val([aspit.loadCookie("radioShoninUser", 0)]);
+    $("input[name=sequence]").val([aspit.loadCookie("sequence", 2)]);
 
     //表示制御
     asToggleSearchBlock(true);
     asChangeMakerPrivateCodeMethod();
     asChangeCommonShohinCodeMethod();
     asChangeSelectShoninRoute();
+    asChangeSelectShoninUser();
     //メーカープライベートコード・共通商品コードの表示初期化
     asOnClickTab($("#criteriaTab_shonin").get(0));
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandKickExeDownload,#commandLoadHistoryLayerDl,#commandLoadHistoryLayerShonin").removeClass("display-none");
+        $("#commandKickExeDownload,#commandLoadLayerDownloadHistory,#commandLoadLayerShoninHistory").removeClass("display-none");
         $("#actionShonin").addClass("display-none");
     }
 
@@ -332,7 +340,11 @@ function asInitialize(vResetFlg) {
     $("#maker").empty();
     //セレクトボックス初期化処理
     //->処理待ち画像非表示化
-    jQuery.when(dfd_com()).always(aspit.closeLoadingWait);
+    if (USER_TYPE === "2" || USER_TYPE === "3") {
+        jQuery.when(dfd_com()).always(aspit.closeLoadingWait);
+    } else {
+        jQuery.when().always(aspit.closeLoadingWait);
+    }
 }
 
 /**
@@ -633,6 +645,13 @@ function clearDateBaseDate() {
 }
 
 /**
+ * チェックボックス：ページ内全選択／全選択解除処理
+ */
+function asChangeToggle(bool) {
+    $(meisaiForm).find("input.shonin").prop("checked", bool);
+}
+
+/**
  * コード・指定方法の変更時処理。makerPrivateCode
  */
 function asChangeMakerPrivateCodeMethod() {
@@ -704,10 +723,34 @@ function asChangeCommonShohinCodeMethod() {
 }
 
 /**
+ * セレクトボックスの変更時処理。selectRequester
+ */
+function asChangeSelectRequester() {
+
+    let selector;
+
+    if ($("#maker").length) {
+        selector = "#maker";
+    } else if ($("#shiiresaki").length) {
+        selector = "#shiiresaki";
+    }
+
+    let value = $(selector + " option:selected").val();
+    let text = $(selector + " option:selected").text();
+    //検索用に承認依頼元企業CDを取得
+    $("#selectRequester").val(value);
+    //ダウンロード／ダウンロード履歴レイヤ用に承認依頼元企業名を取得
+    $("#textRequester").val(text);
+
+}
+
+/**
  * セレクトボックスの変更時処理。selectShoninRoute
  */
 function asChangeSelectShoninRoute() {
-    let step = $("#selectShoninRoute option:selected").data("step");
+    const $selectShoninRoute = $("#selectShoninRoute option:selected");
+    let step = $selectShoninRoute.data("step");
+    let text = $selectShoninRoute.text();
     const $shoninWait = $("#shoninWaitArea > label");
     //初期化
     $shoninWait.addClass("display-none");
@@ -715,6 +758,17 @@ function asChangeSelectShoninRoute() {
     for (let i = 1; i <= step; i++) {
         $shoninWait.eq(i - 1).removeClass("display-none");
     }
+    //ダウンロード／ダウンロード履歴レイヤ用に承認ルート名を取得
+    $("#textShoninRoute").val(text);
+}
+
+/**
+ * セレクトボックスの変更時処理。selectShoninUser
+ */
+function asChangeSelectShoninUser() {
+    let text = $("#selectShoninUser option:selected").text();
+    //ダウンロード／ダウンロード履歴レイヤ用に承認ルート名を取得
+    $("#textShoninUser").val(text);
 }
 
 /**
@@ -748,28 +802,46 @@ function asOnClick_loadMeisai() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力検索条件を検証する
-    if (!afValidate_loadMeisai()) {
-        return;
-    }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
-
-    //クッキー値保存
-    aspit.saveCookie("notShonin", $(searchForm.notShonin).val());
-    aspit.saveCookie("radioShoninUser", $(searchForm.radioShoninUser).val());
-    aspit.saveCookie("sequence", $(searchForm.sequence).val());
-
     //検索実行
     if ($(searchForm.searchType).val() === "0") {
         //商品情報承認タブ
+
+        //入力検索条件を検証する
+        if (!afValidate_loadMeisai()) {
+            return;
+        }
+        if (isModified_meisaiForm) {
+            if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+                return;
+            }
+        }
+        isModified_meisaiForm = false;
+
+        //クッキー値保存
+        aspit.saveCookie("notShonin", $("[name=notShonin]:checked").val());
+        aspit.saveCookie("radioShoninUser", $("[name=radioShoninUser]:checked").val());
+        aspit.saveCookie("sequence", $("[name=sequence]:checked").val());
+
         as_loadMeisaiShonin(aspit.getFormData(searchForm, null, null));
     } else {
         //承認履歴タブ
+
+        //入力検索条件を検証する
+        if (!afValidate_loadMeisaiHistory()) {
+            return;
+        }
+        if (isModified_meisaiForm) {
+            if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+                return;
+            }
+        }
+        isModified_meisaiForm = false;
+
+        //クッキー値保存
+        aspit.saveCookie("shoninStatus", $("[name=shoninStatus]:checked").val());
+        aspit.saveCookie("radioShoninUser", $("[name=radioShoninUser]:checked").val());
+        aspit.saveCookie("sequence", $("[name=sequence]:checked").val());
+
         as_loadMeisaiHistory(aspit.getFormData(searchForm, null, null));
     }
 }
@@ -865,6 +937,7 @@ function afValidate_loadMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisaiShonin(vObj, vPaginatorName) {
+
     const xPrevValue = vObj.prevValue;
     //入力明細データを検証する
     if (!afValidateMeisai_loadMeisaiShonin()) {
@@ -874,6 +947,7 @@ function asStartPagination_loadMeisaiShonin(vObj, vPaginatorName) {
         }
         return;
     }
+
     //検索実行
     as_loadMeisaiShonin(aspit.getFormData(meisaiForm, null, vPaginatorName));
 }
@@ -884,40 +958,6 @@ function asStartPagination_loadMeisaiShonin(vObj, vPaginatorName) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateMeisai_loadMeisaiShonin() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
 
     //チェックOK
     return true;
@@ -929,6 +969,7 @@ function afValidateMeisai_loadMeisaiShonin() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadMeisaiShonin(vData) {
+
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
@@ -937,13 +978,14 @@ function as_loadMeisaiShonin(vData) {
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer",
-        name: "as_loadShoninMeisai",
+        name: "as_loadMeisaiShonin",
         url: URL_LOAD_MEISAI_SHONIN,
         data: vData,
         success: as_loadMeisaiShonin_success,
         error: as_loadMeisaiShonin_error,
         complete: as_loadMeisaiShonin_complete
     });
+
 }
 
 /**
@@ -1004,20 +1046,135 @@ function as_loadMeisaiShonin_complete(responseText, textStatus, jqXHR) {
  * 承認実行処理。
  *
  */
-function asOnClick_shonin() {
+function asOnClick_updateCheckbox() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
     // 画面上のチェックボックスを確認
     if ($("#detailTable_loadMeisaiShonin input[type=checkbox]:checked").size() === 0) {
         alert("対象が選択されていません。\n検索結果より、承認する商品を選択してください。\n（複数選択可）");
-        return false;
+    } else {
+        //確認
+        if (confirm("承認します。よろしいですか？")) {
+            isModified_meisaiForm = false;
+            updateCheckbox(aspit.getFormData(searchForm, null, null));
+        }
     }
 
-    /*
-    // 別ページのチェックボックス状態を確認
-    let existCheck = ($("#existCheck").val() !== "");
-    */
+    return false;
+}
 
-    //承認実行バッチ
+/**
+ * 承認・チェック処理
+ *
+ * @param vData 送信フォームデータ
+ */
+function updateCheckbox(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示
+    asHideMainMessage();
 
+    // Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_kickExeShoninAndCheck",
+        url: URL_KICK_EXE_SHONIN_AND_CHECK,
+        data: vData,
+        success: updateCheckbox_success,
+        error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        },
+        complete: function () { // 共通後処理
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 承認・チェックの成功時処理
+ *
+ */
+function updateCheckbox_success(json) {
+
+    //処理成功
+    let vMessage;
+    let $resultContainer = $("#resultContainer");
+    switch (json.resultCode) {
+        case CODE_SUCCESSFUL:
+            vMessage = "承認が終了しました。";
+            //レイヤ表示
+            as_loadLayerShoninHistory(aspit.getFormData(null, null, null));
+
+            //承認実行後、レイヤを閉じたとき検索を実行するフラグ
+            $("#autoSearchFlag").val("1");
+            // 待ち合わせ（初回は10秒）
+            setTimeout(function () {
+                as_waitShonin(json);
+            }, 10000);
+            break;
+        case CODE_NO_RECORD:
+        case CODE_DELETED:
+            vMessage = json.resultMessage;
+            alert(vMessage);
+            break;
+        case CODE_DB_ERROR:
+            //その他エラー
+            vMessage = "データの取得に失敗しました。\n再度実行してください。\n問題が解決しない場合は、お手数ですがアスピットまでお問い合わせください。";
+            //明細Div
+            $resultContainer.empty().hide();
+            asShowMainMessage(vMessage);
+            break;
+    }
+}
+
+/**
+ * waitShoninの処理。
+ *
+ * @param {Object} jsonOfPdf
+ * @typedef {Object} jsonOfPdf
+ * @property {number} resultCode
+ * @property {string} resultMessage
+ * @property {string} batchId
+ * @property {string} fileName
+ */
+function as_waitShonin(jsonOfPdf) {
+    if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
+        //待ち合わせ
+        let xMergeData = [{"name": "batchId", "value": jsonOfPdf.batchId}, {"name": "shoriId", "value": jsonOfPdf.shoriId}];
+        let xData = aspit.getFormData(null, xMergeData, null);
+        aspit.ajaxJSON({
+            name: "as_waitShonin",
+            url: URL_WAIT_SHONIN,
+            data: xData,
+            success: function (json) { // 正常系処理
+                if ($("#layerLevel1Container").css("display") === "block") {
+                    if (json.status < 100) {
+                        $("#shoriStatusShoninHistory_" + json.shoriId).text("処理中(" + json.status + "%)");
+                        //待ち合わせ続行
+                        window.setTimeout(function () {
+                            //毎秒更新チェック
+                            as_waitShonin(jsonOfPdf);
+                        }, 1000);
+                    } else {
+                        as_loadLayerShoninHistory(aspit.getFormData(null, null, null), true);
+                    }
+                }
+            }, error: function () { // Ajaxエラー時処理
+                //Ajaxエラー
+                asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        });
+    } else {
+        //エラー
+        asShowMainMessage(jsonOfPdf.resultMessage);
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
+    }
 }
 
 //endregion
@@ -1027,34 +1184,6 @@ function asOnClick_shonin() {
 
 //同時実行抑止のための、明細追加可否フラグ
 let appendable_loadMeisaiHistory = false;
-
-/**
- * loadMeisaiHistoryボタン押下時処理。
- */
-function asOnClick_loadMeisaiHistory() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力検索条件を検証する
-    if (!afValidate_loadMeisaiHistory()) {
-        return;
-    }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
-
-    //クッキー値保存
-    aspit.saveCookie("shoninStatus", $(searchForm.shoninStatus).val());
-    aspit.saveCookie("radioShoninUser", $(searchForm.radioShoninUser).val());
-    aspit.saveCookie("sequence", $(searchForm.sequence).val());
-
-    //検索実行
-    as_loadMeisaiHistory(aspit.getFormData(searchForm, null, null));
-}
 
 /**
  * 入力検索条件を検証する。
@@ -1147,6 +1276,7 @@ function afValidate_loadMeisaiHistory() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisaiHistory(vObj, vPaginatorName) {
+
     const xPrevValue = vObj.prevValue;
     //入力明細データを検証する
     if (!afValidateMeisai_loadMeisaiHistory()) {
@@ -1166,40 +1296,6 @@ function asStartPagination_loadMeisaiHistory(vObj, vPaginatorName) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateMeisai_loadMeisaiHistory() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
 
     //チェックOK
     return true;
@@ -1211,6 +1307,7 @@ function afValidateMeisai_loadMeisaiHistory() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadMeisaiHistory(vData) {
+
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
@@ -1332,7 +1429,7 @@ function as_kickExeDownload(vData) {
         name: "as_kickExeDownload", url: URL_KICK_EXE_DOWNLOAD, data: vData, success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //履歴レイヤを表示
-                as_loadHistoryLayerDl(aspit.getFormData(null, null, null), "download", true);
+                as_loadLayerDownloadHistory(aspit.getFormData(null, null, null), "download", true);
                 // 待ち合わせ（初回は10秒）
                 setTimeout(() => {
                     as_waitDownload(json);
@@ -1375,7 +1472,6 @@ function as_waitDownload(jsonOfWaiting) {
         name: "as_waitDownload", url: URL_WAIT_DOWNLOAD, data: xData, success: json => { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
-                    //TODO: 必要ならば処理ステータス表示の更新
                     if (json.status > 0) {
                         $("#shoriStatusDownload_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
                     }
@@ -1385,8 +1481,8 @@ function as_waitDownload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを表示
-                    let open = $("#tabArea_loadHistoryLayerDl div.criteria-tab-item-on").data("tabType");
-                    as_loadHistoryLayerDl(aspit.getFormData(null, null, null), open, false);
+                    let open = $("#tabArea_loadLayerDownloadHistory div.criteria-tab-item-on").data("tabType");
+                    as_loadLayerDownloadHistory(aspit.getFormData(null, null, null), open, false);
                 }
             }
         }, error: () => { // Ajaxエラー時処理
@@ -1400,12 +1496,12 @@ function as_waitDownload(jsonOfWaiting) {
 
 //endregion
 
-//region loadHistoryLayerDl用の関数（ダウンロード履歴レイヤ）
+//region loadLayerDownloadHistory用の関数（ダウンロード履歴レイヤ）
 
 /**
- * loadDlHistoryLayerボタン押下時処理。
+ * loadLayerDownloadHistoryボタン押下時処理。
  */
-function asOnClick_loadHistoryLayerDl() {
+function asOnClick_loadLayerDownloadHistory() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1419,7 +1515,7 @@ function asOnClick_loadHistoryLayerDl() {
     isModified_meisaiForm = false;
 
     //レイヤ表示
-    as_loadHistoryLayerDl(aspit.getFormData(null, null, null));
+    as_loadLayerDownloadHistory(aspit.getFormData(null, null, null));
 }
 
 /**
@@ -1429,7 +1525,7 @@ function asOnClick_loadHistoryLayerDl() {
  * @param {string} open         初期表示タブ
  * @param {bool}   isProcessing 処理中フラグ
  */
-function as_loadHistoryLayerDl(vData, open, isProcessing) {
+function as_loadLayerDownloadHistory(vData, open, isProcessing) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -1437,9 +1533,9 @@ function as_loadHistoryLayerDl(vData, open, isProcessing) {
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container", name: "as_loadHistoryLayerDl", url: URL_LOAD_HISTORY_LAYER_DL, data: vData, success: () => {
-            const resultCode = $("#resultCode_loadHistoryLayerDl").val() - 0;
-            initialize_loadHistoryLayerDl(resultCode, open, isProcessing);
+        selector: "#layerLevel1Container", name: "as_loadLayerDownloadHistory", url: URL_LOAD_LAYER_DOWNLOAD_HISTORY, data: vData, success: () => {
+            const resultCode = $("#resultCode_loadLayerDownloadHistory").val() - 0;
+            initialize_loadLayerDownloadHistory(resultCode, open, isProcessing);
         }, error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -1458,16 +1554,15 @@ function as_loadHistoryLayerDl(vData, open, isProcessing) {
  * @param {string}  open         初期表示タブ
  * @param {bool}    isProcessing 処理中フラグ
  */
-function initialize_loadHistoryLayerDl(resultCode, open, isProcessing) {
-    //TODO: 以下はレイヤレベル１の場合
+function initialize_loadLayerDownloadHistory(resultCode, open, isProcessing) {
     const xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
         case CODE_PROCESSING:
-            const xExistsProcessing = $("#existsProcessing_loadHistoryLayerDl").val();
+            const xExistsProcessing = $("#existsProcessing_loadLayerDownloadHistory").val();
 
             //レイヤを初期化して表示
-            const $progressMessage = $("#progressMessage_loadHistoryLayerDl");
+            const $progressMessage = $("#progressMessage_loadLayerDownloadHistory");
             if (isProcessing) {
                 $progressMessage.html(aspit.lfToBr("この画面を閉じても処理は継続されます。\n" + "条件によっては処理に時間がかかりますので、「閉じる」を押してしばらくしてから履歴画面から状況をご確認ください。"));
                 $progressMessage.removeClass("display-none");
@@ -1475,18 +1570,16 @@ function initialize_loadHistoryLayerDl(resultCode, open, isProcessing) {
                 $progressMessage.empty().addClass("display-none");
             }
             aspit.openLayer(xLayerLevel);
-            //初期表示タブを指定
-            asSwitch_loadHistoryLayerDl_tab(open);
 
             // 処理中データが存在する場合１分毎に再表示
             if (xExistsProcessing) {
-                const openTimestamp = $("#openTimestamp_loadHistoryLayerDl").val();
+                const openTimestamp = $("#openTimestamp_loadLayerDownloadHistory").val();
                 setTimeout((vTimeStamp => () => {
                     // 出力履歴レイヤを表示し続けているとき（TimeStampが履歴レイヤ初期化時から更新されていない時）
-                    if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadHistoryLayerDl").val()) {
-                        const open = $("#tabArea_loadHistoryLayerDl div.criteria-tab-item-on").data("tabType");
-                        const progress = !$("#progressMessage_loadHistoryLayerDl").hasClass("display-none");
-                        as_loadHistoryLayerDl(aspit.getFormData(null, null, null), open, progress);
+                    if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadLayerDownloadHistory").val()) {
+                        const open = $("#tabArea_loadLayerDownloadHistory div.criteria-tab-item-on").data("tabType");
+                        const progress = !$("#progressMessage_loadLayerDownloadHistory").hasClass("display-none");
+                        as_loadLayerDownloadHistory(aspit.getFormData(null, null, null), open, progress);
                     }
                 })(openTimestamp), 60000);
             }
@@ -1498,63 +1591,11 @@ function initialize_loadHistoryLayerDl(resultCode, open, isProcessing) {
 }
 
 /**
- * 履歴レイヤのタブ押下時処理。
- *
- * @param {object} obj 押下されたタブのオブジェクト
- */
-function asOnClick_loadHistoryLayerDl_tab(obj) {
-    asSwitch_loadHistoryLayerDl_tab($(obj).data("tabType"));
-}
-
-/**
- * 履歴レイヤのタブ切り替え処理。
- *
- * @param {string} open "download" or "upload" or "preview"
- */
-function asSwitch_loadHistoryLayerDl_tab(open) {
-    const $criteriaTab_download = $("#criteriaTab_download");
-    const $criteriaTab_upload = $("#criteriaTab_upload");
-    const $criteriaTab_preview = $("#criteriaTab_preview");
-    const $criteriaTabContent_download = $("#criteriaTabContent_download");
-    const $criteriaTabContent_upload = $("#criteriaTabContent_upload");
-    const $criteriaTabContent_preview = $("#criteriaTabContent_preview");
-    switch (open) {
-        case "download":
-            //ダウンロード
-            $criteriaTab_download.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_download.removeClass("display-none");
-            $criteriaTabContent_upload.addClass("display-none");
-            $criteriaTabContent_preview.addClass("display-none");
-            break;
-        case "upload":
-            //アップロード
-            $criteriaTab_upload.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_upload.removeClass("display-none");
-            $criteriaTabContent_download.addClass("display-none");
-            $criteriaTabContent_preview.addClass("display-none");
-            break;
-        case "preview":
-            //帳票
-            $criteriaTab_preview.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_preview.removeClass("display-none");
-            $criteriaTabContent_upload.addClass("display-none");
-            $criteriaTabContent_download.addClass("display-none");
-            break;
-    }
-}
-
-/**
  * 履歴レイヤの詳細表示切り替え処理。
  *
  * @param {object} obj 押下された"検索設定参照"の<span>オブジェクト
  */
-function asOnClick_loadHistoryLayerDl_detailLink(obj) {
+function asOnClick_loadLayerDownloadHistory_detailLink(obj) {
     const $targetRow = $(obj).parents("tr").next();
     if ($targetRow.hasClass("display-none")) {
         $targetRow.removeClass("display-none");
@@ -1573,45 +1614,36 @@ function asOnClick_loadHistoryLayerDl_detailLink(obj) {
  *
  * @param {object} vObj クリックされた対象のspanオブジェクト
  */
-function downloadCsv(vObj) {
-    const $this = $(vObj);
-    downloadCsvForm.sourceType.value = $this.data("sourceType");
-    downloadCsvForm.shoriId.value = $this.data("shoriId");
-    downloadCsvForm.submit();
+function asDownloadFile(vObj) {
+    let $targetTd = $(vObj).parent();
+    downloadFileForm.sourceType.value = $targetTd.find(".sourceType").val();
+    downloadFileForm.shoriId.value = $targetTd.find(".shoriId").val();
+    downloadFileForm.submit();
 }
 
 //endregion
 
-//region loadHistoryLayerShonin用の関数（承認実行履歴レイヤ）
+//region loadLayerShoninHistory用の関数（承認実行履歴レイヤ）
 
 /**
- * loadHistoryLayerShoninボタン押下時処理。
+ * loadLayerShoninHistoryボタン押下時処理。
  */
-function asOnClick_loadHistoryLayerShonin() {
+function asOnClick_loadLayerShoninHistory() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //確認メッセージ表示
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
-
     //レイヤ表示
-    as_loadHistoryLayerShonin(aspit.getFormData(null, null, null));
+    as_loadLayerShoninHistory(aspit.getFormData(null, null, null));
 }
 
 /**
- * 履歴レイヤ表示処理。
+ * 承認実行履歴レイヤ表示処理。
  *
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param {string} open         初期表示タブ
- * @param {bool}   isProcessing 処理中フラグ
  */
-function as_loadHistoryLayerShonin(vData, open, isProcessing) {
+function as_loadLayerShoninHistory(vData) {
+    let xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -1619,116 +1651,36 @@ function as_loadHistoryLayerShonin(vData, open, isProcessing) {
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container", name: "as_loadHistoryLayerShonin", url: URL_LOAD_HISTORY_LAYER_SHONIN, data: vData, success: () => {
-            const resultCode = $("#resultCode_loadHistoryLayerShonin").val() - 0;
-            initialize_loadHistoryLayerShonin(resultCode, open, isProcessing);
-        }, error: () => {
+        selector: "#layerLevel1Container",
+        name: "as_loadLayerShoninHistory",
+        url: URL_LOAD_LAYER_SHONIN_HISTORY,
+        data: vData, success: function () {
+            let resultCode = $("#resultCode_loadLayerShoninHistory").val() - 0;
+            if (resultCode === CODE_SUCCESSFUL) {
+                //正常
+                openTimestamp = $("#openTimestamp_loadLayerShoninHistory").val();
+                let xExistsProcessing = $("#existsProcessing_loadLayerShoninHistory").val();
+
+                // 処理中データが存在するとき再表示
+                if (xExistsProcessing) {
+                    setTimeout(function () {
+                        // 出力履歴レイヤを表示し続けているとき
+                        if ($("#layerLevel1Container").css("display") === "block" && openTimestamp === $("#openTimestamp_loadLayerShoninHistory").val()) {
+                            as_loadLayerShoninHistory(aspit.getFormData(null, null, null));
+                        }
+                    }, 60000);
+                }
+            }
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel);
+        }, error: function () {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }, complete: () => {
+        }, complete: function () {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
     });
-}
-
-
-/**
- * 履歴レイヤの初期化処理。
- *
- * @param {numeric} resultCode   結果コード
- * @param {string}  open         初期表示タブ
- * @param {bool}    isProcessing 処理中フラグ
- */
-function initialize_loadHistoryLayerShonin(resultCode, open, isProcessing) {
-    //TODO: 以下はレイヤレベル１の場合
-    const xLayerLevel = 1;
-    switch (resultCode) {
-        case CODE_SUCCESSFUL:
-        case CODE_PROCESSING:
-            const xExistsProcessing = $("#existsProcessing_loadHistoryLayerShonin").val();
-
-            //レイヤを初期化して表示
-            const $progressMessage = $("#progressMessage_loadHistoryLayerShonin");
-            if (isProcessing) {
-                $progressMessage.html(aspit.lfToBr("この画面を閉じても処理は継続されます。\n" + "条件によっては処理に時間がかかりますので、「閉じる」を押してしばらくしてから履歴画面から状況をご確認ください。"));
-                $progressMessage.removeClass("display-none");
-            } else {
-                $progressMessage.empty().addClass("display-none");
-            }
-            aspit.openLayer(xLayerLevel);
-            //初期表示タブを指定
-            asSwitch_loadHistoryLayerShonin_tab(open);
-
-            // 処理中データが存在する場合１分毎に再表示
-            if (xExistsProcessing) {
-                const openTimestamp = $("#openTimestamp_loadHistoryLayerShonin").val();
-                setTimeout((vTimeStamp => () => {
-                    // 出力履歴レイヤを表示し続けているとき（TimeStampが履歴レイヤ初期化時から更新されていない時）
-                    if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadHistoryLayerShonin").val()) {
-                        const open = $("#tabArea_loadHistoryLayerShonin div.criteria-tab-item-on").data("tabType");
-                        const progress = !$("#progressMessage_loadHistoryLayerShonin").hasClass("display-none");
-                        as_loadHistoryLayerShonin(aspit.getFormData(null, null, null), open, progress);
-                    }
-                })(openTimestamp), 60000);
-            }
-            break;
-        default:
-            //レイヤを初期化して表示
-            aspit.openLayer(xLayerLevel);
-    }
-}
-
-/**
- * 履歴レイヤのタブ押下時処理。
- *
- * @param {object} obj 押下されたタブのオブジェクト
- */
-function asOnClick_loadHistoryLayerShonin_tab(obj) {
-    asSwitch_loadHistoryLayerShonin_tab($(obj).data("tabType"));
-}
-
-/**
- * 履歴レイヤのタブ切り替え処理。
- *
- * @param {string} open "download" or "upload" or "preview"
- */
-function asSwitch_loadHistoryLayerShonin_tab(open) {
-    const $criteriaTab_download = $("#criteriaTab_download");
-    const $criteriaTab_upload = $("#criteriaTab_upload");
-    const $criteriaTab_preview = $("#criteriaTab_preview");
-    const $criteriaTabContent_download = $("#criteriaTabContent_download");
-    const $criteriaTabContent_upload = $("#criteriaTabContent_upload");
-    const $criteriaTabContent_preview = $("#criteriaTabContent_preview");
-    switch (open) {
-        case "download":
-            //ダウンロード
-            $criteriaTab_download.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_download.removeClass("display-none");
-            $criteriaTabContent_upload.addClass("display-none");
-            $criteriaTabContent_preview.addClass("display-none");
-            break;
-        case "upload":
-            //アップロード
-            $criteriaTab_upload.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_upload.removeClass("display-none");
-            $criteriaTabContent_download.addClass("display-none");
-            $criteriaTabContent_preview.addClass("display-none");
-            break;
-        case "preview":
-            //帳票
-            $criteriaTab_preview.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_preview.removeClass("display-none");
-            $criteriaTabContent_upload.addClass("display-none");
-            $criteriaTabContent_download.addClass("display-none");
-            break;
-    }
 }
 
 /**
@@ -1736,7 +1688,7 @@ function asSwitch_loadHistoryLayerShonin_tab(open) {
  *
  * @param {object} obj 押下された"検索設定参照"の<span>オブジェクト
  */
-function asOnClick_loadHistoryLayerShonin_detailLink(obj) {
+function asOnClick_loadLayerShoninHistory_detailLink(obj) {
     const $targetRow = $(obj).parents("tr").next();
     if ($targetRow.hasClass("display-none")) {
         $targetRow.removeClass("display-none");

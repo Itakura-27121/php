@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
+ * @var array         $selectShoninRoute
  * @var PagingItem    $pagingData
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
@@ -25,12 +26,13 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadMeisaiShonin" class="detail-table">
             <thead>
             <tr>
-                <td class="shonin">承認</td>
+                <td class="check">承認</td>
+                <td class="shoninRoute">承認ルート</td>
                 <td class="image">画像</td>
                 <td class="status">ステータス</td>
                 <td class="shoninStatus">承認ステータス</td>
                 <td class="date">処理日時</td>
-                <td class="shoninRoute">承認ルート</td>
+                <td class="comName">承認依頼元</td>
                 <td class="comName">メーカー名</td>
                 <td class="shohinName">商品名</td>
                 <td class="makerPrivateCode">メーカープライベートコード</td>
@@ -40,11 +42,22 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="shonin">
-                        <?= $this->AspitFood->checkbox('shonin_' . $key, ['class' => 'shonin', 'checked' => '']); ?>
+                    <td class="check">
+                        <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'shonin', 'checked' => $row['処理対象ﾌﾗｸﾞ']]); ?>
+                        <?= $this->AspitFood->hidden('rowNumber_' . $key, ['class' => 'rowNumber', 'value' => $row['行番号']]); ?>
+                    </td>
+                    <td class="shoninRoute">
+                        <span>
+                            <?php if ($row['承認ルートCD']): ?>
+                                <?= h($row['承認ルート名']) ?>
+                            <?php else: ?>
+                                <?= $this->AspitFood->select('selectShoninRoute_' . $key, $selectShoninRoute,
+                                    ['class' => 'width-full', 'multiple' => false, 'value' => $row['選択承認ルート']]) ?>
+                            <?php endif; ?>
+                        </span>
                     </td>
                     <td class="image">
-                        <img src="https://placehold.jp/40x40.png">
+                        <img src="<?= h($row['画像']) ?>">
                     </td>
                     <td class="status">
                         <span><?= h($row['ステータス_表示']) ?></span>
@@ -55,29 +68,29 @@ use App\View\AspitFoodView;
                     <td class="date">
                         <span><?= h($row['処理日時']) ?></span>
                     </td>
-                    <td class="shoninRoute">
-                        <span><?= h($row['承認ルート名']) ?></span>
+                    <td class="requesterName">
+                        <span><?= h($row['承認依頼元名']) ?></span>
                     </td>
                     <td class="makerName">
                         <span><?= h($row['メーカー名']) ?></span>
                     </td>
                     <td class="shohinName">
                         <span class="link-text"><?= h($row['商品名']); ?></span>
-                        <?= $this->AspitFood->hidden('shokuzaiCode_' . $key, ['val' => $row['企業食材CD']]); ?>
                     </td>
                     <td class="makerPrivateCode">
                         <span class="link-text"><?= h($row['メーカープライベートコード']) ?></span>
-                        <?= $this->AspitFood->hidden('shokuzaiCode_' . $key, ['val' => $row['企業食材CD']]); ?>
+                        <?= $this->AspitFood->hidden('makerPrivateCode_' . $key, ['val' => $row['メーカープライベートコード']]); ?>
                     </td>
                     <td class="commonShohinCode">
                         <span class="link-text"><?= h($row['共通商品コード']) ?></span>
-                        <?= $this->AspitFood->hidden('shokuzaiCode_' . $key, ['val' => $row['共通商品コード']]); ?>
+                        <?= $this->AspitFood->hidden('commonShohinCode_' . $key, ['val' => $row['共通商品コード']]); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
+    <?= $this->AspitFood->hidden('createDateTime', ['val' => h($requestData['createDateTime'])]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <div id="paginationArea_loadMeisaiShonin_bottom" class="flexbox-space-between">

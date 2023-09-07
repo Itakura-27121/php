@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -23,11 +24,12 @@ use App\View\AspitFoodView;
  * @var string        $subTitleShonin
  * @var string        $mainTitleHistory
  * @var string        $subTitleHistory
- * @var mixed[]       $searchFormData
+ * @var array[]       $searchFormData
  * @var string        $maxYear
  * @var string        $minYear
  * @var array         $selectShoninUser
  * @var array         $selectShoninRoute
+ * @var array         $selectRequester
  * @var array         $selectCom
  *
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
@@ -43,8 +45,8 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <li id="commandKickExeDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
-<li id="commandLoadHistoryLayerDl" class="text-button command-button display-none">ダウン<br>ロード<br>履歴</li>
-<li id="commandLoadHistoryLayerShonin" class="text-button command-button display-none">承認実行<br>履歴</li>
+<li id="commandLoadLayerDownloadHistory" class="text-button command-button display-none">ダウン<br>ロード<br>履歴</li>
+<li id="commandLoadLayerShoninHistory" class="text-button command-button display-none">承認実行<br>履歴</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -105,6 +107,24 @@ use App\View\AspitFoodView;
                     件
                 </td>
             </tr>
+            <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
+                <tr class="itemShonin">
+                    <td class="criteria-cell-label">
+                        <label>承認依頼元</label>
+                    </td>
+                    <td class="cell-criteria-field">
+                        <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
+                            <?= $this->AspitFood->select('shiiresaki', [],
+                                ['class' => 'width-full', 'multiple' => false]) ?>
+                        <?php elseif ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+                            <?= $this->AspitFood->select('maker', [],
+                                ['class' => 'width-full', 'multiple' => false]) ?>
+                        <?php endif; ?>
+                        <?= $this->AspitFood->hidden('selectRequester', ['val' => 'all']); ?>
+                        <?= $this->AspitFood->hidden('textRequester', ['val' => '全ての依頼元']); ?>
+                    </td>
+                </tr>
+            <?php endif ?>
             <tr class="itemShonin">
                 <td class="criteria-cell-label">
                     <label>承認ルート</label>
@@ -115,6 +135,7 @@ use App\View\AspitFoodView;
                             <option value="<?= $item['code'] ?>" data-step="<?= $item['step'] ?>"><?= $item['name'] ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <?= $this->AspitFood->hidden('textShoninRoute', ['val' => '']); ?>
                 </td>
             </tr>
             <tr class="itemHistory">
@@ -175,10 +196,11 @@ use App\View\AspitFoodView;
                                id="radioShoninUser-2" <?= $searchFormData["radioShoninUser"] === 2 ? 'checked' : ''; ?>>
                         <?= $this->AspitFood->select('selectShoninUser', $selectShoninUser, ['class' => 'width-full', 'multiple' => false]) ?>
                         が担当する商品のみ
-                    </label><br>
+                    </label><?= $this->AspitFood->hidden('textShoninUser', ['val' => '']); ?>
+                    <br>
                     <label for="radioShoninUser-0">
                         <input type="radio" name="radioShoninUser" value="0"
-                               id="radioShoninUser-0" <?= $searchFormData["radioShoninUser"] === 0 ? 'checked' : '1'; ?> checked>
+                               id="radioShoninUser-0" <?= $searchFormData["radioShoninUser"] === 0 ? 'checked' : ''; ?>>
                         全ての商品
                     </label>
                 </td>
@@ -249,16 +271,19 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
             </tr>
-            <tr>
-                <td id="comLabel" class="criteria-cell-label-search">
-                    <label><?= $selectCom['label'] ?><?= $this->AspitFood->loupeIcon(); ?></label>
-                    <?php $this->addSearchLayerList($selectCom['type']); ?>
-                </td>
-                <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->select($selectCom['type'], [],
-                        ['class' => 'width-full', 'size' => '5', 'multiple' => true]) ?>
-                </td>
-            </tr>
+            <?php /* メーカーログイン以外 */ ?>
+            <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
+                <tr>
+                    <td id="comLabel" class="criteria-cell-label-search">
+                        <label><?= $selectCom['label'] ?><?= $this->AspitFood->loupeIcon(); ?></label>
+                        <?php $this->addSearchLayerList($selectCom['type']); ?>
+                    </td>
+                    <td class="cell-criteria-field" colspan="3">
+                        <?= $this->AspitFood->select($selectCom['type'], [],
+                            ['class' => 'width-full', 'size' => '5', 'multiple' => true]) ?>
+                    </td>
+                </tr>
+            <?php endif ?>
             <tr>
                 <td class="criteria-cell-label">
                     <label>対象期間</label>
@@ -300,17 +325,6 @@ use App\View\AspitFoodView;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
-
-
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_loadMeisaiHistory" value="loadMeisaiHistory">
-    <input type="button" id="dummy_kickExeDownload" value="kickExeDownload">
-    <input type="button" id="dummy_loadHistoryLayerDl" value="loadHistoryLayerDl">
-    <input type="button" id="dummy_loadHistoryLayerShonin" value="loadHistoryLayerShonin">
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 
@@ -323,7 +337,7 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadCsvForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadCsv', '_base' => false])]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
