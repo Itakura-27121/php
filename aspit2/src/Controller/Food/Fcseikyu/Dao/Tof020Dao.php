@@ -182,7 +182,7 @@ SQL;
             //複数項目取得
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
+            return [];
         }
     }
 
