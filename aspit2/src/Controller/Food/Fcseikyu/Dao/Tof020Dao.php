@@ -106,7 +106,7 @@ SELECT
 ,[FCｵｰﾅｰ企業CD]
 ,[請求ｻｲﾄ]
 ,[締日]
- FROM [M_FC管理] WITH(NOLOCK)
+ FROM [M_FC管理2023] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCd
 SQL;
 
