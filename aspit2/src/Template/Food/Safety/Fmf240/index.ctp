@@ -275,11 +275,11 @@ use App\View\AspitFoodView;
             <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
                 <tr>
                     <td id="comLabel" class="criteria-cell-label-search">
-                        <label><?= $selectCom['label'] ?><?= $this->AspitFood->loupeIcon(); ?></label>
-                        <?php $this->addSearchLayerList($selectCom['type']); ?>
+                        <label>メーカー名<?= $this->AspitFood->loupeIcon(); ?></label>
+                        <?php $this->addSearchLayerList("maker"); ?>
                     </td>
                     <td class="cell-criteria-field" colspan="3">
-                        <?= $this->AspitFood->select($selectCom['type'], [],
+                        <?= $this->AspitFood->select("maker", [],
                             ['class' => 'width-full', 'size' => '5', 'multiple' => true]) ?>
                     </td>
                 </tr>

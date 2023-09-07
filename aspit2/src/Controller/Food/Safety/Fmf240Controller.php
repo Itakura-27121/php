@@ -10,7 +10,6 @@ namespace App\Controller\Food\Safety;
 use App\Common\Dao\Food\MntSubtitleDao;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
-use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnexpectedException;
@@ -123,25 +122,6 @@ class Fmf240Controller extends BaseAspitSafetyController
 
             $dao = new Fmf240Dao($this);
 
-            //メーカー/仕入先セレクトボックスのラベル設定
-            $selectCom = [];
-            switch ($this->getAspitSession()->workUserType()) {
-                case UserType::HONBU:
-                    $selectCom = [
-                        'type'  => 'shiiresaki',
-                        'label' => '仕入先名',
-                    ];
-                    break;
-                case UserType::SHIIRE:
-                    $selectCom = [
-                        'type'  => 'maker',
-                        'label' => 'メーカー名',
-                    ];
-                    break;
-                default:
-                    //その他
-            }
-
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI_SHONIN', 'fmf240', 'loadMeisaiShonin');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_HISTORY', 'fmf240', 'loadMeisaiHistory');
@@ -196,7 +176,7 @@ class Fmf240Controller extends BaseAspitSafetyController
 
             //・画面固有View変数の初期化
             $this->set(compact('mainTitleShonin', 'subTitleShonin', 'mainTitleHistory', 'subTitleHistory',
-                'searchFormData', 'minYear', 'maxYear', 'selectShoninUser', 'selectShoninRoute', 'selectCom'));
+                'searchFormData', 'minYear', 'maxYear', 'selectShoninUser', 'selectShoninRoute'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf240Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
