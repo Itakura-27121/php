@@ -504,6 +504,7 @@ SQLPARTS;
                 if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
                     //範囲指定かつ食材コードFROM入力時
                     $sql .= ' AND [M_企業食材].[企業食材CD] >= :shokuzaiCodeFrom';
+                    $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
                 }
                 if ($this->notEmpty($criteria['shokuzaiCodeTo'])) {
                     //範囲指定かつ食材コードTO入力時
