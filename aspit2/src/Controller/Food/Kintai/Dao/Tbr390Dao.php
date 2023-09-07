@@ -7,18 +7,16 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kintai\Dao;
 
 //インポート
-use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\ParameterInfoList;
-use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
-use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
-use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Kintai\Tbr390Controller;
 
 
 /**
@@ -36,7 +34,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @category DataAccessObject
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */
-class Tbr390Dao extends BaseAspitFoodDao
+class Tbr390Dao extends BaseKintaiDao
 {
     /**
      * コンストラクタ。
@@ -48,12 +46,10 @@ class Tbr390Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド群
 
     /**
      * 店舗リストの存在チェック処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -61,68 +57,8 @@ class Tbr390Dao extends BaseAspitFoodDao
      */
     public function selectExistTenpoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
-    }
-
-    /**
-     * 設定リストの取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array 設定リスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectSettingList(): array
-    {
-        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_仕入先].[FDB使用区分]
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_仕入先] WITH(NOLOCK)
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_仕入先].[仕入先CD] = :kigyoCode
-SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_企業].[決算日]
-,[M_企業].[月度ﾌﾗｸﾞ]
-,[M_企業修正].[終了店舗表示期間]
-,CASE WHEN EXISTS (SELECT * FROM [M_中分類] WITH(NOLOCK) WHERE [M_中分類].[企業CD] = [M_企業].[企業CD])
- THEN 1
- ELSE 0
- END AS 中分類有無
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_企業] WITH(NOLOCK)
- INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [M_企業].[企業CD]
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_企業].[企業CD] = :kigyoCode
-SQL;
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
     }
     //endregion
 
@@ -130,37 +66,34 @@ SQL;
     /**
      * ワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkTable(string $createDateTime, array $criteria): int
+    public function insertWorkTable(array $criteria): int
     {
         //事前削除
-        $this->deleteWorkTable($createDateTime);
+        $this->deleteWorkTable($criteria['createDateTime']);
         //INSERT実行
-        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
-        //行番号の更新
-        $this->updateWorkRowNumber($createDateTime);
+        $rowCount = $this->insertWorkByCriteria($criteria);
+        //[TMP_店舗別勤怠基本]のレコード作成
+        $this->createTmpKintaiMaster($criteria['createDateTime']);
+        //有給関連項目更新
+        $this->updateWorkPaidHolidayColumns($criteria);
         return $rowCount;
     }
 
     /**
      * ワークテーブル事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WB_有休管理表].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
+DELETE FROM [WB_有休管理表]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -175,280 +108,557 @@ SQL;
     /**
      * 検索条件指定によるワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkByCriteria(string $createDateTime, array $criteria): int
+    private function insertWorkByCriteria(array $criteria): int
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用]
+INSERT INTO [WB_有休管理表]
 ([作成日時]
 ,[AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+,[企業CD]
+,[社員CD]
+,[企業Lコード]
+,[企業L名称]
+,[企業R名称]
+,[店舗CD]
+,[店舗名称]
+,[部署CD]
+,[部署名称]
+,[表示用社員CD]
+,[氏名]
+,[社員区分]
 )
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
- FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE [プロトタイプCD] > 0
+,[M_社員].[企業CD]
+,[M_社員].[社員CD]
+,帳票表示用.[企業Lコード]
+,帳票表示用.[企業L名称]
+,ISNULL(帳票表示用.企業Rラベル + '  : ' + CONVERT(VARCHAR,帳票表示用.企業Rコード) + '  ' + 帳票表示用.企業R名称, '') AS [企業R名称]
+,[M_店舗].[店舗CD]
+,[M_店舗].[店舗名称]
+,[M_部署].[部署CD]
+,[M_部署].[部署名称]
+,[M_社員].[表示用社員CD]
+,[M_社員].[氏名]
+,[M_社員].[社員区分]
+ FROM [M_社員] WITH(NOLOCK)
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_社員].[企業CD]
+ AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= FORMAT(GETDATE(), 'yyyy/MM/dd') THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+ INNER JOIN [M_部署] WITH(NOLOCK)
+ ON [M_部署].[企業CD] = [M_社員].[企業CD]
+ AND [M_部署].[部署CD] = CASE WHEN [M_社員].[新店舗開始日] <= FORMAT(GETDATE(), 'yyyy/MM/dd') THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END
+ LEFT JOIN (
+SELECT
+ 0 AS [企業CD]
+,0 AS [店舗CD]
+,0 AS 企業Lコード
+,'' AS 企業L名称
+,'' AS 企業Rラベル
+,0 AS 企業Rコード
+,'' AS 企業R名称
+,'とりあえず' AS ダミー
+) AS 帳票表示用
+  ON 帳票表示用.[企業CD] = [M_社員].[企業CD]
+ AND 帳票表示用.[店舗CD] = [M_社員].[店舗CD]
+ WHERE EXISTS
+(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
+ WHERE [M_店舗].[企業CD] = 抽出店舗.企業CD
+ AND [M_店舗].[店舗CD] = 抽出店舗.店舗CD
+)
 SQL;
-        //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
+        $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗";
+        $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
+        $sql = str_replace($search, $replace, $sql);
         $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('createDateTime', $criteria['createDateTime']);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
 
         //---------------------------------------------------------
-        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
+        // ここまでがINSERT～SELECT～FROM～JOIN～の部分
         // 残りの条件は後述
         //---------------------------------------------------------
+        $conditionList = [];
 
         //--------------------
-        // コード
+        // 企業名(R)
         //--------------------
-        $protoCodeList = [];
-        switch ($criteria['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] = :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
+        if ($criteria['kigyo'] > 0) {
+            $conditionList[] = "[M_社員].[企業CD] = :kigyoCode";
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
+        }
+
+        //--------------------
+        // 店舗名
+        //--------------------
+        if (!in_array('0', $criteria['tenpo'])) {
+            $tenpoSqlList = [];
+            for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                $kigyoCode = floor($criteria['tenpo'][$idx] / 10000);
+                $tenpoCode = $criteria['tenpo'][$idx] % 10000;
+                $parameterKigyo = 'tenpoKigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameterTenpo = 'tenpoTenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $tenpoSqlList[] = "([M_店舗].[企業CD] = :$parameterKigyo AND [M_店舗].[店舗CD] = :$parameterTenpo)";
+                $parameterInfoList->addIntValue(":$parameterKigyo", $kigyoCode);
+                $parameterInfoList->addIntValue(":$parameterTenpo", $tenpoCode);
+            }
+            $conditionList[] = '(' . implode(' OR ', $tenpoSqlList) . ')';
+        }
+
+        //--------------------
+        // 部署名
+        //--------------------
+        if (!in_array('0', $criteria['busho'])) {
+            $bushoSqlList = [];
+            for ($idx = 0; $idx < count($criteria['busho']); $idx++) {
+                $kigyoCode = floor($criteria['busho'][$idx] / 10000);
+                $bushoCode = $criteria['busho'][$idx] % 10000;
+                $parameterKigyo = 'bushoKigyoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameterBusho = 'bushoBushoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $bushoSqlList[] = "([M_部署].[企業CD] = :$parameterKigyo AND [M_部署].[部署CD] = :$parameterBusho)";
+                $parameterInfoList->addIntValue(":$parameterKigyo", $kigyoCode);
+                $parameterInfoList->addIntValue(":$parameterBusho", $bushoCode);
+            }
+            $conditionList[] = '(' . implode(' OR ', $bushoSqlList) . ')';
+        }
+
+        //--------------------
+        // 従業員区分
+        //--------------------
+        switch ($criteria['employeeKubun']) {
+            case '0': //社員
+                $conditionList[] = '[M_社員].[社員区分] = 0';
                 break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($protoCodeList); $idx++) {
-                        $parameter = 'protoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $protoCodeList[$idx]);
-                    }
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] IN (' . implode(',', $parameterList) . ')';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] LIKE :protoCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $protoCodeLike = $this->formatToForwardMatch($criteria['protoCodeFrom']);
-                    $parameterInfoList->addStrValue('protoCodeLike', $protoCodeLike);
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] >= :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                if ($this->notEmpty($criteria['protoCodeTo'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] <= :protoCodeTo';
-                    $parameterInfoList->addIntValue('protoCodeTo', $criteria['protoCodeTo']);
-                }
+            case '1': //PA
+                $conditionList[] = '[M_社員].[社員区分] IN (1,2)';
                 break;
         }
 
         //--------------------
-        // 名称
+        // 従業員
         //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
-            $sql .= ' AND [Z_プロトタイプ用].[プロトタイプ名称] like :protoName';
-            //TODO: あいまい検索では formatToFuzzySearch() を使うこと
-            $protoNameLike = $this->formatToFuzzySearch($criteria['protoName']);
-            $parameterInfoList->addStrValue('protoName', $protoNameLike);
+        if ($this->notEmpty($criteria['employeeCode'])) {
+            $conditionList[] = '[M_社員].[表示用社員CD] = :employeeCode';
+            $parameterInfoList->addIntValue('employeeCode', $criteria['employeeCode']);
+        }
+
+        //--------------------
+        // 条件を結合
+        //--------------------
+        if ($this->notEmpty($conditionList)) {
+            $sql .= ' AND ' . implode(' AND ', $conditionList);
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
     }
 
+
     /**
-     * ワークテーブルの行番号更新処理。
+     * [TMP_店舗別勤怠基本]のレコード作成
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WB_有休管理表].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkRowNumber(string $createDateTime)
+    private function createTmpKintaiMaster(string $createDateTime)
     {
-        //SQL構築
+        //SQL構築（企業リスト取得）
+        $sql = 'SELECT DISTINCT [企業CD] FROM [WB_有休管理表] WITH(NOLOCK) WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId';
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $kigyoCodeList = $stmt->selectFirstCol();
+
+        //SQL構築（店舗リスト取得）
+        $sql = 'SELECT DISTINCT [店舗CD] FROM [WB_有休管理表] WITH(NOLOCK) WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId AND [企業CD] = :kigyoCode';
+        foreach ($kigyoCodeList as $kigyoCode) {
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $tenpoCodeList = $stmt->selectFirstCol();
+
+            //[TMP_店舗別勤怠基本]のレコード作成
+            $dao = new KintaiMasterDao($this->info);
+            $dao->selectTmpKintaiMaster($kigyoCode, $tenpoCodeList);
+        }
+    }
+
+    /**
+     * ワークテーブルの有給関連項目更新処理。
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkPaidHolidayColumns(array $criteria)
+    {
+        //SQL構築（年度の開始終了）
+        //※決算月の代わりに人件費累計開始日の前月を使って年度の開始終了を求める
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [行番号] = TMP.行番号
- FROM
-(SELECT
- [WZ_PHPプロトタイプ用].[作成日時]
-,[WZ_PHPプロトタイプ用].[AspitID]
-,[WZ_PHPプロトタイプ用].[プロトタイプCD]
-,ROW_NUMBER() OVER (ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]) AS 行番号
- FROM [WZ_PHPプロトタイプ用]
- WHERE [WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [WZ_PHPプロトタイプ用].[AspitID] = :aspitId
-) AS TMP
- WHERE TMP.[作成日時] = [WZ_PHPプロトタイプ用].[作成日時]
- AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
- AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
+UPDATE [WB_有休管理表] SET
+ [前年度開始日] = MAIN.前年度開始日
+,[前年度終了日] = MAIN.前年度終了日
+,[年度開始日] = MAIN.年度開始日
+,[年度終了日] = MAIN.年度終了日
+ FROM (
+SELECT DISTINCT
+ [WB_有休管理表].[作成日時]
+,[WB_有休管理表].[AspitID]
+,[WB_有休管理表].[企業CD]
+,[WB_有休管理表].[店舗CD]
+,[WB_有休管理表].[社員区分]
+,dbo.fn_Get年度開始日(:varZenNendo_1,
+ CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
+ [M_企業].[年度ﾌﾗｸﾞ],
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
+) AS 前年度開始日
+,dbo.fn_Get年度終了日(:varZenNendo_2,
+ CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
+ [M_企業].[年度ﾌﾗｸﾞ],
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
+) AS 前年度終了日
+,dbo.fn_Get年度開始日(:varNendo_1,
+ CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
+ [M_企業].[年度ﾌﾗｸﾞ],
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
+) AS 年度開始日
+,dbo.fn_Get年度終了日(:varNendo_2,
+ CASE WHEN ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) = 1 THEN 12 ELSE ISNULL([TMP_店舗別勤怠基本].[人件費累計開始日], TMP_店舗別勤怠基本_企業.[人件費累計開始日]) - 1 END,
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[締日], TMP_店舗別勤怠基本_企業.[締日]) ELSE ISNULL([TMP_店舗別勤怠基本].[締日PA], TMP_店舗別勤怠基本_企業.[締日PA]) END,
+ [M_企業].[年度ﾌﾗｸﾞ],
+ CASE WHEN [WB_有休管理表].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END
+) AS 年度終了日
+ FROM [WB_有休管理表]
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [WB_有休管理表].[企業CD]
+ LEFT JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本_企業 WITH(NOLOCK)
+ ON TMP_店舗別勤怠基本_企業.[企業CD] = [WB_有休管理表].[企業CD]
+ AND TMP_店舗別勤怠基本_企業.[店舗CD] = 0
+ LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+ ON [TMP_店舗別勤怠基本].[企業CD] = [WB_有休管理表].[企業CD]
+ AND [TMP_店舗別勤怠基本].[店舗CD] = [WB_有休管理表].[店舗CD]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ ) AS MAIN
+ WHERE [WB_有休管理表].[作成日時] = MAIN.[作成日時]
+ AND [WB_有休管理表].[AspitID] = MAIN.[AspitID]
+ AND [WB_有休管理表].[企業CD] = MAIN.[企業CD]
+ AND [WB_有休管理表].[店舗CD] = MAIN.[店舗CD]
+ AND [WB_有休管理表].[社員区分] = MAIN.[社員区分]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $zenNendo = (string)($criteria['nendo'] - 1);
+        $stmt->bindStrValue('varZenNendo_1', $zenNendo);
+        $stmt->bindStrValue('varZenNendo_2', $zenNendo);
+        $stmt->bindStrValue('varNendo_1', $criteria['nendo']);
+        $stmt->bindStrValue('varNendo_2', $criteria['nendo']);
+        //更新処理
+        $stmt->executeSql();
+
+        //SQL構築（指定年度が入社前か退職後の社員を削除）
+        $sql = <<<SQL
+DELETE FROM [WB_有休管理表]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND EXISTS
+(SELECT * FROM [M_社員] WITH(NOLOCK)
+ WHERE [M_社員].[企業CD] = [WB_有休管理表].[企業CD]
+ AND [M_社員].[社員CD] = [WB_有休管理表].[社員CD]
+ AND ([M_社員].[退社年月日] < [WB_有休管理表].[年度開始日] OR [WB_有休管理表].[年度終了日] < [M_社員].[入社年月日])
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+
+        //SQL構築
+        //・前期有休付与日：前年度の年度範囲で『最初の』有休付与日、有休付与が無い場合空白
+        //・今期有休付与日：当年度の年度範囲で『最初の』有休付与日、有休付与が無い場合空白
+        //・前期繰越日数：今期有休付与日時点の繰越日数
+        //・今期付与日数：当年度の年度範囲での有給付与日数合計
+        //・今期失効日数：当年度の年度範囲での失効日数合計
+        //・今期有休取得日数：当年度の年度範囲での有休消化日数合計
+        $sql = <<<SQL
+UPDATE [WB_有休管理表] SET
+ [前期有休付与日] = MAIN.前期有休付与日
+,[今期有休付与日] = MAIN.今期有休付与日
+,[前期繰越日数] = MAIN.前期繰越日数
+,[今期付与日数] = ISNULL((SELECT SUM([今期付与日数]) FROM [B_期間別有休残F] AS 今期付与 WITH(NOLOCK)
+ WHERE 今期付与.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 今期付与.[社員CD] = [WB_有休管理表].[社員CD]
+ AND 今期付与.[開始日] BETWEEN [WB_有休管理表].[年度開始日] AND [WB_有休管理表].[年度終了日]
+),0)
+,[今期失効日数] = ISNULL((SELECT SUM([失効日数]) FROM [B_期間別有休残F] AS 今期付与 WITH(NOLOCK)
+ WHERE 今期付与.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 今期付与.[社員CD] = [WB_有休管理表].[社員CD]
+ AND 今期付与.[開始日] BETWEEN [WB_有休管理表].[年度開始日] AND [WB_有休管理表].[年度終了日]
+),0)
+,[今期有休取得日数] = ISNULL((SELECT SUM([消化日]) FROM [B_日別有休消化F] AS 今期有休 WITH(NOLOCK)
+ WHERE 今期有休.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 今期有休.[社員CD] = [WB_有休管理表].[社員CD]
+ AND 今期有休.[年月日] BETWEEN [WB_有休管理表].[年度開始日] AND [WB_有休管理表].[年度終了日]
+),0)
+ FROM (
+SELECT
+ [WB_有休管理表].[作成日時]
+,[WB_有休管理表].[AspitID]
+,[WB_有休管理表].[企業CD]
+,[WB_有休管理表].[社員CD]
+,ISNULL(前期付与.[開始日],'') AS 前期有休付与日
+,ISNULL(今期付与.[開始日],'') AS 今期有休付与日
+,ISNULL(今期付与.[今期繰越日数],0) AS 前期繰越日数
+ FROM [WB_有休管理表]
+ LEFT JOIN [B_期間別有休残F] AS 前期付与 WITH(NOLOCK)
+ ON 前期付与.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 前期付与.[社員CD] = [WB_有休管理表].[社員CD]
+ AND 前期付与.[開始日] BETWEEN [WB_有休管理表].[前年度開始日] AND [WB_有休管理表].[前年度終了日]
+ AND NOT EXISTS
+(SELECT * FROM [B_期間別有休残F] AS TMP WITH(NOLOCK)
+ WHERE TMP.[企業CD] = [WB_有休管理表].[企業CD]
+ AND TMP.[社員CD] = [WB_有休管理表].[社員CD]
+ AND TMP.[開始日] BETWEEN [WB_有休管理表].[前年度開始日] AND [WB_有休管理表].[前年度終了日]
+ AND TMP.[開始日] < 前期付与.[開始日]
+)
+ LEFT JOIN [B_期間別有休残F] AS 今期付与 WITH(NOLOCK)
+ ON 今期付与.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 今期付与.[社員CD] = [WB_有休管理表].[社員CD]
+ AND 今期付与.[開始日] BETWEEN [WB_有休管理表].[年度開始日] AND [WB_有休管理表].[年度終了日]
+ AND NOT EXISTS
+(SELECT * FROM [B_期間別有休残F] AS TMP WITH(NOLOCK)
+ WHERE TMP.[企業CD] = [WB_有休管理表].[企業CD]
+ AND TMP.[社員CD] = [WB_有休管理表].[社員CD]
+ AND TMP.[開始日] BETWEEN [WB_有休管理表].[年度開始日] AND [WB_有休管理表].[年度終了日]
+ AND TMP.[開始日] < 今期付与.[開始日]
+)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+) AS MAIN
+ WHERE [WB_有休管理表].[作成日時] = MAIN.[作成日時]
+ AND [WB_有休管理表].[AspitID] = MAIN.[AspitID]
+ AND [WB_有休管理表].[企業CD] = MAIN.[企業CD]
+ AND [WB_有休管理表].[社員CD] = MAIN.[社員CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+        //SQL構築
+        //・有休残日数＝『前期繰越日数＋今期付与日数－今期失効日数－今期有休取得日数』
+        //・集計期間_開始
+        //・・初回付与の場合：入社年月日
+        //・・２回目以降の場合：前期有休付与日
+        //・集計期間_終了
+        //・・初回付与の場合：入社年月日＋６か月－１日
+        //・・２回目以降の場合：今期有休付与日－１日
+        $sql = <<<SQL
+UPDATE [WB_有休管理表] SET
+ [有休残日数] = [WB_有休管理表].[前期繰越日数] + [WB_有休管理表].[今期付与日数] - [WB_有休管理表].[今期失効日数] - [WB_有休管理表].[今期有休取得日数]
+,[集計期間_開始] = MAIN.集計期間_開始
+,[集計期間_終了] = MAIN.集計期間_終了
+ FROM (
+SELECT
+ [WB_有休管理表].[作成日時]
+,[WB_有休管理表].[AspitID]
+,[WB_有休管理表].[企業CD]
+,[WB_有休管理表].[社員CD]
+,CASE
+ WHEN [WB_有休管理表].[今期有休付与日] = 初回付与.[開始日]
+ THEN [M_社員].[入社年月日]
+ WHEN [WB_有休管理表].[今期有休付与日] > 初回付与.[開始日]
+ THEN [WB_有休管理表].[前期有休付与日]
+ ELSE ''
+ END AS 集計期間_開始
+,CASE
+ WHEN [WB_有休管理表].[今期有休付与日] = 初回付与.[開始日]
+ THEN FORMAT(DATEADD(DAY, -1, DATEADD(MONTH, 6, [M_社員].[入社年月日])), 'yyyy/MM/dd')
+ WHEN [WB_有休管理表].[今期有休付与日] > 初回付与.[開始日]
+ THEN FORMAT(DATEADD(DAY, -1, [WB_有休管理表].[今期有休付与日]), 'yyyy/MM/dd')
+ ELSE ''
+ END AS 集計期間_終了
+ FROM [WB_有休管理表]
+ LEFT JOIN [M_社員] WITH(NOLOCK)
+ ON [M_社員].[企業CD] = [WB_有休管理表].[企業CD]
+ AND [M_社員].[社員CD] = [WB_有休管理表].[社員CD]
+ LEFT JOIN [B_期間別有休残F] AS 初回付与 WITH(NOLOCK)
+ ON 初回付与.[企業CD] = [WB_有休管理表].[企業CD]
+ AND 初回付与.[社員CD] = [WB_有休管理表].[社員CD]
+ AND NOT EXISTS
+(SELECT * FROM [B_期間別有休残F] AS TMP WITH(NOLOCK)
+ WHERE TMP.[企業CD] = [WB_有休管理表].[企業CD]
+ AND TMP.[社員CD] = [WB_有休管理表].[社員CD]
+ AND TMP.[開始日] < 初回付与.[開始日]
+)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+) AS MAIN
+ WHERE [WB_有休管理表].[作成日時] = MAIN.[作成日時]
+ AND [WB_有休管理表].[AspitID] = MAIN.[AspitID]
+ AND [WB_有休管理表].[企業CD] = MAIN.[企業CD]
+ AND [WB_有休管理表].[社員CD] = MAIN.[社員CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+        //SQL構築
+        //・集計労働日数＝[B_勤怠実績F].[勤務区分]の[M_勤怠基本勤務区分設定].[分類]が１～８の日数
+        //・集計労働時間＝[B_勤怠実績F].[実労働時間]の合計
+        $sql = <<<SQL
+UPDATE [WB_有休管理表] SET
+ [集計労働日数] = ISNULL((SELECT COUNT(*) FROM [B_勤怠実績F] WITH(NOLOCK)
+ LEFT JOIN [M_勤怠基本勤務区分設定] AS 勤務区分設定_企業
+ ON 勤務区分設定_企業.[企業CD] = [B_勤怠実績F].[企業CD]
+ AND 勤務区分設定_企業.[区分] = [B_勤怠実績F].[勤務区分]
+ LEFT JOIN [M_勤怠基本勤務区分設定] AS 勤務区分設定_標準
+ ON 勤務区分設定_標準.[企業CD] = 0
+ AND 勤務区分設定_標準.[区分] = [B_勤怠実績F].[勤務区分]
+ WHERE [B_勤怠実績F].[企業CD] = [WB_有休管理表].[企業CD]
+ AND [B_勤怠実績F].[社員CD] = [WB_有休管理表].[社員CD]
+ AND [B_勤怠実績F].[年月日] BETWEEN [WB_有休管理表].[集計期間_開始] AND [WB_有休管理表].[集計期間_終了]
+ AND ISNULL(勤務区分設定_企業.[分類], 勤務区分設定_標準.[分類]) IN (1,2,3,4,5,6,7,8)
+),0)
+,[集計労働時間] = ISNULL((SELECT SUM([実労働時間]) FROM [B_勤怠実績F] WITH(NOLOCK)
+ WHERE [B_勤怠実績F].[企業CD] = [WB_有休管理表].[企業CD]
+ AND [B_勤怠実績F].[社員CD] = [WB_有休管理表].[社員CD]
+ AND [B_勤怠実績F].[年月日] BETWEEN [WB_有休管理表].[集計期間_開始] AND [WB_有休管理表].[集計期間_終了]
+),0)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+        //TODO SQL構築
+        //・以下の条件を満たす「[今期有休取得日数] < 5」のレコードに[有給取得目標未達]フラグを立てる
+        //・・自動付与ありの場合、システム日付が来期付与日から3か月前
+        //・・自動付与なしの場合、システム日付が年度の終了日から３か月前
+        $sql = <<<SQL
+UPDATE [WB_有休管理表] SET
+ [有給取得目標未達] = 1
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [今期有休取得日数] < 5
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //更新処理
         $stmt->executeSql();
     }
 
     /**
-     * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
+     * ワークテーブルのページリスト取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return array ワークテーブルのページリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkByRequestData(string $createDateTime, array $requestData)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
-SQL;
-        if (array_key_exists('key', $requestData)) {
-            $maxKey = (int)$requestData['key'];
-            for ($key = 0; $key <= $maxKey; $key++) {
-                //行番号の情報があるレコードを１行ずつ更新する
-                //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
-                $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
-                ];
-
-                if ($this->notEmpty($requestData['code_' . $key])) {
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
-                    //更新処理
-                    $stmt->executeSql();
-                }
-            }
-        }
-    }
-
-    /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param PagingItem $pagingData     ページネーション用
-     * @return PagingItem 検索結果
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
+    public function selectPageList(array $criteria): array
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
-SELECT
- COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+SELECT DISTINCT
+ [企業CD] * 10000 + [店舗CD] AS キー
+,[店舗名称] AS 値
+ FROM [WB_有休管理表] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [行番号] > 0
+ ORDER BY [企業CD] * 10000 + [店舗CD]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        try {
-            //集約結果取得
-            $pagingData->total = $stmt->selectCaluculateFirst();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-        if ($pagingData->total === 0) {
-            return $pagingData;
-        }
+        return $stmt->selectKeyValueData();
+    }
 
+    /**
+     * 明細データ取得処理。
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return array 明細データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDetailDataList(array $criteria): array
+    {
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ [企業CD]
+,[社員CD]
+,[店舗CD]
+,[店舗名称]
+,[部署CD]
+,[部署名称]
+,[表示用社員CD]
+,[氏名]
+,[社員区分]
+,CASE [社員区分] WHEN 0 THEN '社' WHEN 1 THEN 'Ｐ' WHEN 2 THEN 'Ａ' END AS 従業員区分
+,CASE WHEN [集計期間_開始] > '' AND [集計期間_終了] > '' THEN [集計期間_開始] + ' ～ ' + [集計期間_終了] ELSE '' END AS 集計期間
+,[前期有休付与日]
+,[今期有休付与日]
+,[前期繰越日数]
+,[今期付与日数]
+,[今期有休取得日数]
+,[有休残日数]
+,[集計労働日数]
+,[集計労働時間]
+,[有給取得目標未達]
+ FROM [WB_有休管理表] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
+ AND [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+
 SQL;
+        switch ($criteria['sortOrder']) {
+            case Tbr390Controller::SORT_ORDER_EMPLOYEE:
+                $sql .= ' ORDER BY [社員CD]';
+                break;
+            case Tbr390Controller::SORT_ORDER_BUSHO_EMPLOYEE:
+                $sql .= ' ORDER BY [部署CD],[社員CD]';
+                break;
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
-        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        $stmt->bindIntValue('kigyoCode', floor($criteria['pageCode_loadMeisai'] / 10000));
+        $stmt->bindIntValue('tenpoCode', $criteria['pageCode_loadMeisai'] % 10000);
         //複数項目取得
-        $data = $stmt->selectArrayData();
-
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
-        $pagingData->data = $data;
-
-        return $pagingData;
+        return $stmt->selectArrayData();
     }
     //endregion
 
