@@ -81,6 +81,10 @@ class Tbr390Dao extends BaseKintaiDao
         $rowCount = $this->insertWorkByCriteria($criteria);
         //有給関連項目更新
         $this->updateWorkPaidHolidayColumns($criteria);
+        if ($criteria['filterUnused']) {
+            //「次回付与日まで残り３か月以内かつ有休取得日数が５日に満たない従業員を表示する」ためその他のレコードを削除
+            $this->deleteWorkRecordOfUsed($criteria['createDateTime']);
+        }
         return $rowCount;
     }
 
@@ -625,6 +629,29 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('after3month', date_create('today + 3 month')->format(DateTimeUtility::DATE));
         //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * 「次回付与日まで残り３か月以内かつ有休取得日数が５日に満たない従業員を表示する」ためその他のレコードを削除する処理
+     *
+     * @param string $createDateTime [WB_有休管理表].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkRecordOfUsed(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [WB_有休管理表]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [有休取得目標未達] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
         $stmt->executeSql();
     }
 
