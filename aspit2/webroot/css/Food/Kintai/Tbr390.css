@@ -117,6 +117,12 @@
     width: 170px;
 }
 
+#detailTable_loadMeisai tbody tr td.cell-group-header-level-1 {
+    text-align: left;
+    color: black;
+    background-color: #99ff99;
+}
+
 #headnote_loadMeisai {
     margin-bottom: 5px;
 }

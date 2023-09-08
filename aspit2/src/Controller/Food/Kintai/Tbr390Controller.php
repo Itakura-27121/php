@@ -113,7 +113,7 @@ class Tbr390Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr390Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['createDateTime' => '', 'kigyo' => '0', 'kigyoName' => '', 'tenpo' => '0', 'filterUnused' => '', 'pageCode_loadMeisai' => ''];
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'kigyo' => '0', 'kigyoName' => '', 'tenpo' => '0', 'filterUnused' => '', 'outputBusho' => '', 'pageCode_loadMeisai' => ''];
         $dao = new Tbr390Dao($this);
         $resultCode = CODE_SUCCESSFUL;
         $criteriaViewData = [];

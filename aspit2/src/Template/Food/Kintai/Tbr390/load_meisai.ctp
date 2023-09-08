@@ -107,7 +107,20 @@ $existsUnused = array_reduce($detailDataList, function (bool $carry, array $deta
             </tr>
             </thead>
             <tbody>
+            <?php
+            $before = '';
+            ?>
             <?php foreach ($detailDataList as $detailData): ?>
+                <?php if ($requestData['outputBusho'] && $detailData['部署CD'] != $before): ?>
+                    <tr class="busho-<?= h($detailData['部署CD']) ?>">
+                        <td class="cell-group-header-level-1 table-cell-left" colspan="<?= $existsUnused ? 13 : 12 ?>">
+                            <?= h($detailData['部署名称']) ?>
+                        </td>
+                    </tr>
+                    <?php
+                    $before = $detailData['部署CD'];
+                    ?>
+                <?php endif; ?>
                 <tr class="busho-<?= h($detailData['部署CD']) ?>">
                     <?php if ($existsUnused): ?>
                         <td class=""><?= h($detailData['有休取得目標未達'] ? '※' : '') ?></td>
