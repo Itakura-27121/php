@@ -37,7 +37,10 @@ $groupColspan = $isUpdateMode ? 12 : 8;
         <div id="paginationArea_loadMeisai" class="flexbox-space-between">
             <div class="flexbox-flex-start">
                 <div id="loadMeisai_reflect" class="toggle-checkbox-button text-button">ページ内全明細一括反映</div>
+                <?php /*
+                Rev 23.6.20 仕様変更：全明細一括反映ボタンは表示しない（復活する可能性があるためコメントアウトのみ）
                 <div id="loadMeisai_reflectAll" class="toggle-checkbox-button text-button">全明細一括反映</div>
+                */ ?>
                 <?= $this->AspitPaginator->first($pagingData, $pagingPrefix); ?>
                 <?= $this->AspitPaginator->prev($pagingData, $pagingPrefix); ?>
                 <div class="pagination-page">
