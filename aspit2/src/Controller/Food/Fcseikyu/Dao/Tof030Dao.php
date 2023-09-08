@@ -371,8 +371,8 @@ SQL;
 UPDATE [WO_FC請求仕入先2023] SET
  [買掛締年月日] = (
 SELECT MAX([買掛締年月日]) FROM [S_買掛締F] WITH(NOLOCK)
- WHERE [S_買掛締F].[企業CD] = [WO_FC請求仕入先2023].[請求元企業CD]
- AND [S_買掛締F].[仕入先CD] = [WO_FC請求仕入先2023].[仕入先CD]
+ WHERE ([S_買掛締F].[企業CD] = [WO_FC請求仕入先2023].[請求元企業CD] AND [S_買掛締F].[仕入先CD] = [WO_FC請求仕入先2023].[仕入先CD])
+    OR ([S_買掛締F].[企業CD] = [WO_FC請求仕入先2023].[請求先企業CD] AND [S_買掛締F].[仕入先CD] = [WO_FC請求仕入先2023].[仕入先CD])
 )
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
