@@ -371,8 +371,8 @@ SQL;
 UPDATE [WO_FC請求仕入先2023] SET
  [買掛締年月日] = (
 SELECT MAX([買掛締年月日]) FROM [S_買掛締F] WITH(NOLOCK)
- WHERE [S_買掛締F].[企業CD] = [WO_FC請求仕入先2023].[請求元企業CD]
- AND [S_買掛締F].[仕入先CD] = [WO_FC請求仕入先2023].[仕入先CD]
+ WHERE [S_買掛締F].[企業CD] IN ([WO_FC請求仕入先2023].[請求元企業CD], [WO_FC請求仕入先2023].[請求先企業CD])
+   AND [S_買掛締F].[仕入先CD] = [WO_FC請求仕入先2023].[仕入先CD]
 )
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -1592,9 +1592,9 @@ UPDATE [WO_FC請求書明細2023] SET
 ,[消費税] = ISNULL(TMP.[消費税], 0)
  FROM
 (SELECT
- dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) AS 請求金額
-,dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 1 AND [明細区分] = 1 THEN -1 WHEN [税率区分] = 1 AND [明細区分] <> 1 THEN 1 ELSE 0 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) * マスタ.標準税率 / 100, 1, マスタ.請求消費税端数処理)
-+dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 2 AND [明細区分] = 1 THEN -1 WHEN [税率区分] = 2 AND [明細区分] <> 1 THEN 1 ELSE 0 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) * マスタ.軽減税率 / 100, 1, マスタ.請求消費税端数処理) AS 消費税
+ dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) AS 請求金額
+,dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 1 THEN (CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END) ELSE 0 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) * マスタ.標準税率 / 100, 1, マスタ.請求消費税端数処理)
++dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 2 THEN (CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END) ELSE 0 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) * マスタ.軽減税率 / 100, 1, マスタ.請求消費税端数処理) AS 消費税
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  CROSS JOIN (SELECT :sumHasuDigit AS 合計端数桁, :sumHasuMethod AS 合計端数処理, :taxHasuMethod AS 請求消費税端数処理, :standardTaxRate AS 標準税率, :reducedTaxRate AS 軽減税率) AS マスタ
  WHERE [作成日時] = :createDateTime_1
@@ -1720,10 +1720,10 @@ UPDATE [WO_FC請求書明細2023] SET
 ,[不課税対象金額] = ISNULL(TMP.[不課税対象金額], 0)
  FROM
 (SELECT
- dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [標準税率対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 標準税率対象金額
-,dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [軽減税率対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 軽減税率対象金額
-,dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [非課税対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 非課税対象金額
-,dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [不課税対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 不課税対象金額
+ dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END * [標準税率対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 標準税率対象金額
+,dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END * [軽減税率対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 軽減税率対象金額
+,dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END * [非課税対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 非課税対象金額
+,dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END * [不課税対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 不課税対象金額
  FROM (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
  LEFT JOIN [WO_FC請求書明細2023] WITH(NOLOCK)
  ON [作成日時] = :createDateTime_1
@@ -1793,7 +1793,7 @@ UPDATE [WO_FC請求書明細2023] SET
  [請求金額] = ISNULL(TMP.[請求金額], 0)
  FROM
 (SELECT
- dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN 0 ELSE 1 END * [請求金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 請求金額
+ dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN 0 WHEN 3 THEN 0 ELSE 1 END * [請求金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 請求金額
  FROM (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
  LEFT JOIN [WO_FC請求書明細2023] WITH(NOLOCK)
  ON [作成日時] = :createDateTime_1
@@ -1832,7 +1832,7 @@ UPDATE [WO_FC請求書明細2023] SET
  [請求金額] = ISNULL(TMP.[請求金額], 0)
  FROM
 (SELECT
- dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN 1 ELSE 0 END * [請求金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 請求金額
+ dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN 1 WHEN 3 THEN 1 ELSE 0 END * [請求金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 請求金額
  FROM (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
  LEFT JOIN [WO_FC請求書明細2023] WITH(NOLOCK)
  ON [作成日時] = :createDateTime_1
