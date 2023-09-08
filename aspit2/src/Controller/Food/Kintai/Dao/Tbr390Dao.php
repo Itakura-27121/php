@@ -136,7 +136,7 @@ class Tbr390Dao extends BaseKintaiDao
         //[TMP_店舗別勤怠基本]のレコード作成
         $dao = new KintaiMasterDao($this->info);
         foreach ($kigyoTenpoList as $kigyoCode => $tenpoCodeList) {
-            $dao->selectTmpKintaiMaster($kigyoCode, $tenpoCodeList);
+            $dao->selectTmpKintaiMaster((string)$kigyoCode, $tenpoCodeList);
         }
     }
 
@@ -194,13 +194,17 @@ INSERT INTO [WB_有休管理表]
 ,[年度フラグ]
 ,[月度フラグ]
 ,[有休管理設定]
+,[入社年月日]
+,[初回付与日区分]
+,[二回目以降付与日区分]
+,[有給付与基準日]
 )
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,[M_社員].[企業CD]
 ,[M_社員].[社員CD]
-,ISNULL([TMP_店舗別勤怠基本].[FC企業CD], [M_社員].[企業CD]) AS [FC企業CD]
+,ISNULL(NULLIF([TMP_店舗別勤怠基本].[FC企業CD],0), [M_社員].[企業CD]) AS [FC企業CD]
 ,帳票表示用.[企業Lコード]
 ,帳票表示用.[企業L名称]
 ,ISNULL(帳票表示用.企業Rラベル + '  : ' + CONVERT(VARCHAR,帳票表示用.企業Rコード) + '  ' + 帳票表示用.企業R名称, '') AS [企業R名称]
@@ -216,6 +220,10 @@ SELECT
 ,[M_企業].[年度ﾌﾗｸﾞ] AS [年度フラグ]
 ,CASE WHEN [M_社員].[社員区分] = 0 THEN ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞ]) ELSE ISNULL([TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA], TMP_店舗別勤怠基本_企業.[月度ﾌﾗｸﾞPA]) END AS [月度フラグ]
 ,ISNULL([TMP_店舗別勤怠基本].[有休管理設定ﾌﾗｸﾞ], TMP_店舗別勤怠基本_企業.[有休管理設定ﾌﾗｸﾞ]) AS [有休管理設定フラグ]
+,[M_社員].[入社年月日]
+,[M_有休管理ﾊﾟﾀｰﾝ設定].[初回付与日区分]
+,[M_有休管理ﾊﾟﾀｰﾝ設定].[二回目以降付与日区分]
+,[M_有休管理ﾊﾟﾀｰﾝ設定].[有給付与基準日]
  FROM [M_社員] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [M_社員].[企業CD]
@@ -233,7 +241,11 @@ SELECT
  ON [TMP_店舗別勤怠基本].[企業CD] = [M_社員].[企業CD]
  AND [TMP_店舗別勤怠基本].[店舗CD] = [M_店舗].[店舗CD]
  LEFT JOIN [M_企業] WITH(NOLOCK)
- ON [M_企業].[企業CD] = ISNULL([TMP_店舗別勤怠基本].[FC企業CD], [M_社員].[企業CD])
+ ON [M_企業].[企業CD] = ISNULL(NULLIF([TMP_店舗別勤怠基本].[FC企業CD],0), [M_社員].[企業CD])
+ LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
+ ON [M_有休管理ﾊﾟﾀｰﾝ設定].[企業CD] = ISNULL(NULLIF([TMP_店舗別勤怠基本].[FC企業CD],0), [M_社員].[企業CD])
+ AND [M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝCD] = [M_社員].[有休ﾊﾟﾀｰﾝCD]
+ AND [M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分] IN (1, CASE WHEN [M_社員].[社員区分] = 0 THEN 2 ELSE 3 END)
  WHERE EXISTS
 (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  WHERE [M_店舗].[企業CD] = 抽出店舗.企業CD
@@ -558,7 +570,17 @@ SQL;
         //・以下の条件を満たす「[今期有休取得日数] < 5」のレコードに[有休取得目標未達]フラグを立てる
         //・・自動付与ありの場合、システム日付＋３か月≧来期付与日
         //・・自動付与なしの場合、システム日付＋３か月≧年度の終了日
-        //TODO: 来期付与日の算出
+        //※来期付与日について
+        //・[B_期間別有休残F]のレコードがある場合：二回目以降の付与として扱う
+        //・・[初回付与日区分] = 3 OR [二回目以降付与日区分] = 3の場合：[有給付与基準日]の未来直近日
+        //・・[二回目以降付与日区分] = 1, [初回付与日区分] = 1の場合：[入社年月日]の月日の未来直近日
+        //・・[二回目以降付与日区分] = 1, [初回付与日区分] = 2の場合：[入社年月日]＋６か月の月日の未来直近日
+        //・・[二回目以降付与日区分] = 2, [初回付与日区分] = 1の場合：[入社年月日]の月度開始日の月日の未来直近日
+        //・・[二回目以降付与日区分] = 2, [初回付与日区分] = 2の場合：[入社年月日]＋６か月の月度開始日の月日の未来直近日
+        //・[B_期間別有休残F]のレコードがない場合：初回付与として扱う
+        //・・[初回付与日区分] = 1の場合：[入社年月日]
+        //・・[初回付与日区分] = 2の場合：[入社年月日]＋６か月
+        //・・[初回付与日区分] = 3の場合：[有給付与基準日]の未来直近日
         $sql = <<<SQL
 UPDATE [WB_有休管理表] SET
  [有休取得目標未達] = 1
@@ -569,7 +591,32 @@ UPDATE [WB_有休管理表] SET
      WHEN 1
      THEN [年度終了日]
      WHEN 2
-     THEN '来期付与日'
+     THEN CASE WHEN EXISTS (SELECT * FROM [B_期間別有休残F] WITH(NOLOCK) WHERE [B_期間別有休残F].[企業CD] = [WB_有休管理表].[企業CD] AND [B_期間別有休残F].[社員CD] = [WB_有休管理表].[社員CD])
+          THEN CASE WHEN [初回付与日区分] = 3 OR [二回目以降付与日区分] = 3
+               THEN dbo.fn_Get未来直近日([有給付与基準日])
+               ELSE CASE [二回目以降付与日区分]
+                    WHEN 1 THEN
+                           CASE [初回付与日区分]
+                           WHEN 1 THEN dbo.fn_Get未来直近日(RIGHT([入社年月日], 5))
+                           WHEN 2 THEN dbo.fn_Get未来直近日(FORMAT(DATEADD(MONTH, 6, [入社年月日]),'MM/dd'))
+                           ELSE [年度終了日]
+                           END
+                    WHEN 2 THEN
+                           CASE [初回付与日区分]
+                           WHEN 1 THEN dbo.fn_Get未来直近日(RIGHT(dbo.fn_Get月度開始日ofDate([入社年月日], [締日]), 5))
+                           WHEN 2 THEN dbo.fn_Get未来直近日(RIGHT(dbo.fn_Get月度開始日ofDate(DATEADD(MONTH, 6, [入社年月日]), [締日]), 5))
+                           ELSE [年度終了日]
+                           END
+                    ELSE [年度終了日]
+                    END
+               END
+          ELSE CASE [初回付与日区分]
+               WHEN 1 THEN [入社年月日]
+               WHEN 2 THEN FORMAT(DATEADD(MONTH, 6, [入社年月日]),'yyyy/MM/dd')
+               WHEN 3 THEN dbo.fn_Get未来直近日([有給付与基準日])
+               ELSE [年度終了日]
+               END
+          END
      END <= :after3month
 SQL;
         //プリペアドステートメント
