@@ -42,6 +42,7 @@ class Fmf231Dao extends BaseAspitFoodDao
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し時
      */
+    //TODO:所在地1と所在地2の取得について確認
     public function getShiiresakiInfo(string $torihikisakiCode): array
     {
         //SQL構築
@@ -69,6 +70,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し時
      */
+    //TODO:所在地1と所在地2の取得について確認
     public function getMakerInfo(string $torihikisakiCode): array
     {
         //SQL構築

@@ -12,13 +12,7 @@ use App\View\AspitFoodView;
  * @var string        $urlOfBackToMenu
  * @var string        $mainTitle
  * @var string        $subTitle
- * @var string        $module
- * @var string        $fcmode
- * @var string        $tenpoKubun
- * @var string        $baseDate
  * @var bool          $isPopup
- * @var bool          $isAspit
- * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
  * @var array         $contactData
