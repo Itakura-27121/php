@@ -87,31 +87,18 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
-        <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
-            <tr>
-                <td class="criteria-cell-label-search" id="idTorihikisakiSearch">
-                    <label for="torihikisakiCode">仕入先名</label><?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('shiiresaki'); ?>
-                </td>
-                <td>
-                    <select name="torihikisakiCode" id="torihikisakiCode" class="width-full">
-                        <option>選択なし</option>
-                    </select>
-                </td>
-            </tr>
-        <?php else: ?>
-            <tr>
-                <td class="criteria-cell-label-search" id="idTorihikisakiSearch">
-                    <label for="torihikisakiCode">メーカー名</label><?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('maker'); ?>
-                </td>
-                <td>
-                    <select name="torihikisakiCode" id="torihikisakiCode" class="width-full">
-                        <option>選択なし</option>
-                    </select>
-                </td>
-            </tr>
-        <?php endif; ?>
+        <tr data-role="<?= $this->getAspitSession()->workUserType() === UserType::HONBU ? 'shiiresaki' : 'maker' ?>">
+            <td class="criteria-cell-label-search" id="idTorihikisakiSearch">
+                <label for="torihikisakiCode"><?= $this->getAspitSession()->workUserType() === UserType::HONBU ? '仕入先名' : 'メーカー名' ?></label>
+                <?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList($this->getAspitSession()->workUserType() === UserType::HONBU ? 'shiiresaki' : 'maker'); ?>
+            </td>
+            <td>
+                <select name="torihikisakiCode" id="torihikisakiCode" class="width-full">
+                    <option>選択なし</option>
+                </select>
+            </td>
+        </tr>
         <tr>
             <td class="criteria-cell-label">
                     <span>
@@ -173,7 +160,6 @@ use App\View\AspitFoodView;
 <input type="hidden" name="insertFlag" value="">
 <input type="hidden" name="torihikisakiCode" value="">
 <input type="hidden" name="contactCode" value="">
-<input type="hidden" name="userType" value="<?= $this->getAspitSession()->workUserType(); ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
 

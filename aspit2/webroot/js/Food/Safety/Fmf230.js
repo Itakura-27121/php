@@ -125,9 +125,9 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-    if ($("[name='userType']").val() === "3") {
+    if ($("tr[data-role]").data("role") === "shiiresaki") {
         aspit.addSearchLayer("shiiresaki", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", shiiresakiCriteriaFactory);
-    } else {
+    } else if ($("tr[data-role]").data("role") === "maker") {
         aspit.addSearchLayer("maker", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", makerCriteriaFactory);
     }
     /*--------------------
@@ -203,13 +203,13 @@ function asInitialize(vResetFlg) {
     }
     //セレクトボックス初期化処理
     $("#torihikisakiCode").empty();
-    if ($("[name='userType']").val() === "3") {
+    if ($("tr[data-role]").data("role") === "shiiresaki") {
         dfd_shiiresaki()
             .fail(function () {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             })
             .always(aspit.closeLoadingWait);
-    } else {
+    } else if ($("tr[data-role]").data("role") === "maker") {
         dfd_maker()
             .fail(function () {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
