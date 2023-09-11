@@ -5,9 +5,6 @@
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -55,17 +52,155 @@
     width: 400px;
 }
 
+.text-center {
+    text-align: center;
+}
+
+#criteriaTable tr td:nth-child(1) {
+    width: 10%;
+}
+
+#criteriaTable tr td:nth-child(2) {
+    width: 40%;
+}
+
+#criteriaTable tr td:nth-child(3) {
+    width: 10%;
+}
+
+#criteriaTable tr td:nth-child(4) {
+    width: 40%;
+}
+
+#shiireJissekiKubun {
+    display:inline-block;
+}
+
+#detailArea_messageContent {
+    margin-top: 30px;
+}
+
+#detailArea_messageContent {
+    padding: 10px;
+}
+
+#detailArea_tableContent {
+    margin-left: 10px;
+    margin-right: 10px;
+    margin-bottom: 30px;
+}
+
 /*endregion*/
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
+.divNonTable {
+    text-align: center;
+    font-weight: bold;
+    color: red;
+    margin-top: 20px;
+}
+
+#divLoadMeisai_shokuzai {
+    width: 700px;
+}
+
+#shokuzaiTable td:nth-of-type(1){
+    width: 30%;
+}
+
+#shokuzaiTable td:nth-of-type(2){
+    width: 40%;
+}
+
+#shokuzaiTable td:nth-of-type(3){
+    width: 20%;
+}
+
+#shokuzaiTable td:nth-of-type(4){
+    width: 10%;
+}
+
+#resultContainer {
+    width: 97%;
+    width: -webkit-calc(100% - 20px);
+    width: calc(100% - 20px);
+    margin: 20px 20px 20px 20px;
+}
+
+#detailArea_addressMeisai {
+    margin-top: 28px;
+}
+
+#detailArea_addressMeisai {
     width: 850px;
+}
+
+#detailTable_message {
+    width: 95%;
+    margin-left:10px ;
+}
+
+#detailTable_message .criteria-cell-label {
+    color: white;
+    background-color: #ff4747;
+    width: 10%;
+}
+
+.shiiresakiCode_shokuzaiTable {
+    width: 30%;
+}
+
+.shiiresakiName_mail {
+    width: 30%;
+}
+
+#divLoadMeisai_mail .operation_mail {
+    text-align: center;
+    width: 100px;
+}
+
+#divLoadMeisai_shokuzai .operation_shokuzai {
+    text-align: center;
+    width: 50px;
+}
+
+#divLoadMeisai_shokuzai .emailSentStatus {
+    text-align: center;
+    width: 70px;
+}
+
+.normal-color-button {
+    display:inline-block;
+}
+
+.input-button {
+    display: inline-block;
+    margin: 2px;
+    padding: 4px;
+    font-size: 92%;
+    border-radius: 2px;
+}
+
+.cell_field {
+    font-weight: bold;
+    padding: 4px 15px;
+    color: black;
+    background-color: #ffbcbc;
+    border: 3px #bbbbbb solid;
 }
 
 #detailTable_loadMeisai {
     width: 850px;
     /*table.detail-table 指定*/
+}
+
+#mailListContainer {
+    margin-bottom: 20px;
+}
+
+#detailArea_addressMeisai {
+    width: 850px;
 }
 
 #detailTable_loadMeisai tbody td {
@@ -98,6 +233,25 @@
 
 #detailTable_loadMeisai tbody tr td.delete {
     width: 40px;
+}
+
+#divLoadMeisai_mail {
+    margin-left: 10px;
+    margin-bottom: 30px;
+}
+
+#shokuzaiTable .shiiresakiNameTitle  {
+    background-color: #ffbcbc;
+    border-left:none;
+}
+
+#addMailList_Area {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+#deleteMailList_Area {
+    margin-bottom: 5px;
 }
 
 /*endregion*/
