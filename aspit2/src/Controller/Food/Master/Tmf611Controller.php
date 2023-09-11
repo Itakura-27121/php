@@ -47,11 +47,12 @@ use Cake\Http\Response;
  * @version  Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
  * @version  Rev 23.5.22  V2A9-741 従業員マスタ半角カンマチェック追加対応 (help-9385) by 吉田
  * @version  Rev 23.8.9   V2A9-276 有休管理新機能の追加（s-1106）
+ * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '23.5.22';
+    const REVISION = '23.9.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -1617,13 +1618,16 @@ class Tmf611Controller extends BaseAspitMasterController
                             return $result;
                         }
                     }
-                    //[M_APPパスワード]の更新処理
+                    //「パスワードを初期化する」にチェックを入れていた場合
                     if ($requestData['applicationPW']) {
-                        $result['rowCount'] = $dao->updateAppPasswordMaster($requestData, $createDateTime);
+                        //[M_APPパスワード]の削除処理
+                        $result['rowCount'] = $dao->deleteAppPasswordMaster($requestData);
                         if ($result['rowCount'] === 0) {
                             //想定外のエラー
                             return $result;
                         }
+                        //削除したユーザのログオン情報を削除（強制ログオフ）
+                        $dao->deleteZAppLogonInformation($requestData);
                     }
                     if ($requestData['fixedTimeSettingsTab'] === 'push') {
                         //所定時間・日数タブを表示した場合、更新処理を行う
