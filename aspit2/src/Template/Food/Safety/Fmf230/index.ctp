@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -19,7 +20,6 @@ use App\View\AspitFoodView;
  * @var string        $baseDate
  * @var bool          $isPopup
  * @var bool          $isAspit
- * @var bool          $isKigyo
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
@@ -88,7 +88,7 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <?php /* 企業ログイン判定に変更する */ ?>
-        <?php if ($settingList['isKigyo']): ?>
+        <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idTorihikisakiSearch">
                     <label for="torihikisakiCode">仕入先名</label><?= $this->AspitFood->loupeIcon(); ?>

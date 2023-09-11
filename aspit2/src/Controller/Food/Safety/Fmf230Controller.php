@@ -110,7 +110,7 @@ class Fmf230Controller extends BaseAspitSafetyController
             }
             //取引先存在チェック
             if ($dao->selectExistTorihikisaki($criteria)) {
-                $resultMessage = "取引先が存在しません。";
+                $resultMessage = "取引先が登録されていません。";
                 $this->set('resultMessage', $resultMessage);
             }
 

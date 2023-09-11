@@ -131,6 +131,11 @@ class Fmf231Controller extends BaseAspitSafetyController
         }
     }
 
+    /**
+     * 取引先情報取得処理
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf231/getTorihikisaki で呼ばれる。
+     */
     public function getTorihikisaki()
     {
         $torihikisakiData = [];
