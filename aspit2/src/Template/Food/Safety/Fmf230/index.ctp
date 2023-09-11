@@ -87,12 +87,23 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
-        <?php /* 企業ログイン判定に変更する */ ?>
         <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idTorihikisakiSearch">
                     <label for="torihikisakiCode">仕入先名</label><?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('shiiresaki'); ?>
+                </td>
+                <td>
+                    <select name="torihikisakiCode" id="torihikisakiCode" class="width-full">
+                        <option>選択なし</option>
+                    </select>
+                </td>
+            </tr>
+        <?php else: ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idTorihikisakiSearch">
+                    <label for="torihikisakiCode">メーカー名</label><?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('maker'); ?>
                 </td>
                 <td>
                     <select name="torihikisakiCode" id="torihikisakiCode" class="width-full">
@@ -162,6 +173,7 @@ use App\View\AspitFoodView;
 <input type="hidden" name="insertFlag" value="">
 <input type="hidden" name="torihikisakiCode" value="">
 <input type="hidden" name="contactCode" value="">
+<input type="hidden" name="userType" value="<?= $this->getAspitSession()->workUserType(); ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
 
