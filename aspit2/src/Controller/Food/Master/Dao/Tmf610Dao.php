@@ -1122,15 +1122,14 @@ SQL;
 DELETE FROM dbo.Z_APPログオン情報
 SQL;
         //WHERE句の生成
-        $sqlWhere = '';
+        $conditionList = [];
         $parameterInfoList = new ParameterInfoList();
         foreach ($keyInfo as $key => $info) {
-            $sqlWhere .= $sqlWhere === '' ? ' WHERE ' : ' OR ';
-            $sqlWhere .= "(企業CD = :kigyoCode_{$key} AND 社員CD = :shainCode_{$key})";
+            $conditionList[] = "(企業CD = :kigyoCode_{$key} AND 社員CD = :shainCode_{$key})";
             $parameterInfoList->addIntValue(":kigyoCode_{$key}", $info['kigyoCode']);
             $parameterInfoList->addIntValue(":shainCode_{$key}", $info['shainCode']);
         }
-        $sql .= $sqlWhere;
+        $sql .= ' WHERE ' . implode(' OR ', $conditionList);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
