@@ -125,9 +125,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("shiiresaki", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", shiiresakiCriteriaFactory);
-    aspit.addSearchLayer("maker", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", makerCriteriaFactory);
-
+    if ($("[name='userType']").val() === "3") {
+        aspit.addSearchLayer("shiiresaki", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", shiiresakiCriteriaFactory);
+    } else {
+        aspit.addSearchLayer("maker", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", makerCriteriaFactory);
+    }
     /*--------------------
      * 検索フォームイベント割り当て
      */
