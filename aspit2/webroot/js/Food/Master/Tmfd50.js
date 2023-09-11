@@ -249,22 +249,6 @@ function asInitialize(vResetFlg) {
 }
 
 /**
- * ページ移動前確認処理。
- *
- * ★共通定義の画面上書きのため、「jshint ignore:line」★
- *
- * @returns {boolean} ページ移動する場合true、false時は中断
- */
-function afConfirmForPageClosing() { // jshint ignore:line
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "FC管理マスタ"))) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-
-/**
  * レイヤを非表示にする前に呼び出される処理。
  *
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
@@ -1157,6 +1141,7 @@ function afValidate_updateFcKanriMaster() {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "課金対象仕入先"));
         return false;
     }
+
     //ロイヤリティ掛率：必須　数値チェック(整数4桁・小数1桁・最小値0)
     $obj = $("#royaltyRate_loadLayerFcKanriMaster");
     $obj.val(aspit.zenkakuToHankaku($obj.val()));
@@ -1176,14 +1161,18 @@ function afValidate_updateFcKanriMaster() {
     }
     $obj.val(xValue);
     //ロイヤリティ下限金額：数値チェック(整数10桁・最小値0)
-    $obj = $("#royaltyMinKingaku_loadLayerFcKanriMaster");
-    xValue = aspit.zenkakuToHankaku($obj.val());
-    $obj.val(aspit.removeComma(xValue));
-    if (!aspit.validateNumeric($obj, "ロイヤリティ下限金額", 10, 0, 0)) {
-        $obj.val(xValue);
+    $obj1 = $("#royaltyMinKingaku_loadLayerFcKanriMaster");
+    xValue = aspit.zenkakuToHankaku($obj1.val());
+    $obj1.val(aspit.removeComma(xValue));
+    if (!aspit.validateNumeric($obj1, "ロイヤリティ下限金額", 10, 0, 0)) {
+        $obj1.val(xValue);
         return false;
     }
-    $obj.val(xValue);
+    //大小比較
+    if (!aspit.validateCompareNumeric($obj1 , $obj, "ロイヤリティ下限金額")) {
+        return false;
+    }
+    $obj1.val(xValue);
 
     //個別請求
     let xIsNotRegister = false;
