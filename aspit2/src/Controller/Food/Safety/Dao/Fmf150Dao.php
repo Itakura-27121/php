@@ -70,7 +70,7 @@ class Fmf150Dao extends BaseAspitFoodDao
     }
 
     /**
-     * 大分類リストの存在チェック処理。
+     * 中分類リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -240,7 +240,7 @@ SELECT DISTINCT
     END)
   )AS 計算単位
 , [M_栄養成分計算].[変換倍率]
-, [M_栄養成分計算].[換算係数]
+, IsNull([M_栄養成分計算].[換算係数], 1) AS  換算係数
 , [M_単位2].[単位名称] AS 調理単位名称
 , IsNull(
    (CASE
@@ -397,8 +397,8 @@ SQLPARTS;
 
         //仕入先CDが選択されたの場合、条件追加
         if ($criteria['shiiresaki']) {
-            $sql = str_replace('     WHERE 企業CD = :kigyoCode_4', '     WHERE 企業CD = :kigyoCode_4  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_1', $sql);
-            $sql = str_replace('     WHERE 企業CD = :kigyoCode_7', '     WHERE 企業CD = :kigyoCode_7  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_2', $sql);
+            $sql = str_replace('     WHERE [企業CD] = :kigyoCode_4', '     WHERE [企業CD] = :kigyoCode_4  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_1', $sql);
+            $sql = str_replace('     WHERE [企業CD] = :kigyoCode_7', '     WHERE [企業CD] = :kigyoCode_7  AND M_FDB商品関連_企業.[業者CD] = :shiiresaki_2', $sql);
             $parameterInfoList->addIntValue('shiiresaki_1', $criteria['shiiresaki']);
             $parameterInfoList->addIntValue('shiiresaki_2', $criteria['shiiresaki']);
         }
@@ -504,6 +504,7 @@ SQLPARTS;
                 if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
                     //範囲指定かつ食材コードFROM入力時
                     $sql .= ' AND [M_企業食材].[企業食材CD] >= :shokuzaiCodeFrom';
+                    $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
                 }
                 if ($this->notEmpty($criteria['shokuzaiCodeTo'])) {
                     //範囲指定かつ食材コードTO入力時
@@ -969,11 +970,11 @@ SQL;
             if ($idx === 0) {
                 $sql .= '
    FROM M_FDB商品情報_商品基本他 WITH (NOLOCK)
-   LEFT JOIN M_FDBﾒｰｶｰ登録商品 WITH (NOLOCK)
+   LEFT JOIN VM_FDBﾒｰｶｰ登録商品 WITH (NOLOCK)
    ON M_FDB商品情報_商品基本他.業者CD = 0
-   AND M_FDB商品情報_商品基本他.メーカーコード = M_FDBﾒｰｶｰ登録商品.メーカーコード
-   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDBﾒｰｶｰ登録商品.メーカープライベートコード
-   AND M_FDB商品情報_商品基本他.共通商品コード = M_FDBﾒｰｶｰ登録商品.共通商品コード
+   AND M_FDB商品情報_商品基本他.メーカーコード = VM_FDBﾒｰｶｰ登録商品.メーカーコード
+   AND M_FDB商品情報_商品基本他.メーカープライベートコード = VM_FDBﾒｰｶｰ登録商品.メーカープライベートコード
+   AND M_FDB商品情報_商品基本他.共通商品コード = VM_FDBﾒｰｶｰ登録商品.共通商品コード
    INNER JOIN (
     SELECT
      CASE WHEN WK_TBL_FDB商品関連.企業CD <> 0 THEN WK_TBL_FDB商品関連.企業CD ELSE :kigyoCode_0 END AS 企業CD
@@ -1094,9 +1095,9 @@ SQL;
     M_業者企業食材.企業CD = :kigyoCode_3
     OR (
      M_FDB商品情報_商品基本他.業者CD = 0
-     AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ = 0
-     AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
-     AND M_FDBﾒｰｶｰ登録商品.指定業者CD = 0
+     AND VM_FDBﾒｰｶｰ登録商品.FDB取込ﾌﾗｸﾞ = 0
+     AND VM_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
+     AND VM_FDBﾒｰｶｰ登録商品.指定業者CD = 0
      AND M_業者企業食材.企業CD Is Not Null
     )';
                 //FDBを利用している場合
@@ -1104,10 +1105,10 @@ SQL;
                     $sql .= '
     OR (
      M_FDB商品情報_商品基本他.業者CD = 0
-     AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ = 1
-     AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
-     AND M_FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD = 0
-     AND M_FDBﾒｰｶｰ登録商品.指定業者CD = 0
+     AND VM_FDBﾒｰｶｰ登録商品.FDB取込ﾌﾗｸﾞ = 1
+     AND VM_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ = 0
+     AND VM_FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD = 0
+     AND VM_FDBﾒｰｶｰ登録商品.指定業者CD = 0
     )';
                 }
                 $sql .= '

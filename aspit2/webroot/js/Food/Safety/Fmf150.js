@@ -608,7 +608,7 @@ function afValidateMeisai() {
 
         //換算係数
         //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
-        if ($conversionMagnification.val()) {
+        if ($conversionFactor.val()) {
             if (!aspit.validateNumeric($conversionFactor, "換算係数", 6, 3, 0)) {
                 return false;
             }

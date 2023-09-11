@@ -20,9 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
- * ・コントローラーで設定したView変数
- * @var array         $settingList
- * @var int           $pageLimit
+ *
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 新規作成 by 吉村
  */
 ?>
@@ -104,6 +102,7 @@ use App\View\AspitFoodView;
                     <td>
                     <td colspan="3" class="cell-criteria-field">
                         <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']); ?>
+                        <input type="hidden" id="kigyoName" name="kigyoName" value=""/>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -126,18 +125,12 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('busho', [], ['class' => 'width-full', 'multiple' => true, 'size' => 3]); ?>
                 </td>
             </tr>
-            <tr class="norm-row">
+            <tr>
                 <td class="criteria-cell-label">
                     従業員区分
                 </td>
                 <td class="cell-criteria-field">
                     <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'PA', '9' => '全員'], ['val' => '9']) ?>
-                </td>
-                <td class="criteria-cell-label">
-                    出力単位
-                </td>
-                <td class="cell-criteria-field">
-                    <label for="outputBusho"><?= $this->AspitFood->checkbox('outputBusho', ['id' => 'outputBusho']); ?>部署</label>
                 </td>
             </tr>
             <tr>
@@ -158,7 +151,7 @@ use App\View\AspitFoodView;
     </div>
     <div class="criteria-group-header">表示条件</div>
     <div class="criteria-group-content">
-        <table id="sortTable" class="criteria-table">
+        <table id="displayConditionTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">
                     表示順
@@ -172,10 +165,19 @@ use App\View\AspitFoodView;
                     ?>
                     <?= $this->AspitFood->select('sortOrder', $sortOrderList, ['class' => 'width-full']) ?>
                 </td>
+                <td class="criteria-cell-label">
+                    出力単位
+                </td>
+                <td class="cell-criteria-field">
+                    <label for="outputBusho"><?= $this->AspitFood->checkbox('outputBusho', ['id' => 'outputBusho']); ?>部署</label>
+                </td>
             </tr>
         </table>
     </div>
 </div>
+<input type="hidden" name="fcmode" value="<?= h($fcmode) ?>"/>
+<input type="hidden" name="baseDate" value="<?= h($baseDate) ?>"/>
+<input type="hidden" name="tenpoKubun" value="<?= h($tenpoKubun) ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
@@ -214,7 +216,7 @@ use App\View\AspitFoodView;
     </div>
     <div class="description-text">
         初回付与は入社日～入社日＋半年までの期間を集計します。<br>
-        初回付与以降は前期有休付与日～今期有休付与日前日までの期間を集計します。
+        ２回目以降は前期有休付与日～今期有休付与日前日までの期間を集計します。
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

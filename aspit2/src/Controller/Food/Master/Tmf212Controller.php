@@ -7,12 +7,14 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Dao\Food\Master\ShokuzaiRuleMasterDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Item\Food\Master\ShokuzaiRuleMaster;
 use App\Common\Item\Food\Master\ShoriPhase;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
@@ -142,6 +144,7 @@ class Tmf212Controller extends BaseAspitMasterController
         //・変数初期化処理
         $dao = new Tmf212Dao($this);
         $pagingData = new PagingItem();
+        $shokuzaiRule = new ShokuzaiRuleMaster([]);
 
         $requestData = $this->request->getData();
         $requestData += [
@@ -156,6 +159,10 @@ class Tmf212Controller extends BaseAspitMasterController
         $isInputPhase = $this->isInputPhase($requestData);
 
         try {
+            //食材登録ﾙｰﾙの取得
+            $ShokuzaiRuleMasterDao = new ShokuzaiRuleMasterDao($this);
+            $shokuzaiRule = $ShokuzaiRuleMasterDao->selectShokuzaiRuleMaster($requestData['kigyoCode'], $this->getAspitSession()->workComCode());
+
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
                 $requestData['createDateTime'] = $createDateTime;
@@ -196,7 +203,7 @@ class Tmf212Controller extends BaseAspitMasterController
         $this->viewBuilder()->setTemplate($isInputPhase ? 'load_meisai' : 'load_meisai_confirm');
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'isUpdateMode', 'isInputPhase', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'shokuzaiRule', 'isUpdateMode', 'isInputPhase', 'pagingData'));
     }
 
     /**

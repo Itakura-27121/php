@@ -21,10 +21,14 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
+ * @property {Object} pageLimit
+ * @property {Object} displayOrder
  * @property {Object} tenpoCodeFrom
  * @property {Object} tenpoCodeTo
  * @property {Object} tenpoCodeMethod
- * @property {Object} pageLimit
+ * @property {Object} tenpoName
+ * @property {Object} tenpoNameMethod
+ * @property {Object} settingExistsFilter
  */
 
 //DateObj
@@ -244,6 +248,8 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.displayOrder).val([aspit.loadCookie("displayOrder", "1")]);
+    $(searchForm.settingExistsFilter).val([aspit.loadCookie("settingExistsFilter", "9")]);
     //表示制御
     asToggleSearchBlock(true);
     asChangeTenpoCodeMethod();
@@ -365,6 +371,8 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("displayOrder", $(searchForm.displayOrder).filter(":checked").val());
+    aspit.saveCookie("settingExistsFilter", $(searchForm.settingExistsFilter).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -1315,6 +1323,16 @@ function asOnClick_updateRecords() {
         return;
     }
     isModified_meisaiForm = false;
+
+    /**
+     * ★ポップアップ元画面の関数が見つからない警告を抑止する★
+     * @typedef {Object} parent.owner
+     * @property {function} asModifyMeisaiForm
+     */
+    if (aspit.isFunction(parent.opener.asModifyMeisaiForm)) {
+        // 呼び出し元画面の編集フラグを立てる
+        parent.opener.asModifyMeisaiForm();
+    }
 
     //更新実行
     as_updateRecords(aspit.getFormData(meisaiForm, null, null));

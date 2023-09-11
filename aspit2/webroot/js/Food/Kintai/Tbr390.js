@@ -4,6 +4,7 @@
 /*global URL_LOAD_MEISAI: false */
 /*global URL_PREVIEW_MEISAI: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
+/*global SORT_ORDER_BUSHO_EMPLOYEE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -117,14 +118,14 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    var $kigyo = $("#kigyo");
-    var $tenpo = $("#tenpo");
+    const $kigyo = $("#kigyo");
+    const $tenpo = $("#tenpo");
     //企業セレクト用
     const kigyoCriteriaFactory = () => {
         return {};
     };
     if ($kigyo.length) {
-        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "code", "name", kigyoCriteriaFactory, xKigyoCode, false);
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "code", "name", kigyoCriteriaFactory, "0", false);
     } else {
         dfd_kigyo = aspit.createDummyDeferred();
     }
@@ -142,7 +143,7 @@ function afOnloadOnce() { // jshint ignore:line
         dfd_tenpo = aspit.createDummyDeferred();
     }
     //部署セレクト用
-    dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "code", "name", kigyoCodeCriteriaFactory, "0", false, [{
+    dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "pkey", "name", kigyoCodeCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての部署"
     }]);
@@ -171,10 +172,35 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
+    if ($kigyo.length) {
+        //企業セレクト変更時、店舗セレクトと部署セレクトを更新
+        $kigyo.change(() => {
+            aspit.openLoadingWait();
+            $("#kigyoName").val($kigyo.find("option:selected").text());
+            $.when(dfd_tenpo(), dfd_busho())
+                .fail(function () {
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                })
+                .always(aspit.closeLoadingWait);
+        });
+    }
+    //表示順セレクト変更時、出力単位チェックボックスの活性状態変更
+    $(document).on("change", "#sortOrder", (event) => {
+        $("#outputBusho").prop("disabled", +$(event.target).val() !== SORT_ORDER_BUSHO_EMPLOYEE);
+    });
 
     /*--------------------
      * 明細部イベント割り当て
      */
+    //明細部：部署名セレクトの変更イベント
+    $(document).on("change", "#bushoCode_loadMeisai", (event) => {
+        const bushoCode = $(event.target).val();
+        if (bushoCode > 0) {
+            $("#detailTable_loadMeisai > tbody > tr").addClass("display-none").filter(`.busho-${bushoCode}`).removeClass("display-none");
+        } else {
+            $("#detailTable_loadMeisai > tbody > tr").removeClass("display-none");
+        }
+    });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
         asStartPagination_loadMeisai(this, this.name);
@@ -222,6 +248,7 @@ function asInitialize(vResetFlg) {
     //表示制御
     asToggleSearchBlock(true);
     asChangeProtoCodeMethod();
+    $("#sortOrder").change();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -229,8 +256,7 @@ function asInitialize(vResetFlg) {
     }
     //セレクトボックス初期化処理
     dfd_kigyo()
-        .then(dfd_tenpo)
-        .then(dfd_busho)
+        .then(() => $.when(dfd_tenpo(), dfd_busho()))
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
