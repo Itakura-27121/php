@@ -30,6 +30,7 @@ use App\Controller\Food\Master\Tmf610Controller;
  * @version  Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
  */
 class Tmf610Dao extends BaseKintaiDao
 {
@@ -1098,6 +1099,37 @@ SQL;
     }
 
     /**
+     * [Z_APPログオン情報]の削除処理。
+     *
+     * @param array $kigyoCodeShainCode 企業CD社員CD
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteZAppLogonInformation(array $kigyoCodeShainCode): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM dbo.Z_APPログオン情報
+SQL;
+        $parameterList = [];
+        for ($idx = 0; $idx < count($kigyoCodeShainCode); $idx++) {
+            $parameterList[] = ':kigyoCodeShainCode_' . $idx;
+        }
+        $sql .= ' WHERE RIGHT(\'00000000\' + CONVERT(VARCHAR,企業CD),8) + RIGHT(\'00000000\' + CONVERT(VARCHAR,社員CD),8) IN (' . implode(',', $parameterList) . ')';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        for ($idx = 0; $idx < count($kigyoCodeShainCode); $idx++) {
+            $parameter = ':kigyoCodeShainCode_' . $idx;
+            $stmt->bindStrValue($parameter, $kigyoCodeShainCode[$idx]);
+        }
+        //DELETE実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+    /**
      * [M_従業員別月別所定時間所定日数設定]の削除処理。
      *
      * @param array $kigyoCodeShainCode 企業CD社員CD
@@ -1406,12 +1438,12 @@ SQL;
         $sql = '';
         $sql .= ' SELECT ';
         $sql .= str_replace('社員CD', '表示用社員CD AS 社員CD', $itemList);
-        if($criteria['fcmode'] <> FcMode::FC_SEE) {
+        if ($criteria['fcmode'] <> FcMode::FC_SEE) {
             $sql = str_replace('企業CD', 'M_社員.企業CD', $sql);
             $sql = str_replace('勤怠申請店舗承認フラグ', 'ISNULL( CONVERT( INT, 店舗承認フラグ), 0) AS 勤怠申請店舗承認フラグ', $sql);
         }
         $sql .= ' FROM M_社員 WITH(NOLOCK)';
-        if($criteria['fcmode'] <> FcMode::FC_SEE) {
+        if ($criteria['fcmode'] <> FcMode::FC_SEE) {
             $sql .= ' LEFT JOIN M_勤怠申請承認設定 WITH (NOLOCK)';
             $sql .= '    ON M_勤怠申請承認設定.企業CD = M_社員.企業CD ';
             $sql .= '   AND M_勤怠申請承認設定.社員CD = M_社員.社員CD ';
