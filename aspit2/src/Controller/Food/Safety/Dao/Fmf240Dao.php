@@ -204,12 +204,8 @@ SQL;
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID] AS id
 ,[M_ユーザ].[ﾕｰｻﾞ名] AS name
-FROM [M_FDB商品情報_承認依頼]
-INNER JOIN [M_FDB承認ルート詳細]
-  ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
-INNER JOIN [M_ユーザ]
-  ON [M_ユーザ].[ﾕｰｻﾞID] = [M_FDB承認ルート詳細].[承認ユーザID]
-  AND [M_ユーザ].[企業CD] = :kigyoCode
+FROM [M_ユーザ]
+WHERE [M_ユーザ].[企業CD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] = :workUserType
 SQL;
 
