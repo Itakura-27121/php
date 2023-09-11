@@ -11,6 +11,7 @@ use App\Common\Dao\AspitStatement;
 use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
+use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\NameMethod;
@@ -1107,22 +1108,34 @@ SQL;
      */
     public function deleteZAppLogonInformation(array $kigyoCodeShainCode): int
     {
+        //企業CDと社員CDを分割
+        $keyInfo = [];
+        for ($idx = 0; $idx < count($kigyoCodeShainCode); $idx++) {
+            $keyInfo[$idx] = [
+                'kigyoCode' => floor($kigyoCodeShainCode[$idx] / 100000000),
+                'shainCode' => $kigyoCodeShainCode[$idx] % 100000000,
+            ];
+        }
+
         //SQL構築
         $sql = <<<SQL
 DELETE FROM dbo.Z_APPログオン情報
 SQL;
-        $parameterList = [];
-        for ($idx = 0; $idx < count($kigyoCodeShainCode); $idx++) {
-            $parameterList[] = ':kigyoCodeShainCode_' . $idx;
+        //WHERE句の生成
+        $sqlWhere = '';
+        $parameterInfoList = new ParameterInfoList();
+        foreach ($keyInfo as $key => $info) {
+            $sqlWhere .= $sqlWhere === '' ? ' WHERE ' : ' OR ';
+            $sqlWhere .= "(企業CD = :kigyoCode_{$key} AND 社員CD = :shainCode_{$key})";
+            $parameterInfoList->addIntValue(":kigyoCode_{$key}", $info['kigyoCode']);
+            $parameterInfoList->addIntValue(":shainCode_{$key}", $info['shainCode']);
         }
-        $sql .= ' WHERE RIGHT(\'00000000\' + CONVERT(VARCHAR,企業CD),8) + RIGHT(\'00000000\' + CONVERT(VARCHAR,社員CD),8) IN (' . implode(',', $parameterList) . ')';
+        $sql .= $sqlWhere;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        for ($idx = 0; $idx < count($kigyoCodeShainCode); $idx++) {
-            $parameter = ':kigyoCodeShainCode_' . $idx;
-            $stmt->bindStrValue($parameter, $kigyoCodeShainCode[$idx]);
-        }
+        $stmt->bindParameterInfoList($parameterInfoList);
+
         //DELETE実行
         $rowCount = $stmt->executeSql();
         $stmt = NULL;
