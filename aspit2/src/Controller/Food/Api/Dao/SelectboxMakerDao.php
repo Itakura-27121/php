@@ -44,7 +44,7 @@ class SelectboxMakerDao extends BaseSelectboxDao
      *                        [
      *                        'fcmode'                     => 'FCMode',
      *                        'baseDate'                   => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'                  => '企業CD',
+     *                        'shiiresakiCode'             => '仕入先CD',
      *                        'codeFrom'                   => 'ASPITﾒｰｶｰCD(From)',
      *                        'codeTo'                     => 'ASPITﾒｰｶｰCD(To)',
      *                        'name'                       => 'ﾒｰｶｰ略称',
@@ -68,7 +68,7 @@ class SelectboxMakerDao extends BaseSelectboxDao
      *                        [
      *                        'fcmode'                     => 'FCMode',
      *                        'baseDate'                   => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'                  => '企業CD',
+     *                        'shiiresakiCode'             => '仕入先CD',
      *                        'codeFrom'                   => 'ASPITﾒｰｶｰCD(From)',
      *                        'codeTo'                     => 'ASPITﾒｰｶｰCD(To)',
      *                        'name'                       => 'ﾒｰｶｰ略称',
@@ -103,12 +103,12 @@ class SelectboxMakerDao extends BaseSelectboxDao
      *
      * @param array      $criteria   検索条件
      *                               [
-     *                               'fcmode'    => 'FCMode',
-     *                               'baseDate'  => '閉店基点日(yyyy/MM/dd)',
-     *                               'kigyoCode' => '企業CD',
-     *                               'codeFrom'  => 'ASPITﾒｰｶｰCD(From)',
-     *                               'codeTo'    => 'ASPITﾒｰｶｰCD(To)',
-     *                               'name'      => 'ﾒｰｶｰ略称',
+     *                               'fcmode'    　　　=> 'FCMode',
+     *                               'baseDate'  　　　=> '閉店基点日(yyyy/MM/dd)',
+     *                               'shiiresakiCode' => '仕入先CD',
+     *                               'codeFrom'  　　　=> 'ASPITﾒｰｶｰCD(From)',
+     *                               'codeTo'    　　　=> 'ASPITﾒｰｶｰCD(To)',
+     *                               'name'      　　　=> 'ﾒｰｶｰ略称',
      *                               ]
      *
      *
@@ -146,7 +146,7 @@ class SelectboxMakerDao extends BaseSelectboxDao
      *                        [
      *                        'fcmode'                     => 'FCMode',
      *                        'baseDate'                   => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'                  => '企業CD',
+     *                        'shiiresakiCode'             => '仕入先CD',
      *                        'codeFrom'                   => 'ASPITﾒｰｶｰCD(From)',
      *                        'codeTo'                     => 'ASPITﾒｰｶｰCD(To)',
      *                        'name'                       => 'ﾒｰｶｰ略称',
@@ -159,20 +159,20 @@ class SelectboxMakerDao extends BaseSelectboxDao
     {
         //条件のデフォルト値をマージ
         $criteria += [
-            'fcmode'    => FcMode::NORMAL,
-            'baseDate'  => '',
-            'kigyoCode' => 0,
-            'codeFrom'  => 0,
-            'codeTo'    => 99999999,
-            'name'      => '',
+            'fcmode'         => FcMode::NORMAL,
+            'baseDate'       => '',
+            'shiiresakiCode' => 0,
+            'codeFrom'       => 0,
+            'codeTo'         => 99999999,
+            'name'           => '',
         ];
 
         //利用可否確認
         $aspitSession = $this->getAspitSession();
         switch ($aspitSession->workUserType()) {
             case UserType::SHIIRE:
-                if (!($criteria['kigyoCode'])) {
-                    $criteria['kigyoCode'] = $aspitSession->workComCode();
+                if (!($criteria['shiiresakiCode'])) {
+                    $criteria['shiiresakiCode'] = $aspitSession->workComCode();
                 }
                 break;
             default:
@@ -188,13 +188,13 @@ SELECT DISTINCT
 FROM [M_ﾒｰｶｰ仕入先]
   LEFT JOIN [M_ﾒｰｶｰ]
   ON [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ﾒｰｶｰ仕入先].[AspitﾒｰｶｰCD]
-WHERE [M_ﾒｰｶｰ仕入先].[関連仕入先CD] = :kigyoCode
+WHERE [M_ﾒｰｶｰ仕入先].[関連仕入先CD] = :shiiresakiCode
 ORDER BY [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+        $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
         return $stmt;
     }
 }
