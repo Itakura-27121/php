@@ -22,14 +22,11 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * ・コントローラーで設定したView変数
- * @var array         $settingList
  * @var int           $pageLimit
  * @var string        $workUserType
- * @var array         $requestData
+ * @var array         $searchFormData
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -81,7 +78,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -99,7 +95,7 @@ use App\View\AspitFoodView;
                     <?php $this->addSearchLayerList('maker'); ?>
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->select('maker', ['メーカー1', 'メーカー2'],
+                    <?= $this->AspitFood->select('maker', $searchFormData['makerList'],
                         ['class' => 'width-full', 'multiple' => false]) ?>
                 </td>
             </tr>
@@ -124,7 +120,7 @@ use App\View\AspitFoodView;
                     <?php $this->addSearchLayerList('daibunrui'); ?>
                 </td>
                 <td id="daibunruiContent">
-                    <?= $this->AspitFood->select('daibunrui', ['全ての大分類'],
+                    <?= $this->AspitFood->select('daibunrui', [],
                         ['class' => 'width-full', 'multiple' => false]) ?>
                 </td>
             </tr>
@@ -135,7 +131,7 @@ use App\View\AspitFoodView;
                     <?php $this->addSearchLayerList('kigyo'); ?>
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->select('kigyo', ['全ての企業'],
+                    <?= $this->AspitFood->select('kigyo', [],
                         ['class' => 'width-full', 'multiple' => false]) ?>
                 </td>
             </tr>
@@ -147,16 +143,16 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <div class="flexbox-flex-start">
                     <div id="shokuzaiCodeRangeArea">
-                        <?= $this->AspitFood->text('shokuzaiCodeFrom', 13, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->text('shokuzaiCodeFrom', 13, []); ?>
                         ～
-                        <?= $this->AspitFood->text('shokuzaiCodeTo', 13, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->text('shokuzaiCodeTo', 13, []); ?>
                     </div>
                     <div id="shokuzaiCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('shokuzaiCodeList', 5, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->textarea('shokuzaiCodeList', 5, []); ?>
                     </div>
                     <div id="shokuzaiCodeMethodArea">
                         <?= $this->AspitFood->radio('shokuzaiCodeMethod', CodeMethod::getList(),
-                            ['val' => 1]); ?>
+                            ['val' => $searchFormData['shokuzaiCodeMethod']]); ?>
                     </div>
                 </div>
             </td>
@@ -168,16 +164,16 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <div class="flexbox-flex-start">
                     <div id="JANCodeRangeArea">
-                        <?= $this->AspitFood->text('JANCodeFrom', 13, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->text('JANCodeFrom', 13, []); ?>
                         ～
-                        <?= $this->AspitFood->text('JANCodeTo', 13, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->text('JANCodeTo', 13, []); ?>
                     </div>
                     <div id="JANCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('JANCodeList', 5, ['class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->textarea('JANCodeList', 5, []); ?>
                     </div>
                     <div id="JANCodeMethodArea">
                         <?= $this->AspitFood->radio('JANCodeMethod', CodeMethod::getList(),
-                            ['val' => 1]); ?>
+                            ['val' => $searchFormData['JANCodeMethod']]); ?>
                     </div>
                 </div>
             </td>
@@ -190,7 +186,7 @@ use App\View\AspitFoodView;
                 <div id="shokuzaiNameArea">
                     <?= $this->AspitFood->text('shokuzaiName', 50); ?>
                     <?= $this->AspitFood->radio('shokuzaiNameCondition',
-                        [0 => '全て含む', 1 => 'いずれかを含む'], ['val' => 0]); ?>
+                        [0 => '全て含む', 1 => 'いずれかを含む'], ['val' => $searchFormData['shokuzaiNameCondition']]); ?>
                 </div>
             </td>
         </tr>
@@ -204,7 +200,7 @@ use App\View\AspitFoodView;
             <td>
                 <?= $this->AspitFood->radio('relationShohinKbn',
                     [0 => '有り', 1 => '無し', 2 => '全て'],
-                    ['val' => 2]); ?>
+                    ['val' => $searchFormData['relationShohinKbn']]); ?>
             </td>
             <td id="handlingBaseDate" class="criteria-cell-label">
                     <span class="description">
@@ -213,9 +209,9 @@ use App\View\AspitFoodView;
                     </span>
             </td>
             <td>
-                <?= $this->AspitFood->nengappi('dateBaseDateFrom', $requestData['handlingDateMinYear'], $requestData['handlingDateMaxYear'],
+                <?= $this->AspitFood->nengappi('dateHandlingBaseDate', $searchFormData['handlingDateMinYear'], $searchFormData['handlingDateMaxYear'],
                     '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
-                <div id="noSelectHandlingBaseDate" class="text-button input-button normal-color-button">指定無し</div>
+                <div id="noSelectHandlingBaseDate" class="text-button input-button normal-color-button reset-baseDate">指定無し</div>
             </td>
         </tr>
         <tr>
@@ -225,7 +221,7 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <div id="mailStatusArea">
                     <?= $this->AspitFood->radio('mailStatusCondition',
-                        [1 => '未送信', 2 => '送信済み', 0 => '全て'], ['val' => 0]); ?>
+                        [1 => '未送信', 2 => '送信済み', 0 => '全て'], ['val' => $searchFormData['send-E-mail']]); ?>
                 </div>
             </td>
         </tr>
@@ -238,46 +234,48 @@ use App\View\AspitFoodView;
                 仕入実績期間
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->nengappi('dateBaseDateFrom', $requestData['minYear'], $requestData['maxYear'],
+                <?= $this->AspitFood->nengappi('dateShiireBaseDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'],
                     '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                <div id="noSelectShiireDate_from" class="text-button input-button normal-color-button reset-baseDate">開始日指定無し</div>
                 ～
-                <?= $this->AspitFood->nengappi('dateBaseDateTo', $requestData['minYear'], $requestData['maxYear'],
+                <?= $this->AspitFood->nengappi('dateShiireBaseDateTo', $searchFormData['minYear'], $searchFormData['maxYear'],
                     '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                <div id="noSelectShiireDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
                 <div id="shiireJissekiKubun">
                     <?= $this->AspitFood->radio('shiireKikan',
-                        [ 1 => '値指定', 2 => '範囲指定'], ['val' => 2]); ?>
+                        [ 0 => '値指定', 1 => '範囲指定'], ['val' => $searchFormData['shiireJissekiKikanKbn']]); ?>
                 </div>
             </td>
             <tr>
-                <td class="criteria-cell-label-search" id="idGyotaiSearch">
+                <td class="criteria-cell-label-search" id="gyotaiLabel">
                     <label>業態名<?= $this->AspitFood->loupeIcon(); ?></label>
                     <?php $this->addSearchLayerList('gyotai'); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('gyotaiList', ['全ての業態','業態1','業態2','業態3','業態4'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                    <?= $this->AspitFood->select('gyotai', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
                 </td>
-                <td class="criteria-cell-label-search" id="idChikuSearch">
+                <td class="criteria-cell-label-search" id="chikuLabel">
                     <label>地区名<?= $this->AspitFood->loupeIcon(); ?></label>
                     <?php $this->addSearchLayerList('chiku'); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('chikuList', ['全ての地区','九州','関東','近畿','中国','四国'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                    <?= $this->AspitFood->select('chiku', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
                 </td>
             </tr>
             <tr>
-                <td class="criteria-cell-label-search" id="idTenpoSearch">
+                <td class="criteria-cell-label-search" id="tenpoLabel">
                     <label>店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
                     <?php $this->addSearchLayerList('tenpo'); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('tenpoList', ['全ての店舗','店舗1','店舗2','店舗3','店舗4','店舗5'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
                 </td>
-                <td class="criteria-cell-label-search" id="idBumonSearch">
-                    <label>部門名<?= $this->AspitFood->loupeIcon(); ?></label>
+                <td class="criteria-cell-label" id="bumonLabel">
+                    <label>部門名</label>
                     <?php $this->addSearchLayerList('bumon'); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('bumonList', ['全ての部門','部門1','部門2','部門3','部門4'], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                    <?= $this->AspitFood->select('bumon', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
                 </td>
             </tr>
         <?php endif; ?>
@@ -298,19 +296,11 @@ use App\View\AspitFoodView;
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
 <?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- * エレメント取り込みの場合は省略することもできます。
- * 省略した場合は、最初の押下時にAjaxで読み込みます。
- */
 ?>
 <?= $this->element('description_protoCode') ?>
-<div class="layer-description" id="description_protoName">
+<div class="layer-description" id="description_relationShohinKbn">
     <div class="flexbox-space-between">
-        <div class="title-main">「名称(サンプル用)」の説明</div>
+        <div class="title-main">「商品関連有無」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -318,12 +308,16 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        LIKE検索用の名称を指定します
+        食の安心の商品情報とアスピット上の食材マスタとの紐付けの有無です。<br><br>
+        ■有り<br>
+        食材マスタと関連付けされている商品情報を検索対象とします。<br><br>
+        ■無し<br>
+        食材マスタと関連付けされていない商品情報を検索対象とします。
     </div>
 </div>
-<div class="layer-description" id="description_amount">
+<div class="layer-description" id="description_handlingDate">
     <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
+        <div class="title-main">「取扱食材基準日」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -331,9 +325,8 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create()->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
+        取扱食材基準日とは、設定した基準日時点に企業食材マスタで取扱可能となっている食材を対象とし、検索します。<br>
+        「指定無し」ボタンで日付を空欄にすることで、取扱終了日を設定した食材も表示対象となります。
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
@@ -347,17 +340,25 @@ use App\View\AspitFoodView;
                 メッセージ
             </td>
             <td>
-                <?= $this->AspitFood->select('fixedFormat', ['定型文1', '定型文2', '定型文3'],
+                <?= $this->AspitFood->select('fixedFormatSelect',$searchFormData['phraseNumberList'],
                     ['class' => 'width-full', 'multiple' => false]) ?>
             </td>
         </tr>
         <tr>
             <td>
-                <?= $this->AspitFood->textarea('massageTextArea', 5, ['class' => 'width-full']); ?>
+                <?= $this->AspitFood->textarea('massageTextArea', 5, ['class' => 'width-full',
+                'value' => ''
+                ]); ?>
+                <?php foreach ($searchFormData['phraseTextList'] as $key => $value):?>
+                    <?= $this->AspitFood->hidden('phraseText_'.$key, ['class' => 'phraseText', 'value' => $value]); ?>
+                <?php endforeach;?>
+                <?= $this->AspitFood->hidden('hidPhraseSelect', []); ?>
             </td>
         </tr>
     </table>
 </div>
+
+
 
 <div id="messageContainer" class="display-none">
     <div class="flexbox-center">
@@ -367,13 +368,13 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<div id="detailArea_tableContent" class="flexbox-space-between">
+<div id="detailArea_tableContent" class="flexbox-flex-start display-none">
     <div id="divLoadMeisai_shokuzai">
     </div>
     <div id="divLoadMeisai_mail">
     </div>
 </div>
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
+<input type="hidden" id="updateFlg" value="0">
 
 

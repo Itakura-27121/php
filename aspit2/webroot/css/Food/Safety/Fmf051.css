@@ -5,9 +5,6 @@
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -87,9 +84,42 @@
     padding: 10px;
 }
 
+#detailArea_tableContent {
+    margin-left: 10px;
+    margin-right: 10px;
+    margin-bottom: 30px;
+}
+
 /*endregion*/
 
 /*region loadMeisai用 */
+
+.divNonTable {
+    text-align: center;
+    font-weight: bold;
+    color: red;
+    margin-top: 20px;
+}
+
+#divLoadMeisai_shokuzai {
+    width: 700px;
+}
+
+#shokuzaiTable td:nth-of-type(1){
+    width: 30%;
+}
+
+#shokuzaiTable td:nth-of-type(2){
+    width: 40%;
+}
+
+#shokuzaiTable td:nth-of-type(3){
+    width: 20%;
+}
+
+#shokuzaiTable td:nth-of-type(4){
+    width: 10%;
+}
 
 #resultContainer {
     width: 97%;
@@ -106,6 +136,11 @@
     width: 850px;
 }
 
+#detailTable_message {
+    width: 95%;
+    margin-left:10px ;
+}
+
 #detailTable_message .criteria-cell-label {
     color: white;
     background-color: #ff4747;
@@ -113,7 +148,7 @@
 }
 
 .shiiresakiCode_shokuzaiTable {
-    width: 20%;
+    width: 30%;
 }
 
 .shiiresakiName_mail {
@@ -122,12 +157,12 @@
 
 #divLoadMeisai_mail .operation_mail {
     text-align: center;
-    width: 90px;
+    width: 100px;
 }
 
 #divLoadMeisai_shokuzai .operation_shokuzai {
     text-align: center;
-    width: 40px;
+    width: 50px;
 }
 
 #divLoadMeisai_shokuzai .emailSentStatus {
@@ -137,6 +172,14 @@
 
 .normal-color-button {
     display:inline-block;
+}
+
+.input-button {
+    display: inline-block;
+    margin: 2px;
+    padding: 4px;
+    font-size: 92%;
+    border-radius: 2px;
 }
 
 .cell_field {
@@ -192,12 +235,23 @@
     width: 40px;
 }
 
-#divLoadMeisai_shokuzai {
-    padding-left: 10px;
+#divLoadMeisai_mail {
+    margin-left: 10px;
+    margin-bottom: 30px;
 }
 
-#divLoadMeisai_mail {
-    padding-right: 10px;
+#shokuzaiTable .shiiresakiNameTitle  {
+    background-color: #ffbcbc;
+    border-left:none;
+}
+
+#addMailList_Area {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+#deleteMailList_Area {
+    margin-bottom: 5px;
 }
 
 /*endregion*/

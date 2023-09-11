@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string        $resultMessage
  * @var array         $requestData
  * @var PagingItem    $pagingData
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
@@ -22,12 +23,15 @@ use App\View\AspitFoodView;
 <div id="detailArea_tableContent" class="flexbox-space-between">
     <div id="divLoadMeisai_shokuzai">
         <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
         </div>
-        <table id="" class="detail-table">
+        <div id="addMailList_Area" class="flexbox-flex-end">
+            <div id="addMailList_all" class="text-button input-button normal-color-button">全て追加</div>
+        </div>
+        <table id="shokuzaiTable" class="detail-table">
             <thead>
                 <tr>
-                    <td class="shiiresakiCode_shokuzaiTable">
+                    <td class="shiiresakiShokuzaiCode">
                         仕入先食材コード
                     </td>
                     <td class="shiiresakiShokuzaiName">
@@ -38,28 +42,62 @@ use App\View\AspitFoodView;
                 </tr>
             </thead>
             <tbody>
+
+            <?php $beforeShiiresakiName = ''; ?>
+            <?php $rowNumber = ""; ?>
+            <?php foreach ($pagingData->data as $key => $row): ?>
+            <?php if ($key === 0 || $row['仕入先名称'] !== $beforeShiiresakiName):?>
                 <tr>
-                    <td class="shiiresakiCode_shokuzaiTable">1</td>
-                    <td class="shiiresakiShokuzaiName">食材1</td>
-                    <td class="emailSentStatus">済</td>
-                    <td class="operation_shokuzai">
-                        <div id="addEmailList" class="text-button input-button normal-color-button">追加</div>
+                    <td colspan="2" class="shiiresakiNameTitle">
+                        <?= h($row['仕入先名称']) ?>
+                    </td>
+                    <td colspan="2" class="shiiresakiNameTitle">
+                        <?php if ($row['取引先連絡先存在ﾌﾗｸﾞ'] === "0"):?>
+                        ※連絡先が登録されていません。
+                        <?php endif;?>
                     </td>
                 </tr>
+            <?php endif;?>
                 <tr>
-                    <td class="shiiresakiCode_shokuzaiTable">2</td>
-                    <td class="shiiresakiShokuzaiName">食材2</td>
-                    <td class="emailSentStatus"></td>
-                    <td class="operation_shokuzai">
-                        <div id="addEmailList" class="text-button input-button normal-color-button">追加</div>
+                    <td class="shiiresakiCode_shokuzaiTable">
+                        <label class="shokuzaiCodeLabel"><?= h($row['仕入先食材CD']) ?></label>
                     </td>
+                    <td class="shiiresakiShokuzaiName">
+                        <label class="shokuzaiNameLabel"><?= h($row['仕入先食材名称']) ?></label>
+                    </td>
+                    <td class="emailSentStatus">
+                        <?= h($row['ﾒｰﾙ送信済ﾌﾗｸﾞ'] === "1" ? "済" : "") ?>
+                    </td>
+                    <td class="operation_shokuzai">
+                        <?php if ($row['追加ﾎﾞﾀﾝ表示ﾌﾗｸﾞ'] === '1' && $row['取引先連絡先存在ﾌﾗｸﾞ'] === '1'):?>
+                            <div class="text-button input-button normal-color-button addMailList">追加</div>
+                        <?php endif; ?>
+                    </td>
+                    <?php $beforeShiiresakiName = $row['仕入先名称']; ?>
+                    <input type="hidden" class="shiiresakiCode" value="<?= h($row['依頼先CD']) ?>"/>
+                    <input type="hidden" class="shiiresakiName" value="<?= h($row['仕入先名称']) ?>"/>
+                    <input type="hidden" class="JANCode" value="<?= h($row['JANCD']) ?>"/>
+
+                    <?php if ($rowNumber === ""):?>
+                        <input type="hidden" id="hidFirstRowNumber" value="<?= h($row['行番号']) ?>"/>
+                    <?php endif;?>
+                    <?php $rowNumber = $row['行番号'];?>
                 </tr>
+            <?php endforeach; ?>
+            <input type="hidden" id="hidLastRowNumber" value="<?= h($rowNumber) ?>">
             </tbody>
         </table>
     </div>
 </div>
+    <?php foreach ($requestData as $name => $value): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
     <?= $this->AspitFood->formEnd(); ?>
+<?php else: ?>
+<div class="divNonTable">
+    検索結果は0件となっています。<br>検索条件を見直して再度検索を行ってください。
+</div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 

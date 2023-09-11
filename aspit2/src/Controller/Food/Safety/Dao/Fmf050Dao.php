@@ -906,15 +906,15 @@ SQL;
                 $sql .= ",:bumonName_".$key .')';;
             }
 
-            $bumonNameList = explode(",", str_replace("", "", $criteria['hidBumonName']));
-
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            foreach ($criteria['bumon'] as $key => $code) {
+            foreach ($criteria['bumon'] as $key => $content) {
+                $name = mb_substr($content, 4);
+                $code = (int) str_replace($name,"",$content);
                 $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
                 $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
                 $stmt->bindIntValue('bumonCode_'.$key, $code);
-                $stmt->bindStrValue('bumonName_'.$key, $bumonNameList[$key]);
+                $stmt->bindStrValue('bumonName_'.$key, $name);
             }
 
             //登録処理
@@ -984,6 +984,33 @@ SQL;
         }
 
         // TODO:[WM_FDB商品情報出力条件_ﾒｰｶｰ]の登録
+
+        if ($criteria['maker']) {
+            //SQL構築
+            $sql = "INSERT ";
+            $sql .= "INTO [WM_FDB商品情報出力条件_ﾒｰｶｰ]([作成日時],[AspitID],[ﾒｰｶｰ名]) VALUES ";
+
+            foreach ($criteria['maker'] as $key => $code) {
+                if ($key !== 0) {
+                    $sql .= ",";
+                }
+                $sql .= "(:createDateTime_".$key;
+                $sql .= ",:aspitId_".$key;
+                $sql .= ",:makerName_".$key .')';;
+            }
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            foreach ($criteria['maker'] as $key => $name) {
+                $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
+                $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
+                $stmt->bindStrValue('makerName_'.$key, $name);
+            }
+
+            //登録処理
+            $count += $stmt->executeSql();
+        }
+
         // TODO:[WM_FDB商品情報出力条件_JICFS]の登録
 
 

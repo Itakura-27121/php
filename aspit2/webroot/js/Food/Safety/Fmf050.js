@@ -1,9 +1,9 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
+/*global URL_KICK_EXE_LOAD_MEISAI: false */
+/*global URL_WAIT_LOAD_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global URL_KICK_EXE_DOWNLOAD: false */
 /*global URL_WAIT_DOWNLOAD: false */
@@ -163,7 +163,8 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionSearch":
                 //検索（要求部その他）
-                asOnClick_loadMeisai();
+                // asOnClick_loadMeisai();
+                asOnClick_kickExeLoadMeisai();
                 break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
@@ -397,7 +398,7 @@ function afOnloadOnce() { // jshint ignore:line
         };
     };
     if ($bumon.length) {
-        dfd_bumon = aspit.createSelectboxDeferred("bumon", "#bumon", "code", "name", bumonCriteriaFactory, "0", false, [{
+        dfd_bumon = aspit.createSelectboxDeferred("bumon", "#bumon", "codeName", "name", bumonCriteriaFactory, "0", false, [{
             value: "0",
             text: "全ての部門"
         }]);
@@ -497,6 +498,16 @@ function afOnloadOnce() { // jshint ignore:line
 
     //「アレルゲンコンタミを含む」チェックボックスの表示制御
     $(document).on("change", "#allergenSelect", asControlAllergenContamination);
+
+    //必須項目絞込のラベルの表示制御
+    $(document).on("change","[name=kigyo]",function () {
+        const $kigyoSelect = $("[name=kigyo] option:selected");
+        if ($kigyoSelect.val() === "0") {
+            $("#requiredKigyoLabel").text("外食企業の指定必須項目");
+        } else {
+            $("#requiredKigyoLabel").text("「" + $kigyoSelect.text() + "」の指定必須項目");
+        }
+    });
 
     /*--------------------
      * 明細部イベント割り当て
@@ -1192,6 +1203,19 @@ function afValidate_loadMeisai() {
             aspit.setFocus($shiireBaseDateFrom);
             return false;
         }
+
+        const dayFrom = $("#dateShiireBaseDateFrom_D").val();
+        const dayTo = $("#dateShiireBaseDateTo_D").val();
+        const gyotaiVal = $("#gyotai option:selected").val();
+        const chikuVal = $("#chiku option:selected").val();
+        const tenpoVal = $("#tenpo option:selected").val();
+        const bumonVal = $("#bumon option:selected").val();
+
+        // 仕入実績期間無しで業態名・地区名・店舗名・部門名を選択することはできない
+        if (dayFrom === "" && dayTo === "" && !(gyotaiVal === "0" && chikuVal === "0" && tenpoVal === "0" && bumonVal === "0")) {
+            alert("仕入実績で絞込みをする場合、期間の入力が必須です。");
+            return false;
+        }
     }
 
     // 最終更新日付：大小比較チェック
@@ -1401,93 +1425,127 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（サンプル明細画面）
+//endregion
+
+//region kickExeLoadMeisai用の関数（商品情報抽出バッチ開始処理）
 
 /**
- * loadMeisai用のスクロール時処理
+ * 検索実行ボタン押下時処理。
  */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
+function asOnClick_kickExeLoadMeisai() {
+    //入力検索条件を検証する
+    if (!afValidate_loadMeisai()) {
+        return;
     }
+
+    if (isModified_meisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+            return;
+        }
+    }
+    isModified_meisaiForm = false;
+
+    //クッキー値保存
+    asSaveCookie();
+    //検索条件ワーク登録用の処理
+    asPrepareRegistration();
+
+    //商品情報ワーク登録用Exe起動処理要求
+    as_kickExeLoadMeisai(aspit.getFormData(searchForm, null, null));
 }
 
 /**
- * loadMeisai用の明細データの追加処理。
+ * 商品情報ワーク登録用Exe起動処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_loadMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadMeisai");
-    const $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
+function as_kickExeLoadMeisai(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //検索条件入力部非表示化
+    aspit.toggleSearchBlock(false);
+    //メッセージを非表示
+    asHideMainMessage();
     //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
+    aspit.ajaxJSON({
+        name: "as_kickExeLoadMeisai"
+        , url: URL_KICK_EXE_LOAD_MEISAI
         , data: vData
-        , success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
+        , success: json => { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //明細画面を読込
+                as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                // 待ち合わせ（初回は10秒）
+                setTimeout(() => {
+                    as_waitloadMeisai(json);
+                }, 10000);
+            } else {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             }
         }
-        , error: () => {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
         }
     });
 }
 
+//endregion
+
+//region waitLiadMeisai用の関数（loadMeisai待ち合わせ処理）
+
 /**
- * as_loadMeisai_forAppendのエラー時処理。
+ * waitLoadMeisaiの処理。
  *
- * @param code エラーメッセージのコード
+ *
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfWaiting
+ * @property {number} resultCode
+ * @property {string} resultMessage
+ * @property {string} shoriId
+ * @property {string} batchId
  */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
+function as_waitLoadMeisai(jsonOfWaiting) {
+    //待ち合わせ
+    const xMergeData = [
+        {"name": "shoriId", "value": jsonOfWaiting.shoriId}
+        ,
+        {"name": "batchId", "value": jsonOfWaiting.batchId}
+    ];
+    const xData = aspit.getFormData(null, xMergeData, null);
+    aspit.ajaxJSON({
+        name: "as_waitLoadMeisai"
+        , url: URL_WAIT_LOAD_MEISAI
+        , data: xData
+        , success: json => { // 正常系処理
+            // if ($("#layerLevel1Container").css("display") === "block") {
+            //     if (json.status < 100) {
+            //         //TODO: 必要ならば処理ステータス表示の更新
+            //         if (json.status > 0) {
+            //             $("#shoriStatusDownload_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
+            //         }
+            //         //毎秒更新チェック
+            //         setTimeout(() => {
+            //             as_waitDownload(jsonOfWaiting);
+            //         }, 1000);
+            //     } else {
+            //         //履歴レイヤを表示
+            //         var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
+            //         as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
+            //     }
+            // }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 //endregion
