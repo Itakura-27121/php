@@ -180,6 +180,10 @@ class SelectboxMakerDao extends BaseSelectboxDao
                 throw new AspitUnexpectedException();
         }
 
+        //条件の詳細確認
+        $criteria['codeFrom'] = ctype_digit($criteria['codeFrom']) ? (int)$criteria['codeFrom'] : 0;
+        $criteria['codeTo'] = ctype_digit($criteria['codeTo']) ? (int)$criteria['codeTo'] : 99999999;
+
         //SQL構築
         $sql = <<<SQL
 SELECT DISTINCT
@@ -189,12 +193,23 @@ FROM [M_ﾒｰｶｰ仕入先]
   LEFT JOIN [M_ﾒｰｶｰ]
   ON [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ﾒｰｶｰ仕入先].[AspitﾒｰｶｰCD]
 WHERE [M_ﾒｰｶｰ仕入先].[関連仕入先CD] = :shiiresakiCode
-ORDER BY [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
+AND [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] BETWEEN :codeFrom AND :codeTo
 SQL;
+
+        if ($criteria['name'] !== '') {
+            $sql .= ' AND [M_ﾒｰｶｰ].[ﾒｰｶｰ略称] LIKE :nameLike';
+        }
+        $sql .= ' ORDER BY [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]';
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
+        if ($criteria['name'] !== '') {
+            $nameLike = $this->formatToFuzzySearch($criteria['name']);
+            $stmt->bindStrValue('nameLike', $nameLike);
+        }
+        $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
+        $stmt->bindIntValue('codeTo', $criteria['codeTo']);
         return $stmt;
     }
 }
