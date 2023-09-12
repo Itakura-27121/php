@@ -133,11 +133,11 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td colspan="2"></td>
-                    <td class="labelWorkDays">48日～72日</td>
-                    <td class="labelWorkDays">73日～120日</td>
-                    <td class="labelWorkDays">121日～168日</td>
-                    <td class="labelWorkDays">169日～216日</td>
-                    <td class="labelWorkDays">217日～</td>
+                    <td class="label-work-days">48日～72日</td>
+                    <td class="label-work-days">73日～120日</td>
+                    <td class="label-work-days">121日～168日</td>
+                    <td class="label-work-days">169日～216日</td>
+                    <td class="label-work-days">217日～</td>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color" id="labelAddDayCount-1">
