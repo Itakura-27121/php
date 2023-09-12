@@ -1952,8 +1952,7 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
       ON [M_仕入先].[仕入先CD] = [M_FDB商品情報_承認依頼].[仕入先CD]
 ) AS [WK_商品情報承認一覧ﾃﾞｰﾀ取得]
 
-WHERE [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] <> 0
-   AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_企業CD] = :selfKigyoCode
+WHERE [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_企業CD] = :selfKigyoCode
 SQL;
 
         $param['aspitID'] = ['type' => 'str', 'value' => $this->getAspitID()];
@@ -1966,6 +1965,8 @@ SQL;
         if ($criteria['shoninStatus'] === "1") {
             $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] = :shoninStatus";
             $param['shoninStatus'] = ['type' => 'str', 'value' => $criteria['shoninStatus']];
+        } else {
+            $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] <> 0";
         }
 
         //最終承認ステータス
