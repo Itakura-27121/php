@@ -24,6 +24,7 @@ declare(strict_types=1);
         'Food/Api/shiiresaki.js'                  => '18.3.28',
         'Food/Api/shiiresakiAndDeliveryBumon.js'  => '18.3.28',
         'Food/Api/shiiresakiShokuzai.js'          => '19.9.10',
+        'Food/Api/maker.js'                       => '23.9.11',
         'Food/Api/tenpo.js'                       => '18.3.28',
         'Food/Api/tenpoPassAuthorized.js'         => '19.3.7',
         'Food/Api/unit.js'                        => '19.2.19',

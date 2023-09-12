@@ -220,11 +220,16 @@ function afOnloadOnce() { // jshint ignore:line
 
     } else if (USER_TYPE === "2") {
         //仕入先ログオン時、メーカーセレクトボックスの設定
-        dfd_com = createMakerSelectboxDeferred("maker", "#maker", "code", "name", comCriteriaFactory, "0", false, [
+        dfd_com = aspit.createSelectboxDeferred("maker", "#maker", "code", "name", comCriteriaFactory, "0", false, [
             {value: "all", text: "全ての依頼元"},
             {value: "self", text: "自企業"},
         ]);
     }
+
+    //仕入先検索レイヤ表示
+    aspit.addSearchLayer("shiiresaki", "#requesterSearch", 1, "#shiiresaki", "pkey", "name", comCriteriaFactory);
+    //メーカー検索レイヤ表示
+    aspit.addSearchLayer("maker", "#requesterSearch", 1, "#maker", "pkey", "name", comCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -379,176 +384,6 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 //endregion
 
 //----- 以下、画面固有関数
-//region セレクトボックス・検索レイヤ関連
-/**
- * セレクトボックス用のDeferredインタフェース作成処理。
- *
- * aspit.createSelectboxDeferred(vType, vSelector, vValueKey, vTextKey, vCriteriaFactory, vKeepSelected, vPreData, vPostData)
- *
- * vCriteriaFactory について：
- * ・生成されたデータにキー:"fixOnly"、値:trueを設定した場合、DBへの問い合わせを行わずに固定項目だけでセレクトボックスの<option>を構築する。
- * ・生成されたデータにキー:"defaultValue"で有効な値を設定した場合、第６引数vDefaultの代わりに使用される。
- * ・生成されたデータにキー:"preDataValue"で有効な配列値を設定した場合、第８引数vPreDataの代わりに使用される。
- * ・生成されたデータにキー:"postDataValue"で有効な配列値を設定した場合、第９引数vPostDataの代わりに使用される。
- *
- * @param {string}        vType            セレクトボックスの種類（"kigyo", "tenpo", など）
- * @param {string}        vSelector        セレクトボックスのセレクタ
- * @param {string}        vValueKey        <option>のvalue属性用の識別用キー（"pkey", "code"）
- * @param {string}        vTextKey         <option>のテキスト用の識別用キー（"name"）
- * @param {function}      vCriteriaFactory 'key:value'形式条件データの生成関数（"fcmode"、"baseDate"、"tenpoKubun"は未定義時設定されるので、最小は空要素返却）
- * @param {string|array} [vDefault]        初期選択値。multipleの場合は配列とすること。
- * @param {boolean}      [vKeepSelected]   true指定時は、可能な場合選択項目を引き継ぐ。
- * @param {object}       [vPreData]        先頭追加項目の指定。省略可。選択無しなどの指定用。
- * @param {object}       [vPostData]       末尾追加項目の指定。省略可。
- * @param {boolean}      [vIgnoreEmpty]    true指定時は、要素無しをエラー扱いとしない。省略した場合はfalse。
- * @returns {*} セレクトボックス用のDeferredインタフェース
- */
-function createMakerSelectboxDeferred(vType, vSelector, vValueKey, vTextKey, vCriteriaFactory, vDefault, vKeepSelected, vPreData, vPostData, vIgnoreEmpty) {
-    if (!vSelector) {
-        return new Error("vSelector is not specified.");
-    }
-    return function () {
-        let $selectbox = jQuery(vSelector);
-        let dfd = $.Deferred();
-        let xData = vCriteriaFactory();
-        if (!("fcmode" in xData)) {
-            xData["fcmode"] = FC_MODE;
-        }
-        if (!("kigyoTenpo" in xData)) {
-            xData["kigyoTenpo"] = KIGYO_TENPO;
-        }
-        if (!("baseDate" in xData)) {
-            xData["baseDate"] = BASE_DATE;
-        }
-        if (!("tenpoKubun" in xData)) {
-            xData["tenpoKubun"] = TENPO_KUBUN;
-        }
-        xData["type"] = vType;
-        xData["_csrfToken"] = formSelectbox._csrfToken.value;
-        if (!("programid" in xData)) {
-            xData["programid"] = PROGRAMID;
-        }
-        let xDefault;
-        if ($selectbox.children().length) {
-            if (vKeepSelected) {
-                xDefault = $selectbox.val();
-            } else {
-                xDefault = null;
-            }
-        } else {
-            if (xData["defaultValue"]) {
-                xDefault = xData["defaultValue"];
-            } else {
-                xDefault = vDefault;
-            }
-        }
-        // noinspection JSIncompatibleTypesComparison
-        if (xDefault === null || xDefault === undefined) {
-            xDefault = [];
-        }
-        if (!$.isArray(xDefault)) {
-            xDefault = [xDefault];
-        }
-        let xPreData;
-        if (xData["preDataValue"] && Array.isArray(xData["preDataValue"])) {
-            xPreData = xData["preDataValue"];
-        } else {
-            xPreData = vPreData;
-        }
-        let xPostData;
-        if (xData["postDataValue"] && Array.isArray(xData["postDataValue"])) {
-            xPostData = xData["postDataValue"];
-        } else {
-            xPostData = vPostData;
-        }
-        let xIgnoreEmpty = vIgnoreEmpty === true;
-
-        /**
-         * セレクトボックスの<option>を構築。
-         *
-         * @param preData     先頭追加項目。選択無しなどの指定用。
-         * @param mainData    メイン項目。
-         * @param postData    末尾追加項目。
-         * @param defaultList デフォルト値のリスト。
-         * @return boolean 成否
-         */
-        let createSelectboxContents = function (preData, mainData, postData, defaultList) {
-            let xIdx;
-            try {
-                $selectbox.empty();
-                if (preData && Array.isArray(preData)) {
-                    for (xIdx = 0; xIdx < preData.length; xIdx++) {
-                        $("<option>").attr("value", preData[xIdx].value).addClass("predata").text(preData[xIdx].text).appendTo($selectbox);
-                    }
-                }
-                if (mainData && Array.isArray(mainData)) {
-                    for (xIdx = 0; xIdx < mainData.length; xIdx++) {
-                        $("<option>").attr("value", mainData[xIdx][vValueKey]).addClass("data").text(mainData[xIdx][vTextKey]).appendTo($selectbox);
-                    }
-                }
-                if (postData && Array.isArray(postData)) {
-                    for (xIdx = 0; xIdx < postData.length; xIdx++) {
-                        $("<option>").attr("value", postData[xIdx].value).addClass("postdata").text(postData[xIdx].text).appendTo($selectbox);
-                    }
-                }
-                if ($selectbox.children().length) {
-                    for (xIdx = 0; xIdx < defaultList.length; xIdx++) {
-                        $selectbox.children("option[value=" + defaultList[xIdx] + "]").prop("selected", true);
-                    }
-                    if (!$selectbox.children("option:selected").length) {
-                        $selectbox.children("option:first").prop("selected", true);
-                    }
-                    aspit.log(vSelector + "初期化");
-                    return true;
-                } else {
-                    aspit.log(vSelector + "のoption無し", "createSelectboxContents");
-                    return xIgnoreEmpty;
-                }
-            } catch (e) {
-                aspit.log(e, "createSelectboxContents:" + vSelector);
-                return false;
-            }
-        };
-
-        if (("fixOnly" in xData) && xData["fixOnly"] === true) {
-            //DBへの問い合わせを行わず、固定項目だけでセレクトボックスの<option>を構築する。
-            if (createSelectboxContents(xPreData, null, xPostData, xDefault)) {
-                dfd.resolve();
-            } else {
-                dfd.reject();
-            }
-        } else {
-            $selectbox.empty();
-            //DBへの問い合わせ
-            aspit.ajaxJSON({
-                name: "getList(" + vType + ")", url: formSelectbox.action, data: xData, success: function (json) {
-                    if (json.resultCode === CODE_SUCCESSFUL) {
-                        let xDefaultList = xDefault;
-                        if (json.defaultValue !== "null") {
-                            xDefaultList = json.defaultValue.split(",");
-                        }
-                        //セレクトボックスの<option>を構築
-                        if (createSelectboxContents(xPreData, json.data, xPostData, xDefaultList)) {
-                            dfd.resolve();
-                        } else {
-                            dfd.reject();
-                        }
-                    } else {
-                        dfd.reject();
-                        aspit.log(getAspitMessage(json.resultCode), "createSelectboxContents");
-                    }
-                }, error: function () {
-                    dfd.reject();
-                }
-            });
-        }
-
-        return dfd.promise();
-    };
-}
-
-//endregion
-
 //region index用の関数（検索条件画面）
 /**
  * 検索条件の表示切替処理。
@@ -970,6 +805,8 @@ function afValidateMeisai_loadMeisaiShonin() {
  */
 function as_loadMeisaiShonin(vData) {
 
+    console.log(vData);
+
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
@@ -1052,7 +889,13 @@ function asOnClick_updateCheckbox() {
     aspit.scrollTop();
 
     // 画面上のチェックボックスを確認
-    if ($("#detailTable_loadMeisaiShonin input[type=checkbox]:checked").size() === 0) {
+    let checkSize = $("#detailTable_loadMeisaiShonin input[type=checkbox]:checked").size();
+    // 他ページの設定済み行を確認
+    let otherPageStatus = $("#otherPageStatus").val();
+
+    console.log(checkSize + "/" + otherPageStatus);
+
+    if (checkSize === 0 && otherPageStatus === "0") {
         alert("対象が選択されていません。\n検索結果より、承認する商品を選択してください。\n（複数選択可）");
     } else {
         //確認

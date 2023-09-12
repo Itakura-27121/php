@@ -42,7 +42,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
 };
 ?>
 
-<div id="layerContainer_loadLayerDownloadHistory">
+<div id="layerContainer_loadLayerDownloadHistory" class="base-color-border">
     <div class="flexbox-space-between">
         <div class="title-main">ダウンロード履歴</div>
         <div>
