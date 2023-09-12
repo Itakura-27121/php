@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var array         $selectBox
  * @var array         $radioButton
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
+ * @version  Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 ?>
 <div class="layer-search">

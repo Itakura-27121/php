@@ -22,6 +22,7 @@
  * 「勤怠基本マスタ 有休パターン」画面用JavaScriptファイル
  *
  * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
+ * @version Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 var CODE_ERROR_NOT_USE_AUTO_ADD = 1;
 
@@ -502,6 +503,7 @@ function preUpdateProcess() {
 function afValidateUpdate() {
     var xMode = $("#mode_loadLayerPaidHolidayPatternSetting").val();
 
+    //TODO 新規登録時・複写時にパターンコードの-2を通さないようにする
     var $patternCode = $("#patternCode");
     var xKigyoSettingKubun = $("[name=kigyoSettingKubun]:checked").val();
     if (xKigyoSettingKubun === undefined || xKigyoSettingKubun === KIGYO_SETTING_KUBUN_COMMON) {
@@ -521,10 +523,10 @@ function afValidateUpdate() {
             //パターン名称（禁則チェック・全角文字数チェック(50)）
             var $patternName = $("#patternName");
             if (!aspit.validateMaxLength($patternName, "パターン名", 50, {
-                    "trim": false,
-                    "removeQuote": true,
-                    "removeComma": true
-                })) {
+                "trim": false,
+                "removeQuote": true,
+                "removeComma": true
+            })) {
                 return false;
             }
             if ($patternName.val() === "") {
@@ -586,6 +588,8 @@ function afValidateUpdate() {
         }
 
     }
+
+    //TODO 付与日数_所定労働日数より自動選択 の入力チェック
 
 
     return true;
@@ -763,6 +767,8 @@ function changeKigyoSettingKubun() {
         }
     }
 }
+
+//TODO 付与パターン変更時処理（付与日数_入力値での付与 と 付与日数_所定労働日数より自動選択 の出力制御）を行う関数を追加
 
 //endregion
 
