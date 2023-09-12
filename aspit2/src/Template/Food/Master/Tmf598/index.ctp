@@ -102,6 +102,19 @@ use App\View\AspitFoodView;
 
     </div>
 </div>
+<div class="layer-description" id="description_addPattern">
+    <div class="flexbox-space-between">
+        <div class="title-main">「付与パターン」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        せつめいがはいるよ
+    </div>
+</div>
 <?= $this->element('description_protoCode') ?>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
