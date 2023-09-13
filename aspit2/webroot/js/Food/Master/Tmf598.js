@@ -208,6 +208,11 @@ function afOnloadOnce() { // jshint ignore:line
         changeKigyoSettingKubun();
     });
 
+    //[付与パターン]変更時
+    $(document).on("change", "[name=addPattern]", function () {
+        changeAddPattern();
+    });
+
 
     return true;
 }
@@ -453,6 +458,7 @@ function as_loadLayerPaidHolidayPatternSetting(vData) {
             changeFirstAddDayKubun();
             changeOtherAddDayKubun();
             changeKigyoSettingKubun();
+            changeAddPattern();
             aspit.openLayer(xLayerLevel);
         }
         , error: function () {
@@ -507,33 +513,31 @@ function afValidateUpdate() {
     var $patternCode = $("#patternCode");
     var xKigyoSettingKubun = $("[name=kigyoSettingKubun]:checked").val();
     if (xKigyoSettingKubun === undefined || xKigyoSettingKubun === KIGYO_SETTING_KUBUN_COMMON) {
-        if ($patternCode.val() !== "-2") {
-            if (xMode === LAYER_MODE_INSERT || xMode === LAYER_MODE_DUPLICATE) {
-                //パターンコード 数値チェック 2桁
-                if (!aspit.validateNumericCode1($patternCode, "パターンコード", 2)) {
-                    return false;
-                }
-                if ($patternCode.val() === "") {
-                    alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "パターンコード"));
-                    aspit.setFocus($patternCode);
-                    return false;
-                }
+        if (xMode === LAYER_MODE_INSERT || xMode === LAYER_MODE_DUPLICATE) {
+            //パターンコード 数値チェック 2桁
+            if (!aspit.validateNumericCode1($patternCode, "パターンコード", 2)) {
+                return false;
             }
+            if ($patternCode.val() === "") {
+                alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "パターンコード"));
+                aspit.setFocus($patternCode);
+                return false;
+            }
+        }
 
-            //パターン名称（禁則チェック・全角文字数チェック(50)）
-            var $patternName = $("#patternName");
-            if (!aspit.validateMaxLength($patternName, "パターン名", 50, {
-                "trim": false,
-                "removeQuote": true,
-                "removeComma": true
-            })) {
-                return false;
-            }
-            if ($patternName.val() === "") {
-                alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "パターン名"));
-                aspit.setFocus($patternName);
-                return false;
-            }
+        //パターン名称（禁則チェック・全角文字数チェック(50)）
+        var $patternName = $("#patternName");
+        if (!aspit.validateMaxLength($patternName, "パターン名", 50, {
+            "trim": false,
+            "removeQuote": true,
+            "removeComma": true
+        })) {
+            return false;
+        }
+        if ($patternName.val() === "") {
+            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "パターン名"));
+            aspit.setFocus($patternName);
+            return false;
         }
     }
 
@@ -574,22 +578,41 @@ function afValidateUpdate() {
     }
 
     //付与日
-    for (var xIdx = 1; xIdx <= 7; xIdx++) {
-        var $addDayCount = $("#addDayCount-" + xIdx);
+    let xAddPattern = $("[name=addPattern]:checked").val();
+    //入力値での付与の方をチェックする場合
+    if (xAddPattern === "0") {
+        for (var xIdx = 1; xIdx <= 7; xIdx++) {
+            var $addDayCount = $("#addDayCount-" + xIdx);
 
-        if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
-            return false;
+            if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
+                return false;
+            }
+
+            if ($addDayCount.val() === "") {
+                alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
+                aspit.setFocus($addDayCount);
+                return false;
+            }
+
         }
-
-        if ($addDayCount.val() === "") {
-            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
-            aspit.setFocus($addDayCount);
-            return false;
-        }
-
     }
-
-    //TODO 付与日数_所定労働日数より自動選択 の入力チェック
+    //所定労働日数より自動選択の方をチェックする場合
+    else {
+        let workDaysList = ["48", "73", "121", "169", "217"];
+        for (let idx = 0; idx < 5; idx++) {
+            for (let xIdx = 1; xIdx <= 7; xIdx++) {
+                let $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
+                if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
+                    return false;
+                }
+                if ($addDayCount.val() === "") {
+                    alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
+                    aspit.setFocus($addDayCount);
+                    return false;
+                }
+            }
+        }
+    }
 
 
     return true;
@@ -768,7 +791,33 @@ function changeKigyoSettingKubun() {
     }
 }
 
-//TODO 付与パターン変更時処理（付与日数_入力値での付与 と 付与日数_所定労働日数より自動選択 の出力制御）を行う関数を追加
+/**
+ * [付与パターン]変更時処理。
+ *
+ */
+function changeAddPattern() {
+    let xAddPattern = $("[name=addPattern]:checked").val();
+    let workDaysList = ["48", "73", "121", "169", "217"];
+    if (xAddPattern === "0") {
+        for (let xIdx = 1; xIdx <= 7; xIdx++) {
+            let $addDayCount = $("#addDayCount-" + xIdx);
+            $addDayCount.prop("disabled", false);
+            for (let idx = 0; idx < 5; idx++) {
+                $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
+                $addDayCount.prop("disabled", true);
+            }
+        }
+    } else {
+        for (let xIdx = 1; xIdx <= 7; xIdx++) {
+            let $addDayCount = $("#addDayCount-" + xIdx);
+            $addDayCount.prop("disabled", true);
+            for (let idx = 0; idx < 5; idx++) {
+                $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
+                $addDayCount.prop("disabled", false);
+            }
+        }
+    }
+}
 
 //endregion
 

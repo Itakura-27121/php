@@ -124,7 +124,6 @@ use App\View\AspitFoodView;
         　　出勤率に満たない場合は、有休が付与されません<br>
     </div>
 </div>
-<?= $this->element('description_protoCode') ?>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>

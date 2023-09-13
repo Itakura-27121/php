@@ -148,23 +148,23 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy48Days-1', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy73Days-1', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy121Days-1', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy169Days-1', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy217Days-1', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                 </tr>
@@ -177,23 +177,23 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy48Days-2', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy73Days-2', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy121Days-2', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy169Days-2', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy217Days-2', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                 </tr>
@@ -206,23 +206,23 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy48Days-3', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy73Days-3', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy121Days-3', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy169Days-3', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy217Days-3', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                 </tr>
@@ -235,23 +235,23 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy48Days-4', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy73Days-4', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy121Days-4', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy169Days-4', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy217Days-4', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                 </tr>
@@ -264,23 +264,23 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy48Days-5', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy73Days-5', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy121Days-5', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy169Days-5', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy217Days-5', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                 </tr>
@@ -293,23 +293,23 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy48Days-6', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy73Days-6', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy121Days-6', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy169Days-6', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy217Days-6', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                 </tr>
@@ -322,23 +322,23 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy48Days-7', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy73Days-7', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy121Days-7', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy169Days-7', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?= $this->AspitFood->text('addDayCountBy217Days-7', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                 </tr>
