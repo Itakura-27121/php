@@ -504,6 +504,19 @@ SELECT
 ,:jishaKanriShokuzaiCodeTo AS [自社管理食材CDTO]
 ,:shokuzaiCodeTypeKubun AS [食材ｺｰﾄﾞ種別区分]
 SQL;
+        // 仕入実績期間が未指定の場合は登録を行わない
+        if ($criteria['dateShiireBaseDateFrom'] === "" && $criteria['dateShiireBaseDateTo'] === "") {
+            $sql = str_replace(",[仕入実績期間区分]", "", $sql);
+            $sql = str_replace(",:shiireAchievementsKbn AS [仕入実績期間区分]", "", $sql);
+        }
+        if ($criteria['dateShiireBaseDateFrom'] === "") {
+            $sql = str_replace(",[仕入実績期間From]", "", $sql);
+            $sql = str_replace(",:shiireAchievementsFrom AS [仕入実績期間From]", "", $sql);
+        }
+        if ($criteria['dateShiireBaseDateTo'] === "") {
+            $sql = str_replace(",[仕入実績期間To]", "", $sql);
+            $sql = str_replace(",:shiireAchievementsTo AS [仕入実績期間To]", "", $sql);
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -655,12 +668,18 @@ SQL;
         $stmt->bindIntValue('registeredByShiiresaki', $criteria['registeredByShiiresaki'] === "1" ? 1 : 0);
         //商品情報登録元_ﾒｰｶｰ
         $stmt->bindIntValue('registeredByMaker', $criteria['registeredByMaker'] === "1" ? 1 : 0);
-        //仕入実績期間区分
-        $stmt->bindIntValue('shiireAchievementsKbn', $criteria['shiireAchievementsKbn']);
-        //仕入実績期間From
-        $stmt->bindStrValue('shiireAchievementsFrom', $criteria['dateShiireBaseDateFrom']);
+        if (!($criteria['dateShiireBaseDateFrom'] === "" && $criteria['dateShiireBaseDateTo'] === "")) {
+            //仕入実績期間区分
+            $stmt->bindIntValue('shiireAchievementsKbn', $criteria['shiireAchievementsKbn']);
+        }
+        if ($criteria['dateShiireBaseDateFrom'] !== "") {
+            //仕入実績期間From
+            $stmt->bindStrValue('shiireAchievementsFrom', $criteria['dateShiireBaseDateFrom']);
+        }
         //仕入実績期間To
-        $stmt->bindStrValue('shiireAchievementsTo', $criteria['dateShiireBaseDateTo']);
+        if ($criteria['dateShiireBaseDateTo'] !== "") {
+            $stmt->bindStrValue('shiireAchievementsTo', $criteria['dateShiireBaseDateTo']);
+        }
         //最終更新日付From
         $stmt->bindStrValue('lastUpdateDateFrom', $criteria['lastUpdateDateFrom']);
         //最終更新日付To
