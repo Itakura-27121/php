@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $selectShoninRoute
  * @var PagingItem    $pagingData
+ * @var int           $otherPageStatus
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
 ?>
@@ -43,16 +44,25 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="check">
-                        <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'shonin', 'checked' => $row['処理対象ﾌﾗｸﾞ']]); ?>
+                        <?php if ($row['承認ルートCD'] || $selectShoninRoute[$row['承認依頼元ユーザID']]): ?>
+                            <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'shonin', 'checked' => $row['処理対象ﾌﾗｸﾞ']]); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->hidden('check_' . $key, ['class' => 'shonin', 'value' => '0']); ?>
+                        <?php endif; ?>
                         <?= $this->AspitFood->hidden('rowNumber_' . $key, ['class' => 'rowNumber', 'value' => $row['行番号']]); ?>
                     </td>
                     <td class="shoninRoute">
                         <span>
                             <?php if ($row['承認ルートCD']): ?>
                                 <?= h($row['承認ルート名']) ?>
+                                <?= $this->AspitFood->hidden('selectShoninRoute_' . $key, ['value' => $row['承認ルートCD']]); ?>
                             <?php else: ?>
-                                <?= $this->AspitFood->select('selectShoninRoute_' . $key, $selectShoninRoute,
-                                    ['class' => 'width-full', 'multiple' => false, 'value' => $row['選択承認ルート']]) ?>
+                                <?php if ($selectShoninRoute[$row['承認依頼元ユーザID']]): ?>
+                                    <?= $this->AspitFood->select('selectShoninRoute_' . $key, $selectShoninRoute[$row['承認依頼元ユーザID']],
+                                        ['class' => 'width-full selectShoninRoute', 'multiple' => false, 'value' => $row['選択承認ルート']]) ?>
+                                <?php else: ?>
+                                    承認ルートがありません
+                                <?php endif; ?>
                             <?php endif; ?>
                         </span>
                     </td>
@@ -92,6 +102,7 @@ use App\View\AspitFoodView;
     </div>
     <?= $this->AspitFood->hidden('createDateTime', ['val' => h($requestData['createDateTime'])]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->hidden('otherPageStatus', ['val' => $otherPageStatus]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <div id="paginationArea_loadMeisaiShonin_bottom" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiShonin_bottom_', 'ページ内'); ?>

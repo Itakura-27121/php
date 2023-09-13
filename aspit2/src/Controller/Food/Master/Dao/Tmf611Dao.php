@@ -32,6 +32,7 @@ use App\Controller\Food\Master\Tmf611Controller;
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 23.8.9   V2A9-276 有休管理新機能の追加（s-1106）
+ * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
  */
 class Tmf611Dao extends Tmf610Dao
 {
@@ -2541,21 +2542,49 @@ SQL;
     }
 
     /**
-     * [M_APPパスワード]の更新処理。
+     * [M_APPパスワード]の削除処理。
      *
-     * @param array  $data           更新データ
-     * @param string $createDateTime システム日付
+     * @param array $data 更新データ
      * @return int
      * @throws AspitException DBエラー発生時
      * @noinspection PhpUnusedParameterInspection
      */
-    public function updateAppPasswordMaster(array $data, string $createDateTime): int
+    public function deleteAppPasswordMaster(array $data): int
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM M_APPパスワード
 WHERE M_APPパスワード.企業CD = :kigyoCode
 AND M_APPパスワード.社員CD = :shainCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //企業CD
+        $stmt->bindIntValue('kigyoCode', $data['argument_kigyoCode']);
+        //社員CD
+        $stmt->bindIntValue('shainCode', $data['argument_shainCode']);
+
+        //DELETE実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+    /**
+     * [Z_APPログオン情報]の削除処理。
+     *
+     * @param array $data 更新データ
+     * @return int
+     * @throws AspitException DBエラー発生時
+     * @noinspection PhpUnusedParameterInspection
+     */
+    public function deleteZAppLogonInformation(array $data): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM Z_APPログオン情報
+WHERE Z_APPログオン情報.企業CD = :kigyoCode
+AND Z_APPログオン情報.社員CD = :shainCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

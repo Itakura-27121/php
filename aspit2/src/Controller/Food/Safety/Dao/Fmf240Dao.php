@@ -137,21 +137,48 @@ SQL;
 SELECT
 [M_FDB承認ルート].[承認ルートCD] AS code
 ,[M_FDB承認ルート].[承認ルート名称] AS name
-,MAX([M_FDB商品情報_承認履歴].[承認段階]) AS step
-FROM [M_FDB商品情報_承認依頼]
-  INNER JOIN [M_FDB商品情報_承認履歴]
-    ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
-    AND [M_FDB商品情報_承認履歴].[承認ステータス] = 0
-  INNER JOIN [M_FDB承認ルート]
-    ON [M_FDB承認ルート].[承認ルートCD] =
-      CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
-        WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
-        WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業承認ルートCD]
-      END
+,MAX([M_FDB承認ルート詳細].[承認段階]) AS step
+FROM [M_FDB承認ルート]
+  INNER JOIN [M_FDB承認ルート詳細]
+    ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+    AND [M_FDB承認ルート詳細].[承認段階] = 1
+    AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId
 WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
   AND [M_FDB承認ルート].[利用者区分] = :workUserType
 GROUP BY [M_FDB承認ルート].[承認ルートCD],[M_FDB承認ルート].[承認ルート名称]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 承認ルートの取得処理。
+     **
+     * @return array 承認ルートリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShoninRouteData_forShonin(): array
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[M_FDB承認ルート].[承認ルートCD] AS code
+,[M_FDB承認ルート].[承認ルート名称] AS name
+,[M_FDB承認ルート詳細].[承認ユーザID] AS userId
+FROM [M_FDB承認ルート]
+  INNER JOIN [M_FDB承認ルート詳細]
+    ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+    AND [M_FDB承認ルート詳細].[承認段階] = 1
+WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
+  AND [M_FDB承認ルート].[利用者区分] = :workUserType
 SQL;
 
         //プリペアドステートメント
@@ -177,12 +204,8 @@ SQL;
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID] AS id
 ,[M_ユーザ].[ﾕｰｻﾞ名] AS name
-FROM [M_FDB商品情報_承認依頼]
-INNER JOIN [M_FDB承認ルート詳細]
-  ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
-INNER JOIN [M_ユーザ]
-  ON [M_ユーザ].[ﾕｰｻﾞID] = [M_FDB承認ルート詳細].[承認ユーザID]
-  AND [M_ユーザ].[企業CD] = :kigyoCode
+FROM [M_ユーザ]
+WHERE [M_ユーザ].[企業CD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] = :workUserType
 SQL;
 
@@ -192,7 +215,7 @@ SQL;
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
 
         //複数項目取得
-        return $stmt->selectArrayData();
+        return $stmt->selectKeyValueData();
     }
 
     //region getメソッドでの利用を想定したサンプルメソッド
@@ -288,6 +311,7 @@ SQL;
     ,[企業CD]
     ,[利用者区分]
     ,[処理対象ﾌﾗｸﾞ]
+    ,[選択承認ルート]
     ,[画像]
     ,[拡張子]
     ,[処理ユーザID]
@@ -297,6 +321,7 @@ SQL;
     ,[処理日時]
     ,[承認依頼元CD]
     ,[承認依頼元名]
+    ,[承認依頼元ユーザID]
     ,[承認ルートCD]
     ,[承認ルート名]
     ,[メーカー名]
@@ -312,6 +337,7 @@ SELECT
     ,:kigyoCode
     ,:workUserType
     ,0
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ルートCD]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[画像]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[拡張子]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
@@ -321,6 +347,7 @@ SELECT
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理日時]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_承認依頼元CD]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_承認依頼元名]
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼元ユーザID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ルートCD]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ルート名]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカー名]
@@ -354,6 +381,7 @@ FROM
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_仕入先].[仕入先名称]
     END AS 承認依頼_承認依頼元名
+    , 承認依頼元承認ルート.[承認依頼先ユーザID] AS 承認依頼元ユーザID
     ,[M_FDB承認ルート].[承認ルートCD] AS 承認ルートCD
     ,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名
     ,[M_FDB商品情報_商品基本他_承認前].[メーカー名（正式メーカー名）] AS メーカー名
@@ -366,7 +394,7 @@ FROM
 FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
     INNER JOIN [M_FDB商品情報_承認依頼] WITH(NOLOCK)
       ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
-    INNER JOIN [M_FDB承認ルート] WITH(NOLOCK)
+    LEFT JOIN [M_FDB承認ルート] WITH(NOLOCK)
       ON [M_FDB承認ルート].[承認ルートCD] =
         CASE
             WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
@@ -375,18 +403,36 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
         END
       AND [M_FDB承認ルート].[企業CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
       AND [M_FDB承認ルート].[利用者区分] = [M_FDB商品情報_承認履歴].[承認担当利用者区分]
-    INNER JOIN [M_FDB承認ルート詳細] WITH(NOLOCK)
+    LEFT JOIN [M_FDB承認ルート詳細] WITH(NOLOCK)
       ON [M_FDB承認ルート].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]
       AND [M_FDB承認ルート].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
       AND [M_FDB承認ルート].[利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
       AND [M_FDB商品情報_承認履歴].[承認段階] = [M_FDB承認ルート詳細].[承認段階]
+    LEFT JOIN [M_FDB承認ルート] AS 承認依頼元承認ルート
+      ON 承認依頼元承認ルート.[承認ルートCD] =
+        CASE
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
+        END
     LEFT JOIN [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
       ON [M_FDB商品情報_商品基本他_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+      AND [M_FDB商品情報_商品基本他_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB商品情報_商品基本他_承認前].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
     LEFT JOIN [M_FDB画像情報_承認前] WITH(NOLOCK)
       ON [M_FDB画像情報_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+      AND [M_FDB画像情報_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB画像情報_承認前].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB画像情報_承認前].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB画像情報_承認前].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
       AND [M_FDB画像情報_承認前].[画像区分] = 'G01'
     LEFT JOIN [M_FDB商品情報_表示1_承認前] WITH(NOLOCK)
       ON [M_FDB商品情報_表示1_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+      AND [M_FDB商品情報_表示1_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB商品情報_表示1_承認前].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB商品情報_表示1_承認前].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB商品情報_表示1_承認前].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
     LEFT JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
       ON [M_ﾒｰｶｰ].[AspitﾒｰｶｰCD] = [M_FDB商品情報_承認依頼].[メーカーCD]
     LEFT JOIN [M_仕入先] WITH (NOLOCK)
@@ -708,6 +754,7 @@ SELECT
 ,[処理日時]
 ,[承認依頼元CD]
 ,[承認依頼元名]
+,[承認依頼元ユーザID]
 ,[メーカー名]
 ,[商品名]
 ,[メーカープライベートコード]
@@ -733,6 +780,43 @@ SQL;
         $pagingData->data = $this->convertListData_forShonin($data);
 
         return $pagingData;
+    }
+
+    /**
+     * [WM_FDB商品情報承認一覧]レコード取得処理（ページネーションあり）。
+     *
+     * @param string     $createDateTime [WM_FDB商品情報承認一覧].[作成日時]
+     * @param PagingItem $pagingData     ページネーション用
+     * @return int 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function checkShoninOtherPage(string $createDateTime, PagingItem $pagingData): int
+    {
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+SELECT COUNT([処理対象ﾌﾗｸﾞ])
+  FROM [WM_FDB商品情報承認一覧] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID] = :aspitID
+   AND [行番号] NOT BETWEEN :rowNumberFrom AND :rowNumberTo
+   AND [処理対象ﾌﾗｸﾞ] = 0
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+
+        try {
+            //単一項目取得
+            return (int)$stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //ページネーションがない場合
+            return 1;
+        }
+
     }
 
     /**
@@ -819,7 +903,6 @@ SQL;
     ,[AspitID]
     ,[企業CD]
     ,[利用者区分]
-    ,[処理対象ﾌﾗｸﾞ]
     ,[画像]
     ,[拡張子]
     ,[処理ユーザID]
@@ -843,7 +926,6 @@ SELECT
     ,:aspitID
     ,:kigyoCode
     ,:workUserType
-    ,0
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[画像]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[拡張子]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
@@ -864,12 +946,14 @@ SELECT
 FROM
 (SELECT
     CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB画像情報].[画像ファイル]
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB画像情報_承認前].[画像ファイル]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB画像情報_企業].[画像ファイル]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB画像情報].[画像ファイル]
+        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB画像情報_承認前].[画像ファイル]
     END AS 画像
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB画像情報].[拡張子]
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB画像情報_承認前].[拡張子]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB画像情報_企業].[拡張子]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB画像情報].[拡張子]
+        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB画像情報_承認前].[拡張子]
     END AS 拡張子
     ,[M_FDB商品情報_承認履歴].[処理ユーザID] AS 処理ユーザID
     ,[M_FDB商品情報_承認履歴].[承認担当企業CD] AS 承認担当企業CD
@@ -888,7 +972,7 @@ FROM
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[メーカーCD]
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[仕入先CD]
     END AS 承認依頼_承認依頼元CD
-    , CASE
+    ,CASE
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_仕入先].[仕入先名称]
     END AS 承認依頼_承認依頼元名
@@ -896,31 +980,40 @@ FROM
     ,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名
     ,[M_FDB承認ルート].[企業CD] AS 承認ルート企業CD
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_商品基本他].[メーカー名（正式メーカー名）]
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_商品基本他_承認前].[メーカー名（正式メーカー名）]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_商品基本他_企業].[メーカー名（正式メーカー名）]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカー名（正式メーカー名）]
+        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[メーカー名（正式メーカー名）]
     END AS メーカー名
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_商品基本他].[商品名・長]
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_商品基本他_承認前].[商品名・長]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_商品基本他_企業].[商品名・長]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[商品名・長]
+        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[商品名・長]
     END AS 商品名
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_商品基本他].[メーカーコード]
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_商品基本他_企業].[メーカーコード]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカーコード]
+        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
     END AS メーカーコード
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_商品基本他].[メーカープライベートコード]
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカープライベートコード]
+        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
     END AS メーカープライベートコード
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_商品基本他].[共通商品コード]
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_商品基本他_企業].[共通商品コード]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[共通商品コード]
+        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
     END AS 共通商品コード
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_表示1].[一括表示：内容量]
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_表示1_承認前].[一括表示：内容量]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_表示1_企業].[一括表示：内容量]
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_表示1].[一括表示：内容量]
+        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_表示1_承認前].[一括表示：内容量]
     END AS 規格
     ,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
 FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+    LEFT JOIN [M_FDB商品情報_承認履歴] AS 次段階承認
+     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = 次段階承認.[承認依頼ID]
+     AND 次段階承認.[承認ステータス] <> 1
     INNER JOIN [M_FDB商品情報_承認依頼] WITH(NOLOCK)
       ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
     INNER JOIN [M_FDB承認ルート] WITH(NOLOCK)
@@ -937,29 +1030,61 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
       AND [M_FDB承認ルート].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
       AND [M_FDB承認ルート].[利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
       AND [M_FDB商品情報_承認履歴].[承認段階] = [M_FDB承認ルート詳細].[承認段階]
+
     LEFT JOIN [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
       ON [M_FDB商品情報_商品基本他_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
-    LEFT JOIN [M_FDB画像情報_承認前] WITH(NOLOCK)
-      ON [M_FDB画像情報_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[業者CD]
-      AND [M_FDB画像情報_承認前].[画像区分] = 'G01'
-    LEFT JOIN [M_FDB商品情報_表示1_承認前] WITH(NOLOCK)
-      ON [M_FDB商品情報_表示1_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+      AND [M_FDB商品情報_商品基本他_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB商品情報_商品基本他_承認前].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
     LEFT JOIN [M_FDB商品情報_商品基本他] WITH(NOLOCK)
       ON [M_FDB商品情報_商品基本他].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
       AND [M_FDB商品情報_商品基本他].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
       AND [M_FDB商品情報_商品基本他].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
       AND [M_FDB商品情報_商品基本他].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
+    LEFT JOIN [M_FDB商品情報_商品基本他_企業] WITH(NOLOCK)
+      ON [M_FDB商品情報_商品基本他_企業].[企業CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB商品情報_商品基本他_企業].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB商品情報_商品基本他_企業].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
+
+    LEFT JOIN [M_FDB画像情報_承認前] WITH(NOLOCK)
+      ON [M_FDB画像情報_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB画像情報_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB画像情報_承認前].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB画像情報_承認前].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB画像情報_承認前].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
+      AND [M_FDB画像情報_承認前].[画像区分] = 'G01'
     LEFT JOIN [M_FDB画像情報] WITH(NOLOCK)
       ON [M_FDB画像情報].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
       AND [M_FDB画像情報].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
       AND [M_FDB画像情報].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
       AND [M_FDB画像情報].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
       AND [M_FDB画像情報].[画像区分] = 'G01'
+    LEFT JOIN [M_FDB画像情報_企業] WITH(NOLOCK)
+      ON [M_FDB画像情報_企業].[企業CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB画像情報_企業].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB画像情報_企業].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB画像情報_企業].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
+      AND [M_FDB画像情報_企業].[画像区分] = 'G01'
+
+    LEFT JOIN [M_FDB商品情報_表示1_承認前] WITH(NOLOCK)
+      ON [M_FDB商品情報_表示1_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+      AND [M_FDB商品情報_表示1_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB商品情報_表示1_承認前].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB商品情報_表示1_承認前].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB商品情報_表示1_承認前].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
     LEFT JOIN [M_FDB商品情報_表示1] WITH(NOLOCK)
       ON [M_FDB商品情報_表示1].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
       AND [M_FDB商品情報_表示1].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
       AND [M_FDB商品情報_表示1].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
       AND [M_FDB商品情報_表示1].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
+    LEFT JOIN [M_FDB商品情報_表示1_企業] WITH(NOLOCK)
+      ON [M_FDB商品情報_表示1_企業].[企業CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB商品情報_表示1_企業].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB商品情報_表示1_企業].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB商品情報_表示1_企業].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
+
     LEFT JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
       ON [M_ﾒｰｶｰ].[AspitﾒｰｶｰCD] = [M_FDB商品情報_承認依頼].[メーカーCD]
     LEFT JOIN [M_仕入先] WITH (NOLOCK)
@@ -1279,8 +1404,7 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
-[処理対象ﾌﾗｸﾞ]
-,[承認ルートCD]
+[承認ルートCD]
 ,[承認ルート名]
 ,[画像]
 ,[拡張子]
@@ -1388,7 +1512,6 @@ SQL;
     ,[AspitID]
     ,[企業CD]
     ,[利用者区分]
-    ,[処理対象ﾌﾗｸﾞ]
     ,[画像]
     ,[拡張子]
     ,[処理ユーザID]
@@ -1412,7 +1535,6 @@ SELECT
     ,:aspitID
     ,:kigyoCode
     ,:workUserType
-    ,0
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[画像]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[拡張子]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
@@ -1692,7 +1814,6 @@ SQL;
     ,[AspitID]
     ,[企業CD]
     ,[利用者区分]
-    ,[処理対象ﾌﾗｸﾞ]
     ,[画像]
     ,[拡張子]
     ,[処理ユーザID]
@@ -1716,7 +1837,6 @@ SELECT
     ,:aspitID
     ,:kigyoCode
     ,:workUserType
-    ,0
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[画像]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[拡張子]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
@@ -1737,11 +1857,13 @@ SELECT
 FROM
 (SELECT
     CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB画像情報].[画像ファイル]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB画像情報_企業].[画像ファイル]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB画像情報].[画像ファイル]
         WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB画像情報_承認前].[画像ファイル]
     END AS 画像
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB画像情報].[拡張子]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB画像情報_企業].[拡張子]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB画像情報].[拡張子]
         WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB画像情報_承認前].[拡張子]
     END AS 拡張子
     ,[M_FDB商品情報_承認履歴].[処理ユーザID] AS 処理ユーザID
@@ -1768,27 +1890,33 @@ FROM
     ,[M_FDB承認ルート].[承認ルートCD] AS 承認ルートCD
     ,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_商品基本他].[メーカー名（正式メーカー名）]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_商品基本他_企業].[メーカー名（正式メーカー名）]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカー名（正式メーカー名）]
         WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_商品基本他_承認前].[メーカー名（正式メーカー名）]
     END AS メーカー名
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_商品基本他].[商品名・長]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_商品基本他_企業].[商品名・長]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[商品名・長]
         WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_商品基本他_承認前].[商品名・長]
     END AS 商品名
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_商品基本他].[メーカーコード]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_商品基本他_企業].[メーカーコード]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカーコード]
         WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
     END AS メーカーコード
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_商品基本他].[メーカープライベートコード]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカープライベートコード]
         WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
     END AS メーカープライベートコード
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_商品基本他].[共通商品コード]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_商品基本他_企業].[共通商品コード]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[共通商品コード]
         WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
     END AS 共通商品コード
     ,CASE
-        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 THEN [M_FDB商品情報_表示1].[一括表示：内容量]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_表示1_企業].[一括表示：内容量]
+        WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 1 AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_表示1].[一括表示：内容量]
         WHEN [M_FDB商品情報_承認履歴].[承認ステータス] = 9 THEN [M_FDB商品情報_表示1_承認前].[一括表示：内容量]
     END AS 規格
     ,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
@@ -1821,25 +1949,40 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
       AND [M_FDB商品情報_商品基本他].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
       AND [M_FDB商品情報_商品基本他].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
       AND [M_FDB商品情報_商品基本他].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
+    LEFT JOIN [M_FDB商品情報_商品基本他_企業] WITH(NOLOCK)
+      ON [M_FDB商品情報_商品基本他_企業].[企業CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB商品情報_商品基本他_企業].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB商品情報_商品基本他_企業].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
     LEFT JOIN [M_FDB画像情報] WITH(NOLOCK)
       ON [M_FDB画像情報].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
       AND [M_FDB画像情報].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
       AND [M_FDB画像情報].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
       AND [M_FDB画像情報].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
       AND [M_FDB画像情報].[画像区分] = 'G01'
+    LEFT JOIN [M_FDB画像情報_企業] WITH(NOLOCK)
+      ON [M_FDB画像情報_企業].[企業CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB画像情報_企業].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB画像情報_企業].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB画像情報_企業].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
+      AND [M_FDB画像情報_企業].[画像区分] = 'G01'
     LEFT JOIN [M_FDB商品情報_表示1] WITH(NOLOCK)
       ON [M_FDB商品情報_表示1].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
       AND [M_FDB商品情報_表示1].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
       AND [M_FDB商品情報_表示1].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
       AND [M_FDB商品情報_表示1].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
+    LEFT JOIN [M_FDB商品情報_表示1_企業] WITH(NOLOCK)
+      ON [M_FDB商品情報_表示1_企業].[企業CD] = [M_FDB商品情報_承認依頼].[業者CD]
+      AND [M_FDB商品情報_表示1_企業].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
+      AND [M_FDB商品情報_表示1_企業].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
+      AND [M_FDB商品情報_表示1_企業].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
     LEFT JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
       ON [M_ﾒｰｶｰ].[AspitﾒｰｶｰCD] = [M_FDB商品情報_承認依頼].[メーカーCD]
     LEFT JOIN [M_仕入先] WITH (NOLOCK)
       ON [M_仕入先].[仕入先CD] = [M_FDB商品情報_承認依頼].[仕入先CD]
 ) AS [WK_商品情報承認一覧ﾃﾞｰﾀ取得]
 
-WHERE [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] <> 0
-   AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_企業CD] = :selfKigyoCode
+WHERE [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_企業CD] = :selfKigyoCode
 SQL;
 
         $param['aspitID'] = ['type' => 'str', 'value' => $this->getAspitID()];
@@ -1852,6 +1995,8 @@ SQL;
         if ($criteria['shoninStatus'] === "1") {
             $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] = :shoninStatus";
             $param['shoninStatus'] = ['type' => 'str', 'value' => $criteria['shoninStatus']];
+        } else {
+            $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] <> 0";
         }
 
         //最終承認ステータス

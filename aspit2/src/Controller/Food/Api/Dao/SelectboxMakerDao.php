@@ -44,7 +44,7 @@ class SelectboxMakerDao extends BaseSelectboxDao
      *                        [
      *                        'fcmode'                     => 'FCMode',
      *                        'baseDate'                   => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'                  => '企業CD',
+     *                        'shiiresakiCode'             => '仕入先CD',
      *                        'codeFrom'                   => 'ASPITﾒｰｶｰCD(From)',
      *                        'codeTo'                     => 'ASPITﾒｰｶｰCD(To)',
      *                        'name'                       => 'ﾒｰｶｰ略称',
@@ -68,7 +68,7 @@ class SelectboxMakerDao extends BaseSelectboxDao
      *                        [
      *                        'fcmode'                     => 'FCMode',
      *                        'baseDate'                   => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'                  => '企業CD',
+     *                        'shiiresakiCode'             => '仕入先CD',
      *                        'codeFrom'                   => 'ASPITﾒｰｶｰCD(From)',
      *                        'codeTo'                     => 'ASPITﾒｰｶｰCD(To)',
      *                        'name'                       => 'ﾒｰｶｰ略称',
@@ -103,12 +103,12 @@ class SelectboxMakerDao extends BaseSelectboxDao
      *
      * @param array      $criteria   検索条件
      *                               [
-     *                               'fcmode'    => 'FCMode',
-     *                               'baseDate'  => '閉店基点日(yyyy/MM/dd)',
-     *                               'kigyoCode' => '企業CD',
-     *                               'codeFrom'  => 'ASPITﾒｰｶｰCD(From)',
-     *                               'codeTo'    => 'ASPITﾒｰｶｰCD(To)',
-     *                               'name'      => 'ﾒｰｶｰ略称',
+     *                               'fcmode'    　　　=> 'FCMode',
+     *                               'baseDate'  　　　=> '閉店基点日(yyyy/MM/dd)',
+     *                               'shiiresakiCode' => '仕入先CD',
+     *                               'codeFrom'  　　　=> 'ASPITﾒｰｶｰCD(From)',
+     *                               'codeTo'    　　　=> 'ASPITﾒｰｶｰCD(To)',
+     *                               'name'      　　　=> 'ﾒｰｶｰ略称',
      *                               ]
      *
      *
@@ -146,7 +146,7 @@ class SelectboxMakerDao extends BaseSelectboxDao
      *                        [
      *                        'fcmode'                     => 'FCMode',
      *                        'baseDate'                   => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'                  => '企業CD',
+     *                        'shiiresakiCode'             => '仕入先CD',
      *                        'codeFrom'                   => 'ASPITﾒｰｶｰCD(From)',
      *                        'codeTo'                     => 'ASPITﾒｰｶｰCD(To)',
      *                        'name'                       => 'ﾒｰｶｰ略称',
@@ -159,26 +159,30 @@ class SelectboxMakerDao extends BaseSelectboxDao
     {
         //条件のデフォルト値をマージ
         $criteria += [
-            'fcmode'    => FcMode::NORMAL,
-            'baseDate'  => '',
-            'kigyoCode' => 0,
-            'codeFrom'  => 0,
-            'codeTo'    => 99999999,
-            'name'      => '',
+            'fcmode'         => FcMode::NORMAL,
+            'baseDate'       => '',
+            'shiiresakiCode' => 0,
+            'codeFrom'       => 0,
+            'codeTo'         => 99999999,
+            'name'           => '',
         ];
 
         //利用可否確認
         $aspitSession = $this->getAspitSession();
         switch ($aspitSession->workUserType()) {
             case UserType::SHIIRE:
-                if (!($criteria['kigyoCode'])) {
-                    $criteria['kigyoCode'] = $aspitSession->workComCode();
+                if (!($criteria['shiiresakiCode'])) {
+                    $criteria['shiiresakiCode'] = $aspitSession->workComCode();
                 }
                 break;
             default:
                 //他（管理者・企業・メーカー）はサポート無し
                 throw new AspitUnexpectedException();
         }
+
+        //条件の詳細確認
+        $criteria['codeFrom'] = ctype_digit($criteria['codeFrom']) ? (int)$criteria['codeFrom'] : 0;
+        $criteria['codeTo'] = ctype_digit($criteria['codeTo']) ? (int)$criteria['codeTo'] : 99999999;
 
         //SQL構築
         $sql = <<<SQL
@@ -188,13 +192,24 @@ SELECT DISTINCT
 FROM [M_ﾒｰｶｰ仕入先]
   LEFT JOIN [M_ﾒｰｶｰ]
   ON [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ﾒｰｶｰ仕入先].[AspitﾒｰｶｰCD]
-WHERE [M_ﾒｰｶｰ仕入先].[関連仕入先CD] = :kigyoCode
-ORDER BY [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
+WHERE [M_ﾒｰｶｰ仕入先].[関連仕入先CD] = :shiiresakiCode
+AND [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] BETWEEN :codeFrom AND :codeTo
 SQL;
+
+        if ($criteria['name'] !== '') {
+            $sql .= ' AND [M_ﾒｰｶｰ].[ﾒｰｶｰ略称] LIKE :nameLike';
+        }
+        $sql .= ' ORDER BY [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]';
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+        $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
+        if ($criteria['name'] !== '') {
+            $nameLike = $this->formatToFuzzySearch($criteria['name']);
+            $stmt->bindStrValue('nameLike', $nameLike);
+        }
+        $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
+        $stmt->bindIntValue('codeTo', $criteria['codeTo']);
         return $stmt;
     }
 }

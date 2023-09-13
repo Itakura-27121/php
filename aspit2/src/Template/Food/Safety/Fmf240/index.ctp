@@ -30,7 +30,8 @@ use App\View\AspitFoodView;
  * @var array         $selectShoninUser
  * @var array         $selectShoninRoute
  * @var array         $selectRequester
- * @var array         $selectCom
+ * @var array         $shoninRouteFlag
+ * @var string        $requestType
  *
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
@@ -109,17 +110,13 @@ use App\View\AspitFoodView;
             </tr>
             <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
                 <tr class="itemShonin">
-                    <td class="criteria-cell-label">
-                        <label>承認依頼元</label>
+                    <td id="requesterSearch" class="criteria-cell-label-search">
+                        <label>承認依頼元<?= $this->AspitFood->loupeIcon(); ?></label>
+                        <?php $this->addSearchLayerList($requestType); ?>
                     </td>
                     <td class="cell-criteria-field">
-                        <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
-                            <?= $this->AspitFood->select('shiiresaki', [],
-                                ['class' => 'width-full', 'multiple' => false]) ?>
-                        <?php elseif ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
-                            <?= $this->AspitFood->select('maker', [],
-                                ['class' => 'width-full', 'multiple' => false]) ?>
-                        <?php endif; ?>
+                        <?= $this->AspitFood->select($requestType, [],
+                            ['class' => 'width-full', 'multiple' => false]) ?>
                         <?= $this->AspitFood->hidden('selectRequester', ['val' => 'all']); ?>
                         <?= $this->AspitFood->hidden('textRequester', ['val' => '全ての依頼元']); ?>
                     </td>

@@ -10,6 +10,7 @@ namespace App\Controller\Food\Safety;
 use App\Common\Dao\Food\MntSubtitleDao;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnexpectedException;
@@ -138,30 +139,6 @@ class Fmf240Controller extends BaseAspitSafetyController
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
-            //承認ルートのセレクトボックス
-            $rows = $dao->selectShoninRouteData();
-            $selectShoninRoute[] =
-                [
-                    'code' => '0',
-                    'name' => '全ての承認ルート',
-                    'step' => '4'
-                ];
-            foreach ($rows as $value) {
-                $selectShoninRoute[] =
-                    [
-                        'code' => $value['code'],
-                        'name' => $value['name'],
-                        'step' => $value['step'], //承認段階の最大値
-                    ];
-            }
-
-            $selectShoninUser = [];
-            // 承認担当のセレクトボックス
-            $rows = $dao->selectShoninUserData();
-            foreach ($rows as $value) {
-                $selectShoninUser[$value['id']] = $value['name'];
-            }
-
             // 承認機能の使用区分チェック
             if (!($dao->selectShoninKubun() === '1')) {
                 $this->viewBuilder()->setTemplate('error');
@@ -174,9 +151,33 @@ class Fmf240Controller extends BaseAspitSafetyController
                 $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
             }
 
+            //承認依頼元（企業／仕入先）の指定
+            switch ($this->getAspitSession()->workUserType()) {
+                case UserType::HONBU:
+                    $requestType = "shiiresaki";
+                    break;
+                case UserType::SHIIRE:
+                    $requestType = "maker";
+                    break;
+
+            }
+
+            //承認ルートのセレクトボックス
+            $selectShoninRoute = $dao->selectShoninRouteData();
+            $selectShoninRouteDefault =
+                [
+                    'code' => '0',
+                    'name' => '全ての承認ルート',
+                    'step' => '4'
+                ];
+            array_unshift($selectShoninRoute, $selectShoninRouteDefault);
+
+            // 承認担当のセレクトボックス
+            $selectShoninUser = $dao->selectShoninUserData();
+
             //・画面固有View変数の初期化
             $this->set(compact('mainTitleShonin', 'subTitleShonin', 'mainTitleHistory', 'subTitleHistory',
-                'searchFormData', 'minYear', 'maxYear', 'selectShoninUser', 'selectShoninRoute'));
+                'searchFormData', 'minYear', 'maxYear', 'selectShoninUser', 'selectShoninRoute', 'requestType'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf240Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -203,7 +204,6 @@ class Fmf240Controller extends BaseAspitSafetyController
             'status'           => '',
             'shoninStatus'     => '',
             'shoninRoute'      => '',
-            'comName'          => '',
             'shohinName'       => '',
             'makerPrivateCode' => '',
             'commonShohinCode' => '',
@@ -211,13 +211,14 @@ class Fmf240Controller extends BaseAspitSafetyController
         $dao = new Fmf240Dao($this);
         $pagingData = new PagingItem();
         $selectShoninRoute = [];
+        $otherPageStatus = 1;
 
         try {
             //承認ルートのセレクトボックス
-            $rows = $dao->selectShoninRouteData();
+            $rows = $dao->selectShoninRouteData_forShonin();
 
             foreach ($rows as $value) {
-                $selectShoninRoute[$value['code']] = $value['name'];
+                $selectShoninRoute[$value['userId']][$value['code']] = $value['name'];
             }
 
             // ページ処理
@@ -240,6 +241,9 @@ class Fmf240Controller extends BaseAspitSafetyController
 
             // 表示データをワークより取得
             $pagingData = $dao->selectSearchMeisai_forShonin($requestData['createDateTime'], $pagingData);
+            //他ページのチェック、選択承認ルートの設定行数を取得
+            $checkCount = $dao->checkShoninOtherPage($requestData['createDateTime'], $pagingData);
+            $otherPageStatus = ($checkCount > 0) ? 1 : 0; //0:全て未設定 1:設定行有り
 
             if ($pagingData->total === 0) {
                 // 結果0件
@@ -256,7 +260,7 @@ class Fmf240Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'selectShoninRoute'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'selectShoninRoute', 'otherPageStatus'));
     }
 
     /**
@@ -406,8 +410,7 @@ class Fmf240Controller extends BaseAspitSafetyController
         try {
             list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                /** @noinspection SpellCheckingInspection アスピット指定のファイル名なのでスペルチェックの例外 */
-                $fileName = 'shoninrireki_' . date_create_immutable($requestData['createDateTime'])->format('YmdHis') . '.csv';
+                $fileName = 'fdbShoninHistory_' . date_create_immutable($requestData['createDateTime'])->format('YmdHis') . '.csv';
 
                 //ワークデータの登録
                 $batchSqlId = $dao->insertBatchSql_ForInsertWorkTable($createDateTime, $requestData);
@@ -422,9 +425,9 @@ class Fmf240Controller extends BaseAspitSafetyController
             $resultMessage = '';
 
             //バッチ起動
-            /*MEMO:バッチ機能ID未定
-            //・商品情報承認ダウンロードバッチを起動： TMPL80/TMPL80.exe 処理ID バッチSQLID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMPL80' . DS . 'TMPL80.exe ' . $shoriId . ' ' . $batchSqlId;
+            /*MEMO:未実装
+            //・商品情報承認ダウンロードバッチを起動： FMP250/FMP250.exe 処理ID バッチSQLID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP250' . DS . 'FMP250.exe ' . $shoriId . ' ' . $batchSqlId;
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
             if ($batchId === '') {
@@ -677,9 +680,9 @@ class Fmf240Controller extends BaseAspitSafetyController
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
 
-            /*バッチ機能ID未定
-            //・商品情報承認バッチを起動： TMPK70/TMPK70.exe [L_商品情報承認実行ログ].[処理ID]
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMPK70' . DS . 'TMPK70.exe ' . $shoriId;
+            /*MEMO:未実装
+            //・商品情報承認バッチを起動： FMP240/FMP240.exe [L_商品情報承認実行ログ].[処理ID]
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP240' . DS . 'FMP240.exe ' . $shoriId;
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
             $resultCode = $result['resultCode'];
