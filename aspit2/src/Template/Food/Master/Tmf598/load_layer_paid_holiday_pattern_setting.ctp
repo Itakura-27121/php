@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var array         $selectBox
  * @var array         $radioButton
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
+ * @version  Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 ?>
 <div class="layer-search">
@@ -79,7 +80,7 @@ use App\View\AspitFoodView;
                         </label>
 
                     </td>
-                    <td colspan="2">
+                    <td colspan="7">
                         <?= $this->AspitFood->radio('firstAddDayKubun', ['1' => '入社日', '2' => '入社日＋半年後', '3' => '基準日'], ['val' => $requestData['初回付与日区分']]); ?>
                         （
                         <?= $this->AspitFood->select('firstAddDayKubun-baseDateMonth', $selectBox['Month'], ['val' => substr($requestData['有給付与基準日_1'], 0, 2)]); ?>
@@ -90,7 +91,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">２回目以降付与日</td>
-                    <td colspan="2">
+                    <td colspan="7">
                         <div id="divOtherAddDayKubun-1" class="display-none">
                             <?= $this->AspitFood->radio('otherAddDayKubun-1', ['1' => '入社日', '2' => '入社月度開始日', '3' => '基準日'], ['val' => $requestData['二回目以降付与日区分']]); ?>
                             （
@@ -108,14 +109,62 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td rowspan="7" class="table-cell-center base-color" id="labelAddDayCount_loadLayerPaidHolidayPatternSetting">
+                    <td class="table-cell-center base-color">
+                        <label class="description">
+                            付与パターン
+                            <input type="hidden" class="id" value="description_addPattern">
+                        </label>
+                    </td>
+                    <td colspan="7">
+                        <?= $this->AspitFood->radio('addPattern', ['0' => '入力値での付与', '1' => '所定労働日数より自動選択'], ['val' => $requestData['自動選択ﾌﾗｸﾞ']]); ?>
+                        <label><?= $this->AspitFood->checkbox('workRate', ['checked' => $requestData['出勤率加味ﾌﾗｸﾞ']]); ?>出勤率を加味する(８割)</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td rowspan="9" class="table-cell-center base-color" id="labelAddDayCount_loadLayerPaidHolidayPatternSetting">
                         付与日数
                     </td>
+                    <td colspan="2" class="table-cell-center base-color">
+                        入力値での付与
+                    </td>
+                    <td colspan="5" class="table-cell-center base-color">
+                        所定労働日数より自動選択
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2"></td>
+                    <td class="label-work-days">48日～72日</td>
+                    <td class="label-work-days">73日～120日</td>
+                    <td class="label-work-days">121日～168日</td>
+                    <td class="label-work-days">169日～216日</td>
+                    <td class="label-work-days">217日～</td>
+                </tr>
+                <tr>
                     <td class="table-cell-center base-color" id="labelAddDayCount-1">
                         初回
                     </td>
                     <td>
                         <?= $this->AspitFood->text('addDayCount-1', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数1']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                 </tr>
@@ -127,6 +176,26 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-2', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数2']]); ?>
                         　日
                     </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -134,6 +203,26 @@ use App\View\AspitFoodView;
                     </td>
                     <td>
                         <?= $this->AspitFood->text('addDayCount-3', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数3']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                 </tr>
@@ -145,6 +234,26 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-4', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数4']]); ?>
                         　日
                     </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -152,6 +261,26 @@ use App\View\AspitFoodView;
                     </td>
                     <td>
                         <?= $this->AspitFood->text('addDayCount-5', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数5']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                 </tr>
@@ -163,6 +292,26 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-6', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数6']]); ?>
                         　日
                     </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -170,6 +319,26 @@ use App\View\AspitFoodView;
                     </td>
                     <td>
                         <?= $this->AspitFood->text('addDayCount-7', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数7']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        　日
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
                         　日
                     </td>
                 </tr>

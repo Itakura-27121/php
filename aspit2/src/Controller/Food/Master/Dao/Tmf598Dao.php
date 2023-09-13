@@ -20,6 +20,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
+ * @version  Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 class Tmf598Dao extends BaseAspitFoodDao
 {
@@ -47,7 +48,7 @@ class Tmf598Dao extends BaseAspitFoodDao
 
         //SQL構築
         $sql = <<<SQL
-SELECT 
+SELECT
     [M_勤怠基本].[有休管理設定ﾌﾗｸﾞ]
 FROM [M_勤怠基本] WITH(NOLOCK)
 WHERE [M_勤怠基本].企業CD = :kigyoCode
@@ -71,8 +72,9 @@ SQL;
     {
 
         //SQL構築
+        //TODO 項目追加
         $sql = <<<SQL
-SELECT 
+SELECT
     [M_有休管理ﾊﾟﾀｰﾝ設定].[企業CD]
   , [M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝCD]
   , [M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分]
@@ -92,7 +94,7 @@ SELECT
   , [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数6]
   , [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数7]
   , [M_有休管理ﾊﾟﾀｰﾝ設定].[ﾕｰｻﾞID]
-  , [M_有休管理ﾊﾟﾀｰﾝ設定].[更新日付] 
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[更新日付]
 FROM [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
 WHERE [M_有休管理ﾊﾟﾀｰﾝ設定].企業CD = :kigyoCode
 
@@ -123,13 +125,14 @@ SQL;
     {
 
         //SQL構築
+        //TODO 項目追加
         $sql = <<<SQL
-SELECT 
+SELECT
     [M_企業].[企業CD]
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝCD]), '') AS 有給ﾊﾟﾀｰﾝCD
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分], 1) AS 企業設定区分
   , CASE WHEN ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分], 1) = 1 THEN ''
-          WHEN [M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分] = 2 THEN '社員の' 
+          WHEN [M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分] = 2 THEN '社員の'
           ELSE 'PAの'
     END AS 企業設定区分対象
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝ名称], '') AS 有給ﾊﾟﾀｰﾝ名称
@@ -179,7 +182,7 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-SELECT 
+SELECT
     [M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分]
 FROM [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
@@ -232,8 +235,9 @@ SQL;
      */
     public function updatePaidHolidayAddPattern(array $dataList): int
     {
+        //TODO 項目追加
         $sql = <<<SQL
-        UPDATE [dbo].[M_有休管理ﾊﾟﾀｰﾝ設定] 
+        UPDATE [dbo].[M_有休管理ﾊﾟﾀｰﾝ設定]
 SET
   [有給ﾊﾟﾀｰﾝ名称] = :patternName
   , [初回付与日区分] = :firstAddDayKubun
@@ -247,9 +251,9 @@ SET
   , [付与日数6] = :addDay6
   , [付与日数7] = :addDay7
   , [ﾕｰｻﾞID] = :userId
-  , [更新日付] = :updateDatetime 
+  , [更新日付] = :updateDatetime
 WHERE
-  [企業CD] = :kigyoCode 
+  [企業CD] = :kigyoCode
   AND [有給ﾊﾟﾀｰﾝCD] = :patternCode
   AND [企業設定区分] = :kigyoSettingKubun
 
@@ -271,8 +275,9 @@ SQL;
      */
     public function insertPaidHolidayAddPattern(array $dataList): int
     {
+        //TODO 項目追加
         $sql = <<<SQL
-        INSERT INTO [M_有休管理ﾊﾟﾀｰﾝ設定] ( 
+        INSERT INTO [M_有休管理ﾊﾟﾀｰﾝ設定] (
   企業CD
   , [有給ﾊﾟﾀｰﾝCD]
   , [企業設定区分]
@@ -289,8 +294,8 @@ SQL;
   , [付与日数7]
   , [ﾕｰｻﾞID]
   , [更新日付]
-) 
-VALUES ( 
+)
+VALUES (
   :kigyoCode
   , :patternCode
   , :kigyoSettingKubun
@@ -330,6 +335,7 @@ SQL;
     public function bindPaidControlPatternSetting(AspitStatement $stmt, array $dataList): AspitStatement
     {
 
+        //TODO 項目追加
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDatetime', $dataList['updateDatetime']);
@@ -389,6 +395,10 @@ SQL;
         $rowCount = $stmt->executeSql();
         return $rowCount;
     }
+
+    //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]登録処理
+
+    //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]削除処理
 
     //endregion
 }
