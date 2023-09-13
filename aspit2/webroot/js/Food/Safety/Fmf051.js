@@ -2,7 +2,7 @@
 /*global searchForm: false */
 /*global meisaiForm: false */
 /*global meisaiForm_shokuzai: false */
-/*global URL_LOAD_MEISAI: false */
+/*global URL_LOAD_MEISAI_ADDRESS: false */
 /*global URL_LOAD_MEISAI_SHOKUZAI: false */
 /*global URL_LOAD_MEISAI_MAIL: false */
 /*global URL_UPDATE_RECORDS: false */
@@ -111,7 +111,10 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "img_dateShiireBaseDateTo_calender":
                 //対象期間（抽出条件コンテンツ・カレンダー）
-                dateShiireBaseDateTo.openCalendar();
+                //値指定の場合はアクションを行わない
+                if ($("[name=shiireAchievementsKbn]:checked").val() === "1") {
+                    dateShiireBaseDateTo.openCalendar();
+                }
                 break;
             case "actionSearch":
                 //検索（要求部その他）
@@ -358,6 +361,11 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
 
+    //仕入実績期間のラジオボタンによる表示制御
+    $(document).on("change","[name=shiireAchievementsKbn]:checked",function () {
+        asControlShiireLabel();
+    });
+
     // 追加ボタン・削除ボタンクリックイベント
     $(document).on("click", ".addMailList, .deleteMailList", function () {
         asOnclickUpdateRecords($(this));
@@ -409,6 +417,7 @@ function asInitialize(vResetFlg) {
     asToggleSearchBlock(true);
     asChangeShokuzaiCodeMethod();
     asChangeJANCodeMethod();
+    asControlShiireLabel();
     asControlPhraseText(false);
 
     if (!vResetFlg) {
@@ -547,6 +556,24 @@ function asChangeJANCodeMethod() {
             $JANCodeListArea.hide();
             $JANCodeRangeArea.show();
             break;
+    }
+}
+
+/**
+ * 仕入実績期間のラベル表示制御
+ */
+function asControlShiireLabel() {
+    const $year = $("#dateShiireBaseDateTo_Y");
+    const $month = $("#dateShiireBaseDateTo_M");
+    const $day = $("#dateShiireBaseDateTo_D");
+    if ($("[name=shiireAchievementsKbn]:checked").val() === "0") {
+        $year.prop("disabled", true);
+        $month.prop("disabled", true);
+        $day.prop("disabled", true);
+    } else {
+        $year.prop("disabled", false);
+        $month.prop("disabled", false);
+        $day.prop("disabled", false);
     }
 }
 
@@ -1030,7 +1057,7 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     ];
 
     //検索実行
-    as_loadMeisai_shokuzai(aspit.getFormData(meisaiForm_shokuzai, xMergeData, vPaginatorName));
+    as_loadMeisai_shokuzai(aspit.getFormData(null, xMergeData, vPaginatorName));
 }
 
 /**
@@ -1038,7 +1065,7 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_loadMeisai(vData) {
+function as_loadMeisai_address(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
@@ -1046,25 +1073,25 @@ function as_loadMeisai(vData) {
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
-        , name: "as_loadMeisai"
-        , url: URL_LOAD_MEISAI
+        , name: "as_loadMeisai_address"
+        , url: URL_LOAD_MEISAI_ADDRESS
         , data: vData
-        , success: as_loadMeisai_success
-        , error: as_loadMeisai_error
-        , complete: as_loadMeisai_complete
+        , success: as_loadMeisai_address_success
+        , error: as_loadMeisai_address_error
+        , complete: as_loadMeisai_address_complete
     });
 }
 
 /**
- * as_loadMeisaiの成功時処理。
+ * as_loadMeisai_addressの成功時処理。
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadMeisai_success(responseText, textStatus, jqXHR) {
+function as_loadMeisai_address_success(responseText, textStatus, jqXHR) {
     const $sendMail = $("#commandSendMail");
-    switch ($("#resultCode_loadMeisai").val() - 0) {
+    switch ($("#resultCode_loadMeisai_address").val() - 0) {
         case CODE_SUCCESSFUL:
             $sendMail.removeClass("display-none");
             break;
@@ -1074,7 +1101,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
             break;
-        case 100:
+        case CODE_INSERT_NO_RECORD:
             asShowMainMessage("メール送信待ちリストに食材を登録してください。");
             $sendMail.addClass("display-none");
             break;
@@ -1085,32 +1112,32 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
 }
 
 /**
- * as_loadMeisaiのエラー時処理。
+ * as_loadMeisai_addressのエラー時処理。
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadMeisai_error(responseText, textStatus, jqXHR) {
+function as_loadMeisai_address_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
 }
 
 /**
- * as_loadMeisaiの完了時処理。
+ * as_loadMeisai_addressの完了時処理。
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
+function as_loadMeisai_address_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
 
     $("#resultContainer").show();
 
     $("#detailArea_tableContent").removeClass("display-none");
-    $("#divLoadMeisai_mail").removeClass("display-none");
+    $("#divloadMeisai_address_mail").removeClass("display-none");
     $("#detailArea_messageContent").removeClass("display-none");
 
     // メールアドレス表示制御
@@ -1268,7 +1295,7 @@ function as_loadMeisai_mail_error(responseText, textStatus, jqXHR) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_mail_complete(responseText, textStatus, jqXHR) {
-    as_loadMeisai(aspit.getFormData(null, null, null));
+    as_loadMeisai_address(aspit.getFormData(null, null, null));
 }
 
 /**

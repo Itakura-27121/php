@@ -47,7 +47,7 @@ use App\Common\Enum\UserType;
 <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::SHIIRE): ?>
     <li id="commandOpenWindowFmf051" class="text-button command-button display-none">商品情報<br>登録依頼</li>
 <?php endif;?>
-<li id="commandKickExeDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
+<li id="commandLoadDownloadLayer" class="text-button command-button display-none">ダウン<br>ロード</li>
 <li id="commandLoadUploadLayer" class="text-button command-button display-none">アップ<br>ロード</li>
 <li id="commandLoadHistoryLayer" class="text-button command-button display-none">ダウンロード／<br>アップロード<br>履歴</li>
 
@@ -221,16 +221,16 @@ use App\Common\Enum\UserType;
                         仕入実績期間
                     </td>
                     <td colspan="3">
-                        <?= $this->AspitFood->nengappi('dateShiireBaseDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'],
+                        <?= $this->AspitFood->nengappi('dateShiireBaseDateFrom', $searchFormData['shiireAchievementsMinYear'], $searchFormData['shiireAchievementsMaxYear'],
                             '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                         <div id="noSelectShiireDate_from" class="text-button input-button normal-color-button reset-baseDate">開始日指定無し</div>
                         ～
-                        <?= $this->AspitFood->nengappi('dateShiireBaseDateTo', $searchFormData['minYear'], $searchFormData['maxYear'],
+                        <?= $this->AspitFood->nengappi('dateShiireBaseDateTo', $searchFormData['shiireAchievementsMinYear'], $searchFormData['shiireAchievementsMaxYear'],
                             '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                         <div id="noSelectShiireDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
                         <div id="shiireJissekiKubun">
-                            <?= $this->AspitFood->radio('shiireJissekiKikanKbn',
-                                [ 0 => '値指定', 1 => '範囲指定'], ['val' => $searchFormData['shiireJissekiKikanKbn']]); ?>
+                            <?= $this->AspitFood->radio('shiireAchievementsKbn',
+                                [ 0 => '値指定', 1 => '範囲指定'], ['val' => $searchFormData['shiireAchievementsKbn']]); ?>
                         </div>
                     </td>
                 <?php if ($workUserType === UserType::HONBU): ?>
@@ -417,11 +417,11 @@ use App\Common\Enum\UserType;
                 </span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->nengappi('lastUpdateDateFrom', $searchFormData['minYear2'], $searchFormData['maxYear2'],
+                <?= $this->AspitFood->nengappi('lastUpdateDateFrom', $searchFormData['lastUpdateDateMinYear'], $searchFormData['lastUpdateDateMaxYear'],
                     '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                 <div id="noSelectUpdateDate_from" class="text-button input-button normal-color-button reset-baseDate">開始日指定無し</div>
                 ～
-                <?= $this->AspitFood->nengappi('lastUpdateDateTo', $searchFormData['minYear2'], $searchFormData['maxYear2'],
+                <?= $this->AspitFood->nengappi('lastUpdateDateTo', $searchFormData['lastUpdateDateMinYear'], $searchFormData['lastUpdateDateMaxYear'],
                     '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                 <div id="noSelectUpdateDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
             </td>
@@ -434,11 +434,11 @@ use App\Common\Enum\UserType;
                 </span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->nengappi('lastConfirmDateFrom', $searchFormData['minYear2'], $searchFormData['maxYear2'],
+                <?= $this->AspitFood->nengappi('lastConfirmDateFrom', $searchFormData['lastUpdateDateMinYear'], $searchFormData['lastUpdateDateMaxYear'],
                     '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                 <div id="noSelectConfirmDate_from" class="text-button input-button normal-color-button reset-baseDate">開始日指定無し</div>
                 ～
-                <?= $this->AspitFood->nengappi('lastConfirmDateTo', $searchFormData['minYear2'], $searchFormData['maxYear2'],
+                <?= $this->AspitFood->nengappi('lastConfirmDateTo', $searchFormData['lastUpdateDateMinYear'], $searchFormData['lastUpdateDateMaxYear'],
                     '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                 <div id="noSelectConfirmDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
             </td>
@@ -703,6 +703,8 @@ use App\Common\Enum\UserType;
 </div>
 <div id="resultContainer">
 </div>
+
+<input type="hidden" id="kensakuFlg" value="0">
 
 <?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf051Form', 'type' => 'post', 'target' => 'windowFmf051', 'url' => $this->Url->build(['controller' => 'Fmf051', '_base' => false])]); ?>

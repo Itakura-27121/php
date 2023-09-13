@@ -69,7 +69,7 @@ use App\View\AspitFoodView;
     <?php endif;?>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
-<input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultCode_loadMeisai_address" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="resultCode_loadMeisai_shokuzai" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="resultCode_loadMeisai_mail" value="<?= h($resultCode) ?>"/>
 

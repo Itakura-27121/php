@@ -242,8 +242,8 @@ use App\View\AspitFoodView;
                     '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                 <div id="noSelectShiireDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
                 <div id="shiireJissekiKubun">
-                    <?= $this->AspitFood->radio('shiireKikan',
-                        [ 0 => '値指定', 1 => '範囲指定'], ['val' => $searchFormData['shiireJissekiKikanKbn']]); ?>
+                    <?= $this->AspitFood->radio('shiireAchievementsKbn',
+                        [ 0 => '値指定', 1 => '範囲指定'], ['val' => $searchFormData['shiireAchievementsKbn']]); ?>
                 </div>
             </td>
             <tr>
