@@ -513,33 +513,31 @@ function afValidateUpdate() {
     var $patternCode = $("#patternCode");
     var xKigyoSettingKubun = $("[name=kigyoSettingKubun]:checked").val();
     if (xKigyoSettingKubun === undefined || xKigyoSettingKubun === KIGYO_SETTING_KUBUN_COMMON) {
-        if ($patternCode.val() !== "-2") {
-            if (xMode === LAYER_MODE_INSERT || xMode === LAYER_MODE_DUPLICATE) {
-                //パターンコード 数値チェック 2桁
-                if (!aspit.validateNumericCode1($patternCode, "パターンコード", 2)) {
-                    return false;
-                }
-                if ($patternCode.val() === "") {
-                    alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "パターンコード"));
-                    aspit.setFocus($patternCode);
-                    return false;
-                }
+        if (xMode === LAYER_MODE_INSERT || xMode === LAYER_MODE_DUPLICATE) {
+            //パターンコード 数値チェック 2桁
+            if (!aspit.validateNumericCode1($patternCode, "パターンコード", 2)) {
+                return false;
             }
+            if ($patternCode.val() === "") {
+                alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "パターンコード"));
+                aspit.setFocus($patternCode);
+                return false;
+            }
+        }
 
-            //パターン名称（禁則チェック・全角文字数チェック(50)）
-            var $patternName = $("#patternName");
-            if (!aspit.validateMaxLength($patternName, "パターン名", 50, {
-                "trim": false,
-                "removeQuote": true,
-                "removeComma": true
-            })) {
-                return false;
-            }
-            if ($patternName.val() === "") {
-                alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "パターン名"));
-                aspit.setFocus($patternName);
-                return false;
-            }
+        //パターン名称（禁則チェック・全角文字数チェック(50)）
+        var $patternName = $("#patternName");
+        if (!aspit.validateMaxLength($patternName, "パターン名", 50, {
+            "trim": false,
+            "removeQuote": true,
+            "removeComma": true
+        })) {
+            return false;
+        }
+        if ($patternName.val() === "") {
+            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "パターン名"));
+            aspit.setFocus($patternName);
+            return false;
         }
     }
 
