@@ -208,6 +208,11 @@ function afOnloadOnce() { // jshint ignore:line
         changeKigyoSettingKubun();
     });
 
+    //[付与パターン]変更時
+    $(document).on("change", "[name=addPattern]", function () {
+        changeAddPattern();
+    });
+
 
     return true;
 }
@@ -453,6 +458,7 @@ function as_loadLayerPaidHolidayPatternSetting(vData) {
             changeFirstAddDayKubun();
             changeOtherAddDayKubun();
             changeKigyoSettingKubun();
+            changeAddPattern();
             aspit.openLayer(xLayerLevel);
         }
         , error: function () {
@@ -787,7 +793,33 @@ function changeKigyoSettingKubun() {
     }
 }
 
-//TODO 付与パターン変更時処理（付与日数_入力値での付与 と 付与日数_所定労働日数より自動選択 の出力制御）を行う関数を追加
+/**
+ * [付与パターン]変更時処理。
+ *
+ */
+function changeAddPattern() {
+    let xAddPattern = $("[name=addPattern]:checked").val();
+    let workDaysList = ["48", "73", "121", "169", "217"];
+    if (xAddPattern === "0") {
+        for (let xIdx = 1; xIdx <= 7; xIdx++) {
+            let $addDayCount = $("#addDayCount-" + xIdx);
+            $addDayCount.prop("disabled", false);
+            for (let idx = 0; idx < 5; idx++) {
+                $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
+                $addDayCount.prop("disabled", true);
+            }
+        }
+    } else {
+        for (let xIdx = 1; xIdx <= 7; xIdx++) {
+            let $addDayCount = $("#addDayCount-" + xIdx);
+            $addDayCount.prop("disabled", true);
+            for (let idx = 0; idx < 5; idx++) {
+                $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
+                $addDayCount.prop("disabled", false);
+            }
+        }
+    }
+}
 
 //endregion
 
