@@ -598,11 +598,11 @@ function afValidateUpdate() {
         for (let idx = 0; idx < 5; idx++) {
             for (let xIdx = 1; xIdx <= 7; xIdx++) {
                 let $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
-                if (!aspit.validateNumericCode1($addDayCount, "付与日数b", 2)) {
+                if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
                     return false;
                 }
                 if ($addDayCount.val() === "") {
-                    alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数b"));
+                    alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
                     aspit.setFocus($addDayCount);
                     return false;
                 }
