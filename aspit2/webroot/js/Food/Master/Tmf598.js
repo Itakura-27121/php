@@ -574,67 +574,41 @@ function afValidateUpdate() {
     }
 
     //付与日
-    for (var xIdx = 1; xIdx <= 7; xIdx++) {
-        var $addDayCount = $("#addDayCount-" + xIdx);
-        var $addDayCountBy48Days = $("#addDayCountBy48Days-" + xIdx);
-        var $addDayCountBy73Days = $("#addDayCountBy73Days-" + xIdx);
-        var $addDayCountBy121Days = $("#addDayCountBy121Days-" + xIdx);
-        var $addDayCountBy169Days = $("#addDayCountBy169Days-" + xIdx);
-        var $addDayCountBy217Days = $("#addDayCountBy217Days-" + xIdx);
+    let xAddPattern = $("[name=addPattern]:checked").val();
+    //入力値での付与の方をチェックする場合
+    if (xAddPattern === "0") {
+        for (var xIdx = 1; xIdx <= 7; xIdx++) {
+            var $addDayCount = $("#addDayCount-" + xIdx);
 
-        if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
-            return false;
-        }
-        if (!aspit.validateNumericCode1($addDayCountBy48Days, "付与日数", 2)) {
-            return false;
-        }
-        if (!aspit.validateNumericCode1($addDayCountBy73Days, "付与日数", 2)) {
-            return false;
-        }
-        if (!aspit.validateNumericCode1($addDayCountBy121Days, "付与日数", 2)) {
-            return false;
-        }
-        if (!aspit.validateNumericCode1($addDayCountBy169Days, "付与日数", 2)) {
-            return false;
-        }
-        if (!aspit.validateNumericCode1($addDayCountBy217Days, "付与日数", 2)) {
-            return false;
-        }
+            if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
+                return false;
+            }
 
-        if ($addDayCount.val() === "") {
-            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
-            aspit.setFocus($addDayCount);
-            return false;
-        }
-        if ($addDayCountBy48Days.val() === "") {
-            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
-            aspit.setFocus($addDayCountBy48Days);
-            return false;
-        }
-        if ($addDayCountBy73Days.val() === "") {
-            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
-            aspit.setFocus($addDayCountBy73Days);
-            return false;
-        }
-        if ($addDayCountBy121Days.val() === "") {
-            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
-            aspit.setFocus($addDayCountBy121Days);
-            return false;
-        }
-        if ($addDayCountBy169Days.val() === "") {
-            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
-            aspit.setFocus($addDayCountBy169Days);
-            return false;
-        }
-        if ($addDayCountBy217Days.val() === "") {
-            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
-            aspit.setFocus($addDayCountBy217Days);
-            return false;
-        }
+            if ($addDayCount.val() === "") {
+                alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数"));
+                aspit.setFocus($addDayCount);
+                return false;
+            }
 
+        }
     }
-
-    //TODO 付与日数_所定労働日数より自動選択 の入力チェック
+    //所定労働日数より自動選択の方をチェックする場合
+    else {
+        let workDaysList = ["48", "73", "121", "169", "217"];
+        for (let idx = 0; idx < 5; idx++) {
+            for (let xIdx = 1; xIdx <= 7; xIdx++) {
+                let $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
+                if (!aspit.validateNumericCode1($addDayCount, "付与日数b", 2)) {
+                    return false;
+                }
+                if ($addDayCount.val() === "") {
+                    alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "付与日数b"));
+                    aspit.setFocus($addDayCount);
+                    return false;
+                }
+            }
+        }
+    }
 
 
     return true;
