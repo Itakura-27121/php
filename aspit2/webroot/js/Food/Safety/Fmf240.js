@@ -217,6 +217,8 @@ function afOnloadOnce() { // jshint ignore:line
             {value: "all", text: "全ての依頼元"},
             {value: "self", text: "自企業"},
         ]);
+        //仕入先検索レイヤ表示
+        aspit.addSearchLayer("shiiresaki", "#requesterSearch", 1, "#shiiresaki", "pkey", "name", comCriteriaFactory);
 
     } else if (USER_TYPE === "2") {
         //仕入先ログオン時、メーカーセレクトボックスの設定
@@ -224,12 +226,9 @@ function afOnloadOnce() { // jshint ignore:line
             {value: "all", text: "全ての依頼元"},
             {value: "self", text: "自企業"},
         ]);
+        //メーカー検索レイヤ表示
+        aspit.addSearchLayer("maker", "#requesterSearch", 1, "#maker", "pkey", "name", comCriteriaFactory);
     }
-
-    //仕入先検索レイヤ表示
-    aspit.addSearchLayer("shiiresaki", "#requesterSearch", 1, "#shiiresaki", "pkey", "name", comCriteriaFactory);
-    //メーカー検索レイヤ表示
-    aspit.addSearchLayer("maker", "#requesterSearch", 1, "#maker", "pkey", "name", comCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
