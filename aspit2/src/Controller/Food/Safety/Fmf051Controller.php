@@ -111,15 +111,20 @@ class Fmf051Controller extends BaseAspitSafetyController
 
             // 利用者区分を取得
             $workUserType = $this->getAspitSession()->workUserType();
-            // 食の安心機能の使用区分チェック
-            if ($workUserType !== UserType::HONBU && $workUserType !== UserType::SHIIRE
-                && $dao->selectFDBKubun($workUserType) !== '1') {
+
+            if (!($workUserType === UserType::HONBU || $workUserType === UserType::SHIIRE)) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+                $this->set('resultMessage', '本画面は利用できません。');
+            } else {
+                // 食の安心機能の使用区分チェック
+                if ($dao->selectFDBKubun($workUserType) !== '1') {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+                }
             }
 
             //・画面JavaScriptの変数初期化用配列への追加
-            $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf051', 'loadMeisai');
+            $this->addJsUrlParameter('URL_LOAD_MEISAI_ADDRESS', 'fmf051', 'loadMeisaiAddress');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_SHOKUZAI', 'fmf051', 'loadMeisaiShokuzai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_MAIL', 'fmf051', 'loadMeisaiMail');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'fmf051', 'updateRecords');
@@ -156,7 +161,7 @@ class Fmf051Controller extends BaseAspitSafetyController
                 'shokuzaiNameCondition'         => 1,
                 'send-E-mail'                   => 0,
                 'relationShohinKbn'             => 2,
-                'shiireJissekiKikanKbn'         => 1,
+                'shiireAchievementsKbn'         => 1,
                 'minYear'                       => $minYear,
                 'maxYear'                       => $maxYear,
                 'handlingDateMinYear'           => $handlingDateMinYear,
@@ -178,12 +183,12 @@ class Fmf051Controller extends BaseAspitSafetyController
     /**
      * 明細画面HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf051/loadMeisai で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf051/loadMeisai_address で呼ばれる。
      */
-    public function loadMeisai()
+    public function loadMeisaiAddress()
     {
         $this->logger->operation('連絡先リスト画面HTML読み込み処理');
-        $this->logger->debug('Fmf051Controller->loadMeisai：連絡先リスト画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf051Controller->loadMeisai_address：連絡先リスト画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
         $dao = new Fmf051Dao($this);
 
         // 利用者区分を取得
@@ -192,20 +197,20 @@ class Fmf051Controller extends BaseAspitSafetyController
 
         try {
             //・M_取引先連絡先のレコードを取得
-            $this->logger->debug('Fmf051Controller->loadMeisai：[M_取引先連絡先]のレコードを取得');
+            $this->logger->debug('Fmf051Controller->loadMeisai_address：[M_取引先連絡先]のレコードを取得');
             $addressList = $dao->selectAddressList();
 
             if ($workUserType === UserType::HONBU) {
                 if ($this->notEmpty($addressList)) {
                     $resultCode = CODE_SUCCESSFUL;
                 } else {
-                    $resultCode = 100;
+                    $resultCode = CODE_INSERT_NO_RECORD;
                 }
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf051Controller->loadMeisai：連絡先リスト取得エラー', $e);
+            $this->logger->error('Fmf051Controller->loadMeisai_address：連絡先リスト取得エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
@@ -214,7 +219,7 @@ class Fmf051Controller extends BaseAspitSafetyController
     }
 
     /**
-     * 食材リスト明細画面。
+     * 食材一覧明細画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf050/load_meisai_shokuzai で呼ばれる。
      */
@@ -271,9 +276,9 @@ class Fmf051Controller extends BaseAspitSafetyController
     }
 
     /**
-     * 食材リスト明細画面。
+     * メール送信待ちリスト明細画面HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf050/load_meisai_shokuzai で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf050/loadMeisaiMail で呼ばれる。
      */
     public function loadMeisaiMail()
     {
@@ -311,7 +316,7 @@ class Fmf051Controller extends BaseAspitSafetyController
     }
 
     /**
-     * 更新処理。
+     * メール送信待ちリスト更新処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf050/updateRecords で呼ばれる。
      */
@@ -353,7 +358,7 @@ class Fmf051Controller extends BaseAspitSafetyController
     }
 
     /**
-     * 更新処理。
+     * メール送信処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf050/insertMail で呼ばれる。
      */

@@ -453,3 +453,48 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 }
 
 /*endregion*/
+
+/* ダウンロードレイヤ */
+#layerContainer_loadDownload {
+    width: 850px;
+    height: auto;
+    padding: 10px;
+}
+
+#downloadPatternTable {
+    margin-top: 30px;
+    margin-bottom: 10px;
+    box-shadow: 0 0 0;
+}
+
+#downloadPatternTable td:nth-child(1) {
+    background-color: #ff4747;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+    vertical-align: middle;
+    width: 30%;
+}
+
+#downloadPatternTable td:nth-child(2) {
+    background-color: #FFFFFF;
+    text-align: left;
+    color: black;
+    font-weight: normal;
+    vertical-align: auto;
+}
+
+#patternExplanationArea {
+    color: red;
+    font-weight: bold;
+}
+
+#downloadButtonArea {
+    text-align: center;
+}
+
+#actionDownload {
+    width: 100px;
+    height: 25px;
+    margin: 15px;
+}

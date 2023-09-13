@@ -78,8 +78,8 @@ class Fmf051Dao extends BaseAspitFoodDao
     /**
      * 食の安心機能使用区分の取得処理。
      *
+     * @param string $workUserType 検索条件（画面からのリクエストデータ）
      * @return string 食の安心機能使用区分 1: 使用する 0: 使用しない
-     * @param string $workUserType       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectFDBKubun(string $workUserType): string
@@ -180,11 +180,15 @@ SQL;
     {
         //事前削除
         $this->deleteWorkTable($createDateTime);
+        //M_業者企業食材のサブクエリを取得
+        $subQueryM_gyoshaKigyoShokuzai = $this->createSubQueryM_gyoshaKigyoShokuzai();
         //INSERT実行
         if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
-            $rowCount = $this->insertWorkByCriteria_kigyo($createDateTime, $criteria);
+            $rowCount = $this->insertWorkByCriteria_kigyo($createDateTime, $criteria, $subQueryM_gyoshaKigyoShokuzai);
         } else {
-            $rowCount = $this->insertWorkByCriteria_shiiresaki($createDateTime, $criteria);
+            //M_業者企業食材のサブクエリを取得
+            $subQueryJishaKanriShokuzai = $this->createSubQueryShiiresakiJishaKanriShokuzai();
+            $rowCount = $this->insertWorkByCriteria_shiiresaki($createDateTime, $criteria, $subQueryM_gyoshaKigyoShokuzai, $subQueryJishaKanriShokuzai);
         }
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
@@ -215,18 +219,97 @@ SQL;
     }
 
     /**
+     * ワークテーブル登録処理のサブクエリ作成(M_業者企業食材)。
+     *
+     * @return string SQL
+     * @throws
+     */
+    private function createSubQueryM_gyoshaKigyoShokuzai(): string
+    {
+
+        if ($this->getAspitSession()->logonUserId() === UserType::HONBU) {
+            //企業ログイン時のサブクエリ
+            $sql = <<<SQL
+SELECT
+    [M_仕入先].[仕入先略称] AS [仕入先名称]
+    , [M_業者企業食材].[業者食材CD] AS [業者食材CD]
+    , [M_業者企業食材].[業者食材名称] AS [業者食材名称]
+    , MAX([FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ]) AS [送信ﾌﾗｸﾞ]
+    , [M_業者企業食材].[業者CD] AS [業者CD]
+    , [M_業者企業食材].[企業CD] AS [企業CD]
+    , 1 AS [食材区分]
+FROM
+    [M_業者企業食材] WITH (NOLOCK)
+    INNER JOIN [M_仕入先] WITH (NOLOCK)
+        ON [M_業者企業食材].[業者CD] = [M_仕入先].[仕入先CD]
+    LEFT JOIN [M_FDB商品関連] WITH (NOLOCK)
+        ON [M_業者企業食材].[企業CD] = [M_FDB商品関連].[企業CD]
+        AND [M_業者企業食材].[業者CD] = [M_FDB商品関連].[業者CD]
+        AND [M_業者企業食材].[業者食材CD] = [M_FDB商品関連].[業者食材CD]
+    LEFT JOIN [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
+        ON [FD_ﾒｰﾙ送信ﾘｽﾄ].[企業CD] = [M_業者企業食材].[企業CD]
+        AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[新規ﾌﾗｸﾞ] = 0
+        AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = [M_業者企業食材].[業者CD]
+        AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD] = [M_業者企業食材].[業者食材CD]
+    LEFT JOIN [M_企業食材] WITH (NOLOCK)
+        ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
+        AND [M_業者企業食材].[業者食材CD] = [M_企業食材].[企業食材CD]
+WHERE
+    'WHERE句置換1' = 'WHERE句置換1'
+GROUP BY
+    [M_業者企業食材].[業者食材CD]
+    , [M_業者企業食材].[業者食材名称]
+    , [M_仕入先].[仕入先略称]
+    , [M_業者企業食材].[業者CD]
+    , [FD_ﾒｰﾙ送信ﾘｽﾄ].[新規ﾌﾗｸﾞ]
+    , [M_業者企業食材].[企業CD]
+SQL;
+        } else {
+            // 仕入先ログイン時のサブクエリ
+            $sql = <<<SQL
+SELECT
+    [M_業者企業食材].[業者食材CD] AS [業者食材CD]
+    , [M_業者企業食材].[業者食材名称] AS [業者食材名称]
+    , MAX([FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[送信ﾌﾗｸﾞ]) AS [送信ﾌﾗｸﾞ]
+    , [M_業者企業食材].[業者CD] AS [業者CD]
+    , [M_業者企業食材].[JANCD] AS [JANCD]
+    , 1 AS [食材区分]
+FROM
+    [M_業者企業食材] WITH (NOLOCK)
+    LEFT JOIN [M_FDB商品関連] WITH (NOLOCK)
+        ON [M_業者企業食材].[企業CD] = [M_FDB商品関連].[企業CD]
+        AND [M_業者企業食材].[業者CD] = [M_FDB商品関連].[業者CD]
+        AND [M_業者企業食材].[業者食材CD] = [M_FDB商品関連].[業者食材CD]
+    LEFT JOIN [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先] WITH (NOLOCK)
+        ON [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者CD] = [M_業者企業食材].[業者CD]
+        AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[新規ﾌﾗｸﾞ] = '0'
+        AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[ﾒｰｶｰCD] = :makerCode_gyoshaKigyoShokuzai
+        AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者食材CD] = [M_業者企業食材].[業者食材CD]
+WHERE
+    'WHERE句置換1' = 'WHERE句置換1'
+GROUP BY
+    [M_業者企業食材].[業者食材CD]
+    , [M_業者企業食材].[業者食材名称]
+    , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[新規ﾌﾗｸﾞ]
+    , [M_業者企業食材].[業者CD]
+    , [M_業者企業食材].[JANCD]
+SQL;
+        }
+        return $sql;
+    }
+
+
+    /**
      * 検索条件指定によるワークテーブル登録処理（企業ログイン時）。
      *
      * @param string $createDateTime 作成日時
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param string $subQueryM_gyoshaKigyoShokuzai  M_業者企業食材のサブクエリ
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkByCriteria_kigyo(string $createDateTime, array $criteria): int
+    private function insertWorkByCriteria_kigyo(string $createDateTime, array $criteria, string $subQueryM_gyoshaKigyoShokuzai): int
     {
-        $dummy_1 = 'WHERE句ダミー1';
-        $dummy_2 = 'WHERE句ダミー2';
-
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [WM_商品情報登録依頼食材一覧]
@@ -270,39 +353,7 @@ SELECT
     , [食材区分]
 FROM
     (
-        SELECT
-            [M_仕入先].[仕入先略称] AS [仕入先名称]
-            , [M_業者企業食材].[業者食材CD] AS [業者食材CD]
-            , [M_業者企業食材].[業者食材名称] AS [業者食材名称]
-            , MAX([FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ]) AS [送信ﾌﾗｸﾞ]
-            , [M_業者企業食材].[業者CD] AS [業者CD]
-            , [M_業者企業食材].[企業CD] AS [企業CD]
-            , 1 AS [食材区分]
-        FROM
-            [M_業者企業食材] WITH (NOLOCK)
-            LEFT JOIN [M_FDB商品関連] WITH (NOLOCK)
-                ON [M_業者企業食材].[企業CD] = [M_FDB商品関連].[企業CD]
-                AND [M_業者企業食材].[業者CD] = [M_FDB商品関連].[業者CD]
-                AND [M_業者企業食材].[業者食材CD] = [M_FDB商品関連].[業者食材CD]
-            LEFT JOIN [M_仕入先] WITH (NOLOCK)
-                ON [M_業者企業食材].[業者CD] = [M_仕入先].[仕入先CD]
-            LEFT JOIN [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
-                ON [FD_ﾒｰﾙ送信ﾘｽﾄ].[企業CD] = [M_業者企業食材].[企業CD]
-                AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[新規ﾌﾗｸﾞ] = 0
-                AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = [M_業者企業食材].[業者CD]
-                AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD] = [M_業者企業食材].[業者食材CD]
-            LEFT JOIN [M_企業食材] WITH (NOLOCK)
-                ON [M_業者企業食材].[企業CD] = [M_企業食材].[企業CD]
-                AND [M_業者企業食材].[業者食材CD] = [M_企業食材].[企業食材CD]
-        WHERE
-            {$dummy_1}
-        GROUP BY
-            [M_業者企業食材].[業者食材CD]
-            , [M_業者企業食材].[業者食材名称]
-            , [M_仕入先].[仕入先略称]
-            , [M_業者企業食材].[業者CD]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ].[新規ﾌﾗｸﾞ]
-            , [M_業者企業食材].[企業CD]
+        SELECT 0 AS [業者名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]
         UNION
         SELECT
             [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者名称] AS [業者名称]
@@ -314,11 +365,12 @@ FROM
             , 0 AS [食材区分]
         FROM
             [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
-            LEFT JOIN [M_仕入先] WITH (NOLOCK)
+            INNER JOIN [M_仕入先] WITH (NOLOCK)
                 ON [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = [M_仕入先].[仕入先CD]
         WHERE
             [FD_ﾒｰﾙ送信ﾘｽﾄ].[新規ﾌﾗｸﾞ] = 1
             AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD] <> ''
+            AND [企業CD] = :kigyoCode_subQuery2
         GROUP BY
             [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD]
             , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材名称]
@@ -339,6 +391,7 @@ FROM
         WHERE
             [ﾕｰｻﾞID] = :logonUserId
             AND [送信ﾌﾗｸﾞ] = 0
+            AND [企業CD] = :kigyoCode_joinTable
     ) AS TMP_送信待ちﾘｽﾄ
         ON TMP_送信待ちﾘｽﾄ.[業者CD] = TMP.[業者CD]
         AND TMP_送信待ちﾘｽﾄ.[業者CD] = TMP.[業者CD]
@@ -360,7 +413,7 @@ FROM
         ON TMP_取引先連絡先.[企業CD] = TMP.[企業CD]
         AND TMP_取引先連絡先.[取引先CD] = TMP.[業者CD]
     WHERE
-    {$dummy_2}
+        'WHERE句置換2' = 'WHERE句置換2'
     ORDER BY
         TMP.[業者食材CD]
         , TMP.[業者食材名称]
@@ -374,16 +427,16 @@ SQL;
         //--------------------
         // ログオン企業コード
         //--------------------
-        $where_1 = ' 1 = 1';
-
-        $where_2 = " TMP.[企業CD] = :kigyoCode";
-        $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $where_shokuzai = " [M_業者企業食材].[企業CD] = :kigyoCode_subQuery1";
+        $parameterInfoList->addIntValue('kigyoCode_subQuery1', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('kigyoCode_subQuery2', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('kigyoCode_joinTable', $this->getAspitSession()->workComCode());
 
         //--------------------
         // 仕入先コード
         //--------------------
         if ($criteria['shiiresaki'] !== "0") {
-            $where_2 .= ' AND TMP.[業者CD] = :shiiresakiCode';
+            $where_shokuzai .= ' AND [M_業者企業食材].[業者CD] = :shiiresakiCode';
             $parameterInfoList->addIntValue('shiiresakiCode', $criteria['shiiresaki']);
         }
 
@@ -391,7 +444,7 @@ SQL;
         // 大分類名称
         //--------------------
         if ($criteria['daibunrui'] !== '0') {
-            $where_1 .= ' AND [M_業者企業食材].[大分類CD] = :daibunruiCode';
+            $where_shokuzai .= ' AND [M_業者企業食材].[大分類CD] = :daibunruiCode';
             $parameterInfoList->addIntValue('daibunruiCode', $criteria['daibunrui']);
         }
 
@@ -403,8 +456,8 @@ SQL;
         switch ($criteria['shokuzaiCodeMethod']) {
             case CodeMethod::VALUE:
                 if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[企業食材CD] = :shokuzaiCodeFrom';
-                    $parameterInfoList->addIntValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
+                    $where_shokuzai .= ' AND [M_業者企業食材].[企業食材CD] = :shokuzaiCodeFrom';
+                    $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
                 }
                 break;
             case CodeMethod::MULTIPLE:
@@ -416,25 +469,25 @@ SQL;
                     for ($idx = 0; $idx < count($shokuzaiCodeList); $idx++) {
                         $parameter = 'shokuzaiCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
                         $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $shokuzaiCodeList[$idx]);
+                        $parameterInfoList->addStrValue($parameter, $shokuzaiCodeList[$idx]);
                     }
-                    $where_1 .= ' AND [M_業者企業食材].[企業食材CD] IN (' . implode(',', $parameterList) . ')';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[企業食材CD] IN (' . implode(',', $parameterList) . ')';
                 }
                 break;
             case CodeMethod::FORWARD_MATCH:
                 if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[企業食材CD] LIKE :shokuzaiCodeLike';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[企業食材CD] LIKE :shokuzaiCodeLike';
                     $shokuzaiCodeLike = $this->formatToForwardMatch($criteria['shokuzaiCodeFrom']);
                     $parameterInfoList->addStrValue('shokuzaiCodeLike', $shokuzaiCodeLike);
                 }
                 break;
             case CodeMethod::RANGE:
                 if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[企業食材CD] >= :shokuzaiCodeFrom';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[企業食材CD] >= :shokuzaiCodeFrom';
                     $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
                 }
                 if ($this->notEmpty($criteria['shokuzaiCodeTo'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[企業食材CD] <= :shokuzaiCodeTo';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[企業食材CD] <= :shokuzaiCodeTo';
                     $parameterInfoList->addStrValue('shokuzaiCodeTo', $criteria['shokuzaiCodeTo']);
                 }
                 break;
@@ -445,9 +498,9 @@ SQL;
         //--------------------
         if ($this->notEmpty($criteria['shokuzaiName'])) {
             if ($criteria['shokuzaiNameCondition'] === "0") {
-                $where_1 .= ' AND [M_業者企業食材].[企業食材名称] = :shokuzaiName';
+                $where_shokuzai .= ' AND [M_業者企業食材].[企業食材名称] = :shokuzaiName';
             } else {
-                $where_1 .= ' AND [M_業者企業食材].[企業食材名称] like :shokuzaiName';
+                $where_shokuzai .= ' AND [M_業者企業食材].[企業食材名称] like :shokuzaiName';
             }
             $shokuzaiNameLike = $this->formatToFuzzySearch($criteria['shokuzaiName']);
             $parameterInfoList->addStrValue('shokuzaiName', $shokuzaiNameLike);
@@ -460,7 +513,7 @@ SQL;
         switch ($criteria['JANCodeMethod']) {
             case CodeMethod::VALUE:
                 if ($this->notEmpty($criteria['JANCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[JANCD] = :JANCodeFrom';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[JANCD] = :JANCodeFrom';
                     $parameterInfoList->addStrValue('JANCodeFrom', $criteria['JANCodeFrom']);
                 }
                 break;
@@ -475,23 +528,23 @@ SQL;
                         $parameterList[] = ':' . $parameter;
                         $parameterInfoList->addStrValue($parameter, $JANCodeList[$idx]);
                     }
-                    $where_1 .= ' AND [M_業者企業食材].[JANCD] IN (' . implode(',', $parameterList) . ')';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[JANCD] IN (' . implode(',', $parameterList) . ')';
                 }
                 break;
             case CodeMethod::FORWARD_MATCH:
                 if ($this->notEmpty($criteria['JANCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[JANCD] LIKE :JANCodeLike';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[JANCD] LIKE :JANCodeLike';
                     $JANCodeLike = $this->formatToForwardMatch($criteria['JANCodeFrom']);
                     $parameterInfoList->addStrValue('JANCodeLike', $JANCodeLike);
                 }
                 break;
             case CodeMethod::RANGE:
                 if ($this->notEmpty($criteria['JANCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[JANCD] >= :JANCodeFrom';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[JANCD] >= :JANCodeFrom';
                     $parameterInfoList->addStrValue('JANCodeFrom', $criteria['JANCodeFrom']);
                 }
                 if ($this->notEmpty($criteria['JANCodeTo'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[JANCD] <= :JANCodeTo';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[JANCD] <= :JANCodeTo';
                     $parameterInfoList->addStrValue('JANCodeTo', $criteria['JANCodeTo']);
                 }
                 break;
@@ -503,27 +556,12 @@ SQL;
 
         switch ($criteria['relationShohinKbn']) {
             case "0":
-                $where_1 .= ' AND [M_FDB商品関連].[企業CD] IS NOT NULL';
+                $where_shokuzai .= ' AND [M_FDB商品関連].[企業CD] IS NOT NULL';
                 break;
             case "1":
-                $where_1 .= ' AND [M_FDB商品関連].[企業CD] IS NULL';
+                $where_shokuzai .= ' AND [M_FDB商品関連].[企業CD] IS NULL';
                 break;
             case "2":
-                break;
-        }
-
-        //--------------------
-        // メール送信
-        //--------------------
-
-        switch ($criteria['mailStatusCondition']) {
-            case "0": // 全て
-                break;
-            case "1": // 未送信
-                $where_2 .= " AND (TMP.[送信ﾌﾗｸﾞ] = '1' OR TMP.[送信ﾌﾗｸﾞ] = '2')";
-                break;
-            case "2": // 送信済み
-                $where_2 .= " AND TMP.[送信ﾌﾗｸﾞ] = '0'";
                 break;
         }
 
@@ -532,8 +570,8 @@ SQL;
         //--------------------
 
         if ($this->notEmpty($criteria['dateHandlingBaseDate'])) {
-            $where_1 .= " AND IsNull([M_業者企業食材].[取扱開始日],'0000/00/00') <= :handlingBaseDate_1";
-            $where_1 .= " AND IsNull([M_業者企業食材].[取扱終了日],'9999/99/99') >= :handlingBaseDate_2";
+            $where_shokuzai .= " AND IsNull([M_業者企業食材].[取扱開始日],'0000/00/00') <= :handlingBaseDate_1";
+            $where_shokuzai .= " AND IsNull([M_業者企業食材].[取扱終了日],'9999/99/99') >= :handlingBaseDate_2";
             $parameterInfoList->addStrValue('handlingBaseDate_1', $criteria['dateHandlingBaseDate']);
             $parameterInfoList->addStrValue('handlingBaseDate_2', $criteria['dateHandlingBaseDate']);
         }
@@ -544,8 +582,8 @@ SQL;
 
         if ($this->notEmpty($criteria['dateShiireBaseDateFrom']) || $this->notEmpty($criteria['dateShiireBaseDateTo'])) {
 
-            $where_1 .= <<<PARTS
- AND EXISTS (
+            $where_shokuzai .= " AND EXISTS (";
+            $where_shokuzai .= <<<PARTS
     SELECT
         *
     FROM
@@ -560,16 +598,15 @@ SQL;
             ON [M_部門].[企業CD] = [S_仕入伝票HF].[企業CD]
             AND [M_部門].[店舗CD] = [S_仕入伝票HF].[店舗CD]
             AND [M_部門].[部門CD] = [S_仕入伝票HF].[部門CD]
-    WHERE
-        [S_仕入伝票HF].[企業CD] = [M_業者企業食材].[企業CD]
 PARTS;
+            $where_shokuzai .= " WHERE [S_仕入伝票HF].[企業CD] = [M_業者企業食材].[企業CD]";
 
-            if ($criteria['shiireKikan'] === "0") {
-                $where_1 .= " AND [S_仕入伝票HF].[精算仕入日] = :dateShiireBaseDateFrom";
+            if ($criteria['shiireAchievementsKbn'] === "0") {
+                $where_shokuzai .= " AND [S_仕入伝票HF].[精算仕入日] = :dateShiireBaseDateFrom";
                 $parameterInfoList->addStrValue('dateShiireBaseDateFrom', $criteria['dateShiireBaseDateFrom']);
             } else {
-                $where_1 .= " AND [S_仕入伝票HF].[精算仕入日] >= :dateShiireBaseDateFrom";
-                $where_1 .= " AND [S_仕入伝票HF].[精算仕入日] <= :dateShiireBaseDateTo";
+                $where_shokuzai .= " AND [S_仕入伝票HF].[精算仕入日] >= :dateShiireBaseDateFrom";
+                $where_shokuzai .= " AND [S_仕入伝票HF].[精算仕入日] <= :dateShiireBaseDateTo";
                 $parameterInfoList->addStrValue('dateShiireBaseDateFrom', $criteria['dateShiireBaseDateFrom']);
                 $parameterInfoList->addStrValue('dateShiireBaseDateTo', $criteria['dateShiireBaseDateTo']);
             }
@@ -578,50 +615,73 @@ PARTS;
             if ($criteria['gyotai'][0] !== "0") {
                 $gyotai = array_values($criteria['gyotai']);
                 $gyotaiText = implode(',', $gyotai);
-                $where_1 .= " AND [M_店舗].[業態CD] IN (";
-                $where_1 .= $gyotaiText;
-                $where_1 .= " )";
+                $where_shokuzai .= " AND [M_店舗].[業態CD] IN (";
+                $where_shokuzai .= $gyotaiText;
+                $where_shokuzai .= " )";
             }
 
             // 地区コードの絞込
             if ($criteria['chiku'][0] !== "0") {
                 $chiku = array_values($criteria['chiku']);
                 $chikuText = implode(',', $chiku);
-                $where_1 .= " AND [M_店舗].[地区CD] IN (";
-                $where_1 .= $chikuText;
-                $where_1 .= " )";
+                $where_shokuzai .= " AND [M_店舗].[地区CD] IN (";
+                $where_shokuzai .= $chikuText;
+                $where_shokuzai .= " )";
             }
 
             // 店舗コードの絞込
             if ($criteria['tenpo'][0] !== "0") {
                 $tenpo = array_values($criteria['tenpo']);
                 $tenpoText = implode(',', $tenpo);
-                $where_1 .= " AND [M_店舗].[店舗CD] IN (";
-                $where_1 .= $tenpoText;
-                $where_1 .= " )";
+                $where_shokuzai .= " AND [M_店舗].[店舗CD] IN (";
+                $where_shokuzai .= $tenpoText;
+                $where_shokuzai .= " )";
             }
 
             // 部門コードの絞込
             if ($criteria['bumon'][0] !== "0") {
                 $bumon = array_values($criteria['bumon']);
                 $bumonText = implode(',', $bumon);
-                $where_1 .= " AND [M_部門].[部門CD] IN (";
-                $where_1 .= $bumonText;
-                $where_1 .= " )";
+                $where_shokuzai .= " AND [M_部門].[部門CD] IN (";
+                $where_shokuzai .= $bumonText;
+                $where_shokuzai .= " )";
             }
 
-            $where_1 .= <<<PARTS
-         AND [S_仕入伝票HF].[仕入先CD]   = [M_業者企業食材].[業者CD]
-         AND [S_仕入伝票MF].[業者食材CD] = [M_業者企業食材].[業者食材CD]
-         AND [S_仕入伝票MF].[仕入数量] <> 0
-)
-PARTS;
-
+            $where_shokuzai .= " AND [S_仕入伝票HF].[仕入先CD]   = [M_業者企業食材].[業者CD]";
+            $where_shokuzai .= " AND [S_仕入伝票MF].[業者食材CD] = [M_業者企業食材].[業者食材CD]";
+            $where_shokuzai .= " AND [S_仕入伝票MF].[仕入数量] <> 0";
         }
 
-        // WHERE句置き換え
-        $sql = str_replace($dummy_1, $where_1, $sql);
-        $sql = str_replace($dummy_2, $where_2, $sql);
+        // 業者企業食材の絞込のWHERE句を置き換え
+        $sql = str_replace("'WHERE句置換1' = 'WHERE句置換1'", $where_shokuzai, $sql);
+
+        //--------------------
+        // メール送信
+        //--------------------
+
+        $where_tmp = "";
+        switch ($criteria['mailStatusCondition']) {
+            case "0": // 全て
+                $where_tmp .= "'WHERE句置換2' = 'WHERE句置換2'";
+                break;
+            case "1": // 未送信
+                $where_tmp .= " (TMP.[送信ﾌﾗｸﾞ] = '1' OR TMP.[送信ﾌﾗｸﾞ] = '2')";
+                break;
+            case "2": // 送信済み
+                $where_tmp .= " TMP.[送信ﾌﾗｸﾞ] = '0'";
+                break;
+        }
+
+        // TMPテーブル内のM_業者企業食材のテーブルのサブクエリを置き換え
+        $search = "SELECT 0 AS [業者名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]";
+        $replace = $subQueryM_gyoshaKigyoShokuzai;
+        $sql = str_replace($search, $replace, $sql);
+
+        // M_業者企業食材テーブルのWHERE句置き換え
+        $sql = str_replace("'WHERE句置換1' = 'WHERE句置換1'", $where_shokuzai, $sql);
+
+        // TMPテーブルのWHERE句置き換え
+        $sql = str_replace("'WHERE句置換2' = 'WHERE句置換2'", $where_tmp, $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -630,16 +690,54 @@ PARTS;
     }
 
     /**
+     * ワークテーブル登録処理のサブクエリ作成(M_仕入先自社管理食材)。
+     *
+     * @return string SQL
+     * @throws
+     */
+    private function createSubQueryShiiresakiJishaKanriShokuzai(): string
+    {
+        return $sql = <<<SQL
+SELECT
+    [M_仕入先自社管理食材].[自社管理食材CD] AS [業者食材CD]
+    , [M_仕入先自社管理食材].[食材名称] AS [業者食材名称]
+    , MAX([FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[送信ﾌﾗｸﾞ]) AS [送信ﾌﾗｸﾞ]
+    , [M_仕入先自社管理食材].[仕入先CD] AS [業者CD]
+    , [M_仕入先自社管理食材].[JANCD] AS [JANCD]
+    , 2 AS [食材区分]
+FROM
+    [M_仕入先自社管理食材] WITH (NOLOCK)
+    LEFT JOIN [M_FDB商品関連_仕入先自社管理食材] WITH (NOLOCK)
+        ON [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] = [M_仕入先自社管理食材].[仕入先CD]
+        AND [M_FDB商品関連_仕入先自社管理食材].[自社管理食材CD] = [M_仕入先自社管理食材].[自社管理食材CD]
+    LEFT JOIN [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先] WITH (NOLOCK)
+        ON [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者CD] = [M_仕入先自社管理食材].[仕入先CD]
+        AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[新規ﾌﾗｸﾞ] = '0'
+        AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者CD] = [M_仕入先自社管理食材].[仕入先CD]
+        AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者食材CD] = [M_仕入先自社管理食材].[自社管理食材CD]
+    WHERE
+        'WHERE句置換2' = 'WHERE句置換2'
+    GROUP BY
+        [M_仕入先自社管理食材].[自社管理食材CD]
+        , [M_仕入先自社管理食材].[食材名称]
+        , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[新規ﾌﾗｸﾞ]
+        , [M_仕入先自社管理食材].[仕入先CD]
+        , [M_仕入先自社管理食材].[JANCD]
+SQL;
+    }
+
+    /**
      * 検索条件指定によるワークテーブル登録処理(仕入先ログイン時)。
      *
      * @param string $createDateTime 作成日時
      * @param array  $criteria    検索条件（画面からのリクエストデータ）
+     * @param string  $subQueryM_gyoshaKigyoShokuzai  M_業者企業食材のサブクエリ
+     * @param string  $subQueryJishaKanriShokuzai  M_仕入先自社管理食材のサブクエリ
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkByCriteria_shiiresaki(string $createDateTime, array $criteria): int
+    private function insertWorkByCriteria_shiiresaki(string $createDateTime, array $criteria, string $subQueryM_gyoshaKigyoShokuzai, string $subQueryJishaKanriShokuzai): int
     {
-        $dummy_1 = 'WHERE句ダミー1';
         $dummy_2 = 'WHERE句ダミー2';
         $dummy_3 = 'WHERE句ダミー3';
 
@@ -665,7 +763,7 @@ SELECT
     , :aspitId AS [AspitID]
     , 2 AS [利用者区分]
     , TMP.[業者CD] AS [企業CD]
-    , :makerCode_1 AS [依頼先CD]
+    , :makerCode_select AS [依頼先CD]
     , TMP.[業者食材CD] AS [仕入先食材CD]
     , TMP.[業者食材名称] AS [仕入先食材名称]
     , TMP.[JANCD] AS [JANCD]
@@ -684,32 +782,9 @@ SELECT
     , TMP.[食材区分]
 FROM
     (
-        SELECT
-            [M_業者企業食材].[業者食材CD] AS [業者食材CD]
-            , [M_業者企業食材].[業者食材名称] AS [業者食材名称]
-            , MAX([FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[送信ﾌﾗｸﾞ]) AS [送信ﾌﾗｸﾞ]
-            , [M_業者企業食材].[業者CD] AS [業者CD]
-            , [M_業者企業食材].[JANCD] AS [JANCD]
-            , 1 AS [食材区分]
-        FROM
-            [M_業者企業食材] WITH (NOLOCK)
-            LEFT JOIN [M_FDB商品関連] WITH (NOLOCK)
-                ON [M_業者企業食材].[企業CD] = [M_FDB商品関連].[企業CD]
-                AND [M_業者企業食材].[業者CD] = [M_FDB商品関連].[業者CD]
-                AND [M_業者企業食材].[業者食材CD] = [M_FDB商品関連].[業者食材CD]
-            LEFT JOIN [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先] WITH (NOLOCK)
-                ON [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者CD] = [M_業者企業食材].[業者CD]
-                AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[新規ﾌﾗｸﾞ] = '0'
-                AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[ﾒｰｶｰCD] = :makerCode_2
-                AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者食材CD] = [M_業者企業食材].[業者食材CD]
-        WHERE
-            {$dummy_1}
-        GROUP BY
-            [M_業者企業食材].[業者食材CD]
-            , [M_業者企業食材].[業者食材名称]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[新規ﾌﾗｸﾞ]
-            , [M_業者企業食材].[業者CD]
-            , [M_業者企業食材].[JANCD]
+        SELECT 0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [JANCD],0 AS [食材区分]
+        UNION
+        SELECT 1 AS [業者食材CD],1 AS [業者食材名称],1 AS [送信ﾌﾗｸﾞ],1 AS [業者CD],1 AS [JANCD],1 AS [食材区分]
         UNION
         SELECT
             [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者食材CD] AS [業者食材CD]
@@ -721,7 +796,7 @@ FROM
         FROM
             [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先] WITH (NOLOCK)
         WHERE
-            [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[ﾒｰｶｰCD] = :makerCode_3
+            [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[ﾒｰｶｰCD] = :makerCode_mail
             AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[新規ﾌﾗｸﾞ] = '1'
             AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者食材CD] <> ''
         GROUP BY
@@ -732,32 +807,6 @@ FROM
             , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[JANCD]
         HAVING
             MAX([FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[送信ﾌﾗｸﾞ]) <> '0'
-        UNION
-        SELECT
-            [M_仕入先自社管理食材].[自社管理食材CD] AS [業者食材CD]
-            , [M_仕入先自社管理食材].[食材名称] AS [業者食材名称]
-            , MAX([FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[送信ﾌﾗｸﾞ]) AS [送信ﾌﾗｸﾞ]
-            , [M_仕入先自社管理食材].[仕入先CD] AS [業者CD]
-            , [M_仕入先自社管理食材].[JANCD] AS [JANCD]
-            , 2 AS [食材区分]
-        FROM
-            [M_仕入先自社管理食材] WITH (NOLOCK)
-            LEFT JOIN [M_FDB商品関連_仕入先自社管理食材] WITH (NOLOCK)
-                ON [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] = [M_仕入先自社管理食材].[仕入先CD]
-                AND [M_FDB商品関連_仕入先自社管理食材].[自社管理食材CD] = [M_仕入先自社管理食材].[自社管理食材CD]
-            LEFT JOIN [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先] WITH (NOLOCK)
-                ON [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者CD] = [M_仕入先自社管理食材].[仕入先CD]
-                AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[新規ﾌﾗｸﾞ] = '0'
-                AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者CD] = [M_仕入先自社管理食材].[仕入先CD]
-                AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者食材CD] = [M_仕入先自社管理食材].[自社管理食材CD]
-            WHERE
-                {$dummy_2}
-            GROUP BY
-                [M_仕入先自社管理食材].[自社管理食材CD]
-                , [M_仕入先自社管理食材].[食材名称]
-                , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[新規ﾌﾗｸﾞ]
-                , [M_仕入先自社管理食材].[仕入先CD]
-                , [M_仕入先自社管理食材].[JANCD]
     ) AS TMP
     LEFT JOIN (
         SELECT
@@ -772,31 +821,31 @@ FROM
         ON TMP_送信待ちﾘｽﾄ.[業者CD] = TMP.[業者CD]
         AND TMP_送信待ちﾘｽﾄ.[業者食材CD] = TMP.[業者食材CD]
     WHERE
-        {$dummy_3}
+        'WHERE句置換3' = 'WHERE句置換3'
 ORDER BY
     TMP.[業者食材CD]
     , TMP.[業者食材名称]
 
 SQL;
 
-        $where_1 = " [M_業者企業食材].[JANCD] <> ''";
-        $where_2 = " [M_仕入先自社管理食材].[JANCD] <> ''";
-        $where_3 = " TMP.[業者CD] = :gyoshaCode";
+        $where_shokuzai = " [M_業者企業食材].[JANCD] <> ''";
+        $where_jisha = " [M_仕入先自社管理食材].[JANCD] <> ''";
+        $where_tmp = " TMP.[業者CD] = :gyoshaCode";
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addIntValue('gyoshaCode', $this->getAspitSession()->workComCode());
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $parameterInfoList->addIntValue('makerCode_1', $criteria['maker']);
-        $parameterInfoList->addIntValue('makerCode_2', $criteria['maker']);
-        $parameterInfoList->addIntValue('makerCode_3', $criteria['maker']);
+        $parameterInfoList->addIntValue('makerCode_select', $criteria['maker']);
+        $parameterInfoList->addIntValue('makerCode_gyoshaKigyoShokuzai', $criteria['maker']);
+        $parameterInfoList->addIntValue('makerCode_mail', $criteria['maker']);
 
         //--------------------
         // 企業コード
         //--------------------
         if ($criteria['kigyo'] !== "0") {
-            $where_1 .= ' AND [M_業者企業食材].[業者CD] = :kigyoCode';
+            $where_shokuzai .= ' AND [M_業者企業食材].[業者CD] = :kigyoCode';
             $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         }
 
@@ -809,8 +858,8 @@ SQL;
         switch ($criteria['shokuzaiCodeMethod']) {
             case CodeMethod::VALUE:
                 if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[業者食材CD] = :shokuzaiCodeFrom_1';
-                    $where_2 .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] = :shokuzaiCodeFrom_2';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[業者食材CD] = :shokuzaiCodeFrom_1';
+                    $where_jisha .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] = :shokuzaiCodeFrom_2';
                     $parameterInfoList->addIntValue('shokuzaiCodeFrom_1', $criteria['shokuzaiCodeFrom']);
                     $parameterInfoList->addIntValue('shokuzaiCodeFrom_2', $criteria['shokuzaiCodeFrom']);
                 }
@@ -831,14 +880,14 @@ SQL;
                         $parameterInfoList->addIntValue($parameter_1, $shokuzaiCodeList_1[$idx]);
                         $parameterInfoList->addIntValue($parameter_2, $shokuzaiCodeList_2[$idx]);
                     }
-                    $where_1 .= ' AND [M_業者企業食材].[業者食材CD] IN (' . implode(',', $parameterList_1) . ')';
-                    $where_2 .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] IN (' . implode(',', $parameterList_2) . ')';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[業者食材CD] IN (' . implode(',', $parameterList_1) . ')';
+                    $where_jisha .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] IN (' . implode(',', $parameterList_2) . ')';
                 }
                 break;
             case CodeMethod::FORWARD_MATCH:
                 if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[業者食材CD] LIKE :shokuzaiCodeLike_1';
-                    $where_2 .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] LIKE :shokuzaiCodeLike_2';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[業者食材CD] LIKE :shokuzaiCodeLike_1';
+                    $where_jisha .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] LIKE :shokuzaiCodeLike_2';
                     $shokuzaiCodeLike = $this->formatToForwardMatch($criteria['shokuzaiCodeFrom']);
                     $parameterInfoList->addStrValue('shokuzaiCodeLike_1', $shokuzaiCodeLike);
                     $parameterInfoList->addStrValue('shokuzaiCodeLike_2', $shokuzaiCodeLike);
@@ -846,14 +895,14 @@ SQL;
                 break;
             case CodeMethod::RANGE:
                 if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[業者食材CD] >= :shokuzaiCodeFrom_1';
-                    $where_2 .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] >= :shokuzaiCodeFrom_2';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[業者食材CD] >= :shokuzaiCodeFrom_1';
+                    $where_jisha .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] >= :shokuzaiCodeFrom_2';
                     $parameterInfoList->addStrValue('shokuzaiCodeFrom_1', $criteria['shokuzaiCodeFrom']);
                     $parameterInfoList->addStrValue('shokuzaiCodeFrom_2', $criteria['shokuzaiCodeFrom']);
                 }
                 if ($this->notEmpty($criteria['shokuzaiCodeTo'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[業者食材CD] <= :shokuzaiCodeTo_1';
-                    $where_2 .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] <= :shokuzaiCodeTo_2';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[業者食材CD] <= :shokuzaiCodeTo_1';
+                    $where_jisha .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] <= :shokuzaiCodeTo_2';
                     $parameterInfoList->addStrValue('shokuzaiCodeTo_1', $criteria['shokuzaiCodeTo']);
                     $parameterInfoList->addStrValue('shokuzaiCodeTo_2', $criteria['shokuzaiCodeTo']);
                 }
@@ -865,9 +914,9 @@ SQL;
         //--------------------
         if ($this->notEmpty($criteria['shokuzaiName'])) {
             if ($criteria['shokuzaiNameCondition'] === "0") {
-                $where_1 .= ' AND [M_業者企業食材].[業者食材名称] = :shokuzaiName';
+                $where_shokuzai .= ' AND [M_業者企業食材].[業者食材名称] = :shokuzaiName';
             } else {
-                $where_2 .= ' AND [M_業者企業食材].[業者食材名称] like :shokuzaiName';
+                $where_jisha .= ' AND [M_業者企業食材].[業者食材名称] like :shokuzaiName';
             }
             $shokuzaiNameLike = $this->formatToFuzzySearch($criteria['shokuzaiName']);
             $parameterInfoList->addStrValue('shokuzaiName', $shokuzaiNameLike);
@@ -881,8 +930,8 @@ SQL;
         switch ($criteria['JANCodeMethod']) {
             case CodeMethod::VALUE:
                 if ($this->notEmpty($criteria['JANCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[JANCD] = :JANCodeFrom_1';
-                    $where_2 .= ' AND [M_仕入先自社管理食材].[JANCD] = :JANCodeFrom_2';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[JANCD] = :JANCodeFrom_1';
+                    $where_jisha .= ' AND [M_仕入先自社管理食材].[JANCD] = :JANCodeFrom_2';
                     $parameterInfoList->addStrValue('JANCodeFrom_1', $criteria['JANCodeFrom']);
                     $parameterInfoList->addStrValue('JANCodeFrom_2', $criteria['JANCodeFrom']);
                 }
@@ -903,14 +952,14 @@ SQL;
                         $parameterInfoList->addStrValue($parameter_1, $JANCodeList_1[$idx]);
                         $parameterInfoList->addStrValue($parameter_2, $JANCodeList_2[$idx]);
                     }
-                    $where_1 .= ' AND [M_業者企業食材].[JANCD] IN (' . implode(',', $parameterList_1) . ')';
-                    $where_2 .= ' AND [M_仕入先自社管理食材].[JANCD] IN (' . implode(',', $parameterList_2) . ')';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[JANCD] IN (' . implode(',', $parameterList_1) . ')';
+                    $where_jisha .= ' AND [M_仕入先自社管理食材].[JANCD] IN (' . implode(',', $parameterList_2) . ')';
                 }
                 break;
             case CodeMethod::FORWARD_MATCH:
                 if ($this->notEmpty($criteria['JANCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[JANCD] LIKE :JANCodeLike_1';
-                    $where_2 .= ' AND [M_仕入先自社管理食材].[JANCD] LIKE :JANCodeLike_2';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[JANCD] LIKE :JANCodeLike_1';
+                    $where_jisha .= ' AND [M_仕入先自社管理食材].[JANCD] LIKE :JANCodeLike_2';
                     $JANCodeLike = $this->formatToForwardMatch($criteria['JANCodeFrom']);
                     $parameterInfoList->addStrValue('JANCodeLike_1', $JANCodeLike);
                     $parameterInfoList->addStrValue('JANCodeLike_2', $JANCodeLike);
@@ -918,14 +967,14 @@ SQL;
                 break;
             case CodeMethod::RANGE:
                 if ($this->notEmpty($criteria['JANCodeFrom'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[JANCD] >= :JANCodeFrom_1';
-                    $where_2 .= ' AND [M_仕入先自社管理食材].[JANCD] >= :JANCodeFrom_2';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[JANCD] >= :JANCodeFrom_1';
+                    $where_jisha .= ' AND [M_仕入先自社管理食材].[JANCD] >= :JANCodeFrom_2';
                     $parameterInfoList->addStrValue('JANCodeFrom_1', $criteria['JANCodeFrom']);
                     $parameterInfoList->addStrValue('JANCodeFrom_2', $criteria['JANCodeFrom']);
                 }
                 if ($this->notEmpty($criteria['JANCodeTo'])) {
-                    $where_1 .= ' AND [M_業者企業食材].[JANCD] <= :JANCodeTo_1';
-                    $where_2 .= ' AND [M_仕入先自社管理食材].[JANCD] <= :JANCodeTo_2';
+                    $where_shokuzai .= ' AND [M_業者企業食材].[JANCD] <= :JANCodeTo_1';
+                    $where_jisha .= ' AND [M_仕入先自社管理食材].[JANCD] <= :JANCodeTo_2';
                     $parameterInfoList->addStrValue('JANCodeTo_1', $criteria['JANCodeTo']);
                     $parameterInfoList->addStrValue('JANCodeTo_2', $criteria['JANCodeTo']);
                 }
@@ -940,10 +989,10 @@ SQL;
             case "0": // 全て
                 break;
             case "1": // 未送信
-                $where_3 .= " AND (TMP.[送信ﾌﾗｸﾞ] = '1' OR TMP.[送信ﾌﾗｸﾞ] = '2')";
+                $where_tmp .= " AND (TMP.[送信ﾌﾗｸﾞ] = '1' OR TMP.[送信ﾌﾗｸﾞ] = '2')";
                 break;
             case "2": // 送信済み
-                $where_3 .= " AND TMP.[送信ﾌﾗｸﾞ] = '0'";
+                $where_tmp .= " AND TMP.[送信ﾌﾗｸﾞ] = '0'";
                 break;
         }
 
@@ -953,12 +1002,12 @@ SQL;
 
         switch ($criteria['relationShohinKbn']) {
             case "0":
-                $where_1 .= ' AND [M_FDB商品関連].[業者CD] IS NOT NULL';
-                $where_2 .= ' AND [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] IS NOT NULL';
+                $where_shokuzai .= ' AND [M_FDB商品関連].[業者CD] IS NOT NULL';
+                $where_jisha .= ' AND [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] IS NOT NULL';
                 break;
             case "1":
-                $where_1 .= ' AND [M_FDB商品関連].[業者CD] IS NULL';
-                $where_2 .= ' AND [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] IS NULL';
+                $where_shokuzai .= ' AND [M_FDB商品関連].[業者CD] IS NULL';
+                $where_jisha .= ' AND [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] IS NULL';
                 break;
             case "2":
                 break;
@@ -969,20 +1018,34 @@ SQL;
         //--------------------
 
         if ($this->notEmpty($criteria['dateHandlingBaseDate'])) {
-            $where_1 .= " AND IsNull([M_業者企業食材].[取扱開始日],'0000/00/00') <= :handlingBaseDate_1";
-            $where_2 .= " AND IsNull([M_仕入先自社管理食材].[取扱開始日],'0000/00/00') <= :handlingBaseDate_2";
-            $where_1 .= " AND IsNull([M_業者企業食材].[取扱終了日],'9999/99/99') >= :handlingBaseDate_3";
-            $where_2 .= " AND IsNull([M_仕入先自社管理食材].[取扱終了日],'9999/99/99') >= :handlingBaseDate_4";
+            $where_shokuzai .= " AND IsNull([M_業者企業食材].[取扱開始日],'0000/00/00') <= :handlingBaseDate_1";
+            $where_jisha .= " AND IsNull([M_仕入先自社管理食材].[取扱開始日],'0000/00/00') <= :handlingBaseDate_2";
+            $where_shokuzai .= " AND IsNull([M_業者企業食材].[取扱終了日],'9999/99/99') >= :handlingBaseDate_3";
+            $where_jisha .= " AND IsNull([M_仕入先自社管理食材].[取扱終了日],'9999/99/99') >= :handlingBaseDate_4";
             $parameterInfoList->addStrValue('handlingBaseDate_1', $criteria['dateHandlingBaseDate']);
             $parameterInfoList->addStrValue('handlingBaseDate_2', $criteria['dateHandlingBaseDate']);
             $parameterInfoList->addStrValue('handlingBaseDate_3', $criteria['dateHandlingBaseDate']);
             $parameterInfoList->addStrValue('handlingBaseDate_4', $criteria['dateHandlingBaseDate']);
         }
 
-        // WHERE句置き換え
-        $sql = str_replace($dummy_1, $where_1, $sql);
-        $sql = str_replace($dummy_2, $where_2, $sql);
-        $sql = str_replace($dummy_3, $where_3, $sql);
+        // TMPテーブル内のM_業者企業食材のテーブルのサブクエリを置き換え
+        $search = "SELECT 0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [JANCD],0 AS [食材区分]";
+        $replace = $subQueryM_gyoshaKigyoShokuzai;
+        $sql = str_replace($search, $replace, $sql);
+
+        // TMPテーブル内のM_仕入先自社管理食材のテーブルのサブクエリを置き換え
+        $search = "SELECT 1 AS [業者食材CD],1 AS [業者食材名称],1 AS [送信ﾌﾗｸﾞ],1 AS [業者CD],1 AS [JANCD],1 AS [食材区分]";
+        $replace = $subQueryJishaKanriShokuzai;
+        $sql = str_replace($search, $replace, $sql);
+
+        // M_業者企業食材テーブルのWHERE句置き換え
+        $sql = str_replace("'WHERE句置換1' = 'WHERE句置換1'", $where_shokuzai, $sql);
+
+        // M_仕入先自社管理食材テーブルのWHERE句置き換え
+        $sql = str_replace("'WHERE句置換2' = 'WHERE句置換2'", $where_jisha, $sql);
+
+        // TMPテーブルのWHERE句置き換え
+        $sql = str_replace("'WHERE句置換3' = 'WHERE句置換3'", $where_tmp, $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1059,9 +1122,6 @@ SQL;
             //集約結果取得
             $pagingData->total = $stmt->selectCaluculateFirst();
         } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-        if ($pagingData->total === 0) {
             return $pagingData;
         }
 
@@ -1161,7 +1221,7 @@ FROM
         ON [M_取引先連絡先].[利用者区分] = :workUserType
         AND [M_取引先連絡先].[企業CD] = [M_ﾒｰｶｰ仕入先].[関連仕入先CD]
         AND [M_取引先連絡先].[取引先CD] = [M_ﾒｰｶｰ仕入先].[AspitﾒｰｶｰCD]
-    LEFT JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
+    INNER JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
         ON [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ﾒｰｶｰ仕入先].[AspitﾒｰｶｰCD]
 WHERE
     [M_ﾒｰｶｰ仕入先].[関連仕入先CD] = :kigyoCode
@@ -1275,38 +1335,41 @@ SELECT
     , [M_取引先連絡先].[担当者メールアドレス]
 FROM
     [M_取引先連絡先] WITH (NOLOCK)
-PARTS;
-        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
-            $sql .= <<<PARTS
-LEFT JOIN [M_仕入先] WITH (NOLOCK)
-        ON [M_仕入先].[仕入先CD] = [M_取引先連絡先].[取引先CD]
-    INNER JOIN (
-        SELECT
-            [業者CD]
-        FROM
-            [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
-        WHERE
-            [企業CD] = :kigyoCode_1
-            AND [送信日時] = '0'
-            AND [送信ﾌﾗｸﾞ] = '0'
-            AND [ﾕｰｻﾞID] = :logonUserId
-        GROUP BY
-            [業者CD]
-    ) AS [ﾒｰﾙ送信待ちﾘｽﾄ]
-        ON [M_取引先連絡先].[取引先CD] = [ﾒｰﾙ送信待ちﾘｽﾄ].[業者CD]
+CROSS JOIN (SELECT [ダミー]) AS [ダミー]
 WHERE
     [M_取引先連絡先].[利用者区分] = :workUserType
-    AND [M_取引先連絡先].[企業CD] = :kigyoCode_2
+    AND [M_取引先連絡先].[企業CD] = :kigyoCode_1
 PARTS;
+
+        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            $join  = "  INNER JOIN [M_仕入先] WITH (NOLOCK)";
+            $join .= "      ON [M_仕入先].[仕入先CD] = [M_取引先連絡先].[取引先CD]";
+            $join .= "  INNER JOIN (";
+            $join .= <<<PARTS
+    SELECT
+        [業者CD]
+    FROM
+        [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
+    WHERE
+        [企業CD] = :kigyoCode_2
+        AND [送信日時] = '0'
+        AND [送信ﾌﾗｸﾞ] = '0'
+        AND [ﾕｰｻﾞID] = :logonUserId
+    GROUP BY
+        [業者CD]
+PARTS;
+            $join .= " ) AS [ﾒｰﾙ送信待ちﾘｽﾄ]";
+            $join .= "      ON [M_取引先連絡先].[取引先CD] = [ﾒｰﾙ送信待ちﾘｽﾄ].[業者CD]";
         } else {
-            $sql .= <<<PARTS
-LEFT JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
-    ON [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_取引先連絡先].[取引先CD]
-WHERE
-    [利用者区分] = :workUserType
-    AND [企業CD] = :kigyoCode
-PARTS;
+            $join  = " INNER JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)";
+            $join .= "     ON [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_取引先連絡先].[取引先CD]";
+            // WHEREの絞込を置き換え
+            $sql = str_replace("[M_取引先連絡先].[利用者区分] = :workUserType", "[利用者区分] = :workUserType", $sql);
+            $sql = str_replace("[M_取引先連絡先].[企業CD] = :kigyoCode_1", "[企業CD] = :kigyoCode", $sql);
         }
+
+        // メインSQL文の仮置き部分を置き換え
+        $sql = str_replace("CROSS JOIN (SELECT [ダミー]) AS [ダミー]", $join, $sql);
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             $sql = str_replace("[M_仕入先].[仕入先略称] AS [取引先名称]", "[M_ﾒｰｶｰ].[ﾒｰｶｰ略称] AS [取引先名称]", $sql);
@@ -1450,6 +1513,9 @@ PARTS;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             $sql = str_replace("[FD_ﾒｰﾙ送信ﾘｽﾄ]", "[FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先]", $sql);
+        } else {
+            $sql = str_replace(", [JANCD]", "", $sql);
+            $sql = str_replace(", :JANCode", "", $sql);
         }
 
             //プリペアドステートメント
@@ -1469,7 +1535,9 @@ PARTS;
             $stmt->bindStrValue('gyoshaName', $requestData['shiiresakiName']);
             $stmt->bindStrValue('gyoshaShokuzaiName', $requestData['shokuzaiName']);
             $stmt->bindStrValue('gyoshaShokuzaiCode', $requestData['shokuzaiCode']);
-            $stmt->bindStrValue('JANCode', $requestData['JANCode']);
+            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                $stmt->bindStrValue('JANCode', $requestData['JANCode']);
+            }
             $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('updateDateTime', $updateDateTime);
             if ($requestData['mode'] === 'insert_single_new') {
