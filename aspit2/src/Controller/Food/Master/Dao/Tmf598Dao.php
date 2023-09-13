@@ -154,6 +154,8 @@ SELECT
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数5]), 16) AS 付与日数5
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数6]), 18) AS 付与日数6
   , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数7]), 20) AS 付与日数7
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[自動選択ﾌﾗｸﾞ], 0) AS 自動選択ﾌﾗｸﾞ
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[出勤率加味ﾌﾗｸﾞ], 0) AS 出勤率加味ﾌﾗｸﾞ
 FROM [M_企業] WITH(NOLOCK)
 LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
   ON [M_有休管理ﾊﾟﾀｰﾝ設定].[企業CD] = [M_企業].[企業CD]
