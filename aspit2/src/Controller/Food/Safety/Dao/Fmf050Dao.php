@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Dao;
 
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
@@ -31,15 +32,6 @@ use DateTimeImmutable;
 /**
  * 「商品データ照会」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
- *
  * @category DataAccessObject
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
@@ -60,15 +52,12 @@ class Fmf050Dao extends BaseAspitFoodDao
     /**
      * 店舗リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param array $criteria 検索条件
      * @return bool
      * @throws AspitException DBエラー発生時
      */
     public function selectExistTenpoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }
@@ -1140,7 +1129,7 @@ SQL;
     /**
      * ワークテーブルの行番号更新処理。
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_FDB商品情報].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateWorkRowNumber(string $createDateTime)
@@ -1160,8 +1149,9 @@ FROM
             , [業者食材名称]
             , ROW_NUMBER() OVER (
                 ORDER BY
-                    [業者CD]
-                    , [業者食材CD]
+                    [作成日時]
+                    , [AspitID]
+                    , [業者CD]
             ) AS 行番号
         FROM
             [WM_FDB商品情報]
@@ -1422,6 +1412,79 @@ SQL;
     }
     //endregion
 
+    /**
+     * 共通ダウンロードパターンリストの取得処理。
+     *
+     * @return array 共通ダウンロードパターンリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCommonDownloadPattern(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    TMP_A.[ﾊﾟﾀｰﾝID]
+    , '（' + [企業略称] + '）' + TMP_A.[ﾊﾟﾀｰﾝ名] AS [ﾊﾟﾀｰﾝ名]
+FROM
+    (
+        SELECT
+            [M_企業].[企業CD]
+            , [M_企業].[企業略称]
+            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝ名]
+            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[企業区分]
+            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[出力形式]
+        FROM
+            [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+            INNER JOIN [M_企業] WITH (NOLOCK)
+                ON [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[企業CD] = [M_企業].[企業CD]
+                AND [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[企業区分] = 3
+    ) AS TMP_A
+    INNER JOIN (
+        SELECT
+            [ﾊﾟﾀｰﾝID]
+            , [業者CD]
+        FROM
+            [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] WITH (NOLOCK)
+        WHERE
+            [業者CD] IN (0, :workComCode_1)
+            AND [ﾊﾟﾀｰﾝID] IN (
+                SELECT
+                    [ﾊﾟﾀｰﾝID]
+                FROM
+                    [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+                WHERE
+                    [企業CD] IN (
+                        SELECT
+                            [企業CD]
+                        FROM
+                            [M_企業仕入先] WITH (NOLOCK)
+                        WHERE
+                            [仕入先CD] = :workComCode_2
+                    )
+            )
+    ) TMP_B
+        ON TMP_A.[ﾊﾟﾀｰﾝID] = TMP_B.[ﾊﾟﾀｰﾝID]
+        AND [出力形式] IN (0, 1)
+SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $sql = str_replace("[出力形式] IN (0,1)", "[出力形式] = 0", $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workComCode_2', $this->getAspitSession()->workComCode());
+
+        try {
+            return $stmt->selectKeyValueData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
     //region アップロードフォーマット登録のパターンリストの取得
 
     /**
@@ -1461,6 +1524,123 @@ SQL;
     }
     //endregion
 
+
+    /**
+     * [WM_商品情報出力処理対象] への登録処理。
+     *
+     * @param string $createDateTime [作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertShohinShori(string $createDateTime, array $requestData): int
+    {
+        $formatData = $this->selectDownloadFileFormat($requestData);
+        return $this->insertWorkShohinShori($createDateTime, $formatData);
+    }
+
+    //region アップロードフォーマット登録のパターンリストの取得
+
+    /**
+     * 画面選択パターンIDからダウンロードフォーマットの詳細を取得する。
+     *
+     * @return array ダウンロードパターンの詳細（1次元配列）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDownloadFileFormat(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [ﾊﾟﾀｰﾝID]
+    , [ﾊﾟﾀｰﾝ名]
+    , [ﾌｧｲﾙ形式]
+    , [出力形式]
+    , [出力時刻]
+FROM
+    [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+WHERE
+    [ﾊﾟﾀｰﾝID] = :patternId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('patternId', $requestData['patternId']);
+
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
+
+    /**
+     * [WM_商品情報出力処理対象] への登録処理。
+     *
+     * @param string $createDateTime [作成日時]
+     * @param array  $formatData    パターンIDに基づくフォーマットデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkShohinShori(string $createDateTime, array $formatData): int
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WM_商品情報出力処理対象]
+(
+   [AspitID]
+  ,[作成日時]
+  ,[企業区分]
+  ,[企業CD]
+  ,[ﾊﾟﾀｰﾝID]
+  ,[ﾊﾟﾀｰﾝ名]
+  ,[ﾌｧｲﾙ形式]
+  ,[出力形式]
+  ,[出力時刻]
+  ,[DL者企業区分]
+  ,[DL者企業CD]
+  ,[DL者店舗CD]
+  ,[DL者ﾕｰｻﾞID]
+)
+VALUES
+(
+ :aspitId
+,:createDateTime
+,:workUserType
+,:ComCD
+,:patternId
+,:patternName
+,:fileFormat
+,:outputFormat
+,:outputDateTime
+,:downloadUserType
+,:downloadComCD
+,:downloadBrcCD
+,:downloadUserId
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('ComCD', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternId', $formatData['ﾊﾟﾀｰﾝID']);
+        $stmt->bindStrValue('patternName', $formatData['ﾊﾟﾀｰﾝ名']);
+        $stmt->bindStrValue('fileFormat', $formatData['ﾌｧｲﾙ形式']);
+        $stmt->bindStrValue('outputFormat', $formatData['出力形式']);
+        $stmt->bindStrValue('outputDateTime', $formatData['出力時刻']);
+        $stmt->bindIntValue('downloadUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('downloadComCD', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('downloadBrcCD', $this->getAspitSession()->workBrcCode());
+        $stmt->bindStrValue('downloadUserId', $this->getAspitSession()->logonUserId());
+
+        return $stmt->executeSql();
+    }
+
     //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
@@ -1472,8 +1652,10 @@ SQL;
      */
     public function insertDownloadLogTables(string $createDateTime, array $requestData): string
     {
-        $shoriId = $this->insertDownloadLog($createDateTime, $requestData);
-        $this->insertDownloadCriteria($shoriId, $createDateTime, $requestData);
+        $formatData = $this->selectDownloadFileFormat($requestData);
+        $shoriId = $this->insertDownloadLog($createDateTime, $formatData);
+        $createCriteriaList = $this->createCriteriaList($requestData);
+        $this->insertDownloadCriteria($shoriId, $createDateTime, $createCriteriaList);
         return $shoriId;
     }
 
@@ -1490,7 +1672,7 @@ SQL;
     private function createCriteriaList(array $requestData): array
     {
         $criteriaList = [];
-        $workUserType = $workUserType;
+        $workUserType = $this->getAspitSession()->workUserType();
 
         //--食材情報部の検索条件
         if ($workUserType !== UserType::MAKER) {
@@ -1499,7 +1681,7 @@ SQL;
             if ($workUserType === UserType::SHIIRE) {
                 $kigyo = "企業名称";
                 $shokuzaiCodeName = "仕入先食材コード";
-                $shokuzaiName = "企業食材名称";
+                $shokuzaiName = "仕入先食材名称";
             } else {
                 $kigyo = "仕入先名称";
                 $shokuzaiCodeName = "企業食材コード";
@@ -1555,14 +1737,14 @@ SQL;
 
             $criteriaList[] = ['name' => $shokuzaiCodeName, 'value' => $criteria];
 
-            //--企業食材名称
+            //--食材名称
             //改行・全角空白を半角空白に変換後、半角空白で分割
             $shokuzaiNameList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['shokuzaiName'])))), function ($var) {
                 return $this->notEmpty($var);
             });
             if ($shokuzaiNameList) {
                 $criteria = implode(' ', $shokuzaiNameList);
-                if ($requestData['shokuzaiNameCondition'] === '2') {
+                if ($requestData['shokuzaiNameCondition'] === '1') {
                     $criteria .= '（いずれかを含む）';
                 } else {
                     $criteria .= '（全て含む）';
@@ -1630,66 +1812,407 @@ SQL;
                     }
                 }
                 $criteriaList[] = ['name' => '仕入実績期間', 'value' => $criteria];
-            }
 
-            //--業態名
-            if ($requestData['gyotai'][0] === "0") {
-                $criteria = "指定無し";
-            } else {
-                $count = count($requestData['gyotai']);
-                if ($count > 1) {
-                    $criteria = $requestData['gyotaiName'];
-                    $criteria .= "　他". ($count - 1) ."件";
+                //--業態名
+                if ($requestData['gyotai'][0] === "0") {
+                    $criteria = "指定無し";
                 } else {
-                    $criteria = $requestData['gyotaiName'];
+                    $count = count($requestData['gyotai']);
+                    if ($count > 1) {
+                        $criteria = $requestData['gyotaiName'];
+                        $criteria .= "　他" . ($count - 1) . "件";
+                    } else {
+                        $criteria = $requestData['gyotaiName'];
+                    }
                 }
-            }
-            $criteriaList[] = ['name' => '業態名称', 'value' => $criteria];
+                $criteriaList[] = ['name' => '業態名称', 'value' => $criteria];
 
-            //--地区名
-            if ($requestData['chiku'][0] === "0") {
-                $criteria = "指定無し";
-            } else {
-                $count = count($requestData['chiku']);
-                if ($count > 1) {
-                    $criteria = $requestData['chikuName'];
-                    $criteria .= "　他". ($count - 1) ."件";
+                //--地区名
+                if ($requestData['chiku'][0] === "0") {
+                    $criteria = "指定無し";
                 } else {
-                    $criteria = $requestData['chikuName'];
+                    $count = count($requestData['chiku']);
+                    if ($count > 1) {
+                        $criteria = $requestData['chikuName'];
+                        $criteria .= "　他" . ($count - 1) . "件";
+                    } else {
+                        $criteria = $requestData['chikuName'];
+                    }
                 }
-            }
-            $criteriaList[] = ['name' => '地区名称', 'value' => $criteria];
+                $criteriaList[] = ['name' => '地区名称', 'value' => $criteria];
 
-            //--店舗名
-            if ($requestData['tenpo'][0] === "0") {
-                $criteria = "指定無し";
-            } else {
-                $count = count($requestData['tenpo']);
-                if ($count > 1) {
-                    $criteria = $requestData['tenpoName'];
-                    $criteria .= "　他". ($count - 1) ."件";
+                //--店舗名
+                if ($requestData['tenpo'][0] === "0") {
+                    $criteria = "指定無し";
                 } else {
-                    $criteria = $requestData['tenpoName'];
+                    $count = count($requestData['tenpo']);
+                    if ($count > 1) {
+                        $criteria = $requestData['tenpoName'];
+                        $criteria .= "　他" . ($count - 1) . "件";
+                    } else {
+                        $criteria = $requestData['tenpoName'];
+                    }
                 }
-            }
-            $criteriaList[] = ['name' => '店舗名称', 'value' => $criteria];
+                $criteriaList[] = ['name' => '店舗名称', 'value' => $criteria];
 
-            //--部門名
-            if ($requestData['bumon'][0] === "0") {
-                $criteria = "指定無し";
-            } else {
-                $count = count($requestData['bumon']);
-                if ($count > 1) {
-                    $criteria = $requestData['bumonName'];
-                    $criteria .= "　他". ($count - 1) ."件";
+                //--部門名
+                if ($requestData['bumon'][0] === "0") {
+                    $criteria = "指定無し";
                 } else {
-                    $criteria = $requestData['bumonName'];
+                    $count = count($requestData['bumon']);
+                    if ($count > 1) {
+                        $criteria = $requestData['bumonName'];
+                        $criteria .= "　他" . ($count - 1) . "件";
+                    } else {
+                        $criteria = $requestData['bumonName'];
+                    }
                 }
+                $criteriaList[] = ['name' => '部門名称', 'value' => $criteria];
             }
-            $criteriaList[] = ['name' => '部門名称', 'value' => $criteria];
         }
 
-        //TODO:途中です
+        //--メーカープライベートコード
+        $criteria = '指定無し';
+        switch ($requestData['makerPrivateCodeMethod']) {
+            case CodeMethod::VALUE:
+                if ($this->notEmpty($requestData['makerPrivateCodeFrom'])) {
+                    $criteria = $requestData['makerPrivateCodeFrom'] . '（値指定）';
+                }
+                break;
+            case CodeMethod::MULTIPLE:
+                if ($this->notEmpty($requestData['makerPrivateCodeList'])) {
+                    $makerPrivateCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['makerPrivateCodeList']));
+                    if ($makerPrivateCodeList) {
+                        $count = count($makerPrivateCodeList);
+                        $criteria = $makerPrivateCodeList[0];
+                        if ($count > 1) {
+                            $criteria .= '　他' . ($count - 1) . '件';
+                        }
+                    }
+                }
+                break;
+            case CodeMethod::FORWARD_MATCH:
+                if ($this->notEmpty($requestData['makerPrivateCodeFrom'])) {
+                    $criteria = $requestData['makerPrivateCodeFrom'] . '（前方一致）';
+                }
+                break;
+            case CodeMethod::RANGE:
+                if ($this->notEmpty($requestData['makerPrivateCodeFrom'])) {
+                    $criteria = $requestData['makerPrivateCodeFrom'];
+                    $criteria .= ' ～ ';
+                    if ($this->notEmpty($requestData['makerPrivateCodeTo'])) {
+                        $criteria .= $requestData['makerPrivateCodeTo'];
+                    }
+                } else {
+                    if ($this->notEmpty($requestData['makerPrivateCodeTo'])) {
+                        $criteria = ' ～ ' . $requestData['makerPrivateCodeTo'];
+                    }
+                }
+                break;
+        }
+        $criteriaList[] = ['name' => 'メーカープライベートコード', 'value' => $criteria];
+
+        //--共通商品コード
+        $criteria = '指定無し';
+        switch ($requestData['commonShohinCodeMethod']) {
+            case CodeMethod::VALUE:
+                if ($this->notEmpty($requestData['commonShohinCodeFrom'])) {
+                    $criteria = $requestData['commonShohinCodeFrom'] . '（値指定）';
+                }
+                break;
+            case CodeMethod::MULTIPLE:
+                if ($this->notEmpty($requestData['commonShohinCodeList'])) {
+                    $commonShohinCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['commonShohinCodeList']));
+                    if ($commonShohinCodeList) {
+                        $count = count($commonShohinCodeList);
+                        $criteria = $commonShohinCodeList[0];
+                        if ($count > 1) {
+                            $criteria .= '　他' . ($count - 1) . '件';
+                        }
+                    }
+                }
+                break;
+            case CodeMethod::FORWARD_MATCH:
+                if ($this->notEmpty($requestData['commonShohinCodeFrom'])) {
+                    $criteria = $requestData['commonShohinCodeFrom'] . '（前方一致）';
+                }
+                break;
+            case CodeMethod::RANGE:
+                if ($this->notEmpty($requestData['commonShohinCodeFrom'])) {
+                    $criteria = $requestData['commonShohinCodeFrom'];
+                    $criteria .= ' ～ ';
+                    if ($this->notEmpty($requestData['commonShohinCodeTo'])) {
+                        $criteria .= $requestData['commonShohinCodeTo'];
+                    }
+                } else {
+                    if ($this->notEmpty($requestData['commonShohinCodeTo'])) {
+                        $criteria = ' ～ ' . $requestData['commonShohinCodeTo'];
+                    }
+                }
+                break;
+        }
+        $criteriaList[] = ['name' => '共通商品コード', 'value' => $criteria];
+
+        //--商品名称
+        //改行・全角空白を半角空白に変換後、半角空白で分割
+        $shohinNameList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['shohinName'])))), function ($var) {
+            return $this->notEmpty($var);
+        });
+        if ($shohinNameList) {
+            $criteria = implode(' ', $shohinNameList);
+            switch ($requestData['shohinNameCondition']) {
+                case "1":
+                    $criteria .= '（全て含む）';
+                    break;
+                case "2":
+                    $criteria .= '（いずれかを含む）';
+                    break;
+                case "3":
+                    $criteria .= '（含まない）';
+                    break;
+            }
+        } else {
+            $criteria = '指定無し';
+        }
+        $criteriaList[] = ['name' => '商品名称', 'value' => $criteria];
+
+        //--規格
+        //改行・全角空白を半角空白に変換後、半角空白で分割
+        $kikakuList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['kikaku'])))), function ($var) {
+            return $this->notEmpty($var);
+        });
+        if ($kikakuList) {
+            $criteria = implode(' ', $kikakuList);
+            switch ($requestData['kikakuCondition']) {
+                case "1":
+                    $criteria .= '（全て含む）';
+                    break;
+                case "2":
+                    $criteria .= '（いずれかを含む）';
+                    break;
+                case "3":
+                    $criteria .= '（含まない）';
+                    break;
+            }
+        } else {
+            $criteria = '指定無し';
+        }
+        $criteriaList[] = ['name' => '商品名称', 'value' => $criteria];
+
+        //--メーカー名称
+        if ($workUserType !== UserType::MAKER) {
+            //TODO:後で書く
+        }
+
+        //--JICFSカテゴリ
+        //TODO:後で書く
+
+        //--原産国選択
+        if ($requestData['gensankokuSelect'] === '0') {
+            $criteria = '全て';
+        } else {
+            if ($requestData['gensankokuNotIncluded'] === "1") {
+                $criteria = $requestData['gensankokuName'];
+                $criteria .= ' を含まない';
+            } else {
+                $criteria = $requestData['gensankokuName'];
+                $criteria .= ' を含む';
+            }
+        }
+        $criteriaList[] = ['name' => '原産国', 'value' => $criteria];
+
+        //--原材料
+        //改行・全角空白を半角空白に変換後、半角空白で分割
+        $kikakuList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['genzairyo'])))), function ($var) {
+            return $this->notEmpty($var);
+        });
+        if ($kikakuList) {
+            $criteria = implode(' ', $kikakuList);
+            switch ($requestData['genzairyoCondition']) {
+                case "1":
+                    $criteria .= '（全て含む）';
+                    break;
+                case "2":
+                    $criteria .= '（いずれかを含む）';
+                    break;
+                case "3":
+                    $criteria .= '（含まない）';
+                    break;
+            }
+        } else {
+            $criteria = '指定無し';
+        }
+        $criteriaList[] = ['name' => '原材料', 'value' => $criteria];
+
+        //--原材料原産地
+        //改行・全角空白を半角空白に変換後、半角空白で分割
+        $kikakuList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['genzairyoGensanchi'])))), function ($var) {
+            return $this->notEmpty($var);
+        });
+        if ($kikakuList) {
+            $criteria = implode(' ', $kikakuList);
+            switch ($requestData['genzairyoGensanchiCondition']) {
+                case "1":
+                    $criteria .= '（全て含む）';
+                    break;
+                case "2":
+                    $criteria .= '（いずれかを含む）';
+                    break;
+                case "3":
+                    $criteria .= '（含まない）';
+                    break;
+            }
+        } else {
+            $criteria = '指定無し';
+        }
+        $criteriaList[] = ['name' => '原材料原産地', 'value' => $criteria];
+
+        //--主原料の遺伝子組換
+        $criteriaList[] = ['name' => '主原料の遺伝子組換', 'value' => $requestData['geneticRecombinationName']];
+
+        //--最終更新日付
+        if ($requestData['lastUpdateDateFrom'] === "" && $requestData['lastUpdateDateTo'] === "") {
+            $criteria = "指定無し";
+        } else {
+            $criteria = $requestData['lastUpdateDateFrom'];
+            $criteria .= ' ～ ';
+            if ($requestData['lastUpdateDateTo']) {
+                $criteria .= $requestData['lastUpdateDateTo'];
+            }
+        }
+        $criteriaList[] = ['name' => '最終更新日付', 'value' => $criteria];
+
+        //--最終更新日付
+        if ($requestData['lastConfirmDateFrom'] === "" && $requestData['lastConfirmDateTo'] === "") {
+            $criteria = "指定無し";
+        } else {
+            $criteria = $requestData['lastConfirmDateFrom'];
+            $criteria .= ' ～ ';
+            if ($requestData['lastConfirmDateTo']) {
+                $criteria .= $requestData['lastConfirmDateTo'];
+            }
+        }
+        $criteriaList[] = ['name' => '最終確認日付', 'value' => $criteria];
+
+        //--必須項目絞込
+        $criteria = "";
+        $checkFlg = false;
+        if ($requestData['allChecked'] === "1") {
+            $criteria .= "全て入力済み";
+            $checkFlg = true;
+        }
+        if ($requestData['notChecked'] === "1") {
+            if ($checkFlg) {
+                $criteria .= " かつ ";
+            }
+            $criteria .= "一部未入力";
+            $checkFlg = true;
+        }
+        if ($requestData['kigyoChecked'] === "1") {
+            if ($checkFlg) {
+                $criteria .= " かつ ";
+            }
+            $criteria .= $requestData['requiredKigyoNameLabel'];
+            $checkFlg = true;
+        }
+        if ($requestData['torihikisakiChecked'] === "1") {
+            if ($checkFlg) {
+                $criteria .= " かつ ";
+            }
+            $criteria .= "取引先(卸業者)の指定必須項目";
+            $checkFlg = true;
+        }
+
+        if ($criteria === '') {
+            $criteria = "指定無し";
+        }
+
+        $criteriaList[] = ['name' => '必須項目絞込', 'value' => $criteria];
+
+        //--商品登録元
+        if ($workUserType !== UserType::MAKER) {
+            $criteria = "";
+            $checkFlg = false;
+            if ($requestData['registeredByKigyo'] === "1") {
+                $criteria .= "自社";
+                $checkFlg = true;
+            }
+            if ($requestData['registeredByShiiresaki'] === "1") {
+                if ($checkFlg) {
+                    $criteria .= " かつ ";
+                }
+                $criteria .= ($workUserType === UserType::SHIIRE) ? "自社" : "仕入先";
+                $checkFlg = true;
+            }
+            if ($requestData['registeredByMaker'] === "1") {
+                if ($checkFlg) {
+                    $criteria .= " かつ ";
+                }
+                $criteria .= "メーカー";
+                $checkFlg = true;
+            }
+            if ($criteria === "") {
+                $criteria .= "指定無し";
+            }
+            $criteriaList[] = ['name' => '商品登録元', 'value' => $criteria];
+        }
+
+        //--アレルゲン情報
+        switch ($requestData['allergenSelect']) {
+            case "9":
+                $criteria = "指定無し";
+                break;
+            case "1":
+            case "2":
+                if ($requestData['allergenFirstName'] === "") {
+                    $criteria = "指定無し";
+                } else {
+                    $count = count($requestData['allergenName']);
+                    $criteria = $requestData['allergenFirstName'];
+                    if ($count > 1) {
+                        $criteria .= "　他" .($count - 1) ."件";
+                    }
+                    $criteria .= $requestData['allergenSelect'] === '1' ? ' を含む':' を含まない';
+                }
+                break;
+            case "0":
+                $criteria = "未入力";
+                break;
+            case "*":
+                $criteria = "後日入力";
+                break;
+        }
+
+        $criteriaList[] = ['name' => 'アレルゲン情報', 'value' => $criteria];
+
+        //--アレルゲンコンタミ注意喚起
+        $criteria = $requestData['allergenIncluded'] === '1'? "含む" : "含まない";
+        $criteriaList[] = ['name' => 'アレルゲンコンタミ注意喚起', 'value' => $criteria];
+
+        //--計算用栄養成分
+        switch ($requestData['nutritionSelect']) {
+            case "9":
+                $criteria = "指定無し";
+                break;
+            case "1":
+            case "2":
+            if ($requestData['nutritionFirstName'] === "") {
+                $criteria = "指定無し";
+            } else {
+                $count = count($requestData['nutritionId']);
+                $criteria = $requestData['nutritionFirstName'];
+                if ($count > 1) {
+                    $criteria .= "　他" .($count - 1) ."件";
+                }
+                $criteria .= $requestData['nutritionSelect'] === '0'? " を含む" : "を含まない";
+                }
+                break;
+        }
+        $criteriaList[] = ['name' => '計算用栄養成分', 'value' => $criteria];
+
+        //--表示用栄養成分
+        $criteria = $requestData['nutritionIncluded'] === '1'? "含む" : "含まない";
+        $criteriaList[] = ['name' => '表示用栄養成分', 'value' => $criteria];
 
         return $criteriaList;
     }
@@ -1698,17 +2221,18 @@ SQL;
      * [L_ダウンロードログF] への登録処理。
      *
      * @param string $createDateTime [作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $formatData    フォーマットパターンのデータ
      * @return string [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertDownloadLog(string $createDateTime, array $requestData): string
+    private function insertDownloadLog(string $createDateTime, array $formatData): string
     {
 
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]
-( [AspitID]
+(
+[AspitID]
 , [作成日時]
 , [実行ﾕｰｻﾞID]
 , [ComType]
@@ -1718,19 +2242,29 @@ INSERT INTO [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]
 , [処理ｽﾃｰﾀｽ]
 , [ﾊﾟﾀｰﾝID]
 , [ﾊﾟﾀｰﾝ名]
+, [ﾌｧｲﾙ形式]
+, [出力形式]
+, [出力日時]
+, [出力ﾌｧｲﾙ名]
+, [保存先ﾌｧｲﾙﾊﾟｽ]
 )
 VALUES
 (
  :aspitId
 ,:createDateTime
 ,:logonUserId
-,:logonUserType
-,:ComCD
-,:BrcCD
+,:workComType
+,:workComCD
+,:workBrcCD
 ,:isAspit
 ,0
 ,:patternId
 ,:patternName
+,:fileFormat
+,:outputFormat
+,:outputDateTime
+,''
+,''
 )
 SQL;
 
@@ -1739,11 +2273,15 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindIntValue('logonUserType', $this->getAspitSession()->logonUserType());
-        $stmt->bindIntValue('ComCD', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('BrcCD', $this->getAspitSession()->workBrcCode());
-        $stmt->bindIntValue('patternId', $requestData['patternId']);
-        $stmt->bindStrValue('patternName', $requestData['patternName']);
+        $stmt->bindIntValue('workComType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('workComCD', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workBrcCD', $this->getAspitSession()->workBrcCode());
+        $stmt->bindIntValue('isAspit', $this->getAspitSession()->logonUserType() === '1'? 1 : 0);
+        $stmt->bindIntValue('patternId', $formatData['ﾊﾟﾀｰﾝID']);
+        $stmt->bindStrValue('patternName', $formatData['ﾊﾟﾀｰﾝ名']);
+        $stmt->bindStrValue('fileFormat', $formatData['ﾌｧｲﾙ形式']);
+        $stmt->bindStrValue('outputFormat', $formatData['出力形式']);
+        $stmt->bindStrValue('outputDateTime', $formatData['出力時刻']);
         //INSERT実行
         $rowCount = $stmt->executeSql();
         if ($rowCount > 0) {
@@ -1776,7 +2314,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [L_ダウンロード検索条件F]
+INSERT INTO [L_ダウンロード検索条件F_商品情報]
 ([処理ID]
 ,[表示順]
 ,[検索条件名]
@@ -1792,7 +2330,7 @@ SQL;
         foreach ($criteriaList as $index => $criteria) {
             $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
             $suffixList[$index] = $suffix;
-            $sqlValueList[] = "(:shoriId_{$suffix}, :orderNumber_{$suffix}, CONVERT(varchar(20), :criteriaName_{$suffix}), CONVERT(varchar(100), :criteriaValue_{$suffix}), :createDateTime_{$suffix})";
+            $sqlValueList[] = "(:shoriId_{$suffix}, :orderNumber_{$suffix}, CONVERT(varchar(30), :criteriaName_{$suffix}), CONVERT(varchar(100), :criteriaValue_{$suffix}), :createDateTime_{$suffix})";
         }
         $sql = str_replace('(:shoriId, :orderNumber, :criteriaName, :criteriaValue, :createDateTime)', implode(',', $sqlValueList), $sql);
 
@@ -1817,9 +2355,7 @@ SQL;
     }
 
     /**
-     * [L_ダウンロードログF]と[L_ダウンロード検索条件F] の削除処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_ダウンロードログF_商品情報]と[L_ダウンロード検索条件F_商品情報] の削除処理。
      *
      * ダウンロード用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
@@ -1829,31 +2365,54 @@ SQL;
      */
     public function deleteDownloadLogTables(string $shoriId): int
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->deleteDownloadLogAndCriteria($shoriId);
+        $rowCount = 0;
+        try {
+            //SQL構築
+            $sql = 'DELETE FROM dbo.[L_ダウンロードログF_商品情報] WHERE dbo.[L_ダウンロードログF_商品情報].[処理ID] = :shoriId';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            $rowCount += $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+        }
+        try {
+            //SQL構築
+            $sql = 'DELETE FROM dbo.[L_ダウンロード検索条件F_商品情報] WHERE dbo.[L_ダウンロード検索条件F_商品情報].[処理ID] = :shoriId';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            $rowCount += $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+        }
+        return $rowCount;
     }
-    //endregion
 
-    //region waitDownloadメソッドでの利用を想定したサンプルメソッド
     /**
-     * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_ダウンロードログF_商品情報].[処理ｽﾃｰﾀｽ] の取得処理。
      *
      * @param string $shoriId 処理ID
-     * @return string [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]
+     * @return string [L_ダウンロードログF_商品情報].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDownloadStatus(string $shoriId): string
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectDownloadStatus($shoriId);
+        //SQL構築
+        $sql = 'SELECT [処理ｽﾃｰﾀｽ] FROM [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        //単一項目取得用
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return LStatusCode::NG;
+        }
     }
 
     /**
-     * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_ダウンロードログF_商品情報].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
      *
      * ダウンロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
@@ -1863,9 +2422,24 @@ SQL;
      */
     public function updateDownloadLogStatus_ProcessingToFailed(string $shoriId): int
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
+        try {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] SET
+ [処理ｽﾃｰﾀｽ] = 999
+ WHERE [処理ID] = :shoriId
+   AND [処理ｽﾃｰﾀｽ] < 100
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            return $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+            return 0;
+        }
     }
+
     //endregion
 
     //region uploadFileメソッドでの利用を想定したサンプルメソッド
@@ -1932,8 +2506,6 @@ SQL;
     /**
      * [L_アップロードログF].[処理ｽﾃｰﾀｽ]を異常終了に更新する処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param string $shoriId [L_アップロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -1980,8 +2552,6 @@ SQL;
 
     /**
      * [L_アップロードログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * アップロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
@@ -2040,9 +2610,11 @@ SELECT TOP 50
    ,[保存先ﾌｧｲﾙﾊﾟｽ]
 FROM [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] WITH (NOLOCK)
 WHERE [作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
+  AND [ComType] = :workUserType
   AND [ComCD] = :workComCode
   AND [BrcCD] = :workBrcCode
   AND [ComType] = :logonUserType
+ORDER BY [作成日時] DESC, [実行ﾕｰｻﾞID]
 SQL;
         if ($this->getAspitSession()->logonUserType() === UserType::ASPIT) {
             //管理者ユーザは一般ユーザの履歴を参照可能
@@ -2054,6 +2626,7 @@ SQL;
         if ($this->getAspitSession()->logonUserType() !== UserType::ASPIT) {
             $stmt->bindIntValue('logonUserType', $this->getAspitSession()->logonUserType());
         }
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workBrcCode', $this->getAspitSession()->workBrcCode());
         //２次元配列取得用
@@ -2115,8 +2688,6 @@ SQL;
     /**
      * [L_アップロードログF] の取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param int $limitCount 抽出件数
      * @return array [L_アップロードログF]の２次元配列
      * @throws AspitDatabaseException DBエラー発生時
@@ -2162,59 +2733,56 @@ SQL;
     }
 
     /**
-     * [L_プレビューログF] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $fcmode   FCMode
-     * @param int    $keepDays 表示日数
-     * @return array [L_プレビューログF]の２次元配列
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPreviewLog(string $fcmode, int $keepDays): array
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectListOfPreviewLog($fcmode, $this->programId, $keepDays);
-    }
-
-    /**
-     * [L_プレビュー検索条件F] の取得処理（プレビュー実行履歴の検索条件の取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $fcmode   FCMode
-     * @param int    $keepDays 表示日数
-     * @return array ３次元配列（ [ 処理ID =>[L_プレビュー検索条件F]の２次元配列 ] という構造）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPreviewCriteria(string $fcmode, int $keepDays): array
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectListOfPreviewCriteria($fcmode, $this->programId, $keepDays);
-    }
-
-    /**
-     * [L_ダウンロードログF] の取得処理（ダウンロードファイルパスの取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_ダウンロードログF_商品情報] の取得処理（ダウンロードファイルパスの取得）。
      *
      * @param string $shoriId   処理ID
-     * @param string $fcmode    FCMode
-     * @param string $programId プログラムID
+     * @param string $fcmode    FCMode 。
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し時
      */
-    public function selectDownloadFileInfo(string $shoriId, string $fcmode, string $programId): array
+    public function selectDownloadFileInfo(string $shoriId, string $fcmode): array
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectDownloadFilePaths($shoriId, $fcmode, $programId);
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ログ.[出力ﾌｧｲﾙ名]
+,ログ.[保存先ﾌｧｲﾙﾊﾟｽ]
+ FROM [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] AS ログ WITH(NOLOCK)
+ WHERE ログ.[処理ID] = :shoriId
+ AND ログ.[ComType] = :logonUserType
+ AND ログ.[ComCD] = :workComCode
+ AND ログ.[BrcCD] = :workBrcCode
+ AND ログ.[実行ﾕｰｻﾞID] = :logonUserId
+SQL;
+        if ($aspitSession->logonUserType() === UserType::ASPIT) {
+            //管理者ユーザは一般ユーザの履歴をＤＬ可能
+            $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
+        }
+        if ($fcmode !== FcMode::SVR) {
+            $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
+            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        }
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+        if ($fcmode === FcMode::SVR) {
+            $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        }
+        //１次元配列取得用
+        $fileInfo = $stmt->selectFirstRow();
+        $fileName = $fileInfo['ﾌｧｲﾙ名'];
+        $filePath = $fileInfo['保存先ファイルパス'];
+        return [$fileName, $filePath];
     }
 
     /**
      * [L_アップロードログF] の取得処理（ダウンロードファイルパスの取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId 処理ID
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
@@ -2249,8 +2817,6 @@ SQL;
 
     /**
      * [L_アップロードログF] の取得処理（エラーファイルパスの取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId 処理ID
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]

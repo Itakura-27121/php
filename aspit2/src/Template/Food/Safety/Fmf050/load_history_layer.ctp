@@ -47,7 +47,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
 
 <div id="layerContainer_loadHistoryLayer">
     <div class="flexbox-space-between">
-        <div class="title-main">履歴レイヤのサンプル（loadHistoryLayer）</div>
+        <div class="title-main">ダウンロード／アップロード履歴</div>
         <div>
             <div id="actionCloseLayer_loadHistoryLayer" class="layer-closer-1 layer-close-button text-button">
                 閉じる

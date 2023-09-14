@@ -512,14 +512,11 @@ use App\Common\Enum\UserType;
                 <div id="selectAll_allergen" class="text-button input-button normal-color-button">全選択</div>
                 <div id="removeAll_allergen" class="text-button input-button normal-color-button">全選択解除</div>
                 <?php $count = 0;?>
-                <?php $allergenList2 = array_flip($settingList['allergenList']);?>
-                    <?php foreach ($settingList['allergenList'] as $key => $name):?>
+                    <?php foreach ($settingList['allergenList'] as $name):?>
                         <?php if ($count % 5 === 0):?><br><?php endif;?>
                         <?= $this->AspitFood->checkbox('allergenName[]'
                             ,['class' => 'allergenCheckBox', 'value' => $name]); ?>
-                    <span class="nameLabel">
-                        <?= h($name); ?>
-                    </span>
+                    <label class="nameLabel"><?= h($name)?></label>
                     <?php $count++; ?>
                 <?php endforeach; ?>
                 <?= $this->AspitFood->hidden('hidAllergenChecked'); ?>
@@ -547,14 +544,11 @@ use App\Common\Enum\UserType;
             <div id="selectAll_nutrition" class="text-button input-button normal-color-button">全選択</div>
             <div id="removeAll_nutrition" class="text-button input-button normal-color-button">全選択解除</div>
             <?php $count = 0;?>
-            <?php $nutritionList2 = array_flip($settingList['nutritionList']);?>
-            <?php foreach ($settingList['nutritionList'] as $nutritionName):?>
+            <?php foreach ($settingList['nutritionList'] as $key => $nutritionName):?>
                 <?php if ($count % 5 === 0):?><br><?php endif;?>
                 <?= $this->AspitFood->checkbox('nutritionId[]'
-                    ,['class' => 'nutritionCheckBox','value' => $nutritionList2[$nutritionName]]); ?>
-                <span class="nameLabel">
-                    <?= h($nutritionName); ?>
-                </span>
+                    ,['class' => 'nutritionCheckBox','value' => $key]); ?>
+                <label class="nameLabel"><?= h($nutritionName)?></label>
                 <?php $count++; ?>
             <?php endforeach; ?>
             <?= $this->AspitFood->hidden('hidNutritionChecked'); ?>

@@ -123,12 +123,12 @@
 /*region loadMeisai用 */
 
 .paginationArea {
-    width: 1200px;
+    width: 98%;
     margin-top: 10px;
 }
 
 #detailTable_loadMeisai {
-    width: 1200px;
+    width: 98%;
     /*table.detail-table 指定*/
 }
 
@@ -188,9 +188,21 @@
     margin-right: 0;
 }
 
-.image,
 .confirm {
+    width: 40px;
     text-align: center;
+}
+
+.image {
+    text-align: center;
+}
+
+.shiiresakiShokuzaiCode {
+    width: 130px;
+}
+
+.makerPrivateCode {
+    width: 160px;
 }
 
 .shiiresakiShokuzaiCode,
@@ -202,8 +214,13 @@
     text-align: left;
 }
 
+#divSearchFrame {
+    margin-left: 20px;
+}
+
 #divSearchFrame2 {
     margin-top: 20px;
+    margin-left: 20px;
     margin-bottom: 20px;
 }
 
