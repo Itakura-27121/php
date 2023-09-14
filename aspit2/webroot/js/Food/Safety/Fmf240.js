@@ -803,9 +803,7 @@ function afValidateMeisai_loadMeisaiShonin() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadMeisaiShonin(vData) {
-
-    console.log(vData);
-
+    
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
