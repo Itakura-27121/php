@@ -23,8 +23,8 @@
 
 /*以下は検討中*/
 
-div.maker-name-area,
-div.jicfs-area {
+div.sf-maker-name-area,
+div.sf-jicfs-area {
     border: 1px solid black;
     min-height: 70px;
     max-height: 70px;
@@ -32,15 +32,15 @@ div.jicfs-area {
     overflow-y: scroll;
 }
 
-div.maker-name-area > div,
-div.jicfs-area > div {
+div.sf-maker-name-area > div,
+div.sf-jicfs-area > div {
     width: 100%;
     display: flex;
     justify-content: space-between;
 }
 
-div.maker-name-area div.name,
-div.jicfs-area div.name {
+div.sf-maker-name-area div.name,
+div.sf-jicfs-area div.name {
     white-space: nowrap;
     min-height: 1.2em;
     max-width: 250px;
@@ -49,8 +49,8 @@ div.jicfs-area div.name {
     margin-top: 2px;
 }
 
-div.maker-name-area div.delete,
-div.jicfs-area div.delete {
+div.sf-maker-name-area div.delete,
+div.sf-jicfs-area div.delete {
     white-space: nowrap;
     min-height: 1.2em;
     padding: 2px 5px;
@@ -64,5 +64,9 @@ div.jicfs-area div.delete {
     background-color: #fbfbfb;
 }
 
+#searchSfMaker_searchLayerDetailTable > tbody > tr > td:nth-child(1),
+#searchSfJicfs_searchLayerDetailTable > tbody > tr > td:nth-child(1) {
+    width: 40px;
+}
 
 /*endregion*/

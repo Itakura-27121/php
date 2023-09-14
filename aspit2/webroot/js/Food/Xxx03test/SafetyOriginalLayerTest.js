@@ -1,6 +1,9 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
+/*global formMakerSearchLayer: false */
 /*global URL_UPDATE: false */
+/*global searchSfMaker_criteriaForm: false */
+/*global searchSfMaker_meisaiForm: false */
 
 /**
  * 「食の安心オリジナル検索レイヤのテスト」画面用JavaScriptファイル
@@ -32,7 +35,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asToggleSearchBlock();
                 break;
             case "commandUpdate":
-                //レイヤ表示（コマンドリスト）
+                //更新処理ではなく送信テスト（コマンドリスト）
                 asOnClick_update();
                 break;
         }
@@ -42,8 +45,21 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
+    $(document).on("click", "#makerSearch", () => {
+        const targetId = "makerNameArea";
+        const nameName = "makerName";
+        openMakerSearchLayer(targetId, nameName);
+    });
+
+    $(document).on("click", "#jicfsSearch", () => {
+        const targetId = "jicfsArea";
+        const codeName = "jicfsCode";
+        const nameName = "jicfsName";
+        openJicfsSearchLayer(targetId, codeName, nameName);
+    });
+
     //削除ボタン押下時処理
-    $(document).on("click", "div.maker-name-area div.delete, div.jicfs-area div.delete", (event) => {
+    $(document).on("click", "div.sf-maker-name-area div.delete, div.sf-jicfs-area div.delete", (event) => {
         $(event.target).parent().remove();
     });
 
@@ -136,7 +152,7 @@ function asOnClick_update() {
 
 
 /**
- * 更新実行処理。
+ * 更新ではなく送信テスト実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -148,18 +164,172 @@ function as_update(vData) {
         name: "as_update"
         , url: URL_UPDATE
         , data: vData
-        , success: json => { // 正常系処理
-            alert("ログファイルを確認してください。");
+        , success: json => alert("ログファイルを確認してください。")
+        , error: () => asShowMainMessage(getAspitMessage(CODE_DB_ERROR))
+        , complete: () => aspit.closeLoadingWait()
+    });
+}
+
+//endregion
+
+//region あとで共通に移動させる
+
+const SEARCH_LAYER_LEVEL = 3;
+const SEARCH_LAYER_WRAPPER = $("#layerLevel3Container");
+
+/**
+ * メーカー検索レイヤを表示する処理。
+ *
+ * @param {string} targetId メーカー検索の選択結果を反映させる<div>領域のid
+ * @param {string} nameName 選択結果を格納するメーカー名の<input type=hidden>のname
+ */
+function openMakerSearchLayer(targetId, nameName) {
+    aspit.log("openMakerSearchLayer(" + targetId + ", " + nameName + ")");
+    const $target = jQuery("#" + targetId);
+    if ($target.length === 0) {
+        //反映させる<div>領域が無い場合は検索レイヤを表示しない。
+        return;
+    }
+    const xData = {
+        "_csrfToken": formMakerSearchLayer._csrfToken.value,
+        "targetId": targetId,
+        "nameName": nameName
+    };
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・レイヤラッパーをクリア
+    SEARCH_LAYER_WRAPPER.empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: SEARCH_LAYER_WRAPPER.selector,
+        name: "openSearchLayer",
+        url: formMakerSearchLayer.action,
+        data: xData,
+        success: () => initializeMakerSearchLayer(targetId, nameName),
+        error: (responseText) => $("body").empty().append(responseText),
+        complete: () => aspit.closeLoadingWait()
+    });
+}
+
+/**
+ * メーカー検索レイヤの初期化処理。
+ *
+ * @param {string} targetId メーカー検索の選択結果を反映させる<div>領域のid
+ * @param {string} nameName 選択結果を格納するメーカー名の<input type=hidden>のname
+ */
+function initializeMakerSearchLayer(targetId, nameName) {
+    aspit.log("openMakerSearchLayer(" + targetId + ", " + nameName + ")");
+    /*--------------------
+     * ローカル変数初期化
+     */
+    const $target = $("#" + targetId);
+    const $buttons = $(".text-button, .image-button");
+    const $meisaiContainer = $("#searchSfMaker_meisaiContainer");
+    //ボタン連打対応のロック処理
+    const xLockButtons = () => $buttons.prop("disabled", true);
+    //xLockButtonsのアンロック処理
+    const xUnlockButtons = () => window.setTimeout(() => $buttons.prop("disabled", false), 100);
+    //検索ボタン押下時のバリデーション
+    const xValidateForm = () => {
+        //名称：全角文字数チェック(30)
+        const $name = $(searchSfMaker_criteriaForm.name);
+        if (!aspit.validateMaxLength($name, "名称", 30)) {
+            return false;
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        //OK
+        return true;
+    };
+    //検索処理
+    const xSearchMeisai = (vData) => {
+        aspit.openLoadingWait();
+        $meisaiContainer.empty();
+        aspit.load({
+            selector: "#searchSfMaker_meisaiContainer"
+            , name: "searchSfMaker.searchMeisai"
+            , url: searchSfMaker_criteriaForm.action
+            , data: vData
+            , success: () => {
+                aspit.adjustLayerVerticalPosition(SEARCH_LAYER_WRAPPER);
+                //チェックボックスの初期化
+                $meisaiContainer.find("input.checkbox").each((index, element) => {
+                    const $checkbox = $(element);
+                    const xName = $checkbox.data("name");
+                    if ($target.find(`div[data-name='${xName}']`).length) {
+                        $checkbox.prop("checked", true);
+                    }
+                });
+            }
+            , error: (responseText) => $("body").empty().append(responseText)
+            , complete: () => aspit.closeLoadingWait()
+        });
+    };
+    /*--------------------
+     * イベントのアクション割り当て
+     */
+    //クリアボタン押下時処理
+    $("#searchSfMaker_actionClearCriteria").on("click", () => {
+        xLockButtons();
+        searchSfMaker_criteriaForm.reset();
+        xUnlockButtons();
+    });
+    //検索ボタン押下時処理
+    $("#searchSfMaker_actionSearch").on("click", () => {
+        xLockButtons();
+        if (xValidateForm()) {
+            xSearchMeisai(aspit.getFormData(searchSfMaker_criteriaForm));
         }
-        , complete: () => { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+        xUnlockButtons();
+    });
+    //ページネーションイベント処理
+    $meisaiContainer.on("click", "#searchSfMaker_paginationArea .pagination-button", (event) => {
+        xLockButtons();
+        searchSfMaker_meisaiForm.currentSelected.value = xGetCurrentSelected();
+        var xName = "";
+        switch (event.target.id) {
+            case "searchSfMaker_meisai_first":
+                xName = "first";
+                break;
+            case "searchSfMaker_meisai_prev":
+                xName = "prev";
+                break;
+            case "searchSfMaker_meisai_next":
+                xName = "next";
+                break;
+            case "searchSfMaker_meisai_last":
+                xName = "last";
+                break;
+        }
+        xSearchMeisai(aspit.getFormData(searchSfMaker_meisaiForm, null, xName));
+        xUnlockButtons();
+    });
+    //チェックボックス押下時処理
+    $meisaiContainer.on("click", "input.checkbox", (event) => {
+        const xName = $(event.target).data("name");
+        if (event.target.checked) {
+            const $row = $("<div>").attr("data-name", xName);
+            $row.append($("<div>").addClass("name").text(xName));
+            $row.append($("<div>").addClass("delete").text("削除"));
+            $row.append($("<input type='hidden'>").attr("name", nameName + "[]").val(xName));
+            $target.append($row);
+        } else {
+            $target.find(`div[data-name='${xName}']`).remove();
         }
     });
+    /*-
+     * イベントのアクション割り当てココマデ
+     *------------------------------*/
+    aspit.openLayer(SEARCH_LAYER_LEVEL);
+}
+
+/**
+ * JICFSカテゴリ検索レイヤを表示する処理。
+ *
+ * @param {string} targetId メーカー検索の選択結果を反映させる<div>領域のid
+ * @param {string} codeName 選択結果を格納するJICFSカテゴリCDの<input type=hidden>のname
+ * @param {string} nameName 選択結果を格納するJICFSカテゴリ名の<input type=hidden>のname
+ */
+function openJicfsSearchLayer(targetId, codeName, nameName) {
+    alert("JICFSカテゴリ検索レイヤを開きたい：targetId=" + targetId + ", codeName=" + codeName + ", nameName=" + nameName);
 }
 
 //endregion
