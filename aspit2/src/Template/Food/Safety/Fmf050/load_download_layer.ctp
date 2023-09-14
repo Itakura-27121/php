@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\View\AspitFoodView;
+use App\Common\Enum\UserType;
 
 /**
  * 「商品データ照会」のファイルダウンロードレイヤのCTPファイル。
@@ -9,7 +10,9 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $basicPattern
  * @var array         $jishaRegisteredPattern
+ * @var array         $commonPattern
  * @var array         $uploadFormatPattern
+ * @var array         $downloadFormatList
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 ?>
@@ -31,9 +34,7 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field">
                 <div id="downloadPatternArea">
-                    <?= $this->AspitFood->radio('downloadPatternCondition',
-                        [1 => '基本パターン', 2 => '自社登録パターン', 3 => 'アップロードフォーマット'],
-                        ['val' => 1]); ?>
+                    <?= $this->AspitFood->radio('downloadPatternCondition', $downloadFormatList, ['val' => 1]); ?>
                 </div>
             </td>
         </tr>
@@ -46,6 +47,10 @@ use App\View\AspitFoodView;
                     ['class' => 'width-full display-none', 'multiple' => false]) ?>
                 <?= $this->AspitFood->select('jishaPatternSetting', $jishaRegisteredPattern,
                     ['class' => 'width-full display-none', 'multiple' => false]) ?>
+                <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE):?>
+                    <?= $this->AspitFood->select('commonPatternSetting', $commonPattern,
+                        ['class' => 'width-full display-none', 'multiple' => false]) ?>
+                <?php endif; ?>
                 <?= $this->AspitFood->select('uploadFormatPatternSetting', $uploadFormatPattern,
                     ['class' => 'width-full display-none', 'multiple' => false]) ?>
             </td>
@@ -54,7 +59,8 @@ use App\View\AspitFoodView;
 </table>
     <div id="patternExplanationArea">
         ※基本パターン：ASPITで設定した基本のダウンロードパターン<br>
-        ※自社登録パターン：自社で登録したダウンロードパターン
+        ※自社登録パターン：自社で登録したダウンロードパターン<br>
+        ※共通パターン：外食企業が登録した共通のダウンロードパターン
     </div>
 
     <div id="downloadButtonArea" class="flexbox-center">

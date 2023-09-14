@@ -303,7 +303,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             'torihikisakiChecked'       => '0',
             'registeredByKigyo'         => '0',
             'registeredByShiiresaki'    => '0',
-            'registeredByMaker'         => '1',
+            'registeredByMaker'         => '0',
             'allergenIncluded'          => '0',
             'nutritionIncluded'         => '0',
         ];
@@ -325,7 +325,7 @@ class Fmf050Controller extends BaseAspitSafetyController
                 $dao->insertSearchLog($createDateTime);
             }, $dao->getConnectionNo());
 
-            //・商品情報抽出用用バッチを起動： FMP080/FMP080.exe 処理ID
+            //・商品情報抽出用用バッチを起動： FMP080/FMP080.exe AspitID 作成日時
             $command = AspitPath::getPathOfBatchDotNet() .DS . 'FMP080' .DS .'FMP080.exe ' .$aspitId .' ' .'"'.$createDateTime .'"';
             $this->logger->debug('Fmf050Controller->kickExeLoadMeisai：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
@@ -479,22 +479,24 @@ class Fmf050Controller extends BaseAspitSafetyController
         $dao = new Fmf050Dao($this);
         $shoriId = '';
         $batchId = '';
+        $aspitId = $this->getAspitSession()->aspitId();
 
         try {
 
             // TODO:途中です
             //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・ワークデータを登録
-                $this->logger->debug('Fmf050Controller->kickExeDownload：ダウンロードログ登録');
+                $this->logger->debug('Fmf050Controller->kickExeDownload：検索条件ワーク登録');
                 $dao->insertWorkTable($createDateTime, $requestData, self::getTableList());
+                $dao->insertShohinShori($createDateTime, $requestData);
                 //・ダウンロードログテーブルに保存
                 return $dao->insertDownloadLogTables($createDateTime, $requestData);
             }, $dao->getConnectionNo());
 
-            //・商品情報抽出バッチを起動： FMF080/FMF080.exe 処理ID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMF080' . DS . 'FMF080.exe ' . $shoriId;
+            //・商品情報抽出バッチを起動： FMF080/FMF080.exe AspitID 作成日時 処理ID
+            $command = AspitPath::getPathOfBatchDotNet() .DS . 'FMP080' .DS .'FMP080.exe ' .$aspitId .' ' .'"'.$createDateTime .'" '.$shoriId;
             $this->logger->debug('Fmf050Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -513,25 +515,20 @@ class Fmf050Controller extends BaseAspitSafetyController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData', 'createDateTime'));
     }
 
     /**
      * ダウンロード待ち合わせ処理。
      *
-     * TODO: ダウンロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/safety/fmf050/waitDownload で呼ばれる。
      */
     public function waitDownload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ダウンロード待ち合わせ処理');
         $this->logger->debug('Fmf050Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'batchId' => '',
@@ -603,12 +600,10 @@ class Fmf050Controller extends BaseAspitSafetyController
      */
     public function uploadFile()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ファイルアップロード処理');
         $this->logger->debug('Fmf050Controller->uploadFile：ファイルアップロード処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Fmf050Dao($this);
         $shoriId = '';
@@ -636,8 +631,8 @@ class Fmf050Controller extends BaseAspitSafetyController
                 return $dao->insertUploadLog($fileName, $uploadFilePath);
             }, $dao->getConnectionNo());
 
-            //・ダミーバッチを起動： SPL080/SPL080.exe 処理ID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL080' . DS . 'SPL080.exe ' . $shoriId;
+            //・アップロードバッチを起動： FMP190/FMP190.exe 処理ID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP190' . DS . 'FMP190.exe ' . $shoriId;
             $this->logger->debug('Fmf050Controller->uploadFile：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             if ($result['batchId'] === '') {
@@ -669,19 +664,14 @@ class Fmf050Controller extends BaseAspitSafetyController
     /**
      * アップロード待ち合わせ処理。
      *
-     * TODO: アップロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/safety/fmf050/waitUpload で呼ばれる。
      */
     public function waitUpload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('アップロード待ち合わせ処理');
         $this->logger->debug('Fmf050Controller->waitUpload：アップロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'batchId' => '',
@@ -737,13 +727,20 @@ class Fmf050Controller extends BaseAspitSafetyController
 
         $basicPattern = [];
         $jishaRegisteredPattern = [];
+        $commonPattern = [];
         $uploadFormatPattern = [];
+        $downloadFormatList = [];
 
         try {
             // ダウンロードパターンの取得
             $basicPattern = $dao->selectBasicDownloadPattern();
             $jishaRegisteredPattern = $dao->selectJishaDownloadPattern();
             $uploadFormatPattern = $dao->selectUploadFormatDownloadPattern();
+            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                $commonPattern = $dao->selectCommonDownloadPattern();
+            }
+
+            $downloadFormatList = self::getDownloadFormatList($this->getAspitSession()->workUserType());
 
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf050Controller->loadDownloadLayer：ダウンロードレイヤHTML読み込み処理エラー', $e);
@@ -751,7 +748,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('basicPattern','jishaRegisteredPattern', 'uploadFormatPattern'));
+        $this->set(compact('basicPattern','jishaRegisteredPattern', 'commonPattern', 'uploadFormatPattern', 'downloadFormatList'));
     }
 
     /**
@@ -769,9 +766,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $downloadLogList = [];
         $downloadCriteriaList = [];
         $uploadLogList = [];
-        //TODO 後で数字を変える
-//        $downloadKeepDays = Fmf050Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
-        $downloadKeepDays = 30;
+        $downloadKeepDays = Fmf050Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
         $limitCount = Fmf050Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
@@ -847,7 +842,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             //・処理IDをもとにファイル名・保存先ファイルパスを取得
             switch ($sourceType) {
                 case 'download':
-                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode(), $this->getProgramId());
+                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode());
                     break;
                 case 'upload':
                     list($fileName, $filePath) = $dao->selectUploadFileInfo($shoriId);
@@ -988,4 +983,28 @@ class Fmf050Controller extends BaseAspitSafetyController
         ];
     }
 
+    /**
+     * ダウンロードフォーマット名。
+     * @param string 利用者区分
+     * @return array ダウンロードフォーマット名の列挙配列。
+     */
+    private static function getDownloadFormatList($workUserType): array
+    {
+        $array = [
+            1 => '基本パターン',
+            2 => '自社登録パターン'
+        ];
+
+        if ($workUserType === UserType::SHIIRE) {
+            $array += [
+                3 => '共通パターン'
+            ];
+        }
+
+        $array += [
+            4 => 'アップロードフォーマット'
+        ];
+
+        return $array;
+    }
 }

@@ -135,7 +135,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //条件表示（コマンドリスト）
                 asToggleSearchBlock(true);
                 break;
-            case "actionDownload":
+            case "commandKickExeDownload":
                 //ダウンロードレイヤ内ダウンロードボタン
                 asOnClick_kickExeDownload();
                 break;
@@ -949,8 +949,6 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     asSaveCookie();
-    //検索条件ワーク登録用の処理
-    asPrepareRegistration();
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -959,9 +957,10 @@ function asOnClick_loadMeisai() {
 /**
  * 入力検索条件を検証する。
  *
+ * @param {boolean} vFlg true:検索実行時 false:ダウンロード実行時
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadMeisai() {
+function afValidate_loadMeisai(vFlg) {
     //食材コード：コードチェック(最大13桁)・大小比較チェック
     const shokuzaiCodeMethod = $(searchForm.shokuzaiCodeMethod).filter(":checked").val();
     const $shokuzaiCodeFrom = $(searchForm.shokuzaiCodeFrom);
@@ -1275,7 +1274,7 @@ function afValidate_loadMeisai() {
     }
 
     // 検索実行不可パターンの確認
-    if (WORK_USER_TYPE === USER_TYPE_SHIIRE) {
+    if (WORK_USER_TYPE === USER_TYPE_SHIIRE && vFlg) {
         if (referenceTarget === "1") {
             alert("参照対象に「企業食材マスタ登録分」を選択できるのはダウンロードの場合のみとなっています。");
             return false;
@@ -1316,21 +1315,31 @@ function asControlDownloadPattern() {
     const value = $("[name=downloadPatternCondition]:checked").val();
     const $basic = $("#basicPatternSetting");
     const $jishaRegistered = $("#jishaPatternSetting");
+    const $common = $("#commonPatternSetting");
     const $uploadFormat = $("#uploadFormatPatternSetting");
     switch (value) {
         case "1":
             $basic.removeClass("display-none");
             $jishaRegistered.addClass("display-none");
+            $common.addClass("display-none");
             $uploadFormat.addClass("display-none");
             break;
         case "2":
             $basic.addClass("display-none");
             $jishaRegistered.removeClass("display-none");
+            $common.addClass("display-none");
             $uploadFormat.addClass("display-none");
             break;
         case "3":
             $basic.addClass("display-none");
             $jishaRegistered.addClass("display-none");
+            $common.removeClass("display-none");
+            $uploadFormat.addClass("display-none");
+            break;
+        case "4":
+            $basic.addClass("display-none");
+            $jishaRegistered.addClass("display-none");
+            $common.addClass("display-none");
             $uploadFormat.removeClass("display-none");
             break;
     }
@@ -1344,7 +1353,7 @@ function asControlDownloadPattern() {
  *
  */
 function showDetail_layer($Obj) {
-    var $targetRow = $Obj.parents("tr").next();
+    const $targetRow = $Obj.parents("tr").next();
     if ($targetRow.hasClass("display-none")) {
         $targetRow.removeClass("display-none");
     } else {
@@ -1368,7 +1377,7 @@ function showDetail_layer($Obj) {
  * @param vObj クリックされた対象のspanオブジェクト
  */
 function asDownloadFile(vObj) {
-    var $targetTd = $(vObj).parent();
+    const $targetTd = $(vObj).parent();
     downloadFileForm.sourceType.value = $targetTd.find(".sourceType").val();
     downloadFileForm.shoriId.value = $targetTd.find(".shoriId").val();
     downloadFileForm.submit();
@@ -1544,7 +1553,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  */
 function asOnClick_kickExeLoadMeisai() {
     //入力検索条件を検証する
-    if (!afValidate_loadMeisai()) {
+    if (!afValidate_loadMeisai(true)) {
         return;
     }
 
@@ -1586,7 +1595,7 @@ function as_kickExeLoadMeisai(vData) {
                 // 待ち合わせ（初回は10秒）
                 setTimeout(() => {
                     as_waitLoadMeisai(json);
-                }, 10000);
+                }, 5000);
             } else {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 //処理待ち画像非表示化
@@ -1635,6 +1644,8 @@ function as_waitLoadMeisai(jsonOfWaiting) {
                 {"name": "kensakuFlg", "value": $("#kensakuFlg").val()},
                 {"name": "pageLimit", "value": $("#pageLimit option:selected").val()},
             ];
+            //検索条件ワーク登録用の処理
+            asPrepareRegistration();
             //検索実行
             as_loadMeisai(aspit.getFormData(null, xMergeData, null));
         }
@@ -1739,42 +1750,57 @@ function asOnClick_kickExeDownload() {
         return;
     }
 
+    //検索条件ワーク登録用の処理
+    asPrepareRegistration();
+
     //検索条件（企業名）
     let kigyoName = "";
     switch (WORK_USER_TYPE) {
         case USER_TYPE_HONBU:
         case USER_TYPE_TENPO:
-            if ($(searchForm.shiiresaki).val() === "0") {
-                kigyoName = "全ての仕入先";
-            } else {
-                kigyoName = $(searchForm.shiiresaki).text();
-            }
+            kigyoName = $("#shiiresaki option:selected").text();
             break;
         case USER_TYPE_SHIIRE:
-            if ($(searchForm.kigyo).val() === "0") {
-                kigyoName = "全ての企業";
-            } else {
-                kigyoName = $(searchForm.kigyo).text();
-            }
+            kigyoName = $("#kigyo option:selected").text();
             break;
         default: //メーカー
             break;
     }
 
-    let daibunruiName = "";
     //検索条件（大分類名）
+    let daibunruiName = "";
     if (WORK_USER_TYPE === USER_TYPE_HONBU || WORK_USER_TYPE === USER_TYPE_TENPO) {
-        if ($(searchForm.daibunrui).val() === "0") {
-            daibunruiName = "全ての大分類";
-        } else {
-            daibunruiName = $(searchForm.shiiresaki).text();
-        }
+        daibunruiName = $("#daibunrui option:selected").text();
     }
+
+    //検索条件（原産国）
+    const gensankoku = $("[name=gensankokuSelect] option:selected").text();
+
+    //検索条件（主原料の遺伝子組換）
+    const geneticRecombination = $("[name=geneticRecombination] option:selected").text();
+
+    //検索条件（最初にチェックが入っているアレルゲン名）
+    let allergenName;
+    const allergenVal = $(".allergenCheckBox:checked").val();
+    if (allergenVal !== null) {
+        allergenName = allergenVal;
+    }
+
+    //検索条件（最初にチェックが入っている栄養成分名）
+    const $nutrition = $(".nutritionCheckBox:checked");
+    let nutritionName = "";
+    if ($nutrition.length) {
+        nutritionName = $nutrition.eq(0).next().text();
+    }
+
+    // 企業ログイン時の必須項目絞込のチェックボックス名取得
+    const requiredKigyoLabel = $("#requiredKigyoLabel").text();
 
     let patternId = "";
     let patternName = "";
     const $basic = $("#basicPatternSetting option:selected");
     const $jisha = $("#jishaPatternSetting option:selected");
+    const $common = $("#commonPatternSetting option:selected");
     const $upload = $("#uploadFormatPatternSetting option:selected");
 
     switch ($("[name=downloadPatternCondition]:checked").val()) {
@@ -1787,6 +1813,10 @@ function asOnClick_kickExeDownload() {
             patternName = $jisha.text();
             break;
         case "3":
+            patternId = $common.val();
+            patternName = $common.text();
+            break;
+        case "4":
             patternId = $upload.val();
             patternName = $upload.text();
             break;
@@ -1801,11 +1831,15 @@ function asOnClick_kickExeDownload() {
         {"name": "kigyoName", "value": kigyoName},
         {"name": "daibunruiName", "value": daibunruiName},
         {"name": "patternId", "value": patternId},
-        {"name": "patternName", "value": patternName},
         {"name": "gyotaiName", "value": gyotai},
         {"name": "chikuName", "value": chiku},
         {"name": "tenpoName", "value": tenpo},
         {"name": "bumonName", "value": bumon},
+        {"name": "gensankokuName", "value": gensankoku},
+        {"name": "geneticRecombinationName", "value": geneticRecombination},
+        {"name": "allergenFirstName", "value": allergenName},
+        {"name": "nutritionFirstName", "value": nutritionName},
+        {"name": "requiredKigyoNameLabel", "value": requiredKigyoLabel},
     ];
 
     //ダウンロード用Exe起動処理要求
@@ -1818,7 +1852,7 @@ function asOnClick_kickExeDownload() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_kickExeDownload() {
-    if (!afValidate_loadMeisai()) {
+    if (!afValidate_loadMeisai(false)) {
         return false;
     }
     //チェックOK
