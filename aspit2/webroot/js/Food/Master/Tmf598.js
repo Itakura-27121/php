@@ -526,7 +526,7 @@ function afValidateUpdate() {
         }
 
         //パターン名称（禁則チェック・全角文字数チェック(50)）
-        var $patternName = $("#patternName");
+        const $patternName = $("#patternName");
         if (!aspit.validateMaxLength($patternName, "パターン名", 50, {
             "trim": false,
             "removeQuote": true,
@@ -578,11 +578,11 @@ function afValidateUpdate() {
     }
 
     //付与日
-    let xAddPattern = $("[name=addPattern]:checked").val();
+    const xAddPattern = $("[name=addPattern]:checked").val();
     //入力値での付与の方をチェックする場合
     if (xAddPattern === "0") {
-        for (var xIdx = 1; xIdx <= 7; xIdx++) {
-            var $addDayCount = $("#addDayCount-" + xIdx);
+        for (let xIdx = 1; xIdx <= 7; xIdx++) {
+            const $addDayCount = $("#addDayCount-" + xIdx);
 
             if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
                 return false;
@@ -598,10 +598,10 @@ function afValidateUpdate() {
     }
     //所定労働日数より自動選択の方をチェックする場合
     else {
-        let workDaysList = ["48", "73", "121", "169", "217"];
+        const workDaysList = ["48", "73", "121", "169", "217"];
         for (let idx = 0; idx < 5; idx++) {
             for (let xIdx = 1; xIdx <= 7; xIdx++) {
-                let $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
+                const $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
                 if (!aspit.validateNumericCode1($addDayCount, "付与日数", 2)) {
                     return false;
                 }
@@ -796,23 +796,23 @@ function changeKigyoSettingKubun() {
  *
  */
 function changeAddPattern() {
-    let xAddPattern = $("[name=addPattern]:checked").val();
-    let workDaysList = ["48", "73", "121", "169", "217"];
+    const xAddPattern = $("[name=addPattern]:checked").val();
+    const workDaysList = ["48", "73", "121", "169", "217"];
     if (xAddPattern === "0") {
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
-            let $addDayCount = $("#addDayCount-" + xIdx);
+            const $addDayCount = $("#addDayCount-" + xIdx);
             $addDayCount.prop("disabled", false);
             for (let idx = 0; idx < 5; idx++) {
-                $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
+                const $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
                 $addDayCount.prop("disabled", true);
             }
         }
     } else {
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
-            let $addDayCount = $("#addDayCount-" + xIdx);
+            const $addDayCount = $("#addDayCount-" + xIdx);
             $addDayCount.prop("disabled", true);
             for (let idx = 0; idx < 5; idx++) {
-                $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
+                const $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
                 $addDayCount.prop("disabled", false);
             }
         }
