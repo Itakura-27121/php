@@ -224,6 +224,14 @@ class Tmf598Controller extends BaseAspitMasterController
                         ];
                         $idx++;
                     }
+                    //複写しないほうの付与日数に初期表示の値を設定
+                    $requestData['付与日数1'] = '10';
+                    $requestData['付与日数2'] = '11';
+                    $requestData['付与日数3'] = '12';
+                    $requestData['付与日数4'] = '14';
+                    $requestData['付与日数5'] = '16';
+                    $requestData['付与日数6'] = '18';
+                    $requestData['付与日数7'] = '20';
                 }
                 $requestData['企業設定区分'] = '1';
                 $requestData['企業設定区分対象'] = '';
