@@ -213,7 +213,7 @@ class Tmf598Controller extends BaseAspitMasterController
                 $requestData['企業設定区分対象'] = '';
             } else {
                 $requestData = $dao->selectPaidHolidayAddPattern($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun']);
-                //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]を取得
+                $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun']);
                 $requestData['モード'] = $meisaiFormData['mode'];
             }
 
@@ -257,8 +257,7 @@ class Tmf598Controller extends BaseAspitMasterController
         $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
-        //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]から取得したデータも渡す
-        $this->set(compact('resultCode', 'requestData', 'selectBox', 'radioButton'));
+        $this->set(compact('resultCode', 'requestData', 'selectBox', 'radioButton', 'automaticSelectionList'));
     }
 
     /**

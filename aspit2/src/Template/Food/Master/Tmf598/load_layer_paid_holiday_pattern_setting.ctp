@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * @var string        $resultCode
  * @var array         $selectBox
  * @var array         $radioButton
+ * @var array         $automaticSelectionList
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  * @version  Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
@@ -148,23 +149,43 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-1', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '48'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy48Days-1', 2, ['class' => 'numeric-4', 'value' => $row['付与日数1']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-1', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '73'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy73Days-1', 2, ['class' => 'numeric-4', 'value' => $row['付与日数1']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-1', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '121'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy121Days-1', 2, ['class' => 'numeric-4', 'value' => $row['付与日数1']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-1', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '169'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy169Days-1', 2, ['class' => 'numeric-4', 'value' => $row['付与日数1']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-1', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '217'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy217Days-1', 2, ['class' => 'numeric-4', 'value' => $row['付与日数1']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                 </tr>
@@ -177,23 +198,43 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-2', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '48'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy48Days-2', 2, ['class' => 'numeric-4', 'value' => $row['付与日数2']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-2', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '73'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy73Days-2', 2, ['class' => 'numeric-4', 'value' => $row['付与日数2']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-2', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '121'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy121Days-2', 2, ['class' => 'numeric-4', 'value' => $row['付与日数2']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-2', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '169'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy169Days-2', 2, ['class' => 'numeric-4', 'value' => $row['付与日数2']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-2', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '217'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy217Days-2', 2, ['class' => 'numeric-4', 'value' => $row['付与日数2']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                 </tr>
@@ -206,23 +247,43 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-3', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '48'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy48Days-3', 2, ['class' => 'numeric-4', 'value' => $row['付与日数3']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-3', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '73'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy73Days-3', 2, ['class' => 'numeric-4', 'value' => $row['付与日数3']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-3', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '121'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy121Days-3', 2, ['class' => 'numeric-4', 'value' => $row['付与日数3']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-3', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '169'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy169Days-3', 2, ['class' => 'numeric-4', 'value' => $row['付与日数3']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-3', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '217'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy217Days-3', 2, ['class' => 'numeric-4', 'value' => $row['付与日数3']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                 </tr>
@@ -235,23 +296,43 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-4', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '48'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy48Days-4', 2, ['class' => 'numeric-4', 'value' => $row['付与日数4']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-4', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '73'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy73Days-4', 2, ['class' => 'numeric-4', 'value' => $row['付与日数4']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-4', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '121'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy121Days-4', 2, ['class' => 'numeric-4', 'value' => $row['付与日数4']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-4', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '169'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy169Days-4', 2, ['class' => 'numeric-4', 'value' => $row['付与日数4']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-4', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '217'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy217Days-4', 2, ['class' => 'numeric-4', 'value' => $row['付与日数4']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                 </tr>
@@ -264,23 +345,43 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-5', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '48'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy48Days-5', 2, ['class' => 'numeric-4', 'value' => $row['付与日数5']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-5', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '73'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy73Days-5', 2, ['class' => 'numeric-4', 'value' => $row['付与日数5']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-5', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '121'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy121Days-5', 2, ['class' => 'numeric-4', 'value' => $row['付与日数5']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-5', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '169'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy169Days-5', 2, ['class' => 'numeric-4', 'value' => $row['付与日数5']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-5', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '217'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy217Days-5', 2, ['class' => 'numeric-4', 'value' => $row['付与日数5']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                 </tr>
@@ -293,23 +394,43 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-6', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '48'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy48Days-6', 2, ['class' => 'numeric-4', 'value' => $row['付与日数6']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-6', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '73'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy73Days-6', 2, ['class' => 'numeric-4', 'value' => $row['付与日数6']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-6', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '121'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy121Days-6', 2, ['class' => 'numeric-4', 'value' => $row['付与日数6']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-6', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '169'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy169Days-6', 2, ['class' => 'numeric-4', 'value' => $row['付与日数6']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-6', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '217'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy217Days-6', 2, ['class' => 'numeric-4', 'value' => $row['付与日数6']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                 </tr>
@@ -322,23 +443,43 @@ use App\View\AspitFoodView;
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-7', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '48'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy48Days-7', 2, ['class' => 'numeric-4', 'value' => $row['付与日数7']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-7', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '73'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy73Days-7', 2, ['class' => 'numeric-4', 'value' => $row['付与日数7']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-7', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '121'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy121Days-7', 2, ['class' => 'numeric-4', 'value' => $row['付与日数7']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-7', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '169'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy169Days-7', 2, ['class' => 'numeric-4', 'value' => $row['付与日数7']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-7', 2, ['class' => 'numeric-4', 'value' => $requestData['']]); ?>
+                        <?php foreach ($automaticSelectionList as $key => $row): ?>
+                            <?php if ($row['所定労働日数'] === '217'): ?>
+                                <?= $this->AspitFood->text('addDayCountBy217Days-7', 2, ['class' => 'numeric-4', 'value' => $row['付与日数7']]); ?>
+                            <?php endif ?>
+                        <?php endforeach; ?>
                         　日
                     </td>
                 </tr>
