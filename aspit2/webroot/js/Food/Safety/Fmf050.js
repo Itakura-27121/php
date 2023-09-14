@@ -1217,7 +1217,6 @@ function afValidate_loadMeisai(vFlg) {
 
     // 日付妥当性チェック
     let dateArray = [
-        ["dateHandlingBaseDate", "取扱食材基準日", false],
         ["lastUpdateDateFrom", "最終更新日付（開始日）", true],
         ["lastUpdateDateTo", "最終更新日付（終了日）", true],
         ["lastConfirmDateFrom", "最終確認日付（開始日）", true],
@@ -1228,6 +1227,11 @@ function afValidate_loadMeisai(vFlg) {
         dateArray.push(["dateShiireBaseDateFrom", "仕入実績期間（開始日）", false]);
         dateArray.push(["dateShiireBaseDateTo", "仕入実績期間（終了日）", false]);
     }
+
+    if (WORK_USER_TYPE !== USER_TYPE_MAKER) {
+        dateArray.push(["dateHandlingBaseDate", "取扱食材基準日", false]);
+    }
+
 
     for (let i in dateArray) {
         if (!aspit.validateDateByPrefix(dateArray[i][0], dateArray[i][1], false, dateArray[i][2])) {
