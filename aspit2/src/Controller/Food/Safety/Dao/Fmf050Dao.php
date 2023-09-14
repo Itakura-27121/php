@@ -2610,6 +2610,7 @@ SELECT TOP 50
    ,[保存先ﾌｧｲﾙﾊﾟｽ]
 FROM [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] WITH (NOLOCK)
 WHERE [作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
+  AND [ComType] = :workUserType
   AND [ComCD] = :workComCode
   AND [BrcCD] = :workBrcCode
   AND [ComType] = :logonUserType
@@ -2625,6 +2626,7 @@ SQL;
         if ($this->getAspitSession()->logonUserType() !== UserType::ASPIT) {
             $stmt->bindIntValue('logonUserType', $this->getAspitSession()->logonUserType());
         }
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workBrcCode', $this->getAspitSession()->workBrcCode());
         //２次元配列取得用
