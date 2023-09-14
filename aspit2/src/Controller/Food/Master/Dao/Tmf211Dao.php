@@ -34,6 +34,7 @@ use App\Common\Item\AspitItem;
  * @category DataAccessObject
  * @version  Rev 19.1.25  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
  * @version  Rev 19.10.7  保守対応・20191004 食材マスタの変更履歴不具合対応・selectHistoryDataList()の判断処理修正 by 吉村
+ * @version  Rev 23.9.14  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）selectKigyoShokuzaiHistoryListのSQLを修正 by 阿部
  */
 class Tmf211Dao extends BaseAspitFoodDao
 {
@@ -102,8 +103,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- ISNULL((SELECT MAX([食材ID枝番]) FROM [M_業者企業食材_単価] WITH(NOLOCK) WHERE [食材ID] = :shokuzaiId_1), 1) AS MAX食材ID枝番 
-,ISNULL((SELECT MAX([食材ID枝番]) FROM [M_履歴_業者企業食材_単価] WITH(NOLOCK) WHERE [食材ID] = :shokuzaiId_2), 1) AS MAX履歴食材ID枝番 
+ ISNULL((SELECT MAX([食材ID枝番]) FROM [M_業者企業食材_単価] WITH(NOLOCK) WHERE [食材ID] = :shokuzaiId_1), 1) AS MAX食材ID枝番
+,ISNULL((SELECT MAX([食材ID枝番]) FROM [M_履歴_業者企業食材_単価] WITH(NOLOCK) WHERE [食材ID] = :shokuzaiId_2), 1) AS MAX履歴食材ID枝番
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -732,7 +733,7 @@ SELECT
  [M_FDB商品情報_商品基本他].[商品名・長] AS fdbShohinName
 ,:fdbShohinUnit AS fdbShohinUnit
  FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
- WHERE EXISTS 
+ WHERE EXISTS
 (SELECT * FROM [M_FDB商品関連] WITH(NOLOCK)
  WHERE [M_FDB商品情報_商品基本他].[業者CD] = CASE WHEN [M_FDB商品関連].[FDBFLG] = 1 THEN 0 ELSE [M_FDB商品関連].[業者CD] END
  AND [M_FDB商品情報_商品基本他].[メーカーコード] = [M_FDB商品関連].[メーカーコード]
@@ -841,7 +842,7 @@ SQL;
         $tanka3HistoryList = $this->selectTankaHistoryList($shokuzaiId, 3, $updateDateTimeBase);
         $kigyoShokuzaiHistoryList = [];
         if (!$controlInfo['業者委任フラグ']) {
-            $kigyoShokuzaiHistoryList = $this->selectKigyoShokuzaiHistoryList($shokuzaiId, $updateDateTimeBase);
+            $kigyoShokuzaiHistoryList = $this->selectKigyoShokuzaiHistoryList($shokuzaiId, $updateDateTimeBase, $shiiresakiShokuzaiData['kigyoCode'], $shiiresakiShokuzaiData['kigyoShokuzaiCode']);
         }
 
         //・返却データの構築
@@ -1152,10 +1153,12 @@ SQL;
      *
      * @param string $shokuzaiId         食材ID
      * @param string $updateDateTimeBase 履歴抽出用の[最終更新日付]の基準日
+     * @param string $kigyoCode          企業CD
+     * @param string $kigyoShokuzaiCode  企業食材CD
      * @return array                     企業食材の履歴データリスト。履歴データのキーは一部を除き、履歴テーブルの列情報の'key'。
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    private function selectKigyoShokuzaiHistoryList(string $shokuzaiId, string $updateDateTimeBase)
+    private function selectKigyoShokuzaiHistoryList(string $shokuzaiId, string $updateDateTimeBase, string $kigyoCode, string $kigyoShokuzaiCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1166,7 +1169,11 @@ SELECT
 ,企業食材.[企業食材ｶﾅ名称] AS kigyoShokuzaiKana
 ,[M_大分類].[大分類名称] AS daibunrui
 ,ISNULL([M_中分類].[中分類名称], '') AS chubunrui
- FROM [M_履歴_企業食材] AS 企業食材 WITH(NOLOCK)
+ FROM (SELECT *  FROM [M_履歴_企業食材] WITH(NOLOCK)
+ WHERE [最終更新日付] >= :updateDateTimeBase
+ AND 企業CD = :kigyoCode
+ AND 企業食材CD = :kigyoShokuzaiCode
+ ) AS 企業食材
  INNER JOIN [M_業者企業食材] AS 業者企業食材 WITH(NOLOCK)
  ON 業者企業食材.[企業CD] = 企業食材.[企業CD]
  AND 業者企業食材.[企業食材CD] = 企業食材.[企業食材CD]
@@ -1179,14 +1186,17 @@ SELECT
  AND [M_中分類].[大分類CD] = 企業食材.[大分類CD]
  AND [M_中分類].[中分類CD] = 企業食材.[中分類CD]
  WHERE 業者企業食材.[食材ID] = :shokuzaiId
- AND 企業食材.[最終更新日付] >= :updateDateTimeBase
  ORDER BY
  企業食材.[最終更新日付] DESC
+ OPTION(RECOMPILE)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
         $stmt->bindStrValue('updateDateTimeBase', $updateDateTimeBase);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('kigyoShokuzaiCode', $kigyoShokuzaiCode);
+
         //複数項目取得
         return $stmt->selectArrayData();
     }
