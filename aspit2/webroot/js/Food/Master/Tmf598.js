@@ -579,8 +579,8 @@ function afValidateUpdate() {
 
     //付与日
     const xAddPattern = $("[name=addPattern]:checked").val();
-    //入力値での付与の方をチェックする場合
     if (xAddPattern === "0") {
+        //入力値での付与の方をチェックする場合
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
             const $addDayCount = $("#addDayCount-" + xIdx);
 
@@ -595,9 +595,9 @@ function afValidateUpdate() {
             }
 
         }
-    }
-    //所定労働日数より自動選択の方をチェックする場合
-    else {
+
+    } else {
+        //所定労働日数より自動選択の方をチェックする場合
         const workDaysList = ["48", "73", "121", "169", "217"];
         for (let idx = 0; idx < 5; idx++) {
             for (let xIdx = 1; xIdx <= 7; xIdx++) {
