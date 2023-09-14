@@ -64,9 +64,28 @@ div.sf-jicfs-area div.delete {
     background-color: #fbfbfb;
 }
 
+#searchSfJicfs_breadcrumbList {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
 #searchSfMaker_searchLayerDetailTable > tbody > tr > td:nth-child(1),
 #searchSfJicfs_searchLayerDetailTable > tbody > tr > td:nth-child(1) {
     width: 40px;
+}
+
+#searchSfJicfs_searchLayerDetailTable > tbody > tr > td:nth-child(3) {
+    width: 80px;
+}
+
+#searchSfJicfs_searchLayerDetailTable div.text-button.extract {
+    white-space: nowrap;
+    padding: 2px 5px;
+    border: 1px solid #cacaca;
+    border-radius: 3px;
+    text-align: center;
+    cursor: pointer;
+    background-color: #fbfbfb;
 }
 
 /*endregion*/

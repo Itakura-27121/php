@@ -58,29 +58,7 @@ use App\View\AspitFoodView;
                 JICFSカテゴリ<?= $this->AspitFood->loupeIcon(); ?>
             </td>
             <td>
-                <div id="jicfsArea" class="sf-jicfs-area">
-                    <div>
-                        <div class="name">あいうえおかきくけこ</div>
-                        <div class="delete">削除</div>
-                        <input type="hidden" name="jicfsCode[]" value="1">
-                        <input type="hidden" name="jicfsName[]" value="あいうえおかきくけこ">
-                    </div>
-                    <div>
-                        <div class="name">さしすせそたちつてと</div>
-                        <div class="delete">削除</div>
-                        <input type="hidden" name="jicfsCode[]" value="2">
-                        <input type="hidden" name="jicfsName[]" value="さしすせそたちつてと">
-                    </div>
-                    <div>
-                        <div class="name">
-                            壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍陸質捌玖■壱弐参肆伍陸質捌玖◆壱弐参肆伍陸質捌玖■
-                        </div>
-                        <div class="delete">削除</div>
-                        <input type="hidden" name="jicfsCode[]" value="3">
-                        <input type="hidden" name="jicfsName[]"
-                               value="壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍陸質捌玖■壱弐参肆伍陸質捌玖◆壱弐参肆伍陸質捌玖■">
-                    </div>
-                </div>
+                <div id="jicfsArea" class="sf-jicfs-area"></div>
             </td>
         </tr>
     </table>

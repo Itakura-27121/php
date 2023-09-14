@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global formMakerSearchLayer: false */
+/*global formJicfsSearchLayer: false */
 /*global URL_UPDATE: false */
 /*global searchSfMaker_criteriaForm: false */
 /*global searchSfMaker_meisaiForm: false */
@@ -202,7 +203,7 @@ function openMakerSearchLayer(targetId, nameName) {
     //Ajax呼び出し
     aspit.load({
         selector: SEARCH_LAYER_WRAPPER.selector,
-        name: "openSearchLayer",
+        name: "openMakerSearchLayer",
         url: formMakerSearchLayer.action,
         data: xData,
         success: () => initializeMakerSearchLayer(targetId, nameName),
@@ -218,7 +219,7 @@ function openMakerSearchLayer(targetId, nameName) {
  * @param {string} nameName 選択結果を格納するメーカー名の<input type=hidden>のname
  */
 function initializeMakerSearchLayer(targetId, nameName) {
-    aspit.log("openMakerSearchLayer(" + targetId + ", " + nameName + ")");
+    aspit.log("initializeMakerSearchLayer(" + targetId + ", " + nameName + ")");
     /*--------------------
      * ローカル変数初期化
      */
@@ -329,7 +330,122 @@ function initializeMakerSearchLayer(targetId, nameName) {
  * @param {string} nameName 選択結果を格納するJICFSカテゴリ名の<input type=hidden>のname
  */
 function openJicfsSearchLayer(targetId, codeName, nameName) {
-    alert("JICFSカテゴリ検索レイヤを開きたい：targetId=" + targetId + ", codeName=" + codeName + ", nameName=" + nameName);
+    aspit.log("openJicfsSearchLayer(" + targetId + ", " + codeName + ", " + nameName + ")");
+    const $target = jQuery("#" + targetId);
+    if ($target.length === 0) {
+        //反映させる<div>領域が無い場合は検索レイヤを表示しない。
+        return;
+    }
+    const xData = {
+        "_csrfToken": formJicfsSearchLayer._csrfToken.value,
+        "targetId": targetId,
+        "codeName": codeName,
+        "nameName": nameName
+    };
+    openJicfsSearchLayerAjax(xData, "openJicfsSearchLayer", targetId, codeName, nameName);
+}
+
+/**
+ JICFSカテゴリ検索レイヤを表示する処理のAjax呼び出し部分。
+ *
+ * @param {object} vData 送信データ
+ * @param {string} vName 処理名
+ * @param {string} targetId メーカー検索の選択結果を反映させる<div>領域のid
+ * @param {string} codeName 選択結果を格納するJICFSカテゴリCDの<input type=hidden>のname
+ * @param {string} nameName 選択結果を格納するJICFSカテゴリ名の<input type=hidden>のname
+ */
+function openJicfsSearchLayerAjax(vData, vName, targetId, codeName, nameName) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・レイヤラッパーをクリア
+    SEARCH_LAYER_WRAPPER.empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: SEARCH_LAYER_WRAPPER.selector,
+        name: vName,
+        url: formJicfsSearchLayer.action,
+        data: vData,
+        success: () => initializeJicfsSearchLayer(targetId, codeName, nameName),
+        error: (responseText) => $("body").empty().append(responseText),
+        complete: () => aspit.closeLoadingWait()
+    });
+}
+
+/**
+ * メーカー検索レイヤの初期化処理。
+ *
+ * @param {string} targetId メーカー検索の選択結果を反映させる<div>領域のid
+ * @param {string} codeName 選択結果を格納するJICFSカテゴリCDの<input type=hidden>のname
+ * @param {string} nameName 選択結果を格納するJICFSカテゴリ名の<input type=hidden>のname
+ */
+function initializeJicfsSearchLayer(targetId, codeName, nameName) {
+    aspit.log("initializeJicfsSearchLayer(" + targetId + ", " + codeName + ", " + nameName + ")");
+    /*--------------------
+     * ローカル変数初期化
+     */
+    const $target = $("#" + targetId);
+    const $buttons = $(".text-button, span.link-text");
+    const $detailTable = $("#searchSfJicfs_searchLayerDetailTable");
+    //ボタン連打対応のロック処理
+    const xLockButtons = () => $buttons.prop("disabled", true);
+    //xLockButtonsのアンロック処理
+    const xUnlockButtons = () => window.setTimeout(() => $buttons.prop("disabled", false), 100);
+    /*--------------------
+     * イベントのアクション割り当て
+     */
+    //展開ボタン押下時処理
+    $detailTable.on("click", "div.extract", (event) => {
+        xLockButtons();
+        const xData = {
+            "_csrfToken": formJicfsSearchLayer._csrfToken.value,
+            "level": $(event.target).data("level"),
+            "code1": $(event.target).data("code1"),
+            "code2": $(event.target).data("code2"),
+            "code3": $(event.target).data("code3")
+        };
+        openJicfsSearchLayerAjax(xData, "onClickDivExtract", targetId, codeName, nameName);
+        xUnlockButtons();
+    });
+    //パンくずリストのリンク押下時処理
+    $("#searchSfJicfs_breadcrumbList").on("click", "span.link-text", (event) => {
+        xLockButtons();
+        const xData = {
+            "_csrfToken": formJicfsSearchLayer._csrfToken.value,
+            "level": $(event.target).data("level"),
+            "code1": $(event.target).data("code1"),
+            "code2": $(event.target).data("code2"),
+            "code3": $(event.target).data("code3")
+        };
+        openJicfsSearchLayerAjax(xData, "onClickSpanLinkText", targetId, codeName, nameName);
+        xUnlockButtons();
+    });
+    //チェックボックス押下時処理
+    $detailTable.on("click", "input.checkbox", (event) => {
+        const xCode = $(event.target).data("code");
+        const xName = $(event.target).data("name");
+        if (event.target.checked) {
+            const $row = $("<div>").attr("data-name", xName);
+            $row.append($("<div>").addClass("name").text(xName));
+            $row.append($("<div>").addClass("delete").text("削除"));
+            $row.append($("<input type='hidden'>").attr("name", codeName + "[]").val(xCode));
+            $row.append($("<input type='hidden'>").attr("name", nameName + "[]").val(xName));
+            $target.append($row);
+        } else {
+            $target.find(`div[data-name='${xName}']`).remove();
+        }
+    });
+    /*-
+     * イベントのアクション割り当てココマデ
+     *------------------------------*/
+    //チェックボックスの初期化
+    $detailTable.find("input.checkbox").each((index, element) => {
+        const $checkbox = $(element);
+        const xName = $checkbox.data("name");
+        if ($target.find(`div[data-name='${xName}']`).length) {
+            $checkbox.prop("checked", true);
+        }
+    });
+    aspit.openLayer(SEARCH_LAYER_LEVEL);
 }
 
 //endregion
