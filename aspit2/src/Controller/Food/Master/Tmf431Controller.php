@@ -35,6 +35,7 @@ use App\Controller\Food\Master\Dao\Tmf431Dao;
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 19.1.17  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
  * @version  Rev 19.10.7  保守対応・20191004 食材マスタの変更履歴不具合対応・Tmf431Dao->selectShokuzaiHistoryDataList()の判断処理修正 by 吉村
+ * @version  Rev 23.9.14  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）Tmf431Dao->selectKigyoShokuzaiHistoryListのSQLを修正 by 阿部
  */
 class Tmf431Controller extends BaseAspitMasterController
 {
@@ -143,7 +144,7 @@ class Tmf431Controller extends BaseAspitMasterController
                     $kigyoShokuzaiData = $dao->selectKigyoShokuzaiData($requestData['shokuzaiId'], $controlInfo);
 
                     //・履歴データリストの取得
-                    $historyDataList = $dao->selectShokuzaiHistoryDataList($requestData['shokuzaiId'], $controlInfo, $shoninStatus, $kigyoShokuzaiData);
+                    $historyDataList = $dao->selectShokuzaiHistoryDataList($requestData['shokuzaiId'], $controlInfo, $shoninStatus, $kigyoShokuzaiData, $requestData['kigyoCode'], $requestData['kigyoShokuzaiCode']);
 
                     break;
                 case HanseihinKubun::HANSEIHIN:
