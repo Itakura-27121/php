@@ -181,7 +181,6 @@ class Tmf598Controller extends BaseAspitMasterController
         $dao = new Tmf598Dao($this);
         try {
             if ($meisaiFormData['mode'] === self::LAYER_MODE_DUPLICATE) {
-                //TODO 自動選択ﾌﾗｸﾞと出勤率加味ﾌﾗｸﾞについての複写処理を追加
                 //TODO 付与パターンで「入力値での付与」を選んでいる時は付与日数_入力値での付与を複写、「所定労働日数より自動選択」を選んでいる時は付与日数_所定労働日数より自動選択を複写
                 $requestData['モード'] = $meisaiFormData['mode'];
                 $requestData['企業CD'] = $this->getAspitSession()->workComCode();
@@ -211,9 +210,11 @@ class Tmf598Controller extends BaseAspitMasterController
                 $requestData['付与日数7'] = $meisaiFormData['addDayCount-7'];
                 $requestData['企業設定区分'] = '1';
                 $requestData['企業設定区分対象'] = '';
+                $requestData['自動選択ﾌﾗｸﾞ'] = $meisaiFormData['addPattern'];
+                $requestData['出勤率加味ﾌﾗｸﾞ'] = $meisaiFormData['workRate'];
             } else {
                 $requestData = $dao->selectPaidHolidayAddPattern($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun']);
-                //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]を取得
+                $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun']);
                 $requestData['モード'] = $meisaiFormData['mode'];
             }
 
@@ -257,8 +258,7 @@ class Tmf598Controller extends BaseAspitMasterController
         $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
-        //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]から取得したデータも渡す
-        $this->set(compact('resultCode', 'requestData', 'selectBox', 'radioButton'));
+        $this->set(compact('resultCode', 'requestData', 'selectBox', 'radioButton', 'automaticSelectionList'));
     }
 
     /**
