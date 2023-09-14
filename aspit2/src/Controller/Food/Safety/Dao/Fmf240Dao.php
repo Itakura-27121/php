@@ -302,7 +302,6 @@ SQL;
      */
     private function insertWorkTable_forShonin(string $createDateTime, array $criteria): void
     {
-        $param = [];
         //SQL構築
         $sql = <<<SQL
         INSERT INTO [WM_FDB商品情報承認一覧]
@@ -313,6 +312,7 @@ SQL;
     ,[利用者区分]
     ,[処理対象ﾌﾗｸﾞ]
     ,[選択承認ルート]
+    ,[承認依頼ID]
     ,[画像]
     ,[拡張子]
     ,[処理ユーザID]
@@ -339,6 +339,7 @@ SELECT
     ,:workUserType
     ,0
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ルートCD]
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼ID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[画像]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[拡張子]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
@@ -359,7 +360,8 @@ SELECT
     ,99999 AS 行番号
 FROM
 (SELECT
-    [M_FDB画像情報_承認前].[画像ファイル] AS 画像
+    [M_FDB商品情報_承認履歴].[承認依頼ID] AS 承認依頼ID
+    ,[M_FDB画像情報_承認前].[画像ファイル] AS 画像
     ,[M_FDB画像情報_承認前].[拡張子] AS 拡張子
     ,[M_FDB商品情報_承認履歴].[処理ユーザID] AS 処理ユーザID
     ,[M_FDB商品情報_承認履歴].[承認担当企業CD] AS 承認担当企業CD
@@ -742,6 +744,7 @@ SELECT
 ,[選択承認ルート]
 ,[承認ルートCD]
 ,[承認ルート名]
+,[承認依頼ID]
 ,[画像]
 ,[拡張子]
 ,[ステータス]
@@ -890,8 +893,6 @@ SQL;
      */
     private function insertWorkTable_forHistory(string $createDateTime, array $criteria): void
     {
-        $param = [];
-        //SQL構築
         //SQL構築
         $sql = <<<SQL
         INSERT INTO [WM_FDB商品情報承認一覧]
@@ -900,6 +901,7 @@ SQL;
     ,[AspitID]
     ,[企業CD]
     ,[利用者区分]
+    ,[承認依頼ID]
     ,[画像]
     ,[拡張子]
     ,[処理ユーザID]
@@ -923,6 +925,7 @@ SELECT
     ,:aspitID
     ,:kigyoCode
     ,:workUserType
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼ID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[画像]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[拡張子]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
@@ -942,7 +945,8 @@ SELECT
     ,99999 AS 行番号
 FROM
 (SELECT
-    CASE
+    [M_FDB商品情報_承認履歴].[承認依頼ID] AS 承認依頼ID
+    ,CASE
         WHEN
             次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
             CASE
@@ -1430,6 +1434,7 @@ SQL;
 SELECT
 [承認ルートCD]
 ,[承認ルート名]
+,[承認依頼ID]
 ,[画像]
 ,[拡張子]
 ,[ステータス]
@@ -1527,7 +1532,6 @@ SQL;
      */
     private function getStmt_insertWorkTableByShonin(string $createDateTime, array $criteria): AspitStatementForBatch
     {
-        $param = [];
         //SQL構築
         $sql = <<<SQL
         INSERT INTO [WM_FDB商品情報承認一覧]
@@ -1536,6 +1540,7 @@ SQL;
     ,[AspitID]
     ,[企業CD]
     ,[利用者区分]
+    ,[承認依頼ID]
     ,[画像]
     ,[拡張子]
     ,[処理ユーザID]
@@ -1559,6 +1564,7 @@ SELECT
     ,:aspitID
     ,:kigyoCode
     ,:workUserType
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼ID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[画像]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[拡張子]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
@@ -1578,7 +1584,8 @@ SELECT
     ,99999 AS 行番号
 FROM
 (SELECT
-    [M_FDB画像情報_承認前].[画像ファイル] AS 画像
+    [M_FDB商品情報_承認履歴].[承認依頼ID] AS 承認依頼ID
+    ,[M_FDB画像情報_承認前].[画像ファイル] AS 画像
     ,[M_FDB画像情報_承認前].[拡張子] AS 拡張子
     ,[M_FDB商品情報_承認履歴].[処理ユーザID] AS 処理ユーザID
     ,[M_FDB商品情報_承認履歴].[承認担当企業CD] AS 承認担当企業CD
@@ -1821,7 +1828,6 @@ SQL;
      */
     private function getStmt_insertWorkTableByHistory(string $createDateTime, array $criteria): AspitStatementForBatch
     {
-        $param = [];
         //SQL構築
         $sql = <<<SQL
         INSERT INTO [WM_FDB商品情報承認一覧]
@@ -1830,6 +1836,7 @@ SQL;
     ,[AspitID]
     ,[企業CD]
     ,[利用者区分]
+    ,[承認依頼ID]
     ,[画像]
     ,[拡張子]
     ,[処理ユーザID]
@@ -1853,6 +1860,7 @@ SELECT
     ,:aspitID
     ,:kigyoCode
     ,:workUserType
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼ID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[画像]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[拡張子]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
@@ -1872,7 +1880,8 @@ SELECT
     ,99999 AS 行番号
 FROM
 (SELECT
-    CASE
+    [M_FDB商品情報_承認履歴].[承認依頼ID] AS 承認依頼ID
+    ,CASE
         WHEN
             次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
             CASE
