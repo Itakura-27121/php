@@ -126,7 +126,6 @@ SQL;
     {
 
         //SQL構築
-        //TODO 項目追加
         $sql = <<<SQL
 SELECT
     [M_企業].[企業CD]
