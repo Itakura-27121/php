@@ -2100,7 +2100,6 @@ SELECT
  CROSS JOIN
 (SELECT
  SUM([請求金額]) AS [請求金額]
-,SUM([消費税]) AS [消費税]
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_3
  AND [AspitID] = :aspitId_3
@@ -2109,7 +2108,6 @@ SELECT
  CROSS JOIN
 (SELECT
  SUM([請求金額]) AS [請求金額]
-,SUM([消費税]) AS [消費税]
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_4
  AND [AspitID] = :aspitId_4
