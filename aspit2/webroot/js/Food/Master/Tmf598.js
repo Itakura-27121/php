@@ -800,20 +800,16 @@ function changeAddPattern() {
     const workDaysList = ["48", "73", "121", "169", "217"];
     if (xAddPattern === "0") {
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
-            const $addDayCount = $("#addDayCount-" + xIdx);
-            $addDayCount.prop("disabled", false);
+            $("#addDayCount-" + xIdx).prop("disabled", false);
             for (let idx = 0; idx < 5; idx++) {
-                const $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
-                $addDayCount.prop("disabled", true);
+                $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx).prop("disabled", true);
             }
         }
     } else {
         for (let xIdx = 1; xIdx <= 7; xIdx++) {
-            const $addDayCount = $("#addDayCount-" + xIdx);
-            $addDayCount.prop("disabled", true);
+            $("#addDayCount-" + xIdx).prop("disabled", true);
             for (let idx = 0; idx < 5; idx++) {
-                const $addDayCount = $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx);
-                $addDayCount.prop("disabled", false);
+                $("#addDayCountBy" + workDaysList[idx] + "Days-" + xIdx).prop("disabled", false);
             }
         }
     }

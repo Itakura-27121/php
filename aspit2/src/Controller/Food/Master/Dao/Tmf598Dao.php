@@ -300,7 +300,13 @@ SQL;
             $rowNumber++;
         }
         //複数項目取得
-        return $stmt->selectArrayData();
+        $list = $stmt->selectArrayData();
+        //所定労働日数をキーとする配列にする
+        return array_reduce($list, function (array $carry, array $item) {
+            $key = $item['所定労働日数'];
+            $carry[$key] = $item;
+            return $carry;
+        }, []);
     }
 
     /**

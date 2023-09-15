@@ -181,7 +181,6 @@ class Tmf598Controller extends BaseAspitMasterController
         $dao = new Tmf598Dao($this);
         try {
             if ($meisaiFormData['mode'] === self::LAYER_MODE_DUPLICATE) {
-                //TODO 付与パターンで「入力値での付与」を選んでいる時は付与日数_入力値での付与を複写、「所定労働日数より自動選択」を選んでいる時は付与日数_所定労働日数より自動選択を複写
                 $requestData['モード'] = $meisaiFormData['mode'];
                 $requestData['企業CD'] = $this->getAspitSession()->workComCode();
                 if ($meisaiFormData['patternCode'] !== '-2') {
@@ -201,13 +200,43 @@ class Tmf598Controller extends BaseAspitMasterController
                 }
                 $requestData['有給付与基準日_1'] = $meisaiFormData['firstAddDayKubun-baseDateMonth'] . '/' . $meisaiFormData['firstAddDayKubun-baseDateDay'];
                 $requestData['有給付与基準日_2'] = $meisaiFormData['otherAddDayKubun-baseDateMonth'] . '/' . $meisaiFormData['otherAddDayKubun-baseDateDay'];
-                $requestData['付与日数1'] = $meisaiFormData['addDayCount-1'];
-                $requestData['付与日数2'] = $meisaiFormData['addDayCount-2'];
-                $requestData['付与日数3'] = $meisaiFormData['addDayCount-3'];
-                $requestData['付与日数4'] = $meisaiFormData['addDayCount-4'];
-                $requestData['付与日数5'] = $meisaiFormData['addDayCount-5'];
-                $requestData['付与日数6'] = $meisaiFormData['addDayCount-6'];
-                $requestData['付与日数7'] = $meisaiFormData['addDayCount-7'];
+                if ($meisaiFormData['addPattern'] === '0') {
+                    $requestData['付与日数1'] = $meisaiFormData['addDayCount-1'];
+                    $requestData['付与日数2'] = $meisaiFormData['addDayCount-2'];
+                    $requestData['付与日数3'] = $meisaiFormData['addDayCount-3'];
+                    $requestData['付与日数4'] = $meisaiFormData['addDayCount-4'];
+                    $requestData['付与日数5'] = $meisaiFormData['addDayCount-5'];
+                    $requestData['付与日数6'] = $meisaiFormData['addDayCount-6'];
+                    $requestData['付与日数7'] = $meisaiFormData['addDayCount-7'];
+                    //複写しないほうの付与日数に初期表示の値を設定
+                    $initialPatternCode = '-1';
+                    $initialKigyoSettingKubun = '1';
+                    $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($initialPatternCode, $initialKigyoSettingKubun);
+                } else {
+                    $workDaysList = ["48", "73", "121", "169", "217"];
+                    $idx = 0;
+                    while ($idx < 5) {
+                        $automaticSelectionList[] = [
+                            '所定労働日数' => $workDaysList[$idx]
+                            , '付与日数1'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-1']
+                            , '付与日数2'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-2']
+                            , '付与日数3'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-3']
+                            , '付与日数4'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-4']
+                            , '付与日数5'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-5']
+                            , '付与日数6'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-6']
+                            , '付与日数7'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-7']
+                        ];
+                        $idx++;
+                    }
+                    //複写しないほうの付与日数に初期表示の値を設定
+                    $requestData['付与日数1'] = '10';
+                    $requestData['付与日数2'] = '11';
+                    $requestData['付与日数3'] = '12';
+                    $requestData['付与日数4'] = '14';
+                    $requestData['付与日数5'] = '16';
+                    $requestData['付与日数6'] = '18';
+                    $requestData['付与日数7'] = '20';
+                }
                 $requestData['企業設定区分'] = '1';
                 $requestData['企業設定区分対象'] = '';
                 $requestData['自動選択ﾌﾗｸﾞ'] = $meisaiFormData['addPattern'];
