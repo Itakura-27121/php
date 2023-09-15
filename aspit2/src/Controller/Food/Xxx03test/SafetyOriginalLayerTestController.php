@@ -53,4 +53,15 @@ class SafetyOriginalLayerTestController extends BaseAspitTestController
         //・JSON形式で結果返却
         $this->set(compact('requestData'));
     }
+
+    /**
+     * 業務モジュールCSSの返却メソッド。
+     *
+     * @return string 業務モジュールCSS。
+     * @see BaseAspitFoodController
+     */
+    protected function getModuleCss(): string
+    {
+        return 'Food/Safety.css';
+    }
 }
