@@ -200,7 +200,7 @@ class Tmf598Controller extends BaseAspitMasterController
                 }
                 $requestData['有給付与基準日_1'] = $meisaiFormData['firstAddDayKubun-baseDateMonth'] . '/' . $meisaiFormData['firstAddDayKubun-baseDateDay'];
                 $requestData['有給付与基準日_2'] = $meisaiFormData['otherAddDayKubun-baseDateMonth'] . '/' . $meisaiFormData['otherAddDayKubun-baseDateDay'];
-                if ($requestData['自動選択ﾌﾗｸﾞ'] === '0') {
+                if ($meisaiFormData['addPattern'] === '0') {
                     $requestData['付与日数1'] = $meisaiFormData['addDayCount-1'];
                     $requestData['付与日数2'] = $meisaiFormData['addDayCount-2'];
                     $requestData['付与日数3'] = $meisaiFormData['addDayCount-3'];
@@ -208,6 +208,10 @@ class Tmf598Controller extends BaseAspitMasterController
                     $requestData['付与日数5'] = $meisaiFormData['addDayCount-5'];
                     $requestData['付与日数6'] = $meisaiFormData['addDayCount-6'];
                     $requestData['付与日数7'] = $meisaiFormData['addDayCount-7'];
+                    //複写しないほうの付与日数に初期表示の値を設定
+                    $initialPatternCode = '-1';
+                    $initialKigyoSettingKubun = '1';
+                    $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($initialPatternCode, $initialKigyoSettingKubun);
                 } else {
                     $workDaysList = ["48", "73", "121", "169", "217"];
                     $idx = 0;
