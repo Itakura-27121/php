@@ -148,26 +148,15 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-1', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数1']]); ?>
                         　日
                     </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-1', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[48]['付与日数1']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-1', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[73]['付与日数1']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-1', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[121]['付与日数1']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-1', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[169]['付与日数1']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-1', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[217]['付与日数1']]); ?>
-                        　日
-                    </td>
+                    <?php
+                    $workDaysList = ["48", "73", "121", "169", "217"];
+                    ?>
+                    <?php foreach ($workDaysList as $workDays): ?>
+                        <td>
+                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-1', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数1']]); ?>
+                            　日
+                        </td>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -177,26 +166,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-2', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数2']]); ?>
                         　日
                     </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-2', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[48]['付与日数2']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-2', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[73]['付与日数2']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-2', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[121]['付与日数2']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-2', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[169]['付与日数2']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-2', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[217]['付与日数2']]); ?>
-                        　日
-                    </td>
+                    <?php foreach ($workDaysList as $workDays): ?>
+                        <td>
+                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-2', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数2']]); ?>
+                            　日
+                        </td>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -206,26 +181,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-3', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数3']]); ?>
                         　日
                     </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-3', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[48]['付与日数3']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-3', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[73]['付与日数3']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-3', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[121]['付与日数3']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-3', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[169]['付与日数3']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-3', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[217]['付与日数3']]); ?>
-                        　日
-                    </td>
+                    <?php foreach ($workDaysList as $workDays): ?>
+                        <td>
+                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-3', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数3']]); ?>
+                            　日
+                        </td>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -235,26 +196,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-4', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数4']]); ?>
                         　日
                     </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-4', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[48]['付与日数4']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-4', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[73]['付与日数4']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-4', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[121]['付与日数4']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-4', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[169]['付与日数4']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-4', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[217]['付与日数4']]); ?>
-                        　日
-                    </td>
+                    <?php foreach ($workDaysList as $workDays): ?>
+                        <td>
+                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-4', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数4']]); ?>
+                            　日
+                        </td>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -264,26 +211,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-5', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数5']]); ?>
                         　日
                     </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-5', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[48]['付与日数5']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-5', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[73]['付与日数5']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-5', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[121]['付与日数5']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-5', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[169]['付与日数5']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-5', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[217]['付与日数5']]); ?>
-                        　日
-                    </td>
+                    <?php foreach ($workDaysList as $workDays): ?>
+                        <td>
+                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-5', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数5']]); ?>
+                            　日
+                        </td>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -293,26 +226,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-6', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数6']]); ?>
                         　日
                     </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-6', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[48]['付与日数6']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-6', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[73]['付与日数6']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-6', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[121]['付与日数6']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-6', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[169]['付与日数6']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-6', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[217]['付与日数6']]); ?>
-                        　日
-                    </td>
+                    <?php foreach ($workDaysList as $workDays): ?>
+                        <td>
+                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-6', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数6']]); ?>
+                            　日
+                        </td>
+                    <?php endforeach; ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color">
@@ -322,26 +241,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-7', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数7']]); ?>
                         　日
                     </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy48Days-7', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[48]['付与日数7']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy73Days-7', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[73]['付与日数7']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy121Days-7', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[121]['付与日数7']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy169Days-7', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[169]['付与日数7']]); ?>
-                        　日
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('addDayCountBy217Days-7', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[217]['付与日数7']]); ?>
-                        　日
-                    </td>
+                    <?php foreach ($workDaysList as $workDays): ?>
+                        <td>
+                            <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-7', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数7']]); ?>
+                            　日
+                        </td>
+                    <?php endforeach; ?>
                 </tr>
             </table>
 
