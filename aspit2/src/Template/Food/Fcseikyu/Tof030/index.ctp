@@ -107,9 +107,12 @@ use App\View\AspitFoodView;
                 抽出対象
             </td>
             <td class="cell-criteria-field">
-                <label for="never"><?= $this->AspitFood->checkbox('never', ['id' => 'never']); ?>未実行</label>
-                <label for="notConfirmed"><?= $this->AspitFood->checkbox('notConfirmed', ['id' => 'notConfirmed']); ?>未確定</label>
-                <label for="confirmed"><?= $this->AspitFood->checkbox('confirmed', ['id' => 'confirmed']); ?>確定済み</label>
+                <label for="never"><?= $this->AspitFood->checkbox('never', ['id' => 'never', 'checked' => true]);
+                    ?>未実行</label>
+                <label for="notConfirmed"><?= $this->AspitFood->checkbox('notConfirmed', ['id' => 'notConfirmed', 'checked' => true]);
+                    ?>未確定</label>
+                <label for="confirmed"><?= $this->AspitFood->checkbox('confirmed', ['id' => 'confirmed', 'checked' => true]);
+                    ?>確定済み</label>
             </td>
         </tr>
     </table>
