@@ -134,11 +134,17 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td colspan="2"></td>
-                    <td class="label-work-days">48日～72日</td>
-                    <td class="label-work-days">73日～120日</td>
-                    <td class="label-work-days">121日～168日</td>
-                    <td class="label-work-days">169日～216日</td>
-                    <td class="label-work-days">217日～</td>
+                    <?php
+                    $workDaysList = ["48", "73", "121", "169", "217"];
+                    ?>
+                    <?php for ($idx = 0; $idx < 5; $idx++) { ?>
+                        <td class="label-work-days">
+                            <?= $workDaysList[$idx] ?>日～
+                            <?php if ($idx + 1 < 5) { ?>
+                                <?= $workDaysList[$idx + 1] - 1 ?>日
+                            <?php } ?>
+                        </td>
+                    <?php } ?>
                 </tr>
                 <tr>
                     <td class="table-cell-center base-color" id="labelAddDayCount-1">
@@ -148,9 +154,6 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('addDayCount-1', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数1']]); ?>
                         　日
                     </td>
-                    <?php
-                    $workDaysList = ["48", "73", "121", "169", "217"];
-                    ?>
                     <?php foreach ($workDaysList as $workDays): ?>
                         <td>
                             <?= $this->AspitFood->text('addDayCountBy' . $workDays . 'Days-1', 2, ['class' => 'numeric-4', 'value' => $automaticSelectionList[$workDays]['付与日数1']]); ?>
