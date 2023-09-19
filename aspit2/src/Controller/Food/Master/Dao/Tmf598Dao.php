@@ -452,7 +452,7 @@ SQL;
   , [付与日数6]
   , [付与日数7]
   , [自動選択ﾌﾗｸﾞ]
---  , [出勤率加味ﾌﾗｸﾞ]
+  , [出勤率加味ﾌﾗｸﾞ]
   , [ﾕｰｻﾞID]
   , [更新日付]
 )
@@ -472,7 +472,7 @@ VALUES (
   , :addDay6
   , :addDay7
   , :addPattern
---  , :workRate
+  , :workRate
   , :userId
   , :updateDatetime
 )
