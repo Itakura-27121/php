@@ -388,6 +388,8 @@ SET
   , [付与日数5] = :addDay5
   , [付与日数6] = :addDay6
   , [付与日数7] = :addDay7
+  , [自動選択ﾌﾗｸﾞ] = :addPattern
+ -- , [出勤率加味ﾌﾗｸﾞ] = :workRate
   , [ﾕｰｻﾞID] = :userId
   , [更新日付] = :updateDatetime
 WHERE
@@ -499,13 +501,26 @@ SQL;
         } else {
             $stmt->bindStrValue('baseDate', '');
         }
-        $stmt->bindStrValue('addDay1', $dataList['addDayCount-1']);
-        $stmt->bindStrValue('addDay2', $dataList['addDayCount-2']);
-        $stmt->bindStrValue('addDay3', $dataList['addDayCount-3']);
-        $stmt->bindStrValue('addDay4', $dataList['addDayCount-4']);
-        $stmt->bindStrValue('addDay5', $dataList['addDayCount-5']);
-        $stmt->bindStrValue('addDay6', $dataList['addDayCount-6']);
-        $stmt->bindStrValue('addDay7', $dataList['addDayCount-7']);
+        if ($dataList['addPattern'] === '0') {
+            $stmt->bindStrValue('addDay1', $dataList['addDayCount-1']);
+            $stmt->bindStrValue('addDay2', $dataList['addDayCount-2']);
+            $stmt->bindStrValue('addDay3', $dataList['addDayCount-3']);
+            $stmt->bindStrValue('addDay4', $dataList['addDayCount-4']);
+            $stmt->bindStrValue('addDay5', $dataList['addDayCount-5']);
+            $stmt->bindStrValue('addDay6', $dataList['addDayCount-6']);
+            $stmt->bindStrValue('addDay7', $dataList['addDayCount-7']);
+        } else {
+            //所定労働日数より自動選択する場合、0を登録
+            $stmt->bindStrValue('addDay1', '0');
+            $stmt->bindStrValue('addDay2', '0');
+            $stmt->bindStrValue('addDay3', '0');
+            $stmt->bindStrValue('addDay4', '0');
+            $stmt->bindStrValue('addDay5', '0');
+            $stmt->bindStrValue('addDay6', '0');
+            $stmt->bindStrValue('addDay7', '0');
+        }
+        $stmt->bindStrValue('addPattern', $dataList['addPattern']);
+//        $stmt->bindStrValue('workRate', $dataList['workRate']);
         return $stmt;
     }
 
