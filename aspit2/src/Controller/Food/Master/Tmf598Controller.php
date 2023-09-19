@@ -315,6 +315,9 @@ class Tmf598Controller extends BaseAspitMasterController
                     } else {
                         //ないとき
                         $dao->insertPaidHolidayAddPattern($updateDataList);
+                        if ($updateDataList['addPattern']) {
+                            $dao->insertPaidHolidayAddPatternAutomaticSelection($updateDataList);
+                        }
                     }
                 } else {
                     //更新
@@ -322,7 +325,9 @@ class Tmf598Controller extends BaseAspitMasterController
                         //あるとき
                         $dao->updatePaidHolidayAddPattern($updateDataList);
                         //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]DELETE処理
-                        //TODO if(画面の自動選択ﾌﾗｸﾞ) {[M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]INSERT処理}
+                        if ($updateDataList['addPattern']) {
+                            $dao->insertPaidHolidayAddPatternAutomaticSelection($updateDataList);
+                        }
                     } else {
                         //ないとき
                         $resultCode = CODE_DELETED;
