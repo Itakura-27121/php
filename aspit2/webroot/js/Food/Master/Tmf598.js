@@ -509,7 +509,6 @@ function preUpdateProcess() {
 function afValidateUpdate() {
     var xMode = $("#mode_loadLayerPaidHolidayPatternSetting").val();
 
-    //TODO 新規登録時・複写時にパターンコードの-2を通さないようにする
     var $patternCode = $("#patternCode");
     var xKigyoSettingKubun = $("[name=kigyoSettingKubun]:checked").val();
     if (xKigyoSettingKubun === undefined || xKigyoSettingKubun === KIGYO_SETTING_KUBUN_COMMON) {
