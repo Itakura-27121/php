@@ -214,19 +214,17 @@ class Tmf598Controller extends BaseAspitMasterController
                     $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($initialPatternCode, $initialKigyoSettingKubun);
                 } else {
                     $workDaysList = ["48", "73", "121", "169", "217"];
-                    $idx = 0;
-                    while ($idx < 5) {
+                    foreach ($workDaysList as $workDays) {
                         $automaticSelectionList[] = [
-                            '所定労働日数' => $workDaysList[$idx]
-                            , '付与日数1'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-1']
-                            , '付与日数2'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-2']
-                            , '付与日数3'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-3']
-                            , '付与日数4'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-4']
-                            , '付与日数5'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-5']
-                            , '付与日数6'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-6']
-                            , '付与日数7'  => $meisaiFormData['addDayCountBy' . $workDaysList[$idx] . 'Days-7']
+                            '所定労働日数' => $workDays,
+                            '付与日数1'    => $meisaiFormData["addDayCountBy{$workDays}Days-1"],
+                            '付与日数2'    => $meisaiFormData["addDayCountBy{$workDays}Days-2"],
+                            '付与日数3'    => $meisaiFormData["addDayCountBy{$workDays}Days-3"],
+                            '付与日数4'    => $meisaiFormData["addDayCountBy{$workDays}Days-4"],
+                            '付与日数5'    => $meisaiFormData["addDayCountBy{$workDays}Days-5"],
+                            '付与日数6'    => $meisaiFormData["addDayCountBy{$workDays}Days-6"],
+                            '付与日数7'    => $meisaiFormData["addDayCountBy{$workDays}Days-7"],
                         ];
-                        $idx++;
                     }
                     //複写しないほうの付与日数に初期表示の値を設定
                     $requestData['付与日数1'] = '10';
@@ -317,14 +315,20 @@ class Tmf598Controller extends BaseAspitMasterController
                     } else {
                         //ないとき
                         $dao->insertPaidHolidayAddPattern($updateDataList);
+                        $dao->deletePaidHolidayAddPatternAutomaticSelection($updateDataList);
+                        if ($updateDataList['addPattern']) {
+                            $dao->insertPaidHolidayAddPatternAutomaticSelection($updateDataList);
+                        }
                     }
                 } else {
                     //更新
                     if ($dao->selectExistPaidHolidayAddPattern($updateDataList['patternCode'], $updateDataList['kigyoSettingKubun'])) {
                         //あるとき
                         $dao->updatePaidHolidayAddPattern($updateDataList);
-                        //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]DELETE処理
-                        //TODO if(画面の自動選択ﾌﾗｸﾞ) {[M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]INSERT処理}
+                        $dao->deletePaidHolidayAddPatternAutomaticSelection($updateDataList);
+                        if ($updateDataList['addPattern']) {
+                            $dao->insertPaidHolidayAddPatternAutomaticSelection($updateDataList);
+                        }
                     } else {
                         //ないとき
                         $resultCode = CODE_DELETED;
@@ -361,7 +365,7 @@ class Tmf598Controller extends BaseAspitMasterController
         try {
             $this->transaction(function () use ($dao, $updateDataList) {
 
-                //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]DELETE処理
+                $dao->deletePaidHolidayAddPatternAutomaticSelection($updateDataList);
                 $dao->deleteTankaTimeSettingBySetting($updateDataList);
 
             }, $dao->getConnectionNo());

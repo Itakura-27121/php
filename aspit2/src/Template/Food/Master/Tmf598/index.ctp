@@ -72,7 +72,6 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php //TODO 付与パターンの説明レイヤを追加 ?>
 <div class="layer-description" id="description_firstAddDayKubun">
     <div class="flexbox-space-between">
         <div class="title-main">「初回付与日」の説明</div>
