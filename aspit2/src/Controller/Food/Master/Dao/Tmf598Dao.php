@@ -394,7 +394,6 @@ SQL;
      */
     public function updatePaidHolidayAddPattern(array $dataList): int
     {
-        //TODO 項目追加
         $sql = <<<SQL
         UPDATE [dbo].[M_有休管理ﾊﾟﾀｰﾝ設定]
 SET
@@ -453,7 +452,7 @@ SQL;
   , [付与日数6]
   , [付与日数7]
   , [自動選択ﾌﾗｸﾞ]
-  , [出勤率加味ﾌﾗｸﾞ]
+--  , [出勤率加味ﾌﾗｸﾞ]
   , [ﾕｰｻﾞID]
   , [更新日付]
 )
@@ -473,7 +472,7 @@ VALUES (
   , :addDay6
   , :addDay7
   , :addPattern
-  , :workRate
+--  , :workRate
   , :userId
   , :updateDatetime
 )
@@ -543,7 +542,11 @@ SQL;
             $stmt->bindStrValue('addDay7', '0');
         }
         $stmt->bindStrValue('addPattern', $dataList['addPattern']);
-        $stmt->bindStrValue('workRate', $dataList['workRate']);
+        if ($dataList['workRate'] === '1') {
+            $stmt->bindStrValue('workRate', $dataList['workRate']);
+        } else {
+            $stmt->bindStrValue('workRate', '0');
+        }
         return $stmt;
     }
 
