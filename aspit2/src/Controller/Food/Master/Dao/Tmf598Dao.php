@@ -564,7 +564,7 @@ SQL;
     public function insertPaidHolidayAddPatternAutomaticSelection(array $dataList): int
     {
         $sql = <<<SQL
-        INSERT INTO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] (
+INSERT INTO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数] (
   企業CD
   , [有給ﾊﾟﾀｰﾝCD]
   , [企業設定区分]
