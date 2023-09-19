@@ -147,34 +147,13 @@ SELECT
           THEN '01/01'
           ELSE [M_有休管理ﾊﾟﾀｰﾝ設定].[有給付与基準日]
     END AS 有給付与基準日_2
-  , CASE [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数1]
-        WHEN 0 THEN 10
-        ELSE ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数1]), 10)
-    END AS 付与日数1
-  , CASE [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数2]
-        WHEN 0 THEN 11
-        ELSE ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数2]), 11)
-    END AS 付与日数2
-  , CASE [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数3]
-        WHEN 0 THEN 12
-        ELSE ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数3]), 12)
-    END AS 付与日数3
-  , CASE [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数4]
-        WHEN 0 THEN 14
-        ELSE ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数4]), 14)
-    END AS 付与日数4
-  , CASE [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数5]
-        WHEN 0 THEN 16
-        ELSE ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数5]), 16)
-    END AS 付与日数5
-  , CASE [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数6]
-        WHEN 0 THEN 18
-        ELSE ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数6]), 18)
-    END AS 付与日数6
-  , CASE [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数7]
-        WHEN 0 THEN 20
-        ELSE ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数7]), 20)
-    END AS 付与日数7
+  , ISNULL(NULLIF([M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数1], 0), 10) AS 付与日数1
+  , ISNULL(NULLIF([M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数2], 0), 11) AS 付与日数2
+  , ISNULL(NULLIF([M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数3], 0), 12) AS 付与日数3
+  , ISNULL(NULLIF([M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数4], 0), 14) AS 付与日数4
+  , ISNULL(NULLIF([M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数5], 0), 16) AS 付与日数5
+  , ISNULL(NULLIF([M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数6], 0), 18) AS 付与日数6
+  , ISNULL(NULLIF([M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数7], 0), 20) AS 付与日数7
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[自動選択ﾌﾗｸﾞ], 0) AS 自動選択ﾌﾗｸﾞ
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[出勤率加味ﾌﾗｸﾞ], 0) AS 出勤率加味ﾌﾗｸﾞ
 FROM [M_企業] WITH(NOLOCK)
