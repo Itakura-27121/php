@@ -24,10 +24,6 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/safety/fmf021/ と対応。
  *
- * TODO: コード生成後最初にやるべきこと
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
  * TODO: 次にやるべきこと
  * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
  * TODO: ２．Fmf021Controller->initialize() の整備（詳細設計を確認してください）
@@ -51,7 +47,7 @@ use Cake\Http\Response;
  * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
- * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 新規作成 by 川村
+ * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 class Fmf021Controller extends BaseAspitSafetyController
 {
