@@ -700,7 +700,29 @@ SQL;
 
     }
 
-    //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]削除処理
+    /**
+     * [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]削除処理
+     *
+     * @param array $dataList 更新用データ
+     * @return int 削除数
+     * @throws AspitDatabaseException
+     */
+    public function deletePaidHolidayAddPatternAutomaticSelection(array $dataList): int
+    {
+        $sql = <<<SQL
+DELETE FROM [dbo].M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数
+WHERE [dbo].M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数.企業CD = :kigyoCode
+  AND [dbo].M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数.有給ﾊﾟﾀｰﾝCD = :patternCode
+  AND [dbo].M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数.企業設定区分 = :kigyoSettingKubun
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindDecValue('patternCode', $dataList['patternCode']);
+        $stmt->bindDecValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
+        //SQL実行
+        return $stmt->executeSql();
+    }
 
     //endregion
 }

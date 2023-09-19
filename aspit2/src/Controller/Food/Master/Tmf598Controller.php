@@ -315,6 +315,7 @@ class Tmf598Controller extends BaseAspitMasterController
                     } else {
                         //ないとき
                         $dao->insertPaidHolidayAddPattern($updateDataList);
+                        $dao->deletePaidHolidayAddPatternAutomaticSelection($updateDataList);
                         if ($updateDataList['addPattern']) {
                             $dao->insertPaidHolidayAddPatternAutomaticSelection($updateDataList);
                         }
@@ -324,7 +325,7 @@ class Tmf598Controller extends BaseAspitMasterController
                     if ($dao->selectExistPaidHolidayAddPattern($updateDataList['patternCode'], $updateDataList['kigyoSettingKubun'])) {
                         //あるとき
                         $dao->updatePaidHolidayAddPattern($updateDataList);
-                        //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]DELETE処理
+                        $dao->deletePaidHolidayAddPatternAutomaticSelection($updateDataList);
                         if ($updateDataList['addPattern']) {
                             $dao->insertPaidHolidayAddPatternAutomaticSelection($updateDataList);
                         }
@@ -364,7 +365,7 @@ class Tmf598Controller extends BaseAspitMasterController
         try {
             $this->transaction(function () use ($dao, $updateDataList) {
 
-                //TODO [M_有休管理ﾊﾟﾀｰﾝ設定_自動選択付与日数]DELETE処理
+                $dao->deletePaidHolidayAddPatternAutomaticSelection($updateDataList);
                 $dao->deleteTankaTimeSettingBySetting($updateDataList);
 
             }, $dao->getConnectionNo());
