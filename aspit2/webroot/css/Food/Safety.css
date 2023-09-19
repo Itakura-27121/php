@@ -89,6 +89,80 @@ table.search-layer-detail-table thead tr td {
 }
 
 /***********************************************************************
+ メーカー検索レイヤとJICFSカテゴリ選択レイヤ用のCSS
+  div.sf-maker-name-area                : メーカー検索レイヤの結果格納用<div>領域
+  div.sf-jicfs-area                     : JICFSカテゴリ選択レイヤの結果格納用<div>領域
+  #searchSfJicfs_breadcrumbList         : JICFSカテゴリ選択レイヤのパンくずリスト
+  #searchSfMaker_searchLayerDetailTable : メーカー検索レイヤの明細テーブル
+  #searchSfJicfs_searchLayerDetailTable : JICFSカテゴリ選択レイヤの明細テーブル
+*/
+
+div.sf-maker-name-area,
+div.sf-jicfs-area {
+    border: 1px solid black;
+    min-height: 70px;
+    max-height: 70px;
+    overflow-x: hidden;
+    overflow-y: scroll;
+}
+
+div.sf-maker-name-area > div,
+div.sf-jicfs-area > div {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+
+div.sf-maker-name-area div.name,
+div.sf-jicfs-area div.name {
+    white-space: nowrap;
+    min-height: 1.2em;
+    max-width: 250px;
+    overflow-x: hidden;
+    padding: 2px 5px;
+    margin-top: 2px;
+}
+
+div.sf-maker-name-area div.delete,
+div.sf-jicfs-area div.delete {
+    white-space: nowrap;
+    min-height: 1.2em;
+    padding: 2px 5px;
+    margin: 1px 2px 2px 5px;
+    border: 1px solid #cacaca;
+    border-radius: 3px;
+    font-size: 10px;
+    text-align: center;
+    line-height: 1.2em;
+    cursor: pointer;
+    background-color: #fbfbfb;
+}
+
+#searchSfJicfs_breadcrumbList {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+#searchSfMaker_searchLayerDetailTable > tbody > tr > td:nth-child(1),
+#searchSfJicfs_searchLayerDetailTable > tbody > tr > td:nth-child(1) {
+    width: 40px;
+}
+
+#searchSfJicfs_searchLayerDetailTable > tbody > tr > td:nth-child(3) {
+    width: 80px;
+}
+
+#searchSfJicfs_searchLayerDetailTable div.text-button.extract {
+    white-space: nowrap;
+    padding: 2px 5px;
+    border: 1px solid #cacaca;
+    border-radius: 3px;
+    text-align: center;
+    cursor: pointer;
+    background-color: #fbfbfb;
+}
+
+/***********************************************************************
  その他の部品
   .toggle-symbol       : 検索条件開閉ボタンの▲用：テキスト・基本色
   .description-text    : 項目説明用。説明部分のボーダー・基本色

@@ -48,58 +48,17 @@ use App\View\AspitFoodView;
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
         <tr>
-            <td class="criteria-cell-label-search">
+            <td class="criteria-cell-label-search" id="makerSearch">
                 メーカー名<?= $this->AspitFood->loupeIcon(); ?>
             </td>
             <td>
-                <div id="makerNameArea" class="maker-name-area">
-                    <div>
-                        <div class="name">あいうえおかきくけこ</div>
-                        <div class="delete">削除</div>
-                        <input type="hidden" name="makerName[]" value="あいうえおかきくけこ">
-                    </div>
-                    <div>
-                        <div class="name">さしすせそたちつてと</div>
-                        <div class="delete">削除</div>
-                        <input type="hidden" name="makerName[]" value="さしすせそたちつてと">
-                    </div>
-                    <div>
-                        <div class="name">
-                            壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍陸質捌玖■壱弐参肆伍陸質捌玖◆壱弐参肆伍陸質捌玖■
-                        </div>
-                        <div class="delete">削除</div>
-                        <input type="hidden" name="makerName[]"
-                               value="壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍陸質捌玖■壱弐参肆伍陸質捌玖◆壱弐参肆伍陸質捌玖■">
-                    </div>
-                </div>
+                <div id="makerNameArea" class="sf-maker-name-area"></div>
             </td>
-            <td class="criteria-cell-label-search">
+            <td class="criteria-cell-label-search" id="jicfsSearch">
                 JICFSカテゴリ<?= $this->AspitFood->loupeIcon(); ?>
             </td>
             <td>
-                <div id="jicfsArea" class="jicfs-area">
-                    <div>
-                        <div class="name">あいうえおかきくけこ</div>
-                        <div class="delete">削除</div>
-                        <input type="hidden" name="jicfsCode[]" value="1">
-                        <input type="hidden" name="jicfsName[]" value="あいうえおかきくけこ">
-                    </div>
-                    <div>
-                        <div class="name">さしすせそたちつてと</div>
-                        <div class="delete">削除</div>
-                        <input type="hidden" name="jicfsCode[]" value="2">
-                        <input type="hidden" name="jicfsName[]" value="さしすせそたちつてと">
-                    </div>
-                    <div>
-                        <div class="name">
-                            壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍陸質捌玖■壱弐参肆伍陸質捌玖◆壱弐参肆伍陸質捌玖■
-                        </div>
-                        <div class="delete">削除</div>
-                        <input type="hidden" name="jicfsCode[]" value="3">
-                        <input type="hidden" name="jicfsName[]"
-                               value="壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍陸質捌玖■壱弐参肆伍陸質捌玖◆壱弐参肆伍陸質捌玖■">
-                    </div>
-                </div>
+                <div id="jicfsArea" class="sf-jicfs-area"></div>
             </td>
         </tr>
     </table>
@@ -108,3 +67,10 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
+
+<?php /* メーカー検索レイヤ、JICFSカテゴリ選択レイヤの追加 */ ?>
+<?php $this->addModuleJsList('Safety', 'SearchLayer'); ?>
+<?= $this->Form->create(null, ['id' => 'formMakerSearchLayer', 'url' => '/food/api/sf-maker-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>
+<?= $this->Form->create(null, ['id' => 'formJicfsSearchLayer', 'url' => '/food/api/sf-jicfs-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>
