@@ -410,7 +410,7 @@ SET
   , [付与日数6] = :addDay6
   , [付与日数7] = :addDay7
   , [自動選択ﾌﾗｸﾞ] = :addPattern
- -- , [出勤率加味ﾌﾗｸﾞ] = :workRate
+  , [出勤率加味ﾌﾗｸﾞ] = :workRate
   , [ﾕｰｻﾞID] = :userId
   , [更新日付] = :updateDatetime
 WHERE
@@ -495,8 +495,7 @@ SQL;
      */
     public function bindPaidControlPatternSetting(AspitStatement $stmt, array $dataList): AspitStatement
     {
-
-        //TODO 項目追加
+        
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDatetime', $dataList['updateDatetime']);
@@ -541,7 +540,7 @@ SQL;
             $stmt->bindStrValue('addDay7', '0');
         }
         $stmt->bindStrValue('addPattern', $dataList['addPattern']);
-//        $stmt->bindStrValue('workRate', $dataList['workRate']);
+        $stmt->bindStrValue('workRate', $dataList['workRate']);
         return $stmt;
     }
 
