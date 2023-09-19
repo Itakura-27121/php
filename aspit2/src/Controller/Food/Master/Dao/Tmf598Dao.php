@@ -436,7 +436,6 @@ SQL;
      */
     public function insertPaidHolidayAddPattern(array $dataList): int
     {
-        //TODO 項目追加
         $sql = <<<SQL
         INSERT INTO [M_有休管理ﾊﾟﾀｰﾝ設定] (
   企業CD
@@ -453,6 +452,8 @@ SQL;
   , [付与日数5]
   , [付与日数6]
   , [付与日数7]
+  , [自動選択ﾌﾗｸﾞ]
+  , [出勤率加味ﾌﾗｸﾞ]
   , [ﾕｰｻﾞID]
   , [更新日付]
 )
@@ -471,6 +472,8 @@ VALUES (
   , :addDay5
   , :addDay6
   , :addDay7
+  , :addPattern
+  , :workRate
   , :userId
   , :updateDatetime
 )
@@ -495,7 +498,7 @@ SQL;
      */
     public function bindPaidControlPatternSetting(AspitStatement $stmt, array $dataList): AspitStatement
     {
-        
+
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDatetime', $dataList['updateDatetime']);
