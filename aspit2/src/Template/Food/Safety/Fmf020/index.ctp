@@ -28,15 +28,43 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandOpenWindowFmf021" class="text-button command-button display-none">ポップ<br>アップ</li>
+<?php
+// TODO: ※左コマンドボタンの表示制御メモ
+// TODO: 食材登録  ：確認画面(更新可) or 確認画面(更新不可) and 本部ログイン or 店舗ログイン or 仕入先ログイン
+// TODO: 複写登録  ：確認画面(更新可)
+// TODO: 変更履歴  ：確認画面(更新可)、確認画面(更新不可)
+?>
+<li id="commandLoadData_new" class="text-button command-button display-none">食材<br>登録</li>
+<li id="commandLoadData_copy" class="text-button command-button display-none">複写<br>登録</li>
+<li id="commandLoadLayer_history" class="text-button command-button display-none">変更<br>履歴</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandLoadConfirm" class="text-button command-button command-important display-none">確認</li>
-<li id="commandUpdateRecord" class="text-button command-button command-important display-none">更新</li>
-
+<?php
+// TODO: ※右コマンドボタンの表示制御メモ
+// TODO: レシピマスタ  ：確認画面(更新可) or 確認画面(更新不可) and 本部ログイン or 店舗ログイン
+// TODO: 規格書出力    ：確認画面(更新可)、確認画面(更新不可)
+// TODO: 確認          ：確認画面(更新可)
+// TODO: 削除          ：確認画面(更新可)
+// TODO: 一時保存      ：入力画面
+// TODO: 入力内容の修正：確認画面(入力画面[次へ])、公開設定画面
+// TODO: 次へ          ：入力画面、確認画面(入力画面[次へ]) and メーカーログイン
+// TODO: 登録          ：確認画面(入力画面[次へ]) and メーカーログイン以外、公開設定画面
+// TODO: 承認          ：確認画面(承認)
+// TODO: 却下          ：確認画面(承認)
+?>
+<li id="commandGotoTmf310" class="text-button command-button display-none">レシピ<br>マスタ</li>
+<li id="commandLoadLayer_output" class="text-button command-button display-none">規格書<br>出力</li>
+<li id="commandLoadData_confirm" class="text-button command-button command-important display-none">確認</li>
+<li id="commandDeleteRecord" class="text-button command-button display-none">削除</li>
+<li id="commandLoadData_save" class="text-button command-button command-important display-none">一時保存</li>
+<li id="commandLoadData_back" class="text-button command-button display-none">入力内容の<br>修正</li>
+<li id="commandLoadData_next" class="text-button command-button command-important display-none">次へ</li>
+<li id="commandUpdateRecord" class="text-button command-button command-important display-none">登録</li>
+<li id="commandLoadData_shonin" class="text-button command-button command-important display-none">承認</li>
+<li id="commandLoadLayer_reject" class="text-button command-button display-none">却下</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
