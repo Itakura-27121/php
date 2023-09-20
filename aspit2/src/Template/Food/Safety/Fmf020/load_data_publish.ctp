@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「商品情報登録」の一時保存データ読込のCTPファイル。
+ * 「商品情報登録」の公開設定画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -41,4 +41,4 @@ use App\View\AspitFoodView;
         </tbody>
     </table>
 </div>
-<?= $this->AspitFood->hidden('resultCode_loadData', ['value' => $resultCode]) ?>
+<input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「商品情報登録」の一時保存データ読込のCTPファイル。
+ * 「商品情報登録」の一時保存データ読込画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $settingList
+ * @var array         $tempList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 ?>
@@ -46,23 +47,22 @@ use App\View\AspitFoodView;
         </tr>
         </thead>
         <tbody>
-        <tr>
-            <?php
-            // TODO:まだ適当
-            ?>
-            <td>
-                <div id="actionLoadTempData" class="normal-button text-button">読込</div>
-            </td>
-            <td><?= h(date_create_immutable()->format('Y/m/d H:i')) ?></td>
-            <td>メーカーコード</td>
-            <td>メーカープライベートコード</td>
-            <td>共通商品コード</td>
-            <td>メーカー正式商品名(カナ)</td>
-            <td>ITF</td>
-            <td>内訳</td>
-            <td>画像</td>
-        </tr>
+        <?php foreach ($tempList as $key => $row): ?>
+            <tr>
+                <td>
+                    <div id="actionLoadTempData" class="normal-button text-button">読込</div>
+                </td>
+                <td><?= h($row['保存日時']); ?></td>
+                <td><?= h($row['メーカーコード']); ?></td>
+                <td><?= h($row['メーカープライベートコード']); ?></td>
+                <td><?= h($row['共通商品コード']); ?></td>
+                <td><?= h($row['メーカー正式商品名(カナ)']); ?></td>
+                <td><?= h($row['ITF']); ?></td>
+                <td><?= h($row['内訳']); ?></td>
+                <td><?= h($row['画像']); ?></td>
+            </tr>
+        <?php endforeach; ?>
         </tbody>
     </table>
 </div>
-<?= $this->AspitFood->hidden('resultCode_loadData', ['value' => $resultCode]) ?>
+<input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

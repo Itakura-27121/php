@@ -9,6 +9,12 @@
 
 
 /*region index用 */
+/* メインコンテンツ部分 */
+#resultContainer {
+    margin-bottom: 20px;
+}
+
+/* TODO: 後で精査 criteriaTable */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/

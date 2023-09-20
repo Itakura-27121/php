@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「商品情報登録」のサンプル画面のCTPファイル。
+ * 「商品情報登録」の初期表示のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
