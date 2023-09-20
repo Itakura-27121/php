@@ -77,7 +77,7 @@ class Tmf598Controller extends BaseAspitMasterController
      * @return Response|null
      * @throws AspitException DBエラー発生時
      */
-    public function beforeFilter(Event $event)
+    public function beforeFilter(Event $event): ?Response
     {
         //・DB接続（勤怠DB接続）
         $this->connectDatabase(ConnectionNo::KINTAI);
@@ -137,15 +137,15 @@ class Tmf598Controller extends BaseAspitMasterController
                 'createDateTime' => '',
             ];
         if ($meisaiFormData['createDateTime'] === '') {
-            $meisaiFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            $meisaiFormData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
+        $resultCode = '';
+        $meisaiData = [];
         $dao = new Tmf598Dao($this);
         try {
 
             $kintaiMaster = $dao->selectKintaiMasterPaidHolidayUseKubun();
-            $meisaiData = [];
             if ($kintaiMaster['有休管理設定ﾌﾗｸﾞ'] !== '2') {
-                $this->set(compact('resultMessage'));
                 $resultCode = self::CODE_ERROR_NOT_USE_AUTO_ADD;
             } else {
                 //自動付与する場合
@@ -155,7 +155,7 @@ class Tmf598Controller extends BaseAspitMasterController
             }
 
         } catch (AspitException $e) {
-            $this->logger->error(sprintf("loadPaidHolidayAddPatternMeisai失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($meisaiFormData, TRUE)));
+            $this->logger->error(sprintf("loadPaidHolidayAddPatternMeisai失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), $e, var_export($meisaiFormData, TRUE)));
             $this->viewBuilder()->setTemplate("error");
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->set(compact('resultMessage'));
@@ -177,7 +177,10 @@ class Tmf598Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $meisaiFormData = $this->request->getData();
-
+        $requestData = [];
+        $selectBox = [];
+        $radioButton = [];
+        $automaticSelectionList = [];
         $dao = new Tmf598Dao($this);
         try {
             if ($meisaiFormData['mode'] === self::LAYER_MODE_DUPLICATE) {
@@ -246,7 +249,6 @@ class Tmf598Controller extends BaseAspitMasterController
             }
 
             //**************SelectBoxリスト******************
-            $selectBox = [];
             for ($idx = 1; $idx <= 12; $idx++) {
                 $selectBox['Month'][str_pad((string)$idx, 2, '0', STR_PAD_LEFT)] = (string)$idx;
             }
@@ -254,7 +256,6 @@ class Tmf598Controller extends BaseAspitMasterController
                 $selectBox['Day'][str_pad((string)$idx, 2, '0', STR_PAD_LEFT)] = (string)$idx;
             }
             //**************Radioボタンリスト****************
-            $radioButton = [];
             if ($requestData['モード'] !== self::LAYER_MODE_UPDATE) {
                 $kigyoSetting = $dao->selectPaidHolidayAddPatternKigyoSetting();
                 if (count($kigyoSetting) === 0) {
@@ -272,7 +273,7 @@ class Tmf598Controller extends BaseAspitMasterController
             }
 
         } catch (AspitDatabaseException $e) {
-            $this->logger->error(sprintf("loadLayerPaidHolidayPatternSetting失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($meisaiFormData, TRUE)));
+            $this->logger->error(sprintf("loadLayerPaidHolidayPatternSetting失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), $e, var_export($meisaiFormData, TRUE)));
             $this->viewBuilder()->setTemplate("error");
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->set(compact('resultMessage'));
@@ -296,7 +297,7 @@ class Tmf598Controller extends BaseAspitMasterController
         $this->getLogger()->operation('有休自動付与パターン 登録更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
         $dao = new Tmf598Dao($this);
         if ($updateDataList['kigyoSettingKubun'] !== '1') {
             $updateDataList['patternCode'] = '-2';
@@ -374,8 +375,9 @@ class Tmf598Controller extends BaseAspitMasterController
             $resultMessage = $this->getMessage(CODE_DB_ERROR);
         }
 
-        $this->set(compact('resultCode',
-            'resultMessage', 'count'));
+        $resultCode = '';
+
+        $this->set(compact('resultCode', 'resultMessage'));
 
     }
 
@@ -385,7 +387,7 @@ class Tmf598Controller extends BaseAspitMasterController
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event)
+    public function beforeRender(Event $event): ?Response
     {
         return parent::beforeRender($event);
     }

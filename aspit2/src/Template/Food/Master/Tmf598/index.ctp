@@ -17,8 +17,8 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $searchFormData
- * @var mixed[]       $kintaiMaster
+ * @var array         $searchFormData
+ * @var array         $kintaiMaster
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  * @version  Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */

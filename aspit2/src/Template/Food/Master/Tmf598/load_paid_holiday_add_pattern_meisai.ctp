@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
