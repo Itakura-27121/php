@@ -101,11 +101,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             $dao = new Fmf020Dao($this);
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
-            $requestData += [
-                'shoriMode' => '一時保存', //TODO: ベタ
-                //'shoriMode' => '確認', //TODO: ベタ
-                //'shoriMode' => '入力', //TODO: ベタ
-            ];
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
 //            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
@@ -184,7 +179,11 @@ class Fmf020Controller extends BaseAspitSafetyController
         // TODO:     ・リンク -> 確認（差異）
 
         // TODO: ベタ書き
-        switch ($requestData['shoriMode']) {
+        //$viewTemplate = '一時保存';
+        //$viewTemplate = '確認';
+        //$viewTemplate = '入力';
+        $viewTemplate = '公開設定';
+        switch ($viewTemplate) {
             case '一時保存':    // TODO: ベタ書き
                 $this->viewBuilder()->setTemplate('load_data_temp');
                 break;
@@ -194,10 +193,13 @@ class Fmf020Controller extends BaseAspitSafetyController
             case '入力':      // TODO: ベタ書き
                 $this->viewBuilder()->setTemplate('load_data_input');
                 break;
+            case '公開設定':      // TODO: ベタ書き
+                $this->viewBuilder()->setTemplate('load_data_publish');
+                break;
         }
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'settingList'));
     }
 
     /**

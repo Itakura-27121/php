@@ -10,11 +10,13 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var array         $requestData
  * @var array         $settingList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <table id="criteriaTable" class="criteria-table">
     <tr>
         <td class="criteria-cell-label">
@@ -59,4 +61,31 @@ use App\View\AspitFoodView;
         </td>
     </tr>
 </table>
-<input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>
+<?php /*▼▼▼ 引継ぎパラメータ ▼▼▼*/ ?>
+<?php
+/**
+ * inputFormに含まれる名称かどうか判定
+ *
+ * TODO: ↑にあるinput要素を $nameList に追加？
+ * TODO: $includeFormName がそもそもいらないかも
+ *
+ * @param string $name 名称
+ * @return bool inputFormに含まれる名称の場合true
+ */
+$includeFormName = function (string $name) {
+    $nameList = ['page', 'limit', 'aspitDummy', 'key'];
+    if (in_array($name, $nameList)) {
+        return true;
+    }
+    return false;
+};
+?>
+<?php foreach ($requestData as $name => $value): ?>
+    <?php if (!$includeFormName($name)): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endif; ?>
+<?php endforeach; ?>
+<?php /*▲▲▲ 引継ぎパラメータ ▲▲▲*/ ?>
+<?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->hidden('resultCode_loadData', ['value' => $resultCode]) ?>

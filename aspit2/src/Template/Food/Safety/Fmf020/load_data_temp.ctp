@@ -9,6 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var array         $requestData
  * @var array         $settingList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
@@ -64,4 +65,4 @@ use App\View\AspitFoodView;
         </tbody>
     </table>
 </div>
-<input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>
+<?= $this->AspitFood->hidden('resultCode_loadData', ['value' => $resultCode]) ?>
