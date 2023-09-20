@@ -177,7 +177,6 @@ SELECT DISTINCT
  WHERE [M_FDB商品情報_商品基本他].[メーカー名（正式メーカー名）] IS NOT NULL
    AND [M_FDB商品情報_商品基本他].[メーカー名（正式メーカー名）] > ''
 SQL;
-                $sql .= " WHERE (1 = 1)";
                 $parameterInfoList->addIntValue('workComCode_1', $aspitSession->workComCode());
                 $parameterInfoList->addIntValue('workComCode_2', $aspitSession->workComCode());
                 $parameterInfoList->addIntValue('workComCode_3', $aspitSession->workComCode());
@@ -199,10 +198,11 @@ SQL;
  SELECT DISTINCT
  [メーカー名（正式メーカー名）] AS メーカー名
  FROM [M_FDB商品情報_商品基本他_企業] WITH(NOLOCK)
- WHERE [企業CD] = :workComCode_3
+ WHERE [企業CD] = :workComCode_4
  AND [メーカー名（正式メーカー名）] IS NOT NULL
  AND [メーカー名（正式メーカー名）] > ''
 SQL_PARTS;
+            $parameterInfoList->addIntValue('workComCode_4', $aspitSession->workComCode());
             if ($requestData['name']) {
                 $sql .= " AND ([メーカー名（正式メーカー名）] LIKE :name_3 OR [メーカー名（正式メーカーカナ名）] LIKE :name_4)";
                 $nameLike = $this->formatToFuzzySearch($requestData['name']);
