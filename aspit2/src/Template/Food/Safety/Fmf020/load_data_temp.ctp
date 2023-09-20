@@ -10,19 +10,17 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $settingList
  * @var array         $tempList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 ?>
-<?php /* 固定メッセージ TODO: id指定してCSS調整*/ ?>
-<div>
-    <div class="flexbox-center">
-        <span class="notice-message">
-            一時保存されたデータがあります。<br>登録の続きを行う場合は、下のリストから登録を行うデータを選択してください。
-        </span>
-    </div>
+<?php /* 固定メッセージ */ ?>
+<div class="flexbox-center">
+    <span class="notice-message">
+        一時保存されたデータがあります。<br>登録の続きを行う場合は、下のリストから登録を行うデータを選択してください。
+    </span>
 </div>
+<?php /* 読込せず入力を始めるボタン */ ?>
 <div id="requestAdditionFlexContainer" class="flexbox-space-between">
     <div id="requestAdditionFlexLeft"></div>
     <div id="actionUpdate" class="request-action-button text-button">
@@ -31,38 +29,40 @@ use App\View\AspitFoodView;
     <div id="requestAdditionFlexRight"></div>
 </div>
 <?php /* 一時保存データ一覧 */ ?>
-<div id="tempDataListContainer">
-    <table class="detail-table">
+<div id="tempListFlexContainer" class="flexbox-space-between">
+    <div id="tempListFlexLeft"></div>
+    <table id="tempListTable" class="detail-table">
         <thead>
         <tr>
-            <td></td>
-            <td>保存日時</td>
-            <td>メーカーコード</td>
-            <td>メーカープライベートコード</td>
-            <td>共通商品コード</td>
-            <td>メーカー正式商品名(カナ)</td>
-            <td>ITF</td>
-            <td>内訳</td>
-            <td>画像</td>
+            <td class="td-load"></td>
+            <td class="td-date">保存日時</td>
+            <td class="td-code">メーカーコード</td>
+            <td class="td-private-code">メーカープライベートコード</td>
+            <td class="td-shohin-code">共通商品コード</td>
+            <td class="td-kana-name">メーカー正式商品名(カナ)</td>
+            <td class="td-exists">ITF</td>
+            <td class="td-exists">内訳</td>
+            <td class="td-exists">画像</td>
         </tr>
         </thead>
         <tbody>
         <?php foreach ($tempList as $key => $row): ?>
             <tr>
-                <td>
-                    <div id="actionLoadTempData" class="normal-button text-button">読込</div>
+                <td class="td-load">
+                    <div id="actionLoad" class="normal-button text-button">読込</div>
                 </td>
-                <td><?= h($row['保存日時']); ?></td>
-                <td><?= h($row['メーカーコード']); ?></td>
-                <td><?= h($row['メーカープライベートコード']); ?></td>
-                <td><?= h($row['共通商品コード']); ?></td>
-                <td><?= h($row['メーカー正式商品名(カナ)']); ?></td>
-                <td><?= h($row['ITF']); ?></td>
-                <td><?= h($row['内訳']); ?></td>
-                <td><?= h($row['画像']); ?></td>
+                <td class="td-date"><?= h($row['保存日時']); ?></td>
+                <td class="td-code"><?= h($row['メーカーコード']); ?></td>
+                <td class="td-private-code"><?= h($row['メーカープライベートコード']); ?></td>
+                <td class="td-shohin-code"><?= h($row['共通商品コード']); ?></td>
+                <td class="td-kana-name"><?= h($row['メーカー正式商品名(カナ)']); ?></td>
+                <td class="td-exists"><?= h($row['ITF']); ?></td>
+                <td class="td-exists"><?= h($row['内訳']); ?></td>
+                <td class="td-exists"><?= h($row['画像']); ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
     </table>
+    <div id="tempListFlexRight"></div>
 </div>
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

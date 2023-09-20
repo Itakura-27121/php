@@ -171,10 +171,10 @@ class Fmf020Controller extends BaseAspitSafetyController
         for ($i = 0; $i < 100; $i++) {
             $tempList[] = [
                 '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
-                'メーカーコード'            => $i,
-                'メーカープライベートコード'      => $i * 2,
-                '共通商品コード'        => $i * 4,
-                'メーカー正式商品名(カナ)' => "メーカー正式商品名(カナ) - {$i}",
+                'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
+                'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
+                '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
+                'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
                 'ITF'                => ($i % 3 == 0 ? '有' : '－'),
                 '内訳'               => ($i % 4 == 0 ? '有' : '－'),
                 '画像'               => ($i % 5 == 0 ? '有' : '－'),
