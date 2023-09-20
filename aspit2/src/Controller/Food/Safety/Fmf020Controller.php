@@ -103,6 +103,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             $requestData = $this->request->getData();
             $requestData += [
                 'shoriMode' => '一時保存', //TODO: ベタ
+                //'shoriMode' => '確認', //TODO: ベタ
+                //'shoriMode' => '入力', //TODO: ベタ
             ];
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -187,10 +189,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $this->viewBuilder()->setTemplate('load_data_temp');
                 break;
             case '確認':      // TODO: ベタ書き
-                $this->viewBuilder()->setTemplate('load_confirm');
+                $this->viewBuilder()->setTemplate('load_data_confirm');
                 break;
             case '入力':      // TODO: ベタ書き
-                $this->viewBuilder()->setTemplate('load_data');
+                $this->viewBuilder()->setTemplate('load_data_input');
                 break;
         }
         //・画面固有View変数の初期化

@@ -62,4 +62,4 @@ use App\View\AspitFoodView;
         </td>
     </tr>
 </table>
-<input type="hidden" id="resultCode_loadConfirm" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>
