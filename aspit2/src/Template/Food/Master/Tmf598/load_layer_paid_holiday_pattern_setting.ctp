@@ -6,7 +6,7 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var mixed[]       $requestData
+ * @var array         $requestData
  * @var string        $resultCode
  * @var array         $selectBox
  * @var array         $radioButton
@@ -33,7 +33,7 @@ use App\View\AspitFoodView;
     </div>
 
     <div id="resultContainer_loadLayerPaidHolidayPatternSetting">
-        <?php if ($resultCode === CODE_SUCCESSFUL): ?>
+        <?php if ($resultCode == CODE_SUCCESSFUL): ?>
             <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerPaidHolidayPatternSetting', 'type' => 'post']); ?>
 
             <table id="titleTable_loadLayerPaidHolidayPatternSetting" class="border-table">
