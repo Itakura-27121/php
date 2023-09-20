@@ -13,7 +13,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
- * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 新規作成 by 川村
+ * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
