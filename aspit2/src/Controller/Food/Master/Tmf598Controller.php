@@ -370,12 +370,12 @@ class Tmf598Controller extends BaseAspitMasterController
                 $dao->deleteTankaTimeSettingBySetting($updateDataList);
 
             }, $dao->getConnectionNo());
+            $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
         } catch (AspitException $e) {
+            $resultCode = CODE_DB_ERROR;
             $resultMessage = $this->getMessage(CODE_DB_ERROR);
         }
-
-        $resultCode = '';
 
         $this->set(compact('resultCode', 'resultMessage'));
 
