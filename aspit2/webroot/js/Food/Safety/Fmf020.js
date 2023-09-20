@@ -1,5 +1,6 @@
 /*以下、グローバル変数定義 */
 /*global dataForm: false */
+/*global requestForm: false */
 /*global URL_LOAD_DATA: false */
 /*global URL_LOAD_CONFIRM: false */
 /*global URL_UPDATE_RECORD: false */
@@ -38,8 +39,13 @@ let isModified_dataForm;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
-    if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
+    /*--------------------
+     * 画面固有の中断判定
+     * ・Fmf020Controller の index() にてerror画面が表示された場合の対応
+     * ・asInitialize -> as_loadData と処理される想定のため、
+     *   if (!$("#criteriaTable").length) では判定できない（index.ctpには無いので常時trueとなってしまう）。
+     */
+    if ($("#resultCode").val() - 0 === CODE_DB_ERROR) {
         return false;
     }
 
@@ -163,7 +169,13 @@ function asInitialize(vResetFlg) {
     //TODO:         });
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    aspit.closeLoadingWait();
+
+    if (vResetFlg) {
+        aspit.closeLoadingWait();
+    } else {
+        // 一時保存データ読込画面／入力画面／確認画面 の表示
+        as_loadData(aspit.getFormData(requestForm, null, null));
+    }
 }
 
 /**
@@ -264,13 +276,12 @@ function afValidate_loadData() {
 function as_loadData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandLoadConfirm, #commandUpdateRecord").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
+    //商品情報エリア・コマンドボタンを非表示
+    $("#commandLoadConfirm, #commandUpdateRecord").addClass("display-none"); //TODO
+    $("#resultContainer").empty().hide();
     //Ajax呼び出し
     aspit.load({
-        selector: "#dataArea"
+        selector: "#resultContainer"
         , name: "as_loadData"
         , url: URL_LOAD_DATA
         , data: vData
@@ -296,6 +307,8 @@ function as_loadData(vData) {
 function as_loadData_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadData").val() - 0) {
         case CODE_SUCCESSFUL:
+            //商品情報エリアを表示
+            $("#resultContainer").show();
             //コマンドボタンを表示
             $("#commandLoadConfirm").removeClass("display-none");
             break;

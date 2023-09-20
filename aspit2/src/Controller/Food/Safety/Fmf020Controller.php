@@ -99,18 +99,22 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Fmf020Dao($this);
-
+            //遷移元画面からの引継情報を取得
+            $requestData = $this->request->getData();
+            $requestData += [
+                'shoriMode' => '一時保存', //TODO: ベタ
+            ];
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
-            }
+//            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+//            if (!$this->isTenpo()) {
+//                //-->店舗リストの存在チェック
+//                if (!$dao->selectExistTenpoList($criteria)) {
+//                    $this->viewBuilder()->setTemplate('error');
+//                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+//                    return;
+//                }
+//            }
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
@@ -127,7 +131,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList'));
+            $this->set(compact('requestData', 'settingList'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->index：サンプル画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -149,6 +153,8 @@ class Fmf020Controller extends BaseAspitSafetyController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Fmf020Dao($this);
+
+        $requestData = $this->request->getData();
         $settingList = [];
 
         try {
@@ -163,7 +169,30 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
+        // TODO: メモ）初期表示時、処理モード毎に分岐
+        // TODO: ●企業本部、企業店舗
+        // TODO:   ・食材マスタ
+        // TODO:     ・商品有り -> 確認
+        // TODO:     ・商品無し -> 入力（一時保存）
+        // TODO: ●企業本部、企業店舗、仕入先、メーカー
+        // TODO:   ・商品データ照会
+        // TODO:     ・更新 -> 確認
+        // TODO:     ・登録 -> 入力（一時保存）
+        // TODO:   ・商品データ承認照会
+        // TODO:     ・リンク -> 確認（差異）
 
+        // TODO: ベタ書き
+        switch ($requestData['shoriMode']) {
+            case '一時保存':    // TODO: ベタ書き
+                $this->viewBuilder()->setTemplate('load_data_temp');
+                break;
+            case '確認':      // TODO: ベタ書き
+                $this->viewBuilder()->setTemplate('load_confirm');
+                break;
+            case '入力':      // TODO: ベタ書き
+                $this->viewBuilder()->setTemplate('load_data');
+                break;
+        }
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'settingList'));

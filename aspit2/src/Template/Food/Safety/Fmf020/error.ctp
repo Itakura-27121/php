@@ -20,6 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var string        $resultMessage
+ * @var int           $resultCode
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 ?>
@@ -67,3 +68,4 @@ use App\View\AspitFoodView;
         <span id="messageText" class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
     </div>
 </div>
+<input type="hidden" id="resultCode" value="<?= h($resultCode) ?>"/>

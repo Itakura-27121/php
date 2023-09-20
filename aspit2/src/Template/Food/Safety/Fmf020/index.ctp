@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -20,6 +19,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
+ * @var array         $requestData
  * @var array         $settingList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
@@ -65,68 +65,14 @@ use App\View\AspitFoodView;
         <span id="messageText" class="notice-message"></span>
     </div>
 </div>
-
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
-
-<div class="criteria-none-tab-area">
-    <div id="actionResetCriteria" class="reset-criteria-button text-button">
-        <?= $this->AspitFood->resetIcon(); ?>入力リセット
-    </div>
+<div id="resultContainer">
 </div>
-<div class="criteria-none-tab">
-    <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    名称検索可否
-                    <input type="hidden" class="id" value="description_enableSearchName">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最小値
-                    <input type="hidden" class="id" value="description_minAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最大値
-                    <input type="hidden" class="id" value="description_maxAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
-            </td>
-        </tr>
-    </table>
-</div>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'requestForm', 'type' => 'post']); ?>
+<?php foreach ($requestData as $name => $value): ?>
+    <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+<?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
-
-<?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadData" value="loadData">
-    <input type="button" id="dummy_loadConfirm" value="loadConfirm">
-    <input type="button" id="dummy_openWindowFmf021" value="openWindowFmf021">
-    <input type="button" id="dummy_openWindowFmf022" value="openWindowFmf022">
-
-</div>
-<?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
 <?php
@@ -179,7 +125,6 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
-
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf021Form', 'type' => 'post', 'target' => 'windowFmf021', 'url' => $this->Url->build(['controller' => 'Fmf021', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <?= $this->AspitFood->formEnd(); ?>
