@@ -4,17 +4,19 @@ use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
- * 「商品情報登録」の確認画面表示のCTPファイル。
+ * 「商品情報登録」のデータ部再表示のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var array         $requestData
  * @var array         $settingList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <table id="criteriaTable" class="criteria-table">
     <tr>
         <td class="criteria-cell-label">
@@ -26,8 +28,7 @@ use App\View\AspitFoodView;
         </td>
         <td>
             <div class="flexbox-flex-start">
-                <?= h(EnableFilter::getText($requestData['enableSearchName'])) ?>
-                <?= $this->AspitFood->hidden('enableSearchName', ['val' => $requestData['enableSearchName']]); ?>
+                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
             </div>
         </td>
     </tr>
@@ -41,8 +42,7 @@ use App\View\AspitFoodView;
         </td>
         <td>
             <div class="flexbox-flex-start">
-                <?= h(number_format($requestData['minAmount'])) ?>
-                <?= $this->AspitFood->hidden('minAmount', ['val' => $requestData['minAmount']]); ?>
+                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
             </div>
         </td>
     </tr>
@@ -56,10 +56,36 @@ use App\View\AspitFoodView;
         </td>
         <td>
             <div class="flexbox-flex-start">
-                <?= h(number_format($requestData['maxAmount'])) ?>
-                <?= $this->AspitFood->hidden('maxAmount', ['val' => $requestData['maxAmount']]); ?>
+                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
             </div>
         </td>
     </tr>
 </table>
-<input type="hidden" id="resultCode_loadConfirm" value="<?= h($resultCode) ?>"/>
+<?php /*▼▼▼ 引継ぎパラメータ ▼▼▼*/ ?>
+<?php
+/**
+ * inputFormに含まれる名称かどうか判定
+ *
+ * TODO: ↑にあるinput要素を $nameList に追加？
+ * TODO: $includeFormName がそもそもいらないかも
+ *
+ * @param string $name 名称
+ * @return bool inputFormに含まれる名称の場合true
+ */
+$includeFormName = function (string $name) {
+    $nameList = ['page', 'limit', 'aspitDummy', 'key'];
+    if (in_array($name, $nameList)) {
+        return true;
+    }
+    return false;
+};
+?>
+<?php foreach ($requestData as $name => $value): ?>
+    <?php if (!$includeFormName($name)): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endif; ?>
+<?php endforeach; ?>
+<?php /*▲▲▲ 引継ぎパラメータ ▲▲▲*/ ?>
+<?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->hidden('resultCode_loadData', ['value' => $resultCode]) ?>

@@ -4,12 +4,13 @@ use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
- * 「商品情報登録」のデータ部再表示のCTPファイル。
+ * 「商品情報登録」の確認画面表示のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var array         $requestData
  * @var array         $settingList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
@@ -26,7 +27,8 @@ use App\View\AspitFoodView;
         </td>
         <td>
             <div class="flexbox-flex-start">
-                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
+                <?= h(EnableFilter::getText($requestData['enableSearchName'])) ?>
+                <?= $this->AspitFood->hidden('enableSearchName', ['val' => $requestData['enableSearchName']]); ?>
             </div>
         </td>
     </tr>
@@ -40,7 +42,8 @@ use App\View\AspitFoodView;
         </td>
         <td>
             <div class="flexbox-flex-start">
-                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
+                <?= h(number_format($requestData['minAmount'])) ?>
+                <?= $this->AspitFood->hidden('minAmount', ['val' => $requestData['minAmount']]); ?>
             </div>
         </td>
     </tr>
@@ -54,9 +57,10 @@ use App\View\AspitFoodView;
         </td>
         <td>
             <div class="flexbox-flex-start">
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
+                <?= h(number_format($requestData['maxAmount'])) ?>
+                <?= $this->AspitFood->hidden('maxAmount', ['val' => $requestData['maxAmount']]); ?>
             </div>
         </td>
     </tr>
 </table>
-<input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>
+<?= $this->AspitFood->hidden('resultCode_loadData', ['value' => $resultCode]) ?>
