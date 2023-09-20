@@ -59,7 +59,8 @@
  *              : Rev 20.10.29 【保守】No.201 【新勤怠】従業員マスタの「新規登録」押下後の遷移が遅い createSelectboxDeferred() に引数 vIgnoreEmpty を追加 by 松尾
  *              : Rev 21.4.9   【保守】No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） aspit.replace()を新規作成 by 松尾
  *              : Rev 22.10.12 V2A9-306 売上日報入力の機能追加 ソフトウェアキーボードの初期化処理呼び出し時、aspit.touchScalableNo()が未呼び出しならば、aspit.touchScalableNo()を呼び出すように修正。 by 吉村
- *              : Rev 23.3.9  V2A9-419 iOS16・Android12対応(s-1161) aspit.setFocus()にてPC以外は600ms待機するように修正 by 川上
+ *              : Rev 23.3.9   V2A9-419 iOS16・Android12対応(s-1161) aspit.setFocus()にてPC以外は600ms待機するように修正 by 川上
+ *              : Rev 23.9.11  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 「Food/Safety/SearchLayer.js」を追加 by 吉村
  *              :
  *              :
  ************************************************************************/

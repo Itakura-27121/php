@@ -6,8 +6,8 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var mixed[]       $requestData
- * @var string        $resultCode
+ * @var array         $requestData
+ * @var int           $resultCode
  * @var array         $selectBox
  * @var array         $radioButton
  * @var array         $automaticSelectionList

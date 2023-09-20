@@ -49,7 +49,7 @@ class Spl100Controller extends BaseAspitXxx01sampleController
         $this->AspitAuth->disableLogonValidator();
         $this->AspitAuth->disableAuthorizeValidator();
         /** @noinspection SpellCheckingInspection */
-        if (!in_array(strtolower(gethostname()), ['cos1151', 'aspitapdev2012'])) {
+        if (!in_array(strtolower(gethostname()), ['cos1151', 'aspitapdev2019'])) {
             //特定のマシン以外からのアクセスをＮＧとしておく
             throw new UnauthorizedAccessException('');
         }

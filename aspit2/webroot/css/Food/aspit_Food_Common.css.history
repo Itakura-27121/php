@@ -78,6 +78,7 @@
  *              : Rev 20.3.17  サンプルプログラム改善 「.preview-download-button」「.normal-button」を追加、「#inputNumber_actionClose」のエラー除去 by 川村
  *              : Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) aspit_Food_smartphone.cssに「table.search-layer-detail-table」「table.search-layer-detail-table tbody tr td」を追加 by 中間
  *              : Rev 23.4.25  V2A9-72 FC請求の適格請求書対応 「Fcseikyu.css」を追加 by 吉村
+ *              : Rev 23.9.11  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 「Safety.css」にメーカー検索レイヤとJICFSカテゴリ選択レイヤ用のCSSを追加 by 吉村
  *              :
  *              :
  ************************************************************************/

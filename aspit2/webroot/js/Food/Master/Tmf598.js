@@ -24,47 +24,47 @@
  * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  * @version Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
-var CODE_ERROR_NOT_USE_AUTO_ADD = 1;
+const CODE_ERROR_NOT_USE_AUTO_ADD = 1;
 
 //DateObj
 //編集フラグ
-var isModified_meisaiForm;
-var urlString = "";
+let isModified_meisaiForm;
+let urlString = "";
 if (IS_POPUP) {
     urlString = "?popup=1";
 }
 
 /** 画面毎の末尾※例：単価時間設定tmf591→1*/
 /** 0:基本設定 */
-var KINTAI_PROCESS_BASE_SETTING = "0";
+const KINTAI_PROCESS_BASE_SETTING = "0";
 /** 1:単価時間設定 */
-var KINTAI_PROCESS_TANKA_SETTING = "1";
+const KINTAI_PROCESS_TANKA_SETTING = "1";
 /** 2:勤務区分設定 */
-var KINTAI_PROCESS_WORK_KUBUN_SETTING = "2";
+const KINTAI_PROCESS_WORK_KUBUN_SETTING = "2";
 /** 3:勤怠入力制御 */
-var KINTAI_PROCESS_KINTAI_INPUT = "3";
+const KINTAI_PROCESS_KINTAI_INPUT = "3";
 /** 4:ﾀｲﾑﾚｺｰﾀﾞｰ入力制御 */
-var KINTAI_PROCESS_TIME_RECORDER = "4";
+const KINTAI_PROCESS_TIME_RECORDER = "4";
 /** 5:勤怠シフト時間帯 */
-var KINTAI_PROCESS_SHIFT_TIME_RANGE = "5";
+const KINTAI_PROCESS_SHIFT_TIME_RANGE = "5";
 /** 6:店舗別応援設定 */
-var KINTAI_PROCESS_OUEN_TENPO = "6";
+const KINTAI_PROCESS_OUEN_TENPO = "6";
 /** 7:所定時間所定日数 */
-var KINTAI_PROCESS_FIXED_TIME_FIXED_DAY = "7";
+const KINTAI_PROCESS_FIXED_TIME_FIXED_DAY = "7";
 /** 8:有休ﾊﾟﾀｰﾝ設定 */
-var KINTAI_PROCESS_GAINFUL_PATTERN = "8";
+const KINTAI_PROCESS_GAINFUL_PATTERN = "8";
 
 /** 登録モード*/
 /** 新規登録*/
-var LAYER_MODE_INSERT = "1";
+const LAYER_MODE_INSERT = "1";
 /** 更新*/
-var LAYER_MODE_UPDATE = "2";
+const LAYER_MODE_UPDATE = "2";
 /** 複写*/
-var LAYER_MODE_DUPLICATE = "3";
+const LAYER_MODE_DUPLICATE = "3";
 
 /** [M_有休管理ﾊﾟﾀｰﾝ設定].企業設定区分 */
 /** 共通*/
-var KIGYO_SETTING_KUBUN_COMMON = "1";
+const KIGYO_SETTING_KUBUN_COMMON = "1";
 
 //セレクトボックス用のDeferredインタフェース
 
@@ -129,7 +129,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //一番上にスクロールさせる
                 aspit.scrollTop();
 
-                var xMergeDataInsert = [];
+                const xMergeDataInsert = [];
                 xMergeDataInsert.push({"name": "patternCode", "value": -1});
                 xMergeDataInsert.push({"name": "kigyoSettingKubun", "value": 1});
                 xMergeDataInsert.push({"name": "mode", "value": LAYER_MODE_INSERT});
@@ -142,9 +142,9 @@ function afOnloadOnce() { // jshint ignore:line
                 //一番上にスクロールさせる
                 aspit.scrollTop();
 
-                var xPatternCode = $("#patternCode").val();
-                var xKigyoSettingKubun = $("#kigyoSettingKubun").val();
-                var xMergeDataDuplicate = [];
+                const xPatternCode = $("#patternCode").val();
+                const xKigyoSettingKubun = $("#kigyoSettingKubun").val();
+                const xMergeDataDuplicate = [];
                 xMergeDataDuplicate.push({"name": "patternCode", "value": xPatternCode});
                 xMergeDataDuplicate.push({"name": "kigyoSettingKubun", "value": xKigyoSettingKubun});
                 xMergeDataDuplicate.push({"name": "mode", "value": LAYER_MODE_DUPLICATE});
@@ -183,9 +183,9 @@ function afOnloadOnce() { // jshint ignore:line
         //一番上にスクロールさせる
         aspit.scrollTop();
 
-        var xPatternCode = $(this).parent().parent().find("input.patternCode").val();
-        var xKigyoSettingKubun = $(this).parent().parent().find("input.kigyoSettingKubun").val();
-        var xMergeData = [];
+        const xPatternCode = $(this).parent().parent().find("input.patternCode").val();
+        const xKigyoSettingKubun = $(this).parent().parent().find("input.kigyoSettingKubun").val();
+        const xMergeData = [];
         xMergeData.push({"name": "patternCode", "value": xPatternCode});
         xMergeData.push({"name": "kigyoSettingKubun", "value": xKigyoSettingKubun});
         xMergeData.push({"name": "mode", "value": LAYER_MODE_UPDATE});
@@ -430,7 +430,7 @@ function as_loadPaidHolidayAddPatternMeisai_complete(responseText, textStatus, j
  * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function as_loadLayerPaidHolidayPatternSetting(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示・レイヤラッパーをクリア
@@ -490,9 +490,9 @@ function preUpdateProcess() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    var xMergeData = [];
+    const xMergeData = [];
     xMergeData.push({"name": "mode", "value": $("#mode_loadLayerPaidHolidayPatternSetting").val()});
-    var xKigyoSettingKubun = $("[name=kigyoSettingKubun]:checked").val();
+    let xKigyoSettingKubun = $("[name=kigyoSettingKubun]:checked").val();
     if (xKigyoSettingKubun === undefined) {
         xKigyoSettingKubun = $("#kigyoSettingKubun").val();
     }
@@ -507,11 +507,10 @@ function preUpdateProcess() {
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateUpdate() {
-    var xMode = $("#mode_loadLayerPaidHolidayPatternSetting").val();
+    const xMode = $("#mode_loadLayerPaidHolidayPatternSetting").val();
 
-    //TODO 新規登録時・複写時にパターンコードの-2を通さないようにする
-    var $patternCode = $("#patternCode");
-    var xKigyoSettingKubun = $("[name=kigyoSettingKubun]:checked").val();
+    const $patternCode = $("#patternCode");
+    const xKigyoSettingKubun = $("[name=kigyoSettingKubun]:checked").val();
     if (xKigyoSettingKubun === undefined || xKigyoSettingKubun === KIGYO_SETTING_KUBUN_COMMON) {
         if (xMode === LAYER_MODE_INSERT || xMode === LAYER_MODE_DUPLICATE) {
             //パターンコード 数値チェック 2桁
@@ -543,15 +542,15 @@ function afValidateUpdate() {
 
     //基準日
     //チェックする必要があるか確認
-    var xFirstAddDayKubun = $("[name=firstAddDayKubun]:checked").val();
-    var xOtherAddDayKubun1 = $("[name=otherAddDayKubun-1]:checked").val();
-    var $firstBaseDateMonth = $("#firstAddDayKubun-baseDateMonth");
-    var $firstBaseDateDay = $("#firstAddDayKubun-baseDateDay");
-    var $otherBaseDateMonth = $("#otherAddDayKubun-baseDateMonth");
-    var $otherBaseDateDay = $("#otherAddDayKubun-baseDateDay");
-    var xBaseDateCheckFlag = false;
-    var $baseDateCheckTargetMonth = {};
-    var $baseDateCheckTargetDay = {};
+    const xFirstAddDayKubun = $("[name=firstAddDayKubun]:checked").val();
+    const xOtherAddDayKubun1 = $("[name=otherAddDayKubun-1]:checked").val();
+    const $firstBaseDateMonth = $("#firstAddDayKubun-baseDateMonth");
+    const $firstBaseDateDay = $("#firstAddDayKubun-baseDateDay");
+    const $otherBaseDateMonth = $("#otherAddDayKubun-baseDateMonth");
+    const $otherBaseDateDay = $("#otherAddDayKubun-baseDateDay");
+    let xBaseDateCheckFlag = false;
+    let $baseDateCheckTargetMonth = {};
+    let $baseDateCheckTargetDay = {};
     switch (xFirstAddDayKubun) {
         case "1":
             if (xOtherAddDayKubun1 === "3") {
@@ -569,7 +568,7 @@ function afValidateUpdate() {
 
     //チェックする必要がある場合
     if (xBaseDateCheckFlag) {
-        var $year = $("#forCheckYear");
+        const $year = $("#forCheckYear");
         //日付妥当チェック
         if (!aspit.validateDate($year, $baseDateCheckTargetMonth, $baseDateCheckTargetDay, "基準日", true, false)) {
             aspit.setFocus($baseDateCheckTargetMonth);
@@ -668,9 +667,9 @@ function preDeleteProcess() {
         return;
     }
 
-    var xMergeData = [];
-    var xPatternCode = $("#patternCode").val();
-    var xKigyoSettingKubun = $("#kigyoSettingKubun").val();
+    const xMergeData = [];
+    const xPatternCode = $("#patternCode").val();
+    const xKigyoSettingKubun = $("#kigyoSettingKubun").val();
     xMergeData.push({"name": "patternCode", "value": xPatternCode});
     xMergeData.push({"name": "kigyoSettingKubun", "value": xKigyoSettingKubun});
     as_deletePaidHolidayPattern(aspit.getFormData(null, xMergeData, null));
@@ -719,11 +718,11 @@ function as_deletePaidHolidayPattern(vData) {
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function changeFirstAddDayKubun() {
-    var xOtherAddDayKubun1 = $("#divOtherAddDayKubun-1");
-    var xOtherAddDayKubun2 = $("#divOtherAddDayKubun-2");
-    var xOtherAddDayKubun3 = $("#divOtherAddDayKubun-3");
-    var xBaseDate_Month = $("#firstAddDayKubun-baseDateMonth");
-    var xBaseDate_Day = $("#firstAddDayKubun-baseDateDay");
+    const xOtherAddDayKubun1 = $("#divOtherAddDayKubun-1");
+    const xOtherAddDayKubun2 = $("#divOtherAddDayKubun-2");
+    const xOtherAddDayKubun3 = $("#divOtherAddDayKubun-3");
+    const xBaseDate_Month = $("#firstAddDayKubun-baseDateMonth");
+    const xBaseDate_Day = $("#firstAddDayKubun-baseDateDay");
 
     switch ($("[name=firstAddDayKubun]:checked").val()) {
         case "1":
@@ -756,8 +755,8 @@ function changeFirstAddDayKubun() {
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function changeOtherAddDayKubun() {
-    var xBaseDate_Month = $("#otherAddDayKubun-baseDateMonth");
-    var xBaseDate_Day = $("#otherAddDayKubun-baseDateDay");
+    const xBaseDate_Month = $("#otherAddDayKubun-baseDateMonth");
+    const xBaseDate_Day = $("#otherAddDayKubun-baseDateDay");
 
     switch ($("[name=otherAddDayKubun-1]:checked").val()) {
         case "1":
@@ -781,7 +780,7 @@ function changeOtherAddDayKubun() {
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function changeKigyoSettingKubun() {
-    var xKigyoSettingKubun = $("[name=kigyoSettingKubun]:checked").val();
+    const xKigyoSettingKubun = $("[name=kigyoSettingKubun]:checked").val();
     if (xKigyoSettingKubun !== undefined) { //企業設定区分がある場合
         if (xKigyoSettingKubun === "1") {
             $("#patternTitleRow_loadLayerPaidHolidayPatternSetting").removeClass("display-none");
@@ -851,7 +850,7 @@ function movePageProcess(vMode) {
     if (!movePageProcessMessage()) {
         return false;
     }
-    var $movePageForm = $("#movePageForm");
+    const $movePageForm = $("#movePageForm");
     $movePageForm.attr("action", "./tmf59" + vMode.toString() + urlString);
     $movePageForm.submit();
 }
