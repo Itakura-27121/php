@@ -401,8 +401,7 @@ SQL;
         $stmt = $this->bindPaidControlPatternSetting($stmt, $dataList);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -462,8 +461,7 @@ SQL;
         $stmt = $this->bindPaidControlPatternSetting($stmt, $dataList);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -550,8 +548,7 @@ SQL;
         $stmt->bindDecValue('patternCode', $dataList['patternCode']);
         $stmt->bindDecValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
