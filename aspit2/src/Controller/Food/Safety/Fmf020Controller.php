@@ -120,7 +120,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
-            $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'fmf020', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
 
             //TODO: 注）以下の定数は共通側で準備されます
@@ -200,29 +199,6 @@ class Fmf020Controller extends BaseAspitSafetyController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'settingList'));
-    }
-
-    /**
-     * 確認画面表示HTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadConfirm で呼ばれる。
-     */
-    public function loadConfirm()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('確認画面表示HTML読み込み処理');
-        $this->logger->debug('Fmf020Controller->loadConfirm：確認画面表示HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
-        $resultCode = CODE_SUCCESSFUL;
-
-        //TODO: 必要な場合は、HTML読み込みデータ取得処理を実施してください。
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData'));
     }
 
     /**
