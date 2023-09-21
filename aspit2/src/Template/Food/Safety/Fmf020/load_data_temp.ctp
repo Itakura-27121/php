@@ -76,7 +76,6 @@ use App\View\AspitFoodView;
             更新処理が未完了のデータがあります。<br>登録の続きを行う場合は、下のリストから登録を行うデータを選択してください。<br>※同じユーザにて複数ログインしている場合、他の人が入力途中のデータが表示されている可能性がありますのでご注意ください。
         </span>
     </div>
-    <?php /* 一時保存データ一覧 */ ?>
     <div id="workListFlexContainer" class="flexbox-space-between">
         <div id="workListFlexLeft"></div>
         <table id="workListTable" class="detail-table">
