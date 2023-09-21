@@ -14,7 +14,7 @@
  */
 
 /**
- * データフォームの要素定義
+ * データフォームの要素定義 TODO:dataForm → inputForm, requestForm に書き換え
  *
  * @typedef {Object} dataForm
  * @property {Object} enableSearchName
@@ -170,23 +170,6 @@ function asInitialize(vResetFlg) {
         dataForm.reset();
     }
     //表示制御
-
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御　TODO
-        $("#commandLoadData_new").removeClass("display-none");
-        $("#commandLoadData_copy").removeClass("display-none");
-        $("#commandLoadLayer_history").removeClass("display-none");
-        $("#commandGotoTmf310").removeClass("display-none");
-        $("#commandLoadLayer_output").removeClass("display-none");
-        $("#commandLoadData_confirm").removeClass("display-none");
-        $("#commandDeleteRecord").removeClass("display-none");
-        $("#commandLoadData_save").removeClass("display-none");
-        $("#commandLoadData_back").removeClass("display-none");
-        $("#commandLoadData_next").removeClass("display-none");
-        $("#commandUpdateRecord").removeClass("display-none");
-        $("#commandLoadData_shonin").removeClass("display-none");
-        $("#commandLoadLayer_reject").removeClass("display-none");
-    }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
@@ -356,8 +339,23 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //商品情報エリアを表示
             $("#resultContainer").show();
-            //コマンドボタンを表示
-            $("#commandLoadConfirm").removeClass("display-none");
+
+            //コマンドボタンの表示制御
+            // TODO: 処理モードにより表示するコマンドボタンを制御
+            $("#commandLoadData_new").removeClass("display-none");
+            $("#commandLoadData_copy").removeClass("display-none");
+            $("#commandLoadLayer_history").removeClass("display-none");
+            $("#commandGotoTmf310").removeClass("display-none");
+            $("#commandLoadLayer_output").removeClass("display-none");
+            $("#commandLoadData_confirm").removeClass("display-none");
+            $("#commandDeleteRecord").removeClass("display-none");
+            $("#commandLoadData_save").removeClass("display-none");
+            $("#commandLoadData_back").removeClass("display-none");
+            $("#commandLoadData_next").removeClass("display-none");
+            $("#commandUpdateRecord").removeClass("display-none");
+            $("#commandLoadData_shonin").removeClass("display-none");
+            $("#commandLoadLayer_reject").removeClass("display-none");
+
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
