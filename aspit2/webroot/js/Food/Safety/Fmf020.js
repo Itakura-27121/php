@@ -5,10 +5,13 @@
 /*global URL_LOAD_DATA: false */
 /*global URL_UPDATE_RECORD: false */
 
-/*global VIEW_TEMPLATE_INPUT: false */
-/*global VIEW_TEMPLATE_CONFIRM: false */
-/*global VIEW_TEMPLATE_TEMP: false */
-/*global VIEW_TEMPLATE_PUBLISH: false */
+/*global VIEW_TYPE_INPUT: false */
+/*global VIEW_TYPE_CONFIRM: false */
+/*global VIEW_TYPE_RECONFIRM: false */
+/*global VIEW_TYPE_PUBLISH: false */
+/*global VIEW_TYPE_COMPLETE: false */
+/*global VIEW_TYPE_TEMP: false */
+/*global VIEW_TYPE_SHONIN: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -139,10 +142,12 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             default:
                 if (!this.id.indexOf("actionLoadTempData")) {
-                    //一時保存データ：読込
+                    //一時保存データ：読込ボタン
+                    // TODO: 実装まだ
                     console.log(this.id);
                 } else if (!this.id.indexOf("actionLoadWorkData")) {
-                    //更新未完了データ：読込
+                    //更新未完了データ：読込ボタン
+                    // TODO: 実装まだ
                     console.log(this.id);
                 }
         }
@@ -358,28 +363,8 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //商品情報エリアを表示
             $("#resultContainer").show();
-
-            //コマンドボタンの表示制御
-            if ($("#viewTemplate").val() === VIEW_TEMPLATE_TEMP) {
-                //一時保存データ読込画面：表示なし
-            } else {
-                // TODO: 処理モードにより表示するコマンドボタンを制御
-                $("#commandOpenWindowTMF210").removeClass("display-none");
-                $("#commandOpenWindowTMF430").removeClass("display-none");
-                $("#commandLoadDataCopy").removeClass("display-none");
-                $("#commandLoadHistoryLayer").removeClass("display-none");
-                $("#commandOpenWindowTmf310").removeClass("display-none");
-                $("#commandLoadOutputLayer").removeClass("display-none");
-                $("#commandUpdateConfirm").removeClass("display-none");
-                $("#commandDelete").removeClass("display-none");
-                $("#commandUpdateTemp").removeClass("display-none");
-                $("#commandLoadDataBack").removeClass("display-none");
-                $("#commandLoadDataNext").removeClass("display-none");
-                $("#commandUpdate").removeClass("display-none");
-                $("#commandUpdateShonin").removeClass("display-none");
-                $("#commandLoadRejectLayer").removeClass("display-none");
-            }
-
+            //要素の表示切替
+            as_toggleElement();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -389,6 +374,49 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
             break;
         default: //CODE_DB_ERROR
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            break;
+    }
+}
+
+/**
+ * loadData後の要素表示切替
+ * ・viewType：表示しているctpファイル
+ * ・TODO 他
+ *
+ */
+function as_toggleElement() {
+    switch ($("#viewType").val()) {
+        case VIEW_TYPE_INPUT:   //入力画面
+            $("#stepContainer, #commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
+            break;
+        case VIEW_TYPE_CONFIRM: //確認画面
+            $("#commandOpenWindowTMF210").removeClass("display-none");
+            $("#commandOpenWindowTMF430").removeClass("display-none");
+            $("#commandOpenWindowTmf310").removeClass("display-none");
+            $("#commandLoadHistoryLayer").removeClass("display-none");
+            $("#commandLoadOutputLayer").removeClass("display-none");
+            $("#commandLoadDataCopy").removeClass("display-none");
+            $("#commandUpdateConfirm").removeClass("display-none");
+            $("#commandDelete").removeClass("display-none");
+            break;
+        case VIEW_TYPE_RECONFIRM: //確認画面（入力後）
+            $("#stepContainer, #commandLoadDataBack").removeClass("display-none");
+            $("#commandLoadDataNext").removeClass("display-none"); //TODO メーカーログイン時
+            $("#commandUpdate").removeClass("display-none");　//TODO メーカーログイン以外時
+            break;
+        case VIEW_TYPE_PUBLISH: //公開設定画面
+            $("#stepContainer, #commandLoadDataBack, #commandUpdate").removeClass("display-none");
+            break;
+        case VIEW_TYPE_COMPLETE: //完了画面
+            // 特に無し
+            break;
+        case VIEW_TYPE_TEMP:    //一時保存データ読込画面
+            // 特に無し
+            break;
+        case VIEW_TYPE_SHONIN: //承認画面
+            $("#stepContainer, #commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
+            break;
+        default:
             break;
     }
 }

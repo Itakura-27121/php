@@ -27,15 +27,21 @@ class Fmf020Define
     const FROM_PAGE_FMF050 = 'fmf050';
     //endregion
 
-    //region VIEWテンプレート定数
+    //region VIEWタイプ定数
     /** 入力画面 */
-    const VIEW_TEMPLATE_INPUT = '0';
+    const VIEW_TYPE_INPUT = '0';
     /** 確認画面 */
-    const VIEW_TEMPLATE_CONFIRM = '1';
-    /** 一時保存データ読込画面 */
-    const VIEW_TEMPLATE_TEMP = '2';
+    const VIEW_TYPE_CONFIRM = '1';
+    /** 確認画面（入力後） */
+    const VIEW_TYPE_RECONFIRM = '3';
     /** 公開設定画面 */
-    const VIEW_TEMPLATE_PUBLISH = '3';
+    const VIEW_TYPE_PUBLISH = '6';
+    /** 完了画面 */
+    const VIEW_TYPE_COMPLETE = '9';
+    /** 一時保存データ読込画面 */
+    const VIEW_TYPE_TEMP = '10';
+    /** 承認画面 */
+    const VIEW_TYPE_SHONIN = '20';
     //endregion
 
     /**

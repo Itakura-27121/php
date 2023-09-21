@@ -128,10 +128,13 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             //Js側でも判定したい定数
-            $this->addJsStringParameter('VIEW_TEMPLATE_INPUT', Fmf020Define::VIEW_TEMPLATE_INPUT);
-            $this->addJsStringParameter('VIEW_TEMPLATE_CONFIRM', Fmf020Define::VIEW_TEMPLATE_CONFIRM);
-            $this->addJsStringParameter('VIEW_TEMPLATE_TEMP', Fmf020Define::VIEW_TEMPLATE_TEMP);
-            $this->addJsStringParameter('VIEW_TEMPLATE_PUBLISH', Fmf020Define::VIEW_TEMPLATE_PUBLISH);
+            $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
+            $this->addJsStringParameter('VIEW_TYPE_CONFIRM', Fmf020Define::VIEW_TYPE_CONFIRM);
+            $this->addJsStringParameter('VIEW_TYPE_RECONFIRM', Fmf020Define::VIEW_TYPE_RECONFIRM);
+            $this->addJsStringParameter('VIEW_TYPE_PUBLISH', Fmf020Define::VIEW_TYPE_PUBLISH);
+            $this->addJsStringParameter('VIEW_TYPE_COMPLETE', Fmf020Define::VIEW_TYPE_COMPLETE);
+            $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
+            $this->addJsStringParameter('VIEW_TYPE_SHONIN', Fmf020Define::VIEW_TYPE_SHONIN);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -162,7 +165,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $requestData = $this->request->getData();
         $requestData += [
-            'viewTemplate' => Fmf020Define::VIEW_TEMPLATE_CONFIRM,
+            'viewType' => Fmf020Define::VIEW_TYPE_CONFIRM,
         ];
         $settingList = [];
 
@@ -182,17 +185,13 @@ class Fmf020Controller extends BaseAspitSafetyController
 
 
         // TODO 挙動テスト
-        if ($requestData['makerCode'] === '') {
-            $requestData['viewTemplate'] = Fmf020Define::VIEW_TEMPLATE_TEMP;
-        } else {
-            if ($requestData['makerPrivateCode'] === '') {
-                $requestData['viewTemplate'] = Fmf020Define::VIEW_TEMPLATE_INPUT;
-            } else {
-                if ($requestData['commonShohinCode'] === '') {
-                    $requestData['viewTemplate'] = Fmf020Define::VIEW_TEMPLATE_PUBLISH;
-                }
-            }
-        }
+        $requestData['viewType'] = Fmf020Define::VIEW_TYPE_INPUT;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_CONFIRM;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_RECONFIRM;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_PUBLISH;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_COMPLETE;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_TEMP;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
 
         try {
             //・設定リストの取得
@@ -248,20 +247,27 @@ class Fmf020Controller extends BaseAspitSafetyController
         // TODO:     ・登録 -> 入力（一時保存）
         // TODO:   ・商品データ承認照会
         // TODO:     ・リンク -> 確認（差異）
-        
+
         //テンプレートの切替
-        switch ($requestData['viewTemplate']) {
-            case Fmf020Define::VIEW_TEMPLATE_INPUT:
+        switch ($requestData['viewType']) {
+            case Fmf020Define::VIEW_TYPE_INPUT:
                 $this->viewBuilder()->setTemplate('load_data_input');
                 break;
-            case Fmf020Define::VIEW_TEMPLATE_TEMP:
+            case Fmf020Define::VIEW_TYPE_TEMP:
                 $this->viewBuilder()->setTemplate('load_data_temp');
                 break;
-            case Fmf020Define::VIEW_TEMPLATE_PUBLISH:
+            case Fmf020Define::VIEW_TYPE_PUBLISH:
                 $this->viewBuilder()->setTemplate('load_data_publish');
                 break;
-            default:
+            case Fmf020Define::VIEW_TYPE_CONFIRM:
+            case Fmf020Define::VIEW_TYPE_RECONFIRM:
+            case Fmf020Define::VIEW_TYPE_COMPLETE:
+            case Fmf020Define::VIEW_TYPE_SHONIN:
                 $this->viewBuilder()->setTemplate('load_data_confirm');
+                break;
+            default:
+                $this->logger->error('Fmf020Controller->loadData：テンプレート取得処理エラー');
+                $resultCode = CODE_DB_ERROR;
                 break;
         }
         //・画面固有View変数の初期化
