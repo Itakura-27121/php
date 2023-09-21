@@ -9,6 +9,13 @@
 
 
 /*region index用 */
+/* メインコンテンツ部分 */
+#resultContainer {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+/* TODO: 後で精査 criteriaTable */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
@@ -23,6 +30,61 @@
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2) {
     width: 750px;
+}
+
+/*endregion*/
+
+/*region load_data_temp用 */
+/* 読込せず入力を始める */
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+#actionUpdate {
+    width: 188px;
+    height: 28px;
+}
+
+/* 一時保存データ一覧 */
+#tempListTable {
+    width: 1092px;
+}
+
+#tempListTable tbody tr td.td-date {
+    width: 120px;
+    min-width: 120px;
+    text-align: center;
+}
+
+#tempListTable tbody tr td.td-code {
+    width: 92px;
+    min-width: 92px;
+    text-align: center;
+}
+
+#tempListTable tbody tr td.td-private-code {
+    width: 168px;
+    min-width: 168px;
+    text-align: center;
+}
+
+#tempListTable tbody tr td.td-shohin-code {
+    width: 108px;
+    min-width: 108px;
+    text-align: center;
+}
+
+#tempListTable tbody tr td.td-kana-name {
+    width: 348px;
+    min-width: 348px;
+    text-align: center;
+}
+
+#tempListTable tbody tr td.td-exists {
+    width: 32px;
+    min-width: 32px;
+    text-align: center;
 }
 
 /*endregion*/

@@ -4,7 +4,7 @@ use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
- * 「商品情報登録」の確認画面表示のCTPファイル。
+ * 「商品情報登録」の確認／完了画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -63,4 +63,4 @@ use App\View\AspitFoodView;
         </td>
     </tr>
 </table>
-<?= $this->AspitFood->hidden('resultCode_loadData', ['value' => $resultCode]) ?>
+<input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

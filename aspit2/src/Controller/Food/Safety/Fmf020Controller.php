@@ -165,6 +165,23 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
+
+        // TODO: 一時保存データのダミー
+        $tempList = [];
+        for ($i = 0; $i < 100; $i++) {
+            $tempList[] = [
+                '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
+                'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
+                'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
+                '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
+                'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
+                'ITF'                => ($i % 3 == 0 ? '有' : '－'),
+                '内訳'               => ($i % 4 == 0 ? '有' : '－'),
+                '画像'               => ($i % 5 == 0 ? '有' : '－'),
+            ];
+        }
+
+
         // TODO: メモ）初期表示時、処理モード毎に分岐
         // TODO: ●企業本部、企業店舗
         // TODO:   ・食材マスタ
@@ -178,10 +195,10 @@ class Fmf020Controller extends BaseAspitSafetyController
         // TODO:     ・リンク -> 確認（差異）
 
         // TODO: ベタ書き
-        //$viewTemplate = '一時保存';
+        $viewTemplate = '一時保存';
         //$viewTemplate = '確認';
         //$viewTemplate = '入力';
-        $viewTemplate = '公開設定';
+        //$viewTemplate = '公開設定';
         switch ($viewTemplate) {
             case '一時保存':    // TODO: ベタ書き
                 $this->viewBuilder()->setTemplate('load_data_temp');
@@ -198,7 +215,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         }
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'settingList', 'tempList'));
     }
 
     /**

@@ -4,7 +4,7 @@ use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
- * 「商品情報登録」のデータ部再表示のCTPファイル。
+ * 「商品情報登録」の入力画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -88,4 +88,4 @@ $includeFormName = function (string $name) {
 <?php /*▲▲▲ 引継ぎパラメータ ▲▲▲*/ ?>
 <?= $this->AspitFood->formEnd(); ?>
 
-<?= $this->AspitFood->hidden('resultCode_loadData', ['value' => $resultCode]) ?>
+<input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

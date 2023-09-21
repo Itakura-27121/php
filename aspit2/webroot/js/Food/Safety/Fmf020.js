@@ -14,7 +14,7 @@
  */
 
 /**
- * データフォームの要素定義
+ * データフォームの要素定義 TODO:dataForm → inputForm, requestForm に書き換え
  *
  * @typedef {Object} dataForm
  * @property {Object} enableSearchName
@@ -54,23 +54,88 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandLoadConfirm":
+            case "commandOpenWindowTMF210":
+                //食材登録（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandOpenWindowTMF210");
+                break;
+            case "commandOpenWindowTMF430":
+                //食材登録（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandOpenWindowTMF430");
+                break;
+            case "commandLoadDataCopy":
+                //複写登録（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandLoadDataCopy");
+                break;
+            case "commandLoadHistoryLayer":
+                //変更履歴（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandLoadHistoryLayer");
+                break;
+            case "commandOpenWindowTmf310":
+                //レシピマスタ（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandOpenWindowTmf310");
+                break;
+            case "commandLoadOutputLayer":
+                //規格書出力（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandLoadOutputLayer");
+                break;
+            case "commandUpdateConfirm":
                 //確認（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandUpdateConfirm");
                 break;
-            case "commandOpenWindowFmf021":
-                //ポップアップ（コマンドリスト）
-                asOnClick_openWindowFmf021();
+            case "commandDelete":
+                //削除（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandDelete");
                 break;
-            case "commandUpdateRecord":
-                //更新（コマンドリスト）
-                asOnClick_updateRecord();
+            case "commandUpdateTemp":
+                //一時保存（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandUpdateTemp");
+                break;
+            case "commandLoadDataBack":
+                //入力内容の修正（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandLoadDataBack");
+                break;
+            case "commandLoadDataNext":
+                //次へ（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandLoadDataNext");
+                break;
+            case "commandUpdate":
+                //登録（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandUpdate");
+                break;
+            case "commandUpdateShonin":
+                //承認（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandUpdateShonin");
+                break;
+            case "commandLoadRejectLayer":
+                //却下（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandLoadRejectLayer");
                 break;
             case "actionResetCriteria":
+                // TODO: タブ毎の入力リセット？
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     asInitialize(true);
                 }
                 break;
+            default:
+                if (!this.id.indexOf("actionLoadData")) {
+                    //一時保存データ：読込
+                    console.log(this.id);
+                }
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -115,11 +180,6 @@ function asInitialize(vResetFlg) {
         dataForm.reset();
     }
     //表示制御
-
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandLoadConfirm,#commandOpenWindowFmf021,#commandDummy").removeClass("display-none");
-    }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
@@ -289,8 +349,24 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //商品情報エリアを表示
             $("#resultContainer").show();
-            //コマンドボタンを表示
-            $("#commandLoadConfirm").removeClass("display-none");
+
+            //コマンドボタンの表示制御
+            // TODO: 処理モードにより表示するコマンドボタンを制御
+            $("#commandOpenWindowTMF210").removeClass("display-none");
+            $("#commandOpenWindowTMF430").removeClass("display-none");
+            $("#commandLoadDataCopy").removeClass("display-none");
+            $("#commandLoadHistoryLayer").removeClass("display-none");
+            $("#commandOpenWindowTmf310").removeClass("display-none");
+            $("#commandLoadOutputLayer").removeClass("display-none");
+            $("#commandUpdateConfirm").removeClass("display-none");
+            $("#commandDelete").removeClass("display-none");
+            $("#commandUpdateTemp").removeClass("display-none");
+            $("#commandLoadDataBack").removeClass("display-none");
+            $("#commandLoadDataNext").removeClass("display-none");
+            $("#commandUpdate").removeClass("display-none");
+            $("#commandUpdateShonin").removeClass("display-none");
+            $("#commandLoadRejectLayer").removeClass("display-none");
+
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
