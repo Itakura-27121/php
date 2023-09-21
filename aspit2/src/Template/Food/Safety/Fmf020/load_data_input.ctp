@@ -88,4 +88,5 @@ $includeFormName = function (string $name) {
 <?php /*▲▲▲ 引継ぎパラメータ ▲▲▲*/ ?>
 <?= $this->AspitFood->formEnd(); ?>
 
+<input type="hidden" id="viewTemplate" value="<?= h($requestData['viewTemplate']) ?>"/>
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

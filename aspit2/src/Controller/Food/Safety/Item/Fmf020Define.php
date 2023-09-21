@@ -27,6 +27,17 @@ class Fmf020Define
     const FROM_PAGE_FMF050 = 'fmf050';
     //endregion
 
+    //region VIEWテンプレート定数
+    /** 入力画面 */
+    const VIEW_TEMPLATE_INPUT = '0';
+    /** 確認画面 */
+    const VIEW_TEMPLATE_CONFIRM = '1';
+    /** 一時保存データ読込画面 */
+    const VIEW_TEMPLATE_TEMP = '2';
+    /** 公開設定画面 */
+    const VIEW_TEMPLATE_PUBLISH = '3';
+    //endregion
+
     /**
      * 遷移元が食材マスタ判定
      * TODO: サンプル関数

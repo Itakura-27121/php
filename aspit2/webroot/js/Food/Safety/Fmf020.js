@@ -1,8 +1,14 @@
 /*以下、グローバル変数定義 */
 /*global dataForm: false */
 /*global requestForm: false */
+
 /*global URL_LOAD_DATA: false */
 /*global URL_UPDATE_RECORD: false */
+
+/*global VIEW_TEMPLATE_INPUT: false */
+/*global VIEW_TEMPLATE_CONFIRM: false */
+/*global VIEW_TEMPLATE_TEMP: false */
+/*global VIEW_TEMPLATE_PUBLISH: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -354,21 +360,25 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
             $("#resultContainer").show();
 
             //コマンドボタンの表示制御
-            // TODO: 処理モードにより表示するコマンドボタンを制御
-            $("#commandOpenWindowTMF210").removeClass("display-none");
-            $("#commandOpenWindowTMF430").removeClass("display-none");
-            $("#commandLoadDataCopy").removeClass("display-none");
-            $("#commandLoadHistoryLayer").removeClass("display-none");
-            $("#commandOpenWindowTmf310").removeClass("display-none");
-            $("#commandLoadOutputLayer").removeClass("display-none");
-            $("#commandUpdateConfirm").removeClass("display-none");
-            $("#commandDelete").removeClass("display-none");
-            $("#commandUpdateTemp").removeClass("display-none");
-            $("#commandLoadDataBack").removeClass("display-none");
-            $("#commandLoadDataNext").removeClass("display-none");
-            $("#commandUpdate").removeClass("display-none");
-            $("#commandUpdateShonin").removeClass("display-none");
-            $("#commandLoadRejectLayer").removeClass("display-none");
+            if ($("#viewTemplate").val() === VIEW_TEMPLATE_TEMP) {
+                //一時保存データ読込画面：表示なし
+            } else {
+                // TODO: 処理モードにより表示するコマンドボタンを制御
+                $("#commandOpenWindowTMF210").removeClass("display-none");
+                $("#commandOpenWindowTMF430").removeClass("display-none");
+                $("#commandLoadDataCopy").removeClass("display-none");
+                $("#commandLoadHistoryLayer").removeClass("display-none");
+                $("#commandOpenWindowTmf310").removeClass("display-none");
+                $("#commandLoadOutputLayer").removeClass("display-none");
+                $("#commandUpdateConfirm").removeClass("display-none");
+                $("#commandDelete").removeClass("display-none");
+                $("#commandUpdateTemp").removeClass("display-none");
+                $("#commandLoadDataBack").removeClass("display-none");
+                $("#commandLoadDataNext").removeClass("display-none");
+                $("#commandUpdate").removeClass("display-none");
+                $("#commandUpdateShonin").removeClass("display-none");
+                $("#commandLoadRejectLayer").removeClass("display-none");
+            }
 
             break;
         case CODE_NO_RECORD:
