@@ -16,6 +16,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmf020Dao;
+use App\Controller\Food\Safety\Item\Fmf020Define;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -81,15 +82,14 @@ class Fmf020Controller extends BaseAspitSafetyController
 
 
     /**
-     * サンプル画面初期表示。
+     * 初期表示。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/index で呼ばれる。
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('サンプル画面初期表示');
-        $this->logger->debug('Fmf020Controller->index：サンプル画面初期表示');
+        $this->logger->operation('初期表示');
+        $this->logger->debug('Fmf020Controller->index：初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
@@ -101,6 +101,24 @@ class Fmf020Controller extends BaseAspitSafetyController
             $dao = new Fmf020Dao($this);
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
+            $requestData += [
+                'fromPage'         => Fmf020Define::FROM_PAGE_MENU,
+                'makerCode'        => '',
+                'makerPrivateCode' => '',
+                'commonShohinCode' => '',
+            ];
+
+            // TODO: 遷移元が食材マスタの場合、関連付けチェック
+            if (Fmf020Define::isFromTMF($requestData['fromPage'])) {
+                //TODO: 関連付けチェック？
+            }
+            // TODO: 更新未完了データ存在チェック     WM_FDB商品情報_商品基本他
+            // TODO: 参考）maisai.asp afGetWorkData()
+
+            // TODO: 一時保存データ存在チェック      TMP_FDB商品情報_商品基本他
+            // TODO: 参考）maisai.asp afGetTmpData()
+
+
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
 //            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
@@ -168,8 +186,23 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         // TODO: 一時保存データのダミー
         $tempList = [];
-        for ($i = 0; $i < 100; $i++) {
+        for ($i = 0; $i < 10; $i++) {
             $tempList[] = [
+                '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
+                'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
+                'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
+                '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
+                'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
+                'ITF'                => ($i % 3 == 0 ? '有' : '－'),
+                '内訳'               => ($i % 4 == 0 ? '有' : '－'),
+                '画像'               => ($i % 5 == 0 ? '有' : '－'),
+            ];
+        }
+
+        // TODO: 更新未完了データのダミー
+        $workList = [];
+        for ($i = 100; $i < 110; $i++) {
+            $workList[] = [
                 '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
                 'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
                 'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
@@ -215,7 +248,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         }
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'settingList', 'tempList'));
+        $this->set(compact('resultCode', 'requestData', 'settingList', 'tempList', 'workList'));
     }
 
     /**

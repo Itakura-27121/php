@@ -132,8 +132,11 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 break;
             default:
-                if (!this.id.indexOf("actionLoadData")) {
+                if (!this.id.indexOf("actionLoadTempData")) {
                     //一時保存データ：読込
+                    console.log(this.id);
+                } else if (!this.id.indexOf("actionLoadWorkData")) {
+                    //更新未完了データ：読込
                     console.log(this.id);
                 }
         }
