@@ -408,10 +408,10 @@ function as_toggleElement() {
             $("#stepContainer, #commandLoadDataBack, #commandUpdate").removeClass("display-none");
             break;
         case VIEW_TYPE_COMPLETE: //完了画面
-            // 特に無し
+            // TODO: 特に無し？
             break;
         case VIEW_TYPE_TEMP:    //一時保存データ読込画面
-            // 特に無し
+            // TODO: 特に無し？
             break;
         case VIEW_TYPE_SHONIN: //承認画面
             $("#stepContainer, #commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
