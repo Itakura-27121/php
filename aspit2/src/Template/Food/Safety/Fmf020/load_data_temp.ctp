@@ -23,7 +23,7 @@ use App\View\AspitFoodView;
 <?php /* 読込せず入力を始めるボタン */ ?>
 <div id="requestAdditionFlexContainer" class="flexbox-space-between">
     <div id="requestAdditionFlexLeft"></div>
-    <div id="actionUpdate" class="request-action-button text-button">
+    <div id="actionLoadData_new" class="request-action-button text-button">
         読込せず入力を始める
     </div>
     <div id="requestAdditionFlexRight"></div>
@@ -49,7 +49,7 @@ use App\View\AspitFoodView;
         <?php foreach ($tempList as $key => $row): ?>
             <tr>
                 <td class="td-load">
-                    <div id="actionLoad" class="normal-button text-button">読込</div>
+                    <div id="actionLoadData_<?= h($key) ?>" class="normal-button text-button">読込</div>
                 </td>
                 <td class="td-date"><?= h($row['保存日時']); ?></td>
                 <td class="td-code"><?= h($row['メーカーコード']); ?></td>

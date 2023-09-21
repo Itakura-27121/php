@@ -54,70 +54,75 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandLoadData_new":
+            case "commandOpenWindowTMF210":
                 //食材登録（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandLoadData_new");
+                console.log("commandOpenWindowTMF210");
                 break;
-            case "commandLoadData_copy":
+            case "commandOpenWindowTMF430":
+                //食材登録（コマンドリスト）
+                // TODO: 実装まだ
+                console.log("commandOpenWindowTMF430");
+                break;
+            case "commandLoadDataCopy":
                 //複写登録（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandLoadData_copy");
+                console.log("commandLoadDataCopy");
                 break;
-            case "commandLoadLayer_history":
+            case "commandLoadHistoryLayer":
                 //変更履歴（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandLoadLayer_history");
+                console.log("commandLoadHistoryLayer");
                 break;
-            case "commandGotoTmf310":
+            case "commandOpenWindowTmf310":
                 //レシピマスタ（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandGotoTmf310");
+                console.log("commandOpenWindowTmf310");
                 break;
-            case "commandLoadLayer_output":
+            case "commandLoadOutputLayer":
                 //規格書出力（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandLoadLayer_output");
+                console.log("commandLoadOutputLayer");
                 break;
-            case "commandLoadData_confirm":
+            case "commandUpdateConfirm":
                 //確認（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandLoadData_confirm");
+                console.log("commandUpdateConfirm");
                 break;
-            case "commandDeleteRecord":
+            case "commandDelete":
                 //削除（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandDeleteRecord");
+                console.log("commandDelete");
                 break;
-            case "commandLoadData_save":
+            case "commandUpdateTemp":
                 //一時保存（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandLoadData_save");
+                console.log("commandUpdateTemp");
                 break;
-            case "commandLoadData_back":
+            case "commandLoadDataBack":
                 //入力内容の修正（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandLoadData_back");
+                console.log("commandLoadDataBack");
                 break;
-            case "commandLoadData_next":
+            case "commandLoadDataNext":
                 //次へ（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandLoadData_next");
+                console.log("commandLoadDataNext");
                 break;
-            case "commandUpdateRecord":
+            case "commandUpdate":
                 //登録（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandUpdateRecord");
+                console.log("commandUpdate");
                 break;
-            case "commandLoadData_shonin":
+            case "commandUpdateShonin":
                 //承認（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandLoadData_shonin");
+                console.log("commandUpdateShonin");
                 break;
-            case "commandLoadLayer_reject":
+            case "commandLoadRejectLayer":
                 //却下（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandLoadLayer_reject");
+                console.log("commandLoadRejectLayer");
                 break;
             case "actionResetCriteria":
                 // TODO: タブ毎の入力リセット？
@@ -126,6 +131,11 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            default:
+                if (!this.id.indexOf("actionLoadData")) {
+                    //一時保存データ：読込
+                    console.log(this.id);
+                }
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -342,19 +352,20 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
 
             //コマンドボタンの表示制御
             // TODO: 処理モードにより表示するコマンドボタンを制御
-            $("#commandLoadData_new").removeClass("display-none");
-            $("#commandLoadData_copy").removeClass("display-none");
-            $("#commandLoadLayer_history").removeClass("display-none");
-            $("#commandGotoTmf310").removeClass("display-none");
-            $("#commandLoadLayer_output").removeClass("display-none");
-            $("#commandLoadData_confirm").removeClass("display-none");
-            $("#commandDeleteRecord").removeClass("display-none");
-            $("#commandLoadData_save").removeClass("display-none");
-            $("#commandLoadData_back").removeClass("display-none");
-            $("#commandLoadData_next").removeClass("display-none");
-            $("#commandUpdateRecord").removeClass("display-none");
-            $("#commandLoadData_shonin").removeClass("display-none");
-            $("#commandLoadLayer_reject").removeClass("display-none");
+            $("#commandOpenWindowTMF210").removeClass("display-none");
+            $("#commandOpenWindowTMF430").removeClass("display-none");
+            $("#commandLoadDataCopy").removeClass("display-none");
+            $("#commandLoadHistoryLayer").removeClass("display-none");
+            $("#commandOpenWindowTmf310").removeClass("display-none");
+            $("#commandLoadOutputLayer").removeClass("display-none");
+            $("#commandUpdateConfirm").removeClass("display-none");
+            $("#commandDelete").removeClass("display-none");
+            $("#commandUpdateTemp").removeClass("display-none");
+            $("#commandLoadDataBack").removeClass("display-none");
+            $("#commandLoadDataNext").removeClass("display-none");
+            $("#commandUpdate").removeClass("display-none");
+            $("#commandUpdateShonin").removeClass("display-none");
+            $("#commandLoadRejectLayer").removeClass("display-none");
 
             break;
         case CODE_NO_RECORD:
