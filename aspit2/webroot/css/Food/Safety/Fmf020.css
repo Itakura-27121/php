@@ -15,23 +15,6 @@
     margin-bottom: 20px;
 }
 
-/* TODO: 後で精査 criteriaTable */
-#criteriaTable {
-    width: 99%; /*iOS～5.1、Android～4.3*/
-    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
-    width: calc(100% - 5px);
-}
-
-/*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
-    width: 100px;
-}
-
-/*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
-    width: 750px;
-}
-
 /*endregion*/
 
 /*region load_data_temp用 */
@@ -94,6 +77,39 @@
     width: 32px;
     min-width: 32px;
     text-align: center;
+}
+
+/*endregion*/
+
+/*region load_data_input用 */
+/* 固定項目 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+#criteriaTable tr td:nth-child(1) {
+    width: 224px;
+}
+
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#criteriaTable tr td:nth-child(1):has(img.required-icon) {
+    position: relative;
+}
+
+#criteriaTable tr td:nth-child(1) img.required-icon {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+}
+
+/* タブ項目 */
+.criteria-tab-item {
+    width: 160px; /* 幅が足りないので共通CSSを上書き */
 }
 
 /*endregion*/

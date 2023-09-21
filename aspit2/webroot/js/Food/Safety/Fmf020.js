@@ -170,6 +170,9 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * データフォームイベント割り当て
      */
+    $(document).on("click", "#tabArea_loadData .criteria-tab-item-off", function () {
+        asOnClick_loadData_tab(this);
+    });
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true;
@@ -286,7 +289,7 @@ function asHideMainMessage() {
 
 //endregion
 
-//region loadData用の関数（データ部再表示）
+//region loadData用の関数（商品情報再表示）
 
 /**
  * loadDataボタン押下時処理。
@@ -417,6 +420,53 @@ function as_toggleElement() {
             $("#stepContainer, #commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
             break;
         default:
+            break;
+    }
+}
+
+/**
+ * 商品情報のタブ押下時処理。
+ *
+ * @param {object} obj 押下されたタブのオブジェクト
+ */
+function asOnClick_loadData_tab(obj) {
+    asSwitch_loadData_tab($(obj).data("tab-type"));
+}
+
+/**
+ * 商品情報のタブ切り替え処理。
+ *
+ * @param {string} open "shohin" or "itf" or "uchiwake" or "image"
+ */
+function asSwitch_loadData_tab(open) {
+    switch (open) {
+        case "shohin":
+            //商品情報
+            $("#criteriaTab_shohin").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $("#criteriaTab_itf, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $("#criteriaTabContent_shohin").removeClass("display-none");
+            $("#criteriaTabContent_itf, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
+            break;
+        case "itf":
+            //ITF情報
+            $("#criteriaTab_itf").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $("#criteriaTab_shohin, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $("#criteriaTabContent_itf").removeClass("display-none");
+            $("#criteriaTabContent_shohin, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
+            break;
+        case "uchiwake":
+            //内訳情報
+            $("#criteriaTab_uchiwake").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $("#criteriaTabContent_uchiwake").removeClass("display-none");
+            $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_image").addClass("display-none");
+            break;
+        case "image":
+            //画像・添付ファイル情報
+            $("#criteriaTab_image").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_uchiwake").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $("#criteriaTabContent_image").removeClass("display-none");
+            $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_uchiwake").addClass("display-none");
             break;
     }
 }
