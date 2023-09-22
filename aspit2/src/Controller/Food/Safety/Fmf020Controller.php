@@ -16,6 +16,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmf020Dao;
+use App\Controller\Food\Safety\Item\Fmf020Define;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -81,15 +82,14 @@ class Fmf020Controller extends BaseAspitSafetyController
 
 
     /**
-     * サンプル画面初期表示。
+     * 初期表示。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/index で呼ばれる。
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('サンプル画面初期表示');
-        $this->logger->debug('Fmf020Controller->index：サンプル画面初期表示');
+        $this->logger->operation('初期表示');
+        $this->logger->debug('Fmf020Controller->index：初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
@@ -97,10 +97,16 @@ class Fmf020Controller extends BaseAspitSafetyController
             parent::initializeForIndexPage(22010, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Fmf020Dao($this);
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
+            $requestData += [
+                'fromPage'         => Fmf020Define::FROM_PAGE_MENU,
+                'makerCode'        => '',
+                'makerPrivateCode' => '',
+                'commonShohinCode' => '',
+            ];
+
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
 //            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
@@ -121,6 +127,14 @@ class Fmf020Controller extends BaseAspitSafetyController
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
+            //Js側でも判定したい定数
+            $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
+            $this->addJsStringParameter('VIEW_TYPE_CONFIRM', Fmf020Define::VIEW_TYPE_CONFIRM);
+            $this->addJsStringParameter('VIEW_TYPE_RECONFIRM', Fmf020Define::VIEW_TYPE_RECONFIRM);
+            $this->addJsStringParameter('VIEW_TYPE_PUBLISH', Fmf020Define::VIEW_TYPE_PUBLISH);
+            $this->addJsStringParameter('VIEW_TYPE_COMPLETE', Fmf020Define::VIEW_TYPE_COMPLETE);
+            $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
+            $this->addJsStringParameter('VIEW_TYPE_SHONIN', Fmf020Define::VIEW_TYPE_SHONIN);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -136,22 +150,48 @@ class Fmf020Controller extends BaseAspitSafetyController
     }
 
     /**
-     * データ部再表示HTML読み込み処理。
+     * 商品情報再表示HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/loadData で呼ばれる。
      */
     public function loadData()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('データ部再表示HTML読み込み処理');
-        $this->logger->debug('Fmf020Controller->loadData：データ部再表示HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('商品情報再表示HTML読み込み処理');
+        $this->logger->debug('Fmf020Controller->loadData：商品情報再表示HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Fmf020Dao($this);
 
         $requestData = $this->request->getData();
+        $requestData += [
+            'viewType' => Fmf020Define::VIEW_TYPE_CONFIRM,
+        ];
         $settingList = [];
+
+
+        // TODO: 遷移元が食材マスタの場合、関連付けチェック
+        if (Fmf020Define::isFromTMF($requestData['fromPage'])) {
+            //TODO: 関連付けチェック？
+        }
+
+        // TODO: 更新未完了データ存在チェック     WM_FDB商品情報_商品基本他
+        // TODO: 参考）maisai.asp afGetWorkData()
+
+        // TODO: 一時保存データ存在チェック      TMP_FDB商品情報_商品基本他
+        // TODO: 参考）maisai.asp afGetTmpData()
+
+        // TODO: -> どちらか存在すれば、一時保存データ読込画面を表示
+
+
+        // TODO 挙動テスト
+        $requestData['viewType'] = Fmf020Define::VIEW_TYPE_INPUT;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_CONFIRM;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_RECONFIRM;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_PUBLISH;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_COMPLETE;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_TEMP;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
 
         try {
             //・設定リストの取得
@@ -168,7 +208,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         // TODO: 一時保存データのダミー
         $tempList = [];
-        for ($i = 0; $i < 100; $i++) {
+        for ($i = 0; $i < 5; $i++) {
             $tempList[] = [
                 '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
                 'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
@@ -181,6 +221,20 @@ class Fmf020Controller extends BaseAspitSafetyController
             ];
         }
 
+        // TODO: 更新未完了データのダミー
+        $workList = [];
+        for ($i = 100; $i < 105; $i++) {
+            $workList[] = [
+                '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
+                'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
+                'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
+                '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
+                'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
+                'ITF'                => ($i % 3 == 0 ? '有' : '－'),
+                '内訳'               => ($i % 4 == 0 ? '有' : '－'),
+                '画像'               => ($i % 5 == 0 ? '有' : '－'),
+            ];
+        }
 
         // TODO: メモ）初期表示時、処理モード毎に分岐
         // TODO: ●企業本部、企業店舗
@@ -194,28 +248,30 @@ class Fmf020Controller extends BaseAspitSafetyController
         // TODO:   ・商品データ承認照会
         // TODO:     ・リンク -> 確認（差異）
 
-        // TODO: ベタ書き
-        $viewTemplate = '一時保存';
-        //$viewTemplate = '確認';
-        //$viewTemplate = '入力';
-        //$viewTemplate = '公開設定';
-        switch ($viewTemplate) {
-            case '一時保存':    // TODO: ベタ書き
-                $this->viewBuilder()->setTemplate('load_data_temp');
-                break;
-            case '確認':      // TODO: ベタ書き
-                $this->viewBuilder()->setTemplate('load_data_confirm');
-                break;
-            case '入力':      // TODO: ベタ書き
+        //テンプレートの切替
+        switch ($requestData['viewType']) {
+            case Fmf020Define::VIEW_TYPE_INPUT:
                 $this->viewBuilder()->setTemplate('load_data_input');
                 break;
-            case '公開設定':      // TODO: ベタ書き
+            case Fmf020Define::VIEW_TYPE_TEMP:
+                $this->viewBuilder()->setTemplate('load_data_temp');
+                break;
+            case Fmf020Define::VIEW_TYPE_PUBLISH:
                 $this->viewBuilder()->setTemplate('load_data_publish');
+                break;
+            case Fmf020Define::VIEW_TYPE_CONFIRM:
+            case Fmf020Define::VIEW_TYPE_RECONFIRM:
+            case Fmf020Define::VIEW_TYPE_COMPLETE:
+            case Fmf020Define::VIEW_TYPE_SHONIN:
+                $this->viewBuilder()->setTemplate('load_data_confirm');
+                break;
+            default:
+                $this->logger->error('Fmf020Controller->loadData：テンプレート取得処理エラー');
+                $resultCode = CODE_DB_ERROR;
                 break;
         }
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'settingList', 'tempList'));
+        $this->set(compact('resultCode', 'requestData', 'settingList', 'tempList', 'workList'));
     }
 
     /**
