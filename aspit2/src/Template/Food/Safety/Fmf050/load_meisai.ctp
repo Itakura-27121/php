@@ -13,11 +13,11 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var PagingItem    $pagingData
- * @var               $requestData
+ * @var Array         $requestData
  * @var string        $workUserType
+ * @var string       $checkedRecordFlg
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -62,6 +62,9 @@ use App\View\AspitFoodView;
 
                 <?php // 商品の種類ごとに背景色を変更するためのクラス ?>
                 <?php $bgColor = ''; ?>
+                <?php $firstRowNumber = ''; ?>
+                <?php $lastRowNumber = ''; ?>
+                <?php $count = 0; ?>
                 <?php foreach ($pagingData->data as $key => $row): ?>
                     <?php switch ($workUserType):
                         case UserType::HONBU:
@@ -86,7 +89,7 @@ use App\View\AspitFoodView;
                         case UserType::MAKER:
                             $bgColor = 'makerRegistered';
                         endswitch; ?>
-                <?php if ($row['確認日付更新ﾌﾗｸﾞ'] === '1'):
+                <?php if ($row['最新確認日付更新ﾌﾗｸﾞ'] === '1'):
                     $isChecked = true;
                 else:
                     $isChecked = false;
@@ -97,16 +100,16 @@ use App\View\AspitFoodView;
                                 case UserType::HONBU:
                                 case UserType::TENPO: ?>
                                     <?php if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '1'):?>
-                                        <?= $this->AspitFood->checkbox('checkConfirm_' . $key, ['class' => 'confirmCheckBox', 'checked' => $isChecked]); ?>
+                                        <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => $row['行番号']]); ?>
                                     <?php endif; ?>
                                     <?php break; ?>
                                 <?php case UserType::SHIIRE: ?>
                                     <?php if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '0'):?>
-                                        <?= $this->AspitFood->checkbox('checkConfirm_' . $key, ['class' => 'confirmCheckBox', 'checked' => $isChecked]); ?>
+                                        <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => $row['行番号']]); ?>
                                     <?php endif; ?>
                                     <?php break; ?>
                                 <?php case UserType::MAKER: ?>
-                                    <?= $this->AspitFood->checkbox('checkConfirm_' . $key, ['class' => 'confirmCheckBox', 'checked' => $isChecked]); ?>
+                                    <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => $row['行番号']]); ?>
                             <?php endswitch; ?>
                             <input type="hidden" id="hidMakerCode_<?=h($key) ?>" class="makerCode" data-key="<?=$key?>" value="<?= h(($row['メーカーコード'])) ?>"/>
                         </td>
@@ -136,13 +139,17 @@ use App\View\AspitFoodView;
                             <span class="<?= $row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': ''; ?>" data-key="<?=$key?>"><?= h($row['共通商品コード'])?></span>
                             <input type="hidden" id="hidCommonShohinCode_<?=h($key) ?>" class="commonShohinCode" data-key="<?=$key?>" value="<?= h(($row['共通商品コード'])) ?>"/>
                         </td>
+                        <?php if ($count === 0):?>
+                            <?php $firstRowNumber = $row['行番号'];?>
+                        <?php endif;?>
+                        <?php $lastRowNumber = $row['行番号'];?>
+                        <?php $count++; ?>
                     </tr>
                 <?php endforeach; ?>
+                <?= $this->AspitFood->hidden('firstRowNumber', ['val' => $firstRowNumber]); ?>
+                <?= $this->AspitFood->hidden('lastRowNumber', ['val' => $lastRowNumber]); ?>
             </tbody>
         </table>
-    </div>
-    <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between paginationArea">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_', 'ページ内'); ?>
     </div>
 
     <div id="divSearchFrame2"></div>
@@ -150,12 +157,12 @@ use App\View\AspitFoodView;
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
 
     <?php foreach ($requestData as $name => $value): ?>
-        <?php// if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php //endif; ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
     <?php endforeach; ?>
 
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
+
+    <input type="hidden" id="hidCheckedRecordFlg" value="<?= $checkedRecordFlg?>">
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>

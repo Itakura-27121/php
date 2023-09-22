@@ -267,6 +267,7 @@
 
 #layerContainer_loadUploadLayer iframe {
     width: 100%;
+    height: 176px;
 }
 
 /*endregion*/

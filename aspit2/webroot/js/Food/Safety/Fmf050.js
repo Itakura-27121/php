@@ -33,6 +33,7 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
+ * @typedef {Object} meisaiForm
  * @property {Object} pageLimit
  * @property {Object} shokuzaiCodeFrom
  * @property {Object} shokuzaiCodeTo
@@ -96,8 +97,6 @@ const USER_TYPE_MAKER = 6;
 function afOnloadOnce() { // jshint ignore:line
 
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
-
         return false;
     }
 
@@ -176,11 +175,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_toggleOn":
                 //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+                $(meisaiForm).find(".confirmCheckBox").prop("checked", true);
                 break;
             case "loadMeisai_toggleOff":
                 //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+                $(meisaiForm).find(".confirmCheckBox").prop("checked", false);
                 break;
             case "img_dateHandlingBaseDate_calender":
                 //取扱食材基準日（抽出条件コンテンツ・カレンダー）
@@ -515,6 +514,20 @@ function afOnloadOnce() { // jshint ignore:line
     //仕入実績期間のラジオボタンによる表示制御
     $(document).on("change","[name=shiireAchievementsKbn]:checked",function () {
         asControlShiireLabel();
+    });
+
+    //メーカーポップアップセレクトの実装
+    $(document).on("click", "#makerSearch", () => {
+        aspit.openSfMakerSearchLayer("makerNameArea", "makerName");
+    });
+
+    //JICFSカテゴリの実装
+    $(document).on("click", "#jicfsSearch", () => {
+        aspit.openSfJicfsSearchLayer("jicfsArea", "jicfsCode", "jicfsName");
+    });
+
+    $(document).on("click", "div.sf-maker-name-area div.delete, div.sf-jicfs-area div.delete", (event) => {
+        $(event.target).parent().remove();
     });
 
     /*--------------------
@@ -891,15 +904,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
-        aspit.toggleSearchBlock(vFlg);
-//    }
+    aspit.toggleSearchBlock(vFlg);
 }
 
 /**
@@ -921,38 +926,6 @@ function asHideMainMessage() {
 }
 
 //endregion
-
-//region loadMeisai用の関数（サンプル明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
-
-/**
- * loadMeisaiボタン押下時処理。
- */
-function asOnClick_loadMeisai() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力検索条件を検証する
-    if (!afValidate_loadMeisai()) {
-        return;
-    }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
-
-    //クッキー値保存
-    asSaveCookie();
-
-    //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
-}
 
 /**
  * 入力検索条件を検証する。
@@ -1397,16 +1370,6 @@ function asDownloadFile(vObj) {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    // const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    // if (!afValidateMeisai_loadMeisai()) {
-    //     if (vObj.tagName.toLowerCase() === "select") {
-    //         vObj.value = xPrevValue;
-    //         vObj.prevValue = xPrevValue;
-    //     }
-    //     return;
-    // }
-
     $("#kensakuFlg").val("1");
 
     const xMergeData = [
@@ -1418,51 +1381,6 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
 
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -1651,7 +1569,7 @@ function as_waitLoadMeisai(jsonOfWaiting) {
             //検索条件ワーク登録用の処理
             asPrepareRegistration();
             //検索実行
-            as_loadMeisai(aspit.getFormData(null, xMergeData, null));
+            as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1673,7 +1591,6 @@ function as_waitLoadMeisai(jsonOfWaiting) {
  */
 function asOnClick_updateRecords() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1696,9 +1613,19 @@ function asOnClick_updateRecords() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateRecords() {
-    if (!afValidateMeisai_loadMeisai()) {
+
+    let checkedFlg = false;
+    $(".confirmCheckBox").each(function(i, element) {
+        if ($(element).prop("checked") === true) {
+            checkedFlg = true;
+        }
+    });
+
+    if (!(checkedFlg || $("#hidCheckedRecordFlg").val() === "1")) {
+        alert("チェックボックスにチェックがありません。");
         return false;
     }
+
     //チェックOK
     return true;
 }
@@ -1934,7 +1861,6 @@ function as_waitDownload(jsonOfWaiting) {
         , success: json => { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
-                    //TODO: 必要ならば処理ステータス表示の更新
                     if (json.status > 0) {
                         $("#shoriStatusDownload_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
                     }
@@ -1980,7 +1906,6 @@ function asOnClick_loadUploadLayer() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadUploadLayer(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -2123,7 +2048,6 @@ function uploadFile_uploadForm($iFrameContents) {
     $uploadFile.prop("disabled", true);
 
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_uploadForm() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -2146,7 +2070,14 @@ function uploadFile_uploadForm($iFrameContents) {
  */
 function afValidate_uploadForm($iFrameContents) {
     const $uploadFile = $iFrameContents.find("#uploadFile");
+    const selectValue = $iFrameContents.find("#approveRouteSelect").val();
     const fileInfo = $uploadFile[0].files[0];
+
+    if (selectValue === "") {
+        alert("承認ルートを選択してください。");
+        return false;
+    }
+
     //ファイルが選択されていない場合エラーを返す
     if (!fileInfo) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ファイル"));
@@ -2160,8 +2091,8 @@ function afValidate_uploadForm($iFrameContents) {
         return false;
     }
     const dotSplit = fileInfo.name.split(".");
-    if (dotSplit[dotSplit.length - 1].toLowerCase() !== "csv") {
-        alert("ファイル名が***.csvではありません");
+    if (dotSplit[dotSplit.length - 1].toLowerCase() !== "zip") {
+        alert("ファイル名が***.zipではありません");
         return false;
     }
 
@@ -2211,7 +2142,6 @@ function as_waitUpload(jsonOfWaiting) {
         , success: json => { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
-                    //TODO: 必要ならば処理ステータス表示の更新
                     if (json.status > 0) {
                         $("#shoriStatusUpload_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
                     }
@@ -2302,7 +2232,6 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
  * @param {bool}    isProcessing 処理中フラグ
  */
 function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
@@ -2418,7 +2347,6 @@ function asOnClick_loadDownloadLayer() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadDownloadLayer(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();

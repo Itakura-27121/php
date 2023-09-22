@@ -344,23 +344,18 @@ use App\Common\Enum\UserType;
         </tr>
         <tr>
             <?php if ($workUserType !== UserType::MAKER): ?>
-                <td class="criteria-cell-label-search">
-                    <label>メーカー名<?= $this->AspitFood->loupeIcon(); ?></label>
+                <td class="criteria-cell-label-search" id="makerSearch">
+                    メーカー名<?= $this->AspitFood->loupeIcon(); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('maker', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                    <div id="makerNameArea" class="sf-maker-name-area"></div>
                 </td>
             <?php endif; ?>
-            <td class="criteria-cell-label-search">
-                <div>
-                    <label>JICFSカテゴリ<?= $this->AspitFood->loupeIcon(); ?></label>
-                </div>
-                <div id="select_relation_button" class="shokuzai-input-button text-button">選択</div>
-                <br>
-                <div id="delete_relation_button" class="shokuzai-input-button text-button">削除</div>
+            <td class="criteria-cell-label-search" id="jicfsSearch">
+                JICFSカテゴリ<?= $this->AspitFood->loupeIcon(); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('JICFSList', [], ['class' => 'width-full', 'multiple' => true]) ?>
+                <div id="jicfsArea" class="sf-jicfs-area"></div>
             </td>
         </tr>
         <tr>
@@ -710,3 +705,9 @@ use App\Common\Enum\UserType;
 <?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
+<?php /* メーカー検索レイヤ、JICFSカテゴリ選択レイヤの追加 */ ?>
+<?php $this->addModuleJsList('Safety', 'SearchLayer'); ?>
+<?= $this->Form->create(null, ['id' => 'formMakerSearchLayer', 'url' => '/food/api/sf-maker-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>
+<?= $this->Form->create(null, ['id' => 'formJicfsSearchLayer', 'url' => '/food/api/sf-jicfs-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>
