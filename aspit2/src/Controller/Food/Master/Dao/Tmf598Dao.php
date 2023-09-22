@@ -99,6 +99,7 @@ SELECT
   , [M_有休管理ﾊﾟﾀｰﾝ設定].[更新日付]
 FROM [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
 WHERE [M_有休管理ﾊﾟﾀｰﾝ設定].企業CD = :kigyoCode
+ORDER BY [M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝCD]
 
 SQL;
 
