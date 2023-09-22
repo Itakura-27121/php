@@ -96,6 +96,11 @@ use App\Common\Enum\UserType;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
     <?= $this->AspitFood->formEnd(); ?>
+
+    <div id="paginationArea_loadMeisai_footer" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiUnder_'); ?>
+    </div>
+
 <?php else: ?>
 <div class="divNonTable">
     検索結果は0件となっています。<br>検索条件を見直して再度検索を行ってください。

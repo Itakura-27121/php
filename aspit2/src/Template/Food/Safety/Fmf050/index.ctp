@@ -29,8 +29,6 @@ use App\Common\Enum\UserType;
  * @var array         searchFormData
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -228,7 +226,7 @@ use App\Common\Enum\UserType;
                         <?= $this->AspitFood->nengappi('dateShiireBaseDateTo', $searchFormData['shiireAchievementsMinYear'], $searchFormData['shiireAchievementsMaxYear'],
                             '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                         <div id="noSelectShiireDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
-                        <div id="shiireJissekiKubun">
+                        <div id="shiireAchievementsKbn">
                             <?= $this->AspitFood->radio('shiireAchievementsKbn',
                                 [ 0 => '値指定', 1 => '範囲指定'], ['val' => $searchFormData['shiireAchievementsKbn']]); ?>
                         </div>

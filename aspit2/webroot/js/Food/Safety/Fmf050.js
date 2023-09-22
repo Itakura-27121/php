@@ -158,26 +158,32 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_kickExeLoadMeisai();
                 break;
             case "loadMeisai_first":
+            case "loadMeisaiUnder_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "first");
                 break;
             case "loadMeisai_prev":
+            case "loadMeisaiUnder_prev":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "prev");
                 break;
             case "loadMeisai_next":
+            case "loadMeisaiUnder_next":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "next");
                 break;
             case "loadMeisai_last":
+            case "loadMeisaiUnder_last":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
             case "loadMeisai_toggleOn":
+            case "loadMeisaiUnder_toggleOn":
                 //ページ内全選択（明細部）
                 $(meisaiForm).find(".confirmCheckBox").prop("checked", true);
                 break;
             case "loadMeisai_toggleOff":
+            case "loadMeisaiUnder_toggleOff":
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find(".confirmCheckBox").prop("checked", false);
                 break;
@@ -535,10 +541,20 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
+        /* 明細上部から明細下部へセレクトボックスの値を同期 */
+        $("#loadMeisaiUnder_page").val($("#loadMeisai_page").val());
+        $("#loadMeisaiUnder_limit").val($("#loadMeisai_limit").val());
+        /* 遷移開始 */
+        asStartPagination_loadMeisai(this, this.name);
+    });
+    //明細部：ページ指定・表示件数変更<select>の変更イベント（明細下部）
+    $(document).on("change", "#loadMeisaiUnder_page, #loadMeisaiUnder_limit", function () {
+        $("#loadMeisai_page").val($("#loadMeisaiUnder_page").val());
+        $("#loadMeisai_limit").val($("#loadMeisaiUnder_limit").val());
         asStartPagination_loadMeisai(this, this.name);
     });
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
+    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit ,#loadMeisaiUnder_page", function () {
         this.prevValue = this.value;
     });
 

@@ -8,14 +8,8 @@ namespace App\Controller\Food\Safety\Dao;
 
 //インポート
 use App\Common\Enum\Food\FcMode;
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LDownloadLogDao;
-use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
-use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -24,10 +18,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
-
 
 /**
  * 「商品データ照会」画面のDAOクラス。
@@ -79,7 +70,7 @@ FROM [M_企業修正] WITH(NOLOCK)
 WHERE [M_企業修正].[企業CD] = :kigyoCode
 SQL;
 
-        switch ($workUserType === UserType::SHIIRE) {
+        switch ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             case UserType::SHIIRE:
                 $sql = str_replace('[M_企業修正]', '[M_仕入先]', $sql);
                 $sql = str_replace('[食の安心情報ｻｰﾋﾞｽ使用区分]', '[FDB使用区分]', $sql);
@@ -468,7 +459,7 @@ SELECT
 ,:gensankoku_vague AS [原産国_曖昧]
 ,:conditionGensankoku AS [原産国条件]
 ,:genzairyo AS [原材料]
-,:conditonGenzairyo AS [原材料条件]
+,:conditionGenzairyo AS [原材料条件]
 ,:gensanchiGenzairyo AS [原材料原産地]
 ,:conditionGenzairyoGensanchi AS [原材料原産地条件]
 ,:geneticRecombination AS [主原料の遺伝子組換]
@@ -638,7 +629,7 @@ SQL;
         //原材料
         $stmt->bindStrValue('genzairyo', $criteria['genzairyo']);
         //原材料条件
-        $stmt->bindIntValue('conditonGenzairyo', $criteria['genzairyoCondition']);
+        $stmt->bindIntValue('conditionGenzairyo', $criteria['genzairyoCondition']);
         //原材料原産地
         $stmt->bindStrValue('gensanchiGenzairyo', $criteria['genzairyoGensanchi']);
         //原材料原産地条件
@@ -2463,7 +2454,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [L_ダウンロード検索条件F_商品情報]
+INSERT INTO [L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報]
 ([処理ID]
 ,[表示順]
 ,[検索条件名]
@@ -2517,7 +2508,7 @@ SQL;
         $rowCount = 0;
         try {
             //SQL構築
-            $sql = 'DELETE FROM dbo.[L_ダウンロードログF_商品情報] WHERE dbo.[L_ダウンロードログF_商品情報].[処理ID] = :shoriId';
+            $sql = 'DELETE FROM dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] WHERE dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報].[処理ID] = :shoriId';
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('shoriId', $shoriId);
@@ -2527,7 +2518,7 @@ SQL;
         }
         try {
             //SQL構築
-            $sql = 'DELETE FROM dbo.[L_ダウンロード検索条件F_商品情報] WHERE dbo.[L_ダウンロード検索条件F_商品情報].[処理ID] = :shoriId';
+            $sql = 'DELETE FROM dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報] WHERE dbo.[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報].[処理ID] = :shoriId';
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('shoriId', $shoriId);

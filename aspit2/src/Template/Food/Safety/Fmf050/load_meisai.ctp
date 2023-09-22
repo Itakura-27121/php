@@ -152,8 +152,6 @@ use App\View\AspitFoodView;
         </table>
     </div>
 
-    <div id="divSearchFrame2"></div>
-
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
 
     <?php foreach ($requestData as $name => $value): ?>
@@ -166,6 +164,13 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
+
+    <div id="paginationArea_loadMeisai_footer" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiUnder_', 'ページ内'); ?>
+    </div>
+
+    <div id="divSearchFrame2"></div>
+
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 

@@ -241,7 +241,7 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->nengappi('dateShiireBaseDateTo', $searchFormData['minYear'], $searchFormData['maxYear'],
                     '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                 <div id="noSelectShiireDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
-                <div id="shiireJissekiKubun">
+                <div id="shiireAchievementsKbn">
                     <?= $this->AspitFood->radio('shiireAchievementsKbn',
                         [ 0 => '値指定', 1 => '範囲指定'], ['val' => $searchFormData['shiireAchievementsKbn']]); ?>
                 </div>
