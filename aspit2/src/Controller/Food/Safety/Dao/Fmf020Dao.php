@@ -7,15 +7,14 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -71,6 +70,97 @@ class Fmf020Dao extends BaseAspitFoodDao
         //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
+    }
+
+    //endregion
+
+    //region loadメソッドでの利用を想定したサンプルメソッド
+    /**
+     * FDBカテゴリ項目リストの取得処理。
+     *
+     * @param string $masterKeyCd ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @return array 設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFDBColumnList(string $masterKeyCd): array
+    {
+        //SQL構築
+        // TODO:項目は増える予定
+        // ・M_FDBﾏｽﾀ項目名管理
+        //  , 要素名"
+        //  , ﾁｪｯｸ用桁数"
+        //  , ﾁｪｯｸ_必須"
+        //  , ﾁｪｯｸ_数値"
+        //  , ﾁｪｯｸ_日付"
+        //  , ﾁｪｯｸ_半角"
+        //  , ﾁｪｯｸ_全角"
+        //  , ﾁｪｯｸ_小文字"
+        //  , ﾁｪｯｸ_指定文字"
+        //  , ﾁｪｯｸ_改行ｺｰﾄﾞ"
+        //  , JavaScript関数名"
+        //  , 注釈"
+        //  , 注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ"
+        //  , 登録ﾃｰﾌﾞﾙ名"
+        //  , 型区分"
+        //  , ｶﾃｺﾞﾘｰCD"
+        $sql = <<<SQL
+SELECT
+ [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
+,ISNULL([M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰ名称], :masterKeyName) AS [ｶﾃｺﾞﾘｰ名称]
+,[M_FDBﾏｽﾀ項目名管理].[項目連番]
+,[M_FDBﾏｽﾀ項目名管理].[項目名]
+,[M_FDBﾏｽﾀ項目名管理].[要素]
+,[M_FDBﾏｽﾀ項目名管理].[必須区分]
+,[M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ用桁数]
+,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
+ FROM [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
+ LEFT JOIN [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH(NOLOCK)
+ ON [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+ AND [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+ AND [M_FDBﾏｽﾀ項目名管理].[要素] = 1
+ LEFT JOIN [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理] WITH(NOLOCK)
+ ON [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+ AND [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰCD] = [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
+ WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = :masterKeyCd
+ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
+       , [M_FDBﾏｽﾀ項目名管理].[表示順]
+       , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('masterKeyName', MasterKeyCode::getList()[$masterKeyCd]);
+        $stmt->bindIntValue('masterKeyCd', $masterKeyCd);
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+
+        // グルーピング
+        return array_reduce($data, function ($carry, $item) {
+            $code1 = $item['ｶﾃｺﾞﾘｰCD'];
+            $code2 = $item['項目連番'];
+            $code3 = $item['ｺｰﾄﾞ値'];
+            $group1 = 'columnList';
+            $group2 = 'codeList';
+            if (!array_key_exists($code1, $carry)) {
+                $carry[$code1] = ['name' => $item['ｶﾃｺﾞﾘｰ名称'], $group1 => []];
+            }
+            if (!array_key_exists($code2, $carry[$code1][$group1])) {
+                // TODO:項目は増える予定
+                $carry[$code1][$group1][$code2] = [
+                    '項目名'     => $item['項目名'],
+                    '要素'       => $item['要素'],
+                    '必須区分'   => $item['必須区分'],
+                    'ﾁｪｯｸ用桁数' => $item['ﾁｪｯｸ用桁数'],
+                    $group2      => []];
+            }
+            if (!is_null($code3)) {
+                $carry[$code1][$group1][$code2][$group2] += [
+                    $code3 => $item['ｺｰﾄﾞ名称']
+                ];
+            }
+            return $carry;
+        }, []);
     }
 
     /**

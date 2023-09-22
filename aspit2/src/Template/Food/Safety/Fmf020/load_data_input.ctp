@@ -10,10 +10,9 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $settingList
+ * @var array         $fdbColumnList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <div class="flexbox-center">
@@ -25,18 +24,30 @@ use App\View\AspitFoodView;
 <table id="criteriaTable" class="criteria-table">
     <tr>
         <td class="criteria-cell-label table-cell-center" colspan="2">
-            商品情報
+            <?= h($fdbColumnList[0]['name']); ?>
         </td>
     </tr>
-    <tr>
-        <td class="criteria-cell-label">
-            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
-        </td>
-        <td>
-            <div class="flexbox-flex-start">
-            </div>
-        </td>
-    </tr>
+    <?php foreach ($fdbColumnList[0]['columnList'] as $code => $item): ?>
+        <tr>
+            <td class="criteria-cell-label">
+                <?= h($item['項目名']); ?>
+                <?php if ($item['必須区分'] === '1'): ?>
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                <?php endif; ?>
+            </td>
+            <td>
+                <div class="flexbox-flex-start">
+                    <?php if ($item['要素'] === '1'): // セレクトボックス ?>
+                        <?= $this->AspitFood->select("input_$code", $item['codeList']); ?>
+                    <?php elseif ($item['要素'] === '2'): // テキストエリア ?>
+                        <?= $this->AspitFood->textarea("input_$code", 2); ?>
+                    <?php else: // テキスト ?>
+                        <?= $this->AspitFood->text("input_$code", $item['ﾁｪｯｸ用桁数'], ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}"]) ?>
+                    <?php endif; ?>
+                </div>
+            </td>
+        </tr>
+    <?php endforeach; ?>
     <?php //TODO: 承認機能を利用する場合のみ表示する。 ?>
     <tr>
         <td class="criteria-cell-label table-cell-center" colspan="2">
@@ -50,7 +61,6 @@ use App\View\AspitFoodView;
         </td>
         <td>
             <div class="flexbox-flex-start">
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
             </div>
         </td>
     </tr>
@@ -85,7 +95,13 @@ use App\View\AspitFoodView;
     </div>
     <div class="criteria-tab-after"></div>
 </div>
+<?php
+// TODO: 既存メモ
+// TODO: １．更新時に非活性になる項目があるが、M_FDBﾏｽﾀ項目名管理.項目連番 を直接指定して非活性かどうか判定してる。。テーブルに非活性フラグを追加したいが。
+// TODO: ２．
 
+
+?>
 <div id="detailTabArea_loadData">
     <?php /* ★商品情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_shohin" class="criteria-tab-content">
