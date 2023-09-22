@@ -167,7 +167,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $requestData += [
             'viewType'    => Fmf020Define::VIEW_TYPE_CONFIRM,
-            'masterKeyCd' => MasterKeyCode::IMAGE,
+            'masterKeyCd' => MasterKeyCode::SHOHIN,
         ];
         $settingList = [];
         $fdbColumnList = [];

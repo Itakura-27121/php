@@ -128,6 +128,18 @@ ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
        , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
 SQL;
 
+//TODO: 表示項目の絞り込み で抽出条件追加
+//TODO: ・業務用商品（基本）：M_FDBﾏｽﾀ項目名管理.業務用商品_基本=1
+//TODO: ・業務用商品（品質）：M_FDBﾏｽﾀ項目名管理.業務用商品_品質=1
+//TODO: ・家庭用商品（基本）：M_FDBﾏｽﾀ項目名管理.家庭用商品_基本=1
+//TODO: ・家庭用商品（品質）：M_FDBﾏｽﾀ項目名管理.家庭用商品_品質=1
+//TODO: ・酒類（基本）：M_FDBﾏｽﾀ項目名管理.酒類_基本=1
+//TODO: ・必須項目：M_FDB商品情報条件設定_必須項目 に存在する項目
+//TODO: ・カテゴリーなし：上５つの全てが0
+//TODO: ・PITS標準項目：？？？？？？？？？
+//TODO: ↑ OR 接続
+//TODO: ・いずれも選択無し ⇒ 追加の抽出条無し
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('masterKeyName', MasterKeyCode::getList()[$masterKeyCd]);

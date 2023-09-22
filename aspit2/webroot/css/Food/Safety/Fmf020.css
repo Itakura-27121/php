@@ -107,9 +107,21 @@
     bottom: 4px;
 }
 
+/* 表示項目の絞り込み*/
+#filterColumnArea {
+    width: calc(4 * 180px);
+    min-width: calc(4 * 180px);
+}
+
+#filterColumnArea div {
+    width: 180px;
+    float: left;
+}
+
 /* タブ項目 */
 .criteria-tab-item {
     width: 160px; /* 幅が足りないので共通CSSを上書き */
 }
+
 
 /*endregion*/

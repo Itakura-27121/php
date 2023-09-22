@@ -13,6 +13,22 @@ use App\View\AspitFoodView;
  * @var array         $fdbColumnList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
+
+//承認ルートセレクトの<option> TODO: とりあえずベタ書き M_FDB承認ルートから取得？
+$shoninList = [];
+for ($i = 1000; $i < 1010; $i++) {
+    $shoninList[] = [
+        'code' => $i,
+        'name' => "承認ルート_$i"
+    ];
+}
+$shoninOptions = [];
+$shoninOptions[0] = '選択してください';
+$shoninOptions[99999] = '承認機能を使用しない';
+foreach ($shoninList as $item) {
+    $shoninOptions[$item['code']] = $item['name'];
+}
+
 ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <div class="flexbox-center">
@@ -21,6 +37,7 @@ use App\View\AspitFoodView;
     </span>
 </div>
 <?php /* ▼▼▼ 固定項目 ▼▼▼ */ ?>
+<?php //TODO : M_FDBﾏｽﾀ項目名管理 から取得して、セレクトボックスなどの表示確認までしている ?>
 <table id="criteriaTable" class="criteria-table">
     <tr>
         <td class="criteria-cell-label table-cell-center" colspan="2">
@@ -37,6 +54,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div class="flexbox-flex-start">
+                    <?php //TODO : idが仮 ?>
                     <?php if ($item['要素'] === '1'): // セレクトボックス ?>
                         <?= $this->AspitFood->select("input_$code", $item['codeList']); ?>
                     <?php elseif ($item['要素'] === '2'): // テキストエリア ?>
@@ -61,6 +79,7 @@ use App\View\AspitFoodView;
         </td>
         <td>
             <div class="flexbox-flex-start">
+                <?= $this->AspitFood->select('shoninRoute', $shoninOptions); ?>
             </div>
         </td>
     </tr>
@@ -71,7 +90,61 @@ use App\View\AspitFoodView;
     </tr>
     <tr>
         <td colspan="2">
-            表示項目の絞り込み
+            <div id="toggleFilterColumnArea" class="flexbox-flex-start">
+                <div id="filter_toggleOn" class="toggle-checkbox-button text-button normal-color-button">全選択</div>
+                <div id="filter_toggleOff" class="toggle-checkbox-button text-button normal-color-button">全選択解除</div>
+                <div id="actionLoadData_reload" class="toggle-checkbox-button text-button base-color-button">選択した内容で表示項目を絞り込む</div>
+            </div>
+            <div id="filterColumnArea">
+                <div>
+                    <label>
+                        <?= $this->AspitFood->checkbox('filterColumn_1', ['checked' => '0']) ?>
+                        業務用商品（基本）
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        <?= $this->AspitFood->checkbox('filterColumn_2', ['checked' => '0']) ?>
+                        業務用商品（品質）
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        <?= $this->AspitFood->checkbox('filterColumn_3', ['checked' => '0']) ?>
+                        家庭用商品（基本）
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        <?= $this->AspitFood->checkbox('filterColumn_4', ['checked' => '0']) ?>
+                        家庭用商品（品質）
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        <?= $this->AspitFood->checkbox('filterColumn_5', ['checked' => '0']) ?>
+                        酒類（基本）
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        <?= $this->AspitFood->checkbox('filterColumn_6', ['checked' => '0']) ?>
+                        必須項目
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        <?= $this->AspitFood->checkbox('filterColumn_7', ['checked' => '0']) ?>
+                        カテゴリーなし
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        <?= $this->AspitFood->checkbox('filterColumn_8', ['checked' => '0']) ?>
+                        PITS標準項目
+                    </label>
+                </div>
+            </div>
         </td>
     </tr>
 </table>
@@ -110,17 +183,14 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
         </div>
-        <table id="shohinTable_loadData" class="detail-table">
-            <thead>
+        <table id="shohinTable_loadData" class="criteria-table">
             <tr>
-                <td>商品情報</td>
+                <td class="criteria-cell-label table-cell-center" colspan="2">商品情報</td>
             </tr>
-            </thead>
-            <tbody>
             <tr>
+                <td class="criteria-cell-label"></td>
                 <td></td>
             </tr>
-            </tbody>
         </table>
     </div>
     <?php /* ★商品情報の領域・ココマデ */ ?>
@@ -132,17 +202,14 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
         </div>
-        <table id="itfTable_loadData" class="detail-table">
-            <thead>
+        <table id="itfTable_loadData" class="criteria-table">
             <tr>
-                <td>ITF情報</td>
+                <td class="criteria-cell-label table-cell-center" colspan="2">ITF情報</td>
             </tr>
-            </thead>
-            <tbody>
             <tr>
+                <td class="criteria-cell-label"></td>
                 <td></td>
             </tr>
-            </tbody>
         </table>
     </div>
     <?php /* ★ITF情報の領域・ココマデ */ ?>
@@ -154,17 +221,14 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
         </div>
-        <table id="uchiwakeTable_loadData" class="detail-table">
-            <thead>
+        <table id="uchiwakeTable_loadData" class="criteria-table">
             <tr>
-                <td>内訳情報</td>
+                <td class="criteria-cell-label table-cell-center" colspan="2">内訳情報</td>
             </tr>
-            </thead>
-            <tbody>
             <tr>
+                <td class="criteria-cell-label"></td>
                 <td></td>
             </tr>
-            </tbody>
         </table>
     </div>
     <?php /* ★内訳情報の領域・ココマデ */ ?>
@@ -176,17 +240,14 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
         </div>
-        <table id="imageTable_loadData" class="detail-table">
-            <thead>
+        <table id="imageTable_loadData" class="criteria-table">
             <tr>
-                <td>画像・添付ファイル情報</td>
+                <td class="criteria-cell-label table-cell-center" colspan="2">画像・添付ファイル情報</td>
             </tr>
-            </thead>
-            <tbody>
             <tr>
+                <td class="criteria-cell-label"></td>
                 <td></td>
             </tr>
-            </tbody>
         </table>
     </div>
     <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
