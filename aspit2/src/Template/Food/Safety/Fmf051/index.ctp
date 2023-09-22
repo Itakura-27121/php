@@ -90,8 +90,8 @@ use App\View\AspitFoodView;
         </tr>
         <?php if ($workUserType === UserType::SHIIRE): ?>
             <tr>
-                <td id="makerLabel" class="criteria-cell-label-search">
-                    <span>メーカー名称<?= $this->AspitFood->loupeIcon(); ?></span>
+                <td id="makerLabel" class="criteria-cell-label">
+                    <span>メーカー名称</span>
                     <?php $this->addSearchLayerList('maker'); ?>
                 </td>
                 <td colspan="3">

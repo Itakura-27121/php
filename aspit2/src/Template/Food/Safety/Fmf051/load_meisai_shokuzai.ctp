@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
+use App\Common\Enum\UserType;
 
 /**
  * 「商品情報登録依頼」の食材一覧明細画面のCTPファイル。
@@ -46,7 +47,8 @@ use App\View\AspitFoodView;
             <?php $beforeShiiresakiName = ''; ?>
             <?php $rowNumber = ""; ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
-            <?php if ($key === 0 || $row['仕入先名称'] !== $beforeShiiresakiName):?>
+            <?php if (($key === 0 || $row['仕入先名称'] !== $beforeShiiresakiName) &&
+                    $this->getAspitSession()->workComCode() === UserType::HONBU):?>
                 <tr>
                     <td colspan="2" class="shiiresakiNameTitle">
                         <?= h($row['仕入先名称']) ?>

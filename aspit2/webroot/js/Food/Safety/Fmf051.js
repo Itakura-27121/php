@@ -412,7 +412,7 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
-    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    asLoadCookie();
     //表示制御
     asToggleSearchBlock(true);
     asChangeShokuzaiCodeMethod();
@@ -479,6 +479,30 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 //----- 以下、画面固有関数
 
 //region index用の関数（ポップアップ画面）
+
+/**
+ * クッキー値保存
+ *
+ */
+function asSaveCookie() {
+    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("shokuzaiCodeMethod", $("[name=shokuzaiCodeMethod]:checked").val());
+    aspit.saveCookie("JANCodeMethod", $("[name=JANCodeMethod]:checked").val());
+    aspit.saveCookie("relationShohinKbn", $("[name=relationShohinKbn]:checked").val());
+    aspit.saveCookie("shiireAchievementsKbn", $("[name=shiireAchievementsKbn]:checked").val());
+}
+
+/**
+ * クッキー値の適用
+ *
+ */
+function asLoadCookie() {
+    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.shokuzaiCodeMethod).val([aspit.loadCookie("shokuzaiCodeMethod", 1)]);
+    $(searchForm.JANCodeMethod).val([aspit.loadCookie("shokuzaiNameCondition", 1)]);
+    $(searchForm.relationShohinKbn).val([aspit.loadCookie("relationShohinKbn", 2)]);
+    $(searchForm.shiireAchievementsKbn).val([aspit.loadCookie("shiireAchievementsKbn", 1)]);
+}
 
 /**
  * 検索条件の表示切替処理。
@@ -679,7 +703,7 @@ function asOnClick_loadMeisai() {
     isModified_meisaiForm = false;
 
     //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    asSaveCookie();
 
     //検索実行
     as_loadMeisai_shokuzai(aspit.getFormData(searchForm, null, null));
@@ -1057,7 +1081,7 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     ];
 
     //検索実行
-    as_loadMeisai_shokuzai(aspit.getFormData(null, xMergeData, vPaginatorName));
+    as_loadMeisai_shokuzai(aspit.getFormData(meisaiForm_shokuzai, xMergeData, vPaginatorName));
 }
 
 /**
@@ -1224,8 +1248,10 @@ function as_loadMeisai_shokuzai_error(responseText, textStatus, jqXHR) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_shokuzai_complete(responseText, textStatus, jqXHR) {
-
-    as_loadMeisai_mail(aspit.getFormData(null, null, null))
+    const xMergeData = [
+        {"name": "makerCode", "value": $("[name=maker] option:selected").val()}
+    ];
+    as_loadMeisai_mail(aspit.getFormData(null, xMergeData, null))
 }
 
 /**
@@ -1295,7 +1321,10 @@ function as_loadMeisai_mail_error(responseText, textStatus, jqXHR) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_mail_complete(responseText, textStatus, jqXHR) {
-    as_loadMeisai_address(aspit.getFormData(null, null, null));
+    const xMergeData = [
+        {"name": "makerCode", "value": $("[name=maker] option:selected").val()}
+    ];
+    as_loadMeisai_address(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
