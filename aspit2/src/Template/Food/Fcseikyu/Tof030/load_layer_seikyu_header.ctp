@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  * @var array         $detailList 明細情報リスト
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 新規作成 by 吉村
  */
+$taxCalcMethodName = $headerData['請求消費税計算方法'] === '2' ? '税込' : '税抜';
 ?>
 
 <div id="layerContainer_loadLayerSeikyuHeader" <?= ($headerData['請求書区分'] === '2' ? 'class="read-only"' : '') ?>>
@@ -90,7 +91,7 @@ use App\View\AspitFoodView;
                     </tr>
                     <tr>
                         <td class="seikyu-item">請求項目</td>
-                        <td class="seikyu-kingaku">請求金額</td>
+                        <td class="seikyu-kingaku">請求<?= h($taxCalcMethodName) ?>金額</td>
                         <td class="target-date">日付</td>
                         <td class="tenpo-name">店舗名</td>
                         <td class="meisai-kubun">区分</td>
