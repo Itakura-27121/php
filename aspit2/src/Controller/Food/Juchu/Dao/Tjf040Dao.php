@@ -627,13 +627,13 @@ PARTS;
                 break;
             case CodeMethod::RANGE:
                 if ($criteria['hacchuNoFrom'] !== '' or $criteria['hacchuNoTo'] !== '') {
+                    $sql .= " AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[発注NO] BETWEEN :hacchuNoFrom AND :hacchuNoTo ";
                     if ($criteria['hacchuNoFrom'] === '') {
                         $criteria['hacchuNoFrom'] = 0;
                     }
                     if ($criteria['hacchuNoTo'] === '') {
                         $criteria['hacchuNoTo'] = 99999999;
                     }
-                    $sql .= " AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[発注NO] BETWEEN :hacchuNoFrom AND :hacchuNoTo ";
                     $parameterInfoList->addIntValue('hacchuNoFrom', $criteria['hacchuNoFrom']);
                     $parameterInfoList->addIntValue('hacchuNoTo', $criteria['hacchuNoTo']);
                 }
