@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\View\AspitFoodView;
 
 /**
@@ -96,54 +97,14 @@ foreach ($shoninList as $item) {
                 <div id="actionLoadData_reload" class="toggle-checkbox-button text-button base-color-button">選択した内容で表示項目を絞り込む</div>
             </div>
             <div id="filterColumnArea">
-                <div>
-                    <label>
-                        <?= $this->AspitFood->checkbox('filterColumn_1', ['checked' => '0']) ?>
-                        業務用商品（基本）
-                    </label>
-                </div>
-                <div>
-                    <label>
-                        <?= $this->AspitFood->checkbox('filterColumn_2', ['checked' => '0']) ?>
-                        業務用商品（品質）
-                    </label>
-                </div>
-                <div>
-                    <label>
-                        <?= $this->AspitFood->checkbox('filterColumn_3', ['checked' => '0']) ?>
-                        家庭用商品（基本）
-                    </label>
-                </div>
-                <div>
-                    <label>
-                        <?= $this->AspitFood->checkbox('filterColumn_4', ['checked' => '0']) ?>
-                        家庭用商品（品質）
-                    </label>
-                </div>
-                <div>
-                    <label>
-                        <?= $this->AspitFood->checkbox('filterColumn_5', ['checked' => '0']) ?>
-                        酒類（基本）
-                    </label>
-                </div>
-                <div>
-                    <label>
-                        <?= $this->AspitFood->checkbox('filterColumn_6', ['checked' => '0']) ?>
-                        必須項目
-                    </label>
-                </div>
-                <div>
-                    <label>
-                        <?= $this->AspitFood->checkbox('filterColumn_7', ['checked' => '0']) ?>
-                        カテゴリーなし
-                    </label>
-                </div>
-                <div>
-                    <label>
-                        <?= $this->AspitFood->checkbox('filterColumn_8', ['checked' => '0']) ?>
-                        PITS標準項目
-                    </label>
-                </div>
+                <?php foreach (Fmf020Define::getFilterColumn($requestData) as $key => $item): ?>
+                    <div>
+                        <label>
+                            <?= $this->AspitFood->checkbox($item['name'], ['checked' => $item['checked']]) ?>
+                            <?= h($item['label']); ?>
+                        </label>
+                    </div>
+                <?php endforeach; ?>
             </div>
         </td>
     </tr>

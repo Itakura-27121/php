@@ -61,4 +61,33 @@ class Fmf020Define
                 return false;
         }
     }
+
+    /**
+     * 表示項目絞り込みリストの取得処理
+     *
+     * @param array $requestData リクエストデータ
+     * @return array 表示項目絞り込みリスト
+     */
+    public static function getFilterColumn(array $requestData): array
+    {
+        //表示項目絞り込みのサフィックス
+        $labelList = [
+            '業務用商品（基本）',
+            '業務用商品（品質）',
+            '家庭用商品（基本）',
+            '家庭用商品（品質）',
+            '酒類（基本）',
+            '必須項目',
+            'カテゴリーなし',
+            'PITS標準項目',
+        ];
+        return array_map(function ($label, $index) use ($requestData) {
+            $name = "filterColumn_$index";
+            return [
+                'name'    => $name,
+                'label'   => $label,
+                'checked' => $requestData[$name] ? 1 : 0,
+            ];
+        }, $labelList, range(1, count($labelList)));
+    }
 }
