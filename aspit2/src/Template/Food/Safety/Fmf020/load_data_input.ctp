@@ -122,7 +122,7 @@ foreach ($shoninList as $item) {
 
 <?php /* ▼▼▼ タブ項目 ▼▼▼ */ ?>
 <div id="tabArea_loadData" class="criteria-tab-area flexbox-flex-start">
-    <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-on" data-tab-type="shohin">
+    <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-off" data-tab-type="shohin">
         商品情報
     </div>
     <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off" data-tab-type="itf">
@@ -236,5 +236,6 @@ $includeFormName = function (string $name) {
 <?php /*▲▲▲ 引継ぎパラメータ ▲▲▲*/ ?>
 <?= $this->AspitFood->formEnd(); ?>
 
+<input type="hidden" id="masterKeyCd" value="<?= h($requestData['masterKeyCd']) ?>"/>
 <input type="hidden" id="viewType" value="<?= h($requestData['viewType']) ?>"/>
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

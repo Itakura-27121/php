@@ -137,6 +137,11 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
             $this->addJsStringParameter('VIEW_TYPE_SHONIN', Fmf020Define::VIEW_TYPE_SHONIN);
 
+            $this->addJsStringParameter('MASTER_KEY_CODE_SHONIN', MasterKeyCode::SHOHIN);
+            $this->addJsStringParameter('MASTER_KEY_CODE_ITF', MasterKeyCode::ITF);
+            $this->addJsStringParameter('MASTER_KEY_CODE_UCHIWAKE', MasterKeyCode::UCHIWAKE);
+            $this->addJsStringParameter('MASTER_KEY_CODE_IMAGE', MasterKeyCode::IMAGE);
+
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
 

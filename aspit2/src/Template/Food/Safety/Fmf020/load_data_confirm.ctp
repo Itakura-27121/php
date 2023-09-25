@@ -64,5 +64,6 @@ use App\View\AspitFoodView;
     </tr>
 </table>
 
+<input type="hidden" id="masterKeyCd" value="<?= h($requestData['masterKeyCd']) ?>"/>
 <input type="hidden" id="viewType" value="<?= h($requestData['viewType']) ?>"/>
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

@@ -13,6 +13,11 @@
 /*global VIEW_TYPE_TEMP: false */
 /*global VIEW_TYPE_SHONIN: false */
 
+/*global MASTER_KEY_CODE_SHONIN: false */
+/*global MASTER_KEY_CODE_ITF: false */
+/*global MASTER_KEY_CODE_UCHIWAKE: false */
+/*global MASTER_KEY_CODE_IMAGE: false */
+
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -388,8 +393,9 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
  *
  */
 function as_toggleElement() {
+    //コマンドボタンの表示制御
     switch ($("#viewType").val()) {
-        case VIEW_TYPE_INPUT:   //入力画面
+        case VIEW_TYPE_INPUT: //入力画面
             $("#stepContainer, #commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
             break;
         case VIEW_TYPE_CONFIRM: //確認画面
@@ -413,13 +419,27 @@ function as_toggleElement() {
         case VIEW_TYPE_COMPLETE: //完了画面
             // TODO: 特に無し？
             break;
-        case VIEW_TYPE_TEMP:    //一時保存データ読込画面
+        case VIEW_TYPE_TEMP: //一時保存データ読込画面
             // TODO: 特に無し？
             break;
         case VIEW_TYPE_SHONIN: //承認画面
             $("#stepContainer, #commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
             break;
-        default:
+    }
+
+    //タブの表示制御：ctpの data-tab-type 参照
+    switch ($("#masterKeyCd").val()) {
+        case MASTER_KEY_CODE_SHONIN:    //商品情報
+            asSwitch_loadData_tab("shohin");
+            break;
+        case MASTER_KEY_CODE_ITF:       //ITF情報
+            asSwitch_loadData_tab("itf");
+            break;
+        case MASTER_KEY_CODE_UCHIWAKE:  //内訳情報
+            asSwitch_loadData_tab("uchiwake");
+            break;
+        case MASTER_KEY_CODE_IMAGE:     //画像情報
+            asSwitch_loadData_tab("image");
             break;
     }
 }
