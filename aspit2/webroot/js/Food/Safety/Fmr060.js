@@ -3,6 +3,8 @@
 /*global URL_KICK_EXE_DOWNLOAD: false */
 /*global URL_WAIT_DOWNLOAD: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -23,10 +25,10 @@
  */
 
 //DateObj
-//編集フラグ
-let isModified_dataForm;
+let baseDate;
 //セレクトボックス用のDeferredインタフェース
-
+let dfd_gyotai;
+let dfd_tenpo;
 //region 共通定義の上書き関数
 
 /**
@@ -39,14 +41,13 @@ let isModified_dataForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
      */
-    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
+    $(document).on("click", ".text-button, .image-button, .image-icon, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
             case "commandKickExeDownload":
@@ -57,12 +58,23 @@ function afOnloadOnce() { // jshint ignore:line
                 //履歴レイヤ（コマンドリスト）
                 asOnClick_loadHistoryLayer();
                 break;
-
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     asInitialize(true);
                 }
+                break;
+            case "img_baseDate_calender":
+                //基準日（抽出条件コンテンツ・カレンダー）
+                baseDate.openCalendar();
+                break;
+            case "allergen_on":
+                //アレルゲン情報タブ表示制御（閉じる）
+                asDisplayTabControl(true);
+                break;
+            case "allergen_off":
+                //アレルゲン情報タブ表示制御（開く）
+                asDisplayTabControl(false);
                 break;
         }
         window.setTimeout(function () {
@@ -71,46 +83,83 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_kickExeDownload").click(function () {
-        asOnClick_kickExeDownload();
-    });
-    $("#dummy_loadHistoryLayer").click(function () {
-        asOnClick_loadHistoryLayer();
-    });
-    $(document).on("click", "#tabArea_loadHistoryLayer .criteria-tab-item-off", function () {
-        asOnClick_loadHistoryLayer_tab(this);
-    });
-    $(document).on("click", "#downloadTable_loadHistoryLayer .show-detail, #previewTable_loadHistoryLayer .show-detail", function () {
-        asOnClick_loadHistoryLayer_detailLink(this);
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
-        alert("ダウンロードは未実装です");
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
-        alert("帳票出力は未実装です");
-    });
-
 
     /*--------------------
      * DateObj取得
      */
+
+    aspit.setCalenderCallChangeEvent();
+    // 取扱食材基準日
+    baseDate = aspit.getDateObj("baseDate", "基準日");
+    baseDate.minYear = MIN_YEAR;
+    baseDate.maxYear = MAX_YEAR;
+
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    const $gyotai = $("#gyotai");
+    const $tenpo = $("#tenpo");
+
+    //業態セレクト用
+    let gyotaiCriteriaFactory = function () {
+        return {};
+    };
+    if ($gyotai.length) {
+        dfd_gyotai = aspit.createSelectboxDeferred("gyotai", "#gyotai", "code", "name", gyotaiCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "選択してください"
+        }]);
+    } else {
+        dfd_gyotai = aspit.createDummyDeferred();
+    }
+
+    //店舗セレクト用
+    let tenpoCriteriaFactory = function () {
+        return {};
+    };
+    if ($tenpo.length) {
+        dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "選択してください"
+        }]);
+    }
+
     /*--------------------
      * 検索レイヤ表示用
      */
 
+    //業態検索レイヤ
+    aspit.addSearchLayer("gyotai", "#gyotaiLabel", 1, "#gyotai", "code", "name", gyotaiCriteriaFactory);
+    //店舗検索レイヤ
+    aspit.addSearchLayer("tenpo", "#tenpoLabel", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
+
     /*--------------------
      * データフォームイベント割り当て
      */
-    //データフォーム：編集フラグの有効可
-    $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true;
+
+    //検索フォーム：取扱食材基準日
+    $(document).on("change", "#baseDate_Y, #baseDate_M, #baseDate_D", baseDate.setWeekName);
+
+    //メーカーレイヤ実装
+    $(document).on("click", "#makerSearch", () => {
+        aspit.openSfMakerSearchLayer("makerNameArea", "makerName");
     });
+
+    //JICFSカテゴリ実装
+    $(document).on("click", "#jicfsSearch", () => {
+        aspit.openSfJicfsSearchLayer("jicfsArea", "jicfsCode", "jicfsName");
+    });
+
+    //メーカー名およびJICFSカテゴリの削除ボタン押下時処理
+    $(document).on("click", "div.sf-maker-name-area div.delete, div.sf-jicfs-area div.delete", (event) => {
+        $(event.target).parent().remove();
+    });
+
+    //「アレルゲンコンタミを含む」チェックボックスの表示制御
+    $(document).on("change", "#allergenSelect", asControlAllergenContamination);
+
+    //表示単位のラジオボタンによる表示制御
+    $(document).on("change","[name=displayKubun]:checked", asControlDisplayKubun);
 
     return true;
 }
@@ -131,41 +180,19 @@ function asInitialize(vResetFlg) {
         dataForm.reset();
     }
     //表示制御
+    asControlDisplayKubun();
+    asControlAllergenContamination();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandKickExeDownload,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
+        $("#commandKickExeDownload_Excel,#commandKickExeDownload_csv,#commandLoadHistoryLayer, #allergen_on").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    aspit.closeLoadingWait();
+    $("#gyotai, #tenpo").empty();
+    jQuery.when(dfd_tenpo(), dfd_gyotai())
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }).always(aspit.closeLoadingWait);
 }
 
 /**
@@ -218,6 +245,57 @@ function asShowMainMessage(vMessage) {
 function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageThinContainer").addClass("display-none");
+}
+
+/**
+ * 表示単位の表示制御
+ */
+function asControlDisplayKubun() {
+    const $gyotaiLabel = $("#gyotaiLabel");
+    const $tenpoLabel = $("#tenpoLabel");
+    const $gyotaiSelect= $("#gyotaiSelect");
+    const $tenpoSelect = $("#tenpoSelect");
+    if ($("[name=displayKubun]:checked").val() === "1") {
+        $gyotaiLabel.removeClass("display-none");
+        $gyotaiSelect.removeClass("display-none");
+        $tenpoLabel.addClass("display-none");
+        $tenpoSelect.addClass("display-none");
+    } else {
+        $gyotaiLabel.addClass("display-none");
+        $gyotaiSelect.addClass("display-none");
+        $tenpoLabel.removeClass("display-none");
+        $tenpoSelect.removeClass("display-none");
+    }
+}
+
+/**
+ * アレルゲン情報タブの表示制御
+ *
+ */
+function asDisplayTabControl(vFlg) {
+    if (vFlg) {
+        $("#allergen_on").addClass("display-none");
+        $("#allergen_off").removeClass("display-none");
+        $(".allergenContents").addClass("display-none");
+    } else {
+        $("#allergen_off").addClass("display-none");
+        $("#allergen_on").removeClass("display-none");
+        $(".allergenContents").removeClass("display-none");
+    }
+}
+
+/**
+ * 「アレルゲンコンタミを含む」チェックボックスの表示制御
+ *
+ */
+function asControlAllergenContamination() {
+    const selectVal = $("[name=allergenSelect] option:selected").val();
+    const $allergenIncluded = $("[name=allergenIncluded]");
+    if (selectVal === "1" || selectVal === "2") {
+        $allergenIncluded.prop("disabled", false);
+    } else {
+        $allergenIncluded.prop("disabled", true);
+    }
 }
 
 //endregion
@@ -355,14 +433,6 @@ function asOnClick_loadHistoryLayer() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //確認メッセージ表示
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //レイヤ表示
     as_loadHistoryLayer(aspit.getFormData(null, null, null));
