@@ -22,6 +22,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
+ * @var array         $searchFormData
  * @version  Rev 23.9.25  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -90,7 +91,7 @@ use App\View\AspitFoodView;
             <td>
                 <?= $this->AspitFood->radio('displayKubun',
                     [1 => '業態', 2 => '店舗'],
-                    ['val' => 1]); ?>
+                    ['val' => h($searchFormData['displayKubun'])]); ?>
             </td>
             <td class="criteria-cell-label">
                 <span>
@@ -98,24 +99,24 @@ use App\View\AspitFoodView;
                 </span>
             </td>
             <td>
-                <?= $this->AspitFood->nengappi('dateHandlingBaseDate', 2021, 2024,
-                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                <?= $this->AspitFood->nengappi('baseDate', h($searchFormData['minYear']), h($searchFormData['maxYear']),
+                    h($searchFormData['baseDate']), ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
             </td>
         </tr>
         <tr>
-            <td id="tenpoLabel" class="criteria-cell-label-search">
+            <td id="gyotaiLabel" class="criteria-cell-label-search display-none">
                 <label>業態名<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('gyotai'); ?>
             </td>
-            <td colspan="3">
-                <?= $this->AspitFood->select('tenpo', ['業態名1','業態名2'], ['class' => 'width-full', 'multiple' => false, 'value' => 0]) ?>
+            <td id="gyotaiSelect" colspan="3" class="display-none">
+                <?= $this->AspitFood->select('gyotai', [], ['class' => 'width-full', 'multiple' => false, 'value' => 0]) ?>
             </td>
             <td id="tenpoLabel" class="criteria-cell-label-search display-none">
                 <label>店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('tenpo'); ?>
             </td>
-            <td colspan="3" class="display-none">
-                <?= $this->AspitFood->select('tenpo', ['店舗名1','店舗名2'], ['class' => 'width-full', 'multiple' => false, 'value' => 0]) ?>
+            <td id="tenpoSelect" colspan="3" class="display-none">
+                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false, 'value' => 0]) ?>
             </td>
         </tr>
         <tr>
@@ -156,17 +157,17 @@ use App\View\AspitFoodView;
             </td>
             <td colspan="3">
                 <div class="flexbox-flex-start">
-                    <div id="menuCodeCodeRangeArea">
-                        <?= $this->AspitFood->text('menuCodeCodeFrom', 14, []); ?>
+                    <div id="menuCodeRangeArea">
+                        <?= $this->AspitFood->text('menuCodeFrom', 14, []); ?>
                         ～
-                        <?= $this->AspitFood->text('menuCodeCodeTo', 14, []); ?>
+                        <?= $this->AspitFood->text('menuCodeTo', 14, []); ?>
                     </div>
-                    <div id="menuCodeCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('menuCodeCodeList', 5, []); ?>
+                    <div id="menuCodeListArea" class="display-none">
+                        <?= $this->AspitFood->textarea('menuCodeList', 5, []); ?>
                     </div>
-                    <div id="menuCodeCodeMethodArea">
-                        <?= $this->AspitFood->radio('menuCodeCodeMethod', CodeMethod::getList(),
-                            ['val' => 1]); ?>
+                    <div id="menuCodeMethodArea">
+                        <?= $this->AspitFood->radio('menuCodeMethod', CodeMethod::getList(),
+                            ['val' => h($searchFormData['menuCodeMethod'])]); ?>
                     </div>
                 </div>
             </td>
@@ -180,7 +181,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->text('menuName', 50); ?>
                     <?= $this->AspitFood->radio('menuNameCondition',
                         [1 => '全て含む', 2 => 'いずれかを含む'],
-                        ['val' => 1]); ?>
+                        ['val' => h($searchFormData['menuNameCondition'])]); ?>
                 </div>
             </td>
         </tr>
@@ -198,31 +199,29 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->text('shohinName', 100); ?>
                     <?= $this->AspitFood->radio('shohinNameCondition',
                         [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
-                        ['val' => 2]); ?>
+                        ['val' => h($searchFormData['shohinNameCondition'])]); ?>
                 </div>
             </td>
         </tr>
         <tr>
-            <td class="criteria-cell-label-search">
-                <label>メーカー名<?= $this->AspitFood->loupeIcon(); ?></label>
+            <td class="criteria-cell-label-search" id="makerSearch">
+                メーカー名<?= $this->AspitFood->loupeIcon(); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('maker', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                <div id="makerNameArea" class="sf-maker-name-area"></div>
             </td>
-            <td class="criteria-cell-label-search">
-                <div>
-                    <label>JICFSカテゴリ<?= $this->AspitFood->loupeIcon(); ?></label>
-                </div>
+            <td class="criteria-cell-label-search" id="jicfsSearch">
+                JICFSカテゴリ<?= $this->AspitFood->loupeIcon(); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('JICFSList', [], ['class' => 'width-full', 'multiple' => true]) ?>
+                <div id="jicfsArea" class="sf-jicfs-area"></div>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">原産国</td>
             <td colspan="3">
                 <?= $this->AspitFood->select('gensankokuSelect', [0 => '全て'] + $settingList['countryList'] + [-1 => '未入力'],
-                    ['multiple' => false]) ?>
+                    ['multiple' => false, 'val' => h($searchFormData['gensankokuSelect'])]) ?>
                 <div id="gensankokuArea">
                     ＊
                     <?= $this->AspitFood->text('gensankokuInput', 500); ?> ＊
@@ -240,7 +239,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->text('genzairyo', 500); ?>
                     <?= $this->AspitFood->radio('genzairyoCondition',
                         [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
-                        ['val' => 2]); ?>
+                        ['val' => h($searchFormData['genzairyoCondition'])]); ?>
                 </div>
             </td>
         </tr>
@@ -251,7 +250,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->text('genzairyoGensanchi', 500); ?>
                     <?= $this->AspitFood->radio('genzairyoGensanchiCondition',
                         [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
-                        ['val' => 2]); ?>
+                        ['val' => h($searchFormData['genzairyoGensanchiCondition'])]); ?>
                 </div>
             </td>
         </tr>
@@ -261,7 +260,7 @@ use App\View\AspitFoodView;
             </td>
             <td colspan="3">
                 <?= $this->AspitFood->select('geneticRecombination', [0 => '全て'] + $settingList['geneticRecombinationList'] + [-1  => '未入力'],
-                    ['class' => 'selectList', 'multiple' => false]) ?>
+                    ['class' => 'selectList', 'multiple' => false, 'val' => h($searchFormData['geneticRecombination'])]) ?>
             </td>
         </tr>
         <tr>
@@ -278,7 +277,7 @@ use App\View\AspitFoodView;
             </td>
             <td colspan="3">
                 <?= $this->AspitFood->select('allergenSelect', [9 => '全て'] + $settingList['allergenKubunList'],
-                    ['multiple' => false]) ?>
+                    ['multiple' => false, 'val' => h($searchFormData['allergenSelect'])]) ?>
                 <?= $this->AspitFood->checkbox('allergenIncluded', ['disabled' => true]); ?>
                 アレルゲンコンタミ注意喚起を含む
             </td>
@@ -312,9 +311,9 @@ use App\View\AspitFoodView;
                 レシピ展開
             </td>
             <td>
-                <?= $this->AspitFood->radio('genzairyoGensanchiCondition',
+                <?= $this->AspitFood->radio('recipeDeployment',
                     [2 => '全て', 1 => '2階層', 0 => '1階層', 3 => 'メニューのみ'],
-                    ['val' => 2]); ?>
+                    ['val' => h($searchFormData['recipeDeployment'])]); ?>
             </td>
         </tr>
     </table>
@@ -373,6 +372,13 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
+
+<?php /* メーカー検索レイヤ、JICFSカテゴリ選択レイヤの追加 */ ?>
+<?php $this->addModuleJsList('Safety', 'SearchLayer'); ?>
+<?= $this->Form->create(null, ['id' => 'formMakerSearchLayer', 'url' => '/food/api/sf-maker-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>
+<?= $this->Form->create(null, ['id' => 'formJicfsSearchLayer', 'url' => '/food/api/sf-jicfs-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>
 
 
 
