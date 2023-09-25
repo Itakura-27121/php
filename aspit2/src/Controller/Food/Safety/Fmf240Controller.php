@@ -575,7 +575,6 @@ class Fmf240Controller extends BaseAspitSafetyController
         $existsProcessing = false;
         $shoninLogList = [];
         $shoninCriteriaList = [];
-        $shoninUnapprovedList = [];
 
         try {
             //・変数初期化処理
@@ -622,7 +621,7 @@ class Fmf240Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'shoninLogList', 'shoninCriteriaList', 'shoninUnapprovedList', 'existsProcessing', 'openTimestamp'));
+        $this->set(compact('resultCode', 'resultMessage', 'shoninLogList', 'shoninCriteriaList', 'existsProcessing', 'openTimestamp'));
     }
 
     /**
