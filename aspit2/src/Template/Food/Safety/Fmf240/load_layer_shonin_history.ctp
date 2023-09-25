@@ -102,24 +102,6 @@ use App\View\AspitFoodView;
                                     <?php endforeach; ?>
                                 </table>
                             <?php endif; ?>
-                            <?php if (array_key_exists($shoninLog['処理ID'], $shoninUnapprovedList)): ?>
-                                <?php
-                                $unapprovedList = $shoninUnapprovedList[$shoninLog['処理ID']];
-                                ?>
-                                <div class="table-caption">未承認件数</div>
-                                <table class="detail-table unapproved-table">
-                                    <?php foreach ($unapprovedList as $unapproved): ?>
-                                        <tr>
-                                            <td>
-                                                <span><?= h($unapproved['仕入先略称']) ?></span>
-                                            </td>
-                                            <td>
-                                                <span><?= h($unapproved['未承認件数']) ?></span>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </table>
-                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

@@ -2878,57 +2878,6 @@ SQL;
     }
 
     /**
-     * [L_商品情報承認実行ログ_未承認件数] の取得処理（承認履歴の未承認件数の取得）
-     *
-     * @param int $keepDays 表示日数
-     * @return array ３次元配列（ [ 処理ID =>[L_商品情報承認実行ログ_検索条件]の２次元配列 ] という構造）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectShoninUnapproved(int $keepDays): array
-    {
-        $aspitSession = $this->getAspitSession();
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [処理ID]
-,[仕入先CD]
-,[仕入先略称]
-,[未承認件数]
- FROM [L_商品情報承認実行ログ_未承認件数] WITH(NOLOCK)
- WHERE EXISTS
-(SELECT * FROM [L_商品情報承認実行ログ] AS ログ WITH(NOLOCK)
- WHERE ログ.[処理ID] = [L_商品情報承認実行ログ_未承認件数].[処理ID]
- AND ログ.[実行日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
- AND ログ.[ComType] = :logonUserType
- AND ログ.[企業CD] = :kigyoCode
-)
- ORDER BY
- [処理ID] DESC
-,[仕入先CD]
-SQL;
-        if ($aspitSession->logonUserType() === UserType::ASPIT) {
-            //管理者ユーザは一般ユーザの履歴を参照可能
-            $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('keepDays', $keepDays);
-        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
-        }
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        //２次元配列取得用
-        $list = $stmt->selectArrayData();
-
-        //処理IDをキーとした３次元配列にする
-        $resultList = [];
-        foreach ($list as $item) {
-            $resultList[$item['処理ID']][] = $item;
-        }
-        return $resultList;
-    }
-
-    /**
      * [L_ダウンロードログF] の取得処理。
      *
      * @param string $fcmode   FCMode
