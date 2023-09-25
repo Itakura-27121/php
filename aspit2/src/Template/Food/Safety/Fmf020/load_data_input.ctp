@@ -121,8 +121,6 @@ foreach ($shoninList as $item) {
 <?php /* ▲▲▲ 固定項目 ▲▲▲ */ ?>
 
 <?php /* ▼▼▼ タブ項目 ▼▼▼ */ ?>
-<?php //TODO: id="xxx_loadData" 妥当か？ ?>
-<?php //TODO: 枠だけ作成 ?>
 <div id="tabArea_loadData" class="criteria-tab-area flexbox-flex-start">
     <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-on" data-tab-type="shohin">
         商品情報
@@ -146,153 +144,68 @@ foreach ($shoninList as $item) {
 
 ?>
 <div id="detailTabArea_loadData">
-    <?php /* ★商品情報の領域・ココカラ */ ?>
-    <?php if ($requestData['masterKeyCd'] === MasterKeyCode::SHOHIN): ?>
-        <div id="criteriaTabContent_shohin" class="criteria-tab-content">
-            <div class="criteria-none-tab-area">
-                <div id="actionResetCriteria_shohin" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
+    <div id="criteriaTabContent" class="criteria-tab-content">
+        <div class="criteria-none-tab-area">
+            <div id="actionResetCriteria" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
-            <table id="shohinTable_loadData" class="criteria-table">
-                <?php foreach ($fdbColumnList as $fdbColumn): ?>
+        </div>
+        <table id="criteriaTable_loadData" class="criteria-table">
+            <?php foreach ($fdbColumnList as $key => $fdbColumn): ?>
+                <?php
+                // グループヘッダタイトル
+                $groupContents = $fdbColumn['name'] ?: '';
+                ?>
+                <?php foreach ($fdbColumn['columnList'] as $code => $item): ?>
                     <?php
-                    // グループヘッダタイトル
-                    $groupContents = $fdbColumn['name'] ?: '';
+                    //TODO : idが仮
+                    $id = "input_{$key}_$code";
                     ?>
-                    <?php foreach ($fdbColumn['columnList'] as $code => $item): ?>
-                        <?php if ($groupContents > ''): ?>
+                    <?php if ($groupContents > ''): ?>
+                        <tr>
+                            <td class="criteria-cell-label table-cell-center" colspan="2"><?= h($groupContents) ?></td>
+                        </tr>
+                        <?php if ($requestData['masterKeyCd'] === MasterKeyCode::IMAGE): ?>
                             <tr>
-                                <td class="criteria-cell-label table-cell-center" colspan="2"><?= h($groupContents) ?></td>
+                                <td class="criteria-cell-label">
+                                    画像ファイル
+                                </td>
+                                <td>
+                                    <?php //TODO : 画像を表示 ?>
+                                    <?php //TODO : 画像登録ボタン -> 画像アップロードレイヤを開く ?>
+                                </td>
                             </tr>
                         <?php endif; ?>
-                        <tr>
-                            <td class="criteria-cell-label">
-                                <?= h($item['項目名']); ?>
-                                <?php if ($item['必須区分'] === '1'): ?>
-                                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                    <?php endif; ?>
+                    <tr>
+                        <td class="criteria-cell-label">
+                            <?= h($item['項目名']); ?>
+                            <?php if ($item['必須区分'] === '1'): ?>
+                                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <div class="flexbox-flex-start">
+                                <?php if ($item['要素'] === '1'): // セレクトボックス ?>
+                                    <?= $this->AspitFood->select($id, $item['codeList']); ?>
+                                <?php elseif ($item['要素'] === '2'): // テキストエリア ?>
+                                    <?= $this->AspitFood->textarea($id, 2); ?>
+                                <?php else: // テキスト ?>
+                                    <?= $this->AspitFood->text($id, $item['ﾁｪｯｸ用桁数'], ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}"]) ?>
                                 <?php endif; ?>
-                            </td>
-                            <td>
-                                <div class="flexbox-flex-start">
-                                    <?php //TODO : idが仮 ?>
-                                    <?php if ($item['要素'] === '1'): // セレクトボックス ?>
-                                        <?= $this->AspitFood->select("input_$code", $item['codeList']); ?>
-                                    <?php elseif ($item['要素'] === '2'): // テキストエリア ?>
-                                        <?= $this->AspitFood->textarea("input_$code", 2); ?>
-                                    <?php else: // テキスト ?>
-                                        <?= $this->AspitFood->text("input_$code", $item['ﾁｪｯｸ用桁数'], ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}"]) ?>
-                                    <?php endif; ?>
-                                </div>
-                            </td>
-                        </tr>
-                        <?php
-                        $groupContents = '';
-                        ?>
-                    <?php endforeach; ?>
+                            </div>
+                        </td>
+                    </tr>
                     <?php
                     $groupContents = '';
                     ?>
                 <?php endforeach; ?>
-            </table>
-        </div>
-    <?php endif; ?>
-    <?php /* ★商品情報の領域・ココマデ */ ?>
-
-    <?php /* ★ITF情報の領域・ココカラ */ ?>
-    <?php if ($requestData['masterKeyCd'] === MasterKeyCode::ITF): ?>
-        <div id="criteriaTabContent_itf" class="criteria-tab-content display-none">
-            <div class="criteria-none-tab-area">
-                <div id="actionResetCriteria_itf" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
-            </div>
-            <table id="itfTable_loadData" class="criteria-table">
-                <?php foreach ($fdbColumnList as $fdbColumn): ?>
-                    <?php
-                    // グループヘッダタイトル
-                    $groupContents = $fdbColumn['name'] ?: '';
-                    ?>
-                    <?php foreach ($fdbColumn['columnList'] as $code => $item): ?>
-                        <?php if ($groupContents > ''): ?>
-                            <tr>
-                                <td class="criteria-cell-label table-cell-center" colspan="2"><?= h($groupContents) ?></td>
-                            </tr>
-                        <?php endif; ?>
-                        <tr>
-                            <td class="criteria-cell-label">
-                                <?= h($item['項目名']); ?>
-                                <?php if ($item['必須区分'] === '1'): ?>
-                                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <div class="flexbox-flex-start">
-                                    <?php //TODO : idが仮 ?>
-                                    <?php if ($item['要素'] === '1'): // セレクトボックス ?>
-                                        <?= $this->AspitFood->select("input_$code", $item['codeList']); ?>
-                                    <?php elseif ($item['要素'] === '2'): // テキストエリア ?>
-                                        <?= $this->AspitFood->textarea("input_$code", 2); ?>
-                                    <?php else: // テキスト ?>
-                                        <?= $this->AspitFood->text("input_$code", $item['ﾁｪｯｸ用桁数'], ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}"]) ?>
-                                    <?php endif; ?>
-                                </div>
-                            </td>
-                        </tr>
-                        <?php
-                        $groupContents = '';
-                        ?>
-                    <?php endforeach; ?>
-                    <?php
-                    $groupContents = '';
-                    ?>
-                <?php endforeach; ?>
-            </table>
-        </div>
-    <?php endif; ?>
-    <?php /* ★ITF情報の領域・ココマデ */ ?>
-
-    <?php /* ★内訳情報の領域・ココカラ */ ?>
-    <?php if ($requestData['masterKeyCd'] === MasterKeyCode::UCHIWAKE): ?>
-        <div id="criteriaTabContent_uchiwake" class="criteria-tab-content display-none">
-            <div class="criteria-none-tab-area">
-                <div id="actionResetCriteria_uchiwake" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
-            </div>
-            <table id="uchiwakeTable_loadData" class="criteria-table">
-                <tr>
-                    <td class="criteria-cell-label table-cell-center" colspan="2">内訳情報</td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label"></td>
-                    <td></td>
-                </tr>
-            </table>
-        </div>
-    <?php endif; ?>
-    <?php /* ★内訳情報の領域・ココマデ */ ?>
-
-    <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
-    <?php if ($requestData['masterKeyCd'] === MasterKeyCode::IMAGE): ?>
-        <div id="criteriaTabContent_image" class="criteria-tab-content display-none">
-            <div class="criteria-none-tab-area">
-                <div id="actionResetCriteria_image" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
-            </div>
-            <table id="imageTable_loadData" class="criteria-table">
-                <tr>
-                    <td class="criteria-cell-label table-cell-center" colspan="2">画像・添付ファイル情報</td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label"></td>
-                    <td></td>
-                </tr>
-            </table>
-        </div>
-    <?php endif; ?>
-    <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
+                <?php
+                $groupContents = '';
+                ?>
+            <?php endforeach; ?>
+        </table>
+    </div>
 </div>
 <?php /* ▲▲▲ タブ項目 ▲▲▲ */ ?>
 

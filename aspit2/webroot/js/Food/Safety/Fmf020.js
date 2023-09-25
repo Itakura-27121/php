@@ -435,6 +435,7 @@ function asOnClick_loadData_tab(obj) {
 
 /**
  * 商品情報のタブ切り替え処理。
+ * ・タブボタンの表示切替のみで、タブ内テーブルなどの表示制御は行っていない。
  *
  * @param {string} open "shohin" or "itf" or "uchiwake" or "image"
  */
@@ -444,29 +445,21 @@ function asSwitch_loadData_tab(open) {
             //商品情報
             $("#criteriaTab_shohin").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_itf, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $("#criteriaTabContent_shohin").removeClass("display-none");
-            $("#criteriaTabContent_itf, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
         case "itf":
             //ITF情報
             $("#criteriaTab_itf").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $("#criteriaTabContent_itf").removeClass("display-none");
-            $("#criteriaTabContent_shohin, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
         case "uchiwake":
             //内訳情報
             $("#criteriaTab_uchiwake").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $("#criteriaTabContent_uchiwake").removeClass("display-none");
-            $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_image").addClass("display-none");
             break;
         case "image":
             //画像・添付ファイル情報
             $("#criteriaTab_image").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_uchiwake").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $("#criteriaTabContent_image").removeClass("display-none");
-            $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_uchiwake").addClass("display-none");
             break;
     }
 }
