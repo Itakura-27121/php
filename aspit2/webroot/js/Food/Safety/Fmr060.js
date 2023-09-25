@@ -134,7 +134,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandKickExeDownload,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
+        $("#commandKickExeDownload_Excel,#commandKickExeDownload_csv,#commandLoadHistoryLayer, #allergen_on").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
@@ -355,14 +355,6 @@ function asOnClick_loadHistoryLayer() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //確認メッセージ表示
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //レイヤ表示
     as_loadHistoryLayer(aspit.getFormData(null, null, null));

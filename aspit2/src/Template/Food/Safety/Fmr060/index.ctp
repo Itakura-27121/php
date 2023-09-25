@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\CodeMethod;
 use App\View\AspitFoodView;
 
 /**
@@ -33,8 +34,9 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandKickExeDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
-<li id="commandLoadHistoryLayer" class="text-button command-button display-none">履歴<br>レイヤ</li>
+<li id="commandKickExeDownload_Excel" class="text-button command-button display-none">Excel<br>出力</li>
+<li id="commandKickExeDownload_csv" class="text-button command-button display-none">CSV<br>出力</li>
+<li id="commandLoadHistoryLayer" class="text-button command-button display-none">出力履歴</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -75,55 +77,250 @@ use App\View\AspitFoodView;
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
         <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    名称検索可否
-                    <input type="hidden" class="id" value="description_enableSearchName">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
+            <td colspan="4" class="criteria-cell-label text-center">
+                メニュー情報
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <span class="description">
-                    数量最小値
-                    <input type="hidden" class="id" value="description_minAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
+                <span>
+                    表示単位
                 </span>
             </td>
             <td>
-                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
+                <?= $this->AspitFood->radio('displayKubun',
+                    [1 => '業態', 2 => '店舗'],
+                    ['val' => 1]); ?>
+            </td>
+            <td class="criteria-cell-label">
+                <span>
+                    基準日
+                </span>
+            </td>
+            <td>
+                <?= $this->AspitFood->nengappi('dateHandlingBaseDate', 2021, 2024,
+                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td id="tenpoLabel" class="criteria-cell-label-search">
+                <label>業態名<?= $this->AspitFood->loupeIcon(); ?></label>
+                <?php $this->addSearchLayerList('gyotai'); ?>
+            </td>
+            <td colspan="3">
+                <?= $this->AspitFood->select('tenpo', ['業態名1','業態名2'], ['class' => 'width-full', 'multiple' => false, 'value' => 0]) ?>
+            </td>
+            <td id="tenpoLabel" class="criteria-cell-label-search display-none">
+                <label>店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
+                <?php $this->addSearchLayerList('tenpo'); ?>
+            </td>
+            <td colspan="3" class="display-none">
+                <?= $this->AspitFood->select('tenpo', ['店舗名1','店舗名2'], ['class' => 'width-full', 'multiple' => false, 'value' => 0]) ?>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <span class="description">
-                    数量最大値
-                    <input type="hidden" class="id" value="description_maxAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
+                メニューグループ
             </td>
             <td>
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
+                <?= $this->AspitFood->select('menuGroup', [0 => '選択無し', 1 => 'メニューグループ①', 2 => 'メニューグループ②']
+                    , ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+            </td>
+            <td class="criteria-cell-label">
+                メニュー部門
+            </td>
+            <td>
+                <?= $this->AspitFood->select('menuBumon', [0 => '選択無し', 1 => 'コーヒー・紅茶', 2 => 'サラダ']
+                    , ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                メニュー分類1
+            </td>
+            <td>
+                <?= $this->AspitFood->select('menuCategory_1', [0 => '選択無し', 1 => '分類AAA', 2 => 'のぞきチューブ']
+                    , ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+            </td>
+            <td class="criteria-cell-label">
+                メニュー分類2
+            </td>
+            <td>
+                <?= $this->AspitFood->select('menuCategory_2', [0 => '選択無し', 1 => 'dddd', 2 => 'nnnnn']
+                    , ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                メニューコード
+            </td>
+            <td colspan="3">
+                <div class="flexbox-flex-start">
+                    <div id="menuCodeCodeRangeArea">
+                        <?= $this->AspitFood->text('menuCodeCodeFrom', 14, []); ?>
+                        ～
+                        <?= $this->AspitFood->text('menuCodeCodeTo', 14, []); ?>
+                    </div>
+                    <div id="menuCodeCodeListArea" class="display-none">
+                        <?= $this->AspitFood->textarea('menuCodeCodeList', 5, []); ?>
+                    </div>
+                    <div id="menuCodeCodeMethodArea">
+                        <?= $this->AspitFood->radio('menuCodeCodeMethod', CodeMethod::getList(),
+                            ['val' => 1]); ?>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>メニュー名称</span>
+            </td>
+            <td colspan="3">
+                <div id="menuNameArea">
+                    <?= $this->AspitFood->text('menuName', 50); ?>
+                    <?= $this->AspitFood->radio('menuNameCondition',
+                        [1 => '全て含む', 2 => 'いずれかを含む'],
+                        ['val' => 1]); ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4" class="criteria-cell-label text-center">
+                商品情報
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>商品名称</span>
+            </td>
+            <td colspan="3">
+                <div id="shohinNameArea">
+                    <?= $this->AspitFood->text('shohinName', 100); ?>
+                    <?= $this->AspitFood->radio('shohinNameCondition',
+                        [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
+                        ['val' => 2]); ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label-search">
+                <label>メーカー名<?= $this->AspitFood->loupeIcon(); ?></label>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('maker', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+            </td>
+            <td class="criteria-cell-label-search">
+                <div>
+                    <label>JICFSカテゴリ<?= $this->AspitFood->loupeIcon(); ?></label>
+                </div>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('JICFSList', [], ['class' => 'width-full', 'multiple' => true]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">原産国</td>
+            <td colspan="3">
+                <?= $this->AspitFood->select('gensankokuSelect', [0 => '全て'] + $settingList['countryList'] + [-1 => '未入力'],
+                    ['multiple' => false]) ?>
+                <div id="gensankokuArea">
+                    ＊
+                    <?= $this->AspitFood->text('gensankokuInput', 500); ?> ＊
+                    <label>
+                        <?= $this->AspitFood->checkbox('gensankokuNotIncluded', []); ?>
+                        含まない
+                    </label>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">原材料</td>
+            <td colspan="3">
+                <div id="genzairyoArea">
+                    <?= $this->AspitFood->text('genzairyo', 500); ?>
+                    <?= $this->AspitFood->radio('genzairyoCondition',
+                        [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
+                        ['val' => 2]); ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">原材料原産地</td>
+            <td colspan="3">
+                <div id="genzairyoGensanchiArea">
+                    <?= $this->AspitFood->text('genzairyoGensanchi', 500); ?>
+                    <?= $this->AspitFood->radio('genzairyoGensanchiCondition',
+                        [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
+                        ['val' => 2]); ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td  class="criteria-cell-label">
+                主原料の遺伝子組換
+            </td>
+            <td colspan="3">
+                <?= $this->AspitFood->select('geneticRecombination', [0 => '全て'] + $settingList['geneticRecombinationList'] + [-1  => '未入力'],
+                    ['class' => 'selectList', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-group-header" colspan="4">
+                <div id="allergen_header" class="criteria-group-header flexbox-space-between">
+                    <label>≪アレルゲン情報の絞込条件≫</label>
+                    <span id="toggleIcons_allergen" class="image-button"><?= $this->AspitFood->toggleIcons('allergen'); ?></span>
+                </div>
+            </td>
+        </tr>
+        <tr class="allergenContents">
+            <td rowspan="2" class="criteria-cell-label">
+                アレルゲン情報
+            </td>
+            <td colspan="3">
+                <?= $this->AspitFood->select('allergenSelect', [9 => '全て'] + $settingList['allergenKubunList'],
+                    ['multiple' => false]) ?>
+                <?= $this->AspitFood->checkbox('allergenIncluded', ['disabled' => true]); ?>
+                アレルゲンコンタミ注意喚起を含む
+            </td>
+        </tr>
+        <td colspan="3" class="allergenContents">
+            <div id="selectAll_allergen" class="text-button input-button normal-color-button">全選択</div>
+            <div id="removeAll_allergen" class="text-button input-button normal-color-button">全選択解除</div>
+            <?php $count = 0;?>
+            <?php foreach ($settingList['allergenList'] as $name):?>
+                <?php if ($count % 5 === 0):?><br><?php endif;?>
+                <?= $this->AspitFood->checkbox('allergenName[]'
+                    ,['class' => 'allergenCheckBox', 'value' => $name]); ?>
+                <label class="nameLabel"><?= h($name)?></label>
+                <?php $count++; ?>
+            <?php endforeach; ?>
+            <?= $this->AspitFood->hidden('hidAllergenChecked'); ?>
+        </td>
+        <tr>
+            <td colspan="4" class="criteria-cell-label text-center">
+                出力情報
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                出力パターン
+            </td>
+            <td>
+                <?= $this->AspitFood->select('outputPattern', [1 => 'パターン1', 2 => 'パターン2'], ['class' => 'width-full', 'multiple' => false, 'value' => 1]) ?>
+            </td>
+            <td class="criteria-cell-label">
+                レシピ展開
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('genzairyoGensanchiCondition',
+                    [2 => '全て', 1 => '2階層', 0 => '1階層', 3 => 'メニューのみ'],
+                    ['val' => 2]); ?>
             </td>
         </tr>
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
-
-<?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_kickExeDownload" value="kickExeDownload">
-    <input type="button" id="dummy_loadHistoryLayer" value="loadHistoryLayer">
-
-</div>
-<?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
 <?php
