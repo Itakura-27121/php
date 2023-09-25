@@ -170,6 +170,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             'masterKeyCd' => MasterKeyCode::SHOHIN,
         ];
         $settingList = [];
+        $fdbZeroColumn = [];
         $fdbColumnList = [];
 
         // TODO: 遷移元が食材マスタの場合、関連付けチェック
@@ -197,7 +198,8 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         try {
             //・FDB項目の取得 TODO: [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]=0とそれ以外で２回に分ける予定
-            $fdbColumnList = $dao->selectFDBColumnList($requestData['masterKeyCd']);
+            $fdbZeroColumn = $dao->selectFDBColumnList($requestData['masterKeyCd'], true)[0];
+            $fdbColumnList = $dao->selectFDBColumnList($requestData['masterKeyCd'], false);
 
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
@@ -280,6 +282,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             'resultCode',
             'requestData',
             'settingList',
+            'fdbZeroColumn',
             'fdbColumnList',
             'tempList',
             'workList'

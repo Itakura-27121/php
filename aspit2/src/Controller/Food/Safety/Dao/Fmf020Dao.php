@@ -14,7 +14,6 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
-use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -79,11 +78,15 @@ class Fmf020Dao extends BaseAspitFoodDao
      * FDBカテゴリ項目リストの取得処理。
      *
      * @param string $masterKeyCd ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @return array 設定リスト
+     * @param bool   $isZero      true:ｶﾃｺﾞﾘｰCD=0のみ取得する／false:それ以外
+     * @return array FDBカテゴリ項目リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFDBColumnList(string $masterKeyCd): array
+    public function selectFDBColumnList(string $masterKeyCd, bool $isZero): array
     {
+        //TODO $masterKeyCd により処理分岐したい
+        //TODO 画像情報：カテゴリCDが同じなのに上部とタブ内で分ける必要アリ
+
         //SQL構築
         // TODO:項目は増える予定
         // ・M_FDBﾏｽﾀ項目名管理
@@ -106,7 +109,7 @@ class Fmf020Dao extends BaseAspitFoodDao
         $sql = <<<SQL
 SELECT
  [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
-,ISNULL([M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰ名称], :masterKeyName) AS [ｶﾃｺﾞﾘｰ名称]
+,ISNULL([M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰ名称], '') AS [ｶﾃｺﾞﾘｰ名称]
 ,[M_FDBﾏｽﾀ項目名管理].[項目連番]
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
 ,[M_FDBﾏｽﾀ項目名管理].[要素]
@@ -123,10 +126,18 @@ SELECT
  ON [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
  AND [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰCD] = [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
  WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = :masterKeyCd
+   AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] = 0
+   AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] <> 0
 ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
        , [M_FDBﾏｽﾀ項目名管理].[表示順]
        , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
 SQL;
+        //画面上部とタブ内を別で取得する
+        if ($isZero) {
+            $sql = str_replace('AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] <> 0', '', $sql);
+        } else {
+            $sql = str_replace('AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] = 0', '', $sql);
+        }
 
 //TODO: 表示項目の絞り込み で抽出条件追加
 //TODO: ・業務用商品（基本）：M_FDBﾏｽﾀ項目名管理.業務用商品_基本=1
@@ -142,7 +153,6 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('masterKeyName', MasterKeyCode::getList()[$masterKeyCd]);
         $stmt->bindIntValue('masterKeyCd', $masterKeyCd);
         //複数項目取得
         $data = $stmt->selectArrayData();

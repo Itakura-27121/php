@@ -82,26 +82,25 @@
 /*endregion*/
 
 /*region load_data_input用 */
-/* 固定項目 */
-#criteriaTable {
+.criteria-table {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
-#criteriaTable tr td:nth-child(1) {
+.criteria-table tr td:nth-child(1) {
     width: 224px;
 }
 
-#criteriaTable tr td:nth-child(2) {
+.criteria-table tr td:nth-child(2) {
     width: 750px;
 }
 
-#criteriaTable tr td:nth-child(1):has(img.required-icon) {
+.criteria-table tr td:nth-child(1):has(img.required-icon) {
     position: relative;
 }
 
-#criteriaTable tr td:nth-child(1) img.required-icon {
+.criteria-table tr td:nth-child(1) img.required-icon {
     position: absolute;
     right: 8px;
     bottom: 4px;
