@@ -12,12 +12,13 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $fdbZeroColumn
- * @var array         $fdbColumnList
+ * @var array         $fdbFixColumns
+ * @var array         $fdbTabColumns
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
-//承認ルートセレクトの<option> TODO: とりあえずベタ書き M_FDB承認ルートから取得？
+//TODO: とりあえずベタ書き M_FDB承認ルートから取得？
+//承認ルートセレクトの<option>
 $shoninList = [];
 for ($i = 1000; $i < 1010; $i++) {
     $shoninList[] = [
@@ -32,7 +33,27 @@ foreach ($shoninList as $item) {
     $shoninOptions[$item['code']] = $item['name'];
 }
 
+/**
+ * [M_FDBﾏｽﾀ項目名管理].[要素]を元にinput要素を返却する
+ *
+ * @param string $id   指定id
+ * @param array  $item [M_FDBﾏｽﾀ項目名管理]レコ―ド
+ * @return string input要素(HTML)
+ */
+$getInput = function (string $id, array $item): string {
+    if ($item['要素'] === '1') {
+        // セレクトボックス
+        return $this->AspitFood->select($id, $item['codeList']);
+    } elseif ($item['要素'] === '2') {
+        // テキストエリア
+        return $this->AspitFood->textarea($id, 2); //TODO ２行固定？
+    } else {
+        // テキスト
+        return $this->AspitFood->text($id, $item['ﾁｪｯｸ用桁数'], ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}"]);
+    }
+}
 ?>
+
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <div class="flexbox-center">
     <span class="notice-message">
@@ -40,14 +61,46 @@ foreach ($shoninList as $item) {
     </span>
 </div>
 <?php /* ▼▼▼ 固定項目 ▼▼▼ */ ?>
-<table id="criteriaTable" class="criteria-table">
-    <tr>
+<table id="criteriaFixTable" class="criteria-table">
+    <?php /* ★商品情報の領域・ココカラ */ ?>
+    <tr class="tr-criteria-fix-shohin">
         <td class="criteria-cell-label table-cell-center" colspan="2">
-            <?= h(MasterKeyCode::getList()[$requestData['masterKeyCd']]); ?>
+            商品情報
         </td>
     </tr>
-    <?php foreach ($fdbZeroColumn['columnList'] as $code => $item): ?>
-        <tr>
+    <?php foreach ($fdbFixColumns[MasterKeyCode::SHOHIN]['columnList'] as $code => $item): ?>
+        <?php
+        //TODO : idが仮
+        $id = join('_', ['input', MasterKeyCode::SHOHIN, $code]);
+        ?>
+        <tr class="tr-criteria-fix-shohin">
+            <td class="criteria-cell-label">
+                <?= h($item['項目名']); ?>
+                <?php if ($item['必須区分'] === '1'): ?>
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                <?php endif; ?>
+            </td>
+            <td>
+                <div class="flexbox-flex-start">
+                    <?= $getInput($id, $item); ?>
+                </div>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+    <?php /* ★商品情報の領域・ココマデ */ ?>
+
+    <?php /* ★ITF情報の領域・ココカラ */ ?>
+    <tr class="tr-criteria-fix-itf display-none">
+        <td class="criteria-cell-label table-cell-center" colspan="2">
+            ITF情報
+        </td>
+    </tr>
+    <?php foreach ($fdbFixColumns[MasterKeyCode::ITF]['columnList'] as $code => $item): ?>
+        <?php
+        //TODO : idが仮
+        $id = join('_', ['input', MasterKeyCode::ITF, $code]);
+        ?>
+        <tr class="tr-criteria-fix-itf display-none">
             <td class="criteria-cell-label">
                 <?= h($item['項目名']); ?>
                 <?php if ($item['必須区分'] === '1'): ?>
@@ -59,23 +112,72 @@ foreach ($shoninList as $item) {
                     <?php
                     //TODO : メモ）MasterKeyCode によって特殊なレイアウトが存在する
                     //TODO : ・ITF ： ITFコード -> ボタン追加
-                    //TODO : ・内訳 ： 内訳商品のメーカープライベートコード -> ボタン追加　新規追加／削除
-                    //TODO :         追加すると下にリンクが出る。リンクを押すと新規追加時の情報を表示する
-                    //TODO : ・画像 ： カテゴリCDが同じなのに上部とタブ内で分ける必要がある。。。
-                    //TODO : ・
                     ?>
-                    <?php //TODO : idが仮 ?>
-                    <?php if ($item['要素'] === '1'): // セレクトボックス ?>
-                        <?= $this->AspitFood->select("input_$code", $item['codeList']); ?>
-                    <?php elseif ($item['要素'] === '2'): // テキストエリア ?>
-                        <?= $this->AspitFood->textarea("input_$code", 2); ?>
-                    <?php else: // テキスト ?>
-                        <?= $this->AspitFood->text("input_$code", $item['ﾁｪｯｸ用桁数'], ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}"]); ?>
-                    <?php endif; ?>
+                    <?= $getInput($id, $item); ?>
                 </div>
             </td>
         </tr>
     <?php endforeach; ?>
+    <?php /* ★ITF情報の領域・ココマデ */ ?>
+
+    <?php /* ★内訳情報の領域・ココカラ */ ?>
+    <tr class="tr-criteria-fix-uchiwake display-none">
+        <td class="criteria-cell-label table-cell-center" colspan="2">
+            内訳情報
+        </td>
+    </tr>
+    <?php foreach ($fdbFixColumns[MasterKeyCode::UCHIWAKE]['columnList'] as $code => $item): ?>
+        <?php
+        //TODO : idが仮
+        $id = join('_', ['input', MasterKeyCode::UCHIWAKE, $code]);
+        ?>
+        <tr class="tr-criteria-fix-uchiwake display-none">
+            <td class="criteria-cell-label">
+                <?= h($item['項目名']); ?>
+                <?php if ($item['必須区分'] === '1'): ?>
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                <?php endif; ?>
+            </td>
+            <td>
+                <div class="flexbox-flex-start">
+                    <?php
+                    //TODO : メモ）MasterKeyCode によって特殊なレイアウトが存在する
+                    //TODO : ・内訳 ： 内訳商品のメーカープライベートコード -> ボタン追加　新規追加／削除
+                    ?>
+                    <?= $getInput($id, $item); ?>
+                </div>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+    <?php /* ★内訳情報の領域・ココマデ */ ?>
+
+    <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
+    <tr class="tr-criteria-fix-image display-none">
+        <td class="criteria-cell-label table-cell-center" colspan="2">
+            画像・添付ファイル情報
+        </td>
+    </tr>
+    <?php foreach ($fdbFixColumns[MasterKeyCode::IMAGE]['columnList'] as $code => $item): ?>
+        <?php
+        //TODO : idが仮
+        $id = join('_', ['input', MasterKeyCode::IMAGE, $code]);
+        ?>
+        <tr class="tr-criteria-fix-image display-none">
+            <td class="criteria-cell-label">
+                <?= h($item['項目名']); ?>
+                <?php if ($item['必須区分'] === '1'): ?>
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                <?php endif; ?>
+            </td>
+            <td>
+                <div class="flexbox-flex-start">
+                    <?= $getInput($id, $item); ?>
+                </div>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+    <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
+
     <?php //TODO: 承認機能を利用する場合のみ表示する。 ?>
     <tr>
         <td class="criteria-cell-label table-cell-center" colspan="2">
@@ -103,7 +205,7 @@ foreach ($shoninList as $item) {
             <div id="toggleFilterColumnArea" class="flexbox-flex-start">
                 <div id="filter_toggleOn" class="toggle-checkbox-button text-button normal-color-button">全選択</div>
                 <div id="filter_toggleOff" class="toggle-checkbox-button text-button normal-color-button">全選択解除</div>
-                <div id="actionLoadData_reload" class="toggle-checkbox-button text-button base-color-button">選択した内容で表示項目を絞り込む</div>
+                <div id="actionLoadData_filter" class="toggle-checkbox-button text-button base-color-button">選択した内容で表示項目を絞り込む</div>
             </div>
             <div id="filterColumnArea">
                 <?php foreach (Fmf020Define::getFilterColumn($requestData) as $item): ?>
@@ -121,8 +223,8 @@ foreach ($shoninList as $item) {
 <?php /* ▲▲▲ 固定項目 ▲▲▲ */ ?>
 
 <?php /* ▼▼▼ タブ項目 ▼▼▼ */ ?>
-<div id="tabArea_loadData" class="criteria-tab-area flexbox-flex-start">
-    <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-off" data-tab-type="shohin">
+<div id="criteriaTabArea" class="criteria-tab-area flexbox-flex-start">
+    <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-on" data-tab-type="shohin">
         商品情報
     </div>
     <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off" data-tab-type="itf">
@@ -143,15 +245,16 @@ foreach ($shoninList as $item) {
 
 
 ?>
-<div id="detailTabArea_loadData">
-    <div id="criteriaTabContent" class="criteria-tab-content">
+<div id="criteriaTabArea_loadData">
+    <?php /* ★商品情報の領域・ココカラ */ ?>
+    <div id="criteriaTabContent_shohin" class="criteria-tab-content">
         <div class="criteria-none-tab-area">
-            <div id="actionResetCriteria" class="reset-criteria-button text-button">
+            <div id="actionResetCriteria_shohin" class="reset-criteria-button text-button">
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
         </div>
-        <table id="criteriaTable_loadData" class="criteria-table">
-            <?php foreach ($fdbColumnList as $key => $fdbColumn): ?>
+        <table id="shohinTable_loadData" class="criteria-table">
+            <?php foreach ($fdbTabColumns[MasterKeyCode::SHOHIN] as $fdbColumn): ?>
                 <?php
                 // グループヘッダタイトル
                 $groupContents = $fdbColumn['name'] ?: '';
@@ -159,23 +262,12 @@ foreach ($shoninList as $item) {
                 <?php foreach ($fdbColumn['columnList'] as $code => $item): ?>
                     <?php
                     //TODO : idが仮
-                    $id = "input_{$key}_$code";
+                    $id = join('_', ['input', MasterKeyCode::SHOHIN, $code]);
                     ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label table-cell-center" colspan="2"><?= h($groupContents) ?></td>
                         </tr>
-                        <?php if ($requestData['masterKeyCd'] === MasterKeyCode::IMAGE): ?>
-                            <tr>
-                                <td class="criteria-cell-label">
-                                    画像ファイル
-                                </td>
-                                <td>
-                                    <?php //TODO : 画像を表示 ?>
-                                    <?php //TODO : 画像登録ボタン -> 画像アップロードレイヤを開く ?>
-                                </td>
-                            </tr>
-                        <?php endif; ?>
                     <?php endif; ?>
                     <tr>
                         <td class="criteria-cell-label">
@@ -186,13 +278,7 @@ foreach ($shoninList as $item) {
                         </td>
                         <td>
                             <div class="flexbox-flex-start">
-                                <?php if ($item['要素'] === '1'): // セレクトボックス ?>
-                                    <?= $this->AspitFood->select($id, $item['codeList']); ?>
-                                <?php elseif ($item['要素'] === '2'): // テキストエリア ?>
-                                    <?= $this->AspitFood->textarea($id, 2); ?>
-                                <?php else: // テキスト ?>
-                                    <?= $this->AspitFood->text($id, $item['ﾁｪｯｸ用桁数'], ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}"]) ?>
-                                <?php endif; ?>
+                                <?= $getInput($id, $item); ?>
                             </div>
                         </td>
                     </tr>
@@ -206,6 +292,160 @@ foreach ($shoninList as $item) {
             <?php endforeach; ?>
         </table>
     </div>
+    <?php /* ★商品情報の領域・ココマデ */ ?>
+
+    <?php /* ★ITF情報の領域・ココカラ */ ?>
+    <div id="criteriaTabContent_itf" class="criteria-tab-content display-none">
+        <div class="criteria-none-tab-area">
+            <div id="actionResetCriteria_itf" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
+        </div>
+        <table id="itfTable_loadData" class="criteria-table">
+            <?php foreach ($fdbTabColumns[MasterKeyCode::ITF] as $fdbColumn): ?>
+                <?php
+                // グループヘッダタイトル
+                $groupContents = $fdbColumn['name'] ?: '';
+                ?>
+                <?php foreach ($fdbColumn['columnList'] as $code => $item): ?>
+                    <?php
+                    //TODO : idが仮
+                    $id = join('_', ['input', MasterKeyCode::ITF, $code]);
+                    ?>
+                    <?php if ($groupContents > ''): ?>
+                        <tr>
+                            <td class="criteria-cell-label table-cell-center" colspan="2"><?= h($groupContents) ?></td>
+                        </tr>
+                    <?php endif; ?>
+                    <tr>
+                        <td class="criteria-cell-label">
+                            <?= h($item['項目名']); ?>
+                            <?php if ($item['必須区分'] === '1'): ?>
+                                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <div class="flexbox-flex-start">
+                                <?= $getInput($id, $item); ?>
+                            </div>
+                        </td>
+                    </tr>
+                    <?php
+                    $groupContents = '';
+                    ?>
+                <?php endforeach; ?>
+                <?php
+                $groupContents = '';
+                ?>
+            <?php endforeach; ?>
+        </table>
+    </div>
+    <?php /* ★ITF情報の領域・ココマデ */ ?>
+
+    <?php /* ★内訳情報の領域・ココカラ */ ?>
+    <div id="criteriaTabContent_uchiwake" class="criteria-tab-content display-none">
+        <div class="criteria-none-tab-area">
+            <div id="actionResetCriteria_uchiwake" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
+        </div>
+        <table id="uchiwakeTable_loadData" class="criteria-table">
+            <?php foreach ($fdbTabColumns[MasterKeyCode::UCHIWAKE] as $fdbColumn): ?>
+                <?php
+                // グループヘッダタイトル
+                $groupContents = $fdbColumn['name'] ?: '';
+                ?>
+                <?php foreach ($fdbColumn['columnList'] as $code => $item): ?>
+                    <?php
+                    //TODO : idが仮
+                    $id = join('_', ['input', MasterKeyCode::UCHIWAKE, $code]);
+                    ?>
+                    <?php if ($groupContents > ''): ?>
+                        <tr>
+                            <td class="criteria-cell-label table-cell-center" colspan="2"><?= h($groupContents) ?></td>
+                        </tr>
+                    <?php endif; ?>
+                    <tr>
+                        <td class="criteria-cell-label">
+                            <?= h($item['項目名']); ?>
+                            <?php if ($item['必須区分'] === '1'): ?>
+                                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <div class="flexbox-flex-start">
+                                <?= $getInput($id, $item); ?>
+                            </div>
+                        </td>
+                    </tr>
+                    <?php
+                    $groupContents = '';
+                    ?>
+                <?php endforeach; ?>
+                <?php
+                $groupContents = '';
+                ?>
+            <?php endforeach; ?>
+        </table>
+    </div>
+    <?php /* ★内訳情報の領域・ココマデ */ ?>
+
+    <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
+    <div id="criteriaTabContent_image" class="criteria-tab-content display-none">
+        <div class="criteria-none-tab-area">
+            <div id="actionResetCriteria_image" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
+        </div>
+        <table id="imageTable_loadData" class="criteria-table">
+            <?php foreach ($fdbTabColumns[MasterKeyCode::IMAGE] as $fdbColumn): ?>
+                <?php
+                // グループヘッダタイトル
+                $groupContents = $fdbColumn['name'] ?: '';
+                ?>
+                <?php foreach ($fdbColumn['columnList'] as $code => $item): ?>
+                    <?php
+                    //TODO : idが仮
+                    $id = join('_', ['input', MasterKeyCode::IMAGE, $code]);
+                    ?>
+                    <?php if ($groupContents > ''): ?>
+                        <tr>
+                            <td class="criteria-cell-label table-cell-center" colspan="2"><?= h($groupContents) ?></td>
+                        </tr>
+                        <tr>
+                            <td class="criteria-cell-label">
+                                画像ファイル
+                            </td>
+                            <td>
+                                <?php //TODO : 画像を表示 ?>
+                                <?php //TODO : 画像登録ボタン -> 画像アップロードレイヤを開く ?>
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                    <tr>
+                        <td class="criteria-cell-label">
+                            <?= h($item['項目名']); ?>
+                            <?php if ($item['必須区分'] === '1'): ?>
+                                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <div class="flexbox-flex-start">
+                                <?= $getInput($id, $item); ?>
+                            </div>
+                        </td>
+                    </tr>
+                    <?php
+                    $groupContents = '';
+                    ?>
+                <?php endforeach; ?>
+                <?php
+                $groupContents = '';
+                ?>
+            <?php endforeach; ?>
+        </table>
+    </div>
+    <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 </div>
 <?php /* ▲▲▲ タブ項目 ▲▲▲ */ ?>
 
@@ -236,6 +476,5 @@ $includeFormName = function (string $name) {
 <?php /*▲▲▲ 引継ぎパラメータ ▲▲▲*/ ?>
 <?= $this->AspitFood->formEnd(); ?>
 
-<input type="hidden" id="masterKeyCd" value="<?= h($requestData['masterKeyCd']) ?>"/>
 <input type="hidden" id="viewType" value="<?= h($requestData['viewType']) ?>"/>
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

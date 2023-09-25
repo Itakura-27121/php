@@ -70,7 +70,6 @@ class Fmf020Define
      */
     public static function getFilterColumn(array $requestData): array
     {
-        //表示項目絞り込みのサフィックス
         $labelList = [
             '業務用商品（基本）',
             '業務用商品（品質）',
@@ -89,5 +88,30 @@ class Fmf020Define
                 'checked' => $requestData[$name] ? 1 : 0,
             ];
         }, $labelList, range(1, count($labelList)));
+    }
+
+    /**
+     * 画像情報のカテゴリCDリストの取得処理
+     *
+     * @return array 画像情報カテゴリCDリスト
+     */
+    public static function getCategoriesForImage(): array
+    {
+        return [
+            'G01' => '外観情報',
+            'G02' => '棚割画像(正面)',
+            'G03' => '棚割画像(上面)',
+            'G04' => '棚割画像(右側面)',
+            'G05' => '棚割画像(左側面)',
+            'G06' => '棚割画像(裏面)',
+            'G07' => '棚割画像(底面)',
+            'G08' => '高精細画像',
+            'G09' => '製造工程図',
+            'G10' => '品質規格と管理基準',
+            'G11' => 'ケース外観画像',
+            'G12' => '調理済み外観画像',
+            'G13' => '原型バラ画像',
+            'G99' => 'その他添付',
+        ];
     }
 }

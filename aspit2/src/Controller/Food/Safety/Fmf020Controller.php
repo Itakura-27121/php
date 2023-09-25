@@ -137,11 +137,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
             $this->addJsStringParameter('VIEW_TYPE_SHONIN', Fmf020Define::VIEW_TYPE_SHONIN);
 
-            $this->addJsStringParameter('MASTER_KEY_CODE_SHONIN', MasterKeyCode::SHOHIN);
-            $this->addJsStringParameter('MASTER_KEY_CODE_ITF', MasterKeyCode::ITF);
-            $this->addJsStringParameter('MASTER_KEY_CODE_UCHIWAKE', MasterKeyCode::UCHIWAKE);
-            $this->addJsStringParameter('MASTER_KEY_CODE_IMAGE', MasterKeyCode::IMAGE);
-
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
 
@@ -175,8 +170,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             'masterKeyCd' => MasterKeyCode::SHOHIN,
         ];
         $settingList = [];
-        $fdbZeroColumn = [];
-        $fdbColumnList = [];
+        $fdbFixColumns = [];
+        $fdbTabColumns = [];
 
         // TODO: 遷移元が食材マスタの場合、関連付けチェック
         if (Fmf020Define::isFromTMF($requestData['fromPage'])) {
@@ -202,9 +197,9 @@ class Fmf020Controller extends BaseAspitSafetyController
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
 
         try {
-            //・FDB項目の取得 TODO: [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]=0とそれ以外で２回に分ける予定
-            $fdbZeroColumn = $dao->selectFDBColumnList($requestData['masterKeyCd'], true)[0];
-            $fdbColumnList = $dao->selectFDBColumnList($requestData['masterKeyCd'], false);
+            //・FDB項目の取得
+            $fdbFixColumns = $dao->selectFDBColumnListOnlyFix();
+            $fdbTabColumns = $dao->selectFDBColumnListOnlyTab();
 
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
@@ -287,8 +282,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             'resultCode',
             'requestData',
             'settingList',
-            'fdbZeroColumn',
-            'fdbColumnList',
+            'fdbFixColumns',
+            'fdbTabColumns',
             'tempList',
             'workList'
         ));
