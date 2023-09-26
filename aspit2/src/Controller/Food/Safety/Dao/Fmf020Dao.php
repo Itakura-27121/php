@@ -225,33 +225,33 @@ SQL;
         //複数項目取得
         $data = $stmt->selectArrayData();
 
+        // TODO: アイテムクラス化にするか要検討
         // グルーピング
         $data = array_reduce($data, function ($carry, $item) {
             $code0 = $item['ﾏｽﾀ識別CD'];
             $code1 = $item['ｶﾃｺﾞﾘｰCD'];
             $code2 = $item['項目連番'];
             $code3 = $item['ｺｰﾄﾞ値'];
-            $group1 = 'columnList';
-            $group2 = 'codeList';
             if (!array_key_exists($code1, $carry)) {
                 $carry[$code1] = [
-                    'uniqueKey' => join('_', [$code0, $code1]),
-                    'name'      => $item['ｶﾃｺﾞﾘｰ名称'],
-                    $group1     => []
+                    'uniqueKey'  => join('_', [$code0, $code1]),
+                    'name'       => $item['ｶﾃｺﾞﾘｰ名称'],
+                    'columnList' => [],
                 ];
             }
-            if (!array_key_exists($code2, $carry[$code1][$group1])) {
+            if (!array_key_exists($code2, $carry[$code1]['columnList'])) {
                 // TODO:項目は増える予定
-                $carry[$code1][$group1][$code2] = [
+                $carry[$code1]['columnList'][$code2] = [
                     'uniqueKey'  => join('_', [$code0, $code1, $code2]),
                     '項目名'     => $item['項目名'],
                     '要素'       => $item['要素'],
                     '必須区分'   => $item['必須区分'],
                     'ﾁｪｯｸ用桁数' => $item['ﾁｪｯｸ用桁数'],
-                    $group2      => []];
+                    'codeList'   => [],
+                ];
             }
             if (!is_null($code3)) {
-                $carry[$code1][$group1][$code2][$group2] += [
+                $carry[$code1]['columnList'][$code2]['codeList'] += [
                     $code3 => $item['ｺｰﾄﾞ名称']
                 ];
             }
