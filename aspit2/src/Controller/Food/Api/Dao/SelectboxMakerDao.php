@@ -197,7 +197,7 @@ AND [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] BETWEEN :codeFrom AND :codeTo
 SQL;
 
         if ($criteria['name'] !== '') {
-            $sql .= ' AND [M_ﾒｰｶｰ].[ﾒｰｶｰ略称] LIKE :nameLike';
+            $sql .= ' AND ([M_ﾒｰｶｰ].[ﾒｰｶｰ名称] LIKE :nameLike_1 OR [M_ﾒｰｶｰ].[ﾒｰｶｰ略称] LIKE :nameLike_2)';
         }
         $sql .= ' ORDER BY [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]';
 
@@ -207,6 +207,7 @@ SQL;
         if ($criteria['name'] !== '') {
             $nameLike = $this->formatToFuzzySearch($criteria['name']);
             $stmt->bindStrValue('nameLike', $nameLike);
+            $stmt->bindStrValue('nameLike_2', $nameLike);
         }
         $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
         $stmt->bindIntValue('codeTo', $criteria['codeTo']);

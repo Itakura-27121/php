@@ -575,7 +575,6 @@ class Fmf240Controller extends BaseAspitSafetyController
         $existsProcessing = false;
         $shoninLogList = [];
         $shoninCriteriaList = [];
-        $shoninUnapprovedList = [];
 
         try {
             //・変数初期化処理
@@ -596,10 +595,6 @@ class Fmf240Controller extends BaseAspitSafetyController
                 //[L_商品情報承認実行ログ_検索条件]のレコード取得
                 $this->logger->debug('Fmf240Controller->loadLayerShoninHistory：[L_商品情報承認実行ログ_検索条件]のレコード取得');
                 $shoninCriteriaList = $dao->selectShoninCriteria(self::DOWNLOAD_HISTORY_LIMIT);
-
-                //[L_商品情報承認実行ログ_未承認件数]のレコード取得
-                $this->logger->debug('Fmf240Controller->loadLayerShoninHistory：[L_商品情報承認実行ログ_未承認件数]のレコード取得');
-                $shoninUnapprovedList = $dao->selectShoninUnapproved(self::DOWNLOAD_HISTORY_LIMIT);
 
                 //現在日時-1時間のタイムスタンプ
                 $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
@@ -626,7 +621,7 @@ class Fmf240Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'shoninLogList', 'shoninCriteriaList', 'shoninUnapprovedList', 'existsProcessing', 'openTimestamp'));
+        $this->set(compact('resultCode', 'resultMessage', 'shoninLogList', 'shoninCriteriaList', 'existsProcessing', 'openTimestamp'));
     }
 
     /**
