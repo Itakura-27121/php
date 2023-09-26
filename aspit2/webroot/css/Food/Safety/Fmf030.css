@@ -100,7 +100,6 @@
 }
 
 #detailTable_loadMeisai tbody tr td.request {
-    d
     width: 50px;
 }
 
@@ -111,13 +110,13 @@
 /*endregion*/
 
 /*region loadLayerShouhinInfoSelect用 */
-#layerContainer_loadLayerShouhinInfoSelect {
+#layerContainer_loadLayerShohinInfoSelect {
     width: 600px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerShouhinInfoSelect {
+#actionInsert_loadLayerShohinInfoSelect {
     width: 80px;
     height: 25px;
     margin: 15px;
@@ -126,13 +125,13 @@
 /*endregion*/
 
 /*region loadLayerShouhinRequest用 */
-#layerContainer_loadLayerShouhinRequest {
+#layerContainer_loadLayerShohinRequest {
     width: 600px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerShouhinRequest {
+#actionInsert_loadLayerShohinRequest {
     width: 80px;
     height: 25px;
     margin: 15px;
