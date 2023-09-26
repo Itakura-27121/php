@@ -96,6 +96,7 @@
     width: 750px;
 }
 
+/* 必須アイコン */
 .criteria-table tr td:nth-child(1):has(img.required-icon) {
     position: relative;
 }
@@ -122,5 +123,16 @@
     width: 160px; /* 幅が足りないので共通CSSを上書き */
 }
 
+/* 画像情報：登録ボタン／削除ボタン */
+.image-toggle-button {
+    width: 100px;
+    margin: auto 3px;
+    background-color: #ffcc66;
+}
+
+.category-group-header > label {
+    display: flex;
+    align-items: center;
+}
 
 /*endregion*/

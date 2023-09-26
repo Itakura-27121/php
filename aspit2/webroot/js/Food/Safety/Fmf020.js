@@ -14,8 +14,6 @@
 /*global VIEW_TYPE_SHONIN: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「商品情報登録」画面用JavaScriptファイル
  *
@@ -142,13 +140,22 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             default:
                 if (!this.id.indexOf("actionLoadTempData")) {
-                    //一時保存データ：読込ボタン
+                    //一時保存データ読込画面：一時保存データ -> 読込ボタン
                     // TODO: 実装まだ
                     console.log(this.id);
                 } else if (!this.id.indexOf("actionLoadWorkData")) {
-                    //更新未完了データ：読込ボタン
+                    //一時保存データ読込画面：更新未完了データ -> 読込ボタン
                     // TODO: 実装まだ
                     console.log(this.id);
+                } else if (!this.id.indexOf("toggleCategory")) {
+                    //カテゴリ開閉ボタン
+                    asOnClick_toggleCategory(this);
+                } else if (!this.id.indexOf("actionEnableImage")) {
+                    //画像情報：登録ボタン
+                    asOnClick_enableImage(this);
+                } else if (!this.id.indexOf("actionDisableImage")) {
+                    //画像情報：削除ボタン
+                    asOnClick_disableImage(this);
                 }
         }
         window.setTimeout(function () {
@@ -168,8 +175,9 @@ function afOnloadOnce() { // jshint ignore:line
      */
 
     /*--------------------
-     * データフォームイベント割り当て
+     * 入力画面イベント割り当て
      */
+    //タブ切替
     $(document).on("click", "#criteriaTabArea .criteria-tab-item-off", function () {
         asOnClick_loadData_tab(this);
     });
@@ -267,7 +275,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 
 //----- 以下、画面固有関数
 
-//region index用の関数（サンプル画面）
+//region index用の関数
 
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。
@@ -289,7 +297,7 @@ function asHideMainMessage() {
 
 //endregion
 
-//region loadData用の関数（商品情報再表示）
+//region loadData用の関数（商品情報表示）
 
 /**
  * loadDataボタン押下時処理。
@@ -421,8 +429,135 @@ function as_toggleElement() {
             $("#stepContainer, #commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
             break;
     }
+
+    // カテゴリを開く
+    asToggle_AllCategoryGroup();
 }
 
+//region カテゴリ開閉用の関数
+/**
+ * カテゴリ開閉ボタン押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_toggleCategory(vObj) {
+    asToggle_categoryGroup($(vObj).data("category"));
+}
+
+/**
+ * 画像情報：登録ボタン押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_enableImage(vObj) {
+    const xCategory = $(vObj).data("category");
+    asToggle_categoryToggleIcon(xCategory);
+    asToggle_categoryGroup(xCategory, false);
+}
+
+/**
+ * 画像情報：削除ボタン押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_disableImage(vObj) {
+    const xCategory = $(vObj).data("category");
+    asToggle_categoryToggleIcon(xCategory);
+    asToggle_categoryGroup(xCategory, false);
+}
+
+/**
+ * 画像情報：カテゴリ開閉ボタン表示切替処理。
+ *
+ * @param {object} vCategory 対象カテゴリ
+ * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
+ */
+function asToggle_categoryToggleIcon(vCategory, vFlg) {
+    const $enableButton = $("#actionEnableImage_" + vCategory);
+    const $disableButton = $("#actionDisableImage_" + vCategory);
+    const $toggleIcon = $("#toggleCategory" + vCategory);
+    let xSwitch;
+    if (typeof vFlg === "boolean") {
+        xSwitch = vFlg;
+    } else {
+        xSwitch = $enableButton.hasClass("display-none");
+    }
+    if (xSwitch) {
+        $enableButton.removeClass("display-none");
+        $disableButton.addClass("display-none");
+        $toggleIcon.addClass("display-none");
+    } else {
+        $enableButton.addClass("display-none");
+        $disableButton.removeClass("display-none");
+        $toggleIcon.removeClass("display-none");
+    }
+}
+
+/**
+ * カテゴリ開閉処理。
+ *
+ * @param {object} vCategory 対象カテゴリ
+ * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
+ */
+function asToggle_categoryGroup(vCategory, vFlg) {
+    const $tr = $(".category-group-" + vCategory);
+    const $on = $("#toggleCategory" + vCategory + "_on");
+    const $off = $("#toggleCategory" + vCategory + "_off");
+    let xSwitch;
+    if (typeof vFlg === "boolean") {
+        xSwitch = vFlg;
+    } else {
+        xSwitch = $on.hasClass("display-none");
+    }
+    if (xSwitch) {
+        $tr.removeClass("display-none");
+        $on.removeClass("display-none");
+        $off.addClass("display-none");
+    } else {
+        $tr.addClass("display-none");
+        $on.addClass("display-none");
+        $off.removeClass("display-none");
+    }
+}
+
+/**
+ * 全てのカテゴリ開閉処理。
+ *
+ */
+function asToggle_AllCategoryGroup() {
+    af_categoryUniqueKeys("criteriaTabTable_shohin").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_itf").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_uchiwake").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_image").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, false);
+    });
+}
+
+/**
+ * カテゴリのユニークキーを全て取得する
+ * ・ユニークキー：ﾏｽﾀ識別CD_カテゴリCD の形式
+ *
+ * @param {string} vTableName 指定テーブル
+ * @return {array} ユニークキーリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
+ */
+function af_categoryUniqueKeys(vTableName) {
+    const p = [];
+    const $keys = $("#" + vTableName + " .category-unique-key");
+    for (let i = 0; i < $keys.length; i++) {
+        p.push($keys.eq(i).val());
+    }
+    return p;
+}
+
+//endregion
+
+//region タブ切替用の関数
 /**
  * 商品情報のタブ押下時処理。
  *
@@ -477,6 +612,9 @@ function asSwitch_loadData_tab(open) {
 }
 
 //endregion
+
+//endregion
+
 
 //region updateRecord用の関数（更新処理）
 

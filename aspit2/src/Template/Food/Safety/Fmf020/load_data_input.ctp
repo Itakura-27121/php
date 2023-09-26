@@ -68,10 +68,10 @@ $getInput = function (string $id, array $item): string {
             商品情報
         </td>
     </tr>
-    <?php foreach ($fdbFixedColumns[MasterKeyCode::SHOHIN]['columnList'] as $code => $item): ?>
+    <?php foreach ($fdbFixedColumns[MasterKeyCode::SHOHIN]['columnList'] as $number => $item): ?>
         <?php
         //TODO : idが仮
-        $id = join('_', ['input', MasterKeyCode::SHOHIN, $code]);
+        $inputId = 'input' . $item['uniqueKey'];
         ?>
         <tr class="tr-criteria-fixed-shohin">
             <td class="criteria-cell-label">
@@ -82,7 +82,7 @@ $getInput = function (string $id, array $item): string {
             </td>
             <td>
                 <div class="flexbox-flex-start">
-                    <?= $getInput($id, $item); ?>
+                    <?= $getInput($inputId, $item); ?>
                 </div>
             </td>
         </tr>
@@ -95,10 +95,10 @@ $getInput = function (string $id, array $item): string {
             ITF情報
         </td>
     </tr>
-    <?php foreach ($fdbFixedColumns[MasterKeyCode::ITF]['columnList'] as $code => $item): ?>
+    <?php foreach ($fdbFixedColumns[MasterKeyCode::ITF]['columnList'] as $number => $item): ?>
         <?php
         //TODO : idが仮
-        $id = join('_', ['input', MasterKeyCode::ITF, $code]);
+        $inputId = 'input' . $item['uniqueKey'];
         ?>
         <tr class="tr-criteria-fixed-itf display-none">
             <td class="criteria-cell-label">
@@ -113,7 +113,7 @@ $getInput = function (string $id, array $item): string {
                     //TODO : メモ）MasterKeyCode によって特殊なレイアウトが存在する
                     //TODO : ・ITF ： ITFコード -> ボタン追加
                     ?>
-                    <?= $getInput($id, $item); ?>
+                    <?= $getInput($inputId, $item); ?>
                 </div>
             </td>
         </tr>
@@ -126,10 +126,10 @@ $getInput = function (string $id, array $item): string {
             内訳情報
         </td>
     </tr>
-    <?php foreach ($fdbFixedColumns[MasterKeyCode::UCHIWAKE]['columnList'] as $code => $item): ?>
+    <?php foreach ($fdbFixedColumns[MasterKeyCode::UCHIWAKE]['columnList'] as $number => $item): ?>
         <?php
         //TODO : idが仮
-        $id = join('_', ['input', MasterKeyCode::UCHIWAKE, $code]);
+        $inputId = 'input' . $item['uniqueKey'];
         ?>
         <tr class="tr-criteria-fixed-uchiwake display-none">
             <td class="criteria-cell-label">
@@ -144,7 +144,7 @@ $getInput = function (string $id, array $item): string {
                     //TODO : メモ）MasterKeyCode によって特殊なレイアウトが存在する
                     //TODO : ・内訳 ： 内訳商品のメーカープライベートコード -> ボタン追加　新規追加／削除
                     ?>
-                    <?= $getInput($id, $item); ?>
+                    <?= $getInput($inputId, $item); ?>
                 </div>
             </td>
         </tr>
@@ -157,10 +157,10 @@ $getInput = function (string $id, array $item): string {
             画像・添付ファイル情報
         </td>
     </tr>
-    <?php foreach ($fdbFixedColumns[MasterKeyCode::IMAGE]['columnList'] as $code => $item): ?>
+    <?php foreach ($fdbFixedColumns[MasterKeyCode::IMAGE]['columnList'] as $number => $item): ?>
         <?php
         //TODO : idが仮
-        $id = join('_', ['input', MasterKeyCode::IMAGE, $code]);
+        $id = 'input' . $item['uniqueKey'];
         ?>
         <tr class="tr-criteria-fixed-image display-none">
             <td class="criteria-cell-label">
@@ -208,7 +208,7 @@ $getInput = function (string $id, array $item): string {
                 <div id="actionLoadData_filter" class="toggle-checkbox-button text-button base-color-button">選択した内容で表示項目を絞り込む</div>
             </div>
             <div id="filterColumnArea">
-                <?php foreach (Fmf020Define::getFilterColumn($requestData) as $item): ?>
+                <?php foreach (Fmf020Define::getFilterColumns($requestData) as $item): ?>
                     <div>
                         <label>
                             <?= $this->AspitFood->checkbox($item['name'], ['checked' => $item['checked']]); ?>
@@ -253,23 +253,34 @@ $getInput = function (string $id, array $item): string {
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
         </div>
-        <table id="shohinTable_loadData" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::SHOHIN] as $fdbColumn): ?>
+        <table id="criteriaTabTable_shohin" class="criteria-table">
+            <?php foreach ($fdbTabColumns[MasterKeyCode::SHOHIN] as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $fdbColumn['name'] ?: '';
+                $groupContents = $category['name'] ?: '';
+                //TODO :  toggleCategory ←適当
+                $toggleCategoryId = 'toggleCategory' . $category['uniqueKey'];
                 ?>
-                <?php foreach ($fdbColumn['columnList'] as $code => $item): ?>
+                <?php foreach ($category['columnList'] as $number => $item): ?>
                     <?php
                     //TODO : idが仮
-                    $id = join('_', ['input', MasterKeyCode::SHOHIN, $code]);
+                    $inputId = 'input' . $item['uniqueKey'];
                     ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
-                            <td class="criteria-cell-label table-cell-center" colspan="2"><?= h($groupContents) ?></td>
+                            <td class="criteria-cell-label" colspan="2">
+                                <div class="category-group-header flexbox-space-between">
+                                    <label><?= h($groupContents) ?></label>
+                                    <div id="<?= h($toggleCategoryId) ?>" class="category-toggle-icon image-button"
+                                         data-category="<?= h($category['uniqueKey']) ?>">
+                                        <?= $this->AspitFood->toggleIcons($toggleCategoryId); ?>
+                                    </div>
+                                </div>
+                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                            </td>
                         </tr>
                     <?php endif; ?>
-                    <tr>
+                    <tr class="category-group-<?= h($category['uniqueKey']) ?>">
                         <td class="criteria-cell-label">
                             <?= h($item['項目名']); ?>
                             <?php if ($item['必須区分'] === '1'): ?>
@@ -278,7 +289,7 @@ $getInput = function (string $id, array $item): string {
                         </td>
                         <td>
                             <div class="flexbox-flex-start">
-                                <?= $getInput($id, $item); ?>
+                                <?= $getInput($inputId, $item); ?>
                             </div>
                         </td>
                     </tr>
@@ -301,23 +312,33 @@ $getInput = function (string $id, array $item): string {
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
         </div>
-        <table id="itfTable_loadData" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::ITF] as $fdbColumn): ?>
+        <table id="criteriaTabTable_itf" class="criteria-table">
+            <?php foreach ($fdbTabColumns[MasterKeyCode::ITF] as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $fdbColumn['name'] ?: '';
+                $groupContents = $category['name'] ?: '';
+                $toggleCategoryId = 'toggleCategory' . $category['uniqueKey'];
                 ?>
-                <?php foreach ($fdbColumn['columnList'] as $code => $item): ?>
+                <?php foreach ($category['columnList'] as $number => $item): ?>
                     <?php
                     //TODO : idが仮
-                    $id = join('_', ['input', MasterKeyCode::ITF, $code]);
+                    $inputId = 'input' . $item['uniqueKey'];
                     ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
-                            <td class="criteria-cell-label table-cell-center" colspan="2"><?= h($groupContents) ?></td>
+                            <td class="criteria-cell-label" colspan="2">
+                                <div class="category-group-header flexbox-space-between">
+                                    <label><?= h($groupContents) ?></label>
+                                    <div id="<?= h($toggleCategoryId) ?>" class="category-toggle-icon image-button"
+                                         data-category="<?= h($category['uniqueKey']) ?>">
+                                        <?= $this->AspitFood->toggleIcons($toggleCategoryId); ?>
+                                    </div>
+                                </div>
+                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                            </td>
                         </tr>
                     <?php endif; ?>
-                    <tr>
+                    <tr class="category-group-<?= h($category['uniqueKey']) ?>">
                         <td class="criteria-cell-label">
                             <?= h($item['項目名']); ?>
                             <?php if ($item['必須区分'] === '1'): ?>
@@ -326,7 +347,7 @@ $getInput = function (string $id, array $item): string {
                         </td>
                         <td>
                             <div class="flexbox-flex-start">
-                                <?= $getInput($id, $item); ?>
+                                <?= $getInput($inputId, $item); ?>
                             </div>
                         </td>
                     </tr>
@@ -349,23 +370,33 @@ $getInput = function (string $id, array $item): string {
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
         </div>
-        <table id="uchiwakeTable_loadData" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::UCHIWAKE] as $fdbColumn): ?>
+        <table id="criteriaTabTable_uchiwake" class="criteria-table">
+            <?php foreach ($fdbTabColumns[MasterKeyCode::UCHIWAKE] as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $fdbColumn['name'] ?: '';
+                $groupContents = $category['name'] ?: '';
+                $toggleCategoryId = 'toggleCategory' . $category['uniqueKey'];
                 ?>
-                <?php foreach ($fdbColumn['columnList'] as $code => $item): ?>
+                <?php foreach ($category['columnList'] as $number => $item): ?>
                     <?php
                     //TODO : idが仮
-                    $id = join('_', ['input', MasterKeyCode::UCHIWAKE, $code]);
+                    $inputId = 'input' . $item['uniqueKey'];
                     ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
-                            <td class="criteria-cell-label table-cell-center" colspan="2"><?= h($groupContents) ?></td>
+                            <td class="criteria-cell-label" colspan="2">
+                                <div class="category-group-header flexbox-space-between">
+                                    <label><?= h($groupContents) ?></label>
+                                    <div id="<?= h($toggleCategoryId) ?>" class="category-toggle-icon image-button"
+                                         data-category="<?= h($category['uniqueKey']) ?>">
+                                        <?= $this->AspitFood->toggleIcons($toggleCategoryId); ?>
+                                    </div>
+                                </div>
+                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                            </td>
                         </tr>
                     <?php endif; ?>
-                    <tr>
+                    <tr class="category-group-<?= h($category['uniqueKey']) ?>">
                         <td class="criteria-cell-label">
                             <?= h($item['項目名']); ?>
                             <?php if ($item['必須区分'] === '1'): ?>
@@ -374,7 +405,7 @@ $getInput = function (string $id, array $item): string {
                         </td>
                         <td>
                             <div class="flexbox-flex-start">
-                                <?= $getInput($id, $item); ?>
+                                <?= $getInput($inputId, $item); ?>
                             </div>
                         </td>
                     </tr>
@@ -397,22 +428,46 @@ $getInput = function (string $id, array $item): string {
                 <?= $this->AspitFood->resetIcon(); ?>入力リセット
             </div>
         </div>
-        <table id="imageTable_loadData" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::IMAGE] as $fdbColumn): ?>
+        <table id="criteriaTabTable_image" class="criteria-table">
+            <?php foreach ($fdbTabColumns[MasterKeyCode::IMAGE] as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $fdbColumn['name'] ?: '';
+                $groupContents = $category['name'] ?: '';
+                $toggleCategoryId = 'toggleCategory' . $category['uniqueKey'];
                 ?>
-                <?php foreach ($fdbColumn['columnList'] as $code => $item): ?>
+                <?php foreach ($category['columnList'] as $number => $item): ?>
                     <?php
                     //TODO : idが仮
-                    $id = join('_', ['input', MasterKeyCode::IMAGE, $code]);
+                    $inputId = 'input' . $item['uniqueKey'];
+                    $isExistImage = $item['isExistImage'] === '1';
                     ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
-                            <td class="criteria-cell-label table-cell-center" colspan="2"><?= h($groupContents) ?></td>
+                            <td class="criteria-cell-label" colspan="2">
+                                <div class="category-group-header flexbox-space-between">
+                                    <label><?= h($groupContents) ?></label>
+                                    <div class="flexbox-flex-end">
+                                        <div id="actionEnableImage_<?= h($category['uniqueKey']) ?>"
+                                             class="image-toggle-button normal-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
+                                             data-category="<?= h($category['uniqueKey']) ?>">
+                                            登録
+                                        </div>
+                                        <div id="actionDisableImage_<?= h($category['uniqueKey']) ?>"
+                                             class="image-toggle-button normal-button text-button <?= h($isExistImage ? '' : 'display-none') ?>"
+                                             data-category="<?= h($category['uniqueKey']) ?>">
+                                            削除
+                                        </div>
+                                        <div id="<?= h($toggleCategoryId) ?>"
+                                             class="category-toggle-icon image-button <?= h($isExistImage ? '' : 'display-none') ?>"
+                                             data-category="<?= h($category['uniqueKey']) ?>">
+                                            <?= $this->AspitFood->toggleIcons($toggleCategoryId); ?>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                            </td>
                         </tr>
-                        <tr>
+                        <tr class="category-group-<?= h($category['uniqueKey']) ?>">
                             <td class="criteria-cell-label">
                                 画像ファイル
                             </td>
@@ -422,7 +477,7 @@ $getInput = function (string $id, array $item): string {
                             </td>
                         </tr>
                     <?php endif; ?>
-                    <tr>
+                    <tr class="category-group-<?= h($category['uniqueKey']) ?>">
                         <td class="criteria-cell-label">
                             <?= h($item['項目名']); ?>
                             <?php if ($item['必須区分'] === '1'): ?>
@@ -431,7 +486,7 @@ $getInput = function (string $id, array $item): string {
                         </td>
                         <td>
                             <div class="flexbox-flex-start">
-                                <?= $getInput($id, $item); ?>
+                                <?= $getInput($inputId, $item); ?>
                             </div>
                         </td>
                     </tr>

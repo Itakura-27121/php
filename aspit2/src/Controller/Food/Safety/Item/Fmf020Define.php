@@ -68,7 +68,7 @@ class Fmf020Define
      * @param array $requestData リクエストデータ
      * @return array 表示項目絞り込みリスト
      */
-    public static function getFilterColumn(array $requestData): array
+    public static function getFilterColumns(array $requestData): array
     {
         $labelList = [
             '業務用商品（基本）',

@@ -85,10 +85,10 @@ class Fmf020Dao extends BaseAspitFoodDao
     public function selectFDBFixedColumns(): array
     {
         return [
-            MasterKeyCode::SHOHIN   => $this->selectFDBColumnList(MasterKeyCode::SHOHIN, true)[0],
-            MasterKeyCode::ITF      => $this->selectFDBColumnList(MasterKeyCode::ITF, true)[0],
-            MasterKeyCode::UCHIWAKE => $this->selectFDBColumnList(MasterKeyCode::UCHIWAKE, true)[0],
-            MasterKeyCode::IMAGE    => $this->selectFDBColumnList(MasterKeyCode::IMAGE, true)[0],
+            MasterKeyCode::SHOHIN   => $this->selectFDBColumnList(MasterKeyCode::SHOHIN, true),
+            MasterKeyCode::ITF      => $this->selectFDBColumnList(MasterKeyCode::ITF, true),
+            MasterKeyCode::UCHIWAKE => $this->selectFDBColumnList(MasterKeyCode::UCHIWAKE, true),
+            MasterKeyCode::IMAGE    => $this->selectFDBColumnList(MasterKeyCode::IMAGE, true),
         ];
     }
 
@@ -112,7 +112,7 @@ class Fmf020Dao extends BaseAspitFoodDao
      * FDBカテゴリ項目リストの取得処理。
      *
      * @param string $masterKeyCd ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param bool   $isFixed       true:固定項目のみ取得する／false:それ以外
+     * @param bool   $isFixed     true:固定項目のみ取得する／false:それ以外
      * @return array FDBカテゴリ項目リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -142,7 +142,8 @@ class Fmf020Dao extends BaseAspitFoodDao
             //固定項目：項目連番 NOT IN (1,2,3,4,5)
             $sql = <<<SQL
 SELECT
- [画像区分サブクエリ].[画像区分] AS [ｶﾃｺﾞﾘｰCD]
+ [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+,[画像区分サブクエリ].[画像区分] AS [ｶﾃｺﾞﾘｰCD]
 ,[画像区分サブクエリ].[画像区分] + ' ' + [画像区分サブクエリ].[画像区分名称] AS [ｶﾃｺﾞﾘｰ名称]
 ,[M_FDBﾏｽﾀ項目名管理].[項目連番]
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
@@ -174,7 +175,8 @@ SQL;
             //商品情報、ITF情報、内訳情報
             $sql = <<<SQL
 SELECT
- [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
+ [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+,[M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
 ,[M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰ名称]
 ,[M_FDBﾏｽﾀ項目名管理].[項目連番]
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
@@ -224,18 +226,24 @@ SQL;
         $data = $stmt->selectArrayData();
 
         // グルーピング
-        return array_reduce($data, function ($carry, $item) {
+        $data = array_reduce($data, function ($carry, $item) {
+            $code0 = $item['ﾏｽﾀ識別CD'];
             $code1 = $item['ｶﾃｺﾞﾘｰCD'];
             $code2 = $item['項目連番'];
             $code3 = $item['ｺｰﾄﾞ値'];
             $group1 = 'columnList';
             $group2 = 'codeList';
             if (!array_key_exists($code1, $carry)) {
-                $carry[$code1] = ['name' => $item['ｶﾃｺﾞﾘｰ名称'], $group1 => []];
+                $carry[$code1] = [
+                    'uniqueKey' => join('_', [$code0, $code1]),
+                    'name'      => $item['ｶﾃｺﾞﾘｰ名称'],
+                    $group1     => []
+                ];
             }
             if (!array_key_exists($code2, $carry[$code1][$group1])) {
                 // TODO:項目は増える予定
                 $carry[$code1][$group1][$code2] = [
+                    'uniqueKey'  => join('_', [$code0, $code1, $code2]),
                     '項目名'     => $item['項目名'],
                     '要素'       => $item['要素'],
                     '必須区分'   => $item['必須区分'],
@@ -249,6 +257,8 @@ SQL;
             }
             return $carry;
         }, []);
+
+        return $isFixed ? $data[0] : $data;
     }
 
     /**
