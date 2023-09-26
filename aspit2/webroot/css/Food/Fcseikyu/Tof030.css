@@ -105,7 +105,7 @@
 }
 
 #detailTable_loadMeisai tbody tr td.seikyu-sho-kingaku {
-    width: 90px;
+    width: 85px;
     text-align: right;
 }
 
@@ -145,7 +145,7 @@
 }
 
 #detailTable_loadLayerSeikyuHeader td.seikyu-kingaku {
-    width: 85px;
+    width: 95px;
     text-align: right;
 }
 
