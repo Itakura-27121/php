@@ -157,11 +157,11 @@ class Fmf030Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'fmf030', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'fmf030', 'updateRecords');
             $this->addJsUrlParameter('URL_DELETE_RECORDS', 'fmf030', 'deleteRecords');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_SHOUHIN_INFO_SELECT', 'fmf030', 'loadLayerShouhinInfoSelect');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_SHOUHIN_REQUEST', 'fmf030', 'loadLayerShouhinRequest');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_SHOHIN_INFO_SELECT', 'fmf030', 'loadLayerShohinInfoSelect');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_SHOHIN_REQUEST', 'fmf030', 'loadLayerShohinRequest');
             $this->addJsUrlParameter('URL_KICK_EXE_FMP_080', 'fmf030', 'kickExeFmp080');
             $this->addJsUrlParameter('URL_WAIT_FMP_080', 'fmf030', 'waitFmp080');
-            $this->addJsUrlParameter('URL_GET_SHOUHIN_INFO', 'fmf030', 'getShouhinInfo');
+            $this->addJsUrlParameter('URL_GET_SHOHIN_INFO', 'fmf030', 'getShohinInfo');
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -381,13 +381,13 @@ class Fmf030Controller extends BaseAspitSafetyController
     /**
      * 商品情報選択HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerShouhinInfoSelect で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerShohinInfoSelect で呼ばれる。
      */
-    public function loadLayerShouhinInfoSelect()
+    public function loadLayerShohinInfoSelect()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('商品情報選択HTML読み込み処理');
-        $this->logger->debug('Fmf030Controller->loadLayerShouhinInfoSelect：商品情報選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf030Controller->loadLayerShohinInfoSelect：商品情報選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -400,7 +400,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf030Controller->loadLayerShouhinInfoSelect：商品情報選択HTML読み込み処理エラー', $e);
+            $this->logger->error('Fmf030Controller->loadLayerShohinInfoSelect：商品情報選択HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
@@ -412,13 +412,13 @@ class Fmf030Controller extends BaseAspitSafetyController
     /**
      * 商品情報登録依頼表HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerShouhinRequest で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerShohinRequest で呼ばれる。
      */
-    public function loadLayerShouhinRequest()
+    public function loadLayerShohinRequest()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('商品情報登録依頼表HTML読み込み処理');
-        $this->logger->debug('Fmf030Controller->loadLayerShouhinRequest：商品情報登録依頼表HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf030Controller->loadLayerShohinRequest：商品情報登録依頼表HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -431,7 +431,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf030Controller->loadLayerShouhinRequest：商品情報登録依頼表HTML読み込み処理エラー', $e);
+            $this->logger->error('Fmf030Controller->loadLayerShohinRequest：商品情報登録依頼表HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
@@ -524,13 +524,13 @@ class Fmf030Controller extends BaseAspitSafetyController
     /**
      * 商品情報取得。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf030/getShouhinInfo で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf030/getShohinInfo で呼ばれる。
      */
-    public function getShouhinInfo()
+    public function getShohinInfo()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('商品情報取得');
-        $this->logger->debug('Fmf030Controller->getShouhinInfo：商品情報取得' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf030Controller->getShohinInfo：商品情報取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -540,7 +540,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             //TODO: 返却データの取得
             $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf030Controller->getShouhinInfo：商品情報取得エラー', $e);
+            $this->logger->error('Fmf030Controller->getShohinInfo：商品情報取得エラー', $e);
             $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
 
