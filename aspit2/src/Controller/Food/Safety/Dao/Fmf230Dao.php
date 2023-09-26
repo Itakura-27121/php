@@ -63,14 +63,14 @@ SELECT
 SQL;
         //連絡先コード検索の条件式
         //値指定
-        $codeMethodValue = ($requestData['contactCodeFrom'] <> "") && (($requestData['contactCodeMethod'] === CodeMethod::VALUE) ||
+        $codeMethodValue = ($requestData['contactCodeFrom'] !== "") && (($requestData['contactCodeMethod'] === CodeMethod::VALUE) ||
                 ($requestData['contactCodeMethod'] === CodeMethod::RANGE && $requestData['contactCodeTo'] === ""));
         //複数指定
-        $codeMethodMultiple = ($requestData['contactCodeMethod'] === CodeMethod::MULTIPLE) && ($requestData['contactCodeList'] <> "");
+        $codeMethodMultiple = ($requestData['contactCodeMethod'] === CodeMethod::MULTIPLE) && ($requestData['contactCodeList'] !== "");
         //前方一致
-        $codeMethodForwardMatch = ($requestData['contactCodeMethod'] === CodeMethod::FORWARD_MATCH) && ($requestData['contactCodeFrom'] <> "");
+        $codeMethodForwardMatch = ($requestData['contactCodeMethod'] === CodeMethod::FORWARD_MATCH) && ($requestData['contactCodeFrom'] !== "");
         //範囲指定
-        $codeMethodRange = ($requestData['contactCodeMethod'] === CodeMethod::RANGE) && ($requestData['contactCodeFrom'] <> "");
+        $codeMethodRange = ($requestData['contactCodeMethod'] === CodeMethod::RANGE) && ($requestData['contactCodeFrom'] !== "");
 
         // $torihikisakiCodeが0の場合に条件を削除
         if ($requestData['torihikisakiCode'] === "0") $sql = str_replace('AND [取引先CD] = :torihikisakiCode', '', $sql);
@@ -99,7 +99,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType', $aspitSession->workUserType());
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        if ($requestData['torihikisakiCode'] <> "0") $stmt->bindIntValue('torihikisakiCode', $requestData['torihikisakiCode']);
+        if ($requestData['torihikisakiCode'] !== "0") $stmt->bindIntValue('torihikisakiCode', $requestData['torihikisakiCode']);
 
         if ($codeMethodValue) {
             $stmt->bindStrValue('contactCodeFrom', $requestData['contactCodeFrom']);
@@ -115,7 +115,7 @@ SQL;
             $stmt->bindStrValue('contactCodeTo', $requestData['contactCodeTo']);
         }
 
-        if ($requestData['tantoshaName'] <> "") {
+        if ($requestData['tantoshaName'] !== "") {
             switch ($requestData['tantoshaMethod']) {
                 case NameMethod::FUZZY_SEARCH:
                     $stmt->bindStrValue(':tantoshaName', $this->formatToFuzzySearch($requestData['tantoshaName']));
@@ -193,7 +193,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
-        if ($requestData['torihikisakiCode'] <> "0") $stmt->bindIntValue('torihikisakiCode', $requestData['torihikisakiCode']);
+        if ($requestData['torihikisakiCode'] !== "0") $stmt->bindIntValue('torihikisakiCode', $requestData['torihikisakiCode']);
 
         if ($codeMethodValue) {
             $stmt->bindStrValue('contactCodeFrom', $requestData['contactCodeFrom']);
@@ -209,7 +209,7 @@ SQL;
             $stmt->bindStrValue('contactCodeTo', $requestData['contactCodeTo']);
         }
 
-        if ($requestData['tantoshaName'] <> "") {
+        if ($requestData['tantoshaName'] !== "") {
             switch ($requestData['tantoshaMethod']) {
                 case NameMethod::FUZZY_SEARCH:
                     $stmt->bindStrValue(':tantoshaName', $this->formatToFuzzySearch($requestData['tantoshaName']));
