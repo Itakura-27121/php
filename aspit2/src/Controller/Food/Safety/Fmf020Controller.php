@@ -8,6 +8,7 @@ namespace App\Controller\Food\Safety;
 
 //インポート
 use App\Common\Enum\Food\KigyoTenpoSelection;
+use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -165,10 +166,12 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $requestData = $this->request->getData();
         $requestData += [
-            'viewType' => Fmf020Define::VIEW_TYPE_CONFIRM,
+            'viewType'    => Fmf020Define::VIEW_TYPE_CONFIRM,
+            'masterKeyCd' => MasterKeyCode::SHOHIN,
         ];
         $settingList = [];
-
+        $fdbFixedColumns = [];
+        $fdbTabColumns = [];
 
         // TODO: 遷移元が食材マスタの場合、関連付けチェック
         if (Fmf020Define::isFromTMF($requestData['fromPage'])) {
@@ -194,6 +197,10 @@ class Fmf020Controller extends BaseAspitSafetyController
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
 
         try {
+            //・FDB項目の取得
+            $fdbFixedColumns = $dao->selectFDBFixedColumns();
+            $fdbTabColumns = $dao->selectFDBTabColumns();
+
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
             if ($settingList) {
@@ -271,7 +278,15 @@ class Fmf020Controller extends BaseAspitSafetyController
                 break;
         }
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'settingList', 'tempList', 'workList'));
+        $this->set(compact(
+            'resultCode',
+            'requestData',
+            'settingList',
+            'fdbFixedColumns',
+            'fdbTabColumns',
+            'tempList',
+            'workList'
+        ));
     }
 
     /**

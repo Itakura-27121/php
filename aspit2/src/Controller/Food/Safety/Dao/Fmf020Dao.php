@@ -7,15 +7,14 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -25,6 +24,7 @@ use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Safety\Item\Fmf020Define;
 use DateTimeImmutable;
 
 
@@ -71,6 +71,194 @@ class Fmf020Dao extends BaseAspitFoodDao
         //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
+    }
+
+    //endregion
+
+    //region loadメソッドでの利用を想定したサンプルメソッド
+    /**
+     * FDBカテゴリ項目リスト（固定）の取得処理。
+     *
+     * @return array FDBカテゴリ項目リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFDBFixedColumns(): array
+    {
+        return [
+            MasterKeyCode::SHOHIN   => $this->selectFDBColumnList(MasterKeyCode::SHOHIN, true),
+            MasterKeyCode::ITF      => $this->selectFDBColumnList(MasterKeyCode::ITF, true),
+            MasterKeyCode::UCHIWAKE => $this->selectFDBColumnList(MasterKeyCode::UCHIWAKE, true),
+            MasterKeyCode::IMAGE    => $this->selectFDBColumnList(MasterKeyCode::IMAGE, true),
+        ];
+    }
+
+    /**
+     * FDBカテゴリ項目リスト（タブ）の取得処理。
+     *
+     * @return array FDBカテゴリ項目リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFDBTabColumns(): array
+    {
+        return [
+            MasterKeyCode::SHOHIN   => $this->selectFDBColumnList(MasterKeyCode::SHOHIN, false),
+            MasterKeyCode::ITF      => $this->selectFDBColumnList(MasterKeyCode::ITF, false),
+            MasterKeyCode::UCHIWAKE => $this->selectFDBColumnList(MasterKeyCode::UCHIWAKE, false),
+            MasterKeyCode::IMAGE    => $this->selectFDBColumnList(MasterKeyCode::IMAGE, false),
+        ];
+    }
+
+    /**
+     * FDBカテゴリ項目リストの取得処理。
+     *
+     * @param string $masterKeyCd ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param bool   $isFixed     true:固定項目のみ取得する／false:それ以外
+     * @return array FDBカテゴリ項目リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFDBColumnList(string $masterKeyCd, bool $isFixed): array
+    {
+        // TODO:SELECT項目は増える予定
+        // ・M_FDBﾏｽﾀ項目名管理
+        //  , 要素名"
+        //  , ﾁｪｯｸ用桁数"
+        //  , ﾁｪｯｸ_必須"
+        //  , ﾁｪｯｸ_数値"
+        //  , ﾁｪｯｸ_日付"
+        //  , ﾁｪｯｸ_半角"
+        //  , ﾁｪｯｸ_全角"
+        //  , ﾁｪｯｸ_小文字"
+        //  , ﾁｪｯｸ_指定文字"
+        //  , ﾁｪｯｸ_改行ｺｰﾄﾞ"
+        //  , JavaScript関数名"
+        //  , 注釈"
+        //  , 注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ"
+        //  , 登録ﾃｰﾌﾞﾙ名"
+        //  , 型区分"
+        //  , ｶﾃｺﾞﾘｰCD"
+        //SQL構築
+        if ($masterKeyCd === MasterKeyCode::IMAGE && !$isFixed) {
+            //・画像情報かつタブ項目のカテゴリCDはテーブルから参照出来ない
+            //固定項目：項目連番 NOT IN (1,2,3,4,5)
+            $sql = <<<SQL
+SELECT
+ [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+,[画像区分サブクエリ].[画像区分] AS [ｶﾃｺﾞﾘｰCD]
+,[画像区分サブクエリ].[画像区分] + ' ' + [画像区分サブクエリ].[画像区分名称] AS [ｶﾃｺﾞﾘｰ名称]
+,[M_FDBﾏｽﾀ項目名管理].[項目連番]
+,[M_FDBﾏｽﾀ項目名管理].[項目名]
+,[M_FDBﾏｽﾀ項目名管理].[要素]
+,[M_FDBﾏｽﾀ項目名管理].[必須区分]
+,[M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ用桁数]
+,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
+ FROM (SELECT 0 AS 画像区分, '' AS 画像区分名称) AS [画像区分サブクエリ]
+ CROSS JOIN [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
+ LEFT JOIN [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH(NOLOCK)
+ ON [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+ AND [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+ AND [M_FDBﾏｽﾀ項目名管理].[要素] = 1
+ WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = :masterKeyCd
+ AND [M_FDBﾏｽﾀ項目名管理].[項目連番] NOT IN (1, 2, 3, 4, 5) -- 画像情報(タブ項目)
+ ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
+        , [画像区分サブクエリ].[画像区分]
+        , [M_FDBﾏｽﾀ項目名管理].[表示順]
+        , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+SQL;
+            //画像区分サブクエリを生成
+            $kubunList = Fmf020Define::getCategoriesForImage();
+            $subQuery = join(' UNION ', array_map(function ($kubun, $name) {
+                return "SELECT '$kubun' AS 画像区分, '$name' AS 画像区分名称";
+            }, array_keys($kubunList), array_values($kubunList)));
+            $sql = str_replace("SELECT 0 AS 画像区分, '' AS 画像区分名称", $subQuery, $sql);
+        } else {
+            //商品情報、ITF情報、内訳情報
+            $sql = <<<SQL
+SELECT
+ [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+,[M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
+,[M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰ名称]
+,[M_FDBﾏｽﾀ項目名管理].[項目連番]
+,[M_FDBﾏｽﾀ項目名管理].[項目名]
+,[M_FDBﾏｽﾀ項目名管理].[要素]
+,[M_FDBﾏｽﾀ項目名管理].[必須区分]
+,[M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ用桁数]
+,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
+ FROM [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
+ LEFT JOIN [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH(NOLOCK)
+ ON [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+ AND [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+ AND [M_FDBﾏｽﾀ項目名管理].[要素] = 1
+ LEFT JOIN [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理] WITH(NOLOCK)
+ ON [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+ AND [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰCD] = [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
+ WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = :masterKeyCd
+   AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] <> 0
+ ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
+        , [M_FDBﾏｽﾀ項目名管理].[表示順]
+        , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
+SQL;
+            if ($masterKeyCd === MasterKeyCode::IMAGE) {
+                //タブ項目：項目連番 IN (1,2,3,4)
+                $sql = str_replace('AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] <> 0', 'AND [M_FDBﾏｽﾀ項目名管理].[項目連番] IN (1, 2, 3, 4)', $sql);
+            } elseif ($isFixed) {
+                $sql = str_replace('AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] <> 0', 'AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] = 0', $sql);
+            }
+        }
+
+        //TODO: 表示項目の絞り込み で抽出条件追加
+        //TODO: ・業務用商品（基本）：M_FDBﾏｽﾀ項目名管理.業務用商品_基本=1
+        //TODO: ・業務用商品（品質）：M_FDBﾏｽﾀ項目名管理.業務用商品_品質=1
+        //TODO: ・家庭用商品（基本）：M_FDBﾏｽﾀ項目名管理.家庭用商品_基本=1
+        //TODO: ・家庭用商品（品質）：M_FDBﾏｽﾀ項目名管理.家庭用商品_品質=1
+        //TODO: ・酒類（基本）：M_FDBﾏｽﾀ項目名管理.酒類_基本=1
+        //TODO: ・必須項目：M_FDB商品情報条件設定_必須項目 に存在する項目
+        //TODO: ・カテゴリーなし：上５つの全てが0
+        //TODO: ・PITS標準項目：？？？？？？？？？
+        //TODO: ↑ OR 接続
+        //TODO: ・いずれも選択無し ⇒ 追加の抽出条無し
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('masterKeyCd', $masterKeyCd);
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+
+        // グルーピング
+        $data = array_reduce($data, function ($carry, $item) {
+            $code0 = $item['ﾏｽﾀ識別CD'];
+            $code1 = $item['ｶﾃｺﾞﾘｰCD'];
+            $code2 = $item['項目連番'];
+            $code3 = $item['ｺｰﾄﾞ値'];
+            $group1 = 'columnList';
+            $group2 = 'codeList';
+            if (!array_key_exists($code1, $carry)) {
+                $carry[$code1] = [
+                    'uniqueKey' => join('_', [$code0, $code1]),
+                    'name'      => $item['ｶﾃｺﾞﾘｰ名称'],
+                    $group1     => []
+                ];
+            }
+            if (!array_key_exists($code2, $carry[$code1][$group1])) {
+                // TODO:項目は増える予定
+                $carry[$code1][$group1][$code2] = [
+                    'uniqueKey'  => join('_', [$code0, $code1, $code2]),
+                    '項目名'     => $item['項目名'],
+                    '要素'       => $item['要素'],
+                    '必須区分'   => $item['必須区分'],
+                    'ﾁｪｯｸ用桁数' => $item['ﾁｪｯｸ用桁数'],
+                    $group2      => []];
+            }
+            if (!is_null($code3)) {
+                $carry[$code1][$group1][$code2][$group2] += [
+                    $code3 => $item['ｺｰﾄﾞ名称']
+                ];
+            }
+            return $carry;
+        }, []);
+
+        return $isFixed ? $data[0] : $data;
     }
 
     /**
