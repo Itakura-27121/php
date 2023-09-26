@@ -82,7 +82,7 @@ class Fmf020Dao extends BaseAspitFoodDao
      * @return array FDBカテゴリ項目リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFDBColumnListOnlyFix(): array
+    public function selectFDBFixedColumns(): array
     {
         return [
             MasterKeyCode::SHOHIN   => $this->selectFDBColumnList(MasterKeyCode::SHOHIN, true)[0],
@@ -98,7 +98,7 @@ class Fmf020Dao extends BaseAspitFoodDao
      * @return array FDBカテゴリ項目リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFDBColumnListOnlyTab(): array
+    public function selectFDBTabColumns(): array
     {
         return [
             MasterKeyCode::SHOHIN   => $this->selectFDBColumnList(MasterKeyCode::SHOHIN, false),
@@ -112,11 +112,11 @@ class Fmf020Dao extends BaseAspitFoodDao
      * FDBカテゴリ項目リストの取得処理。
      *
      * @param string $masterKeyCd ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param bool   $isFix       true:固定項目のみ取得する／false:それ以外
+     * @param bool   $isFixed       true:固定項目のみ取得する／false:それ以外
      * @return array FDBカテゴリ項目リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFDBColumnList(string $masterKeyCd, bool $isFix): array
+    private function selectFDBColumnList(string $masterKeyCd, bool $isFixed): array
     {
         // TODO:SELECT項目は増える予定
         // ・M_FDBﾏｽﾀ項目名管理
@@ -137,7 +137,7 @@ class Fmf020Dao extends BaseAspitFoodDao
         //  , 型区分"
         //  , ｶﾃｺﾞﾘｰCD"
         //SQL構築
-        if ($masterKeyCd === MasterKeyCode::IMAGE && !$isFix) {
+        if ($masterKeyCd === MasterKeyCode::IMAGE && !$isFixed) {
             //・画像情報かつタブ項目のカテゴリCDはテーブルから参照出来ない
             //固定項目：項目連番 NOT IN (1,2,3,4,5)
             $sql = <<<SQL
@@ -200,7 +200,7 @@ SQL;
             if ($masterKeyCd === MasterKeyCode::IMAGE) {
                 //タブ項目：項目連番 IN (1,2,3,4)
                 $sql = str_replace('AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] <> 0', 'AND [M_FDBﾏｽﾀ項目名管理].[項目連番] IN (1, 2, 3, 4)', $sql);
-            } elseif ($isFix) {
+            } elseif ($isFixed) {
                 $sql = str_replace('AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] <> 0', 'AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] = 0', $sql);
             }
         }

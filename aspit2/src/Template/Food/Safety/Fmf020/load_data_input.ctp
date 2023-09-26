@@ -12,7 +12,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $fdbFixColumns
+ * @var array         $fdbFixedColumns
  * @var array         $fdbTabColumns
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
@@ -61,19 +61,19 @@ $getInput = function (string $id, array $item): string {
     </span>
 </div>
 <?php /* ▼▼▼ 固定項目 ▼▼▼ */ ?>
-<table id="criteriaFixTable" class="criteria-table">
+<table id="criteriaFixedTable" class="criteria-table">
     <?php /* ★商品情報の領域・ココカラ */ ?>
-    <tr class="tr-criteria-fix-shohin">
+    <tr class="tr-criteria-fixed-shohin">
         <td class="criteria-cell-label table-cell-center" colspan="2">
             商品情報
         </td>
     </tr>
-    <?php foreach ($fdbFixColumns[MasterKeyCode::SHOHIN]['columnList'] as $code => $item): ?>
+    <?php foreach ($fdbFixedColumns[MasterKeyCode::SHOHIN]['columnList'] as $code => $item): ?>
         <?php
         //TODO : idが仮
         $id = join('_', ['input', MasterKeyCode::SHOHIN, $code]);
         ?>
-        <tr class="tr-criteria-fix-shohin">
+        <tr class="tr-criteria-fixed-shohin">
             <td class="criteria-cell-label">
                 <?= h($item['項目名']); ?>
                 <?php if ($item['必須区分'] === '1'): ?>
@@ -90,17 +90,17 @@ $getInput = function (string $id, array $item): string {
     <?php /* ★商品情報の領域・ココマデ */ ?>
 
     <?php /* ★ITF情報の領域・ココカラ */ ?>
-    <tr class="tr-criteria-fix-itf display-none">
+    <tr class="tr-criteria-fixed-itf display-none">
         <td class="criteria-cell-label table-cell-center" colspan="2">
             ITF情報
         </td>
     </tr>
-    <?php foreach ($fdbFixColumns[MasterKeyCode::ITF]['columnList'] as $code => $item): ?>
+    <?php foreach ($fdbFixedColumns[MasterKeyCode::ITF]['columnList'] as $code => $item): ?>
         <?php
         //TODO : idが仮
         $id = join('_', ['input', MasterKeyCode::ITF, $code]);
         ?>
-        <tr class="tr-criteria-fix-itf display-none">
+        <tr class="tr-criteria-fixed-itf display-none">
             <td class="criteria-cell-label">
                 <?= h($item['項目名']); ?>
                 <?php if ($item['必須区分'] === '1'): ?>
@@ -121,17 +121,17 @@ $getInput = function (string $id, array $item): string {
     <?php /* ★ITF情報の領域・ココマデ */ ?>
 
     <?php /* ★内訳情報の領域・ココカラ */ ?>
-    <tr class="tr-criteria-fix-uchiwake display-none">
+    <tr class="tr-criteria-fixed-uchiwake display-none">
         <td class="criteria-cell-label table-cell-center" colspan="2">
             内訳情報
         </td>
     </tr>
-    <?php foreach ($fdbFixColumns[MasterKeyCode::UCHIWAKE]['columnList'] as $code => $item): ?>
+    <?php foreach ($fdbFixedColumns[MasterKeyCode::UCHIWAKE]['columnList'] as $code => $item): ?>
         <?php
         //TODO : idが仮
         $id = join('_', ['input', MasterKeyCode::UCHIWAKE, $code]);
         ?>
-        <tr class="tr-criteria-fix-uchiwake display-none">
+        <tr class="tr-criteria-fixed-uchiwake display-none">
             <td class="criteria-cell-label">
                 <?= h($item['項目名']); ?>
                 <?php if ($item['必須区分'] === '1'): ?>
@@ -152,17 +152,17 @@ $getInput = function (string $id, array $item): string {
     <?php /* ★内訳情報の領域・ココマデ */ ?>
 
     <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
-    <tr class="tr-criteria-fix-image display-none">
+    <tr class="tr-criteria-fixed-image display-none">
         <td class="criteria-cell-label table-cell-center" colspan="2">
             画像・添付ファイル情報
         </td>
     </tr>
-    <?php foreach ($fdbFixColumns[MasterKeyCode::IMAGE]['columnList'] as $code => $item): ?>
+    <?php foreach ($fdbFixedColumns[MasterKeyCode::IMAGE]['columnList'] as $code => $item): ?>
         <?php
         //TODO : idが仮
         $id = join('_', ['input', MasterKeyCode::IMAGE, $code]);
         ?>
-        <tr class="tr-criteria-fix-image display-none">
+        <tr class="tr-criteria-fixed-image display-none">
             <td class="criteria-cell-label">
                 <?= h($item['項目名']); ?>
                 <?php if ($item['必須区分'] === '1'): ?>
