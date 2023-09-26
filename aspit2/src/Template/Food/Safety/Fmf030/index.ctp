@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandLoadLayerShouhinInfoSelect" class="text-button command-button display-none">レイヤ<br>表示</li>
+<li id="commandLoadLayerShohinInfoSelect" class="text-button command-button display-none">レイヤ<br>表示</li>
 <li id="commandKickExeFmp080" class="text-button command-button display-none">EXE起動</li>
 <li id="commandOpenWindowTmf210" class="text-button command-button display-none">ポップ<br>アップ</li>
 
@@ -85,25 +85,48 @@ use App\View\AspitFoodView;
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
+                表示件数
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
+                件
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>食材区分</span>
+            <td>
+                <?= $this->AspitFood->radio('shokuzaiKbn', ["ASPIT取引食材", "自社管理食材"], ['val' => "0", "1"]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label-search" id="idKigyoSearch">
+                <label for="kigyoCode">企業名称</label><?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('kigyo'); ?>
+            </td>
+            <td>
+                <select name="kigyoCode" id="kigyoCode" class="width-full">
+                    <option>選択なし</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>仕入先食材コード</span>
             </td>
             <td>
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
+                    <div id="shiiresakiShokuzaiCodeRangeArea">
+                        <?= $this->AspitFood->text('shiiresakiShokuzaiCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
                         ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->text('shiiresakiShokuzaiCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
                     </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
+                    <div id="shiiresakiShokuzaiCodeListArea" class="display-none">
+                        <?= $this->AspitFood->textarea('shiiresakiShokuzaiCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
                     </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
+                    <div id="shiiresakiShokuzaiCodeMethodArea">
+                        <?= $this->AspitFood->radio('shiiresakiShokuzaiCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
             </td>
@@ -111,23 +134,36 @@ use App\View\AspitFoodView;
         <?php if ($settingList['名称検索可否']): ?>
             <tr>
                 <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
+                    <span>仕入先食材名称</span>
                 <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
+                    <?= $this->AspitFood->text('shiiresakiShokuzaiName', 30); ?>
+                    <?= $this->AspitFood->radio('shiiresakiShokuzaiNameMethod', ["全て含む", "いずれかを含む"], ['val' => "0", "1"]); ?>
                 </td>
             </tr>
         <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
-                表示件数
+                <span>仕入先食材更新</span>
             </td>
-            <td class="cell-criteria-field">
-                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
-                件
+            <td colspan="3">
+                <?= $this->AspitFood->nengappi('updateDate', 2000, 2999,
+                    '2001/08/08', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                以降
+                <input type="button" id="updateDate" value="指定無し">
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>関連商品有無</span>
+            <td>
+                <?= $this->AspitFood->radio('shohinUmu', ["全て", "無", "有"], ['val' => "0", "1", "2"]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>商品関連付け依頼</span>
+            <td>
+                <?= $this->AspitFood->radio('shohinRequest', ["全て", "無", "有"], ['val' => "0", "1", "2"]); ?>
             </td>
         </tr>
     </table>
@@ -146,11 +182,11 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_loadLayerShouhinInfoSelect" value="loadLayerShouhinInfoSelect">
-    <input type="button" id="dummy_loadLayerShouhinRequest" value="loadLayerShouhinRequest">
+    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
+    <input type="button" id="dummy_loadLayerShohinInfoSelect" value="loadLayerShohinInfoSelect">
+    <input type="button" id="dummy_loadLayerShohinRequest" value="loadLayerShohinRequest">
     <input type="button" id="dummy_kickExeFmp080" value="kickExeFmp080">
-    <input type="button" id="dummy_getShouhinInfo" value="getShouhinInfo">
+    <input type="button" id="dummy_getShohinInfo" value="getShohinInfo">
     <input type="button" id="dummy_openWindowTmf210" value="openWindowTmf210">
     <input type="button" id="dummy_openWindowFmf020" value="openWindowFmf020">
 
