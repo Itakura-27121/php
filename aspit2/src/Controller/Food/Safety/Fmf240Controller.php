@@ -15,6 +15,7 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
@@ -114,7 +115,7 @@ class Fmf240Controller extends BaseAspitSafetyController
                 'radioShohinName'         => 1,
                 'textStandard'            => '',
                 'radioStandard'           => 1,
-                'makerNameList'           => '',
+                'makerName'               => '',
                 'dateBaseDateFrom'        => date_create(' -1month +1day')->format('Y/m/d'),
                 'dateBaseDateTo'          => date_create()->format('Y/m/d'),
                 'sequence'                => 2,
@@ -652,8 +653,6 @@ class Fmf240Controller extends BaseAspitSafetyController
             'commonShohinCode' => '',
         ];
 
-        $shoriId = '';
-
         try {
             // チェックの状態の入力反映
             $this->logger->debug('Fmf240Controller->loadMeisai：[WM_FDB商品情報承認一覧]ワークデータ更新');
@@ -669,13 +668,6 @@ class Fmf240Controller extends BaseAspitSafetyController
                 return $dao->insertShoninLogTables($requestData);
             });
 
-            //バッチ起動
-            //MEMO:ダミー
-            $batchId = "test";
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '';
-
-            /*MEMO:未実装
             //・商品情報承認バッチを起動： FMP240/FMP240.exe [L_商品情報承認実行ログ].[処理ID]
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP240' . DS . 'FMP240.exe ' . $shoriId;
             $result = $this->requestBatchCommand($command);
@@ -686,7 +678,7 @@ class Fmf240Controller extends BaseAspitSafetyController
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '';
             }
-            */
+
         } catch (AspitException $e) {
             switch ($e->getCode()) {
                 case CODE_DELETED:

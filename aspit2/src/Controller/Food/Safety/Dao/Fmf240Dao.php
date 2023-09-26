@@ -580,8 +580,14 @@ SQL;
             $parameterInfoList->addStrValue('textStandard', $criteria['textStandard']);
         }
 
-        //メーカー
-        //MEMO:セレクトボックスの値
+        //メーカー名
+        $makerNameList = array_values(explode("\r\n", $criteria['makerName']));
+        $paramMakerNameList = [];
+        foreach ($makerNameList as $i => $value) {
+            $paramMakerNameList[] = ":makerName_" . $i;
+            $parameterInfoList->addStrValue('makerName_' . $i, $value);
+        }
+        $sql .= " AND ( [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカー名] IN (" . implode(', ', $paramMakerNameList) . "))";
 
         //対象期間
         if ($this->notEmpty($criteria['dateBaseDateFrom_Y']) && $this->notEmpty($criteria['dateBaseDateFrom_M']) && $this->notEmpty($criteria['dateBaseDateFrom_D'])) {
@@ -1294,8 +1300,14 @@ SQL;
             $parameterInfoList->addStrValue('textStandard', $criteria['textStandard']);
         }
 
-        //メーカー
-        //MEMO:セレクトボックスの値
+        //メーカー名
+        $makerNameList = array_values(explode("\r\n", $criteria['makerName']));
+        $paramMakerNameList = [];
+        foreach ($makerNameList as $i => $value) {
+            $paramMakerNameList[] = ":makerName_" . $i;
+            $parameterInfoList->addStrValue('makerName_' . $i, $value);
+        }
+        $sql .= " AND ( [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカー名] IN (" . implode(', ', $paramMakerNameList) . "))";
 
         //対象期間
         if ($this->notEmpty($criteria['dateBaseDateFrom_Y']) && $this->notEmpty($criteria['dateBaseDateFrom_M']) && $this->notEmpty($criteria['dateBaseDateFrom_D'])) {
