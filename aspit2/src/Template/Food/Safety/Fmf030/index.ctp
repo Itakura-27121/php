@@ -146,10 +146,10 @@ use App\View\AspitFoodView;
                 <span>仕入先食材更新</span>
             </td>
             <td colspan="3">
-                <?= $this->AspitFood->nengappi('updateDate', 2000, 2999,
-                    '2001/08/08', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                <?= $this->AspitFood->nengappi('updateDate', 1900, 2999,
+                    '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                 以降
-                <input type="button" id="updateDate" value="指定無し">
+                <input type="button" id="noDate" value="指定無し">
             </td>
         </tr>
         <tr>
