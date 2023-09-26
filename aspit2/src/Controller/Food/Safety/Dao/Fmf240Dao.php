@@ -580,8 +580,14 @@ SQL;
             $parameterInfoList->addStrValue('textStandard', $criteria['textStandard']);
         }
 
-        //メーカー
-        //MEMO:セレクトボックスの値
+        //メーカー名
+        $makerNameList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['makerName'])));
+        $paramMakerNameList = [];
+        foreach ($makerNameList as $i => $value) {
+            $paramMakerNameList[] = ":makerName_" . $i;
+            $parameterInfoList->addStrValue('makerName_' . $i, $value);
+        }
+        $sql .= " AND ( [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカー名] IN (" . implode(', ', $paramMakerNameList) . "))";
 
         //対象期間
         if ($this->notEmpty($criteria['dateBaseDateFrom_Y']) && $this->notEmpty($criteria['dateBaseDateFrom_M']) && $this->notEmpty($criteria['dateBaseDateFrom_D'])) {
@@ -1197,7 +1203,7 @@ SQL;
             //複数指定
             case CodeMethod::MULTIPLE:
                 if ($this->notEmpty($criteria['makerPrivateCodeList'])) {
-                    $makerPrivateCodeList = array_values(explode("\r\n", $criteria['makerPrivateCodeList']));
+                    $makerPrivateCodeList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['makerPrivateCodeList'])));
                     $paramMakerPrivateCodeList = [];
                     foreach ($makerPrivateCodeList as $i => $value) {
                         $paramMakerPrivateCodeList[] = ":makerPrivateCode_" . $i;
@@ -1239,7 +1245,7 @@ SQL;
             //複数指定
             case CodeMethod::MULTIPLE:
                 if ($this->notEmpty($criteria['commonShohinCodeList'])) {
-                    $commonShohinCodeList = array_values(explode("\r\n", $criteria['commonShohinCodeList']));
+                    $commonShohinCodeList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['commonShohinCodeList'])));
                     $paramCommonShohinCodeList = [];
                     foreach ($commonShohinCodeList as $i => $value) {
                         $paramCommonShohinCodeList[] = ":commonShohinCode_" . $i;
@@ -1294,8 +1300,14 @@ SQL;
             $parameterInfoList->addStrValue('textStandard', $criteria['textStandard']);
         }
 
-        //メーカー
-        //MEMO:セレクトボックスの値
+        //メーカー名
+        $makerNameList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['makerName'])));
+        $paramMakerNameList = [];
+        foreach ($makerNameList as $i => $value) {
+            $paramMakerNameList[] = ":makerName_" . $i;
+            $parameterInfoList->addStrValue('makerName_' . $i, $value);
+        }
+        $sql .= " AND ( [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカー名] IN (" . implode(', ', $paramMakerNameList) . "))";
 
         //対象期間
         if ($this->notEmpty($criteria['dateBaseDateFrom_Y']) && $this->notEmpty($criteria['dateBaseDateFrom_M']) && $this->notEmpty($criteria['dateBaseDateFrom_D'])) {
@@ -2166,7 +2178,7 @@ SQL;
             //複数指定
             case CodeMethod::MULTIPLE:
                 if ($this->notEmpty($criteria['makerPrivateCodeList'])) {
-                    $makerPrivateCodeList = array_values(explode("\r\n", $criteria['makerPrivateCodeList']));
+                    $makerPrivateCodeList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['makerPrivateCodeList'])));
                     $paramMakerPrivateCodeList = [];
                     foreach ($makerPrivateCodeList as $i => $value) {
                         $paramMakerPrivateCodeList[] = ":makerPrivateCode_" . $i;
@@ -2208,7 +2220,7 @@ SQL;
             //複数指定
             case CodeMethod::MULTIPLE:
                 if ($this->notEmpty($criteria['commonShohinCodeList'])) {
-                    $commonShohinCodeList = array_values(explode("\r\n", $criteria['commonShohinCodeList']));
+                    $commonShohinCodeList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['commonShohinCodeList'])));
                     $paramCommonShohinCodeList = [];
                     foreach ($commonShohinCodeList as $i => $value) {
                         $paramCommonShohinCodeList[] = ":commonShohinCode_" . $i;

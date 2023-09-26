@@ -211,6 +211,7 @@ function afOnloadOnce() { // jshint ignore:line
         };
     };
 
+    //承認依頼元検索---
     if (USER_TYPE === "3") {
         //企業本部ログオン時、仕入先セレクトボックスの設定
         dfd_com = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", comCriteriaFactory, "0", false, [
@@ -229,6 +230,15 @@ function afOnloadOnce() { // jshint ignore:line
         //メーカー検索レイヤ表示
         aspit.addSearchLayer("maker", "#requesterSearch", 1, "#maker", "pkey", "name", comCriteriaFactory);
     }
+
+    //商品情報メーカー名検索---
+    $(document).on("click", "#makerSearch", () => {
+        aspit.openSfMakerSearchLayer("makerNameArea", "makerName");
+    });
+    //メーカー名の削除ボタン押下時処理
+    $(document).on("click", "div.sf-maker-name-area div.delete", (event) => {
+        $(event.target).parent().remove();
+    });
 
     /*--------------------
      * 検索フォームイベント割り当て
