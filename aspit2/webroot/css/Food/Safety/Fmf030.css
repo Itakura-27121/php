@@ -72,32 +72,40 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+#detailTable_loadMeisai tbody tr td.shiiresakiShokuzaiCode {
+    width: 140px;
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai tbody tr td.shiiresakiShokuzaiName {
+    width: 220px;
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.kigyoName {
+    width: 220px;
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.select {
+    width: 50px;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.shohinInfo {
+    width: 110px;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.relation {
+    width: 50px;
+}
+
+#detailTable_loadMeisai tbody tr td.request {
+    d
+    width: 50px;
 }
 
 #detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+    width: 50px;
 }
 
 /*endregion*/
