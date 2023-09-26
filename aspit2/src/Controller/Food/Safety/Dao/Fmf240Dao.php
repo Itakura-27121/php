@@ -581,7 +581,7 @@ SQL;
         }
 
         //メーカー名
-        $makerNameList = array_values(explode("\r\n", $criteria['makerName']));
+        $makerNameList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['makerName'])));
         $paramMakerNameList = [];
         foreach ($makerNameList as $i => $value) {
             $paramMakerNameList[] = ":makerName_" . $i;
@@ -1203,7 +1203,7 @@ SQL;
             //複数指定
             case CodeMethod::MULTIPLE:
                 if ($this->notEmpty($criteria['makerPrivateCodeList'])) {
-                    $makerPrivateCodeList = array_values(explode("\r\n", $criteria['makerPrivateCodeList']));
+                    $makerPrivateCodeList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['makerPrivateCodeList'])));
                     $paramMakerPrivateCodeList = [];
                     foreach ($makerPrivateCodeList as $i => $value) {
                         $paramMakerPrivateCodeList[] = ":makerPrivateCode_" . $i;
@@ -1245,7 +1245,7 @@ SQL;
             //複数指定
             case CodeMethod::MULTIPLE:
                 if ($this->notEmpty($criteria['commonShohinCodeList'])) {
-                    $commonShohinCodeList = array_values(explode("\r\n", $criteria['commonShohinCodeList']));
+                    $commonShohinCodeList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['commonShohinCodeList'])));
                     $paramCommonShohinCodeList = [];
                     foreach ($commonShohinCodeList as $i => $value) {
                         $paramCommonShohinCodeList[] = ":commonShohinCode_" . $i;
@@ -1301,7 +1301,7 @@ SQL;
         }
 
         //メーカー名
-        $makerNameList = array_values(explode("\r\n", $criteria['makerName']));
+        $makerNameList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['makerName'])));
         $paramMakerNameList = [];
         foreach ($makerNameList as $i => $value) {
             $paramMakerNameList[] = ":makerName_" . $i;
@@ -2178,7 +2178,7 @@ SQL;
             //複数指定
             case CodeMethod::MULTIPLE:
                 if ($this->notEmpty($criteria['makerPrivateCodeList'])) {
-                    $makerPrivateCodeList = array_values(explode("\r\n", $criteria['makerPrivateCodeList']));
+                    $makerPrivateCodeList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['makerPrivateCodeList'])));
                     $paramMakerPrivateCodeList = [];
                     foreach ($makerPrivateCodeList as $i => $value) {
                         $paramMakerPrivateCodeList[] = ":makerPrivateCode_" . $i;
@@ -2220,7 +2220,7 @@ SQL;
             //複数指定
             case CodeMethod::MULTIPLE:
                 if ($this->notEmpty($criteria['commonShohinCodeList'])) {
-                    $commonShohinCodeList = array_values(explode("\r\n", $criteria['commonShohinCodeList']));
+                    $commonShohinCodeList = array_values(explode("\n", str_replace("\r\n", "\n", $criteria['commonShohinCodeList'])));
                     $paramCommonShohinCodeList = [];
                     foreach ($commonShohinCodeList as $i => $value) {
                         $paramCommonShohinCodeList[] = ":commonShohinCode_" . $i;
