@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -64,7 +63,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = 'YY.M.D';
+    const REVISION = '23.9.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
@@ -96,9 +95,7 @@ class Fmf030Controller extends BaseAspitSafetyController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
+        $this->AspitAuth->disableSmartphone();
         //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
         //$this->AspitAuth->disableAuthorizeValidator();
         //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
@@ -459,25 +456,25 @@ class Fmf030Controller extends BaseAspitSafetyController
         $dao = new Fmf030Dao($this);
         $shoriId = '';
         $batchId = '';
-        
+
         //画面から検索値を取得
         $requestData = $this->request->getData();
-        
+
         try {
             //TODO: 以下の部分はサンプルなので、実処理に合わせて修正すること
-            
+
             //トランザクション処理
             list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                
+
                 //ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
                 $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
                 //ダウンロードログテーブルに保存
                 $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $this->getProgramId());
-                
+
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
-            
+
             //・ダミーバッチを起動： Dummy/Dummy.exe 処理ID バッチSQLID
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'Dummy' . DS . 'Dummy.exe ' . $shoriId . ' ' . $batchSqlId;
             $this->logger->debug('Fmf030Controller->kickExeFmp080：バッチ起動：' . $command);
@@ -492,7 +489,7 @@ class Fmf030Controller extends BaseAspitSafetyController
                 //バッチエラー時、ログから削除
                 $dao->deleteDownloadLogTables($shoriId);
             }
-            
+
         } catch (AspitException $e) {
             $this->logger->error('Fmf030Controller->kickExeFmp080：Exe起動処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
