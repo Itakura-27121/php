@@ -101,16 +101,16 @@ use App\View\AspitFoodView;
                 <span>設定方法</span>
             </td>
             <td>
-                <div class="flexbox-flex-start">
+                <div>
                     <?= $this->AspitFood->radio('settingType', ['0' => '項目制御', '1' => '非公開商品制御'], ['val' => $searchFormData['settingType']]) ?>
                 </div>
             </td>
-            <td>
-                <div class="flexbox-flex-start">
-                    <?= $this->AspitFood->radio('settingType', ['0' => '非公開項目制御', '1' => '公開項目制御'], ['val' => $searchFormData['private']]) ?>
-                </div>
-            </td>
         </tr>
+        <td>
+            <div>
+                <?= $this->AspitFood->radio('settingType', ['0' => '非公開項目制御', '1' => '公開項目制御'], ['val' => $searchFormData['private']]) ?>
+            </div>
+        </td>
         <tr>
             <td class="criteria-cell-label">
                 <span>設定対象表示</span>
