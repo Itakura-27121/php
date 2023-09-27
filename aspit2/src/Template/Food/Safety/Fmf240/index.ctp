@@ -271,13 +271,11 @@ use App\View\AspitFoodView;
             <?php /* メーカーログイン以外 */ ?>
             <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
                 <tr>
-                    <td id="comLabel" class="criteria-cell-label-search">
+                    <td class="criteria-cell-label-search" id="makerSearch">
                         <label>メーカー名<?= $this->AspitFood->loupeIcon(); ?></label>
-                        <?php $this->addSearchLayerList("maker"); ?>
                     </td>
-                    <td class="cell-criteria-field" colspan="3">
-                        <?= $this->AspitFood->select("fdb_maker", [],
-                            ['class' => 'width-full', 'size' => '5', 'multiple' => true]) ?>
+                    <td>
+                        <div id="makerNameArea" class="sf-maker-name-area"></div>
                     </td>
                 </tr>
             <?php endif ?>
@@ -338,4 +336,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
+<?php $this->addModuleJsList('Safety', 'SearchLayer'); ?>
+<?= $this->Form->create(null, ['id' => 'formMakerSearchLayer', 'url' => '/food/api/sf-maker-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>
 

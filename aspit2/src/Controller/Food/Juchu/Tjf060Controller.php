@@ -444,7 +444,7 @@ class Tjf060Controller extends BaseAspitJuchuController
 
             //処理続行可能ならば画面入力値チェック
             if ($validateResult['resultType'] === 'success') {
-                if ($aspitSession->workUserType() === UserType::HONBU) {
+                if ($aspitSession->workUserType() === UserType::HONBU or $settingList['existAllEigyoshoControlFlg']) {
                     $eigyoshoCode = $dao->selectEigyoshoCode($tjf060RequestData);
                 } else {
                     $eigyoshoCode = $aspitSession->workBrcCode();

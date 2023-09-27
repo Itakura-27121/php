@@ -211,12 +211,15 @@ function afOnloadOnce() { // jshint ignore:line
         };
     };
 
+    //承認依頼元検索---
     if (USER_TYPE === "3") {
         //企業本部ログオン時、仕入先セレクトボックスの設定
         dfd_com = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", comCriteriaFactory, "0", false, [
             {value: "all", text: "全ての依頼元"},
             {value: "self", text: "自企業"},
         ]);
+        //仕入先検索レイヤ表示
+        aspit.addSearchLayer("shiiresaki", "#requesterSearch", 1, "#shiiresaki", "pkey", "name", comCriteriaFactory);
 
     } else if (USER_TYPE === "2") {
         //仕入先ログオン時、メーカーセレクトボックスの設定
@@ -224,12 +227,18 @@ function afOnloadOnce() { // jshint ignore:line
             {value: "all", text: "全ての依頼元"},
             {value: "self", text: "自企業"},
         ]);
+        //メーカー検索レイヤ表示
+        aspit.addSearchLayer("maker", "#requesterSearch", 1, "#maker", "pkey", "name", comCriteriaFactory);
     }
 
-    //仕入先検索レイヤ表示
-    aspit.addSearchLayer("shiiresaki", "#requesterSearch", 1, "#shiiresaki", "pkey", "name", comCriteriaFactory);
-    //メーカー検索レイヤ表示
-    aspit.addSearchLayer("maker", "#requesterSearch", 1, "#maker", "pkey", "name", comCriteriaFactory);
+    //商品情報メーカー名検索---
+    $(document).on("click", "#makerSearch", () => {
+        aspit.openSfMakerSearchLayer("makerNameArea", "makerName");
+    });
+    //メーカー名の削除ボタン押下時処理
+    $(document).on("click", "div.sf-maker-name-area div.delete", (event) => {
+        $(event.target).parent().remove();
+    });
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -687,80 +696,11 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, str => (str !== ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
+
+    if ($("input[name^=shoninWait_]:checked").size() === 0) {
+        return false;
     }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
-    }
+
     //チェックOK
     return true;
 }
@@ -794,6 +734,9 @@ function asStartPagination_loadMeisaiShonin(vObj, vPaginatorName) {
  */
 function afValidateMeisai_loadMeisaiShonin() {
 
+    if ($("input[name^=shoninWait_]:checked").size() === 0) {
+        return false;
+    }
     //チェックOK
     return true;
 }
@@ -804,8 +747,6 @@ function afValidateMeisai_loadMeisaiShonin() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadMeisaiShonin(vData) {
-
-    console.log(vData);
 
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -893,15 +834,18 @@ function asOnClick_updateCheckbox() {
     // 他ページの設定済み行を確認
     let otherPageStatus = $("#otherPageStatus").val();
 
-    console.log(checkSize + "/" + otherPageStatus);
-
     if (checkSize === 0 && otherPageStatus === "0") {
         alert("対象が選択されていません。\n検索結果より、承認する商品を選択してください。\n（複数選択可）");
     } else {
         //確認
         if (confirm("承認します。よろしいですか？")) {
             isModified_meisaiForm = false;
-            updateCheckbox(aspit.getFormData(searchForm, null, null));
+
+            let xMergeData = [{
+                "name": "createDateTime",
+                "value": $("#meisaiForm #createDateTime").val()
+            }];
+            updateCheckbox(aspit.getFormData(searchForm, xMergeData, null));
         }
     }
 
