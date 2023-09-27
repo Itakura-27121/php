@@ -22,6 +22,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Safety\Item\Fmf020Define;
@@ -148,8 +149,10 @@ SELECT
 ,[M_FDBﾏｽﾀ項目名管理].[項目連番]
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
 ,[M_FDBﾏｽﾀ項目名管理].[要素]
+,[M_FDBﾏｽﾀ項目名管理].[型区分]
 ,[M_FDBﾏｽﾀ項目名管理].[必須区分]
 ,[M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ用桁数]
+,[M_FDBﾏｽﾀ項目名管理].[ﾌﾟﾚｰｽﾎﾙﾀﾞ]
 ,[M_FDBﾏｽﾀ項目名管理].[注釈]
 ,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
 ,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
@@ -183,8 +186,10 @@ SELECT
 ,[M_FDBﾏｽﾀ項目名管理].[項目連番]
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
 ,[M_FDBﾏｽﾀ項目名管理].[要素]
+,[M_FDBﾏｽﾀ項目名管理].[型区分]
 ,[M_FDBﾏｽﾀ項目名管理].[必須区分]
 ,[M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ用桁数]
+,[M_FDBﾏｽﾀ項目名管理].[ﾌﾟﾚｰｽﾎﾙﾀﾞ]
 ,[M_FDBﾏｽﾀ項目名管理].[注釈]
 ,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
 ,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
@@ -249,8 +254,10 @@ SQL;
                     'uniqueKey'  => join('_', [$code0, $code1, $code2]),
                     '項目名'     => $item['項目名'],
                     '要素'       => $item['要素'],
+                    '型区分'     => $item['型区分'],
                     '必須区分'   => $item['必須区分'],
                     'ﾁｪｯｸ用桁数' => $item['ﾁｪｯｸ用桁数'],
+                    'ﾌﾟﾚｰｽﾎﾙﾀﾞ'  => $item['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
                     '注釈'       => $item['注釈'],
                     'codeList'   => [],
                 ];

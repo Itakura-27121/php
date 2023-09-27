@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\Safety\MasterKeyCode;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\View\AspitFoodView;
 
@@ -61,20 +62,15 @@ $getInput = function (string $id, array $item): string {
         // テキストエリア
         return $this->AspitFood->textarea($id, 2); //TODO ２行固定？
     } else {
-        // テキスト
-        return $this->AspitFood->text($id, $item['ﾁｪｯｸ用桁数'], ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}"]);
+        if ($item['型区分'] === '2') {
+            //年月日
+            return $this->AspitFood->nengappi($id, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, '', ['unlimitedYear' => true]);
+        } else {
+            // テキスト
+            return $this->AspitFood->text($id, $item['ﾁｪｯｸ用桁数'],
+                ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}", 'placeholder' => $item['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],]);
+        }
     }
-};
-
-/**
- * [M_FDBﾏｽﾀ項目名管理].[注釈]を整形する
- *
- * @param array $item [M_FDBﾏｽﾀ項目名管理]レコ―ド
- * @return string input要素(HTML)
- */
-$getAnnotation = function (array $item): string {
-    //改行文字で配列に変換 -> 空要素を削除 -> 文字列結合
-    return join('　', array_filter(explode('<br>', $item['注釈'])));
 };
 
 ?>
@@ -107,7 +103,7 @@ $getAnnotation = function (array $item): string {
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
                         <?= $getInput($inputId, $item); ?>
-                        <span><?= $getAnnotation($item); ?></span>
+                        <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
             </tr>
@@ -137,7 +133,7 @@ $getAnnotation = function (array $item): string {
                         //TODO : ・ITF ： ITFコード -> ボタン追加
                         ?>
                         <?= $getInput($inputId, $item); ?>
-                        <span><?= $getAnnotation($item); ?></span>
+                        <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
             </tr>
@@ -167,7 +163,7 @@ $getAnnotation = function (array $item): string {
                         //TODO : ・内訳 ： 内訳商品のメーカープライベートコード -> ボタン追加　新規追加／削除
                         ?>
                         <?= $getInput($inputId, $item); ?>
-                        <span><?= $getAnnotation($item); ?></span>
+                        <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
             </tr>
@@ -193,7 +189,7 @@ $getAnnotation = function (array $item): string {
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
                         <?= $getInput($inputId, $item); ?>
-                        <span><?= $getAnnotation($item); ?></span>
+                        <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
             </tr>
@@ -315,7 +311,7 @@ $getAnnotation = function (array $item): string {
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
                                 <?= $getInput($inputId, $item); ?>
-                                <span><?= $getAnnotation($item); ?></span>
+                                <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
                     </tr>
@@ -377,7 +373,7 @@ $getAnnotation = function (array $item): string {
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
                                 <?= $getInput($inputId, $item); ?>
-                                <span><?= $getAnnotation($item); ?></span>
+                                <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
                     </tr>
@@ -439,7 +435,7 @@ $getAnnotation = function (array $item): string {
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
                                 <?= $getInput($inputId, $item); ?>
-                                <span><?= $getAnnotation($item); ?></span>
+                                <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
                     </tr>
@@ -524,7 +520,7 @@ $getAnnotation = function (array $item): string {
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
                                 <?= $getInput($inputId, $item); ?>
-                                <span><?= $getAnnotation($item); ?></span>
+                                <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
                     </tr>
