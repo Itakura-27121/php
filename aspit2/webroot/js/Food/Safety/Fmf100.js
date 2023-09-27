@@ -464,10 +464,6 @@ function asInitialize(vResetFlg) {
     asToggleSearchBlock(true);
     asChangeProtoCodeMethod();
 
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandDummy").removeClass("display-none");
-    }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
@@ -549,7 +545,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -618,7 +614,6 @@ let appendable_loadMeisaiRequired = false;
  */
 function asOnClick_loadMeisaiRequired() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisaiRequired() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -867,6 +862,8 @@ function as_loadMeisaiRequired_error(responseText, textStatus, jqXHR) {
 function as_loadMeisaiRequired_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
+    //トグルボタンの表示処理
+    $("#shohinGroup_on, #itfGroup_off, #breakdownGroup_off, #attachedGroup_off").removeClass("display-none");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }

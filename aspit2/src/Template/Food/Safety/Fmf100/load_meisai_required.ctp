@@ -19,50 +19,180 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'selectForm', 'type' => 'post']); ?>
 <table id="pitsTable" class="criteria-table">
     <tr>
-        <td class="criteria-cell-label">aa</td>
-        <td><?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?></td>
+        <td class="criteria-cell-label">PITS項目</td>
+        <td><?= $this->AspitFood->text('name', 30, ['class' => 'width-full', 'val' => ""]); ?></td>
     </tr>
 </table>
 
-<div id="detailArea_loadMeisaiRequired" class="flexbox-flex-start">
+<div id="detailArea_loadMeisai">
     <div>
-        <table class="criteria-table">
-            <thead>
-            <tr>
-                <td class="criteria-group-header">項目絞込設定</td>
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-                <td>
+        <div class="criteria-group-header">項目絞込設定</div>
+        <div class="border-box">
+            <table id="narrowTable" class="criteria-table">
+                <thead>
+                <tr>
+                    <td class="criteria-cell-label center">項目絞込</td>
+                </tr>
+                <tr>
+                    <td class="light-color">商品情報</td>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="innerArea">
+                        <div class="inner-border-box">
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?>全選択</div>
+                            <div class="padding-checkbox"><?= $this->AspitFood->checkbox('checkbox', []); ?><span>業務用商品（基本）</span></div>
+                            <div class="padding-checkbox"><?= $this->AspitFood->checkbox('checkbox', []); ?><span>業務用商品（品質）</span></div>
+                            <div class="padding-checkbox"><?= $this->AspitFood->checkbox('checkbox', []); ?><span>家庭用商品（基本）</span></div>
+                            <div class="padding-checkbox"><?= $this->AspitFood->checkbox('checkbox', []); ?><span>家庭用商品（品質）</span></div>
+                            <div class="padding-checkbox"><?= $this->AspitFood->checkbox('checkbox', []); ?><span>酒類（基本）</span></div>
+                            <div class="padding-checkbox"><?= $this->AspitFood->checkbox('checkbox', []); ?><span>カテゴリーなし</span></div>
+                            <div class="padding-checkbox"><?= $this->AspitFood->checkbox('checkbox', []); ?><span>PTS項目</span></div>
+                        </div>
 
-                    <table id="narrowTable" class="criteria-table">
-                        <thead>
-                        <tr>
-                            <td class="criteria-cell-label">コード</td>
-                        </tr>
-                        <tr>
-                            <td class="light-color">コード</td>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr>
-                            <td>
-                                <div>aa</div>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+                        <div id="shohin_header" class="type_shohin criteria-group-header">
+                            <span id="toggleIcons_shohin" class="image-button"><?= $this->AspitFood->toggleIcons('shohinGroup'); ?></span>
+                            <label>商品情報</label>
+                        </div>
+                        <div id="shohinGroup">
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>商品基本</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>調理方法</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>表示</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>品質一般</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>品質詳細</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>アレルゲン</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>遺伝子組み換え</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>計算用栄養成分</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>表示用栄養成分</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>酒類</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>価格</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>運用・管理用</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>ASPIT使用期間</span></div>
+                        </div>
 
-                </td>
-            </tr>
-            </tbody>
-        </table>
+                        <div id="itf_header" class="type_itf criteria-group-header">
+                            <span id="toggleIcons_itf" class="image-button"><?= $this->AspitFood->toggleIcons('itfGroup'); ?></span>
+                            <label>ITF情報</label>
+                        </div>
+                        <div id="itfGroup">
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>IT基本情報</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>バック（内装）</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>ケース（外装）</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>梱（バンド掛・半裁品）</span></div>
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>パレット</span></div>
+                        </div>
+
+                        <div id="breakdown_header" class="type_breakdown criteria-group-header">
+                            <span id="toggleIcons_breakdown" class="image-button"><?= $this->AspitFood->toggleIcons('breakdownGroup'); ?></span>
+                            <label>内訳情報</label>
+                        </div>
+                        <div id="breakdownGroup">
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>内訳情報</span></div>
+                        </div>
+
+                        <div id="attached_header" class="type_attached criteria-group-header">
+                            <span id="toggleIcons_attached" class="image-button"><?= $this->AspitFood->toggleIcons('attachedGroup'); ?></span>
+                            <label>画像添付ファイル情報</label>
+                        </div>
+                        <div id="attachedGroup">
+                            <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>画像添付ファイル情報</span></div>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
         <div>
 
         </div>
     </div>
-    
+
+    <div>
+        <div class="criteria-group-header">項目選択</div>
+        <div class="border-box">
+            <div id="selectAll_select_top" class="text-button input-button normal-color-button">全て選択</div>
+            <table id="selectTable" class="criteria-table">
+                <thead>
+                <tr>
+                    <td class="criteria-cell-label center">項目名</td>
+                    <td class="criteria-cell-label center">選択</td>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>aa</td>
+                    <td class="center">済</td>
+                </tr>
+                <tr class="type_shohin">
+                    <td><span class="description">説明レイヤ有</span></td>
+                    <td class="center">
+                        <div id="select_testName" class="text-button select-button normal-color-button">追加</div>
+                    </td>
+                    <input type="hidden" class="id" value="description_testName">
+                </tr>
+                <tr class="type_itf">
+                    <td>aa</td>
+                    <td class="center">aa</td>
+                </tr>
+                <tr class="type_breakdown">
+                    <td>aa</td>
+                    <td class="center">aa</td>
+                </tr>
+                <tr class="type_attached">
+                    <td>aa</td>
+                    <td class="center">aa</td>
+                </tr>
+                </tbody>
+
+            </table>
+            <div id="selectAll_select_bottom" class="text-button input-button normal-color-button">全て選択</div>
+        </div>
+    </div>
+
+    <div>
+        <div class="criteria-group-header">必須項目選択</div>
+        <div class="border-box">
+            <div id="selectAll_required_top" class="text-button input-button normal-color-button">全て選択</div>
+            <table id="requiredTable" class="criteria-table">
+                <thead>
+                <tr>
+                    <td class="criteria-cell-label center">項目名</td>
+                    <td class="criteria-cell-label center">選択</td>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>aa</td>
+                    <td class="center">済</td>
+                </tr>
+                <tr class="type_shohin">
+                    <td><span class="description">説明レイヤ有</span></td>
+                    <td class="center">
+                        <div id="select_testName" class="text-button select-button normal-color-button">追加</div>
+                    </td>
+                    <input type="hidden" class="id" value="description_testName">
+                </tr>
+                <tr class="type_itf">
+                    <td>aa</td>
+                    <td class="center">aa</td>
+                </tr>
+                <tr class="type_breakdown">
+                    <td>aa</td>
+                    <td class="center">aa</td>
+                </tr>
+                <tr class="type_attached">
+                    <td>aa</td>
+                    <td class="center">aa</td>
+                </tr>
+                </tbody>
+
+            </table>
+            <div id="selectAll_required_bottom" class="text-button input-button normal-color-button">全て選択</div>
+        </div>
+    </div>
+
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="resultCode_loadMeisaiRequired" value="<?= h($resultCode) ?>"/>
