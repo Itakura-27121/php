@@ -158,6 +158,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'fmf030', 'updateRecords');
             $this->addJsUrlParameter('URL_DELETE_RECORDS', 'fmf030', 'deleteRecords');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHOHIN_INFO_SELECT', 'fmf030', 'loadLayerShohinInfoSelect');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_SHOHIN_INFO_MEISAI', 'fmf030', 'loadLayerShohinInfoMeisai');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHOHIN_REQUEST', 'fmf030', 'loadLayerShohinRequest');
             $this->addJsUrlParameter('URL_KICK_EXE_FMP_080', 'fmf030', 'kickExeFmp080');
             $this->addJsUrlParameter('URL_WAIT_FMP_080', 'fmf030', 'waitFmp080');
