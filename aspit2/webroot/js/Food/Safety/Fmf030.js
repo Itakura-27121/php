@@ -38,6 +38,7 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+let dfd_kigyo;
 
 //region 共通定義の上書き関数
 
@@ -186,10 +187,17 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //企業セレクト用
+    const kigyoCriteriaFactory = function () {
+        return {"kigyoCode": 0};
+    };
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "pkey", "name", kigyoCriteriaFactory, "0", false, [{
+        value: "0", text: "選択無し"
+    }]);
     /*--------------------
      * 検索レイヤ表示用
      */
-
+    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyoCode", "pkey", "name", kigyoCriteriaFactory);
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -283,7 +291,11 @@ function asInitialize(vResetFlg) {
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     //TODO:     aspit.closeLoadingWait();
-    aspit.closeLoadingWait();
+    dfd_kigyo()
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
 }
 
 /**

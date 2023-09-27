@@ -105,8 +105,8 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('kigyo'); ?>
             </td>
             <td>
-                <select name="kigyoCode" id="kigyoCode" class="width-full">
-                    <option>選択なし</option>
+                <select name="kigyoCode" id="kigyoCode" class="width-full" multiple>
+                    <option>選択無し</option>
                 </select>
             </td>
         </tr>
