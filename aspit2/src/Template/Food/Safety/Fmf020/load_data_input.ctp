@@ -248,10 +248,16 @@ $getInput = function (string $id, array $item): string {
 <div id="criteriaTabArea_loadData">
     <?php /* ★商品情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_shohin" class="criteria-tab-content">
-        <div class="criteria-none-tab-area">
-            <div id="actionResetCriteria_shohin" class="reset-criteria-button text-button">
-                <?= $this->AspitFood->resetIcon(); ?>入力リセット
-            </div>
+        <div class="criteria-tab-content-header">
+            <?php if (count($fdbTabColumns[MasterKeyCode::SHOHIN]) === 0): ?>
+                <div class="flexbox-center">
+                    <span>表示対象の項目が存在しません。</span>
+                </div>
+            <?php else: ?>
+                <div id="actionResetCriteria_shohin" class="reset-criteria-button text-button">
+                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
+                </div>
+            <?php endif; ?>
         </div>
         <table id="criteriaTabTable_shohin" class="criteria-table">
             <?php foreach ($fdbTabColumns[MasterKeyCode::SHOHIN] as $category): ?>
@@ -307,10 +313,16 @@ $getInput = function (string $id, array $item): string {
 
     <?php /* ★ITF情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_itf" class="criteria-tab-content display-none">
-        <div class="criteria-none-tab-area">
-            <div id="actionResetCriteria_itf" class="reset-criteria-button text-button">
-                <?= $this->AspitFood->resetIcon(); ?>入力リセット
-            </div>
+        <div class="criteria-tab-content-header">
+            <?php if (count($fdbTabColumns[MasterKeyCode::ITF]) === 0): ?>
+                <div class="flexbox-center">
+                    <span>表示対象の項目が存在しません。</span>
+                </div>
+            <?php else: ?>
+                <div id="actionResetCriteria_itf" class="reset-criteria-button text-button">
+                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
+                </div>
+            <?php endif; ?>
         </div>
         <table id="criteriaTabTable_itf" class="criteria-table">
             <?php foreach ($fdbTabColumns[MasterKeyCode::ITF] as $category): ?>
@@ -365,10 +377,16 @@ $getInput = function (string $id, array $item): string {
 
     <?php /* ★内訳情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_uchiwake" class="criteria-tab-content display-none">
-        <div class="criteria-none-tab-area">
-            <div id="actionResetCriteria_uchiwake" class="reset-criteria-button text-button">
-                <?= $this->AspitFood->resetIcon(); ?>入力リセット
-            </div>
+        <div class="criteria-tab-content-header">
+            <?php if (count($fdbTabColumns[MasterKeyCode::UCHIWAKE]) === 0): ?>
+                <div class="flexbox-center">
+                    <span>表示対象の項目が存在しません。</span>
+                </div>
+            <?php else: ?>
+                <div id="actionResetCriteria_uchiwake" class="reset-criteria-button text-button">
+                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
+                </div>
+            <?php endif; ?>
         </div>
         <table id="criteriaTabTable_uchiwake" class="criteria-table">
             <?php foreach ($fdbTabColumns[MasterKeyCode::UCHIWAKE] as $category): ?>
@@ -423,10 +441,16 @@ $getInput = function (string $id, array $item): string {
 
     <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_image" class="criteria-tab-content display-none">
-        <div class="criteria-none-tab-area">
-            <div id="actionResetCriteria_image" class="reset-criteria-button text-button">
-                <?= $this->AspitFood->resetIcon(); ?>入力リセット
-            </div>
+        <div class="criteria-tab-content-header">
+            <?php if (count($fdbTabColumns[MasterKeyCode::IMAGE]) === 0): ?>
+                <div class="flexbox-center">
+                    <span>表示対象の項目が存在しません。</span>
+                </div>
+            <?php else: ?>
+                <div id="actionResetCriteria_image" class="reset-criteria-button text-button">
+                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
+                </div>
+            <?php endif; ?>
         </div>
         <table id="criteriaTabTable_image" class="criteria-table">
             <?php foreach ($fdbTabColumns[MasterKeyCode::IMAGE] as $category): ?>

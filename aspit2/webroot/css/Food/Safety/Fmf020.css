@@ -118,9 +118,14 @@
     float: left;
 }
 
-/* タブ項目 */
+/* タブ領域 */
 .criteria-tab-item {
     width: 160px; /* 幅が足りないので共通CSSを上書き */
+}
+
+/* タブ内領域 */
+.criteria-tab-content-header {
+    padding: 12px 0 6px;
 }
 
 /* 画像情報：登録ボタン／削除ボタン */
