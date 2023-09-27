@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -18,7 +17,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerShohinRequest">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerShohinRequest）</div>
+        <div class="title-main">商品情報登録依頼表</div>
         <div>
             <div id="actionCloseLayer_loadLayerShohinRequest" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -38,48 +37,28 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerShohinRequest" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
+                    <td class="criteria-cell-label">送信先</td>
                     <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerShohinRequest', 'class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->textarea('address', 5, ['id' => 'address_loadLayerShohinRequest', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
+                    <td class="criteria-cell-label">コメント</td>
                     <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerShohinRequest', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->textarea('comment', 5, ['id' => 'comment_loadLayerShohinRequest', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
+                    <td class="criteria-cell-label">発信元</td>
                     <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerShohinRequest', 'class' => 'numeric-8', 'val' => '0']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerShohinRequest', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerShohinRequest', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->textarea('sender', 10, ['id' => 'sender_loadLayerShohinRequest', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 </tbody>
             </table>
-            <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerShohinRequest">
-                    登録
+            <div class="flexbox-center">
+                <div class="text-button request-layer-action-button" id="actionInsert_loadLayerShohinRequest">
+                    明細出力
                 </div>
             </div>
         </div>
