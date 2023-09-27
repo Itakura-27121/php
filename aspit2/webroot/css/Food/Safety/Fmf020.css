@@ -82,50 +82,57 @@
 /*endregion*/
 
 /*region load_data_input用 */
-.criteria-table {
+#criteriaFixedArea_loadArea .criteria-table,
+#criteriaTabArea_loadData .criteria-table {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
-.criteria-table tr td:nth-child(1) {
+#criteriaFixedArea_loadArea .criteria-table tr td:nth-child(1),
+#criteriaTabArea_loadData .criteria-table tr td:nth-child(1) {
     width: 224px;
 }
 
-.criteria-table tr td:nth-child(2) {
+#criteriaFixedArea_loadArea .criteria-table tr td:nth-child(2),
+#criteriaTabArea_loadData .criteria-table tr td:nth-child(2) {
     width: 750px;
 }
 
-/* 必須アイコン */
-.criteria-table tr td:nth-child(1):has(img.required-icon) {
-    position: relative;
-}
-
-.criteria-table tr td:nth-child(1) img.required-icon {
-    position: absolute;
-    right: 8px;
-    bottom: 4px;
-}
-
 /* 表示項目の絞り込み*/
-#filterColumnArea {
+#filterColumnsContent {
     width: calc(4 * 180px);
     min-width: calc(4 * 180px);
 }
 
-#filterColumnArea div {
+#filterColumnsContent > div {
     width: 180px;
     float: left;
 }
 
 /* タブ領域 */
-.criteria-tab-item {
+#tabArea_loadData .criteria-tab-item {
     width: 160px; /* 幅が足りないので共通CSSを上書き */
 }
 
 /* タブ内領域 */
-.criteria-tab-content-header {
+#criteriaTabArea_loadData .criteria-tab-content-header {
     padding: 12px 0 6px;
+}
+
+/* カテゴリヘッダ */
+.category-group-header > label {
+    display: flex;
+    align-items: center;
+}
+
+/* 入力項目 */
+.input-fdb-column {
+    align-items: center;
+}
+
+.input-fdb-column > span {
+    margin-left: 8px;
 }
 
 /* 画像情報：登録ボタン／削除ボタン */
@@ -135,9 +142,15 @@
     background-color: #ffcc66;
 }
 
-.category-group-header > label {
-    display: flex;
-    align-items: center;
+/* 必須アイコン */
+td:has(img.required-icon) {
+    position: relative;
+}
+
+td img.required-icon {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
 }
 
 /*endregion*/
