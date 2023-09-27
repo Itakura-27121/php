@@ -268,17 +268,14 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
             </tr>
-            <?php /* メーカーログイン以外 */ ?>
-            <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
-                <tr>
-                    <td class="criteria-cell-label-search" id="makerSearch">
-                        <label>メーカー名<?= $this->AspitFood->loupeIcon(); ?></label>
-                    </td>
-                    <td>
-                        <div id="makerNameArea" class="sf-maker-name-area"></div>
-                    </td>
-                </tr>
-            <?php endif ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="makerSearch">
+                    <label>メーカー名<?= $this->AspitFood->loupeIcon(); ?></label>
+                </td>
+                <td>
+                    <div id="makerNameArea" class="sf-maker-name-area"></div>
+                </td>
+            </tr>
             <tr>
                 <td class="criteria-cell-label">
                     <label>対象期間</label>
@@ -338,5 +335,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->addModuleJsList('Safety', 'SearchLayer'); ?>
 <?= $this->Form->create(null, ['id' => 'formMakerSearchLayer', 'url' => '/food/api/sf-maker-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>
+<?= $this->Form->create(null, ['id' => 'formJicfsSearchLayer', 'url' => '/food/api/sf-jicfs-search-layer/index', 'type' => 'post']); ?>
 <?= $this->Form->end(); ?>
 
