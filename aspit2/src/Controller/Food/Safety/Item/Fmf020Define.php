@@ -125,7 +125,7 @@ class Fmf020Define
      * 項目連番の非活性判定処理
      *
      * TODO: ASPコピペ
-     * TODO: 非活性になる項目の判定はどうすればよいか。
+     * TODO: 判定はこれがベストか？
      *
      * @param string $masterKey ﾏｽﾀ識別CD
      * @param string $number    項目連番
@@ -180,5 +180,23 @@ class Fmf020Define
             }
         }
         return $disabled;
+    }
+
+    /**
+     * 表入力ボタンを表示する項目連番の判定処理
+     *
+     * TODO: ASPコピペ
+     * TODO: 判定はこれがベストか？
+     *
+     * @param string $masterKey ﾏｽﾀ識別CD
+     * @param string $number    項目連番
+     * @return bool true:表入力表示／false:表示しない
+     */
+    public static function isInputInTableLayer(string $masterKey, string $number): bool
+    {
+        if ($masterKey === MasterKeyCode::SHOHIN) {
+            return in_array($number, [309, 310, 336, 337, 338, 351, 352, 366, 367, 368]);
+        }
+        return false;
     }
 }

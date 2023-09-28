@@ -331,6 +331,12 @@ $getInput = function (string $id, array $item): string {
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
+                                <?php if (Fmf020Define::isInputInTableLayer($item['ﾏｽﾀ識別CD'], $item['項目連番'])): ?>
+                                    <div id="actionLoadTableLayer_<?= h($category['uniqueKey']) ?>"
+                                         class="input-addition-button text-button base-color-button">
+                                        表入力
+                                    </div>
+                                <?php endif; ?>
                                 <div><?= $getInput($inputId, $item); ?></div>
                                 <?php if ($item['項目連番'] === '13'): //ＪＩＣＦＳコード（標準分類） ?>
                                     <div id="actionLoadJicfsLayer_<?= h($item['uniqueKey']) ?>" class="image-button">
