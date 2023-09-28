@@ -55,20 +55,33 @@ $getRequiredIcon = function (array $item): string {
  * @return string input要素(HTML)
  */
 $getInput = function (string $id, array $item): string {
+    //必須項目でない場合、セレクトボックスに空欄を追加
+    if (count($item['codeList']) > 0 && $item['必須区分'] !== '1') {
+        $item['codeList'] = array_merge(['' => ''], $item['codeList']);
+    }
+    //非活性項目かどうか判定する TODO:更新判定？、メーカ―ログイン？ -> 仕入先ﾛｸﾞｲﾝ時の関連ﾕｰｻﾞIDも見てる → [M_ﾕｰｻﾞ関連付け].[関連ﾕｰｻﾞID]が存在
+    $disabled = Fmf020Define::isDisabledColumn($item['ﾏｽﾀ識別CD'], $item['項目連番'], false, false);
+
     if ($item['要素'] === '1') {
         // セレクトボックス
-        return $this->AspitFood->select($id, $item['codeList']);
+        return $this->AspitFood->select($id, $item['codeList'], ['disabled' => $disabled]);
     } elseif ($item['要素'] === '2') {
         // テキストエリア
-        return $this->AspitFood->textarea($id, 2); //TODO ２行固定？
+        return $this->AspitFood->textarea($id, 2, ['disabled' => $disabled]);
     } else {
         if ($item['型区分'] === '2') {
             //年月日
-            return $this->AspitFood->nengappi($id, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, '', ['unlimitedYear' => true]);
+            return $this->AspitFood->nengappi($id, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, '',
+                ['unlimitedYear' => true, 'disabled' => $disabled]);
         } else {
             // テキスト
-            return $this->AspitFood->text($id, $item['ﾁｪｯｸ用桁数'],
-                ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}", 'placeholder' => $item['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],]);
+            $html = $this->AspitFood->text($id, $item['ﾁｪｯｸ用桁数'],
+                ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}", 'placeholder' => $item['ﾌﾟﾚｰｽﾎﾙﾀﾞ'], 'disabled' => $disabled]);
+            if (count($item['codeList']) > 0) {
+                // セレクトボックス を追加で表示する場合がある。非活性判定はしない
+                $html .= $this->AspitFood->select($id, $item['codeList']);
+            }
+            return $html;
         }
     }
 };
@@ -102,7 +115,7 @@ $getInput = function (string $id, array $item): string {
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <?= $getInput($inputId, $item); ?>
+                        <div><?= $getInput($inputId, $item); ?></div>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
@@ -128,11 +141,15 @@ $getInput = function (string $id, array $item): string {
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <?php
-                        //TODO : メモ）MasterKeyCode によって特殊なレイアウトが存在する
-                        //TODO : ・ITF ： ITFコード -> ボタン追加
-                        ?>
-                        <?= $getInput($inputId, $item); ?>
+                        <div><?= $getInput($inputId, $item); ?></div>
+                        <?php if ($item['項目連番'] === '1'): //ITFコード ?>
+                            <div id="actionAddItf_<?= h($item['uniqueKey']) ?>"
+                                 class="input-addition-button text-button base-color-button">ITF･新規追加
+                            </div>
+                            <div id="actionDeleteItf_<?= h($item['uniqueKey']) ?>"
+                                 class="input-addition-button text-button base-color-button">表示ITF削除
+                            </div>
+                        <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
@@ -158,11 +175,15 @@ $getInput = function (string $id, array $item): string {
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <?php
-                        //TODO : メモ）MasterKeyCode によって特殊なレイアウトが存在する
-                        //TODO : ・内訳 ： 内訳商品のメーカープライベートコード -> ボタン追加　新規追加／削除
-                        ?>
-                        <?= $getInput($inputId, $item); ?>
+                        <div><?= $getInput($inputId, $item); ?></div>
+                        <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
+                            <div id="actionAddUchiwake_<?= h($item['uniqueKey']) ?>"
+                                 class="input-addition-button text-button base-color-button">内訳･新規追加
+                            </div>
+                            <div id="actionDeleteUchiwake_<?= h($item['uniqueKey']) ?>"
+                                 class="input-addition-button text-button base-color-button">表示内訳削除
+                            </div>
+                        <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
@@ -188,7 +209,7 @@ $getInput = function (string $id, array $item): string {
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <?= $getInput($inputId, $item); ?>
+                        <div><?= $getInput($inputId, $item); ?></div>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
@@ -226,7 +247,7 @@ $getInput = function (string $id, array $item): string {
                     <div id="actionLoadData_filter" class="toggle-checkbox-button text-button base-color-button">選択した内容で表示項目を絞り込む</div>
                 </div>
                 <div id="filterColumnsContent">
-                    <?php foreach (Fmf020Define::getFilterColumns($requestData) as $item): ?>
+                    <?php foreach (Fmf020Define::getFilterColumns('filterColumn', $requestData) as $item): ?>
                         <div>
                             <label>
                                 <?= $this->AspitFood->checkbox($item['name'], ['checked' => $item['checked']]); ?>
@@ -310,7 +331,12 @@ $getInput = function (string $id, array $item): string {
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <?= $getInput($inputId, $item); ?>
+                                <div><?= $getInput($inputId, $item); ?></div>
+                                <?php if ($item['項目連番'] === '13'): //ＪＩＣＦＳコード（標準分類） ?>
+                                    <div id="actionLoadJicfsLayer_<?= h($item['uniqueKey']) ?>" class="image-button">
+                                        <?= $this->AspitFood->loupeIcon(); ?>
+                                    </div>
+                                <?php endif; ?>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
@@ -372,7 +398,7 @@ $getInput = function (string $id, array $item): string {
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <?= $getInput($inputId, $item); ?>
+                                <div><?= $getInput($inputId, $item); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
@@ -434,7 +460,7 @@ $getInput = function (string $id, array $item): string {
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <?= $getInput($inputId, $item); ?>
+                                <div><?= $getInput($inputId, $item); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
@@ -510,7 +536,7 @@ $getInput = function (string $id, array $item): string {
                                 <?php //TODO : 画像は仮 ?>
                                 <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($category['name']) ?>">
                                 <div id="actionLoadImageUploadLayer_<?= h($item['uniqueKey']) ?>"
-                                     class="image-upload-layer-load-button normal-button text-button base-color-button">画像登録
+                                     class="input-addition-button text-button base-color-button">画像登録
                                 </div>
                             </td>
                         </tr>
@@ -522,7 +548,7 @@ $getInput = function (string $id, array $item): string {
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <?= $getInput($inputId, $item); ?>
+                                <div><?= $getInput($inputId, $item); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>

@@ -7,9 +7,12 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Item;
 
 //インポート
+use App\Common\Enum\Food\Safety\MasterKeyCode;
 
 /**
  * 「商品情報登録」画面用の定義情報管理用アイテムクラス。
+ *
+ * TODO: 各〇〇情報をアイテムクラス化する場合、そっちに移動する関数があると思う
  *
  * @category Item
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
@@ -30,8 +33,10 @@ class Fmf020Define
     //region VIEWタイプ定数
     /** 入力画面 */
     const VIEW_TYPE_INPUT = '0';
+    /** 入力画面（更新） */
+    const VIEW_TYPE_UPDATE = '1';
     /** 確認画面 */
-    const VIEW_TYPE_CONFIRM = '1';
+    const VIEW_TYPE_CONFIRM = '2';
     /** 確認画面（入力後） */
     const VIEW_TYPE_RECONFIRM = '3';
     /** 公開設定画面 */
@@ -65,10 +70,11 @@ class Fmf020Define
     /**
      * 表示項目絞り込みリストの取得処理
      *
-     * @param array $requestData リクエストデータ
+     * @param string $prefix      nameプレフィックス
+     * @param array  $requestData リクエストデータ
      * @return array 表示項目絞り込みリスト
      */
-    public static function getFilterColumns(array $requestData): array
+    public static function getFilterColumns(string $prefix, array $requestData): array
     {
         $labelList = [
             '業務用商品（基本）',
@@ -80,8 +86,8 @@ class Fmf020Define
             'カテゴリーなし',
             'PITS標準項目',
         ];
-        return array_map(function ($label, $index) use ($requestData) {
-            $name = "filterColumn_$index";
+        return array_map(function ($label, $index) use ($prefix, $requestData) {
+            $name = "{$prefix}_$index";
             return [
                 'name'    => $name,
                 'label'   => $label,
@@ -91,11 +97,11 @@ class Fmf020Define
     }
 
     /**
-     * 画像情報のカテゴリCDリストの取得処理
+     * 画像情報のタブ内カテゴリCDリストの取得処理
      *
-     * @return array 画像情報カテゴリCDリスト
+     * @return array 画像情報カテゴリCDリスト（タブ内）
      */
-    public static function getCategoriesForImage(): array
+    public static function getCategoriesInImageTab(): array
     {
         return [
             'G01' => '外観情報',
@@ -113,5 +119,66 @@ class Fmf020Define
             'G13' => '原型バラ画像',
             'G99' => 'その他添付',
         ];
+    }
+
+    /**
+     * 項目連番の非活性判定処理
+     *
+     * TODO: ASPコピペ
+     * TODO: 非活性になる項目の判定はどうすればよいか。
+     *
+     * @param string $masterKey ﾏｽﾀ識別CD
+     * @param string $number    項目連番
+     * @param bool   $isUpdate  更新フラグ
+     * @param bool   $isMaker   メーカーログオン
+     * @return bool true:活性／false:非活性
+     */
+    public static function isDisabledColumn(string $masterKey, string $number, bool $isUpdate, bool $isMaker): bool
+    {
+        $disabled = false;
+
+        //・必ず非活性になる項目
+        switch ($masterKey) {
+            case MasterKeyCode::SHOHIN:
+                $disabled = in_array($number, [15, 54, 61, 66, 69, 70, 91, 92, 93, 109, 133, 313, 340, 354]);
+                break;
+            case MasterKeyCode::ITF:
+                $disabled = in_array($number, [8, 86, 87, 92]);
+                break;
+            case MasterKeyCode::UCHIWAKE:
+                break;
+            case MasterKeyCode::IMAGE:
+                $disabled = $number == 27;
+                break;
+        }
+        //・更新の場合、キー項目が非活性
+        if ($isUpdate) {
+            switch ($masterKey) {
+                case MasterKeyCode::SHOHIN:
+                case MasterKeyCode::UCHIWAKE:
+                case MasterKeyCode::IMAGE:
+                    $disabled = in_array($number, [0, 1, 2, 3]);
+                    break;
+                case MasterKeyCode::ITF:
+                    $disabled = in_array($number, [1, 2, 3, 4]);
+                    break;
+            }
+        }
+        //・メーカーログインの場合、メーカー情報が非活性
+        if ($isMaker) {
+            switch ($masterKey) {
+                case MasterKeyCode::SHOHIN:
+                    $disabled = in_array($number, [1, 2, 73, 74]);
+                    break;
+                case MasterKeyCode::ITF:
+                    $disabled = in_array($number, [2, 3]);
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                case MasterKeyCode::IMAGE:
+                    $disabled = in_array($number, [1, 2]);
+                    break;
+            }
+        }
+        return $disabled;
     }
 }

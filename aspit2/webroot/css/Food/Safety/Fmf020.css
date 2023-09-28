@@ -131,8 +131,8 @@
     align-items: center;
 }
 
-.input-fdb-column > span {
-    margin-left: 8px;
+.input-fdb-column > div {
+    margin-right: 8px;
 }
 
 /* 画像情報用 */
@@ -142,8 +142,12 @@
     background-color: #ffcc66;
 }
 
-.image-upload-layer-load-button {
+.input-addition-button {
     display: inline-block;
+    border: 1px solid #cacaca;
+    padding: 3px;
+    border-radius: 3px;
+    font-size: 10pt;
 }
 
 /* 必須アイコン */

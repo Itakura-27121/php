@@ -22,7 +22,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Safety\Item\Fmf020Define;
@@ -171,7 +170,7 @@ SELECT
         , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
 SQL;
             //画像区分サブクエリを生成
-            $kubunList = Fmf020Define::getCategoriesForImage();
+            $kubunList = Fmf020Define::getCategoriesInImageTab();
             $subQuery = join(' UNION ', array_map(function ($kubun, $name) {
                 return "SELECT '$kubun' AS 画像区分, '$name' AS 画像区分名称";
             }, array_keys($kubunList), array_values($kubunList)));
@@ -197,7 +196,6 @@ SELECT
  LEFT JOIN [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH(NOLOCK)
  ON [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
  AND [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
- AND [M_FDBﾏｽﾀ項目名管理].[要素] = 1
  LEFT JOIN [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理] WITH(NOLOCK)
  ON [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
  AND [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰCD] = [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
@@ -252,6 +250,8 @@ SQL;
                 // TODO:項目は増える予定
                 $carry[$code1]['columnList'][$code2] = [
                     'uniqueKey'  => join('_', [$code0, $code1, $code2]),
+                    'ﾏｽﾀ識別CD'  => $code0,
+                    '項目連番'   => $code2,
                     '項目名'     => $item['項目名'],
                     '要素'       => $item['要素'],
                     '型区分'     => $item['型区分'],

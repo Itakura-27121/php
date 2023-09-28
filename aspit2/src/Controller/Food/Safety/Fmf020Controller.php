@@ -130,6 +130,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             //Js側でも判定したい定数
             $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
+            $this->addJsStringParameter('VIEW_TYPE_UPDATE', Fmf020Define::VIEW_TYPE_UPDATE);
             $this->addJsStringParameter('VIEW_TYPE_CONFIRM', Fmf020Define::VIEW_TYPE_CONFIRM);
             $this->addJsStringParameter('VIEW_TYPE_RECONFIRM', Fmf020Define::VIEW_TYPE_RECONFIRM);
             $this->addJsStringParameter('VIEW_TYPE_PUBLISH', Fmf020Define::VIEW_TYPE_PUBLISH);
@@ -258,6 +259,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         //テンプレートの切替
         switch ($requestData['viewType']) {
             case Fmf020Define::VIEW_TYPE_INPUT:
+            case Fmf020Define::VIEW_TYPE_UPDATE:
                 $this->viewBuilder()->setTemplate('load_data_input');
                 break;
             case Fmf020Define::VIEW_TYPE_TEMP:

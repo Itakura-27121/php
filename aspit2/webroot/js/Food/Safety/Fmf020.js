@@ -6,6 +6,7 @@
 /*global URL_UPDATE_RECORD: false */
 
 /*global VIEW_TYPE_INPUT: false */
+/*global VIEW_TYPE_UPDATE: false */
 /*global VIEW_TYPE_CONFIRM: false */
 /*global VIEW_TYPE_RECONFIRM: false */
 /*global VIEW_TYPE_PUBLISH: false */
@@ -399,6 +400,7 @@ function as_toggleElement() {
     //コマンドボタンの表示制御
     switch ($("#viewType").val()) {
         case VIEW_TYPE_INPUT: //入力画面
+        case VIEW_TYPE_UPDATE: //更新画面
             $("#stepContainer, #commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
             break;
         case VIEW_TYPE_CONFIRM: //確認画面
