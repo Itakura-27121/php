@@ -56,7 +56,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
             <span id="messageText_loadHistoryLayer" class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
         </div>
     </div>
-    <div id="progressMessage_loadHistoryLayer" class="display-none"></div>
+    <div id="progressMessage_loadHistoryLayer"></div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <div id="detailArea_loadHistoryLayer">
             <?php
