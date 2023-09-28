@@ -147,7 +147,7 @@ function afOnloadOnce() { // jshint ignore:line
                     //一時保存データ読込画面：更新未完了データ -> 読込ボタン
                     // TODO: 実装まだ
                     console.log(this.id);
-                } else if (!this.id.indexOf("toggleCategory")) {
+                } else if (!this.id.indexOf("actionToggleCategory")) {
                     //カテゴリ開閉ボタン
                     asOnClick_toggleCategory(this);
                 } else if (!this.id.indexOf("actionEnableImage")) {
@@ -178,7 +178,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 入力画面イベント割り当て
      */
     //タブ切替
-    $(document).on("click", "#criteriaTabArea .criteria-tab-item-off", function () {
+    $(document).on("click", "#tabArea_loadData .criteria-tab-item-off", function () {
         asOnClick_loadData_tab(this);
     });
     //データフォーム：編集フラグの有効可
@@ -475,7 +475,7 @@ function asOnClick_disableImage(vObj) {
 function asToggle_categoryToggleIcon(vCategory, vFlg) {
     const $enableButton = $("#actionEnableImage_" + vCategory);
     const $disableButton = $("#actionDisableImage_" + vCategory);
-    const $toggleIcon = $("#toggleCategory" + vCategory);
+    const $toggleIcon = $("#actionToggleCategory_" + vCategory);
     let xSwitch;
     if (typeof vFlg === "boolean") {
         xSwitch = vFlg;
@@ -501,8 +501,8 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
  */
 function asToggle_categoryGroup(vCategory, vFlg) {
     const $tr = $(".category-group-" + vCategory);
-    const $on = $("#toggleCategory" + vCategory + "_on");
-    const $off = $("#toggleCategory" + vCategory + "_off");
+    const $on = $("#categoryToggleIcon_" + vCategory + "_on");
+    const $off = $("#categoryToggleIcon_" + vCategory + "_off");
     let xSwitch;
     if (typeof vFlg === "boolean") {
         xSwitch = vFlg;
@@ -577,32 +577,32 @@ function asSwitch_loadData_tab(open) {
     const $fixedTable = $("#criteriaFixedTable");
     switch (open) {
         case "shohin":      //商品情報
-            $fixedTable.find(".tr-criteria-fixed-shohin").removeClass("display-none");
-            $fixedTable.find(".tr-criteria-fixed-itf, .tr-criteria-fixed-uchiwake, .tr-criteria-fixed-image").addClass("display-none");
+            $fixedTable.find(".criteria-fixed-group-shohin").removeClass("display-none");
+            $fixedTable.find(".criteria-fixed-group-itf, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
             $("#criteriaTab_shohin").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_itf, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_shohin").removeClass("display-none");
             $("#criteriaTabContent_itf, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
         case "itf":         //ITF情報
-            $fixedTable.find(".tr-criteria-fixed-itf").removeClass("display-none");
-            $fixedTable.find(".tr-criteria-fixed-shohin, .tr-criteria-fixed-uchiwake, .tr-criteria-fixed-image").addClass("display-none");
+            $fixedTable.find(".criteria-fixed-group-itf").removeClass("display-none");
+            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
             $("#criteriaTab_itf").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_itf").removeClass("display-none");
             $("#criteriaTabContent_shohin, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
         case "uchiwake":    //内訳情報
-            $fixedTable.find(".tr-criteria-fixed-uchiwake").removeClass("display-none");
-            $fixedTable.find(".tr-criteria-fixed-shohin, .tr-criteria-fixed-itf, .tr-criteria-fixed-image").addClass("display-none");
+            $fixedTable.find(".criteria-fixed-group-uchiwake").removeClass("display-none");
+            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-itf, .criteria-fixed-group-image").addClass("display-none");
             $("#criteriaTab_uchiwake").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_uchiwake").removeClass("display-none");
             $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_image").addClass("display-none");
             break;
         case "image":       //画像・添付ファイル情報
-            $fixedTable.find(".tr-criteria-fixed-image").removeClass("display-none");
-            $fixedTable.find(".tr-criteria-fixed-shohin, .tr-criteria-fixed-itf, .tr-criteria-fixed-uchiwake").addClass("display-none");
+            $fixedTable.find(".criteria-fixed-group-image").removeClass("display-none");
+            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-itf, .criteria-fixed-group-uchiwake").addClass("display-none");
             $("#criteriaTab_image").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_uchiwake").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_image").removeClass("display-none");

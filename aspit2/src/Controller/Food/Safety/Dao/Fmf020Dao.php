@@ -22,6 +22,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Safety\Item\Fmf020Define;
@@ -148,8 +149,11 @@ SELECT
 ,[M_FDBﾏｽﾀ項目名管理].[項目連番]
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
 ,[M_FDBﾏｽﾀ項目名管理].[要素]
+,[M_FDBﾏｽﾀ項目名管理].[型区分]
 ,[M_FDBﾏｽﾀ項目名管理].[必須区分]
 ,[M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ用桁数]
+,[M_FDBﾏｽﾀ項目名管理].[ﾌﾟﾚｰｽﾎﾙﾀﾞ]
+,[M_FDBﾏｽﾀ項目名管理].[注釈]
 ,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
 ,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
  FROM (SELECT 0 AS 画像区分, '' AS 画像区分名称) AS [画像区分サブクエリ]
@@ -160,6 +164,7 @@ SELECT
  AND [M_FDBﾏｽﾀ項目名管理].[要素] = 1
  WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = :masterKeyCd
  AND [M_FDBﾏｽﾀ項目名管理].[項目連番] NOT IN (1, 2, 3, 4, 5) -- 画像情報(タブ項目)
+ AND [M_FDBﾏｽﾀ項目名管理].[表示区分] = 1
  ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
         , [画像区分サブクエリ].[画像区分]
         , [M_FDBﾏｽﾀ項目名管理].[表示順]
@@ -181,8 +186,11 @@ SELECT
 ,[M_FDBﾏｽﾀ項目名管理].[項目連番]
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
 ,[M_FDBﾏｽﾀ項目名管理].[要素]
+,[M_FDBﾏｽﾀ項目名管理].[型区分]
 ,[M_FDBﾏｽﾀ項目名管理].[必須区分]
 ,[M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ用桁数]
+,[M_FDBﾏｽﾀ項目名管理].[ﾌﾟﾚｰｽﾎﾙﾀﾞ]
+,[M_FDBﾏｽﾀ項目名管理].[注釈]
 ,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
 ,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
  FROM [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
@@ -195,6 +203,7 @@ SELECT
  AND [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰCD] = [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
  WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = :masterKeyCd
    AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] <> 0
+ AND [M_FDBﾏｽﾀ項目名管理].[表示区分] = 1
  ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
         , [M_FDBﾏｽﾀ項目名管理].[表示順]
         , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
@@ -225,33 +234,37 @@ SQL;
         //複数項目取得
         $data = $stmt->selectArrayData();
 
+        // TODO: アイテムクラス化にするか要検討
         // グルーピング
         $data = array_reduce($data, function ($carry, $item) {
             $code0 = $item['ﾏｽﾀ識別CD'];
             $code1 = $item['ｶﾃｺﾞﾘｰCD'];
             $code2 = $item['項目連番'];
             $code3 = $item['ｺｰﾄﾞ値'];
-            $group1 = 'columnList';
-            $group2 = 'codeList';
             if (!array_key_exists($code1, $carry)) {
                 $carry[$code1] = [
-                    'uniqueKey' => join('_', [$code0, $code1]),
-                    'name'      => $item['ｶﾃｺﾞﾘｰ名称'],
-                    $group1     => []
+                    'uniqueKey'  => join('_', [$code0, $code1]),
+                    'name'       => $item['ｶﾃｺﾞﾘｰ名称'],
+                    'columnList' => [],
                 ];
             }
-            if (!array_key_exists($code2, $carry[$code1][$group1])) {
+            if (!array_key_exists($code2, $carry[$code1]['columnList'])) {
                 // TODO:項目は増える予定
-                $carry[$code1][$group1][$code2] = [
+                $carry[$code1]['columnList'][$code2] = [
                     'uniqueKey'  => join('_', [$code0, $code1, $code2]),
                     '項目名'     => $item['項目名'],
                     '要素'       => $item['要素'],
+                    '型区分'     => $item['型区分'],
                     '必須区分'   => $item['必須区分'],
                     'ﾁｪｯｸ用桁数' => $item['ﾁｪｯｸ用桁数'],
-                    $group2      => []];
+                    'ﾌﾟﾚｰｽﾎﾙﾀﾞ'  => $item['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
+                    '注釈'       => $item['注釈'],
+                    'codeList'   => [],
+                ];
             }
+            //セレクトボックスのoptionとなるリスト
             if (!is_null($code3)) {
-                $carry[$code1][$group1][$code2][$group2] += [
+                $carry[$code1]['columnList'][$code2]['codeList'] += [
                     $code3 => $item['ｺｰﾄﾞ名称']
                 ];
             }
