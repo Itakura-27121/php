@@ -162,7 +162,7 @@ class AuthController extends BaseAspitController
         //・画面遷移先へ転送
         if ($logonPageType === AspitPath::PORTAL_TFS || $logonPageType === AspitPath::PORTAL_P) {
             $this->viewBuilder()->setTemplate('redirect_from_frame');
-            $this->set($redirectParam);
+            $this->set('strPath', $redirectParam['targetUrl']);
         } else {
             $this->redirect($redirectParam['targetUrl'], 302, true);
         }
