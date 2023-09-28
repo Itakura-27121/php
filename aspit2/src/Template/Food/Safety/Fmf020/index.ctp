@@ -110,44 +110,16 @@ use App\View\AspitFoodView;
  * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
  */
 ?>
-<div class="layer-description" id="description_enableSearchName">
+<div class="layer-description" id="description_category">
     <div class="flexbox-space-between">
-        <div class="title-main">「名称検索可否」の説明</div>
+        <div class="title-main">「<span></span>」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
             </div>
         </div>
     </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で名称検索を有効にするかどうかを設定します
-    </div>
-</div>
-<div class="layer-description" id="description_minAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最小値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最小値を設定します
-    </div>
-</div>
-<div class="layer-description" id="description_maxAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最大値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最大値を設定します
-    </div>
+    <div class="description-text"></div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 

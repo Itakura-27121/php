@@ -174,10 +174,18 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-
     /*--------------------
-     * 入力画面イベント割り当て
+     * 入力画面、確認画面イベント割り当て
      */
+    //項目説明レイヤ
+    $(document).on("click", ".description", function () {
+        const xDescriptionId = $(this).find(".id").val();
+        const $xLayerContainer = $("#" + xDescriptionId);
+        const xTitle = $(this).find(".title").val();
+        const xText = $(this).find(".text").val();
+        $xLayerContainer.find(".title-main").find("span").html(xTitle);
+        $xLayerContainer.find(".description-text").html(xText);
+    });
     //タブ切替
     $(document).on("click", "#tabArea_loadData .criteria-tab-item-off", function () {
         asOnClick_loadData_tab(this);

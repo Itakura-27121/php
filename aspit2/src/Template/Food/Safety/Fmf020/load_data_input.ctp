@@ -109,9 +109,12 @@ $getInput = function (string $id, array $item): string {
             $inputId = 'input' . $item['uniqueKey'];
             ?>
             <tr class="criteria-fixed-group-shohin">
-                <td class="criteria-cell-label">
+                <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
                     <?= $getRequiredIcon($item); ?>
+                    <input type="hidden" class="id" value="description_category">
+                    <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                    <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -135,9 +138,12 @@ $getInput = function (string $id, array $item): string {
             $inputId = 'input' . $item['uniqueKey'];
             ?>
             <tr class="criteria-fixed-group-itf display-none">
-                <td class="criteria-cell-label">
+                <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
                     <?= $getRequiredIcon($item); ?>
+                    <input type="hidden" class="id" value="description_category">
+                    <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                    <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -169,9 +175,12 @@ $getInput = function (string $id, array $item): string {
             $inputId = 'input' . $item['uniqueKey'];
             ?>
             <tr class="criteria-fixed-group-uchiwake display-none">
-                <td class="criteria-cell-label">
+                <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
                     <?= $getRequiredIcon($item); ?>
+                    <input type="hidden" class="id" value="description_category">
+                    <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                    <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -203,9 +212,12 @@ $getInput = function (string $id, array $item): string {
             $inputId = 'input' . $item['uniqueKey'];
             ?>
             <tr class="criteria-fixed-group-image display-none">
-                <td class="criteria-cell-label">
+                <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
                     <?= $getRequiredIcon($item); ?>
+                    <input type="hidden" class="id" value="description_category">
+                    <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                    <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -325,9 +337,12 @@ $getInput = function (string $id, array $item): string {
                         </tr>
                     <?php endif; ?>
                     <tr class="category-group-<?= h($category['uniqueKey']) ?>">
-                        <td class="criteria-cell-label">
+                        <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <?= $getRequiredIcon($item); ?>
+                            <input type="hidden" class="id" value="description_category">
+                            <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                            <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
@@ -398,9 +413,12 @@ $getInput = function (string $id, array $item): string {
                         </tr>
                     <?php endif; ?>
                     <tr class="category-group-<?= h($category['uniqueKey']) ?>">
-                        <td class="criteria-cell-label">
+                        <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <?= $getRequiredIcon($item); ?>
+                            <input type="hidden" class="id" value="description_category">
+                            <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                            <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
@@ -460,9 +478,12 @@ $getInput = function (string $id, array $item): string {
                         </tr>
                     <?php endif; ?>
                     <tr class="category-group-<?= h($category['uniqueKey']) ?>">
-                        <td class="criteria-cell-label">
+                        <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <?= $getRequiredIcon($item); ?>
+                            <input type="hidden" class="id" value="description_category">
+                            <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                            <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
@@ -548,9 +569,12 @@ $getInput = function (string $id, array $item): string {
                         </tr>
                     <?php endif; ?>
                     <tr class="category-group-<?= h($category['uniqueKey']) ?>">
-                        <td class="criteria-cell-label">
+                        <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <?= $getRequiredIcon($item); ?>
+                            <input type="hidden" class="id" value="description_category">
+                            <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                            <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
