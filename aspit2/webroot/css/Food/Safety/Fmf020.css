@@ -135,11 +135,15 @@
     margin-left: 8px;
 }
 
-/* 画像情報：登録ボタン／削除ボタン */
+/* 画像情報用 */
 .image-toggle-button {
     width: 100px;
     margin: auto 3px;
     background-color: #ffcc66;
+}
+
+.image-upload-layer-load-button {
+    display: inline-block;
 }
 
 /* 必須アイコン */

@@ -507,8 +507,11 @@ $getInput = function (string $id, array $item): string {
                                 画像ファイル
                             </td>
                             <td>
-                                <?php //TODO : 画像を表示 ?>
-                                <?php //TODO : 画像登録ボタン -> 画像アップロードレイヤを開く ?>
+                                <?php //TODO : 画像は仮 ?>
+                                <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($category['name']) ?>">
+                                <div id="actionLoadImageUploadLayer_<?= h($item['uniqueKey']) ?>"
+                                     class="image-upload-layer-load-button normal-button text-button base-color-button">画像登録
+                                </div>
                             </td>
                         </tr>
                     <?php endif; ?>
