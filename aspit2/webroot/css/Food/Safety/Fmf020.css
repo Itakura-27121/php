@@ -135,6 +135,11 @@
     margin-right: 8px;
 }
 
+/* リンク表示 */
+.link-text-group {
+    padding: 4px 0;
+}
+
 /* 入力補助ボタン */
 .input-addition-button {
     display: inline-block;
@@ -165,7 +170,7 @@ td:has(img.required-icon) {
 td img.required-icon {
     position: absolute;
     right: 8px;
-    bottom: 4px;
+    top: 4px;
 }
 
 /* 説明レイヤ：内容が変わるたび表示座標が変わってしまうのを回避 */
