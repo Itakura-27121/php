@@ -135,19 +135,26 @@
     margin-right: 8px;
 }
 
-/* 画像情報用 */
-.image-toggle-button {
-    width: 100px;
-    margin: auto 3px;
-    background-color: #ffcc66;
-}
-
+/* 入力補助ボタン */
 .input-addition-button {
     display: inline-block;
     border: 1px solid #cacaca;
     padding: 3px;
     border-radius: 3px;
     font-size: 10pt;
+}
+
+/* 画像情報：登録・削除ボタン */
+.image-toggle-button {
+    width: 100px;
+    margin: auto 3px;
+    background-color: #ffcc66;
+    border: 1px solid #cacaca;
+    padding: 3px;
+    border-radius: 3px;
+    color: black;
+    font-size: 10pt;
+    font-weight: bold;
 }
 
 /* 必須アイコン */

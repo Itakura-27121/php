@@ -536,12 +536,12 @@ $getInput = function (string $id, array $item): string {
                                     <label><?= h($groupContents) ?></label>
                                     <div class="flexbox-flex-end">
                                         <div id="actionEnableImage_<?= h($category['uniqueKey']) ?>"
-                                             class="image-toggle-button normal-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
+                                             class="image-toggle-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
                                              data-category="<?= h($category['uniqueKey']) ?>">
                                             登録
                                         </div>
                                         <div id="actionDisableImage_<?= h($category['uniqueKey']) ?>"
-                                             class="image-toggle-button normal-button text-button <?= h($isExistImage ? '' : 'display-none') ?>"
+                                             class="image-toggle-button text-button <?= h($isExistImage ? '' : 'display-none') ?>"
                                              data-category="<?= h($category['uniqueKey']) ?>">
                                             削除
                                         </div>
