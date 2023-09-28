@@ -63,6 +63,14 @@ use App\View\AspitFoodView;
         </div>
     </div>
 </div>
+<div id="stepArea">
+    <div id="step1" class="setting-step setting-step-current">ステップ１：パターン選択</div>
+    <div class="setting-step-arrow"></div>
+    <div id="step2" class="setting-step">ステップ２：項目選択</div>
+    <div class="setting-step-arrow"></div>
+    <div id="step3" class="setting-step">ステップ３：パターン内容設定</div>
+    <div class="setting-step-arrow"></div>
+</div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('criteriaContents'); /*▼▼▼ 抽出条件コンテンツの開始 ▼▼▼*/ ?>

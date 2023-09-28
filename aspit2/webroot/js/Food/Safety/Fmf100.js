@@ -1932,6 +1932,8 @@ function as_loadSelectDlPattern_error(responseText, textStatus, jqXHR) {
 function as_loadSelectDlPattern_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
+    //トグルボタンの表示処理
+    $("#shohinGroup_on, #itfGroup_off, #breakdownGroup_off, #attachedGroup_off").removeClass("display-none");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }

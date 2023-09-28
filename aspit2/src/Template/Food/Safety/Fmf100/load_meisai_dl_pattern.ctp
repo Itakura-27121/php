@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -15,55 +14,104 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisaiDlPattern" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiDlPattern_', 'ページ内'); ?>
-    </div>
     <div id="detailArea_loadMeisaiDlPattern">
         <table id="detailTable_loadMeisaiDlPattern" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="patternName">パターン名</td>
+                <td class="control">操作</td>
+                <td class="fileType">ファイル<br>形式</td>
+                <td class="outputType">出力<br>形式</td>
+                <td class="itemName">項目名<br>出力</td>
+                <td class="shohin">商品情報</td>
+                <td class="itp">ITP情報</td>
+                <td class="breakdown">内訳情報</td>
+                <td class="attached">画像添付ファイル情報</td>
+                <td class="imageOutputPattern">画像ファイル名<br>出力パターン</td>
+                <td class="shokuzai">食材情報</td>
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
-                    </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
+            <?php //foreach ($pagingData->data as $key => $row): ?>
+            <tr>
+                <td class="patternName">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="control center">
+                    <div class="text-button normal-button select">編集</div>
+                    <div class="text-button normal-button select">複写</div>
+                    <div class="text-button normal-button select">削除</div>
+                </td>
+                <td class="fileType">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="outputType">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="itemName">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="shohin">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="itp">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="breakdown">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="attached">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="imageOutputPattern">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="shokuzai">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+            </tr>
+            <tr>
+                <td class="patternName">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="control center">
+                    <div class="text-button normal-button select">編集</div>
+                    <div class="text-button normal-button select">複写</div>
+                    <div class="text-button normal-button select">削除</div>
+                </td>
+                <td class="fileType">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="outputType">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="itemName">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="shohin">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="itp">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="breakdown">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="attached">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="imageOutputPattern">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="shokuzai">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+            </tr>
+            <?php //endforeach; ?>
             </tbody>
         </table>
     </div>

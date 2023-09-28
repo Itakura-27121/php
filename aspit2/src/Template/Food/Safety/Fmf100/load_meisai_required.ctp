@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
     </tr>
 </table>
 
-<div id="detailArea_loadMeisai">
+<div id="detailArea_loadMeisaiRequired" class="gridLayout">
     <div>
         <div class="criteria-group-header">項目絞込設定</div>
         <div class="border-box">
@@ -33,11 +33,11 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label center">項目絞込</td>
                 </tr>
+                </thead>
+                <tbody>
                 <tr>
                     <td class="light-color">商品情報</td>
                 </tr>
-                </thead>
-                <tbody>
                 <tr>
                     <td class="innerArea">
                         <div class="inner-border-box">
@@ -51,7 +51,7 @@ use App\View\AspitFoodView;
                             <div class="padding-checkbox"><?= $this->AspitFood->checkbox('checkbox', []); ?><span>PTS項目</span></div>
                         </div>
 
-                        <div id="shohin_header" class="type_shohin criteria-group-header">
+                        <div id="shohin_header" class="bg_blue criteria-group-header">
                             <span id="toggleIcons_shohin" class="image-button"><?= $this->AspitFood->toggleIcons('shohinGroup'); ?></span>
                             <label>商品情報</label>
                         </div>
@@ -71,7 +71,7 @@ use App\View\AspitFoodView;
                             <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>ASPIT使用期間</span></div>
                         </div>
 
-                        <div id="itf_header" class="type_itf criteria-group-header">
+                        <div id="itf_header" class="bg_orange criteria-group-header">
                             <span id="toggleIcons_itf" class="image-button"><?= $this->AspitFood->toggleIcons('itfGroup'); ?></span>
                             <label>ITF情報</label>
                         </div>
@@ -83,7 +83,7 @@ use App\View\AspitFoodView;
                             <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>パレット</span></div>
                         </div>
 
-                        <div id="breakdown_header" class="type_breakdown criteria-group-header">
+                        <div id="breakdown_header" class="bg_skin criteria-group-header">
                             <span id="toggleIcons_breakdown" class="image-button"><?= $this->AspitFood->toggleIcons('breakdownGroup'); ?></span>
                             <label>内訳情報</label>
                         </div>
@@ -91,7 +91,7 @@ use App\View\AspitFoodView;
                             <div><?= $this->AspitFood->checkbox('checkbox', []); ?><span>内訳情報</span></div>
                         </div>
 
-                        <div id="attached_header" class="type_attached criteria-group-header">
+                        <div id="attached_header" class="bg_green criteria-group-header">
                             <span id="toggleIcons_attached" class="image-button"><?= $this->AspitFood->toggleIcons('attachedGroup'); ?></span>
                             <label>画像添付ファイル情報</label>
                         </div>
@@ -117,7 +117,7 @@ use App\View\AspitFoodView;
                 <thead>
                 <tr>
                     <td class="criteria-cell-label center">項目名</td>
-                    <td class="criteria-cell-label center">選択</td>
+                    <td class="criteria-cell-label center select">選択</td>
                 </tr>
                 </thead>
                 <tbody>
@@ -125,24 +125,24 @@ use App\View\AspitFoodView;
                     <td>aa</td>
                     <td class="center">済</td>
                 </tr>
-                <tr class="type_shohin">
+                <tr class="bg_blue">
                     <td><span class="description">説明レイヤ有</span></td>
                     <td class="center">
                         <div id="select_testName" class="text-button select-button normal-color-button">追加</div>
                     </td>
                     <input type="hidden" class="id" value="description_testName">
                 </tr>
-                <tr class="type_itf">
+                <tr class="bg_orange">
                     <td>aa</td>
-                    <td class="center">aa</td>
+                    <td class="center select">aa</td>
                 </tr>
-                <tr class="type_breakdown">
+                <tr class="bg_skin">
                     <td>aa</td>
-                    <td class="center">aa</td>
+                    <td class="center select">aa</td>
                 </tr>
-                <tr class="type_attached">
+                <tr class="bg_green">
                     <td>aa</td>
-                    <td class="center">aa</td>
+                    <td class="center select">aa</td>
                 </tr>
                 </tbody>
 
@@ -159,32 +159,39 @@ use App\View\AspitFoodView;
                 <thead>
                 <tr>
                     <td class="criteria-cell-label center">項目名</td>
-                    <td class="criteria-cell-label center">選択</td>
+                    <td class="criteria-cell-label center select">選択</td>
                 </tr>
                 </thead>
                 <tbody>
                 <tr>
                     <td>aa</td>
-                    <td class="center">済</td>
+                    <td class="center select">済</td>
                 </tr>
-                <tr class="type_shohin">
+                <tr>
                     <td><span class="description">説明レイヤ有</span></td>
                     <td class="center">
-                        <div id="select_testName" class="text-button select-button normal-color-button">追加</div>
+                        <div id="select_testName" class="text-button release-button normal-color-button">解除</div>
                     </td>
                     <input type="hidden" class="id" value="description_testName">
                 </tr>
-                <tr class="type_itf">
-                    <td>aa</td>
-                    <td class="center">aa</td>
+                <tr class="bg_blue">
+                    <td><span class="description">説明レイヤ有</span></td>
+                    <td class="center select">
+                        <div id="select_testName" class="text-button release-button normal-color-button">解除</div>
+                    </td>
+                    <input type="hidden" class="id" value="description_testName">
                 </tr>
-                <tr class="type_breakdown">
+                <tr class="bg_orange">
                     <td>aa</td>
-                    <td class="center">aa</td>
+                    <td class="center select">aa</td>
                 </tr>
-                <tr class="type_attached">
+                <tr class="bg_skin">
                     <td>aa</td>
-                    <td class="center">aa</td>
+                    <td class="center select">aa</td>
+                </tr>
+                <tr class="bg_green">
+                    <td>aa</td>
+                    <td class="center select">aa</td>
                 </tr>
                 </tbody>
 
@@ -192,7 +199,6 @@ use App\View\AspitFoodView;
             <div id="selectAll_required_bottom" class="text-button input-button normal-color-button">全て選択</div>
         </div>
     </div>
-
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="resultCode_loadMeisaiRequired" value="<?= h($resultCode) ?>"/>
