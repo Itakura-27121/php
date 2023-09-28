@@ -195,10 +195,15 @@ class Fmf051Controller extends BaseAspitSafetyController
         $workUserType = $this->getAspitSession()->workUserType();
         $addressList = [];
 
+        $requestData = $this->request->getData();
+        $requestData += [
+            'makerCode' => ''
+        ];
+
         try {
             //・M_取引先連絡先のレコードを取得
             $this->logger->debug('Fmf051Controller->loadMeisai_address：[M_取引先連絡先]のレコードを取得');
-            $addressList = $dao->selectAddressList();
+            $addressList = $dao->selectAddressList($requestData);
 
             if ($workUserType === UserType::HONBU) {
                 if ($this->notEmpty($addressList)) {
@@ -290,6 +295,11 @@ class Fmf051Controller extends BaseAspitSafetyController
         $shiiresakiSelect = [];
         $makerSelect = [];
 
+        $requestData = $this->request->getData();
+        $requestData += [
+            'makerCOde' => ''
+        ];
+
         try {
             if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
                 // 仕入先セレクトの内容を取得
@@ -300,7 +310,7 @@ class Fmf051Controller extends BaseAspitSafetyController
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf051Controller->loadMeisai：[FD_ﾒｰﾙ送信ﾘｽﾄ]のレコードを取得');
-            $pagingData = $dao->selectMailList($pagingData);
+            $pagingData = $dao->selectMailList($pagingData, $requestData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {

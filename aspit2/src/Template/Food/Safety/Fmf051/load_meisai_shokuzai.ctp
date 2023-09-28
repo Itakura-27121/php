@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
+use App\Common\Enum\UserType;
 
 /**
  * 「商品情報登録依頼」の食材一覧明細画面のCTPファイル。
@@ -46,7 +47,8 @@ use App\View\AspitFoodView;
             <?php $beforeShiiresakiName = ''; ?>
             <?php $rowNumber = ""; ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
-            <?php if ($key === 0 || $row['仕入先名称'] !== $beforeShiiresakiName):?>
+            <?php if (($key === 0 || $row['仕入先名称'] !== $beforeShiiresakiName) &&
+                    $this->getAspitSession()->workComCode() === UserType::HONBU):?>
                 <tr>
                     <td colspan="2" class="shiiresakiNameTitle">
                         <?= h($row['仕入先名称']) ?>
@@ -94,6 +96,11 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
     <?= $this->AspitFood->formEnd(); ?>
+
+    <div id="paginationArea_loadMeisai_footer" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiUnder_'); ?>
+    </div>
+
 <?php else: ?>
 <div class="divNonTable">
     検索結果は0件となっています。<br>検索条件を見直して再度検索を行ってください。
