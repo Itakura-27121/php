@@ -34,7 +34,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 22.4.28  No.364 【保守対応】勤怠入力でシフト反映がされない不具合対応(help-7762) by 西野
  * @version  Rev 23.5.19  No.743 【保守対応】交通費が反映されていない(help-9508) by 松尾
- * @version  Rev 23.8.17  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
+ * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
  */
 class Tbf050Dao extends BaseKintaiDao
 {

@@ -30,7 +30,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  *
  * @category DataAccessObject
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
- * @version  Rev 23.8.17  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
+ * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
  */
 class Tbf370Dao extends BaseKintaiDao
 {
