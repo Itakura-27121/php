@@ -6,7 +6,7 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global WORK_USER_TYPE: false */
-/*global GETSUDO_FROM: false */
+/*global CRITERIA_DATE: false */
 
 /**
  * 「メニュー別商品情報」画面用JavaScriptファイル
@@ -146,16 +146,12 @@ function afOnloadOnce() { // jshint ignore:line
 
     //メニュー部門セレクト用
     let menuBumonCriteriaFactory = function () {
-        let tenpoCode;
-        if (WORK_USER_TYPE === USER_TYPE_HONBU) {
-            tenpoCode = $("#tenpo option:selected").val();
-        } else {
-            tenpoCode = $("#tenpo").val();
-        }
+        const tenpoCode = WORK_USER_TYPE === USER_TYPE_HONBU ? $("#tenpo option:selected").val() : $("#tenpo").val();
+        const tenpoMenuFlg = ($("[name=displayUnit]:checked").val() === "2") ? "1" : "0";
         return {
             "tenpoCode": tenpoCode,
-            "displayUnit": $("[name=displayUnit]:checked").val(),
-            "getsudoFrom": GETSUDO_FROM,
+            "tenpoMenuFlg": tenpoMenuFlg,
+            "criteriaDate": CRITERIA_DATE,
         };
     };
     dfd_menuBumon = aspit.createSelectboxDeferred("menuBumon", "#menuBumon", "code", "name", menuBumonCriteriaFactory, true ,"0", [{
