@@ -61,6 +61,11 @@ class Fmf020Controller extends BaseAspitSafetyController
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
+    /** 画像扱い拡張子のリスト。 */
+    const IMAGE_TYPE_LIST = ["jpg", "jpeg", "png", "gif"];
+    /** アップロードファイル上限サイズ(MByte)。 */
+    const LIMIT_SIZE_MB = 3;
+
     /**
      * 共通で呼び出される初期処理。
      */
@@ -128,6 +133,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
+            $this->addJsUrlParameter('URL_LOAD_IMAGE_LAYER', 'fmf020', 'loadImageLayer');
             //Js側でも判定したい定数
             $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
             $this->addJsStringParameter('VIEW_TYPE_UPDATE', Fmf020Define::VIEW_TYPE_UPDATE);
@@ -337,6 +343,35 @@ class Fmf020Controller extends BaseAspitSafetyController
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
+
+    /**
+     * 画像登録レイヤ初期表示処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/loadImageLayer で呼ばれる。
+     *
+     * @throws AspitException DBエラー発生時
+     */
+    public function loadImageLayer()
+    {
+        $this->logger->operation('画像登録レイヤHTML読み込み処理');
+        $this->logger->debug('Fmf020Controller->loadImageLayer：画像登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $accept = implode(',', self::IMAGE_TYPE_LIST);
+        $limitSizeMB = self::LIMIT_SIZE_MB;
+
+        //・添付ファイル情報の取得
+        $dao = new Fmf020Dao($this);
+        // TODO 画像情報の取得
+        $fileInfo = $dao->selectImageFileInfo($requestData);
+        if ($fileInfo['fileIdName']) {
+            $requestData['file_Name'] = $fileInfo['fileIdName'];
+        }
+
+        //・View変数の初期化
+        $this->set(compact('requestData', 'accept', 'limitSizeMB', 'fileInfo'));
+    }
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
