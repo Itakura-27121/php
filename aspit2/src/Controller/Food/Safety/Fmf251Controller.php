@@ -68,7 +68,7 @@ class Fmf251Controller extends BaseAspitSafetyController
 
             $formData = $this->request->getData()
                 + [
-                    'initialShoninRouteCode' => '',
+                    'initialShoninRouteCode' => ''
                 ];
 
             //・変数初期化処理
@@ -161,6 +161,10 @@ class Fmf251Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
+        $requestData += [
+            'shoninOrderUserId'  => '',
+            'shoninOrderKigyoCd' => ''
+        ];
         $dao = new Fmf251Dao($this);
         $createDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
 
