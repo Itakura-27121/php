@@ -38,9 +38,9 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件
      *                        [
-     *                        'tenpoCode'                  => '店舗CD',
-     *                        'displayUnit'                => '表示単位',
-     *                        'getsudoFrom'                => '月度開始日',
+     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
+     *                        'tenpoCode'    => '店舗CD',
+     *                        'criteriaDate' => '基準日(yyyy/MM/dd)',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -59,9 +59,9 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件
      *                        [
-     *                        'tenpoCode'                  => '店舗CD',
-     *                        'displayUnit'                => '表示単位',
-     *                        'getsudoFrom'                => '月度開始日',
+     *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
+     *                        'tenpoCode'    => '店舗CD',
+     *                        'criteriaDate' => '基準日(yyyy/MM/dd)',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -79,6 +79,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
         $data = [];
         foreach ($rows as $row) {
             $item = [
+                'pkey' => $row['ﾒﾆｭｰ部門CD'],
                 'code' => $row['ﾒﾆｭｰ部門CD'],
                 'name' => $row['ﾒﾆｭｰ部門名称'],
             ];
@@ -92,9 +93,9 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *
      * @param array      $criteria   検索条件
      *                               [
-     *                               'tenpoCode'                  => '店舗CD',
-     *                               'displayUnit'                => '表示単位',
-     *                               'getsudoFrom'                => '月度開始日',
+     *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
+     *                               'tenpoCode'    => '店舗CD',
+     *                               'criteriaDate' => '基準日(yyyy/MM/dd)',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -127,9 +128,9 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *
      * @param array      $criteria   検索条件
      *                               [
-     *                               'tenpoCode'                  => '店舗CD',
-     *                               'displayUnit'                => '表示単位',
-     *                               'getsudoFrom'                => '月度開始日',
+     *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
+     *                               'tenpoCode'    => '店舗CD',
+     *                               'criteriaDate' => '基準日(yyyy/MM/dd)',
      *                               ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -141,26 +142,23 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
 
         //条件のデフォルト値をマージ
         $criteria += [
-            'kigyoCode'     => $aspitSession->workComCode(),
-            'tenpoCode'     => $aspitSession->workBrcCode(),
+            'tenpoMenuFlg' => 0,
+            'tenpoCode'    => 0,
+            'criteriaDate' => '',
         ];
 
         //利用可否確認
         switch ($aspitSession->workUserType()) {
             case UserType::HONBU:
-                $criteria['kigyoCode'] = $aspitSession->workComCode();
-                break;
             case UserType::TENPO:
-                $criteria['kigyoCode'] = $aspitSession->workComCode();
-                $criteria['tenpoCode'] = $aspitSession->workBrcCode();
                 break;
             default:
                 //他（管理者・仕入先・メーカー）はサポート無し
                 throw new AspitUnexpectedException();
         }
 
-            //店舗絞込が無い場合のSQL構築
-            $sql_1 = <<<SQL
+        //店舗絞込が無い場合のSQL構築
+        $sql_1 = <<<SQL
 SELECT
     [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD]
     , [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門名称]
@@ -169,8 +167,8 @@ FROM
 WHERE
     [M_ﾒﾆｭｰ部門].[企業CD] = :kigyoCode
 SQL;
-            //店舗絞込がある場合のSQL構築
-            $sql_2 = <<<SQL
+        //店舗絞込がある場合のSQL構築
+        $sql_2 = <<<SQL
 (
     SELECT
         [M_ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD]
@@ -182,17 +180,18 @@ SQL;
             AND TMP.[業態CD] = [M_ﾒﾆｭｰ部門].[業態CD]
     WHERE
         TMP.[企業CD] = :kigyoCode_main_1
-        AND [店舗CD] NOT IN (
+        AND TMP.[店舗CD] = :tenpoCode_1
+        AND NOT EXISTS (
             SELECT
                 [店舗CD]
             FROM
                 [M_店舗ﾒﾆｭｰ] WITH (NOLOCK)
             WHERE
                 [企業CD] = :kigyoCode_main_2
+                AND [M_店舗ﾒﾆｭｰ].[店舗CD] = TMP.[店舗CD]
             GROUP BY
                 [店舗CD]
         )
-        AND TMP.[店舗CD] = :tenpoCode_1
     UNION
     SELECT
         [M_店舗ﾒﾆｭｰ部門].[ﾒﾆｭｰ部門CD]
@@ -204,47 +203,49 @@ SQL;
             AND TMP.[店舗CD] = [M_店舗ﾒﾆｭｰ部門].[店舗CD]
     WHERE
         TMP.[企業CD] = :kigyoCode_main_3
-        AND TMP.[店舗CD] IN (
+        AND TMP.[店舗CD] = :tenpoCode_2
+        AND EXISTS (
             SELECT
                 [店舗CD]
             FROM
                 [M_店舗ﾒﾆｭｰ] WITH (NOLOCK)
             WHERE
                 [企業CD] = :kigyoCode_main_4
+                AND [M_店舗ﾒﾆｭｰ].[店舗CD] = TMP.[店舗CD]
             GROUP BY
                 [店舗CD]
         )
-        AND TMP.[店舗CD] = :tenpoCode_2
 )
 ORDER BY
     1, 2
 SQL;
 
-        if ($criteria['displayUnit'] === '1') {
-            //プリペアドステートメント
+        if ($criteria['tenpoMenuFlg'] === '0') {
+            // [M_店舗ﾒﾆｭｰ部門]を考慮しないSQLのステートメントを返却
             $stmt = $this->prepare($sql_1);
-            $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         } else {
             $sql_2 = str_replace("SELECT 1 AS [企業CD], 1 AS [店舗CD], 1 AS [業態CD]", $this->createSubQuery("1"), $sql_2);
             $sql_2 = str_replace("SELECT 2 AS [企業CD], 2 AS [店舗CD], 2 AS [業態CD]", $this->createSubQuery("2"), $sql_2);
             //プリペアドステートメント
             $stmt = $this->prepare($sql_2);
-            $stmt->bindIntValue('kigyoCode_sub_1', $criteria['kigyoCode']);
-            $stmt->bindIntValue('kigyoCode_sub_2', $criteria['kigyoCode']);
-            $stmt->bindIntValue('kigyoCode_main_1', $criteria['kigyoCode']);
-            $stmt->bindIntValue('kigyoCode_main_2', $criteria['kigyoCode']);
-            $stmt->bindIntValue('kigyoCode_main_3', $criteria['kigyoCode']);
-            $stmt->bindIntValue('kigyoCode_main_4', $criteria['kigyoCode']);
+            $stmt->bindIntValue('kigyoCode_sub_1', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode_sub_2', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode_main_1', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode_main_2', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode_main_3', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode_main_4', $aspitSession->workComCode());
             $stmt->bindIntValue('tenpoCode_1', $criteria['tenpoCode']);
             $stmt->bindIntValue('tenpoCode_2', $criteria['tenpoCode']);
-            $stmt->bindStrValue('getsudoFrom_1', $criteria['getsudoFrom']);
-            $stmt->bindStrValue('getsudoFrom_2', $criteria['getsudoFrom']);
+            $stmt->bindStrValue('criteriaDate_1', $criteria['criteriaDate']);
+            $stmt->bindStrValue('criteriaDate_2', $criteria['criteriaDate']);
             if ($stmt->selectExistData()) {
+                // [M_店舗ﾒﾆｭｰ部門]を考慮したレコードが存在する場合はこのステートメントを返却
                 return $stmt;
             } else {
-                //プリペアドステートメント
+                // レコードが存在しなかった場合は[M_店舗ﾒﾆｭｰ部門]を考慮しないSQLのステートメントを返却
                 $stmt = $this->prepare($sql_1);
-                $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+                $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
             }
         }
         return $stmt;
@@ -283,7 +284,7 @@ WHERE
             )
             ELSE '9999/99/99'
             END
-    ) >= :getsudoFrom
+    ) >= :criteriaDate
 GROUP BY
     [M_店舗].[企業CD]
     , [M_店舗].[店舗CD]
@@ -291,10 +292,10 @@ GROUP BY
     , [M_店舗].[業態CD]
 SQL;
         if ($suffix === '1') {
-            $sql = str_replace("getsudoFrom", "getsudoFrom_1", $sql);
+            $sql = str_replace("criteriaDate", "criteriaDate_1", $sql);
             $sql = str_replace("kigyoCode_sub", "kigyoCode_sub_1", $sql);
         } else {
-            $sql = str_replace("getsudoFrom", "getsudoFrom_2", $sql);
+            $sql = str_replace("criteriaDate", "criteriaDate_2", $sql);
             $sql = str_replace("kigyoCode_sub", "kigyoCode_sub_2", $sql);
         }
 
