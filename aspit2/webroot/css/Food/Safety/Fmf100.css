@@ -14,6 +14,34 @@
     background: #fff;
 }
 
+#selectTable tbody tr td {
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+
+.buttonArea,
+.buttonAreaFlex {
+    margin: 10px 0;
+}
+
+.buttonArea div.text-button {
+    display: inline-block;
+    width: 150px;
+    margin: 2px;
+    padding: 4px;
+    border-radius: 2px;
+}
+
+.buttonAreaFlex div.text-button {
+    display: flex;
+    justify-content: space-between;
+    width: 120px;
+    margin: 2px;
+    padding: 4px;
+    border-radius: 2px;
+}
+
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
     width: 100px;
@@ -57,11 +85,6 @@ table td.order input[name="order"] {
 /*endregion*/
 
 /*region loadMeisaiRequired , loadSelectDlPattern */
-#pitsTable {
-    margin-bottom: 25px;
-    width: calc(100% - 20px);
-}
-
 .gridLayout {
     display: grid;
     grid-template-columns:2fr 2fr 2fr;
@@ -69,6 +92,10 @@ table td.order input[name="order"] {
 
 .gridLayout > div {
     margin-right: 20px;
+}
+
+.gridLayout > div:last-child {
+    margin-right: 0;
 }
 
 .gridLayout .border-box {
@@ -197,157 +224,44 @@ table td.order input[name="order"] {
 
 /*endregion*/
 
-/*region loadSelectDlPattern用 */
+/*region loadSelectPattern用 */
 
 
 /*endregion*/
 
 /*region loadSetDlPattern用 */
-#detailArea_loadSetDlPattern {
-    padding: 10px;
-}
-
-#detailArea_loadSetDlPattern table {
-    background: #fff;
-}
-
-#releaseTable {
-    width: calc(100% - 5px);
+#allergyPatternTable .center {
+    text-align: center;
 }
 
 /*endregion*/
 
 /*region loadMeisaiUlPattern用 */
 
-#paginationArea_loadMeisai {
-    width: 850px;
-}
-
-#detailTable_loadMeisai {
-    width: 850px;
-    /*table.detail-table 指定*/
-}
-
-#detailTable_loadMeisai tbody td {
+#detailTable_loadMeisaiUlPattern td.control {
     text-align: center;
+    width: 220px;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+#detailTable_loadMeisaiUlPattern td.control > div {
+    display: inline;
+    padding: 5px 15px;
+    margin: 0 2px;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
-}
-
-/*endregion*/
-
-/*region loadSelectUlPattern用 */
-
-#paginationArea_loadMeisai {
-    width: 850px;
-}
-
-#detailTable_loadMeisai {
-    width: 850px;
-    /*table.detail-table 指定*/
-}
-
-#detailTable_loadMeisai tbody td {
-    text-align: center;
-}
-
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisaiUlPattern .column-header {
+    background: #fbc4c1;
+    padding: 0 10px;
 }
 
 /*endregion*/
 
 /*region loadSetUlPattern用 */
 
-#paginationArea_loadMeisai {
-    width: 850px;
+#patternTable {
+    margin-bottom: 25px;
+    width: calc(100% - 20px);
 }
 
-#detailTable_loadMeisai {
-    width: 850px;
-    /*table.detail-table 指定*/
-}
-
-#detailTable_loadMeisai tbody td {
-    text-align: center;
-}
-
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
-}
 
 /*endregion*/

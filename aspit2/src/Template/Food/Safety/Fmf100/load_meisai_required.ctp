@@ -17,13 +17,6 @@ use App\View\AspitFoodView;
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'selectForm', 'type' => 'post']); ?>
-<table id="pitsTable" class="criteria-table">
-    <tr>
-        <td class="criteria-cell-label">PITS項目</td>
-        <td><?= $this->AspitFood->text('name', 30, ['class' => 'width-full', 'val' => ""]); ?></td>
-    </tr>
-</table>
-
 <div id="detailArea_loadMeisaiRequired" class="gridLayout">
     <div>
         <div class="criteria-group-header">項目絞込設定</div>

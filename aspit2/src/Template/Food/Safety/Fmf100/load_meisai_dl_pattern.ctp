@@ -28,7 +28,7 @@ use App\View\AspitFoodView;
                 <td class="outputType">出力<br>形式</td>
                 <td class="itemName">項目名<br>出力</td>
                 <td class="shohin">商品情報</td>
-                <td class="itp">ITP情報</td>
+                <td class="itp">ITF情報</td>
                 <td class="breakdown">内訳情報</td>
                 <td class="attached">画像添付ファイル情報</td>
                 <td class="imageOutputPattern">画像ファイル名<br>出力パターン</td>
@@ -58,7 +58,7 @@ use App\View\AspitFoodView;
                 <td class="shohin">
                     <span><?= h($row['#']) ?></span>
                 </td>
-                <td class="itp">
+                <td class="itf">
                     <span><?= h($row['#']) ?></span>
                 </td>
                 <td class="breakdown">

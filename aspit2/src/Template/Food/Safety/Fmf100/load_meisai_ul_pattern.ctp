@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -26,43 +25,46 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadMeisaiUlPattern" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="patternName">パターン名</td>
+                <td class="control">操作</td>
+                <td class="shohin">商品情報</td>
+                <td class="itf">ITF情報</td>
+                <td class="breakdown">内訳情報</td>
+                <td class="attached">画像添付ファイル情報</td>
+                <td class="shokuzai">食材情報</td>
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
-                    </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
+            <?php //foreach ($pagingData->data as $key => $row): ?>
+            <tr>
+                <td colspan="7" class="column-header">aaa</td>
+            </tr>
+            <tr>
+                <td class="patternName">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="control center">
+                    <div class="text-button normal-button select">編集</div>
+                    <div class="text-button normal-button select">複写</div>
+                    <div class="text-button normal-button select">削除</div>
+                </td>
+                <td class="shohin">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="itf">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="breakdown">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="attached">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+                <td class="shokuzai">
+                    <span><?= h($row['#']) ?></span>
+                </td>
+            </tr>
+            <?php //endforeach; ?>
             </tbody>
         </table>
     </div>

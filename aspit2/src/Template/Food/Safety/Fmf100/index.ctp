@@ -35,7 +35,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-
+<li id="commandUpdate" class="text-button command-button command-important">更新</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
@@ -148,10 +148,9 @@ use App\View\AspitFoodView;
     <input type="button" id="dummy_loadMeisaiRequired" value="loadMeisaiRequired">
     <input type="button" id="dummy_loadMeisaiPrivate" value="loadMeisaiPrivate">
     <input type="button" id="dummy_loadMeisaiDlPattern" value="loadMeisaiDlPattern">
-    <input type="button" id="dummy_loadSelectDlPattern" value="loadSelectDlPattern">
+    <input type="button" id="dummy_loadSelectPattern" value="loadSelectPattern">
     <input type="button" id="dummy_loadSetDlPattern" value="loadSetDlPattern">
     <input type="button" id="dummy_loadMeisaiUlPattern" value="loadMeisaiUlPattern">
-    <input type="button" id="dummy_loadSelectUlPattern" value="loadSelectUlPattern">
     <input type="button" id="dummy_loadSetUlPattern" value="loadSetUlPattern">
 
 </div>

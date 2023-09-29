@@ -17,6 +17,10 @@ use App\View\AspitFoodView;
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'selectForm', 'type' => 'post']); ?>
+<div class="buttonArea flexbox-space-between">
+    <div class="normal-button text-button">戻る</div>
+    <div class="normal-button text-button">パターン内容設定</div>
+</div>
 <div id="detailArea_loadSelectDlPattern" class="gridLayout">
     <div>
         <div class="criteria-group-header">項目絞込設定</div>
@@ -209,6 +213,10 @@ use App\View\AspitFoodView;
             <div id="selectAll_required_bottom" class="text-button input-button normal-color-button">全て選択</div>
         </div>
     </div>
+</div>
+<div class="buttonArea flexbox-space-between">
+    <div class="normal-button text-button">戻る</div>
+    <div class="normal-button text-button">パターン内容設定</div>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="resultCode_loadSelectDlPattern" value="<?= h($resultCode) ?>"/>
