@@ -134,6 +134,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             $this->addJsUrlParameter('URL_LOAD_IMAGE_LAYER', 'fmf020', 'loadImageLayer');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_TABLE', 'fmf020', 'loadLayerTable');
             //Js側でも判定したい定数
             $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
             $this->addJsStringParameter('VIEW_TYPE_UPDATE', Fmf020Define::VIEW_TYPE_UPDATE);
@@ -343,6 +344,19 @@ class Fmf020Controller extends BaseAspitSafetyController
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
+
+    /**
+     * 表入力レイヤ初期表示処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerTable で呼ばれる。
+     *
+     * @throws AspitException DBエラー発生時
+     */
+    public function loadLayerTable()
+    {
+        $this->logger->operation('表入力レイヤHTML読み込み処理');
+        $this->logger->debug('Fmf020Controller->loadLayerTable：表入力レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+    }
 
     /**
      * 画像登録レイヤ初期表示処理。

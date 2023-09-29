@@ -354,7 +354,7 @@ $getInput = function (array $item): string {
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
                                 <?php if (Fmf020Define::isInputInTableLayer($item['ﾏｽﾀ識別CD'], $item['項目連番'])): ?>
-                                    <div id="actionLoadTableLayer_<?= h($category['uniqueKey']) ?>"
+                                    <div id="actionLoadLayerTable_<?= h($item['uniqueKey']) ?>"
                                          class="input-addition-button text-button base-color-button">
                                         表入力
                                     </div>

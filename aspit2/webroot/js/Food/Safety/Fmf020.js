@@ -7,6 +7,7 @@
 /*global URL_LOAD_DATA: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_LOAD_IMAGE_LAYER: false */
+/*global URL_LOAD_LAYER_TABLE: false */
 
 /*global VIEW_TYPE_INPUT: false */
 /*global VIEW_TYPE_UPDATE: false */
@@ -154,6 +155,9 @@ function afOnloadOnce() { // jshint ignore:line
                 } else if (!this.id.indexOf("actionToggleCategory")) {
                     //カテゴリ開閉ボタン
                     asOnClick_toggleCategory(this);
+                } else if (!this.id.indexOf("actionLoadLayerTable")) {
+                    //商品情報：表入力ボタン
+                    asOnClick_loadLayerTable(this);
                 } else if (!this.id.indexOf("actionEnableImage")) {
                     //画像情報：登録ボタン
                     asOnClick_enableImage(this);
@@ -1092,6 +1096,52 @@ function asInitialize_loadImageLayer() {
 
 //endregion
 
+//region loadLayerTable用の関数（表入力レイヤ）
+/**
+ * 表入力ボタン押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_loadLayerTable(vObj) {
+    asHideMainMessage();
+
+    //レイヤ表示
+    as_loadLayerTable(aspit.getFormData(null, null, null));
+}
+
+/**
+ * 表入力レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerTable(vData) {
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerTable"
+        , url: URL_LOAD_LAYER_TABLE
+        , data: vData
+        , success: function () {
+            aspit.openLayer(xLayerLevel);
+        }
+        , error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
 
 //region openWindowFmf021用の関数（商品情報変更履歴のポップアップ）
 

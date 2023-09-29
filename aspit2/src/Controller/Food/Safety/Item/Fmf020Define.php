@@ -195,7 +195,18 @@ class Fmf020Define
     public static function isInputInTableLayer(string $masterKey, string $number): bool
     {
         if ($masterKey === MasterKeyCode::SHOHIN) {
-            return in_array($number, [309, 310, 336, 337, 338, 351, 352, 366, 367, 368]);
+            if (in_array($number, [309, 310])) { //使用資材
+                return true;
+            }
+            if (in_array($number, [366, 367, 368])) { //品質規格
+                return true;
+            }
+            if (in_array($number, [336, 337, 338])) { //産地表示
+                return true;
+            }
+            if (in_array($number, [351, 352])) { //原材料
+                return true;
+            }
         }
         return false;
     }
