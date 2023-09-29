@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -11,13 +12,7 @@ use App\View\AspitFoodView;
  * @var string        $urlOfBackToMenu
  * @var string        $mainTitle
  * @var string        $subTitle
- * @var string        $module
- * @var string        $fcmode
- * @var string        $tenpoKubun
- * @var string        $baseDate
  * @var bool          $isPopup
- * @var bool          $isAspit
- * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
  * @var array         $contactData
@@ -77,16 +72,19 @@ use App\View\AspitFoodView;
 </div>
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
-        <tr>
+        <tr data-role="<?= $this->getAspitSession()->workUserType() === UserType::HONBU ? 'shiiresaki' : 'maker' ?>">
             <td class="criteria-cell-label-search" id="idTorihikisakiSearch">
-                <label for="torihikisakiCode">仕入先名</label><?= $this->AspitFood->loupeIcon(); ?>
-                <?php $this->addSearchLayerList('shiiresaki'); ?>
+                <label for="torihikisakiCode"><?= $this->getAspitSession()->workUserType() === UserType::HONBU ? '仕入先名' : 'メーカー名' ?></label>
+                <?php if ($settingList['insertFlag'] === "1"): ?>
+                    <?= $this->AspitFood->loupeIcon(); ?>
+                <?php endif; ?>
+                <?php $this->addSearchLayerList($this->getAspitSession()->workUserType() === UserType::HONBU ? 'shiiresaki' : 'maker'); ?>
             </td>
             <td>
                 <?php if ($settingList['insertFlag'] === "1"): ?>
                     <?= $this->AspitFood->select('torihikisakiCode', [], ['class' => 'width-full', 'multiple' => false]) ?>
                 <?php else: ?>
-                    <?= $contactData['取引先名']; ?>
+                    <?= $contactData['取引先名称']; ?>
                     <?= $this->AspitFood->hidden('torihikisakiCode', ['val' => $contactData['取引先CD']]) ?>
                 <?php endif; ?>
             </td>

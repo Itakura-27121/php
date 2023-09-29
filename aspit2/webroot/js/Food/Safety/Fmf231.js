@@ -84,11 +84,20 @@ function afOnloadOnce() { // jshint ignore:line
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#torihikisakiCode", "pkey", "name", shiiresakiCriteriaFactory, "0", false);
 
+    //メーカーセレクト用
+    const makerCriteriaFactory = function () {
+        return {};
+    };
+    dfd_maker = aspit.createSelectboxDeferred("maker", "#torihikisakiCode", "pkey", "name", makerCriteriaFactory, "0", false);
+
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("shiiresaki", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", shiiresakiCriteriaFactory);
-
+    if ($("tr[data-role]").data("role") === "shiiresaki") {
+        aspit.addSearchLayer("shiiresaki", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", shiiresakiCriteriaFactory);
+    } else if ($("tr[data-role]").data("role") === "maker") {
+        aspit.addSearchLayer("maker", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", makerCriteriaFactory);
+    }
     /*--------------------
      * データフォームイベント割り当て
      */
@@ -126,17 +135,31 @@ function asInitialize(vResetFlg) {
 
     //セレクトボックス初期化処理
     $("#torihikisakiCode").empty();
-    dfd_shiiresaki()
-        .done(function () {
-            //登録コマンドが存在する場合、取引先情報のデフォルト値取得。
-            if ($("#commandInsertRecords").length) {
-                asOnChangeTorihikisaki($("#torihikisakiCode"));
-            }
-        })
-        .fail(function () {
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait);
+    if ($("tr[data-role]").data("role") === "shiiresaki") {
+        dfd_shiiresaki()
+            .done(function () {
+                //登録コマンドが存在する場合、取引先情報のデフォルト値取得。
+                if ($("#commandInsertRecords").length) {
+                    asOnChangeTorihikisaki($("#torihikisakiCode"));
+                }
+            })
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    } else if ($("tr[data-role]").data("role") === "maker") {
+        dfd_maker()
+            .done(function () {
+                //登録コマンドが存在する場合、取引先情報のデフォルト値取得。
+                if ($("#commandInsertRecords").length) {
+                    asOnChangeTorihikisaki($("#torihikisakiCode"));
+                }
+            })
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    }
 }
 
 /**

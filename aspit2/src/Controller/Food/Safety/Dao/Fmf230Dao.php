@@ -116,19 +116,19 @@ SQL;
         }
 
         if ($requestData['tantoshaName'] !== "") {
-            $prefix = $suffix = "";
             switch ($requestData['tantoshaMethod']) {
                 case NameMethod::FUZZY_SEARCH:
-                    $prefix = $suffix = "%";
+                    $stmt->bindStrValue(':tantoshaName', $this->formatToFuzzySearch($requestData['tantoshaName']));
                     break;
                 case NameMethod::FORWARD_MATCH:
-                    $suffix = "%";
+                    $stmt->bindStrValue(':tantoshaName', $this->formatToForwardMatch($requestData['tantoshaName']));
                     break;
                 case NameMethod::BACKWARD_MATCH:
-                    $prefix = "%";
+                    $stmt->bindStrValue(':tantoshaName', $this->formatToBackwardMatch($requestData['tantoshaName']));
                     break;
+                default:
+                    $stmt->bindStrValue(':tantoshaName', $requestData['tantoshaName']);
             }
-            $stmt->bindStrValue('tantoshaName', $prefix . $requestData['tantoshaName'] . $suffix);
         }
 
         try {
@@ -162,11 +162,18 @@ WITH NumberedRows AS (
  SELECT * FROM NumberedRows
  WHERE [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
 SQL;
+        // 仕入先ログオン時、ﾒｰｶｰ名取得に変更
+        if ($aspitSession->workUserType() === "2") {
+            $sql = str_replace(',[M_仕入先].[仕入先名称] AS [取引先名称]', ',[M_ﾒｰｶｰ].[ﾒｰｶｰ名称] AS [取引先名称]', $sql);
+            $sql = str_replace('JOIN [M_仕入先] ON [M_取引先連絡先].[取引先CD] = [M_仕入先].[仕入先CD]', 'JOIN [M_ﾒｰｶｰ] ON [M_取引先連絡先].[取引先CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]', $sql);
+        }
+
         // $torihikisakiCodeが0の場合に条件を削除
         if ($requestData['torihikisakiCode'] === "0") $sql = str_replace('AND [取引先CD] = :torihikisakiCode', '', $sql);
 
         // 連絡先CDの条件を変更
         if ($codeMethodValue) {
+            // 変更なし
         } elseif ($codeMethodMultiple) {
             $sql = str_replace('AND [連絡先CD] = :contactCodeFrom', "AND [連絡先CD] IN (" . $contactCodeParameter . ")", $sql);
         } elseif ($codeMethodForwardMatch) {
@@ -203,19 +210,19 @@ SQL;
         }
 
         if ($requestData['tantoshaName'] !== "") {
-            $prefix = $suffix = "";
             switch ($requestData['tantoshaMethod']) {
                 case NameMethod::FUZZY_SEARCH:
-                    $prefix = $suffix = "%";
+                    $stmt->bindStrValue(':tantoshaName', $this->formatToFuzzySearch($requestData['tantoshaName']));
                     break;
                 case NameMethod::FORWARD_MATCH:
-                    $suffix = "%";
+                    $stmt->bindStrValue(':tantoshaName', $this->formatToForwardMatch($requestData['tantoshaName']));
                     break;
                 case NameMethod::BACKWARD_MATCH:
-                    $prefix = "%";
+                    $stmt->bindStrValue(':tantoshaName', $this->formatToBackwardMatch($requestData['tantoshaName']));
                     break;
+                default:
+                    $stmt->bindStrValue(':tantoshaName', $requestData['tantoshaName']);
             }
-            $stmt->bindStrValue('tantoshaName', $prefix . $requestData['tantoshaName'] . $suffix);
         }
 
         //複数項目取得

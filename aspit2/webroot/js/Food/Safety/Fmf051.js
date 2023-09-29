@@ -121,26 +121,32 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_loadMeisai();
                 break;
             case "loadMeisai_first":
+            case "loadMeisaiUnder_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "first");
                 break;
             case "loadMeisai_prev":
+            case "loadMeisaiUnder_prev":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "prev");
                 break;
             case "loadMeisai_next":
+            case "loadMeisaiUnder_next":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "next");
                 break;
             case "loadMeisai_last":
+            case "loadMeisaiUnder_last":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
             case "loadMeisai_toggleOn":
+            case "loadMeisaiUnder_toggleOn":
                 //ページ内全選択（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", true);
                 break;
             case "loadMeisai_toggleOff":
+            case "loadMeisaiUnder_toggleOff":
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
@@ -376,10 +382,20 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
+        /* 明細上部から明細下部へセレクトボックスの値を同期 */
+        $("#loadMeisaiUnder_page").val($("#loadMeisai_page").val());
+        $("#loadMeisaiUnder_limit").val($("#loadMeisai_limit").val());
+        /* 遷移開始 */
+        asStartPagination_loadMeisai(this, this.name);
+    });
+    //明細部：ページ指定・表示件数変更<select>の変更イベント（明細下部）
+    $(document).on("change", "#loadMeisaiUnder_page, #loadMeisaiUnder_limit", function () {
+        $("#loadMeisai_page").val($("#loadMeisaiUnder_page").val());
+        $("#loadMeisai_limit").val($("#loadMeisaiUnder_limit").val());
         asStartPagination_loadMeisai(this, this.name);
     });
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
+    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit ,#loadMeisaiUnder_page", function () {
         this.prevValue = this.value;
     });
 
@@ -412,7 +428,7 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
-    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    asLoadCookie();
     //表示制御
     asToggleSearchBlock(true);
     asChangeShokuzaiCodeMethod();
@@ -479,6 +495,30 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 //----- 以下、画面固有関数
 
 //region index用の関数（ポップアップ画面）
+
+/**
+ * クッキー値保存
+ *
+ */
+function asSaveCookie() {
+    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("shokuzaiCodeMethod", $("[name=shokuzaiCodeMethod]:checked").val());
+    aspit.saveCookie("JANCodeMethod", $("[name=JANCodeMethod]:checked").val());
+    aspit.saveCookie("relationShohinKbn", $("[name=relationShohinKbn]:checked").val());
+    aspit.saveCookie("shiireAchievementsKbn", $("[name=shiireAchievementsKbn]:checked").val());
+}
+
+/**
+ * クッキー値の適用
+ *
+ */
+function asLoadCookie() {
+    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.shokuzaiCodeMethod).val([aspit.loadCookie("shokuzaiCodeMethod", 1)]);
+    $(searchForm.JANCodeMethod).val([aspit.loadCookie("shokuzaiNameCondition", 1)]);
+    $(searchForm.relationShohinKbn).val([aspit.loadCookie("relationShohinKbn", 2)]);
+    $(searchForm.shiireAchievementsKbn).val([aspit.loadCookie("shiireAchievementsKbn", 1)]);
+}
 
 /**
  * 検索条件の表示切替処理。
@@ -679,7 +719,7 @@ function asOnClick_loadMeisai() {
     isModified_meisaiForm = false;
 
     //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    asSaveCookie();
 
     //検索実行
     as_loadMeisai_shokuzai(aspit.getFormData(searchForm, null, null));
@@ -1057,7 +1097,7 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     ];
 
     //検索実行
-    as_loadMeisai_shokuzai(aspit.getFormData(null, xMergeData, vPaginatorName));
+    as_loadMeisai_shokuzai(aspit.getFormData(meisaiForm_shokuzai, xMergeData, vPaginatorName));
 }
 
 /**
@@ -1224,8 +1264,10 @@ function as_loadMeisai_shokuzai_error(responseText, textStatus, jqXHR) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_shokuzai_complete(responseText, textStatus, jqXHR) {
-
-    as_loadMeisai_mail(aspit.getFormData(null, null, null))
+    const xMergeData = [
+        {"name": "makerCode", "value": $("[name=maker] option:selected").val()}
+    ];
+    as_loadMeisai_mail(aspit.getFormData(null, xMergeData, null))
 }
 
 /**
@@ -1295,7 +1337,10 @@ function as_loadMeisai_mail_error(responseText, textStatus, jqXHR) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_mail_complete(responseText, textStatus, jqXHR) {
-    as_loadMeisai_address(aspit.getFormData(null, null, null));
+    const xMergeData = [
+        {"name": "makerCode", "value": $("[name=maker] option:selected").val()}
+    ];
+    as_loadMeisai_address(aspit.getFormData(null, xMergeData, null));
 }
 
 /**

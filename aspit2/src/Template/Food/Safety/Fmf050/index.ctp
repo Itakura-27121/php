@@ -29,8 +29,6 @@ use App\Common\Enum\UserType;
  * @var array         searchFormData
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -228,7 +226,7 @@ use App\Common\Enum\UserType;
                         <?= $this->AspitFood->nengappi('dateShiireBaseDateTo', $searchFormData['shiireAchievementsMinYear'], $searchFormData['shiireAchievementsMaxYear'],
                             '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                         <div id="noSelectShiireDate_to" class="text-button input-button normal-color-button reset-baseDate">終了日指定無し</div>
-                        <div id="shiireJissekiKubun">
+                        <div id="shiireAchievementsKbn">
                             <?= $this->AspitFood->radio('shiireAchievementsKbn',
                                 [ 0 => '値指定', 1 => '範囲指定'], ['val' => $searchFormData['shiireAchievementsKbn']]); ?>
                         </div>
@@ -344,23 +342,18 @@ use App\Common\Enum\UserType;
         </tr>
         <tr>
             <?php if ($workUserType !== UserType::MAKER): ?>
-                <td class="criteria-cell-label-search">
-                    <label>メーカー名<?= $this->AspitFood->loupeIcon(); ?></label>
+                <td class="criteria-cell-label-search" id="makerSearch">
+                    メーカー名<?= $this->AspitFood->loupeIcon(); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('maker', [], ['class' => 'width-full', 'multiple' => true, 'value' => 0]) ?>
+                    <div id="makerNameArea" class="sf-maker-name-area"></div>
                 </td>
             <?php endif; ?>
-            <td class="criteria-cell-label-search">
-                <div>
-                    <label>JICFSカテゴリ<?= $this->AspitFood->loupeIcon(); ?></label>
-                </div>
-                <div id="select_relation_button" class="shokuzai-input-button text-button">選択</div>
-                <br>
-                <div id="delete_relation_button" class="shokuzai-input-button text-button">削除</div>
+            <td class="criteria-cell-label-search" id="jicfsSearch">
+                JICFSカテゴリ<?= $this->AspitFood->loupeIcon(); ?>
             </td>
             <td>
-                <?= $this->AspitFood->select('JICFSList', [], ['class' => 'width-full', 'multiple' => true]) ?>
+                <div id="jicfsArea" class="sf-jicfs-area"></div>
             </td>
         </tr>
         <tr>
@@ -710,3 +703,9 @@ use App\Common\Enum\UserType;
 <?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
+<?php /* メーカー検索レイヤ、JICFSカテゴリ選択レイヤの追加 */ ?>
+<?php $this->addModuleJsList('Safety', 'SearchLayer'); ?>
+<?= $this->Form->create(null, ['id' => 'formMakerSearchLayer', 'url' => '/food/api/sf-maker-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>
+<?= $this->Form->create(null, ['id' => 'formJicfsSearchLayer', 'url' => '/food/api/sf-jicfs-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>

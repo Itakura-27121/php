@@ -25,6 +25,7 @@
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 let dfd_shiiresaki;
+let dfd_maker;
 
 //region 共通定義の上書き関数
 
@@ -113,11 +114,22 @@ function afOnloadOnce() { // jshint ignore:line
         value: "0", text: "全ての仕入先"
     }]);
 
+    //メーカーセレクト用
+    const makerCriteriaFactory = function () {
+        return {};
+    };
+    dfd_maker = aspit.createSelectboxDeferred("maker", "#torihikisakiCode", "pkey", "name", makerCriteriaFactory, "0", false, [{
+        value: "0", text: "全てのメーカー"
+    }]);
+
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("shiiresaki", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", shiiresakiCriteriaFactory);
-
+    if ($("tr[data-role]").data("role") === "shiiresaki") {
+        aspit.addSearchLayer("shiiresaki", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", shiiresakiCriteriaFactory);
+    } else if ($("tr[data-role]").data("role") === "maker") {
+        aspit.addSearchLayer("maker", "#idTorihikisakiSearch", 1, "#torihikisakiCode", "pkey", "name", makerCriteriaFactory);
+    }
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -191,11 +203,19 @@ function asInitialize(vResetFlg) {
     }
     //セレクトボックス初期化処理
     $("#torihikisakiCode").empty();
-    dfd_shiiresaki()
-        .fail(function () {
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait);
+    if ($("tr[data-role]").data("role") === "shiiresaki") {
+        dfd_shiiresaki()
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    } else if ($("tr[data-role]").data("role") === "maker") {
+        dfd_maker()
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    }
 }
 
 /**
