@@ -143,15 +143,16 @@ div.sf-jicfs-area div.delete {
     margin-bottom: 5px;
 }
 
-#searchSfMaker_searchLayerDetailTable > tbody > tr > td:nth-child(1),
-#searchSfJicfs_searchLayerDetailTable > tbody > tr > td:nth-child(1) {
+#searchSfMaker_searchLayerDetailTable > tbody > tr > td.checkbox,
+#searchSfJicfs_searchLayerDetailTable > tbody > tr > td.checkbox {
     width: 40px;
 }
 
-#searchSfJicfs_searchLayerDetailTable > tbody > tr > td:nth-child(3) {
+#searchSfJicfs_searchLayerDetailTable > tbody > tr > td.extract {
     width: 80px;
 }
 
+#searchSfJicfs_searchLayerDetailTable div.text-button.choice,
 #searchSfJicfs_searchLayerDetailTable div.text-button.extract {
     white-space: nowrap;
     padding: 2px 5px;

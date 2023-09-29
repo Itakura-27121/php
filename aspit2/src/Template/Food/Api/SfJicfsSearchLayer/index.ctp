@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var string        $resultMessage
  * @version  Rev 23.9.11  V2A9-98 食の安心情報サービス　リニューアル（s-1162） by 吉村
  */
+$single = $requestData['single'];
 $level = (int)$requestData['level'];
 switch ($level) {
     case 1:
@@ -79,7 +80,9 @@ switch ($level) {
         <table id="searchSfJicfs_searchLayerDetailTable" class="search-layer-detail-table">
             <thead>
             <tr>
-                <td></td>
+                <?php if (!$single): ?>
+                    <td></td>
+                <?php endif; ?>
                 <td><?= $headName ?></td>
                 <?php if ($nextName): ?>
                     <td></td>
@@ -89,15 +92,22 @@ switch ($level) {
             <tbody>
             <?php foreach ($listData as $row): ?>
                 <tr>
-                    <td class="table-cell-center">
-                        <input type="checkbox" class="checkbox" title="選択" data-code="<?= h($row['コード']) ?>"
-                               data-name="<?= h($row['パス名']) ?>"/>
-                    </td>
+                    <?php if (!$single): ?>
+                        <td class="table-cell-center checkbox">
+                            <input type="checkbox" class="checkbox" title="選択" data-code="<?= h($row['コード']) ?>"
+                                   data-name="<?= h($row['パス名']) ?>"/>
+                        </td>
+                    <?php endif; ?>
                     <td class="table-cell-left">
-                        <span><?= h($row['名称']) ?></span>
+                        <?php if ($single): ?>
+                            <span class="link-text" data-code="<?= h($row['コード']) ?>"
+                                  data-name="<?= h($row['パス名']) ?>"><?= h($row['名称']) ?></span>
+                        <?php else: ?>
+                            <span><?= h($row['名称']) ?></span>
+                        <?php endif; ?>
                     </td>
                     <?php if ($nextName): ?>
-                        <td>
+                        <td class="extract">
                             <div class="text-button extract" data-level="<?= $level + 1 ?>" data-code1="<?= h($row['code1']) ?>"
                                  data-code2="<?= h($row['code2']) ?>" data-code3="<?= h($row['code3']) ?>"><?= h($nextName) ?></div>
                         </td>
