@@ -123,6 +123,11 @@ use App\View\AspitFoodView;
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
+<?php /* メーカー検索レイヤ、JICFSカテゴリ選択レイヤの追加 */ ?>
+<?php $this->addModuleJsList('Safety', 'SearchLayer'); ?>
+<?= $this->Form->create(null, ['id' => 'formJicfsSearchLayer', 'url' => '/food/api/sf-jicfs-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>
+
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf021Form', 'type' => 'post', 'target' => 'windowFmf021', 'url' => $this->Url->build(['controller' => 'Fmf021', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">

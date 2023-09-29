@@ -82,19 +82,19 @@
 /*endregion*/
 
 /*region load_data_input用 */
-#criteriaFixedArea_loadArea .criteria-table,
+#criteriaFixedArea_loadData .criteria-table,
 #criteriaTabArea_loadData .criteria-table {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
-#criteriaFixedArea_loadArea .criteria-table tr td:nth-child(1),
+#criteriaFixedArea_loadData .criteria-table tr td:nth-child(1),
 #criteriaTabArea_loadData .criteria-table tr td:nth-child(1) {
     width: 224px;
 }
 
-#criteriaFixedArea_loadArea .criteria-table tr td:nth-child(2),
+#criteriaFixedArea_loadData .criteria-table tr td:nth-child(2),
 #criteriaTabArea_loadData .criteria-table tr td:nth-child(2) {
     width: 750px;
 }
