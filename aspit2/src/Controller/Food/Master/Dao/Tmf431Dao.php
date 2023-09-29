@@ -41,6 +41,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 19.1.17  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
  * @version  Rev 19.10.7  保守対応・20191004 食材マスタの変更履歴不具合対応・selectShokuzaiHistoryDataList()の判断処理修正 by 吉村
+ * @version  Rev 23.9.14  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）selectKigyoShokuzaiHistoryListのSQLを修正 by 阿部
  */
 class Tmf431Dao extends BaseAspitFoodDao
 {
@@ -567,11 +568,13 @@ SQL;
      * @param string $shokuzaiId         食材ID
      * @param array  $controlInfo        表示制御関連情報
      * @param string $updateDateTimeBase 履歴抽出用の[最終更新日付]の基準日
+     * @param string $kigyoCode          企業CD
+     * @param string $kigyoShokuzaiCode  企業食材CD
      * @return array                     企業食材の履歴データリスト。履歴データのキーは一部を除き、履歴テーブルの列情報の'key'。
      *                                   'visible' は特殊キーで、管理者の変更を非管理者ユーザに対して表示させないために用いる。
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    private function selectKigyoShokuzaiHistoryList(string $shokuzaiId, array $controlInfo, string $updateDateTimeBase)
+    private function selectKigyoShokuzaiHistoryList(string $shokuzaiId, array $controlInfo, string $updateDateTimeBase, string $kigyoCode, string $kigyoShokuzaiCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -632,10 +635,12 @@ SELECT
 ,CASE WHEN 企業食材.[新振替単価開始日] = '9999/99/99' THEN NULL ELSE 企業食材.[新振替単価] END AS deliveryBumon_newFurikaeTanka
 ,CASE WHEN 企業食材.[新振替単価開始日] = '9999/99/99' THEN NULL ELSE 企業食材.[新振替単価適用区分] END AS deliveryBumon_newFurikaeTankaKubun
 ,CASE WHEN 企業食材.[最終更新利用者区分] = 1 THEN 0 ELSE 1 END AS visible
- FROM [M_履歴_企業食材] AS 企業食材 WITH(NOLOCK)
- INNER JOIN [M_業者企業食材] AS 業者企業食材 WITH(NOLOCK)
- ON 業者企業食材.[企業CD] = 企業食材.[企業CD]
- AND 業者企業食材.[企業食材CD] = 企業食材.[企業食材CD]
+FROM [M_業者企業食材] AS 業者企業食材 WITH(NOLOCK)
+,(SELECT * FROM [M_履歴_企業食材] AS 企業食材 WITH(NOLOCK)
+ WHERE 企業食材.[最終更新日付] >= :updateDateTimeBase
+ AND 企業食材.企業CD = :kigyoCode
+ AND 企業食材.企業食材CD = :kigyoShokuzaiCode
+) AS 企業食材
  LEFT JOIN [M_大分類] WITH(NOLOCK)
  ON [M_大分類].[企業CD] = 企業食材.[企業CD]
  AND [M_大分類].[大分類CD] = 企業食材.[大分類CD]
@@ -654,7 +659,7 @@ SELECT
  ON [M_配送ﾊﾟﾀｰﾝ].[企業CD] = 企業食材.[企業CD]
  AND [M_配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = 企業食材.[本部配送ﾊﾟﾀｰﾝCD]
  WHERE 業者企業食材.[食材ID] = :shokuzaiId
- AND 企業食材.[最終更新日付] >= :updateDateTimeBase
+
  ORDER BY
  企業食材.[最終更新日付] DESC
 SQL;
@@ -663,6 +668,9 @@ SQL;
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
         $stmt->bindStrValue('updateDateTimeBase', $updateDateTimeBase);
         $stmt->bindStrValue('updateMethod2Name', $controlInfo['updateMethod2Name']);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('kigyoShokuzaiCode', $kigyoShokuzaiCode);
+
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -708,16 +716,18 @@ SQL;
     /**
      * 履歴データリストの取得処理（食材用）。
      *
-     * @param string $shokuzaiId        食材ID
-     * @param array  $controlInfo       表示制御関連情報
-     * @param string $shoninStatus      [M_業者企業食材_承認履歴].[ステータス]
-     * @param array  $kigyoShokuzaiData 企業食材データ（最新データ）
+     * @param string $shokuzaiId         食材ID
+     * @param array  $controlInfo        表示制御関連情報
+     * @param string $shoninStatus       [M_業者企業食材_承認履歴].[ステータス]
+     * @param array  $kigyoShokuzaiData  企業食材データ（最新データ）
+     * @param string $kigyoCode          企業CD
+     * @param string $kigyoShokuzaiCode  企業食材CD
      * @return array                    履歴データリスト。履歴データのキーは一部を除き、履歴テーブルの列情報の'key'。
-     *                                  'visible' は特殊キーで、管理者の変更を非管理者ユーザに対して表示させないために用いる。
+     *                                   'visible' は特殊キーで、管理者の変更を非管理者ユーザに対して表示させないために用いる。
      * @throws AspitDatabaseException DBエラー発生時。
      * @throws AspitNoRecordException レコード無し時。
      */
-    public function selectShokuzaiHistoryDataList(string $shokuzaiId, array $controlInfo, string $shoninStatus, array $kigyoShokuzaiData): array
+    public function selectShokuzaiHistoryDataList(string $shokuzaiId, array $controlInfo, string $shoninStatus, array $kigyoShokuzaiData, string $kigyoCode, string $kigyoShokuzaiCode): array
     {
         $historyDataList = [];
 
@@ -764,7 +774,7 @@ SQL;
         $shiiresakiShokuzaiHistoryList = $this->selectShiiresakiShokuzaiHistoryList($shokuzaiId, $controlInfo, $updateDateTimeBase);
         $tanka2HistoryList = $this->selectTankaHistoryList($shokuzaiId, 2, $updateDateTimeBase);
         $tanka3HistoryList = $this->selectTankaHistoryList($shokuzaiId, 3, $updateDateTimeBase);
-        $kigyoShokuzaiHistoryList = $this->selectKigyoShokuzaiHistoryList($shokuzaiId, $controlInfo, $updateDateTimeBase);
+        $kigyoShokuzaiHistoryList = $this->selectKigyoShokuzaiHistoryList($shokuzaiId, $controlInfo, $updateDateTimeBase, $kigyoCode, $kigyoShokuzaiCode);
 
         //・返却データの構築
         $isAdmin = ($this->getAspitSession()->logonUserType() === UserType::ASPIT);

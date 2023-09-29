@@ -5,7 +5,7 @@ use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
- * 「商品情報登録依頼」の明細画面のCTPファイル。
+ * 「商品情報条件設定」のULパターン項目選択のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -13,18 +13,18 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
- * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
+ * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+    <div id="paginationArea_loadSelectUlPattern" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadSelectUlPattern_', 'ページ内'); ?>
     </div>
-    <div id="detailArea_loadMeisai">
-        <table id="detailTable_loadMeisai" class="detail-table">
+    <div id="detailArea_loadSelectUlPattern">
+        <table id="detailTable_loadSelectUlPattern" class="detail-table">
             <thead>
             <tr>
                 <td class="code">コード</td>
@@ -100,5 +100,5 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
-<input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultCode_loadSelectUlPattern" value="<?= h($resultCode) ?>"/>
 

@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
+ * @var array         $shokuzaiRule
  * @var bool          $isUpdateMode
  * @var bool          $isInputPhase
  * @var PagingItem    $pagingData
@@ -36,7 +37,10 @@ $groupColspan = $isUpdateMode ? 12 : 8;
         <div id="paginationArea_loadMeisai" class="flexbox-space-between">
             <div class="flexbox-flex-start">
                 <div id="loadMeisai_reflect" class="toggle-checkbox-button text-button">ページ内全明細一括反映</div>
+                <?php /*
+                Rev 23.6.20 仕様変更：全明細一括反映ボタンは表示しない（復活する可能性があるためコメントアウトのみ）
                 <div id="loadMeisai_reflectAll" class="toggle-checkbox-button text-button">全明細一括反映</div>
+                */ ?>
                 <?= $this->AspitPaginator->first($pagingData, $pagingPrefix); ?>
                 <?= $this->AspitPaginator->prev($pagingData, $pagingPrefix); ?>
                 <div class="pagination-page">
@@ -78,14 +82,14 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td class="td-date" colspan="<?= h($colspan) ?>" rowspan="2">新単価開始日</td>
-                <td class="td-tanka" colspan="<?= h($colspan) ?>">新本部単価</td>
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">本部新単価</td>
             </tr>
             <tr>
                 <td class="td-date" colspan="<?= h($colspan) ?>">適用終了日</td>
                 <td class="td-tanka" colspan="<?= h($colspan) ?>">店舗単価
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
-                <td class="td-tanka" colspan="<?= h($colspan) ?>">新店舗単価</td>
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">店舗新単価</td>
             </tr>
             </thead>
             <tbody>
@@ -112,9 +116,11 @@ $groupColspan = $isUpdateMode ? 12 : 8;
                     <?php /* 追加可能行と入力可能行 を準備し、Jsで表示切り替えを行う */ ?>
                     <tr class="row-disabled-<?= h($rowPrefix) ?> shokuzai-cell-delete <?= h($isEnabledRow ? 'display-none' : '') ?>">
                         <td class="td-setting" rowspan="2">
-                            <div id="actionAdd_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
-                                追加
-                            </div>
+                            <?php if ($shokuzaiRule->get('新規登録権限区分') <> '1'): ?>
+                                <div id="actionAdd_<?= h($rowPrefix) ?>" class="normal-button text-button" data-row-prefix="<?= h($rowPrefix) ?>">
+                                    追加
+                                </div>
+                            <?php endif; ?>
                             <?= $this->AspitFood->hidden("settingDisabled_$rowPrefix",
                                 ['val' => Tmf212Define::getSettingForAdd($row['設定区分']), 'disabled' => $isEnabledRow]); ?>
                         </td>

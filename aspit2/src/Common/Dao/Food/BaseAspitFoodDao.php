@@ -42,6 +42,7 @@ use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
  * @version  Rev 23.5.25  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） getTenpoUsableShokuzaiSubQuery()の店舗毎単価対応 by 廣瀬
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） getSelectedKigyoSubQuery_kigyo()とbindSelectedKigyoValue()に$option['includeOwner']を追加 by 吉村
+ * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 帳票表示用セレクトのサブクエリ用のメソッド３つを作成 by 吉村
  */
 abstract class BaseAspitFoodDao extends BaseAspitDao
 {
@@ -633,7 +634,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]";
                 $sql .= " AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]";
                 $sql .= " AND CASE WHEN [M_店舗詳細].[aspitデータ終了日付] < '9999/99/99'";
-                $sql .= "     THEN CONVERT(VARCHAR, DATEADD(MONTH, [M_企業修正].[終了店舗表示期間], [M_店舗詳細].[aspitデータ終了日付]), 111)";
+                $sql .= "     THEN CONVERT(VARCHAR, DATEADD(MONTH, ISNULL([M_企業修正].[終了店舗表示期間],0), [M_店舗詳細].[aspitデータ終了日付]), 111)";
                 $sql .= "     ELSE '9999/99/99'";
                 $sql .= "     END < CONVERT(VARCHAR, :${prefix}baseDate_1, 111)";
                 $sql .= ")";
@@ -988,6 +989,259 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         //内部処理は同じ
         $this->bindSelectedKigyoValue_shiiresaki($stmt, $kigyoTenpo, $baseDate, $prefix, $workComCode, $workBrcCode);
     }
+
+    //endregion
+
+
+    //region 帳票表示用セレクトのサブクエリ用
+    /**
+     * [M_帳票表示設定]の取得処理
+     *
+     * @return array [M_帳票表示設定]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    protected function selectReportDisplaySetting(): array
+    {
+        $aspitSession = $this->getAspitSession();
+        $sql = <<<SQL
+SELECT TOP 1
+ [企業CD]
+,[店舗CD]
+,ISNULL([表示ﾌﾗｸﾞL], 1) AS 表示ﾌﾗｸﾞL
+,ISNULL([表示名称区分L], 1) AS 表示名称区分L
+,ISNULL([表示ﾌﾗｸﾞR], 1) AS 表示ﾌﾗｸﾞR
+,ISNULL([表示名称区分R], 1) AS 表示名称区分R
+ FROM [M_帳票表示設定] WITH(NOLOCK)
+ WHERE [企業CD] = :workComCode
+ AND [店舗CD] IN (0, :workBrcCode)
+ ORDER BY
+ [店舗CD] DESC
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [
+                '企業CD'        => $aspitSession->workComCode(),
+                '店舗CD'        => $aspitSession->workBrcCode(),
+                '表示ﾌﾗｸﾞL'     => 1,
+                '表示名称区分L' => 1,
+                '表示ﾌﾗｸﾞR'     => 1,
+                '表示名称区分R' => 1,
+            ];
+        }
+    }
+
+    /**
+     * 帳票表示用セレクトのサブクエリを生成して返却する。
+     *
+     * VB.NetのControlMReportDisplaySetting.vbを参考に実装
+     *
+     * @param string $fcmode FCMode。
+     * @param array  $item   selectReportDisplaySetting()で取得した[M_帳票表示設定]
+     * @param string $prefix パラメータプレフィックス。１SQL内で一意となるようにすること。
+     * @return string
+     * @throws AspitDatabaseArgumentException
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    protected function getReportDisplaySubQuery(string $fcmode, array $item, string $prefix): string
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //呼出条件に応じた設定
+        $fcTenpoType = '';
+        $xRLabel = '';
+        if ($aspitSession->workUserType() == UserType::TENPO) {
+            $sql = <<<SQL
+SELECT
+ CASE WHEN [FCｵｰﾅｰ企業CD] <> 0
+ THEN 1
+ ELSE 2
+ END AS 店舗のFC状況
+ FROM [M_店舗] WITH(NOLOCK)
+ WHERE [企業CD] = :workComCode
+ AND [店舗CD] = :workBrcCode
+ AND [真FC区分] = 1
+ AND ([FCｵｰﾅｰ企業CD] <> 0 OR [FCｻﾞｰ企業CD] <> 0)
+SQL;
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+            $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+            try {
+                if ($stmt->selectCaluculateFirst() === 1) {
+                    $fcTenpoType = 'FCオーナー企業あり';
+                } else {
+                    $fcTenpoType = 'FCザー企業あり';
+                }
+            } catch (AspitNoRecordException $e) {
+                $fcTenpoType = '通常';
+            }
+        } else {
+            if ($fcmode === FcMode::NORMAL || $fcmode === FcMode::SVR) {
+                $item['表示ﾌﾗｸﾞR'] = 0;
+            } else {
+                switch ($fcmode) {
+                    case FcMode::FC_SEE:
+                        $xRLabel = "'企業(R)'";
+                        break;
+                    case FcMode::FC_SER:
+                        $xRLabel = "'企業(E)'";
+                        break;
+                }
+            }
+        }
+
+        //"SELECT 0 AS [企業CD],0 AS [店舗CD],0 AS 企業Lコード,'' AS 企業L名称,'' AS 企業Rラベル,0 AS 企業Rコード,'' AS 企業R名称"
+        //を置き替えるサブクエリ作成
+        $sql = "SELECT";
+        $sql .= " [M_店舗].[企業CD]";
+        $sql .= ",[M_店舗].[店舗CD]";
+        if ($item['表示ﾌﾗｸﾞL']) {
+            $sql .= ",企業L.[企業CD] AS 企業Lコード";
+            switch ($item['表示名称区分L']) {
+                case 0: //企業名称
+                    $sql .= ",企業L.[企業名称] AS 企業L名称";
+                    break;
+                case 1: //企業略称
+                    $sql .= ",企業L.[企業略称] AS 企業L名称";
+                    break;
+            }
+        } else {
+            $sql .= ",NULL AS 企業Lコード";
+            $sql .= ",NULL AS 企業L名称";
+        }
+        if ($item['表示ﾌﾗｸﾞR']) {
+            if ($item['表示ﾌﾗｸﾞL']) {
+                $sql .= ",CASE WHEN 企業L.[企業CD] = 企業R.[企業CD] THEN NULL ELSE $xRLabel END AS 企業Rラベル";
+                $sql .= ",CASE WHEN 企業L.[企業CD] = 企業R.[企業CD] THEN NULL ELSE 企業R.[企業CD] END AS 企業Rコード";
+                switch ($item['表示名称区分R']) {
+                    case 0: //企業名称
+                        $sql .= ",CASE WHEN 企業L.[企業CD] = 企業R.[企業CD] THEN NULL ELSE 企業R.[企業名称] END AS 企業R名称";
+                        break;
+                    case 1: //企業略称
+                        $sql .= ",CASE WHEN 企業L.[企業CD] = 企業R.[企業CD] THEN NULL ELSE 企業R.[企業略称] END AS 企業R名称";
+                        break;
+                }
+            } else {
+                $sql .= ",$xRLabel AS 企業Rラベル";
+                $sql .= ",企業R.[企業CD] AS 企業Rコード";
+                switch ($item['表示名称区分R']) {
+                    case 0: //企業名称
+                        $sql .= ",企業R.[企業名称] AS 企業R名称";
+                        break;
+                    case 1: //企業略称
+                        $sql .= ",企業R.[企業略称] AS 企業R名称";
+                        break;
+                }
+            }
+        } else {
+            $sql .= ",NULL AS 企業Rラベル";
+            $sql .= ",NULL AS 企業Rコード";
+            $sql .= ",NULL AS 企業R名称";
+        }
+        if ($fcmode === FcMode::SVR) {
+            $sql .= ",CASE WHEN [M_店舗].[企業CD] = :${prefix}workComCode_1 THEN [M_店舗].[店舗名称] ELSE [M_店舗].[店舗名称] + '(' + 企業R.[企業略称] + ')' END AS 店舗名称";
+        } else {
+            $sql .= ",[M_店舗].[店舗名称] AS 店舗名称";
+        }
+        $sql .= " FROM [M_店舗] WITH(NOLOCK)";
+        //企業L と 企業R の JOIN
+        if ($aspitSession->workUserType() == UserType::TENPO) {
+            //店舗ユーザの場合
+            switch ($fcTenpoType) {
+                case '通常':
+                    if ($item['表示ﾌﾗｸﾞL']) {
+                        $sql .= " LEFT JOIN [M_企業] AS 企業L WITH(NOLOCK)";
+                        $sql .= " ON 企業L.[企業CD] = [M_店舗].[企業CD]";
+                    }
+                    break;
+                case 'FCオーナー企業あり':
+                    if ($item['表示ﾌﾗｸﾞL']) {
+                        $sql .= " LEFT JOIN [M_企業] AS 企業L WITH(NOLOCK)";
+                        $sql .= " ON 企業L.[企業CD] = CASE WHEN [M_店舗].[真FC区分] = 0 THEN [M_店舗].[企業CD] ELSE [M_店舗].[FCｵｰﾅｰ企業CD] END";
+                    }
+                    if ($item['表示ﾌﾗｸﾞR']) {
+                        $sql .= " LEFT JOIN [M_企業] AS 企業R WITH(NOLOCK)";
+                        $sql .= " ON 企業R.[企業CD] = [M_店舗].[企業CD]";
+                    }
+                    break;
+                case 'FCザー企業あり':
+                    if ($item['表示ﾌﾗｸﾞL']) {
+                        $sql .= " LEFT JOIN [M_企業] AS 企業L WITH(NOLOCK)";
+                        $sql .= " ON 企業L.[企業CD] = [M_店舗].[企業CD";
+                    }
+                    if ($item['表示ﾌﾗｸﾞR']) {
+                        $sql .= " LEFT JOIN [M_企業] AS 企業R WITH(NOLOCK)";
+                        $sql .= " ON 企業R.[企業CD] = CASE WHEN [M_店舗].[真FC区分] = 0 THEN [M_店舗].[企業CD] ELSE [M_店舗].[FCｻﾞｰ企業CD] END";
+                    }
+                    break;
+            }
+        } else {
+            //店舗ユーザ以外の場合
+            switch ($fcmode) {
+                case FcMode::NORMAL:
+                    if ($item['表示ﾌﾗｸﾞL']) {
+                        $sql .= " LEFT JOIN [M_企業] AS 企業L WITH(NOLOCK)";
+                        $sql .= " ON 企業L.[企業CD] = [M_店舗].[企業CD]";
+                    }
+                    break;
+                case FcMode::FC_SEE:
+                case FcMode::FC_SER:
+                    if ($item['表示ﾌﾗｸﾞL']) {
+                        $sql .= " LEFT JOIN [M_企業] AS 企業L WITH(NOLOCK)";
+                        $sql .= " ON 企業L.[企業CD] = :${prefix}workComCode_2";
+                    }
+                    if ($item['表示ﾌﾗｸﾞR']) {
+                        $sql .= " LEFT JOIN [M_企業] AS 企業R WITH(NOLOCK)";
+                        $sql .= " ON 企業R.[企業CD] = [M_店舗].[企業CD]";
+                    }
+                    break;
+                case FcMode::SVR:
+                    if ($item['表示ﾌﾗｸﾞL']) {
+                        $sql .= " LEFT JOIN [M_企業] AS 企業L WITH(NOLOCK)";
+                        $sql .= " ON 企業L.[企業CD] = :${prefix}workComCode_2";
+                    }
+                    $sql .= " LEFT JOIN [M_企業] AS 企業R WITH(NOLOCK)";
+                    $sql .= " ON 企業R.[企業CD] = [M_店舗].[企業CD]";
+                    break;
+            }
+        }
+        return $sql;
+    }
+
+    /**
+     * getSelectedTenpoSubQuery()用のパラメータバインド処理。
+     *
+     * @param AspitStatement $stmt   プリペアドステートメントクラス。
+     * @param string         $fcmode FCMode。
+     * @param array          $item   selectReportDisplaySetting()で取得した[M_帳票表示設定]
+     * @param string         $prefix パラメータプレフィックス。getReportDisplaySubQuery()と同じ値を設定する事。
+     * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
+     */
+    protected function bindReportDisplayValue(AspitStatement $stmt, string $fcmode, array $item, string $prefix)
+    {
+        //・ログオン情報
+        $aspitSession = $this->info->getAspitSession();
+        $workComCode = $aspitSession->workComCode();
+
+        try {
+            if ($fcmode === FcMode::SVR) {
+                $stmt->bindIntValue("${prefix}workComCode_1", $workComCode);
+            }
+            if ($aspitSession->workUserType() != UserType::TENPO) {
+                if ($fcmode === FcMode::FC_SEE || $fcmode === FcMode::FC_SER || $fcmode === FcMode::SVR) {
+                    if ($item['表示ﾌﾗｸﾞL']) {
+                        $stmt->bindIntValue("${prefix}workComCode_2", $workComCode);
+                    }
+                }
+            }
+        } catch (AspitDatabaseArgumentException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
 
     //endregion
 
@@ -2715,13 +2969,13 @@ PARTS;
             '食材中間テーブル使用'          => true,
             '食材中間テーブル生成'          => true,
             'TMP_食材_配送部門配送パターン' => true,
-            'M_店舗別食材終了日設定'    => true,
-            'M_業態別食材終了日設定'    => true,
-            'M_店舗仕入単価設定'        => true,
-            'M_店舗仕入単価端数設定'    => true,
-            'M_業者企業食材_単価'       => true,
-            'M_店舗_配送店舗'           => true,
-            'M_食材別発注制限設定'      => true,
+            'M_店舗別食材終了日設定'        => true,
+            'M_業態別食材終了日設定'        => true,
+            'M_店舗仕入単価設定'            => true,
+            'M_店舗仕入単価端数設定'        => true,
+            'M_業者企業食材_単価'           => true,
+            'M_店舗_配送店舗'               => true,
+            'M_食材別発注制限設定'          => true,
         ];
         try {
             //業態CD、地区CDを取得
@@ -2842,7 +3096,7 @@ PARTS;
     {
         //デフォルト（参照不要とみなされない限りはFalseにしない）
         $defaultExistsList = [
-            '食材中間テーブル使用'        => false,
+            '食材中間テーブル使用'    => false,
             '新食材'                  => true,
             'M_食材地区単価'          => true,
             'M_食材店舗単価'          => true,

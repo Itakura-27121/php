@@ -47,7 +47,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
 
 <div id="layerContainer_loadHistoryLayer">
     <div class="flexbox-space-between">
-        <div class="title-main">履歴レイヤのサンプル（loadHistoryLayer）</div>
+        <div class="title-main">ダウンロード／アップロード履歴</div>
         <div>
             <div id="actionCloseLayer_loadHistoryLayer" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -68,9 +68,6 @@ $getStatusColorClass = function (?string $shoriStatus) {
             </div>
             <div id="criteriaTab_upload" class="criteria-tab-item criteria-tab-item-off" data-tab-type="upload">
                 アップロード
-            </div>
-            <div id="criteriaTab_preview" class="criteria-tab-item criteria-tab-item-off" data-tab-type="preview">
-                帳票
             </div>
             <div class="criteria-tab-after"></div>
         </div>
@@ -102,7 +99,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 <td class="table-cell-file-name">
                                     <?php if ($downloadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
                                         <span class="link-text download-file" data-source-type="download"
-                                              data-shori-id="<?= h($downloadLog["処理ID"]) ?>"><?= h($downloadLog['ﾌｧｲﾙ名']) ?></span>
+                                              data-shori-id="<?= h($downloadLog["処理ID"]) ?>"><?= h($downloadLog['出力ﾌｧｲﾙ名']) ?></span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-create-time">
@@ -231,82 +228,6 @@ $getStatusColorClass = function (?string $shoriStatus) {
             </div>
             <?php
             //★アップロード履歴の領域・ココマデ
-            ?>
-
-            <?php
-            //★帳票履歴の領域・ココカラ
-            ?>
-            <div class="criteria-tab-content display-none" id="criteriaTabContent_preview">
-                <div class="table-caption">直近<?= number_format($previewKeepDays); ?>日分を表示</div>
-                <?php if ($previewLogList): ?>
-                    <table id="previewTable_loadHistoryLayer" class="detail-table">
-                        <thead>
-                        <tr>
-                            <td class="table-cell-file-name">プレビュー</td>
-                            <td class="table-cell-create-time">実行日時</td>
-                            <td class="table-cell-execute-user-id">実行ユーザID</td>
-                            <td class="table-cell-process-status">処理ステータス</td>
-                            <td class="table-cell-detail-information">詳細情報</td>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <?php foreach ($previewLogList as $previewLog): ?>
-                            <?php
-                            $statusColorClass = $getStatusColorClass($previewLog["処理ｽﾃｰﾀｽ"]);
-                            $statusName = LStatusCode::getDisplayName($previewLog['処理ｽﾃｰﾀｽ'], 5);
-                            ?>
-                            <tr>
-                                <td class="table-cell-file-name">
-                                    <?php if ($previewLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
-                                        <div class="preview-download-button text-button preview-file"
-                                             data-shori-id="<?= h($previewLog["処理ID"]) ?>">
-                                            <?= $this->AspitFood->pdfIcon() ?>
-                                            <?= h($this->isEdge() ? '帳票ＤＬ' : '帳票表示') ?>
-                                        </div>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="table-cell-create-time">
-                                    <?= h(substr($previewLog['作成日時'], 0, 19)) ?>
-                                </td>
-                                <td class="table-cell-execute-user-id">
-                                    <?= h($previewLog['実行ﾕｰｻﾞID']) ?>
-                                </td>
-                                <td class="table-cell-process-status <?= h($statusColorClass) ?>">
-                                    <div id="shoriStatusPreview_<?= h($previewLog['処理ID']) ?>">
-                                        <?= h($statusName) ?>
-                                    </div>
-                                </td>
-                                <td class="table-cell-detail-information">
-                                    <span class="show-detail link-text">検索設定参照</span>
-                                </td>
-                            </tr>
-                            <tr class="detail-row display-none">
-                                <td colspan="5">
-                                    <table class="detail-table search-condition-table">
-                                        <?php foreach ($previewCriteriaList[$previewLog['処理ID']] as $previewCriteria): ?>
-                                            <tr>
-                                                <td>
-                                                    <span><?= h($previewCriteria['検索条件名']) ?></span>
-                                                </td>
-                                                <td>
-                                                    <span><?= lfToBr(h($previewCriteria['検索条件値'])) ?></span>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </table>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                <?php else: ?>
-                    <div>
-                        <div class="notice-message">出力履歴はありません。</div>
-                    </div>
-                <?php endif; ?>
-            </div>
-            <?php
-            //★帳票履歴の領域・ココマデ
             ?>
         </div>
     <?php endif; ?>

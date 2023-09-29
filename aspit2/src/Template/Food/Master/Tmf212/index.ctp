@@ -194,14 +194,14 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td class="td-date" rowspan="2">新単価開始日</td>
-                <td class="td-tanka">新本部単価</td>
+                <td class="td-tanka">本部新単価</td>
             </tr>
             <tr>
                 <td class="td-date">適用終了日</td>
                 <td class="td-tanka">店舗単価
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
-                <td class="td-tanka">新店舗単価</td>
+                <td class="td-tanka">店舗新単価</td>
             </tr>
             </thead>
             <tbody>

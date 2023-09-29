@@ -25,15 +25,15 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
+#contactCodeRangeArea {
     width: 180px;
 }
 
-#protoCodeListArea {
+#contactCodeListArea {
     width: 180px;
 }
 
-#protoCodeList {
+#contactCodeList {
     width: 85px;
     height: 75px;
 }
@@ -73,31 +73,23 @@
 }
 
 #detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+    width: 125px;
+    text-align: left;
 }
 
 #detailTable_loadMeisai tbody tr td.name {
+    width: 300px;
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.contactCode {
+    width: 125px;
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.responsible {
+    width: 300px;
+    text-align: right;
 }
 
 /*endregion*/

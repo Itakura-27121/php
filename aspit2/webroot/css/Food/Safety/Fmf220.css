@@ -5,9 +5,6 @@
  * @version  Rev 23.6.26  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -26,9 +23,9 @@
 }
 
 /* 登録確認、完了画面の見出し */
-#register-information {
+.register-information {
     text-align: center;
-    margin-bottom: 3em;
+    margin-bottom: 1em;
 }
 
 #messageContainer {
@@ -38,12 +35,19 @@
     margin: 30px 10px 30px 10px;
 }
 
+#referContainer {
+    margin-bottom: 2em;
+}
+
+#endMessage {
+    margin-top: 2em;
+}
+
 /*endregion*/
 
-/*region load_input用 */
+/*region load_shokuzai・load_input用 */
 
 #dataArea {
-    margin-top: 5px;
     margin-bottom: 0;
 }
 
@@ -79,6 +83,18 @@
     color: white;
     border: 1px solid #cccccc;
     border-radius: 5px;
+}
+
+.validate-alert, .caution-alert {
+    margin: 5px 0;
+    color: #c00000;
+    font-weight: bold;
+}
+
+/* display定義の競合によってdisplay: none;が効かない問題の回避 */
+.shokuzai-input-button.display-none,
+.shokuzai-tanka-button.display-none {
+    display: none;
 }
 
 /*endregion*/

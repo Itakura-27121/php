@@ -9,6 +9,7 @@ return [
      * @version  Rev 22.6.9   V2A9-387 ローカルタイムレコーダー機能における勤務一覧画面の表示方式変更 by 吉村
      * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） 請求用接続を追加 by 吉村
      * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 制限ログオンキーのリストに'termOfServiceId'を追加 by 吉村
+     * @version  Rev 23.9.20  V2A9-397 ASPITシステム　次期システムへの移行（s-1177） サーバー移行(2012→2019)に伴う改修 by 川上
      */
     'Aspit' => [
         /**
@@ -98,34 +99,34 @@ return [
             'log'         => [
                 'fileLog'     => 'D:\aspit\log',
                 'action'      => 'D:\aspit\actionlog',
-                'operation'   => '\\\\aspitfsdev2012\\operationlog_kaihatsu',
-                'accessAdmin' => '\\\\aspitfsdev2012\\accesslog_Kaihatsu\\Admin',
-                'accessUser'  => '\\\\aspitfsdev2012\\accesslog_Kaihatsu\\User',
+                'operation'   => '\\\\aspitfsdev2019\\operationlog_kaihatsu',
+                'accessAdmin' => '\\\\aspitfsdev2019\\accesslog_Kaihatsu\\Admin',
+                'accessUser'  => '\\\\aspitfsdev2019\\accesslog_Kaihatsu\\User',
             ],
 
             /**
              * 帳票PDF出力先（temprdf）のパス:
              *
              * - 'local'      => 'd:\aspit\food\rdf',                                 //ＡＰサーバ上の帳票フォルダ
-             * - 'fileServer' => '\\\\ASPITFSDEV2012\AspFileBackup_Kaihatsu\temprdf', //ファイルサーバ上の帳票フォルダ
+             * - 'fileServer' => '\\\\aspitfsdev2019\AspFileBackup_Kaihatsu\temprdf', //ファイルサーバ上の帳票フォルダ
              *
              * ※行末の「\」は厳禁
              */
             'pdf'         => [
                 'local'      => 'd:\aspit\food\rdf',
-                'fileServer' => '\\\\ASPITFSDEV2012\AspFileBackup_Kaihatsu\temprdf',
+                'fileServer' => '\\\\aspitfsdev2019\AspFileBackup_Kaihatsu\temprdf',
             ],
 
             /**
              * アップロードファイル配置先のパス:
              *
-             * - 'fileServer' => '\\\\ASPITFSDEV2012\AspFileBackup_Kaihatsu', //ファイルサーバ上のアップロードファイル配置フォルダ
+             * - 'fileServer' => '\\\\aspitfsdev2019\AspFileBackup_Kaihatsu', //ファイルサーバ上のアップロードファイル配置フォルダ
              * ※ローカルのファイル配置先は「php.ini の upload_tmp_dir」
              *
              * ※行末の「\」は厳禁
              */
             'upload'      => [
-                'fileServer' => '\\\\ASPITFSDEV2012\AspFileBackup_Kaihatsu',
+                'fileServer' => '\\\\aspitfsdev2019\AspFileBackup_Kaihatsu',
             ],
 
             /**
@@ -286,7 +287,7 @@ return [
              * - pass     ： データソースのパスワード。
              */
             'Standard' => [
-                'dsn'  => 'sqlsrv:server=ASPITDBDEV2012;database=aspit',
+                'dsn'  => 'sqlsrv:server=ASPITDBDEV2019;database=aspit',
                 'user' => 'sa',
                 'pass' => 'sa',
             ],
@@ -298,7 +299,7 @@ return [
              * - pass     ： データソースのパスワード。
              */
             'Extend'   => [
-                'dsn'  => 'sqlsrv:server=ASPITDBEXT2012;database=aspitdb',
+                'dsn'  => 'sqlsrv:server=ASPITDBEXT2019;database=aspitdb',
                 'user' => 'sa',
                 'pass' => 'sa',
             ],
@@ -310,7 +311,7 @@ return [
              * - pass     ： データソースのパスワード。
              */
             'Kintai'   => [
-                'dsn'  => 'sqlsrv:server=ASPITDBDEV2012;database=aspit_kintai',
+                'dsn'  => 'sqlsrv:server=ASPITDBDEV2019;database=aspit_kintai',
                 'user' => 'sa',
                 'pass' => 'sa',
             ],
@@ -322,7 +323,7 @@ return [
              * - pass     ： データソースのパスワード。
              */
             'Seikyu'   => [
-                'dsn'  => 'sqlsrv:server=ASPITDBEXT2012;database=aspit_seikyu',
+                'dsn'  => 'sqlsrv:server=ASPITDBEXT2019;database=aspit_seikyu',
                 'user' => 'sa',
                 'pass' => 'sa',
             ],

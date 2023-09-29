@@ -7,8 +7,10 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
+use App\Common\Dao\Food\MntSubtitleDao;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnexpectedException;
@@ -21,41 +23,13 @@ use App\Controller\Food\Safety\Dao\Fmf240Dao;
 use Cake\Event\Event;
 use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
+use Cake\Network\Exception\NotFoundException;
 
 
 /**
  * 「承認情報承認一覧」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/safety/fmf240/ と対応。
- *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．masterブランチでないことの確認
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Fmf240Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
@@ -64,21 +38,13 @@ class Fmf240Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = 'YY.M.D';
+    const REVISION = '23.8.7';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
-    //TODO: 使わない定数は削除すること
+    /** 検索結果上限値。 */
+    const SEARCH_RESULT_LIMIT = 100000;
+    /** ダウンロード履歴表示　直近3日 */
+    const DOWNLOAD_HISTORY_LIMIT = 3;
     //endregion
 
     /** @var string FCMode。 */
@@ -95,20 +61,8 @@ class Fmf240Controller extends BaseAspitSafetyController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        $this->AspitAuth->disableSmartphone();
     }
-
 
     /**
      * 検索条件画面初期表示。
@@ -117,62 +71,114 @@ class Fmf240Controller extends BaseAspitSafetyController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Fmf240Controller->index：検索条件画面初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '承認情報承認一覧';
+            parent::initializeForIndexPage(22009, 0);
+            // タイトル・サブタイトルを見出しにより切り替えるため、別途取得する
+            $subtitleDao = new MntSubtitleDao($this);
+            $title0 = $subtitleDao->selectTitle(22009, 0);
+            $mainTitleShonin = $title0['ﾌﾟﾛｸﾞﾗﾑ名'];
+            $subTitleShonin = $title0['ｻﾌﾞﾀｲﾄﾙ'];
+            $title1 = $subtitleDao->selectTitle(22009, 1);
+            $mainTitleHistory = $title1['ﾌﾟﾛｸﾞﾗﾑ名'];
+            $subTitleHistory = $title1['ｻﾌﾞﾀｲﾄﾙ'];
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
+            $minYear = date_create()->modify('-2 year')->format('Y');
+            $maxYear = date_create()->format('Y');
+            $searchFormData = [
+                'pageLimit'               => self::PAGE_LIMIT_DEFAULT,
+                'selectRequester'         => '',
+                'selectShoninRoute'       => '',
+                'historyStatus'           => 1,
+                'shoninWait_1'            => 1,
+                'shoninWait_2'            => 1,
+                'shoninWait_3'            => 1,
+                'shoninWait_4'            => 1,
+                'notShonin'               => 1,
+                'radioShoninUser'         => 0,
+                'radioShoninUser_history' => 1,
+                'selectShoninUser'        => 0,
+                'makerPrivateCodeFrom'    => '',
+                'makerPrivateCodeTo'      => '',
+                'makerPrivateCodeList'    => '',
+                'makerPrivateCodeMethod'  => 1,
+                'commonShohinCodeFrom'    => '',
+                'commonShohinCodeTo'      => '',
+                'commonShohinCodeList'    => '',
+                'commonShohinCodeMethod'  => 1,
+                'textShohinName'          => '',
+                'radioShohinName'         => 1,
+                'textStandard'            => '',
+                'radioStandard'           => 1,
+                'makerName'               => '',
+                'dateBaseDateFrom'        => date_create(' -1month +1day')->format('Y/m/d'),
+                'dateBaseDateTo'          => date_create()->format('Y/m/d'),
+                'sequence'                => 2,
+                'searchType'              => 0,
+            ];
+
             $dao = new Fmf240Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
-            } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            }
-
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
-            }
-
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
-            $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf240', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'fmf240', 'loadMeisaiForAppend');
+            $this->addJsUrlParameter('URL_LOAD_MEISAI_SHONIN', 'fmf240', 'loadMeisaiShonin');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_HISTORY', 'fmf240', 'loadMeisaiHistory');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_HISTORY_FOR_APPEND', 'fmf240', 'loadMeisaiHistoryForAppend');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'fmf240', 'kickExeDownload');
+            $this->addJsUrlParameter('URL_KICK_EXE_SHONIN_AND_CHECK', 'fmf240', 'kickExeShoninAndCheck');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'fmf240', 'waitDownload');
-            $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER_DL', 'fmf240', 'loadHistoryLayerDl');
-            $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER_SHONIN', 'fmf240', 'loadHistoryLayerShonin');
+            $this->addJsUrlParameter('URL_WAIT_SHONIN', 'fmf240', 'waitShonin');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_DOWNLOAD_HISTORY', 'fmf240', 'loadLayerDownloadHistory');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_SHONIN_HISTORY', 'fmf240', 'loadLayerShoninHistory');
 
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+            //ユーザ区分の受け渡し
+            $this->addJsStringParameter('USER_TYPE', $this->getAspitSession()->workUserType());
+
+            $this->addJsNumberParameter('MIN_YEAR', $minYear);
+            $this->addJsNumberParameter('MAX_YEAR', $maxYear);
+
+            // 承認機能の使用区分チェック
+            if (!($dao->selectShoninKubun() === '1')) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
+            }
+
+            // 食の安心機能の使用区分チェック
+            if (!($dao->selectFDBKubun() === '1')) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+            }
+
+            //承認依頼元（企業／仕入先）の指定
+            switch ($this->getAspitSession()->workUserType()) {
+                case UserType::HONBU:
+                    $requestType = "shiiresaki";
+                    break;
+                case UserType::SHIIRE:
+                    $requestType = "maker";
+                    break;
+
+            }
+
+            //承認ルートのセレクトボックス
+            $selectShoninRoute = $dao->selectShoninRouteData();
+            $selectShoninRouteDefault =
+                [
+                    'code' => '0',
+                    'name' => '全ての承認ルート',
+                    'step' => '4'
+                ];
+            array_unshift($selectShoninRoute, $selectShoninRouteDefault);
+
+            // 承認担当のセレクトボックス
+            $selectShoninUser = $dao->selectShoninUserData();
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('mainTitleShonin', 'subTitleShonin', 'mainTitleHistory', 'subTitleHistory',
+                'searchFormData', 'minYear', 'maxYear', 'selectShoninUser', 'selectShoninRoute', 'requestType'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf240Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -183,114 +189,79 @@ class Fmf240Controller extends BaseAspitSafetyController
     /**
      * 商品情報承認一覧 明細画面HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf240/loadMeisai で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf240/loadMeisaiShonin で呼ばれる。
      */
-    public function loadMeisai()
+    public function loadMeisaiShonin()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('商品情報承認一覧 明細画面HTML読み込み処理');
-        $this->logger->debug('Fmf240Controller->loadMeisai：商品情報承認一覧 明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf240Controller->loadMeisaiShonin：商品情報承認一覧 明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'   => '',
+            'pageLimit'        => self::PAGE_LIMIT_DEFAULT,
+            'image'            => '',
+            'status'           => '',
+            'shoninStatus'     => '',
+            'shoninRoute'      => '',
+            'shohinName'       => '',
+            'makerPrivateCode' => '',
+            'commonShohinCode' => '',
         ];
         $dao = new Fmf240Dao($this);
         $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
+        $selectShoninRoute = [];
+        $otherPageStatus = 1;
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
+            //承認ルートのセレクトボックス
+            $rows = $dao->selectShoninRouteData_forShonin();
 
-                //・ワークデータを登録
-                $this->logger->debug('Fmf240Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+            foreach ($rows as $value) {
+                $selectShoninRoute[$value['userId']][$value['code']] = $value['name'];
+            }
 
-                //・初回は１ページ目を表示
+            // ページ処理
+            $pagingData = new PagingItem();
+            if ($requestData['createDateTime'] === '') {
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //ワークデータの登録
+                $dao->insertWorkTableList_forShonin($requestData['createDateTime'], $requestData);
+                //初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Fmf240Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
+                // ページ遷移に伴い、チェック等の情報をワークに保存
+                $this->logger->debug('Fmf240Controller->loadMeisaiShonin：[WM_FDB商品情報承認一覧]ワークデータ更新');
+                $dao->updateWorkTable_forShonin($requestData);
+                //指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf240Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            // 表示データをワークより取得
+            $pagingData = $dao->selectSearchMeisai_forShonin($requestData['createDateTime'], $pagingData);
+            //他ページのチェック、選択承認ルートの設定行数を取得
+            $checkCount = $dao->checkShoninOtherPage($requestData['createDateTime'], $pagingData);
+            $otherPageStatus = ($checkCount > 0) ? 1 : 0; //0:全て未設定 1:設定行有り
+
             if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf240Controller->loadMeisai：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
-    }
-
-    /**
-     * 商品情報承認一覧 明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf240/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('商品情報承認一覧 明細画面追加HTML読み込み処理');
-        $this->logger->debug('Fmf240Controller->loadMeisaiForAppend：商品情報承認一覧 明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Fmf240Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf240Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
                 // 結果0件
                 $resultCode = CODE_NO_RECORD;
+            } else if ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
+                // 件数オーバー
+                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf240Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
+            $this->logger->error('Fmf240Controller->loadMeisaiShonin：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'selectShoninRoute', 'otherPageStatus'));
     }
 
     /**
@@ -300,49 +271,57 @@ class Fmf240Controller extends BaseAspitSafetyController
      */
     public function loadMeisaiHistory()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('商品情報承認履歴 明細画面HTML読み込み処理');
+
+        $this->logger->operation('商品情報承認一覧 明細画面HTML読み込み処理');
         $this->logger->debug('Fmf240Controller->loadMeisaiHistory：商品情報承認履歴 明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'   => '',
+            'pageLimit'        => self::PAGE_LIMIT_DEFAULT,
+            'shonin'           => '',
+            'image'            => '',
+            'status'           => '',
+            'shoninStatus'     => '',
+            'shoninRoute'      => '',
+            'comName'          => '',
+            'shohinName'       => '',
+            'makerPrivateCode' => '',
+            'commonShohinCode' => '',
         ];
+
         $dao = new Fmf240Dao($this);
         $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
-
-                //・ワークデータを登録
-                $this->logger->debug('Fmf240Controller->loadMeisaiHistory：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
+            // ページ処理
+            $pagingData = new PagingItem();
+            if ($requestData['createDateTime'] === '') {
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //ワークデータの登録
+                $dao->insertWorkTableList_forHistory($requestData['createDateTime'], $requestData);
+                //初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Fmf240Controller->loadMeisaiHistory：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
+                // ページ遷移に伴い、チェック等の情報をワークに保存
+                $this->logger->debug('Fmf240Controller->loadMeisaiHistory：[WM_FDB商品情報承認一覧]ワークデータ更新');
+                $dao->updateWorkTable_forHistory($requestData);
+                //指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf240Controller->loadMeisaiHistory：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            // 表示データをワークより取得
+            $pagingData = $dao->selectSearchMeisai_forHistory($requestData['createDateTime'], $pagingData);
+
             if ($pagingData->total === 0) {
+                // 結果0件
                 $resultCode = CODE_NO_RECORD;
+            } else if ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
+                // 件数オーバー
+                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -352,58 +331,52 @@ class Fmf240Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
     /**
-     * 商品情報承認履歴 明細画面追加HTML読み込み処理（スマートフォン用）。
+     * 承認待ち合わせ処理。
      *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf240/loadMeisaiHistoryForAppend で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf240/waitShonin で呼ばれる。
      */
-    public function loadMeisaiHistoryForAppend()
+    public function waitShonin()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('商品情報承認履歴 明細画面追加HTML読み込み処理');
-        $this->logger->debug('Fmf240Controller->loadMeisaiHistoryForAppend：商品情報承認履歴 明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('承認待ち合わせ処理');
+        $this->logger->debug('Fmf240Controller->waitShonin：承認待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Fmf240Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
+        $batchId = $requestData['batchId'];
+        $shoriId = $requestData['shoriId'];
+
+        // バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
 
         try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf240Controller->loadMeisaiHistory：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //処理IDをもとに処理ステータスを取得
+                    $dao = new Fmf240Dao($this);
+                    $status = $dao->selectShoninStatus($shoriId);
+                    break;
+                default:
+                    $status = LStatusCode::NG;
+                    break;
             }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf240Controller->loadMeisaiHistoryForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
 
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf240Controller->waitShonin：承認待ち合わせ処理要求失敗', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
+        //返却形式をJSON指定
+        $this->response->withType('json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
 
     /**
@@ -413,77 +386,88 @@ class Fmf240Controller extends BaseAspitSafetyController
      */
     public function kickExeDownload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('ダウンロード開始処理');
-        $this->logger->debug('Fmf240Controller->kickExeDownload：ダウンロード開始処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('kickExeDownload読み込み処理');
+        $this->logger->debug('Fmf240Controller->kickExeDownload：検索結果ダウンロード処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'protoName' => '',
-        ];
         $dao = new Fmf240Dao($this);
         $shoriId = '';
         $batchId = '';
 
-        //TODO: 業務要件に応じて実装してください。
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime'   => '',
+            'pageLimit'        => self::PAGE_LIMIT_DEFAULT,
+            'image'            => '',
+            'status'           => '',
+            'shoninStatus'     => '',
+            'shoninRoute'      => '',
+            'comName'          => '',
+            'shohinName'       => '',
+            'makerPrivateCode' => '',
+            'commonShohinCode' => '',
+        ];
+
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-
-            //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $settingList) {
+            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $fileName = 'fdbShoninHistory_' . date_create_immutable($requestData['createDateTime'])->format('YmdHis') . '.csv';
 
-                //・ワークデータを登録
-                //TODO: 抽出条件を[W_バッチ連携抽出条件]等に登録してexe側でワーク登録するパターンもよくあるので要件に合わせて実装
-                $this->logger->debug('Spl020Controller->kickExeDownload：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-                //・ダウンロードログテーブルに保存
-                return $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                //ワークデータの登録
+                $batchSqlId = $dao->insertBatchSql_ForInsertWorkTable($createDateTime, $requestData);
+
+                //ダウンロードログに保存
+                $shoriId = $dao->insertDownloadLogTables($createDateTime, $fileName, $requestData, $this->getProgramId());
+
+                return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
 
-            //・ダウンロード用サンプルバッチを起動： SPL070/SPL070.exe 処理ID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId;
-            $this->logger->debug('Fmf240Controller->kickExeDownload：バッチ起動：' . $command);
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+
+            //バッチ起動
+            /*MEMO:未実装
+            //・商品情報承認ダウンロードバッチを起動： FMP250/FMP250.exe 処理ID バッチSQLID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP250' . DS . 'FMP250.exe ' . $shoriId . ' ' . $batchSqlId;
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
             if ($batchId === '') {
                 $resultCode = $result['resultCode'];
+                $resultMessage = $result['resultMessage'];
             } else {
                 $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '';
             }
             if ($resultCode !== CODE_SUCCESSFUL) {
-                //・バッチエラー時、ログから削除
+                //バッチエラー時、ログから削除
                 $dao->deleteDownloadLogTables($shoriId);
             }
+            */
+
         } catch (AspitException $e) {
-            $this->logger->error('Fmf240Controller->kickExeDownload：ダウンロード開始処理エラー', $e);
+            $this->logger->error('Fmf240Controller->kickExeDownload：ダウンロード処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $e->getMessage();
         }
 
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+        //返却形式をJSON指定
+        $this->response->withType('application/json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
+
     }
 
     /**
      * ダウンロード待ち合わせ処理。
      *
-     * TODO: ダウンロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/safety/fmf240/waitDownload で呼ばれる。
      */
     public function waitDownload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ダウンロード待ち合わせ処理');
         $this->logger->debug('Fmf240Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'batchId' => '',
@@ -527,122 +511,220 @@ class Fmf240Controller extends BaseAspitSafetyController
     /**
      * ダウンロード履歴レイヤHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf240/loadHistoryLayerDl で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf240/loadLayerDownloadHistory で呼ばれる。
      */
-    public function loadHistoryLayerDl()
+    public function loadLayerDownloadHistory()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('ダウンロード履歴レイヤHTML読み込み処理');
-        $this->logger->debug('Fmf240Controller->loadHistoryLayerDl：ダウンロード履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ダウンロード履歴レイヤーHTML読み込み処理');
+        $this->logger->debug('Fmf240Controller->loadLayerDownloadHistory：ダウンロード履歴レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Fmf240Dao($this);
-        $downloadLogList = [];
-        $downloadCriteriaList = [];
-        $uploadLogList = [];
-        $previewLogList = [];
-        $previewCriteriaList = [];
-        $downloadKeepDays = Fmf240Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
-        $limitCount = Fmf240Controller::UPLOAD_HISTORY_LIMIT_COUNT;
-        $previewKeepDays = Fmf240Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
+        $downloadCriteriaList = [];
+        $downloadLogList = [];
 
         try {
-            //・ダウンロードログテーブルのレコード取得
-            $this->logger->debug('Fmf240Controller->loadHistoryLayerDl：ダウンロードログテーブルのレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $downloadKeepDays);
+            //・変数初期化処理
+            $dao = new Fmf240Dao($this);
+
+            //[L_ダウンロードログF]のレコード取得
+            $this->logger->debug('Fmf240Controller->loadLayerDownloadHistory：[L_ダウンロードログF]のレコード取得');
+            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT);
             if ($downloadLogList) {
-                $this->logger->debug('Fmf240Controller->loadHistoryLayerDl：ダウンロード検索条件テーブルのレコード取得');
-                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $downloadKeepDays);
-            }
+                //[L_ダウンロード検索条件F]のレコード取得
+                $this->logger->debug('Fmf240Controller->loadLayerDownloadHistory：[L_ダウンロード検索条件F]のレコード取得');
+                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), self::DOWNLOAD_HISTORY_LIMIT);
 
-            //・アップロードログテーブルのレコード取得
-            $this->logger->debug('Fmf240Controller->loadHistoryLayerDl：アップロードログテーブルのレコード取得');
-            $uploadLogList = $dao->selectUploadHistory($limitCount);
+                //現在日時-1時間のタイムスタンプ
+                $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
 
-            //・プレビューログテーブルのレコード取得
-            $this->logger->debug('Fmf240Controller->loadHistoryLayerDl：プレビューログテーブルのレコード取得');
-            $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
-            if ($previewLogList) {
-                $this->logger->debug('Fmf240Controller->loadHistoryLayerDl：プレビュー検索条件テーブルのレコード取得');
-                $previewCriteriaList = $dao->selectPreviewCriteria($this->getFCMode(), $previewKeepDays);
-            }
-
-            //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
-            $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
-            foreach ($downloadLogList as $downloadLog) {
-                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
-                    $existsProcessing = true;
-                    break;
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($uploadLogList as $uploadLog) {
-                    if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
+                foreach ($downloadLogList as $downloadLog) {
+                    if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
                         $existsProcessing = true;
                         break;
                     }
                 }
-            }
-            if (!$existsProcessing) {
-                foreach ($previewLogList as $previewLog) {
-                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
-                }
-            }
 
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '';
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf240Controller->loadHistoryLayerDl：ダウンロード履歴レイヤHTML読み込み処理エラー', $e);
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '';
+            } else {
+                // 結果0件
+                $resultCode = CODE_NO_RECORD;
+                $resultMessage = 'ダウンロード履歴はありません。';
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf240Controller->loadLayerDownloadHistory：レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'existsProcessing', 'openTimestamp'));
     }
 
     /**
-     * 指定ファイルのダウンロード。
+     * 承認実行履歴レイヤHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf240/downloadCsv で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf240/loadLayerShoninHistory で呼ばれる。
+     */
+    public function loadLayerShoninHistory()
+    {
+        $this->logger->operation('承認実行履歴レイヤーHTML読み込み処理');
+        $this->logger->debug('Fmf240Controller->loadLayerShoninHistory：承認実行履歴レイヤーHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        $openTimestamp = date_create_immutable()->getTimestamp();
+        $existsProcessing = false;
+        $shoninLogList = [];
+        $shoninCriteriaList = [];
+
+        try {
+            //・変数初期化処理
+            $dao = new Fmf240Dao($this);
+
+            //[L_商品情報承認実行ログ]のレコード取得
+            $this->logger->debug('Fmf240Controller->loadLayerShoninHistory：[L_商品情報承認実行ログ]のレコード取得');
+            $shoninLogList = $dao->selectShoninLog(self::DOWNLOAD_HISTORY_LIMIT);
+            if ($shoninLogList) {
+                //エラーファイル存在チェック
+                foreach ($shoninLogList as &$shoninLogRef) {
+                    if ($shoninLogRef['保存先ﾌｧｲﾙﾊﾟｽ'] && file_exists($shoninLogRef['保存先ﾌｧｲﾙﾊﾟｽ'])) {
+                        $shoninLogRef['エラーファイル有無'] = true;
+                    } else {
+                        $shoninLogRef['エラーファイル有無'] = false;
+                    }
+                }
+                //[L_商品情報承認実行ログ_検索条件]のレコード取得
+                $this->logger->debug('Fmf240Controller->loadLayerShoninHistory：[L_商品情報承認実行ログ_検索条件]のレコード取得');
+                $shoninCriteriaList = $dao->selectShoninCriteria(self::DOWNLOAD_HISTORY_LIMIT);
+
+                //現在日時-1時間のタイムスタンプ
+                $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
+
+                foreach ($shoninLogList as $shoninLog) {
+                    if ($shoninLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($shoninLog['実行日時'])) {
+                        $existsProcessing = true;
+                        break;
+                    }
+                }
+
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '';
+            } else {
+                // 結果0件
+                $resultCode = CODE_NO_RECORD;
+                $resultMessage = '承認実行履歴はありません。';
+            }
+
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf240Controller->loadLayerShoninHistory：承認実行履歴レイヤーHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'resultMessage', 'shoninLogList', 'shoninCriteriaList', 'existsProcessing', 'openTimestamp'));
+    }
+
+    /**
+     * 承認・チェック要求処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf240/kickExeShoninAndCheck で呼ばれる。
+     */
+    public function kickExeShoninAndCheck()
+    {
+        $this->logger->operation('承認・チェック要求処理');
+        $this->logger->debug('Fmf240Controller->kickExeShoninAndCheck：承認・チェック要求処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf240Dao($this);
+
+        //画面から検索値を取得
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime'   => '',
+            'pageLimit'        => self::PAGE_LIMIT_DEFAULT,
+            'image'            => '',
+            'status'           => '',
+            'shoninStatus'     => '',
+            'shoninRoute'      => '',
+            'comName'          => '',
+            'shohinName'       => '',
+            'makerPrivateCode' => '',
+            'commonShohinCode' => '',
+        ];
+
+        try {
+            // チェックの状態の入力反映
+            $this->logger->debug('Fmf240Controller->loadMeisai：[WM_FDB商品情報承認一覧]ワークデータ更新');
+            $dao->updateWorkTable_forShonin($requestData);
+
+            $shoriId = $this->transaction(function () use ($dao, $requestData) {
+
+                //処理中データの作成
+                //MEMO:未使用
+                //$dao->insertProcessing($shoriId, $requestData['createDateTime']);
+
+                //商品情報承認実行ログに保存
+                return $dao->insertShoninLogTables($requestData);
+            });
+
+            //・商品情報承認バッチを起動： FMP240/FMP240.exe [L_商品情報承認実行ログ].[処理ID]
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP240' . DS . 'FMP240.exe ' . $shoriId;
+            $result = $this->requestBatchCommand($command);
+            $batchId = $result['batchId'];
+            $resultCode = $result['resultCode'];
+            $resultMessage = $result['resultMessage'];
+            if ($batchId !== '') {
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '';
+            }
+
+        } catch (AspitException $e) {
+            switch ($e->getCode()) {
+                case CODE_DELETED:
+                    //処理対象がすでに削除されているエラー
+                    $resultCode = $e->getCode();
+                    $resultMessage = "ユーザによりデータが削除されています。\n検索をやり直してください。";
+                    break;
+                default:
+                    //その他エラー
+                    $resultCode = CODE_DB_ERROR;
+                    $resultMessage = $e->getMessage();
+                    break;
+            }
+            $this->logger->error('Fmf240Controller->update：更新失敗', $e);
+        }
+
+        //返却形式をJSON指定
+        $this->response->withType('application/json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
+    }
+
+    /**
+     * 指定ファイルのダウンロードレスポンス生成
+     *
+     * URL:/ASPIT_BASE/food/master/fmf240/download-file で呼ばれる。
      *
      * @return Response|null ダウンロードレスポンス
      */
-    public function downloadCsv(): ?Response
+    public function downloadFile(): ?Response
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('指定ファイルのダウンロード');
-        $this->logger->debug('Fmf240Controller->downloadCsv：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ファイルダウンロード処理');
+        $this->logger->debug('Fmf240Controller->downloadFile：ファイルダウンロード処理：' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
-        $requestData += [
-            'sourceType' => '',
-            'shoriId'    => '',
-        ];
-        $sourceType = $requestData['sourceType'];
-        $shoriId = $requestData['shoriId'];
-        $dao = new Fmf240Dao($this);
 
         try {
-            //・処理IDをもとにファイル名・保存先ファイルパスを取得
-            switch ($sourceType) {
+            $dao = new Fmf240Dao($this);
+
+            //処理IDをもとにﾌｧｲﾙ名・保存先ファイルパスを取得
+            switch ($requestData['sourceType']) {
                 case 'download':
-                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode(), $this->getProgramId());
+                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($requestData['shoriId'], $this->getFCMode(), $this->getProgramId());
                     break;
-                case 'upload':
-                    list($fileName, $filePath) = $dao->selectUploadFileInfo($shoriId);
-                    break;
-                case 'uploadError':
-                    list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($shoriId);
+                case 'shoninError':
+                    list($fileName, $filePath) = $dao->selectShoninErrorFileInfo($requestData['shoriId']);
                     break;
                 default:
                     throw new AspitUnexpectedException();
@@ -650,112 +732,24 @@ class Fmf240Controller extends BaseAspitSafetyController
 
             $file = new File($filePath);
             if (!$file->exists()) {
-                $this->logger->error('Fmf240Controller->downloadCsv：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
+                $this->logger->error('Fmf240Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             }
-
-            //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
-            //TODO: 詳しくは、https://book.cakephp.org/3.0/ja/controllers/request-response.html#cake-response-file を参照
+            if (!$file->readable()) {
+                $this->logger->error('Fmf240Controller->downloadFile：ダウンロード失敗：ファイルの読み込みができません：' . $filePath);
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            }
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf240Controller->downloadCsv：ダウンロード失敗：', $e);
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        } catch (Exception $e) {
-            $this->logger->error('Fmf240Controller->downloadCsv：ダウンロード失敗：' . $e);
+        } catch (AspitException|NotFoundException $e) {
+            $this->logger->error('Fmf240Controller->downloadFile：ダウンロード失敗：' . $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;
         }
     }
-
-    /**
-     * 承認実行履歴レイヤHTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf240/loadHistoryLayerShonin で呼ばれる。
-     */
-    public function loadHistoryLayerShonin()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('承認実行履歴レイヤHTML読み込み処理');
-        $this->logger->debug('Fmf240Controller->loadHistoryLayerShonin：承認実行履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Fmf240Dao($this);
-        $downloadLogList = [];
-        $downloadCriteriaList = [];
-        $uploadLogList = [];
-        $previewLogList = [];
-        $previewCriteriaList = [];
-        $downloadKeepDays = Fmf240Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
-        $limitCount = Fmf240Controller::UPLOAD_HISTORY_LIMIT_COUNT;
-        $previewKeepDays = Fmf240Controller::PREVIEW_HISTORY_KEEP_DAYS;
-        $openTimestamp = date_create_immutable()->getTimestamp();
-        $existsProcessing = false;
-
-        try {
-            //・ダウンロードログテーブルのレコード取得
-            $this->logger->debug('Fmf240Controller->loadHistoryLayerShonin：ダウンロードログテーブルのレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $downloadKeepDays);
-            if ($downloadLogList) {
-                $this->logger->debug('Fmf240Controller->loadHistoryLayerShonin：ダウンロード検索条件テーブルのレコード取得');
-                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $downloadKeepDays);
-            }
-
-            //・アップロードログテーブルのレコード取得
-            $this->logger->debug('Fmf240Controller->loadHistoryLayerShonin：アップロードログテーブルのレコード取得');
-            $uploadLogList = $dao->selectUploadHistory($limitCount);
-
-            //・プレビューログテーブルのレコード取得
-            $this->logger->debug('Fmf240Controller->loadHistoryLayerShonin：プレビューログテーブルのレコード取得');
-            $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
-            if ($previewLogList) {
-                $this->logger->debug('Fmf240Controller->loadHistoryLayerShonin：プレビュー検索条件テーブルのレコード取得');
-                $previewCriteriaList = $dao->selectPreviewCriteria($this->getFCMode(), $previewKeepDays);
-            }
-
-            //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
-            $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
-            foreach ($downloadLogList as $downloadLog) {
-                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
-                    $existsProcessing = true;
-                    break;
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($uploadLogList as $uploadLog) {
-                    if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($previewLogList as $previewLog) {
-                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
-                }
-            }
-
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '';
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf240Controller->loadHistoryLayerShonin：承認実行履歴レイヤHTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
-    }
-
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
@@ -765,33 +759,17 @@ class Fmf240Controller extends BaseAspitSafetyController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
-
+    /**
+     * FCModeの返却。
+     *
+     * @return string FCMode。
+     * @see BaseAspitFoodController
+     */
     /**
      * FCModeの返却。
      *
@@ -800,14 +778,10 @@ class Fmf240Controller extends BaseAspitSafetyController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -818,7 +792,6 @@ class Fmf240Controller extends BaseAspitSafetyController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -831,18 +804,9 @@ class Fmf240Controller extends BaseAspitSafetyController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
         }
         return $this->baseDate;
     }
-
     //endregion
 }

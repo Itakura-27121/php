@@ -48,7 +48,7 @@
 .guide-box {
     display: inline-block;
     width: 40px;
-    border: 1px solid gray;
+    border: 1px solid #808080;
 }
 
 #detailTable_loadMeisai {
@@ -145,7 +145,7 @@
 }
 
 #detailTable_loadLayerSeikyuHeader td.seikyu-kingaku {
-    width: 75px;
+    width: 95px;
     text-align: right;
 }
 

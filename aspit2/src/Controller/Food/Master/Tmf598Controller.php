@@ -27,6 +27,7 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
+ * @version  Rev 23.9.11  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  */
 class Tmf598Controller extends BaseAspitMasterController
 {
@@ -76,7 +77,7 @@ class Tmf598Controller extends BaseAspitMasterController
      * @return Response|null
      * @throws AspitException DBエラー発生時
      */
-    public function beforeFilter(Event $event)
+    public function beforeFilter(Event $event): ?Response
     {
         //・DB接続（勤怠DB接続）
         $this->connectDatabase(ConnectionNo::KINTAI);
@@ -136,15 +137,15 @@ class Tmf598Controller extends BaseAspitMasterController
                 'createDateTime' => '',
             ];
         if ($meisaiFormData['createDateTime'] === '') {
-            $meisaiFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            $meisaiFormData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
+        $resultCode = '';
+        $meisaiData = [];
         $dao = new Tmf598Dao($this);
         try {
 
             $kintaiMaster = $dao->selectKintaiMasterPaidHolidayUseKubun();
-            $meisaiData = [];
             if ($kintaiMaster['有休管理設定ﾌﾗｸﾞ'] !== '2') {
-                $this->set(compact('resultMessage'));
                 $resultCode = self::CODE_ERROR_NOT_USE_AUTO_ADD;
             } else {
                 //自動付与する場合
@@ -154,7 +155,7 @@ class Tmf598Controller extends BaseAspitMasterController
             }
 
         } catch (AspitException $e) {
-            $this->logger->error(sprintf("loadPaidHolidayAddPatternMeisai失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($meisaiFormData, TRUE)));
+            $this->logger->error(sprintf("loadPaidHolidayAddPatternMeisai失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), $e, var_export($meisaiFormData, TRUE)));
             $this->viewBuilder()->setTemplate("error");
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->set(compact('resultMessage'));
@@ -176,16 +177,19 @@ class Tmf598Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $meisaiFormData = $this->request->getData();
-
+        $requestData = [];
+        $selectBox = [];
+        $radioButton = [];
+        $automaticSelectionList = [];
         $dao = new Tmf598Dao($this);
         try {
             if ($meisaiFormData['mode'] === self::LAYER_MODE_DUPLICATE) {
                 $requestData['モード'] = $meisaiFormData['mode'];
                 $requestData['企業CD'] = $this->getAspitSession()->workComCode();
-                if($meisaiFormData['patternCode'] !== '-2'){
+                if ($meisaiFormData['patternCode'] !== '-2') {
                     $requestData['有給ﾊﾟﾀｰﾝCD'] = $meisaiFormData['patternCode'];
                     $requestData['有給ﾊﾟﾀｰﾝ名称'] = $meisaiFormData['patternName'];
-                }else{
+                } else {
                     $requestData['有給ﾊﾟﾀｰﾝCD'] = '';
                     $requestData['有給ﾊﾟﾀｰﾝ名称'] = '';
                 }
@@ -199,22 +203,52 @@ class Tmf598Controller extends BaseAspitMasterController
                 }
                 $requestData['有給付与基準日_1'] = $meisaiFormData['firstAddDayKubun-baseDateMonth'] . '/' . $meisaiFormData['firstAddDayKubun-baseDateDay'];
                 $requestData['有給付与基準日_2'] = $meisaiFormData['otherAddDayKubun-baseDateMonth'] . '/' . $meisaiFormData['otherAddDayKubun-baseDateDay'];
-                $requestData['付与日数1'] = $meisaiFormData['addDayCount-1'];
-                $requestData['付与日数2'] = $meisaiFormData['addDayCount-2'];
-                $requestData['付与日数3'] = $meisaiFormData['addDayCount-3'];
-                $requestData['付与日数4'] = $meisaiFormData['addDayCount-4'];
-                $requestData['付与日数5'] = $meisaiFormData['addDayCount-5'];
-                $requestData['付与日数6'] = $meisaiFormData['addDayCount-6'];
-                $requestData['付与日数7'] = $meisaiFormData['addDayCount-7'];
+                if ($meisaiFormData['addPattern'] === '0') {
+                    $requestData['付与日数1'] = $meisaiFormData['addDayCount-1'];
+                    $requestData['付与日数2'] = $meisaiFormData['addDayCount-2'];
+                    $requestData['付与日数3'] = $meisaiFormData['addDayCount-3'];
+                    $requestData['付与日数4'] = $meisaiFormData['addDayCount-4'];
+                    $requestData['付与日数5'] = $meisaiFormData['addDayCount-5'];
+                    $requestData['付与日数6'] = $meisaiFormData['addDayCount-6'];
+                    $requestData['付与日数7'] = $meisaiFormData['addDayCount-7'];
+                    //複写しないほうの付与日数に初期表示の値を設定
+                    $initialPatternCode = '-1';
+                    $initialKigyoSettingKubun = '1';
+                    $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($initialPatternCode, $initialKigyoSettingKubun);
+                } else {
+                    $workDaysList = ["48", "73", "121", "169", "217"];
+                    foreach ($workDaysList as $workDays) {
+                        $automaticSelectionList[] = [
+                            '所定労働日数' => $workDays,
+                            '付与日数1'    => $meisaiFormData["addDayCountBy{$workDays}Days-1"],
+                            '付与日数2'    => $meisaiFormData["addDayCountBy{$workDays}Days-2"],
+                            '付与日数3'    => $meisaiFormData["addDayCountBy{$workDays}Days-3"],
+                            '付与日数4'    => $meisaiFormData["addDayCountBy{$workDays}Days-4"],
+                            '付与日数5'    => $meisaiFormData["addDayCountBy{$workDays}Days-5"],
+                            '付与日数6'    => $meisaiFormData["addDayCountBy{$workDays}Days-6"],
+                            '付与日数7'    => $meisaiFormData["addDayCountBy{$workDays}Days-7"],
+                        ];
+                    }
+                    //複写しないほうの付与日数に初期表示の値を設定
+                    $requestData['付与日数1'] = '10';
+                    $requestData['付与日数2'] = '11';
+                    $requestData['付与日数3'] = '12';
+                    $requestData['付与日数4'] = '14';
+                    $requestData['付与日数5'] = '16';
+                    $requestData['付与日数6'] = '18';
+                    $requestData['付与日数7'] = '20';
+                }
                 $requestData['企業設定区分'] = '1';
                 $requestData['企業設定区分対象'] = '';
-            }else{
+                $requestData['自動選択ﾌﾗｸﾞ'] = $meisaiFormData['addPattern'];
+                $requestData['出勤率加味ﾌﾗｸﾞ'] = $meisaiFormData['workRate'];
+            } else {
                 $requestData = $dao->selectPaidHolidayAddPattern($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun']);
+                $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun']);
                 $requestData['モード'] = $meisaiFormData['mode'];
             }
 
             //**************SelectBoxリスト******************
-            $selectBox = [];
             for ($idx = 1; $idx <= 12; $idx++) {
                 $selectBox['Month'][str_pad((string)$idx, 2, '0', STR_PAD_LEFT)] = (string)$idx;
             }
@@ -222,7 +256,6 @@ class Tmf598Controller extends BaseAspitMasterController
                 $selectBox['Day'][str_pad((string)$idx, 2, '0', STR_PAD_LEFT)] = (string)$idx;
             }
             //**************Radioボタンリスト****************
-            $radioButton = [];
             if ($requestData['モード'] !== self::LAYER_MODE_UPDATE) {
                 $kigyoSetting = $dao->selectPaidHolidayAddPatternKigyoSetting();
                 if (count($kigyoSetting) === 0) {
@@ -240,7 +273,7 @@ class Tmf598Controller extends BaseAspitMasterController
             }
 
         } catch (AspitDatabaseException $e) {
-            $this->logger->error(sprintf("loadLayerPaidHolidayPatternSetting失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($meisaiFormData, TRUE)));
+            $this->logger->error(sprintf("loadLayerPaidHolidayPatternSetting失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), $e, var_export($meisaiFormData, TRUE)));
             $this->viewBuilder()->setTemplate("error");
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->set(compact('resultMessage'));
@@ -253,7 +286,7 @@ class Tmf598Controller extends BaseAspitMasterController
         $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'selectBox', 'radioButton'));
+        $this->set(compact('resultCode', 'requestData', 'selectBox', 'radioButton', 'automaticSelectionList'));
     }
 
     /**
@@ -264,7 +297,7 @@ class Tmf598Controller extends BaseAspitMasterController
         $this->getLogger()->operation('有休自動付与パターン 登録更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
         $dao = new Tmf598Dao($this);
         if ($updateDataList['kigyoSettingKubun'] !== '1') {
             $updateDataList['patternCode'] = '-2';
@@ -283,12 +316,20 @@ class Tmf598Controller extends BaseAspitMasterController
                     } else {
                         //ないとき
                         $dao->insertPaidHolidayAddPattern($updateDataList);
+                        $dao->deletePaidHolidayAddPatternAutomaticSelection($updateDataList);
+                        if ($updateDataList['addPattern']) {
+                            $dao->insertPaidHolidayAddPatternAutomaticSelection($updateDataList);
+                        }
                     }
                 } else {
                     //更新
                     if ($dao->selectExistPaidHolidayAddPattern($updateDataList['patternCode'], $updateDataList['kigyoSettingKubun'])) {
                         //あるとき
                         $dao->updatePaidHolidayAddPattern($updateDataList);
+                        $dao->deletePaidHolidayAddPatternAutomaticSelection($updateDataList);
+                        if ($updateDataList['addPattern']) {
+                            $dao->insertPaidHolidayAddPatternAutomaticSelection($updateDataList);
+                        }
                     } else {
                         //ないとき
                         $resultCode = CODE_DELETED;
@@ -325,16 +366,18 @@ class Tmf598Controller extends BaseAspitMasterController
         try {
             $this->transaction(function () use ($dao, $updateDataList) {
 
+                $dao->deletePaidHolidayAddPatternAutomaticSelection($updateDataList);
                 $dao->deleteTankaTimeSettingBySetting($updateDataList);
 
             }, $dao->getConnectionNo());
+            $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
         } catch (AspitException $e) {
+            $resultCode = CODE_DB_ERROR;
             $resultMessage = $this->getMessage(CODE_DB_ERROR);
         }
 
-        $this->set(compact('resultCode',
-            'resultMessage', 'count'));
+        $this->set(compact('resultCode', 'resultMessage'));
 
     }
 
@@ -344,7 +387,7 @@ class Tmf598Controller extends BaseAspitMasterController
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event)
+    public function beforeRender(Event $event): ?Response
     {
         return parent::beforeRender($event);
     }

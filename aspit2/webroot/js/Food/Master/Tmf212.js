@@ -21,10 +21,14 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
+ * @property {Object} pageLimit
+ * @property {Object} displayOrder
  * @property {Object} tenpoCodeFrom
  * @property {Object} tenpoCodeTo
  * @property {Object} tenpoCodeMethod
- * @property {Object} pageLimit
+ * @property {Object} tenpoName
+ * @property {Object} tenpoNameMethod
+ * @property {Object} settingExistsFilter
  */
 
 //DateObj
@@ -164,7 +168,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#honbuTanka, #tenpoTanka, #tenpoTankaKubun", function () {
         as_calcTenpoTanka(null);
     });
-    //反映情報入力部：新店舗単価計算
+    //反映情報入力部：店舗新単価計算
     $(document).on("change", "#newHonbuTanka, #newTenpoTanka, #newTenpoTankaKubun", function () {
         as_calcNewTenpoTanka(null);
     });
@@ -172,7 +176,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("blur", "#honbuTanka", function () {
         as_overWriteTenpoTanka($(this).val(), $("#tenpoTanka"), $("#tenpoTankaKubun"));
     });
-    //反映情報入力部：新本部単価⇒新店舗単価の同期
+    //反映情報入力部：本部新単価⇒店舗新単価の同期
     $(document).on("blur", "#newHonbuTanka", function () {
         as_overWriteTenpoTanka($(this).val(), $("#newTenpoTanka"), $("#newTenpoTankaKubun"));
     });
@@ -200,7 +204,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#detailTable_loadMeisai [id^='honbuTanka_'], #detailTable_loadMeisai [id^='tenpoTanka_'], #detailTable_loadMeisai [id^='tenpoTankaKubun_']", function () {
         as_calcTenpoTanka($(this).data("rowPrefix"));
     });
-    //明細部：新店舗単価計算
+    //明細部：店舗新単価計算
     $(document).on("change", "#detailTable_loadMeisai [id^='newHonbuTanka_'], #detailTable_loadMeisai [id^='newTenpoTanka_'], #detailTable_loadMeisai [id^='newTenpoTankaKubun_']", function () {
         as_calcNewTenpoTanka($(this).data("rowPrefix"));
     });
@@ -209,7 +213,7 @@ function afOnloadOnce() { // jshint ignore:line
         const rowPrefix = $(this).data("rowPrefix");
         as_overWriteTenpoTanka($(this).val(), $("#" + af_prefixedId("tenpoTanka", rowPrefix)), $("#" + af_prefixedId("tenpoTankaKubun", rowPrefix)));
     });
-    //明細部：新本部単価⇒新店舗単価の同期
+    //明細部：本部新単価⇒店舗新単価の同期
     $(document).on("blur", "#detailTable_loadMeisai [id^='newHonbuTanka_']", function () {
         const rowPrefix = $(this).data("rowPrefix");
         as_overWriteTenpoTanka($(this).val(), $("#" + af_prefixedId("newTenpoTanka", rowPrefix)), $("#" + af_prefixedId("newTenpoTankaKubun", rowPrefix)));
@@ -244,6 +248,8 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.displayOrder).val([aspit.loadCookie("displayOrder", "1")]);
+    $(searchForm.settingExistsFilter).val([aspit.loadCookie("settingExistsFilter", "9")]);
     //表示制御
     asToggleSearchBlock(true);
     asChangeTenpoCodeMethod();
@@ -365,6 +371,8 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("displayOrder", $(searchForm.displayOrder).filter(":checked").val());
+    aspit.saveCookie("settingExistsFilter", $(searchForm.settingExistsFilter).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -883,9 +891,9 @@ function as_removeDivValidateAlert(rowPrefix) {
  *     - 適用終了日：日付、相関 => 適用開始日以降
  *     - 本部単価：[必須]、数値、桁数
  *     - 店舗単価：[必須]、数値、桁数
- *     - 新単価開始日：日付、相関 => 新本部単価または新店舗単価入力時は必須, 適用開始日以降
- *     - 新本部単価：数値、桁数、相関 => 新単価開始日入力時は必須
- *     - 新店舗単価：数値、桁数、相関 => 新単価開始日入力時は必須
+ *     - 新単価開始日：日付、相関 => 本部新単価または店舗新単価入力時は必須, 適用開始日以降
+ *     - 本部新単価：数値、桁数、相関 => 新単価開始日入力時は必須
+ *     - 店舗新単価：数値、桁数、相関 => 新単価開始日入力時は必須
  *
  * @param {boolean} isChange 入力値の変更時
  * @param {string} [objId] 要素ID。未指定時は全項目を検証する
@@ -1111,7 +1119,7 @@ function as_validateInput(isChange, objId, rowPrefix) {
     };
 
     /**
-     * 新本部単価の検証
+     * 本部新単価の検証
      */
     const validateNewHonbuTanka = () => {
         const $newHonbuTanka = $("#" + af_prefixedId("newHonbuTanka", rowPrefix));
@@ -1129,7 +1137,7 @@ function as_validateInput(isChange, objId, rowPrefix) {
     };
 
     /**
-     * 新店舗単価の検証
+     * 店舗新単価の検証
      */
     const validateNewTenpoTanka = () => {
         const $newTenpoTanka = $("#" + af_prefixedId("newTenpoTanka", rowPrefix));
@@ -1183,22 +1191,22 @@ function as_validateInput(isChange, objId, rowPrefix) {
         case af_prefixedId("newTankaStartDate", rowPrefix, "D"):
             //新単価開始日
             validateNewTankaStartDate();
-            //新本部単価
+            //本部新単価
             validateNewHonbuTanka();
-            //新店舗単価
+            //店舗新単価
             validateNewTenpoTanka();
             break;
         case af_prefixedId("newHonbuTanka", rowPrefix):
             //新単価開始日
             validateNewTankaStartDate();
-            //新本部単価
+            //本部新単価
             validateNewHonbuTanka();
             break;
         case af_prefixedId("newTenpoTanka", rowPrefix):
         case af_prefixedId("newTenpoTankaKubun", rowPrefix):
             //新単価開始日
             validateNewTankaStartDate();
-            //新店舗単価
+            //店舗新単価
             validateNewTenpoTanka();
             break;
         default:
@@ -1315,6 +1323,16 @@ function asOnClick_updateRecords() {
         return;
     }
     isModified_meisaiForm = false;
+
+    /**
+     * ★ポップアップ元画面の関数が見つからない警告を抑止する★
+     * @typedef {Object} parent.owner
+     * @property {function} asModifyMeisaiForm
+     */
+    if (aspit.isFunction(parent.opener.asModifyMeisaiForm)) {
+        // 呼び出し元画面の編集フラグを立てる
+        parent.opener.asModifyMeisaiForm();
+    }
 
     //更新実行
     as_updateRecords(aspit.getFormData(meisaiForm, null, null));

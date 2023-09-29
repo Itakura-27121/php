@@ -1,0 +1,160 @@
+@charset "utf-8";
+/**
+ * 「商品情報登録」画面用レイアウト調整用スタイルシート
+ *
+ * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
+ */
+
+/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
+
+
+/*region index用 */
+/* メインコンテンツ部分 */
+#resultContainer {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+/*endregion*/
+
+/*region load_data_temp用 */
+/* 読込せず入力を始める */
+#actionLoadData_new {
+    width: 188px;
+    height: 28px;
+}
+
+/* 一時保存データ・更新未完了データ */
+#tempListMessageContainer,
+#workListMessageContainer {
+    margin-top: 32px;
+    margin-bottom: 16px;
+}
+
+#tempListTable,
+#workListTable {
+    width: 1084px;
+    min-width: 1084px;
+}
+
+#tempListTable tbody tr td.td-date,
+#workListTable tbody tr td.td-date {
+    width: 120px;
+    min-width: 120px;
+    text-align: center;
+}
+
+#tempListTable tbody tr td.td-code,
+#workListTable tbody tr td.td-code {
+    width: 92px;
+    min-width: 92px;
+    text-align: center;
+}
+
+#tempListTable tbody tr td.td-private-code,
+#workListTable tbody tr td.td-private-code {
+    width: 168px;
+    min-width: 168px;
+    text-align: center;
+}
+
+#tempListTable tbody tr td.td-shohin-code,
+#workListTable tbody tr td.td-shohin-code {
+    width: 108px;
+    min-width: 108px;
+    text-align: center;
+}
+
+#tempListTable tbody tr td.td-kana-name,
+#workListTable tbody tr td.td-kana-name {
+    width: 348px;
+    min-width: 348px;
+    text-align: center;
+}
+
+#tempListTable tbody tr td.td-exists,
+#workListTable tbody tr td.td-exists {
+    width: 32px;
+    min-width: 32px;
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region load_data_input用 */
+#criteriaFixedArea_loadArea .criteria-table,
+#criteriaTabArea_loadData .criteria-table {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+#criteriaFixedArea_loadArea .criteria-table tr td:nth-child(1),
+#criteriaTabArea_loadData .criteria-table tr td:nth-child(1) {
+    width: 224px;
+}
+
+#criteriaFixedArea_loadArea .criteria-table tr td:nth-child(2),
+#criteriaTabArea_loadData .criteria-table tr td:nth-child(2) {
+    width: 750px;
+}
+
+/* 表示項目の絞り込み*/
+#filterColumnsContent {
+    width: calc(4 * 180px);
+    min-width: calc(4 * 180px);
+}
+
+#filterColumnsContent > div {
+    width: 180px;
+    float: left;
+}
+
+/* タブ領域 */
+#tabArea_loadData .criteria-tab-item {
+    width: 160px; /* 幅が足りないので共通CSSを上書き */
+}
+
+/* タブ内領域 */
+#criteriaTabArea_loadData .criteria-tab-content-header {
+    padding: 12px 0 6px;
+}
+
+/* カテゴリヘッダ */
+.category-group-header > label {
+    display: flex;
+    align-items: center;
+}
+
+/* 入力項目 */
+.input-fdb-column {
+    align-items: center;
+}
+
+.input-fdb-column > span {
+    margin-left: 8px;
+}
+
+/* 画像情報用 */
+.image-toggle-button {
+    width: 100px;
+    margin: auto 3px;
+    background-color: #ffcc66;
+}
+
+.image-upload-layer-load-button {
+    display: inline-block;
+}
+
+/* 必須アイコン */
+td:has(img.required-icon) {
+    position: relative;
+}
+
+td img.required-icon {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+}
+
+/*endregion*/

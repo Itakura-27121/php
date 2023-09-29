@@ -151,6 +151,17 @@ SELECT
       OR ([M_店舗].[企業CD] = マスタ.[企業CD] AND [M_店舗].[FCｵｰﾅｰ企業CD] = マスタ.[FCｵｰﾅｰ企業CD])
         )
     AND [M_店舗].[真FC区分] = 1
+    AND NOT EXISTS
+    (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
+     LEFT JOIN [M_企業修正] WITH(NOLOCK)
+     ON [M_企業修正].[企業CD] = [M_店舗詳細].[企業CD]
+     WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
+     AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
+     AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] < '9999/99/99'
+         THEN CONVERT(VARCHAR, DATEADD(MONTH, ISNULL([M_企業修正].[終了店舗表示期間],0), [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付]), 111)
+         ELSE '9999/99/99'
+         END < CONVERT(VARCHAR, マスタ.請求月度終了日, 111)
+    )
  ) AS [店舗件数]
 ,ISNULL([O_FC請求書2023].[今回請求額合計], 0) AS [請求額]
 ,0 AS [買掛締ﾌﾗｸﾞ]
@@ -177,6 +188,7 @@ SELECT
 ,:nengetsu_1 AS [請求年月]
 ,dbo.fn_Get月度開始日(:nengetsu_2, [締日], 1) AS [請求対象年月日F]
 ,:nengetsu_3 + '/' + FORMAT([締日], '00') AS [請求対象年月日T]
+,dbo.fn_Get月度終了日(:nengetsu_4, [締日], 1) AS 請求月度終了日
 ,[仕入分消費税計算単位]
  FROM [M_FC管理2023] WITH(NOLOCK)
 ) AS マスタ
@@ -197,6 +209,7 @@ SQL;
         $parameterInfoList->addStrValue('nengetsu_1', $criteria['nengetsu']);
         $parameterInfoList->addStrValue('nengetsu_2', $criteria['nengetsu']);
         $parameterInfoList->addStrValue('nengetsu_3', $criteria['nengetsu']);
+        $parameterInfoList->addStrValue('nengetsu_4', $criteria['nengetsu']);
         $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
 
         //---------------------------------------------------------
@@ -358,8 +371,8 @@ SQL;
 UPDATE [WO_FC請求仕入先2023] SET
  [買掛締年月日] = (
 SELECT MAX([買掛締年月日]) FROM [S_買掛締F] WITH(NOLOCK)
- WHERE [S_買掛締F].[企業CD] = [WO_FC請求仕入先2023].[請求元企業CD]
- AND [S_買掛締F].[仕入先CD] = [WO_FC請求仕入先2023].[仕入先CD]
+ WHERE [S_買掛締F].[企業CD] IN ([WO_FC請求仕入先2023].[請求元企業CD], [WO_FC請求仕入先2023].[請求先企業CD])
+   AND [S_買掛締F].[仕入先CD] = [WO_FC請求仕入先2023].[仕入先CD]
 )
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -967,6 +980,7 @@ SELECT
 ,[M_FC管理2023].[合計端数桁]
 ,[M_FC管理2023].[合計端数処理]
 ,[M_FC管理2023].[請求消費税端数処理]
+,[M_FC管理2023].[仕入分消費税計算単位]
  FROM [WO_FC請求処理2023] WITH(NOLOCK)
  INNER JOIN [O_FC請求書2023] WITH(NOLOCK)
  ON [O_FC請求書2023].[企業CD] = [WO_FC請求処理2023].[請求元企業CD]
@@ -1579,9 +1593,9 @@ UPDATE [WO_FC請求書明細2023] SET
 ,[消費税] = ISNULL(TMP.[消費税], 0)
  FROM
 (SELECT
- dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) AS 請求金額
-,dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 1 AND [明細区分] = 1 THEN -1 WHEN [税率区分] = 1 AND [明細区分] <> 1 THEN 1 ELSE 0 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) * マスタ.標準税率 / 100, 1, マスタ.請求消費税端数処理)
-+dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 2 AND [明細区分] = 1 THEN -1 WHEN [税率区分] = 2 AND [明細区分] <> 1 THEN 1 ELSE 0 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) * マスタ.軽減税率 / 100, 1, マスタ.請求消費税端数処理) AS 消費税
+ dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) AS 請求金額
+,dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 1 THEN (CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END) ELSE 0 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) * マスタ.標準税率 / 100, 1, マスタ.請求消費税端数処理)
++dbo.fn_CalculateHasuu(dbo.fn_CalculateHasuu(SUM(CASE WHEN [税率区分] = 2 THEN (CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END) ELSE 0 END * [請求金額]), マスタ.合計端数桁, マスタ.合計端数処理) * マスタ.軽減税率 / 100, 1, マスタ.請求消費税端数処理) AS 消費税
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  CROSS JOIN (SELECT :sumHasuDigit AS 合計端数桁, :sumHasuMethod AS 合計端数処理, :taxHasuMethod AS 請求消費税端数処理, :standardTaxRate AS 標準税率, :reducedTaxRate AS 軽減税率) AS マスタ
  WHERE [作成日時] = :createDateTime_1
@@ -1640,10 +1654,10 @@ SQL;
         $this->updateMeisaiWorkForTransaction_updateDiscountSum($createDateTime, $headerData);
 
         //・【10%対象合計】レコード更新：[請求金額],[消費税]
-        $this->updateMeisaiWorkForTransaction_updateStandard($createDateTime);
+        $this->updateMeisaiWorkForTransaction_updateStandard($createDateTime, $headerData);
 
         //・【8%対象合計】レコード更新：[請求金額],[消費税]
-        $this->updateMeisaiWorkForTransaction_updateReduced($createDateTime);
+        $this->updateMeisaiWorkForTransaction_updateReduced($createDateTime, $headerData);
 
         //・【非課税対象合計】レコード更新：[請求金額]
         $this->updateMeisaiWorkForTransaction_updateTaxExempt($createDateTime);
@@ -1707,10 +1721,10 @@ UPDATE [WO_FC請求書明細2023] SET
 ,[不課税対象金額] = ISNULL(TMP.[不課税対象金額], 0)
  FROM
 (SELECT
- dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [標準税率対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 標準税率対象金額
-,dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [軽減税率対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 軽減税率対象金額
-,dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [非課税対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 非課税対象金額
-,dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN -1 ELSE 1 END * [不課税対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 不課税対象金額
+ dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END * [標準税率対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 標準税率対象金額
+,dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END * [軽減税率対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 軽減税率対象金額
+,dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END * [非課税対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 非課税対象金額
+,dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN -1 WHEN 3 THEN -1 ELSE 1 END * [不課税対象金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 不課税対象金額
  FROM (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
  LEFT JOIN [WO_FC請求書明細2023] WITH(NOLOCK)
  ON [作成日時] = :createDateTime_1
@@ -1780,7 +1794,7 @@ UPDATE [WO_FC請求書明細2023] SET
  [請求金額] = ISNULL(TMP.[請求金額], 0)
  FROM
 (SELECT
- dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN 0 ELSE 1 END * [請求金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 請求金額
+ dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN 0 WHEN 3 THEN 0 ELSE 1 END * [請求金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 請求金額
  FROM (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
  LEFT JOIN [WO_FC請求書明細2023] WITH(NOLOCK)
  ON [作成日時] = :createDateTime_1
@@ -1819,7 +1833,7 @@ UPDATE [WO_FC請求書明細2023] SET
  [請求金額] = ISNULL(TMP.[請求金額], 0)
  FROM
 (SELECT
- dbo.fn_CalculateHasuu(SUM(CASE WHEN [明細区分] = 1 THEN 1 ELSE 0 END * [請求金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 請求金額
+ dbo.fn_CalculateHasuu(SUM(CASE [明細区分] WHEN 1 THEN 1 WHEN 3 THEN 1 ELSE 0 END * [請求金額]), TMP.[合計端数桁], TMP.[合計端数処理]) AS 請求金額
  FROM (SELECT :sumHasuDigit AS [合計端数桁], :sumHasuMethod AS [合計端数処理]) AS TMP
  LEFT JOIN [WO_FC請求書明細2023] WITH(NOLOCK)
  ON [作成日時] = :createDateTime_1
@@ -1847,9 +1861,10 @@ SQL;
      * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（【10%対象合計】レコード更新：[請求金額],[消費税]）
      *
      * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateMeisaiWorkForTransaction_updateStandard(string $createDateTime): void
+    private function updateMeisaiWorkForTransaction_updateStandard(string $createDateTime, array $headerData): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -1889,6 +1904,13 @@ SELECT
  AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
  AND [WO_FC請求書明細2023].[請求明細区分] = 91
 SQL;
+        if ($headerData['仕入分消費税計算単位'] === '1') {
+            //請求単位の場合、税率別で積上げしてきた消費税額をリセットして消費税額を計算しなおす
+            $search = '[消費税] = 消費税.[標準税率消費税] + ISNULL(仕入買掛.[標準税率消費税], 0) + ISNULL(ロイヤリティ.[消費税], 0)';
+            /* @noinspection SpellCheckingInspection dbo.fn_CalculateHasuu()はSQL関数名なのでスペルチェックしない */
+            $replace = '[消費税] = dbo.fn_CalculateHasuu((消費税.[標準税率対象金額] + ISNULL(仕入買掛.[標準税率対象金額], 0) + ISNULL(ロイヤリティ.[請求金額], 0)) * :standardTaxRate / 100, 1, :taxHasuMethod)';
+            $sql = str_replace($search, $replace, $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
@@ -1897,6 +1919,10 @@ SQL;
         $stmt->bindStrValue('aspitId_1', $this->getAspitID());
         $stmt->bindStrValue('aspitId_2', $this->getAspitID());
         $stmt->bindStrValue('aspitId_3', $this->getAspitID());
+        if ($headerData['仕入分消費税計算単位'] === '1') {
+            $stmt->bindDecValue('standardTaxRate', $headerData['標準税率']);
+            $stmt->bindIntValue('taxHasuMethod', $headerData['請求消費税端数処理']);
+        }
         //SQL実行
         $stmt->executeSql();
     }
@@ -1905,9 +1931,10 @@ SQL;
      * 請求書更新処理前の[WO_FC請求書明細2023]ワーク更新処理（【8%対象合計】レコード更新：[請求金額],[消費税]）
      *
      * @param string $createDateTime [WO_FC請求書明細2023].[作成日時]
+     * @param array  $headerData     請求項目設定レイヤのヘッダ情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateMeisaiWorkForTransaction_updateReduced(string $createDateTime): void
+    private function updateMeisaiWorkForTransaction_updateReduced(string $createDateTime, array $headerData): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -1938,12 +1965,23 @@ SELECT
  AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
  AND [WO_FC請求書明細2023].[請求明細区分] = 92
 SQL;
+        if ($headerData['仕入分消費税計算単位'] === '1') {
+            //請求単位の場合、税率別で積上げしてきた消費税額をリセットして消費税額を計算しなおす
+            $search = '[消費税] = 消費税.[軽減税率消費税] + ISNULL(仕入買掛.[軽減税率消費税], 0)';
+            /* @noinspection SpellCheckingInspection dbo.fn_CalculateHasuu()はSQL関数名なのでスペルチェックしない */
+            $replace = '[消費税] = dbo.fn_CalculateHasuu((消費税.[軽減税率対象金額] + ISNULL(仕入買掛.[軽減税率対象金額], 0)) * :reducedTaxRate / 100, 1, :taxHasuMethod)';
+            $sql = str_replace($search, $replace, $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindStrValue('createDateTime_2', $createDateTime);
         $stmt->bindStrValue('aspitId_1', $this->getAspitID());
         $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        if ($headerData['仕入分消費税計算単位'] === '1') {
+            $stmt->bindDecValue('reducedTaxRate', $headerData['軽減税率']);
+            $stmt->bindIntValue('taxHasuMethod', $headerData['請求消費税端数処理']);
+        }
         //SQL実行
         $stmt->executeSql();
     }
@@ -2037,8 +2075,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [WO_FC請求書明細2023] SET
- [請求金額] = 消費税.[請求金額] + ISNULL(仕入買掛.[請求金額], 0) + ISNULL(ロイヤリティ.[請求金額], 0)
-,[消費税] = 消費税.[消費税] + ISNULL(仕入買掛.[消費税], 0) + ISNULL(ロイヤリティ.[消費税], 0)
+ [請求金額] = 標準税率.[請求金額] + ISNULL(軽減税率.[請求金額], 0) + ISNULL(非課税.[請求金額], 0) + ISNULL(不課税.[請求金額], 0)
+,[消費税] = 標準税率.[消費税] + ISNULL(軽減税率.[消費税], 0)
  FROM (
 SELECT
  [作成日時]
@@ -2048,8 +2086,8 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_1
  AND [AspitID] = :aspitId_1
- AND [請求明細区分] = 2
-) AS 消費税
+ AND [請求明細区分] = 91
+) AS 標準税率
  CROSS JOIN
 (SELECT
  SUM([請求金額]) AS [請求金額]
@@ -2057,19 +2095,26 @@ SELECT
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_2
  AND [AspitID] = :aspitId_2
- AND [請求明細区分] = 11
-) AS 仕入買掛
+ AND [請求明細区分] = 92
+) AS 軽減税率
  CROSS JOIN
 (SELECT
  SUM([請求金額]) AS [請求金額]
-,SUM([消費税]) AS [消費税]
  FROM [WO_FC請求書明細2023] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_3
  AND [AspitID] = :aspitId_3
- AND [請求明細区分] = 31
-) AS ロイヤリティ
- WHERE [WO_FC請求書明細2023].[作成日時] = 消費税.[作成日時]
- AND [WO_FC請求書明細2023].[AspitID] = 消費税.[AspitID]
+ AND [請求明細区分] = 93
+) AS 非課税
+ CROSS JOIN
+(SELECT
+ SUM([請求金額]) AS [請求金額]
+ FROM [WO_FC請求書明細2023] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_4
+ AND [AspitID] = :aspitId_4
+ AND [請求明細区分] = 94
+) AS 不課税
+ WHERE [WO_FC請求書明細2023].[作成日時] = :createDateTime_5
+ AND [WO_FC請求書明細2023].[AspitID] = :aspitId_5
  AND [WO_FC請求書明細2023].[請求明細区分] = 99
 SQL;
         //プリペアドステートメント
@@ -2077,9 +2122,13 @@ SQL;
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindStrValue('createDateTime_2', $createDateTime);
         $stmt->bindStrValue('createDateTime_3', $createDateTime);
+        $stmt->bindStrValue('createDateTime_4', $createDateTime);
+        $stmt->bindStrValue('createDateTime_5', $createDateTime);
         $stmt->bindStrValue('aspitId_1', $this->getAspitID());
         $stmt->bindStrValue('aspitId_2', $this->getAspitID());
         $stmt->bindStrValue('aspitId_3', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_4', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_5', $this->getAspitID());
         //SQL実行
         $stmt->executeSql();
     }

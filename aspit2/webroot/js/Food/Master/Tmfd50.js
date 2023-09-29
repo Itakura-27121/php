@@ -197,7 +197,7 @@ function afOnloadOnce() { // jshint ignore:line
 
 
     //ＦＣ管理マスタ設定レイヤ：編集フラグの有効可
-    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input", function () {
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input ,#layerForm_loadLayerFcKanriMaster select", function () {
         isModified_layerForm = true;
     });
 
@@ -247,22 +247,6 @@ function asInitialize(vResetFlg) {
         aspit.closeLoadingWait();
     }
 }
-
-/**
- * ページ移動前確認処理。
- *
- * ★共通定義の画面上書きのため、「jshint ignore:line」★
- *
- * @returns {boolean} ページ移動する場合true、false時は中断
- */
-function afConfirmForPageClosing() { // jshint ignore:line
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "FC管理マスタ"))) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
 
 /**
  * レイヤを非表示にする前に呼び出される処理。
@@ -1043,6 +1027,7 @@ function asOnClick_updateFcKanriMaster() {
  */
 function afValidate_updateFcKanriMaster() {
     let $obj;
+    let $obj1;
     let $obj2;
     let $obj3;
     let xValue;
@@ -1099,44 +1084,51 @@ function afValidate_updateFcKanriMaster() {
     if (!aspit.validateMaxLength($obj, "請求元情報３", 50)) {
         return false;
     }
-    //取引先銀行：必須
+    //取引先銀行：未入力チェック
     $obj = $("#bank");
-    if (!aspit.validateSelected($obj, "取引先銀行")) {
-        return false;
-    }
-
     //取引先銀行支店、預金種別、口座番号
-    //・取引先銀行（支店）が設定済、預金種別が未設定
-    //・取引先銀行（支店）が設定済、預金種別が設定済、口座番号が未設定
-    //・取引先銀行（支店）が未設定、預金種別が設定済
-    //・取引先銀行（支店）が未設定、預金種別が未設定、口座番号が設定済
-    $obj = $("#bankBranch");
+    $obj1 = $("#bankBranch");
     $obj2 = $("#depositType_loadLayerFcKanriMaster");
     $obj3 = $("#accountNumber_loadLayerFcKanriMaster");
     $obj3.val(aspit.zenkakuToHankaku($obj3.val()));
-    if ($obj.find("option:selected").text() === "") {
-        //空文字状態
-        if (!aspit.validateSelected($obj, "取引先銀行支店")) {
-            return false;
-        }
-    } else if ($obj.val() !== "0") {
-        if (!aspit.validateSelected($obj2, "預金種別", ["9"])) {
-            return false;
-        }
-        if (!aspit.validateNotEmpty($obj3, "口座番号")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj3, "口座番号", 7)) {
-            return false;
-        }
-    } else {
-        if ($obj2.val() !== "9") {
-            if (!aspit.validateSelected($obj, "取引先銀行支店")) {
+    if ($obj.val() !== "0") {
+        if ($obj1.find("option:selected").text() === "") {
+            //空文字状態
+            if (!aspit.validateSelected($obj1, "取引先銀行支店")) {
                 return false;
             }
+        } else if ($obj1.val() !== "0" || $obj1.children().length === 1) {
+            //・取引先銀行（支店）が設定済または取引先銀行（支店）が存在しない
+            //・預金種別が未設定
+            if (!aspit.validateSelected($obj2, "預金種別", ["9"])) {
+                return false;
+            }
+            //・預金種別が設定済、口座番号が未設定
+            if (!aspit.validateNotEmpty($obj3, "口座番号")) {
+                return false;
+            }
+            if (!aspit.validateNumeric($obj3, "口座番号", 7)) {
+                return false;
+            }
+        } else {
+            //・取引先銀行（支店）が未設定、預金種別が設定済
+            if ($obj2.val() !== "9") {
+                if (!aspit.validateSelected($obj1, "取引先銀行支店")) {
+                    return false;
+                }
+            }
+            //・取引先銀行（支店）が未設定、預金種別が未設定、口座番号が設定済
+            if ($obj3.val() !== "") {
+                if (!aspit.validateSelected($obj1, "取引先銀行支店")) {
+                    return false;
+                }
+            }
         }
-        if ($obj3.val() !== "") {
-            if (!aspit.validateSelected($obj, "取引先銀行支店")) {
+    } else {
+        //・取引先銀行が「選択なし」
+        if ($obj1.val() !== "0" || $obj2.val() !== "9" || $obj3.val() !== "") {
+            //・取引先銀行（支店）、口座情報のいずれかが設定済
+            if(!aspit.validateSelected($obj, "取引先銀行")){
                 return false;
             }
         }
@@ -1149,6 +1141,7 @@ function afValidate_updateFcKanriMaster() {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "課金対象仕入先"));
         return false;
     }
+
     //ロイヤリティ掛率：必須　数値チェック(整数4桁・小数1桁・最小値0)
     $obj = $("#royaltyRate_loadLayerFcKanriMaster");
     $obj.val(aspit.zenkakuToHankaku($obj.val()));
@@ -1168,14 +1161,18 @@ function afValidate_updateFcKanriMaster() {
     }
     $obj.val(xValue);
     //ロイヤリティ下限金額：数値チェック(整数10桁・最小値0)
-    $obj = $("#royaltyMinKingaku_loadLayerFcKanriMaster");
-    xValue = aspit.zenkakuToHankaku($obj.val());
-    $obj.val(aspit.removeComma(xValue));
-    if (!aspit.validateNumeric($obj, "ロイヤリティ下限金額", 10, 0, 0)) {
-        $obj.val(xValue);
+    $obj1 = $("#royaltyMinKingaku_loadLayerFcKanriMaster");
+    xValue = aspit.zenkakuToHankaku($obj1.val());
+    $obj1.val(aspit.removeComma(xValue));
+    if (!aspit.validateNumeric($obj1, "ロイヤリティ下限金額", 10, 0, 0)) {
+        $obj1.val(xValue);
         return false;
     }
-    $obj.val(xValue);
+    //大小比較
+    if (!aspit.validateCompareNumeric($obj1 , $obj, "ロイヤリティ下限金額")) {
+        return false;
+    }
+    $obj1.val(xValue);
 
     //個別請求
     let xIsNotRegister = false;

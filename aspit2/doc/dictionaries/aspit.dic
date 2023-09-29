@@ -42,6 +42,7 @@ fdb
 fdbaspit
 fdbflg
 fdbitf
+finet
 flexbox
 focusout
 furikae
@@ -49,6 +50,9 @@ furikomi
 futeikan
 gaku
 genka
+gensanchi
+gensankoku
+genzairyo
 getdate
 getsudo
 gpid
@@ -136,6 +140,7 @@ shain
 shiire
 shiiresaki
 shime
+shinsei
 shiwake
 shogo
 shohin
@@ -160,6 +165,7 @@ substr
 tanaban
 tanaoroshi
 tanka
+tantosha
 tbody
 tblflg
 teate
@@ -172,6 +178,7 @@ textarea
 tfoot
 thead
 timeoutmsec
+torihikisaki
 torikomi
 touchend
 touchstart

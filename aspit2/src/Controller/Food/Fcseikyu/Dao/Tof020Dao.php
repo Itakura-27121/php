@@ -71,7 +71,12 @@ SELECT
  ON  FCｼﾞｰ企業.企業CD = [M_FC管理2023].[企業CD]
  AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
  WHERE
- [M_FC管理].[残高管理区分] = 1 OR [M_FC管理2023].[残高管理区分] = 1
+[M_FC管理2023].[残高管理区分] = 1
+OR ([M_FC管理].[残高管理区分] = 1
+    AND NOT EXISTS ( SELECT * FROM  [M_FC管理2023]
+                              WHERE FCｼﾞｰ企業.企業CD = [M_FC管理2023].[企業CD]
+                                AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2023].[FCｵｰﾅｰ企業CD]  AND 残高管理区分 = 0)
+    )
  ORDER BY FCｼﾞｰ企業.FCｵｰﾅｰ企業CD
 SQL;
 
@@ -106,7 +111,7 @@ SELECT
 ,[FCｵｰﾅｰ企業CD]
 ,[請求ｻｲﾄ]
 ,[締日]
- FROM [M_FC管理] WITH(NOLOCK)
+ FROM [M_FC管理2023] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCd
 SQL;
 
@@ -182,7 +187,7 @@ SQL;
             //複数項目取得
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
+            return [];
         }
     }
 
@@ -400,7 +405,13 @@ SELECT
  ON  FCｼﾞｰ企業.企業CD = [M_FC管理2023].[企業CD]
  AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2023].[FCｵｰﾅｰ企業CD]
  WHERE
- [M_FC管理].[残高管理区分] = 1 OR [M_FC管理2023].[残高管理区分] = 1
+([M_FC管理2023].[残高管理区分] = 1
+OR ([M_FC管理].[残高管理区分] = 1
+    AND NOT EXISTS ( SELECT * FROM  [M_FC管理2023]
+                              WHERE FCｼﾞｰ企業.企業CD = [M_FC管理2023].[企業CD]
+                                AND FCｼﾞｰ企業.FCｵｰﾅｰ企業CD = [M_FC管理2023].[FCｵｰﾅｰ企業CD]  AND 残高管理区分 = 0)
+    )
+)
 SQL;
 
         $parameterInfoList = new ParameterInfoList();

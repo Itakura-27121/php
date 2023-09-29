@@ -8,6 +8,7 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\AspitStatement;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\NameMethod;
@@ -30,6 +31,8 @@ use App\Controller\Food\Master\Tmf611Controller;
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 23.8.9   V2A9-276 有休管理新機能の追加（s-1106）
+ * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
  */
 class Tmf611Dao extends Tmf610Dao
 {
@@ -58,6 +61,10 @@ class Tmf611Dao extends Tmf610Dao
      */
     public function selectKintaiBaseMasterData(string $kigyoCode, string $tenpoCode, string $employeeKubun): array
     {
+        //事前の[TMP_店舗別勤怠基本]作成
+        $dao = new KintaiMasterDao($this->info);
+        $dao->selectTmpKintaiMaster($kigyoCode, ['0', $tenpoCode]);
+
         $sql = ' SELECT TOP 1';
         if ($employeeKubun === ShainMaster::SHAIN_KUBUN_SHAIN) {
             $sql .= ' TMP_店舗別勤怠基本.締日'
@@ -165,11 +172,11 @@ SELECT
   , シフト_残業時間_1年間
   , M_企業変形詳細ﾊﾟﾀｰﾝ.ﾕｰｻﾞID
   , M_企業変形詳細ﾊﾟﾀｰﾝ.更新日付
-FROM M_店舗 AS M_店舗 WITH(NOLOCK)
+FROM M_店舗 WITH(NOLOCK)
   LEFT JOIN M_企業修正 AS FC判定用企業修正 WITH(NOLOCK)
     ON M_店舗.FCｵｰﾅｰ企業CD = FC判定用企業修正.企業CD
     AND FC判定用企業修正.ＦＣ店舗設定 = 1
-  INNER JOIN M_企業変形詳細ﾊﾟﾀｰﾝ AS M_企業変形詳細ﾊﾟﾀｰﾝ WITH(NOLOCK)
+  INNER JOIN M_企業変形詳細ﾊﾟﾀｰﾝ WITH(NOLOCK)
     ON IsNull(FC判定用企業修正.企業CD, M_店舗.企業CD) = M_企業変形詳細ﾊﾟﾀｰﾝ.企業CD
 WHERE
   M_店舗.企業CD = :kigyoCode
@@ -200,7 +207,7 @@ SELECT
   THEN (SELECT TMP_店舗別勤怠基本.交通費支払元 FROM TMP_店舗別勤怠基本 WITH(NOLOCK) WHERE TMP_店舗別勤怠基本.企業CD = M_店舗.FCｵｰﾅｰ企業CD AND TMP_店舗別勤怠基本.店舗CD = :tenpoCode_1)
   ELSE (SELECT TMP_店舗別勤怠基本.交通費支払元 FROM TMP_店舗別勤怠基本 WITH(NOLOCK) WHERE TMP_店舗別勤怠基本.企業CD = :kigyoCode_1  AND TMP_店舗別勤怠基本.店舗CD = :tenpoCode_2)
   END AS 交通費支払元
-FROM M_店舗 AS M_店舗 WITH(NOLOCK)
+FROM M_店舗 WITH(NOLOCK)
   LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
     ON M_店舗.企業CD = TMP_店舗別勤怠基本.企業CD
     AND M_店舗.店舗CD = TMP_店舗別勤怠基本.店舗CD
@@ -426,10 +433,10 @@ SQL;
 SELECT
   B_勤怠実績締F.結果CD
   , B_勤怠実績締F.結果CD_PA
-  , 締年月度
-  , 締年月度PA
-  , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(締年月度, ''), 締日, 月度ﾌﾗｸﾞ), 10), '')   AS 締年月度開始日
-  , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(締年月度PA, ''), 締日PA, 月度ﾌﾗｸﾞPA), 10), '') AS 締年月度開始日PA
+  , B_勤怠実績締F.締年月度
+  , B_勤怠実績締F.締年月度PA
+  , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(B_勤怠実績締F.締年月度, ''), 締日, 月度ﾌﾗｸﾞ), 10), '')   AS 締年月度開始日
+  , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(B_勤怠実績締F.締年月度PA, ''), 締日PA, 月度ﾌﾗｸﾞPA), 10), '') AS 締年月度開始日PA
 FROM B_勤怠実績締F WITH (NOLOCK)
 INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
 ON TMP_店舗別勤怠基本.企業CD  = B_勤怠実績締F.企業CD
@@ -551,11 +558,11 @@ SQL;
         $sql = <<<SQL
 SELECT
   M_店舗.企業CD
-FROM M_店舗 AS M_店舗 WITH (NOLOCK)
-  LEFT JOIN M_店舗詳細 AS M_店舗詳細 WITH (NOLOCK)
+FROM M_店舗 WITH (NOLOCK)
+  LEFT JOIN M_店舗詳細 WITH (NOLOCK)
     ON M_店舗.企業CD = M_店舗詳細.企業CD
     AND M_店舗.店舗CD = M_店舗詳細.店舗CD
-  LEFT JOIN M_企業修正 AS M_企業修正 WITH (NOLOCK)
+  LEFT JOIN M_企業修正 WITH (NOLOCK)
     ON M_店舗.企業CD = M_企業修正.企業CD
 WHERE
   M_店舗.企業CD = :kigyoCode
@@ -596,7 +603,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   M_店舗.店舗名称
-FROM M_店舗 AS M_店舗 WITH (NOLOCK)
+FROM M_店舗 WITH (NOLOCK)
 WHERE
   M_店舗.企業CD = :kigyoCode
   AND M_店舗.店舗CD = :tenpoCode
@@ -790,9 +797,10 @@ SQL;
         if (!$KintaiShinseiApprovalList) {
             return '0';
         }
-        foreach ($KintaiShinseiApprovalList as &$KintaiShinseiApproval) {
+        foreach ($KintaiShinseiApprovalList as $KintaiShinseiApproval) {
             return $KintaiShinseiApproval['店舗承認フラグ'];
         }
+        return '0';
     }
 
     /**
@@ -844,7 +852,7 @@ SELECT
   , M_従業員別応援先店舗.交通費支払元
   , M_従業員別応援先店舗.単価UP設定
   , M_従業員別応援先店舗.単価UP設定区分
-FROM M_従業員別応援先店舗 AS M_従業員別応援先店舗 WITH (NOLOCK)
+FROM M_従業員別応援先店舗 WITH (NOLOCK)
 WHERE
   M_従業員別応援先店舗.企業CD = :kigyoCode
   AND M_従業員別応援先店舗.社員CD = :shainCode
@@ -1096,7 +1104,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   企業CD
-FROM M_店舗部署設定 AS M_店舗部署設定 WITH (NOLOCK)
+FROM M_店舗部署設定 WITH (NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
@@ -1663,7 +1671,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDatetime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('updateDatetime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         //UPDATE実行
         $rowCount = $stmt->executeSql();
         $stmt = NULL;
@@ -1701,7 +1709,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDatetime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('updateDatetime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         //UPDATE実行
         $rowCount = $stmt->executeSql();
         $stmt = NULL;
@@ -1721,7 +1729,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   企業CD
-FROM M_社員 AS M_社員 WITH (NOLOCK)
+FROM M_社員 WITH (NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 表示用社員CD = :shainCode
@@ -1748,7 +1756,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   企業CD
-FROM M_社員 AS M_社員 WITH (NOLOCK)
+FROM M_社員 WITH (NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 社員CD = :shainCode
@@ -2534,20 +2542,49 @@ SQL;
     }
 
     /**
-     * [M_APPパスワード]の更新処理。
+     * [M_APPパスワード]の削除処理。
      *
-     * @param array  $data           更新データ
-     * @param string $createDateTime システム日付
+     * @param array $data 更新データ
      * @return int
      * @throws AspitException DBエラー発生時
+     * @noinspection PhpUnusedParameterInspection
      */
-    public function updateAppPasswordMaster(array $data, string $createDateTime): int
+    public function deleteAppPasswordMaster(array $data): int
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM M_APPパスワード
 WHERE M_APPパスワード.企業CD = :kigyoCode
 AND M_APPパスワード.社員CD = :shainCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //企業CD
+        $stmt->bindIntValue('kigyoCode', $data['argument_kigyoCode']);
+        //社員CD
+        $stmt->bindIntValue('shainCode', $data['argument_shainCode']);
+
+        //DELETE実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+    /**
+     * [Z_APPログオン情報]の削除処理。
+     *
+     * @param array $data 更新データ
+     * @return int
+     * @throws AspitException DBエラー発生時
+     * @noinspection PhpUnusedParameterInspection
+     */
+    public function deleteZAppLogonInformation(array $data): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM Z_APPログオン情報
+WHERE Z_APPログオン情報.企業CD = :kigyoCode
+AND Z_APPログオン情報.社員CD = :shainCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2570,7 +2607,6 @@ SQL;
      * @param string $createDateTime システム日付
      * @return AspitStatement
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     private function createShainDataStatement(string $sql, array $data, string $createDateTime): AspitStatement
     {
@@ -2768,7 +2804,6 @@ SQL;
      * @return string ｼﾌﾄ使用区分
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException データ無し時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     public function selectShiftUseKubun(): string
     {
@@ -2795,16 +2830,15 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     public function selectPaidHolidayByPeriod(string $kigyoCode, string $shainCode): array
     {
         $sql = <<<SQL
 SELECT TOP 1
-  lTRIM(STR(有休.今期付与日数, 4, 1)) 今期付与日数
-  , lTRIM(STR(有休.今期繰越日数, 4, 1)) 今期繰越日数
-  , lTRIM(STR(CASE WHEN 有休.今回付与回数 < 1 THEN 0 ELSE 有休.現在有休残日数 - 有休.今期付与日数 END + ISNULL(消化集計.消化日, 0), 4, 1)) 失効日数
-  , lTRIM(STR(有休.現在有休残日数, 4, 1)) 現在有休残日数
+  lTRIM(STR(有休.今期付与日数, 4, 1)) AS 今期付与日数
+  , lTRIM(STR(有休.今期繰越日数, 4, 1)) AS 今期繰越日数
+  , lTRIM(STR(CASE WHEN 有休.今回付与回数 < 1 THEN 0 ELSE 有休.現在有休残日数 - 有休.今期付与日数 END + ISNULL(消化集計.消化日, 0), 4, 1)) AS 失効日数
+  , lTRIM(STR(有休.現在有休残日数, 4, 1)) AS 現在有休残日数
   , lTRIM(STR(有休.現在有休残日数 - (CASE WHEN 有休.今回付与回数 < 1 THEN 0 ELSE 有休.現在有休残日数 - 有休.今期付与日数 END + ISNULL(消化集計.消化日, 0)), 4, 1)) 前期からの繰越日数
   , 有休.今回付与回数
   , 有休.開始日
@@ -2830,7 +2864,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode2', $kigyoCode);
         $stmt->bindIntValue('shainCode1', $shainCode);
         $stmt->bindIntValue('shainCode2', $shainCode);
-        $stmt->bindStrValue('nengappi', date_create_immutable('now')->format(DateTimeUtility::DATE));
+        $stmt->bindStrValue('nengappi', date_create_immutable()->format(DateTimeUtility::DATE));
         return $stmt->selectFirstRow();
     }
 
@@ -2842,7 +2876,6 @@ SQL;
      * @param string $shainKubun 社員区分
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     public function selectPaidHolidayPatternList(string $kigyoCode, string $tenpoCode, string $shainKubun): array
     {
@@ -2903,11 +2936,10 @@ SQL;
      *
      * @param string $kigyoCode 企業CD
      * @param string $shainCode 社員CD
-     * @return int
+     * @return void
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    private function deletePaidHolidayByPeriod(string $kigyoCode, string $shainCode): int
+    private function deletePaidHolidayByPeriod(string $kigyoCode, string $shainCode): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -2920,7 +2952,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
         //DELETE実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -2928,11 +2960,10 @@ SQL;
      *
      * @param string $kigyoCode 企業CD
      * @param string $shainCode 社員CD
-     * @return int
+     * @return void
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    private function deleteUsePaidHolidayByDay(string $kigyoCode, string $shainCode): int
+    private function deleteUsePaidHolidayByDay(string $kigyoCode, string $shainCode): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -2946,7 +2977,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
         //DELETE実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -3016,7 +3047,7 @@ SQL;
                     break;
                 case Tmf611Controller::PAID_HOLIDAY_KANRI_MODE_MODIFY:
                     //「残日数調整」の場合
-                    $updateData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                    $updateData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                     $this->logger->debug('Tmf611Dao->selectExistUsePaidHolidayByDay：[B_日別有休消化F]取得処理');
                     $existUsePaidHolidayByDay = $this->selectExistUsePaidHolidayByDay($updateData);
                     if ($existUsePaidHolidayByDay) {
@@ -3061,11 +3092,10 @@ SQL;
      * [M_社員].[有休ﾊﾟﾀｰﾝCD]更新処理。
      *
      * @param array $updateData
-     * @return int
+     * @return void
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    private function updatePaidHolidayPatternCode(array $updateData): int
+    private function updatePaidHolidayPatternCode(array $updateData): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -3082,11 +3112,11 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('paidHolidayPattern', $updateData['paidHolidayPattern']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindIntValue('kigyoCode', $updateData['kigyoCode']);
         $stmt->bindIntValue('shainCode', $updateData['shainCode']);
         //UPDATE実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -3096,7 +3126,6 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     private function selectMaxPaidHolidayStartDateData(array $updateData): array
     {
@@ -3119,11 +3148,10 @@ SQL;
      * [B_期間別有休残F].[終了日]更新処理。
      *
      * @param array $updateData
-     * @return int
+     * @return void
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    private function updatePaidHolidayEndDate(array $updateData): int
+    private function updatePaidHolidayEndDate(array $updateData): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -3141,12 +3169,12 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('paidHolidayEndDate', date_create_immutable($updateData['paidHolidayAddDate'])->modify('-1 day')->format(DateTimeUtility::DATE));
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindIntValue('kigyoCode', $updateData['kigyoCode']);
         $stmt->bindIntValue('shainCode', $updateData['shainCode']);
         $stmt->bindStrValue('paidHolidayStartDate', $updateData['hidPaidHolidayStartDate']);
         //UPDATE実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -3156,14 +3184,13 @@ SQL;
      * @return string intValueの値
      * @throws AspitDatabaseException DBエラー発生時。
      * @throws AspitNoRecordException レコードなし時。null時。このSQLでは発生しません。
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     private function selectUseDayCount(array $updateData): string
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
-  ISNULL(SUM(CASE WHEN 付与区分 IN (1, 3) THEN -1 * 消化日 ELSE 消化日 END), 0) 消化日
+  ISNULL(SUM(CASE WHEN 付与区分 IN (1, 3) THEN -1 * 消化日 ELSE 消化日 END), 0) AS 消化日
 FROM B_日別有休消化F WITH(NOLOCK)
 WHERE
   企業CD = :kigyoCode
@@ -3184,11 +3211,10 @@ SQL;
      * [B_期間別有休残F]登録処理。
      *
      * @param array $updateData
-     * @return int
+     * @return void
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    private function insertPaidHolidayByPeriod(array $updateData): int
+    private function insertPaidHolidayByPeriod(array $updateData): void
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -3227,7 +3253,7 @@ SQL;
             //開始年月日
             $paidHolidayStartDate = $updateData['paidHolidayStartDate'];
             $loseDayCount = '0';
-            if ($updateData['paidHolidayAddCount'] === '0' && $updateData['automaticAddFlag'] && $updateData['paidHolidayStartDate'] > date_create_immutable('now')->format(DateTimeUtility::DATE)) {
+            if ($updateData['paidHolidayAddCount'] === '0' && $updateData['automaticAddFlag'] && $updateData['paidHolidayStartDate'] > date_create_immutable()->format(DateTimeUtility::DATE)) {
                 //「付与前」かつ開始日が未来日(かつ「自動付与する」)の場合
                 $paidHolidayAddCount = '-1';
             } else {
@@ -3270,9 +3296,9 @@ SQL;
         $stmt->bindDecValue('haveDayCount', $haveDayCount);
         $stmt->bindIntValue('paidHolidayAddCount', $paidHolidayAddCount);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
-        $stmt->bindStrValue('createDateTime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         //INSERT実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -3281,7 +3307,6 @@ SQL;
      * @param array $updateData
      * @return bool レコード有無
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     private function selectExistUsePaidHolidayByDay(array $updateData): bool
     {
@@ -3308,11 +3333,10 @@ SQL;
      * [B_日別有休消化F]登録処理。
      *
      * @param array $updateData
-     * @return int
+     * @return void
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    private function insertUsePaidHolidayByDay(array $updateData): int
+    private function insertUsePaidHolidayByDay(array $updateData): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -3344,20 +3368,19 @@ SQL;
         //有休残日数 - 現在有休残日数
         $stmt->bindDecValue('useDayCount', $updateData['useDayCount']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         //INSERT実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
      * [B_期間別有休残F]更新処理。
      *
      * @param array $updateData
-     * @return int
+     * @return void
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    private function updateUsePaidHolidayByDay(array $updateData): int
+    private function updateUsePaidHolidayByDay(array $updateData): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -3394,20 +3417,19 @@ SQL;
         //有休残日数 - 現在有休残日数
         $stmt->bindDecValue('useDayCount', bcsub($updateData['paidHolidayHaveDayCount'], $updateData['paidHolidayHaveDayCountNow'], 1));
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         //UPDATE実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
      * [B_期間別有休残F]更新処理。
      *
      * @param array $updateData
-     * @return int
+     * @return void
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    private function updatePaidHolidayByPeriod(array $updateData): int
+    private function updatePaidHolidayByPeriod(array $updateData): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -3425,13 +3447,42 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindDecValue('paidHolidayHaveDayCount', $updateData['paidHolidayHaveDayCount']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindIntValue('kigyoCode', $updateData['kigyoCode']);
         $stmt->bindIntValue('shainCode', $updateData['shainCode']);
         $stmt->bindStrValue('paidHolidayStartDate', $updateData['hidPaidHolidayStartDate']);
 
         //UPDATE実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
+    }
+
+    /**
+     * 指定従業員の指定年度の開始日、終了日を取得する
+     *
+     * ※所定時間用のロジックを参考
+     * ※Tmf611Dao->getFixedTimeFixedDayCountAdditionShain()
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @param string $nendo     年度
+     * @return string[] 開始日、終了日
+     * @throws AspitNoRecordException 従業員データ無し時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectNendoDateRange(string $kigyoCode, string $shainCode, string $nendo): array
+    {
+        //社員情報取得
+        $shainData = $this->selectShainData($kigyoCode, $shainCode);
+        //勤怠基本マスタ取得
+        $kintaiBaseMasterData = $this->selectKintaiBaseMasterData($shainData['企業CD'], $shainData['店舗CD'], $shainData['社員区分']);
+        //[M_企業].[年度ﾌﾗｸﾞ]を取得
+        $nendoFlag = $this->selectKigyoNendoFlag($shainData['企業CD']);
+        //年度開始月度、年度終了月度の取得
+        $nendoGetsudo = $this->getNendoGetsudoByNendoForKintai($nendo, $kintaiBaseMasterData['人件費累計開始日'], $nendoFlag);
+        //年度開始月度の開始日、年度終了月度の終了日取得
+        $dateF = $this->getGetsudoDate($nendoGetsudo['from'], $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ'])['from'];
+        $dateT = $this->getGetsudoDate($nendoGetsudo['to'], $kintaiBaseMasterData['締日'], $kintaiBaseMasterData['月度ﾌﾗｸﾞ'])['to'];
+        return [$dateF, $dateT];
     }
 
     /**
@@ -3439,11 +3490,12 @@ SQL;
      *
      * @param string $kigyoCode 企業CD
      * @param string $shainCode 社員CD
+     * @param string $dateF     年月日(開始)
+     * @param string $dateT     年月日(終了)
      * @return array [項目名 => 値]形式の２次元配列。
      * @throws AspitDatabaseException DBエラー発生時。
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    public function selectPaidHolidayHistoryByPeriod(string $kigyoCode, string $shainCode): array
+    public function selectPaidHolidayHistoryByPeriod(string $kigyoCode, string $shainCode, string $dateF, string $dateT): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -3467,6 +3519,17 @@ WHERE
 ORDER BY
   開始日 DESC
 SQL;
+        if ($this->notEmpty($dateF)) {
+            //有給管理表での呼び出し時は指定年度とその前年の２年分取得
+            $search = 'SELECT TOP 2';
+            $replace = 'SELECT';
+            $sql = str_replace($search, $replace, $sql);
+            $search = 'AND 社員CD = :shainCode_2';
+            $replace = 'AND 社員CD = :shainCode_2 AND 開始日 BETWEEN :dateF AND :dateT';
+            $sql = str_replace($search, $replace, $sql);
+        } else {
+            //従業員マスタでの呼び出し時は２期分出力
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -3474,6 +3537,10 @@ SQL;
         $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
         $stmt->bindIntValue('shainCode_1', $shainCode);
         $stmt->bindIntValue('shainCode_2', $shainCode);
+        if ($this->notEmpty($dateF)) {
+            $stmt->bindStrValue('dateF', date_create($dateF)->modify('-1 year')->format(DateTimeUtility::DATE));
+            $stmt->bindStrValue('dateT', $dateT);
+        }
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -3483,12 +3550,12 @@ SQL;
      *
      * @param string $kigyoCode 企業CD
      * @param string $shainCode 社員CD
-     * @param string $nengappi  年月日
+     * @param string $dateF     年月日(開始)
+     * @param string $dateT     年月日(終了)
      * @return array [項目名 => 値]形式の２次元配列。
      * @throws AspitDatabaseException DBエラー発生時。
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    public function selectPaidHolidayHistoryByDay(string $kigyoCode, string $shainCode, string $nengappi): array
+    public function selectPaidHolidayHistoryByDay(string $kigyoCode, string $shainCode, string $dateF, string $dateT): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -3502,7 +3569,7 @@ FROM B_日別有休消化F WITH(NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 社員CD = :shainCode
-  AND 年月日 >= :nengappi
+  AND 年月日 BETWEEN :dateF AND :dateT
   AND 消化日 <> 0
 ORDER BY
   年月日
@@ -3513,7 +3580,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
-        $stmt->bindStrValue('nengappi', $nengappi);
+        $stmt->bindStrValue('dateF', $dateF);
+        $stmt->bindStrValue('dateT', $dateT);
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -3525,13 +3593,12 @@ SQL;
      * @return string MAX(有休管理設定ﾌﾗｸﾞ)
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException データ無し時
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     public function selectMaxPaidHolidayKanriFlag(string $kigyoCode): string
     {
         $sql = <<<SQL
 SELECT
-  MAX(ISNULL(有休管理設定ﾌﾗｸﾞ, 0)) 有休管理設定ﾌﾗｸﾞ
+  MAX(ISNULL(有休管理設定ﾌﾗｸﾞ, 0)) AS 有休管理設定ﾌﾗｸﾞ
 FROM M_店舗 WITH(NOLOCK)
   LEFT JOIN M_企業修正 WITH(NOLOCK)
     ON M_企業修正.企業CD = M_店舗.FCｵｰﾅｰ企業CD
@@ -3563,8 +3630,8 @@ SQL;
      * @return array 年月、月度、日数、従業員設定取得ﾌﾗｸﾞ、月所定時間、月所定日数
      * @throws AspitDatabaseException
      */
-    public function getFixedTimeFixedDayCountAdditionShain(string $kigyoCode, string $shainCode, string $targetNenGetsudo, string $newTenpoStartYMD
-        , string $personalCostTotalStartDate, string $nendoFlag, string $shimeDay, string $getsudoFlag, bool $targetNendoFlag): array
+    public function getFixedTimeFixedDayCountAdditionShain(string $kigyoCode, string $shainCode, string $targetNenGetsudo, string $newTenpoStartYMD,
+                                                           string $personalCostTotalStartDate, string $nendoFlag, string $shimeDay, string $getsudoFlag, bool $targetNendoFlag): array
     {
         //新店舗開始日の月度を取得;
         if ($newTenpoStartYMD !== '9999/99/99' && $newTenpoStartYMD !== '') {
@@ -3609,7 +3676,7 @@ SQL;
                 }
 
                 $returnList[$idx]['年月'] = $tempNenGetsudo;
-                $returnList[$idx]['月度'] = strval($idxGetsudo) . '月度';
+                $returnList[$idx]['月度'] = $idxGetsudo . '月度';
                 $returnList[$idx]['旧店舗ﾌﾗｸﾞ'] = $oldTenpoFlag;
                 $returnList[$idx]['開始年月日'] = $tempTermRange['from'];
                 $returnList[$idx]['終了年月日'] = $tempTermRange['to'];
@@ -3664,7 +3731,7 @@ SQL;
             }
 
             $returnList[0]['年月'] = $targetNenGetsudo;
-            $returnList[0]['月度'] = strval(intval(substr($targetNenGetsudo, -2))) . '月度';
+            $returnList[0]['月度'] = intval(substr($targetNenGetsudo, -2)) . '月度';
             $returnList[0]['旧店舗ﾌﾗｸﾞ'] = $oldTenpoFlag;
             $returnList[0]['開始年月日'] = $tempTermRange['from'];
             $returnList[0]['終了年月日'] = $tempTermRange['to'];
@@ -3701,10 +3768,10 @@ SQL;
         //月別所定時間所定日数初期値
         $sql = <<<SQL
 SELECT [日数]
-  , '' [月所定時間]
-  , '' [月所定日数]
-  , '' [月所定時間限度]
-  , '' [月所定日数限度]
+  , '' AS [月所定時間]
+  , '' AS [月所定日数]
+  , '' AS [月所定時間限度]
+  , '' AS [月所定日数限度]
 FROM [MNT_月別所定時間所定日数初期値] WITH(NOLOCK)
 ORDER BY [日数]
 SQL;
@@ -3727,7 +3794,6 @@ SQL;
      * @param string $kigyoCode 企業CD
      * @return array [id => varcharValue] とした形式の配列
      * @throws AspitDatabaseException DBエラー発生時。
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     public function selectChangeWorkPatternList(string $kigyoCode): array
     {
@@ -3758,7 +3824,6 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     public function selectShainFixedTimeSetting(string $kigyoCode, string $shainCode, string $getsudo): array
     {

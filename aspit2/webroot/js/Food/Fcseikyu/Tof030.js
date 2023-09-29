@@ -552,62 +552,55 @@ function as_kickExeTop030(vData) {
  * @param {Object} json
  */
 function as_wait_kickExeTop030(json) {
-    if (json.resultCode === CODE_SUCCESSFUL) {
-        //待ち合わせ
-        const batchId = {"name": "batchId", "value": json.batchId};
-        const createDateTime = {"name": "createDateTime", "value": json.createDateTime};
-        const xData = aspit.getFormData(null, [batchId, createDateTime], null);
-        aspit.ajaxJSON({
-            name: "as_wait_kickExeTop030", url: URL_WAIT_TOP_030, //請求処理バッチ待ち合わせ処理
-            data: xData, //送信データ
-            success: json => { // 正常系処理
-                asShowMainMessage(json.resultMessage);
-                switch (json.resultCode) {
-                    case CODE_SUCCESSFUL:
-                        //請求処理終了
-                        aspit.closeLoadingWait();
-                        //結果表示
-                        /**
-                         * @property {array} json.resultList
-                         * @property {string} row.number
-                         * @property {string} row.kubun
-                         * @property {string} row.kigyo
-                         */
-                        const $table = $("<table id='resultTable' class='detail-table'>");
-                        $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td></tr></thead>");
-                        const $tbody = $("<tbody>");
-                        json.resultList.forEach((row) => {
-                            const $tr = $("<tr>");
-                            $tr.append($("<td class='seikyu-sho-number'>").text(row.number));
-                            $tr.append($("<td class='seikyu-sho-kubun'>").text(row.kubun));
-                            $tr.append($("<td class='kigyo-name'>").text(row.kigyo));
-                            $tbody.append($tr);
-                        });
-                        $table.append($tbody);
-                        $("#resultContainer").empty().append($table).show();
-                        break;
-                    case CODE_PROCESSING:
-                        //待ち合わせ続行
-                        window.setTimeout(() => as_wait_kickExeTop030(json), 5000);
-                        break;
-                    default:
-                        //エラー
-                        aspit.closeLoadingWait();
-                        break;
-                }
-            }, error: () => { // Ajaxエラー時処理
-                //Ajaxエラー
-                asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
+    //待ち合わせ
+    const batchId = {"name": "batchId", "value": json.batchId};
+    const createDateTime = {"name": "createDateTime", "value": json.createDateTime};
+    const xData = aspit.getFormData(null, [batchId, createDateTime], null);
+    aspit.ajaxJSON({
+        name: "as_wait_kickExeTop030", url: URL_WAIT_TOP_030, //請求処理バッチ待ち合わせ処理
+        data: xData, //送信データ
+        success: json => { // 正常系処理
+            asShowMainMessage(json.resultMessage);
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    //請求処理終了
+                    aspit.closeLoadingWait();
+                    //結果表示
+                    /**
+                     * @property {array} json.resultList
+                     * @property {string} row.number
+                     * @property {string} row.kubun
+                     * @property {string} row.kigyo
+                     */
+                    const $table = $("<table id='resultTable' class='detail-table'>");
+                    $table.append("<thead><tr><td>請求書番号</td><td>請求書区分</td><td>請求先企業名称</td></tr></thead>");
+                    const $tbody = $("<tbody>");
+                    json.resultList.forEach((row) => {
+                        const $tr = $("<tr>");
+                        $tr.append($("<td class='seikyu-sho-number'>").text(row.number));
+                        $tr.append($("<td class='seikyu-sho-kubun'>").text(row.kubun));
+                        $tr.append($("<td class='kigyo-name'>").text(row.kigyo));
+                        $tbody.append($tr);
+                    });
+                    $table.append($tbody);
+                    $("#resultContainer").empty().append($table).show();
+                    break;
+                case CODE_PROCESSING:
+                    //待ち合わせ続行
+                    window.setTimeout(() => as_wait_kickExeTop030(json), 5000);
+                    break;
+                default:
+                    //エラー
+                    aspit.closeLoadingWait();
+                    break;
             }
-        });
-    } else {
-        //エラー
-        asShowMainMessage(json.resultMessage);
-        //処理待ち画像非表示化
-        aspit.closeLoadingWait();
-    }
+        }, error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 //endregion

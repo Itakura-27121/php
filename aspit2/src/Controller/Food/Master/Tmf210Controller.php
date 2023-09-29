@@ -201,10 +201,24 @@ class Tmf210Controller extends BaseAspitMasterController
                 'baseDate'   => $this->getBaseDate(),
             ];
             //-->企業リストの存在チェック
+            switch ($requestData['shoriMode']) {
+                case ShokuzaiMasterShoriMode::UPDATE_SHOKUZAI:
+                case ShokuzaiMasterShoriMode::UPDATE_WITH_SOFT_MERIT:
+                case ShokuzaiMasterShoriMode::COMPLETE:
+                    $resultMessage = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業');
+                    break;
+                default:
+                    $criteria += [
+                        'hasAuthorityInsertShokuzai' => '1'
+                    ];
+                    $resultMessage = "食材登録ルール設定により、食材の新規登録ができません。";
+            }
             $selectboxKigyoDao = new SelectboxKigyoDao($this);
             if (!$selectboxKigyoDao->selectExistList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                $this->set('resultMessage', $resultMessage);
+                //画面固有：Tmf210.js の afOnloadOnce() での判定用
+                $this->set('resultCode', CODE_DB_ERROR);
                 return;
             }
             //-->大分類リストの存在チェック
@@ -212,6 +226,8 @@ class Tmf210Controller extends BaseAspitMasterController
             if (!$selectboxDaibunruiDao->selectExistList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '大分類'));
+                //画面固有：Tmf210.js の afOnloadOnce() での判定用
+                $this->set('resultCode', CODE_DB_ERROR);
                 return;
             }
 
@@ -232,6 +248,8 @@ class Tmf210Controller extends BaseAspitMasterController
             $this->logger->error('Tmf210Controller->index：検索画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
+            //画面固有：Tmf210.js の afOnloadOnce() での判定用
+            $this->set('resultCode', CODE_DB_ERROR);
         }
     }
 
@@ -260,11 +278,6 @@ class Tmf210Controller extends BaseAspitMasterController
             'commandId'           => '',
             'defaultShokuzaiCode' => '',
             'defaultShokuzaiName' => '',
-        ];
-        $criteria = [
-            'kigyoTenpo' => $this->getKigyoTenpo(),
-            'tenpoKubun' => $this->getTenpoKubun(),
-            'baseDate'   => $this->getBaseDate(),
         ];
         $shoriPhase = new ShoriPhase();
         $shokuzai = null;
@@ -298,15 +311,6 @@ class Tmf210Controller extends BaseAspitMasterController
                     default:
                         //新規登録時⇒引継企業CDがあれば取得
                         $kigyoCode = $requestData['selectedKigyoCode'];
-                        //企業リストの存在チェック
-                        $criteria += [
-                            'hasAuthorityInsertShokuzai' => '1'
-                        ];
-
-                        $selectboxKigyoDao = new SelectboxKigyoDao($this);
-                        if (!$selectboxKigyoDao->selectExistList($criteria)) {
-                            throw new AspitException("食材登録ルール設定により、食材の新規登録ができません。");
-                        }
                 }
 
             } else {

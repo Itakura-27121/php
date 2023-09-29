@@ -39,11 +39,12 @@ use Exception;
  * @version  Rev 20.4.13  【保守】No.137 従業員ダウンロードで項目名しか出力されない件について by 松尾
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
  */
 class Tmf610Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '22.3.30';
+    const REVISION = '23.9.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** プログラムID */
@@ -264,7 +265,7 @@ class Tmf610Controller extends BaseAspitMasterController
             //「popup=1」が指定された場合、ポップアップ画面として扱う
             $this->setIsPopup();
         }
-        if($this->getFCMode() <> FcMode::FC_SEE) {
+        if ($this->getFCMode() <> FcMode::FC_SEE) {
             //ジー機能でない場合は”勤怠申請店舗承認フラグ”の項目を追加
             $this->employeeMasterItemList[] = '勤怠申請店舗承認フラグ';
         }
@@ -651,6 +652,9 @@ class Tmf610Controller extends BaseAspitMasterController
                 //[M_APPパスワード]の削除処理
                 $this->logger->debug('Tmf610Controller->delete：[M_APPパスワード]の削除処理。');
                 $deleteCount += $dao->deleteAppPasswordMaster($keys);
+                //[Z_APPログオン情報]の削除処理
+                $this->logger->debug('Tmf610Controller->delete：[Z_APPログオン情報]の削除処理。');
+                $deleteCount += $dao->deleteZAppLogonInformation($keys);
                 //[M_従業員別月別所定時間所定日数設定]の削除処理
                 $this->logger->debug('Tmf610Controller->delete：[M_従業員別月別所定時間所定日数設定]の削除処理。');
                 $deleteCount += $dao->deleteShainFixedTimeSettings($keys, []);

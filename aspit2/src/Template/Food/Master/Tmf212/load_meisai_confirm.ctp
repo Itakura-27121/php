@@ -53,12 +53,12 @@ $groupColspan = $isUpdateMode ? 11 : 7;
                 <td class="td-date" colspan="<?= h($colspan) ?>">適用開始日</td>
                 <td class="td-tanka" colspan="<?= h($colspan) ?>">本部単価</td>
                 <td class="td-date" colspan="<?= h($colspan) ?>" rowspan="2">新単価開始日</td>
-                <td class="td-tanka" colspan="<?= h($colspan) ?>">新本部単価</td>
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">本部新単価</td>
             </tr>
             <tr>
                 <td class="td-date" colspan="<?= h($colspan) ?>">適用終了日</td>
                 <td class="td-tanka" colspan="<?= h($colspan) ?>">店舗単価</td>
-                <td class="td-tanka" colspan="<?= h($colspan) ?>">新店舗単価</td>
+                <td class="td-tanka" colspan="<?= h($colspan) ?>">店舗新単価</td>
             </tr>
             </thead>
             <tbody>

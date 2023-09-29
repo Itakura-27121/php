@@ -30,6 +30,7 @@
     <inspection_tool class="PhpStatementHasEmptyBodyInspection" enabled="true" level="WARNING" enabled_by_default="true">
       <option name="myCommentsCountAsContent" value="true" />
     </inspection_tool>
+    <inspection_tool class="PhpSuspiciousNameCombinationInspection" enabled="true" level="INFORMATION" enabled_by_default="true" editorAttributes="INFO_ATTRIBUTES" />
     <inspection_tool class="PhpUnused" enabled="true" level="WEAK WARNING" enabled_by_default="true" method_visibility="private" const_visibility="private">
       <option name="CLASS" value="false" />
     </inspection_tool>
