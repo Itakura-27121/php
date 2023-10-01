@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -90,7 +91,12 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div class="flexbox-flex-start">
-                    <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '1' => '公開制御設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['val' => $searchFormData['condition']]) ?>
+                    <?php if ($this->getAspitSession()->workUserType() !== UserType::HONBU): ?>
+                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '1' => '公開制御設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['val' => $searchFormData['condition']]) ?>
+                    <?php else: ?>
+                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['val' => $searchFormData['condition']]) ?>
+
+                    <?php endif ?>
                 </div>
             </td>
         </tr>
@@ -100,7 +106,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div class="flexbox-flex-start">
-                    <?= $this->AspitFood->radio('targetTenpo', ['0' => '直営店舗', '1' => 'FC店舗', '2' => '全店舗'], ['val' => $searchFormData['targetTenpo']]) ?>
+                    <?= $this->AspitFood->radio('targetTenpo', ['0' => '直営店舗', '1' => 'FC店舗', '9' => '全店舗'], ['val' => $searchFormData['targetTenpo']]) ?>
                 </div>
             </td>
         </tr>
@@ -116,7 +122,7 @@ use App\View\AspitFoodView;
         </tr>
         <td>
             <div>
-                <?= $this->AspitFood->radio('settingType', ['0' => '非公開項目制御', '1' => '公開項目制御'], ['val' => $searchFormData['private']]) ?>
+                <?= $this->AspitFood->radio('privateType', ['0' => '非公開項目制御', '1' => '公開項目制御'], ['val' => $searchFormData['privateType']]) ?>
             </div>
         </td>
         <tr>

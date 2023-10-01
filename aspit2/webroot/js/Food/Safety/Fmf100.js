@@ -285,16 +285,6 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_loadSetUlPattern();
     });
 
-
-    /*--------------------
-     * DateObj取得
-     */
-    aspit.setCalenderCallChangeEvent();
-    /* TODO: カレンダーから年月日を取得する例
-    aspit.setStandardMinYear(MIN_YEAR);
-    aspit.setStandardMaxYear(MAX_YEAR);
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
-    */
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -305,12 +295,20 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    //検索フォーム：検索条件
+    $(document).on("change", "#searchForm input[name=condition]", asChangeCondition);
+    //検索フォーム：項目制御
+    $(document).on("change", "#searchForm input[name=settingType]", asChangeSettingType);
+
 
     /*--------------------
      * 明細部イベント割り当て
      */
+    //表示・非表示トグルクリックイベント
+    $(document).on("click", ".attachedGroup", function () {
+        asToggleTargetBlock(this);
+    });
+
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisaiRequired_page, #loadMeisaiRequired_limit", function () {
         asStartPagination_loadMeisaiRequired(this, this.name);
@@ -397,36 +395,6 @@ function asInitialize(vResetFlg) {
     asToggleSearchBlock(true);
     asChangeProtoCodeMethod();
 
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
     aspit.closeLoadingWait();
 }
 
@@ -471,49 +439,77 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * ブロックの表示切替処理。
+ *
+ * aspit.toggleTargetBlock($target, buttonName, $buttonText, $buttonSymbol, vFlg)
+ *
+ * @param {object} $target
+ * @param {*}      [vFlg]  true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asToggleTargetBlock($target, vFlg) {
+    let xSwitch;
+    let targetName = $target.attr("class");
+    let $targetGroup = $("#" + targetName);
+    if (typeof vFlg === "boolean") {
+        xSwitch = vFlg;
+    } else {
+        xSwitch = ($targetGroup.css("display") !== "block");
+    }
+    //表示を切り替え
+    $targetGroup.toggle(xSwitch);
+    //ボタン部分を切り替え
+    if (xSwitch) {
+        $("#" + targetName + "_on").show();
+        $("#" + targetName + "_off").hide();
+    } else if (!xSwitch) {
+        $("#" + targetName + "_on").hide();
+        $("#" + targetName + "_off").show();
+    }
+}
+
+/**
+ * 「検索条件」の変更時処理。
+ */
+function asChangeCondition() {
+    const $targetTenpo = $("#targetTenpo");
+    const $settingType = $("#settingType");
+    const $privateType = $("#privateType");
+    const $itemType = $("#itemType");
+
+    switch ($("#searchForm #condition").val()) {
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            $targetTenpo.prop("disabled", true);
+            $settingType.prop("disabled", true);
+            $privateType.prop("disabled", true);
+            $itemType.prop("disabled", true);
             break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
+        default:
+            $targetTenpo.prop("disabled", false);
+            $settingType.prop("disabled", false);
+            $privateType.prop("disabled", false);
+            $itemType.prop("disabled", false);
+    }
+}
+
+/**
+ * 「項目制御」の変更時処理。
+ */
+function asChangeSettingType() {
+    const $privateType = $("#privateType");
+    const $itemType = $("#itemType");
+
+    switch ($("#searchForm #settingType").val()) {
+        case "0":
+            $privateType.prop("disabled", true);
+            $itemType.prop("disabled", true);
             break;
-        case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
+        default:
+            $privateType.prop("disabled", false);
+            $itemType.prop("disabled", false);
     }
 }
 
