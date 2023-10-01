@@ -325,17 +325,16 @@ SQL;
 
         //承認依頼先:企業以外のみ
         if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
-
-            if ($criteria['shoninOrderUser'] === "") {
-                //承認依頼先ユーザID入力無
-                if ($criteria['shoninOrderMethod'] === ExistsFilter::EXISTS) {
-                    //設定済
-                    $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] IS NOT NULL";
-                } elseif ($criteria['shoninOrderMethod'] === ExistsFilter::NOT_EXISTS) {
-                    //未設定
-                    $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] IS NULL";
-                }
-            } else {
+            //承認依頼先ユーザ企業CD
+            if ($criteria['shoninOrderMethod'] === ExistsFilter::EXISTS) {
+                //設定済
+                $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザ企業CD] IS NOT NULL";
+            } elseif ($criteria['shoninOrderMethod'] === ExistsFilter::NOT_EXISTS) {
+                //未設定
+                $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザ企業CD] IS NULL";
+            }
+            //承認依頼先ユーザID
+            if ($criteria['shoninOrderUser'] !== "") {
                 //承認依頼先ユーザID入力有
                 $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] = :shoninOrderUser";
             }
