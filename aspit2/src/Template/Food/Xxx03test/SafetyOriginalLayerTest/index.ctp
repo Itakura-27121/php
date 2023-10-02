@@ -68,6 +68,7 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <input type="text" id="jicfsSingleCode" name="jicfsSingleCode" value="">
                 <input type="hidden" id="jicfsSingleName" name="jicfsSingleName" value="">
+                <span id="jicfsSingleNameLabel"></span>
             </td>
         </tr>
     </table>

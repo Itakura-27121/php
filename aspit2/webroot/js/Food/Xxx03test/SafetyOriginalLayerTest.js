@@ -59,6 +59,11 @@ function afOnloadOnce() { // jshint ignore:line
         $(event.target).parent().remove();
     });
 
+    //hiddenの名称項目に値がセットされたとき、ラベル項目に同じ値を表示する・・・というのをやってみたテスト
+    $(document).on("change", "#jicfsSingleName", (event) => {
+        $("#jicfsSingleNameLabel").text($(event.target).val());
+    });
+
     return true;
 }
 

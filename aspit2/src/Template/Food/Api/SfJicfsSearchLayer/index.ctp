@@ -99,7 +99,7 @@ switch ($level) {
                         </td>
                     <?php endif; ?>
                     <td class="table-cell-left">
-                        <?php if ($single): ?>
+                        <?php if ($single && $level === 4): ?>
                             <span class="link-text" data-code="<?= h($row['コード']) ?>"
                                   data-name="<?= h($row['パス名']) ?>"><?= h($row['名称']) ?></span>
                         <?php else: ?>
