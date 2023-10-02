@@ -15,6 +15,7 @@ declare(strict_types=1);
         'Food/Kintai.css'                  => '19.12.9',
         'Food/Koguchi.css'                 => '19.6.24',
         'Food/Master.css'                  => '19.6.24',
+        'Food/Other.css'                   => '23.10.2',
         'Food/Safety.css'                  => '23.9.11',
         'Food/Seikyu.css'                  => '19.6.24',
         'Food/Seisankanri.css'             => '19.6.24',
