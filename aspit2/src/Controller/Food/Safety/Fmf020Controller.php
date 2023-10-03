@@ -8,6 +8,7 @@ namespace App\Controller\Food\Safety;
 
 //インポート
 use App\Common\Enum\Food\KigyoTenpoSelection;
+use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -129,6 +130,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             //Js側でも判定したい定数
             $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
+            $this->addJsStringParameter('VIEW_TYPE_UPDATE', Fmf020Define::VIEW_TYPE_UPDATE);
             $this->addJsStringParameter('VIEW_TYPE_CONFIRM', Fmf020Define::VIEW_TYPE_CONFIRM);
             $this->addJsStringParameter('VIEW_TYPE_RECONFIRM', Fmf020Define::VIEW_TYPE_RECONFIRM);
             $this->addJsStringParameter('VIEW_TYPE_PUBLISH', Fmf020Define::VIEW_TYPE_PUBLISH);
@@ -165,10 +167,12 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $requestData = $this->request->getData();
         $requestData += [
-            'viewType' => Fmf020Define::VIEW_TYPE_CONFIRM,
+            'viewType'    => Fmf020Define::VIEW_TYPE_CONFIRM,
+            'masterKeyCd' => MasterKeyCode::SHOHIN,
         ];
         $settingList = [];
-
+        $fdbFixedColumns = [];
+        $fdbTabColumns = [];
 
         // TODO: 遷移元が食材マスタの場合、関連付けチェック
         if (Fmf020Define::isFromTMF($requestData['fromPage'])) {
@@ -194,6 +198,10 @@ class Fmf020Controller extends BaseAspitSafetyController
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
 
         try {
+            //・FDB項目の取得
+            $fdbFixedColumns = $dao->selectFDBFixedColumns();
+            $fdbTabColumns = $dao->selectFDBTabColumns();
+
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
             if ($settingList) {
@@ -251,6 +259,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         //テンプレートの切替
         switch ($requestData['viewType']) {
             case Fmf020Define::VIEW_TYPE_INPUT:
+            case Fmf020Define::VIEW_TYPE_UPDATE:
                 $this->viewBuilder()->setTemplate('load_data_input');
                 break;
             case Fmf020Define::VIEW_TYPE_TEMP:
@@ -271,7 +280,15 @@ class Fmf020Controller extends BaseAspitSafetyController
                 break;
         }
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'settingList', 'tempList', 'workList'));
+        $this->set(compact(
+            'resultCode',
+            'requestData',
+            'settingList',
+            'fdbFixedColumns',
+            'fdbTabColumns',
+            'tempList',
+            'workList'
+        ));
     }
 
     /**

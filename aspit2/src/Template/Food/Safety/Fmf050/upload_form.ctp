@@ -11,11 +11,10 @@ use App\View\AspitFoodView;
  * @var string        $aspit_food_css
  * @var string        $category_css
  * @var string        $program_css
+ * ・コントローラーで設定したView変数
+ * @var array        $approvalRoute
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO: ※アップロード<iframe>が複数存在するパターンは想定されていません。
-//TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
 $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 ?>
 <!DOCTYPE html>
@@ -59,12 +58,19 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 <div id="uploadMainArea">
     <table id="detailTable_uploadForm" class="criteria-table">
         <tr>
+            <td class="criteria-cell-label">承認ルート</td>
+            <td>
+                <?= $this->AspitFood->select('approveRouteSelect', $approvalRoute,
+                    ['multiple' => false, 'class' => 'width-full']) ?>
+            </td>
+        </tr>
+        <tr>
             <td class="criteria-cell-label">送信ファイル</td>
             <td>
                 <?= $this->AspitFood->fileSelectButton("fileSelectButton") ?>
                 <?= $this->AspitFood->fileCancelButton("fileCancelButton") ?>
                 <span id="fileNameLabel" class="file-name-label">選択されていません</span>
-                <?= $this->Form->file("uploadFile", ["id" => "uploadFile", "class" => "width-full upload-file-select display-none", "accept" => ".csv"]) ?>
+                <?= $this->Form->file("uploadFile", ["id" => "uploadFile", "class" => "width-full upload-file-select display-none", "accept" => ".zip"]) ?>
             </td>
         </tr>
     </table>

@@ -152,7 +152,7 @@ function afOnloadOnce() { // jshint ignore:line
         asSearchOtherUserMeisai(aspit.getFormData(searchOtherUser_meisaiForm, null, "page"));
     });
 
-    //リンク押下時処理
+    //承認依頼先 選択時処理
     let $text = jQuery("#shoninOrderUserId");
     let $label = jQuery("#displayShoninOrderUser");
     let $code = jQuery("#shoninOrderKigyoCd");
@@ -162,6 +162,12 @@ function afOnloadOnce() { // jshint ignore:line
         $label.text($row.find("input.record-text").val());
         $code.val($row.find("input.record-code").val());
         aspit.closeLayer(1);
+
+        //返却行のボタン表示変更
+        $("#actionOrderModify").removeClass("display-none");
+        $("#actionOrderDelete").removeClass("display-none");
+        $("#actionOrderAdd").addClass("display-none");
+
     });
 
     /*--------------------
@@ -389,7 +395,7 @@ function asClickShoninOrderDeleteMethod() {
     $targetArea.find(".shonin-add-button").removeClass("display-none");
     $targetArea.find(".shonin-modify-button").addClass("display-none");
     $targetArea.find(".shonin-delete-button").addClass("display-none");
-    $targetArea.find(".userInfo").html("");
+    $targetArea.find("#displayShoninOrderUser").html("");
     $targetArea.find("#shoninOrderUserId").val("");
     $targetArea.find("#shoninOrderKigyoCd").val("");
 }

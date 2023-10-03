@@ -29,7 +29,7 @@ use App\View\AspitFoodView;
         <tbody>
         <?php foreach ($pagingData->data as $key => $row): ?>
             <tr>
-                <td class="table-cell-center">
+                <td class="table-cell-center checkbox">
                     <input type="checkbox" class="checkbox" title="選択" data-name="<?= h($row['メーカー名']) ?>"/>
                 </td>
                 <td class="table-cell-left">

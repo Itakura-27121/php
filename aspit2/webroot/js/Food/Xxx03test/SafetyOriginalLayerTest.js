@@ -50,9 +50,18 @@ function afOnloadOnce() { // jshint ignore:line
         aspit.openSfJicfsSearchLayer("jicfsArea", "jicfsCode", "jicfsName");
     });
 
+    $(document).on("click", "#jicfsSearchSingle", () => {
+        aspit.openSfJicfsSingleSearchLayer("jicfsSingleCode", "jicfsSingleName");
+    });
+
     //削除ボタン押下時処理
     $(document).on("click", "div.sf-maker-name-area div.delete, div.sf-jicfs-area div.delete", (event) => {
         $(event.target).parent().remove();
+    });
+
+    //hiddenの名称項目に値がセットされたとき、ラベル項目に同じ値を表示する・・・というのをやってみたテスト
+    $(document).on("change", "#jicfsSingleName", (event) => {
+        $("#jicfsSingleNameLabel").text($(event.target).val());
     });
 
     return true;

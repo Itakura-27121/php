@@ -128,8 +128,9 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="remarks" rowspan="<?= $rowspan ?>">
                         <?php if ($row['仕入分消費税計算単位'] == 2 && $row['伝票単位計算'] == 0): ?>
+                            FC管理マスタの設定内容と企業仕入先マスタの設定内容に差異があるため、<br>
                             仕入分消費税計算を伝票単位で行うことが出来ません。<br>
-                            請求書単位で計算します。
+                            請求単位で消費税計算を行います。
                         <?php endif; ?>
                     </td>
                 </tr>

@@ -179,6 +179,7 @@ Aspit.prototype.openSfJicfsSearchLayer = function (targetId, codeName, nameName)
     }
     const xData = {
         "_csrfToken": formJicfsSearchLayer._csrfToken.value,
+        "single": 0,
         "targetId": targetId,
         "codeName": codeName,
         "nameName": nameName
@@ -192,7 +193,7 @@ Aspit.prototype.openSfJicfsSearchLayer = function (targetId, codeName, nameName)
  * @param {string} vName 処理名
  * @param {string} targetId メーカー検索の選択結果を反映させる<div>領域のid
  * @param {string} codeName 選択結果を格納するJICFSカテゴリCDの<input type=hidden>のname
- * @param {string} nameName 選択結果を格納するJICFSカテゴリ名の<input type=hidden>のname *
+ * @param {string} nameName 選択結果を格納するJICFSカテゴリ名の<input type=hidden>のname
  */
 Aspit.prototype.openSfJicfsSearchLayerAjax = function (vData, vName, targetId, codeName, nameName) {
     const SEARCH_LAYER_WRAPPER = $("#layerLevel3Container");
@@ -240,6 +241,7 @@ Aspit.prototype.initializeSfJicfsSearchLayer = function (targetId, codeName, nam
         xLockButtons();
         const xData = {
             "_csrfToken": formJicfsSearchLayer._csrfToken.value,
+            "single": 0,
             "level": $(event.target).data("level"),
             "code1": $(event.target).data("code1"),
             "code2": $(event.target).data("code2"),
@@ -253,6 +255,7 @@ Aspit.prototype.initializeSfJicfsSearchLayer = function (targetId, codeName, nam
         xLockButtons();
         const xData = {
             "_csrfToken": formJicfsSearchLayer._csrfToken.value,
+            "single": 0,
             "level": $(event.target).data("level"),
             "code1": $(event.target).data("code1"),
             "code2": $(event.target).data("code2"),
@@ -289,3 +292,113 @@ Aspit.prototype.initializeSfJicfsSearchLayer = function (targetId, codeName, nam
     });
     aspit.openLayer(SEARCH_LAYER_LEVEL);
 };
+
+/**
+ * JICFSカテゴリ選択レイヤを表示する処理（単一選択用）。
+ *
+ * @param {string} codeId 選択結果を格納するJICFSカテゴリCDのId
+ * @param {string} nameId 選択結果を格納するJICFSカテゴリ名のId
+ */
+Aspit.prototype.openSfJicfsSingleSearchLayer = function (codeId, nameId) {
+    aspit.log("aspit.openSfJicfsSingleSearchLayer(" + codeId + ", " + nameId + ")");
+    if ($("#" + codeId).length === 0) {
+        //選択したコードの格納先が無い場合は検索レイヤを表示しない。
+        return;
+    }
+    const xData = {
+        "_csrfToken": formJicfsSearchLayer._csrfToken.value,
+        "single": 1,
+        "codeId": codeId,
+        "nameId": nameId
+    };
+    aspit.openSfJicfsSingleSearchLayerAjax(xData, "openSfJicfsSingleSearchLayer", codeId, nameId);
+};
+
+/**
+ * JICFSカテゴリ検索レイヤを表示する処理のAjax呼び出し部分（単一選択用）。
+ * @param {object} vData 送信データ
+ * @param {string} vName 処理名
+ * @param {string} codeId 選択結果を格納するJICFSカテゴリCDのId
+ * @param {string} nameId 選択結果を格納するJICFSカテゴリ名のId
+ */
+Aspit.prototype.openSfJicfsSingleSearchLayerAjax = function (vData, vName, codeId, nameId) {
+    const SEARCH_LAYER_WRAPPER = $("#layerLevel3Container");
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・レイヤラッパーをクリア
+    SEARCH_LAYER_WRAPPER.empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: SEARCH_LAYER_WRAPPER.selector,
+        name: vName,
+        url: formJicfsSearchLayer.action,
+        data: vData,
+        success: () => aspit.initializeSfJicfsSingleSearchLayer(codeId, nameId),
+        error: (responseText) => $("body").empty().append(responseText),
+        complete: () => aspit.closeLoadingWait()
+    });
+};
+
+/**
+ * JICFSカテゴリ検索レイヤの初期化処理。
+ *
+ * @param {string} codeId 選択結果を格納するJICFSカテゴリCDのId
+ * @param {string} nameId 選択結果を格納するJICFSカテゴリ名のId
+ */
+Aspit.prototype.initializeSfJicfsSingleSearchLayer = function (codeId, nameId) {
+    aspit.log("aspit.initializeSfJicfsSingleSearchLayer(" + codeId + ", " + nameId + ")");
+    /*--------------------
+     * ローカル変数初期化
+     */
+    const SEARCH_LAYER_LEVEL = 3;
+    const $code = $("#" + codeId);
+    const $name = $("#" + nameId);
+    const $buttons = $(".text-button, span.link-text");
+    const $detailTable = $("#searchSfJicfs_searchLayerDetailTable");
+    //ボタン連打対応のロック処理
+    const xLockButtons = () => $buttons.prop("disabled", true);
+    //xLockButtonsのアンロック処理
+    const xUnlockButtons = () => window.setTimeout(() => $buttons.prop("disabled", false), 100);
+    /*--------------------
+     * イベントのアクション割り当て
+     */
+    //展開ボタン押下時処理
+    $detailTable.on("click", "div.extract", (event) => {
+        xLockButtons();
+        const xData = {
+            "_csrfToken": formJicfsSearchLayer._csrfToken.value,
+            "single": 1,
+            "level": $(event.target).data("level"),
+            "code1": $(event.target).data("code1"),
+            "code2": $(event.target).data("code2"),
+            "code3": $(event.target).data("code3")
+        };
+        aspit.openSfJicfsSingleSearchLayerAjax(xData, "onClickDivExtract", codeId, nameId);
+        xUnlockButtons();
+    });
+    //パンくずリストのリンク押下時処理
+    $("#searchSfJicfs_breadcrumbList").on("click", "span.link-text", (event) => {
+        xLockButtons();
+        const xData = {
+            "_csrfToken": formJicfsSearchLayer._csrfToken.value,
+            "single": 1,
+            "level": $(event.target).data("level"),
+            "code1": $(event.target).data("code1"),
+            "code2": $(event.target).data("code2"),
+            "code3": $(event.target).data("code3")
+        };
+        aspit.openSfJicfsSingleSearchLayerAjax(xData, "onClickSpanLinkText", codeId, nameId);
+        xUnlockButtons();
+    });
+    //選択ボタン押下時処理
+    $detailTable.on("click", "span.link-text", (event) => {
+        $code.val($(event.target).data("code")).change();
+        $name.val($(event.target).data("name")).change();
+        aspit.closeLayer(SEARCH_LAYER_LEVEL);
+    });
+    /*-
+     * イベントのアクション割り当てココマデ
+     *------------------------------*/
+    aspit.openLayer(SEARCH_LAYER_LEVEL);
+};
+

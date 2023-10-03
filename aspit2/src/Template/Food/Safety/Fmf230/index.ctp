@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -19,7 +20,6 @@ use App\View\AspitFoodView;
  * @var string        $baseDate
  * @var bool          $isPopup
  * @var bool          $isAspit
- * @var bool          $isKigyo
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
@@ -76,7 +76,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -87,20 +86,18 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
-        <?php /* 企業ログイン判定に変更する */ ?>
-        <?php if ($settingList['isKigyo']): ?>
-            <tr>
-                <td class="criteria-cell-label-search" id="idTorihikisakiSearch">
-                    <label for="torihikisakiCode">仕入先名</label><?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('shiiresaki'); ?>
-                </td>
-                <td>
-                    <select name="torihikisakiCode" id="torihikisakiCode" class="width-full">
-                        <option>選択なし</option>
-                    </select>
-                </td>
-            </tr>
-        <?php endif; ?>
+        <tr data-role="<?= $this->getAspitSession()->workUserType() === UserType::HONBU ? 'shiiresaki' : 'maker' ?>">
+            <td class="criteria-cell-label-search" id="idTorihikisakiSearch">
+                <label for="torihikisakiCode"><?= $this->getAspitSession()->workUserType() === UserType::HONBU ? '仕入先名' : 'メーカー名' ?></label>
+                <?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList($this->getAspitSession()->workUserType() === UserType::HONBU ? 'shiiresaki' : 'maker'); ?>
+            </td>
+            <td>
+                <select name="torihikisakiCode" id="torihikisakiCode" class="width-full">
+                    <option>選択なし</option>
+                </select>
+            </td>
+        </tr>
         <tr>
             <td class="criteria-cell-label">
                     <span>
