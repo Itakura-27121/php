@@ -208,7 +208,7 @@ class Fmf030Controller extends BaseAspitSafetyController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Fmf030Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
@@ -216,7 +216,7 @@ class Fmf030Controller extends BaseAspitSafetyController
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Fmf030Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
@@ -225,7 +225,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf030Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;

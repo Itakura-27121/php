@@ -441,9 +441,10 @@ function asOnClick_loadMeisai() {
  * 入力検索条件を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
+ * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
+    //コード：コードチェック(最大13桁)・大小比較チェック
     const shiiresakiShokuzaiCodeMethod = $(searchForm.shiiresakiShokuzaiCodeMethod).filter(":checked").val();
     const $shiiresakiShokuzaiCodeFrom = $(searchForm.shiiresakiShokuzaiCodeFrom);
     const $shiiresakiShokuzaiCodeTo = $(searchForm.shiiresakiShokuzaiCodeTo);
@@ -451,22 +452,22 @@ function afValidate_loadMeisai() {
     switch (shiiresakiShokuzaiCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeFrom, "コード", 8)) {
+            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeFrom, "コード", 13)) {
                 return false;
             }
             break;
         case "3":
             //前方一致
-            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeFrom, "コード", 8)) {
+            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeFrom, "コード", 13)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeFrom, "コード(開始)", 8)) {
+            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeFrom, "コード(開始)", 13)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeTo, "コード(終了)", 8)) {
+            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeTo, "コード(終了)", 13)) {
                 return false;
             }
             if (!aspit.validateCompareNumeric($shiiresakiShokuzaiCodeFrom, $shiiresakiShokuzaiCodeTo, "コード")) {
@@ -493,8 +494,8 @@ function afValidate_loadMeisai() {
                         aspit.setFocus($shiiresakiShokuzaiCodeList);
                         return false;
                     }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
+                    if (!aspit.isValidMaxLength(xTempValue, 13)) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角13文字"));
                         aspit.setFocus($shiiresakiShokuzaiCodeList);
                         return false;
                     }
@@ -512,8 +513,8 @@ function afValidate_loadMeisai() {
     }
     const $protoName = $("#protoName");
     if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
+        //名称：最大長チェック(最大25桁)
+        if (!aspit.validateMaxLength($protoName, "名称", 50)) {
             return false;
         }
     }

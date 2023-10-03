@@ -40,35 +40,35 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="shiiresakiShokuzaiCode">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
+                        <span><?= h($row['業者食材CD']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
                         <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode_' . $key, ['val' => $row['プロトタイプCD']]); ?>
                     </td>
                     <td class="shiiresakiShokuzaiName">
-                        <span><?= h($row['プロトタイプ名称']) ?></span>
+                        <span><?= h($row['業者食材名称']) ?></span>
                         <?= $this->AspitFood->hidden('shiiresakiShokuzaiName_' . $key, ['val' => $row['プロトタイプ名称']]); ?>
                     </td>
                     <td class="kigyoName">
-                        <span><?= h($row['プロトタイプファイル名']) ?></span>
+                        <span><?= h($row['企業名称']) ?></span>
                         <?= $this->AspitFood->hidden('kigyoName_' . $key, ['val' => $row['プロトタイプファイル名']]); ?>
                     </td>
                     <td class="select">
                         <?= $this->AspitFood->checkbox('selectFlag_' . $key, ['class' => 'select', 'checked' => $row['選択フラグ']]); ?>
                     </td>
                     <td class="shohinInfo">
-                        <?php if ($row['プロトタイプ数量']): ?>
+                        <?php if ($row['企業名称']): ?>
                             <input type="button" value="食材登録">
                         <?php else: ?>
                             <input type="button" value="関連付け">
                         <?php endif; ?>
                     </td>
                     <td class="relation">
-                        <?php if ($row['プロトタイプ数量']): ?>
+                        <?php if ($row['企業名称']): ?>
                             <span class="link-text name-link" id="codeLink<?= h($key) ?>">有</span>
                         <?php endif; ?>
                     </td>
                     <td class="request">
-                        <?php if ($row['プロトタイプ数量']): ?>
+                        <?php if ($row['企業名称']): ?>
                             有
                         <?php endif; ?>
                     </td>
