@@ -144,6 +144,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('VIEW_TYPE_COMPLETE', Fmf020Define::VIEW_TYPE_COMPLETE);
             $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
             $this->addJsStringParameter('VIEW_TYPE_SHONIN', Fmf020Define::VIEW_TYPE_SHONIN);
+            //Js側でも判定したい変数
+            $this->addJsBoolParameter('isMaker', $this->getAspitSession()->workUserType() === UserType::MAKER);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -175,6 +177,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $requestData += [
             'viewType'    => Fmf020Define::VIEW_TYPE_CONFIRM,
+            'currentStep' => 1,
             'masterKeyCd' => MasterKeyCode::SHOHIN,
         ];
         $settingList = [];
@@ -197,12 +200,13 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         // TODO 挙動テスト
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_INPUT;
+        $requestData['viewType'] = Fmf020Define::VIEW_TYPE_UPDATE;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_CONFIRM;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_RECONFIRM;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_PUBLISH;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_COMPLETE;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_TEMP;
-        $requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
 
         try {
             //・FDB項目の取得

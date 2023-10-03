@@ -71,17 +71,13 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div id="stepContainer" class="flexbox-center display-none">
-    <div id="step1" class="setting-step setting-step-current">（１）商品情報の入力</div>
+    <div id="step1" class="setting-step setting-step-current"></div>
     <div class="setting-step-arrow"></div>
-    <div id="step2" class="setting-step">（２）入力内容の確認</div>
+    <div id="step2" class="setting-step"></div>
     <div class="setting-step-arrow"></div>
-    <?php if ($this->getAspitSession()->workUserType() === UserType::MAKER): ?>
-        <div id="step3" class="setting-step">（３）公開設定</div>
-        <div class="setting-step-arrow"></div>
-        <div id="step4" class="setting-step">（４）登録完了</div>
-    <?php else: ?>
-        <div id="step3" class="setting-step">（３）登録完了</div>
-    <?php endif; ?>
+    <div id="step3" class="setting-step"></div>
+    <div class="setting-step-arrow"></div>
+    <div id="step4" class="setting-step"></div>
 </div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 

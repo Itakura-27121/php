@@ -87,12 +87,12 @@ $getInput = function (array $item): string {
 
 ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <div id="criteriaHeaderArea_loadData">
     <div class="flexbox-center">
         <span class="notice-message">各タブの入力が完了したら「次へ」ボタンを押してください。</span>
     </div>
 </div>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <?php /* ▼▼▼ 固定項目 ▼▼▼ */ ?>
 <div id="criteriaFixedArea_loadData">
     <table id="criteriaFixedTable" class="criteria-table">
@@ -608,31 +608,9 @@ $getInput = function (array $item): string {
 <?php /* ▲▲▲ タブ項目 ▲▲▲ */ ?>
 
 <?php /* ▼▼▼ 引継ぎパラメータ ▼▼▼ */ ?>
-<?php
-/**
- * inputFormに含まれる名称かどうか判定
- *
- * TODO: ↑にあるinput要素を $nameList に追加？
- * TODO: $includeFormName がそもそもいらないかも
- *
- * @param string $name 名称
- * @return bool inputFormに含まれる名称の場合true
- */
-$includeFormName = function (string $name) {
-    $nameList = ['page', 'limit', 'aspitDummy', 'key'];
-    if (in_array($name, $nameList)) {
-        return true;
-    }
-    return false;
-};
-?>
-<?php foreach ($requestData as $name => $value): ?>
-    <?php if (!$includeFormName($name)): ?>
-        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-    <?php endif; ?>
-<?php endforeach; ?>
-<?php /*▲▲▲ 引継ぎパラメータ ▲▲▲*/ ?>
+<?= $this->AspitFood->hidden('viewType', ['value' => $requestData['viewType']]); ?>
+<?= $this->AspitFood->hidden('currentStep', ['value' => $requestData['currentStep']]); ?>
+<?php /* ▲▲▲ 引継ぎパラメータ ▲▲▲ */ ?>
 <?= $this->AspitFood->formEnd(); ?>
 
-<input type="hidden" id="viewType" value="<?= h($requestData['viewType']) ?>"/>
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

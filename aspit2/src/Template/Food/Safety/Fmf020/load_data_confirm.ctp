@@ -59,6 +59,7 @@ use App\View\AspitFoodView;
         </div>
     <?php endif; ?>
 </div>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <?php /* ▼▼▼ 固定項目 ▼▼▼ */ ?>
 <div id="criteriaFixedArea_loadData">
     <table id="criteriaFixedTable" class="criteria-table">
@@ -441,5 +442,10 @@ use App\View\AspitFoodView;
 </div>
 <?php /* ▲▲▲ タブ項目 ▲▲▲ */ ?>
 
-<input type="hidden" id="viewType" value="<?= h($requestData['viewType']) ?>"/>
+<?php /* ▼▼▼ 引継ぎパラメータ ▼▼▼ */ ?>
+<?= $this->AspitFood->hidden('viewType', ['value' => $requestData['viewType']]); ?>
+<?= $this->AspitFood->hidden('currentStep', ['value' => $requestData['currentStep']]); ?>
+<?php /* ▲▲▲ 引継ぎパラメータ ▲▲▲ */ ?>
+<?= $this->AspitFood->formEnd(); ?>
+
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>
