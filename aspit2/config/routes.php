@@ -88,6 +88,7 @@ Router::prefix('food/seikyu', function (RouteBuilder $routes) {
  * food/shiire          : 仕入用（旧：ts）
  * food/urikake         : 売掛用（旧：tu）
  * food/safety          : 食の安心用（旧：sf）
+ * food/other           : その他用（旧：tw、tz）
  */
 Router::prefix('food/api', function (RouteBuilder $routes) {
     $routes->fallbacks('DashedRoute');
@@ -144,6 +145,9 @@ Router::prefix('food/urikake', function (RouteBuilder $routes) {
     $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/safety', function (RouteBuilder $routes) {
+    $routes->fallbacks('DashedRoute');
+});
+Router::prefix('food/other', function (RouteBuilder $routes) {
     $routes->fallbacks('DashedRoute');
 });
 
