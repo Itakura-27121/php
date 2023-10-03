@@ -179,6 +179,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             //検索初期値
             $searchFormData = [
                 'pageLimit'                     => self::PAGE_LIMIT_DEFAULT,
+                'today'                         => date_create_immutable('today')->format('Y/m/d'),
                 'shokuzaiCodeMethod'            => CodeMethod::VALUE,
                 'shokuzaiNameCondition'         => 1,
                 'referenceTarget'               => 0,
@@ -498,7 +499,7 @@ class Fmf050Controller extends BaseAspitSafetyController
                 return $dao->insertDownloadLogTables($createDateTime, $requestData);
             }, $dao->getConnectionNo());
 
-            //・商品情報抽出バッチを起動： FMF080/FMF080.exe AspitID 作成日時 処理ID
+            //・商品情報抽出バッチを起動： FMF080/FMF080.exe AspitID 作成日時 処理ID ｱｯﾌﾟﾛｰﾄﾞﾌｫｰﾏｯﾄを使用するかのﾌﾗｸﾞ
             $command = AspitPath::getPathOfBatchDotNet() .DS . 'FMP080' .DS .'FMP080.exe ' .$aspitId .' ' .'"'.$createDateTime .'" '.$shoriId. ' '.$downLoadPatternFlg;
             $this->logger->debug('Fmf050Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
@@ -754,9 +755,16 @@ class Fmf050Controller extends BaseAspitSafetyController
             if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
                 $commonPattern = $dao->selectCommonDownloadPattern();
             }
-
-            $downloadFormatList = self::getDownloadFormatList($this->getAspitSession()->workUserType());
-
+            $downloadFormatList = [1 => '基本パターン'];
+            if ($jishaRegisteredPattern) {
+                $downloadFormatList += [2 => '自社登録パターン'];
+            }
+            if ($commonPattern) {
+                $downloadFormatList += [3 => '共通パターン'];
+            }
+            if ($uploadFormatPattern) {
+                $downloadFormatList += [4 => 'アップロードパターン'];
+            }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf050Controller->loadDownloadLayer：ダウンロードレイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -988,9 +996,10 @@ class Fmf050Controller extends BaseAspitSafetyController
     /**
      * ダウンロードフォーマット名。
      * @param string 利用者区分
+     * @param array アップロードフォーマットパターン
      * @return array ダウンロードフォーマット名の列挙配列。
      */
-    private static function getDownloadFormatList($workUserType): array
+    private static function getDownloadFormatList(string $workUserType, array $uploadFormatPattern): array
     {
         $array = [
             1 => '基本パターン',
@@ -1003,9 +1012,11 @@ class Fmf050Controller extends BaseAspitSafetyController
             ];
         }
 
-        $array += [
-            4 => 'アップロードフォーマット'
-        ];
+        if ($uploadFormatPattern) {
+            $array += [
+                4 => 'アップロードフォーマット'
+            ];
+        }
 
         return $array;
     }

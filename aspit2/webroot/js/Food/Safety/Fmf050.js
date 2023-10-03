@@ -599,15 +599,8 @@ function asInitialize(vResetFlg) {
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
         searchForm.reset();
-
-        //曜日表示リセット
-        dateHandlingBaseDate.setWeekName();
-        dateShiireBaseDateFrom.setWeekName();
-        dateShiireBaseDateTo.setWeekName();
-        lastUpdateDateFrom.setWeekName();
-        lastUpdateDateTo.setWeekName();
-        lastConfirmDateFrom.setWeekName();
-        lastConfirmDateTo.setWeekName();
+        $("#makerNameArea").empty();
+        $("#jicfsArea").empty();
 
         //「アレルゲンコンタミを含む」チェックボックスの表示制御
         asControlAllergenContamination();
@@ -622,6 +615,19 @@ function asInitialize(vResetFlg) {
     asControlShiireLabel();
     asChangeMakerPrivateCodeMethod();
     asChangeCommonShohinCodeMethod();
+
+    //曜日表示リセット
+    if (WORK_USER_TYPE !== USER_TYPE_MAKER) {
+        dateHandlingBaseDate.setWeekName();
+    }
+    if (WORK_USER_TYPE === USER_TYPE_HONBU || WORK_USER_TYPE === USER_TYPE_TENPO) {
+        dateShiireBaseDateFrom.setWeekName();
+        dateShiireBaseDateTo.setWeekName();
+    }
+    lastUpdateDateFrom.setWeekName();
+    lastUpdateDateTo.setWeekName();
+    lastConfirmDateFrom.setWeekName();
+    lastConfirmDateTo.setWeekName();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -1386,13 +1392,13 @@ function asDownloadFile(vObj) {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    $("#kensakuFlg").val("1");
+    const $kensakuFlg =  $("#kensakuFlg").val("1");
 
     const xMergeData = [
         {"name": "createDateTime", "value": $("[name=createDateTime]").val()},
         {"name": "limit", "value": $("#loadMeisai_limit option:selected").val()},
         {"name": "page", "value": $("#loadMeisai_page option:selected").val()},
-        {"name": "kensakuFlg", "value": $("#kensakuFlg").val()},
+        {"name": "kensakuFlg", "value": $kensakuFlg.val()},
     ];
 
     //検索実行
@@ -1750,7 +1756,8 @@ function asOnClick_kickExeDownload() {
     const $common = $("#commonPatternSetting option:selected");
     const $upload = $("#uploadFormatPatternSetting option:selected");
 
-    switch ($("[name=downloadPatternCondition]:checked").val()) {
+    const downloadPatternCondition = $("[name=downloadPatternCondition]:checked").val();
+    switch (downloadPatternCondition) {
         case "1":
             patternId = $basic.val();
             patternName = $basic.text();
@@ -1778,6 +1785,8 @@ function asOnClick_kickExeDownload() {
         {"name": "kigyoName", "value": kigyoName},
         {"name": "daibunruiName", "value": daibunruiName},
         {"name": "patternId", "value": patternId},
+        {"name": "patternName", "value": patternName},
+        {"name": "downloadPatternCondition", "value": downloadPatternCondition},
         {"name": "gyotaiName", "value": gyotai},
         {"name": "chikuName", "value": chiku},
         {"name": "tenpoName", "value": tenpo},
