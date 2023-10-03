@@ -570,12 +570,12 @@ function asToggle_AllCategoryGroup() {
  * カテゴリのユニークキーを全て取得する
  * ・ユニークキー：ﾏｽﾀ識別CD_カテゴリCD の形式
  *
- * @param {string} vTableName 指定テーブル
+ * @param {string} vTableId 指定テーブルID
  * @return {array} ユニークキーリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
  */
-function af_categoryUniqueKeys(vTableName) {
+function af_categoryUniqueKeys(vTableId) {
     const p = [];
-    const $keys = $("#" + vTableName + " .category-unique-key");
+    const $keys = $("#" + vTableId).find(".category-unique-key");
     for (let i = 0; i < $keys.length; i++) {
         p.push($keys.eq(i).val());
     }
