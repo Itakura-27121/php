@@ -18,12 +18,6 @@
 /*endregion*/
 
 /*region load_data_temp用 */
-/* 読込せず入力を始める */
-#actionLoadData_new {
-    width: 188px;
-    height: 28px;
-}
-
 /* 一時保存データ・更新未完了データ */
 #tempListMessageContainer,
 #workListMessageContainer {

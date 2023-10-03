@@ -16,12 +16,10 @@ use App\View\AspitFoodView;
  */
 ?>
 <?php /* 読込せず入力を始めるボタン */ ?>
-<div id="requestAdditionFlexContainer" class="flexbox-space-between">
-    <div id="requestAdditionFlexLeft"></div>
-    <div id="actionLoadData_new" class="request-action-button text-button">
+<div class="flexbox-center">
+    <div id="actionLoadNewData" class="request-action-button text-button">
         読込せず入力を始める
     </div>
-    <div id="requestAdditionFlexRight"></div>
 </div>
 <?php /* ▼▼▼ 一時保存データ ▼▼▼ */ ?>
 <?php if (count($tempList) > 0): ?>

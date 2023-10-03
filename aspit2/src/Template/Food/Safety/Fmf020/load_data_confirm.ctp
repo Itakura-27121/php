@@ -34,7 +34,9 @@ use App\View\AspitFoodView;
             <span class="notice-message">修正を行う場合は、以下の「入力内容の修正」ボタンを押してください。</span>
         </div>
         <div class="flexbox-center">
-            <div id="actionLoadDataUpdate" class="normal-button text-button base-color-button">内容を修正する</div>
+            <div id="actionLoadDataUpdate" class="request-action-button text-button">
+                内容を修正する
+            </div>
         </div>
     <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_SHONIN): ?>
         <div class="flexbox-center">
