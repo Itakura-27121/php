@@ -36,6 +36,8 @@ use App\View\AspitFoodView;
         <label class="cell_field cell-makerRegistered"></label>
         <span class="cell_span">：&nbsp;&nbsp; メーカー登録商品</span>
         <?php if ($workUserType !== UserType::MAKER):?>
+            <label class="cell_field cell-standard-ingredients"></label>
+            <span class="cell_span">：&nbsp;&nbsp; 食品標準成分表登録商品</span>
             <label class="cell_field cell-nonRelation"></label>
             <span class="cell_span">：&nbsp;&nbsp; 商品情報データ無し</span>
         <?php endif; ?>
@@ -70,23 +72,37 @@ use App\View\AspitFoodView;
                         case UserType::HONBU:
                         case UserType::TENPO:
                             if ($row['企業登録ﾌﾗｸﾞ'] === '1'):
+                                // 自社登録商品かつ商品関連情報有り
                                 $bgColor = 'jishaRegistered';
                             elseif ($row['企業登録ﾌﾗｸﾞ'] === '3'):
+                                // 自社登録商品かつ商品関連情報無し
                                 $bgColor = 'nonRelationShokuzai';
                             elseif ($row['企業登録ﾌﾗｸﾞ'] === '0' && $row['FDBFLG'] === '0'):
+                                // 仕入先登録商品
                                 $bgColor = 'shiiresakiRegistered';
+                            elseif ($row['企業登録ﾌﾗｸﾞ'] === '2' && $row['FDBFLG'] === '1'):
+                                // 食品標準成分表登録商品
+                                $bgColor = 'standardIngredients';
                             else:
+                                // メーカー登録商品
                                 $bgColor = 'makerRegistered';
                             endif;
                             break;
                         case UserType::SHIIRE:
-                            if ($row['企業登録ﾌﾗｸﾞ'] === '0'):
+                            switch ($row['企業登録ﾌﾗｸﾞ']):
+                            case '0': // 自社登録商品
                                 $bgColor = 'jishaRegistered';
-                            else:
+                                break;
+                            case '2': // 食品標準成分表登録商品
+                                $bgColor = 'standardIngredients';
+                                break;
+                            default: // メーカー登録商品
                                 $bgColor = 'makerRegistered';
-                            endif;
+                                break;
+                            endswitch;
                             break;
                         case UserType::MAKER:
+                            // メーカー登録商品
                             $bgColor = 'makerRegistered';
                         endswitch; ?>
                 <?php if ($row['最新確認日付更新ﾌﾗｸﾞ'] === '1'):
@@ -115,6 +131,7 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="image <?= $bgColor; ?>">
                             <?php if ($row['画像ﾌｧｲﾙﾌﾗｸﾞ'] === '1'): ?>
+                                <?php // TODO：後ほど共通部品で画像表示を実装 ?>
                                 <p><img src=".jpg"></p>
                             <?php endif; ?>
                         </td>

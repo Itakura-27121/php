@@ -33,9 +33,7 @@ use App\Common\Enum\UserType;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<?php if ($workUserType !== UserType::MAKER): ?>
-    <li id="commandGotoFmf020" class="text-button command-button">新規登録</li>
-<?php endif;?>
+<li id="commandGotoFmf020" class="text-button command-button">新規登録</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -193,7 +191,7 @@ use App\Common\Enum\UserType;
                 </td>
                 <td>
                     <?= $this->AspitFood->nengappi('dateHandlingBaseDate', $searchFormData['handlingDateMinYear'], $searchFormData['handlingDateMaxYear'],
-                        '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                        $searchFormData['today'], ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                     <div id="noSelectHandlingBaseDate" class="text-button input-button normal-color-button reset-baseDate">指定無し</div>
                 </td>
             </tr>

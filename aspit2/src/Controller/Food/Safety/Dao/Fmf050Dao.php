@@ -38,7 +38,7 @@ class Fmf050Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index
 
     /**
      * 店舗リストの存在チェック処理。
@@ -125,6 +125,8 @@ SQL;
         }
     }
     //endregion
+
+    //region 検索条件の選択肢を取得するメソッド群
 
     //region 原産国コードリストの取得
 
@@ -304,12 +306,11 @@ SQL;
         }
     }
     //endregion
+    //endregion
 
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region ワークテーブルの操作関連のメソッド群
     /**
      * ワークテーブル登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $createDateTime 作成日時
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
@@ -326,8 +327,6 @@ SQL;
         //INSERT実行
         return $this->insertWorkByCriteria($createDateTime, $criteria);
     }
-
-
 
     /**
      * ワークテーブル事前削除
@@ -1172,7 +1171,8 @@ FROM
             , [共通商品コード]
             , ROW_NUMBER() OVER (
                 ORDER BY
-                    [業者食材CD]
+                    [企業登録ﾌﾗｸﾞ]
+                    , [業者食材CD]
             ) AS 行番号
         FROM
             [WM_FDB商品情報]
@@ -1188,10 +1188,10 @@ WHERE
 SQL;
 
         switch ($referenceTarget) {
-            case "1":
-            case "2":
+            case "1": // 企業食材マスタ登録分
+            case "2": // 自社登録食材マスタ登録分
                 break;
-            case "0":
+            case "0": // 全商品情報
                 $search = 'AND 1 = 1';
                 $replace = ' AND TMP.[業者CD] = [WM_FDB商品情報].[業者CD]';
                 $replace .= ' AND TMP.[商品情報業者CD] = [WM_FDB商品情報].[商品情報業者CD]';
@@ -1199,6 +1199,38 @@ SQL;
                 $replace .= ' AND TMP.[メーカープライベートコード] = [WM_FDB商品情報].[メーカープライベートコード]';
                 $replace .= ' AND TMP.[共通商品コード] = [WM_FDB商品情報].[共通商品コード]';
                 $sql = str_replace($search, $replace, $sql);
+                break;
+        }
+
+        // ログオン区分によって行番号の振り方を変える
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO: // 基本は「自社登録商品」→「自社登録商品」→「仕入先登録商品」→「食品標準成分表登録商品」→「メーカー登録商品」の順で表示
+                $search = '[企業登録ﾌﾗｸﾞ]';
+                $replace = 'CASE [企業登録ﾌﾗｸﾞ]';
+                $replace .= " WHEN '1' THEN 1";
+                $replace .= " WHEN '3' THEN 2";
+                $replace .= ' ELSE CASE';
+                $replace .= " WHEN [企業登録ﾌﾗｸﾞ] = '0' AND [FDBFLG] = '0'";
+                $replace .= ' THEN 3';
+                $replace .= ' ELSE CASE';
+                $replace .= " WHEN [企業登録ﾌﾗｸﾞ] = '2' AND [FDBFLG] = '1'";
+                $replace .= ' THEN 4';
+                $replace .= ' ELSE 5';
+                $replace .= ' END';
+                $replace .= ' END';
+                $replace .= ' END';
+                $sql = str_replace($search, $replace, $sql);
+                break;
+            case UserType::SHIIRE: //「確認日付」チェックボックス付きの行を上に表示するように並べる
+                $search = '[企業登録ﾌﾗｸﾞ]';
+                $replace = "CASE WHEN [FDBFLG] = '0' AND [企業登録ﾌﾗｸﾞ] = '0'";
+                $replace .= ' THEN 0';
+                $replace .= ' ELSE 1';
+                $replace .= ' END';
+                $sql = str_replace($search, $replace, $sql);
+                break;
+            default: //メーカーログインの場合はメーカー登録分しか表示されないため考慮不要
                 break;
         }
 
@@ -1455,6 +1487,7 @@ SQL;
     }
     //endregion
 
+    //region loadDownloadLayerでの利用を想定したメソッド群
     //region 自社登録ダウンロードパターンリストの取得
 
     /**
@@ -1542,6 +1575,8 @@ SQL;
     }
     //endregion
 
+    //rigion 共通ダウンロードパターンリストの取得
+
     /**
      * 共通ダウンロードパターンリストの取得処理。
      *
@@ -1613,7 +1648,6 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
-    //endregion
 
     //region アップロードフォーマット登録のパターンリストの取得
 
@@ -1636,9 +1670,7 @@ WHERE
     [企業区分] = :workUserType
     AND [企業CD] = :kigyoCode
 ORDER BY
-    [企業CD]
-    , [企業区分]
-    , [ﾊﾟﾀｰﾝ名]
+    [ﾊﾟﾀｰﾝID]
 SQL;
 
         //プリペアドステートメント
@@ -1653,7 +1685,9 @@ SQL;
         }
     }
     //endregion
+    //endregion
 
+    //region [WM_商品情報出力処理対象] への登録処理
 
     /**
      * [WM_商品情報出力処理対象] への登録処理。
@@ -1669,15 +1703,13 @@ SQL;
         return $this->insertWorkShohinShori($createDateTime, $formatData);
     }
 
-    //region アップロードフォーマット登録のパターンリストの取得
-
     /**
      * 画面選択パターンIDからダウンロードフォーマットの詳細を取得する。
      *
      * @return array ダウンロードパターンの詳細（1次元配列）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadFileFormat(array $requestData): array
+    private function selectDownloadFileFormat(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1693,9 +1725,23 @@ WHERE
     [ﾊﾟﾀｰﾝID] = :patternId
 SQL;
 
+        if ($requestData['downloadPatternCondition'] === '4') {
+            $sql = <<<SQL
+            SELECT
+                :patternId AS [ﾊﾟﾀｰﾝID]
+                ,:patternName AS [ﾊﾟﾀｰﾝ名]
+                , 0 AS [ﾌｧｲﾙ形式]
+                , 0 AS [出力形式]
+                , '' AS [出力時刻]
+SQL;
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('patternId', $requestData['patternId']);
+        if ($requestData['downloadPatternCondition'] === '4') {
+            $stmt->bindStrValue('patternName', $requestData['patternName']);
+        }
 
         try {
             return $stmt->selectFirstRow();
@@ -1703,8 +1749,6 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
-    //endregion
-
 
     /**
      * [WM_商品情報出力処理対象] への登録処理。
@@ -1713,7 +1757,7 @@ SQL;
      * @param array  $formatData    パターンIDに基づくフォーマットデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkShohinShori(string $createDateTime, array $formatData): int
+    private function insertWorkShohinShori(string $createDateTime, array $formatData): int
     {
 
         //SQL構築
@@ -1771,7 +1815,10 @@ SQL;
         return $stmt->executeSql();
     }
 
-    //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
+    //endrigion
+    //endregion
+
+    //region kickExeDownloadメソッドでの利用を想定したメソッド群
     /**
      * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
      *
@@ -2582,7 +2629,7 @@ SQL;
 
     //endregion
 
-    //region 承認ルートパターンの取得処理
+    //region 承認ルートパターンの取得処理 loadUploadLayerメソッドでの利用
 
     /**
      * 承認ルートパターンの取得処理。
@@ -2617,11 +2664,10 @@ SQL;
     }
     //endregion
 
-    //region uploadFileメソッドでの利用を想定したサンプルメソッド
+    //region uploadFileメソッドでの利用を想定したメソッド群
+
     /**
      * [L_アップロードログF] への登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $targetFileName 処理対象ファイル名
      * @param string $targetFilePath 処理対象のファイルパス
@@ -2700,11 +2746,9 @@ SQL;
     }
     //endregion
 
-    //region waitUploadメソッドでの利用を想定したサンプルメソッド
+    //region waitUploadメソッドでの利用を想定したメソッド群
     /**
      * [L_アップロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId 処理ID
      * @return string [L_アップロードログF].[処理ｽﾃｰﾀｽ]
@@ -2755,7 +2799,7 @@ SQL;
     }
     //endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+    //region loadHistoryLayerメソッドでの利用を想定したメソッド群
 
     /**
      * [L_ダウンロードログF_商品情報] の取得処理（ダウンロード実行履歴の取得）。
