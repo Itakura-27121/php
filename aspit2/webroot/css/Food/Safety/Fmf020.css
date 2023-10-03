@@ -82,6 +82,14 @@
 /*endregion*/
 
 /*region load_data_input用 */
+#messageContainer_loadData {
+    padding: 15px 0;
+}
+
+#tabArea_loadData {
+    margin-top: 15px;
+}
+
 #criteriaFixedArea_loadData .criteria-table,
 #criteriaTabArea_loadData .criteria-table {
     width: 99%; /*iOS～5.1、Android～4.3*/

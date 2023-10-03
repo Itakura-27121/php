@@ -88,7 +88,7 @@ $getInput = function (array $item): string {
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
-<div class="flexbox-center">
+<div id="messageContainer_loadData" class="flexbox-center">
     <span class="notice-message">
        各タブの入力が完了したら「次へ」ボタンを押してください。
     </span>
