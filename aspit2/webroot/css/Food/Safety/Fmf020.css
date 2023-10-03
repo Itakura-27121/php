@@ -181,12 +181,6 @@ td img.required-icon {
     top: 4px;
 }
 
-/* 説明レイヤ：内容が変わるたび表示座標が変わってしまうのを回避 */
-.layer-description .description-text {
-    width: 800px;
-    height: 360px;
-}
-
 /*endregion*/
 
 /* region load_layer_table用*/
