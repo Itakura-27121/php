@@ -141,7 +141,7 @@ class Fmf231Controller extends BaseAspitSafetyController
 
         //・削除処理
         try {
-            if ($dao->checkDeleteRecord($requestData)) {
+            if (!$dao->checkDeleteRecord($requestData)) {
                 $this->transaction(function () use ($dao, $requestData) {
                     return $dao->deleteRecord($requestData);
                 }, $dao->getConnectionNo());
