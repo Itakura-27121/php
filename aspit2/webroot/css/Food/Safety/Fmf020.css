@@ -135,7 +135,7 @@
     margin-right: 8px;
 }
 
-/* リンク表示 */
+/* リンク表示（ITFプライベートコードなど） */
 .link-text-group {
     padding: 4px 0;
 }
@@ -177,6 +177,22 @@ td img.required-icon {
 .layer-description .description-text {
     width: 800px;
     height: 360px;
+}
+
+/*endregion*/
+
+/* region load_layer_table用*/
+#additionArea_loadTableLayer {
+    padding: 15px 0;
+}
+
+#actionAddRow_loadTableLayer {
+    width: 80px;
+}
+
+#actionInput_loadTableLayer {
+    width: 120px;
+    height: 24px;
 }
 
 /*endregion*/

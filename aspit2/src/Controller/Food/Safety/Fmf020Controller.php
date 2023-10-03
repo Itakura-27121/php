@@ -356,6 +356,32 @@ class Fmf020Controller extends BaseAspitSafetyController
     {
         $this->logger->operation('表入力レイヤHTML読み込み処理');
         $this->logger->debug('Fmf020Controller->loadLayerTable：表入力レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+
+        //TODO: タイトルをリクエストデータから取得
+        //TODO: 項目名をリストで返却
+        //TODO: 項目名に一致するvalue値を2次元配列で返却
+        // TODO "使用資材"はセレクトボックスを表示
+        $title = '品質規格';
+        //$nameList = ['使用資材','使用資材（部位名）'];
+        $nameList = [
+            'column1' => '品質規格(検査項目)',
+            'column2' => '品質規格(管理基準)',
+            'column3' => '品質規格(検査頻度)'
+        ];
+        $valueList = [];
+        for ($i = 0; $i < 5; $i++) {
+            $valueList[] = [
+                'column1' => ['value' => '項目１の入力値' . $i, 'codeList' => []],
+                'column2' => ['value' => '項目２の入力値' . $i, 'codeList' => []],
+                'column3' => ['value' => '項目３の入力値' . $i, 'codeList' => []],
+            ];
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('title', 'nameList', 'valueList'));
     }
 
     /**
