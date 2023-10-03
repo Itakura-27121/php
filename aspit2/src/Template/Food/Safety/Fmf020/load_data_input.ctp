@@ -359,15 +359,18 @@ $getInput = function (array $item): string {
                                         表入力
                                     </div>
                                 <?php endif; ?>
-                                <div><?= $getInput($item); ?></div>
                                 <?php if ($item['項目連番'] === '13'): //ＪＩＣＦＳコード（標準分類） ?>
                                     <?php //TODO : 検索レイヤ ?>
-                                    <div class="image-button" id="jicfsSearch">
+                                    <div>
+                                        <input type="text" id="jicfsSingleCode" name="jicfsSingleCode" value="">
+                                        <input type="hidden" id="jicfsSingleName" name="jicfsSingleName" value="">
+                                    </div>
+                                    <div class="image-button" id="jicfsSearchSingle">
                                         <?= $this->AspitFood->loupeIcon(); ?>
                                     </div>
-                                    <div>
-                                        <div id="jicfsArea" class="sf-jicfs-area"></div>
-                                    </div>
+                                <?php else: ?>
+                                    <?php // 汎用項目 ?>
+                                    <div><?= $getInput($item); ?></div>
                                 <?php endif; ?>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>

@@ -185,8 +185,8 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索レイヤ表示用
      */
     //ＪＩＣＦＳコード（標準分類）
-    $(document).on("click", "#jicfsSearch", () => {
-        aspit.openSfJicfsSearchLayer("jicfsArea", "jicfsCode", "jicfsName");
+    $(document).on("click", "#jicfsSearchSingle", () => {
+        aspit.openSfJicfsSingleSearchLayer("jicfsSingleCode", "jicfsSingleName");
     });
     /*--------------------
      * 入力画面、確認画面イベント割り当て
