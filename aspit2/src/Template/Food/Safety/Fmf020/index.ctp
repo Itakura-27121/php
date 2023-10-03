@@ -29,10 +29,10 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
 <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU || $this->getAspitSession()->workUserType() === UserType::TENPO): ?>
-    <li id="commandOpenWindowTMF210" class="text-button command-button display-none">食材<br>登録</li>
+    <li id="commandOpenWindowTmf210" class="text-button command-button display-none">食材<br>登録</li>
 <?php endif; ?>
 <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
-    <li id="commandOpenWindowTMF430" class="text-button command-button display-none">食材<br>登録</li>
+    <li id="commandOpenWindowTmf430" class="text-button command-button display-none">食材<br>登録</li>
 <?php endif; ?>
 <li id="commandLoadDataCopy" class="text-button command-button display-none">複写<br>登録</li>
 <li id="commandLoadHistoryLayer" class="text-button command-button display-none">変更<br>履歴</li>
@@ -102,14 +102,6 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを「$this->element('名称')」で取り込むか、下記のように直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- */
-?>
 <div class="layer-description" id="description_category">
     <div class="flexbox-space-between">
         <div class="title-main">「<span></span>」の説明</div>

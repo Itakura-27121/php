@@ -66,15 +66,15 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandOpenWindowTMF210":
+            case "commandOpenWindowTmf210":
                 //食材登録（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandOpenWindowTMF210");
+                console.log("commandOpenWindowTmf210");
                 break;
-            case "commandOpenWindowTMF430":
+            case "commandOpenWindowTmf430":
                 //食材登録（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandOpenWindowTMF430");
+                console.log("commandOpenWindowTmf430");
                 break;
             case "commandLoadDataCopy":
                 //複写登録（コマンドリスト）
@@ -426,8 +426,8 @@ function as_toggleElement() {
             $("#stepContainer, #commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
             break;
         case VIEW_TYPE_CONFIRM: //確認画面
-            $("#commandOpenWindowTMF210").removeClass("display-none");
-            $("#commandOpenWindowTMF430").removeClass("display-none");
+            $("#commandOpenWindowTmf210").removeClass("display-none");
+            $("#commandOpenWindowTmf430").removeClass("display-none");
             $("#commandOpenWindowTmf310").removeClass("display-none");
             $("#commandLoadHistoryLayer").removeClass("display-none");
             $("#commandLoadOutputLayer").removeClass("display-none");

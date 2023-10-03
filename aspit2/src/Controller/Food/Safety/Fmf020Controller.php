@@ -198,11 +198,11 @@ class Fmf020Controller extends BaseAspitSafetyController
         // TODO 挙動テスト
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_INPUT;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_CONFIRM;
-        $requestData['viewType'] = Fmf020Define::VIEW_TYPE_RECONFIRM;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_RECONFIRM;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_PUBLISH;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_COMPLETE;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_TEMP;
-        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
+        $requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
 
         try {
             //・FDB項目の取得

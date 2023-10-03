@@ -82,8 +82,8 @@
 /*endregion*/
 
 /*region load_data_input用 */
-#messageContainer_loadData {
-    padding: 15px 0;
+#criteriaHeaderArea_loadData > div {
+    padding-bottom: 18px;
 }
 
 #tabArea_loadData {

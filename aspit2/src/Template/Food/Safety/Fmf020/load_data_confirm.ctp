@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\Safety\MasterKeyCode;
+use App\Common\Enum\UserType;
 use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\View\AspitFoodView;
 
@@ -18,23 +19,45 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
-<div id="messageContainer_loadData" class="flexbox-center">
-    <span class="notice-message">
+<div id="criteriaHeaderArea_loadData">
     <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_RECONFIRM): ?>
-        以下の内容で登録します。<br>
-        入力内容をご確認ください。<br>
-        入力に誤りが無ければ「登録」ボタンを押してください。<br>
-        修正を行う場合は、「入力内容の修正」ボタンを押してください。
+        <div class="flexbox-center">
+            <span class="notice-message">
+                以下の内容で登録します。<br>
+                入力内容をご確認ください。<br>
+                入力に誤りが無ければ「登録」ボタンを押してください。<br>
+                修正を行う場合は、「入力内容の修正」ボタンを押してください。
+            </span>
+        </div>
     <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM): ?>
-        修正を行う場合は、以下の「入力内容の修正」ボタンを押してください。
+        <div class="flexbox-center">
+            <span class="notice-message">修正を行う場合は、以下の「入力内容の修正」ボタンを押してください。</span>
+        </div>
+        <div class="flexbox-center">
+            <div id="actionLoadDataUpdate" class="normal-button text-button base-color-button">内容を修正する</div>
+        </div>
     <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_SHONIN): ?>
-        各タブの内容を確認してください。<br>
-        すべて確認が完了したら、「承認」ボタンを押してください。<br>
-        承認不可の場合は「却下」ボタンを押してください。
+        <div class="flexbox-center">
+            <span class="notice-message">
+                各タブの内容を確認してください。<br>
+                すべて確認が完了したら、「承認」ボタンを押してください。<br>
+                承認不可の場合は「却下」ボタンを押してください。
+            </span>
+        </div>
     <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE): ?>
-        登録が完了しました。
+        <div class="flexbox-center">
+            <span class="notice-message">登録が完了しました。</span>
+        </div>
+        <div class="flexbox-center">
+            <div id="actionLoadDataUpdate" class="normal-button text-button base-color-button">登録内容の確認</div>
+            <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU || $this->getAspitSession()->workUserType() === UserType::TENPO): ?>
+                <div id="actionOpenWindowTmf210" class="normal-button text-button base-color-button">商品情報の関連付けを行う</div>
+            <?php endif; ?>
+            <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+                <div id="actionOpenWindowTmf430" class="normal-button text-button base-color-button">商品情報の関連付けを行う</div>
+            <?php endif; ?>
+        </div>
     <?php endif; ?>
-    </span>
 </div>
 <?php /* ▼▼▼ 固定項目 ▼▼▼ */ ?>
 <div id="criteriaFixedArea_loadData">

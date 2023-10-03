@@ -88,14 +88,17 @@ $getInput = function (array $item): string {
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
-<div id="messageContainer_loadData" class="flexbox-center">
-    <span class="notice-message">
-       各タブの入力が完了したら「次へ」ボタンを押してください。
-    </span>
+<div id="criteriaHeaderArea_loadData">
+    <div class="flexbox-center">
+        <span class="notice-message">各タブの入力が完了したら「次へ」ボタンを押してください。</span>
+    </div>
 </div>
 <?php /* ▼▼▼ 固定項目 ▼▼▼ */ ?>
 <div id="criteriaFixedArea_loadData">
     <table id="criteriaFixedTable" class="criteria-table">
+        <?php
+        //TODO: $this->element('名称') で各固定項目を作成した方がよいか検討
+        ?>
         <?php /* ★商品情報の領域・ココカラ */ ?>
         <tr class="criteria-fixed-group-shohin">
             <td class="criteria-cell-label table-cell-center" colspan="2">
@@ -311,6 +314,9 @@ $getInput = function (array $item): string {
 <div id="criteriaTabArea_loadData">
     <?php /* ★商品情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_shohin" class="criteria-tab-content">
+        <?php
+        //TODO: $this->element('名称') で各タブ項目を作成した方がよいか検討
+        ?>
         <div class="criteria-tab-content-header">
             <?php if (count($fdbTabColumns[MasterKeyCode::SHOHIN]) === 0): ?>
                 <div class="flexbox-center">
