@@ -720,7 +720,7 @@ UPDATE [WM_FDB商品業者食材情報] SET
 ,[WM_FDB商品業者食材情報].[企業CD]
 ,[WM_FDB商品業者食材情報].[新規ﾌﾗｸﾞ]
 ,[WM_FDB商品業者食材情報].[KeyCD]
-,ROW_NUMBER() OVER (ORDER BY [WM_FDB商品業者食材情報].[新規ﾌﾗｸﾞ] DESC,[WM_FDB商品業者食材情報].[業者食材CD],[WM_FDB商品業者食材情報].[企業CD]) AS 行番号
+,ROW_NUMBER() OVER (ORDER BY [WM_FDB商品業者食材情報].[新規ﾌﾗｸﾞ] DESC,[WM_FDB商品業者食材情報].[業者食材CD],[WM_FDB商品業者食材情報].[業者食材名称],[WM_FDB商品業者食材情報].[企業CD]) AS 行番号
  FROM [WM_FDB商品業者食材情報]
  WHERE [WM_FDB商品業者食材情報].[作成日時] = :createDateTime
  AND [WM_FDB商品業者食材情報].[AspitID] = :aspitId
