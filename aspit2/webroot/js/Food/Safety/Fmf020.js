@@ -6,7 +6,7 @@
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
 /*global URL_UPDATE_RECORD: false */
-/*global URL_LOAD_IMAGE_LAYER: false */
+/*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_LOAD_LAYER_TABLE: false */
 
 /*global VIEW_TYPE_INPUT: false */
@@ -744,7 +744,7 @@ function as_loadImageLayer(vData) {
     aspit.load({
         selector: "#layerLevel1Container"
         , name: "as_loadImageLayer"
-        , url: URL_LOAD_IMAGE_LAYER
+        , url: URL_LOAD_LAYER_IMAGE
         , data: vData
         , success: () => {
             asInitialize_loadImageLayer();
@@ -1079,7 +1079,7 @@ function asInitialize_loadImageLayer() {
     const xBackupFunction = afConfirmCloseLayer;
     // noinspection JSUndeclaredVariable, JSUnusedLocalSymbols
     afConfirmCloseLayer = function (vLayerLevel) {
-        if (!xModifyFlag) {
+        if (xModifyFlag) {
             //入力内容が破棄されますが、よろしいですか？
             if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 return false;

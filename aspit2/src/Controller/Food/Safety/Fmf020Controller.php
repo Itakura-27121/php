@@ -133,7 +133,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
-            $this->addJsUrlParameter('URL_LOAD_IMAGE_LAYER', 'fmf020', 'loadImageLayer');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_IMAGE', 'fmf020', 'loadLayerImage');
             $this->addJsUrlParameter('URL_LOAD_LAYER_TABLE', 'fmf020', 'loadLayerTable');
             //Js側でも判定したい定数
             $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
@@ -387,14 +387,14 @@ class Fmf020Controller extends BaseAspitSafetyController
     /**
      * 画像登録レイヤ初期表示処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/loadImageLayer で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerImage で呼ばれる。
      *
      * @throws AspitException DBエラー発生時
      */
-    public function loadImageLayer()
+    public function loadLayerImage()
     {
         $this->logger->operation('画像登録レイヤHTML読み込み処理');
-        $this->logger->debug('Fmf020Controller->loadImageLayer：画像登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf020Controller->loadLayerImage：画像登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();

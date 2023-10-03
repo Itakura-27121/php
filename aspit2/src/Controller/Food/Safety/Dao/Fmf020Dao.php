@@ -337,7 +337,7 @@ SQL;
     }
     //endregion
 
-    //region loadImageLayerメソッドでの利用を想定したメソッド
+    //region loadLayerImageメソッドでの利用を想定したメソッド
     /**
      * ファイル情報取得処理。
      *
