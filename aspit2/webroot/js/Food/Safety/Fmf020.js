@@ -164,7 +164,7 @@ function afOnloadOnce() { // jshint ignore:line
                 } else if (!this.id.indexOf("actionDisableImage")) {
                     //画像情報：削除ボタン
                     asOnClick_disableImage(this);
-                } else if (!this.id.indexOf("actionLoadImageLayer")) {
+                } else if (!this.id.indexOf("actionLoadLayerImage")) {
                     //画像情報：画像登録
                     asOnClick_loadImageLayer(this);
                 }
