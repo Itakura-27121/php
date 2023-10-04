@@ -37,6 +37,7 @@ use Cake\View\Helper\UrlHelper;
  * @version  Rev 19.6.21  No.18_015 軽減税率対応 hiddenNengappi()を追加、及び、calendarIcon()の内部実装を修正 by 吉村
  * @version  Rev 19.12.9  No.19_017 警告機能追加(s-939、s-1006) toggleTriangleIcons()が未使用だったため・三角形開閉ボタンとして流用 by 吉村
  * @version  Rev 20.1.22  No.19_017 警告機能追加(s-939、s-1006) questionIcon(['type' => 'white'])を実装 by 吉村
+ * @version  Rev 23.9.28  V2A9-98 食の安心情報サービス　リニューアル（s-1162） fdbImage()、fdbImageKigyo()を追加 by 吉村
  */
 class AspitFoodHelper extends Helper
 {
@@ -187,7 +188,7 @@ class AspitFoodHelper extends Helper
         }
         $id = $idPrefix . '_on';
         return <<<HTML
-<div class="{$class}" id="{$id}">▲</div>
+<div class="$class" id="$id">▲</div>
 HTML;
     }
 
@@ -208,7 +209,7 @@ HTML;
         }
         $id = $idPrefix . '_off';
         return <<<HTML
-<div class="{$class}" id="{$id}">▼</div>
+<div class="$class" id="$id">▼</div>
 HTML;
     }
 
@@ -367,27 +368,27 @@ HTML;
     /**
      * アップロード画面用のファイル選択ボタン<div>生成処理
      *
-     * @param string $id <div>のid
+     * @param string $id      <div>のid
      * @param string $classes <div>のclass。未指定時は'text-button file-select-button'。
      * @return string HTML文字列。
      */
     public function fileSelectButton(string $id, string $classes = 'text-button file-select-button'): string
     {
         $folderIcon = $this->folderIcon();
-        return "<div class=\"{$classes}\" id=\"{$id}\">参照{$folderIcon}</div>";
+        return "<div class=\"$classes\" id=\"$id\">参照$folderIcon</div>";
     }
 
     /**
      * アップロード画面用のファイル選択解除ボタン<div>生成処理
      *
-     * @param string $id          <div>のid
+     * @param string $id      <div>のid
      * @param string $classes <div>のclass。未指定時は'text-button file-cancel-button display-none'。
      * @return string HTML文字列。
      */
     public function fileCancelButton(string $id, string $classes = 'text-button file-cancel-button display-none'): string
     {
         $crossMarkIcon = $this->crossMarkIcon();
-        return "<div class=\"{$classes}\" id=\"{$id}\">{$crossMarkIcon}</div>";
+        return "<div class=\"$classes\" id=\"$id\">$crossMarkIcon</div>";
     }
     //endregion
 
@@ -400,7 +401,7 @@ HTML;
      * @param array $options HTML 属性等のオプション配列。
      * @return string HTML文字列。
      */
-    public function formCreate($context = null, array $options = [])
+    public function formCreate($context = null, array $options = []): string
     {
         $append = '<div class="display-none"><input type="text" name="aspitDummy"></div>';
         return $this->Form->create($context, $options) . $append;
@@ -412,7 +413,7 @@ HTML;
      * @param array $secureAttributes
      * @return string HTML文字列。
      */
-    public function formEnd(array $secureAttributes = [])
+    public function formEnd(array $secureAttributes = []): string
     {
         return $this->Form->end($secureAttributes);
     }
@@ -455,7 +456,6 @@ HTML;
         $attributesYear['class'] = ($attributesYear['class'] ? $attributesYear['class'] . ' numeric-4 nengappi-year' : 'numeric-4 nengappi-year');
         if ($unlimitedYear) {
             $attributesYear['maxLength'] = '4';
-            /** @noinspection PhpUndefinedMethodInspection マジックメソッド */
             $year = $this->Form->text($fieldPrefix . '_Y', $attributesYear);
         } else {
             $func = function ($value) {
@@ -541,7 +541,6 @@ HTML;
         $attributesYear['class'] = ($attributesYear['class'] ? $attributesYear['class'] . ' numeric-4 nengappi-year' : 'numeric-4 nengappi-year');
         if ($unlimitedYear) {
             $attributesYear['maxLength'] = '4';
-            /** @noinspection PhpUndefinedMethodInspection マジックメソッド */
             $year = $this->Form->text($fieldPrefix . '_Y', $attributesYear);
         } else {
             $func = function ($value) {
@@ -600,7 +599,7 @@ HTML;
         }
 
         //カレンダー
-        $calendar = $this->calendarIcon($fieldPrefix, true);
+        $calendar = $this->calendarIcon($fieldPrefix);
         $calendar .= $this->calendarIcon($fieldPrefix, false, false);
 
         //年月日
@@ -612,15 +611,15 @@ HTML;
     /**
      * 年月日の<input type=hidden>タグ、<img>タグの作成処理
      *
-     * @param string $fieldPrefix   フィールド名プレフィックス。
-     * @param string $defaultValue  初期値。
-     * @param array  $attributes    HTML 属性等のオプション配列。
+     * @param string $fieldPrefix  フィールド名プレフィックス。
+     * @param string $defaultValue 初期値。
+     * @param array  $attributes   HTML 属性等のオプション配列。
      * @return string HTML文字列。
      */
     public function hiddenNengappi(string $fieldPrefix, string $defaultValue, array $attributes = []): string
     {
         $attributes['val'] = $defaultValue;
-        return $this->calendarIcon($fieldPrefix, true) . $this->hidden($fieldPrefix, $attributes);
+        return $this->calendarIcon($fieldPrefix) . $this->hidden($fieldPrefix, $attributes);
     }
 
     /**
@@ -675,7 +674,6 @@ HTML;
     public function text(string $fieldName, int $maxLength, array $attributes = []): string
     {
         $attributes += ['id' => $fieldName, 'maxLength' => $maxLength];
-        /** @noinspection PhpUndefinedMethodInspection マジックメソッド */
         return $this->Form->text($fieldName, $attributes);
     }
 
@@ -766,6 +764,40 @@ HTML;
 
         return $this->Html->image($path, $options);
     }
+
+    /**
+     * [M_FDB画像情報].[画像ファイル]の表示処理
+     *
+     * @param string $gyoshaCode       業者CD
+     * @param string $makerCode        メーカーコード
+     * @param string $makerPrivateCode メーカープライベートコード
+     * @param string $commonItemCode   共通商品コード
+     * @param array  $options          <img>タグ指定用のオプション
+     * @return string HTML文字列。
+     */
+    public function fdbImage(string $gyoshaCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, array $options = []): string
+    {
+        $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show', 'prefix' => 'food/safety', '_base' => false])
+            . "?gyoshaCode=$gyoshaCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode";
+        return $this->Html->image($url, $options);
+    }
+
+    /**
+     * [M_FDB画像情報_企業].[画像ファイル]の表示処理
+     *
+     * @param string $kigyoCode        企業CD
+     * @param string $makerCode        メーカーコード
+     * @param string $makerPrivateCode メーカープライベートコード
+     * @param string $commonItemCode   共通商品コード
+     * @param array  $options          <img>タグ指定用のオプション
+     * @return string HTML文字列。
+     */
+    public function fdbImageKigyo(string $kigyoCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, array $options = []): string
+    {
+        $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show-kigyo', 'prefix' => 'food/safety', '_base' => false])
+            . "?kigyoCode=$kigyoCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode";
+        return $this->Html->image($url, $options);
+    }
     //endregion
 
     //region <script>タグ関連
@@ -775,9 +807,9 @@ HTML;
      * @param array $jsParameters 画面JavaScriptの変数初期化用配列
      * @return string <script>タグとJavaScript変数定義の文字列。
      */
-    public function makeScript($jsParameters): string
+    public function makeScript(array $jsParameters): string
     {
-        $script = '' . PHP_EOL;
+        $script = PHP_EOL;
         $script .= /** @lang text */
             '<script type="text/javascript" language="JavaScript">' . PHP_EOL;
         $script .= '<!--' . PHP_EOL;
@@ -865,9 +897,9 @@ HTML;
             $c = (ord($utf32[$i * 4 + 1]) << 16) + (ord($utf32[$i * 4 + 2]) << 8) + ord($utf32[$i * 4 + 3]);
             if ($c < 256 && $map[$c]) {
                 if ($c < 10) {
-                    $encoded .= '\\x0' . base_convert($c, 10, 16);
+                    $encoded .= '\\x0' . base_convert((string)$c, 10, 16);
                 } else {
-                    $encoded .= '\\x' . base_convert($c, 10, 16);
+                    $encoded .= '\\x' . base_convert((string)$c, 10, 16);
                 }
             } else if ($c == 2028) {
                 $encoded .= '\\u2028';
