@@ -3,7 +3,6 @@
 ## メニュー部門セレクト
 
 ### ・vValueKey用の識別用キー
-    'pkey' : ﾒﾆｭｰ部門CD
     'code' : ﾒﾆｭｰ部門CD
 
 ### ・vTextKey用の識別用キー
@@ -14,7 +13,6 @@
     [
     'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
     'tenpoCode'    => '店舗CD',
-    'criteriaDate' => '基準日(yyyy/MM/dd)',
     ]
 
 ### ・仕入先ユーザ
