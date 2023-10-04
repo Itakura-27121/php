@@ -5,9 +5,6 @@
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -83,7 +80,7 @@
     display:inline-block;
 }
 
-#shiireJissekiKubun {
+#shiireAchievementsKbn {
     display:inline-block;
 }
 
@@ -232,6 +229,10 @@
     background-color: #c0c0c0;
 }
 
+.cell-standard-ingredients {
+    background-color: #90EE90;
+}
+
 .cell-makerRegistered {
     background-color: #ffe4e1;
 }
@@ -246,6 +247,10 @@
 
 #detailTable_loadMeisai tbody tr td.jishaRegistered {
     background-color: #ccffff;
+}
+
+#detailTable_loadMeisai tbody tr td.standardIngredients {
+    background-color: #90EE90;
 }
 
 #detailTable_loadMeisai tbody tr td.makerRegistered {

@@ -18,6 +18,7 @@
  * @property {Object} contactCodeList
  * @property {Object} contactCodeMethod
  * @property {Object} pageLimit
+ * @property {Object} tantoshaMethod
  */
 
 //DateObj
@@ -193,6 +194,7 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.tantoshaMethod).val([aspit.loadCookie("tantoshaMethod", 1)]);
     //表示制御
     asToggleSearchBlock(true);
     asChangeContactCodeMethod();
@@ -343,6 +345,7 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("tantoshaMethod", $(searchForm.tantoshaMethod).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -424,7 +427,7 @@ function afValidate_loadMeisai() {
     const $tantoshaName = $("#tantoshaName");
     if ($tantoshaName.length) {
         //名称：最大長チェック(最大25桁)
-        if (!aspit.validateMaxLength($tantoshaName, "担当者名", 25)) {
+        if (!aspit.validateMaxLength($tantoshaName, "担当者名", 50)) {
             return false;
         }
     }

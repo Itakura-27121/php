@@ -156,7 +156,9 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnclickUpdateRecords($(this));
                 break;
             case "commandSendMail":
-                asOnClick_sendMail();
+                if (confirm("送信待ちリストの内容でメール送信を行いますがよろしいですか？")) {
+                    asOnClick_sendMail();
+                }
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -435,6 +437,11 @@ function asInitialize(vResetFlg) {
     asChangeJANCodeMethod();
     asControlShiireLabel();
     asControlPhraseText(false);
+    dateHandlingBaseDate.setWeekName();
+    if (WORK_USER_TYPE === USER_TYPE_HONBU) {
+        dateShiireBaseDateFrom.setWeekName();
+        dateShiireBaseDateTo.setWeekName();
+    }
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -647,7 +654,7 @@ function asControlPhraseText(vFlg) {
                 $messageTextArea.val(phraseText);
                 $hidPhraseSelect.val($select.val());
             } else {
-                $("#fixedFormatSelect option[value='" + $hidPhraseSelect.val() + "']").prop('selected',true);
+                $("#fixedFormatSelect option[value='" + $hidPhraseSelect.val() + "']").prop("selected",true);
                 $messageTextArea.val(modifyText);
                 return false;
             }
@@ -671,8 +678,8 @@ function asControlMailAddress(vObj) {
     const idName = vObj.attr("id");
     const array = idName.split("_");
     const shiiresakiCode = array[1];
-    const renrakusakiCode = $("#" + idName + " option:selected").val();
-    const mailAddress = $("#hidMailAddress_" + shiiresakiCode + "_" + renrakusakiCode).val();
+    const addressCode = $("#" + idName + " option:selected").val();
+    const mailAddress = $("#hidMailAddress_" + shiiresakiCode + "_" + addressCode).val();
     $("#mailAddress_" + shiiresakiCode).text(mailAddress);
     $("#postMailAddress_" + shiiresakiCode).val(mailAddress);
 }
@@ -693,6 +700,37 @@ function asShowMainMessage(vMessage) {
 function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
+}
+
+/**
+ * DBエラーが発生した場合に明細部を非表示にする。
+ */
+function asControlMessage() {
+    const shokuzai = $("#resultCode_loadMeisai_shokuzai").val();
+    const mail = $("#resultCode_loadMeisai_mail").val();
+    const address = $("#resultCode_loadMeisai_address").val();
+
+    const $messageText = $("#messageText");
+    const $messageContainer = $("#messageContainer");
+    const $detailArea_messageContent = $("#detailArea_messageContent");
+    const $detailArea_addressMeisai = $("#detailArea_addressMeisai");
+    const $detailArea_tableContent = $("#detailArea_tableContent");
+
+    if (shokuzai === CODE_DB_ERROR || mail === CODE_DB_ERROR || address === CODE_DB_ERROR) {
+        // 明細の領域3種類のどこかでDBエラーが発生している場合はDBエラーのメッセージを表示
+        $messageText.html(aspit.lfToBr(getAspitMessage(CODE_DB_ERROR)));
+        $messageContainer.removeClass("display-none");
+        $detailArea_messageContent.addClass("display-none");
+        $detailArea_addressMeisai.addClass("display-none");
+        $detailArea_tableContent.addClass("display-none");
+    } else if (shokuzai === CODE_SQL_TIMEOUT || mail === CODE_SQL_TIMEOUT || address === CODE_SQL_TIMEOUT) {
+        // 明細の領域3種類のどこかでDBタイムアウトが発生している場合はタイムアウトのメッセージを表示
+        $messageText.html(aspit.lfToBr(getAspitMessage(CODE_SQL_TIMEOUT)));
+        $messageContainer.removeClass("display-none");
+        $detailArea_messageContent.addClass("display-none");
+        $detailArea_addressMeisai.addClass("display-none");
+        $detailArea_tableContent.addClass("display-none");
+    }
 }
 
 //endregion
@@ -950,15 +988,13 @@ function asOnclickUpdateRecords(vObj) {
 
     let shokuzaiCode = "";
     let shokuzaiName = "";
-    let shiiresakiCode = "";
-    let shiiresakiName = "";
+    let targetCode = "";
+    let targetName = "";
     let JANCode = "";
     let shokuzaiExistFlg = "0";
     let xButton;
     let xMode;
-    let makerCode = "";
-
-    makerCode = $("#maker option:selected").val();
+    const makerCode = $("#maker option:selected").val();
 
     if ($(vObj).hasClass("addMailList")) {
         xButton = "addMailList";
@@ -972,8 +1008,8 @@ function asOnclickUpdateRecords(vObj) {
         case "addMailList":
             shokuzaiCode = $(vObj).closest("tr").children("td").eq(0).children("label").text();
             shokuzaiName = $(vObj).closest("tr").children("td").eq(1).children("label").text();
-            shiiresakiCode = $(vObj).closest("tr").children(".shiiresakiCode:hidden").val();
-            shiiresakiName = $(vObj).closest("tr").children(".shiiresakiName:hidden").val();
+            targetCode = $(vObj).closest("tr").children(".targetCode:hidden").val();
+            targetName = $(vObj).closest("tr").children(".targetName:hidden").val();
             JANCode = $(vObj).closest("tr").children(".JANCode:hidden").val();
             xMode = "insert_single";
             break;
@@ -985,8 +1021,8 @@ function asOnclickUpdateRecords(vObj) {
                 shokuzaiCode = $(vObj).closest("tr").children("td").eq(0).children("label").text();
                 shokuzaiName = $(vObj).closest("tr").children("td").eq(1).children("label").text();
             }
-            shiiresakiCode = $(vObj).closest("tr").children(".shiiresakiCode:hidden").val();
-            shiiresakiName = $(vObj).closest("tr").children(".shiiresakiName:hidden").val();
+            targetCode = $(vObj).closest("tr").children(".targetCode:hidden").val();
+            targetName = $(vObj).closest("tr").children(".targetName:hidden").val();
             JANCode = $(vObj).closest("tr").children(".JANCode:hidden").val();
             shokuzaiExistFlg = $(vObj).closest("tr").children(".shokuzaiExistFlg:hidden").val();
             xMode = "delete_single";
@@ -999,12 +1035,15 @@ function asOnclickUpdateRecords(vObj) {
             const $selectShiiresaki = $("#shiiresaki_mail option:selected");
             shokuzaiCode = $("#shiiresakiShokuzaiCodeForm").val();
             shokuzaiName = $("#shiiresakiShokuzaiNameForm").val();
-            shiiresakiCode = $selectShiiresaki.val();
-            shiiresakiName = $selectShiiresaki.text();
+            targetCode = $selectShiiresaki.val();
+            targetName = $selectShiiresaki.text();
             xMode = "insert_single_new";
             break;
         case "addMailList_all":
             xMode = "insert_all";
+            if (!confirm("現在表示されている食材リストの内容が全て追加されますがよろしいですか？")) {
+                return;
+            }
             break;
         case "deleteMailList_all":
             xMode = "delete_all";
@@ -1017,8 +1056,8 @@ function asOnclickUpdateRecords(vObj) {
     const xMergeData = [
         {"name": "shokuzaiCode", "value": shokuzaiCode},
         {"name": "shokuzaiName", "value": shokuzaiName},
-        {"name": "shiiresakiCode", "value": shiiresakiCode},
-        {"name": "shiiresakiName", "value": shiiresakiName},
+        {"name": "targetCode", "value": targetCode},
+        {"name": "targetName", "value": targetName},
         {"name": "JANCode", "value": JANCode},
         {"name": "makerCode", "value": makerCode},
         {"name": "mode", "value": xMode},
@@ -1088,12 +1127,11 @@ function asOnClick_sendMail() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    $("#updateFlg").val("0");
-
     const xMergeData = [
         {"name": "createDateTime", "value": $("[name=createDateTime]").val()},
         {"name": "limit", "value": $("#loadMeisai_limit option:selected").val()},
         {"name": "page", "value": $("#loadMeisai_page option:selected").val()},
+        {"name": "updateFlg", "value": "0"},
     ];
 
     //検索実行
@@ -1177,13 +1215,14 @@ function as_loadMeisai_address_complete(responseText, textStatus, jqXHR) {
     $("#resultContainer").show();
 
     $("#detailArea_tableContent").removeClass("display-none");
-    $("#divloadMeisai_address_mail").removeClass("display-none");
     $("#detailArea_messageContent").removeClass("display-none");
 
     // メールアドレス表示制御
     $(".mailSelect").each(function(i, element){
         asControlMailAddress($(element));
     });
+
+    asControlMessage();
 
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
@@ -1267,7 +1306,7 @@ function as_loadMeisai_shokuzai_complete(responseText, textStatus, jqXHR) {
     const xMergeData = [
         {"name": "makerCode", "value": $("[name=maker] option:selected").val()}
     ];
-    as_loadMeisai_mail(aspit.getFormData(null, xMergeData, null))
+    as_loadMeisai_mail(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -1366,11 +1405,10 @@ function as_updateRecords(vData) {
              */
             asShowMainMessage(json.resultMessage);
 
-            // 明細編集時の読込かどうかのﾌﾗｸﾞ
-            $("#updateFlg").val("1");
-
             const xMergeData = [
                     {"name": "createDateTime", "value": $("[name=createDateTime]").val()},
+                    {"name": "limit", "value": $("#loadMeisai_limit option:selected").val()},
+                    {"name": "page", "value": $("#loadMeisai_page option:selected").val()},
                     {"name": "updateFlg", "value": "1"},
                 ];
             as_loadMeisai_shokuzai(aspit.getFormData(null, xMergeData, null));

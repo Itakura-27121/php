@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var Array         $requestData
  * @var string        $workUserType
+ * @var string        $batchStatus
  * @var string       $checkedRecordFlg
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
@@ -33,9 +34,11 @@ use App\View\AspitFoodView;
             <label class="cell_field cell-shiiresakiRegistered"></label>
             <span class="cell_span">：&nbsp;&nbsp; 仕入先登録商品</span>
         <?php endif; ?>
-        <label class="cell_field cell-makerRegistered"></label>
-        <span class="cell_span">：&nbsp;&nbsp; メーカー登録商品</span>
         <?php if ($workUserType !== UserType::MAKER):?>
+            <label class="cell_field cell-makerRegistered"></label>
+            <span class="cell_span">：&nbsp;&nbsp; メーカー登録商品</span>
+            <label class="cell_field cell-standard-ingredients"></label>
+            <span class="cell_span">：&nbsp;&nbsp; 食品標準成分表登録商品</span>
             <label class="cell_field cell-nonRelation"></label>
             <span class="cell_span">：&nbsp;&nbsp; 商品情報データ無し</span>
         <?php endif; ?>
@@ -50,8 +53,10 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="confirm">確認</td>
                     <td class="image">画像</td>
-                    <td class="shiiresakiShokuzaiCode">仕入先食材コード</td>
-                    <td class="shiiresakiShokuzaiName">仕入先食材名称</td>
+                    <?php if ($workUserType !== UserType::MAKER):?>
+                        <td class="shiiresakiShokuzaiCode">仕入先食材コード</td>
+                        <td class="shiiresakiShokuzaiName">仕入先食材名称</td>
+                    <?php endif;?>
                     <td class="makerName">メーカー名称</td>
                     <td class="shohinName">商品名</td>
                     <td class="makerPrivateCode">メーカープライベートコード</td>
@@ -70,23 +75,37 @@ use App\View\AspitFoodView;
                         case UserType::HONBU:
                         case UserType::TENPO:
                             if ($row['企業登録ﾌﾗｸﾞ'] === '1'):
+                                // 自社登録商品かつ商品関連情報有り
                                 $bgColor = 'jishaRegistered';
                             elseif ($row['企業登録ﾌﾗｸﾞ'] === '3'):
+                                // 自社登録商品かつ商品関連情報無し
                                 $bgColor = 'nonRelationShokuzai';
                             elseif ($row['企業登録ﾌﾗｸﾞ'] === '0' && $row['FDBFLG'] === '0'):
+                                // 仕入先登録商品
                                 $bgColor = 'shiiresakiRegistered';
+                            elseif ($row['企業登録ﾌﾗｸﾞ'] === '2' && $row['FDBFLG'] === '1'):
+                                // 食品標準成分表登録商品
+                                $bgColor = 'standardIngredients';
                             else:
+                                // メーカー登録商品
                                 $bgColor = 'makerRegistered';
                             endif;
                             break;
                         case UserType::SHIIRE:
-                            if ($row['企業登録ﾌﾗｸﾞ'] === '0'):
+                            switch ($row['企業登録ﾌﾗｸﾞ']):
+                            case '0': // 自社登録商品
                                 $bgColor = 'jishaRegistered';
-                            else:
+                                break;
+                            case '2': // 食品標準成分表登録商品
+                                $bgColor = 'standardIngredients';
+                                break;
+                            default: // メーカー登録商品
                                 $bgColor = 'makerRegistered';
-                            endif;
+                                break;
+                            endswitch;
                             break;
                         case UserType::MAKER:
+                            // メーカー登録商品
                             $bgColor = 'makerRegistered';
                         endswitch; ?>
                 <?php if ($row['最新確認日付更新ﾌﾗｸﾞ'] === '1'):
@@ -115,16 +134,19 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="image <?= $bgColor; ?>">
                             <?php if ($row['画像ﾌｧｲﾙﾌﾗｸﾞ'] === '1'): ?>
+                                <?php // TODO：後ほど共通部品で画像表示を実装 ?>
                                 <p><img src=".jpg"></p>
                             <?php endif; ?>
                         </td>
-                        <td class="shiiresakiShokuzaiCode <?= $bgColor; ?>">
-                            <span data-key="<?=$key?>"><?= h($row['業者食材CD'])?></span>
-                            <input type="hidden" id="hidShiiresakiShokuzaiCode_<?=h($key) ?>" value="<?= h(($row['業者食材CD'])) ?>"/>
-                        </td>
-                        <td class="shiiresakiShokuzaiName <?= $bgColor; ?>">
-                            <span data-key="<?=$key?>"><?= h($row['業者食材名称'])?></span>
-                        </td>
+                        <?php if ($workUserType !== UserType::MAKER):?>
+                            <td class="shiiresakiShokuzaiCode <?= $bgColor; ?>">
+                                <span data-key="<?=$key?>"><?= h($row['業者食材CD'])?></span>
+                                <input type="hidden" id="hidShiiresakiShokuzaiCode_<?=h($key) ?>" value="<?= h(($row['業者食材CD'])) ?>"/>
+                            </td>
+                            <td class="shiiresakiShokuzaiName <?= $bgColor; ?>">
+                                <span data-key="<?=$key?>"><?= h($row['業者食材名称'])?></span>
+                            </td>
+                        <?php endif;?>
                         <td class="makerName <?= $bgColor; ?>">
                             <span data-key="<?=$key?>"><?= h($row['メーカー名'])?></span>
                         </td>
@@ -172,5 +194,5 @@ use App\View\AspitFoodView;
     <div id="divSearchFrame2"></div>
 
 <?php endif; ?>
-<input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="batchStatus" value="<?= h($batchStatus) ?>"/>
 

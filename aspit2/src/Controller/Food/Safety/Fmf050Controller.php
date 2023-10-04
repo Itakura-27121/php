@@ -179,6 +179,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             //検索初期値
             $searchFormData = [
                 'pageLimit'                     => self::PAGE_LIMIT_DEFAULT,
+                'baseDate'                      => date_create_immutable('today')->format(DateTimeUtility::DATE),
                 'shokuzaiCodeMethod'            => CodeMethod::VALUE,
                 'shokuzaiNameCondition'         => 1,
                 'referenceTarget'               => 0,
@@ -228,6 +229,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $checkedRecordFlg = false;
 
         $createDateTime = $requestData['createDateTime'];
+        $batchStatus = '';
 
         try {
             if ($requestData['kensakuFlg'] === '0') {
@@ -247,28 +249,29 @@ class Fmf050Controller extends BaseAspitSafetyController
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf050Controller->loadMeisai：[WM_FDB商品情報]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
+
             unset($requestData['page']);
             unset($requestData['limit']);
             unset($requestData['checkConfirm']);
             unset($requestData['firstRowNumber']);
             unset($requestData['lastRowNumber']);
+
+            //検索実行時の処理ステータスを取得
+            $batchStatus = $dao->selectSearchStatus($createDateTime);
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf050Controller->loadMeisai：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $batchStatus = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         // 利用者区分を取得
         $workUserType = $this->getAspitSession()->workUserType();
 
+        // チェックが入っている行があるかのフラグ
         $checkedRecordFlg = $checkedRecordFlg? '1':'0';
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'workUserType', 'checkedRecordFlg'));
+        $this->set(compact( 'requestData', 'pagingData', 'workUserType', 'checkedRecordFlg', 'batchStatus'));
     }
 
     /**
@@ -372,23 +375,10 @@ class Fmf050Controller extends BaseAspitSafetyController
         $resultCode = $batchStatus['resultCode'];
         $resultMessage = $batchStatus['resultMessage'];
 
-        $dao = new Fmf050Dao($this);
-        $shoriStatus = '';
-
-        try {
-            //検索実行時の処理ステータスを取得
-            $shoriStatus = $dao->selectSearchStatus($createDateTime);
-
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf050Controller->waitLoadMeisai：検索実行待ち合わせ要求失敗', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
-            $status = LStatusCode::NG;
-        }
         //返却形式をJSON指定
         $this->response->withType('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime', 'shoriStatus'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime'));
     }
     //endregion
 
@@ -498,7 +488,7 @@ class Fmf050Controller extends BaseAspitSafetyController
                 return $dao->insertDownloadLogTables($createDateTime, $requestData);
             }, $dao->getConnectionNo());
 
-            //・商品情報抽出バッチを起動： FMF080/FMF080.exe AspitID 作成日時 処理ID
+            //・商品情報抽出バッチを起動： FMF080/FMF080.exe AspitID 作成日時 処理ID ｱｯﾌﾟﾛｰﾄﾞﾌｫｰﾏｯﾄを使用するかのﾌﾗｸﾞ
             $command = AspitPath::getPathOfBatchDotNet() .DS . 'FMP080' .DS .'FMP080.exe ' .$aspitId .' ' .'"'.$createDateTime .'" '.$shoriId. ' '.$downLoadPatternFlg;
             $this->logger->debug('Fmf050Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
@@ -754,9 +744,16 @@ class Fmf050Controller extends BaseAspitSafetyController
             if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
                 $commonPattern = $dao->selectCommonDownloadPattern();
             }
-
-            $downloadFormatList = self::getDownloadFormatList($this->getAspitSession()->workUserType());
-
+            $downloadFormatList = [1 => '基本パターン'];
+            if ($jishaRegisteredPattern) {
+                $downloadFormatList += [2 => '自社登録パターン'];
+            }
+            if ($commonPattern) {
+                $downloadFormatList += [3 => '共通パターン'];
+            }
+            if ($uploadFormatPattern) {
+                $downloadFormatList += [4 => 'アップロードパターン'];
+            }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf050Controller->loadDownloadLayer：ダウンロードレイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -988,9 +985,10 @@ class Fmf050Controller extends BaseAspitSafetyController
     /**
      * ダウンロードフォーマット名。
      * @param string 利用者区分
+     * @param array アップロードフォーマットパターン
      * @return array ダウンロードフォーマット名の列挙配列。
      */
-    private static function getDownloadFormatList($workUserType): array
+    private static function getDownloadFormatList(string $workUserType, array $uploadFormatPattern): array
     {
         $array = [
             1 => '基本パターン',
@@ -1003,9 +1001,11 @@ class Fmf050Controller extends BaseAspitSafetyController
             ];
         }
 
-        $array += [
-            4 => 'アップロードフォーマット'
-        ];
+        if ($uploadFormatPattern) {
+            $array += [
+                4 => 'アップロードフォーマット'
+            ];
+        }
 
         return $array;
     }

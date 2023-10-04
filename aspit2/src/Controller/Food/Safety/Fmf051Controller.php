@@ -58,11 +58,8 @@ class Fmf051Controller extends BaseAspitSafetyController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        $this->AspitAuth->disableTablet();
         $this->AspitAuth->disableSmartphone();
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        $this->setIsPopup();
     }
 
 
@@ -116,8 +113,13 @@ class Fmf051Controller extends BaseAspitSafetyController
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '本画面は利用できません。');
             } else {
+                // 取引先連絡先の存在チェック
+                if (!$dao->selectExistTorihikisakiMaster()) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', '取引先連絡先マスタの設定が無いため本画面は利用できません。');
+                }
                 // 食の安心機能の使用区分チェック
-                if ($dao->selectFDBKubun($workUserType) !== '1') {
+                if ($dao->selectFDBKubun() !== '1') {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
                 }
@@ -156,6 +158,7 @@ class Fmf051Controller extends BaseAspitSafetyController
 
             $searchFormData = [
                 'pageLimit'                     => self::PAGE_LIMIT_DEFAULT,
+                'baseDate'                      => date_create_immutable('today')->format(DateTimeUtility::DATE),
                 'shokuzaiCodeMethod'            => CodeMethod::VALUE,
                 'JANCodeMethod'                 => CodeMethod::VALUE,
                 'shokuzaiNameCondition'         => 1,
@@ -260,6 +263,9 @@ class Fmf051Controller extends BaseAspitSafetyController
                     $pagingData->limit = (int)$requestData['limit'];
                     $pagingData->page = (int)$requestData['page'];
                 }
+            } else {
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
             }
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf051Controller->loadMeisai：[WM_商品情報登録依頼食材一覧]ワークデータのレコードを取得');

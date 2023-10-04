@@ -31,6 +31,8 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category Item
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version  Rev 23.10.03  V2A9-98 食の安心情報サービス リニューアル by 村山
+ *
  */
 class Tmf490ColumnDefine
 {
@@ -70,6 +72,8 @@ class Tmf490ColumnDefine
             '諸口区分'          => 'center',
             '仕入先相場品区分'      => 'center',
             '相場品区分'         => 'center',
+            '仕入先JANCD'      => 'left',
+            'JANCD'             => 'left',
             '仕入先本部旧売価'      => 'right',
             '仕入先店舗旧売価'      => 'right',
             '仕入先店舗旧単価適用区分'  => 'right',

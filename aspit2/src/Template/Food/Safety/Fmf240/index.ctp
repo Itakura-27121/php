@@ -339,4 +339,6 @@ use App\View\AspitFoodView;
 <?php $this->addModuleJsList('Safety', 'SearchLayer'); ?>
 <?= $this->Form->create(null, ['id' => 'formMakerSearchLayer', 'url' => '/food/api/sf-maker-search-layer/index', 'type' => 'post']); ?>
 <?= $this->Form->end(); ?>
+<?= $this->Form->create(null, ['id' => 'formJicfsSearchLayer', 'url' => '/food/api/sf-jicfs-search-layer/index', 'type' => 'post']); ?>
+<?= $this->Form->end(); ?>
 

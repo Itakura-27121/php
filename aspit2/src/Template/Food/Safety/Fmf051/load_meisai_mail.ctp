@@ -21,10 +21,8 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm_mail', 'type' => 'post']); ?>
 
     <div id="divLoadMeisai_mail">
-        <div id="mailListContainer">
+        <div id="deleteMailList_Area" class="flexbox-space-between">
             <label class="cell_field">メール送信待ちリスト</label>
-        </div>
-        <div id="deleteMailList_Area" class="flexbox-flex-end">
             <div id="deleteMailList_all" class="text-button input-button normal-color-button">全て削除</div>
         </div>
         <table id="mailTable" class="detail-table">
@@ -75,7 +73,8 @@ use App\View\AspitFoodView;
                     <td class="operation_mail">
                         <div class="text-button input-button normal-color-button deleteMailList">削除</div>
                     </td>
-                    <input type="hidden" class="shiiresakiCode" value="<?= h($row['業者CD']) ?>"/>
+                    <input type="hidden" class="targetCode"
+                           value="<?= h($this->getAspitSession()->workUserType() === UserType::HONBU ? $row['業者CD']: $row['ﾒｰｶｰCD']) ?>"/>
                     <input type="hidden" class="shokuzaiExistFlg" value="<?= h($row['新規ﾌﾗｸﾞ']) ?>"/>
                 </tr>
             <?php endforeach; ?>
@@ -86,9 +85,15 @@ use App\View\AspitFoodView;
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php else:?>
-    <div class="divNonTable">
-        メール送信待ちデータがありません。
-    </div>
+<div id="mailListTitleArea">
+    <label class="cell_field">メール送信待ちリスト</label>
+</div>
+<div id="mailListMessageArea" class="text-center">
+    <span id="messageText_mailList" class="notice-message">
+        メール送信待ちデータがありません。<br>
+        食材一覧から食材を追加してください。
+    </span>
+</div>
 <?php endif; ?>
 
 <input type="hidden" id="resultCode_mail" value="<?= h($resultCode) ?>"/>

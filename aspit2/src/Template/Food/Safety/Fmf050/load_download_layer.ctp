@@ -45,22 +45,33 @@ use App\Common\Enum\UserType;
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->select('basicPatternSetting', $basicPattern,
                     ['class' => 'width-full display-none', 'multiple' => false]) ?>
-                <?= $this->AspitFood->select('jishaPatternSetting', $jishaRegisteredPattern,
-                    ['class' => 'width-full display-none', 'multiple' => false]) ?>
-                <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE):?>
+                <?php if ($jishaRegisteredPattern):?>
+                    <?= $this->AspitFood->select('jishaPatternSetting', $jishaRegisteredPattern,
+                        ['class' => 'width-full display-none', 'multiple' => false]) ?>
+                <?php endif; ?>
+                <?php if ($commonPattern):?>
                     <?= $this->AspitFood->select('commonPatternSetting', $commonPattern,
                         ['class' => 'width-full display-none', 'multiple' => false]) ?>
                 <?php endif; ?>
-                <?= $this->AspitFood->select('uploadFormatPatternSetting', $uploadFormatPattern,
-                    ['class' => 'width-full display-none', 'multiple' => false]) ?>
+                <?php if ($uploadFormatPattern):?>
+                    <?= $this->AspitFood->select('uploadFormatPatternSetting', $uploadFormatPattern,
+                        ['class' => 'width-full display-none', 'multiple' => false]) ?>
+                <?php endif;?>
             </td>
         </tr>
     </tbody>
 </table>
     <div id="patternExplanationArea">
         ※基本パターン：ASPITで設定した基本のダウンロードパターン<br>
-        ※自社登録パターン：自社で登録したダウンロードパターン<br>
-        ※共通パターン：外食企業が登録した共通のダウンロードパターン
+        <?php if ($jishaRegisteredPattern):?>
+            ※自社登録パターン：自社で登録したダウンロードパターン<br>
+        <?php endif; ?>
+        <?php if ($commonPattern):?>
+            ※共通パターン：外食企業が登録した共通のダウンロードパターン<br>
+        <?php endif; ?>
+        <?php if ($uploadFormatPattern):?>
+            ※アップロードパターン：自社で登録したアップロードパターン
+        <?php endif;?>
     </div>
 
     <div id="downloadButtonArea" class="flexbox-center">
