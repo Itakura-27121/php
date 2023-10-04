@@ -26,7 +26,8 @@ use App\Common\Enum\UserType;
         <div id="paginationArea_loadMeisai" class="flexbox-space-between">
             <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
         </div>
-        <div id="addMailList_Area" class="flexbox-flex-end">
+        <div id="addMailList_Area" class="flexbox-space-between">
+            <label class="cell_field">食材一覧</label>
             <div id="addMailList_all" class="text-button input-button normal-color-button">全て追加</div>
         </div>
         <table id="shokuzaiTable" class="detail-table">
@@ -48,7 +49,7 @@ use App\Common\Enum\UserType;
             <?php $rowNumber = ""; ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
             <?php if (($key === 0 || $row['仕入先名称'] !== $beforeShiiresakiName) &&
-                    $this->getAspitSession()->workComCode() === UserType::HONBU):?>
+                    $this->getAspitSession()->workUserType() === UserType::HONBU):?>
                 <tr>
                     <td colspan="2" class="shiiresakiNameTitle">
                         <?= h($row['仕入先名称']) ?>
@@ -76,8 +77,8 @@ use App\Common\Enum\UserType;
                         <?php endif; ?>
                     </td>
                     <?php $beforeShiiresakiName = $row['仕入先名称']; ?>
-                    <input type="hidden" class="shiiresakiCode" value="<?= h($row['依頼先CD']) ?>"/>
-                    <input type="hidden" class="shiiresakiName" value="<?= h($row['仕入先名称']) ?>"/>
+                    <input type="hidden" class="targetCode" value="<?= h($row['依頼先CD']) ?>"/>
+                    <input type="hidden" class="targetName" value="<?= h($row['仕入先名称']) ?>"/>
                     <input type="hidden" class="JANCode" value="<?= h($row['JANCD']) ?>"/>
 
                     <?php if ($rowNumber === ""):?>

@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var Array         $requestData
  * @var string        $workUserType
+ * @var string        $batchStatus
  * @var string       $checkedRecordFlg
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
@@ -33,9 +34,9 @@ use App\View\AspitFoodView;
             <label class="cell_field cell-shiiresakiRegistered"></label>
             <span class="cell_span">：&nbsp;&nbsp; 仕入先登録商品</span>
         <?php endif; ?>
-        <label class="cell_field cell-makerRegistered"></label>
-        <span class="cell_span">：&nbsp;&nbsp; メーカー登録商品</span>
         <?php if ($workUserType !== UserType::MAKER):?>
+            <label class="cell_field cell-makerRegistered"></label>
+            <span class="cell_span">：&nbsp;&nbsp; メーカー登録商品</span>
             <label class="cell_field cell-standard-ingredients"></label>
             <span class="cell_span">：&nbsp;&nbsp; 食品標準成分表登録商品</span>
             <label class="cell_field cell-nonRelation"></label>
@@ -52,8 +53,10 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="confirm">確認</td>
                     <td class="image">画像</td>
-                    <td class="shiiresakiShokuzaiCode">仕入先食材コード</td>
-                    <td class="shiiresakiShokuzaiName">仕入先食材名称</td>
+                    <?php if ($workUserType !== UserType::MAKER):?>
+                        <td class="shiiresakiShokuzaiCode">仕入先食材コード</td>
+                        <td class="shiiresakiShokuzaiName">仕入先食材名称</td>
+                    <?php endif;?>
                     <td class="makerName">メーカー名称</td>
                     <td class="shohinName">商品名</td>
                     <td class="makerPrivateCode">メーカープライベートコード</td>
@@ -135,13 +138,15 @@ use App\View\AspitFoodView;
                                 <p><img src=".jpg"></p>
                             <?php endif; ?>
                         </td>
-                        <td class="shiiresakiShokuzaiCode <?= $bgColor; ?>">
-                            <span data-key="<?=$key?>"><?= h($row['業者食材CD'])?></span>
-                            <input type="hidden" id="hidShiiresakiShokuzaiCode_<?=h($key) ?>" value="<?= h(($row['業者食材CD'])) ?>"/>
-                        </td>
-                        <td class="shiiresakiShokuzaiName <?= $bgColor; ?>">
-                            <span data-key="<?=$key?>"><?= h($row['業者食材名称'])?></span>
-                        </td>
+                        <?php if ($workUserType !== UserType::MAKER):?>
+                            <td class="shiiresakiShokuzaiCode <?= $bgColor; ?>">
+                                <span data-key="<?=$key?>"><?= h($row['業者食材CD'])?></span>
+                                <input type="hidden" id="hidShiiresakiShokuzaiCode_<?=h($key) ?>" value="<?= h(($row['業者食材CD'])) ?>"/>
+                            </td>
+                            <td class="shiiresakiShokuzaiName <?= $bgColor; ?>">
+                                <span data-key="<?=$key?>"><?= h($row['業者食材名称'])?></span>
+                            </td>
+                        <?php endif;?>
                         <td class="makerName <?= $bgColor; ?>">
                             <span data-key="<?=$key?>"><?= h($row['メーカー名'])?></span>
                         </td>
@@ -189,5 +194,5 @@ use App\View\AspitFoodView;
     <div id="divSearchFrame2"></div>
 
 <?php endif; ?>
-<input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="batchStatus" value="<?= h($batchStatus) ?>"/>
 

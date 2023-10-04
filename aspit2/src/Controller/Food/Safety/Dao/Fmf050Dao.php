@@ -1172,7 +1172,8 @@ FROM
             , ROW_NUMBER() OVER (
                 ORDER BY
                     [企業登録ﾌﾗｸﾞ]
-                    , [業者食材CD]
+                    ,[業者CD]
+                    ,[業者食材CD]
             ) AS 行番号
         FROM
             [WM_FDB商品情報]

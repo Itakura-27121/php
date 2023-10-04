@@ -31,15 +31,6 @@ use DateTimeImmutable;
 /**
  * 「商品情報登録依頼」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
- *
  * @category DataAccessObject
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
@@ -60,15 +51,12 @@ class Fmf051Dao extends BaseAspitFoodDao
     /**
      * 店舗リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param array $criteria 検索条件
      * @return bool
      * @throws AspitException DBエラー発生時
      */
     public function selectExistTenpoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }
@@ -78,11 +66,10 @@ class Fmf051Dao extends BaseAspitFoodDao
     /**
      * 食の安心機能使用区分の取得処理。
      *
-     * @param string $workUserType 検索条件（画面からのリクエストデータ）
      * @return string 食の安心機能使用区分 1: 使用する 0: 使用しない
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFDBKubun(string $workUserType): string
+    public function selectFDBKubun(): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -91,7 +78,7 @@ FROM [M_企業修正] WITH(NOLOCK)
 WHERE [M_企業修正].[企業CD] = :kigyoCode
 SQL;
 
-        if ($workUserType === UserType::SHIIRE) {
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             $sql = str_replace('[M_企業修正]', '[M_仕入先]', $sql);
             $sql = str_replace('[食の安心情報ｻｰﾋﾞｽ使用区分]', '[FDB使用区分]', $sql);
             $sql = str_replace('[企業CD]', '[仕入先CD]', $sql);
@@ -107,6 +94,30 @@ SQL;
         } catch (AspitNoRecordException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
+    }
+    //endregion
+
+    //region 食の安心機能使用区分の取得処理
+
+    /**
+     * 取引先マスタにデータが存在するかのチェック。
+     *
+     * @return bool true: 存在する false: 存在しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistTorihikisakiMaster(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_取引先連絡先] WITH(NOLOCK)
+WHERE [企業CD] = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        return $stmt->selectExistData();
     }
     //endregion
 
@@ -591,7 +602,7 @@ SELECT
     , TMP.[業者CD] AS [依頼先CD]
     , TMP.[業者食材CD] AS [仕入先食材CD]
     , TMP.[業者食材名称] AS [仕入先食材名称]
-    , TMP.[仕入先名称] AS [仕入先名称]
+    , TMP.[業者名称] AS [仕入先名称]
     , CASE TMP.[送信ﾌﾗｸﾞ]
         WHEN 1 THEN 1
         WHEN 2 THEN 1
@@ -1072,8 +1083,9 @@ FROM
         SELECT
             [WM_商品情報登録依頼食材一覧].[作成日時]
             , [WM_商品情報登録依頼食材一覧].[AspitID]
+            , [WM_商品情報登録依頼食材一覧].[依頼先CD]
             , [WM_商品情報登録依頼食材一覧].[仕入先食材CD]
-            , ROW_NUMBER() OVER (ORDER BY [WM_商品情報登録依頼食材一覧].[仕入先食材CD]) AS 行番号
+            , ROW_NUMBER() OVER (ORDER BY [依頼先CD], [仕入先食材CD]) AS 行番号
         FROM
             [WM_商品情報登録依頼食材一覧]
         WHERE
@@ -1083,6 +1095,7 @@ FROM
 WHERE
     TMP.[作成日時] = [WM_商品情報登録依頼食材一覧].[作成日時]
     AND TMP.[AspitID] = [WM_商品情報登録依頼食材一覧].[AspitID]
+    AND TMP.[依頼先CD] = [WM_商品情報登録依頼食材一覧].[依頼先CD]
     AND TMP.[仕入先食材CD] = [WM_商品情報登録依頼食材一覧].[仕入先食材CD]
 SQL;
 
@@ -1175,9 +1188,11 @@ SQL;
         $sql = <<<SQL
 SELECT
     [M_企業仕入先].[仕入先CD]
-    , [M_企業仕入先].[仕入先略称]
+    , [M_仕入先].[仕入先略称]
 FROM
     [M_企業仕入先] WITH (NOLOCK)
+    INNER JOIN [M_仕入先] WITH (NOLOCK)
+        ON [M_企業仕入先].[仕入先CD] = [M_仕入先].[仕入先CD]
     INNER JOIN [M_取引先連絡先] WITH (NOLOCK)
         ON [M_取引先連絡先].[利用者区分] = :workUserType
         AND [M_取引先連絡先].[企業CD] = [M_企業仕入先].[企業CD]
@@ -1186,7 +1201,7 @@ WHERE
     [M_企業仕入先].[企業CD] = :kigyoCode
 GROUP BY
     [M_企業仕入先].[仕入先CD]
-    , [M_企業仕入先].[仕入先略称]
+    , [M_仕入先].[仕入先略称]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1246,8 +1261,9 @@ SQL;
     /**
      * [FD_ﾒｰﾙ送信ﾘｽﾄ]レコード取得処理。
      *
-     * @param array 画面検索条件
-     * @return PagingItem 検索結果
+     * @param PagingItem $pagingData
+     * @param array $requestData 画面検索条件
+     * @return PagingItem $pagingData 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectMailList(PagingItem $pagingData, array $requestData): PagingItem
@@ -1295,6 +1311,7 @@ SELECT
 ,[業者食材CD]
 ,[業者食材名称]
 ,[新規ﾌﾗｸﾞ]
+,0 AS [ﾒｰｶｰCD]
  FROM [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
  AND [送信日時] = '0'
@@ -1305,6 +1322,7 @@ SQL;
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             $sql = str_replace("[企業CD]","[業者CD]",$sql);
             $sql = str_replace("[業者名称]","[ﾒｰｶｰ名称]",$sql);
+            $sql = str_replace("0 AS [ﾒｰｶｰCD]","[ﾒｰｶｰCD]",$sql);
             $sql = str_replace("[FD_ﾒｰﾙ送信ﾘｽﾄ]","[FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先]",$sql);
             $sql .= " AND [ﾒｰｶｰCD] = :makerCode";
         }
@@ -1543,8 +1561,8 @@ PARTS;
             $stmt->bindIntValue('lastRow', $requestData['lastRowNumber']);
         } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('gyoshaCode', $requestData['shiiresakiCode']);
-            $stmt->bindStrValue('gyoshaName', $requestData['shiiresakiName']);
+            $stmt->bindIntValue('gyoshaCode', $requestData['targetCode']);
+            $stmt->bindStrValue('gyoshaName', $requestData['targetName']);
             $stmt->bindStrValue('gyoshaShokuzaiName', $requestData['shokuzaiName']);
             $stmt->bindStrValue('gyoshaShokuzaiCode', $requestData['shokuzaiCode']);
             if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
@@ -1643,7 +1661,7 @@ PARTS;
             AND [AspitID] = :aspitId
             AND [利用者区分] = :workUserType
             AND [企業CD] = :kigyoCode
-            AND [依頼先CD] = :iraisakiCode
+            AND [依頼先CD] = :targetCode
             AND [仕入先食材CD] = :shokuzaiCode
             AND [仕入先食材名称] = :shokuzaiName";
         }
@@ -1706,7 +1724,7 @@ SQL;
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
                 $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
                 $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-                $stmt->bindIntValue('iraisakiCode', $requestData['shiiresakiCode']);
+                $stmt->bindIntValue('targetCode', $requestData['targetCode']);
                 $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
                 $stmt->bindStrValue('shokuzaiName', $requestData['shokuzaiName']);
         }
@@ -1727,12 +1745,12 @@ SQL;
     public function insertMail(array $criteria, string $createDateTime): int
     {
         $rowCount = 0;
-        foreach ($criteria['iraisakiCode'] as $key => $iraisakiCode) {
-            $shokuzaiList = $this->selectInsertShokuzai($iraisakiCode);
+        foreach ($criteria['targetCode'] as $key => $targetCode) {
+            $shokuzaiList = $this->selectInsertShokuzai($targetCode);
             $rowCount = 1;
             $rowCount += $this->insertMailRecords($criteria, $shokuzaiList, $criteria['mailAddress'][$key], $criteria['iraisakiName'][$key]);
             // [FD_ﾒｰﾙ送信ﾘｽﾄ]のメールアドレスを更新
-            $this->updatemailAddress($criteria['mailAddress'][$key], $iraisakiCode);
+            $this->updatemailAddress($criteria['mailAddress'][$key], $targetCode);
         }
         // [FD_ﾒｰﾙ送信ﾘｽﾄ]の送信ステータスを更新
         $this->updateSendFlg($createDateTime);
@@ -1745,11 +1763,11 @@ SQL;
     /**
      * [FD_ﾒｰﾙ送信ﾘｽﾄ]レコード取得処理。
      *
-     * @param  string $iraisakiCode 依頼先の企業CD
+     * @param  string $targetCode 依頼先の企業CD
      * @return array L_メール登録の食材リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectInsertShokuzai(string $iraisakiCode): array
+    public function selectInsertShokuzai(string $targetCode): array
     {
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
@@ -1758,7 +1776,7 @@ SELECT
 , [業者食材名称]
  FROM [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
- AND [業者CD] = :iraisakiCode
+ AND [業者CD] = :targetCode
  AND [送信日時] = '0'
  AND [送信ﾌﾗｸﾞ] = '0'
  AND [ﾕｰｻﾞID] = :logonUserId
@@ -1767,7 +1785,7 @@ SQL;
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             $sql = str_replace("[業者食材CD]","[JANCD]",$sql);
             $sql = str_replace("[企業CD] = :kigyoCode","[業者CD] = :kigyoCode",$sql);
-            $sql = str_replace("[業者CD] = :iraisakiCode","[ﾒｰｶｰCD] = :iraisakiCode",$sql);
+            $sql = str_replace("[業者CD] = :targetCode","[ﾒｰｶｰCD] = :targetCode",$sql);
             $sql = str_replace("[業者名称]","[ﾒｰｶｰ名称]",$sql);
             $sql = str_replace("[FD_ﾒｰﾙ送信ﾘｽﾄ]","[FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先]",$sql);
         }
@@ -1775,7 +1793,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('iraisakiCode', $iraisakiCode);
+        $stmt->bindIntValue('targetCode', $targetCode);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         //単一項目取得
         return $stmt->selectKeyValueData();
@@ -1890,10 +1908,10 @@ SQL;
      * [FD_ﾒｰﾙ送信ﾘｽﾄ]のメールアドレス更新処理。
      *
      * @param string $mailAddress メールアドレス
-     * @param string $iraisakiCode 依頼先の企業CD
+     * @param string $targetCode 依頼先の企業CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateMailAddress(string $mailAddress, string $iraisakiCode)
+    private function updateMailAddress(string $mailAddress, string $targetCode)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1902,7 +1920,7 @@ SET
     [送信先ﾒｰﾙｱﾄﾞﾚｽ] = :mailAddress
 WHERE
     企業CD = :kigyoCode
-    AND [業者CD] = :iraisakiCode
+    AND [業者CD] = :targetCode
     AND [ﾕｰｻﾞID] = :logonUserId
     AND [送信ﾌﾗｸﾞ] = '0'
 SQL;
@@ -1911,7 +1929,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('mailAddress', $mailAddress);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('iraisakiCode', $iraisakiCode);
+        $stmt->bindIntValue('targetCode', $targetCode);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         //更新処理
         $stmt->executeSql();
@@ -1929,7 +1947,7 @@ SQL;
         $sql = <<<SQL
 UPDATE [FD_ﾒｰﾙ送信ﾘｽﾄ]
 SET
-    [送信フラグ] = '1'
+    [送信ﾌﾗｸﾞ] = '1'
     , [送信日時] = :createDateTime_1
     , [更新日付] = :createDateTime_2
 WHERE

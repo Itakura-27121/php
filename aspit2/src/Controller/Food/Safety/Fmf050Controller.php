@@ -179,7 +179,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             //検索初期値
             $searchFormData = [
                 'pageLimit'                     => self::PAGE_LIMIT_DEFAULT,
-                'today'                         => date_create_immutable('today')->format('Y/m/d'),
+                'baseDate'                      => date_create_immutable('today')->format(DateTimeUtility::DATE),
                 'shokuzaiCodeMethod'            => CodeMethod::VALUE,
                 'shokuzaiNameCondition'         => 1,
                 'referenceTarget'               => 0,
@@ -229,6 +229,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $checkedRecordFlg = false;
 
         $createDateTime = $requestData['createDateTime'];
+        $batchStatus = '';
 
         try {
             if ($requestData['kensakuFlg'] === '0') {
@@ -248,28 +249,29 @@ class Fmf050Controller extends BaseAspitSafetyController
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf050Controller->loadMeisai：[WM_FDB商品情報]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
+
             unset($requestData['page']);
             unset($requestData['limit']);
             unset($requestData['checkConfirm']);
             unset($requestData['firstRowNumber']);
             unset($requestData['lastRowNumber']);
+
+            //検索実行時の処理ステータスを取得
+            $batchStatus = $dao->selectSearchStatus($createDateTime);
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf050Controller->loadMeisai：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $batchStatus = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         // 利用者区分を取得
         $workUserType = $this->getAspitSession()->workUserType();
 
+        // チェックが入っている行があるかのフラグ
         $checkedRecordFlg = $checkedRecordFlg? '1':'0';
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'workUserType', 'checkedRecordFlg'));
+        $this->set(compact( 'requestData', 'pagingData', 'workUserType', 'checkedRecordFlg', 'batchStatus'));
     }
 
     /**
@@ -373,23 +375,10 @@ class Fmf050Controller extends BaseAspitSafetyController
         $resultCode = $batchStatus['resultCode'];
         $resultMessage = $batchStatus['resultMessage'];
 
-        $dao = new Fmf050Dao($this);
-        $shoriStatus = '';
-
-        try {
-            //検索実行時の処理ステータスを取得
-            $shoriStatus = $dao->selectSearchStatus($createDateTime);
-
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf050Controller->waitLoadMeisai：検索実行待ち合わせ要求失敗', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
-            $status = LStatusCode::NG;
-        }
         //返却形式をJSON指定
         $this->response->withType('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime', 'shoriStatus'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime'));
     }
     //endregion
 

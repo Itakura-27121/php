@@ -191,7 +191,7 @@ use App\Common\Enum\UserType;
                 </td>
                 <td>
                     <?= $this->AspitFood->nengappi('dateHandlingBaseDate', $searchFormData['handlingDateMinYear'], $searchFormData['handlingDateMaxYear'],
-                        $searchFormData['today'], ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                        $searchFormData['baseDate'], ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                     <div id="noSelectHandlingBaseDate" class="text-button input-button normal-color-button reset-baseDate">指定無し</div>
                 </td>
             </tr>
