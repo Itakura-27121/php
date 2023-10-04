@@ -230,7 +230,7 @@ use App\View\AspitFoodView;
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="category-group-header flexbox-space-between">
-                                    <label><?= h($groupContents) ?></label>
+                                    <span><?= h($groupContents) ?></span>
                                     <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
                                          data-category="<?= h($category['uniqueKey']) ?>">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
@@ -288,7 +288,7 @@ use App\View\AspitFoodView;
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="category-group-header flexbox-space-between">
-                                    <label><?= h($groupContents) ?></label>
+                                    <span><?= h($groupContents) ?></span>
                                     <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
                                          data-category="<?= h($category['uniqueKey']) ?>">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
@@ -341,7 +341,7 @@ use App\View\AspitFoodView;
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="category-group-header flexbox-space-between">
-                                    <label><?= h($groupContents) ?></label>
+                                    <span><?= h($groupContents) ?></span>
                                     <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
                                          data-category="<?= h($category['uniqueKey']) ?>">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
@@ -397,7 +397,7 @@ use App\View\AspitFoodView;
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="category-group-header flexbox-space-between">
-                                    <label><?= h($groupContents) ?></label>
+                                    <span><?= h($groupContents) ?></span>
                                     <div class="flexbox-flex-end">
                                         <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>"
                                              class="image-button <?= h($isExistImage ? '' : 'display-none') ?>"

@@ -144,10 +144,10 @@ $getInput = function (array $item): string {
                         <div><?= $getInput($item); ?></div>
                         <?php if ($item['項目連番'] === '1'): //ITFコード ?>
                             <div id="actionAddItf_<?= h($item['uniqueKey']) ?>"
-                                 class="input-addition-button text-button base-color-button">ITF･新規追加
+                                 class="input-additional-button text-button base-color-button">ITF･新規追加
                             </div>
                             <div id="actionDeleteItf_<?= h($item['uniqueKey']) ?>"
-                                 class="input-addition-button text-button base-color-button">表示ITF削除
+                                 class="input-additional-button text-button base-color-button">表示ITF削除
                             </div>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
@@ -191,10 +191,10 @@ $getInput = function (array $item): string {
                         <div><?= $getInput($item); ?></div>
                         <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
                             <div id="actionAddUchiwake_<?= h($item['uniqueKey']) ?>"
-                                 class="input-addition-button text-button base-color-button">内訳･新規追加
+                                 class="input-additional-button text-button base-color-button">内訳･新規追加
                             </div>
                             <div id="actionDeleteUchiwake_<?= h($item['uniqueKey']) ?>"
-                                 class="input-addition-button text-button base-color-button">表示内訳削除
+                                 class="input-additional-button text-button base-color-button">表示内訳削除
                             </div>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
@@ -339,7 +339,7 @@ $getInput = function (array $item): string {
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="category-group-header flexbox-space-between">
-                                    <label><?= h($groupContents) ?></label>
+                                    <span><?= h($groupContents) ?></span>
                                     <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
                                          data-category="<?= h($category['uniqueKey']) ?>">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
@@ -361,7 +361,7 @@ $getInput = function (array $item): string {
                             <div class="input-fdb-column flexbox-flex-start">
                                 <?php if (Fmf020Define::isInputInTableLayer($item['ﾏｽﾀ識別CD'], $item['項目連番'])): ?>
                                     <div id="actionLoadLayerTable_<?= h($item['uniqueKey']) ?>"
-                                         class="input-addition-button text-button base-color-button">
+                                         class="input-additional-button text-button base-color-button">
                                         表入力
                                     </div>
                                 <?php endif; ?>
@@ -418,7 +418,7 @@ $getInput = function (array $item): string {
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="category-group-header flexbox-space-between">
-                                    <label><?= h($groupContents) ?></label>
+                                    <span><?= h($groupContents) ?></span>
                                     <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
                                          data-category="<?= h($category['uniqueKey']) ?>">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
@@ -479,7 +479,7 @@ $getInput = function (array $item): string {
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="category-group-header flexbox-space-between">
-                                    <label><?= h($groupContents) ?></label>
+                                    <span><?= h($groupContents) ?></span>
                                     <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
                                          data-category="<?= h($category['uniqueKey']) ?>">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
@@ -543,15 +543,15 @@ $getInput = function (array $item): string {
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="category-group-header flexbox-space-between">
-                                    <label><?= h($groupContents) ?></label>
+                                    <span><?= h($groupContents) ?></span>
                                     <div class="flexbox-flex-end">
                                         <div id="actionEnableImage_<?= h($category['uniqueKey']) ?>"
-                                             class="image-toggle-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
+                                             class="category-additional-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
                                              data-category="<?= h($category['uniqueKey']) ?>">
                                             登録
                                         </div>
                                         <div id="actionDisableImage_<?= h($category['uniqueKey']) ?>"
-                                             class="image-toggle-button text-button <?= h($isExistImage ? '' : 'display-none') ?>"
+                                             class="category-additional-button text-button <?= h($isExistImage ? '' : 'display-none') ?>"
                                              data-category="<?= h($category['uniqueKey']) ?>">
                                             削除
                                         </div>
@@ -573,7 +573,7 @@ $getInput = function (array $item): string {
                                 <?php //TODO : 画像は仮 ?>
                                 <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($category['name']) ?>">
                                 <div id="actionLoadLayerImage_<?= h($item['uniqueKey']) ?>"
-                                     class="input-addition-button text-button base-color-button">画像登録
+                                     class="input-additional-button text-button base-color-button">画像登録
                                 </div>
                             </td>
                         </tr>
