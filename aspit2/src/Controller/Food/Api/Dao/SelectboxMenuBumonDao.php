@@ -40,7 +40,6 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                        [
      *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                        'tenpoCode'    => '店舗CD',
-     *                        'baseDate'     => '基準日(yyyy/MM/dd)',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -61,7 +60,6 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                        [
      *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                        'tenpoCode'    => '店舗CD',
-     *                        'baseDate'     => '基準日(yyyy/MM/dd)',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -94,7 +92,6 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                               [
      *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                               'tenpoCode'    => '店舗CD',
-     *                               'baseDate'     => '基準日(yyyy/MM/dd)',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -129,7 +126,6 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                               [
      *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                               'tenpoCode'    => '店舗CD',
-     *                               'baseDate'     => '基準日(yyyy/MM/dd)',
      *                               ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -143,7 +139,6 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
         $criteria += [
             'tenpoMenuFlg' => 0,
             'tenpoCode'    => 0,
-            'baseDate'     => '',
         ];
 
         //利用可否確認

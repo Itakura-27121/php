@@ -13,7 +13,6 @@
     [
     'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
     'tenpoCode'    => '店舗CD',
-    'baseDate'     => '基準日(yyyy/MM/dd)',
     ]
 
 ### ・仕入先ユーザ
