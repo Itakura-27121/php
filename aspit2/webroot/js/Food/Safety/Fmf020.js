@@ -15,6 +15,7 @@
 /*global VIEW_TYPE_RECONFIRM: false */
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
+/*global VIEW_TYPE_TEMP: false */
 /*global VIEW_TYPE_SHONIN: false */
 
 /*global isMaker: false */
@@ -119,13 +120,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandLoadDataNext":
                 //次へ（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandLoadDataNext");
+                asOnClick_loadNextData();
                 break;
             case "commandUpdate":
                 //登録（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandUpdate");
+                asOnClick_updateRecord();
                 break;
             case "commandUpdateShonin":
                 //承認（コマンドリスト）
@@ -136,6 +135,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //却下（コマンドリスト）
                 // TODO: 実装まだ
                 console.log("commandLoadRejectLayer");
+                break;
+            case "actionLoadNewData":
+                //読込せず入力を始める
+                asOnClick_loadNewData();
                 break;
             case "actionResetCriteria":
                 // TODO: タブ毎の入力リセット？
@@ -324,6 +327,40 @@ function asHideMainMessage() {
 //region loadData用の関数（商品情報表示）
 
 /**
+ * 読込せず入力を始めるボタン押下時処理。
+ */
+function asOnClick_loadNewData() {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    const xMergeData = [{
+        "name": "viewType", "value": VIEW_TYPE_TEMP
+    }];
+    //FDB情報表示
+    as_loadData(aspit.getFormData(requestForm, xMergeData, null));
+}
+
+/**
+ * 次へボタン押下時処理。
+ */
+function asOnClick_loadNextData() {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //TODO:jsにて入力チェック
+    //TODO:fmf022にて入力チェック
+
+    //TODO:inputFormに置き替えれる？xMergeDataが不要になる想定
+    const xMergeData = [{
+        "name": "viewType", "value": $("#viewType").val()
+    }, {
+        "name": "currentStep", "value": $("#currentStep").val()
+    }];
+    //FDB情報表示
+    as_loadData(aspit.getFormData(requestForm, xMergeData, null));
+}
+
+/**
  * loadDataボタン押下時処理。
  */
 function asOnClick_loadData() {
@@ -365,9 +402,8 @@ function afValidate_loadData() {
 function as_loadData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //商品情報エリア・コマンドボタンを非表示
-    $("#commandLoadConfirm, #commandUpdateRecord").addClass("display-none"); //TODO
-    $("#resultContainer").empty().hide();
+    //コマンドボタンを非表示
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -399,7 +435,7 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
             //商品情報エリアを表示
             $("#resultContainer").show();
             //初期化
-            asIntialize_loadData();
+            asInitialize_loadData();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -417,7 +453,7 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
  * loadData後の要素表示切替
  *
  */
-function asIntialize_loadData() {
+function asInitialize_loadData() {
     //コマンドリストの初期化
     asInitialize_commandList();
     //ステップ領域の初期化
@@ -486,8 +522,8 @@ function asInitialize_stepContainer() {
      * @private
      */
     const _hideStep = ($step) => {
-        $step.removeClass("display-none");
-        $step.prev("div").removeClass("display-none");
+        $step.addClass("display-none");
+        $step.prev("div").addClass("display-none");
     };
 
     //ステップ領域を表示する画面
@@ -549,7 +585,6 @@ function asInitialize_stepContainer() {
 }
 
 //endregion
-
 
 //region カテゴリ開閉用の関数
 /**
@@ -733,35 +768,17 @@ function asSwitch_loadData_tab(open) {
 //region updateRecord用の関数（更新処理）
 
 /**
- * updateRecordボタン押下時処理。
+ * 登録ボタン押下時処理。
  */
 function asOnClick_updateRecord() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateRecord()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
-    }
     isModified_dataForm = false;
 
-    //更新実行
-    as_updateRecord(aspit.getFormData(dataForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateRecord() {
-    //チェックOK
-    return true;
+    //更新実行 TODO:inputForm？
+    as_updateRecord(aspit.getFormData(requestForm, null, null));
 }
 
 /**
@@ -773,10 +790,7 @@ function as_updateRecord(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateRecord").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
-    asHideMainMessage();
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateRecord"
@@ -787,16 +801,17 @@ function as_updateRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-            as_loadData(aspit.getFormData(null, null, null));
+                //TODO:inputFormに置き替えれる？xMergeDataが不要になる想定
+            const xMergeData = [{
+                    "name": "viewType", "value": $("#viewType").val()
+                }, {
+                    "name": "currentStep", "value": $("#currentStep").val()
+                }];
+            as_loadData(aspit.getFormData(requestForm, xMergeData, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }

@@ -144,6 +144,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
             $this->addJsStringParameter('VIEW_TYPE_SHONIN', Fmf020Define::VIEW_TYPE_SHONIN);
             //Js側でも判定したい変数
+            // TODO:isMaker -> M_ﾕｰｻﾞ関連付け.関連ﾕｰｻﾞID を加味した判定になる？
             $this->addJsBoolParameter('isMaker', $this->getAspitSession()->workUserType() === UserType::MAKER);
 
             //TODO: 注）以下の定数は共通側で準備されます
@@ -162,6 +163,9 @@ class Fmf020Controller extends BaseAspitSafetyController
     /**
      * 商品情報再表示HTML読み込み処理。
      *
+     * TODO:loadDataXXX 細分化できないか？検討する
+     * TODO: -> 初回ロード時、ステップ無し画面から遷移（temp, confirm, complete）は別にするか？
+     *
      * URL:/ASPIT_BASE/food/safety/fmf020/loadData で呼ばれる。
      */
     public function loadData()
@@ -175,16 +179,19 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $requestData = $this->request->getData();
         $requestData += [
-            'viewType'    => Fmf020Define::VIEW_TYPE_CONFIRM,
-            'currentStep' => 1,
+            'viewType'    => '',
+            'currentStep' => 0,
         ];
-        $settingList = [];
+        $prevViewType = $requestData['viewType'];
 
+        //各FDB情報リスト
         $tempList = [];
         $workList = [];
         $publishList = [];
         $fdbFixedColumns = [];
         $fdbTabColumns = [];
+
+        $settingList = [];
 
         // TODO: 遷移元が食材マスタの場合、関連付けチェック
         if (Fmf020Define::isFromTMF($requestData['fromPage'])) {
@@ -201,14 +208,64 @@ class Fmf020Controller extends BaseAspitSafetyController
 
 
         // TODO 挙動テスト
-        $requestData['viewType'] = Fmf020Define::VIEW_TYPE_INPUT;
-        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_UPDATE;
-        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_CONFIRM;
-        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_RECONFIRM;
-        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_PUBLISH;
-        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_COMPLETE;
-        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_TEMP;
-        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
+        switch ($prevViewType) {
+            case Fmf020Define::VIEW_TYPE_INPUT:
+            case Fmf020Define::VIEW_TYPE_UPDATE:
+                $requestData['viewType'] = Fmf020Define::VIEW_TYPE_RECONFIRM;
+                $requestData['currentStep'] = 2;
+                break;
+            case Fmf020Define::VIEW_TYPE_RECONFIRM:
+                // TODO:isMaker -> M_ﾕｰｻﾞ関連付け.関連ﾕｰｻﾞID を加味した判定になる？
+                if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+                    $requestData['viewType'] = Fmf020Define::VIEW_TYPE_PUBLISH;
+                    $requestData['currentStep'] = 3;
+                } else {
+                    $requestData['viewType'] = Fmf020Define::VIEW_TYPE_COMPLETE;
+                    $requestData['currentStep'] = 3;
+                }
+                break;
+            case Fmf020Define::VIEW_TYPE_PUBLISH:
+                $requestData['viewType'] = Fmf020Define::VIEW_TYPE_COMPLETE;
+                $requestData['currentStep'] = 4;
+                break;
+            case Fmf020Define::VIEW_TYPE_TEMP:
+                //TODO:表示判定
+                //TODO:・入力画面（更新） > 入力画面
+                $isUpdate = false;
+                if ($isUpdate) {
+                    $requestData['viewType'] = Fmf020Define::VIEW_TYPE_UPDATE;
+                    $requestData['currentStep'] = 1;
+                } else {
+                    $requestData['viewType'] = Fmf020Define::VIEW_TYPE_INPUT;
+                    $requestData['currentStep'] = 1;
+                }
+                break;
+            case Fmf020Define::VIEW_TYPE_SHONIN:
+                $requestData['viewType'] = Fmf020Define::VIEW_TYPE_COMPLETE;
+                $requestData['currentStep'] = 2;
+                break;
+            default:
+                //初期表示
+                //TODO:表示判定
+                //TODO:・承認画面 > 確認画面 > 一時保存データ読込画面 > 入力画面
+                $isShonin = false;
+                $isConfirm = false;
+                $isTemp = true;
+                if ($isShonin) {
+                    $requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
+                    $requestData['currentStep'] = 1;
+                } elseif ($isConfirm) {
+                    $requestData['viewType'] = Fmf020Define::VIEW_TYPE_CONFIRM;
+                    $requestData['currentStep'] = 0;
+                } elseif ($isTemp) {
+                    $requestData['viewType'] = Fmf020Define::VIEW_TYPE_TEMP;
+                    $requestData['currentStep'] = 0;
+                } else {
+                    $requestData['viewType'] = Fmf020Define::VIEW_TYPE_INPUT;
+                    $requestData['currentStep'] = 1;
+                }
+                break;
+        }
 
         try {
             //・FDB項目の取得
@@ -350,26 +407,28 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecord($requestData, $updateDateTime);
-            }, $dao->getConnectionNo());
-
-            if ($rowCount > 0) {
-                $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Fmf020Controller->updateRecord：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+//            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+//                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+//                return $dao->updateRecord($requestData, $updateDateTime);
+//            }, $dao->getConnectionNo());
+//
+//            if ($rowCount > 0) {
+//                $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
+//                $resultCode = CODE_SUCCESSFUL;
+//                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+//            } else {
+//                $this->logger->debug('Fmf020Controller->updateRecord：更新対象データ無し');
+//                $resultCode = CODE_UPDATE_NO_RECORD;
+//                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+//            }
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateRecord：更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
-
+        //TODO:ダミー
+        $resultCode = CODE_SUCCESSFUL;
+        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
