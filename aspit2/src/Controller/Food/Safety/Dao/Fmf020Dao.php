@@ -257,7 +257,7 @@ SQL;
                     '項目名'         => $item['項目名'],
                     '要素'           => $item['要素'],
                     '型区分'         => $item['型区分'],
-                    '必須区分'       => $item['必須区分'],
+                    '必須区分'       => $item['必須区分'], //TODO 企業／仕入先／メーカーごとに設定された必須項目がある M_FDB商品情報条件設定_必須項目
                     'ﾁｪｯｸ用桁数'     => $item['ﾁｪｯｸ用桁数'],
                     'ﾌﾟﾚｰｽﾎﾙﾀﾞ'      => $item['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
                     '注釈'           => $item['注釈'],
@@ -275,6 +275,85 @@ SQL;
         }, []);
 
         return $isFixed ? $data[0] : $data;
+    }
+
+    /**
+     * 公開設定リストの取得処理。
+     *
+     * @param array $criteria 検索条件
+     * @return array 設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPublishList(array $criteria): array
+    {
+        $kigyoList[] = ['企業CD' => '0', '企業名称' => '全企業'];
+        $shiiresakiList[] = ['仕入先CD' => '0', '仕入先名称' => '全業者'];
+
+        //仕入先ログインの場合、M_企業を取得する
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            //SQL構築
+            $sql = <<<SQL
+SELECT
+ [企業CD]
+,[企業名称]
+ FROM [M_企業] WITH(NOLOCK)
+ WHERE EXISTS (
+     SELECT *
+     FROM (SELECT 0 AS 企業CD) AS 店舗サブクエリ
+     WHERE [店舗サブクエリ].[企業CD] = [M_企業].[企業CD]
+ )
+ ORDER BY [企業CD]
+SQL;
+            //店舗サブクエリで置換
+            $sql = str_replace('SELECT 0 AS 企業CD',
+                $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []), $sql);
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $this->getAspitSession()->workComCode(), $this->getAspitSession()->workBrcCode());
+            //複数項目取得
+            $kigyoList += $stmt->selectArrayData();
+        }
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [仕入先CD]
+,[仕入先名称]
+ FROM [M_仕入先] WITH(NOLOCK)
+ WHERE [FDB使用区分] = 1
+ ORDER BY [仕入先CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //複数項目取得
+        $shiiresakiList += $stmt->selectArrayData();
+
+        //企業選択、業者選択リストに整形
+        $kigyoList = array_map(function ($data) {
+            return [
+                'code'     => $data['企業CD'],
+                'name'     => $data['企業名称'],
+                'check'    => '1', //TODO M_FDB公開商品設定から取得
+                'disabled' => '0',
+                'isShiire' => '0', //固定
+            ];
+        }, $kigyoList);
+        $workComCode = $this->getAspitSession()->workComCode();
+        $shiiresakiList = array_map(function ($data) use ($workComCode) {
+            return [
+                'code'     => $data['仕入先CD'],
+                'name'     => $data['仕入先名称'],
+                'check'    => '1', //TODO M_FDBﾒｰｶｰ登録商品_INから取得
+                'disabled' => ($data['仕入先CD'] === $workComCode) ? '1' : '0',
+                'isShiire' => '1', //固定
+            ];
+        }, $shiiresakiList);
+
+        return [
+            ['title' => '企業選択', 'list' => $kigyoList],
+            ['title' => '業者選択', 'list' => $shiiresakiList]
+        ];
     }
 
     /**

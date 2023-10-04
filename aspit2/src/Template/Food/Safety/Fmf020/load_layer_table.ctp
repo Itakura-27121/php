@@ -66,7 +66,7 @@ $names = array_map(function ($name) {
             </tbody>
         </table>
     </div>
-    <div id="additionArea_loadTableLayer" class="flexbox-space-between">
+    <div id="additionalArea_loadTableLayer" class="flexbox-space-between">
         <div>
             <div id="actionAddRow_loadTableLayer" class="normal-button text-button base-color-button">行追加</div>
         </div>

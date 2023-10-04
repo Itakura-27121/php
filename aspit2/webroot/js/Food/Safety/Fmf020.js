@@ -15,8 +15,9 @@
 /*global VIEW_TYPE_RECONFIRM: false */
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
-/*global VIEW_TYPE_TEMP: false */
 /*global VIEW_TYPE_SHONIN: false */
+
+/*global isMaker: false */
 
 
 /**
@@ -66,15 +67,15 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandOpenWindowTMF210":
+            case "commandOpenWindowTmf210":
                 //食材登録（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandOpenWindowTMF210");
+                console.log("commandOpenWindowTmf210");
                 break;
-            case "commandOpenWindowTMF430":
+            case "commandOpenWindowTmf430":
                 //食材登録（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandOpenWindowTMF430");
+                console.log("commandOpenWindowTmf430");
                 break;
             case "commandLoadDataCopy":
                 //複写登録（コマンドリスト）
@@ -397,8 +398,8 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //商品情報エリアを表示
             $("#resultContainer").show();
-            //要素の表示切替
-            as_toggleElement();
+            //初期化
+            asIntialize_loadData();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -414,20 +415,31 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
 
 /**
  * loadData後の要素表示切替
- * ・viewType：表示しているctpファイル
- * ・TODO 他
  *
  */
-function as_toggleElement() {
+function asIntialize_loadData() {
+    //コマンドリストの初期化
+    asInitialize_commandList();
+    //ステップ領域の初期化
+    asInitialize_stepContainer();
+    //カテゴリ折り畳みの初期化
+    asInitialize_categoryGroup();
+}
+
+/**
+ * コマンドリストの初期化処理
+ *
+ */
+function asInitialize_commandList() {
     //コマンドボタンの表示制御
     switch ($("#viewType").val()) {
         case VIEW_TYPE_INPUT: //入力画面
         case VIEW_TYPE_UPDATE: //更新画面
-            $("#stepContainer, #commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
+            $("#commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
             break;
         case VIEW_TYPE_CONFIRM: //確認画面
-            $("#commandOpenWindowTMF210").removeClass("display-none");
-            $("#commandOpenWindowTMF430").removeClass("display-none");
+            $("#commandOpenWindowTmf210").removeClass("display-none");
+            $("#commandOpenWindowTmf430").removeClass("display-none");
             $("#commandOpenWindowTmf310").removeClass("display-none");
             $("#commandLoadHistoryLayer").removeClass("display-none");
             $("#commandLoadOutputLayer").removeClass("display-none");
@@ -436,26 +448,104 @@ function as_toggleElement() {
             $("#commandDelete").removeClass("display-none");
             break;
         case VIEW_TYPE_RECONFIRM: //確認画面（入力後）
-            $("#stepContainer, #commandLoadDataBack").removeClass("display-none");
-            $("#commandLoadDataNext").removeClass("display-none"); //TODO メーカーログイン時
-            $("#commandUpdate").removeClass("display-none");　//TODO メーカーログイン以外時
+            $("#commandLoadDataBack").removeClass("display-none");
+            if (isMaker) {
+                $("#commandLoadDataNext").removeClass("display-none");
+            } else {
+                $("#commandUpdate").removeClass("display-none");
+            }
             break;
         case VIEW_TYPE_PUBLISH: //公開設定画面
-            $("#stepContainer, #commandLoadDataBack, #commandUpdate").removeClass("display-none");
-            break;
-        case VIEW_TYPE_COMPLETE: //完了画面
-            // TODO: 特に無し？
-            break;
-        case VIEW_TYPE_TEMP: //一時保存データ読込画面
-            // TODO: 特に無し？
+            $("#commandLoadDataBack, #commandUpdate").removeClass("display-none");
             break;
         case VIEW_TYPE_SHONIN: //承認画面
-            $("#stepContainer, #commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
+            $("#commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
+            break;
+        default: //完了画面／一時保存データ読込画面
+            //表示なし
             break;
     }
+}
 
-    // カテゴリを開く
-    asToggle_AllCategoryGroup();
+/**
+ * ステップ領域の初期化処理
+ *
+ */
+function asInitialize_stepContainer() {
+    const $stepContainer = $("#stepContainer");
+    const $step1 = $("#step1");
+    const $step2 = $("#step2");
+    const $step3 = $("#step3");
+    const $step4 = $("#step4");
+    const xViewType = $("#viewType").val();
+    const xCurrentStep = $("#currentStep").val();
+
+    /**
+     * ステップの非表示
+     * @param {object} $step 非表示にする要素
+     * @private
+     */
+    const _hideStep = ($step) => {
+        $step.removeClass("display-none");
+        $step.prev("div").removeClass("display-none");
+    };
+
+    //ステップ領域を表示する画面
+    switch (xViewType) {
+        case VIEW_TYPE_INPUT: //入力画面
+        case VIEW_TYPE_UPDATE: //入力画面（更新）
+        case VIEW_TYPE_RECONFIRM: //確認画面（入力後）
+        case VIEW_TYPE_PUBLISH: //公開設定画面
+        case VIEW_TYPE_COMPLETE: //完了画面
+        case VIEW_TYPE_SHONIN: //承認画面
+            $stepContainer.removeClass("display-none");
+            break;
+        default:
+            $stepContainer.addClass("display-none");
+            break;
+    }
+    //ステップ領域を表示しない場合、以降の処理しない
+    if ($stepContainer.hasClass("display-none")) {
+        return;
+    }
+
+    //ステップを強調
+    $stepContainer.find(".setting-step").removeClass("setting-step-current");
+    $("#step" + xCurrentStep).addClass("setting-step-current");
+
+    //ステップの文言変更
+    switch (xViewType) {
+        case VIEW_TYPE_INPUT: //入力画面
+            $step1.text("（１）商品情報の入力");
+            $step2.text("（２）入力内容の確認");
+            if (isMaker) {
+                $step3.text("（３）公開設定");
+                $step4.text("（４）登録完了");
+            } else {
+                $step3.text("（３）登録完了");
+                _hideStep($step4);
+            }
+            break;
+        case VIEW_TYPE_UPDATE: //入力画面（更新）
+            $step1.text("（１）商品情報の入力");
+            $step2.text("（２）入力内容の確認");
+            if (isMaker) {
+                $step3.text("（３）公開設定");
+                $step4.text("（４）更新完了");
+            } else {
+                $step3.text("（３）更新完了");
+                _hideStep($step4);
+            }
+            break;
+        case VIEW_TYPE_SHONIN: //承認画面
+            $step1.text("（１）商品情報の確認");
+            $step2.text("（２）完了");
+            _hideStep($step3);
+            _hideStep($step4);
+            break;
+        default:
+            break;
+    }
 }
 
 //endregion
@@ -521,6 +611,25 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
 }
 
 /**
+ * カテゴリの折り畳み初期化処理。
+ *
+ */
+function asInitialize_categoryGroup() {
+    af_categoryUniqueKeys("criteriaTabTable_shohin").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_itf").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_uchiwake").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_image").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, false);
+    });
+}
+
+/**
  * カテゴリ開閉処理。
  *
  * @param {object} vCategory 対象カテゴリ
@@ -548,34 +657,15 @@ function asToggle_categoryGroup(vCategory, vFlg) {
 }
 
 /**
- * 全てのカテゴリ開閉処理。
- *
- */
-function asToggle_AllCategoryGroup() {
-    af_categoryUniqueKeys("criteriaTabTable_shohin").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_itf").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_uchiwake").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_image").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, false);
-    });
-}
-
-/**
  * カテゴリのユニークキーを全て取得する
  * ・ユニークキー：ﾏｽﾀ識別CD_カテゴリCD の形式
  *
- * @param {string} vTableName 指定テーブル
+ * @param {string} vTableId 指定テーブルID
  * @return {array} ユニークキーリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
  */
-function af_categoryUniqueKeys(vTableName) {
+function af_categoryUniqueKeys(vTableId) {
     const p = [];
-    const $keys = $("#" + vTableName + " .category-unique-key");
+    const $keys = $("#" + vTableId).find(".category-unique-key");
     for (let i = 0; i < $keys.length; i++) {
         p.push($keys.eq(i).val());
     }

@@ -8,7 +8,6 @@ namespace App\Controller\Food\Safety;
 
 //インポート
 use App\Common\Enum\Food\KigyoTenpoSelection;
-use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -61,8 +60,8 @@ class Fmf020Controller extends BaseAspitSafetyController
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
-    /** 画像扱い拡張子のリスト。 */
-    const IMAGE_TYPE_LIST = ["jpg", "jpeg", "png", "gif"];
+    /** 画像登録で許可する拡張子のリスト */
+    const ACCEPT_IMAGE_EXTENSION_LIST = ['jpg'];
     /** アップロードファイル上限サイズ(MByte)。 */
     const LIMIT_SIZE_MB = 3;
 
@@ -144,6 +143,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('VIEW_TYPE_COMPLETE', Fmf020Define::VIEW_TYPE_COMPLETE);
             $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
             $this->addJsStringParameter('VIEW_TYPE_SHONIN', Fmf020Define::VIEW_TYPE_SHONIN);
+            //Js側でも判定したい変数
+            $this->addJsBoolParameter('isMaker', $this->getAspitSession()->workUserType() === UserType::MAKER);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -175,9 +176,13 @@ class Fmf020Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $requestData += [
             'viewType'    => Fmf020Define::VIEW_TYPE_CONFIRM,
-            'masterKeyCd' => MasterKeyCode::SHOHIN,
+            'currentStep' => 1,
         ];
         $settingList = [];
+
+        $tempList = [];
+        $workList = [];
+        $publishList = [];
         $fdbFixedColumns = [];
         $fdbTabColumns = [];
 
@@ -197,6 +202,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         // TODO 挙動テスト
         $requestData['viewType'] = Fmf020Define::VIEW_TYPE_INPUT;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_UPDATE;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_CONFIRM;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_RECONFIRM;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_PUBLISH;
@@ -206,8 +212,32 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         try {
             //・FDB項目の取得
-            $fdbFixedColumns = $dao->selectFDBFixedColumns();
-            $fdbTabColumns = $dao->selectFDBTabColumns();
+            $haystack = [
+                Fmf020Define::VIEW_TYPE_INPUT,
+                Fmf020Define::VIEW_TYPE_UPDATE,
+                Fmf020Define::VIEW_TYPE_RECONFIRM,
+                Fmf020Define::VIEW_TYPE_CONFIRM,
+                Fmf020Define::VIEW_TYPE_COMPLETE,
+                Fmf020Define::VIEW_TYPE_SHONIN,
+            ];
+            if (in_array($requestData['viewType'], $haystack)) {
+                //TODO:FDB情報アイテムクラス作成予定
+                //TODO:$fdbShouhin = $dao->selectFdbShohin();
+                //TODO:$fdbItf = $dao->selectFdbItf();
+                //TODO:$fdbUchiwake = $dao->selectFdbUchiwake();
+                //TODO:$fdbImage = $dao->selectFdbImage();
+                $fdbFixedColumns = $dao->selectFDBFixedColumns();
+                $fdbTabColumns = $dao->selectFDBTabColumns();
+            }
+
+            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
+                $criteria = [
+                    'tenpoKubun' => $this->getTenpoKubun(),
+                    'baseDate'   => $this->getBaseDate(),
+                    'kigyoTenpo' => $this->getKigyoTenpo(),
+                ];
+                $publishList = $dao->selectPublishList($criteria);
+            }
 
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
@@ -221,34 +251,33 @@ class Fmf020Controller extends BaseAspitSafetyController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
-        // TODO: 一時保存データのダミー
-        $tempList = [];
-        for ($i = 0; $i < 5; $i++) {
-            $tempList[] = [
-                '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
-                'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
-                'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
-                '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
-                'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
-                'ITF'                => ($i % 3 == 0 ? '有' : '－'),
-                '内訳'               => ($i % 4 == 0 ? '有' : '－'),
-                '画像'               => ($i % 5 == 0 ? '有' : '－'),
-            ];
-        }
 
-        // TODO: 更新未完了データのダミー
-        $workList = [];
-        for ($i = 100; $i < 105; $i++) {
-            $workList[] = [
-                '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
-                'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
-                'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
-                '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
-                'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
-                'ITF'                => ($i % 3 == 0 ? '有' : '－'),
-                '内訳'               => ($i % 4 == 0 ? '有' : '－'),
-                '画像'               => ($i % 5 == 0 ? '有' : '－'),
-            ];
+        // TODO: 一時保存データ読込画面のダミー
+        if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_TEMP) {
+            for ($i = 0; $i < 5; $i++) {
+                $tempList[] = [
+                    '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
+                    'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
+                    'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
+                    '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
+                    'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
+                    'ITF'                => ($i % 3 == 0 ? '有' : '－'),
+                    '内訳'               => ($i % 4 == 0 ? '有' : '－'),
+                    '画像'               => ($i % 5 == 0 ? '有' : '－'),
+                ];
+            }
+            for ($i = 100; $i < 105; $i++) {
+                $workList[] = [
+                    '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
+                    'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
+                    'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
+                    '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
+                    'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
+                    'ITF'                => ($i % 3 == 0 ? '有' : '－'),
+                    '内訳'               => ($i % 4 == 0 ? '有' : '－'),
+                    '画像'               => ($i % 5 == 0 ? '有' : '－'),
+                ];
+            }
         }
 
         // TODO: メモ）初期表示時、処理モード毎に分岐
@@ -294,7 +323,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             'fdbFixedColumns',
             'fdbTabColumns',
             'tempList',
-            'workList'
+            'workList',
+            'publishList'
         ));
     }
 
@@ -398,7 +428,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $accept = implode(',', self::IMAGE_TYPE_LIST);
+        $accept = implode(',', self::ACCEPT_IMAGE_EXTENSION_LIST);
         $limitSizeMB = self::LIMIT_SIZE_MB;
 
         //・添付ファイル情報の取得
