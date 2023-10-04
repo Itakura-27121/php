@@ -427,7 +427,7 @@ function afValidate_loadMeisai() {
     const $tantoshaName = $("#tantoshaName");
     if ($tantoshaName.length) {
         //名称：最大長チェック(最大25桁)
-        if (!aspit.validateMaxLength($tantoshaName, "担当者名", 25)) {
+        if (!aspit.validateMaxLength($tantoshaName, "担当者名", 50)) {
             return false;
         }
     }

@@ -357,7 +357,7 @@ function afValidate_updateRecords() {
     let $phoneNumber = $("#phoneNumber");
     $phoneNumber.val(aspit.zenkakuToHankaku($phoneNumber.val()));
     //電話番号：英数字と一部の記号チェック
-    if (!aspit.validateStringCode($phoneNumber, "電話番号", 12)) {
+    if (!aspit.validateStringCode($phoneNumber, "電話番号", 13)) {
         return false;
     }
     //担当者メールアドレス必須チェック
@@ -443,7 +443,7 @@ function afValidate_insertRecord() {
         return false;
     }
     //連絡先コード整数チェック
-    if (!aspit.validateNumeric($contactCode, "連絡先コード", 4)) {
+    if (!aspit.validateNumericCode0($contactCode, "連絡先コード", 4)) {
         return false;
     }
     //担当者名必須チェック
