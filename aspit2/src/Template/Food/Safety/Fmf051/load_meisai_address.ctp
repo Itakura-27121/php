@@ -20,6 +20,10 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
 <div id="detailArea_addressMeisai">
     <?php if (count($addressList) > 0 || $workUserType === UserType::SHIIRE):?>
+
+    <div id="addressListArea">
+        <label class="cell_field">取引先連絡先</label>
+    </div>
     <table id="detailTable_addressMeisai" class="detail-table">
         <thead>
             <tr>
@@ -70,6 +74,3 @@ use App\View\AspitFoodView;
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="resultCode_loadMeisai_address" value="<?= h($resultCode) ?>"/>
-<input type="hidden" id="resultCode_loadMeisai_shokuzai" value="<?= h($resultCode) ?>"/>
-<input type="hidden" id="resultCode_loadMeisai_mail" value="<?= h($resultCode) ?>"/>
-

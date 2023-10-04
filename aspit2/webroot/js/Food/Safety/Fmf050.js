@@ -21,7 +21,6 @@
 /*global MIN_YEAR_LAST_UPDATE_DATE: false */
 /*global MAX_YEAR_LAST_UPDATE_DATE: false */
 /*global MIN_YEAR_HANDLING_DATE: false */
-/*global MAX_YEAR_HANDLING_DATE: false */
 
 /**
  * 「商品データ照会」画面用JavaScriptファイル
@@ -54,6 +53,7 @@
  * @property {Object} kikakuCondition
  * @property {Object} genzairyoCondition
  * @property {Object} genzairyoGensanchiCondition
+ * @property {Object} createDateTime
  *
 
 
@@ -79,10 +79,28 @@ let dfd_tenpo;
 let dfd_bumon;
 
 // ユーザータイプ定数
+// 利用者区分(仕入先)
 const USER_TYPE_SHIIRE = 2;
+// 利用者区分(企業本部)
 const USER_TYPE_HONBU = 3;
+// 利用者区分(企業店舗)
 const USER_TYPE_TENPO = 4;
+// 利用者区分(メーカー)
 const USER_TYPE_MAKER = 6;
+
+// バッチ検索実行ステータス定数
+// 正常終了
+const SEARCH_SUCCESS = 100;
+// エラーデータ有り
+const SEARCH_ERROR_DATA = 994;
+// タイムアウトエラー
+const SEARCH_TIME_OUT = 996;
+// データ制限数オーバーエラー
+const SEARCH_OVER_DATA = 997;
+// 抽出データ無し
+const SEARCH_NONE_DATA = 998;
+// 異常終了
+const SEARCH_ERROR_END = 999;
 
 //region 共通定義の上書き関数
 
@@ -1438,20 +1456,33 @@ function as_loadMeisai(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadMeisai").val() - 0) {
-        case CODE_SUCCESSFUL:
+    switch ($("#batchStatus").val() - 0) {
+        case SEARCH_SUCCESS:
             //明細Divを表示
             $("#resultContainer").show();
             //コマンドボタンを表示
             $("#commandUpdateRecords").removeClass("display-none");
             break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
+        case SEARCH_TIME_OUT:
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
             break;
-        default: //CODE_DB_ERROR
+        case SEARCH_NONE_DATA:
+            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            break;
+        case SEARCH_OVER_DATA:
+            asShowMainMessage("データ制限数を超えたため、検索条件を見直して再度検索を実行してください。");
+            break;
+        case SEARCH_ERROR_DATA:
+            asShowMainMessage("内部でエラーデータが発生しました。\n再度実行してください。\n問題が解決しない場合は、お手数ですがアスピットまでお問い合わせください。");
+            break;
+        case SEARCH_ERROR_END:
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            break;
+        case CODE_DB_ERROR:
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            break;
+        default:
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
