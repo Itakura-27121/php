@@ -80,6 +80,10 @@
     text-align: right;
 }
 
+.selectList {
+    width: 100px;
+}
+
 /* ダウンロードテーブル */
 #downloadTable_loadHistoryLayer > tbody > tr > td {
     text-align: center;
