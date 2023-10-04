@@ -772,13 +772,14 @@ HTML;
      * @param string $makerCode        メーカーコード
      * @param string $makerPrivateCode メーカープライベートコード
      * @param string $commonItemCode   共通商品コード
+     * @param string $imageKubun       画像区分
      * @param array  $options          <img>タグ指定用のオプション
      * @return string HTML文字列。
      */
-    public function fdbImage(string $gyoshaCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, array $options = []): string
+    public function fdbImage(string $gyoshaCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, array $options = []): string
     {
         $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show', 'prefix' => 'food/safety', '_base' => false])
-            . "?gyoshaCode=$gyoshaCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode";
+            . "?gyoshaCode=$gyoshaCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun";
         return $this->Html->image($url, $options);
     }
 
@@ -789,13 +790,33 @@ HTML;
      * @param string $makerCode        メーカーコード
      * @param string $makerPrivateCode メーカープライベートコード
      * @param string $commonItemCode   共通商品コード
+     * @param string $imageKubun       画像区分
      * @param array  $options          <img>タグ指定用のオプション
      * @return string HTML文字列。
      */
-    public function fdbImageKigyo(string $kigyoCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, array $options = []): string
+    public function fdbImageKigyo(string $kigyoCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, array $options = []): string
     {
         $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show-kigyo', 'prefix' => 'food/safety', '_base' => false])
-            . "?kigyoCode=$kigyoCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode";
+            . "?kigyoCode=$kigyoCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun";
+        return $this->Html->image($url, $options);
+    }
+
+    /**
+     * [M_FDB画像情報_承認前].[画像ファイル]の表示処理
+     *
+     * @param string $requestId        承認依頼ID
+     * @param string $gyoshaCode       業者CD
+     * @param string $makerCode        メーカーコード
+     * @param string $makerPrivateCode メーカープライベートコード
+     * @param string $commonItemCode   共通商品コード
+     * @param string $imageKubun       画像区分
+     * @param array  $options          <img>タグ指定用のオプション
+     * @return string HTML文字列。
+     */
+    public function fdbImageUnapproved(string $requestId, string $gyoshaCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, array $options = []): string
+    {
+        $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show-kigyo', 'prefix' => 'food/safety', '_base' => false])
+            . "?requestId=$requestId&gyoshaCode=$gyoshaCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun";
         return $this->Html->image($url, $options);
     }
     //endregion

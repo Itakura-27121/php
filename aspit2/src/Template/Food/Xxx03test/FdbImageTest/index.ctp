@@ -44,44 +44,108 @@ use App\View\AspitFoodView;
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="resultContainer">
-    <table class="detail-table">
-        <thead>
-        <tr>
-            <td class="criteria-cell-label">gyoshaCode</td>
-            <td class="criteria-cell-label">makerCode</td>
-            <td class="criteria-cell-label">makerPrivateCode</td>
-            <td class="criteria-cell-label">commonItemCode</td>
-            <td class="criteria-cell-label">画像</td>
-        </tr>
-        </thead>
+    fdbImage()
+    <table class="border-table">
         <tbody>
         <tr>
-            <td>5</td>
-            <td>4901001</td>
-            <td>185003F000</td>
-            <td>4901001019700</td>
-            <td><?= $this->AspitFood->fdbImage('5', '4901001', '185003F000', '4901001019700') ?></td>
+            <td class="criteria-cell-label">gyoshaCode</td>
+            <td class="cell-plain">5</td>
+            <td class="criteria-cell-label">画像</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">makerCode</td>
+            <td class="cell-plain">4901001</td>
+            <td class="cell-plain" rowspan="5">
+                <?= $this->AspitFood->fdbImage('5', '4901001', '185003F000', '4901001019700', 'G01') ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">makerPrivateCode</td>
+            <td class="cell-plain">185003F000</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">commonItemCode</td>
+            <td class="cell-plain">4901001019700</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">imageKubun</td>
+            <td class="cell-plain">G01</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label"></td>
+            <td class="cell-plain"></td>
         </tr>
         </tbody>
     </table>
 
+    fdbImageKigyo()
     <table class="border-table">
-        <thead>
-        <tr>
-            <td class="criteria-cell-label">kigyoCode</td>
-            <td class="criteria-cell-label">makerCode</td>
-            <td class="criteria-cell-label">makerPrivateCode</td>
-            <td class="criteria-cell-label">commonItemCode</td>
-            <td class="criteria-cell-label">画像</td>
-        </tr>
-        </thead>
         <tbody>
         <tr>
-            <td>55</td>
-            <td>201011101</td>
-            <td>11111</td>
-            <td>0000000000000</td>
-            <td><?= $this->AspitFood->fdbImageKigyo('55', '201011101', '11111', '0000000000000') ?></td>
+            <td class="criteria-cell-label">kigyoCode</td>
+            <td class="cell-plain">55</td>
+            <td class="criteria-cell-label">画像</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">makerCode</td>
+            <td class="cell-plain">201011101</td>
+            <td class="cell-plain" rowspan="5">
+                <?= $this->AspitFood->fdbImageKigyo('55', '201011101', '11111', '0000000000000', 'G01') ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">makerPrivateCode</td>
+            <td class="cell-plain">11111</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">commonItemCode</td>
+            <td class="cell-plain">0000000000000</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">imageKubun</td>
+            <td class="cell-plain">G01</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label"></td>
+            <td class="cell-plain"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    fdbImageUnapproved()
+    <table class="border-table">
+        <tbody>
+        <tr>
+            <td class="criteria-cell-label">requestId</td>
+            <td class="cell-plain">1</td>
+            <td class="criteria-cell-label">画像</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">gyoshaCode</td>
+            <td class="cell-plain">52526</td>
+            <td class="cell-plain" rowspan="6">
+                <?= $this->AspitFood->fdbImageUnapproved('1', '52526', '4901001', '185003F000', '4901001019700', 'G01') ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">makerCode</td>
+            <td class="cell-plain">4901001</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">makerPrivateCode</td>
+            <td class="cell-plain">185003F000</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">commonItemCode</td>
+            <td class="cell-plain">4901001019700</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">imageKubun</td>
+            <td class="cell-plain">G01</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label"></td>
+            <td class="cell-plain"></td>
         </tr>
         </tbody>
     </table>
