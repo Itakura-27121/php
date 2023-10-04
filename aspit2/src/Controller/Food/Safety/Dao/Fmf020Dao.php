@@ -337,6 +337,27 @@ SQL;
     }
     //endregion
 
+    //region loadLayerImageメソッドでの利用を想定したメソッド
+    /**
+     * ファイル情報取得処理。
+     *
+     * @param array $requestData リクエストデータ
+     * @return array ファイル情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectImageFileInfo(array $requestData): array
+    {
+        //TODO : 未実装
+        //TODO : ShokuzaiFileUploadDao->selectFileInfoSub を参考？
+        //デフォルト値返却
+        return [
+            "fileIdName"  => '',
+            "fileIdUrl"   => '',
+            "fileIdImage" => 0,
+        ];
+    }
+    //endregion
+
     //region getメソッドでの利用を想定したサンプルメソッド
     /**
      * DBシステム日時の取得処理。

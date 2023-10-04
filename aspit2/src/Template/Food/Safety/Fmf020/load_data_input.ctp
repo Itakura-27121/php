@@ -88,13 +88,13 @@ $getInput = function (array $item): string {
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
-<div class="flexbox-center">
+<div id="messageContainer_loadData" class="flexbox-center">
     <span class="notice-message">
        各タブの入力が完了したら「次へ」ボタンを押してください。
     </span>
 </div>
 <?php /* ▼▼▼ 固定項目 ▼▼▼ */ ?>
-<div id="criteriaFixedArea_loadArea">
+<div id="criteriaFixedArea_loadData">
     <table id="criteriaFixedTable" class="criteria-table">
         <?php /* ★商品情報の領域・ココカラ */ ?>
         <tr class="criteria-fixed-group-shohin">
@@ -267,7 +267,7 @@ $getInput = function (array $item): string {
                 <div class="flexbox-flex-start">
                     <div id="filter_toggleOn" class="toggle-checkbox-button text-button normal-color-button">全選択</div>
                     <div id="filter_toggleOff" class="toggle-checkbox-button text-button normal-color-button">全選択解除</div>
-                    <div id="actionLoadData_filter" class="toggle-checkbox-button text-button base-color-button">選択した内容で表示項目を絞り込む</div>
+                    <div id="actionFilterColumns" class="toggle-checkbox-button text-button base-color-button">選択した内容で表示項目を絞り込む</div>
                 </div>
                 <div id="filterColumnsContent">
                     <?php foreach (Fmf020Define::getFilterColumns('filterColumn', $requestData) as $item): ?>
@@ -354,16 +354,23 @@ $getInput = function (array $item): string {
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
                                 <?php if (Fmf020Define::isInputInTableLayer($item['ﾏｽﾀ識別CD'], $item['項目連番'])): ?>
-                                    <div id="actionLoadTableLayer_<?= h($category['uniqueKey']) ?>"
+                                    <div id="actionLoadLayerTable_<?= h($item['uniqueKey']) ?>"
                                          class="input-addition-button text-button base-color-button">
                                         表入力
                                     </div>
                                 <?php endif; ?>
-                                <div><?= $getInput($item); ?></div>
                                 <?php if ($item['項目連番'] === '13'): //ＪＩＣＦＳコード（標準分類） ?>
-                                    <div id="actionLoadJicfsLayer_<?= h($item['uniqueKey']) ?>" class="image-button">
+                                    <?php //TODO : 検索レイヤ ?>
+                                    <div>
+                                        <input type="text" id="jicfsSingleCode" name="jicfsSingleCode" value="">
+                                        <input type="hidden" id="jicfsSingleName" name="jicfsSingleName" value="">
+                                    </div>
+                                    <div class="image-button" id="jicfsSearchSingle">
                                         <?= $this->AspitFood->loupeIcon(); ?>
                                     </div>
+                                <?php else: ?>
+                                    <?php // 汎用項目 ?>
+                                    <div><?= $getInput($item); ?></div>
                                 <?php endif; ?>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
@@ -559,7 +566,7 @@ $getInput = function (array $item): string {
                             <td>
                                 <?php //TODO : 画像は仮 ?>
                                 <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($category['name']) ?>">
-                                <div id="actionLoadImageUploadLayer_<?= h($item['uniqueKey']) ?>"
+                                <div id="actionLoadLayerImage_<?= h($item['uniqueKey']) ?>"
                                      class="input-addition-button text-button base-color-button">画像登録
                                 </div>
                             </td>

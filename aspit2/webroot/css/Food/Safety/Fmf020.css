@@ -82,19 +82,27 @@
 /*endregion*/
 
 /*region load_data_input用 */
-#criteriaFixedArea_loadArea .criteria-table,
+#messageContainer_loadData {
+    padding: 15px 0;
+}
+
+#tabArea_loadData {
+    margin-top: 15px;
+}
+
+#criteriaFixedArea_loadData .criteria-table,
 #criteriaTabArea_loadData .criteria-table {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
-#criteriaFixedArea_loadArea .criteria-table tr td:nth-child(1),
+#criteriaFixedArea_loadData .criteria-table tr td:nth-child(1),
 #criteriaTabArea_loadData .criteria-table tr td:nth-child(1) {
     width: 224px;
 }
 
-#criteriaFixedArea_loadArea .criteria-table tr td:nth-child(2),
+#criteriaFixedArea_loadData .criteria-table tr td:nth-child(2),
 #criteriaTabArea_loadData .criteria-table tr td:nth-child(2) {
     width: 750px;
 }
@@ -135,7 +143,7 @@
     margin-right: 8px;
 }
 
-/* リンク表示 */
+/* リンク表示（ITFプライベートコードなど） */
 .link-text-group {
     padding: 4px 0;
 }
@@ -173,10 +181,20 @@ td img.required-icon {
     top: 4px;
 }
 
-/* 説明レイヤ：内容が変わるたび表示座標が変わってしまうのを回避 */
-.layer-description .description-text {
-    width: 800px;
-    height: 360px;
+/*endregion*/
+
+/* region load_layer_table用*/
+#additionArea_loadTableLayer {
+    padding: 15px 0;
+}
+
+#actionAddRow_loadTableLayer {
+    width: 80px;
+}
+
+#actionInput_loadTableLayer {
+    width: 120px;
+    height: 24px;
 }
 
 /*endregion*/
