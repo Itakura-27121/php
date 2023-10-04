@@ -271,6 +271,7 @@ SQL;
  FROM [M_取引先連絡先] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
  AND [利用者区分] = :userType
+ AND [取引先CD] = :torihikisakiCode
  AND [連絡先CD] = :contactCode
 SQL;
         // 仕入先ログインの場合に条件変更
@@ -280,6 +281,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('userType', $aspitSession->workUserType());
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('torihikisakiCode', $requestData['torihikisakiCode']);
         $stmt->bindIntValue('contactCode', $requestData['contactCode']);
         return $stmt->selectExistData();
     }
