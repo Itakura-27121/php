@@ -84,7 +84,6 @@ class Fmf100Controller extends BaseAspitSafetyController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件入力画面初期表示');
         $this->logger->debug('Fmf100Controller->index：検索条件入力画面初期表示');
 
@@ -95,8 +94,14 @@ class Fmf100Controller extends BaseAspitSafetyController
             //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
             $this->mainTitle = '商品情報条件設定';
 
-            //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
+            $searchFormData = [
+                'createDateTime' => '',
+                'condition'      => '0',
+                'targetTenpo'    => '0',
+                'settingType'    => '0',
+                'privateType'    => '0',
+                'itemType'       => '0'
+            ];
             $dao = new Fmf100Dao($this);
             //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
             if ($this->isSmartphone()) {
@@ -106,7 +111,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             }
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             if (!$this->isTenpo()) {
                 //-->店舗リストの存在チェック
@@ -138,7 +142,7 @@ class Fmf100Controller extends BaseAspitSafetyController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('searchFormData', 'settingList', 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf100Controller->index：検索条件入力画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -158,55 +162,94 @@ class Fmf100Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf100Controller->loadMeisaiRequired：必須項目設定HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
+            'condition'      => '0',
+            'targetTenpo'    => '0',
+            'settingType'    => '0',
+            'privateType'    => '0',
+            'itemType'       => '0'
         ];
         $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+            //表示情報を取得
+            $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[WZ_PHPプロトタイプ用]ワークデータ登録');
 
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
+            //商品情報一覧を取得
+            $rows = $dao->selectCategoryData();
+            foreach ($rows as $value) {
+                $categoryData[$value["masterCode"]][] = [
+                    "categoryCode" => $value["categoryCode"],
+                    "name"         => $value["name"]
+                ];
+            }
+            //項目選択一覧(必須項目)を取得
+            $requiredData = $dao->selectRequiredData();
+            foreach ($requiredData as $key => $value) {
+                $excludeData[] = $value['num'];
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
+            //項目選択一覧を取得
+            $rows = $dao->selectConditionData($excludeData);
+            foreach ($rows as $value) {
+                switch ($value["masterCode"]) {
+                    case "0":
+                        $bg_color = "bg_blue";
+                        break;
+                    case "1":
+                        $bg_color = "bg_orange";
+                        break;
+                    case "2":
+                        $bg_color = "bg_skin";
+                        break;
+                    case "3":
+                        $bg_color = "bg_green";
+                        break;
+                }
+                //フィルター
+                $filter = "master_" . $value["masterCode"];
+                $filter .= " category_" . $value["categoryCode"];
+                if ($value["home_basic"] === "1") {
+                    $filter .= " home_basic";
+                }
+                if ($value["home_quality"] === "1") {
+                    $filter .= " home_quality";
+                }
+                if ($value["business_basic"] === "1") {
+                    $filter .= " business_basic";
+                }
+                if ($value["business_quality"] === "1") {
+                    $filter .= " business_quality";
+                }
+                if ($value["liquor_basic"] === "1") {
+                    $filter .= " liquor_basic";
+                }
+                if ($value["pits"] === "1") {
+                    $filter .= " pits";
+                }
+                $conditionData[] = [
+                    "masterCode"   => $value["masterCode"],
+                    "categoryCode" => $value["categoryCode"],
+                    "num"          => $value["num"],
+                    "bg_color"     => $bg_color,
+                    "name"         => $value["name"],
+                    "filter"       => $filter,
+                    "popup"        => $value["popup"]
+                ];
             }
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf100Controller->loadMeisaiRequired：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requiredData', 'conditionData', 'categoryData', 'requestData'));
     }
 
     /**
@@ -500,7 +543,6 @@ class Fmf100Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
         ];
         $dao = new Fmf100Dao($this);
         $pagingData = new PagingItem();

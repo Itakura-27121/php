@@ -30,6 +30,7 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+let dfd_com;
 
 //region 共通定義の上書き関数
 
@@ -43,7 +44,6 @@ let isModified_meisaiForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -68,11 +68,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -82,23 +78,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionSearch":
                 //検索（要求部その他）
-                asOnClick_loadMeisaiRequired();
-                break;
-            case "loadMeisaiRequired_first":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisaiRequired(this, "first");
-                break;
-            case "loadMeisaiRequired_prev":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisaiRequired(this, "prev");
-                break;
-            case "loadMeisaiRequired_next":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisaiRequired(this, "next");
-                break;
-            case "loadMeisaiRequired_last":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisaiRequired(this, "last");
+                asOnClick_actionSearch();
                 break;
             case "loadMeisaiRequired_toggleOn":
                 //ページ内全選択（明細部）
@@ -288,6 +268,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    let comCriteriaFactory = function () {
+        return {
+            "flagRefineOnlyKigyo": "1"
+        };
+    };
     /*--------------------
      * 検索レイヤ表示用
      */
@@ -300,73 +285,107 @@ function afOnloadOnce() { // jshint ignore:line
     //検索フォーム：項目制御
     $(document).on("change", "#searchForm input[name=settingType]", asChangeSettingType);
 
+    //仕入先検索レイヤ表示
+    dfd_com = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", comCriteriaFactory, "0", false, [
+        {value: "", text: "選択なし"},
+    ]);
+    aspit.addSearchLayer("shiiresaki", "#testSearch", 1, "#shiiresaki", "pkey", "name", comCriteriaFactory);
 
     /*--------------------
+     * 必須項目設定 / DLパターン設定：項目選択
      * 明細部イベント割り当て
      */
+    //説明レイヤが開く時の処理（説明レイヤの内容切替）
+    $(document).on("click", ".description", function () {
+        asClickDescriptionLayer($(this));
+    });
+    //全選択チェックボックスイベント
+    $(document).on("change", "input[name='selectAll']", function () {
+        asChangeSelectAll($(this));
+    });
     //表示・非表示トグルクリックイベント
-    $(document).on("click", ".attachedGroup", function () {
-        asToggleTargetBlock(this);
+    $(document).on("click", "#shohin_header, #itf_header, #breakdown_header, #attached_header", function () {
+        asToggleTargetBlock($(this));
+    });
+    //項目絞込設定 チェックボックス変更時
+    $(document).on("change", "#shohinGroup input[type=checkbox],#itfGroup input[type=checkbox],#breakdownGroup input[type=checkbox],#attachedGroup input[type=checkbox]", function () {
+        asChangeFilter($(this));
+    });
+    //全て追加ボタン押下時処理
+    $(document).on("click", "#addAll_top, #addAll_bottom", function () {
+        asClickAddAllButton();
+    });
+    //追加ボタン押下時処理
+    $(document).on("click", "#selectTable .select-button", function () {
+        asClickAddButton($(this));
+    });
+    //全て解除ボタン押下時処理
+    $(document).on("click", "#releaseAll_top, #releaseAll_bottom", function () {
+        asClickReleaseAllButton();
+    });
+    //解除ボタン押下時処理
+    $(document).on("click", "#settingTable .select-button", function () {
+        asClickReleaseButton($(this));
     });
 
-    //明細部：ページ指定・表示件数変更<select>の変更イベント
+//明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisaiRequired_page, #loadMeisaiRequired_limit", function () {
         asStartPagination_loadMeisaiRequired(this, this.name);
     });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+//明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
     $(document).on("focus", "#loadMeisaiRequired_page, #loadMeisaiRequired_limit", function () {
         this.prevValue = this.value;
     });
-    //明細部：ページ指定・表示件数変更<select>の変更イベント
+//明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisaiPrivate_page, #loadMeisaiPrivate_limit", function () {
         asStartPagination_loadMeisaiPrivate(this, this.name);
     });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+//明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
     $(document).on("focus", "#loadMeisaiPrivate_page, #loadMeisaiPrivate_limit", function () {
         this.prevValue = this.value;
     });
-    //明細部：ページ指定・表示件数変更<select>の変更イベント
+//明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisaiDlPattern_page, #loadMeisaiDlPattern_limit", function () {
         asStartPagination_loadMeisaiDlPattern(this, this.name);
     });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+//明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
     $(document).on("focus", "#loadMeisaiDlPattern_page, #loadMeisaiDlPattern_limit", function () {
         this.prevValue = this.value;
     });
-    //明細部：ページ指定・表示件数変更<select>の変更イベント
+//明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadSelectPattern_page, #loadSelectPattern_limit", function () {
         asStartPagination_loadSelectPattern(this, this.name);
     });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+//明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
     $(document).on("focus", "#loadSelectPattern_page, #loadSelectPattern_limit", function () {
         this.prevValue = this.value;
     });
-    //明細部：ページ指定・表示件数変更<select>の変更イベント
+//明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadSetDlPattern_page, #loadSetDlPattern_limit", function () {
         asStartPagination_loadSetDlPattern(this, this.name);
     });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+//明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
     $(document).on("focus", "#loadSetDlPattern_page, #loadSetDlPattern_limit", function () {
         this.prevValue = this.value;
     });
-    //明細部：ページ指定・表示件数変更<select>の変更イベント
+//明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisaiUlPattern_page, #loadMeisaiUlPattern_limit", function () {
         asStartPagination_loadMeisaiUlPattern(this, this.name);
     });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+//明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
     $(document).on("focus", "#loadMeisaiUlPattern_page, #loadMeisaiUlPattern_limit", function () {
         this.prevValue = this.value;
     });
-    //明細部：ページ指定・表示件数変更<select>の変更イベント
+//明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadSetUlPattern_page, #loadSetUlPattern_limit", function () {
         asStartPagination_loadSetUlPattern(this, this.name);
     });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+//明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
     $(document).on("focus", "#loadSetUlPattern_page, #loadSetUlPattern_limit", function () {
         this.prevValue = this.value;
     });
 
-    //明細部フォーム：編集フラグの有効可
+//明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
     });
@@ -393,9 +412,22 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    //indexのラジオボタン初期表示
+    asChangeCondition();
 
-    aspit.closeLoadingWait();
+    //セレクトボックス初期化処理
+    $("#shiiresaki").empty();
+    //セレクトボックス初期化処理
+    //->処理待ち画像非表示化
+    /*
+    if (USER_TYPE === "2" || USER_TYPE === "3") {
+        jQuery.when(dfd_com()).always(aspit.closeLoadingWait);
+    } else {
+        jQuery.when().always(aspit.closeLoadingWait);
+    }
+    */
+    jQuery.when(dfd_com()).always(aspit.closeLoadingWait);
+    //aspit.closeLoadingWait();
 }
 
 /**
@@ -452,7 +484,8 @@ function asToggleSearchBlock(vFlg) {
  */
 function asToggleTargetBlock($target, vFlg) {
     let xSwitch;
-    let targetName = $target.attr("class");
+    let targetName = $target.data("target");
+
     let $targetGroup = $("#" + targetName);
     if (typeof vFlg === "boolean") {
         xSwitch = vFlg;
@@ -475,23 +508,26 @@ function asToggleTargetBlock($target, vFlg) {
  * 「検索条件」の変更時処理。
  */
 function asChangeCondition() {
-    const $targetTenpo = $("#targetTenpo");
-    const $settingType = $("#settingType");
-    const $privateType = $("#privateType");
-    const $itemType = $("#itemType");
+    const $targetTenpo = $("input[name=targetTenpo]");
+    const $settingType = $("input[name=settingType]");
+    const $privateType = $("input[name=privateType]");
+    const $itemType = $("input[name=itemType]");
 
-    switch ($("#searchForm #condition").val()) {
-        case "1":
-            $targetTenpo.prop("disabled", true);
-            $settingType.prop("disabled", true);
-            $privateType.prop("disabled", true);
-            $itemType.prop("disabled", true);
-            break;
-        default:
-            $targetTenpo.prop("disabled", false);
-            $settingType.prop("disabled", false);
+    if ($("#searchForm input[name=condition]:checked").val() === "1") {
+        $targetTenpo.prop("disabled", false);
+        $settingType.prop("disabled", false);
+        if ($("input[name=settingType]:checked").val() === "0") {
             $privateType.prop("disabled", false);
             $itemType.prop("disabled", false);
+        } else {
+            $privateType.prop("disabled", true);
+            $itemType.prop("disabled", true);
+        }
+    } else {
+        $targetTenpo.prop("disabled", true);
+        $settingType.prop("disabled", true);
+        $privateType.prop("disabled", true);
+        $itemType.prop("disabled", true);
     }
 }
 
@@ -499,18 +535,171 @@ function asChangeCondition() {
  * 「項目制御」の変更時処理。
  */
 function asChangeSettingType() {
-    const $privateType = $("#privateType");
-    const $itemType = $("#itemType");
+    const $privateType = $("input[name=privateType]");
+    const $itemType = $("input[name=itemType]");
 
-    switch ($("#searchForm #settingType").val()) {
+    switch ($("#searchForm input[name=settingType]:checked").val()) {
         case "0":
-            $privateType.prop("disabled", true);
-            $itemType.prop("disabled", true);
-            break;
-        default:
             $privateType.prop("disabled", false);
             $itemType.prop("disabled", false);
+            break;
+        default:
+            $privateType.prop("disabled", true);
+            $itemType.prop("disabled", true);
     }
+}
+
+/**
+ * 検索実行処理。
+ */
+function asOnClick_actionSearch() {
+    let condition = $("#searchForm input[name=condition]:checked").val();
+    let settingType = $("#searchForm input[name=settingType]:checked").val();
+    let privateType = $("#searchForm input[name=privateType]:checked").val();
+
+    if (condition === 0 || (condition === 1 && settingType === 0)) {
+        //検索条件：必須項目設定
+        //または
+        //検索条件：公開制御設定
+        //設定方法：項目制御
+        asOnClick_loadMeisaiRequired();
+    } else if (settingType === 1 && privateType === 1) {
+        //検索条件：公開制御設定
+        //設定方法：非公開商品制御
+        asOnClick_loadMeisaiPrivate();
+    } else if (condition === 2) {
+        //検索条件：DLパターン設定
+        asOnClick_loadMeisaiDlPattern();
+    } else if (condition === 3) {
+        //検索条件：ULパターン設定
+        asOnClick_loadMeisaiUlPattern();
+    }
+}
+
+/**
+ * 「説明レイヤ」チが開いた時の処理
+ *
+ * @param $target 対象のリンク
+ */
+function asClickDescriptionLayer($target) {
+    let title = $target.data("title");
+    let contents = $target.data("contents");
+
+    $("#layerDescriptions #description_title").html(title);
+    $("#layerDescriptions #description_contents").html(contents);
+}
+
+/**
+ * 「全選択」チェックボックス変更時処理
+ *
+ * @param $target 対象のチェックボックス
+ */
+function asChangeSelectAll($target) {
+    let $targetCheckbox = $("input[name='shohinFilter']");
+    //表示・非表示対象行
+    if ($target.prop("checked")) {
+        $targetCheckbox.prop("checked", true);
+    } else {
+        $targetCheckbox.prop("checked", false);
+    }
+}
+
+/**
+ * 項目絞込設定変更時
+ *
+ * @param $target 変更対象のチェックボックス
+ */
+function asChangeFilter($target) {
+
+    let classList = $target.attr("class").split(" ");
+    let filterCode = "";
+    let filterSet = "";
+
+    //マスター識別CD、ｶﾃｺﾞﾘｰCDをフィルター用に成形
+    $.each(classList, function (index, value) {
+        filterCode += "." + value;
+    });
+
+    //フィルター項目のチェック状態を取得
+    let filterArr = $("input[name=shohinFilter]:checked").map(function () {
+        return $(this).val();
+    }).get();
+
+    $.each(filterArr, function (index, value) {
+        if (index === 0) {
+            filterSet += filterCode + "." + value;
+        } else {
+            filterSet += "," + filterCode + "." + value;
+        }
+
+    });
+
+    //表示・非表示対象行
+    if ($target.prop("checked")) {
+        $("#selectTable").find(filterSet).show();
+    } else {
+        $("#selectTable").find(filterCode).hide();
+    }
+
+}
+
+/**
+ * 「全て追加」ボタン押下時処理
+ */
+function asClickAddAllButton() {
+    let num;
+    $("#selectTable .select-button:visible").each(function (index) {
+        num = $(this).data("add");
+        //ボタンを非表示、ラベルを表示
+        $(this).hide().next().show();
+        //必須項目選択テーブルのボタンを表示、ラベルを非表示
+        $("#settingTable #select_" + num).show();
+    });
+
+}
+
+/**
+ * 「追加」ボタン押下時処理
+ *
+ * @param $target 対象の追加ボタン
+ */
+function asClickAddButton($target) {
+
+    let num = $target.data("add");
+    //ボタンを非表示、ラベルを表示
+    $target.hide().next().show();
+    //必須項目選択テーブルのボタンを表示、ラベルを非表示
+    $("#settingTable #select_" + num).show();
+
+}
+
+/**
+ * 「全て解除」ボタン押下時処理
+ */
+function asClickReleaseAllButton() {
+    let num;
+    $("#settingTable .select-button:visible").each(function (index) {
+        num = $(this).data("release");
+        //項目選択テーブルのボタンを表示、ラベルを非表示
+        $("#selectTable").find("[data-add='" + num + "']").show().next().hide();
+        //行を非表示
+        $("#settingTable #select_" + num).hide();
+    });
+
+}
+
+/**
+ * 「解除」ボタン押下時処理
+ *
+ * @param $target 対象の解除ボタン
+ */
+function asClickReleaseButton($target) {
+    let num = $target.data("release");
+    //項目選択テーブルのボタンを表示、ラベルを非表示
+    $("#selectTable").find("[data-add='" + num + "']").show().next().hide();
+    //行を非表示
+    $("#settingTable #select_" + num).hide();
+
 }
 
 /**
@@ -556,9 +745,6 @@ function asOnClick_loadMeisaiRequired() {
         }
     }
     isModified_meisaiForm = false;
-
-    //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
 
     //検索実行
     as_loadMeisaiRequired(aspit.getFormData(searchForm, null, null));
@@ -752,10 +938,7 @@ function as_loadMeisaiRequired_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisaiRequired = true;
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
+            $("#commandUpdate").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -792,7 +975,8 @@ function as_loadMeisaiRequired_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
     //トグルボタンの表示処理
-    $("#shohinGroup_on, #itfGroup_off, #breakdownGroup_off, #attachedGroup_off").removeClass("display-none");
+    $("#shohinGroup_off, #itfGroup_off, #breakdownGroup_off, #attachedGroup_off").removeClass("display-none");
+    $("#shohinGroup, #itfGroup, #breakdownGroup, #attachedGroup").addClass("display-none");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -809,7 +993,6 @@ let appendable_loadMeisaiPrivate = false;
  */
 function asOnClick_loadMeisaiPrivate() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisaiPrivate() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 

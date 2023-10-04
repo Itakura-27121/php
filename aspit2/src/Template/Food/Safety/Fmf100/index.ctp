@@ -36,7 +36,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdate" class="text-button command-button command-important">更新</li>
+<li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
@@ -91,7 +91,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div class="flexbox-flex-start">
-                    <?php if ($this->getAspitSession()->workUserType() !== UserType::HONBU): ?>
+                    <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
                         <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '1' => '公開制御設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['val' => $searchFormData['condition']]) ?>
                     <?php else: ?>
                         <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['val' => $searchFormData['condition']]) ?>
@@ -161,6 +161,22 @@ use App\View\AspitFoodView;
 
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
+
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+<div class="layer-description" id="description_items">
+    <div class="flexbox-space-between">
+        <div class="title-main">「<span id="description_title"></span>」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <span id="description_contents"></span>
+    </div>
+</div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">

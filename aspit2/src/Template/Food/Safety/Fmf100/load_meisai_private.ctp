@@ -88,11 +88,14 @@ use App\View\AspitFoodView;
                     <td>＊<?= $this->AspitFood->text('textShohinName', 20, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">仕入先</td>
+                    <td id="testSearch" class="bg_skin criteria-cell-label-search">
+                        <label>仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
+                        <?php $this->addSearchLayerList("shiiresaki"); ?>
+                    </td>
                 </tr>
                 <tr>
-                    <td>
-                        <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full']) ?>
+                    <td class="cell-criteria-field">
+                        <?= $this->AspitFood->select("shiiresaki", [], ['class' => 'width-full', 'multiple' => false]) ?>
                     </td>
                 </tr>
                 <tr>
@@ -112,10 +115,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 </tbody>
-
             </table>
-
-
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     </div>
@@ -124,7 +124,7 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
         <div class="criteria-group-header">商品選択</div>
         <div class="border-box">
-            <div id="selectAll_select_top" class="text-button input-button normal-color-button">全て選択</div>
+            <div id="addAll_top" class="text-button input-button normal-color-button">全て選択</div>
             <div id="paginationArea_loadMeisaiPrivate" class="flexbox-space-between">
                 <?= $this->AspitPaginator->createMini($pagingData, 'loadMeisaiPrivate_'); ?>
             </div>
@@ -148,7 +148,7 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
             </table>
-            <div id="selectAll_select_bottom" class="text-button input-button normal-color-button">全て選択</div>
+            <div id="addAll_bottom" class="text-button input-button normal-color-button">全て選択</div>
         </div>
         <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
         <?= $this->AspitFood->formEnd(); ?>
@@ -157,7 +157,7 @@ use App\View\AspitFoodView;
     <div>
         <div class="criteria-group-header">非公開商品一覧</div>
         <div class="border-box">
-            <div id="selectAll_required_top" class="text-button input-button normal-color-button">全て選択</div>
+            <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
             <table id="selectTable" class="criteria-table">
                 <thead>
                 <tr>
@@ -178,7 +178,7 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
             </table>
-            <div id="selectAll_required_bottom" class="text-button input-button normal-color-button">全て選択</div>
+            <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
         </div>
     </div>
 </div>

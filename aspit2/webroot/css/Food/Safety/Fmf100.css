@@ -8,9 +8,6 @@
 /*region index用 */
 #criteriaTable,
 #selectTable {
-    width: 99%; /*iOS～5.1、Android～4.3*/
-    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
-    width: calc(100% - 5px);
     background: #fff;
 }
 
@@ -201,7 +198,6 @@ table td.order input[name="order"] {
 
 #narrowButtonArea {
     margin: 10px 0;
-    padding-right: 10px;
 }
 
 #narrowButtonArea > * {

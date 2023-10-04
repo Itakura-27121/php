@@ -27,16 +27,7 @@ use DateTimeImmutable;
 
 
 /**
- * 「商品情報条件設定」画面のDAOクラス。
- *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
+ * 「商品情報条件設定」画面のDAOクラス
  *
  * @category DataAccessObject
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
@@ -57,8 +48,6 @@ class Fmf100Dao extends BaseAspitFoodDao
 
     /**
      * 店舗リストの存在チェック処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -129,6 +118,117 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
+    //endregion
+
+    //region 商品情報条件設定
+    /**
+     * 表示情報の取得処理。
+     **
+     * @return array 表示情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCategoryData(): array
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[ﾏｽﾀ識別CD] AS masterCode
+,[ｶﾃｺﾞﾘｰCD] AS categoryCode
+,[ｶﾃｺﾞﾘｰ名称] AS name
+FROM [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理] WITH(NOLOCK)
+ORDER BY [ﾏｽﾀ識別CD], [ｶﾃｺﾞﾘｰCD]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 項目選択一覧(必須項目)の取得処理。
+     **
+     * @return array 表示情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectRequiredData(): array
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] AS masterCode,
+[M_FDBﾏｽﾀ項目名管理].[項目連番] AS num
+,[M_FDBﾏｽﾀ項目名管理].[項目名] AS name
+,[M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] AS categoryCode
+,[M_FDBﾏｽﾀ項目名管理].[家庭用商品_基本] AS home_basic
+,[M_FDBﾏｽﾀ項目名管理].[家庭用商品_品質] AS home_quality
+,[M_FDBﾏｽﾀ項目名管理].[業務用商品_基本] AS business_basic
+,[M_FDBﾏｽﾀ項目名管理].[業務用商品_品質] AS business_quality
+,[M_FDBﾏｽﾀ項目名管理].[酒類_基本] AS liquor_basic
+,[M_FDBﾏｽﾀ項目名管理].[必須区分] AS requiredType
+,[M_FDBﾏｽﾀ項目名管理].[表示区分] AS displayType
+FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+  LEFT JOIN [M_FDB商品情報条件設定_必須項目]
+    ON [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD]
+    AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDB商品情報条件設定_必須項目].[項目連番]
+WHERE [M_FDB商品情報条件設定_必須項目].[企業区分] = :workUserType
+  AND [M_FDB商品情報条件設定_必須項目].[企業CD] = :kigyoCode
+  AND [M_FDBﾏｽﾀ項目名管理].[表示区分] = 1
+ORDER BY [M_FDBﾏｽﾀ項目名管理].[項目連番]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    //region 商品情報条件設定
+
+    /**
+     * 表示情報の取得処理。
+     **
+     * @param array $excludeData 除外条件
+     * @return array 表示情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectConditionData(array $excludeData): array
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] AS masterCode
+,[M_FDBﾏｽﾀ項目名管理].[項目連番] AS num
+,[M_FDBﾏｽﾀ項目名管理].[項目名] AS name
+,[M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] AS categoryCode
+,[M_FDBﾏｽﾀ項目名管理].[家庭用商品_基本] AS home_basic
+,[M_FDBﾏｽﾀ項目名管理].[家庭用商品_品質] AS home_quality
+,[M_FDBﾏｽﾀ項目名管理].[業務用商品_基本] AS business_basic
+,[M_FDBﾏｽﾀ項目名管理].[業務用商品_品質] AS business_quality
+,[M_FDBﾏｽﾀ項目名管理].[酒類_基本] AS liquor_basic
+,[M_FDBﾏｽﾀ項目名管理].[PITS標準項目] AS pits
+,[M_FDBﾏｽﾀ項目名管理].[必須区分] AS requiredType
+,[M_FDBﾏｽﾀ項目名管理].[表示区分] AS displayType
+,[M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ] AS popup
+  FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+  WHERE [M_FDBﾏｽﾀ項目名管理].[項目連番] NOT IN (:excludeData)
+  ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD], [M_FDBﾏｽﾀ項目名管理].[項目連番]
+SQL;
+
+        $sql = str_replace(':excludeData', implode(',', $excludeData), $sql);
+        $stmt = $this->prepare($sql);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+
     //endregion
 
     //region getメソッドでの利用を想定したサンプルメソッド
@@ -775,50 +875,6 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         //INSERT実行
         return $stmt->executeSql();
-    }
-
-    /**
-     * ワーク存在チェックと帳票用SQL取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [SVJ_納品明細書_通常伝票].[作成日時]
-     * @return string 帳票用SQL（※データなし時は空文字・※帳票用SQLはアドホッククエリ）
-     * @throws AspitNoRecordException レコードなし時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectExistWorkAndGetPdfSql(string $createDateTime): string
-    {
-        $sessionId = substr($this->getAspitID(), 0, 20);
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [SVJ_納品明細書_通常伝票].*
-,CASE WHEN [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1'
- THEN (CASE WHEN [FCｵｰﾅｰ企業CD] = '0' THEN [企業CD] ELSE ISNULL([FCｵｰﾅｰ企業CD],[企業CD]) END)
- ELSE [企業CD]
- END AS 表示企業CD
-,CASE WHEN [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1'
- THEN (CASE WHEN [FCｵｰﾅｰ企業CD] = '0' THEN [企業名] ELSE ISNULL([FCｵｰﾅｰ企業名],[企業名]) END)
- ELSE [企業名]
- END AS 表示企業名
- FROM [SVJ_納品明細書_通常伝票] WITH(NOLOCK)
- WHERE [SESSIONID] = '{$sessionId}'
- AND [作成日時] = '{$createDateTime}'
- AND [選択ﾌﾗｸﾞ] = 1
- ORDER BY
- [企業CD]
-,[伝票番号]
-,[納品日]
-,[行番号]
-SQL;
-        //存在チェック処理
-        $stmt = $this->prepare($sql);
-        if ($stmt->selectExistData()) {
-            return $sql;
-        } else {
-            throw new AspitNoRecordException();
-        }
     }
     //endregion
 
