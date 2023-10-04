@@ -191,6 +191,7 @@
 }
 
 .image {
+    width: 80px;
     text-align: center;
 }
 
@@ -270,6 +271,14 @@
     margin-top: 10px;
 }
 
+#detailTable_loadMeisai tr {
+    height: 40px;
+}
+
+.imageContent {
+    height: 40px;
+}
+
 /*endregion*/
 
 /*region loadUploadLayer用 */
@@ -307,11 +316,6 @@
     height: 25px;
     margin: 15px;
 }
-
-/*endregion*/
-
-/*region uploadFile用 */
-
 
 /*endregion*/
 
@@ -372,42 +376,6 @@
 }
 
 #downloadTable_loadHistoryLayer > tbody td.table-cell-detail-information {
-    width: 100px;
-}
-
-/* 帳票テーブル */
-#previewTable_loadHistoryLayer > tbody > tr > td {
-    text-align: center;
-}
-
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+1) > td,
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+2) > td {
-    background-color: white;
-}
-
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+3) > td,
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n) > td {
-    background-color: #f5f9fc;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-file-name {
-    word-break: break-all;
-    text-align: left;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-create-time {
-    width: 130px;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
-    width: 100px;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-process-status {
-    width: 170px;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-detail-information {
     width: 100px;
 }
 

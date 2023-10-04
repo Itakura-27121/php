@@ -602,7 +602,7 @@ SELECT
     , TMP.[業者CD] AS [依頼先CD]
     , TMP.[業者食材CD] AS [仕入先食材CD]
     , TMP.[業者食材名称] AS [仕入先食材名称]
-    , TMP.[業者名称] AS [仕入先名称]
+    , TMP.[仕入先名称] AS [仕入先名称]
     , CASE TMP.[送信ﾌﾗｸﾞ]
         WHEN 1 THEN 1
         WHEN 2 THEN 1
@@ -621,7 +621,7 @@ SELECT
     , [食材区分]
 FROM
     (
-        SELECT 0 AS [業者名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]
+        SELECT 0 AS [仕入先名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]
         UNION
         SELECT
             [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者名称] AS [業者名称]
@@ -725,7 +725,7 @@ SQL;
         }
 
         // TMPテーブル内のM_業者企業食材のテーブルのサブクエリを置き換え
-        $search = "SELECT 0 AS [業者名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]";
+        $search = "SELECT 0 AS [仕入先名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]";
         $replace = $subQueryM_gyoshaKigyoShokuzai[0];
         $sql = str_replace($search, $replace, $sql);
 
