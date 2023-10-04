@@ -40,7 +40,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                        [
      *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                        'tenpoCode'    => '店舗CD',
-     *                        'criteriaDate' => '基準日(yyyy/MM/dd)',
+     *                        'baseDate'     => '基準日(yyyy/MM/dd)',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -61,7 +61,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                        [
      *                        'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                        'tenpoCode'    => '店舗CD',
-     *                        'criteriaDate' => '基準日(yyyy/MM/dd)',
+     *                        'baseDate'     => '基準日(yyyy/MM/dd)',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -95,7 +95,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                               [
      *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                               'tenpoCode'    => '店舗CD',
-     *                               'criteriaDate' => '基準日(yyyy/MM/dd)',
+     *                               'baseDate'     => '基準日(yyyy/MM/dd)',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -130,7 +130,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
      *                               [
      *                               'tenpoMenuFlg' => '1 :店舗絞込を行う 0: 行わない',
      *                               'tenpoCode'    => '店舗CD',
-     *                               'criteriaDate' => '基準日(yyyy/MM/dd)',
+     *                               'baseDate'     => '基準日(yyyy/MM/dd)',
      *                               ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -144,7 +144,7 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
         $criteria += [
             'tenpoMenuFlg' => 0,
             'tenpoCode'    => 0,
-            'criteriaDate' => '',
+            'baseDate'     => '',
         ];
 
         //利用可否確認
@@ -237,8 +237,8 @@ SQL;
             $stmt->bindIntValue('kigyoCode_main_4', $aspitSession->workComCode());
             $stmt->bindIntValue('tenpoCode_1', $criteria['tenpoCode']);
             $stmt->bindIntValue('tenpoCode_2', $criteria['tenpoCode']);
-            $stmt->bindStrValue('criteriaDate_1', $criteria['criteriaDate']);
-            $stmt->bindStrValue('criteriaDate_2', $criteria['criteriaDate']);
+            $stmt->bindStrValue('baseDate_1', $criteria['baseDate']);
+            $stmt->bindStrValue('baseDate_2', $criteria['baseDate']);
             if ($stmt->selectExistData()) {
                 // [M_店舗ﾒﾆｭｰ部門]を考慮したレコードが存在する場合はこのステートメントを返却
                 return $stmt;
@@ -284,7 +284,7 @@ WHERE
             )
             ELSE '9999/99/99'
             END
-    ) >= :criteriaDate
+    ) >= :baseDate
 GROUP BY
     [M_店舗].[企業CD]
     , [M_店舗].[店舗CD]
@@ -292,10 +292,10 @@ GROUP BY
     , [M_店舗].[業態CD]
 SQL;
         if ($suffix === '1') {
-            $sql = str_replace("criteriaDate", "criteriaDate_1", $sql);
+            $sql = str_replace("baseDate", "baseDate_1", $sql);
             $sql = str_replace("kigyoCode_sub", "kigyoCode_sub_1", $sql);
         } else {
-            $sql = str_replace("criteriaDate", "criteriaDate_2", $sql);
+            $sql = str_replace("baseDate", "baseDate_2", $sql);
             $sql = str_replace("kigyoCode_sub", "kigyoCode_sub_2", $sql);
         }
 

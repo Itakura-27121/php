@@ -6,7 +6,7 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global WORK_USER_TYPE: false */
-/*global CRITERIA_DATE: false */
+/*global BASE_DATE: false */
 
 /**
  * 「メニュー別商品情報」画面用JavaScriptファイル
@@ -151,7 +151,7 @@ function afOnloadOnce() { // jshint ignore:line
         return {
             "tenpoCode": tenpoCode,
             "tenpoMenuFlg": tenpoMenuFlg,
-            "criteriaDate": CRITERIA_DATE,
+            "baseDate": BASE_DATE,
         };
     };
     dfd_menuBumon = aspit.createSelectboxDeferred("menuBumon", "#menuBumon", "code", "name", menuBumonCriteriaFactory, true ,"0", [{

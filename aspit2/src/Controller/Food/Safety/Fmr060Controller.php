@@ -197,7 +197,7 @@ class Fmr060Controller extends BaseAspitSafetyController
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsNumberParameter('WORK_USER_TYPE', $this->getAspitSession()->workUserType());
-            $this->addJsStringParameter('CRITERIA_DATE', $criteriaDate['from']);
+            $this->addJsStringParameter('BASE_DATE', $criteriaDate['from']);
 
             //・画面固有View変数の初期化
             $this->set(compact('settingList', 'searchFormData'));
