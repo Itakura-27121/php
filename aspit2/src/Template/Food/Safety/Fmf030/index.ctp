@@ -154,14 +154,14 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">
                 <span>関連商品有無</span>
             <td>
-                <?= $this->AspitFood->radio('shohinUmu', ["全て", "無", "有"], ['val' => "9", "0", "1"]); ?>
+                <?= $this->AspitFood->radio('shohinUmu', ["全て", "無", "有"], ['val' => "0", "1", "2"]); ?>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">
                 <span>商品関連付け依頼</span>
             <td>
-                <?= $this->AspitFood->radio('shohinRequest', ["全て", "無", "有"], ['val' => "9", "0", "1"]); ?>
+                <?= $this->AspitFood->radio('shohinRequest', ["全て", "無", "有"], ['val' => "0", "1", "2"]); ?>
             </td>
         </tr>
     </table>

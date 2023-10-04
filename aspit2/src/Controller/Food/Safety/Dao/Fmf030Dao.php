@@ -483,10 +483,10 @@ SQL;
         // FDB関連商品有無
         //--------------------
         switch ($criteria['shohinUmu']) {
-            case 0:
+            case 1:
                 $sql .= " AND ([M_FDB商品関連].[業者食材CD] IS NULL AND [全企業FDB商品関連].[業者食材CD] IS NULL)";
                 break;
-            case 1:
+            case 2:
                 $sql .= " AND ([M_FDB商品関連].[業者食材CD] IS NOT NULL OR [全企業FDB商品関連].[業者食材CD] IS NOT NULL)";
                 break;
         }
@@ -495,10 +495,10 @@ SQL;
         // 商品関連付け依頼
         //--------------------
         switch ($criteria['shohinRequest']) {
-            case 0:
+            case 1:
                 $sql .= " AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ] IS NULL";
                 break;
-            case 1:
+            case 2:
                 $sql .= " AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ] = 1";
                 break;
         }
@@ -583,10 +583,10 @@ SQL;
         // FDB関連商品有無
         //--------------------
         switch ($criteria['shohinUmu']) {
-            case 0:
+            case 1:
                 $sql .= " AND ([M_FDB商品関連].[業者食材CD] IS NULL AND [全企業FDB商品関連].[業者食材CD] IS NULL)";
                 break;
-            case 1:
+            case 2:
                 $sql .= " AND ([M_FDB商品関連].[業者食材CD] IS NOT NULL OR [全企業FDB商品関連].[業者食材CD] IS NOT NULL)";
                 break;
         }
@@ -595,10 +595,10 @@ SQL;
         // 商品関連付け依頼
         //--------------------
         switch ($criteria['shohinRequest']) {
-            case 0:
+            case 1:
                 $sql .= " AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ] <> 1";
                 break;
-            case 1:
+            case 2:
                 $sql .= " AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ] = 1";
                 break;
         }
@@ -836,17 +836,40 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [業者食材CD]
-,[業者食材名称]
-,[企業CD]
-,[企業名称]
-,[選択ﾌﾗｸﾞ]
-,[メーカーコード]
-,[メーカープライベートコード]
-,[共通商品コード]
-,[行番号]
-,[FDBFLG]
+ [WM_FDB商品業者食材情報].[業者食材CD]
+,[WM_FDB商品業者食材情報].[業者食材名称]
+,[WM_FDB商品業者食材情報].[企業CD]
+,[WM_FDB商品業者食材情報].[企業名称]
+,[WM_FDB商品業者食材情報].[選択ﾌﾗｸﾞ]
+,[WM_FDB商品業者食材情報].[メーカーコード]
+,[WM_FDB商品業者食材情報].[メーカープライベートコード]
+,[WM_FDB商品業者食材情報].[共通商品コード]
+,[WM_FDB商品業者食材情報].[行番号]
+,[WM_FDB商品業者食材情報].[FDBFLG]
+,[関連依頼]
+,[全企業メーカーコード]
+,[全企業メーカープライベートコード]
+,[全企業共通商品コード]
+,[全企業FDBFLG]
+,[全企業選択ﾌﾗｸﾞ]
+,[新規ﾌﾗｸﾞ]
+,ISNULL([企業_FDB商品関連].[ITFコード],0) AS 企業ITFコード
+,ISNULL([全企業_FDB商品関連].[ITFコード],0) AS 全企業ITFコード
  FROM [WM_FDB商品業者食材情報] WITH(NOLOCK)
+ LEFT JOIN [M_FDB商品関連] [企業_FDB商品関連]
+ ON [企業_FDB商品関連].[業者CD] = :gyoshaCode01
+ AND [企業_FDB商品関連].[企業CD] = [WM_FDB商品業者食材情報].[企業CD]
+ AND [企業_FDB商品関連].[業者食材CD] = [WM_FDB商品業者食材情報].[業者食材CD]
+ AND [企業_FDB商品関連].[メーカーコード] = [WM_FDB商品業者食材情報].[メーカーコード]
+ AND [企業_FDB商品関連].[メーカープライベートコード] = [WM_FDB商品業者食材情報].[メーカープライベートコード]
+ AND [企業_FDB商品関連].[共通商品コード] = [WM_FDB商品業者食材情報].[共通商品コード]
+ LEFT JOIN [M_FDB商品関連] [全企業_FDB商品関連]
+ ON [全企業_FDB商品関連].[業者CD] = :gyoshaCode02
+ AND [全企業_FDB商品関連].[企業CD] = 0
+ AND [全企業_FDB商品関連].[業者食材CD] = [WM_FDB商品業者食材情報].[業者食材CD]
+ AND [全企業_FDB商品関連].[メーカーコード] = [WM_FDB商品業者食材情報].[全企業メーカーコード]
+ AND [全企業_FDB商品関連].[メーカープライベートコード] = [WM_FDB商品業者食材情報].[全企業メーカープライベートコード]
+ AND [全企業_FDB商品関連].[共通商品コード] = [WM_FDB商品業者食材情報].[全企業共通商品コード]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
@@ -858,6 +881,8 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        $stmt->bindIntValue('gyoshaCode01', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('gyoshaCode02', $this->getAspitSession()->workComCode());
         //複数項目取得
         $data = $stmt->selectArrayData();
 
