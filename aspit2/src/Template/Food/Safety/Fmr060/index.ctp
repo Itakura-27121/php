@@ -296,18 +296,20 @@ use App\View\AspitFoodView;
                 アレルゲンコンタミ注意喚起を含む
             </td>
         </tr>
-        <td colspan="3" class="allergenContents">
-            <div id="selectAll_allergen" class="text-button input-button normal-color-button">全選択</div>
-            <div id="removeAll_allergen" class="text-button input-button normal-color-button">全選択解除</div>
-            <?php $count = 0;?>
-            <?php foreach ($settingList['allergenList'] as $name):?>
-                <?php if ($count % 5 === 0):?><br><?php endif;?>
-                <?= $this->AspitFood->checkbox('allergenName[]'
-                    ,['class' => 'allergenCheckBox', 'value' => $name]); ?>
-                <label class="nameLabel"><?= h($name)?></label>
-                <?php $count++; ?>
-            <?php endforeach; ?>
-        </td>
+        <tr>
+            <td colspan="3" class="allergenContents">
+                <div id="selectAll_allergen" class="text-button input-button normal-color-button">全選択</div>
+                <div id="removeAll_allergen" class="text-button input-button normal-color-button">全選択解除</div>
+                <?php $count = 0;?>
+                <?php foreach ($settingList['allergenList'] as $name):?>
+                    <?php if ($count % 5 === 0):?><br><?php endif;?>
+                    <?= $this->AspitFood->checkbox('allergenName[]'
+                        ,['class' => 'allergenCheckBox', 'value' => $name]); ?>
+                    <label class="nameLabel"><?= h($name)?></label>
+                    <?php $count++; ?>
+                <?php endforeach; ?>
+            </td>
+        </tr>
         <tr>
             <td colspan="4" class="criteria-cell-label text-center">
                 出力情報
