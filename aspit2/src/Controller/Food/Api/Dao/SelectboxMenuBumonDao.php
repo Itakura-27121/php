@@ -79,7 +79,6 @@ class SelectboxMenuBumonDao extends BaseSelectboxDao
         $data = [];
         foreach ($rows as $row) {
             $item = [
-                'pkey' => $row['ﾒﾆｭｰ部門CD'],
                 'code' => $row['ﾒﾆｭｰ部門CD'],
                 'name' => $row['ﾒﾆｭｰ部門名称'],
             ];
