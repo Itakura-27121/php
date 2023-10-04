@@ -85,6 +85,19 @@ use App\View\AspitFoodView;
 </div>
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
+        <!--テスト-->
+        <tr>
+            <td id="testSearch" class="bg_skin criteria-cell-label-search">
+                <label>仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
+                <?php $this->addSearchLayerList("shiiresaki"); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->select("shiiresaki", [], ['class' => 'width-full', 'multiple' => false]) ?>
+            </td>
+        </tr>
+        <!--/テスト-->
         <tr>
             <td class="criteria-cell-label">
                 <span>検索条件</span>
