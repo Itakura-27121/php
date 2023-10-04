@@ -573,8 +573,14 @@ $getInput = function (array $item): string {
                                 <?php //TODO : 画像は仮 ?>
                                 <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($category['name']) ?>">
                                 <div id="actionLoadLayerImage_<?= h($item['uniqueKey']) ?>"
-                                     class="input-additional-button text-button base-color-button">画像登録
+                                     class="input-additional-button text-button base-color-button">
+                                    画像登録
                                 </div>
+                                <?php
+                                //TODO : G09、G10、G99 の場合、登録できる拡張子が違う。
+                                //TODO : 画像登録レイヤは使えない？
+                                //TODO : JPG/PNG/GIF/EPS/TXT/DOC/XLS/PPT/PDF/LZH/ZIP
+                                ?>
                             </td>
                         </tr>
                     <?php endif; ?>

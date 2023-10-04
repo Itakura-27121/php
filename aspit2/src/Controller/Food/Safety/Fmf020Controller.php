@@ -60,8 +60,8 @@ class Fmf020Controller extends BaseAspitSafetyController
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
-    /** 画像扱い拡張子のリスト。 */
-    const IMAGE_TYPE_LIST = ["jpg", "jpeg", "png", "gif"];
+    /** 画像登録で許可する拡張子のリスト */
+    const ACCEPT_IMAGE_EXTENSION_LIST = ['jpg'];
     /** アップロードファイル上限サイズ(MByte)。 */
     const LIMIT_SIZE_MB = 3;
 
@@ -201,11 +201,11 @@ class Fmf020Controller extends BaseAspitSafetyController
 
 
         // TODO 挙動テスト
-        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_INPUT;
+        $requestData['viewType'] = Fmf020Define::VIEW_TYPE_INPUT;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_UPDATE;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_CONFIRM;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_RECONFIRM;
-        $requestData['viewType'] = Fmf020Define::VIEW_TYPE_PUBLISH;
+        //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_PUBLISH;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_COMPLETE;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_TEMP;
         //$requestData['viewType'] = Fmf020Define::VIEW_TYPE_SHONIN;
@@ -232,9 +232,9 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
                 $criteria = [
-                    'tenpoKubun'     => $this->getTenpoKubun(),
-                    'baseDate'       => $this->getBaseDate(),
-                    'kigyoTenpo'     => $this->getKigyoTenpo(),
+                    'tenpoKubun' => $this->getTenpoKubun(),
+                    'baseDate'   => $this->getBaseDate(),
+                    'kigyoTenpo' => $this->getKigyoTenpo(),
                 ];
                 $publishList = $dao->selectPublishList($criteria);
             }
@@ -428,7 +428,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $accept = implode(',', self::IMAGE_TYPE_LIST);
+        $accept = implode(',', self::ACCEPT_IMAGE_EXTENSION_LIST);
         $limitSizeMB = self::LIMIT_SIZE_MB;
 
         //・添付ファイル情報の取得
