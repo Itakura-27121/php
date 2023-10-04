@@ -73,7 +73,8 @@ use App\View\AspitFoodView;
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
         <tr data-role="<?= $this->getAspitSession()->workUserType() === UserType::HONBU ? 'shiiresaki' : 'maker' ?>">
-            <td class="criteria-cell-label-search" id="idTorihikisakiSearch">
+            <td class="<?= $settingList['insertFlag'] === "1" ? 'criteria-cell-label-search' : 'criteria-cell-label' ?>"
+                id="<?= $settingList['insertFlag'] === "1" ? 'idTorihikisakiSearch' : '' ?>">
                 <label for="torihikisakiCode"><?= $this->getAspitSession()->workUserType() === UserType::HONBU ? '仕入先名' : 'メーカー名' ?></label>
                 <?php if ($settingList['insertFlag'] === "1"): ?>
                     <?= $this->AspitFood->loupeIcon(); ?>
