@@ -46,6 +46,7 @@ SELECT [画像ファイル] FROM [M_FDB画像情報] WITH(NOLOCK)
    AND [メーカープライベートコード] = :makerPrivateCode
    AND [共通商品コード] = :commonItemCode
    AND [画像区分] = :imageKubun
+   AND [拡張子] IN ('jpg', 'JPG')
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -79,6 +80,7 @@ SELECT [画像ファイル] FROM [M_FDB画像情報_企業] WITH(NOLOCK)
    AND [メーカープライベートコード] = :makerPrivateCode
    AND [共通商品コード] = :commonItemCode
    AND [画像区分] = :imageKubun
+   AND [拡張子] IN ('jpg', 'JPG')
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -113,6 +115,7 @@ SELECT [画像ファイル] FROM [M_FDB画像情報_承認前] WITH(NOLOCK)
    AND [メーカープライベートコード] = :makerPrivateCode
    AND [共通商品コード] = :commonItemCode
    AND [画像区分] = :imageKubun
+   AND [拡張子] IN ('jpg', 'JPG')
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
