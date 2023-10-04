@@ -12,7 +12,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 
 /**
- * [M_FDB画像情報].[画像ファイル]または、[M_FDB画像情報_企業].[画像ファイル]のDAOクラス。
+ * [M_FDB画像情報].[画像ファイル]または、[M_FDB画像情報_企業].[画像ファイル]または、[M_FDB画像情報_承認前].[画像ファイル]のDAOクラス。
  *
  * @category DataAccessObject
  * @version  Rev 23.9.28  V2A9-98 食の安心情報サービス　リニューアル（s-1162） by 吉村
@@ -98,7 +98,7 @@ SQL;
     }
 
     /**
-     * [M_FDB画像情報_企業].[画像ファイル]の取得処理。
+     * [M_FDB画像情報_承認前].[画像ファイル]の取得処理。
      *
      * @param array $requestData 要求データ
      * @return string 画像ファイルデータ
