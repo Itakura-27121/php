@@ -31,6 +31,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.7.4   No.18_015 軽減税率対応(s-57) 検索条件パラメータに「hasAuthorityInsertDenpyo」・「excludeKenpinTrust」を追加 by 吉村
  * @version  Rev 19.8.23  No.18_015 軽減税率対応(s-57) 検索条件パラメータに「hasShokuzaiZaiko」を追加 by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
+ * @version  Rev 23.10.5  No.509 未取引企業名の非表示対応について（s-1222） by 鷺山
  */
 class SelectboxShiiresakiDao extends BaseSelectboxDao
 {
@@ -170,6 +171,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'hasAuthorityInsertDenpyo'   => '0:絞り込み無し 1:店舗が伝票登録権限を有している仕入先のみに絞り込む',
      *                        'excludeKenpinTrust'         => '0:絞り込み無し 1:「自動検品区分＝1:委任」の仕入先を除外する（※flagRefineOnlyKigyo＝1の場合無効）',
      *                        'hasShokuzaiZaiko'           => '0:絞り込み無し 1:[M_食材在庫情報_卸]あり仕入先に絞り込む）',
+     *                        'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
      *                        'checkTrueFcKubun'           => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
      *                        'kigyoCode'                  => '企業CD',
      *                        'tenpoCode'                  => '店舗CD',
@@ -198,6 +200,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
             'hasAuthorityInsertDenpyo'   => False,
             'excludeKenpinTrust'         => False,
             'hasShokuzaiZaiko'           => False,
+            'showNotTraded'              => False,
             'checkTrueFcKubun'           => 1,
         ];
         $option = [
@@ -238,6 +241,8 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
         $criteria['hasAuthorityInsertDenpyo'] = ($criteria['hasAuthorityInsertDenpyo'] === "1");
         //・0:絞り込み無し 1:「自動検品区分＝1:委任」の仕入先を除外する
         $criteria['excludeKenpinTrust'] = ($criteria['excludeKenpinTrust'] === "1");
+        //・未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）
+        $criteria['showNotTraded'] = ($criteria['showNotTraded'] === "1");
 
         //SQL構築
         $sql = <<<SQL
@@ -254,9 +259,17 @@ SQL;
         if ($criteria['flagRefineOnlyKigyo']) {
             $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
             $sql .= " AND EXISTS "
-                . "   (SELECT * FROM ({$selectedKigyoSubQuery}) AS 抽出企業"
+                . "   (SELECT * FROM ($selectedKigyoSubQuery) AS 抽出企業"
                 . "    WHERE 抽出企業.企業CD = [M_企業仕入先].[企業CD] "
                 . "   ) ";
+            if (!$criteria['showNotTraded']) {
+            $sql .= " AND EXISTS "
+                . "   ( SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK) "
+                . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "
+                . "        AND [M_店舗仕入先選択].[仕入先CD] = [M_企業仕入先].[仕入先CD] "
+                . "        AND [M_店舗仕入先選択].[取引終了日] > :baseDate "
+                . " ) ";
+            }
         } else {
             $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
             $sql .= " AND EXISTS "
@@ -264,7 +277,7 @@ SQL;
                 . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "
                 . "        AND [M_店舗仕入先選択].[仕入先CD] = [M_企業仕入先].[仕入先CD] "
                 . "        AND EXISTS "
-                . "           (SELECT * FROM ({$selectedTenpoSubQuery}) AS 抽出店舗"
+                . "           (SELECT * FROM ($selectedTenpoSubQuery) AS 抽出店舗"
                 . "             WHERE 抽出店舗.企業CD = [M_店舗仕入先選択].[企業CD] "
                 . "               AND 抽出店舗.店舗CD = [M_店舗仕入先選択].[店舗CD] "
                 . "           ) ";
@@ -274,6 +287,9 @@ SQL;
             if ($criteria['excludeKenpinTrust']) {
                 //「自動検品区分＝1:委任」の仕入先を除外する
                 $sql .= ' AND [M_店舗仕入先選択].[自動検品区分] <> 1 ';
+            }
+            if (!$criteria['showNotTraded']) {
+                $sql .= ' AND [M_店舗仕入先選択].[取引終了日] > :baseDate ';
             }
             $sql .= " ) ";
         }
@@ -311,7 +327,7 @@ SQL;
         if ($criteria['hasShokuzaiZaiko']) {
             //[M_食材在庫情報_卸]あり仕入先に絞り込む
             $sql .= <<<PARTS
- AND EXISTS 
+ AND EXISTS
 (SELECT * FROM [M_食材在庫情報_卸] WITH(NOLOCK)
  WHERE [M_食材在庫情報_卸].[業者CD] = [M_企業仕入先].[仕入先CD]
  AND [M_食材在庫情報_卸].[企業CD] = [M_企業仕入先].[企業CD]
@@ -341,6 +357,9 @@ PARTS;
             if ($criteria['tenpoCode'] > 0) {
                 $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
             }
+        }
+        if (!$criteria['showNotTraded']) {
+            $stmt->bindStrValue('baseDate', $criteria['baseDate']);
         }
         if ($criteria['name'] !== '') {
             $nameLike = $this->formatToFuzzySearch($criteria['name']);
