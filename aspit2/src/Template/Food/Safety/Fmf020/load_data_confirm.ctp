@@ -83,7 +83,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= h($item['value']) ?></span>
+                    <span><?= lfToBr(h($fdbShohin->getDataLabel($item))) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -104,9 +104,8 @@ use App\View\AspitFoodView;
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                 </td>
                 <td>
-                    <?php // TODO ITFコード はカンマ区切り？ ?>
                     <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= h($item['value']) ?></span>
+                    <span><?= lfToBr(h($fdbItf->getDataLabel($item))) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -129,7 +128,7 @@ use App\View\AspitFoodView;
                 <td>
                     <?php // TODO 内訳商品のメーカープライベートコード　はカンマ区切り？ ?>
                     <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= h($item['value']) ?></span>
+                    <span><?= lfToBr(h($fdbUchiwake->getDataLabel($item))) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -151,7 +150,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= h($item['value']) ?></span>
+                    <span><?= lfToBr(h($fdbImage->getDataLabel($item))) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -231,7 +230,7 @@ use App\View\AspitFoodView;
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
-                <?php foreach ($fdbShohin->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
+                <?php foreach ($fdbShohin->getColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -258,7 +257,7 @@ use App\View\AspitFoodView;
                                 <span><?= h($item['jicfsSingleCode']) ?></span>
                             <?php else: ?>
                                 <?php // TODO M_ or WM_ から取得 ?>
-                                <span><?= h($item['value']) ?></span>
+                                <span><?= lfToBr(h($fdbShohin->getDataLabel($item))) ?></span>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -287,9 +286,9 @@ use App\View\AspitFoodView;
             <?php foreach ($fdbItf->getCategoryList() as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $category['name'] ?: '';
+                $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
-                <?php foreach ($fdbItf->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
+                <?php foreach ($fdbItf->getColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -313,7 +312,7 @@ use App\View\AspitFoodView;
                         </td>
                         <td>
                             <?php // TODO M_ or WM_ から取得 ?>
-                            <span><?= h($item['value']) ?></span>
+                            <span><?= lfToBr(h($fdbItf->getDataLabel($item))) ?></span>
                         </td>
                     </tr>
                     <?php
@@ -341,9 +340,9 @@ use App\View\AspitFoodView;
             <?php foreach ($fdbUchiwake->getCategoryList() as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $category['name'] ?: '';
+                $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
-                <?php foreach ($fdbUchiwake->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
+                <?php foreach ($fdbUchiwake->getColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -367,7 +366,7 @@ use App\View\AspitFoodView;
                         </td>
                         <td>
                             <?php // TODO M_ or WM_ から取得 ?>
-                            <span><?= h($item['value']) ?></span>
+                            <span><?= lfToBr(h($fdbUchiwake->getDataLabel($item))) ?></span>
                         </td>
                     </tr>
                     <?php
@@ -395,12 +394,10 @@ use App\View\AspitFoodView;
             <?php foreach ($fdbImage->getCategoryList() as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $category['name'] ?: '';
+                $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
+                $isExistImage = $fdbImage->isExistImage($category['ｶﾃｺﾞﾘｰCD']);
                 ?>
-                <?php foreach ($fdbImage->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
-                    <?php
-                    $isExistImage = $item['isExistImage'] === '1';
-                    ?>
+                <?php foreach ($fdbImage->getColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -423,7 +420,7 @@ use App\View\AspitFoodView;
                             </td>
                             <td>
                                 <?php //TODO : 画像は仮 ?>
-                                <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($category['name']) ?>">
+                                <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
                             </td>
                         </tr>
                     <?php endif; ?>
@@ -435,7 +432,7 @@ use App\View\AspitFoodView;
                             <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                         </td>
                         <td>
-                            <span><?= h($item['value']) ?></span>
+                            <span><?= lfToBr(h($fdbImage->getDataLabel($item))) ?></span>
                         </td>
                     </tr>
                     <?php

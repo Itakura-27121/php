@@ -340,7 +340,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $item): string {
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
-                <?php foreach ($fdbShohin->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
+                <?php foreach ($fdbShohin->getColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -419,7 +419,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $item): string {
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
-                <?php foreach ($fdbItf->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
+                <?php foreach ($fdbItf->getColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -480,7 +480,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $item): string {
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
-                <?php foreach ($fdbUchiwake->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
+                <?php foreach ($fdbUchiwake->getColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -540,11 +540,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $item): string {
                 <?php
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
+                $isExistImage = $fdbImage->isExistImage($category['ｶﾃｺﾞﾘｰCD']);
                 ?>
-                <?php foreach ($fdbImage->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
-                    <?php
-                    $isExistImage = $item['isExistImage'] === '1';
-                    ?>
+                <?php foreach ($fdbImage->getColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">

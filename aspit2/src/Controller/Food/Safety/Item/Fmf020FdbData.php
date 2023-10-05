@@ -25,6 +25,8 @@ class Fmf020FdbData
     private $fdbFixedList = [];
     /** @var array タブ項目リスト */
     private $fdbTabList = [];
+    /** @var array FDB情報リスト */
+    private $fdbDataList = [];
     //endregion
 
     //region コンストラクタ
@@ -112,6 +114,16 @@ class Fmf020FdbData
                 $this->fdbTabList = $columnList;
         }
     }
+
+    /**
+     * FDB情報リストを設定
+     *
+     * @param array $list FDB情報リスト
+     */
+    public function setDataList(array $list)
+    {
+        $this->fdbDataList = $list;
+    }
     //endregion
 
     //region getter
@@ -146,16 +158,80 @@ class Fmf020FdbData
     }
 
     /**
-     * タブ項目リストを取得
+     * [M_FDBﾏｽﾀ項目名管理]リストを取得
      *
      * @param string $category 指定カテゴリCD
-     * @return array タブ項目リスト
+     * @return array [M_FDBﾏｽﾀ項目名管理]リスト
      */
-    public function getTabListByCategory(string $category): array
+    public function getColumnListByCategory(string $category): array
     {
         return array_filter($this->fdbTabList, function ($item) use ($category) {
             return $item['ｶﾃｺﾞﾘｰCD'] === $category;
         });
+    }
+
+    /**
+     * FDB情報を取得
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return string 項目名のFDB情報
+     */
+    public function getData(array $column): string
+    {
+        $table = $column['登録ﾃｰﾌﾞﾙ名'] ?: '';
+        if ($table === '') {
+            return '';
+        }
+
+        $data = $this->fdbDataList[$table];
+        //画像情報のタブ内カテゴリCDは構造が違う。（参考）$dao->selectFdbImageDataList()
+        if ($this->masterKeyCode === MasterKeyCode::IMAGE) {
+            if (substr($column['ｶﾃｺﾞﾘｰCD'], 0, 1) === 'G') {
+                $data = $data[$column['ｶﾃｺﾞﾘｰCD']];
+            }
+        }
+        if (count($data) === 0) {
+            return '';
+        }
+
+        return $data[$column['項目名']] ?: '';
+    }
+
+    /**
+     * FDB情報（表示用）を取得
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return string 項目名のFDB情報
+     */
+    public function getDataLabel(array $column): string
+    {
+        $data = $this->getData($column);
+        if ($data === '') {
+            return '';
+        }
+        if ($column['要素'] === '1') {
+            //セレクトボックスは置き替え
+            return $this->getCodeList($column['項目連番'])[$data];
+        }
+        return $data;
+    }
+
+    /**
+     * 画像情報の存在チェック
+     *
+     * @param string $category 指定カテゴリCD
+     * @return bool true:存在する／false:存在しない
+     */
+    public function isExistImage(string $category): bool
+    {
+        if ($this->masterKeyCode !== MasterKeyCode::IMAGE) {
+            return false;
+        }
+        foreach ($this->fdbDataList as $table) {
+            return count($table[$category]) > 0;
+        }
+        //ココまで来ない想定
+        return false;
     }
 
     /**

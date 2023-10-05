@@ -113,6 +113,14 @@ class Fmf020Controller extends BaseAspitSafetyController
                 'commonShohinCode' => '',
             ];
 
+            //TODO テストデータ
+            $requestData['makerCode'] = '4901520';
+            $requestData['makerPrivateCode'] = '7A57144';
+            $requestData['commonShohinCode'] = '4905576010643';
+
+            //メーカーログイン判定（なりすましを加味）
+            $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData);
+
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
 //            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
@@ -145,8 +153,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
             $this->addJsStringParameter('VIEW_TYPE_SHONIN', Fmf020Define::VIEW_TYPE_SHONIN);
             //Js側でも判定したい変数
-            // TODO:isMaker -> M_ﾕｰｻﾞ関連付け.関連ﾕｰｻﾞID を加味した判定になる？
-            $this->addJsBoolParameter('isMaker', $this->getAspitSession()->workUserType() === UserType::MAKER);
+            $this->addJsBoolParameter('isMaker', $requestData['isMaker']);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -285,10 +292,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                 Fmf020Define::VIEW_TYPE_SHONIN,
             ];
             if (in_array($requestData['viewType'], $haystack)) {
-                $fdbShohin = $dao->selectFdbInfo(MasterKeyCode::SHOHIN);
-                $fdbItf = $dao->selectFdbInfo(MasterKeyCode::ITF);
-                $fdbUchiwake = $dao->selectFdbInfo(MasterKeyCode::UCHIWAKE);
-                $fdbImage = $dao->selectFdbInfo(MasterKeyCode::IMAGE);
+                $fdbShohin = $dao->selectFdbInfo($requestData, MasterKeyCode::SHOHIN);
+                $fdbItf = $dao->selectFdbInfo($requestData, MasterKeyCode::ITF);
+                $fdbUchiwake = $dao->selectFdbInfo($requestData, MasterKeyCode::UCHIWAKE);
+                $fdbImage = $dao->selectFdbInfo($requestData, MasterKeyCode::IMAGE);
             }
             // TODO: 一旦仮
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
