@@ -1456,33 +1456,20 @@ function as_loadMeisai(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
-    switch ($("#batchStatus").val() - 0) {
-        case SEARCH_SUCCESS:
+    switch ($("#resultCode_loadMeisai").val() - 0) {
+        case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
             //コマンドボタンを表示
             $("#commandUpdateRecords").removeClass("display-none");
             break;
-        case SEARCH_TIME_OUT:
+        case CODE_NO_RECORD:
+            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
             break;
-        case SEARCH_NONE_DATA:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case SEARCH_OVER_DATA:
-            asShowMainMessage("データ制限数を超えたため、検索条件を見直して再度検索を実行してください。");
-            break;
-        case SEARCH_ERROR_DATA:
-            asShowMainMessage("内部でエラーデータが発生しました。\n再度実行してください。\n問題が解決しない場合は、お手数ですがアスピットまでお問い合わせください。");
-            break;
-        case SEARCH_ERROR_END:
-            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
-            break;
-        case CODE_DB_ERROR:
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            break;
-        default:
+        default: //CODE_DB_ERROR
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
@@ -1570,7 +1557,7 @@ function as_kickExeLoadMeisai(vData) {
                 const $kickExeFirstTimeFlg = $("#kickExeFirstTimeFlg");
                 const timeOut = $kickExeFirstTimeFlg.val() === "1" ? 10000:3000;
                 $kickExeFirstTimeFlg.val("0");
-                // 待ち合わせ（初回は10秒）
+                // 待ち合わせ（初回は10秒、以降3秒）
                 setTimeout(() => {
                     as_waitLoadMeisai(json);
                 }, timeOut);
@@ -1591,7 +1578,7 @@ function as_kickExeLoadMeisai(vData) {
 
 //endregion
 
-//region waitLiadMeisai用の関数（loadMeisai待ち合わせ処理）
+//region waitLoadMeisai用の関数（loadMeisai待ち合わせ処理）
 
 /**
  * waitLoadMeisaiの処理。
@@ -1617,15 +1604,44 @@ function as_waitLoadMeisai(jsonOfWaiting) {
         , url: URL_WAIT_LOAD_MEISAI
         , data: xData
         , success: json => { // 正常系処理
-            const xMergeData = [
-                {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
-                {"name": "kensakuFlg", "value": $("#kensakuFlg").val()},
-                {"name": "pageLimit", "value": $("#pageLimit option:selected").val()},
-            ];
-            //検索条件ワーク登録用の処理
-            asPrepareRegistration();
-            //検索実行
-            as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
+            if (json.status - 0 < 100) {
+                //処理ｽﾃｰﾀｽ < 100 の場合は処理中
+                setTimeout(() => {
+                    as_waitLoadMeisai(jsonOfWaiting);
+                }, 1000);
+            } else {
+                switch (json.status - 0) {
+                    case SEARCH_SUCCESS:
+                        const xMergeData = [
+                            {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
+                            {"name": "kensakuFlg", "value": $("#kensakuFlg").val()},
+                            {"name": "pageLimit", "value": $("#pageLimit option:selected").val()},
+                        ];
+                        //検索条件ワーク登録用の処理
+                        asPrepareRegistration();
+                        //検索実行
+                        as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
+                        break;
+                    case SEARCH_TIME_OUT:
+                        asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                        break;
+                    case SEARCH_NONE_DATA:
+                        asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+                        break;
+                    case SEARCH_OVER_DATA:
+                        asShowMainMessage("データ制限数を超えたため、検索条件を見直して再度検索を実行してください。");
+                        break;
+                    case SEARCH_ERROR_DATA:
+                        asShowMainMessage("内部でエラーデータが発生しました。\n再度実行してください。\n問題が解決しない場合は、お手数ですがアスピットまでお問い合わせください。");
+                        break;
+                    case SEARCH_ERROR_END:
+                        asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+                        break;
+                    default:
+                        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                        break;
+                }
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー

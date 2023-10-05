@@ -15,7 +15,6 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var Array         $requestData
  * @var string        $workUserType
- * @var string        $batchStatus
  * @var string       $checkedRecordFlg
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
@@ -219,5 +218,5 @@ use App\View\AspitFoodView;
     <div id="divSearchFrame2"></div>
 
 <?php endif; ?>
-<input type="hidden" id="batchStatus" value="<?= h($batchStatus) ?>"/>
+<input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 
