@@ -1,8 +1,8 @@
 <?php
 //インポート
-use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Safety\Item\Fmf020Define;
+use App\Controller\Food\Safety\Item\Fmf020FdbData;
 use App\View\AspitFoodView;
 
 /**
@@ -13,8 +13,10 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $fdbFixedColumns
- * @var array         $fdbTabColumns
+ * @var Fmf020FdbData $fdbShohin
+ * @var Fmf020FdbData $fdbItf
+ * @var Fmf020FdbData $fdbUchiwake
+ * @var Fmf020FdbData $fdbImage
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
@@ -37,7 +39,7 @@ foreach ($shoninList as $item) {
 /**
  * [M_FDBﾏｽﾀ項目名管理].[必須区分]を元に必須アイコンを返却する
  *
- * @param array $item [M_FDBﾏｽﾀ項目名管理]レコ―ド
+ * @param array $item M_FDBﾏｽﾀ項目名管理
  * @return string input要素(HTML)
  */
 $getRequiredIcon = function (array $item): string {
@@ -50,20 +52,24 @@ $getRequiredIcon = function (array $item): string {
 /**
  * [M_FDBﾏｽﾀ項目名管理].[要素]を元にinput要素を返却する
  *
- * @param array $item [M_FDBﾏｽﾀ項目名管理]レコ―ド
+ * TODO:見直し予定
+ *
+ * @param Fmf020FdbData $fdbData FDB情報アイテムクラス
+ * @param array         $item    M_FDBﾏｽﾀ項目名管理
  * @return string input要素(HTML)
  */
-$getInput = function (array $item): string {
+$getInput = function (Fmf020FdbData $fdbData, array $item): string {
+    $codeList = $fdbData->getCodeListForSelect($item['項目連番']);
     //必須項目でない場合、セレクトボックスに空欄を追加
-    if (count($item['codeList']) > 0 && $item['必須区分'] !== '1') {
-        $item['codeList'] = array_merge(['' => ''], $item['codeList']);
+    if (count($codeList) > 0 && $item['必須区分'] !== '1') {
+        $codeList = array_merge(['' => ''], $codeList);
     }
     //非活性項目かどうか判定する TODO:更新判定？、メーカ―ログイン？ -> 仕入先ﾛｸﾞｲﾝ時の関連ﾕｰｻﾞIDも見てる → [M_ﾕｰｻﾞ関連付け].[関連ﾕｰｻﾞID]が存在
-    $disabled = Fmf020Define::isDisabledColumn($item['ﾏｽﾀ識別CD'], $item['項目連番'], false, false);
+    $disabled = Fmf020Define::isDisabledColumn($fdbData->getMasterKeyCode(), $item['項目連番'], false, false);
 
     if ($item['要素'] === '1') {
         // セレクトボックス
-        return $this->AspitFood->select("select_{$item['uniqueKey']}", $item['codeList'], ['disabled' => $disabled]);
+        return $this->AspitFood->select("select_{$item['uniqueKey']}", $codeList, ['disabled' => $disabled]);
     } elseif ($item['要素'] === '2') {
         // テキストエリア
         return $this->AspitFood->textarea("textarea_{$item['uniqueKey']}", 2, ['disabled' => $disabled]);
@@ -76,9 +82,9 @@ $getInput = function (array $item): string {
             // テキスト
             $html = $this->AspitFood->text("text_{$item['uniqueKey']}", $item['ﾁｪｯｸ用桁数'],
                 ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}", 'placeholder' => $item['ﾌﾟﾚｰｽﾎﾙﾀﾞ'], 'disabled' => $disabled]);
-            if (count($item['codeList']) > 0) {
+            if (count($codeList) > 0) {
                 // セレクトボックス を追加で表示する場合がある。非活性判定はしない
-                $html .= $this->AspitFood->select("select_{$item['uniqueKey']}", $item['codeList']);
+                $html .= $this->AspitFood->select("select_{$item['uniqueKey']}", $codeList);
             }
             return $html;
         }
@@ -102,10 +108,10 @@ $getInput = function (array $item): string {
         <?php /* ★商品情報の領域・ココカラ */ ?>
         <tr class="criteria-fixed-group-shohin">
             <td class="criteria-cell-label table-cell-center" colspan="2">
-                商品情報
+                <?= h($fdbShohin->getFixedHeaderTitle()) ?>
             </td>
         </tr>
-        <?php foreach ($fdbFixedColumns[MasterKeyCode::SHOHIN]['columnList'] as $number => $item): ?>
+        <?php foreach ($fdbShohin->getFixedList() as $item): ?>
             <tr class="criteria-fixed-group-shohin">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -116,7 +122,7 @@ $getInput = function (array $item): string {
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($item); ?></div>
+                        <div><?= $getInput($fdbShohin, $item); ?></div>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
@@ -127,10 +133,10 @@ $getInput = function (array $item): string {
         <?php /* ★ITF情報の領域・ココカラ */ ?>
         <tr class="criteria-fixed-group-itf display-none">
             <td class="criteria-cell-label table-cell-center" colspan="2">
-                ITF情報
+                <?= h($fdbItf->getFixedHeaderTitle()) ?>
             </td>
         </tr>
-        <?php foreach ($fdbFixedColumns[MasterKeyCode::ITF]['columnList'] as $number => $item): ?>
+        <?php foreach ($fdbItf->getFixedList() as $item): ?>
             <tr class="criteria-fixed-group-itf display-none">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -141,7 +147,7 @@ $getInput = function (array $item): string {
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($item); ?></div>
+                        <div><?= $getInput($fdbItf, $item); ?></div>
                         <?php if ($item['項目連番'] === '1'): //ITFコード ?>
                             <div id="actionAddItf_<?= h($item['uniqueKey']) ?>"
                                  class="input-additional-button text-button base-color-button">ITF･新規追加
@@ -174,10 +180,10 @@ $getInput = function (array $item): string {
         <?php /* ★内訳情報の領域・ココカラ */ ?>
         <tr class="criteria-fixed-group-uchiwake display-none">
             <td class="criteria-cell-label table-cell-center" colspan="2">
-                内訳情報
+                <?= h($fdbUchiwake->getFixedHeaderTitle()) ?>
             </td>
         </tr>
-        <?php foreach ($fdbFixedColumns[MasterKeyCode::UCHIWAKE]['columnList'] as $number => $item): ?>
+        <?php foreach ($fdbUchiwake->getFixedList() as $item): ?>
             <tr class="criteria-fixed-group-uchiwake display-none">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -188,7 +194,7 @@ $getInput = function (array $item): string {
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($item); ?></div>
+                        <div><?= $getInput($fdbUchiwake, $item); ?></div>
                         <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
                             <div id="actionAddUchiwake_<?= h($item['uniqueKey']) ?>"
                                  class="input-additional-button text-button base-color-button">内訳･新規追加
@@ -221,10 +227,10 @@ $getInput = function (array $item): string {
         <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
         <tr class="criteria-fixed-group-image display-none">
             <td class="criteria-cell-label table-cell-center" colspan="2">
-                画像・添付ファイル情報
+                <?= h($fdbImage->getFixedHeaderTitle()) ?>
             </td>
         </tr>
-        <?php foreach ($fdbFixedColumns[MasterKeyCode::IMAGE]['columnList'] as $number => $item): ?>
+        <?php foreach ($fdbImage->getFixedList() as $item): ?>
             <tr class="criteria-fixed-group-image display-none">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -235,7 +241,7 @@ $getInput = function (array $item): string {
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($item); ?></div>
+                        <div><?= $getInput($fdbImage, $item); ?></div>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
@@ -291,16 +297,16 @@ $getInput = function (array $item): string {
 <?php /* ▼▼▼ タブ項目 ▼▼▼ */ ?>
 <div id="tabArea_loadData" class="criteria-tab-area flexbox-flex-start">
     <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-on" data-tab-type="shohin">
-        商品情報
+        <?= h($fdbShohin->getFixedHeaderTitle()) ?>
     </div>
     <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off" data-tab-type="itf">
-        ITF情報
+        <?= h($fdbItf->getFixedHeaderTitle()) ?>
     </div>
     <div id="criteriaTab_uchiwake" class="criteria-tab-item criteria-tab-item-off" data-tab-type="uchiwake">
-        内訳情報
+        <?= h($fdbUchiwake->getFixedHeaderTitle()) ?>
     </div>
     <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off" data-tab-type="image">
-        画像・添付ファイル情報
+        <?= h($fdbImage->getFixedHeaderTitle()) ?>
     </div>
     <div class="criteria-tab-after"></div>
 </div>
@@ -318,7 +324,7 @@ $getInput = function (array $item): string {
         //TODO: $this->element('名称') で各タブ項目を作成した方がよいか検討
         ?>
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbTabColumns[MasterKeyCode::SHOHIN]) === 0): ?>
+            <?php if (count($fdbShohin->getCategoryList()) === 0): ?>
                 <div class="flexbox-center">
                     <span>表示対象の項目が存在しません。</span>
                 </div>
@@ -329,12 +335,12 @@ $getInput = function (array $item): string {
             <?php endif; ?>
         </div>
         <table id="criteriaTabTable_shohin" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::SHOHIN] as $category): ?>
+            <?php foreach ($fdbShohin->getCategoryList() as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $category['name'] ?: '';
+                $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
-                <?php foreach ($category['columnList'] as $number => $item): ?>
+                <?php foreach ($fdbShohin->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -359,7 +365,7 @@ $getInput = function (array $item): string {
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <?php if (Fmf020Define::isInputInTableLayer($item['ﾏｽﾀ識別CD'], $item['項目連番'])): ?>
+                                <?php if (Fmf020Define::isInputInTableLayer($fdbShohin->getMasterKeyCode(), $item['項目連番'])): ?>
                                     <div id="actionLoadLayerTable_<?= h($item['uniqueKey']) ?>"
                                          class="input-additional-button text-button base-color-button">
                                         表入力
@@ -376,7 +382,7 @@ $getInput = function (array $item): string {
                                     </div>
                                 <?php else: ?>
                                     <?php // 汎用項目 ?>
-                                    <div><?= $getInput($item); ?></div>
+                                    <div><?= $getInput($fdbShohin, $item); ?></div>
                                 <?php endif; ?>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
@@ -397,7 +403,7 @@ $getInput = function (array $item): string {
     <?php /* ★ITF情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_itf" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbTabColumns[MasterKeyCode::ITF]) === 0): ?>
+            <?php if (count($fdbItf->getCategoryList()) === 0): ?>
                 <div class="flexbox-center">
                     <span>表示対象の項目が存在しません。</span>
                 </div>
@@ -408,12 +414,12 @@ $getInput = function (array $item): string {
             <?php endif; ?>
         </div>
         <table id="criteriaTabTable_itf" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::ITF] as $category): ?>
+            <?php foreach ($fdbItf->getCategoryList() as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $category['name'] ?: '';
+                $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
-                <?php foreach ($category['columnList'] as $number => $item): ?>
+                <?php foreach ($fdbItf->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -438,7 +444,7 @@ $getInput = function (array $item): string {
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <div><?= $getInput($item); ?></div>
+                                <div><?= $getInput($fdbItf, $item); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
@@ -458,7 +464,7 @@ $getInput = function (array $item): string {
     <?php /* ★内訳情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_uchiwake" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbTabColumns[MasterKeyCode::UCHIWAKE]) === 0): ?>
+            <?php if (count($fdbUchiwake->getCategoryList()) === 0): ?>
                 <div class="flexbox-center">
                     <span>表示対象の項目が存在しません。</span>
                 </div>
@@ -469,12 +475,12 @@ $getInput = function (array $item): string {
             <?php endif; ?>
         </div>
         <table id="criteriaTabTable_uchiwake" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::UCHIWAKE] as $category): ?>
+            <?php foreach ($fdbUchiwake->getCategoryList() as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $category['name'] ?: '';
+                $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
-                <?php foreach ($category['columnList'] as $number => $item): ?>
+                <?php foreach ($fdbUchiwake->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -499,7 +505,7 @@ $getInput = function (array $item): string {
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <div><?= $getInput($item); ?></div>
+                                <div><?= $getInput($fdbUchiwake, $item); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
@@ -519,7 +525,7 @@ $getInput = function (array $item): string {
     <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_image" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbTabColumns[MasterKeyCode::IMAGE]) === 0): ?>
+            <?php if (count($fdbImage->getCategoryList()) === 0): ?>
                 <div class="flexbox-center">
                     <span>表示対象の項目が存在しません。</span>
                 </div>
@@ -530,12 +536,12 @@ $getInput = function (array $item): string {
             <?php endif; ?>
         </div>
         <table id="criteriaTabTable_image" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::IMAGE] as $category): ?>
+            <?php foreach ($fdbImage->getCategoryList() as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $category['name'] ?: '';
+                $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
-                <?php foreach ($category['columnList'] as $number => $item): ?>
+                <?php foreach ($fdbImage->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
                     <?php
                     $isExistImage = $item['isExistImage'] === '1';
                     ?>
@@ -594,7 +600,7 @@ $getInput = function (array $item): string {
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <div><?= $getInput($item); ?></div>
+                                <div><?= $getInput($fdbImage, $item); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>

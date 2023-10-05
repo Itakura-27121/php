@@ -126,6 +126,7 @@ class Fmf020Define
      *
      * TODO: ASPコピペ
      * TODO: 判定はこれがベストか？
+     *　TODO:見直し予定 → Fmf020FdbDataに移動
      *
      * @param string $masterKey ﾏｽﾀ識別CD
      * @param string $number    項目連番
@@ -187,6 +188,7 @@ class Fmf020Define
      *
      * TODO: ASPコピペ
      * TODO: 判定はこれがベストか？
+     *　TODO:見直し予定 → Fmf020FdbDataに移動
      *
      * @param string $masterKey ﾏｽﾀ識別CD
      * @param string $number    項目連番

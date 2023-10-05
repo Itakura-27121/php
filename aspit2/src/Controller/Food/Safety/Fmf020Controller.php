@@ -8,6 +8,7 @@ namespace App\Controller\Food\Safety;
 
 //インポート
 use App\Common\Enum\Food\KigyoTenpoSelection;
+use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -184,12 +185,17 @@ class Fmf020Controller extends BaseAspitSafetyController
         ];
         $prevViewType = $requestData['viewType'];
 
-        //各FDB情報リスト
+        //FDB情報アイテムクラス
+        $fdbShohin = null;
+        $fdbItf = null;
+        $fdbUchiwake = null;
+        $fdbImage = null;
+
+        //一時保存、公開設定リスト
         $tempList = [];
         $workList = [];
         $publishList = [];
-        $fdbFixedColumns = [];
-        $fdbTabColumns = [];
+
 
         $settingList = [];
 
@@ -268,6 +274,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         }
 
         try {
+            // TODO: 一旦仮
             //・FDB項目の取得
             $haystack = [
                 Fmf020Define::VIEW_TYPE_INPUT,
@@ -278,15 +285,12 @@ class Fmf020Controller extends BaseAspitSafetyController
                 Fmf020Define::VIEW_TYPE_SHONIN,
             ];
             if (in_array($requestData['viewType'], $haystack)) {
-                //TODO:FDB情報アイテムクラス作成予定
-                //TODO:$fdbShouhin = $dao->selectFdbShohin();
-                //TODO:$fdbItf = $dao->selectFdbItf();
-                //TODO:$fdbUchiwake = $dao->selectFdbUchiwake();
-                //TODO:$fdbImage = $dao->selectFdbImage();
-                $fdbFixedColumns = $dao->selectFDBFixedColumns();
-                $fdbTabColumns = $dao->selectFDBTabColumns();
+                $fdbShohin = $dao->selectFdbInfo(MasterKeyCode::SHOHIN);
+                $fdbItf = $dao->selectFdbInfo(MasterKeyCode::ITF);
+                $fdbUchiwake = $dao->selectFdbInfo(MasterKeyCode::UCHIWAKE);
+                $fdbImage = $dao->selectFdbInfo(MasterKeyCode::IMAGE);
             }
-
+            // TODO: 一旦仮
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
                 $criteria = [
                     'tenpoKubun' => $this->getTenpoKubun(),
@@ -307,7 +311,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
-
 
         // TODO: 一時保存データ読込画面のダミー
         if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_TEMP) {
@@ -377,8 +380,10 @@ class Fmf020Controller extends BaseAspitSafetyController
             'resultCode',
             'requestData',
             'settingList',
-            'fdbFixedColumns',
-            'fdbTabColumns',
+            'fdbShohin',
+            'fdbItf',
+            'fdbUchiwake',
+            'fdbImage',
             'tempList',
             'workList',
             'publishList'

@@ -25,6 +25,7 @@ use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Safety\Item\Fmf020Define;
+use App\Controller\Food\Safety\Item\Fmf020FdbData;
 use DateTimeImmutable;
 
 
@@ -55,7 +56,7 @@ class Fmf020Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド群
 
     /**
      * 店舗リストの存在チェック処理。
@@ -76,6 +77,141 @@ class Fmf020Dao extends BaseAspitFoodDao
     //endregion
 
     //region loadメソッドでの利用を想定したサンプルメソッド
+    /**
+     * FDB情報の取得処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @return Fmf020FdbData FDB関連情報アイテムクラス
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFdbInfo(string $masterKeyCode): Fmf020FdbData
+    {
+        $fdbData = new Fmf020FdbData($masterKeyCode);
+        //M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理の取得
+        $fdbData->setCategoryList($this->selectFdbCategoryList($masterKeyCode));
+        //M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄの取得
+        $fdbData->setCodeList($this->selectFdbCodeList($masterKeyCode));
+        //M_FDBﾏｽﾀ項目名管理の取得
+        $fdbData->setColumnList($this->selectFdbColumnList2($masterKeyCode));
+        return $fdbData;
+    }
+
+    /**
+     * M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理の取得処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @return array M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFdbCategoryList(string $masterKeyCode): array
+    {
+        if ($masterKeyCode === MasterKeyCode::IMAGE) {
+            //画像情報は固定
+            $list = Fmf020Define::getCategoriesInImageTab();
+            return array_map(function ($category, $name) {
+                return [
+                    'uniqueKey'  => MasterKeyCode::IMAGE . '_' . $category,
+                    'ｶﾃｺﾞﾘｰCD'   => $category,
+                    'ｶﾃｺﾞﾘｰ名称' => $category . '　' . $name,
+                ];
+            }, array_keys($list), array_values($list));
+        } else {
+            //SQL構築
+            $sql = <<<SQL
+SELECT
+ CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD]) AS uniqueKey
+,[ｶﾃｺﾞﾘｰCD]
+,[ｶﾃｺﾞﾘｰ名称]
+ FROM [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理] WITH(NOLOCK)
+ WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
+ ORDER BY [ｶﾃｺﾞﾘｰCD]
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
+
+            //複数項目取得
+            return $stmt->selectArrayData();
+        }
+    }
+
+    /**
+     * M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄの取得処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @return array M_FDBﾏｽﾀ項目名管理
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFdbCodeList(string $masterKeyCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [項目連番]
+,[ｺｰﾄﾞ値]
+,[ｺｰﾄﾞ名称]
+ FROM [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH(NOLOCK)
+ WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
+ ORDER BY [項目連番]
+        , [ｺｰﾄﾞ値]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * M_FDBﾏｽﾀ項目名管理の取得処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @return array M_FDBﾏｽﾀ項目名管理
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFdbColumnList2(string $masterKeyCode): array
+    {
+        // TODO:SELECT項目は増える予定
+        // ・M_FDBﾏｽﾀ項目名管理
+        //  , ﾁｪｯｸ用桁数
+        //  , ﾁｪｯｸ_必須
+        //  , ﾁｪｯｸ_数値
+        //  , ﾁｪｯｸ_日付
+        //  , ﾁｪｯｸ_半角
+        //  , ﾁｪｯｸ_全角
+        //  , ﾁｪｯｸ_小文字
+        //  , ﾁｪｯｸ_指定文字
+        //  , ﾁｪｯｸ_改行ｺｰﾄﾞ
+        //  , JavaScript関数名
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD], '_' , [項目連番]) AS uniqueKey
+,[ｶﾃｺﾞﾘｰCD]
+,[項目連番]
+,[項目名]
+,[要素]
+,[型区分]
+,[必須区分]
+,[ﾁｪｯｸ用桁数]
+,[ﾌﾟﾚｰｽﾎﾙﾀﾞ]
+,[注釈]
+,[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ]
+,[登録ﾃｰﾌﾞﾙ名]
+ FROM [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
+ WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
+ AND [表示区分] = 1
+ ORDER BY [ｶﾃｺﾞﾘｰCD]
+        , [表示順]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
     /**
      * FDBカテゴリ項目リスト（固定）の取得処理。
      *

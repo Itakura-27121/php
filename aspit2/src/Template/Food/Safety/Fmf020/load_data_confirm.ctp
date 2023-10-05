@@ -1,20 +1,22 @@
 <?php
 //インポート
-use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\UserType;
 use App\Controller\Food\Safety\Item\Fmf020Define;
+use App\Controller\Food\Safety\Item\Fmf020FdbData;
 use App\View\AspitFoodView;
 
 /**
- * 「商品情報登録」の確認／完了画面のCTPファイル。
+ * 「商品情報登録」の確認／完了／承認画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $fdbFixedColumns
- * @var array         $fdbTabColumns
+ * @var Fmf020FdbData $fdbShohin
+ * @var Fmf020FdbData $fdbItf
+ * @var Fmf020FdbData $fdbUchiwake
+ * @var Fmf020FdbData $fdbImage
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -68,10 +70,10 @@ use App\View\AspitFoodView;
         <?php /* ★商品情報の領域・ココカラ */ ?>
         <tr class="criteria-fixed-group-shohin">
             <td class="criteria-cell-label table-cell-center" colspan="2">
-                商品情報
+                <?= h($fdbShohin->getFixedHeaderTitle()) ?>
             </td>
         </tr>
-        <?php foreach ($fdbFixedColumns[MasterKeyCode::SHOHIN]['columnList'] as $number => $item): ?>
+        <?php foreach ($fdbShohin->getFixedList() as $item): ?>
             <tr class="criteria-fixed-group-shohin">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -80,6 +82,7 @@ use App\View\AspitFoodView;
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                 </td>
                 <td>
+                    <?php // TODO M_ or WM_ から取得 ?>
                     <span><?= h($item['value']) ?></span>
                 </td>
             </tr>
@@ -89,10 +92,10 @@ use App\View\AspitFoodView;
         <?php /* ★ITF情報の領域・ココカラ */ ?>
         <tr class="criteria-fixed-group-itf display-none">
             <td class="criteria-cell-label table-cell-center" colspan="2">
-                ITF情報
+                <?= h($fdbItf->getFixedHeaderTitle()) ?>
             </td>
         </tr>
-        <?php foreach ($fdbFixedColumns[MasterKeyCode::ITF]['columnList'] as $number => $item): ?>
+        <?php foreach ($fdbItf->getFixedList() as $item): ?>
             <tr class="criteria-fixed-group-itf display-none">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -102,6 +105,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?php // TODO ITFコード はカンマ区切り？ ?>
+                    <?php // TODO M_ or WM_ から取得 ?>
                     <span><?= h($item['value']) ?></span>
                 </td>
             </tr>
@@ -111,10 +115,10 @@ use App\View\AspitFoodView;
         <?php /* ★内訳情報の領域・ココカラ */ ?>
         <tr class="criteria-fixed-group-uchiwake display-none">
             <td class="criteria-cell-label table-cell-center" colspan="2">
-                内訳情報
+                <?= h($fdbUchiwake->getFixedHeaderTitle()) ?>
             </td>
         </tr>
-        <?php foreach ($fdbFixedColumns[MasterKeyCode::UCHIWAKE]['columnList'] as $number => $item): ?>
+        <?php foreach ($fdbUchiwake->getFixedList() as $item): ?>
             <tr class="criteria-fixed-group-uchiwake display-none">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -124,6 +128,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?php // TODO 内訳商品のメーカープライベートコード　はカンマ区切り？ ?>
+                    <?php // TODO M_ or WM_ から取得 ?>
                     <span><?= h($item['value']) ?></span>
                 </td>
             </tr>
@@ -133,10 +138,10 @@ use App\View\AspitFoodView;
         <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
         <tr class="criteria-fixed-group-image display-none">
             <td class="criteria-cell-label table-cell-center" colspan="2">
-                画像・添付ファイル情報
+                <?= h($fdbImage->getFixedHeaderTitle()) ?>
             </td>
         </tr>
-        <?php foreach ($fdbFixedColumns[MasterKeyCode::IMAGE]['columnList'] as $number => $item): ?>
+        <?php foreach ($fdbImage->getFixedList() as $item): ?>
             <tr class="criteria-fixed-group-image display-none">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -145,6 +150,7 @@ use App\View\AspitFoodView;
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                 </td>
                 <td>
+                    <?php // TODO M_ or WM_ から取得 ?>
                     <span><?= h($item['value']) ?></span>
                 </td>
             </tr>
@@ -196,16 +202,16 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ タブ項目 ▼▼▼ */ ?>
 <div id="tabArea_loadData" class="criteria-tab-area flexbox-flex-start">
     <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-on" data-tab-type="shohin">
-        商品情報
+        <?= h($fdbShohin->getFixedHeaderTitle()) ?>
     </div>
     <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off" data-tab-type="itf">
-        ITF情報
+        <?= h($fdbItf->getFixedHeaderTitle()) ?>
     </div>
     <div id="criteriaTab_uchiwake" class="criteria-tab-item criteria-tab-item-off" data-tab-type="uchiwake">
-        内訳情報
+        <?= h($fdbUchiwake->getFixedHeaderTitle()) ?>
     </div>
     <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off" data-tab-type="image">
-        画像・添付ファイル情報
+        <?= h($fdbImage->getFixedHeaderTitle()) ?>
     </div>
     <div class="criteria-tab-after"></div>
 </div>
@@ -213,19 +219,19 @@ use App\View\AspitFoodView;
     <?php /* ★商品情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_shohin" class="criteria-tab-content">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbTabColumns[MasterKeyCode::SHOHIN]) === 0): ?>
+            <?php if (count($fdbShohin->getCategoryList()) === 0): ?>
                 <div class="flexbox-center">
                     <span>表示対象の項目が存在しません。</span>
                 </div>
             <?php endif; ?>
         </div>
         <table id="criteriaTabTable_shohin" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::SHOHIN] as $category): ?>
+            <?php foreach ($fdbShohin->getCategoryList() as $category): ?>
                 <?php
                 // グループヘッダタイトル
-                $groupContents = $category['name'] ?: '';
+                $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
-                <?php foreach ($category['columnList'] as $number => $item): ?>
+                <?php foreach ($fdbShohin->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -251,7 +257,7 @@ use App\View\AspitFoodView;
                             <?php if ($item['項目連番'] === '13'): //ＪＩＣＦＳコード（標準分類） ?>
                                 <span><?= h($item['jicfsSingleCode']) ?></span>
                             <?php else: ?>
-                                <?php // 汎用項目 ?>
+                                <?php // TODO M_ or WM_ から取得 ?>
                                 <span><?= h($item['value']) ?></span>
                             <?php endif; ?>
                         </td>
@@ -271,19 +277,19 @@ use App\View\AspitFoodView;
     <?php /* ★ITF情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_itf" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbTabColumns[MasterKeyCode::ITF]) === 0): ?>
+            <?php if (count($fdbItf->getCategoryList()) === 0): ?>
                 <div class="flexbox-center">
                     <span>表示対象の項目が存在しません。</span>
                 </div>
             <?php endif; ?>
         </div>
         <table id="criteriaTabTable_itf" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::ITF] as $category): ?>
+            <?php foreach ($fdbItf->getCategoryList() as $category): ?>
                 <?php
                 // グループヘッダタイトル
                 $groupContents = $category['name'] ?: '';
                 ?>
-                <?php foreach ($category['columnList'] as $number => $item): ?>
+                <?php foreach ($fdbItf->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -306,6 +312,7 @@ use App\View\AspitFoodView;
                             <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                         </td>
                         <td>
+                            <?php // TODO M_ or WM_ から取得 ?>
                             <span><?= h($item['value']) ?></span>
                         </td>
                     </tr>
@@ -324,19 +331,19 @@ use App\View\AspitFoodView;
     <?php /* ★内訳情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_uchiwake" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbTabColumns[MasterKeyCode::UCHIWAKE]) === 0): ?>
+            <?php if (count($fdbUchiwake->getCategoryList()) === 0): ?>
                 <div class="flexbox-center">
                     <span>表示対象の項目が存在しません。</span>
                 </div>
             <?php endif; ?>
         </div>
         <table id="criteriaTabTable_uchiwake" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::UCHIWAKE] as $category): ?>
+            <?php foreach ($fdbUchiwake->getCategoryList() as $category): ?>
                 <?php
                 // グループヘッダタイトル
                 $groupContents = $category['name'] ?: '';
                 ?>
-                <?php foreach ($category['columnList'] as $number => $item): ?>
+                <?php foreach ($fdbUchiwake->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
                             <td class="criteria-cell-label" colspan="2">
@@ -359,6 +366,7 @@ use App\View\AspitFoodView;
                             <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                         </td>
                         <td>
+                            <?php // TODO M_ or WM_ から取得 ?>
                             <span><?= h($item['value']) ?></span>
                         </td>
                     </tr>
@@ -377,19 +385,19 @@ use App\View\AspitFoodView;
     <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_image" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbTabColumns[MasterKeyCode::IMAGE]) === 0): ?>
+            <?php if (count($fdbImage->getCategoryList()) === 0): ?>
                 <div class="flexbox-center">
                     <span>表示対象の項目が存在しません。</span>
                 </div>
             <?php endif; ?>
         </div>
         <table id="criteriaTabTable_image" class="criteria-table">
-            <?php foreach ($fdbTabColumns[MasterKeyCode::IMAGE] as $category): ?>
+            <?php foreach ($fdbImage->getCategoryList() as $category): ?>
                 <?php
                 // グループヘッダタイトル
                 $groupContents = $category['name'] ?: '';
                 ?>
-                <?php foreach ($category['columnList'] as $number => $item): ?>
+                <?php foreach ($fdbImage->getTabListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $number => $item): ?>
                     <?php
                     $isExistImage = $item['isExistImage'] === '1';
                     ?>
