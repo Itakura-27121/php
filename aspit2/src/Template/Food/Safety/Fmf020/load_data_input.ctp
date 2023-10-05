@@ -59,13 +59,13 @@ $getRequiredIcon = function (array $item): string {
  * @return string input要素(HTML)
  */
 $getInput = function (Fmf020FdbData $fdbData, array $item): string {
-    $codeList = $fdbData->getCodeListForSelect($item['項目連番']);
+    $codeList = $fdbData->getCodeList($item['項目連番']);
     //必須項目でない場合、セレクトボックスに空欄を追加
     if (count($codeList) > 0 && $item['必須区分'] !== '1') {
         $codeList = array_merge(['' => ''], $codeList);
     }
     //非活性項目かどうか判定する TODO:更新判定？、メーカ―ログイン？ -> 仕入先ﾛｸﾞｲﾝ時の関連ﾕｰｻﾞIDも見てる → [M_ﾕｰｻﾞ関連付け].[関連ﾕｰｻﾞID]が存在
-    $disabled = Fmf020Define::isDisabledColumn($fdbData->getMasterKeyCode(), $item['項目連番'], false, false);
+    $disabled = $fdbData->isDisabledColumn($item['項目連番'], false, false);
 
     if ($item['要素'] === '1') {
         // セレクトボックス
@@ -365,7 +365,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $item): string {
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <?php if (Fmf020Define::isInputInTableLayer($fdbShohin->getMasterKeyCode(), $item['項目連番'])): ?>
+                                <?php if ($fdbShohin->isInputInTableLayer($item['項目連番'])): ?>
                                     <div id="actionLoadLayerTable_<?= h($item['uniqueKey']) ?>"
                                          class="input-additional-button text-button base-color-button">
                                         表入力

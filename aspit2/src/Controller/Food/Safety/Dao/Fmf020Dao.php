@@ -107,7 +107,7 @@ class Fmf020Dao extends BaseAspitFoodDao
     {
         if ($masterKeyCode === MasterKeyCode::IMAGE) {
             //画像情報は固定
-            $list = Fmf020Define::getCategoriesInImageTab();
+            $list = Fmf020FdbData::getCategoryInImage();
             return array_map(function ($category, $name) {
                 return [
                     'uniqueKey'  => MasterKeyCode::IMAGE . '_' . $category,
@@ -153,6 +153,7 @@ SELECT
  FROM [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH(NOLOCK)
  WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
  ORDER BY [項目連番]
+        , CASE WHEN [ｺｰﾄﾞ値] = '*' THEN 1 ELSE 0 END
         , [ｺｰﾄﾞ値]
 SQL;
         //プリペアドステートメント
@@ -307,7 +308,7 @@ SELECT
         , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
 SQL;
             //画像区分サブクエリを生成
-            $kubunList = Fmf020Define::getCategoriesInImageTab();
+            $kubunList = Fmf020FdbData::getCategoryInImage();
             $subQuery = join(' UNION ', array_map(function ($kubun, $name) {
                 return "SELECT '$kubun' AS 画像区分, '$name' AS 画像区分名称";
             }, array_keys($kubunList), array_values($kubunList)));

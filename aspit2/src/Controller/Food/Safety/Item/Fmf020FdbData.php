@@ -55,9 +55,9 @@ class Fmf020FdbData
 
     //region setter
     /**
-     * M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理を設定
+     * [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理]リストを設定
      *
-     * @param array $list M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理
+     * @param array $list [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理]リスト
      */
     public function setCategoryList(array $list)
     {
@@ -65,9 +65,9 @@ class Fmf020FdbData
     }
 
     /**
-     * M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄを設定
+     * [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]リストを設定
      *
-     * @param array $list M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ
+     * @param array $list [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]リスト
      */
     public function setCodeList(array $list)
     {
@@ -75,9 +75,9 @@ class Fmf020FdbData
     }
 
     /**
-     * M_FDBﾏｽﾀ項目名管理を設定
+     * [M_FDBﾏｽﾀ項目名管理]リストを設定
      *
-     * @param array $list M_FDBﾏｽﾀ項目名管理
+     * @param array $list [M_FDBﾏｽﾀ項目名管理]リスト
      */
     public function setColumnList(array $list)
     {
@@ -101,7 +101,7 @@ class Fmf020FdbData
                 $tempList = array_filter($list, function ($column) {
                     return !in_array($column['項目連番'], [1, 2, 3, 4, 5]);
                 });
-                foreach (Fmf020Define::getCategoriesInImageTab() as $category => $name) {
+                foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
                     foreach ($tempList as $item) {
                         $columnList[] = array_merge($item, ['ｶﾃｺﾞﾘｰCD' => $category]);
                     }
@@ -112,18 +112,6 @@ class Fmf020FdbData
     //endregion
 
     //region getter
-    /**
-     * ﾏｽﾀ識別CDを取得
-     *
-     * TODO:見直し予定
-     *
-     * @return string ﾏｽﾀ識別CD
-     */
-    public function getMasterKeyCode(): string
-    {
-        return $this->masterKeyCode;
-    }
-
     /**
      * 固定項目のヘッダタイトルを取得
      *
@@ -137,7 +125,7 @@ class Fmf020FdbData
     /**
      * [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理]リストを取得
      *
-     * @return array M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理リスト
+     * @return array [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理]リスト
      */
     public function getCategoryList(): array
     {
@@ -168,12 +156,12 @@ class Fmf020FdbData
     }
 
     /**
-     * [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]セレクトボックス用リストを取得
+     * セレクトボックス用リストを取得
      *
      * @param string $number 指定項目連番
      * @return array M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ
      */
-    public function getCodeListForSelect(string $number): array
+    public function getCodeList(string $number): array
     {
         $list = [];
         foreach ($this->codeList as $item) {
@@ -182,6 +170,123 @@ class Fmf020FdbData
             }
         }
         return $list;
+    }
+
+    /**
+     * 項目連番の非活性判定処理
+     *
+     * TODO: ※ASPコピペ
+     * TODO: 判定はテーブルに無いと項目連番が変わった際に一気に崩れる
+     * TODO: ・非活性区分：活性=0、常時=1、更新時のみ=2、メーカーログイン時のみ=3、更新時またはメーカーログイン時のみ=4
+     *
+     * @param string $number   項目連番
+     * @param bool   $isUpdate 更新フラグ
+     * @param bool   $isMaker  メーカーログオン
+     * @return bool true:活性／false:非活性
+     */
+    public function isDisabledColumn(string $number, bool $isUpdate, bool $isMaker): bool
+    {
+        $disabled = false;
+
+        //・必ず非活性になる項目
+        switch ($this->masterKeyCode) {
+            case MasterKeyCode::SHOHIN:
+                $disabled = in_array($number, [15, 54, 61, 66, 69, 70, 91, 92, 93, 109, 133, 313, 340, 354]);
+                break;
+            case MasterKeyCode::ITF:
+                $disabled = in_array($number, [8, 86, 87, 92]);
+                break;
+            case MasterKeyCode::UCHIWAKE:
+                break;
+            case MasterKeyCode::IMAGE:
+                $disabled = $number == 27;
+                break;
+        }
+        //・更新の場合、キー項目が非活性
+        if ($isUpdate) {
+            switch ($this->masterKeyCode) {
+                case MasterKeyCode::SHOHIN:
+                case MasterKeyCode::UCHIWAKE:
+                case MasterKeyCode::IMAGE:
+                    $disabled = in_array($number, [0, 1, 2, 3]);
+                    break;
+                case MasterKeyCode::ITF:
+                    $disabled = in_array($number, [1, 2, 3, 4]);
+                    break;
+            }
+        }
+        //・メーカーログインの場合、メーカー情報が非活性
+        if ($isMaker) {
+            switch ($this->masterKeyCode) {
+                case MasterKeyCode::SHOHIN:
+                    $disabled = in_array($number, [1, 2, 73, 74]);
+                    break;
+                case MasterKeyCode::ITF:
+                    $disabled = in_array($number, [2, 3]);
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                case MasterKeyCode::IMAGE:
+                    $disabled = in_array($number, [1, 2]);
+                    break;
+            }
+        }
+        return $disabled;
+    }
+
+    /**
+     * 表入力ボタンを表示する項目連番の判定処理
+     *
+     * TODO: ※ASPコピペ
+     * TODO: 判定はテーブルに無いと項目連番が変わった際に一気に崩れる
+     * TODO: ・表入力区分：表入力無し=0、合計表示なし=1、合計表示あり=2
+     *
+     * @param string $number 項目連番
+     * @return bool true:表入力表示／false:表示しない
+     */
+    public function isInputInTableLayer(string $number): bool
+    {
+        if ($this->masterKeyCode === MasterKeyCode::SHOHIN) {
+            if (in_array($number, [309, 310])) { //使用資材
+                return true;
+            }
+            if (in_array($number, [366, 367, 368])) { //品質規格
+                return true;
+            }
+            if (in_array($number, [336, 337, 338])) { //産地表示
+                return true;
+            }
+            if (in_array($number, [351, 352])) { //原材料
+                return true;
+            }
+        }
+        return false;
+    }
+    //endregion
+
+    //region staticメソッド
+    /**
+     * 画像情報のタブ内カテゴリCDリストの取得処理
+     *
+     * @return array 画像情報カテゴリCDリスト
+     */
+    public static function getCategoryInImage(): array
+    {
+        return [
+            'G01' => '外観情報',
+            'G02' => '棚割画像(正面)',
+            'G03' => '棚割画像(上面)',
+            'G04' => '棚割画像(右側面)',
+            'G05' => '棚割画像(左側面)',
+            'G06' => '棚割画像(裏面)',
+            'G07' => '棚割画像(底面)',
+            'G08' => '高精細画像',
+            'G09' => '製造工程図',
+            'G10' => '品質規格と管理基準',
+            'G11' => 'ケース外観画像',
+            'G12' => '調理済み外観画像',
+            'G13' => '原型バラ画像',
+            'G99' => 'その他添付',
+        ];
     }
     //endregion
 }
