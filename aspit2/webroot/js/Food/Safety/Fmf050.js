@@ -1567,10 +1567,13 @@ function as_kickExeLoadMeisai(vData) {
         , data: vData
         , success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
+                const $kickExeFirstTimeFlg = $("#kickExeFirstTimeFlg");
+                const timeOut = $kickExeFirstTimeFlg.val() === "1" ? 10000:3000;
+                $kickExeFirstTimeFlg.val("0");
                 // 待ち合わせ（初回は10秒）
                 setTimeout(() => {
                     as_waitLoadMeisai(json);
-                }, 5000);
+                }, timeOut);
             } else {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 //処理待ち画像非表示化
