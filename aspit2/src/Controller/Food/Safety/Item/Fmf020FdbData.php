@@ -103,7 +103,10 @@ class Fmf020FdbData
                 });
                 foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
                     foreach ($tempList as $item) {
-                        $columnList[] = array_merge($item, ['ｶﾃｺﾞﾘｰCD' => $category]);
+                        $columnList[] = array_merge($item, [
+                            'uniqueKey' => MasterKeyCode::IMAGE . '_' . $category . '_' . $item['項目連番'],
+                            'ｶﾃｺﾞﾘｰCD'  => $category,
+                        ]);
                     }
                 }
                 $this->fdbTabList = $columnList;
