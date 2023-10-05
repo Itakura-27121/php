@@ -23,10 +23,6 @@ use App\View\AspitFoodView;
  * @var int           $previewKeepDays
  * @version  Rev 23.6.6   V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO: 一般的な画面では、ダウンロード・アップロード・帳票の履歴が全て必要になることはありません。必要なもの以外は削除してください。
-//TODO: ※履歴レイヤが複数存在するパターンは想定されていません。
-//TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
 
 /**
  * 渡された処理ステータスから処理ステータスのCSSのclassを返す
@@ -228,82 +224,6 @@ $getStatusColorClass = function (?string $shoriStatus) {
             </div>
             <?php
             //★アップロード履歴の領域・ココマデ
-            ?>
-
-            <?php
-            //★帳票履歴の領域・ココカラ
-            ?>
-            <div class="criteria-tab-content display-none" id="criteriaTabContent_preview">
-                <div class="table-caption">直近<?= number_format($previewKeepDays); ?>日分を表示</div>
-                <?php if ($previewLogList): ?>
-                    <table id="previewTable_loadHistoryLayer" class="detail-table">
-                        <thead>
-                        <tr>
-                            <td class="table-cell-file-name">プレビュー</td>
-                            <td class="table-cell-create-time">実行日時</td>
-                            <td class="table-cell-execute-user-id">実行ユーザID</td>
-                            <td class="table-cell-process-status">処理ステータス</td>
-                            <td class="table-cell-detail-information">詳細情報</td>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <?php foreach ($previewLogList as $previewLog): ?>
-                            <?php
-                            $statusColorClass = $getStatusColorClass($previewLog["処理ｽﾃｰﾀｽ"]);
-                            $statusName = LStatusCode::getDisplayName($previewLog['処理ｽﾃｰﾀｽ'], 5);
-                            ?>
-                            <tr>
-                                <td class="table-cell-file-name">
-                                    <?php if ($previewLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
-                                        <div class="preview-download-button text-button preview-file"
-                                             data-shori-id="<?= h($previewLog["処理ID"]) ?>">
-                                            <?= $this->AspitFood->pdfIcon() ?>
-                                            <?= h($this->isEdge() ? '帳票ＤＬ' : '帳票表示') ?>
-                                        </div>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="table-cell-create-time">
-                                    <?= h(substr($previewLog['作成日時'], 0, 19)) ?>
-                                </td>
-                                <td class="table-cell-execute-user-id">
-                                    <?= h($previewLog['実行ﾕｰｻﾞID']) ?>
-                                </td>
-                                <td class="table-cell-process-status <?= h($statusColorClass) ?>">
-                                    <div id="shoriStatusPreview_<?= h($previewLog['処理ID']) ?>">
-                                        <?= h($statusName) ?>
-                                    </div>
-                                </td>
-                                <td class="table-cell-detail-information">
-                                    <span class="show-detail link-text">検索設定参照</span>
-                                </td>
-                            </tr>
-                            <tr class="detail-row display-none">
-                                <td colspan="5">
-                                    <table class="detail-table search-condition-table">
-                                        <?php foreach ($previewCriteriaList[$previewLog['処理ID']] as $previewCriteria): ?>
-                                            <tr>
-                                                <td>
-                                                    <span><?= h($previewCriteria['検索条件名']) ?></span>
-                                                </td>
-                                                <td>
-                                                    <span><?= lfToBr(h($previewCriteria['検索条件値'])) ?></span>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </table>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                <?php else: ?>
-                    <div>
-                        <div class="notice-message">出力履歴はありません。</div>
-                    </div>
-                <?php endif; ?>
-            </div>
-            <?php
-            //★帳票履歴の領域・ココマデ
             ?>
         </div>
     <?php endif; ?>
