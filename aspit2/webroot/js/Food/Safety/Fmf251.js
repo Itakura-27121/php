@@ -36,7 +36,6 @@
 //DateObj
 //編集フラグ
 let isModified_dataForm;
-//セレクトボックス用のDeferredインタフェース
 
 //FMF250画面
 let windowFmf250;
@@ -96,10 +95,6 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
     });
-
-    /*--------------------
-     * セレクトボックスDeferredインタフェース作成
-     */
 
     //ユーザ検索用
     let userCriteriaFactory = function () {

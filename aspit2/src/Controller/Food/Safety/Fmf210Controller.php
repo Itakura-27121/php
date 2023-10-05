@@ -106,14 +106,13 @@ class Fmf210Controller extends BaseAspitSafetyController
             ];
 
             // 食の安心機能の使用区分チェック
-            if (!($dao->selectFDBKubun() === '1')) {
+            if ($dao->selectFDBKubun() !== '1') {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage','食の安心機能を使用しない設定となっています。本画面は利用できません。');
             }
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf210', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'fmf210', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'fmf210', 'kickExeDownload');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'fmf210', 'waitDownload');
             $this->addJsUrlParameter('URL_LOAD_UPLOAD_LAYER', 'fmf210', 'loadUploadLayer');
@@ -222,38 +221,37 @@ class Fmf210Controller extends BaseAspitSafetyController
      */
     public function kickExeDownload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ダウンロード開始処理');
         $this->logger->debug('Fmf210Controller->kickExeDownload：ダウンロード開始処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $requestData += [
-            'protoName' => '',
-        ];
         $dao = new Fmf210Dao($this);
         $shoriId = '';
         $batchId = '';
 
-        //TODO: 業務要件に応じて実装してください。
         try {
 
             //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData) {
+            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                 //・ワークデータを登録
-                //TODO: 抽出条件を[W_バッチ連携抽出条件]等に登録してexe側でワーク登録するパターンもよくあるので要件に合わせて実装
-                $this->logger->debug('Spl020Controller->kickExeDownload：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Fmf210Controller->kickExeDownload：[WM_仕入先自社管理食材一覧]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
+
+                //ワークデータの登録
+                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
                 //・ダウンロードログテーブルに保存
-                return $dao->insertDownloadLogTables($createDateTime, $requestData, $this->getProgramId());
+                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $this->getProgramId());
+
+                return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
 
-            //・ダウンロード用サンプルバッチを起動： SPL070/SPL070.exe 処理ID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId;
+            $workComCode = $this->getAspitSession()->workComCode();
+
+            //・ダウンロード用バッチを起動： FMP210/FMP210.exe 処理ID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP210' . DS . 'FMP210.exe ' . $shoriId. ' ' . $batchSqlId . ' ' . $workComCode;
             $this->logger->debug('Fmf210Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -278,19 +276,14 @@ class Fmf210Controller extends BaseAspitSafetyController
     /**
      * ダウンロード待ち合わせ処理。
      *
-     * TODO: ダウンロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/safety/fmf210/waitDownload で呼ばれる。
      */
     public function waitDownload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ダウンロード待ち合わせ処理');
         $this->logger->debug('Fmf210Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'batchId' => '',
@@ -346,8 +339,6 @@ class Fmf210Controller extends BaseAspitSafetyController
     /**
      * アップロードフォーム。
      *
-     * TODO: <iframe>内となるため、initializeForIFrame()の呼び出しが必要。
-     *
      * URL:/ASPIT_BASE/food/safety/fmf210/uploadForm で呼ばれる。
      */
     public function uploadForm()
@@ -358,49 +349,84 @@ class Fmf210Controller extends BaseAspitSafetyController
     }
 
     /**
-     * アップロード処理。
+     * ファイルアップロード処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf210/uploadCsv で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf210/uploadFile で呼ばれる。
      */
-    public function uploadCsv()
+    public function uploadFile()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('アップロード処理');
-        $this->logger->debug('Fmf210Controller->uploadCsv：アップロード処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ファイルアップロード処理');
+        $this->logger->debug('Fmf210Controller->uploadFile：ファイルアップロード処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
-        $resultCode = CODE_SUCCESSFUL;
+        $requestData = $this->request->getData();
+        $dao = new Fmf210Dao($this);
+        $shoriId = '';
+        $batchId = '';
 
-        //・アップロードされたファイルに対する処理
-        //TODO: 業務要件に応じて実装してください。
-        //TODO: アップロードはまだテンプレートとして提供可能な実装パターンが確立していません。
+        try {
+            //・トランザクション処理
+            $shoriId = $this->transaction(function () use ($dao, $requestData) {
+                //・アップロードフォルダパスを準備
+                $uploadFolder = self::getUploadFolderPath();
+                if (!file_exists($uploadFolder)) {
+                    mkdir($uploadFolder, 0777, TRUE);
+                }
+                $uploadFile = $requestData['uploadFile'];
+                $fileName = $uploadFile['name'];
+                if ($uploadFile['size'] === 0) {
+                    throw new AspitUnexpectedException();
+                }
+                $uploadFilePath = $uploadFolder . basename($uploadFile['tmp_name']);
 
-        //・業務基盤コントローラーの初期表示用処理を呼ぶ
-        //（AspitFoodViewの指定・各種パスの初期化・業務基盤View変数の設定）
+                //・一時ファイルをアップロードフォルダへ移動する
+                move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
+
+                //・アップロードログテーブルに保存
+                return $dao->insertUploadLog($fileName, $uploadFilePath);
+            }, $dao->getConnectionNo());
+
+            //・アップロードバッチを起動： FMP220/FMP220.exe 処理ID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP220' . DS . 'FMP220.exe ' . $shoriId;
+            $this->logger->debug('Fmf210Controller->uploadFile：バッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            if ($result['batchId'] === '') {
+                $this->logger->debug('Fmf210Controller->uploadFile：バッチ起動エラー');
+                $resultCode = $result['resultCode'];
+                $resultMessage = $result['resultMessage'];
+            } else {
+                $batchId = $result['batchId'];
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '';
+            }
+            if ($resultCode !== CODE_SUCCESSFUL) {
+                //・バッチ起動リクエストのエラー時、ステータスを異常終了に更新
+                $dao->updateUploadLogStatusFailed($shoriId);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf210Controller->uploadFile：ファイルアップロード処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+        }
+
+        //・iFrame専用の共通初期化処理を実施
         parent::initializeForIFrame();
 
         //・画面固有View変数の初期化
-        //TODO: uploadCsv.ctpに渡す値を指定
-        $this->set(compact('resultCode'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
     }
 
     /**
      * アップロード待ち合わせ処理。
      *
-     * TODO: アップロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/safety/fmf210/waitUpload で呼ばれる。
      */
     public function waitUpload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('アップロード待ち合わせ処理');
         $this->logger->debug('Fmf210Controller->waitUpload：アップロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'batchId' => '',
@@ -448,18 +474,14 @@ class Fmf210Controller extends BaseAspitSafetyController
      */
     public function loadHistoryLayer()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('DL/UL履歴レイヤHTML読み込み処理');
         $this->logger->debug('Fmf210Controller->loadHistoryLayer：DL/UL履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Fmf210Dao($this);
         $downloadLogList = [];
         $downloadCriteriaList = [];
         $uploadLogList = [];
-        $previewLogList = [];
-        $previewCriteriaList = [];
         $downloadKeepDays = Fmf210Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
         $limitCount = Fmf210Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $openTimestamp = date_create_immutable()->getTimestamp();
@@ -494,14 +516,6 @@ class Fmf210Controller extends BaseAspitSafetyController
                     }
                 }
             }
-            if (!$existsProcessing) {
-                foreach ($previewLogList as $previewLog) {
-                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
-                }
-            }
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
         } catch (AspitDatabaseException $e) {
@@ -511,8 +525,7 @@ class Fmf210Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount'));
     }
 
     /**
@@ -524,12 +537,10 @@ class Fmf210Controller extends BaseAspitSafetyController
      */
     public function downloadCsv(): ?Response
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('CSVファイルのダウンロード');
         $this->logger->debug('Fmf210Controller->downloadCsv：CSVファイルのダウンロード' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $requestData += [
             'sourceType' => '',
@@ -563,8 +574,6 @@ class Fmf210Controller extends BaseAspitSafetyController
             }
 
             //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
-            //TODO: 詳しくは、https://book.cakephp.org/3.0/ja/controllers/request-response.html#cake-response-file を参照
-            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
         } catch (AspitException $e) {
             $this->logger->error('Fmf210Controller->downloadCsv：ダウンロード失敗：', $e);
@@ -594,7 +603,6 @@ class Fmf210Controller extends BaseAspitSafetyController
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
     /**
      * 企業店舗選択の返却。
      *

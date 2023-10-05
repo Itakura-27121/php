@@ -108,11 +108,7 @@ use App\View\AspitFoodView;
                             // メーカー登録商品
                             $bgColor = 'makerRegistered';
                         endswitch; ?>
-                <?php if ($row['最新確認日付更新ﾌﾗｸﾞ'] === '1'):
-                    $isChecked = true;
-                else:
-                    $isChecked = false;
-                endif; ?>
+                <?php $isChecked = $row['最新確認日付更新ﾌﾗｸﾞ'] === '1';?>
                     <tr>
                         <td class="confirm <?= $bgColor; ?>">
                             <?php switch ($workUserType):
@@ -134,9 +130,38 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="image <?= $bgColor; ?>">
                             <?php if ($row['画像ﾌｧｲﾙﾌﾗｸﾞ'] === '1'): ?>
-                                <?php // TODO：後ほど共通部品で画像表示を実装 ?>
-                                <p><img src=".jpg"></p>
-                            <?php endif; ?>
+                            <?php switch ($workUserType):
+                                    case UserType::HONBU:
+                                    case UserType::TENPO:?>
+                                        <?php /* ▼▼▼ 企業ログオン時の画像読込ココから ▼▼▼ */?>
+                                        <?php switch ($bgColor):
+                                            case 'jishaRegistered': //自社登録商品かつ商品関連情報有り
+                                            case 'nonRelationShokuzai': //自社登録商品かつ商品関連情報無し ?>
+                                                <?= $this->AspitFood->fdbImageKigyo($row['商品情報業者CD'], $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', ['class' => 'imageContent'])?>
+                                                <?php break;?>
+                                            <?php case 'shiiresakiRegistered'://仕入先登録商品 ?>
+                                                <?= $this->AspitFood->fdbImage($row['商品情報業者CD'], $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', ['class' => 'imageContent'])?>
+                                                <?php break;?>
+                                            <?php case 'standardIngredients'://食品標準成分表登録商品 ?>
+                                            <?php case 'makerRegistered'://メーカー登録商品?>
+                                                <?= $this->AspitFood->fdbImage('0', $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', ['class' => 'imageContent'])?>
+                                                <?php break;?>
+                                        <?php endswitch;?>
+                                        <?php break;?>
+                                        <?php /* ▲▲▲ 企業ログオン時の画像読込ココまで ▲▲▲ */?>
+                                    <?php case UserType::SHIIRE:?>
+                                        <?php /* ▼▼▼ 仕入先ログオン時の画像読込ココから ▼▼▼ */?>
+                                        <?= $this->AspitFood->fdbImage(($bgColor === 'jishaRegistered') ? $row['商品情報業者CD'] : '0'
+                                        , $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', ['class' => 'imageContent'])?>
+                                        <?php break;?>
+                                        <?php /* ▲▲▲ 仕入先ログオン時の画像読込ココまで ▲▲▲ */?>
+                                    <?php case UserType::MAKER:?>
+                                        <?php /* ▼▼▼ メーカーログオン時の画像読込ココから ▼▼▼ */?>
+                                        <?= $this->AspitFood->fdbImage('0', $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', ['class' => 'imageContent'])?>
+                                        <?php break;?>
+                                        <?php /* ▲▲▲ メーカーログオン時の画像読込ココまで ▲▲▲ */?>
+                                <?php endswitch;?>
+                            <?php endif;?>
                         </td>
                         <?php if ($workUserType !== UserType::MAKER):?>
                             <td class="shiiresakiShokuzaiCode <?= $bgColor; ?>">

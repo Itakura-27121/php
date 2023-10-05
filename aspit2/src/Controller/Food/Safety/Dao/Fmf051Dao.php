@@ -46,7 +46,7 @@ class Fmf051Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド群
 
     /**
      * 店舗リストの存在チェック処理。
@@ -97,10 +97,10 @@ SQL;
     }
     //endregion
 
-    //region 食の安心機能使用区分の取得処理
+    //region 取引先連絡先マスタ存在チェック
 
     /**
-     * 取引先マスタにデータが存在するかのチェック。
+     * 取引先連絡先マスタにデータが存在するかのチェック。
      *
      * @return bool true: 存在する false: 存在しない
      * @throws AspitDatabaseException DBエラー発生時
@@ -111,11 +111,14 @@ SQL;
         $sql = <<<SQL
 SELECT *
 FROM [M_取引先連絡先] WITH(NOLOCK)
-WHERE [企業CD] = :kigyoCode
+WHERE
+    [利用者区分] = :workUserType
+    AND [企業CD] = :kigyoCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         return $stmt->selectExistData();
     }
@@ -124,7 +127,7 @@ SQL;
     //region メール定型文IDの取得
 
     /**
-     * メール定型文IDの取得処理。
+     * メール定型文IDの取得処理。['定型文ID' => '定型文の設定名']
      *
      * @return array メール定型文リスト
      * @throws AspitDatabaseException DBエラー発生時
@@ -135,7 +138,7 @@ SQL;
         $sql = <<<SQL
 SELECT
     [定型文ID]
-    , '定型文' + CAST([定型文ID] AS VARCHAR) AS [定型文ID]
+    , '定型文' + CAST([定型文ID] AS VARCHAR) AS [定型文表示名]
 FROM
     [M_FDBﾒｰﾙ送信定型文] WITH (NOLOCK)
 SQL;
@@ -152,7 +155,7 @@ SQL;
     //region メール定型文IDの取得
 
     /**
-     * メール定型文の取得処理。
+     * メール定型文の取得処理。['定型文ID' => '定型文']
      *
      * @return array メール定型文リスト
      * @throws AspitDatabaseException DBエラー発生時
@@ -206,6 +209,7 @@ SQL;
         return $rowCount;
     }
 
+    //region ワークテーブル事前削除
     /**
      * ワークテーブル事前削除
      *
@@ -228,7 +232,9 @@ SQL;
         //SQL実行
         $stmt->executeSql();
     }
+    //endregion
 
+    //region ワークテーブル登録処理のサブクエリ作成(M_業者企業食材)
     /**
      * ワークテーブル登録処理のサブクエリ作成(M_業者企業食材)。
      *
@@ -565,8 +571,9 @@ PARTS;
 
         return [$sql, $parameterInfoList];
     }
+    //endregion
 
-
+    //region 検索条件指定によるワークテーブル登録処理（企業ログイン時）
     /**
      * 検索条件指定によるワークテーブル登録処理（企業ログイン時）。
      *
@@ -602,7 +609,7 @@ SELECT
     , TMP.[業者CD] AS [依頼先CD]
     , TMP.[業者食材CD] AS [仕入先食材CD]
     , TMP.[業者食材名称] AS [仕入先食材名称]
-    , TMP.[業者名称] AS [仕入先名称]
+    , TMP.[仕入先名称] AS [仕入先名称]
     , CASE TMP.[送信ﾌﾗｸﾞ]
         WHEN 1 THEN 1
         WHEN 2 THEN 1
@@ -621,7 +628,7 @@ SELECT
     , [食材区分]
 FROM
     (
-        SELECT 0 AS [業者名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]
+        SELECT 0 AS [仕入先名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]
         UNION
         SELECT
             [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者名称] AS [業者名称]
@@ -725,7 +732,7 @@ SQL;
         }
 
         // TMPテーブル内のM_業者企業食材のテーブルのサブクエリを置き換え
-        $search = "SELECT 0 AS [業者名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]";
+        $search = "SELECT 0 AS [仕入先名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]";
         $replace = $subQueryM_gyoshaKigyoShokuzai[0];
         $sql = str_replace($search, $replace, $sql);
 
@@ -738,7 +745,9 @@ SQL;
         $stmt->bindParameterInfoList($subQueryM_gyoshaKigyoShokuzai[1]);
         return $stmt->executeSql();
     }
+    //endregion
 
+    //region ワークテーブル登録処理のサブクエリ作成(M_仕入先自社管理食材)
     /**
      * ワークテーブル登録処理のサブクエリ作成(M_仕入先自社管理食材)。
      *
@@ -909,13 +918,14 @@ SQL;
             $parameterInfoList->addStrValue('handlingBaseDate_jisha2', $criteria['dateHandlingBaseDate']);
         }
 
-
         // M_業者企業食材テーブルのWHERE句置き換え
         $sql = str_replace("'WHERE句置換' = 'WHERE句置換'", $where, $sql);
 
         return [$sql, $parameterInfoList];
     }
+    //endregion
 
+    //region 検索条件指定によるワークテーブル登録処理(仕入先ログイン時)
     /**
      * 検索条件指定によるワークテーブル登録処理(仕入先ログイン時)。
      *
@@ -1063,7 +1073,11 @@ SQL;
         $stmt->bindParameterInfoList($subQueryJishaKanriShokuzai[1]);
         return $stmt->executeSql();
     }
+    //endregion
 
+    //endregion
+
+    //region ワークテーブルの行番号更新処理
     /**
      * ワークテーブルの行番号更新処理。
      *
@@ -1106,7 +1120,9 @@ SQL;
         //更新処理
         $stmt->executeSql();
     }
+    //endregion
 
+    //region [WM_商品情報登録依頼食材一覧]レコード取得処理（ページネーションあり）
     /**
      * [WM_商品情報登録依頼食材一覧]レコード取得処理（ページネーションあり）。
      *
@@ -1173,6 +1189,8 @@ SQL;
         return $pagingData;
     }
     //endregion
+
+    //region 取引先連絡先テーブルに使用するメソッド群
 
     //region 連絡先一覧の取得
 
@@ -1254,6 +1272,8 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
+    //endregion
+
     //endregion
 
     //region FD_ﾒｰﾙ送信ﾘｽﾄの取得
@@ -1635,7 +1655,9 @@ SQL;
         //削除処理
         return $stmt->executeSql();
     }
+    //endregion
 
+    //region ワークテーブルの追加ﾎﾞﾀﾝ表示ﾌﾗｸﾞ更新処理
     /**
      * ワークテーブルの追加ﾎﾞﾀﾝ表示ﾌﾗｸﾞ更新処理。
      *
@@ -1732,8 +1754,10 @@ SQL;
         //更新処理
         return $stmt->executeSql();
     }
+    //endregion
+    //endregion
 
-    //region 食材登録関連のメソッド
+    //region [L_ﾒｰﾙF]登録のメソッド群
     /**
      * [L_ﾒｰﾙF]登録処理。
      *
@@ -1903,7 +1927,9 @@ SQL;
         //登録処理
         return $count;
     }
+    //endregion
 
+    //region [FD_ﾒｰﾙ送信ﾘｽﾄ]のメールアドレス更新処理
     /**
      * [FD_ﾒｰﾙ送信ﾘｽﾄ]のメールアドレス更新処理。
      *
@@ -1934,7 +1960,9 @@ SQL;
         //更新処理
         $stmt->executeSql();
     }
+    //endregion
 
+    //region [FD_ﾒｰﾙ送信ﾘｽﾄ]の送信ﾌﾗｸﾞ更新処理
     /**
      * [FD_ﾒｰﾙ送信ﾘｽﾄ]の送信ﾌﾗｸﾞ更新処理。
      *
@@ -1970,8 +1998,6 @@ SQL;
         //更新処理
         $stmt->executeSql();
     }
-
-
     //endregion
-
+    //endregion
 }

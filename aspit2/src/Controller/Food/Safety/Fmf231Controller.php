@@ -189,7 +189,7 @@ class Fmf231Controller extends BaseAspitSafetyController
             } else {
                 $this->logger->debug('Fmf231Controller->updateRecords：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = "連絡先コード 「" . $requestData["torihikisakiCode"] . "」 は、他のユーザによりデータが削除されています。";
+                $resultMessage = "連絡先コード 「" . $requestData["contactCode"] . "」 は、他のユーザによりデータが削除されています。";
             }
         } catch (AspitException $e) {
             $this->logger->error('Fmf231Controller->updateRecords：更新処理エラー', $e);
@@ -227,7 +227,7 @@ class Fmf231Controller extends BaseAspitSafetyController
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
             } else {
-                $resultMessage = "連絡先コード 「" . $requestData["torihikisakiCode"] . "」 は登録済みです。";
+                $resultMessage = "連絡先コード 「" . $requestData["contactCode"] . "」 は登録済みです。";
             }
         } catch (AspitException $e) {
             $this->logger->error('Fmf231Controller->insertRecord：登録処理エラー', $e);
