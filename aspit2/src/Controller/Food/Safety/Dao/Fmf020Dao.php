@@ -20,7 +20,6 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
@@ -146,7 +145,7 @@ PARTS;
      * @param array  $requestData   画面からのリクエストデータ
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @return Fmf020FdbData FDB関連情報アイテムクラス
-     * @throws AspitDatabaseException|AspitUnexpectedException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectFdbInfo(array $requestData, string $masterKeyCode): Fmf020FdbData
     {
@@ -297,7 +296,6 @@ SQL;
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @return array FDB情報リスト
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException
      */
     private function selectFdbDataList(string $fdbTableType, array $requestData, string $masterKeyCode): array
     {
@@ -327,8 +325,7 @@ SQL;
             case MasterKeyCode::IMAGE:
                 return $this->selectFdbImageDataList($fdbTableType, $workComCode, $makerCode, $makerPrivateCode, $commonShohinCode);
             default:
-                //想定外のﾏｽﾀ識別CD
-                throw new AspitUnexpectedException();
+                return [];
         }
     }
 

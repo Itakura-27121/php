@@ -322,6 +322,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $resultCode = CODE_NO_RECORD;
             }
         } catch (AspitDatabaseException $e) {
+            //TODO:例外時の処理見直す
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
