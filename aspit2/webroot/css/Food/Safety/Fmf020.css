@@ -115,7 +115,7 @@
 }
 
 /* カテゴリヘッダ */
-.category-group-header > span {
+.category-group-header div > span {
     display: flex;
     align-items: center;
 }

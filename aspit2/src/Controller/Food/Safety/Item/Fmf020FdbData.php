@@ -157,7 +157,7 @@ class Fmf020FdbData
      *
      * @return array 固定項目リスト
      */
-    public function getFixedList(): array
+    public function getFixedColumnList(): array
     {
         return $this->fdbFixedList;
     }
@@ -168,7 +168,7 @@ class Fmf020FdbData
      * @param string $category 指定カテゴリCD
      * @return array [M_FDBﾏｽﾀ項目名管理]リスト
      */
-    public function getColumnListByCategory(string $category): array
+    public function getTabColumnListByCategory(string $category): array
     {
         return array_filter($this->fdbTabList, function ($item) use ($category) {
             return $item['ｶﾃｺﾞﾘｰCD'] === $category;
@@ -254,7 +254,7 @@ class Fmf020FdbData
             }
         }
         //必須項目でない場合、セレクトボックスに空欄を追加
-        if (count($list) > 0 && $column['必須区分'] !== '1') {
+        if (count($list) > 0 && $column['必須項目'] !== '1') {
             $list = array_merge(['' => ''], $list);
         }
         return $list;

@@ -483,6 +483,8 @@ function asInitialize_loadData() {
     asInitialize_commandList();
     //ステップ領域の初期化
     asInitialize_stepContainer();
+    //タブの指定：商品情報
+    asSwitch_loadData_tab("shohin");
     //カテゴリ折り畳みの初期化
     asInitialize_categoryGroup();
     //カレンダーオブジェクトの初期化
@@ -726,18 +728,23 @@ function asToggle_categoryGroup(vCategory, vFlg) {
     const $tr = $(".category-group-" + vCategory);
     const $on = $("#categoryToggleIcon_" + vCategory + "_on");
     const $off = $("#categoryToggleIcon_" + vCategory + "_off");
-    let xSwitch;
+    let xToggleOn;
     if (typeof vFlg === "boolean") {
-        xSwitch = vFlg;
+        xToggleOn = vFlg;
     } else {
-        xSwitch = $on.hasClass("display-none");
+        xToggleOn = $on.hasClass("display-none");
     }
-    if (xSwitch) {
+    //trの表示制御
+    if (xToggleOn && !af_hasClassFilterColumnOff($tr)) {
         $tr.removeClass("display-none");
+    } else {
+        $tr.addClass("display-none");
+    }
+    //トグルアイコンの表示制御
+    if (xToggleOn) {
         $on.removeClass("display-none");
         $off.addClass("display-none");
     } else {
-        $tr.addClass("display-none");
         $on.addClass("display-none");
         $off.removeClass("display-none");
     }
@@ -778,35 +785,36 @@ function asOnClick_loadData_tab(obj) {
  * @param {string} open "shohin" or "itf" or "uchiwake" or "image"
  */
 function asSwitch_loadData_tab(open) {
-    const $fixedTable = $("#criteriaFixedTable");
     switch (open) {
-        case "shohin":      //商品情報
-            $fixedTable.find(".criteria-fixed-group-shohin").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-itf, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
+        case "shohin": //商品情報
+            //$fixedTable.find(".criteria-fixed-group-shohin").removeClass("display-none");
+            //$fixedTable.find(".criteria-fixed-group-itf, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
+            $("#criteriaFixedTable_shohin").removeClass("display-none");
+            $("#criteriaFixedTable_itf, #criteriaFixedTable_uchiwake, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_shohin").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_itf, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_shohin").removeClass("display-none");
             $("#criteriaTabContent_itf, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
-        case "itf":         //ITF情報
-            $fixedTable.find(".criteria-fixed-group-itf").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
+        case "itf": //ITF情報
+            $("#criteriaFixedTable_itf").removeClass("display-none");
+            $("#criteriaFixedTable_shohin, #criteriaFixedTable_uchiwake, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_itf").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_itf").removeClass("display-none");
             $("#criteriaTabContent_shohin, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
-        case "uchiwake":    //内訳情報
-            $fixedTable.find(".criteria-fixed-group-uchiwake").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-itf, .criteria-fixed-group-image").addClass("display-none");
+        case "uchiwake": //内訳情報
+            $("#criteriaFixedTable_uchiwake").removeClass("display-none");
+            $("#criteriaFixedTable_shohin, #criteriaFixedTable_itf, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_uchiwake").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_uchiwake").removeClass("display-none");
             $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_image").addClass("display-none");
             break;
-        case "image":       //画像・添付ファイル情報
-            $fixedTable.find(".criteria-fixed-group-image").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-itf, .criteria-fixed-group-uchiwake").addClass("display-none");
+        case "image": //画像・添付ファイル情報
+            $("#criteriaFixedTable_image").removeClass("display-none");
+            $("#criteriaFixedTable_shohin, #criteriaFixedTable_itf, #criteriaFixedTable_uchiwake").addClass("display-none");
             $("#criteriaTab_image").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_uchiwake").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_image").removeClass("display-none");
@@ -873,7 +881,39 @@ function asOnClick_uncheckAllFilter() {
  *
  */
 function asOnClick_filterColumns() {
-    // TODO 実装まだ
+    //チェックされた絞り込みを抽出
+    const xKeyList = $("#filterColumnsContent label > input:checked").map(() => {
+        return this.value;
+    });
+    as_filterColumns(xKeyList);
+}
+
+/**
+ * 表示項目の絞り込み：選択した内容で表示項目を絞り込む 押下時処理
+ *
+ * @param {array} vKeyList チェックONの表示項目絞り込み定数
+ */
+function as_filterColumns(vKeyList) {
+    const $obj = $(".category-group-column");
+    $obj.addClass("filter-column-off").removeClass("filter-column-on");
+    //チェックされた絞り込みに該当する行にクラスを追加
+    vKeyList.forEach((vKey) => {
+        $(".filter-column-" + vKey).closest("table").find(".category-group-column").removeClass("filter-column-off").addClass("filter-column-on");
+    });
+    if (af_hasClassFilterColumnOff($obj)) {
+        $obj.addClass("display-none");
+    } else {
+        $obj.removeClass("display-none");
+    }
+}
+
+/**
+ * 表示項目の絞り込みによる非表示クラスを持っているか判定
+ *
+ * @param {object} $target 対象セレクタ
+ */
+function af_hasClassFilterColumnOff($target) {
+    return $target.hasClass("filter-column-off");
 }
 
 //endregion

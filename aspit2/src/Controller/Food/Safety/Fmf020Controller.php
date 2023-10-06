@@ -197,6 +197,10 @@ class Fmf020Controller extends BaseAspitSafetyController
             'viewType'    => '',
             'currentStep' => 0,
         ];
+        //TODO 表示項目絞り込みの初期値を設定したい Fmf020Define::getCheckFilterValues() じゃなくてベタでいい気がする
+        foreach ([Fmf020Define::FILTER_GYOMU_BASE, Fmf020Define::FILTER_GYOMU_QUALITY] as $key) {
+            $requestData += ["checkFilter_$key" => 1];
+        }
         $prevViewType = $requestData['viewType'];
 
         //FDB情報アイテムクラス

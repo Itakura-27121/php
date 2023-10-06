@@ -28,9 +28,9 @@ use App\View\AspitFoodView;
     <div></div>
     <div id="publishListContainer_loadPublishData">
         <table class="criteria-table">
-            <tr>
+            <tr class="category-group-header">
                 <td class="criteria-cell-label">
-                    <div class="category-group-header flexbox-space-between">
+                    <div class="flexbox-space-between">
                         <span>公開設定</span>
                         <div class="flexbox-flex-end">
                             <div id="actionCheckAll" class="category-additional-button text-button">

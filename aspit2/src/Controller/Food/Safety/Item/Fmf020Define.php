@@ -93,6 +93,7 @@ class Fmf020Define
      */
     public static function getCheckFilterValues(array $requestData): array
     {
+        //表示項目絞り込み定数 => 表示ラベル
         $list = [
             self::FILTER_GYOMU_BASE    => '業務用商品（基本）',
             self::FILTER_GYOMU_QUALITY => '業務用商品（品質）',
@@ -111,6 +112,34 @@ class Fmf020Define
                 'label'     => $label,
                 'value'     => $key,
                 'checked'   => $requestData[$fieldName] ? 1 : 0,
+            ];
+        }, $list, array_keys($list), array_values($list));
+    }
+
+    /**
+     * 表示項目絞り込みリストの隠し要素取得処理
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return array 表示項目絞り込みリスト
+     */
+    public static function getHiddenFilterValues(array $column): array
+    {
+        //表示項目絞り込み定数 => 参照カラム名
+        $list = [
+            self::FILTER_GYOMU_BASE    => '業務用商品_基本',
+            self::FILTER_GYOMU_QUALITY => '業務用商品_品質',
+            self::FILTER_HOME_BASE     => '家庭用商品_基本',
+            self::FILTER_HOME_QUALITY  => '家庭用商品_品質',
+            self::FILTER_LIQUOR_BASE   => '酒類_基本',
+            self::FILTER_REQUIRED      => '必須項目',
+            self::FILTER_NONE          => 'カテゴリーなし',
+            self::FILTER_PITS          => 'PITS標準項目',
+        ];
+        //表示項目の絞り込みの隠し項目に変換
+        return array_map(function ($name, $key) use ($column) {
+            return [
+                'key'   => $key,
+                'value' => $column[$name],
             ];
         }, $list, array_keys($list), array_values($list));
     }
