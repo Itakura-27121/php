@@ -108,15 +108,20 @@ class Fmf020Dao extends BaseAspitFoodDao
         $sql = <<<SQL
 SELECT *
  FROM [M_ﾕｰｻﾞ関連付け] WITH (NOLOCK)
- INNER JOIN [M_ﾒｰｶｰ]
- ON [M_ﾕｰｻﾞ関連付け].[関連企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
- WHERE [M_ﾕｰｻﾞ関連付け].[ﾕｰｻﾞID] = :userId
- AND [M_ﾕｰｻﾞ関連付け].[企業CD] = :workComCode
+ WHERE [ﾕｰｻﾞID] = :userId
+ AND [企業CD] = :workComCode
  AND ISNULL([M_ﾕｰｻﾞ関連付け].[関連ﾕｰｻﾞID], '') > ''
- AND [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = :makerCode
 SQL;
-        if ($requestData['makerCode'] === '') {
-            $sql = str_replace('AND [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = :makerCode', '', $sql);
+        //更新時はメーカーCDで絞り込む
+        if ($requestData['makerCode']) {
+            $sql .= <<<PARTS
+ AND EXISTS (
+    SELECT *
+    FROM [M_ﾒｰｶｰ] WITH (NOLOCK)
+    WHERE [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = :makerCode
+    AND [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ﾕｰｻﾞ関連付け].[関連企業CD]
+ )
+PARTS;
         }
 
         //プリペアドステートメント
@@ -307,7 +312,7 @@ SQL;
                 break;
             default:
                 //メーカーログイン時は、業者CD=0
-                $workComCode = 0;
+                $workComCode = '0';
                 break;
         }
         //各テーブルを取得

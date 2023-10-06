@@ -114,9 +114,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             ];
 
             //TODO テストデータ
-            $requestData['makerCode'] = '4901520';
-            $requestData['makerPrivateCode'] = '7A57144';
-            $requestData['commonShohinCode'] = '4905576010643';
+            $requestData['makerCode'] = '1234567';
+            $requestData['makerPrivateCode'] = '0000000000000';
+            $requestData['commonShohinCode'] = '0000000000000';
 
             //メーカーログイン判定（なりすましを加味）
             $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData);
