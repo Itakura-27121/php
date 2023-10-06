@@ -58,6 +58,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'hasAuthorityInsertDenpyo'   => '0:絞り込み無し 1:店舗が伝票登録権限を有している仕入先のみに絞り込む',
      *                        'excludeKenpinTrust'         => '0:絞り込み無し 1:「自動検品区分＝1:委任」の仕入先を除外する（※flagRefineOnlyKigyo＝1の場合無効）',
      *                        'hasShokuzaiZaiko'           => '0:絞り込み無し 1:[M_食材在庫情報_卸]あり仕入先に絞り込む）',
+     *                        'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -84,6 +85,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'hasAuthorityInsertDenpyo'   => '0:絞り込み無し 1:店舗が伝票登録権限を有している仕入先のみに絞り込む',
      *                        'excludeKenpinTrust'         => '0:絞り込み無し 1:「自動検品区分＝1:委任」の仕入先を除外する（※flagRefineOnlyKigyo＝1の場合無効）',
      *                        'hasShokuzaiZaiko'           => '0:絞り込み無し 1:[M_食材在庫情報_卸]あり仕入先に絞り込む）',
+     *                        'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
      *                        'kigyoCode'                  => '企業CD',
      *                        'tenpoCode'                  => '店舗CD',
      *                        ]
@@ -125,6 +127,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                               'hasAuthorityInsertDenpyo'   => '0:絞り込み無し 1:店舗が伝票登録権限を有している仕入先のみに絞り込む',
      *                               'excludeKenpinTrust'         => '0:絞り込み無し 1:「自動検品区分＝1:委任」の仕入先を除外する（※flagRefineOnlyKigyo＝1の場合無効）',
      *                               'hasShokuzaiZaiko'           => '0:絞り込み無し 1:[M_食材在庫情報_卸]あり仕入先に絞り込む）',
+     *                               'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
      *                               'kigyoCode'                  => '企業CD',
      *                               'tenpoCode'                  => '店舗CD',
      *                               'codeFrom'                   => '仕入先CD(From)',
