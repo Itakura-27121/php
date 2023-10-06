@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Item;
 
 //インポート
-use App\Common\Enum\Food\Safety\MasterKeyCode;
 
 /**
  * 「商品情報登録」画面用の定義情報管理用アイテムクラス。
@@ -49,6 +48,25 @@ class Fmf020Define
     const VIEW_TYPE_SHONIN = '20';
     //endregion
 
+    //region 表示項目絞り込み定数
+    /** 表示項目絞り込み：業務用商品（基本） */
+    const FILTER_GYOMU_BASE = '1';
+    /** 表示項目絞り込み：業務用商品（品質） */
+    const FILTER_GYOMU_QUALITY = '2';
+    /** 表示項目絞り込み：家庭用商品（基本） */
+    const FILTER_HOME_BASE = '3';
+    /** 表示項目絞り込み：家庭用商品（品質） */
+    const FILTER_HOME_QUALITY = '4';
+    /** 表示項目絞り込み：酒類（基本） */
+    const FILTER_LIQUOR_BASE = '5';
+    /** 表示項目絞り込み：必須項目 */
+    const FILTER_REQUIRED = '6';
+    /** 表示項目絞り込み：カテゴリーなし */
+    const FILTER_NONE = '7';
+    /** 表示項目絞り込み：PITS標準項目 */
+    const FILTER_PITS = '8';
+    //endregion
+
     /**
      * 遷移元が食材マスタ判定
      * TODO: サンプル関数
@@ -70,30 +88,30 @@ class Fmf020Define
     /**
      * 表示項目絞り込みリストの取得処理
      *
-     * @param string $prefix      nameプレフィックス
-     * @param array  $requestData リクエストデータ
+     * @param array $requestData リクエストデータ
      * @return array 表示項目絞り込みリスト
      */
-    public static function getFilterColumns(string $prefix, array $requestData): array
+    public static function getCheckFilterValues(array $requestData): array
     {
-        $labelList = [
-            '業務用商品（基本）',
-            '業務用商品（品質）',
-            '家庭用商品（基本）',
-            '家庭用商品（品質）',
-            '酒類（基本）',
-            '必須項目',
-            'カテゴリーなし',
-            'PITS標準項目',
+        $list = [
+            self::FILTER_GYOMU_BASE    => '業務用商品（基本）',
+            self::FILTER_GYOMU_QUALITY => '業務用商品（品質）',
+            self::FILTER_HOME_BASE     => '家庭用商品（基本）',
+            self::FILTER_HOME_QUALITY  => '家庭用商品（品質）',
+            self::FILTER_LIQUOR_BASE   => '酒類（基本）',
+            self::FILTER_REQUIRED      => '必須項目',
+            self::FILTER_NONE          => 'カテゴリーなし',
+            self::FILTER_PITS          => 'PITS標準項目',
         ];
-        return array_map(function ($label, $index) use ($prefix, $requestData) {
-            $name = "{$prefix}_$index";
+        //チェックボックスに必要な値に変換
+        return array_map(function ($label, $key) use ($requestData) {
+            $fieldName = "checkFilter_$key";
             return [
-                'name'    => $name,
-                'label'   => $label,
-                'checked' => $requestData[$name] ? 1 : 0,
+                'fieldName' => $fieldName,
+                'label'     => $label,
+                'value'     => $key,
+                'checked'   => $requestData[$fieldName] ? 1 : 0,
             ];
-        }, $labelList, range(1, count($labelList)));
+        }, $list, array_keys($list), array_values($list));
     }
-
 }

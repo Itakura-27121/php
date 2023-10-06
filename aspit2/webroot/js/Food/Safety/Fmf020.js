@@ -158,6 +158,18 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "actionCheckAllFilter":
+                //表示項目の絞り込み：全選択
+                asOnClick_checkAllFilter();
+                break;
+            case "actionUncheckAllFilter":
+                //表示項目の絞り込み：全選択解除
+                asOnClick_uncheckAllFilter();
+                break;
+            case "actionFilterColumns":
+                //表示項目の絞り込み：選択した内容で表示項目を絞り込む
+                asOnClick_filterColumns();
+                break;
             default:
                 if (!this.id.indexOf("actionLoadTempData")) {
                     //一時保存データ読込画面：一時保存データ -> 読込ボタン
@@ -182,9 +194,6 @@ function afOnloadOnce() { // jshint ignore:line
                 } else if (!this.id.indexOf("actionLoadLayerImage")) {
                     //画像情報：画像登録
                     asOnClick_loadImageLayer(this);
-                } else if (!this.id.indexOf("img_fdbInput")) {
-                    //カレンダー
-                    asOnClick_openCalendar(this);
                 }
         }
         window.setTimeout(function () {
@@ -221,9 +230,13 @@ function afOnloadOnce() { // jshint ignore:line
         $xLayerContainer.find(".title-main").find("span").html(xTitle);
         $xLayerContainer.find(".description-text").html(xText);
     });
-    //カレンダー
+    //年月日
     $(document).on("change", ".nengappi-year, .nengappi-month, .nengappi-day", function () {
         asOnChange_nengappi(this);
+    });
+    //カレンダー
+    $(document).on("click", ".image-calender", function () {
+        asOnClick_openCalendar(this);
     });
     //タブ切替
     $(document).on("click", "#tabArea_loadData .criteria-tab-item-off", function () {
@@ -834,6 +847,33 @@ function asOnClick_openCalendar(vObj) {
     if (xCalendar) {
         xCalendar.openCalendar();
     }
+}
+
+//endregion
+
+//region 表示項目の絞り込み用の関数
+/**
+ * 表示項目の絞り込み：全選択 押下時処理
+ *
+ */
+function asOnClick_checkAllFilter() {
+    $("#filterColumnsContent label > input").prop("checked", true);
+}
+
+/**
+ * 表示項目の絞り込み：全選択解除 押下時処理
+ *
+ */
+function asOnClick_uncheckAllFilter() {
+    $("#filterColumnsContent label > input").prop("checked", false);
+}
+
+/**
+ * 表示項目の絞り込み：選択した内容で表示項目を絞り込む 押下時処理
+ *
+ */
+function asOnClick_filterColumns() {
+    // TODO 実装まだ
 }
 
 //endregion

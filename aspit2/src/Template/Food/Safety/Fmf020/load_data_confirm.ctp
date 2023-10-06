@@ -178,15 +178,15 @@ use App\View\AspitFoodView;
         <tr>
             <td colspan="2">
                 <div class="flexbox-flex-start">
-                    <div id="filter_toggleOn" class="toggle-checkbox-button text-button normal-color-button">全選択</div>
-                    <div id="filter_toggleOff" class="toggle-checkbox-button text-button normal-color-button">全選択解除</div>
+                    <div id="actionCheckAllFilter" class="toggle-checkbox-button text-button normal-color-button">全選択</div>
+                    <div id="actionUncheckAllFilter" class="toggle-checkbox-button text-button normal-color-button">全選択解除</div>
                     <div id="actionFilterColumns" class="toggle-checkbox-button text-button base-color-button">選択した内容で表示項目を絞り込む</div>
                 </div>
                 <div id="filterColumnsContent">
-                    <?php foreach (Fmf020Define::getFilterColumns('filterColumn', $requestData) as $item): ?>
+                    <?php foreach (Fmf020Define::getCheckFilterValues($requestData) as $item): ?>
                         <div>
                             <label>
-                                <?= $this->AspitFood->checkbox($item['name'], ['checked' => $item['checked']]); ?>
+                                <?= $this->AspitFood->checkbox($item['fieldName'], ['value' => $item['value'], 'checked' => $item['checked']]); ?>
                                 <?= h($item['label']); ?>
                             </label>
                         </div>

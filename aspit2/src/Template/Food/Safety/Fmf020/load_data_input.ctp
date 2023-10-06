@@ -52,8 +52,6 @@ $getRequiredIcon = function (array $item): string {
 /**
  * [M_FDBﾏｽﾀ項目名管理].[要素]を元にinput要素を返却する
  *
- * TODO:見直し予定
- *
  * @param Fmf020FdbData $fdbData FDB情報アイテムクラス
  * @param array         $column  [M_FDBﾏｽﾀ項目名管理]
  * @return string input要素(HTML)
@@ -73,13 +71,14 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
             return $this->AspitFood->textarea($fieldName, 2, ['disabled' => $disabled]);
         case '0':
             if ($column['型区分'] === '2') {
+                //・年月日
                 //TODO:ランダムな日付
                 $start = date_create_immutable('2000/01/01')->format(DateTimeUtility::DATE);
                 $end = date_create_immutable('today')->format(DateTimeUtility::DATE);
                 $min = strtotime($start);
                 $max = strtotime($end);
                 $date = date(DateTimeUtility::DATE, rand($min, $max));
-                //・年月日
+                //TODO ↑ココまでダミー↑
                 return $this->AspitFood->nengappi($fieldName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $date, [
                     'unlimitedYear' => true,
                     'prependBlank'  => true,
@@ -285,15 +284,15 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
         <tr>
             <td colspan="2">
                 <div class="flexbox-flex-start">
-                    <div id="filter_toggleOn" class="toggle-checkbox-button text-button normal-color-button">全選択</div>
-                    <div id="filter_toggleOff" class="toggle-checkbox-button text-button normal-color-button">全選択解除</div>
+                    <div id="actionCheckAllFilter" class="toggle-checkbox-button text-button normal-color-button">全選択</div>
+                    <div id="actionUncheckAllFilter" class="toggle-checkbox-button text-button normal-color-button">全選択解除</div>
                     <div id="actionFilterColumns" class="toggle-checkbox-button text-button base-color-button">選択した内容で表示項目を絞り込む</div>
                 </div>
                 <div id="filterColumnsContent">
-                    <?php foreach (Fmf020Define::getFilterColumns('filterColumn', $requestData) as $item): ?>
+                    <?php foreach (Fmf020Define::getCheckFilterValues($requestData) as $item): ?>
                         <div>
                             <label>
-                                <?= $this->AspitFood->checkbox($item['name'], ['checked' => $item['checked']]); ?>
+                                <?= $this->AspitFood->checkbox($item['fieldName'], ['value' => $item['value'], 'checked' => $item['checked']]); ?>
                                 <?= h($item['label']); ?>
                             </label>
                         </div>

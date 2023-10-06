@@ -232,11 +232,11 @@ class Fmf020FdbData
         if ($this->masterKeyCode !== MasterKeyCode::IMAGE) {
             return false;
         }
-        foreach ($this->fdbDataList as $table) {
-            return count($table[$category]) > 0;
-        }
-        //ココまで来ない想定
-        return false;
+        //コピーして先頭を取得（fdbDataList -> [M_FDB画像情報 -> [G01 -> [], G02 -> [], …
+        $copy = $this->fdbDataList;
+        $table = array_shift($copy);
+        //指定カテゴリにデータ件数有り
+        return count($table[$category]) > 0;
     }
 
     /**
