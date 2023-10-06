@@ -626,66 +626,6 @@ PARTS;
         $parameterInfoList->addStrValue('aspitUseEndTime01', $aspitUseEndTime);
         $parameterInfoList->addStrValue('aspitUseEndTime02', $aspitUseEndTime);
 
-        //---------------------------------------------------------
-        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
-        // 残りの条件は後述
-        //---------------------------------------------------------
-
-        //--------------------
-        // 業者食材CD
-        //--------------------
-        $protoCodeList = [];
-        switch ($criteria['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeFrom'])) {
-                    $sql .= ' AND [WM_FDB商品業者食材情報].[業者食材CD] = :shiiresakiShokuzaiCodeFrom';
-                    $parameterInfoList->addIntValue('shiiresakiShokuzaiCodeFrom', $criteria['shiiresakiShokuzaiCodeFrom']);
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeList'])) {
-                    $shiiresakiShokuzaiCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['shiiresakiShokuzaiCodeList']));
-                }
-                if ($shiiresakiShokuzaiCodeList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($shiiresakiShokuzaiCodeList); $idx++) {
-                        $parameter = 'shiiresakiShokuzaiCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $shiiresakiShokuzaiCodeList[$idx]);
-                    }
-                    $sql .= ' AND [WM_FDB商品業者食材情報].[業者食材CD] IN (' . implode(',', $parameterList) . ')';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeFrom'])) {
-                    $sql .= ' AND [WM_FDB商品業者食材情報].[業者食材CD] LIKE :shiiresakiShokuzaiCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $shiiresakiShokuzaiCodeLike = $this->formatToForwardMatch($criteria['shiiresakiShokuzaiCodeFrom']);
-                    $parameterInfoList->addStrValue('shiiresakiShokuzaiCodeLike', $shiiresakiShokuzaiCodeLike);
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeFrom'])) {
-                    $sql .= ' AND [WM_FDB商品業者食材情報].[業者食材CD] >= :shiiresakiShokuzaiCodeFrom';
-                    $parameterInfoList->addIntValue('shiiresakiShokuzaiCodeFrom', $criteria['shiiresakiShokuzaiCodeFrom']);
-                }
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeTo'])) {
-                    $sql .= ' AND [WM_FDB商品業者食材情報].[業者食材CD] <= :shiiresakiShokuzaiCodeTo';
-                    $parameterInfoList->addIntValue('shiiresakiShokuzaiCodeTo', $criteria['shiiresakiShokuzaiCodeTo']);
-                }
-                break;
-        }
-
-        //--------------------
-        // 名称
-        //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
-            $sql .= ' AND [Z_プロトタイプ用].[プロトタイプ名称] like :protoName';
-            //TODO: あいまい検索では formatToFuzzySearch() を使うこと
-            $protoNameLike = $this->formatToFuzzySearch($criteria['protoName']);
-            $parameterInfoList->addStrValue('protoName', $protoNameLike);
-        }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
