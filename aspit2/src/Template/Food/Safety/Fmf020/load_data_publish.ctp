@@ -97,9 +97,15 @@ use App\View\AspitFoodView;
  */
 $includeFormName = function (string $name) {
     //対象は、他のload_data_XXX.ctpと同じにすること
-    $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo', 'fdbInput'];
+    $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
     if (in_array($name, $nameList)) {
         return true;
+    }
+    $prefixList = ['fdbInput_'];
+    foreach ($prefixList as $prefix) {
+        if (strpos($name, $prefix) === 0) {
+            return true;
+        }
     }
     return false;
 };

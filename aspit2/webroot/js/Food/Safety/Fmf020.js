@@ -4,6 +4,9 @@
 /*global inputForm: false */
 /*global shokuzaiFileUpload_criteriaForm: false */
 
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
+
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
 /*global URL_UPDATE_RECORD: false */
@@ -44,6 +47,7 @@
  */
 
 //DateObj
+let dateObjList = [];
 //編集フラグ
 let isModified_dataForm;
 //セレクトボックス用のDeferredインタフェース
@@ -178,6 +182,9 @@ function afOnloadOnce() { // jshint ignore:line
                 } else if (!this.id.indexOf("actionLoadLayerImage")) {
                     //画像情報：画像登録
                     asOnClick_loadImageLayer(this);
+                } else if (!this.id.indexOf("img_fdbInput")) {
+                    //カレンダー
+                    asOnClick_openCalendar(this);
                 }
         }
         window.setTimeout(function () {
@@ -189,6 +196,9 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
+    aspit.setCalenderCallChangeEvent();
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -210,6 +220,10 @@ function afOnloadOnce() { // jshint ignore:line
         const xText = $(this).find(".text").val();
         $xLayerContainer.find(".title-main").find("span").html(xTitle);
         $xLayerContainer.find(".description-text").html(xText);
+    });
+    //カレンダー
+    $(document).on("change", ".nengappi-year, .nengappi-month, .nengappi-day", function () {
+        asOnChange_nengappi(this);
     });
     //タブ切替
     $(document).on("click", "#tabArea_loadData .criteria-tab-item-off", function () {
@@ -458,6 +472,8 @@ function asInitialize_loadData() {
     asInitialize_stepContainer();
     //カテゴリ折り畳みの初期化
     asInitialize_categoryGroup();
+    //カレンダーオブジェクトの初期化
+    asInitialize_calender();
 }
 
 /**
@@ -582,6 +598,50 @@ function asInitialize_stepContainer() {
     }
 }
 
+/**
+ * カテゴリの折り畳み初期化処理。
+ *
+ */
+function asInitialize_categoryGroup() {
+    af_categoryUniqueKeys("criteriaTabTable_shohin").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_itf").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_uchiwake").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_image").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, false);
+    });
+}
+
+/**
+ * カレンダーオブジェクトの初期化処理
+ *
+ */
+function asInitialize_calender() {
+    //カレンダーオブジェクト用意
+    dateObjList = [];
+    const $years = $(".nengappi-year"); //代表して年を取得
+    if (!$years.length) {
+        return;
+    }
+    $years.each((index, elem) => {
+        const $elem = $(elem);
+        const xPrefix = $elem.data("prefix");
+        //カレンダーを使用不可に
+        if ($elem.prop("disabled")) {
+            $("#img_" + xPrefix + "_calender").toggleClass("display-none");
+            $("#img_" + xPrefix + "_calender_off").toggleClass("display-none");
+        }
+        const xDateObj = aspit.getDateObj(xPrefix, $elem.data("name"));
+        xDateObj.setWeekName();
+        dateObjList.push(xDateObj);
+    });
+}
+
 //endregion
 
 //region カテゴリ開閉用の関数
@@ -641,25 +701,6 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
         $disableButton.removeClass("display-none");
         $toggleIcon.removeClass("display-none");
     }
-}
-
-/**
- * カテゴリの折り畳み初期化処理。
- *
- */
-function asInitialize_categoryGroup() {
-    af_categoryUniqueKeys("criteriaTabTable_shohin").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_itf").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_uchiwake").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_image").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, false);
-    });
 }
 
 /**
@@ -758,6 +799,40 @@ function asSwitch_loadData_tab(open) {
             $("#criteriaTabContent_image").removeClass("display-none");
             $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_uchiwake").addClass("display-none");
             break;
+    }
+}
+
+//endregion
+
+//region 年月日関連用の関数
+/**
+ * 年月日セレクトの変更時処理
+ *
+ * @param {object} vObj 変更オブジェクト
+ */
+function asOnChange_nengappi(vObj) {
+    const xCalendar = dateObjList.find(dateObj => {
+        return dateObj["idPrefix"] + "_Y" === vObj.id ||
+            dateObj["idPrefix"] + "_M" === vObj.id ||
+            dateObj["idPrefix"] + "_D" === vObj.id;
+    });
+    if (xCalendar) {
+        xCalendar.setWeekName();
+    }
+}
+
+/**
+ * カレンダーを表示
+ *
+ * @param {object} vObj 押下カレンダー
+ */
+function asOnClick_openCalendar(vObj) {
+    const xFieldPrefix = $(vObj).data("fieldPrefix");
+    const xCalendar = dateObjList.find(dateObj => function (vFieldPrefix) {
+        return dateObj["idPrefix"] === vFieldPrefix;
+    }(xFieldPrefix));
+    if (xCalendar) {
+        xCalendar.openCalendar();
     }
 }
 

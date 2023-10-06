@@ -65,27 +65,36 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
     //非活性項目かどうか判定する TODO:更新時 , メーカ―ログイン
     $disabled = $fdbData->isDisabledColumn($column['項目連番'], false, false);
 
-    //nameを配列で送信。（ﾏｽﾀ識別CD -> ｶﾃｺﾞﾘｰCD -> 項目連番 => text/textArea/select/nenngappi）
-    $name = "fdbInput[{$column['ﾏｽﾀ識別CD']}][{$column['ｶﾃｺﾞﾘｰCD']}][{$column['項目連番']}]";
+    $fieldName = "fdbInput_{$column['uniqueKey']}";
     switch ($column['要素']) {
         case '1': //・セレクトボックス
-            return $this->AspitFood->select($name, $codeList, ['disabled' => $disabled]);
+            return $this->AspitFood->select($fieldName, $codeList, ['disabled' => $disabled]);
         case '2': //・テキストエリア
-            return $this->AspitFood->textarea($name, 2, ['disabled' => $disabled]);
+            return $this->AspitFood->textarea($fieldName, 2, ['disabled' => $disabled]);
         case '0':
             if ($column['型区分'] === '2') {
+                //TODO:ランダムな日付
+                $start = date_create_immutable('2000/01/01')->format(DateTimeUtility::DATE);
+                $end = date_create_immutable('today')->format(DateTimeUtility::DATE);
+                $min = strtotime($start);
+                $max = strtotime($end);
+                $date = date(DateTimeUtility::DATE, rand($min, $max));
                 //・年月日
-                return $this->AspitFood->nengappi($name, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, '',
-                    ['unlimitedYear' => true, 'disabled' => $disabled]);
+                return $this->AspitFood->nengappi($fieldName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $date, [
+                    'unlimitedYear' => true,
+                    'prependBlank'  => true,
+                    'disabled'      => $disabled,
+                    'data-name'     => $column['項目名'], //カレンダータイトルに使用
+                    'data-prefix'   => $fieldName, //カレンダー表示用オブジェクト作成時に使用
+                ]);
             } elseif (count($codeList) > 0) {
-                //・テキスト（非活性固定） + セレクト
-                $html = $this->AspitFood->text($name, $column['ﾁｪｯｸ用桁数'],
+                //・テキスト（非活性固定） + セレクトボックス
+                $html = $this->AspitFood->text("text_{$fieldName}", $column['ﾁｪｯｸ用桁数'],
                     ['class' => "numeric-{$column['ﾁｪｯｸ用桁数']}", 'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'], 'disabled' => 'disabled']);
-                $html .= $this->AspitFood->select($name, $codeList, []);
-                return $html;
+                return $html . $this->AspitFood->select($fieldName, $codeList, []);
             } else {
                 //・テキスト
-                return $this->AspitFood->text($name, $column['ﾁｪｯｸ用桁数'],
+                return $this->AspitFood->text($fieldName, $column['ﾁｪｯｸ用桁数'],
                     ['class' => "numeric-{$column['ﾁｪｯｸ用桁数']}", 'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'], 'disabled' => $disabled]);
             }
         default:
@@ -632,9 +641,15 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
  */
 $includeFormName = function (string $name) {
     //対象は、他のload_data_XXX.ctpと同じにすること
-    $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo', 'fdbInput'];
+    $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
     if (in_array($name, $nameList)) {
         return true;
+    }
+    $prefixList = ['fdbInput_'];
+    foreach ($prefixList as $prefix) {
+        if (strpos($name, $prefix) === 0) {
+            return true;
+        }
     }
     return false;
 };
