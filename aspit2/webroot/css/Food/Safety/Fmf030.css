@@ -107,6 +107,14 @@
     width: 50px;
 }
 
+#titleRow td {
+    background-color: #ffbcbc;
+}
+
+#newDataRow td {
+    background-color: #ffcc65;
+}
+
 /*endregion*/
 
 /*region loadLayerShouhinInfoSelect用 */

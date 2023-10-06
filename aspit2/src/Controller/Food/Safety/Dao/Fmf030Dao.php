@@ -439,7 +439,7 @@ SQL;
                 }
                 if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeTo'])) {
                     $sql .= ' AND [M_業者企業食材].[業者食材CD] <= :shiiresakiShokuzaiCodeTo';
-                    $parameterInfoList->addIntValue('shiiresakiShokuzaiCodeTo', $criteria['shiiresakiShokuzaiCodeTo']);
+                    $parameterInfoList->addStrValue('shiiresakiShokuzaiCodeTo', $criteria['shiiresakiShokuzaiCodeTo']);
                 }
                 break;
         }
@@ -625,11 +625,6 @@ PARTS;
         $parameterInfoList->addStrValue('aspitUseStartTime02', $createDateTime);
         $parameterInfoList->addStrValue('aspitUseEndTime01', $aspitUseEndTime);
         $parameterInfoList->addStrValue('aspitUseEndTime02', $aspitUseEndTime);
-//        if ($criteria['kigyoCode'][0] !== "0") {
-//            for ($i = 0; $i < $len; $i++) {
-//                $parameterInfoList->addStrValue('kigyoCode' . $i, $criteria['kigyoCode'][$i]);
-//            }
-//        }
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
