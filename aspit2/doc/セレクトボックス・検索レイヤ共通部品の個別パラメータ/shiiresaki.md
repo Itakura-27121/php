@@ -5,10 +5,8 @@
 ### ・vValueKey用の識別用キー
     'pkey' : 仕入先CD
     'code' : 仕入先CD
-
 ### ・vTextKey用の識別用キー
     'name' : 仕入先略称
-
 
 ### ・企業ユーザ（本部・店舗・SVR）
 
