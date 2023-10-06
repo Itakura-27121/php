@@ -270,7 +270,7 @@ SQL;
                 . "   ( SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK) "
                 . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "
                 . "        AND [M_店舗仕入先選択].[仕入先CD] = [M_企業仕入先].[仕入先CD] "
-                . "        AND [M_店舗仕入先選択].[取引終了日] > :baseDate "
+                . "        AND [M_店舗仕入先選択].[取引終了日] >= :baseDate "
                 . " ) ";
             }
         } else {
@@ -292,7 +292,7 @@ SQL;
                 $sql .= ' AND [M_店舗仕入先選択].[自動検品区分] <> 1 ';
             }
             if (!$criteria['showNotTraded']) {
-                $sql .= ' AND [M_店舗仕入先選択].[取引終了日] > :baseDate ';
+                $sql .= ' AND [M_店舗仕入先選択].[取引終了日] >= :baseDate ';
             }
             $sql .= " ) ";
         }
