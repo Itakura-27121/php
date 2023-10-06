@@ -90,6 +90,21 @@ class Fmr060Controller extends BaseAspitSafetyController
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', 'メニューグループマスタを登録してください');
                 }
+                // 業態マスタの存在チェック
+                if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+                    $gyotaiName = [];
+                    if (!$dao->selectExistMasterData('M_業態')) {
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', '業態マスタを登録してください');
+                    }
+                } else {
+                    // 店舗ユーザログオン時の業態CD・業態名の取得
+                    $gyotaiName = $dao->selectWorkGyotaiName();
+                    if (!$gyotaiName) {
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', '業態マスタを登録してください。');
+                    }
+                }
                 // 食の安心機能の使用区分チェック
                 if ($dao->selectFDBKubun() !== '1') {
                     $this->viewBuilder()->setTemplate('error');
@@ -115,13 +130,6 @@ class Fmr060Controller extends BaseAspitSafetyController
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                     return;
                 }
-            }
-
-            // 店舗ユーザログオン時の業態CD・業態名の取得
-            if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
-                $gyotaiName = $dao->selectWorkGyotaiName();
-            } else {
-                $gyotaiName = [];
             }
 
             // メニューグループの取得
