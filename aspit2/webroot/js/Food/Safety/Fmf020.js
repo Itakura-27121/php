@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global dataForm: false */
 /*global requestForm: false */
+/*global inputForm: false */
 /*global shokuzaiFileUpload_criteriaForm: false */
 
 /*global URL_ERROR: false */
@@ -15,7 +16,6 @@
 /*global VIEW_TYPE_RECONFIRM: false */
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
-/*global VIEW_TYPE_TEMP: false */
 /*global VIEW_TYPE_SHONIN: false */
 
 /*global isMaker: false */
@@ -28,12 +28,19 @@
  */
 
 /**
- * データフォームの要素定義 TODO:dataForm → inputForm, requestForm に書き換え
+ * リクエストフォームの要素定義
+ * ・indexに利用
  *
- * @typedef {Object} dataForm
- * @property {Object} enableSearchName
- * @property {Object} minAmount
- * @property {Object} maxAmount
+ * @typedef {Object} requestForm
+ */
+
+/**
+ * 入力フォームの要素定義
+ * ・load_data_XXXに埋め込んでいる
+ *
+ * @typedef {Object} inputForm
+ * @property {Object} viewType
+ * @property {Object} currentStep
  */
 
 //DateObj
@@ -333,11 +340,8 @@ function asOnClick_loadNewData() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    const xMergeData = [{
-        "name": "viewType", "value": VIEW_TYPE_TEMP
-    }];
     //FDB情報表示
-    as_loadData(aspit.getFormData(requestForm, xMergeData, null));
+    as_loadData(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -350,14 +354,8 @@ function asOnClick_loadNextData() {
     //TODO:jsにて入力チェック
     //TODO:fmf022にて入力チェック
 
-    //TODO:inputFormに置き替えれる？xMergeDataが不要になる想定
-    const xMergeData = [{
-        "name": "viewType", "value": $("#viewType").val()
-    }, {
-        "name": "currentStep", "value": $("#currentStep").val()
-    }];
     //FDB情報表示
-    as_loadData(aspit.getFormData(requestForm, xMergeData, null));
+    as_loadData(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -468,7 +466,7 @@ function asInitialize_loadData() {
  */
 function asInitialize_commandList() {
     //コマンドボタンの表示制御
-    switch ($("#viewType").val()) {
+    switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_INPUT: //入力画面
         case VIEW_TYPE_UPDATE: //更新画面
             $("#commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
@@ -513,8 +511,8 @@ function asInitialize_stepContainer() {
     const $step2 = $("#step2");
     const $step3 = $("#step3");
     const $step4 = $("#step4");
-    const xViewType = $("#viewType").val();
-    const xCurrentStep = $("#currentStep").val();
+    const xViewType = $(inputForm.viewType).val();
+    const xCurrentStep = $(inputForm.currentStep).val();
 
     /**
      * ステップの非表示
@@ -801,13 +799,7 @@ function as_updateRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-                //TODO:inputFormに置き替えれる？xMergeDataが不要になる想定
-            const xMergeData = [{
-                    "name": "viewType", "value": $("#viewType").val()
-                }, {
-                    "name": "currentStep", "value": $("#currentStep").val()
-                }];
-            as_loadData(aspit.getFormData(requestForm, xMergeData, null));
+            as_loadData(aspit.getFormData(inputForm, null, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -827,11 +819,12 @@ function as_updateRecord(vData) {
  */
 function asOnClick_loadImageLayer(vObj) {
     asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
 
+    const xMergeData = [{
+        "name": "category", "value": $(vObj).data("category"),
+    }];
     //レイヤ表示
-    as_loadImageLayer(aspit.getFormData(null, null, null));
+    as_loadImageLayer(aspit.getFormData(null, xMergeData, null));
 }
 
 /**

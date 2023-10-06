@@ -55,39 +55,41 @@ $getRequiredIcon = function (array $item): string {
  * TODO:見直し予定
  *
  * @param Fmf020FdbData $fdbData FDB情報アイテムクラス
- * @param array         $item    M_FDBﾏｽﾀ項目名管理
+ * @param array         $column  [M_FDBﾏｽﾀ項目名管理]
  * @return string input要素(HTML)
  */
-$getInput = function (Fmf020FdbData $fdbData, array $item): string {
-    $codeList = $fdbData->getCodeList($item['項目連番']);
-    //必須項目でない場合、セレクトボックスに空欄を追加
-    if (count($codeList) > 0 && $item['必須区分'] !== '1') {
-        $codeList = array_merge(['' => ''], $codeList);
-    }
-    //非活性項目かどうか判定する TODO:更新判定？、メーカ―ログイン？ -> 仕入先ﾛｸﾞｲﾝ時の関連ﾕｰｻﾞIDも見てる → [M_ﾕｰｻﾞ関連付け].[関連ﾕｰｻﾞID]が存在
-    $disabled = $fdbData->isDisabledColumn($item['項目連番'], false, false);
+$getInput = function (Fmf020FdbData $fdbData, array $column): string {
+    //セレクトボックスのリスト取得
+    $codeList = $fdbData->getCodeList($column);
 
-    if ($item['要素'] === '1') {
-        // セレクトボックス
-        return $this->AspitFood->select("select_{$item['uniqueKey']}", $codeList, ['disabled' => $disabled]);
-    } elseif ($item['要素'] === '2') {
-        // テキストエリア
-        return $this->AspitFood->textarea("textarea_{$item['uniqueKey']}", 2, ['disabled' => $disabled]);
-    } else {
-        if ($item['型区分'] === '2') {
-            //年月日
-            return $this->AspitFood->nengappi("nengappi_{$item['uniqueKey']}", DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, '',
-                ['unlimitedYear' => true, 'disabled' => $disabled]);
-        } else {
-            // テキスト
-            $html = $this->AspitFood->text("text_{$item['uniqueKey']}", $item['ﾁｪｯｸ用桁数'],
-                ['class' => "numeric-{$item['ﾁｪｯｸ用桁数']}", 'placeholder' => $item['ﾌﾟﾚｰｽﾎﾙﾀﾞ'], 'disabled' => $disabled]);
-            if (count($codeList) > 0) {
-                // セレクトボックス を追加で表示する場合がある。非活性判定はしない
-                $html .= $this->AspitFood->select("select_{$item['uniqueKey']}", $codeList);
+    //非活性項目かどうか判定する TODO:更新時 , メーカ―ログイン
+    $disabled = $fdbData->isDisabledColumn($column['項目連番'], false, false);
+
+    //nameを配列で送信。（ﾏｽﾀ識別CD -> ｶﾃｺﾞﾘｰCD -> 項目連番 => text/textArea/select/nenngappi）
+    $name = "fdbInput[{$column['ﾏｽﾀ識別CD']}][{$column['ｶﾃｺﾞﾘｰCD']}][{$column['項目連番']}]";
+    switch ($column['要素']) {
+        case '1': //・セレクトボックス
+            return $this->AspitFood->select($name, $codeList, ['disabled' => $disabled]);
+        case '2': //・テキストエリア
+            return $this->AspitFood->textarea($name, 2, ['disabled' => $disabled]);
+        case '0':
+            if ($column['型区分'] === '2') {
+                //・年月日
+                return $this->AspitFood->nengappi($name, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, '',
+                    ['unlimitedYear' => true, 'disabled' => $disabled]);
+            } elseif (count($codeList) > 0) {
+                //・テキスト（非活性固定） + セレクト
+                $html = $this->AspitFood->text($name, $column['ﾁｪｯｸ用桁数'],
+                    ['class' => "numeric-{$column['ﾁｪｯｸ用桁数']}", 'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'], 'disabled' => 'disabled']);
+                $html .= $this->AspitFood->select($name, $codeList, []);
+                return $html;
+            } else {
+                //・テキスト
+                return $this->AspitFood->text($name, $column['ﾁｪｯｸ用桁数'],
+                    ['class' => "numeric-{$column['ﾁｪｯｸ用桁数']}", 'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'], 'disabled' => $disabled]);
             }
-            return $html;
-        }
+        default:
+            return '';
     }
 };
 
@@ -575,9 +577,10 @@ $getInput = function (Fmf020FdbData $fdbData, array $item): string {
                             </td>
                             <td>
                                 <?php //TODO : 画像は仮 ?>
-                                <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($category['name']) ?>">
+                                <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
                                 <div id="actionLoadLayerImage_<?= h($item['uniqueKey']) ?>"
-                                     class="input-additional-button text-button base-color-button">
+                                     class="input-additional-button text-button base-color-button"
+                                     data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
                                     画像登録
                                 </div>
                                 <?php
@@ -618,8 +621,29 @@ $getInput = function (Fmf020FdbData $fdbData, array $item): string {
 <?php /* ▲▲▲ タブ項目 ▲▲▲ */ ?>
 
 <?php /* ▼▼▼ 引継ぎパラメータ ▼▼▼ */ ?>
-<?= $this->AspitFood->hidden('viewType', ['value' => $requestData['viewType']]); ?>
-<?= $this->AspitFood->hidden('currentStep', ['value' => $requestData['currentStep']]); ?>
+<?php
+/**
+ * inputFormに含まれる名称かどうか判定
+ *
+ * TODO: 除外したいnameを精査
+ *
+ * @param string $name 名称
+ * @return bool inputFormに含まれる名称の場合true
+ */
+$includeFormName = function (string $name) {
+    //対象は、他のload_data_XXX.ctpと同じにすること
+    $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo', 'fdbInput'];
+    if (in_array($name, $nameList)) {
+        return true;
+    }
+    return false;
+};
+?>
+<?php foreach ($requestData as $name => $value): ?>
+    <?php if (!$includeFormName($name)): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endif; ?>
+<?php endforeach; ?>
 <?php /* ▲▲▲ 引継ぎパラメータ ▲▲▲ */ ?>
 <?= $this->AspitFood->formEnd(); ?>
 

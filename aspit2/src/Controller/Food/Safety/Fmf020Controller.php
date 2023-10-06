@@ -18,6 +18,7 @@ use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmf020Dao;
 use App\Controller\Food\Safety\Item\Fmf020Define;
+use App\Controller\Food\Safety\Item\Fmf020FdbData;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -61,8 +62,12 @@ class Fmf020Controller extends BaseAspitSafetyController
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
-    /** 画像登録で許可する拡張子のリスト */
-    const ACCEPT_IMAGE_EXTENSION_LIST = ['jpg'];
+    /** 許可拡張子のリスト（G09、G10、G99) */
+    const EXTENSION_LIST_OTHER = ['.jpg', '.png', '.gif', '.eps', '.txt', '.doc', '.xls', '.ppt', '.pdf', '.lzh', '.zip'];
+    /** 許可拡張子のリスト */
+    const EXTENSION_LIST = ['.jpg'];
+    /** 画像扱い拡張子のリスト。 */
+    const IMAGE_TYPE_LIST = ['jpg', 'png'];
     /** アップロードファイル上限サイズ(MByte)。 */
     const LIMIT_SIZE_MB = 3;
 
@@ -499,8 +504,16 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $accept = implode(',', self::ACCEPT_IMAGE_EXTENSION_LIST);
+        $requestData += [
+            'category' => '',
+        ];
         $limitSizeMB = self::LIMIT_SIZE_MB;
+        //・許可する拡張子を変更
+        if (in_array($requestData['category'], Fmf020FdbData::getImageCategoryToOtherExtension())) {
+            $accept = implode(',', self::EXTENSION_LIST_OTHER);
+        } else {
+            $accept = implode(',', self::EXTENSION_LIST);
+        }
 
         //・添付ファイル情報の取得
         $dao = new Fmf020Dao($this);

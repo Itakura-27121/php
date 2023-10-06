@@ -264,6 +264,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD], '_' , [項目連番]) AS uniqueKey
+,[ﾏｽﾀ識別CD]
 ,[ｶﾃｺﾞﾘｰCD]
 ,[項目連番]
 ,[項目名]
