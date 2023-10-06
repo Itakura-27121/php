@@ -20,11 +20,12 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use App\Controller\Food\Safety\Item\Fmf020Define;
+use App\Controller\Food\Safety\Item\Fmf020FdbData;
 use DateTimeImmutable;
 
 
@@ -45,6 +46,17 @@ use DateTimeImmutable;
  */
 class Fmf020Dao extends BaseAspitFoodDao
 {
+    //region 参照元FDBテーブル区分定数
+    /** 通常 */
+    const FDB_TABLE_TYPE_NORMAL = '0';
+    /** ワーク */
+    const FDB_TABLE_TYPE_WORK = '1';
+    /** 企業 */
+    const FDB_TABLE_TYPE_KIGYO = '2';
+    /** 承認前 */
+    const FDB_TABLE_TYPE_SHONIN = '3';
+    //endregion
+
     /**
      * コンストラクタ。
      *
@@ -55,7 +67,7 @@ class Fmf020Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド群
 
     /**
      * 店舗リストの存在チェック処理。
@@ -73,150 +85,172 @@ class Fmf020Dao extends BaseAspitFoodDao
         return $dao->selectExistList($criteria);
     }
 
+    /**
+     * メーカーログインチェック処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistMakerInfo(array $requestData): bool
+    {
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::MAKER:
+                return true;
+            case UserType::SHIIRE:
+                //以降の処理を実施
+                break;
+            default:
+                return false;
+        }
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+ FROM [M_ﾕｰｻﾞ関連付け] WITH (NOLOCK)
+ WHERE [ﾕｰｻﾞID] = :userId
+ AND [企業CD] = :workComCode
+ AND ISNULL([M_ﾕｰｻﾞ関連付け].[関連ﾕｰｻﾞID], '') > ''
+SQL;
+        //更新時はメーカーCDで絞り込む
+        if ($requestData['makerCode']) {
+            $sql .= <<<PARTS
+ AND EXISTS (
+    SELECT *
+    FROM [M_ﾒｰｶｰ] WITH (NOLOCK)
+    WHERE [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = :makerCode
+    AND [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ﾕｰｻﾞ関連付け].[関連企業CD]
+ )
+PARTS;
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
     //endregion
 
-    //region loadメソッドでの利用を想定したサンプルメソッド
+    //region loadDataでの利用を想定したメソッド
     /**
-     * FDBカテゴリ項目リスト（固定）の取得処理。
+     * FDB情報の取得処理。<br>
+     * ・M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理<br>
+     * ・M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ<br>
+     * ・M_FDBﾏｽﾀ項目名管理<br>
+     * ・M_FDB(商品/ITF/内訳/画像)情報<br>
      *
-     * @return array FDBカテゴリ項目リスト
-     * @throws AspitDatabaseException DBエラー発生時
+     * @param array  $requestData   画面からのリクエストデータ
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @return Fmf020FdbData FDB関連情報アイテムクラス
+     * @throws AspitDatabaseException|AspitUnexpectedException DBエラー発生時
      */
-    public function selectFDBFixedColumns(): array
+    public function selectFdbInfo(array $requestData, string $masterKeyCode): Fmf020FdbData
     {
-        return [
-            MasterKeyCode::SHOHIN   => $this->selectFDBColumnList(MasterKeyCode::SHOHIN, true),
-            MasterKeyCode::ITF      => $this->selectFDBColumnList(MasterKeyCode::ITF, true),
-            MasterKeyCode::UCHIWAKE => $this->selectFDBColumnList(MasterKeyCode::UCHIWAKE, true),
-            MasterKeyCode::IMAGE    => $this->selectFDBColumnList(MasterKeyCode::IMAGE, true),
-        ];
+        $fdbData = new Fmf020FdbData($masterKeyCode);
+        //１．M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理の取得
+        $fdbData->setCategoryList($this->selectFdbCategoryList($masterKeyCode));
+        //２．M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄの取得
+        $fdbData->setCodeList($this->selectFdbCodeList($masterKeyCode));
+        //３．M_FDBﾏｽﾀ項目名管理の取得
+        $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode));
+        //４．FDB情報の取得 TODO:承認前などには2回呼び出す
+        $fdbData->setDataList($this->selectFdbDataList(self::FDB_TABLE_TYPE_NORMAL, $requestData, $masterKeyCode));
+        return $fdbData;
     }
 
     /**
-     * FDBカテゴリ項目リスト（タブ）の取得処理。
+     * [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理]リストの取得処理。
      *
-     * @return array FDBカテゴリ項目リスト
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @return array [[M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理]リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFDBTabColumns(): array
+    private function selectFdbCategoryList(string $masterKeyCode): array
     {
-        return [
-            MasterKeyCode::SHOHIN   => $this->selectFDBColumnList(MasterKeyCode::SHOHIN, false),
-            MasterKeyCode::ITF      => $this->selectFDBColumnList(MasterKeyCode::ITF, false),
-            MasterKeyCode::UCHIWAKE => $this->selectFDBColumnList(MasterKeyCode::UCHIWAKE, false),
-            MasterKeyCode::IMAGE    => $this->selectFDBColumnList(MasterKeyCode::IMAGE, false),
-        ];
+        if ($masterKeyCode === MasterKeyCode::IMAGE) {
+            //画像情報は固定
+            $list = Fmf020FdbData::getCategoryInImage();
+            return array_map(function ($category, $name) {
+                return [
+                    'uniqueKey'  => MasterKeyCode::IMAGE . '_' . $category,
+                    'ｶﾃｺﾞﾘｰCD'   => $category,
+                    'ｶﾃｺﾞﾘｰ名称' => $category . '　' . $name,
+                ];
+            }, array_keys($list), array_values($list));
+        } else {
+            //SQL構築
+            $sql = <<<SQL
+SELECT
+ CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD]) AS uniqueKey
+,[ｶﾃｺﾞﾘｰCD]
+,[ｶﾃｺﾞﾘｰ名称]
+ FROM [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理] WITH(NOLOCK)
+ WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
+ ORDER BY [ｶﾃｺﾞﾘｰCD]
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
+
+            //複数項目取得
+            return $stmt->selectArrayData();
+        }
     }
 
     /**
-     * FDBカテゴリ項目リストの取得処理。
+     * [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]リストの取得処理。
      *
-     * @param string $masterKeyCd ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param bool   $isFixed     true:固定項目のみ取得する／false:それ以外
-     * @return array FDBカテゴリ項目リスト
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @return array M_FDBﾏｽﾀ項目名管理]リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFDBColumnList(string $masterKeyCd, bool $isFixed): array
+    private function selectFdbCodeList(string $masterKeyCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [項目連番]
+,[ｺｰﾄﾞ値]
+,[ｺｰﾄﾞ名称]
+ FROM [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH(NOLOCK)
+ WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
+ ORDER BY [項目連番]
+        , CASE WHEN [ｺｰﾄﾞ値] = '*' THEN 1 ELSE 0 END
+        , [ｺｰﾄﾞ値]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * [M_FDBﾏｽﾀ項目名管理]の取得処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @return array [M_FDBﾏｽﾀ項目名管理]リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFdbColumnList(string $masterKeyCode): array
     {
         // TODO:SELECT項目は増える予定
         // ・M_FDBﾏｽﾀ項目名管理
-        //  , 要素名"
-        //  , ﾁｪｯｸ用桁数"
-        //  , ﾁｪｯｸ_必須"
-        //  , ﾁｪｯｸ_数値"
-        //  , ﾁｪｯｸ_日付"
-        //  , ﾁｪｯｸ_半角"
-        //  , ﾁｪｯｸ_全角"
-        //  , ﾁｪｯｸ_小文字"
-        //  , ﾁｪｯｸ_指定文字"
-        //  , ﾁｪｯｸ_改行ｺｰﾄﾞ"
-        //  , JavaScript関数名"
-        //  , 注釈"
-        //  , 注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ"
-        //  , 登録ﾃｰﾌﾞﾙ名"
-        //  , 型区分"
-        //  , ｶﾃｺﾞﾘｰCD"
-        //SQL構築
-        if ($masterKeyCd === MasterKeyCode::IMAGE && !$isFixed) {
-            //・画像情報かつタブ項目のカテゴリCDはテーブルから参照出来ない
-            //固定項目：項目連番 NOT IN (1,2,3,4,5)
-            $sql = <<<SQL
-SELECT
- [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
-,[画像区分サブクエリ].[画像区分] AS [ｶﾃｺﾞﾘｰCD]
-,[画像区分サブクエリ].[画像区分] + ' ' + [画像区分サブクエリ].[画像区分名称] AS [ｶﾃｺﾞﾘｰ名称]
-,[M_FDBﾏｽﾀ項目名管理].[項目連番]
-,[M_FDBﾏｽﾀ項目名管理].[項目名]
-,[M_FDBﾏｽﾀ項目名管理].[要素]
-,[M_FDBﾏｽﾀ項目名管理].[型区分]
-,[M_FDBﾏｽﾀ項目名管理].[必須区分]
-,[M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ用桁数]
-,[M_FDBﾏｽﾀ項目名管理].[ﾌﾟﾚｰｽﾎﾙﾀﾞ]
-,[M_FDBﾏｽﾀ項目名管理].[注釈]
-,[M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ]
-,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
-,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
- FROM (SELECT 0 AS 画像区分, '' AS 画像区分名称) AS [画像区分サブクエリ]
- CROSS JOIN [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
- LEFT JOIN [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH(NOLOCK)
- ON [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
- AND [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
- AND [M_FDBﾏｽﾀ項目名管理].[要素] = 1
- WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = :masterKeyCd
- AND [M_FDBﾏｽﾀ項目名管理].[項目連番] NOT IN (1, 2, 3, 4, 5) -- 画像情報(タブ項目)
- AND [M_FDBﾏｽﾀ項目名管理].[表示区分] = 1
- ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
-        , [画像区分サブクエリ].[画像区分]
-        , [M_FDBﾏｽﾀ項目名管理].[表示順]
-        , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
-SQL;
-            //画像区分サブクエリを生成
-            $kubunList = Fmf020Define::getCategoriesInImageTab();
-            $subQuery = join(' UNION ', array_map(function ($kubun, $name) {
-                return "SELECT '$kubun' AS 画像区分, '$name' AS 画像区分名称";
-            }, array_keys($kubunList), array_values($kubunList)));
-            $sql = str_replace("SELECT 0 AS 画像区分, '' AS 画像区分名称", $subQuery, $sql);
-        } else {
-            //商品情報、ITF情報、内訳情報
-            $sql = <<<SQL
-SELECT
- [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
-,[M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
-,[M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰ名称]
-,[M_FDBﾏｽﾀ項目名管理].[項目連番]
-,[M_FDBﾏｽﾀ項目名管理].[項目名]
-,[M_FDBﾏｽﾀ項目名管理].[要素]
-,[M_FDBﾏｽﾀ項目名管理].[型区分]
-,[M_FDBﾏｽﾀ項目名管理].[必須区分]
-,[M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ用桁数]
-,[M_FDBﾏｽﾀ項目名管理].[ﾌﾟﾚｰｽﾎﾙﾀﾞ]
-,[M_FDBﾏｽﾀ項目名管理].[注釈]
-,[M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ]
-,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
-,[M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]
- FROM [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
- LEFT JOIN [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH(NOLOCK)
- ON [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
- AND [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
- LEFT JOIN [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理] WITH(NOLOCK)
- ON [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
- AND [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰCD] = [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
- WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = :masterKeyCd
-   AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] <> 0
- AND [M_FDBﾏｽﾀ項目名管理].[表示区分] = 1
- ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
-        , [M_FDBﾏｽﾀ項目名管理].[表示順]
-        , [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ値]
-SQL;
-            if ($masterKeyCd === MasterKeyCode::IMAGE) {
-                //タブ項目：項目連番 IN (1,2,3,4)
-                $sql = str_replace('AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] <> 0', 'AND [M_FDBﾏｽﾀ項目名管理].[項目連番] IN (1, 2, 3, 4)', $sql);
-            } elseif ($isFixed) {
-                $sql = str_replace('AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] <> 0', 'AND [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD] = 0', $sql);
-            }
-        }
+        //  , ﾁｪｯｸ用桁数
+        //  , ﾁｪｯｸ_必須
+        //  , ﾁｪｯｸ_数値
+        //  , ﾁｪｯｸ_日付
+        //  , ﾁｪｯｸ_半角
+        //  , ﾁｪｯｸ_全角
+        //  , ﾁｪｯｸ_小文字
+        //  , ﾁｪｯｸ_指定文字
+        //  , ﾁｪｯｸ_改行ｺｰﾄﾞ
+        //  , JavaScript関数名
 
-        //TODO: 表示項目の絞り込み で抽出条件追加
         //TODO: ・業務用商品（基本）：M_FDBﾏｽﾀ項目名管理.業務用商品_基本=1
         //TODO: ・業務用商品（品質）：M_FDBﾏｽﾀ項目名管理.業務用商品_品質=1
         //TODO: ・家庭用商品（基本）：M_FDBﾏｽﾀ項目名管理.家庭用商品_基本=1
@@ -225,58 +259,531 @@ SQL;
         //TODO: ・必須項目：M_FDB商品情報条件設定_必須項目 に存在する項目
         //TODO: ・カテゴリーなし：上５つの全てが0
         //TODO: ・PITS標準項目：？？？？？？？？？
-        //TODO: ↑ OR 接続
-        //TODO: ・いずれも選択無し ⇒ 追加の抽出条無し
 
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD], '_' , [項目連番]) AS uniqueKey
+,[ｶﾃｺﾞﾘｰCD]
+,[項目連番]
+,[項目名]
+,[要素]
+,[型区分]
+,[必須区分]
+,[ﾁｪｯｸ用桁数]
+,[ﾌﾟﾚｰｽﾎﾙﾀﾞ]
+,[注釈]
+,[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ]
+,[登録ﾃｰﾌﾞﾙ名]
+ FROM [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
+ WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
+ AND [表示区分] = 1
+ ORDER BY [ｶﾃｺﾞﾘｰCD]
+        , [表示順]
+SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('masterKeyCd', $masterKeyCd);
+        $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
         //複数項目取得
-        $data = $stmt->selectArrayData();
-
-        // TODO: アイテムクラス化にするか要検討
-        // グルーピング
-        $data = array_reduce($data, function ($carry, $item) {
-            $code0 = $item['ﾏｽﾀ識別CD'];
-            $code1 = $item['ｶﾃｺﾞﾘｰCD'];
-            $code2 = $item['項目連番'];
-            $code3 = $item['ｺｰﾄﾞ値'];
-            if (!array_key_exists($code1, $carry)) {
-                $carry[$code1] = [
-                    'uniqueKey'  => join('_', [$code0, $code1]),
-                    'name'       => $item['ｶﾃｺﾞﾘｰ名称'],
-                    'columnList' => [],
-                ];
-            }
-            if (!array_key_exists($code2, $carry[$code1]['columnList'])) {
-                // TODO:項目は増える予定
-                $carry[$code1]['columnList'][$code2] = [
-                    'uniqueKey'      => join('_', [$code0, $code1, $code2]),
-                    'ﾏｽﾀ識別CD'      => $code0,
-                    '項目連番'       => $code2,
-                    '項目名'         => $item['項目名'],
-                    '要素'           => $item['要素'],
-                    '型区分'         => $item['型区分'],
-                    '必須区分'       => $item['必須区分'], //TODO 企業／仕入先／メーカーごとに設定された必須項目がある M_FDB商品情報条件設定_必須項目
-                    'ﾁｪｯｸ用桁数'     => $item['ﾁｪｯｸ用桁数'],
-                    'ﾌﾟﾚｰｽﾎﾙﾀﾞ'      => $item['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
-                    '注釈'           => $item['注釈'],
-                    '注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ' => $item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'],
-                    'codeList'       => [],
-                ];
-            }
-            //セレクトボックスのoptionとなるリスト
-            if (!is_null($code3)) {
-                $carry[$code1]['columnList'][$code2]['codeList'] += [
-                    $code3 => $item['ｺｰﾄﾞ名称']
-                ];
-            }
-            return $carry;
-        }, []);
-
-        return $isFixed ? $data[0] : $data;
+        return $stmt->selectArrayData();
     }
 
+    /**
+     * FDB情報リストの取得処理。
+     *
+     * @param string $fdbTableType  参照元FDBテーブル区分
+     * @param array  $requestData   画面からのリクエストデータ
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @return array FDB情報リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException
+     */
+    private function selectFdbDataList(string $fdbTableType, array $requestData, string $masterKeyCode): array
+    {
+        //主キーの取得
+        $makerCode = $requestData['makerCode'];
+        $makerPrivateCode = $requestData['makerPrivateCode'];
+        $commonShohinCode = $requestData['commonShohinCode'];
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO:
+            case UserType::SHIIRE:
+                $workComCode = $this->getAspitSession()->workComCode();
+                break;
+            default:
+                //メーカーログイン時は、業者CD=0
+                $workComCode = '0';
+                break;
+        }
+        //各テーブルを取得
+        switch ($masterKeyCode) {
+            case MasterKeyCode::SHOHIN:
+                return $this->selectFdbShohinDataList($fdbTableType, $workComCode, $makerCode, $makerPrivateCode, $commonShohinCode);
+            case MasterKeyCode::ITF:
+                return $this->selectFdbItfDataList($fdbTableType, $workComCode, $makerCode, $makerPrivateCode, $commonShohinCode);
+            case MasterKeyCode::UCHIWAKE:
+                return $this->selectFdbUchiwakeDataList($fdbTableType, $workComCode, $makerCode, $makerPrivateCode, $commonShohinCode);
+            case MasterKeyCode::IMAGE:
+                return $this->selectFdbImageDataList($fdbTableType, $workComCode, $makerCode, $makerPrivateCode, $commonShohinCode);
+            default:
+                //想定外のﾏｽﾀ識別CD
+                throw new AspitUnexpectedException();
+        }
+    }
+
+    /**
+     * FDB商品情報リストの取得処理。
+     *
+     * @param string $fdbTableType     参照元FDBテーブル区分
+     * @param string $workComCode      作業ユーザ企業CD
+     * @param string $makerCode        メーカーコード
+     * @param string $makerPrivateCode メーカープライベートコード
+     * @param string $commonShohinCode 共通商品コード
+     * @return array FDB商品情報リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFdbShohinDataList(string $fdbTableType, string $workComCode, string $makerCode, string $makerPrivateCode, string $commonShohinCode): array
+    {
+        $data = [];
+        //SQL構築
+        $sql = <<<SQL
+SELECT * --カラムは増減する可能性があるので全取得
+ FROM [M_FDB商品情報_商品基本他] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+        //参照元テーブルを置換
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB商品情報_商品基本他');
+        $sql = str_replace('M_FDB商品情報_商品基本他', $tableName, $sql);
+        //企業情報取得の場合、企業CDで抽出
+        if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $workComCode);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        //１行の全項目取得
+        try {
+            $row = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            $row = [];
+        }
+        $data += ['M_FDB商品情報_商品基本他' => $row];
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT * --カラムは増減する可能性があるので全取得
+ FROM [M_FDB商品情報_価格他] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+        //参照元テーブルを置換
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB商品情報_価格他');
+        $sql = str_replace('M_FDB商品情報_価格他', $tableName, $sql);
+        //企業情報取得の場合、企業CDで抽出
+        if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $workComCode);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        //１行の全項目取得
+        try {
+            $row = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            $row = [];
+        }
+        $data += ['M_FDB商品情報_価格他' => $row];
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT * --カラムは増減する可能性があるので全取得
+ FROM [M_FDB商品情報_表示1] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+        //参照元テーブルを置換
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB商品情報_表示1');
+        $sql = str_replace('M_FDB商品情報_表示1', $tableName, $sql);
+        //企業情報取得の場合、企業CDで抽出
+        if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $workComCode);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        //１行の全項目取得
+        try {
+            $row = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            $row = [];
+        }
+        $data += ['M_FDB商品情報_表示1' => $row];
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT * --カラムは増減する可能性があるので全取得
+ FROM [M_FDB商品情報_表示2] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+        //参照元テーブルを置換
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB商品情報_表示2');
+        $sql = str_replace('M_FDB商品情報_表示2', $tableName, $sql);
+        //企業情報取得の場合、企業CDで抽出
+        if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $workComCode);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        //１行の全項目取得
+        try {
+            $row = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            $row = [];
+        }
+        $data += ['M_FDB商品情報_表示2' => $row];
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT * --カラムは増減する可能性があるので全取得
+ FROM [M_FDB商品情報_品質詳細] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+        //参照元テーブルを置換
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB商品情報_品質詳細');
+        $sql = str_replace('M_FDB商品情報_品質詳細', $tableName, $sql);
+        //企業情報取得の場合、企業CDで抽出
+        if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $workComCode);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        //１行の全項目取得
+        try {
+            $row = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            $row = [];
+        }
+        $data += ['M_FDB商品情報_品質詳細' => $row];
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT * --カラムは増減する可能性があるので全取得
+ FROM [M_FDB商品情報_品質詳細2] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+        //参照元テーブルを置換
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB商品情報_品質詳細2');
+        $sql = str_replace('M_FDB商品情報_品質詳細2', $tableName, $sql);
+        //企業情報取得の場合、企業CDで抽出
+        if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $workComCode);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        //１行の全項目取得
+        try {
+            $row = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            $row = [];
+        }
+        $data += ['M_FDB商品情報_品質詳細2' => $row];
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT * --カラムは増減する可能性があるので全取得
+ FROM [M_FDB商品情報_ｱﾚﾙｹﾞﾝ他] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+        //参照元テーブルを置換
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB商品情報_ｱﾚﾙｹﾞﾝ他');
+        $sql = str_replace('M_FDB商品情報_ｱﾚﾙｹﾞﾝ他', $tableName, $sql);
+        //企業情報取得の場合、企業CDで抽出
+        if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $workComCode);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        //１行の全項目取得
+        try {
+            $row = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            $row = [];
+        }
+        //※アレルゲンは全角で（[M_FDBﾏｽﾀ項目名管理].[登録ﾃｰﾌﾞﾙ名]と合わせている）
+        $data += ['M_FDB商品情報_アレルゲン他' => $row];
+        return $data;
+    }
+
+    /**
+     * [M_FDBITF情報]リストの取得処理。
+     *
+     * @param string $fdbTableType     参照元FDBテーブル区分
+     * @param string $workComCode      作業ユーザ企業CD
+     * @param string $makerCode        メーカーコード
+     * @param string $makerPrivateCode メーカープライベートコード
+     * @param string $commonShohinCode 共通商品コード
+     * @return array [M_FDBITF情報]リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFdbItfDataList(string $fdbTableType, string $workComCode, string $makerCode, string $makerPrivateCode, string $commonShohinCode): array
+    {
+        $data = [];
+        //SQL構築
+        $sql = <<<SQL
+SELECT * --カラムは増減する可能性があるので全取得
+ FROM [M_FDBITF情報] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+ ORDER BY [ITFコード]
+SQL;
+        //参照元テーブルを置換
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDBITF情報');
+        $sql = str_replace('M_FDBITF情報', $tableName, $sql);
+        //企業情報取得の場合、企業CDで抽出
+        if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $workComCode);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        //１行の全項目取得
+        try {
+            $row = $stmt->selectFirstRow();
+
+            //-- ITFコードをカンマ区切りで取得する --
+            //SQL構築
+            $sql = <<<SQL
+SELECT [ITFコード]
+ FROM [M_FDBITF情報] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+ ORDER BY [ITFコード]
+SQL;
+            //参照元テーブルを置換
+            $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDBITF情報');
+            $sql = str_replace('M_FDBITF情報', $tableName, $sql);
+            //企業情報取得の場合、企業CDで抽出
+            if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+                $sql = str_replace('業者CD', '企業CD', $sql);
+            }
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('workComCode', $workComCode);
+            $stmt->bindStrValue('makerCode', $makerCode);
+            $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+            $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+            //１項目の全行取得
+            $row['ITFコード'] = join(',', array_values($stmt->selectFirstCol()));
+        } catch (AspitNoRecordException $e) {
+            $row = [];
+        }
+
+        $data += ['M_FDBITF情報' => $row];
+        return $data;
+    }
+
+    /**
+     * [M_FDB内訳情報]リストの取得処理。
+     *
+     * @param string $fdbTableType     参照元FDBテーブル区分
+     * @param string $workComCode      作業ユーザ企業CD
+     * @param string $makerCode        メーカーコード
+     * @param string $makerPrivateCode メーカープライベートコード
+     * @param string $commonShohinCode 共通商品コード
+     * @return array [M_FDB内訳情報]リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFdbUchiwakeDataList(string $fdbTableType, string $workComCode, string $makerCode, string $makerPrivateCode, string $commonShohinCode): array
+    {
+        $data = [];
+        //SQL構築
+        $sql = <<<SQL
+SELECT * --カラムは増減する可能性があるので全取得
+ FROM [M_FDB内訳情報] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+ ORDER BY [内訳商品のメーカープライベートコード]
+SQL;
+        //参照元テーブルを置換
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB内訳情報');
+        $sql = str_replace('M_FDB内訳情報', $tableName, $sql);
+        //企業情報取得の場合、企業CDで抽出
+        if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $workComCode);
+        $stmt->bindStrValue('makerCode', $makerCode);
+        $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+        $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+        //１行の全項目取得
+        try {
+            $row = $stmt->selectFirstRow();
+
+            //-- 内訳商品のメーカープライベートコードをカンマ区切りで取得する --
+            //SQL構築
+            $sql = <<<SQL
+SELECT [内訳商品のメーカープライベートコード]
+ FROM [M_FDB内訳情報] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+ ORDER BY [内訳商品のメーカープライベートコード]
+SQL;
+            //参照元テーブルを置換
+            $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB内訳情報');
+            $sql = str_replace('M_FDB内訳情報', $tableName, $sql);
+            //企業情報取得の場合、企業CDで抽出
+            if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+                $sql = str_replace('業者CD', '企業CD', $sql);
+            }
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('workComCode', $workComCode);
+            $stmt->bindStrValue('makerCode', $makerCode);
+            $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+            $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+            //１項目の全行取得
+            $row['内訳商品のメーカープライベートコード'] = join(',', array_values($stmt->selectFirstCol()));
+        } catch (AspitNoRecordException $e) {
+            $row = [];
+        }
+
+        $data += ['M_FDB内訳情報' => $row];
+        return $data;
+    }
+
+    /**
+     * [M_FDB画像情報]リストの取得処理。
+     *
+     * @param string $fdbTableType     参照元FDBテーブル区分
+     * @param string $workComCode      作業ユーザ企業CD
+     * @param string $makerCode        メーカーコード
+     * @param string $makerPrivateCode メーカープライベートコード
+     * @param string $commonShohinCode 共通商品コード
+     * @return array [M_FDB画像情報]リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFdbImageDataList(string $fdbTableType, string $workComCode, string $makerCode, string $makerPrivateCode, string $commonShohinCode): array
+    {
+        $data = [];
+        //SQL構築
+        $sql = <<<SQL
+SELECT * --カラムは増減する可能性があるので全取得
+ FROM [M_FDB画像情報] WITH (NOLOCK)
+ WHERE [業者CD] = :workComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+ AND [画像区分] = :imageKubun
+SQL;
+        //参照元テーブルを置換
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB画像情報');
+        $sql = str_replace('M_FDB画像情報', $tableName, $sql);
+        //企業情報取得の場合、企業CDで抽出
+        if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        $rows = [];
+        foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('workComCode', $workComCode);
+            $stmt->bindStrValue('makerCode', $makerCode);
+            $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+            $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+            $stmt->bindStrValue('imageKubun', $category);
+            //１行の全項目取得
+            try {
+                //テーブル名 -> カテゴリCD -> [M_FDB画像情報] の形式で持たせる。
+                $rows += [$category => $stmt->selectFirstRow()];
+            } catch (AspitNoRecordException $e) {
+                $rows += [$category => []];
+            }
+        }
+        $data += ['M_FDB画像情報' => $rows];
+        return $data;
+    }
+
+    /**
+     * 参照元テーブル名の取得処理。
+     *
+     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param string $tableName    基準のテーブル名
+     * @return string 参照元テーブル名
+     */
+    private function getReplacedTableName(string $fdbTableType, string $tableName): string
+    {
+        switch ($fdbTableType) {
+            case self::FDB_TABLE_TYPE_WORK:
+                return 'W' . $tableName;
+            case self::FDB_TABLE_TYPE_KIGYO:
+                return $tableName . '_企業';
+            case self::FDB_TABLE_TYPE_SHONIN:
+                return $tableName . '_承認前';
+            default:
+                return $tableName;
+        }
+    }
+
+    //endregion
+
+    //region loadDataPublishでの利用を想定したメソッド
     /**
      * 公開設定リストの取得処理。
      *
