@@ -286,7 +286,6 @@ function as_deleteRecords(vData) {
             //fmf230の検索実行
             var fmf230Window = window.opener;
             fmf230Window.$("#actionSearch").trigger("click");
-            window.close();
 
         }, error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -404,7 +403,6 @@ function as_updateRecords(vData) {
             //fmf230の検索実行
             var fmf230Window = window.opener;
             fmf230Window.$("#actionSearch").trigger("click");
-            window.close();
 
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -529,7 +527,6 @@ function as_insertRecord(vData) {
             //fmf230の検索実行
             var fmf230Window = window.opener;
             fmf230Window.$("#actionSearch").trigger("click");
-            window.close();
 
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
