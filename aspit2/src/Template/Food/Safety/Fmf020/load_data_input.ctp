@@ -88,7 +88,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                 ]);
             } elseif (count($codeList) > 0) {
                 //・テキスト（非活性固定） + セレクトボックス
-                $html = $this->AspitFood->text("text_{$fieldName}", $column['ﾁｪｯｸ用桁数'],
+                $html = $this->AspitFood->text("text_$fieldName", $column['ﾁｪｯｸ用桁数'],
                     ['class' => "numeric-{$column['ﾁｪｯｸ用桁数']}", 'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'], 'disabled' => 'disabled']);
                 return $html . $this->AspitFood->select($fieldName, $codeList, []);
             } else {
@@ -422,12 +422,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <?php if ($fdbShohin->isInputInTableLayer($item['項目連番'])): ?>
-                                    <div id="actionLoadLayerTable_<?= h($item['uniqueKey']) ?>"
-                                         class="input-additional-button text-button base-color-button">
-                                        表入力
-                                    </div>
-                                <?php endif; ?>
                                 <?php if ($item['項目連番'] === '13'): //ＪＩＣＦＳコード（標準分類） ?>
                                     <?php //TODO : 検索レイヤ ?>
                                     <div>
@@ -438,7 +432,12 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                                         <?= $this->AspitFood->loupeIcon(); ?>
                                     </div>
                                 <?php else: ?>
-                                    <?php // 汎用項目 ?>
+                                    <?php if ($fdbShohin->isInputInTableLayer($item['項目連番'])): ?>
+                                        <div id="actionLoadLayerTable_<?= h($item['uniqueKey']) ?>"
+                                             class="input-additional-button text-button base-color-button">
+                                            表入力
+                                        </div>
+                                    <?php endif; ?>
                                     <div><?= $getInput($fdbShohin, $item); ?></div>
                                 <?php endif; ?>
                                 <span><?= h($item['注釈']); ?></span>

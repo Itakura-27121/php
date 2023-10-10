@@ -176,6 +176,17 @@ class Fmf020FdbData
     }
 
     /**
+     * 項目名を取得
+     *
+     * @param string $number 指定項目連番
+     * @return array [M_FDBﾏｽﾀ項目名管理]リスト
+     */
+    public function getColumnName(string $number): array
+    {
+        return $this->fdbTabList[$number]['項目名'];
+    }
+
+    /**
      * FDB情報を取得
      *
      * @param array $column [M_FDBﾏｽﾀ項目名管理]
@@ -348,6 +359,39 @@ class Fmf020FdbData
             }
         }
         return false;
+    }
+
+    /**
+     * 表入力ボタンを表示する項目連番の判定処理
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return array 表入力パラメータ
+     */
+    public function getInputInTableLayer(array $column): array
+    {
+        $number = $column['項目連番'];
+        if ($this->masterKeyCode === MasterKeyCode::SHOHIN) {
+            if (in_array($number, [309, 310])) { //使用資材
+                return [
+                    'title1'   => $this->getColumnName('309'),
+                    'title2'   => $this->getColumnName('310'),
+                    'title3'   => '',
+                    'valueId1' => '309',
+                    'valueId2' => '310',
+                    'valueId3' => '',
+                ];
+            }
+            if (in_array($number, [366, 367, 368])) { //品質規格
+                return [];
+            }
+            if (in_array($number, [336, 337, 338])) { //産地表示
+                return [];
+            }
+            if (in_array($number, [351, 352])) { //原材料
+                return [];
+            }
+        }
+        return [];
     }
     //endregion
 
