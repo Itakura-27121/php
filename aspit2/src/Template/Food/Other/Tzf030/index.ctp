@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var array         $moduleList
  * @var int           $pageLimit
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
  */
@@ -97,7 +97,7 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field">
                 <?php /* ▼▼▼ TODO: セレクトボックスの内容設定 */ ?>
-                <?= $this->AspitFood->numberselect('module', PageLimit::getValueList(), ['class' => 'width-full', 'val' => '0']); ?>
+                <?= $this->AspitFood->select('module', $moduleList, ['class' => 'width-full']); ?>
             </td>
         </tr>
     </table>
