@@ -67,7 +67,7 @@ class Fmf020Controller extends BaseAspitSafetyController
     /** 許可拡張子のリスト */
     const EXTENSION_LIST = ['.jpg'];
     /** 画像扱い拡張子のリスト。 */
-    const IMAGE_TYPE_LIST = ['jpg', 'png'];
+    const IMAGE_TYPE_LIST = ['jpg', 'png', 'gif']; //TODO 使うタイミングがあるか不明 -> Daoで利用？
     /** アップロードファイル上限サイズ(MByte)。 */
     const LIMIT_SIZE_MB = 3;
 
@@ -194,9 +194,9 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $requestData = $this->request->getData();
         $requestData += [
-            'viewType'    => '',
-            'currentStep' => 0,
-            'checkFilter_gyomuBase' => 1,
+            'viewType'                 => '',
+            'currentStep'              => 0,
+            'checkFilter_gyomuBase'    => 1,
             'checkFilter_gyomuQuality' => 1,
         ];
         $prevViewType = $requestData['viewType'];
