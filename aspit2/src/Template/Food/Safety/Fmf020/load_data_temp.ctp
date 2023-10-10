@@ -117,5 +117,38 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 <?php /* ▲▲▲ 更新未完了データ ▲▲▲ */ ?>
 
-<input type="hidden" id="viewType" value="<?= h($requestData['viewType']) ?>"/>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
+<?php /* ▼▼▼ 引継ぎパラメータ ▼▼▼ */ ?>
+<?php
+/**
+ * inputFormに含まれる名称かどうか判定
+ *
+ * TODO: 除外したいnameを精査
+ *
+ * @param string $name 名称
+ * @return bool inputFormに含まれる名称の場合true
+ */
+$includeFormName = function (string $name) {
+    //対象は、他のload_data_XXX.ctpと同じにすること
+    $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
+    if (in_array($name, $nameList)) {
+        return true;
+    }
+    $prefixList = ['fdbInput_'];
+    foreach ($prefixList as $prefix) {
+        if (strpos($name, $prefix) === 0) {
+            return true;
+        }
+    }
+    return false;
+};
+?>
+<?php foreach ($requestData as $name => $value): ?>
+    <?php if (!$includeFormName($name)): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endif; ?>
+<?php endforeach; ?>
+<?php /* ▲▲▲ 引継ぎパラメータ ▲▲▲ */ ?>
+<?= $this->AspitFood->formEnd(); ?>
+
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

@@ -20,7 +20,6 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
@@ -146,7 +145,7 @@ PARTS;
      * @param array  $requestData   画面からのリクエストデータ
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @return Fmf020FdbData FDB関連情報アイテムクラス
-     * @throws AspitDatabaseException|AspitUnexpectedException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectFdbInfo(array $requestData, string $masterKeyCode): Fmf020FdbData
     {
@@ -239,7 +238,6 @@ SQL;
     private function selectFdbColumnList(string $masterKeyCode): array
     {
         // TODO:SELECT項目は増える予定
-        // ・M_FDBﾏｽﾀ項目名管理
         //  , ﾁｪｯｸ用桁数
         //  , ﾁｪｯｸ_必須
         //  , ﾁｪｯｸ_数値
@@ -251,38 +249,59 @@ SQL;
         //  , ﾁｪｯｸ_改行ｺｰﾄﾞ
         //  , JavaScript関数名
 
-        //TODO: ・業務用商品（基本）：M_FDBﾏｽﾀ項目名管理.業務用商品_基本=1
-        //TODO: ・業務用商品（品質）：M_FDBﾏｽﾀ項目名管理.業務用商品_品質=1
-        //TODO: ・家庭用商品（基本）：M_FDBﾏｽﾀ項目名管理.家庭用商品_基本=1
-        //TODO: ・家庭用商品（品質）：M_FDBﾏｽﾀ項目名管理.家庭用商品_品質=1
-        //TODO: ・酒類（基本）：M_FDBﾏｽﾀ項目名管理.酒類_基本=1
-        //TODO: ・必須項目：M_FDB商品情報条件設定_必須項目 に存在する項目
-        //TODO: ・カテゴリーなし：上５つの全てが0
-        //TODO: ・PITS標準項目：？？？？？？？？？
-
+        //TODO: M_FDB商品情報条件設定_非公開項目 で取得しないものがある
         //SQL構築
         $sql = <<<SQL
 SELECT
  CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD], '_' , [項目連番]) AS uniqueKey
+,[ﾏｽﾀ識別CD]
 ,[ｶﾃｺﾞﾘｰCD]
 ,[項目連番]
 ,[項目名]
 ,[要素]
 ,[型区分]
-,[必須区分]
+,CASE WHEN [M_FDBﾏｽﾀ項目名管理].[必須区分] = 1 OR EXISTS (
+    SELECT *
+    FROM [M_FDB商品情報条件設定_必須項目] WITH (NOLOCK)
+    WHERE [企業区分] = :workUserType
+    AND [企業CD] = :workComCode
+    AND [ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+    AND [項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+ ) THEN 1 ELSE 0 END AS 必須項目
 ,[ﾁｪｯｸ用桁数]
 ,[ﾌﾟﾚｰｽﾎﾙﾀﾞ]
 ,[注釈]
 ,[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ]
 ,[登録ﾃｰﾌﾞﾙ名]
+,[業務用商品_基本]
+,[業務用商品_品質]
+,[家庭用商品_基本]
+,[家庭用商品_品質]
+,[酒類_基本]
+,[PITS標準項目]
+,CASE WHEN [業務用商品_基本] = 0
+       AND [業務用商品_品質] = 0
+       AND [家庭用商品_基本] = 0
+       AND [家庭用商品_品質] = 0
+       AND [酒類_基本] = 0
+       AND [PITS標準項目] = 0
+      THEN 1 ELSE 0 END AS カテゴリーなし
  FROM [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
  WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
  AND [表示区分] = 1
  ORDER BY [ｶﾃｺﾞﾘｰCD]
         , [表示順]
 SQL;
+        $aspitSession = $this->getAspitSession();
+        //店舗ログイン時は本部ログイン扱いにする
+        $workUserType = $aspitSession->workUserType();
+        if ($workUserType === UserType::TENPO) {
+            $workUserType = UserType::HONBU;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workUserType', $workUserType);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
         $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
         //複数項目取得
         return $stmt->selectArrayData();
@@ -296,7 +315,6 @@ SQL;
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @return array FDB情報リスト
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException
      */
     private function selectFdbDataList(string $fdbTableType, array $requestData, string $masterKeyCode): array
     {
@@ -326,8 +344,7 @@ SQL;
             case MasterKeyCode::IMAGE:
                 return $this->selectFdbImageDataList($fdbTableType, $workComCode, $makerCode, $makerPrivateCode, $commonShohinCode);
             default:
-                //想定外のﾏｽﾀ識別CD
-                throw new AspitUnexpectedException();
+                return [];
         }
     }
 

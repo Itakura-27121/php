@@ -94,14 +94,8 @@
 }
 
 /* 表示項目の絞り込み*/
-#filterColumnsContent {
-    width: calc(4 * 180px);
-    min-width: calc(4 * 180px);
-}
-
-#filterColumnsContent > div {
+#filterColumnsContent label {
     width: 180px;
-    float: left;
 }
 
 /* タブ領域 */
@@ -115,7 +109,7 @@
 }
 
 /* カテゴリヘッダ */
-.category-group-header > span {
+.category-group-header div > span {
     display: flex;
     align-items: center;
 }

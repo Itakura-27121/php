@@ -95,18 +95,23 @@ class Fmf020FdbData
                 });
                 break;
             case MasterKeyCode::IMAGE:
+                //・画像情報はカテゴリCDで分けられない -> 固定の項目連番
                 $this->fdbFixedList = array_filter($list, function ($column) {
                     return in_array($column['項目連番'], [1, 2, 3, 4]);
                 });
 
+                //・画像情報のカテゴリCDは getCategoryInImage() 参照。
+                //・カテゴリCD × 項目連番(1~5以外) となるので以下の通りとする。
                 $columnList = [];
                 $tempList = array_filter($list, function ($column) {
                     return !in_array($column['項目連番'], [1, 2, 3, 4, 5]);
                 });
                 foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
                     foreach ($tempList as $item) {
+                        //SQLより取得済みデータを上書き
                         $columnList[] = array_merge($item, [
                             'uniqueKey' => MasterKeyCode::IMAGE . '_' . $category . '_' . $item['項目連番'],
+                            'ﾏｽﾀ識別CD' => MasterKeyCode::IMAGE,
                             'ｶﾃｺﾞﾘｰCD'  => $category,
                         ]);
                     }
@@ -152,7 +157,7 @@ class Fmf020FdbData
      *
      * @return array 固定項目リスト
      */
-    public function getFixedList(): array
+    public function getFixedColumnList(): array
     {
         return $this->fdbFixedList;
     }
@@ -163,7 +168,7 @@ class Fmf020FdbData
      * @param string $category 指定カテゴリCD
      * @return array [M_FDBﾏｽﾀ項目名管理]リスト
      */
-    public function getColumnListByCategory(string $category): array
+    public function getTabColumnListByCategory(string $category): array
     {
         return array_filter($this->fdbTabList, function ($item) use ($category) {
             return $item['ｶﾃｺﾞﾘｰCD'] === $category;
@@ -227,26 +232,30 @@ class Fmf020FdbData
         if ($this->masterKeyCode !== MasterKeyCode::IMAGE) {
             return false;
         }
-        foreach ($this->fdbDataList as $table) {
-            return count($table[$category]) > 0;
-        }
-        //ココまで来ない想定
-        return false;
+        //コピーして先頭を取得（fdbDataList -> [M_FDB画像情報 -> [G01 -> [], G02 -> [], …
+        $copy = $this->fdbDataList;
+        $table = array_shift($copy);
+        //指定カテゴリにデータ件数有り
+        return count($table[$category]) > 0;
     }
 
     /**
      * セレクトボックス用リストを取得
      *
-     * @param string $number 指定項目連番
-     * @return array M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return array セレクトボックス用リスト
      */
-    public function getCodeList(string $number): array
+    public function getCodeList(array $column): array
     {
         $list = [];
         foreach ($this->codeList as $item) {
-            if ($item['項目連番'] === $number) {
+            if ($item['項目連番'] === $column['項目連番']) {
                 $list += [$item['ｺｰﾄﾞ値'] => $item['ｺｰﾄﾞ名称']];
             }
+        }
+        //必須項目でない場合、セレクトボックスに空欄を追加
+        if (count($list) > 0 && $column['必須項目'] !== '1') {
+            $list = array_merge(['' => ''], $list);
         }
         return $list;
     }
@@ -365,6 +374,20 @@ class Fmf020FdbData
             'G12' => '調理済み外観画像',
             'G13' => '原型バラ画像',
             'G99' => 'その他添付',
+        ];
+    }
+
+    /**
+     * 画像以外の拡張子が登録できるカテゴリの取得処理
+     *
+     * @return array 画像情報カテゴリCDリスト
+     */
+    public static function getImageCategoryToOtherExtension(): array
+    {
+        return [
+            'G09',
+            'G10',
+            'G99',
         ];
     }
     //endregion

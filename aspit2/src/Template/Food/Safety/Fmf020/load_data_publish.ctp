@@ -28,9 +28,9 @@ use App\View\AspitFoodView;
     <div></div>
     <div id="publishListContainer_loadPublishData">
         <table class="criteria-table">
-            <tr>
+            <tr class="category-group-header">
                 <td class="criteria-cell-label">
-                    <div class="category-group-header flexbox-space-between">
+                    <div class="flexbox-space-between">
                         <span>公開設定</span>
                         <div class="flexbox-flex-end">
                             <div id="actionCheckAll" class="category-additional-button text-button">
@@ -60,9 +60,13 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                     <tr>
                         <td>
-                            <?= $this->AspitFood->checkbox('check',
-                                ['value' => $item['code'], 'checked' => $item['check'], 'disabled' => $item['disabled']]); ?>
-                        <?= $this->AspitFood->hidden('isShiire',['value' => $item['isShiire']])?>
+                            <?php if ($item['isShiire']): ?>
+                                <?= $this->AspitFood->checkbox('checkShiire[]',
+                                    ['value' => $item['code'], 'checked' => $item['check'], 'disabled' => $item['disabled']]); ?>
+                            <?php else: ?>
+                                <?= $this->AspitFood->checkbox('checkKigyo[]',
+                                    ['value' => $item['code'], 'checked' => $item['check'], 'disabled' => $item['disabled']]); ?>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <?= h($item['name']) ?>
@@ -80,9 +84,37 @@ use App\View\AspitFoodView;
     </div>
     <div></div>
 </div>
+
 <?php /* ▼▼▼ 引継ぎパラメータ ▼▼▼ */ ?>
-<?= $this->AspitFood->hidden('viewType', ['value' => $requestData['viewType']]); ?>
-<?= $this->AspitFood->hidden('currentStep', ['value' => $requestData['currentStep']]); ?>
+<?php
+/**
+ * inputFormに含まれる名称かどうか判定
+ *
+ * TODO: 除外したいnameを精査
+ *
+ * @param string $name 名称
+ * @return bool inputFormに含まれる名称の場合true
+ */
+$includeFormName = function (string $name) {
+    //対象は、他のload_data_XXX.ctpと同じにすること
+    $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
+    if (in_array($name, $nameList)) {
+        return true;
+    }
+    $prefixList = ['fdbInput_'];
+    foreach ($prefixList as $prefix) {
+        if (strpos($name, $prefix) === 0) {
+            return true;
+        }
+    }
+    return false;
+};
+?>
+<?php foreach ($requestData as $name => $value): ?>
+    <?php if (!$includeFormName($name)): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endif; ?>
+<?php endforeach; ?>
 <?php /* ▲▲▲ 引継ぎパラメータ ▲▲▲ */ ?>
 <?= $this->AspitFood->formEnd(); ?>
 

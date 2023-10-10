@@ -1,7 +1,11 @@
 /*以下、グローバル変数定義 */
 /*global dataForm: false */
 /*global requestForm: false */
+/*global inputForm: false */
 /*global shokuzaiFileUpload_criteriaForm: false */
+
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
@@ -15,7 +19,6 @@
 /*global VIEW_TYPE_RECONFIRM: false */
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
-/*global VIEW_TYPE_TEMP: false */
 /*global VIEW_TYPE_SHONIN: false */
 
 /*global isMaker: false */
@@ -28,15 +31,23 @@
  */
 
 /**
- * データフォームの要素定義 TODO:dataForm → inputForm, requestForm に書き換え
+ * リクエストフォームの要素定義
+ * ・indexに利用
  *
- * @typedef {Object} dataForm
- * @property {Object} enableSearchName
- * @property {Object} minAmount
- * @property {Object} maxAmount
+ * @typedef {Object} requestForm
+ */
+
+/**
+ * 入力フォームの要素定義
+ * ・load_data_XXXに埋め込んでいる
+ *
+ * @typedef {Object} inputForm
+ * @property {Object} viewType
+ * @property {Object} currentStep
  */
 
 //DateObj
+let dateObjList = [];
 //編集フラグ
 let isModified_dataForm;
 //セレクトボックス用のDeferredインタフェース
@@ -147,6 +158,18 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "actionCheckAllFilter":
+                //表示項目の絞り込み：全選択
+                asOnClick_checkAllFilter();
+                break;
+            case "actionUncheckAllFilter":
+                //表示項目の絞り込み：全選択解除
+                asOnClick_uncheckAllFilter();
+                break;
+            case "actionFilterColumns":
+                //表示項目の絞り込み：選択した内容で表示項目を絞り込む
+                asOnClick_filterColumns();
+                break;
             default:
                 if (!this.id.indexOf("actionLoadTempData")) {
                     //一時保存データ読込画面：一時保存データ -> 読込ボタン
@@ -182,6 +205,9 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
+    aspit.setCalenderCallChangeEvent();
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -203,6 +229,14 @@ function afOnloadOnce() { // jshint ignore:line
         const xText = $(this).find(".text").val();
         $xLayerContainer.find(".title-main").find("span").html(xTitle);
         $xLayerContainer.find(".description-text").html(xText);
+    });
+    //年月日
+    $(document).on("change", ".nengappi-year, .nengappi-month, .nengappi-day", function () {
+        asOnChange_nengappi(this);
+    });
+    //カレンダー
+    $(document).on("click", ".image-calender", function () {
+        asOnClick_openCalendar(this);
     });
     //タブ切替
     $(document).on("click", "#tabArea_loadData .criteria-tab-item-off", function () {
@@ -333,11 +367,8 @@ function asOnClick_loadNewData() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    const xMergeData = [{
-        "name": "viewType", "value": VIEW_TYPE_TEMP
-    }];
     //FDB情報表示
-    as_loadData(aspit.getFormData(requestForm, xMergeData, null));
+    as_loadData(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -350,14 +381,8 @@ function asOnClick_loadNextData() {
     //TODO:jsにて入力チェック
     //TODO:fmf022にて入力チェック
 
-    //TODO:inputFormに置き替えれる？xMergeDataが不要になる想定
-    const xMergeData = [{
-        "name": "viewType", "value": $("#viewType").val()
-    }, {
-        "name": "currentStep", "value": $("#currentStep").val()
-    }];
     //FDB情報表示
-    as_loadData(aspit.getFormData(requestForm, xMergeData, null));
+    as_loadData(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -458,8 +483,12 @@ function asInitialize_loadData() {
     asInitialize_commandList();
     //ステップ領域の初期化
     asInitialize_stepContainer();
+    //タブの指定：商品情報
+    asSwitch_loadData_tab("shohin");
     //カテゴリ折り畳みの初期化
     asInitialize_categoryGroup();
+    //カレンダーオブジェクトの初期化
+    asInitialize_calender();
 }
 
 /**
@@ -468,7 +497,7 @@ function asInitialize_loadData() {
  */
 function asInitialize_commandList() {
     //コマンドボタンの表示制御
-    switch ($("#viewType").val()) {
+    switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_INPUT: //入力画面
         case VIEW_TYPE_UPDATE: //更新画面
             $("#commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
@@ -513,8 +542,8 @@ function asInitialize_stepContainer() {
     const $step2 = $("#step2");
     const $step3 = $("#step3");
     const $step4 = $("#step4");
-    const xViewType = $("#viewType").val();
-    const xCurrentStep = $("#currentStep").val();
+    const xViewType = $(inputForm.viewType).val();
+    const xCurrentStep = $(inputForm.currentStep).val();
 
     /**
      * ステップの非表示
@@ -584,6 +613,69 @@ function asInitialize_stepContainer() {
     }
 }
 
+/**
+ * カテゴリの折り畳み初期化処理。
+ *
+ */
+function asInitialize_categoryGroup() {
+    //先に表示項目絞り込みによる表示制御
+    asControl_filterColumns();
+    //カテゴリ開閉による表示制御
+    af_categoryUniqueKeys("criteriaTabTable_shohin").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_itf").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_uchiwake").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_image").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, false);
+    });
+}
+
+/**
+ * カレンダーオブジェクトの初期化処理
+ *
+ */
+function asInitialize_calender() {
+    //カレンダーオブジェクト用意
+    dateObjList = [];
+    const $years = $(".nengappi-year"); //代表して年を取得
+    if (!$years.length) {
+        return;
+    }
+    $years.each((index, elem) => {
+        const $elem = $(elem);
+        const xPrefix = $elem.data("prefix");
+        //カレンダーを使用不可に
+        if ($elem.prop("disabled")) {
+            $("#img_" + xPrefix + "_calender").toggleClass("display-none");
+            $("#img_" + xPrefix + "_calender_off").toggleClass("display-none");
+        }
+        const xDateObj = aspit.getDateObj(xPrefix, $elem.data("name"));
+        xDateObj.setWeekName();
+        dateObjList.push(xDateObj);
+    });
+}
+
+/**
+ * カテゴリのユニークキーを全て取得する
+ * ・ユニークキー：ﾏｽﾀ識別CD_カテゴリCD の形式
+ *
+ * @param {string} vTableId 指定テーブルID
+ * @return {array} ユニークキーリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
+ */
+function af_categoryUniqueKeys(vTableId) {
+    const p = [];
+    const $keys = $("#" + vTableId).find(".category-unique-key");
+    for (let i = 0; i < $keys.length; i++) {
+        p.push($keys.eq(i).val());
+    }
+    return p;
+}
+
 //endregion
 
 //region カテゴリ開閉用の関数
@@ -646,65 +738,106 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
 }
 
 /**
- * カテゴリの折り畳み初期化処理。
- *
- */
-function asInitialize_categoryGroup() {
-    af_categoryUniqueKeys("criteriaTabTable_shohin").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_itf").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_uchiwake").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_image").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, false);
-    });
-}
-
-/**
  * カテゴリ開閉処理。
  *
  * @param {object} vCategory 対象カテゴリ
  * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
  */
 function asToggle_categoryGroup(vCategory, vFlg) {
-    const $tr = $(".category-group-" + vCategory);
+    const $groups = $(".category-group-" + vCategory);
     const $on = $("#categoryToggleIcon_" + vCategory + "_on");
     const $off = $("#categoryToggleIcon_" + vCategory + "_off");
-    let xSwitch;
+    let xToggleOn;
     if (typeof vFlg === "boolean") {
-        xSwitch = vFlg;
+        xToggleOn = vFlg;
     } else {
-        xSwitch = $on.hasClass("display-none");
+        xToggleOn = $on.hasClass("display-none");
     }
-    if (xSwitch) {
-        $tr.removeClass("display-none");
+    //カテゴリの表示制御
+    if (xToggleOn) {
+        $groups.each((index, elem) => {
+            as_controlDisplayToCategoryGroup($(elem), true);
+        });
+    } else {
+        $groups.addClass("display-none");
+    }
+    //トグルアイコンの表示制御
+    if (xToggleOn) {
         $on.removeClass("display-none");
         $off.addClass("display-none");
+        //カテゴリヘッダに非表示クラスを削除（表示項目絞り込み処理の表示制御に利用）
+        $groups.prevAll(".category-group-header:first").removeClass("category-toggle-icon-off");
     } else {
-        $tr.addClass("display-none");
         $on.addClass("display-none");
         $off.removeClass("display-none");
+        //カテゴリヘッダに非表示クラスを追加（表示項目絞り込み処理の表示制御に利用）
+        $groups.prevAll(".category-group-header:first").addClass("category-toggle-icon-off");
     }
 }
 
+//endregion
+
+//region 表示項目の絞り込み用の関数
 /**
- * カテゴリのユニークキーを全て取得する
- * ・ユニークキー：ﾏｽﾀ識別CD_カテゴリCD の形式
+ * 表示項目の絞り込み：全選択 押下時処理
  *
- * @param {string} vTableId 指定テーブルID
- * @return {array} ユニークキーリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
  */
-function af_categoryUniqueKeys(vTableId) {
-    const p = [];
-    const $keys = $("#" + vTableId).find(".category-unique-key");
-    for (let i = 0; i < $keys.length; i++) {
-        p.push($keys.eq(i).val());
+function asOnClick_checkAllFilter() {
+    $("#filterColumnsContent label > input").prop("checked", true);
+}
+
+/**
+ * 表示項目の絞り込み：全選択解除 押下時処理
+ *
+ */
+function asOnClick_uncheckAllFilter() {
+    $("#filterColumnsContent label > input").prop("checked", false);
+}
+
+/**
+ * 表示項目の絞り込み：選択した内容で表示項目を絞り込む 押下時処理
+ *
+ */
+function asOnClick_filterColumns() {
+    asControl_filterColumns();
+}
+
+/**
+ * 表示項目の絞り込み：チェック状態と合致するカテゴリ表示制御処理
+ *
+ */
+function asControl_filterColumns() {
+    const $groups = $(".category-group-column");
+    //チェックされた絞り込みを抽出
+    const xKeyList = $("#filterColumnsContent label > input:checked").map(function () {
+        return this.value;
+    }).get();
+
+    //・一旦すべてに非表示クラスを追加する
+    $groups.addClass("filter-column-off");
+    //・チェックされた絞り込みの該当行から非表示クラスを削除
+    xKeyList.forEach((vKey) => {
+        $(".filter-column-" + vKey).closest(".category-group-column").removeClass("filter-column-off");
+    });
+    //・表示制御（カテゴリ開閉で閉じられている場合は閉じたままにする）
+    $groups.each((index, elem) => {
+        const xToggleOn = !$(elem).prevAll(".category-group-header:first").hasClass("category-toggle-icon-off");
+        as_controlDisplayToCategoryGroup($(elem), xToggleOn);
+    });
+}
+
+/**
+ * 表示項目の絞り込みによる非表示クラスを持っているか判定
+ *
+ * @param {object} $group .category-group-column または category-group-{category} クラスセレクタ
+ * @param {boolean} vIsToggle true:カテゴリ開閉ボタンで折り畳み済み／false:折り畳んでいない
+ */
+function as_controlDisplayToCategoryGroup($group, vIsToggle) {
+    if (vIsToggle && !$group.hasClass("filter-column-off")) {
+        $group.removeClass("display-none");
+    } else {
+        $group.addClass("display-none");
     }
-    return p;
 }
 
 //endregion
@@ -726,40 +859,75 @@ function asOnClick_loadData_tab(obj) {
  * @param {string} open "shohin" or "itf" or "uchiwake" or "image"
  */
 function asSwitch_loadData_tab(open) {
-    const $fixedTable = $("#criteriaFixedTable");
     switch (open) {
-        case "shohin":      //商品情報
-            $fixedTable.find(".criteria-fixed-group-shohin").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-itf, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
+        case "shohin": //商品情報
+            //$fixedTable.find(".criteria-fixed-group-shohin").removeClass("display-none");
+            //$fixedTable.find(".criteria-fixed-group-itf, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
+            $("#criteriaFixedTable_shohin").removeClass("display-none");
+            $("#criteriaFixedTable_itf, #criteriaFixedTable_uchiwake, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_shohin").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_itf, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_shohin").removeClass("display-none");
             $("#criteriaTabContent_itf, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
-        case "itf":         //ITF情報
-            $fixedTable.find(".criteria-fixed-group-itf").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
+        case "itf": //ITF情報
+            $("#criteriaFixedTable_itf").removeClass("display-none");
+            $("#criteriaFixedTable_shohin, #criteriaFixedTable_uchiwake, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_itf").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_itf").removeClass("display-none");
             $("#criteriaTabContent_shohin, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
-        case "uchiwake":    //内訳情報
-            $fixedTable.find(".criteria-fixed-group-uchiwake").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-itf, .criteria-fixed-group-image").addClass("display-none");
+        case "uchiwake": //内訳情報
+            $("#criteriaFixedTable_uchiwake").removeClass("display-none");
+            $("#criteriaFixedTable_shohin, #criteriaFixedTable_itf, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_uchiwake").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_uchiwake").removeClass("display-none");
             $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_image").addClass("display-none");
             break;
-        case "image":       //画像・添付ファイル情報
-            $fixedTable.find(".criteria-fixed-group-image").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-itf, .criteria-fixed-group-uchiwake").addClass("display-none");
+        case "image": //画像・添付ファイル情報
+            $("#criteriaFixedTable_image").removeClass("display-none");
+            $("#criteriaFixedTable_shohin, #criteriaFixedTable_itf, #criteriaFixedTable_uchiwake").addClass("display-none");
             $("#criteriaTab_image").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_uchiwake").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_image").removeClass("display-none");
             $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_uchiwake").addClass("display-none");
             break;
+    }
+}
+
+//endregion
+
+//region 年月日関連用の関数
+/**
+ * 年月日セレクトの変更時処理
+ *
+ * @param {object} vObj 変更オブジェクト
+ */
+function asOnChange_nengappi(vObj) {
+    const xCalendar = dateObjList.find(dateObj => {
+        return dateObj["idPrefix"] + "_Y" === vObj.id ||
+            dateObj["idPrefix"] + "_M" === vObj.id ||
+            dateObj["idPrefix"] + "_D" === vObj.id;
+    });
+    if (xCalendar) {
+        xCalendar.setWeekName();
+    }
+}
+
+/**
+ * カレンダーを表示
+ *
+ * @param {object} vObj 押下カレンダー
+ */
+function asOnClick_openCalendar(vObj) {
+    const xFieldPrefix = $(vObj).data("fieldPrefix");
+    const xCalendar = dateObjList.find(dateObj => function (vFieldPrefix) {
+        return dateObj["idPrefix"] === vFieldPrefix;
+    }(xFieldPrefix));
+    if (xCalendar) {
+        xCalendar.openCalendar();
     }
 }
 
@@ -801,13 +969,7 @@ function as_updateRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-                //TODO:inputFormに置き替えれる？xMergeDataが不要になる想定
-            const xMergeData = [{
-                    "name": "viewType", "value": $("#viewType").val()
-                }, {
-                    "name": "currentStep", "value": $("#currentStep").val()
-                }];
-            as_loadData(aspit.getFormData(requestForm, xMergeData, null));
+            as_loadData(aspit.getFormData(inputForm, null, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -827,11 +989,12 @@ function as_updateRecord(vData) {
  */
 function asOnClick_loadImageLayer(vObj) {
     asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
 
+    const xMergeData = [{
+        "name": "category", "value": $(vObj).data("category"),
+    }];
     //レイヤ表示
-    as_loadImageLayer(aspit.getFormData(null, null, null));
+    as_loadImageLayer(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
