@@ -808,17 +808,24 @@ function asOnClick_filterColumns() {
  */
 function asControl_filterColumns() {
     const $groups = $(".category-group-column");
-    //チェックされた絞り込みを抽出
+
+    //・チェックされた絞り込みを抽出
     const xKeyList = $("#filterColumnsContent label > input:checked").map(function () {
         return this.value;
     }).get();
 
-    //・一旦すべてに非表示クラスを追加する
-    $groups.addClass("filter-column-off");
-    //・チェックされた絞り込みの該当行から非表示クラスを削除
-    xKeyList.forEach((vKey) => {
-        $(".filter-column-" + vKey).closest(".category-group-column").removeClass("filter-column-off");
-    });
+    if (xKeyList.length > 0) {
+        //・一旦すべてに非表示クラスを追加する
+        $groups.addClass("filter-column-off");
+        //・チェックされた絞り込みの該当行から非表示クラスを削除
+        xKeyList.forEach((vKey) => {
+            $(".filter-column-" + vKey).closest(".category-group-column").removeClass("filter-column-off");
+        });
+    } else {
+        //・全選択解除時は全選択と見なす
+        $groups.removeClass("filter-column-off");
+    }
+    
     //・表示制御（カテゴリ開閉で閉じられている場合は閉じたままにする）
     $groups.each((index, elem) => {
         const xToggleOn = !$(elem).prevAll(".category-group-header:first").hasClass("category-toggle-icon-off");

@@ -130,7 +130,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -159,7 +159,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -210,7 +210,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -261,7 +261,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -657,7 +657,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                             <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                             <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                             <?php //表示項目絞り込み用のhidden ?>
-                            <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                            <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">

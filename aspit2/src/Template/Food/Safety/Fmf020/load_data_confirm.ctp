@@ -80,7 +80,7 @@ use App\View\AspitFoodView;
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <?php // TODO M_ or WM_ から取得 ?>
@@ -106,7 +106,7 @@ use App\View\AspitFoodView;
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <?php // TODO M_ or WM_ から取得 ?>
@@ -132,7 +132,7 @@ use App\View\AspitFoodView;
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <?php // TODO 内訳商品のメーカープライベートコード　はカンマ区切り？ ?>
@@ -159,7 +159,7 @@ use App\View\AspitFoodView;
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <?php // TODO M_ or WM_ から取得 ?>
@@ -488,7 +488,7 @@ use App\View\AspitFoodView;
                             <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                             <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                             <?php //表示項目絞り込み用のhidden ?>
-                            <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                            <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
                         <td>
                             <span><?= lfToBr(h($fdbImage->getDataLabel($item))) ?></span>
