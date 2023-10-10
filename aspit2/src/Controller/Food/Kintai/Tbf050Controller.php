@@ -52,11 +52,12 @@ use Exception;
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 22.7.7   V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
  * @version  Rev 23.8.28  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉村
+ * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
  */
 class Tbf050Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '23.8.28';
+    const REVISION = '23.9.29';
     /** 表示件数初期値。 */
     const SEARCHED_RECORD_LIMIT_OVER = 1000;
 
@@ -963,6 +964,11 @@ class Tbf050Controller extends BaseAspitKintaiController
             $count = $this->transaction(function () use ($dao, $meisaiFormData) {
                 return $dao->updateKintaiResult($meisaiFormData);
             }, $dao->getConnectionNo());
+            if ($count > 0) {
+                //『他店応援ありで交通費加算区分＝０の場合の交通費クリア更新』
+                $this->logger->debug('Tbf050Controller->updateWorkForKintaiResultUpdateTrafficCost：[WB_勤怠実績ﾃﾞｰﾀ更新F]更新(他店応援ありで交通費加算区分＝０の場合の交通費クリア更新)');
+                $dao->updateWorkForKintaiResultUpdateTrafficCost($meisaiFormData['hidCreateDateTime']);
+            }
 
             //強制更新時に入力制御を除く全てのデータを更新対象にする
             if ($meisaiFormData['updateKbn'] === '1') {

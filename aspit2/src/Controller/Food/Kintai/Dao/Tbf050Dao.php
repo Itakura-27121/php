@@ -9,6 +9,7 @@ namespace App\Controller\Food\Kintai\Dao;
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Enum\UserType;
+use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
@@ -33,6 +34,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 22.4.28  No.364 【保守対応】勤怠入力でシフト反映がされない不具合対応(help-7762) by 西野
  * @version  Rev 23.5.19  No.743 【保守対応】交通費が反映されていない(help-9508) by 松尾
+ * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -5929,6 +5931,55 @@ SQL;
         //UPDATE実行
         $rowCount = $stmt->executeSql();
         return $rowCount;
+    }
+
+    /**
+     * 『他店応援ありで交通費加算区分＝０の場合の交通費クリア更新』
+     *
+     * ・他店応援あり
+     * ・交通費加算区分＝０
+     * ・[交通費変更フラグ]＝０
+     * をすべて満たすとき
+     * ・[交通費変更フラグ]＝１
+     * ・[自店交通費]＝０
+     * にする
+     * ※V2A9-854 自店交通費の仕様改修（s-1216）の対応
+     *
+     * @param string $createDateTime 作成日時
+     * @return void
+     * @throws AspitDatabaseException DBエラー時
+     */
+    public function updateWorkForKintaiResultUpdateTrafficCost(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WB_勤怠実績ﾃﾞｰﾀ更新F] SET
+ [自店交通費] = 0
+,[交通費変更フラグ] = 1
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [応援ﾌﾗｸﾞ] = 0
+ AND [交通費加算区分] = 0
+ AND [交通費変更フラグ] = 0
+ AND EXISTS (
+SELECT * FROM [WB_勤怠実績ﾃﾞｰﾀ更新F] AS 応援
+ WHERE 応援.[作成日時] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
+ AND 応援.[AspitID] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[AspitID]
+ AND 応援.[応援ﾌﾗｸﾞ] = 1
+ AND 応援.[企業CD] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[企業CD]
+ AND 応援.[社員CD] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[社員CD]
+ AND 応援.[年月日] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[年月日]
+ AND 応援.[応援先店舗CD] <> [WB_勤怠実績ﾃﾞｰﾀ更新F].[店舗CD]
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        //UPDATE実行
+        $stmt->executeSql();
     }
 
     /**

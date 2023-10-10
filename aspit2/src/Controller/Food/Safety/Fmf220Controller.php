@@ -99,6 +99,7 @@ class Fmf220Controller extends BaseAspitSafetyController
         }
 
         $requestData += [
+            'shoriMode'                 => self::INSERT_SHOKUZAI,
             'shokuzaiCode'              => '',
             'shoriPhase'                => $shoriPhase,
             'minYear'                   => DateTimeUtility::MIN_YEAR,

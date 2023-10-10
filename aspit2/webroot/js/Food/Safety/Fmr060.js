@@ -238,21 +238,22 @@ function asInitialize(vResetFlg) {
         $("#makerNameArea").empty();
         $("#jicfsArea").empty();
     }
-    //表示制御
-    asChangeMenuCodeMethod();
-    asControlAllergenContamination();
-    //曜日表示リセット
-    baseDate.setWeekName();
 
     //クッキー値の適用
     asLoadCookie();
+    //メニューコードのラジオボタン選択による表示制御
+    asChangeMenuCodeMethod();
+    //「アレルゲンコンタミを含む」チェックボックスの表示制御
+    asControlAllergenContamination();
+    //曜日表示リセット
+    baseDate.setWeekName();
+    //表示単位の表示制御
+    asControlDisplayUnit();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandKickExeDownload_excel,#commandKickExeDownload_csv,#commandLoadHistoryLayer, #allergen_on").removeClass("display-none");
     }
-
-    asControlDisplayUnit();
 
     //セレクトボックス初期化処理
     if (WORK_USER_TYPE === USER_TYPE_HONBU) {
