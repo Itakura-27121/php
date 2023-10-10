@@ -861,8 +861,6 @@ function asOnClick_loadData_tab(obj) {
 function asSwitch_loadData_tab(open) {
     switch (open) {
         case "shohin": //商品情報
-            //$fixedTable.find(".criteria-fixed-group-shohin").removeClass("display-none");
-            //$fixedTable.find(".criteria-fixed-group-itf, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
             $("#criteriaFixedTable_shohin").removeClass("display-none");
             $("#criteriaFixedTable_itf, #criteriaFixedTable_uchiwake, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_shohin").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
