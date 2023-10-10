@@ -129,9 +129,8 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     <input type="hidden" class="id" value="description_category">
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                    <?php foreach (Fmf020Define::getHiddenFilterValues($item) as $row): ?>
-                        <input type="hidden" class="filter-column-<?= h($row['key']) ?>" value="<?= h($row['value']) ?>">
-                    <?php endforeach; ?>
+                    <?php //表示項目絞り込み用のhidden ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -159,9 +158,8 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     <input type="hidden" class="id" value="description_category">
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                    <?php foreach (Fmf020Define::getHiddenFilterValues($item) as $row): ?>
-                        <input type="hidden" class="filter-column-<?= h($row['key']) ?>" value="<?= h($row['value']) ?>">
-                    <?php endforeach; ?>
+                    <?php //表示項目絞り込み用のhidden ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -211,9 +209,8 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     <input type="hidden" class="id" value="description_category">
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                    <?php foreach (Fmf020Define::getHiddenFilterValues($item) as $row): ?>
-                        <input type="hidden" class="filter-column-<?= h($row['key']) ?>" value="<?= h($row['value']) ?>">
-                    <?php endforeach; ?>
+                    <?php //表示項目絞り込み用のhidden ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -263,9 +260,8 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     <input type="hidden" class="id" value="description_category">
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                    <?php foreach (Fmf020Define::getHiddenFilterValues($item) as $row): ?>
-                        <input type="hidden" class="filter-column-<?= h($row['key']) ?>" value="<?= h($row['value']) ?>">
-                    <?php endforeach; ?>
+                    <?php //表示項目絞り込み用のhidden ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
@@ -309,14 +305,50 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     <div id="actionFilterColumns" class="toggle-checkbox-button text-button base-color-button">選択した内容で表示項目を絞り込む</div>
                 </div>
                 <div id="filterColumnsContent">
-                    <?php foreach (Fmf020Define::getCheckFilterValues($requestData) as $row): ?>
-                        <div>
-                            <label>
-                                <?= $this->AspitFood->checkbox($row['fieldName'], ['value' => $row['value'], 'checked' => $row['checked']]); ?>
-                                <?= h($row['label']); ?>
-                            </label>
-                        </div>
-                    <?php endforeach; ?>
+                    <div class="flexbox-flex-start">
+                        <label>
+                            <?= $this->AspitFood->checkbox('checkFilter_gyomuBase',
+                                ['value' => Fmf020Define::FILTER_GYOMU_BASE, 'checked' => $requestData['checkFilter_gyomuBase']]); ?>
+                            業務用商品（基本）
+                        </label>
+                        <label>
+                            <?= $this->AspitFood->checkbox('checkFilter_gyomuQuality',
+                                ['value' => Fmf020Define::FILTER_GYOMU_QUALITY, 'checked' => $requestData['checkFilter_gyomuQuality']]); ?>
+                            業務用商品（品質）
+                        </label>
+                        <label>
+                            <?= $this->AspitFood->checkbox('checkFilter_homeBase',
+                                ['value' => Fmf020Define::FILTER_HOME_BASE, 'checked' => $requestData['checkFilter_homeBase']]); ?>
+                            家庭用商品（基本）
+                        </label>
+                        <label>
+                            <?= $this->AspitFood->checkbox('checkFilter_homeQuality',
+                                ['value' => Fmf020Define::FILTER_HOME_QUALITY, 'checked' => $requestData['checkFilter_homeQuality']]); ?>
+                            家庭用商品（品質）
+                        </label>
+                    </div>
+                    <div class="flexbox-flex-start">
+                        <label>
+                            <?= $this->AspitFood->checkbox('checkFilter_liquorBase',
+                                ['value' => Fmf020Define::FILTER_LIQUOR_BASE, 'checked' => $requestData['checkFilter_liquorBase']]); ?>
+                            酒類（基本）
+                        </label>
+                        <label>
+                            <?= $this->AspitFood->checkbox('checkFilter_required',
+                                ['value' => Fmf020Define::FILTER_REQUIRED, 'checked' => $requestData['checkFilter_required']]); ?>
+                            必須項目
+                        </label>
+                        <label>
+                            <?= $this->AspitFood->checkbox('checkFilter_none',
+                                ['value' => Fmf020Define::FILTER_NONE, 'checked' => $requestData['checkFilter_none']]); ?>
+                            カテゴリーなし
+                        </label>
+                        <label>
+                            <?= $this->AspitFood->checkbox('checkFilter_pits',
+                                ['value' => Fmf020Define::FILTER_PITS, 'checked' => $requestData['checkFilter_pits']]); ?>
+                            PITS標準項目
+                        </label>
+                    </div>
                 </div>
             </td>
         </tr>
@@ -385,9 +417,8 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                             <input type="hidden" class="id" value="description_category">
                             <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                             <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                            <?php foreach (Fmf020Define::getHiddenFilterValues($item) as $row): ?>
-                                <input type="hidden" class="filter-column-<?= h($row['key']) ?>" value="<?= h($row['value']) ?>">
-                            <?php endforeach; ?>
+                            <?php //表示項目絞り込み用のhidden ?>
+                            <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
@@ -467,9 +498,8 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                             <input type="hidden" class="id" value="description_category">
                             <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                             <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                            <?php foreach (Fmf020Define::getHiddenFilterValues($item) as $row): ?>
-                                <input type="hidden" class="filter-column-<?= h($row['key']) ?>" value="<?= h($row['value']) ?>">
-                            <?php endforeach; ?>
+                            <?php //表示項目絞り込み用のhidden ?>
+                            <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
@@ -531,9 +561,8 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                             <input type="hidden" class="id" value="description_category">
                             <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                             <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                            <?php foreach (Fmf020Define::getHiddenFilterValues($item) as $row): ?>
-                                <input type="hidden" class="filter-column-<?= h($row['key']) ?>" value="<?= h($row['value']) ?>">
-                            <?php endforeach; ?>
+                            <?php //表示項目絞り込み用のhidden ?>
+                            <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
@@ -628,9 +657,8 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                             <input type="hidden" class="id" value="description_category">
                             <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                             <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                            <?php foreach (Fmf020Define::getHiddenFilterValues($item) as $row): ?>
-                                <input type="hidden" class="filter-column-<?= h($row['key']) ?>" value="<?= h($row['value']) ?>">
-                            <?php endforeach; ?>
+                            <?php //表示項目絞り込み用のhidden ?>
+                            <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">

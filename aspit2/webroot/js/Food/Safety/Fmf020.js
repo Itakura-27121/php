@@ -618,6 +618,9 @@ function asInitialize_stepContainer() {
  *
  */
 function asInitialize_categoryGroup() {
+    //先に表示項目絞り込みによる表示制御
+    asControl_filterColumns();
+    //カテゴリ開閉による表示制御
     af_categoryUniqueKeys("criteriaTabTable_shohin").forEach((xKey) => {
         asToggle_categoryGroup(xKey, true);
     });
@@ -655,6 +658,22 @@ function asInitialize_calender() {
         xDateObj.setWeekName();
         dateObjList.push(xDateObj);
     });
+}
+
+/**
+ * カテゴリのユニークキーを全て取得する
+ * ・ユニークキー：ﾏｽﾀ識別CD_カテゴリCD の形式
+ *
+ * @param {string} vTableId 指定テーブルID
+ * @return {array} ユニークキーリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
+ */
+function af_categoryUniqueKeys(vTableId) {
+    const p = [];
+    const $keys = $("#" + vTableId).find(".category-unique-key");
+    for (let i = 0; i < $keys.length; i++) {
+        p.push($keys.eq(i).val());
+    }
+    return p;
 }
 
 //endregion
@@ -725,7 +744,7 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
  * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
  */
 function asToggle_categoryGroup(vCategory, vFlg) {
-    const $tr = $(".category-group-" + vCategory);
+    const $groups = $(".category-group-" + vCategory);
     const $on = $("#categoryToggleIcon_" + vCategory + "_on");
     const $off = $("#categoryToggleIcon_" + vCategory + "_off");
     let xToggleOn;
@@ -734,36 +753,91 @@ function asToggle_categoryGroup(vCategory, vFlg) {
     } else {
         xToggleOn = $on.hasClass("display-none");
     }
-    //trの表示制御
-    if (xToggleOn && !af_hasClassFilterColumnOff($tr)) {
-        $tr.removeClass("display-none");
+    //カテゴリの表示制御
+    if (xToggleOn) {
+        $groups.each((index, elem) => {
+            as_controlDisplayToCategoryGroup($(elem), true);
+        });
     } else {
-        $tr.addClass("display-none");
+        $groups.addClass("display-none");
     }
     //トグルアイコンの表示制御
     if (xToggleOn) {
         $on.removeClass("display-none");
         $off.addClass("display-none");
+        //カテゴリヘッダに非表示クラスを削除（表示項目絞り込み処理の表示制御に利用）
+        $groups.prevAll(".category-group-header:first").removeClass("category-toggle-icon-off");
     } else {
         $on.addClass("display-none");
         $off.removeClass("display-none");
+        //カテゴリヘッダに非表示クラスを追加（表示項目絞り込み処理の表示制御に利用）
+        $groups.prevAll(".category-group-header:first").addClass("category-toggle-icon-off");
     }
 }
 
+//endregion
+
+//region 表示項目の絞り込み用の関数
 /**
- * カテゴリのユニークキーを全て取得する
- * ・ユニークキー：ﾏｽﾀ識別CD_カテゴリCD の形式
+ * 表示項目の絞り込み：全選択 押下時処理
  *
- * @param {string} vTableId 指定テーブルID
- * @return {array} ユニークキーリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
  */
-function af_categoryUniqueKeys(vTableId) {
-    const p = [];
-    const $keys = $("#" + vTableId).find(".category-unique-key");
-    for (let i = 0; i < $keys.length; i++) {
-        p.push($keys.eq(i).val());
+function asOnClick_checkAllFilter() {
+    $("#filterColumnsContent label > input").prop("checked", true);
+}
+
+/**
+ * 表示項目の絞り込み：全選択解除 押下時処理
+ *
+ */
+function asOnClick_uncheckAllFilter() {
+    $("#filterColumnsContent label > input").prop("checked", false);
+}
+
+/**
+ * 表示項目の絞り込み：選択した内容で表示項目を絞り込む 押下時処理
+ *
+ */
+function asOnClick_filterColumns() {
+    asControl_filterColumns();
+}
+
+/**
+ * 表示項目の絞り込み：チェック状態と合致するカテゴリ表示制御処理
+ *
+ */
+function asControl_filterColumns() {
+    const $groups = $(".category-group-column");
+    //チェックされた絞り込みを抽出
+    const xKeyList = $("#filterColumnsContent label > input:checked").map(function () {
+        return this.value;
+    }).get();
+
+    //・一旦すべてに非表示クラスを追加する
+    $groups.addClass("filter-column-off");
+    //・チェックされた絞り込みの該当行から非表示クラスを削除
+    xKeyList.forEach((vKey) => {
+        $(".filter-column-" + vKey).closest(".category-group-column").removeClass("filter-column-off");
+    });
+    //・表示制御（カテゴリ開閉で閉じられている場合は閉じたままにする）
+    $groups.each((index, elem) => {
+        const xToggleOn = !$(elem).prevAll(".category-group-header:first").hasClass("category-toggle-icon-off");
+        as_controlDisplayToCategoryGroup($(elem), xToggleOn);
+    });
+}
+
+/**
+ * 表示項目の絞り込みによる非表示クラスを持っているか判定
+ *
+ * @param {object} $group .category-group-column または category-group-{category} クラスセレクタ
+ * @param {boolean} vIsToggle true:カテゴリ開閉ボタンで折り畳み済み／false:折り畳んでいない
+ */
+function as_controlDisplayToCategoryGroup($group, vIsToggle) {
+    if (vIsToggle && !$group.hasClass("filter-column-off")) {
+        $group.removeClass("display-none");
+    } else {
+        $group.addClass("display-none");
     }
-    return p;
 }
 
 //endregion
@@ -855,65 +929,6 @@ function asOnClick_openCalendar(vObj) {
     if (xCalendar) {
         xCalendar.openCalendar();
     }
-}
-
-//endregion
-
-//region 表示項目の絞り込み用の関数
-/**
- * 表示項目の絞り込み：全選択 押下時処理
- *
- */
-function asOnClick_checkAllFilter() {
-    $("#filterColumnsContent label > input").prop("checked", true);
-}
-
-/**
- * 表示項目の絞り込み：全選択解除 押下時処理
- *
- */
-function asOnClick_uncheckAllFilter() {
-    $("#filterColumnsContent label > input").prop("checked", false);
-}
-
-/**
- * 表示項目の絞り込み：選択した内容で表示項目を絞り込む 押下時処理
- *
- */
-function asOnClick_filterColumns() {
-    //チェックされた絞り込みを抽出
-    const xKeyList = $("#filterColumnsContent label > input:checked").map(() => {
-        return this.value;
-    });
-    as_filterColumns(xKeyList);
-}
-
-/**
- * 表示項目の絞り込み：選択した内容で表示項目を絞り込む 押下時処理
- *
- * @param {array} vKeyList チェックONの表示項目絞り込み定数
- */
-function as_filterColumns(vKeyList) {
-    const $obj = $(".category-group-column");
-    $obj.addClass("filter-column-off").removeClass("filter-column-on");
-    //チェックされた絞り込みに該当する行にクラスを追加
-    vKeyList.forEach((vKey) => {
-        $(".filter-column-" + vKey).closest("table").find(".category-group-column").removeClass("filter-column-off").addClass("filter-column-on");
-    });
-    if (af_hasClassFilterColumnOff($obj)) {
-        $obj.addClass("display-none");
-    } else {
-        $obj.removeClass("display-none");
-    }
-}
-
-/**
- * 表示項目の絞り込みによる非表示クラスを持っているか判定
- *
- * @param {object} $target 対象セレクタ
- */
-function af_hasClassFilterColumnOff($target) {
-    return $target.hasClass("filter-column-off");
 }
 
 //endregion

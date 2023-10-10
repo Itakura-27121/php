@@ -86,43 +86,12 @@ class Fmf020Define
     }
 
     /**
-     * 表示項目絞り込みリストの取得処理
-     *
-     * @param array $requestData リクエストデータ
-     * @return array 表示項目絞り込みリスト
-     */
-    public static function getCheckFilterValues(array $requestData): array
-    {
-        //表示項目絞り込み定数 => 表示ラベル
-        $list = [
-            self::FILTER_GYOMU_BASE    => '業務用商品（基本）',
-            self::FILTER_GYOMU_QUALITY => '業務用商品（品質）',
-            self::FILTER_HOME_BASE     => '家庭用商品（基本）',
-            self::FILTER_HOME_QUALITY  => '家庭用商品（品質）',
-            self::FILTER_LIQUOR_BASE   => '酒類（基本）',
-            self::FILTER_REQUIRED      => '必須項目',
-            self::FILTER_NONE          => 'カテゴリーなし',
-            self::FILTER_PITS          => 'PITS標準項目',
-        ];
-        //チェックボックスに必要な値に変換
-        return array_map(function ($label, $key) use ($requestData) {
-            $fieldName = "checkFilter_$key";
-            return [
-                'fieldName' => $fieldName,
-                'label'     => $label,
-                'value'     => $key,
-                'checked'   => $requestData[$fieldName] ? 1 : 0,
-            ];
-        }, $list, array_keys($list), array_values($list));
-    }
-
-    /**
-     * 表示項目絞り込みリストの隠し要素取得処理
+     * 表示項目絞り込み用のをhidden要素を返却する
      *
      * @param array $column [M_FDBﾏｽﾀ項目名管理]
-     * @return array 表示項目絞り込みリスト
+     * @return string hidden要素(HTML)
      */
-    public static function getHiddenFilterValues(array $column): array
+    public static function getHiddenAsFilterColumns(array $column): string
     {
         //表示項目絞り込み定数 => 参照カラム名
         $list = [
@@ -136,11 +105,13 @@ class Fmf020Define
             self::FILTER_PITS          => 'PITS標準項目',
         ];
         //表示項目の絞り込みの隠し項目に変換
-        return array_map(function ($name, $key) use ($column) {
-            return [
-                'key'   => $key,
-                'value' => $column[$name],
-            ];
-        }, $list, array_keys($list), array_values($list));
+        return join('', array_map(function ($name, $key) use ($column) {
+            $value = $column[$name] ? 1 : 0;
+            $html = <<<HTML
+<input type="hidden" class="filter-column-$key">
+HTML;
+            //対象外ならhiddenを生成しない
+            return $value ? $html : '';
+        }, $list, array_keys($list), array_values($list)));
     }
 }
