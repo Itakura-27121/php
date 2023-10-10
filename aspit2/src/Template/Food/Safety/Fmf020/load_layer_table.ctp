@@ -9,9 +9,12 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string        $resultMessage
  * @var string        $title
  * @var array         $nameList
  * @var array         $valueList
+ * @var bool          $isSum
+ * @var int           $sum
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
@@ -53,9 +56,11 @@ $names = array_map(function ($name) {
                     <td class="table-cell-center"><?= h($key + 1) ?></td>
                     <?php foreach ($nameList as $column => $name): ?>
                         <?php if (count($value[$column]['codeList']) > 0): //セレクトボックス表示 ?>
-                            <td><?= $this->AspitFood->select("input_$key", $column['codeList']); ?></td>
+                            <td><?= $this->AspitFood->select("input_$key", $value[$column]['codeList'],
+                                    ['value' => $value[$column]['value']]); ?></td>
                         <?php else: ?>
-                            <td><?= $this->AspitFood->text("input_$key", 50, ['value' => $value[$column]['value']]); ?></td>
+                            <td><?= $this->AspitFood->text("input_$key", 50,
+                                    ['value' => $value[$column]['value']]); ?></td>
                         <?php endif; ?>
                     <?php endforeach; ?>
                     <td class="">
@@ -71,12 +76,14 @@ $names = array_map(function ($name) {
             <div id="actionAddRow_loadTableLayer" class="normal-button text-button base-color-button">行追加</div>
         </div>
         <div>
-            <table id="sumTable_loadTableLayer" class="criteria-table">
-                <tr>
-                    <td class="criteria-cell-label">合計</td>
-                    <td class=""><span id="sumText_loadTableLayer">15%</span></td>
-                </tr>
-            </table>
+            <?php if ($isSum): ?>
+                <table id="sumTable_loadTableLayer" class="criteria-table">
+                    <tr>
+                        <td class="criteria-cell-label">合計</td>
+                        <td class=""><span id="sumText_loadTableLayer"><?= h($sum) ?></span>%</td>
+                    </tr>
+                </table>
+            <?php endif; ?>
         </div>
     </div>
     <div class="flexbox-flex-end">

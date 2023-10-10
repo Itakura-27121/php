@@ -63,7 +63,11 @@ class Fmf020FdbData
      */
     public function setCategoryList(array $list)
     {
-        $this->categoryList = $list;
+        $newList = [];
+        foreach ($list as $item) {
+            $newList[$item['ｶﾃｺﾞﾘｰCD']] = $item;
+        }
+        $this->categoryList = $newList;
     }
 
     /**
@@ -83,36 +87,41 @@ class Fmf020FdbData
      */
     public function setColumnList(array $list)
     {
+        $newList = [];
+        foreach ($list as $item) {
+            $newList[$item['項目連番']] = $item;
+        }
         switch ($this->masterKeyCode) {
             case MasterKeyCode::SHOHIN:
             case MasterKeyCode::ITF:
             case MasterKeyCode::UCHIWAKE:
-                $this->fdbFixedList = array_filter($list, function ($column) {
+                $this->fdbFixedList = array_filter($newList, function ($column) {
                     return $column['ｶﾃｺﾞﾘｰCD'] == 0;
                 });
-                $this->fdbTabList = array_filter($list, function ($column) {
+                $this->fdbTabList = array_filter($newList, function ($column) {
                     return $column['ｶﾃｺﾞﾘｰCD'] != 0;
                 });
                 break;
             case MasterKeyCode::IMAGE:
                 //・画像情報はカテゴリCDで分けられない -> 固定の項目連番
-                $this->fdbFixedList = array_filter($list, function ($column) {
+                $this->fdbFixedList = array_filter($newList, function ($column) {
                     return in_array($column['項目連番'], [1, 2, 3, 4]);
                 });
 
                 //・画像情報のカテゴリCDは getCategoryInImage() 参照。
                 //・カテゴリCD × 項目連番(1~5以外) となるので以下の通りとする。
                 $columnList = [];
-                $tempList = array_filter($list, function ($column) {
+                $tempList = array_filter($newList, function ($column) {
                     return !in_array($column['項目連番'], [1, 2, 3, 4, 5]);
                 });
                 foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
                     foreach ($tempList as $item) {
                         //SQLより取得済みデータを上書き
                         $columnList[] = array_merge($item, [
-                            'uniqueKey' => MasterKeyCode::IMAGE . '_' . $category . '_' . $item['項目連番'],
-                            'ﾏｽﾀ識別CD' => MasterKeyCode::IMAGE,
-                            'ｶﾃｺﾞﾘｰCD'  => $category,
+                            'numberKey'   => MasterKeyCode::IMAGE . '_' . $category . '_' . $item['項目連番'],
+                            'categoryKey' => MasterKeyCode::IMAGE . '_' . $category,
+                            'ﾏｽﾀ識別CD'   => MasterKeyCode::IMAGE,
+                            'ｶﾃｺﾞﾘｰCD'    => $category,
                         ]);
                     }
                 }
@@ -132,6 +141,16 @@ class Fmf020FdbData
     //endregion
 
     //region getter
+    /**
+     * ﾏｽﾀ識別CDを取得
+     *
+     * @return string ﾏｽﾀ識別CD
+     */
+    public function getMasterKeyCode(): string
+    {
+        return $this->masterKeyCode;
+    }
+
     /**
      * 固定項目のヘッダタイトルを取得
      *
@@ -179,9 +198,9 @@ class Fmf020FdbData
      * 項目名を取得
      *
      * @param string $number 指定項目連番
-     * @return array [M_FDBﾏｽﾀ項目名管理]リスト
+     * @return string 項目名
      */
-    public function getColumnName(string $number): array
+    public function getColumnName(string $number): string
     {
         return $this->fdbTabList[$number]['項目名'];
     }
@@ -333,62 +352,64 @@ class Fmf020FdbData
     }
 
     /**
-     * 表入力ボタンを表示する項目連番の判定処理
-     *
-     * TODO: ※ASPコピペ
-     * TODO: 判定はテーブルに無いと項目連番が変わった際に一気に崩れる
-     * TODO: ・表入力区分：表入力無し=0、合計表示なし=1、合計表示あり=2
-     *
-     * @param string $number 項目連番
-     * @return bool true:表入力表示／false:表示しない
-     */
-    public function isInputInTableLayer(string $number): bool
-    {
-        if ($this->masterKeyCode === MasterKeyCode::SHOHIN) {
-            if (in_array($number, [309, 310])) { //使用資材
-                return true;
-            }
-            if (in_array($number, [366, 367, 368])) { //品質規格
-                return true;
-            }
-            if (in_array($number, [336, 337, 338])) { //産地表示
-                return true;
-            }
-            if (in_array($number, [351, 352])) { //原材料
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * 表入力ボタンを表示する項目連番の判定処理
+     * 表入力レイヤに必要なデータの取得処理
      *
      * @param array $column [M_FDBﾏｽﾀ項目名管理]
      * @return array 表入力パラメータ
      */
-    public function getInputInTableLayer(array $column): array
+    public function getDataAsTableLayer(array $column): array
     {
         $number = $column['項目連番'];
+
         if ($this->masterKeyCode === MasterKeyCode::SHOHIN) {
-            if (in_array($number, [309, 310])) { //使用資材
+            if (in_array($number, [309, 310])) {
+                //使用資材
                 return [
-                    'title1'   => $this->getColumnName('309'),
-                    'title2'   => $this->getColumnName('310'),
-                    'title3'   => '',
-                    'valueId1' => '309',
-                    'valueId2' => '310',
-                    'valueId3' => '',
+                    'title'   => '使用資材',
+                    'name1'   => $this->getColumnName('309'),
+                    'name2'   => $this->getColumnName('310'),
+                    'name3'   => '',
+                    'number1' => '309',
+                    'number2' => '310',
+                    'number3' => '',
+                    'isSum'   => 0,
                 ];
-            }
-            if (in_array($number, [366, 367, 368])) { //品質規格
-                return [];
-            }
-            if (in_array($number, [336, 337, 338])) { //産地表示
-                return [];
-            }
-            if (in_array($number, [351, 352])) { //原材料
-                return [];
+            } else if (in_array($number, [336, 337, 338])) {
+                //産地表示
+                return [
+                    'title'   => '産地表示',
+                    'name1'   => $this->getColumnName('336'),
+                    'name2'   => $this->getColumnName('337'),
+                    'name3'   => $this->getColumnName('338'),
+                    'number1' => '336',
+                    'number2' => '337',
+                    'number3' => '338',
+                    'isSum'   => 1,
+                ];
+            } else if (in_array($number, [351, 352])) {
+                //原材料
+                return [
+                    'title'   => '原材料',
+                    'name1'   => $this->getColumnName('351'),
+                    'name2'   => $this->getColumnName('352'),
+                    'name3'   => '',
+                    'number1' => '351',
+                    'number2' => '352',
+                    'number3' => '',
+                    'isSum'   => 1,
+                ];
+            } else if (in_array($number, [366, 367, 368])) {
+                //品質規格
+                return [
+                    'title'   => '品質規格',
+                    'name1'   => $this->getColumnName('366'),
+                    'name2'   => $this->getColumnName('367'),
+                    'name3'   => $this->getColumnName('368'),
+                    'number1' => '366',
+                    'number2' => '367',
+                    'number3' => '368',
+                    'isSum'   => 0,
+                ];
             }
         }
         return [];

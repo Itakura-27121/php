@@ -1376,10 +1376,39 @@ function asInitialize_loadImageLayer() {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function asOnClick_loadLayerTable(vObj) {
-    asHideMainMessage();
+    const $obj = $(vObj);
 
+    /**
+     * 入力値の取得
+     * @param {string} vIndex 番号
+     * @return {string} 入力値
+     * @private
+     */
+    const _getInputData = (vIndex) => {
+        const xKeyList = [
+            $obj.data("masterKeyCode"),
+            $obj.data("category"),
+            $obj.data("number" + vIndex),
+        ];
+        return $("#fdbInput_" + xKeyList.join("_")).val();
+    };
+
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": $obj.data("masterKeyCode")},
+        {"name": "title", "value": $obj.data("title")},
+        {"name": "name1", "value": $obj.data("name1")},
+        {"name": "name2", "value": $obj.data("name2")},
+        {"name": "name3", "value": $obj.data("name3")},
+        {"name": "number1", "value": $obj.data("number1")},
+        {"name": "number2", "value": $obj.data("number2")},
+        {"name": "number3", "value": $obj.data("number3")},
+        {"name": "value1", "value": _getInputData("1")},
+        {"name": "value2", "value": _getInputData("2")},
+        {"name": "value3", "value": _getInputData("3")},
+        {"name": "isSum", "value": +$obj.data("isSum")},
+    ];
     //レイヤ表示
-    as_loadLayerTable(aspit.getFormData(null, null, null));
+    as_loadLayerTable(aspit.getFormData(null, xMergeData, null));
 }
 
 /**

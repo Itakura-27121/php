@@ -175,16 +175,17 @@ PARTS;
             $list = Fmf020FdbData::getCategoryInImage();
             return array_map(function ($category, $name) {
                 return [
-                    'uniqueKey'  => MasterKeyCode::IMAGE . '_' . $category,
-                    'ｶﾃｺﾞﾘｰCD'   => $category,
-                    'ｶﾃｺﾞﾘｰ名称' => $category . '　' . $name,
+                    'categoryKey' => MasterKeyCode::IMAGE . '_' . $category,
+                    'ｶﾃｺﾞﾘｰCD'    => $category,
+                    'ｶﾃｺﾞﾘｰ名称'  => $category . '　' . $name,
                 ];
             }, array_keys($list), array_values($list));
         } else {
             //SQL構築
             $sql = <<<SQL
 SELECT
- CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD]) AS uniqueKey
+ CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD]) AS categoryKey
+,[ﾏｽﾀ識別CD]
 ,[ｶﾃｺﾞﾘｰCD]
 ,[ｶﾃｺﾞﾘｰ名称]
  FROM [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理] WITH(NOLOCK)
@@ -253,7 +254,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD], '_' , [項目連番]) AS uniqueKey
+ CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD], '_' , [項目連番]) AS numberKey
+,CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD]) AS categoryKey
 ,[ﾏｽﾀ識別CD]
 ,[ｶﾃｺﾞﾘｰCD]
 ,[項目連番]
@@ -958,6 +960,37 @@ SQL;
             "fileIdUrl"   => '',
             "fileIdImage" => 0,
         ];
+    }
+    //endregion
+
+    //region loadLayerTableメソッドでの利用を想定したメソッド
+    /**
+     * [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]リストの取得処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param string $number        項目連番
+     * @return array ['ｺｰﾄﾞ値' => 'ｺｰﾄﾞ名称']
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFdbCodeListByNumber(string $masterKeyCode, string $number): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [ｺｰﾄﾞ値]
+,[ｺｰﾄﾞ名称]
+ FROM [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ] WITH(NOLOCK)
+ WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
+   AND [項目連番] = :number
+ ORDER BY CASE WHEN [ｺｰﾄﾞ値] = '*' THEN 1 ELSE 0 END
+        , [ｺｰﾄﾞ値]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
+        $stmt->bindIntValue('number', $number);
+        //複数項目取得
+        return $stmt->selectKeyValueData();
     }
     //endregion
 

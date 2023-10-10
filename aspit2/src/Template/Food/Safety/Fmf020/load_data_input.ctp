@@ -63,7 +63,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
     //非活性項目かどうか判定する TODO:更新時 , メーカ―ログイン
     $disabled = $fdbData->isDisabledColumn($column['項目連番'], false, false);
 
-    $fieldName = "fdbInput_{$column['uniqueKey']}";
+    $fieldName = "fdbInput_{$column['numberKey']}";
     switch ($column['要素']) {
         case '1': //・セレクトボックス
             return $this->AspitFood->select($fieldName, $codeList, ['disabled' => $disabled]);
@@ -151,6 +151,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
             </td>
         </tr>
         <?php foreach ($fdbItf->getFixedColumnList() as $item): ?>
+            <?php
+            $numberKey = $item['numberKey'];
+            ?>
             <tr class="category-group-column">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -165,10 +168,10 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     <div class="input-fdb-column flexbox-flex-start">
                         <div><?= $getInput($fdbItf, $item); ?></div>
                         <?php if ($item['項目連番'] === '1'): //ITFコード ?>
-                            <div id="actionAddItf_<?= h($item['uniqueKey']) ?>"
+                            <div id="actionAddItf_<?= h($numberKey) ?>"
                                  class="input-additional-button text-button base-color-button">ITF･新規追加
                             </div>
-                            <div id="actionDeleteItf_<?= h($item['uniqueKey']) ?>"
+                            <div id="actionDeleteItf_<?= h($numberKey) ?>"
                                  class="input-additional-button text-button base-color-button">表示ITF削除
                             </div>
                         <?php endif; ?>
@@ -202,6 +205,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
             </td>
         </tr>
         <?php foreach ($fdbUchiwake->getFixedColumnList() as $item): ?>
+            <?php
+            $numberKey = $item['numberKey'];
+            ?>
             <tr class="category-group-column">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -216,10 +222,10 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     <div class="input-fdb-column flexbox-flex-start">
                         <div><?= $getInput($fdbUchiwake, $item); ?></div>
                         <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
-                            <div id="actionAddUchiwake_<?= h($item['uniqueKey']) ?>"
+                            <div id="actionAddUchiwake_<?= h($numberKey) ?>"
                                  class="input-additional-button text-button base-color-button">内訳･新規追加
                             </div>
-                            <div id="actionDeleteUchiwake_<?= h($item['uniqueKey']) ?>"
+                            <div id="actionDeleteUchiwake_<?= h($numberKey) ?>"
                                  class="input-additional-button text-button base-color-button">表示内訳削除
                             </div>
                         <?php endif; ?>
@@ -392,25 +398,28 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
         <table id="criteriaTabTable_shohin" class="criteria-table">
             <?php foreach ($fdbShohin->getCategoryList() as $category): ?>
                 <?php
+                $categoryKey = $category['categoryKey'];
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
                 <?php foreach ($fdbShohin->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
+                    <?php
+                    $numberKey = $item['numberKey'];
+                    ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="category-group-header">
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
-                                    <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
-                                         data-category="<?= h($category['uniqueKey']) ?>">
-                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
+                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
+                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
-                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                                <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
                             </td>
                         </tr>
                     <?php endif; ?>
-                    <tr class="category-group-column category-group-<?= h($category['uniqueKey']) ?>">
+                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <?= $getRequiredIcon($item); ?>
@@ -432,9 +441,23 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                                         <?= $this->AspitFood->loupeIcon(); ?>
                                     </div>
                                 <?php else: ?>
-                                    <?php if ($fdbShohin->isInputInTableLayer($item['項目連番'])): ?>
-                                        <div id="actionLoadLayerTable_<?= h($item['uniqueKey']) ?>"
-                                             class="input-additional-button text-button base-color-button">
+                                    <?php
+                                    //表入力レイヤに渡すパラメータを取得
+                                    $dataList = $fdbShohin->getDataAsTableLayer($item);
+                                    ?>
+                                    <?php if (count($dataList) > 0): ?>
+                                        <div id="actionLoadLayerTable_<?= h($numberKey) ?>"
+                                             class="input-additional-button text-button base-color-button"
+                                             data-master-key-code="<?= h($fdbShohin->getMasterKeyCode()) ?>"
+                                             data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>"
+                                             data-title="<?= h($dataList['title']) ?>"
+                                             data-name1="<?= h($dataList['name1']) ?>"
+                                             data-name2="<?= h($dataList['name2']) ?>"
+                                             data-name3="<?= h($dataList['name3']) ?>"
+                                             data-number1="<?= h($dataList['number1']) ?>"
+                                             data-number2="<?= h($dataList['number2']) ?>"
+                                             data-number3="<?= h($dataList['number3']) ?>"
+                                             data-is-sum="<?= h($dataList['isSum']) ?>">
                                             表入力
                                         </div>
                                     <?php endif; ?>
@@ -472,6 +495,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
         <table id="criteriaTabTable_itf" class="criteria-table">
             <?php foreach ($fdbItf->getCategoryList() as $category): ?>
                 <?php
+                $categoryKey = $category['categoryKey'];
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
@@ -481,16 +505,15 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
-                                    <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
-                                         data-category="<?= h($category['uniqueKey']) ?>">
-                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
+                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
+                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
-                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                                <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
                             </td>
                         </tr>
                     <?php endif; ?>
-                    <tr class="category-group-column category-group-<?= h($category['uniqueKey']) ?>">
+                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <?= $getRequiredIcon($item); ?>
@@ -535,6 +558,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
         <table id="criteriaTabTable_uchiwake" class="criteria-table">
             <?php foreach ($fdbUchiwake->getCategoryList() as $category): ?>
                 <?php
+                $categoryKey = $category['categoryKey'];
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
@@ -544,16 +568,15 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
-                                    <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
-                                         data-category="<?= h($category['uniqueKey']) ?>">
-                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
+                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
+                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
-                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                                <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
                             </td>
                         </tr>
                     <?php endif; ?>
-                    <tr class="category-group-column category-group-<?= h($category['uniqueKey']) ?>">
+                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <?= $getRequiredIcon($item); ?>
@@ -598,47 +621,50 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
         <table id="criteriaTabTable_image" class="criteria-table">
             <?php foreach ($fdbImage->getCategoryList() as $category): ?>
                 <?php
+                $categoryKey = $category['categoryKey'];
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 $isExistImage = $fdbImage->isExistImage($category['ｶﾃｺﾞﾘｰCD']);
                 ?>
                 <?php foreach ($fdbImage->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
+                    <?php
+                    $numberKey = $item['numberKey'];
+                    ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="category-group-header">
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
                                     <div class="flexbox-flex-end">
-                                        <div id="actionEnableImage_<?= h($category['uniqueKey']) ?>"
+                                        <div id="actionEnableImage_<?= h($categoryKey) ?>"
                                              class="category-additional-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
-                                             data-category="<?= h($category['uniqueKey']) ?>">
+                                             data-category="<?= h($categoryKey) ?>">
                                             登録
                                         </div>
-                                        <div id="actionDisableImage_<?= h($category['uniqueKey']) ?>"
+                                        <div id="actionDisableImage_<?= h($categoryKey) ?>"
                                              class="category-additional-button text-button <?= h($isExistImage ? '' : 'display-none') ?>"
-                                             data-category="<?= h($category['uniqueKey']) ?>">
+                                             data-category="<?= h($categoryKey) ?>">
                                             削除
                                         </div>
-                                        <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>"
+                                        <div id="actionToggleCategory_<?= h($categoryKey) ?>"
                                              class="image-button <?= h($isExistImage ? '' : 'display-none') ?>"
-                                             data-category="<?= h($category['uniqueKey']) ?>">
-                                            <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
+                                             data-category="<?= h($categoryKey) ?>">
+                                            <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                         </div>
                                     </div>
                                 </div>
-                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                                <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
                             </td>
                         </tr>
-                        <tr class="category-group-<?= h($category['uniqueKey']) ?>">
+                        <tr class="category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label">
                                 画像ファイル
                             </td>
                             <td>
                                 <?php //TODO : 画像は仮 ?>
                                 <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
-                                <div id="actionLoadLayerImage_<?= h($item['uniqueKey']) ?>"
-                                     class="input-additional-button text-button base-color-button"
-                                     data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
+                                <div id="actionLoadLayerImage_<?= h($numberKey) ?>"
+                                     class="input-additional-button text-button base-color-button" data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
                                     画像登録
                                 </div>
                                 <?php
@@ -649,7 +675,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                             </td>
                         </tr>
                     <?php endif; ?>
-                    <tr class="category-group-column category-group-<?= h($category['uniqueKey']) ?>">
+                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <?= $getRequiredIcon($item); ?>

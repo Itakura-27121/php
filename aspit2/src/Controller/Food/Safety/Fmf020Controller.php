@@ -420,8 +420,8 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
         $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
 
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
@@ -469,30 +469,99 @@ class Fmf020Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf020Controller->loadLayerTable：表入力レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
-
-        //TODO: タイトルをリクエストデータから取得
-        //TODO: 項目名をリストで返却
-        //TODO: 項目名に一致するvalue値を2次元配列で返却
-        // TODO "使用資材"はセレクトボックスを表示
-        $title = '品質規格';
-        //$nameList = ['使用資材','使用資材（部位名）'];
-        $nameList = [
-            'column1' => '品質規格(検査項目)',
-            'column2' => '品質規格(管理基準)',
-            'column3' => '品質規格(検査頻度)'
+        $requestData += [
+            'masterKeyCode' => '',
+            'title'         => '',
+            'name1'         => '',
+            'name2'         => '',
+            'name3'         => '',
+            'number1'       => '',
+            'number2'       => '',
+            'number3'       => '',
+            'value1'        => '',
+            'value2'        => '',
+            'value3'        => '',
+            'isSum'         => 0,
         ];
+        $masterKeyCode = $requestData['masterKeyCode'];
+        $title = $requestData['title'];
+        $isSum = $requestData['isSum'];
+        $sum = 0;
+
+        $nameList = [];
         $valueList = [];
-        for ($i = 0; $i < 5; $i++) {
-            $valueList[] = [
-                'column1' => ['value' => '項目１の入力値' . $i, 'codeList' => []],
-                'column2' => ['value' => '項目２の入力値' . $i, 'codeList' => []],
-                'column3' => ['value' => '項目３の入力値' . $i, 'codeList' => []],
-            ];
+        try {
+            $valueList1 = [];
+            $codeList1 = [];
+            $valueList2 = [];
+            $codeList2 = [];
+            $valueList3 = [];
+            $codeList3 = [];
+            //カラム１
+            if ($requestData['number1'] > '') {
+                $nameList['name1'] = $requestData['name1'];
+                $valueList1 = explode('$', $requestData['value1']);
+                $codeList1 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number1']);
+            }
+            //カラム２
+            if ($requestData['number2'] > '') {
+                $nameList['name2'] = $requestData['name2'];
+                $valueList2 = explode('$', $requestData['value2']);
+                $codeList2 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number2']);
+            }
+            //カラム３
+            if ($requestData['number3'] > '') {
+                $nameList['name3'] = $requestData['name3'];
+                $valueList3 = explode('$', $requestData['value3']);
+                $codeList3 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number3']);
+            }
+
+            //カラム１～３の最大値までリストを生成
+            $count = max(count($valueList1), count($valueList2), count($valueList3));
+            for ($i = 0; $i < $count; $i++) {
+                if ($requestData['number1'] > '') {
+                    $valueList['name1'] = [
+                        'value'    => $valueList1[$i] ?: '',
+                        'codeList' => $codeList1,
+                    ];
+                }
+                if ($requestData['number2'] > '') {
+                    $valueList['name2'] = [
+                        'value'    => $valueList2[$i] ?: '',
+                        'codeList' => $codeList2,
+                    ];
+                }
+                if ($requestData['number3'] > '') {
+                    $valueList['name3'] = [
+                        'value'    => $valueList3[$i] ?: '',
+                        'codeList' => $codeList3,
+                    ];
+                }
+            }
+
+            //末尾カラムを合算
+            if ($isSum) {
+                if ($requestData['number3'] > '') {
+                    $sum = array_sum($valueList3);
+                } else if ($requestData['number2'] > '') {
+                    $sum = array_sum($valueList2);
+                } else {
+                    $sum = array_sum($valueList1);
+                }
+            }
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage($resultCode);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->loadLayerTable：表入力レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('title', 'nameList', 'valueList'));
+        $this->set(compact('resultCode', 'resultMessage', 'title', 'nameList', 'valueList', 'isSum', 'sum'));
     }
 
     /**
