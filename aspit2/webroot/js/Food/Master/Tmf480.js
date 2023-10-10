@@ -55,6 +55,7 @@
  *
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version  Rev 23.10.5  No.509 未取引企業名の非表示対応について（s-1222） by 鷺山
  */
 
 //DateObj
@@ -222,8 +223,8 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
     //仕入先
-    var shiiresakiCriteriaFactory = function () {
-        return {"flagRefineOnlyKigyo": "1"};
+    let shiiresakiCriteriaFactory = function () {
+        return {"flagRefineOnlyKigyo": "1", "showNotTraded": "1"};
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
         value: "0",
@@ -231,7 +232,7 @@ function afOnloadOnce() { // jshint ignore:line
     }]);
 
     //大分類
-    var daibunruiCriteriaFactory = function () {
+    let daibunruiCriteriaFactory = function () {
         return {"kigyoCode": 0};
     };
     dfd_daibunrui = aspit.createSelectboxDeferred("daibunrui", "#daibunrui", "code", "name", daibunruiCriteriaFactory, "0", false, [{
@@ -240,9 +241,9 @@ function afOnloadOnce() { // jshint ignore:line
     }]);
 
     //中分類
-    var $daibunrui = $("#daibunrui");
-    var chubunruiCriteriaFactory = function () {
-        var daibunruiCode = $daibunrui.val();
+    let $daibunrui = $("#daibunrui");
+    let chubunruiCriteriaFactory = function () {
+        let daibunruiCode = $daibunrui.val();
         return {"daibunruiCode": daibunruiCode, "fixOnly": (daibunruiCode === "0")};
     };
     if ($("#chubunrui").length) {
@@ -255,7 +256,7 @@ function afOnloadOnce() { // jshint ignore:line
     }
 
     //食材承認ルート
-    var shoninRouteCriteriaFactory = function () {
+    let shoninRouteCriteriaFactory = function () {
         return {"kigyoCode": 0};
     };
     dfd_shoninRoute = aspit.createSelectboxDeferred("shokuzaiShoninRoute", "#shoninRoute", "code", "name", shoninRouteCriteriaFactory, "0", false, [{
