@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -20,52 +19,75 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadSettingMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadSettingMeisai_', 'ページ内'); ?>
+    <div id="paginationArea" class="flexbox-space-between">
+        <?= $this->AspitPaginator->createMini($pagingData, 'meisai_'); ?>
     </div>
     <div id="detailArea_loadSettingMeisai">
-        <table id="detailTable_loadSettingMeisai" class="detail-table">
+        <table id="detailTable_loadSettingMeisai" class="search-layer-detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
                 <td class="delete">削除</td>
+                <?php //TODO ▼マスタから取得した表示項目を設定する ?>
+                <td class="kigyo-code">企業CD</td>
+                <td class="tenpo-code">店舗CD</td>
+                <td class="tenpo-name">店舗名称</td>
+                <?php //TODO ▲マスタから取得した表示項目を設定する ?>
+                <td class="item-name">項目名</td>
+                <td class="setting-name">設定値</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
-                    </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
+                    <td class="delete table-cell-center" rowspan="3">
                         <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
                     </td>
+                    <?php //TODO ▼マスタから取得した表示項目名を設定する ?>
+                    <td class="code table-cell-right" rowspan="3">
+                        <?= 10000000 ?>
+                    </td>
+                    <td class="code table-cell-right" rowspan="3">
+                        <?= 1000 ?>
+                    </td>
+                    <td class="name table-cell-left" rowspan="3">
+                        <?= 店舗名称 ?>
+                    </td>
+                    <?php //TODO ▲マスタから取得した表示項目名を設定する ?>
+                    <?php //TODO ▼マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
+                    <td class="name table-cell-center">
+                        <span class="link-text"><?= 項目名1 ?></span>
+                    </td>
+                    <td class="setting-content">
+                        <?= $this->AspitFood->text('settingContent', 30, ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
+                    </td>
+                    <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
+                </tr>
+                <tr>
+                    <td class="name table-cell-center">
+                        <span class="link-text"><?= 項目名2 ?></span>
+                    </td>
+                    <td class="setting-content">
+                        <?= $this->AspitFood->text('settingContent', 30, ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
+                    </td>
+                    <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
+                </tr>
+                <tr>
+                    <td class="name table-cell-center">
+                        <span class="link-text"><?= 項目名3 ?></span>
+                    </td>
+                    <td class="setting-content">
+                        <?= $this->AspitFood->text('settingContent', 30, ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
+                    </td>
+                    <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
+        <div class="flexbox-flex-end">
+            <div class="text-button command-important command-button" id="actionInsert_loadLayerSettingMeisai">
+                登録
+            </div>
+        </div>
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
