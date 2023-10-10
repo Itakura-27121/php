@@ -152,7 +152,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
         let key = $(this).closest("tr").find("input[name='key']").val();
         $("[name='insertFlag']").val("");
-        $("[name='torihikisakiCode']").val($("#torihikisakiCode_" + key).val());
+        $("[name='torihikisakiCodePopup']").val($("#torihikisakiCode_" + key).val());
         $("[name='contactCode']").val($("#contactCode_" + key).val());
         asOnClick_openWindowFmf231();
     });
