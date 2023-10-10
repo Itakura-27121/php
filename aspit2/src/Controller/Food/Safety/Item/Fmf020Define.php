@@ -119,4 +119,27 @@ HTML;
             return $value ? $html : '';
         }, $list, array_keys($list), array_values($list)));
     }
+
+    /**
+     * inputFormに含まれる名称かどうか判定
+     *
+     * TODO: 除外したいnameを精査
+     *
+     * @param string $name   パラメータ名
+     * @return bool true:inputFormに含まれる／false:含まれない
+     */
+    public static function includeFormNameAsRequestData(string $name): bool
+    {
+        $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
+        if (in_array($name, $nameList)) {
+            return true;
+        }
+        $prefixList = ['fdbInput_'];
+        foreach ($prefixList as $prefix) {
+            if (strpos($name, $prefix) === 0) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

@@ -825,7 +825,7 @@ function asControl_filterColumns() {
         //・全選択解除時は全選択と見なす
         $groups.removeClass("filter-column-off");
     }
-    
+
     //・表示制御（カテゴリ開閉で閉じられている場合は閉じたままにする）
     $groups.each((index, elem) => {
         const xToggleOn = !$(elem).prevAll(".category-group-header:first").hasClass("category-toggle-icon-off");
