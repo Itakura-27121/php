@@ -722,12 +722,7 @@ function asValidateInput(vObj, vEventType) {
         }
     }
 
-    switch (vEventType) {
-        case "normal": // 項目変更時
-            // 半角ｶﾅ自動入力
-            asAutoKanaInput();
-            break;
-        case "next": // 「次へ」「入力内容の確認」押下時
+    if (vEventType === "next") {
         // TODO:商品関連情報のチェック
         // 商品情報管理区分=1の時に商品情報が画面に設定されているか
     }
@@ -865,6 +860,8 @@ function as_loadShokuzai_success(responseText, textStatus, jqXHR) {
     handlingDateEnd.setWeekName();
     // 関連商品情報の初期表示制御
     asChangeItemInfoKanriKubun();
+    // 半角ｶﾅ自動入力
+    asAutoKanaInput();
 }
 
 /**
