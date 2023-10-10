@@ -43,6 +43,7 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version  Rev 19.12.24 保守対応・No.67 企業食材一覧で条件絞込み時のレスポンス対応 by 吉村
  * @version  Rev 23.5.9   No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 23.10.5  No.509 未取引企業名の非表示対応について（s-1222） by 鷺山
  */
 class Tmf480Controller extends BaseAspitMasterController
 {
