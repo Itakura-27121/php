@@ -126,7 +126,7 @@ class Tmf480Controller extends BaseAspitMasterController
             $dao = new Tmf480Dao($this);
 
             //・必須マスタ存在チェック
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'showNotTraded' => "1"];
             //-->仕入先リストの存在チェック
             if (!$dao->selectExistShiiresakiList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
