@@ -37,16 +37,16 @@ use App\View\AspitFoodView;
                 <?php /* TODO 検索結果内容の設定 */ ?>
                 <tr>
                     <td class="table-cell-record-no">
-                        <?= レコード番号 ?>
+                        レコード番号
                     </td>
                     <td class="table-cell-module">
-                        <?= モジュール ?>
+                        モジュール
                     </td>
                     <td class="table-cell-name">
-                        <?= 内部設定名 ?>
+                        内部設定名
                     </td>
                     <td class="table-cell-content">
-                        <?= 内部設定内容 ?>
+                        内部設定内容
                     </td>
                 </tr>
             <?php endforeach; ?>

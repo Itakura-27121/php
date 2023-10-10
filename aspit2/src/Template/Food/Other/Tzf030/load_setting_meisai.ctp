@@ -50,12 +50,12 @@ use App\View\AspitFoodView;
                         <?= 1000 ?>
                     </td>
                     <td class="name table-cell-left" rowspan="3">
-                        <?= 店舗名称 ?>
+                        店舗名称
                     </td>
                     <?php //TODO ▲マスタから取得した表示項目名を設定する ?>
                     <?php //TODO ▼マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
                     <td class="name table-cell-center">
-                        <span class="link-text"><?= 項目名1 ?></span>
+                        <span class="link-text">項目名1</span>
                     </td>
                     <td class="setting-content">
                         <?= $this->AspitFood->text('settingContent', 30, ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
@@ -64,7 +64,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="name table-cell-center">
-                        <span class="link-text"><?= 項目名2 ?></span>
+                        <span class="link-text">項目名2</span>
                     </td>
                     <td class="setting-content">
                         <?= $this->AspitFood->text('settingContent', 30, ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
@@ -73,7 +73,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="name table-cell-center">
-                        <span class="link-text"><?= 項目名3 ?></span>
+                        <span class="link-text">項目名3</span>
                     </td>
                     <td class="setting-content">
                         <?= $this->AspitFood->text('settingContent', 30, ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
