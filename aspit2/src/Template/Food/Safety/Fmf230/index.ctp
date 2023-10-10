@@ -157,7 +157,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf231Form', 'type' => 'post', 'target' => 'windowFmf231', 'url' => $this->Url->build(['controller' => 'Fmf231', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <input type="hidden" name="insertFlag" value="">
-<input type="hidden" name="torihikisakiCode" value="">
+<input type="hidden" name="torihikisakiCodePopup" value="">
 <input type="hidden" name="contactCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
