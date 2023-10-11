@@ -18,6 +18,9 @@ use App\View\AspitFoodView;
 
 <?php if (count($meisaiData) > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($meisaiData, 'loadMeisai_'); ?>
+    </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
