@@ -91,9 +91,7 @@ class Tzf030Controller extends BaseAspitOtherController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '内部設定画面';
+            parent::initializeForIndexPage(21001, 0);
 
             //・変数初期化処理
             $dao = new Tzf030Dao($this);
