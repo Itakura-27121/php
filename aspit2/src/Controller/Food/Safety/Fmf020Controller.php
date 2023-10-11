@@ -460,8 +460,6 @@ class Fmf020Controller extends BaseAspitSafetyController
      * 表入力レイヤ初期表示処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerTable で呼ばれる。
-     *
-     * @throws AspitException DBエラー発生時
      */
     public function loadLayerTable()
     {
@@ -472,27 +470,34 @@ class Fmf020Controller extends BaseAspitSafetyController
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
         $requestData += [
-            'masterKeyCode' => '',
             'title'         => '',
             'name1'         => '',
             'name2'         => '',
             'name3'         => '',
+            'masterKeyCode' => '',
             'number1'       => '',
             'number2'       => '',
             'number3'       => '',
+            'numberKey1'    => '',
+            'numberKey2'    => '',
+            'numberKey3'    => '',
             'value1'        => '',
             'value2'        => '',
             'value3'        => '',
             'isSum'         => 0,
         ];
-        $masterKeyCode = $requestData['masterKeyCode'];
         $title = $requestData['title'];
         $isSum = $requestData['isSum'];
         $sum = 0;
 
+        //・列と項目連番を紐づけ（hidden値に埋め込む）
+        $numberKeyList = [];
+        //・列の名称
         $nameList = [];
+        //・列と行ごとの入力値
         $valueList = [];
         try {
+            $masterKeyCode = $requestData['masterKeyCode'];
             $valueList1 = [];
             $codeList1 = [];
             $valueList2 = [];
@@ -501,18 +506,21 @@ class Fmf020Controller extends BaseAspitSafetyController
             $codeList3 = [];
             //カラム１
             if ($requestData['number1'] > '') {
+                $numberKeyList['name1'] = $requestData['numberKey1'];
                 $nameList['name1'] = $requestData['name1'];
                 $valueList1 = explode('$', $requestData['value1']);
                 $codeList1 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number1']);
             }
             //カラム２
             if ($requestData['number2'] > '') {
+                $numberKeyList['name2'] = $requestData['numberKey2'];
                 $nameList['name2'] = $requestData['name2'];
                 $valueList2 = explode('$', $requestData['value2']);
                 $codeList2 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number2']);
             }
             //カラム３
             if ($requestData['number3'] > '') {
+                $numberKeyList['name3'] = $requestData['numberKey3'];
                 $nameList['name3'] = $requestData['name3'];
                 $valueList3 = explode('$', $requestData['value3']);
                 $codeList3 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number3']);
@@ -524,18 +532,21 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $values = ['name1' => [], 'name2' => [], 'name3' => [],];
                 if ($requestData['number1'] > '') {
                     $values['name1'] = [
+                        'number'   => $requestData['number1'],
                         'value'    => $valueList1[$i] ?: '',
                         'codeList' => $codeList1,
                     ];
                 }
                 if ($requestData['number2'] > '') {
                     $values['name2'] = [
+                        'number'   => $requestData['number2'],
                         'value'    => $valueList2[$i] ?: '',
                         'codeList' => $codeList2,
                     ];
                 }
                 if ($requestData['number3'] > '') {
                     $values['name3'] = [
+                        'number'   => $requestData['number3'],
                         'value'    => $valueList3[$i] ?: '',
                         'codeList' => $codeList3,
                     ];
@@ -563,7 +574,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'title', 'nameList', 'valueList', 'isSum', 'sum'));
+        $this->set(compact('resultCode', 'resultMessage', 'title', 'numberKeyList', 'nameList', 'valueList', 'isSum', 'sum'));
     }
 
     /**

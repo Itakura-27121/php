@@ -246,7 +246,17 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true;
     });
-
+    /*--------------------
+     * レイヤ部イベント割り当て
+     */
+    //入力値反映
+    $(document).on("click", "#actionInput_loadTableLayer", function () {
+        asOnClick_inputFromTableLayer();
+    });
+    //行追加
+    $(document).on("click", "#actionAddRow_loadTableLayer", function () {
+        asOnClick_addRowInTableLayer();
+    });
     return true;
 }
 
@@ -1379,29 +1389,41 @@ function asOnClick_loadLayerTable(vObj) {
     const $obj = $(vObj);
 
     /**
+     * 項目連番キーの取得
+     * @param {string} vIndex 番号
+     * @return {array} 項目連番キー
+     * @private
+     */
+    const _getNumberKey = (vIndex) => {
+        return [
+            $obj.data("masterKeyCode"),
+            $obj.data("category"),
+            $obj.data("number" + vIndex),
+        ].join("_");
+    };
+
+    /**
      * 入力値の取得
      * @param {string} vIndex 番号
      * @return {string} 入力値
      * @private
      */
     const _getInputData = (vIndex) => {
-        const xKeyList = [
-            $obj.data("masterKeyCode"),
-            $obj.data("category"),
-            $obj.data("number" + vIndex),
-        ];
-        return $("#fdbInput_" + xKeyList.join("_")).val();
+        return aspit.convertByRule($("#fdbInput_" + _getNumberKey(vIndex)).val());
     };
 
     const xMergeData = [
-        {"name": "masterKeyCode", "value": $obj.data("masterKeyCode")},
         {"name": "title", "value": $obj.data("title")},
         {"name": "name1", "value": $obj.data("name1")},
         {"name": "name2", "value": $obj.data("name2")},
         {"name": "name3", "value": $obj.data("name3")},
+        {"name": "masterKeyCode", "value": $obj.data("masterKeyCode")},
         {"name": "number1", "value": $obj.data("number1")},
         {"name": "number2", "value": $obj.data("number2")},
         {"name": "number3", "value": $obj.data("number3")},
+        {"name": "numberKey1", "value": _getNumberKey("1")},
+        {"name": "numberKey2", "value": _getNumberKey("2")},
+        {"name": "numberKey3", "value": _getNumberKey("3")},
         {"name": "value1", "value": _getInputData("1")},
         {"name": "value2", "value": _getInputData("2")},
         {"name": "value3", "value": _getInputData("3")},
@@ -1443,6 +1465,49 @@ function as_loadLayerTable(vData) {
     });
 }
 
+/**
+ * 表入力レイヤ：入力値反映ボタン押下時処理。
+ *
+ */
+function asOnClick_inputFromTableLayer() {
+    const xLayerLevel = 1; //表入力レイヤ表示時と合わせる
+
+    /**
+     * 親画面の項目連番に値をセット
+     * @param {object} $obj 項目連番hiddenオブジェクト
+     * @private
+     */
+    const _setFdbInput = ($obj) => {
+        if ($obj.val() > "") {
+            //・列ごとに入力値を取得
+            const xValues = $(".table-layer-tbody-" + $obj.val()).find("input, select").map(function () {
+                return aspit.convertByRule(this.value);
+            }).get();
+            //・空要素を削除
+            const xValue = xValues.filter(function (v) {
+                return v !== "";
+            }).join("$");
+            //・入力値反映
+            $("#fdbInput_" + $obj.val()).val(xValue);
+        }
+    };
+
+    //各列を反映
+    _setFdbInput($("#tableLayerTheadName1"));
+    _setFdbInput($("#tableLayerTheadName2"));
+    _setFdbInput($("#tableLayerTheadName3"));
+
+    //レイヤを閉じる
+    aspit.closeLayer(xLayerLevel);
+}
+
+/**
+ * 表入力レイヤ：行追加ボタン押下時処理。
+ *
+ */
+function asOnClick_addRowInTableLayer() {
+
+}
 //endregion
 
 //region openWindowFmf021用の関数（商品情報変更履歴のポップアップ）

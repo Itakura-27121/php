@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var string        $resultMessage
  * @var string        $title
+ * @var array         $numberKeyList
  * @var array         $nameList
  * @var array         $valueList
  * @var bool          $isSum
@@ -50,18 +51,24 @@ $names = array_map(function ($name) {
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($valueList as $key => $value): ?>
-                <?php //TODO: 未実装 ?>
+            <?php foreach ($valueList as $index => $values): ?>
+                <?php
+                $key = $index + 1;
+                ?>
                 <tr>
-                    <td class="table-cell-center"><?= h($key + 1) ?></td>
+                    <td class="table-cell-center"><?= h($key) ?></td>
                     <?php foreach ($nameList as $column => $name): ?>
-                        <?php if (count($value[$column]['codeList']) > 0): //セレクトボックス表示 ?>
-                            <td><?= $this->AspitFood->select("input_$key", $value[$column]['codeList'],
-                                    ['value' => $value[$column]['value']]); ?></td>
-                        <?php else: ?>
-                            <td><?= $this->AspitFood->text("input_$key", 50,
-                                    ['value' => $value[$column]['value']]); ?></td>
-                        <?php endif; ?>
+                        <?php
+                        $data = $values[$column];
+                        $id = "tableInput_{$data['number']}_$key";
+                        ?>
+                        <td class="table-layer-tbody-<?= h($numberKeyList[$column]) ?>">
+                            <?php if (count($data['codeList']) > 0): //セレクトボックス表示 ?>
+                                <?= $this->AspitFood->select($id, $data['codeList'], ['value' => $data['value']]); ?>
+                            <?php else: ?>
+                                <?= $this->AspitFood->text($id, 50, ['value' => $data['value']]); ?>
+                            <?php endif; ?>
+                        </td>
                     <?php endforeach; ?>
                     <td class="">
                         <div class="normal-button text-button base-color-button">行削除</div>
@@ -70,6 +77,9 @@ $names = array_map(function ($name) {
             <?php endforeach; ?>
             </tbody>
         </table>
+        <input type="hidden" id="tableLayerTheadName1" value="<?= h($numberKeyList['name1']) ?>"/>
+        <input type="hidden" id="tableLayerTheadName2" value="<?= h($numberKeyList['name2']) ?>"/>
+        <input type="hidden" id="tableLayerTheadName3" value="<?= h($numberKeyList['name3']) ?>"/>
     </div>
     <div id="additionalArea_loadTableLayer" class="flexbox-space-between">
         <div>
