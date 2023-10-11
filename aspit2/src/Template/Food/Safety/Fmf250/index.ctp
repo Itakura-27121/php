@@ -75,14 +75,20 @@ use App\View\AspitFoodView;
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
+                表示件数
+            </td>
+            <td><?= $this->AspitFood->numberselect('pageLimit', [5, 10, 15, 20, 25], ['val' => 10]); ?>件</td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
                 承認ルートコード
             </td>
             <td>
                 <div class="flexbox-flex-start">
                     <div id="shoninRouteCodeRangeArea">
-                        <?= $this->AspitFood->text('shoninRouteCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->text('shoninRouteCodeFrom', 4, ['class' => 'alphabet numeric-4']); ?>
                         ～
-                        <?= $this->AspitFood->text('shoninRouteCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->text('shoninRouteCodeTo', 4, ['class' => 'alphabet numeric-4']); ?>
                     </div>
                     <div id="shoninRouteCodeMethodArea">
                         <?= $this->AspitFood->radio('shoninRouteCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
