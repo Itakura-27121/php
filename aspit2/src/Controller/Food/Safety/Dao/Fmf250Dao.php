@@ -17,7 +17,7 @@ use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
-
+use App\Common\Item\PagingItem;
 
 /**
  * 「商品情報承認ルートマスタ」画面のDAOクラス。

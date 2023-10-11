@@ -122,6 +122,9 @@ class Fmf250Controller extends BaseAspitSafetyController
         $meisaiData = [];
         try {
             $meisaiData = $dao->selectMeisaiData($meisaiFormData);
+
+            $meisaiData->limit = (int)$meisaiFormData['pageLimit'];
+            $meisaiData->page = 1;
             if ($meisaiData) {
                 $resultCode = CODE_SUCCESSFUL;
             } else {
