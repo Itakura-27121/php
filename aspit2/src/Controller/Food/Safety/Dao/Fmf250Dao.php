@@ -123,10 +123,10 @@ SQL;
      * 設定リストの取得処理。
      **
      * @param array $criteria フォームの情報
-     * @return array 設定リスト
+     * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMeisaiData(array $criteria): array
+    public function selectMeisaiData(array $criteria): PagingItem
     {
 
         //SQL構築

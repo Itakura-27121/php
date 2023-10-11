@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\UserType;
+use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
@@ -10,7 +11,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $meisaiData
+ * @var PagingItem    $meisaiData
  * @var array         $meisaiFormData
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
