@@ -521,24 +521,26 @@ class Fmf020Controller extends BaseAspitSafetyController
             //カラム１～３の最大値までリストを生成
             $count = max(count($valueList1), count($valueList2), count($valueList3));
             for ($i = 0; $i < $count; $i++) {
+                $values = ['name1' => [], 'name2' => [], 'name3' => [],];
                 if ($requestData['number1'] > '') {
-                    $valueList['name1'] = [
+                    $values['name1'] = [
                         'value'    => $valueList1[$i] ?: '',
                         'codeList' => $codeList1,
                     ];
                 }
                 if ($requestData['number2'] > '') {
-                    $valueList['name2'] = [
+                    $values['name2'] = [
                         'value'    => $valueList2[$i] ?: '',
                         'codeList' => $codeList2,
                     ];
                 }
                 if ($requestData['number3'] > '') {
-                    $valueList['name3'] = [
+                    $values['name3'] = [
                         'value'    => $valueList3[$i] ?: '',
                         'codeList' => $codeList3,
                     ];
                 }
+                $valueList[] = $values;
             }
 
             //末尾カラムを合算

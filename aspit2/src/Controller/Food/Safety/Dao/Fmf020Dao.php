@@ -990,7 +990,9 @@ SQL;
         $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
         $stmt->bindIntValue('number', $number);
         //複数項目取得
-        return $stmt->selectKeyValueData();
+        $data = $stmt->selectKeyValueData();
+        //先頭に空欄追加
+        return count($data) > 0 ? ['' => ''] + $data : [];
     }
     //endregion
 
