@@ -257,6 +257,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#actionAddRow_loadTableLayer", function () {
         asOnClick_addRowInTableLayer();
     });
+    //行削除
+    $(document).on("click", "#detailTable_loadTableLayer .table-layer-row-delete", function () {
+        asOnClick_deleteRowInTableLayer(this);
+    });
     return true;
 }
 
@@ -1390,8 +1394,10 @@ function asOnClick_loadLayerTable(vObj) {
 
     /**
      * 項目連番キーの取得
+     * ・ numberKey と合わせること
+     *
      * @param {string} vIndex 番号
-     * @return {array} 項目連番キー
+     * @return {array} 項目連番キー（numberKey）
      * @private
      */
     const _getNumberKey = (vIndex) => {
@@ -1473,22 +1479,23 @@ function asOnClick_inputFromTableLayer() {
     const xLayerLevel = 1; //表入力レイヤ表示時と合わせる
 
     /**
-     * 親画面の項目連番に値をセット
-     * @param {object} $obj 項目連番hiddenオブジェクト
+     * 親画面の項目連番に入力値を反映
+     * @param {object} $keyObj 項目連番hiddenオブジェクト
      * @private
      */
-    const _setFdbInput = ($obj) => {
-        if ($obj.val() > "") {
+    const _setFdbInput = ($keyObj) => {
+        const xNumberKey = $keyObj.val();
+        if (xNumberKey > "") {
             //・列ごとに入力値を取得
-            const xValues = $(".table-layer-tbody-" + $obj.val()).find("input, select").map(function () {
+            const xValues = $(".table-layer-tbody-" + xNumberKey).find("input, select").map(function () {
                 return aspit.convertByRule(this.value);
             }).get();
-            //・空要素を削除
+            //・空要素を削除、「$」で結合
             const xValue = xValues.filter(function (v) {
                 return v !== "";
             }).join("$");
             //・入力値反映
-            $("#fdbInput_" + $obj.val()).val(xValue);
+            $("#fdbInput_" + xNumberKey).val(xValue);
         }
     };
 
@@ -1506,8 +1513,86 @@ function asOnClick_inputFromTableLayer() {
  *
  */
 function asOnClick_addRowInTableLayer() {
+    const $clone = $("#templateTable_loadTableLayer tr").clone();
+    const $maxKey = $("#tableLayerTbodyMaxKey");
+    const xNextKey = +$maxKey.val() + 1;
 
+    /**
+     * idとnameを更新
+     * @param {object} $keyObj 項目連番hiddenオブジェクト
+     * @private
+     */
+    const _setIdName = ($keyObj) => {
+        let xNumberKey = $keyObj.val();
+        if (xNumberKey > "") {
+            const $input = $clone.find(".table-layer-tbody-" + xNumberKey).find("select, input");
+            //id="tableInput_{項目連番}_tempKey" を置換する
+            const xNewKey = $input.attr("id").replace("tempKey", xNextKey);
+            $input.attr("id", xNewKey);
+            $input.attr("name", xNewKey);
+        }
+    };
+
+    //idとnameを更新
+    _setIdName($("#tableLayerTheadName1"));
+    _setIdName($("#tableLayerTheadName2"));
+    _setIdName($("#tableLayerTheadName3"));
+
+    //テーブルに追加
+    $("#detailTable_loadTableLayer").find("tbody").append($clone);
+
+    //番号の更新
+    as_updateKeyInTableLayer();
+
+    //hiddenを更新
+    $maxKey.val(xNextKey);
 }
+
+/**
+ * 表入力レイヤ：削除ボタン押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_deleteRowInTableLayer(vObj) {
+    /**
+     * inputを初期化
+     * @param {object} $keyObj 項目連番hiddenオブジェクト
+     * @private
+     */
+    const _setEmpty = ($keyObj) => {
+        let xNumberKey = $keyObj.val();
+        if (xNumberKey > "") {
+            const $input = $(vObj).closest("tr").find(".table-layer-tbody-" + xNumberKey).find("select, input");
+            $input.val("");
+        }
+    };
+
+    //表示行数により処理分岐
+    if ($("#detailTable_loadTableLayer tbody tr").length > 1) {
+        //削除
+        $(vObj).closest("tr").remove();
+
+        //番号の更新
+        as_updateKeyInTableLayer();
+    } else {
+        //初期化（空欄をセット）
+        _setEmpty($("#tableLayerTheadName1"));
+        _setEmpty($("#tableLayerTheadName2"));
+        _setEmpty($("#tableLayerTheadName3"));
+    }
+}
+
+/**
+ * 表入力レイヤ：番号の更新処理
+ *
+ */
+function as_updateKeyInTableLayer() {
+    const $tdKeyList = $("#detailTable_loadTableLayer tbody tr td:nth-child(1)");
+    $tdKeyList.each((index, elem) => {
+        $(elem).html(index + 1);
+    });
+}
+
 //endregion
 
 //region openWindowFmf021用の関数（商品情報変更履歴のポップアップ）
