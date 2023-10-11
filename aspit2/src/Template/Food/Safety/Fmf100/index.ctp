@@ -31,7 +31,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-
+<li id="commandInsert" class="text-button command-button display-none">新規登録</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
@@ -70,7 +70,6 @@ use App\View\AspitFoodView;
     <div id="step2" class="setting-step">ステップ２：項目選択</div>
     <div class="setting-step-arrow"></div>
     <div id="step3" class="setting-step">ステップ３：パターン内容設定</div>
-    <div class="setting-step-arrow"></div>
 </div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
@@ -85,19 +84,6 @@ use App\View\AspitFoodView;
 </div>
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
-        <!--テスト-->
-        <tr>
-            <td id="testSearch" class="bg_skin criteria-cell-label-search">
-                <label>仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
-                <?php $this->addSearchLayerList("shiiresaki"); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="cell-criteria-field">
-                <?= $this->AspitFood->select("shiiresaki", [], ['class' => 'width-full', 'multiple' => false]) ?>
-            </td>
-        </tr>
-        <!--/テスト-->
         <tr>
             <td class="criteria-cell-label">
                 <span>検索条件</span>
@@ -153,6 +139,9 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
+<?php /*▼▼▼ 検索レイヤ 明細画面で使用 ▼▼▼*/ ?>
+<?php $this->addSearchLayerList("shiiresaki"); ?>
+
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>
 <div id="requestAdditionFlexContainer" class="flexbox-space-between">
     <div id="requestAdditionFlexLeft"></div>
@@ -164,10 +153,10 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisaiRequired" value="loadMeisaiRequired">
-    <input type="button" id="dummy_loadMeisaiPrivate" value="loadMeisaiPrivate">
-    <input type="button" id="dummy_loadMeisaiDlPattern" value="loadMeisaiDlPattern">
-    <input type="button" id="dummy_loadSelectPattern" value="loadSelectPattern">
+    <input type="button" id="dummy_loadMeisaiRequired" value="(済)VIEW02">
+    <input type="button" id="dummy_loadMeisaiPrivate" value="VIEW03">
+    <input type="button" id="dummy_loadMeisaiDlPattern" value="VIEW11">
+    <input type="button" id="dummy_loadMeisaiSelectItem" value="loadMeisaiSelectItem">
     <input type="button" id="dummy_loadSetDlPattern" value="loadSetDlPattern">
     <input type="button" id="dummy_loadMeisaiUlPattern" value="loadMeisaiUlPattern">
     <input type="button" id="dummy_loadSetUlPattern" value="loadSetUlPattern">
@@ -199,5 +188,9 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
+<input type="hidden" id="pageType" value=""/>
+<input type="hidden" id="patternId" value=""/>
+<input type="hidden" id="actionType" value=""/>
+<input type="hidden" id="existWork" value=""/>
 
 

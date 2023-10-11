@@ -176,8 +176,8 @@ function afOnloadOnce() { // jshint ignore:line
                     "file2_NameSelector": "#attachmentFileNameLabel2",
                     "file3_NameSelector": "#attachmentFileNameLabel3",
                     "kigyoCode": 0,
-                    "shiiresakiCode":$workComCode,
-                    "shiiresakiShokuzaiCode":$shokuzaiCode,
+                    "shiiresakiCode": $workComCode,
+                    "shiiresakiShokuzaiCode": $shokuzaiCode,
                     "layerLevel": 1,
                 };
                 //ファイルアップロードレイヤ表示
@@ -455,7 +455,7 @@ function afDeleteRelation(vNotConfirmFlag) {
  */
 function asCommandDisplayNone() {
     // 表示制御を行うコマンド・ボタンを一度全て非表示に
-    $(".command-button").not("#commandWindowClose").each(function(i,xObj){
+    $(".command-button").not("#commandWindowClose").each(function (i, xObj) {
         $(xObj).addClass("display-none");
     });
     $("#referContainer").addClass("display-none");
@@ -736,7 +736,7 @@ function asValidateInput(vObj, vEventType) {
     vObj.parents("td").append(xHtml);
     // エラー対象のカウント
     if (xHtml !== "") {
-        xErrorCount ++;
+        xErrorCount++;
         $errorCount.val(xErrorCount);
     }
 }
@@ -921,7 +921,7 @@ function asSetStepContainer() {
 /**
  * 商品情報管理区分の変更に伴う処理
  */
-function asChangeItemInfoKanriKubun(){
+function asChangeItemInfoKanriKubun() {
     const xItemInfoKanriKubun = $("input[name=itemInfoKanriKubun]:checked").val();
     // const $itemInfoContainer = $("#itemInfoContainer");
     const $shokuzai_button = $("#shokuzai_button");

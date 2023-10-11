@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
@@ -11,16 +10,13 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
+ * @var array         $meisaiData
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
 ?>
 
-<?php if ($pagingData->total > 0): ?>
+<?php if (count($meisaiData) > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisaiUlPattern" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiUlPattern_', 'ページ内'); ?>
-    </div>
     <div id="detailArea_loadMeisaiUlPattern">
         <table id="detailTable_loadMeisaiUlPattern" class="detail-table">
             <thead>
@@ -35,36 +31,64 @@ use App\View\AspitFoodView;
             </tr>
             </thead>
             <tbody>
-            <?php //foreach ($pagingData->data as $key => $row): ?>
             <tr>
-                <td colspan="7" class="column-header">aaa</td>
+                <td colspan="7" class="column-header">ASPIT標準パターン</td>
             </tr>
             <tr>
                 <td class="patternName">
-                    <span><?= h($row['#']) ?></span>
+                    <span>商品情報UL標準パターン</span>
                 </td>
                 <td class="control center">
-                    <div class="text-button normal-button select">編集</div>
-                    <div class="text-button normal-button select">複写</div>
-                    <div class="text-button normal-button select">削除</div>
+                    <div class="text-button normal-button modify">編集</div>
+                    <div class="text-button normal-button duplicate">複写</div>
+                    <div class="text-button normal-button delete">削除</div>
                 </td>
                 <td class="shohin">
-                    <span><?= h($row['#']) ?></span>
+                    <span>data1.csv</span>
                 </td>
                 <td class="itf">
-                    <span><?= h($row['#']) ?></span>
+                    <span>data2.csv</span>
                 </td>
                 <td class="breakdown">
-                    <span><?= h($row['#']) ?></span>
+                    <span>data3.csv</span>
                 </td>
                 <td class="attached">
-                    <span><?= h($row['#']) ?></span>
+                    <span>data4.csv</span>
                 </td>
                 <td class="shokuzai">
-                    <span><?= h($row['#']) ?></span>
+                    <span>data5.csv</span>
                 </td>
             </tr>
-            <?php //endforeach; ?>
+            <?php foreach ($meisaiData as $key => $row): ?>
+                <tr>
+                    <td colspan="7" class="column-header">自社登録パターン</td>
+                </tr>
+                <tr>
+                    <td class="patternName">
+                        <span><?= h($row['パターン名']) ?></span>
+                    </td>
+                    <td class="control center">
+                        <div class="text-button normal-button modify">編集</div>
+                        <div class="text-button normal-button duplicate">複写</div>
+                        <div class="text-button normal-button delete">削除</div>
+                    </td>
+                    <td class="shohin">
+                        <span><?= h($row['商品情報']) ?></span>
+                    </td>
+                    <td class="itf">
+                        <span><?= h($row['ITF情報']) ?></span>
+                    </td>
+                    <td class="breakdown">
+                        <span><?= h($row['内訳情報']) ?></span>
+                    </td>
+                    <td class="attached">
+                        <span><?= h($row['画像添付ファイル情報']) ?></span>
+                    </td>
+                    <td class="shokuzai">
+                        <span><?= h($row['食材情報']) ?></span>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
             </tbody>
         </table>
     </div>

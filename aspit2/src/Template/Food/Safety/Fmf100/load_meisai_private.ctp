@@ -88,9 +88,8 @@ use App\View\AspitFoodView;
                     <td>＊<?= $this->AspitFood->text('textShohinName', 20, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
-                    <td id="testSearch" class="bg_skin criteria-cell-label-search">
+                    <td id="comSearch" class="bg_skin criteria-cell-label-search">
                         <label>仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
-                        <?php $this->addSearchLayerList("shiiresaki"); ?>
                     </td>
                 </tr>
                 <tr>

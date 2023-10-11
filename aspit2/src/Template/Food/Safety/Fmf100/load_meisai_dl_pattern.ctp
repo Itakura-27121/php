@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
@@ -11,12 +10,12 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
+ * @var array         $meisaiData
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
 ?>
 
-<?php if ($pagingData->total > 0): ?>
+<?php if (count($meisaiData) > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="detailArea_loadMeisaiDlPattern">
         <table id="detailTable_loadMeisaiDlPattern" class="detail-table">
@@ -36,82 +35,57 @@ use App\View\AspitFoodView;
             </tr>
             </thead>
             <tbody>
-            <?php //foreach ($pagingData->data as $key => $row): ?>
-            <tr>
-                <td class="patternName">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="control center">
-                    <div class="text-button normal-button select">編集</div>
-                    <div class="text-button normal-button select">複写</div>
-                    <div class="text-button normal-button select">削除</div>
-                </td>
-                <td class="fileType">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="outputType">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="itemName">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="shohin">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="itf">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="breakdown">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="attached">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="imageOutputPattern">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="shokuzai">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-            </tr>
-            <tr>
-                <td class="patternName">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="control center">
-                    <div class="text-button normal-button select">編集</div>
-                    <div class="text-button normal-button select">複写</div>
-                    <div class="text-button normal-button select">削除</div>
-                </td>
-                <td class="fileType">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="outputType">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="itemName">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="shohin">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="itp">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="breakdown">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="attached">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="imageOutputPattern">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-                <td class="shokuzai">
-                    <span><?= h($row['#']) ?></span>
-                </td>
-            </tr>
-            <?php //endforeach; ?>
+            <?php foreach ($meisaiData as $key => $row): ?>
+                <tr>
+                    <td class="patternName">
+                        <span><?= h($row['パターン名']) ?></span>
+                    </td>
+                    <td class="control center">
+                        <?php if ($this->getAspitSession()->logonUserId() === h($row['ユーザID'])): ?>
+                            <div class="text-button normal-button modify" data-id="<?= h($row['パターンID']) ?>" data-page="dl" data-action="modify">
+                                編集
+                            </div>
+                            <div class="text-button normal-button duplicate" data-id="<?= h($row['パターンID']) ?>" data-page="dl"
+                                 data-action="duplicate">複写
+                            </div>
+                            <div id="deleteDlPattern" class="text-button normal-button delete" data-id="<?= h($row['パターンID']) ?>" data-page="dl">
+                                削除
+                            </div>
+                        <?php else: ?>
+                            <div class="text-button normal-button duplicate" data-id="<?= h($row['パターンID']) ?>" data-page="dl"
+                                 data-action="duplicate">複写
+                            </div>
+                        <?php endif; ?>
+                    </td>
+                    <td class="fileType center">
+                        <span><?= h($row['ファイル形式']) ?></span>
+                    </td>
+                    <td class="outputType center">
+                        <span><?= h($row['出力形式']) ?></span>
+                    </td>
+                    <td class="itemName center">
+                        <span><?= h($row['項目名出力']) ?></span>
+                    </td>
+                    <td class="shohin">
+                        <span><?= h($row['商品情報']) ?></span>
+                    </td>
+                    <td class="itf">
+                        <span><?= h($row['ITF情報']) ?></span>
+                    </td>
+                    <td class="breakdown">
+                        <span><?= h($row['内訳情報']) ?></span>
+                    </td>
+                    <td class="attached">
+                        <span><?= h($row['画像添付ファイル情報']) ?></span>
+                    </td>
+                    <td class="imageOutputPattern">
+                        <span><?= h($row['画像ファイル名出力パターン']) ?></span>
+                    </td>
+                    <td class="shokuzai">
+                        <span><?= h($row['食材情報ファイル名']) ?></span>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
             </tbody>
         </table>
     </div>
@@ -145,7 +119,7 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->hidden('detailCount', ['val' => count($meisaiData)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisaiDlPattern" value="<?= h($resultCode) ?>"/>
