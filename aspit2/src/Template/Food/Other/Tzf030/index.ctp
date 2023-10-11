@@ -24,8 +24,6 @@ use App\View\AspitFoodView;
  * @var int           $pageLimit
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -96,7 +94,6 @@ use App\View\AspitFoodView;
                 モジュール
             </td>
             <td class="cell-criteria-field">
-                <?php /* ▼▼▼ TODO: セレクトボックスの内容設定 */ ?>
                 <?= $this->AspitFood->select('module', $moduleList, ['class' => 'width-full']); ?>
             </td>
         </tr>
