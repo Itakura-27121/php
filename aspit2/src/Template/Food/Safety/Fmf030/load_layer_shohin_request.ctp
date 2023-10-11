@@ -16,37 +16,37 @@ use App\View\AspitFoodView;
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
-<div id="layerContainer_loadLayerShouhinRequest">
+<div id="layerContainer_loadLayerShohinRequest">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerShouhinRequest）</div>
+        <div class="title-main">レイヤのサンプル（loadLayerShohinRequest）</div>
         <div>
-            <div id="actionCloseLayer_loadLayerShouhinRequest" class="layer-closer-1 layer-close-button text-button">
+            <div id="actionCloseLayer_loadLayerShohinRequest" class="layer-closer-1 layer-close-button text-button">
                 閉じる
             </div>
         </div>
     </div>
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
-    <div id="messageContainer_loadLayerShouhinRequest" class="display-none">
+    <div id="messageContainer_loadLayerShohinRequest" class="display-none">
         <div class="flexbox-center">
-            <span id="messageText_loadLayerShouhinRequest" class="notice-message"></span>
+            <span id="messageText_loadLayerShohinRequest" class="notice-message"></span>
         </div>
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerShouhinRequest', 'type' => 'post']); ?>
-        <div id="detailArea_loadLayerShouhinRequest">
-            <table id="criteriaTable_loadLayerShouhinRequest" class="criteria-table">
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerShohinRequest', 'type' => 'post']); ?>
+        <div id="detailArea_loadLayerShohinRequest">
+            <table id="criteriaTable_loadLayerShohinRequest" class="criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">コード</td>
                     <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerShouhinRequest', 'class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerShohinRequest', 'class' => 'numeric-8']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">名称</td>
                     <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerShouhinRequest', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerShohinRequest', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -60,25 +60,25 @@ use App\View\AspitFoodView;
                         <input type="hidden" class="id" value="description_amount">
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerShouhinRequest', 'class' => 'numeric-8', 'val' => '0']); ?>
+                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerShohinRequest', 'class' => 'numeric-8', 'val' => '0']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">倍率</td>
                     <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerShouhinRequest', 'class' => 'numeric-8', 'val' => '1.000']); ?>
+                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerShohinRequest', 'class' => 'numeric-8', 'val' => '1.000']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">ファイル名</td>
                     <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerShouhinRequest', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerShohinRequest', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerShouhinRequest">
+                <div class="text-button command-important command-button" id="actionInsert_loadLayerShohinRequest">
                     登録
                 </div>
             </div>
@@ -86,4 +86,4 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
-<input type="hidden" id="resultCode_loadLayerShouhinRequest" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultCode_loadLayerShohinRequest" value="<?= h($resultCode) ?>"/>
