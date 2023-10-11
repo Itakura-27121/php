@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\UserType;
+use App\Common\Utility\AspitPath;
 use App\View\AspitFoodView;
 
 /**
@@ -117,6 +118,18 @@ use App\View\AspitFoodView;
 <?= $this->Form->end(); ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
+<?php //TODO:TMF210 引継ぎ値 要精査  ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'Tmf210', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<?= $this->AspitFood->formEnd(); ?>
+<?php //TODO:TMF310 引継ぎ値 要精査  ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf310Form', 'type' => 'post', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm/tmf310/default.asp']); ?>
+<input type="hidden" name="hidMenuPhase" value="0">
+<?= $this->AspitFood->formEnd(); ?>
+<?php //TODO:TMF430 引継ぎ値 要精査  ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf430Form', 'type' => 'post', 'target' => 'windowTmf430', 'url' => $this->Url->build(['controller' => 'Tmf430', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf021Form', 'type' => 'post', 'target' => 'windowFmf021', 'url' => $this->Url->build(['controller' => 'Fmf021', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <?= $this->AspitFood->formEnd(); ?>

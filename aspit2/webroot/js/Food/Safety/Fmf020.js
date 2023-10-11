@@ -1,14 +1,21 @@
 /*以下、グローバル変数定義 */
-/*global dataForm: false */
 /*global requestForm: false */
 /*global inputForm: false */
+
+/*global openWindowTmf210Form: false */
+/*global openWindowTmf310Form: false */
+/*global openWindowTmf430Form: false */
+/*global openWindowFmf021Form: false */
+/*global openWindowFmf022Form: false */
+
 /*global shokuzaiFileUpload_criteriaForm: false */
 
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 
 /*global URL_ERROR: false */
-/*global URL_LOAD_DATA: false */
+/*global URL_LOAD_DATA_INITIALIZE: false */
+/*global URL_LOAD_DATA_STEP: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_LOAD_LAYER_TABLE: false */
@@ -48,9 +55,9 @@
 
 //DateObj
 let dateObjList = [];
+
 //編集フラグ
 let isModified_dataForm;
-//セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
 
@@ -81,28 +88,23 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "commandOpenWindowTmf210":
                 //食材登録（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandOpenWindowTmf210");
+                asOnClick_openWindowTmf210();
                 break;
             case "commandOpenWindowTmf430":
                 //食材登録（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandOpenWindowTmf430");
+                asOnClick_openWindowTmf430();
                 break;
             case "commandLoadDataCopy":
                 //複写登録（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandLoadDataCopy");
+                asOnClick_loadCopyData();
                 break;
             case "commandLoadHistoryLayer":
                 //変更履歴（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandLoadHistoryLayer");
+                asOnClick_loadHistoryLayer();
                 break;
             case "commandOpenWindowTmf310":
                 //レシピマスタ（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandOpenWindowTmf310");
+                asOnClick_openWindowTmf310();
                 break;
             case "commandLoadOutputLayer":
                 //規格書出力（コマンドリスト）
@@ -171,6 +173,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_filterColumns();
                 break;
             default:
+                //TODO:classに変更　検討
                 if (!this.id.indexOf("actionLoadTempData")) {
                     //一時保存データ読込画面：一時保存データ -> 読込ボタン
                     // TODO: 実装まだ
@@ -208,9 +211,6 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setCalenderCallChangeEvent();
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
-    /*--------------------
-     * セレクトボックスDeferredインタフェース作成
-     */
     /*--------------------
      * 検索レイヤ表示用
      */
@@ -317,8 +317,8 @@ function asInitialize(vResetFlg) {
     if (vResetFlg) {
         aspit.closeLoadingWait();
     } else {
-        // 一時保存データ読込画面／入力画面／確認画面 の表示
-        as_loadData(aspit.getFormData(requestForm, null, null));
+        //初回表示
+        as_loadDataInitialize(aspit.getFormData(requestForm, null, null));
     }
 }
 
@@ -376,7 +376,7 @@ function asHideMainMessage() {
 
 //endregion
 
-//region loadData用の関数（商品情報表示）
+//region loadData用のボタン押下関数
 
 /**
  * 読込せず入力を始めるボタン押下時処理。
@@ -386,7 +386,18 @@ function asOnClick_loadNewData() {
     aspit.scrollTop();
 
     //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, null, null));
+    as_loadDataInitialize(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * 複写登録ボタン押下時処理。
+ */
+function asOnClick_loadCopyData() {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //FDB情報表示
+    as_loadDataInitialize(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -400,49 +411,18 @@ function asOnClick_loadNextData() {
     //TODO:fmf022にて入力チェック
 
     //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, null, null));
+    as_loadDataStep(aspit.getFormData(inputForm, null, null));
 }
 
+//endregion
+
+//region loadData用の関数（商品情報表示）
 /**
- * loadDataボタン押下時処理。
- */
-function asOnClick_loadData() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadData() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力検索条件を検証する
-    if (!afValidate_loadData()) {
-        return;
-    }
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_dataForm = false;
-
-    //検索実行
-    as_loadData(aspit.getFormData(null, null, null));
-}
-
-/**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadData() {
-    //チェックOK
-    return true;
-}
-
-/**
- * 検索実行処理。
+ * loadData処理。（初回表示）
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_loadData(vData) {
+function as_loadDataInitialize(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
@@ -450,8 +430,36 @@ function as_loadData(vData) {
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
-        , name: "as_loadData"
-        , url: URL_LOAD_DATA
+        , name: "as_loadDataInitialize"
+        , url: URL_LOAD_DATA_INITIALIZE
+        , data: vData
+        , success: as_loadData_success
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * loadData処理。（ステップ制御）
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadDataStep(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#resultContainer"
+        , name: "as_loadDataStep"
+        , url: URL_LOAD_DATA_STEP
         , data: vData
         , success: as_loadData_success
         , error: () => {
@@ -579,9 +587,16 @@ function asInitialize_stepContainer() {
         case VIEW_TYPE_UPDATE: //入力画面（更新）
         case VIEW_TYPE_RECONFIRM: //確認画面（入力後）
         case VIEW_TYPE_PUBLISH: //公開設定画面
-        case VIEW_TYPE_COMPLETE: //完了画面
         case VIEW_TYPE_SHONIN: //承認画面
             $stepContainer.removeClass("display-none");
+            break;
+        case VIEW_TYPE_COMPLETE: //完了画面
+            //登録ボタン以外の遷移では表示しない（ステップ=0）
+            if (xCurrentStep > 0) {
+                $stepContainer.removeClass("display-none");
+            } else {
+                $stepContainer.addClass("display-none");
+            }
             break;
         default:
             $stepContainer.addClass("display-none");
@@ -992,7 +1007,7 @@ function as_updateRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            as_loadData(aspit.getFormData(inputForm, null, null));
+            as_loadDataStep(aspit.getFormData(inputForm, null, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1504,14 +1519,12 @@ function asOnClick_inputFromTableLayer() {
     //・未入力の行を削除
     $("#detailTable_loadTableLayer tbody tr").each((index, elem) => {
         const $tr = $(elem);
-        const $td = $tr.find(".table-layer-tbody-" + xNumberKey1);
-        const $input = $td.find("input, select");
-        const xValue1 = $(elem).find(".table-layer-tbody-" + xNumberKey1).find("input, select").val();
-        const xValue2 = $(elem).find(".table-layer-tbody-" + xNumberKey2).find("input, select").val();
-        const xValue3 = $(elem).find(".table-layer-tbody-" + xNumberKey3).find("input, select").val();
+        const xValue1 = $tr.find(".table-layer-tbody-" + xNumberKey1).find("input, select").val();
+        const xValue2 = $tr.find(".table-layer-tbody-" + xNumberKey2).find("input, select").val();
+        const xValue3 = $tr.find(".table-layer-tbody-" + xNumberKey3).find("input, select").val();
         if (xValue1 === "" && xValue2 === "" && xValue3 === "") {
             //削除
-            $(elem).remove();
+            $tr.remove();
         }
     });
 
@@ -1639,15 +1652,83 @@ function as_updateKeyInTableLayer() {
 
 //endregion
 
+//region openWindowTmf210用の関数（業者食材マスタのポップアップ）
+
+// ポップアップウィンドウ
+let windowTmf210;
+
+/**
+ * openWindowTmf210ボタン押下時処理。
+ * TODO
+ */
+function asOnClick_openWindowTmf210() {
+    if (windowTmf210 != null && !windowTmf210.closed) {
+        windowTmf210.close();
+    }
+    windowTmf210 = aspit.openWindow("", "windowTmf210", 1100, 600);
+
+    openWindowTmf210Form.submit();
+}
+
+//endregion
+
+//region openWindowTmf310用の関数（企業食材マスタのポップアップ）
+
+// ポップアップウィンドウ
+let windowTmf310;
+
+/**
+ * openWindowTmf310ボタン押下時処理。
+ * TODO
+ */
+function asOnClick_openWindowTmf310() {
+    if (windowTmf310 != null && !windowTmf310.closed) {
+        windowTmf310.close();
+    }
+    windowTmf310 = aspit.openWindow("", "windowTmf310", 1100, 600);
+
+    openWindowTmf310Form.submit();
+}
+
+//endregion
+
+//region openWindowTmf430用の関数（企業食材マスタのポップアップ）
+
+// ポップアップウィンドウ
+let windowTmf430;
+
+/**
+ * openWindowTmf430ボタン押下時処理。
+ * TODO
+ */
+function asOnClick_openWindowTmf430() {
+    if (windowTmf430 != null && !windowTmf430.closed) {
+        windowTmf430.close();
+    }
+    windowTmf430 = aspit.openWindow("", "windowTmf430", 1100, 600);
+
+    openWindowTmf430Form.submit();
+}
+
+//endregion
+
 //region openWindowFmf021用の関数（商品情報変更履歴のポップアップ）
 
 // ポップアップウィンドウ
 let windowFmf021;
 
 /**
- * openWindowFmf021ボタン押下時処理。
+ * 変更履歴ボタン押下時処理。
+ * TODO
  */
-function asOnClick_openWindowFmf021() {
+function asOnClick_loadHistoryLayer() {
+    as_openWindowFmf021();
+}
+
+/**
+ * 商品情報変更履歴のポップアップ表示処理。
+ */
+function as_openWindowFmf021() {
     if (windowFmf021 != null && !windowFmf021.closed) {
         windowFmf021.close();
     }
@@ -1664,9 +1745,10 @@ function asOnClick_openWindowFmf021() {
 let windowFmf022;
 
 /**
- * openWindowFmf022ボタン押下時処理。
+ * 入力不備一覧のポップアップ表示処理。
+ * TODO
  */
-function asOnClick_openWindowFmf022() {
+function as_openWindowFmf022() {
     if (windowFmf022 != null && !windowFmf022.closed) {
         windowFmf022.close();
     }

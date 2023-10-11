@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
         </div>
     <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM): ?>
         <div class="flexbox-center">
-            <span class="notice-message">修正を行う場合は、以下の「入力内容の修正」ボタンを押してください。</span>
+            <span class="notice-message">修正を行う場合は、以下の「内容を修正する」ボタンを押してください。</span>
         </div>
         <div class="flexbox-center">
             <div id="actionLoadDataUpdate" class="request-action-button text-button">
