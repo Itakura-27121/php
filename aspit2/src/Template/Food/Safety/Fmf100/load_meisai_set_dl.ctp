@@ -1,0 +1,179 @@
+<?php
+//インポート
+use App\Common\Enum\UserType;
+use App\View\AspitFoodView;
+
+/**
+ * 「商品情報条件設定」のDLパターン内容設定のCTPファイル。
+ *
+ * ・Viewクラス
+ * @var AspitFoodView $this
+ * ・コントローラーで設定したView変数
+ * @var int           $resultCode
+ * @var array         $requestData
+ * @var array[]       $setFormData
+ * @var array         $patternData
+ * @var array         $hourList
+ * @var array         $minuteList
+ * @var array         $releaseData
+ *
+ * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ */
+?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->hidden('createDateTime', ["value" => $requestData['createDataTime']]); ?>
+<div class="buttonArea">
+    <div class="normal-button text-button">戻る</div>
+</div>
+<table id="criteriaTable" class="criteria-table">
+    <tr>
+        <td class="criteria-cell-label">パターン名</td>
+        <td><?= h($patternData['ﾊﾟﾀｰﾝ名']) ?></td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">ファイル形式</td>
+        <td>
+            <?= $this->AspitFood->radio('fileType', ['0' => '可変長（CSV）', '1' => '固定長（DAT）'], ['val' => h($patternData['ﾌｧｲﾙ形式'])]) ?>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">出力形式</td>
+        <td>
+            <?= $this->AspitFood->radio('outputType', ['0' => '手動', '1' => '自動（バッチ）', '2' => '定期（バッチ）'], ['val' => h($patternData['出力形式'])]) ?>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">出力時刻</td>
+
+        <td><?= $this->AspitFood->select('outputHour', $hourList, ['class' => 'textBox-short', 'val' => h($patternData['出力時刻_時'])]) ?>
+            ：
+            <?= $this->AspitFood->select('outputMinute', $minuteList, ['class' => 'textBox-short', 'val' => h($patternData['出力時刻_分'])]) ?>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">項目名出力</td>
+        <td>
+            <div class="padding-checkbox"><?= $this->AspitFood->checkbox('itemName',
+                    ['val' => h($patternData['項目名出力ﾌﾗｸﾞ']), 'checked' => ($patternData['checked'] === "1") ? "checked" : ""]); ?>
+                <span>項目名を出力する</span></div>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">商品情報ﾌｧｲﾙ名</td>
+        <td>
+            <?= $this->AspitFood->text('shohin', 3, ['val' => h($patternData['商品情報ﾌｧｲﾙ名'])]); ?> CSV
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">ITF情報ﾌｧｲﾙ名</td>
+        <td>
+            <?= $this->AspitFood->text('itf', 3, ['val' => h($patternData['ITF情報ﾌｧｲﾙ名'])]); ?> CSV
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">内訳情報ﾌｧｲﾙ名</td>
+        <td>
+            <?= $this->AspitFood->text('breakdown', 3, ['val' => h($patternData['内訳情報ﾌｧｲﾙ名'])]); ?> CSV
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名</td>
+        <td>
+            <?= $this->AspitFood->text('attached', 3, ['val' => h($patternData['画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名'])]); ?> CSV
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ</td>
+        <td>
+            <?= $this->AspitFood->radio('imageOutputPattern', ['0' => 'コード', '1' => 'コード+商品名', '9' => '出力しない'], ['val' => h($patternData['画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ'])]) ?>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">食材情報ﾌｧｲﾙ名</td>
+        <td>
+            <?= $this->AspitFood->text('shokuzai', 3, ['val' => h($patternData['食材情報ﾌｧｲﾙ名'])]); ?> CSV
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label" rowspan="2">ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ</td>
+        <td>
+            <?= $this->AspitFood->radio('allergy', ['1' => 'コード', '2' => '指定文言'], ['val' => h($patternData['ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分'])]) ?>
+        </td>
+    </tr>
+    <td>
+        <table id="allergyPatternTable">
+            <thead>
+            <tr class="bg_color_2">
+                <td class="center">コード</td>
+                <td class="center">文言</td>
+                <td class="center">備考</td>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td class="center">1</td>
+                <td><?= $this->AspitFood->text('allergy_include', 20, ['val' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_含む'])]); ?></td>
+                <td class="center">含む</td>
+            </tr>
+            <tr>
+            <tr>
+                <td class="center">2</td>
+                <td><?= $this->AspitFood->text('allergy_notInclude', 20, ['val' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_含まない'])]); ?></td>
+                <td class="center">含まない</td>
+            </tr>
+            <tr>
+                <td class="center">0</td>
+                <td><?= $this->AspitFood->text('allergy_notEntered', 20, ['val' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_未入力'])]); ?></td>
+                <td class="center">未入力</td>
+            </tr>
+            <tr>
+                <td class="center">*</td>
+                <td><?= $this->AspitFood->text('allergy_later', 20, ['val' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_後日登録'])]); ?></td>
+                <td class="center">後日登録</td>
+            </tr>
+            </tbody>
+        </table>
+    </td>
+</table>
+
+<div class="caution-alert">
+    <p>※1 定期（バッチ）の出力は前回出力時より更新があったデータが対象となります。</p>
+    <p>※2 同一ファイル名を設定すると同じファイル内に出力可能なITF情報、内訳情報<br>画像情報が複数登録されている商品はn*m行表示されます。</p>
+    <p>※3 公開設定で、チェックをつけた卸企業様にはDLパターンを公開できます。</p>
+</div>
+
+<div class="buttonArea">
+    <div id="loadMeisaiSetDl_toggleOn" class="normal-button text-button">全選択</div>
+    <div id="loadMeisaiSetDl_toggleOff" class="normal-button text-button">全解除</div>
+</div>
+
+<?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
+    <table id="selectTable">
+        <thead>
+        <tr>
+            <td class="criteria-cell-label center">公開設定</td>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td class="bg_color_2">業者選択</td>
+        </tr>
+        <?php foreach ($releaseData as $key => $row): ?>
+            <tr>
+                <td>
+                    <div><?= $this->AspitFood->checkbox('release', ['val' => h($row['仕入先CD']), 'checked' => h($row['チェック']), 'disabled' => h($row['制御'])]); ?>
+                        <span><?= h($row['仕入先略称']) ?></span>
+                    </div>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endif; ?>
+<div class="buttonArea">
+    <div class="normal-button text-button">戻る</div>
+</div>
+<?= $this->AspitFood->formEnd(); ?>
+
+<input type="hidden" id="resultCode_loadMeisaiSetDl" value="<?= h($resultCode) ?>"/>
+
