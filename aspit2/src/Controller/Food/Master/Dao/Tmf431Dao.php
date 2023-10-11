@@ -42,6 +42,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 19.1.17  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
  * @version  Rev 19.10.7  保守対応・20191004 食材マスタの変更履歴不具合対応・selectShokuzaiHistoryDataList()の判断処理修正 by 吉村
  * @version  Rev 23.9.14  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）selectKigyoShokuzaiHistoryListのSQLを修正 by 阿部
+ * @version  Rev 23.10.11 V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）本番未リリースの修正部分を本番に合わせて戻す修正 by 田坂
  */
 class Tmf431Dao extends BaseAspitFoodDao
 {
@@ -749,10 +750,19 @@ SQL;
 
         //・履歴データの構築（企業食材名称等は企業食材データがあれば上書き）
         $historyData = $shiiresakiShokuzaiData + $tanka2Data + $tanka3Data + $kigyoShokuzaiData;
-        if ($kigyoShokuzaiData) {
+        if ($kigyoShokuzaiData['kigyoShokuzaiName']) {
             $historyData['kigyoShokuzaiName'] = $kigyoShokuzaiData['kigyoShokuzaiName'];
+        }
+        if ($kigyoShokuzaiData['kigyoShokuzaiKana']) {
             $historyData['kigyoShokuzaiKana'] = $kigyoShokuzaiData['kigyoShokuzaiKana'];
+        }
+        if ($kigyoShokuzaiData['hanseihinKubun']) {
+            $historyData['kigyoShokuzaiKana'] = $kigyoShokuzaiData['hanseihinKubun'];
+        }
+        if ($kigyoShokuzaiData['daibunrui']) {
             $historyData['daibunrui'] = $kigyoShokuzaiData['daibunrui'];
+        }
+        if ($kigyoShokuzaiData['chubunrui']) {
             $historyData['chubunrui'] = $kigyoShokuzaiData['chubunrui'];
         }
         $historyDataList[] = $historyData;
@@ -829,10 +839,19 @@ SQL;
             }
             //履歴データの構築（企業食材名称等は企業食材データがあれば上書き）
             $historyData = $shiiresakiShokuzaiData + $tanka2Data + $tanka3Data + $kigyoShokuzaiData;
-            if ($kigyoShokuzaiData) {
+            if ($kigyoShokuzaiData['kigyoShokuzaiName']) {
                 $historyData['kigyoShokuzaiName'] = $kigyoShokuzaiData['kigyoShokuzaiName'];
+            }
+            if ($kigyoShokuzaiData['kigyoShokuzaiKana']) {
                 $historyData['kigyoShokuzaiKana'] = $kigyoShokuzaiData['kigyoShokuzaiKana'];
+            }
+            if ($kigyoShokuzaiData['hanseihinKubun']) {
+                $historyData['hanseihinKubun'] = $kigyoShokuzaiData['hanseihinKubun'];
+            }
+            if ($kigyoShokuzaiData['daibunrui']) {
                 $historyData['daibunrui'] = $kigyoShokuzaiData['daibunrui'];
+            }
+            if ($kigyoShokuzaiData['chubunrui']) {
                 $historyData['chubunrui'] = $kigyoShokuzaiData['chubunrui'];
             }
             if ($shiiresakiShokuzaiData['updateDateTime'] !== $updateDateTime) {

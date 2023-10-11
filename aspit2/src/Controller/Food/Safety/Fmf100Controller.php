@@ -7,55 +7,23 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmf100Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
  * 「商品情報条件設定」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/safety/fmf100/ と対応。
- *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．masterブランチでないことの確認
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Fmf100Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
@@ -117,7 +85,6 @@ class Fmf100Controller extends BaseAspitSafetyController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件入力画面初期表示');
         $this->logger->debug('Fmf100Controller->index：検索条件入力画面初期表示');
 
@@ -128,18 +95,18 @@ class Fmf100Controller extends BaseAspitSafetyController
             //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
             $this->mainTitle = '商品情報条件設定';
 
-            //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
+            $searchFormData = [
+                'createDateTime' => '',
+                'condition'      => '0',
+                'targetTenpo'    => '0',
+                'settingType'    => '0',
+                'privateType'    => '0',
+                'itemType'       => '0'
+            ];
             $dao = new Fmf100Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
-            } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            }
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             if (!$this->isTenpo()) {
                 //-->店舗リストの存在チェック
@@ -150,37 +117,25 @@ class Fmf100Controller extends BaseAspitSafetyController
                 }
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
+            //必須項目設定
             $this->addJsUrlParameter('URL_LOAD_MEISAI_REQUIRED', 'fmf100', 'loadMeisaiRequired');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_REQUIRED_FOR_APPEND', 'fmf100', 'loadMeisaiRequiredForAppend');
+            $this->addJsUrlParameter('URL_UPDATE_REQUIRED', 'fmf100', 'updateRequired');
+            //非公開商品制御
             $this->addJsUrlParameter('URL_LOAD_MEISAI_PRIVATE', 'fmf100', 'loadMeisaiPrivate');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_PRIVATE_FOR_APPEND', 'fmf100', 'loadMeisaiPrivateForAppend');
+            //DLパターン設定（明細）
             $this->addJsUrlParameter('URL_LOAD_MEISAI_DL_PATTERN', 'fmf100', 'loadMeisaiDlPattern');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_DL_PATTERN_FOR_APPEND', 'fmf100', 'loadMeisaiDlPatternForAppend');
-            $this->addJsUrlParameter('URL_LOAD_SELECT_DL_PATTERN', 'fmf100', 'loadSelectDlPattern');
-            $this->addJsUrlParameter('URL_LOAD_SELECT_DL_PATTERN_FOR_APPEND', 'fmf100', 'loadSelectDlPatternForAppend');
-            $this->addJsUrlParameter('URL_LOAD_SET_DL_PATTERN', 'fmf100', 'loadSetDlPattern');
-            $this->addJsUrlParameter('URL_LOAD_SET_DL_PATTERN_FOR_APPEND', 'fmf100', 'loadSetDlPatternForAppend');
+            $this->addJsUrlParameter('URL_DELETE_DL_PATTERN', 'fmf100', 'deleteDlPattern');
+            //ULパターン設定（明細）
             $this->addJsUrlParameter('URL_LOAD_MEISAI_UL_PATTERN', 'fmf100', 'loadMeisaiUlPattern');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_UL_PATTERN_FOR_APPEND', 'fmf100', 'loadMeisaiUlPatternForAppend');
-            $this->addJsUrlParameter('URL_LOAD_SELECT_UL_PATTERN', 'fmf100', 'loadSelectUlPattern');
-            $this->addJsUrlParameter('URL_LOAD_SELECT_UL_PATTERN_FOR_APPEND', 'fmf100', 'loadSelectUlPatternForAppend');
-            $this->addJsUrlParameter('URL_LOAD_SET_UL_PATTERN', 'fmf100', 'loadSetUlPattern');
-            $this->addJsUrlParameter('URL_LOAD_SET_UL_PATTERN_FOR_APPEND', 'fmf100', 'loadSetUlPatternForAppend');
+            //DL/ULパターン設定(設定画面)
+            $this->addJsUrlParameter('URL_LOAD_MEISAI_SELECT_ITEM', 'fmf100', 'loadMeisaiSelectItem');
 
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+            //DLパターン設定
+            $this->addJsUrlParameter('URL_LOAD_MEISAI_SET_DL', 'fmf100', 'loadMeisaiSetDl');
+            //ULパターン設定
+            $this->addJsUrlParameter('URL_LOAD_MEISAI_SET_UL', 'fmf100', 'loadMeisaiSetUl');
 
-            //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf100Controller->index：検索条件入力画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -195,110 +150,139 @@ class Fmf100Controller extends BaseAspitSafetyController
      */
     public function loadMeisaiRequired()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('必須項目設定HTML読み込み処理');
         $this->logger->debug('Fmf100Controller->loadMeisaiRequired：必須項目設定HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
+            'condition'      => '0',
+            'targetTenpo'    => '0',
+            'settingType'    => '0',
+            'privateType'    => '0',
+            'itemType'       => '0'
         ];
         $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+            //表示情報を取得
+            $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]商品情報一覧');
 
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+            //ワークデータを登録
+            $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]ワークデータ登録');
+            $dao->insertWorkTableList_required($createDateTime);
 
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
+            //ワークデータのレコードを取得
+            $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[必須項目設定]ワークデータのレコードを取得');
+            $setListData = $dao->selectSearchMeisai_required($createDateTime);
+
+            //選択リストから除外する項目(常時表示項目）
+            foreach ($setListData as $value) {
+                if ($value['常時表示ﾌﾗｸﾞ'] === "1") {
+                    $excludeData[] = [
+                        "ﾏｽﾀ識別CD" => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"  => $value['項目連番']
+                    ];
+                }
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
+            //項目選択一覧を取得（必須項目を除外）
+            $shohinListData = $dao->selectShohinListData($excludeData);
+
+            foreach ($shohinListData as $key => $value) {
+                //フィルター
+                //ﾏｽﾀ識別CD
+                $filter = "master_" . $value["ﾏｽﾀ識別CD"];
+
+                //ｶﾃｺﾞﾘｰCD=0 は ｶﾃｺﾞﾘｰCD=1として扱う
+                if ($value["ｶﾃｺﾞﾘｰCD"] === "0") {
+                    $filter .= " category_1";
+                } else {
+                    $filter .= " category_" . $value["ｶﾃｺﾞﾘｰCD"];
+                }
+                if ($value["家庭用商品_基本"] === "1") {
+                    $filter .= " home_basic";
+                }
+                if ($value["家庭用商品_品質"] === "1") {
+                    $filter .= " home_quality";
+                }
+                if ($value["業務用商品_基本"] === "1") {
+                    $filter .= " business_basic";
+                }
+                if ($value["業務用商品_品質"] === "1") {
+                    $filter .= " business_quality";
+                }
+                if ($value["酒類_基本"] === "1") {
+                    $filter .= " liquor_basic";
+                }
+                if ($value["PITS標準項目"] === "1") {
+                    $filter .= " pits";
+                }
+                $shohinListData[$key]["フィルター"] = $filter;
             }
+
+            //商品情報一覧を取得
+            $rows = $dao->selectCategoryData();
+            foreach ($rows as $value) {
+                $categoryData[$value["ﾏｽﾀ識別CD"]][] = [
+                    "ｶﾃｺﾞﾘｰCD"   => $value["ｶﾃｺﾞﾘｰCD"],
+                    "ｶﾃｺﾞﾘｰ名称" => $value["ｶﾃｺﾞﾘｰ名称"]
+                ];
+            }
+
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf100Controller->loadMeisaiRequired：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'categoryData', 'shohinListData', 'setListData'));
     }
 
     /**
-     * 必須項目設定追加HTML読み込み処理（スマートフォン用）。
+     * 更新処理。
      *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf100/loadMeisaiRequiredForAppend で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf100/updateRequired で呼ばれる。
      */
-    public function loadMeisaiRequiredForAppend()
+    public function updateRequired()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('必須項目設定追加HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadMeisaiRequiredForAppend：必須項目設定追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('更新処理');
+        $this->logger->debug('Fmf2100Controller->updateRequired：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
         $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
+        $createDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
 
+        //・更新処理
         try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadMeisaiRequiredForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+
+                //[M_FDB商品情報条件設定_必須項目] の該当データを削除する
+                $dao->deleteRequiredSetting();
+                //[M_FDB商品情報条件設定_必須項目] の該当データを登録する
+                $dao->insertRequiredSetting($requestData, $createDateTime);
+
+            }, $dao->getConnectionNo());
+
+            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            $resultCode = CODE_SUCCESSFUL;
+
+        } catch (AspitException $e) {
+            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
+            $this->logger->error('fmf251Controller->updateRequired：登録・更新失敗', $e);
         }
 
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
+        //返却形式をJSON指定
+        $this->response->withtype('json');
+        //・結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
     }
 
     /**
@@ -329,6 +313,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
+                /*
                 //・ワークデータを登録
                 $this->logger->debug('Fmf100Controller->loadMeisaiPrivate：[WZ_PHPプロトタイプ用]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
@@ -336,16 +321,20 @@ class Fmf100Controller extends BaseAspitSafetyController
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
+                */
             } else {
                 //・ワークデータ更新
+                /*
                 $this->logger->debug('Fmf100Controller->loadMeisaiPrivate：[WZ_PHPプロトタイプ用]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
+                */
             }
 
+            /*
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf100Controller->loadMeisaiPrivate：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
@@ -354,6 +343,7 @@ class Fmf100Controller extends BaseAspitSafetyController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
+            */
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf100Controller->loadMeisaiPrivate：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -365,342 +355,246 @@ class Fmf100Controller extends BaseAspitSafetyController
     }
 
     /**
-     * 非公開商品制御追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf100/loadMeisaiPrivateForAppend で呼ばれる。
-     */
-    public function loadMeisaiPrivateForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('非公開商品制御追加HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadMeisaiPrivateForAppend：非公開商品制御追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiPrivate：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadMeisaiPrivateForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
-    }
-
-    /**
      * DLパターン明細HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf100/loadMeisaiDlPattern で呼ばれる。
      */
     public function loadMeisaiDlPattern()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('DLパターン明細HTML読み込み処理');
         $this->logger->debug('Fmf100Controller->loadMeisaiDlPattern：DLパターン明細HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
-        ];
+
         $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Fmf100Controller->loadMeisaiDlPattern：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+            //DLパターン一覧の取得
+            $this->logger->debug('Fmf100Controller->loadMeisaiDlPattern：表示DLパターン一覧取得');
+            $meisaiData = $dao->selectDLPatternData();
 
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Fmf100Controller->loadMeisaiDlPattern：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiDlPattern：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
+            if (count($meisaiData) === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadMeisaiDlPattern：ワーク操作処理エラー', $e);
+            $this->logger->error('Fmf100Controller->loadMeisaiDlPattern：表示DLパターン一覧取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'meisaiData'));
     }
 
     /**
-     * DLパターン明細追加HTML読み込み処理（スマートフォン用）。
+     * DLパターン削除処理。
      *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf100/loadMeisaiDlPatternForAppend で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf100/deleteDlPattern で呼ばれる。
      */
-    public function loadMeisaiDlPatternForAppend()
+    public function deleteDlPattern()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('DLパターン明細追加HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadMeisaiDlPatternForAppend：DLパターン明細追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('削除処理');
+        $this->logger->debug('Fmf100Controller->delete：削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
         $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
 
+        //・削除処理
         try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiDlPattern：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadMeisaiDlPatternForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $this->transaction(function () use ($dao, $requestData) {
+                //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の該当データを更新する
+                $dao->deleteDlPatternSetting($requestData);
+                //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] の該当データを削除する
+                $dao->deleteDlPatternSettingMeisai($requestData);
+                //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の該当データを削除する
+                $dao->deleteDlPatternSettingRelease($requestData);
+            }, $dao->getConnectionNo());
+            //削除成功
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+            $this->logger->error('Fmf100Controller->delete：削除処理', $e);
         }
 
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
     }
 
     /**
-     * DLパターン項目選択HTML読み込み処理。
+     * DL/ULパターン項目選択HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf100/loadSelectDlPattern で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf100/loadMeisaiSelectItem で呼ばれる。
      */
-    public function loadSelectDlPattern()
+    public function loadMeisaiSelectItem()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('DLパターン項目選択HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadSelectDlPattern：DLパターン項目選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('DL/ULパターン項目選択HTML読み込み処理');
+        $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：DL/ULパターン項目選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
-        ];
+
         $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Fmf100Controller->loadSelectDlPattern：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+            //ワーク登録、更新用日付
+            //hiddenに保持
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
+            if ($requestData['patternId']) {
+                //編集、複製
+                $phase = 1;
+                //M_FDB商品情報条件設定_ﾊﾟﾀｰﾝの存在チェック
+                if (!$dao->selectExist_pattern($requestData)) {
+                    //TODO:存在しない場合はエラー　「選択されたパターンIDのデータが消去されています。」
+                }
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Fmf100Controller->loadSelectDlPattern：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
+                //新規登録
+                $phase = 0;
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadSelectDlPattern：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
+            //内容設定画面から「戻る」ボタンでの遷移(既存のワークデータを使用)
+            /*
+            if ($requestData['existWork'] <> "1") {
             }
+            */
+            //ワークデータを登録
+            $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワークデータ登録');
+            $dao->insertWorkTableList_patternMeisai($createDateTime, $requestData, $phase);
+
+            //ワークデータのレコードを取得
+            $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワークデータのレコードを取得');
+            //DL/UL項目選択の一覧を取得
+            $setListData = $dao->selectSearchMeisai_patternMeisai($createDateTime);
+
+            //選択リストから除外する項目(常時表示項目）
+            foreach ($setListData as $value) {
+                if ($value['常時表示ﾌﾗｸﾞ'] === "1") {
+                    $excludeData[] = [
+                        "ﾏｽﾀ識別CD" => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"  => $value['項目連番']
+                    ];
+                }
+            }
+
+            //項目選択一覧（商品情報）を取得（常時表示項目を除外）
+            $shohinListData = $dao->selectShohinListData($excludeData);
+            //項目選択一覧（食材情報）を取得（常時表示項目を除外）
+            $shokuzaiListData = $dao->selectShokuzaiListData($excludeData);
+
+            foreach ($shohinListData as $key => $value) {
+                //フィルター
+                //ﾏｽﾀ識別CD
+                $filter = "master_" . $value["ﾏｽﾀ識別CD"];
+
+                //ｶﾃｺﾞﾘｰCD=0 は ｶﾃｺﾞﾘｰCD=1として扱う
+                if ($value["ｶﾃｺﾞﾘｰCD"] === "0") {
+                    $filter .= " category_1";
+                } else {
+                    $filter .= " category_" . $value["ｶﾃｺﾞﾘｰCD"];
+                }
+                if ($value["家庭用商品_基本"] === "1") {
+                    $filter .= " home_basic";
+                }
+                if ($value["家庭用商品_品質"] === "1") {
+                    $filter .= " home_quality";
+                }
+                if ($value["業務用商品_基本"] === "1") {
+                    $filter .= " business_basic";
+                }
+                if ($value["業務用商品_品質"] === "1") {
+                    $filter .= " business_quality";
+                }
+                if ($value["酒類_基本"] === "1") {
+                    $filter .= " liquor_basic";
+                }
+                if ($value["PITS標準項目"] === "1") {
+                    $filter .= " pits";
+                }
+
+                $shohinListData[$key]["フィルター"] = $filter;
+            }
+
+            //商品情報一覧を取得
+            $rows = $dao->selectCategoryData();
+            foreach ($rows as $value) {
+                $categoryData[$value["ﾏｽﾀ識別CD"]][] = [
+                    "ｶﾃｺﾞﾘｰCD"   => $value["ｶﾃｺﾞﾘｰCD"],
+                    "ｶﾃｺﾞﾘｰ名称" => $value["ｶﾃｺﾞﾘｰ名称"]
+                ];
+            }
+
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadSelectDlPattern：ワーク操作処理エラー', $e);
+            $this->logger->error('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
-    }
-
-    /**
-     * DLパターン項目選択追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf100/loadSelectDlPatternForAppend で呼ばれる。
-     */
-    public function loadSelectDlPatternForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('DLパターン項目選択追加HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadSelectDlPatternForAppend：DLパターン項目選択追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadSelectDlPattern：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadSelectDlPatternForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'categoryData', 'shohinListData', 'shokuzaiListData', 'setListData', 'createDateTime'));
     }
 
     /**
      * DLパターン内容設定HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf100/loadSetDlPattern で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf100/loadMeisaiSetDl で呼ばれる。
      */
-    public function loadSetDlPattern()
+    public function loadMeisaiSetDl()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('DLパターン内容設定HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadSetDlPattern：DLパターン内容設定HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：DLパターン内容設定' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
-        ];
+
         $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
+            //ワークデータを更新
+            $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：[DLパターン内容設定]ワークデータ更新');
+            $dao->updateWorkTable_patternMeisai($createDateTime, $requestData);
 
-                //・ワークデータを登録
-                $this->logger->debug('Fmf100Controller->loadSetDlPattern：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
+            //編集時
+            if ($requestData["patternId"]) {
+                //編集時
+                //登録済みのパターンを取得
+                $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：DLパターン取得');
+                $patternData = $dao->selectDLPatternData_forUpdate($requestData["patternId"]);
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Fmf100Controller->loadSetDlPattern：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
+                //新規登録時
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadSetDlPattern：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
+            $releaseData = [];
+            //企業ログオンの場合のみ公開設定の取得
+            if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+                $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：公開設定取得');
+                $releaseData = $dao->selectReleaseData($requestData["patternId"]);
             }
+
+            //時刻セレクトボックス
+            $hourList = [];
+            for ($idx = 0; $idx < 24; $idx++) {
+                $hourList[sprintf('%02d', $idx)] = sprintf('%02d', $idx);
+            }
+
+            //分セレクトボックス
+            $minuteList = [
+                "00" => "00",
+                "30" => "30"
+            ];
+
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadSetDlPattern：ワーク操作処理エラー', $e);
+            $this->logger->error('Fmf100Controller->loadMeisaiSetDl：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'patternData', 'hourList', 'minuteList', 'releaseData'));
     }
 
     /**
@@ -760,60 +654,31 @@ class Fmf100Controller extends BaseAspitSafetyController
      */
     public function loadMeisaiUlPattern()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ULパターン明細HTML読み込み処理');
         $this->logger->debug('Fmf100Controller->loadMeisaiUlPattern：ULパターン明細HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
-        ];
+
         $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
+            //ULパターンの取得
+            $this->logger->debug('Fmf100Controller->loadMeisaiUlPattern：表示ULパターン一覧取得');
+            $meisaiData = $dao->selectULPatternData();
 
-                //・ワークデータを登録
-                $this->logger->debug('Fmf100Controller->loadMeisaiUlPattern：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Fmf100Controller->loadMeisaiUlPattern：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiUlPattern：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
+            if (count($meisaiData) === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadMeisaiUlPattern：ワーク操作処理エラー', $e);
+            $this->logger->error('Fmf100Controller->loadMeisaiUlPattern：表示ULパターン一覧取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'meisaiData'));
     }
 
     /**
@@ -858,119 +723,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf100Controller->loadMeisaiUlPatternForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
-    }
-
-    /**
-     * ULパターン項目選択HTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf100/loadSelectUlPattern で呼ばれる。
-     */
-    public function loadSelectUlPattern()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('ULパターン項目選択HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadSelectUlPattern：ULパターン項目選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
-        ];
-        $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
-
-                //・ワークデータを登録
-                $this->logger->debug('Fmf100Controller->loadSelectUlPattern：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Fmf100Controller->loadSelectUlPattern：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadSelectUlPattern：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadSelectUlPattern：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
-    }
-
-    /**
-     * ULパターン項目選択追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf100/loadSelectUlPatternForAppend で呼ばれる。
-     */
-    public function loadSelectUlPatternForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('ULパターン項目選択追加HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadSelectUlPatternForAppend：ULパターン項目選択追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Fmf100Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadSelectUlPattern：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadSelectUlPatternForAppend：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 

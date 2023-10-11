@@ -256,12 +256,15 @@ class Fmf050Controller extends BaseAspitSafetyController
             unset($requestData['firstRowNumber']);
             unset($requestData['lastRowNumber']);
 
-            //検索実行時の処理ステータスを取得
-            $batchStatus = $dao->selectSearchStatus($createDateTime);
+            if ($pagingData->total === 0) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
 
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf050Controller->loadMeisai：ワーク操作処理エラー', $e);
-            $batchStatus = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         // 利用者区分を取得
@@ -271,7 +274,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $checkedRecordFlg = $checkedRecordFlg? '1':'0';
 
         //・画面固有View変数の初期化
-        $this->set(compact( 'requestData', 'pagingData', 'workUserType', 'checkedRecordFlg', 'batchStatus'));
+        $this->set(compact( 'resultCode', 'requestData', 'pagingData', 'workUserType', 'checkedRecordFlg'));
     }
 
     /**
@@ -369,16 +372,38 @@ class Fmf050Controller extends BaseAspitSafetyController
         ];
 
         $createDateTime = $requestData['createDateTime'];
+        $dao = new Fmf050Dao($this);
 
         // バッチ
         $batchStatus = $this->selectBatchStatus($batchId);
         $resultCode = $batchStatus['resultCode'];
         $resultMessage = $batchStatus['resultMessage'];
 
+        try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //・処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectSearchStatus($createDateTime);
+                    break;
+                default:
+                    //・バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //・ダウンロードログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updateSearchLogStatus_ProcessingToFailed($createDateTime);
+                    break;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf050Controller->waitDownload：ダウンロード待ち合わせ処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
+
         //返却形式をJSON指定
         $this->response->withType('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime', 'status'));
     }
     //endregion
 

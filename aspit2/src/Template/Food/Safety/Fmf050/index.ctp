@@ -694,6 +694,7 @@ use App\Common\Enum\UserType;
 </div>
 
 <input type="hidden" id="kensakuFlg" value="0">
+<input type="hidden" id="kickExeFirstTimeFlg" value="1">
 
 <?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf051Form', 'type' => 'post', 'target' => 'windowFmf051', 'url' => $this->Url->build(['controller' => 'Fmf051', '_base' => false])]); ?>

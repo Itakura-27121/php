@@ -1,7 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
-use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
@@ -12,93 +10,228 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
+ * @var array         $categoryData
+ * @var array         $shohinListData
+ * @var array         $setListData
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
-<?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisaiRequired" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiRequired_', 'ページ内'); ?>
-    </div>
-    <div id="detailArea_loadMeisaiRequired">
-        <table id="detailTable_loadMeisaiRequired" class="detail-table">
-            <thead>
-            <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
+<div id="detailArea_loadMeisaiRequired" class="gridLayout">
+    <div>
+        <div class="criteria-group-header">項目絞込設定</div>
+        <div class="border-box">
+            <table id="narrowTable" class="criteria-table">
+                <thead>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
-                    </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="criteria-cell-label center">項目絞込</td>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="light-color">商品情報</td>
+                </tr>
+                <tr>
+                    <td class="innerArea">
+                        <div class="inner-border-box">
+                            <div><?= $this->AspitFood->checkbox('selectAll', []); ?>全選択</div>
+                            <div class="padding-checkbox">
+                                <?= $this->AspitFood->checkbox('shohinFilter', ['value' => 'business_basic']); ?>
+                                <span>業務用商品（基本）</span>
+                            </div>
+                            <div class="padding-checkbox">
+                                <?= $this->AspitFood->checkbox('shohinFilter', ['value' => 'business_quality']); ?>
+                                <span>業務用商品（品質）</span>
+                            </div>
+                            <div class="padding-checkbox">
+                                <?= $this->AspitFood->checkbox('shohinFilter', ['value' => 'home_basic']); ?>
+                                <span>家庭用商品（基本）</span>
+                            </div>
+                            <div class="padding-checkbox">
+                                <?= $this->AspitFood->checkbox('shohinFilter', ['value' => 'home_quality']); ?>
+                                <span>家庭用商品（品質）</span>
+                            </div>
+                            <div class="padding-checkbox">
+                                <?= $this->AspitFood->checkbox('shohinFilter', ['value' => 'liquor_basic']); ?>
+                                <span>酒類（基本）</span>
+                            </div>
+                            <div class="padding-checkbox">
+                                <?= $this->AspitFood->checkbox('shohinFilter', ['value' => 'category_none']); ?>
+                                <span>カテゴリーなし</span>
+                            </div>
+                            <div class="padding-checkbox">
+                                <?= $this->AspitFood->checkbox('shohinFilter', ['value' => 'pits']); ?>
+                                <span>PITS項目</span>
+                            </div>
+                        </div>
+
+                        <div id="shohin_header" class="bg_color_0 criteria-group-header image-button" data-target="shohinGroup">
+                            <span id="toggleIcons_shohinGroup"><?= $this->AspitFood->toggleIcons('shohinGroup'); ?></span>
+                            <label>商品情報</label>
+                        </div>
+                        <div id="shohinGroup">
+                            <?php foreach ($categoryData[0] as $key => $row): ?>
+                                <div>
+                                    <?= $this->AspitFood->checkbox('shohin_' . $key, ['class' => 'master_0 category_' . $row['ｶﾃｺﾞﾘｰCD']]); ?>
+                                    <span><?= h($row['ｶﾃｺﾞﾘｰ名称']) ?></span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div id="itf_header" class="bg_color_1 criteria-group-header image-button" data-target="itfGroup">
+                            <span id="toggleIcons_itfGroup"><?= $this->AspitFood->toggleIcons('itfGroup'); ?></span>
+                            <label>ITF情報</label>
+                        </div>
+                        <div id="itfGroup">
+                            <?php foreach ($categoryData[1] as $key => $row): ?>
+                                <div>
+                                    <?= $this->AspitFood->checkbox('ift_' . $key, ['class' => 'master_1 category_' . $row['ｶﾃｺﾞﾘｰCD']]); ?>
+                                    <span><?= h($row['ｶﾃｺﾞﾘｰ名称']) ?></span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div id="breakdown_header" class="bg_color_2 criteria-group-header image-button" data-target="breakdownGroup">
+                            <span id="toggleIcons_breakdownGroup"><?= $this->AspitFood->toggleIcons('breakdownGroup'); ?></span>
+                            <label>内訳情報</label>
+                        </div>
+                        <div id="breakdownGroup">
+                            <div><?= $this->AspitFood->checkbox('breakdown', ['class' => 'master_2 category_0']); ?><span>内訳情報</span></div>
+                        </div>
+
+                        <div id="attached_header" class="bg_color_3 criteria-group-header image-button" data-target="attachedGroup">
+                            <span id="toggleIcons_attachedGroup"><?= $this->AspitFood->toggleIcons('attachedGroup'); ?></span>
+                            <label>画像添付ファイル情報</label>
+                        </div>
+                        <div id="attachedGroup">
+                            <div><?= $this->AspitFood->checkbox('attached', ['class' => 'master_3 category_0']); ?><span>画像添付ファイル情報</span>
+                            </div>
+                        </div>
                     </td>
                 </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
-    <?php
-    /**
-     * meisaiFormに含まれる名称かどうか判定
-     *
-     * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
-     */
-    $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-        if (in_array($name, $nameList)) {
-            return true;
-        }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
-        }
-        return false;
-    };
-    ?>
-    <?php foreach ($requestData as $name => $value): ?>
-        <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php endif; ?>
-    <?php endforeach; ?>
-    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
+    <div>
+        <div class="criteria-group-header">項目選択</div>
+        <div class="border-box">
+            <div id="addAll_top" class="text-button input-button normal-color-button">全て追加</div>
+            <table id="selectTable" class="criteria-table">
+                <thead>
+                <tr>
+                    <td class="criteria-cell-label center">項目名</td>
+                    <td class="criteria-cell-label center select">選択</td>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($setListData as $key => $row): ?>
+                    <?php if (h($row['常時表示ﾌﾗｸﾞ']) === "1"): ?>
+                        <tr>
+                            <td>
+                                <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
+                                <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                                <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                    <span class="description" data-title="<?= h($row['項目名']) ?>" data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?= h($row['項目名']) ?>
+                                    <input type="hidden" class="id" value="description_items">
+                                </span>
+                                <?php else: ?>
+                                    <span><?= h($row['項目名']) ?></span>
+                                <?php endif; ?>
+                            </td>
+                            <td></td>
+                        </tr>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+                <?php foreach ($shohinListData as $key => $row): ?>
+                    <tr class="addRow <?= (h($row['常時表示ﾌﾗｸﾞ']) === "1") ? "" : "bg_color_" . h($row['ﾏｽﾀ識別CD']); ?> <?= h($row['フィルター']) ?>"
+                        style="display:none;">
+                        <td>
+                            <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
+                            <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                            <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                <span class="description" data-title="<?= h($row['項目名']) ?>" data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?= h($row['項目名']) ?>
+                                    <input type="hidden" class="id" value="description_items">
+                                </span>
+                            <?php else: ?>
+                                <span><?= h($row['項目名']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="center">
+                            <div class="text-button select-button normal-color-button"
+                                 data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
+                            </div>
+                            <span style="display:none;">済</span>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
 
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+            </table>
+            <div id="addAll_bottom" class="text-button input-button normal-color-button">全て追加</div>
+        </div>
+    </div>
+
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
+    <div>
+        <div class="criteria-group-header">必須項目選択</div>
+        <div class="border-box">
+            <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
+            <table id="setTable" class="criteria-table">
+                <thead>
+                <tr>
+                    <td class="criteria-cell-label center">項目名</td>
+                    <td class="criteria-cell-label center select">選択</td>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($setListData as $key => $row): ?>
+                    <tr class="addRow <?= (h($row['常時表示ﾌﾗｸﾞ']) === "1") ? "" : "bg_color_" . h($row['ﾏｽﾀ識別CD']); ?>">
+                        <td>
+                            <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
+                            <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                            <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                <span class="description" data-title="<?= h($row['項目名']) ?>" data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?= h($row['項目名']) ?>
+                                    <input type="hidden" class="id" value="description_items">
+                                </span>
+                            <?php else: ?>
+                                <span><?= h($row['項目名']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <?php if (h($row['常時表示ﾌﾗｸﾞ']) === "1"): ?>
+                            <td class="center">必須</td>
+                        <?php else: ?>
+                            <td class="center">
+                                <div class="text-button select-button normal-color-button"
+                                     data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
+                                </div>
+                            </td>
+                        <?php endif; ?>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+
+            </table>
+            <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
+        </div>
+    </div>
     <?= $this->AspitFood->formEnd(); ?>
-<?php endif; ?>
+
+</div>
+
 <input type="hidden" id="resultCode_loadMeisaiRequired" value="<?= h($resultCode) ?>"/>
+
+<?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>
+<div id="requestAdditionFlexContainer" class="flexbox-space-between">
+    <div id="requestAdditionFlexLeft"></div>
+    <div id="actionSearch" class="request-action-button text-button">
+        検索
+    </div>
+    <div id="requestAdditionFlexRight"></div>
+</div>
+<?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 

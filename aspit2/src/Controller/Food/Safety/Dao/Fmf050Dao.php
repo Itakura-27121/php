@@ -1366,6 +1366,39 @@ SQL;
     //endregion
 
     /**
+     * [L_商品情報検索実行ﾛｸﾞF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
+     *
+     * 検索実行用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
+     *
+     * @param string $createDateTime [L_ダウンロードログF].[作成日時]
+     * @return int 更新行数
+     */
+    public function updateSearchLogStatus_ProcessingToFailed(string $createDateTime): int
+    {
+        try {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [L_商品情報検索実行ﾛｸﾞF] SET
+ [処理ｽﾃｰﾀｽ] = 999
+ WHERE [AspitID] = :aspitId
+   AND [作成日時] = :createDateTime
+   AND [処理ｽﾃｰﾀｽ] < 100
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            //DELETE実行
+            return $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+            return 0;
+        }
+    }
+
+    //endregion
+
+    /**
      * 最新確認日付更新処理。
      *
      * @param string $createDateTime [作成日時]
