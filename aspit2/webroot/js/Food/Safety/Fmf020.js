@@ -8,7 +8,8 @@
 /*global MAX_YEAR: false */
 
 /*global URL_ERROR: false */
-/*global URL_LOAD_DATA: false */
+/*global URL_LOAD_DATA_INITIALIZE: false */
+/*global URL_LOAD_DATA_STEP: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_LOAD_LAYER_TABLE: false */
@@ -66,7 +67,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 画面固有の中断判定
      * ・Fmf020Controller の index() にてerror画面が表示された場合の対応
-     * ・asInitialize -> as_loadData と処理される想定のため、
+     * ・asInitialize -> as_loadDataInitialize と処理される想定のため、
      *   if (!$("#criteriaTable").length) では判定できない（index.ctpには無いので常時trueとなってしまう）。
      */
     if ($("#resultCode").val() - 0 === CODE_DB_ERROR) {
@@ -317,8 +318,8 @@ function asInitialize(vResetFlg) {
     if (vResetFlg) {
         aspit.closeLoadingWait();
     } else {
-        // 一時保存データ読込画面／入力画面／確認画面 の表示
-        as_loadData(aspit.getFormData(requestForm, null, null));
+        // 初回表示用
+        as_loadDataInitialize(aspit.getFormData(requestForm, null, null));
     }
 }
 
@@ -376,7 +377,7 @@ function asHideMainMessage() {
 
 //endregion
 
-//region loadData用の関数（商品情報表示）
+//region loadData用のイベント関数
 
 /**
  * 読込せず入力を始めるボタン押下時処理。
@@ -386,7 +387,7 @@ function asOnClick_loadNewData() {
     aspit.scrollTop();
 
     //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, null, null));
+    as_loadDataStep(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -400,49 +401,18 @@ function asOnClick_loadNextData() {
     //TODO:fmf022にて入力チェック
 
     //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, null, null));
+    as_loadDataStep(aspit.getFormData(inputForm, null, null));
 }
 
+//endregion
+
+//region loadData用の関数（商品情報表示）
 /**
- * loadDataボタン押下時処理。
- */
-function asOnClick_loadData() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadData() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力検索条件を検証する
-    if (!afValidate_loadData()) {
-        return;
-    }
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_dataForm = false;
-
-    //検索実行
-    as_loadData(aspit.getFormData(null, null, null));
-}
-
-/**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadData() {
-    //チェックOK
-    return true;
-}
-
-/**
- * 検索実行処理。
+ * 初回処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_loadData(vData) {
+function as_loadDataInitialize(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
@@ -450,8 +420,36 @@ function as_loadData(vData) {
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
-        , name: "as_loadData"
-        , url: URL_LOAD_DATA
+        , name: "as_loadDataInitialize"
+        , url: URL_LOAD_DATA_INITIALIZE
+        , data: vData
+        , success: as_loadData_success
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * ステップ進行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadDataStep(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#resultContainer"
+        , name: "as_loadDataStep"
+        , url: URL_LOAD_DATA_STEP
         , data: vData
         , success: as_loadData_success
         , error: () => {
@@ -492,6 +490,9 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
     }
 }
 
+//endregion
+
+//region loadData用の初期化（商品情報表示）
 /**
  * loadData後の要素表示切替
  *
@@ -922,7 +923,7 @@ function asSwitch_loadData_tab(open) {
 
 //endregion
 
-//region 年月日関連用の関数
+//region 年月日関連の関数
 /**
  * 年月日セレクトの変更時処理
  *
@@ -992,7 +993,7 @@ function as_updateRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            as_loadData(aspit.getFormData(inputForm, null, null));
+            as_loadDataStep(aspit.getFormData(inputForm, null, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
