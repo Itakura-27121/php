@@ -171,14 +171,34 @@ td img.required-icon {
 /*endregion*/
 
 /* region load_layer_table用*/
+/* テーブル用 */
+#detailTable_loadTableLayer tbody tr td.td-key {
+    width: 32px;
+    min-width: 32px;
+    text-align: center;
+}
+
+#detailTable_loadTableLayer tbody tr td.td-name:has(input) {
+    width: 274px;
+    min-width: 274px;
+}
+
+#detailTable_loadTableLayer tbody tr td.td-delete {
+    width: 56px;
+    min-width: 56px;
+}
+
+/* 追加領域（画面下部） */
 #additionalArea_loadTableLayer {
     padding: 15px 0;
 }
 
+/* 行追加ボタン */
 #actionAddRow_loadTableLayer {
     width: 80px;
 }
 
+/* 入力値反映ボタン */
 #actionInput_loadTableLayer {
     width: 120px;
     height: 24px;

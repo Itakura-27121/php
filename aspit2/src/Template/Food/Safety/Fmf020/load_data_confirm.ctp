@@ -80,7 +80,7 @@ use App\View\AspitFoodView;
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <?php // TODO M_ or WM_ から取得 ?>
@@ -106,7 +106,7 @@ use App\View\AspitFoodView;
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <?php // TODO M_ or WM_ から取得 ?>
@@ -132,7 +132,7 @@ use App\View\AspitFoodView;
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <?php // TODO 内訳商品のメーカープライベートコード　はカンマ区切り？ ?>
@@ -159,7 +159,7 @@ use App\View\AspitFoodView;
                     <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                     <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                     <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
                     <?php // TODO M_ or WM_ から取得 ?>
@@ -278,6 +278,7 @@ use App\View\AspitFoodView;
         <table id="criteriaTabTable_shohin" class="criteria-table">
             <?php foreach ($fdbShohin->getCategoryList() as $category): ?>
                 <?php
+                $categoryKey = $category['categoryKey'];
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
@@ -287,16 +288,15 @@ use App\View\AspitFoodView;
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
-                                    <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
-                                         data-category="<?= h($category['uniqueKey']) ?>">
-                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
+                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
+                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
-                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                                <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
                             </td>
                         </tr>
                     <?php endif; ?>
-                    <tr class="category-group-column category-group-<?= h($category['uniqueKey']) ?>">
+                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <input type="hidden" class="id" value="description_category">
@@ -338,6 +338,7 @@ use App\View\AspitFoodView;
         <table id="criteriaTabTable_itf" class="criteria-table">
             <?php foreach ($fdbItf->getCategoryList() as $category): ?>
                 <?php
+                $categoryKey = $category['categoryKey'];
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
@@ -347,16 +348,15 @@ use App\View\AspitFoodView;
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
-                                    <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
-                                         data-category="<?= h($category['uniqueKey']) ?>">
-                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
+                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
+                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
-                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                                <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
                             </td>
                         </tr>
                     <?php endif; ?>
-                    <tr class="category-group-column category-group-<?= h($category['uniqueKey']) ?>">
+                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <input type="hidden" class="id" value="description_category">
@@ -394,6 +394,7 @@ use App\View\AspitFoodView;
         <table id="criteriaTabTable_uchiwake" class="criteria-table">
             <?php foreach ($fdbUchiwake->getCategoryList() as $category): ?>
                 <?php
+                $categoryKey = $category['categoryKey'];
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
@@ -403,16 +404,15 @@ use App\View\AspitFoodView;
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
-                                    <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>" class="image-button"
-                                         data-category="<?= h($category['uniqueKey']) ?>">
-                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
+                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
+                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
-                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                                <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
                             </td>
                         </tr>
                     <?php endif; ?>
-                    <tr class="category-group-column category-group-<?= h($category['uniqueKey']) ?>">
+                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <input type="hidden" class="id" value="description_category">
@@ -450,6 +450,7 @@ use App\View\AspitFoodView;
         <table id="criteriaTabTable_image" class="criteria-table">
             <?php foreach ($fdbImage->getCategoryList() as $category): ?>
                 <?php
+                $categoryKey = $category['categoryKey'];
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 $isExistImage = $fdbImage->isExistImage($category['ｶﾃｺﾞﾘｰCD']);
@@ -461,17 +462,17 @@ use App\View\AspitFoodView;
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
                                     <div class="flexbox-flex-end">
-                                        <div id="actionToggleCategory_<?= h($category['uniqueKey']) ?>"
+                                        <div id="actionToggleCategory_<?= h($categoryKey) ?>"
                                              class="image-button <?= h($isExistImage ? '' : 'display-none') ?>"
-                                             data-category="<?= h($category['uniqueKey']) ?>">
-                                            <?= $this->AspitFood->toggleIcons("categoryToggleIcon_{$category['uniqueKey']}"); ?>
+                                             data-category="<?= h($categoryKey) ?>">
+                                            <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                         </div>
                                     </div>
                                 </div>
-                                <input type="hidden" class="category-unique-key" value="<?= h($category['uniqueKey']) ?>">
+                                <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
                             </td>
                         </tr>
-                        <tr class="category-group-<?= h($category['uniqueKey']) ?>">
+                        <tr class="category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label">
                                 画像ファイル
                             </td>
@@ -481,14 +482,14 @@ use App\View\AspitFoodView;
                             </td>
                         </tr>
                     <?php endif; ?>
-                    <tr class="category-group-column category-group-<?= h($category['uniqueKey']) ?>">
+                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                             <?= h($item['項目名']); ?>
                             <input type="hidden" class="id" value="description_category">
                             <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
                             <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                             <?php //表示項目絞り込み用のhidden ?>
-                            <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                            <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
                         <td>
                             <span><?= lfToBr(h($fdbImage->getDataLabel($item))) ?></span>
@@ -510,32 +511,8 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <?php /* ▼▼▼ 引継ぎパラメータ ▼▼▼ */ ?>
-<?php
-/**
- * inputFormに含まれる名称かどうか判定
- *
- * TODO: 除外したいnameを精査
- *
- * @param string $name 名称
- * @return bool inputFormに含まれる名称の場合true
- */
-$includeFormName = function (string $name) {
-    //対象は、他のload_data_XXX.ctpと同じにすること
-    $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
-    if (in_array($name, $nameList)) {
-        return true;
-    }
-    $prefixList = ['fdbInput_'];
-    foreach ($prefixList as $prefix) {
-        if (strpos($name, $prefix) === 0) {
-            return true;
-        }
-    }
-    return false;
-};
-?>
 <?php foreach ($requestData as $name => $value): ?>
-    <?php if (!$includeFormName($name)): ?>
+    <?php if (!Fmf020Define::includeFormNameAsRequestData($name)): ?>
         <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
     <?php endif; ?>
 <?php endforeach; ?>

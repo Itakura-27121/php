@@ -88,10 +88,11 @@ class Fmf020Define
     /**
      * 表示項目絞り込み用のをhidden要素を返却する
      *
-     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @param array $column   [M_FDBﾏｽﾀ項目名管理]
+     * @param bool  $isAlways true:表示制御しない／false:参照カラムで表示制御する
      * @return string hidden要素(HTML)
      */
-    public static function getHiddenAsFilterColumns(array $column): string
+    public static function getHiddenAsFilterColumns(array $column, bool $isAlways = false): string
     {
         //表示項目絞り込み定数 => 参照カラム名
         $list = [
@@ -105,13 +106,40 @@ class Fmf020Define
             self::FILTER_PITS          => 'PITS標準項目',
         ];
         //表示項目の絞り込みの隠し項目に変換
-        return join('', array_map(function ($name, $key) use ($column) {
-            $value = $column[$name] ? 1 : 0;
+        return join('', array_map(function ($name, $key) use ($column, $isAlways) {
+            if ($isAlways) {
+                $value = 1;
+            } else {
+                $value = $column[$name] ? 1 : 0;
+            }
             $html = <<<HTML
 <input type="hidden" class="filter-column-$key">
 HTML;
             //対象外ならhiddenを生成しない
             return $value ? $html : '';
         }, $list, array_keys($list), array_values($list)));
+    }
+
+    /**
+     * inputFormに含まれる名称かどうか判定
+     *
+     * TODO: 除外したいnameを精査
+     *
+     * @param string $name   パラメータ名
+     * @return bool true:inputFormに含まれる／false:含まれない
+     */
+    public static function includeFormNameAsRequestData(string $name): bool
+    {
+        $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
+        if (in_array($name, $nameList)) {
+            return true;
+        }
+        $prefixList = ['fdbInput_'];
+        foreach ($prefixList as $prefix) {
+            if (strpos($name, $prefix) === 0) {
+                return true;
+            }
+        }
+        return false;
     }
 }

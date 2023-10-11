@@ -246,7 +246,25 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true;
     });
-
+    /*--------------------
+     * レイヤ部イベント割り当て
+     */
+    //入力値反映
+    $(document).on("click", "#actionInput_loadTableLayer", function () {
+        asOnClick_inputFromTableLayer();
+    });
+    //行追加
+    $(document).on("click", "#actionAddRow_loadTableLayer", function () {
+        asOnClick_addRowInTableLayer();
+    });
+    //行削除
+    $(document).on("click", "#detailTable_loadTableLayer .table-layer-row-delete", function () {
+        asOnClick_deleteRowInTableLayer(this);
+    });
+    //末尾カラム変更時
+    $(document).on("change", "#detailTable_loadTableLayer td:nth-last-child(2) input", function () {
+        asOnChange_lastNameInTableLayer();
+    });
     return true;
 }
 
@@ -808,17 +826,24 @@ function asOnClick_filterColumns() {
  */
 function asControl_filterColumns() {
     const $groups = $(".category-group-column");
-    //チェックされた絞り込みを抽出
+
+    //・チェックされた絞り込みを抽出
     const xKeyList = $("#filterColumnsContent label > input:checked").map(function () {
         return this.value;
     }).get();
 
-    //・一旦すべてに非表示クラスを追加する
-    $groups.addClass("filter-column-off");
-    //・チェックされた絞り込みの該当行から非表示クラスを削除
-    xKeyList.forEach((vKey) => {
-        $(".filter-column-" + vKey).closest(".category-group-column").removeClass("filter-column-off");
-    });
+    if (xKeyList.length > 0) {
+        //・一旦すべてに非表示クラスを追加する
+        $groups.addClass("filter-column-off");
+        //・チェックされた絞り込みの該当行から非表示クラスを削除
+        xKeyList.forEach((vKey) => {
+            $(".filter-column-" + vKey).closest(".category-group-column").removeClass("filter-column-off");
+        });
+    } else {
+        //・全選択解除時は全選択と見なす
+        $groups.removeClass("filter-column-off");
+    }
+
     //・表示制御（カテゴリ開閉で閉じられている場合は閉じたままにする）
     $groups.each((index, elem) => {
         const xToggleOn = !$(elem).prevAll(".category-group-header:first").hasClass("category-toggle-icon-off");
@@ -861,8 +886,6 @@ function asOnClick_loadData_tab(obj) {
 function asSwitch_loadData_tab(open) {
     switch (open) {
         case "shohin": //商品情報
-            //$fixedTable.find(".criteria-fixed-group-shohin").removeClass("display-none");
-            //$fixedTable.find(".criteria-fixed-group-itf, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
             $("#criteriaFixedTable_shohin").removeClass("display-none");
             $("#criteriaFixedTable_itf, #criteriaFixedTable_uchiwake, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_shohin").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
@@ -1371,10 +1394,53 @@ function asInitialize_loadImageLayer() {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function asOnClick_loadLayerTable(vObj) {
-    asHideMainMessage();
+    const $obj = $(vObj);
 
+    /**
+     * 項目連番キーの取得
+     * ・ numberKey と合わせること
+     *
+     * @param {string} vIndex 番号
+     * @return {array} 項目連番キー（numberKey）
+     * @private
+     */
+    const _getNumberKey = (vIndex) => {
+        return [
+            $obj.data("masterKeyCode"),
+            $obj.data("category"),
+            $obj.data("number" + vIndex),
+        ].join("_");
+    };
+
+    /**
+     * 入力値の取得
+     * @param {string} vIndex 番号
+     * @return {string} 入力値
+     * @private
+     */
+    const _getInputData = (vIndex) => {
+        return aspit.convertByRule($("#fdbInput_" + _getNumberKey(vIndex)).val());
+    };
+
+    const xMergeData = [
+        {"name": "title", "value": $obj.data("title")},
+        {"name": "name1", "value": $obj.data("name1")},
+        {"name": "name2", "value": $obj.data("name2")},
+        {"name": "name3", "value": $obj.data("name3")},
+        {"name": "masterKeyCode", "value": $obj.data("masterKeyCode")},
+        {"name": "number1", "value": $obj.data("number1")},
+        {"name": "number2", "value": $obj.data("number2")},
+        {"name": "number3", "value": $obj.data("number3")},
+        {"name": "numberKey1", "value": _getNumberKey("1")},
+        {"name": "numberKey2", "value": _getNumberKey("2")},
+        {"name": "numberKey3", "value": _getNumberKey("3")},
+        {"name": "value1", "value": _getInputData("1")},
+        {"name": "value2", "value": _getInputData("2")},
+        {"name": "value3", "value": _getInputData("3")},
+        {"name": "isSum", "value": +$obj.data("isSum")},
+    ];
     //レイヤ表示
-    as_loadLayerTable(aspit.getFormData(null, null, null));
+    as_loadLayerTable(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -1406,6 +1472,168 @@ function as_loadLayerTable(vData) {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
+    });
+}
+
+/**
+ * 表入力レイヤ：入力値反映ボタン押下時処理。
+ *
+ */
+function asOnClick_inputFromTableLayer() {
+    const xLayerLevel = 1; //表入力レイヤ表示時と合わせる
+    const xNumberKey1 = $("#tableLayerTheadName1").val();
+    const xNumberKey2 = $("#tableLayerTheadName2").val();
+    const xNumberKey3 = $("#tableLayerTheadName3").val();
+
+    /**
+     * 親画面の項目連番に入力値を反映
+     * @param {string} xNumberKey 項目連番キー
+     * @private
+     */
+    const _setFdbInput = (xNumberKey) => {
+        if (xNumberKey > "") {
+            //・列ごとに入力値を取得、「$」で結合
+            const xValue = $("#detailTable_loadTableLayer").find(".table-layer-tbody-" + xNumberKey).find("input, select").map(function () {
+                return aspit.convertByRule(this.value);
+            }).get().join("$");
+            //・入力値反映
+            $("#fdbInput_" + xNumberKey).val(xValue);
+        }
+    };
+
+    //・未入力の行を削除
+    $("#detailTable_loadTableLayer tbody tr").each((index, elem) => {
+        const $tr = $(elem);
+        const $td = $tr.find(".table-layer-tbody-" + xNumberKey1);
+        const $input = $td.find("input, select");
+        const xValue1 = $(elem).find(".table-layer-tbody-" + xNumberKey1).find("input, select").val();
+        const xValue2 = $(elem).find(".table-layer-tbody-" + xNumberKey2).find("input, select").val();
+        const xValue3 = $(elem).find(".table-layer-tbody-" + xNumberKey3).find("input, select").val();
+        if (xValue1 === "" && xValue2 === "" && xValue3 === "") {
+            //削除
+            $(elem).remove();
+        }
+    });
+
+    //・各列を親画面に反映
+    _setFdbInput(xNumberKey1);
+    _setFdbInput(xNumberKey2);
+    _setFdbInput(xNumberKey3);
+
+    //レイヤを閉じる
+    aspit.closeLayer(xLayerLevel);
+}
+
+/**
+ * 表入力レイヤ：行追加ボタン押下時処理。
+ *
+ */
+function asOnClick_addRowInTableLayer() {
+    const $clone = $("#templateTable_loadTableLayer tr").clone();
+    const xNumberKey1 = $("#tableLayerTheadName1").val();
+    const xNumberKey2 = $("#tableLayerTheadName2").val();
+    const xNumberKey3 = $("#tableLayerTheadName3").val();
+    const $maxKey = $("#tableLayerTbodyMaxKey");
+    const xNextKey = +$maxKey.val() + 1;
+
+    /**
+     * idとnameを更新
+     * @param {string} xNumberKey 項目連番キー
+     * @private
+     */
+    const _setIdName = (xNumberKey) => {
+        if (xNumberKey > "") {
+            const $input = $clone.find(".table-layer-tbody-" + xNumberKey).find("input, select");
+            //id="tableInput_{項目連番}_tempKey" を置換する
+            const xNewKey = $input.attr("id").replace("tempKey", xNextKey);
+            $input.attr("id", xNewKey);
+            $input.attr("name", xNewKey);
+        }
+    };
+
+    //idとnameを更新
+    _setIdName(xNumberKey1);
+    _setIdName(xNumberKey2);
+    _setIdName(xNumberKey3);
+
+    //テーブルに追加
+    $("#detailTable_loadTableLayer").find("tbody").append($clone);
+
+    //番号の更新
+    as_updateKeyInTableLayer();
+
+    //hiddenを更新
+    $maxKey.val(xNextKey);
+}
+
+/**
+ * 表入力レイヤ：削除ボタン押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_deleteRowInTableLayer(vObj) {
+    const xNumberKey1 = $("#tableLayerTheadName1").val();
+    const xNumberKey2 = $("#tableLayerTheadName2").val();
+    const xNumberKey3 = $("#tableLayerTheadName3").val();
+
+    /**
+     * inputを初期化
+     * @param {string} xNumberKey 項目連番キー
+     * @private
+     */
+    const _setEmpty = (xNumberKey) => {
+        if (xNumberKey > "") {
+            const $input = $(vObj).closest("tr").find(".table-layer-tbody-" + xNumberKey).find("input, select");
+            $input.val("");
+        }
+    };
+
+    //表示行数により処理分岐
+    if ($("#detailTable_loadTableLayer tbody tr").length > 1) {
+        //削除
+        $(vObj).closest("tr").remove();
+
+        //番号の更新
+        as_updateKeyInTableLayer();
+    } else {
+        //初期化（空欄をセット）
+        _setEmpty(xNumberKey1);
+        _setEmpty(xNumberKey2);
+        _setEmpty(xNumberKey3);
+    }
+}
+
+/**
+ * 表入力レイヤ：末尾カラム変更時処理。
+ *
+ */
+function asOnChange_lastNameInTableLayer() {
+    if (!$("#sumTable_loadTableLayer").length) {
+        //合計欄は表示しないので処理中断
+        return;
+    }
+    //・末尾カラムの入力値を取得（フォーマットして更新）
+    const xValues = $("#detailTable_loadTableLayer tbody tr td:nth-last-child(2)").find("input").map(function () {
+        const xValue = aspit.zenkakuToHankaku(aspit.convertByRule(this.value));
+        this.value = xValue;
+        return xValue;
+    }).get();
+    //・数値のみ抽出
+    const xValue = xValues.filter(function (v) {
+        return aspit.isValidNumeric(v);
+    });
+    //・合計を設定
+    $("#sumText_loadTableLayer").text(xValue.reduce((n, m) => (+n) + (+m)));
+}
+
+/**
+ * 表入力レイヤ：番号の更新処理
+ *
+ */
+function as_updateKeyInTableLayer() {
+    const $tdKeyList = $("#detailTable_loadTableLayer tbody tr td:nth-child(1)");
+    $tdKeyList.each((index, elem) => {
+        $(elem).text(index + 1);
     });
 }
 
