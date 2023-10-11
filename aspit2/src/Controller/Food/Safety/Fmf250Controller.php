@@ -10,6 +10,7 @@ namespace App\Controller\Food\Safety;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
@@ -106,8 +107,10 @@ class Fmf250Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf250Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $meisaiFormData = $this->request->getData()
+        $requestData = $this->request->getData()
             + [
+                'createDateTime'        => '',
+                'pageLimit'             => self::PAGE_LIMIT_DEFAULT,
                 'shoninRouteCodeFrom'   => '',
                 'shoninRouteCodeTo'     => '',
                 'shoninRouteCodeMethod' => '',
@@ -119,23 +122,36 @@ class Fmf250Controller extends BaseAspitSafetyController
             ];
 
         $dao = new Fmf250Dao($this);
-        $meisaiData = [];
-        try {
-            $meisaiData = $dao->selectMeisaiData($meisaiFormData);
+        $pagingData = new PagingItem();
 
-            $meisaiData->limit = (int)$meisaiFormData['pageLimit'];
-            $meisaiData->page = 1;
-            if ($meisaiData) {
-                $resultCode = CODE_SUCCESSFUL;
+        try {
+            if ($requestData['createDateTime'] === '') {
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //ワークデータの登録
+                $dao->insertWorkTableList($requestData['createDateTime'], $requestData);
+                //初回は１ページ目を表示
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
             } else {
+                //指定ページへのページネーション
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = (int)$requestData['page'];
+            }
+
+            //表示データをワークより取得
+            $pagingData = $dao->selectSearchMeisai($requestData['createDateTime'], $pagingData);
+
+            if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'meisaiData', 'meisaiFormData'));
+        $this->set(compact('resultCode', 'pagingData', 'meisaiFormData'));
     }
 
     /**
