@@ -551,7 +551,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                         'codeList' => $codeList3,
                     ];
                 }
-                $valueList[] = $values;
+                //１行目 または いずれかが入力有りの場合表示対象にする
+                if ($i === 0 || $values['name1']['value'] > '' || $values['name2']['value'] > '' || $values['name3']['value'] > '') {
+                    $valueList[] = $values;
+                }
             }
 
             //末尾カラムを合算

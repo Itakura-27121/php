@@ -261,6 +261,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#detailTable_loadTableLayer .table-layer-row-delete", function () {
         asOnClick_deleteRowInTableLayer(this);
     });
+    //末尾カラム変更時
+    $(document).on("change", "#detailTable_loadTableLayer td:nth-last-child(2) input", function () {
+        asOnChange_lastNameInTableLayer();
+    });
     return true;
 }
 
@@ -1477,32 +1481,44 @@ function as_loadLayerTable(vData) {
  */
 function asOnClick_inputFromTableLayer() {
     const xLayerLevel = 1; //表入力レイヤ表示時と合わせる
+    const xNumberKey1 = $("#tableLayerTheadName1").val();
+    const xNumberKey2 = $("#tableLayerTheadName2").val();
+    const xNumberKey3 = $("#tableLayerTheadName3").val();
 
     /**
      * 親画面の項目連番に入力値を反映
-     * @param {object} $keyObj 項目連番hiddenオブジェクト
+     * @param {string} xNumberKey 項目連番キー
      * @private
      */
-    const _setFdbInput = ($keyObj) => {
-        const xNumberKey = $keyObj.val();
+    const _setFdbInput = (xNumberKey) => {
         if (xNumberKey > "") {
-            //・列ごとに入力値を取得
-            const xValues = $(".table-layer-tbody-" + xNumberKey).find("input, select").map(function () {
+            //・列ごとに入力値を取得、「$」で結合
+            const xValue = $("#detailTable_loadTableLayer").find(".table-layer-tbody-" + xNumberKey).find("input, select").map(function () {
                 return aspit.convertByRule(this.value);
-            }).get();
-            //・空要素を削除、「$」で結合
-            const xValue = xValues.filter(function (v) {
-                return v !== "";
-            }).join("$");
+            }).get().join("$");
             //・入力値反映
             $("#fdbInput_" + xNumberKey).val(xValue);
         }
     };
 
-    //各列を反映
-    _setFdbInput($("#tableLayerTheadName1"));
-    _setFdbInput($("#tableLayerTheadName2"));
-    _setFdbInput($("#tableLayerTheadName3"));
+    //・未入力の行を削除
+    $("#detailTable_loadTableLayer tbody tr").each((index, elem) => {
+        const $tr = $(elem);
+        const $td = $tr.find(".table-layer-tbody-" + xNumberKey1);
+        const $input = $td.find("input, select");
+        const xValue1 = $(elem).find(".table-layer-tbody-" + xNumberKey1).find("input, select").val();
+        const xValue2 = $(elem).find(".table-layer-tbody-" + xNumberKey2).find("input, select").val();
+        const xValue3 = $(elem).find(".table-layer-tbody-" + xNumberKey3).find("input, select").val();
+        if (xValue1 === "" && xValue2 === "" && xValue3 === "") {
+            //削除
+            $(elem).remove();
+        }
+    });
+
+    //・各列を親画面に反映
+    _setFdbInput(xNumberKey1);
+    _setFdbInput(xNumberKey2);
+    _setFdbInput(xNumberKey3);
 
     //レイヤを閉じる
     aspit.closeLayer(xLayerLevel);
@@ -1514,18 +1530,20 @@ function asOnClick_inputFromTableLayer() {
  */
 function asOnClick_addRowInTableLayer() {
     const $clone = $("#templateTable_loadTableLayer tr").clone();
+    const xNumberKey1 = $("#tableLayerTheadName1").val();
+    const xNumberKey2 = $("#tableLayerTheadName2").val();
+    const xNumberKey3 = $("#tableLayerTheadName3").val();
     const $maxKey = $("#tableLayerTbodyMaxKey");
     const xNextKey = +$maxKey.val() + 1;
 
     /**
      * idとnameを更新
-     * @param {object} $keyObj 項目連番hiddenオブジェクト
+     * @param {string} xNumberKey 項目連番キー
      * @private
      */
-    const _setIdName = ($keyObj) => {
-        let xNumberKey = $keyObj.val();
+    const _setIdName = (xNumberKey) => {
         if (xNumberKey > "") {
-            const $input = $clone.find(".table-layer-tbody-" + xNumberKey).find("select, input");
+            const $input = $clone.find(".table-layer-tbody-" + xNumberKey).find("input, select");
             //id="tableInput_{項目連番}_tempKey" を置換する
             const xNewKey = $input.attr("id").replace("tempKey", xNextKey);
             $input.attr("id", xNewKey);
@@ -1534,9 +1552,9 @@ function asOnClick_addRowInTableLayer() {
     };
 
     //idとnameを更新
-    _setIdName($("#tableLayerTheadName1"));
-    _setIdName($("#tableLayerTheadName2"));
-    _setIdName($("#tableLayerTheadName3"));
+    _setIdName(xNumberKey1);
+    _setIdName(xNumberKey2);
+    _setIdName(xNumberKey3);
 
     //テーブルに追加
     $("#detailTable_loadTableLayer").find("tbody").append($clone);
@@ -1554,15 +1572,18 @@ function asOnClick_addRowInTableLayer() {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function asOnClick_deleteRowInTableLayer(vObj) {
+    const xNumberKey1 = $("#tableLayerTheadName1").val();
+    const xNumberKey2 = $("#tableLayerTheadName2").val();
+    const xNumberKey3 = $("#tableLayerTheadName3").val();
+
     /**
      * inputを初期化
-     * @param {object} $keyObj 項目連番hiddenオブジェクト
+     * @param {string} xNumberKey 項目連番キー
      * @private
      */
-    const _setEmpty = ($keyObj) => {
-        let xNumberKey = $keyObj.val();
+    const _setEmpty = (xNumberKey) => {
         if (xNumberKey > "") {
-            const $input = $(vObj).closest("tr").find(".table-layer-tbody-" + xNumberKey).find("select, input");
+            const $input = $(vObj).closest("tr").find(".table-layer-tbody-" + xNumberKey).find("input, select");
             $input.val("");
         }
     };
@@ -1576,10 +1597,33 @@ function asOnClick_deleteRowInTableLayer(vObj) {
         as_updateKeyInTableLayer();
     } else {
         //初期化（空欄をセット）
-        _setEmpty($("#tableLayerTheadName1"));
-        _setEmpty($("#tableLayerTheadName2"));
-        _setEmpty($("#tableLayerTheadName3"));
+        _setEmpty(xNumberKey1);
+        _setEmpty(xNumberKey2);
+        _setEmpty(xNumberKey3);
     }
+}
+
+/**
+ * 表入力レイヤ：末尾カラム変更時処理。
+ *
+ */
+function asOnChange_lastNameInTableLayer() {
+    if (!$("#sumTable_loadTableLayer").length) {
+        //合計欄は表示しないので処理中断
+        return;
+    }
+    //・末尾カラムの入力値を取得（フォーマットして更新）
+    const xValues = $("#detailTable_loadTableLayer tbody tr td:nth-last-child(2)").find("input").map(function () {
+        const xValue = aspit.zenkakuToHankaku(aspit.convertByRule(this.value));
+        this.value = xValue;
+        return xValue;
+    }).get();
+    //・数値のみ抽出
+    const xValue = xValues.filter(function (v) {
+        return aspit.isValidNumeric(v);
+    });
+    //・合計を設定
+    $("#sumText_loadTableLayer").text(xValue.reduce((n, m) => (+n) + (+m)));
 }
 
 /**
@@ -1589,7 +1633,7 @@ function asOnClick_deleteRowInTableLayer(vObj) {
 function as_updateKeyInTableLayer() {
     const $tdKeyList = $("#detailTable_loadTableLayer tbody tr td:nth-child(1)");
     $tdKeyList.each((index, elem) => {
-        $(elem).html(index + 1);
+        $(elem).text(index + 1);
     });
 }
 
