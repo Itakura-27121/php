@@ -20,12 +20,10 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var array         $moduleList
  * @var int           $pageLimit
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -96,8 +94,7 @@ use App\View\AspitFoodView;
                 モジュール
             </td>
             <td class="cell-criteria-field">
-                <?php /* ▼▼▼ TODO: セレクトボックスの内容設定 */ ?>
-                <?= $this->AspitFood->numberselect('module', PageLimit::getValueList(), ['class' => 'width-full', 'val' => '0']); ?>
+                <?= $this->AspitFood->select('module', $moduleList, ['class' => 'width-full']); ?>
             </td>
         </tr>
     </table>
@@ -112,14 +109,6 @@ use App\View\AspitFoodView;
         検索
     </div>
     <div id="requestAdditionFlexRight"></div>
-</div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_loadLayerSettingMeisai" value="loadLayerSettingMeisai">
-    <input type="button" id="dummy_loadSettingMeisai" value="loadSettingMeisai">
-
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
