@@ -1554,13 +1554,10 @@ function as_kickExeLoadMeisai(vData) {
         , data: vData
         , success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                const $kickExeFirstTimeFlg = $("#kickExeFirstTimeFlg");
-                const timeOut = $kickExeFirstTimeFlg.val() === "1" ? 10000:3000;
-                $kickExeFirstTimeFlg.val("0");
-                // 待ち合わせ（初回は10秒、以降3秒）
+                // 待ち合わせ（初回は10秒）
                 setTimeout(() => {
                     as_waitLoadMeisai(json);
-                }, timeOut);
+                }, 10000);
             } else {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 //処理待ち画像非表示化
@@ -1617,8 +1614,6 @@ function as_waitLoadMeisai(jsonOfWaiting) {
                             {"name": "kensakuFlg", "value": $("#kensakuFlg").val()},
                             {"name": "pageLimit", "value": $("#pageLimit option:selected").val()},
                         ];
-                        //検索条件ワーク登録用の処理
-                        asPrepareRegistration();
                         //検索実行
                         as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
                         break;
@@ -1630,9 +1625,6 @@ function as_waitLoadMeisai(jsonOfWaiting) {
                         break;
                     case SEARCH_OVER_DATA:
                         asShowMainMessage("データ制限数を超えたため、検索条件を見直して再度検索を実行してください。");
-                        break;
-                    case SEARCH_ERROR_DATA:
-                        asShowMainMessage("内部でエラーデータが発生しました。\n再度実行してください。\n問題が解決しない場合は、お手数ですがアスピットまでお問い合わせください。");
                         break;
                     case SEARCH_ERROR_END:
                         asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
@@ -1945,7 +1937,7 @@ function as_waitDownload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを表示
-                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
+                    const open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
                     as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
                 }
             }
@@ -2226,7 +2218,7 @@ function as_waitUpload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを表示
-                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
+                    const open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
                     as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
                 }
             }
