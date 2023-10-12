@@ -14,7 +14,6 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -34,19 +33,18 @@ use App\View\AspitFoodView;
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <?php /* TODO 検索結果内容の設定 */ ?>
                 <tr>
                     <td class="table-cell-record-no">
-                        レコード番号
+                        <span class="link-text">nib-<?= h($row['レコード番号']) ?></span>
                     </td>
                     <td class="table-cell-module">
-                        モジュール
+                        <?= h($row['モジュール']) ?>
                     </td>
                     <td class="table-cell-name">
-                        内部設定名
+                        <?= h($row['内部設定名']) ?>
                     </td>
                     <td class="table-cell-content">
-                        内部設定内容
+                        <?= h($row['内部設定内容']) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
