@@ -1,11 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
-    <data-source source="LOCAL" name="aspit@ASPITDBDEV2019" uuid="05e24378-3d41-4d4f-9d74-ae1a97c44675">
+    <data-source source="LOCAL" name="aspit@ASPITDBDEV2012" uuid="05e24378-3d41-4d4f-9d74-ae1a97c44675">
       <driver-ref>sqlserver.ms</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>com.microsoft.sqlserver.jdbc.SQLServerDriver</jdbc-driver>
-      <jdbc-url>jdbc:sqlserver://ASPITDBDEV2019;database=aspit</jdbc-url>
+      <jdbc-url>jdbc:sqlserver://ASPITDBDEV2012;database=aspit</jdbc-url>
+    </data-source>
+    <data-source source="LOCAL" name="aspit_kintai@ASPITDBDEV2012" uuid="ca7aec91-b05c-46ea-a8e6-34db9a823f5a">
+      <driver-ref>sqlserver.ms</driver-ref>
+      <synchronize>true</synchronize>
+      <jdbc-driver>com.microsoft.sqlserver.jdbc.SQLServerDriver</jdbc-driver>
+      <jdbc-url>jdbc:sqlserver://ASPITDBDEV2012;database=aspit_kintai</jdbc-url>
+    </data-source>
+    <data-source source="LOCAL" name="aspitdb@ASPITDBEXT2012" uuid="af4b0070-8358-4065-bf1a-c49da7c343a3">
+      <driver-ref>sqlserver.ms</driver-ref>
+      <synchronize>true</synchronize>
+      <jdbc-driver>com.microsoft.sqlserver.jdbc.SQLServerDriver</jdbc-driver>
+      <jdbc-url>jdbc:sqlserver://ASPITDBEXT2012;database=aspitdb</jdbc-url>
     </data-source>
   </component>
 </project>
