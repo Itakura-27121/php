@@ -18,34 +18,37 @@ namespace App\Controller\Food\Safety\Item;
  */
 class Fmf020Define
 {
-    //region 遷移元定数
-    /** メニュー */
-    const FROM_PAGE_MENU = 'menu';
-    /** 業者食材マスタ */
-    const FROM_PAGE_TMF210 = 'tmf210';
-    /** 企業食材マスタ */
-    const FROM_PAGE_TMF430 = 'tmf430';
-    /** 商品データ照会 */
-    const FROM_PAGE_FMF050 = 'fmf050';
+    //region 利用機能モード定数
+    /** 新規登録機能 */
+    const MODE_INSERT = '1';
+    /** 更新機能 */
+    const MODE_UPDATE = '2';
+    /** 承認機能 */
+    const MODE_SHONIN = '5';
     //endregion
 
     //region VIEWタイプ定数
+    /** 参照画面 */
+    const VIEW_TYPE_REFER = '1';
     /** 入力画面 */
-    const VIEW_TYPE_INPUT = '0';
-    /** 入力画面（更新） */
-    const VIEW_TYPE_UPDATE = '1';
+    const VIEW_TYPE_INPUT = '2';
     /** 確認画面 */
-    const VIEW_TYPE_CONFIRM = '2';
-    /** 確認画面（入力後） */
-    const VIEW_TYPE_RECONFIRM = '3';
+    const VIEW_TYPE_CONFIRM = '3';
     /** 公開設定画面 */
-    const VIEW_TYPE_PUBLISH = '6';
+    const VIEW_TYPE_PUBLISH = '4';
     /** 完了画面 */
-    const VIEW_TYPE_COMPLETE = '9';
+    const VIEW_TYPE_COMPLETE = '5';
     /** 一時保存データ読込画面 */
-    const VIEW_TYPE_TEMP = '10';
-    /** 承認画面 */
-    const VIEW_TYPE_SHONIN = '20';
+    const VIEW_TYPE_TEMP = '6';
+    //endregion
+
+    //region 操作タイプ定数
+    /** 入力内容を修正／内容を変更する */
+    const COMMAND_TYPE_RETRY = '1';
+    /** 次へ */
+    const COMMAND_TYPE_NEXT = '2';
+    /** 一時保存 */
+    const COMMAND_TYPE_COMPLETE = '9';
     //endregion
 
     //region 表示項目絞り込み定数
@@ -67,23 +70,6 @@ class Fmf020Define
     const FILTER_PITS = '8';
     //endregion
 
-    /**
-     * 遷移元が食材マスタ判定
-     * TODO: サンプル関数
-     *
-     * @param string $from 遷移元
-     * @return bool 食材マスタから遷移した場合true
-     */
-    public static function isFromTMF(string $from): bool
-    {
-        switch ($from) {
-            case self::FROM_PAGE_TMF210:
-            case self::FROM_PAGE_TMF430:
-                return true;
-            default:
-                return false;
-        }
-    }
 
     /**
      * 表示項目絞り込み用のをhidden要素を返却する
@@ -125,12 +111,12 @@ HTML;
      *
      * TODO: 除外したいnameを精査
      *
-     * @param string $name   パラメータ名
+     * @param string $name パラメータ名
      * @return bool true:inputFormに含まれる／false:含まれない
      */
     public static function includeFormNameAsRequestData(string $name): bool
     {
-        $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
+        $nameList = ['aspitDummy', 'modeType', 'checkShiire', 'checkKigyo'];
         if (in_array($name, $nameList)) {
             return true;
         }

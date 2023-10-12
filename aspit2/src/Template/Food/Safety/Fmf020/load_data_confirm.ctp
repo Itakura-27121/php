@@ -12,6 +12,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string           $resultMessage
  * @var array         $requestData
  * @var Fmf020FdbData $fdbShohin
  * @var Fmf020FdbData $fdbItf
@@ -49,7 +50,7 @@ use App\View\AspitFoodView;
         </div>
     <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE): ?>
         <div class="flexbox-center">
-            <span class="notice-message">登録が完了しました。</span>
+            <span class="notice-message"><?= h($resultMessage) ?></span>
         </div>
         <div class="flexbox-center">
             <div id="actionLoadDataUpdate" class="normal-button text-button base-color-button">登録内容の確認</div>
