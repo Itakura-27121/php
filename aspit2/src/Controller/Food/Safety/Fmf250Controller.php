@@ -79,16 +79,16 @@ class Fmf250Controller extends BaseAspitSafetyController
             //ユーザ検索レイヤ（他社検索：固有版）
             $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER', 'searchOtherUser', 'loadSearchLayer');
 
-            // 承認機能の使用区分チェック
-            if (!($dao->selectExistShoninKubun())) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
-            }
-
             // 食の安心機能の使用区分チェック
             if (!($dao->selectExistFDBKubun())) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+            } else {
+                // 承認機能の使用区分チェック
+                if (!($dao->selectExistShoninKubun())) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
+                }
             }
 
         } catch (AspitException $e) {
