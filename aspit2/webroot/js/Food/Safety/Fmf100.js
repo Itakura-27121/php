@@ -243,12 +243,14 @@ function afOnloadOnce() { // jshint ignore:line
         asStart_loadMeisaiSelectItem("dl", null);
     });
 
+    $("#dummy_loadMeisaiSetDl").click(function () {
+        asStart_loadMeisaiSetDl();
+    });
+
     $("#dummy_loadMeisaiDlPattern").click(function () {
         asStart_loadMeisaiDlPattern();
     });
-    $("#dummy_loadSetDlPattern").click(function () {
-        asStart_loadSetDlPattern();
-    });
+
 
     $("#dummy_loadMeisaiUlPattern").click(function () {
         asOnClick_loadMeisaiUlPattern();
@@ -323,6 +325,15 @@ function afOnloadOnce() { // jshint ignore:line
     //DL/UL項目選択、項目順変更時
     $(document).on("change", "#setForm .order input", function () {
         asOnChange_order();
+    });
+
+    /*--------------------
+    * DLパターン内容設定
+    * 明細部イベント割り当て
+    */
+
+    $(document).on("change", "input[name='fileType']", function () {
+        asOnChange_fileType();
     });
 
 
@@ -1479,9 +1490,9 @@ function asOnChange_order() {
 
 //endregion
 
-//region loadSetDlPattern用の関数（DLパターン内容設定）
+//region meisaiLoadSetDl用の関数（DLパターン内容設定）
 /**
- * loadSetDlPatternボタン押下時処理。
+ * meisaiLoadSetDlボタン押下時処理。
  */
 function asStart_loadMeisaiSetDl() {
     asHideMainMessage();
@@ -1508,7 +1519,6 @@ function asStart_loadMeisaiSetDl() {
         {"name": "patternId", "value": patternId},
         {"name": "action", "value": action},
     ];
-
 
     //画面遷移
     as_loadMeisaiSetDl(aspit.getFormData(setForm, xMergeData, null));
@@ -1599,6 +1609,52 @@ function as_loadMeisaiSetDl_complete(responseText, textStatus, jqXHR) {
 
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+}
+
+/**
+ * 項目順変更時
+ *
+ */
+
+function asOnChange_fileType() {
+
+    let fileType = $("input[name='fileType']:checked").val();
+    let $target = $(".fileTypeStr");
+    switch (fileType) {
+        case "0":
+            $target.text("CSV");
+            break;
+        case "1":
+            $target.text("DAT");
+            break;
+
+    }
+}
+
+function asOnChange_outputType() {
+
+    let outputType = $("input[name='outputType']:checked").val();
+    let $outputHour = $("#outputHour");
+    let $outputMinute = $("#outputMinute");
+    let $selectGyoshaTable = $("#selectGyoshaTable");
+    switch (outputType) {
+        case "0":
+            $outputHour.attr("disabled", true);
+            $outputMinute.attr("disabled", true);
+
+            /*
+            if($selectGyoshaTable.length){
+                $selectGyoshaTable
+            }
+            */
+
+            break;
+        case "1":
+            $outputHour.attr("disabled", false);
+            $outputMinute.attr("disabled", false);
+            break;
+
+    }
 }
 
 //endregion

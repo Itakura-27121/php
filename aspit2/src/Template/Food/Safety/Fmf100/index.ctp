@@ -157,7 +157,7 @@ use App\View\AspitFoodView;
     <input type="button" id="dummy_loadMeisaiPrivate" value="VIEW03">
     <input type="button" id="dummy_loadMeisaiDlPattern" value="VIEW11">
     <input type="button" id="dummy_loadMeisaiSelectItem" value="loadMeisaiSelectItem">
-    <input type="button" id="dummy_loadSetDlPattern" value="loadSetDlPattern">
+    <input type="button" id="dummy_loadMeisaiSetDl" value="loadMeisaiSetDl">
     <input type="button" id="dummy_loadMeisaiUlPattern" value="loadMeisaiUlPattern">
     <input type="button" id="dummy_loadSetUlPattern" value="loadSetUlPattern">
 

@@ -61,25 +61,25 @@ use App\View\AspitFoodView;
     <tr>
         <td class="criteria-cell-label">商品情報ﾌｧｲﾙ名</td>
         <td>
-            <?= $this->AspitFood->text('shohin', 3, ['val' => h($patternData['商品情報ﾌｧｲﾙ名'])]); ?> CSV
+            <?= $this->AspitFood->text('shohin', 3, ['val' => h($patternData['商品情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
         <td class="criteria-cell-label">ITF情報ﾌｧｲﾙ名</td>
         <td>
-            <?= $this->AspitFood->text('itf', 3, ['val' => h($patternData['ITF情報ﾌｧｲﾙ名'])]); ?> CSV
+            <?= $this->AspitFood->text('itf', 3, ['val' => h($patternData['ITF情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
         <td class="criteria-cell-label">内訳情報ﾌｧｲﾙ名</td>
         <td>
-            <?= $this->AspitFood->text('breakdown', 3, ['val' => h($patternData['内訳情報ﾌｧｲﾙ名'])]); ?> CSV
+            <?= $this->AspitFood->text('breakdown', 3, ['val' => h($patternData['内訳情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
         <td class="criteria-cell-label">画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名</td>
         <td>
-            <?= $this->AspitFood->text('attached', 3, ['val' => h($patternData['画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名'])]); ?> CSV
+            <?= $this->AspitFood->text('attached', 3, ['val' => h($patternData['画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
@@ -91,7 +91,7 @@ use App\View\AspitFoodView;
     <tr>
         <td class="criteria-cell-label">食材情報ﾌｧｲﾙ名</td>
         <td>
-            <?= $this->AspitFood->text('shokuzai', 3, ['val' => h($patternData['食材情報ﾌｧｲﾙ名'])]); ?> CSV
+            <?= $this->AspitFood->text('shokuzai', 3, ['val' => h($patternData['食材情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
@@ -148,7 +148,7 @@ use App\View\AspitFoodView;
 </div>
 
 <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
-    <table id="selectTable">
+    <table id="selectGyoshaTable">
         <thead>
         <tr>
             <td class="criteria-cell-label center">公開設定</td>
