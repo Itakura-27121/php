@@ -68,14 +68,9 @@ SELECT [モジュール]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        try {
-            //全項目取得
-            return $stmt->selectFirstCol();
-        } catch
-        (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
+        //１項目の全行取得
+        return $stmt->selectFirstCol();
+
     }
     //endregion
 
