@@ -17,7 +17,7 @@ use App\View\AspitFoodView;
 ?>
 
 <?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm_loadMeisai', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
     </div>
@@ -35,7 +35,7 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="table-cell-record-no">
-                        <span class="link-text">nib-<?= h($row['レコード番号']) ?></span>
+                        <span id="<?= h($row['レコード番号']) ?>" class="link-text">nib-<?= h($row['レコード番号']) ?></span>
                     </td>
                     <td class="table-cell-module">
                         <?= h($row['モジュール']) ?>
@@ -81,6 +81,7 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
+    <?= $this->AspitFood->hidden('selectRecodeNo', ['val' => 0]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
