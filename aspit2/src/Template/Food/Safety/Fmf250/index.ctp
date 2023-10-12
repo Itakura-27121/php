@@ -77,7 +77,7 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">
                 表示件数
             </td>
-            <td><?= $this->AspitFood->numberselect('pageLimit', [5, 10, 15, 20, 25], ['val' => 10]); ?>件</td>
+            <td><?= $this->AspitFood->numberselect('pageLimit', [5, 10, 15, 20, 25, 50, 100], ['val' => 10]); ?>件</td>
         </tr>
         <tr>
             <td class="criteria-cell-label">

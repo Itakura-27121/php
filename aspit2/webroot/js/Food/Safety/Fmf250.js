@@ -1,5 +1,6 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
+/*global meisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global fmf251Form: false */
 /*global URL_BLANK: false */
@@ -15,7 +16,18 @@
 /**
  * 検索条件フォームの要素定義
  *
+ * @typedef {Object} searchForm
+ * @typedef {Object} meisaiForm
  * @typedef {Object} searchOtherUser_criteriaForm
+ * @property {Object} pageLimit
+ * @property {Object} shoninRouteCodeFrom
+ * @property {Object} shoninRouteCodeTo
+ * @property {Object} shoninRouteName
+ * @property {Object} shoninRouteNameMethod
+ * @property {Object} shonintantoUser
+ * @property {Object} shoninOrderMethod
+ * @property {Object} shoninOrderUser
+
  */
 
 /**
@@ -78,6 +90,26 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
+                break;
+            case "loadMeisai_first":
+            case "loadMeisai_bottom_first":
+                //ページネーション処理（承認-明細部）
+                asStartPagination_loadMeisai(this, "first");
+                break;
+            case "loadMeisai_prev":
+            case "loadMeisai_bottom_prev":
+                //ページネーション処理（承認-明細部）
+                asStartPagination_loadMeisai(this, "prev");
+                break;
+            case "loadMeisai_next":
+            case "loadMeisai_bottom_next":
+                //ページネーション処理（承認-明細部）
+                asStartPagination_loadMeisai(this, "next");
+                break;
+            case "loadMeisai_last":
+            case "loadMeisai_bottom_last":
+                //ページネーション処理（承認-明細部）
+                asStartPagination_loadMeisai(this, "last");
                 break;
             case "searchOtherUser_actionClearCriteria":
                 //クリアボタン（ユーザ検索レイヤ固有版）
@@ -170,8 +202,17 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
         asStartPagination_loadMeisai(this, this.name);
     });
+    //明細部：ページ指定・表示件数変更<select>の変更イベント
+    $(document).on("change", "#loadMeisai_bottom_page, #loadMeisai_bottom_limit", function () {
+        //明細上部から明細下部へセレクトボックスの値を同期
+        $("#loadMeisai_page").val($("#loadMeisai_bottom_page").val());
+        $("#loadMeisai_limit").val($("#loadMeisai_bottom_limit").val());
+        //遷移開始
+        asStartPagination_loadMeisai(this, this.name);
+    });
+
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
+    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit, #loadMeisai_bottom_page, #loadMeisai_bottom_limit", function () {
         this.prevValue = this.value;
     });
 
@@ -207,6 +248,7 @@ function asInitialize(vResetFlg) {
         $("#displayShoninOrderUser").text("");
     }
     //クッキー値の適用
+    $(searchForm.pageLimit).val([aspit.loadCookie("limit", 10)]);
     $(searchForm.shoninRouteCodeMethod).val([aspit.loadCookie("shoninRouteCodeMethod", 1)]);
     $(searchForm.shoninRouteNameMethod).val([aspit.loadCookie("shoninRouteNameMethod", 1)]);
     $(searchForm.shoninOrderMethod).val([aspit.loadCookie("shoninOrderMethod", 9)]);
@@ -346,9 +388,10 @@ function asOnClick_loadMeisai() {
     isModified_dataForm = false;
 
     //クッキー値保存
-    aspit.saveCookie("shoninRouteCodeMethod", $(searchForm.shoninRouteCodeMethod).val());
-    aspit.saveCookie("shoninRouteNameMethod", $(searchForm.shoninRouteNameMethod).val());
-    aspit.saveCookie("shoninOrderMethod", $(searchForm.shoninOrderMethod).val());
+    aspit.saveCookie("limit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("shoninRouteCodeMethod", $(searchForm.shoninRouteCodeMethod).filter(":checked").val());
+    aspit.saveCookie("shoninRouteNameMethod", $(searchForm.shoninRouteNameMethod).filter(":checked").val());
+    aspit.saveCookie("shoninOrderMethod", $(searchForm.shoninOrderMethod).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -421,62 +464,8 @@ function asOpenWindow($vObject) {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -485,6 +474,8 @@ function afValidateMeisai_loadMeisai() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadMeisai(vData) {
+
+    console.log(vData);
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示

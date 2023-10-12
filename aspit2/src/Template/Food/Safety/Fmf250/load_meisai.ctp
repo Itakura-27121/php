@@ -12,7 +12,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var PagingItem    $pagingData
- * @var array         $meisaiFormData
+ * @var array         $requestData
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
 ?>
@@ -79,6 +79,10 @@ use App\View\AspitFoodView;
         </table>
     </div>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
     <?= $this->AspitFood->formEnd(); ?>
+    <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_'); ?>
+    </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
