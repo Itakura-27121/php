@@ -25,35 +25,31 @@ use App\View\AspitFoodView;
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead id="loadMeisai_table_header">
-            <tr>
-                <td class="shokuzai-code">自社管理食材コード</td>
-                <td class="shokuzai-name">食材名称</td>
-                <td class="shokuzai-kana-name">食材ｶﾅ名称</td>
-                <td class="kikaku">規格</td>
-                <td class="kikaku-kana">規格ｶﾅ名称</td>
-                <td class="start-date">取扱開始日</td>
-                <td class="end-date">取扱終了日</td>
-                <td class="update-date">更新日付</td>
-                <td class="shohin-info-kanri-kubun">商品情報管理区分</td>
-                <td class="temperature">温度帯</td>
-                <td class="JANCode">JANコード</td>
-                <td class="file-1">ファイル名1</td>
-                <td class="file-2">ファイル名2</td>
-                <td class="file-3">ファイル名3</td>
-            </tr>
+                <tr>
+                    <td class="shokuzai-code">自社管理食材コード</td>
+                    <td class="shokuzai-name">食材名称</td>
+                    <td class="shokuzai-kana-name">食材ｶﾅ名称</td>
+                    <td class="kikaku">規格</td>
+                    <td class="kikaku-kana">規格ｶﾅ名称</td>
+                    <td class="start-date">取扱開始日</td>
+                    <td class="end-date">取扱終了日</td>
+                    <td class="update-date">更新日</td>
+                    <td class="shohin-info-kanri-kubun">商品情報管理区分</td>
+                    <td class="temperature">温度帯</td>
+                    <td class="JANCode">JANコード</td>
+                    <td class="file-1">ファイル名1</td>
+                    <td class="file-2">ファイル名2</td>
+                    <td class="file-3">ファイル名3</td>
+                </tr>
             </thead>
             <tbody>
-
-<?php
-                 foreach ($pagingData->data as $key => $row): ?>
+            <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="shokuzai-code">
-                        <?//TODO: 食材マスタ画面に遷移する?>
                         <span class="link-text" data-key="<?=$key?>"><?= h($row['自社管理食材CD'])?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
                     </td>
                     <td class="shokuzai-name">
-                        <?//TODO: 食材マスタ画面に遷移する?>
                         <span class="link-text" data-key="<?=$key?>"><?= $row['食材名称'] ?></span>
                         <?= $this->AspitFood->hidden('shokuzaiName_' . $key, ['val' => $row['食材名称']]); ?>
                     </td>
@@ -82,28 +78,26 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('updateDate_' . $key, ['val' => $row['更新日付']]); ?>
                     </td>
                     <td class="shohin-info-kanri-kubun">
-                        <?php if ($row['商品情報管理区分'] === '0') : ?>
-                            対象
-                        <?php else : ?>
-                            対象外
-                        <?php endif; ?>
+                        <?= ($row['商品情報管理区分'] === '1')? '対象':'対象外'?>
                         <?= $this->AspitFood->hidden('shohinKanriKubun_' . $key, ['val' => $row['商品情報管理区分']]); ?>
                     </td>
                     <td class="temperature">
-                        <?php switch ($row['温度帯']) :
-                            case '0':?>
-                                選択無し
-                                <?php break; ?>
-                            <?php case '1':?>
-                                常温
-                                <?php break; ?>
-                            <?php case '2':?>
-                                冷蔵
-                                <?php break; ?>
-                            <?php case '3':?>
-                                冷凍
-                                <?php break; ?>
-                         <?php endswitch; ?>
+                        <?php
+                        switch ($row['温度帯']):
+                            case '0':
+                                echo '選択無し';
+                                break;
+                            case '1':
+                                echo '常温';
+                                break;
+                            case '2':
+                                echo '冷蔵';
+                                break;
+                            case '3':
+                                echo '冷凍';
+                                break;
+                        endswitch;
+                        ?>
                         <?= $this->AspitFood->hidden('temperature_' . $key, ['val' => $row['温度帯']]); ?>
                     </td>
                     <td class="JANCode">
@@ -126,10 +120,9 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('attachFileId3_' . $key, ['val' => $row['添付ﾌｧｲﾙID3']]); ?>
                     </td>
                 </tr>
-                 <?php endforeach; ?>
+            <?php endforeach; ?>
             </tbody>
         </table>
-        <?//TODO:参考元と同じように以下に配置したが、まだ正しいかはわからず?>
         <div class="display-none">
             <?php /*▼▼▼ 仕入先食材マスタ起動用の隠しパラメータ ▼▼▼*/ ?>
             <?php foreach ($pagingData->data as $key => $row): ?>

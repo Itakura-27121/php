@@ -1092,8 +1092,6 @@ SQL;
     /**
      * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_仕入先自社管理食材].[処理ｽﾃｰﾀｽ]を異常終了に更新する処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param string $shoriId [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_仕入先自社管理食材].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -1113,7 +1111,7 @@ SQL;
     }
     //endregion
 
-    //region waitUploadメソッドでの利用を想定したサンプルメソッド
+    //region waitUploadメソッドでの利用を想定したメソッド
     /**
      * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_仕入先自社管理食材].[処理ｽﾃｰﾀｽ] の取得処理。
      *
@@ -1216,9 +1214,9 @@ SELECT TOP 100
 ,[ｴﾗｰ件数]
 ,[処理対象ﾌｧｲﾙ名]
 ,[処理対象ﾌｧｲﾙﾊﾟｽ]
-,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
-,:filePass_1 + [ｴﾗｰﾌｧｲﾙ名] AS [エラーファイルパス]
-,:filePass_2 + [ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名] AS [バックアップファイルパス]
+,[ｴﾗｰﾌｧｲﾙ名]
+,[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ]
+,[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
  FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_仕入先自社管理食材] AS ログ WITH(NOLOCK)
  WHERE ログ.[仕入先CD] = :shiiresakiCode
  ORDER BY ログ.[実行日時] DESC
@@ -1229,8 +1227,6 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiCode', $aspitSession->workComCode());
-        $stmt->bindStrValue('filePass_1', AspitPath::getPathOfFileServerUpload().'\\');
-        $stmt->bindStrValue('filePass_2', AspitPath::getPathOfFileServerUpload().'\\');
         //複数項目取得
         return $stmt->selectArrayData();
     }
