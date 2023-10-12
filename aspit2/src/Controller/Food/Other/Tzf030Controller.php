@@ -107,6 +107,7 @@ class Tzf030Controller extends BaseAspitOtherController
                 return;
             }
             array_unshift($moduleList, '');
+            $moduleList = array_combine($moduleList, $moduleList);
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
