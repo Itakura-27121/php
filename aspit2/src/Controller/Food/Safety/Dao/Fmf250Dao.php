@@ -188,10 +188,6 @@ SELECT
 ,[M_FDB承認ルート].[承認依頼先ユーザ企業CD]
 ,ROW_NUMBER() OVER (ORDER BY [M_FDB承認ルート].[承認ルートCD]) AS 行番号
 FROM [M_FDB承認ルート]
-INNER JOIN [M_FDB承認ルート詳細]
- ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
- AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
- AND [M_FDB承認ルート詳細].[企業CD] = [M_FDB承認ルート].[企業CD]
 WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
  AND [M_FDB承認ルート].[利用者区分] = :workUserType
 SQL;
@@ -345,11 +341,11 @@ LEFT JOIN (
     ,担当ユーザ.[ﾕｰｻﾞ名]
     ,担当所属.[店舗名称] AS 所属名称
   FROM [M_FDB承認ルート詳細] AS 担当
-  INNER JOIN [M_ユーザ] AS 担当ユーザ
+  LEFT JOIN [M_ユーザ] AS 担当ユーザ
     ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
     AND 担当ユーザ.[企業CD] = 担当.[企業CD]
     AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
-  INNER JOIN [M_店舗] AS 担当所属
+  LEFT JOIN [M_店舗] AS 担当所属
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
   WHERE 担当.[承認段階] = 1
@@ -366,11 +362,11 @@ LEFT JOIN (
     ,担当ユーザ.[ﾕｰｻﾞ名]
     ,担当所属.[店舗名称] AS 所属名称
   FROM [M_FDB承認ルート詳細] AS 担当
-  INNER JOIN [M_ユーザ] AS 担当ユーザ
+  LEFT JOIN [M_ユーザ] AS 担当ユーザ
     ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
     AND 担当ユーザ.[企業CD] = 担当.[企業CD]
     AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
-  INNER JOIN [M_店舗] AS 担当所属
+  LEFT JOIN [M_店舗] AS 担当所属
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
   WHERE 担当.[承認段階] = 2
@@ -387,11 +383,11 @@ LEFT JOIN (
     ,担当ユーザ.[ﾕｰｻﾞ名]
     ,担当所属.[店舗名称] AS 所属名称
   FROM [M_FDB承認ルート詳細] AS 担当
-  INNER JOIN [M_ユーザ] AS 担当ユーザ
+  LEFT JOIN [M_ユーザ] AS 担当ユーザ
     ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
     AND 担当ユーザ.[企業CD] = 担当.[企業CD]
     AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
-  INNER JOIN [M_店舗] AS 担当所属
+  LEFT JOIN [M_店舗] AS 担当所属
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
   WHERE 担当.[承認段階] = 3
@@ -408,11 +404,11 @@ LEFT JOIN (
     ,担当ユーザ.[ﾕｰｻﾞ名]
     ,担当所属.[店舗名称] AS 所属名称
   FROM [M_FDB承認ルート詳細] AS 担当
-  INNER JOIN [M_ユーザ] AS 担当ユーザ
+  LEFT JOIN [M_ユーザ] AS 担当ユーザ
     ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
     AND 担当ユーザ.[企業CD] = 担当.[企業CD]
     AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
-  INNER JOIN [M_店舗] AS 担当所属
+  LEFT JOIN [M_店舗] AS 担当所属
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
   WHERE 担当.[承認段階] = 4
