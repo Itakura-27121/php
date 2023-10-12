@@ -7,7 +7,7 @@
 /*global URL_LOAD_MEISAI_DL_PATTERN: false */
 /*global URL_DELETE_DL_PATTERN: false */
 /*global URL_LOAD_MEISAI_SELECT_ITEM: false */
-/*global URL_LOAD_SET_DL_PATTERN: false */
+/*global URL_LOAD_MEISAI_SET_DL: false */
 /*global URL_LOAD_MEISAI_UL_PATTERN: false */
 /*global URL_LOAD_SET_UL_PATTERN: false */
 
@@ -1472,7 +1472,7 @@ function asOnChange_order() {
 
     //並び替えた順にliを追加する
     $elements.each(function () {
-        $('#setTable tbody').append($(this));
+        $("#setTable tbody").append($(this));
 
     });
 }

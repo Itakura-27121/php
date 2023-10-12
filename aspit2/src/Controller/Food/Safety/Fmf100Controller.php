@@ -169,9 +169,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
             $requestData['createDateTime'] = $createDateTime;
 
-            //表示情報を取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]商品情報一覧');
-
             //ワークデータを登録
             $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]ワークデータ登録');
             $dao->insertWorkTableList_required($createDateTime);
@@ -257,7 +254,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Fmf100Dao($this);
-        $createDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         //・更新処理
         try {

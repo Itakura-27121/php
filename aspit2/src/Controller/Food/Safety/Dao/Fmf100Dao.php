@@ -10,6 +10,7 @@ namespace App\Controller\Food\Safety\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
+use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
@@ -103,6 +104,7 @@ SELECT
 [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] AS ﾏｽﾀ識別CD,
 [M_FDBﾏｽﾀ項目名管理].[項目連番] AS 項目連番
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
+,[M_FDBﾏｽﾀ項目名管理].[表示用項目名]
 ,[M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
 ,[M_FDBﾏｽﾀ項目名管理].[家庭用商品_基本]
 ,[M_FDBﾏｽﾀ項目名管理].[家庭用商品_品質]
@@ -114,7 +116,7 @@ SELECT
 ,[M_FDBﾏｽﾀ項目名管理].[表示区分]
 ,[M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ]
 FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
-  LEFT JOIN [M_FDB商品情報条件設定_必須項目]
+  INNER JOIN [M_FDB商品情報条件設定_必須項目]
     ON [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD]
     AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDB商品情報条件設定_必須項目].[項目連番]
 WHERE [M_FDB商品情報条件設定_必須項目].[企業区分] = :workUserType
@@ -164,17 +166,23 @@ SELECT
   WHERE [M_FDBﾏｽﾀ項目名管理].[項目連番] <> 0
   ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD], [M_FDBﾏｽﾀ項目名管理].[項目連番]
 SQL;
-
+        $parameterInfoList = new ParameterInfoList();
         $replace = "";
         foreach ($excludeData as $key => $value) {
             if ($key !== 0) {
                 $replace .= " AND ";
             }
-            $replace .= " NOT ([M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = " . $value["ﾏｽﾀ識別CD"];
-            $replace .= " AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = " . $value["項目連番"] . ") ";
+            $replace .= " NOT ([M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = :masterCode_" . $key;
+            $replace .= " AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = :num_" . $key . ") ";
+            $parameterInfoList->addIntValue('masterCode_' . $key, $value["ﾏｽﾀ識別CD"]);
+            $parameterInfoList->addIntValue('num_' . $key, $value["項目連番"]);
         }
+
         $sql = str_replace('[M_FDBﾏｽﾀ項目名管理].[項目連番] <> 0', $replace, $sql);
+
         $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -204,15 +212,21 @@ AND [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] <> 0
 ORDER BY [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番]
 SQL;
 
+        $parameterInfoList = new ParameterInfoList();
         $replace = "";
         foreach ($excludeData as $key => $value) {
-            $replace .= " AND NOT ([M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[ﾏｽﾀ識別CD] = " . $value["ﾏｽﾀ識別CD"];
-            $replace .= " AND [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = " . $value["項目連番"] . ")";
+            $replace .= " AND NOT ([M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[ﾏｽﾀ識別CD] = :masterCode_" . $key;
+            $replace .= " AND [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = :num_" . $key . ") ";
+            $parameterInfoList->addIntValue('masterCode_' . $key, $value["ﾏｽﾀ識別CD"]);
+            $parameterInfoList->addIntValue('num_' . $key, $value["項目連番"]);
+
         }
         $sql = str_replace('AND [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] <> 0', $replace, $sql);
 
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+
+        $parameterInfoList->addIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindParameterInfoList($parameterInfoList);
 
         //複数項目取得
         return $stmt->selectArrayData();
@@ -360,12 +374,12 @@ FROM
 ,[M_FDBﾏｽﾀ項目名管理].[項目名]
 ,0 AS 表示ﾌﾗｸﾞ
 ,CASE
-  WHEN ([M_FDBﾏｽﾀ項目名管理].[項目名] = 'メーカーコード' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = 'メーカープライベートコード' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード')
+  WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')
   THEN 1 ELSE 0
 END AS 常時表示ﾌﾗｸﾞ
 ,0 AS 選択ﾌﾗｸﾞ
 ,CASE
-  WHEN ([M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ] = '' OR [M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ] IS NULL)
+  WHEN ISNULL([M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ], '') = ''
   THEN 0 ELSE 1
 END AS 注釈ﾎﾟｯﾌﾟｱｯﾌﾟﾌﾗｸﾞ
 ,0 AS 照会ﾌﾗｸﾞ
@@ -377,12 +391,12 @@ SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             //常時表示ﾌﾗｸﾞ
-            $sql = str_replace("OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード'",
-                "OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '業者食材CD' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '業者食材名称'", $sql);
+            $sql = str_replace("IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')",
+                "IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '業者食材CD', '業者食材名称')", $sql);
         } elseif ($this->getAspitSession()->workUserType() === UserType::HONBU) {
             //常時表示ﾌﾗｸﾞ
-            $sql = str_replace("OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード'",
-                "OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '企業食材CD' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '企業食材名称'", $sql);
+            $sql = str_replace("IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')",
+                "IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '企業食材CD', '企業食材名称')", $sql);
         }
 
         $stmt = $this->prepare($sql);
@@ -434,10 +448,10 @@ FROM
 [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] AS ﾏｽﾀ識別CD
 ,[M_FDBﾏｽﾀ項目名管理].[項目連番] AS 項目連番
 ,[M_FDBﾏｽﾀ項目名管理].[表示順] AS 表示順
-,[M_FDBﾏｽﾀ項目名管理].[項目名] AS 項目名
+,[M_FDBﾏｽﾀ項目名管理].[表示用項目名] AS 項目名
 ,0 AS 表示ﾌﾗｸﾞ
 ,CASE
-  WHEN ([M_FDBﾏｽﾀ項目名管理].[項目名] = 'メーカーコード' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = 'メーカープライベートコード' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード')
+  WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')
   THEN 1 ELSE 0
  END AS 常時表示ﾌﾗｸﾞ
 ,CASE
@@ -445,7 +459,7 @@ FROM
   THEN 0 ELSE 1
  END AS 選択ﾌﾗｸﾞ
 ,CASE
-  WHEN ([M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ] = '' OR [M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ] IS NULL)
+  WHEN ISNULL([M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ], '') = ''
   THEN 0 ELSE 1
  END AS 注釈ﾎﾟｯﾌﾟｱｯﾌﾟﾌﾗｸﾞ
 ,0 AS 照会ﾌﾗｸﾞ
@@ -461,17 +475,17 @@ SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             //常時表示ﾌﾗｸﾞ
-            $sql = str_replace("OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード'",
-                "OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '業者食材CD' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '業者食材名称'", $sql);
+            $sql = str_replace("IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')",
+                "IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '業者食材CD', '業者食材名称')", $sql);
         } elseif ($this->getAspitSession()->workUserType() === UserType::HONBU) {
             //常時表示ﾌﾗｸﾞ
-            $sql = str_replace("OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード'",
-                "OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '企業食材CD' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '企業食材名称'", $sql);
+            $sql = str_replace("IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')",
+                "IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '企業食材CD', '企業食材名称')", $sql);
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
@@ -1157,12 +1171,9 @@ SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE || $this->getAspitSession()->workUserType() === UserType::HONBU) {
             $replace =
-                ",CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] = 'メーカーコード' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[項目連番]) + 1 ELSE"
-                . " CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] = 'メーカープライベートコード' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[項目連番]) + 1 ELSE"
-                . " CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[項目連番]) + 1 ELSE"
-                . " CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] = '企業食材CD' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[項目連番]) + 1 ELSE"
-                . " CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] = '企業食材名称' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[項目連番]) + 1 ELSE"
-                . " 0 END END END END END AS DL表示順";
+                ",CASE WHEN ([M_FDBﾏｽﾀ項目名管理].[項目名] = 'メーカーコード' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = 'メーカープライベートコード' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '企業食材CD' OR [M_FDBﾏｽﾀ項目名管理].[項目名] = '企業食材名称')"
+                . " AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[項目連番]) + 1 ELSE"
+                . " 0 END AS DL表示順";
 
             $sql = str_replace(',0 AS DL表示順', $replace, $sql);
         }
