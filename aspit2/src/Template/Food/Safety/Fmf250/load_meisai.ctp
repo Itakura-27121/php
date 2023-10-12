@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\UserType;
+use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
@@ -10,14 +11,17 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $meisaiData
- * @var array         $meisaiFormData
+ * @var PagingItem    $pagingData
+ * @var array         $requestData
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
 ?>
 
-<?php if (count($meisaiData) > 0): ?>
+<?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
+    </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
@@ -36,7 +40,7 @@ use App\View\AspitFoodView;
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($meisaiData as $key => $row): ?>
+            <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="shonin-route-code">
                         <span><?= h($row['承認ルートCD']) ?></span>
@@ -74,6 +78,11 @@ use App\View\AspitFoodView;
             </tbody>
         </table>
     </div>
+    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
     <?= $this->AspitFood->formEnd(); ?>
+    <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_'); ?>
+    </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
