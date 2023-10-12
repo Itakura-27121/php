@@ -243,12 +243,14 @@ class Tzf030Controller extends BaseAspitOtherController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tzf030Dao($this);
-        $settingList = [];
+        $searchConditionList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //検索条件の取得
+            $settingList = $dao->selectSearchCondition($requestData["selectRecodeNo"]);
+            $searchConditionList = explode(',', $settingList['検索項目']);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -258,7 +260,7 @@ class Tzf030Controller extends BaseAspitOtherController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'searchConditionList'));
     }
 
     /**
