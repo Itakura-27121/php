@@ -133,6 +133,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             $this->addJsUrlParameter('URL_UPDATE_TEMPORARY', 'fmf020', 'updateTemporary');
+            $this->addJsUrlParameter('URL_UPDATE_SHONIN', 'fmf020', 'updateShonin');
             $this->addJsUrlParameter('URL_LOAD_LAYER_IMAGE', 'fmf020', 'loadLayerImage');
             $this->addJsUrlParameter('URL_LOAD_LAYER_TABLE', 'fmf020', 'loadLayerTable');
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
@@ -550,6 +551,40 @@ HTML;
 //            }
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateTemporary：一時保存処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //TODO:ダミー
+        $resultCode = CODE_SUCCESSFUL;
+        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * 承認処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/updateShonin で呼ばれる。
+     */
+    public function updateShonin()
+    {
+        $this->logger->operation('承認処理');
+        $this->logger->debug('Fmf020Controller->updateShonin：承認処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        //・更新処理
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //・トランザクションテーブルの更新
+            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
+            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->updateShonin：承認処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }

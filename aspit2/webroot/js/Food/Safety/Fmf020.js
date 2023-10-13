@@ -17,6 +17,7 @@
 /*global URL_LOAD_DATA: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_TEMPORARY: false */
+/*global URL_UPDATE_SHONIN: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_LOAD_LAYER_TABLE: false */
 
@@ -146,8 +147,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandUpdateShonin":
                 //承認（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandUpdateShonin");
+                asOnClick_updateShonin();
                 break;
             case "commandLoadRejectLayer":
                 //却下（コマンドリスト）
@@ -936,7 +936,6 @@ function asOnClick_openCalendar(vObj) {
 //endregion
 
 //region updateRecord用の関数（更新処理）
-
 /**
  * 登録ボタン押下時処理。
  */
@@ -1025,6 +1024,53 @@ function as_updateTemporary(vData) {
                 "name": "commandId", "value": "temp" //TODO 定数化？
             }];
             as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+    });
+}
+
+//endregion
+
+//region updateShonin用の関数（承認処理）
+
+/**
+ * 承認ボタン押下時処理。
+ */
+function asOnClick_updateShonin() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    isModified_dataForm = false;
+
+    //更新実行 TODO:inputForm？
+    as_updateShonin(aspit.getFormData(requestForm, null, null));
+}
+
+/**
+ * 承認実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateShonin(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateShonin"
+        , url: URL_UPDATE_SHONIN
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            as_loadData(aspit.getFormData(inputForm, null, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
