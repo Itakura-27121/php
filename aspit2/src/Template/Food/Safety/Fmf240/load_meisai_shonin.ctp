@@ -67,9 +67,8 @@ use App\View\AspitFoodView;
                         </span>
                     </td>
                     <td class="image">
-                        <?= $this->AspitFood->fdbImage('5', '4901001', '185003F000', '4901001019700', 'G01') ?>
-                        <?= $this->AspitFood->fdbImageKigyo('55', '201011101', '11111', '0000000000000', 'G01') ?>
-                        <?= $this->AspitFood->fdbImageUnapproved('1', '52526', '4901001', '185003F000', '4901001019700', 'G01') ?>                    </td>
+                        <?= $this->AspitFood->fdbImageUnapproved(h($row['承認依頼ID']), h($row['業者CD']), h($row['メーカーコード']), h($row['メーカープライベートコード']), h($row['共通商品コード']), 'G01') ?>
+                    </td>
                     <td class="status">
                         <span><?= h($row['ステータス_表示']) ?></span>
                     </td>
