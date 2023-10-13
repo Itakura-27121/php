@@ -40,7 +40,8 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="image">
-                        <img src="https://placehold.jp/40x40.png">
+                        <?= $this->AspitFood->fdbImage('5', '4901001', '185003F000', '4901001019700', 'G01') ?>
+                        <?= $this->AspitFood->fdbImageKigyo('55', '201011101', '11111', '0000000000000', 'G01') ?>
                     </td>
                     <td class="date">
                         <span><?= h($row['処理日時']) ?></span>

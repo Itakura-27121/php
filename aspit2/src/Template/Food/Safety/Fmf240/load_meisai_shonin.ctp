@@ -67,8 +67,9 @@ use App\View\AspitFoodView;
                         </span>
                     </td>
                     <td class="image">
-                        <img src="<?= h($row['画像']) ?>">
-                    </td>
+                        <?= $this->AspitFood->fdbImage('5', '4901001', '185003F000', '4901001019700', 'G01') ?>
+                        <?= $this->AspitFood->fdbImageKigyo('55', '201011101', '11111', '0000000000000', 'G01') ?>
+                        <?= $this->AspitFood->fdbImageUnapproved('1', '52526', '4901001', '185003F000', '4901001019700', 'G01') ?>                    </td>
                     <td class="status">
                         <span><?= h($row['ステータス_表示']) ?></span>
                     </td>

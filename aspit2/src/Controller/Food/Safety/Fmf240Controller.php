@@ -144,12 +144,10 @@ class Fmf240Controller extends BaseAspitSafetyController
             if (!($dao->selectExistFDBKubun())) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
-            } else {
+            } else if (!($dao->selectExistShoninKubun())) {
                 // 承認機能の使用区分チェック
-                if (!($dao->selectExistShoninKubun())) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
-                }
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
             }
 
             //承認依頼元（企業／仕入先）の指定
