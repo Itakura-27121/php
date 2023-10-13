@@ -7,7 +7,8 @@
 
 /*region index用 */
 #criteriaTable,
-#selectTable {
+#selectTable,
+#selectGyoshaTable {
     background: #fff;
 }
 
@@ -64,7 +65,6 @@
 .caution-alert {
     margin: 5px 0;
     color: #c00000;
-    font-weight: bold;
 }
 
 #stepArea {
@@ -232,12 +232,45 @@ table td.order input {
 
 /*region loadSelectPattern用 */
 
-
 /*endregion*/
 
-/*region loadSetDlPattern用 */
-#allergyPatternTable .center {
+/*region loadMeisaiSetUl用 */
+#selectGyoshaTable thead tr td {
+    text-align: left;
+}
+
+#selectGyoshaTable thead tr td.sub {
+    background: #fbc4c1;
+    color: #333333;
+    font-weight: normal;
+}
+
+#patternTable {
+    margin-bottom: 25px;
+    width: calc(100% - 20px);
+}
+
+.textBox-short {
+    width: 100px;
+}
+
+#allergyPatternTable tr td.text {
+    width: 200px;
+}
+
+#allergyPatternTable > * {
     text-align: center;
+}
+
+#selectTable,
+#selectGyoshaTable {
+    width: 100%;
+}
+
+#gyosha_toggleOn.disabled,
+#gyosha_toggleOff.disabled {
+    color: #5e5e5e;
+    background: #909090;
 }
 
 /*endregion*/
@@ -262,19 +295,4 @@ table td.order input {
 
 /*endregion*/
 
-/*region loadMeisaiSetUl用 */
 
-#patternTable {
-    margin-bottom: 25px;
-    width: calc(100% - 20px);
-}
-
-.textBox-short {
-    width: 100px;
-}
-
-#selectTable {
-    width: 100%;
-}
-
-/*endregion*/

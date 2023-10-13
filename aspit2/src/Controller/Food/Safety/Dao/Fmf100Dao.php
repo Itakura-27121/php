@@ -1316,8 +1316,8 @@ SQL;
             $stmt->bindStrValue('aspitId', $this->getAspitID());
             $stmt->bindStrValue('createDateTime', $createDateTime);
             $stmt->bindIntValue('masterCode', $value);
-            $stmt->bindIntValue('num', $criteria['num'][$key]);
-            $stmt->bindIntValue('order', $criteria['order'][$key]);
+            $stmt->bindIntValue('num', $criteria[$key]['num']);
+            $stmt->bindIntValue('order', $criteria[$key]['order']);
 
             //登録処理
             $stmt->executeSql();

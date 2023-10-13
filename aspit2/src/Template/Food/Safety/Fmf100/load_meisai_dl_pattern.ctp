@@ -42,17 +42,17 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="control center">
                         <?php if ($this->getAspitSession()->logonUserId() === h($row['ユーザID'])): ?>
-                            <div class="text-button normal-button modify" data-id="<?= h($row['パターンID']) ?>" data-page="dl" data-action="modify">
+                            <div class="text-button normal-button modify" data-id="<?= h($row['パターンID']) ?>" data-page="DL" data-action="modify">
                                 編集
                             </div>
-                            <div class="text-button normal-button duplicate" data-id="<?= h($row['パターンID']) ?>" data-page="dl"
+                            <div class="text-button normal-button duplicate" data-id="<?= h($row['パターンID']) ?>" data-page="DL"
                                  data-action="duplicate">複写
                             </div>
-                            <div id="deleteDlPattern" class="text-button normal-button delete" data-id="<?= h($row['パターンID']) ?>" data-page="dl">
+                            <div id="deleteDlPattern" class="text-button normal-button delete" data-id="<?= h($row['パターンID']) ?>" data-page="DL">
                                 削除
                             </div>
                         <?php else: ?>
-                            <div class="text-button normal-button duplicate" data-id="<?= h($row['パターンID']) ?>" data-page="dl"
+                            <div class="text-button normal-button duplicate" data-id="<?= h($row['パターンID']) ?>" data-page="DL"
                                  data-action="duplicate">複写
                             </div>
                         <?php endif; ?>

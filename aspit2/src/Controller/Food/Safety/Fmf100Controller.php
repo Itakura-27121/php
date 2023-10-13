@@ -439,10 +439,6 @@ class Fmf100Controller extends BaseAspitSafetyController
 
         try {
 
-            //ワーク登録、更新用日付
-            //hiddenに保持
-            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
             if ($requestData['patternId']) {
                 //編集、複製
                 $phase = 1;
@@ -455,17 +451,22 @@ class Fmf100Controller extends BaseAspitSafetyController
                 $phase = 0;
             }
 
-            //内容設定画面から「戻る」ボタンでの遷移(既存のワークデータを使用)
-            /*
-            if ($requestData['existWork'] <> "1") {
-            }
-            */
-            //ワークデータを登録
-            $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワークデータ登録');
-            $dao->insertWorkTableList_patternMeisai($createDateTime, $requestData, $phase);
+            //設定画面から「戻る」ボタンでの遷移(既存のワークデータを使用)
+            if ($requestData['createDateTime'] === "") {
+                //ワーク登録、更新用日付
+                //hiddenに保持
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //ワークデータを登録
+                $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワークデータ登録');
+                $dao->insertWorkTableList_patternMeisai($createDateTime, $requestData, $phase);
 
-            //ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワークデータのレコードを取得');
+                //ワークデータのレコードを取得
+                $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワークデータのレコードを取得');
+            } else {
+                //明細画面からの遷移
+                $createDateTime = $requestData['createDateTime'];
+            }
+
             //DL/UL項目選択の一覧を取得
             $setListData = $dao->selectSearchMeisai_patternMeisai($createDateTime);
 
@@ -532,7 +533,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'categoryData', 'shohinListData', 'shokuzaiListData', 'setListData', 'createDateTime'));
+        $this->set(compact('resultCode', 'requestData', 'categoryData', 'shohinListData', 'shokuzaiListData', 'setListData'));
     }
 
     /**

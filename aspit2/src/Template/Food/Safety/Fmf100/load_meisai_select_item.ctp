@@ -235,7 +235,7 @@ use App\View\AspitFoodView;
     </div>
 
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
-    <?= $this->AspitFood->hidden('createDateTime', ["value" => $createDateTime]); ?>
+    <?= $this->AspitFood->hidden('createDateTime', ["value" => $requestData['createDataTime']]); ?>
     <div>
         <div class="criteria-group-header">DL項目選択</div>
         <div class="border-box">

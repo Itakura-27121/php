@@ -118,17 +118,17 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisaiPattern":
                 //DL/ULパターン設定画面「戻る」ボタン
-                if (pageType === "dl") {
+                if (pageType === "DL") {
                     asStart_loadMeisaiDlPattern();
-                } else if (pageType === "ul") {
+                } else if (pageType === "UL") {
                     asStart_loadMeisaiUlPattern();
                 }
                 break;
             case "loadMeisaiSetPattern":
                 //DL/ULパターン設定画面「パターン内容設定」ボタン
-                if (pageType === "dl") {
+                if (pageType === "DL") {
                     asStart_loadMeisaiSetDl();
-                } else if (pageType === "ul") {
+                } else if (pageType === "UL") {
                     asStart_loadMeisaiSetUl();
                 }
                 break;
@@ -240,7 +240,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     $("#dummy_loadMeisaiSelectItem").click(function () {
-        asStart_loadMeisaiSelectItem("dl", null);
+        asStart_loadMeisaiSelectItem("DL", null);
     });
 
     $("#dummy_loadMeisaiSetDl").click(function () {
@@ -331,11 +331,34 @@ function afOnloadOnce() { // jshint ignore:line
     * DLパターン内容設定
     * 明細部イベント割り当て
     */
-
+    //ファイル形式変更時
     $(document).on("change", "input[name='fileType']", function () {
         asOnChange_fileType();
     });
-
+    //出力形式変更時
+    $(document).on("change", "input[name='outputType']", function () {
+        asOnChange_outputType();
+    });
+    //アレルギー情報出力ﾊﾟﾀｰﾝ変更時
+    $(document).on("change", "input[name='allergy']", function () {
+        asOnChange_allergy();
+    });
+    //全選択（業者選択）クリック時
+    $(document).on("click", "#gyosha_toggleOn:not(.disabled)", function () {
+        asOnClick_selectAllGyosha(true);
+    });
+    //全解除（業者選択）クリック時
+    $(document).on("click", "#gyosha_toggleOff:not(.disabled)", function () {
+        asOnClick_selectAllGyosha(false);
+    });
+    //全業者チェック変更時
+    $(document).on("change", "input[name='gyosha']:eq(0)", function () {
+        asOnChange_checkAllGyosha();
+    });
+    //戻るボタン
+    $(document).on("click", "#backToSelectPattern", function () {
+        asOnClick_backToSelectPattern();
+    });
 
 //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisaiPrivate_page, #loadMeisaiPrivate_limit", function () {
@@ -373,6 +396,8 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
+    //パターンステップの非表示
+    asShow_patternStep(false, 0);
     //indexのラジオボタン初期表示
     asChangeCondition();
 
@@ -613,7 +638,7 @@ function asClickAddAllButton() {
         $clone = $(elem).parents(".addRow").clone();
         $clone.removeClass("addRow");
 
-        if (pageType === "dl" || pageType === "ul") {
+        if (pageType === "DL" || pageType === "UL") {
             //パターン項目設定の場合
             //項目順を表示
             $clone.find(".order").show();
@@ -657,7 +682,7 @@ function asClickAddButton($target) {
     $clone.find(".select-button").removeData("add").html("解除").next().hide();
     $clone.find(".select-button").attr("data-release", str);
 
-    if (pageType === "dl" || pageType === "ul") {
+    if (pageType === "DL" || pageType === "UL") {
         //項目順を表示
         $clone.find(".order").show();
         //最大の項目順 + 1を取得
@@ -887,6 +912,9 @@ function as_loadMeisaiRequired_complete(responseText, textStatus, jqXHR) {
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
     });
 
+    //パターンステップの非表示
+    asShow_patternStep(false, 0);
+
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -894,9 +922,6 @@ function as_loadMeisaiRequired_complete(responseText, textStatus, jqXHR) {
 //endregion
 
 //region loadMeisaiPrivate用の関数（非公開商品制御）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisaiPrivate = false;
 
 /**
  * loadMeisaiPrivateボタン押下時処理。
@@ -1160,6 +1185,10 @@ function as_loadMeisaiPrivate_complete(responseText, textStatus, jqXHR) {
     dfd_com = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", comCriteriaFactory, "0", false, [
         {value: "", text: "選択なし"},
     ]);
+
+    //パターンステップの非表示
+    asShow_patternStep(false, 0);
+
     //処理待ち画像非表示化
     jQuery.when(dfd_com()).always(aspit.closeLoadingWait);
 }
@@ -1167,6 +1196,26 @@ function as_loadMeisaiPrivate_complete(responseText, textStatus, jqXHR) {
 //endregion
 
 //region loadMeisaiDlPattern用の関数（DLパターン明細）
+
+/**
+ * パターンステップの表示切替
+ *
+ * @param bool true=表示、false=非表示
+ * @param step 現在のステップ表示
+ */
+function asShow_patternStep(bool, step) {
+
+    if (bool) {
+        $("#stepArea").show();
+        $("#step1").removeClass("setting-step-current");
+        $("#step2").removeClass("setting-step-current");
+        $("#step3").removeClass("setting-step-current");
+        $("#step" + step).addClass("setting-step-current");
+    } else {
+        $("#stepArea").hide();
+    }
+
+}
 
 /**
  * loadMeisaiDlPatternボタン押下時処理。
@@ -1259,6 +1308,10 @@ function as_loadMeisaiDlPattern_error(responseText, textStatus, jqXHR) {
 function as_loadMeisaiDlPattern_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
+
+    //パターンステップの表示、ステップ１
+    asShow_patternStep(true, 1);
+
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1270,7 +1323,7 @@ function as_loadMeisaiDlPattern_complete(responseText, textStatus, jqXHR) {
  */
 
 function asOnClick_duplicate($target) {
-    //dl or ul
+    //DL or UL
     let page = $target.data("page");
     //空の場合 新規 or 有の場合 編集/複製
     let patternId = $target.data("id");
@@ -1356,13 +1409,20 @@ function asStart_loadMeisaiSelectItem(page, patternId, action) {
     $("#patternId").val(patternId);
     $("#actionType").val(action);
     //ワークの有無
-    let existWork = $("#existWork").val();
+    //明細から選択の遷移では存在しない
+    //設定から選択の遷移（戻る）ではワークの生成時間が記載
+    let createDateTime
+    if ($("#createDateTime").length) {
+        createDateTime = $("#createDateTime").val();
+    } else {
+        createDateTime = "";
+    }
 
     let xMergeData = [
         {"name": "type", "value": page},
         {"name": "patternId", "value": patternId},
         {"name": "action", "value": action},
-        {"name": "existWork", "value": existWork},
+        {"name": "createDateTime", "value": createDateTime},
     ];
 
     //検索実行
@@ -1451,6 +1511,9 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
         //項目選択テーブルのボタンを非表示、ラベルを表示
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
     });
+
+    //パターンステップの表示、ステップ２
+    asShow_patternStep(true, 2);
 
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
@@ -1605,17 +1668,17 @@ function as_loadMeisaiSetDl_error(responseText, textStatus, jqXHR) {
 function as_loadMeisaiSetDl_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
-    //
+
+    //パターンステップの表示、ステップ３
+    asShow_patternStep(true, 3);
 
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
 
 /**
- * 項目順変更時
- *
+ * ファイル形式変更時
  */
-
 function asOnChange_fileType() {
 
     let fileType = $("input[name='fileType']:checked").val();
@@ -1627,34 +1690,129 @@ function asOnChange_fileType() {
         case "1":
             $target.text("DAT");
             break;
-
     }
 }
 
+/**
+ * 出力形式変更時
+ */
 function asOnChange_outputType() {
 
     let outputType = $("input[name='outputType']:checked").val();
     let $outputHour = $("#outputHour");
     let $outputMinute = $("#outputMinute");
     let $selectGyoshaTable = $("#selectGyoshaTable");
+    let $gyosha_toggleOn = $("#gyosha_toggleOn");
+    let $gyosha_toggleOff = $("#gyosha_toggleOff");
+    let timeFlag;
+    let gyoshaFlag;
+    let toggleBtnFlag;
+
+    //全選択、全解除の制御
+
     switch (outputType) {
         case "0":
-            $outputHour.attr("disabled", true);
-            $outputMinute.attr("disabled", true);
-
-            /*
-            if($selectGyoshaTable.length){
-                $selectGyoshaTable
-            }
-            */
-
+            timeFlag = true;
+            gyoshaFlag = false;
+            toggleBtnFlag = false;
             break;
         case "1":
-            $outputHour.attr("disabled", false);
-            $outputMinute.attr("disabled", false);
+        case "2":
+            timeFlag = false;
+            gyoshaFlag = true;
+            toggleBtnFlag = true;
             break;
-
     }
+
+    $outputHour.attr("disabled", timeFlag);
+    $outputMinute.attr("disabled", timeFlag);
+    if (toggleBtnFlag) {
+        $gyosha_toggleOn.addClass("disabled");
+        $gyosha_toggleOff.addClass("disabled");
+    } else {
+        $gyosha_toggleOn.removeClass("disabled");
+        $gyosha_toggleOff.removeClass("disabled");
+    }
+
+    if ($selectGyoshaTable.length) {
+        $selectGyoshaTable.find("input").attr("disabled", gyoshaFlag);
+    }
+}
+
+/**
+ * アレルギー情報出力ﾊﾟﾀｰﾝ変更時
+ */
+function asOnChange_allergy() {
+
+    let allergy = $("input[name='allergy']:checked").val();
+    let $allergyPatternTable = $("#allergyPatternTable");
+
+    switch (allergy) {
+        case "1":
+            $allergyPatternTable.find("input").attr("disabled", true);
+            break;
+        case "2":
+            $allergyPatternTable.find("input").attr("disabled", false);
+            break;
+    }
+}
+
+/**
+ * 全選択、全解除ボタンクリック時
+ *
+ * @param bool 全選択=true、全解除=false
+ */
+function asOnClick_selectAllGyosha(bool) {
+    let $targetCheckbox = $("input[name='gyosha']");
+
+    //表示・非表示対象行
+    if (bool) {
+        //全業者以外のチェックボックスOFF、非活性
+        $targetCheckbox.not(":eq(0)").prop("checked", false);
+        $targetCheckbox.not(":eq(0)").prop("disabled", true);
+        //全業者ON、活性
+        $targetCheckbox.eq(0).prop("checked", bool);
+        $targetCheckbox.eq(0).prop("disabled", false);
+    } else {
+        //全てのチェックボックスOFF
+        $targetCheckbox.prop("checked", bool);
+        $targetCheckbox.prop("disabled", false);
+    }
+}
+
+/**
+ * 全業者チェックボックス変更時
+ *
+ */
+function asOnChange_checkAllGyosha() {
+    let $targetCheckbox = $("input[name='gyosha']:eq(0)");
+    let bool = $targetCheckbox.prop("checked");
+    asOnClick_selectAllGyosha(bool);
+}
+
+/**
+ * 戻るボタン処理
+ *
+ */
+function asOnClick_backToSelectPattern() {
+
+    //値の取得
+    let page = $("#pageType").val();
+    let patternId = $("#patternId").val();
+    let action = $("#actionType").val();
+    //ワークの有無
+    let createDateTime = $("#createDateTime").val();
+
+    let xMergeData = [
+        {"name": "type", "value": page},
+        {"name": "patternId", "value": patternId},
+        {"name": "action", "value": action},
+        {"name": "createDateTime", "value": createDateTime},
+    ];
+
+    //検索実行
+    as_loadMeisaiSelectItem(aspit.getFormData(searchForm, xMergeData, null));
+
 }
 
 //endregion

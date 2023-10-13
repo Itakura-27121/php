@@ -192,5 +192,6 @@ use App\View\AspitFoodView;
 <input type="hidden" id="patternId" value=""/>
 <input type="hidden" id="actionType" value=""/>
 <input type="hidden" id="existWork" value=""/>
+<input type="hidden" id="createDateTime" value=""/>
 
 
