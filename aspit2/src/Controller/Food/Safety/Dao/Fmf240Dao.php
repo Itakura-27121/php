@@ -996,7 +996,17 @@ SQL;
         }
 
         //メーカー
-        //MEMO:セレクトボックスの値
+        if ($criteria['makerName']) {
+            $sql .= ' AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカー名] IN (';
+            foreach ($criteria['makerName'] as $key => $value) {
+                if ($key !== 0) {
+                    $sql .= ',';
+                }
+                $sql .= ':makerName_' . $key;
+                $parameterInfoList->addStrValue('makerName_' . $key, $value);
+            }
+            $sql .= ')';
+        }
 
         //対象期間
         if ($criteria['dateBaseDateFrom_Y'] <> "" && $criteria['dateBaseDateFrom_M'] && $criteria['dateBaseDateFrom_D'] <> "") {
@@ -1439,7 +1449,17 @@ SQL;
         }
 
         //メーカー
-        //MEMO:セレクトボックスの値
+        if ($criteria['makerName']) {
+            $sql .= ' AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカー名] IN (';
+            foreach ($criteria['makerName'] as $key => $value) {
+                if ($key !== 0) {
+                    $sql .= ',';
+                }
+                $sql .= ':makerName_' . $key;
+                $parameterInfoList->addStrValue('makerName_' . $key, $value);
+            }
+            $sql .= ')';
+        }
 
         //対象期間
         if ($this->notEmpty($criteria['dateBaseDateFrom_Y']) && $this->notEmpty($criteria['dateBaseDateFrom_M']) && $this->notEmpty($criteria['dateBaseDateFrom_D'])) {
@@ -1701,8 +1721,18 @@ SQL;
         $criteriaList[] = ['name' => '規格', 'value' => $requestData['textStandard'] . $criteria];
 
         //メーカー
-        //MEMO:セレクトボックスの値
-        $criteriaList[] = ['name' => 'メーカー', 'value' => '指定無し'];
+        $criteria = '';
+        if ($this->notEmpty($requestData['makerName'])) {
+            foreach ($requestData['makerName'] as $key => $value) {
+                if ($key !== 0) {
+                    $criteria .= '、';
+                }
+                $criteria .= $value;
+            }
+        } else {
+            $criteria = '指定無し';
+        }
+        $criteriaList[] = ['name' => 'メーカー', 'value' => $criteria];
 
         //対象期間
         $dateBaseDateFrom = $requestData['dateBaseDateFrom_Y'] . '/' . $requestData['dateBaseDateFrom_M'] . '/' . $requestData['dateBaseDateFrom_D'];
