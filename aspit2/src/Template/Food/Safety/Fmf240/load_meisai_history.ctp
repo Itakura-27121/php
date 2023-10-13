@@ -71,6 +71,7 @@ use App\View\AspitFoodView;
             </tbody>
         </table>
     </div>
+    <?= $this->AspitFood->hidden('createDateTime', ['val' => h($requestData['createDateTime'])]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <div id="paginationArea_loadMeisaiHistory_bottom" class="flexbox-space-between">
