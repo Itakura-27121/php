@@ -90,6 +90,21 @@ class Fmr060Controller extends BaseAspitSafetyController
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', 'メニューグループマスタを登録してください');
                 }
+                // 業態マスタの存在チェック
+                if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+                    $gyotaiName = [];
+                    if (!$dao->selectExistMasterData('M_業態')) {
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', '業態マスタを登録してください');
+                    }
+                } else {
+                    // 店舗ユーザログオン時の業態CD・業態名の取得
+                    $gyotaiName = $dao->selectWorkGyotaiName();
+                    if (!$gyotaiName) {
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', '業態マスタを登録してください。');
+                    }
+                }
                 // 食の安心機能の使用区分チェック
                 if ($dao->selectFDBKubun() !== '1') {
                     $this->viewBuilder()->setTemplate('error');
@@ -97,8 +112,7 @@ class Fmr060Controller extends BaseAspitSafetyController
                 }
             }
 
-            //・システム日時と最大年・最小年を取得
-            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            //・最大年・最小年を取得
             if ($this->isAspit()) {
                 $minYear = DateTimeUtility::MIN_YEAR;
                 $maxYear = DateTimeUtility::MAX_YEAR;
@@ -116,13 +130,6 @@ class Fmr060Controller extends BaseAspitSafetyController
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                     return;
                 }
-            }
-
-            // 店舗ユーザログオン時の業態CD・業態名の取得
-            if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
-                $gyotaiName = $dao->selectWorkGyotaiName();
-            } else {
-                $gyotaiName = [];
             }
 
             // メニューグループの取得
@@ -152,11 +159,6 @@ class Fmr060Controller extends BaseAspitSafetyController
             // 出力パターン情報の取得
             $outputPattern = $dao->selectOutputPattern();
 
-            // メニュー部門取得用に月度開始日を取得
-            $selectDao = new MKigyoDao($this);
-            $MKigyoData = $selectDao->selectByKigyoCode($this->getAspitSession()->workComCode());
-            $criteriaDate = $this->getGetsudoDate(date_create_immutable()->format('Y/m'), $MKigyoData['締日'], $MKigyoData['月度ﾌﾗｸﾞ']);
-
             // 検索項目の選択肢
             $settingList = [
                 'containList'                   => self::getList(),
@@ -174,7 +176,7 @@ class Fmr060Controller extends BaseAspitSafetyController
             $searchFormData = [
                 'minYear'                       => $minYear,
                 'maxYear'                       => $maxYear,
-                'baseDate'                      => $this->baseDate,
+                'baseDate'                      => date_create_immutable('today')->format(DateTimeUtility::DATE),
                 'displayUnit'                   => 1,
                 'menuGroup'                     => 0,
                 'menuCodeMethod'                => 1,
@@ -197,7 +199,6 @@ class Fmr060Controller extends BaseAspitSafetyController
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsNumberParameter('WORK_USER_TYPE', $this->getAspitSession()->workUserType());
-            $this->addJsStringParameter('CRITERIA_DATE', $criteriaDate['from']);
 
             //・画面固有View変数の初期化
             $this->set(compact('settingList', 'searchFormData'));
@@ -412,7 +413,12 @@ class Fmr060Controller extends BaseAspitSafetyController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
+            $dao = new MKigyoDao($this);
+            try {
+                $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
+            } catch (AspitException $e) {
+                $this->baseDate = '';
+            }
         }
         return $this->baseDate;
     }

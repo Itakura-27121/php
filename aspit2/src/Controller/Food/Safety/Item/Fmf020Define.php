@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety\Item;
 
 //インポート
-use App\Common\Enum\Food\Safety\MasterKeyCode;
 
 /**
  * 「商品情報登録」画面用の定義情報管理用アイテムクラス。
@@ -49,6 +48,25 @@ class Fmf020Define
     const VIEW_TYPE_SHONIN = '20';
     //endregion
 
+    //region 表示項目絞り込み定数
+    /** 表示項目絞り込み：業務用商品（基本） */
+    const FILTER_GYOMU_BASE = '1';
+    /** 表示項目絞り込み：業務用商品（品質） */
+    const FILTER_GYOMU_QUALITY = '2';
+    /** 表示項目絞り込み：家庭用商品（基本） */
+    const FILTER_HOME_BASE = '3';
+    /** 表示項目絞り込み：家庭用商品（品質） */
+    const FILTER_HOME_QUALITY = '4';
+    /** 表示項目絞り込み：酒類（基本） */
+    const FILTER_LIQUOR_BASE = '5';
+    /** 表示項目絞り込み：必須項目 */
+    const FILTER_REQUIRED = '6';
+    /** 表示項目絞り込み：カテゴリーなし */
+    const FILTER_NONE = '7';
+    /** 表示項目絞り込み：PITS標準項目 */
+    const FILTER_PITS = '8';
+    //endregion
+
     /**
      * 遷移元が食材マスタ判定
      * TODO: サンプル関数
@@ -68,134 +86,59 @@ class Fmf020Define
     }
 
     /**
-     * 表示項目絞り込みリストの取得処理
+     * 表示項目絞り込み用のをhidden要素を返却する
      *
-     * @param string $prefix      nameプレフィックス
-     * @param array  $requestData リクエストデータ
-     * @return array 表示項目絞り込みリスト
+     * @param array $column   [M_FDBﾏｽﾀ項目名管理]
+     * @param bool  $isAlways true:表示制御しない／false:参照カラムで表示制御する
+     * @return string hidden要素(HTML)
      */
-    public static function getFilterColumns(string $prefix, array $requestData): array
+    public static function getHiddenAsFilterColumns(array $column, bool $isAlways = false): string
     {
-        $labelList = [
-            '業務用商品（基本）',
-            '業務用商品（品質）',
-            '家庭用商品（基本）',
-            '家庭用商品（品質）',
-            '酒類（基本）',
-            '必須項目',
-            'カテゴリーなし',
-            'PITS標準項目',
+        //表示項目絞り込み定数 => 参照カラム名
+        $list = [
+            self::FILTER_GYOMU_BASE    => '業務用商品_基本',
+            self::FILTER_GYOMU_QUALITY => '業務用商品_品質',
+            self::FILTER_HOME_BASE     => '家庭用商品_基本',
+            self::FILTER_HOME_QUALITY  => '家庭用商品_品質',
+            self::FILTER_LIQUOR_BASE   => '酒類_基本',
+            self::FILTER_REQUIRED      => '必須項目',
+            self::FILTER_NONE          => 'カテゴリーなし',
+            self::FILTER_PITS          => 'PITS標準項目',
         ];
-        return array_map(function ($label, $index) use ($prefix, $requestData) {
-            $name = "{$prefix}_$index";
-            return [
-                'name'    => $name,
-                'label'   => $label,
-                'checked' => $requestData[$name] ? 1 : 0,
-            ];
-        }, $labelList, range(1, count($labelList)));
-    }
-
-    /**
-     * 画像情報のタブ内カテゴリCDリストの取得処理
-     *
-     * @return array 画像情報カテゴリCDリスト（タブ内）
-     */
-    public static function getCategoriesInImageTab(): array
-    {
-        return [
-            'G01' => '外観情報',
-            'G02' => '棚割画像(正面)',
-            'G03' => '棚割画像(上面)',
-            'G04' => '棚割画像(右側面)',
-            'G05' => '棚割画像(左側面)',
-            'G06' => '棚割画像(裏面)',
-            'G07' => '棚割画像(底面)',
-            'G08' => '高精細画像',
-            'G09' => '製造工程図',
-            'G10' => '品質規格と管理基準',
-            'G11' => 'ケース外観画像',
-            'G12' => '調理済み外観画像',
-            'G13' => '原型バラ画像',
-            'G99' => 'その他添付',
-        ];
-    }
-
-    /**
-     * 項目連番の非活性判定処理
-     *
-     * TODO: ASPコピペ
-     * TODO: 判定はこれがベストか？
-     *
-     * @param string $masterKey ﾏｽﾀ識別CD
-     * @param string $number    項目連番
-     * @param bool   $isUpdate  更新フラグ
-     * @param bool   $isMaker   メーカーログオン
-     * @return bool true:活性／false:非活性
-     */
-    public static function isDisabledColumn(string $masterKey, string $number, bool $isUpdate, bool $isMaker): bool
-    {
-        $disabled = false;
-
-        //・必ず非活性になる項目
-        switch ($masterKey) {
-            case MasterKeyCode::SHOHIN:
-                $disabled = in_array($number, [15, 54, 61, 66, 69, 70, 91, 92, 93, 109, 133, 313, 340, 354]);
-                break;
-            case MasterKeyCode::ITF:
-                $disabled = in_array($number, [8, 86, 87, 92]);
-                break;
-            case MasterKeyCode::UCHIWAKE:
-                break;
-            case MasterKeyCode::IMAGE:
-                $disabled = $number == 27;
-                break;
-        }
-        //・更新の場合、キー項目が非活性
-        if ($isUpdate) {
-            switch ($masterKey) {
-                case MasterKeyCode::SHOHIN:
-                case MasterKeyCode::UCHIWAKE:
-                case MasterKeyCode::IMAGE:
-                    $disabled = in_array($number, [0, 1, 2, 3]);
-                    break;
-                case MasterKeyCode::ITF:
-                    $disabled = in_array($number, [1, 2, 3, 4]);
-                    break;
+        //表示項目の絞り込みの隠し項目に変換
+        return join('', array_map(function ($name, $key) use ($column, $isAlways) {
+            if ($isAlways) {
+                $value = 1;
+            } else {
+                $value = $column[$name] ? 1 : 0;
             }
-        }
-        //・メーカーログインの場合、メーカー情報が非活性
-        if ($isMaker) {
-            switch ($masterKey) {
-                case MasterKeyCode::SHOHIN:
-                    $disabled = in_array($number, [1, 2, 73, 74]);
-                    break;
-                case MasterKeyCode::ITF:
-                    $disabled = in_array($number, [2, 3]);
-                    break;
-                case MasterKeyCode::UCHIWAKE:
-                case MasterKeyCode::IMAGE:
-                    $disabled = in_array($number, [1, 2]);
-                    break;
-            }
-        }
-        return $disabled;
+            $html = <<<HTML
+<input type="hidden" class="filter-column-$key">
+HTML;
+            //対象外ならhiddenを生成しない
+            return $value ? $html : '';
+        }, $list, array_keys($list), array_values($list)));
     }
 
     /**
-     * 表入力ボタンを表示する項目連番の判定処理
+     * inputFormに含まれる名称かどうか判定
      *
-     * TODO: ASPコピペ
-     * TODO: 判定はこれがベストか？
+     * TODO: 除外したいnameを精査
      *
-     * @param string $masterKey ﾏｽﾀ識別CD
-     * @param string $number    項目連番
-     * @return bool true:表入力表示／false:表示しない
+     * @param string $name   パラメータ名
+     * @return bool true:inputFormに含まれる／false:含まれない
      */
-    public static function isInputInTableLayer(string $masterKey, string $number): bool
+    public static function includeFormNameAsRequestData(string $name): bool
     {
-        if ($masterKey === MasterKeyCode::SHOHIN) {
-            return in_array($number, [309, 310, 336, 337, 338, 351, 352, 366, 367, 368]);
+        $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
+        if (in_array($name, $nameList)) {
+            return true;
+        }
+        $prefixList = ['fdbInput_'];
+        foreach ($prefixList as $prefix) {
+            if (strpos($name, $prefix) === 0) {
+                return true;
+            }
         }
         return false;
     }

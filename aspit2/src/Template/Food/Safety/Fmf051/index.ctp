@@ -97,6 +97,7 @@ use App\View\AspitFoodView;
                 <td colspan="3">
                     <?= $this->AspitFood->select('maker', $searchFormData['makerList'],
                         ['class' => 'width-full', 'multiple' => false]) ?>
+                    <?= $this->AspitFood->hidden('hidMakerName'); ?>
                 </td>
             </tr>
         <?php endif; ?>
@@ -210,7 +211,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <?= $this->AspitFood->nengappi('dateHandlingBaseDate', $searchFormData['handlingDateMinYear'], $searchFormData['handlingDateMaxYear'],
-                    '', ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                    $searchFormData['baseDate'], ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                 <div id="noSelectHandlingBaseDate" class="text-button input-button normal-color-button reset-baseDate">指定無し</div>
             </td>
         </tr>
@@ -358,21 +359,19 @@ use App\View\AspitFoodView;
     </table>
 </div>
 
-
-
 <div id="messageContainer" class="display-none">
     <div class="flexbox-center">
         <span id="messageText" class="notice-message"></span>
     </div>
 </div>
-<div id="resultContainer">
-</div>
+<?php /* 取引先連絡先テーブル領域 */?>
+<div id="resultContainer"></div>
 
 <div id="detailArea_tableContent" class="flexbox-flex-start display-none">
-    <div id="divLoadMeisai_shokuzai">
-    </div>
-    <div id="divLoadMeisai_mail">
-    </div>
+    <?php /* 食材一覧テーブル領域 */?>
+    <div id="divLoadMeisai_shokuzai"></div>
+    <?php /* メール送信待ちリスト領域 */?>
+    <div id="divLoadMeisai_mail"></div>
 </div>
 
 <input type="hidden" id="updateFlg" value="0">

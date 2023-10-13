@@ -7,11 +7,9 @@ declare(strict_types=1);
 namespace App\Controller\Food\Other\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -19,12 +17,10 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
-use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
 
@@ -55,81 +51,26 @@ class Tzf030Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
+     * モジュールセレクトボックス用リストの取得処理
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistTenpoList(array $criteria): bool
-    {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
-        $dao = new SelectboxTenpoDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
-
-    /**
-     * 設定リストの取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array 設定リスト
+     * @return array モジュールセレクトボックス用リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function selectModuleSettingList(): array
     {
-        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_仕入先].[FDB使用区分]
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_仕入先] WITH(NOLOCK)
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_仕入先].[仕入先CD] = :kigyoCode
+        //SQL構築
+        $sql = <<<SQL
+SELECT [モジュール]
+  FROM [MNT_内部設定] WITH(NOLOCK)
 SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_企業].[決算日]
-,[M_企業].[月度ﾌﾗｸﾞ]
-,[M_企業修正].[終了店舗表示期間]
-,CASE WHEN EXISTS (SELECT * FROM [M_中分類] WITH(NOLOCK) WHERE [M_中分類].[企業CD] = [M_企業].[企業CD])
- THEN 1
- ELSE 0
- END AS 中分類有無
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_企業] WITH(NOLOCK)
- INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [M_企業].[企業CD]
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_企業].[企業CD] = :kigyoCode
-SQL;
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //１項目の全行取得
+        return $stmt->selectFirstCol();
 
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
     }
     //endregion
 
@@ -416,75 +357,41 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * 内部設定一覧用レコード取得処理（ページネーションあり）
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param PagingItem $pagingData     ページネーション用
+     * @param array      $requestData 検索条件
+     * @param PagingItem $pagingData  ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
+    public function selectSearchMeisai(array $requestData, PagingItem $pagingData): PagingItem
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT
- COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] > 0
+  [レコード番号]
+, [モジュール]
+, [内部設定名]
+, [内部設定内容]
+ FROM [MNT_内部設定] WITH(NOLOCK)
+ WHERE 1 = 1
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        try {
-            //集約結果取得
-            $pagingData->total = $stmt->selectCaluculateFirst();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
+        if ($this->notEmpty($requestData['recordNo'])) {
+            $sql .= ' and [レコード番号] = :recordNo ';
         }
-        if ($pagingData->total === 0) {
-            return $pagingData;
+        if ($this->notEmpty($requestData['module'])) {
+            $sql .= ' and [モジュール] = :module ';
         }
 
-        //SQL構築(表示用リスト取得)
-        $sql = <<<SQL
-SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
-SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
-        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
-        //複数項目取得
-        $data = $stmt->selectArrayData();
-
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
-        $pagingData->data = $data;
-
-        return $pagingData;
+        if ($this->notEmpty($requestData['recordNo'])) {
+            $stmt->bindIntValue('recordNo', $requestData['recordNo']);
+        }
+        if ($this->notEmpty($requestData['module'])) {
+            $stmt->bindStrValue('module', $requestData['module']);
+        }
+        return $stmt->selectPageData($pagingData);
     }
     //endregion
 
@@ -823,7 +730,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

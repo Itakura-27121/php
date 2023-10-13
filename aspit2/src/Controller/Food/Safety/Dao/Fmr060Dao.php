@@ -86,7 +86,7 @@ SQL;
     /**
      * 各マスタの存在チェック。
      *
-     * @param string $tableName
+     * @param string $tableName マスタテーブル名称
      * @return bool true:存在する false:存在しない
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -142,11 +142,15 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->workBrcCode());
 
-        try {
-            //単一項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
+        if ($stmt->selectExistData()) {
+            try {
+                //単一項目取得
+                return $stmt->selectFirstRow();
+            } catch (AspitNoRecordException $e) {
+                throw new AspitDatabaseUnexpectedException();
+            }
+        } else {
+            return [];
         }
     }
     //endregion

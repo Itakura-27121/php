@@ -20,6 +20,10 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
 <div id="detailArea_addressMeisai">
     <?php if (count($addressList) > 0 || $workUserType === UserType::SHIIRE):?>
+
+    <div id="addressListArea">
+        <label class="cell_field">取引先連絡先</label>
+    </div>
     <table id="detailTable_addressMeisai" class="detail-table">
         <thead>
             <tr>
@@ -40,14 +44,14 @@ use App\View\AspitFoodView;
             <?php if ($addressList[$key + 1]['取引先CD'] !== $row['取引先CD']):?>
                 <tr>
                     <td class="shiiresakiCode">
-                        <label class="iraisakiCode">
+                        <label class="targetCode">
                             <?= h($row['取引先CD']) ?>
                         </label>
-                        <?= $this->AspitFood->hidden('iraisakiCode[]', ['value' => h($row['取引先CD'])]); ?>
+                        <?= $this->AspitFood->hidden('targetCode[]', ['value' => h($row['取引先CD'])]); ?>
                     </td>
-                    <td class="shiiresakiName">
+                    <td class="targetName">
                         <?= h($row['取引先名称']) ?>
-                        <?= $this->AspitFood->hidden('iraisakiName[]', ['value' => h($row['取引先名称'])]); ?>
+                        <?= $this->AspitFood->hidden('targetName[]', ['value' => h($row['取引先名称'])]); ?>
                     </td>
                     <td class="contactInformation">
                         <?= $this->AspitFood->select('mailSelect_'.$row['取引先CD'], $array,
@@ -70,6 +74,3 @@ use App\View\AspitFoodView;
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="resultCode_loadMeisai_address" value="<?= h($resultCode) ?>"/>
-<input type="hidden" id="resultCode_loadMeisai_shokuzai" value="<?= h($resultCode) ?>"/>
-<input type="hidden" id="resultCode_loadMeisai_mail" value="<?= h($resultCode) ?>"/>
-

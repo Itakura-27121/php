@@ -60,12 +60,12 @@
 /*region loadMeisai用 */
 
 #paginationArea_loadMeisai {
-    width: 1000px;
+    width: calc(100% - 20px);
     margin-left: 10px;
 }
 
 #detailTable_loadMeisai {
-    width: 1000px;
+    width: calc(100% - 20px);
     margin-left: 10px;
 }
 

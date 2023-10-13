@@ -79,11 +79,14 @@ class Fmf230Controller extends BaseAspitSafetyController
             if (!($dao->selectFDBKubun() === '1')) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+                return;
             }
             //取引先存在チェック
-            if ($dao->selectExistTorihikisaki($criteria)) {
+            if (!$dao->selectExistTorihikisaki($criteria)) {
                 $resultMessage = "取引先が登録されていません。";
+                $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $resultMessage);
+                return;
             }
 
             //・設定リストの取得

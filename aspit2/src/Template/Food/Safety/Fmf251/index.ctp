@@ -80,7 +80,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <?php if (!$formData['initialShoninRouteCode']): ?>
-                    <?= $this->AspitFood->text('shoninRouteCode', 4); ?>
+                    <?= $this->AspitFood->text('shoninRouteCode', 4); ?>（整数4桁以内）
                 <?php else: ?>
                     <label class="routeInfo"><?= h($formData['initialShoninRouteCode']) ?></label>
                     <?= $this->AspitFood->hidden('shoninRouteCode', ['val' => h($formData['initialShoninRouteCode'])]); ?>

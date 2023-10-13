@@ -77,6 +77,13 @@ class Fmf231Controller extends BaseAspitSafetyController
             $dao = new Fmf231Dao($this);
             $formData = $this->request->getData();
 
+            if (!$formData) {
+                $resultMessage = "取引先連絡先の更新に必要なデータが取得できませんでした。";
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $resultMessage);
+                return;
+            }
+
             //・設定リストの取得
             $settingList['insertFlag'] = $formData['insertFlag'];
             $settingList['isKigyo'] = ($this->getAspitSession()->workUserType() === UserType::HONBU);
@@ -84,7 +91,7 @@ class Fmf231Controller extends BaseAspitSafetyController
             //・取引先連絡先の取得
             $contactData = [];
             if ($formData['insertFlag'] === '') {
-                $contactData = $dao->selectContactMaster($formData['torihikisakiCode'], $formData['contactCode']);
+                $contactData = $dao->selectContactMaster($formData['torihikisakiCodePopup'], $formData['contactCode']);
             }
 
             //・画面JavaScriptの変数初期化用配列への追加
@@ -189,7 +196,7 @@ class Fmf231Controller extends BaseAspitSafetyController
             } else {
                 $this->logger->debug('Fmf231Controller->updateRecords：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+                $resultMessage = "連絡先コード 「" . $requestData["contactCode"] . "」 は、他のユーザによりデータが削除されています。";
             }
         } catch (AspitException $e) {
             $this->logger->error('Fmf231Controller->updateRecords：更新処理エラー', $e);
@@ -217,14 +224,18 @@ class Fmf231Controller extends BaseAspitSafetyController
 
         //・登録処理
         try {
-            //・トランザクションテーブルへの登録
-            $this->transaction(function () use ($dao, $requestData) {
-                return $dao->insertRecord($requestData);
-            }, $dao->getConnectionNo());
+            if (!$dao->checkContactCodeExist($requestData)) {
+                //・トランザクションテーブルへの登録
+                $this->transaction(function () use ($dao, $requestData) {
+                    return $dao->insertRecord($requestData);
+                }, $dao->getConnectionNo());
 
-            $this->logger->debug('Fmf231Controller->insertRecord：登録処理成功');
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+                $this->logger->debug('Fmf231Controller->insertRecord：登録処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            } else {
+                $resultMessage = "連絡先コード 「" . $requestData["contactCode"] . "」 は登録済みです。";
+            }
         } catch (AspitException $e) {
             $this->logger->error('Fmf231Controller->insertRecord：登録処理エラー', $e);
             $resultCode = $e->getCode();

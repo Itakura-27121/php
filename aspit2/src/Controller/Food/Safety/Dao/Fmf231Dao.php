@@ -258,6 +258,35 @@ SQL;
 
     //region insertメソッド
     /**
+     * 連絡先CD重複チェック。
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function checkContactCodeExist(array $requestData): bool
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+ SELECT *
+ FROM [M_取引先連絡先] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [利用者区分] = :userType
+ AND [取引先CD] = :torihikisakiCode
+ AND [連絡先CD] = :contactCode
+SQL;
+        // 仕入先ログインの場合に条件変更
+        $aspitSession = $this->getAspitSession();
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('userType', $aspitSession->workUserType());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('torihikisakiCode', $requestData['torihikisakiCode']);
+        $stmt->bindIntValue('contactCode', $requestData['contactCode']);
+        return $stmt->selectExistData();
+    }
+
+    /**
      * [M_取引先連絡先]のレコード登録処理。
      *
      * @param array $requestData 画面からのリクエストデータ

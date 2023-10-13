@@ -10,6 +10,7 @@ namespace App\Controller\Food\Safety;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
@@ -30,6 +31,8 @@ class Fmf250Controller extends BaseAspitSafetyController
     const REVISION = '23.6.28';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** 検索結果上限値。 */
+    const SEARCH_RESULT_LIMIT = 100000;
     //endregion
 
     /** @var string FCMode。 */
@@ -76,16 +79,16 @@ class Fmf250Controller extends BaseAspitSafetyController
             //ユーザ検索レイヤ（他社検索：固有版）
             $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER', 'searchOtherUser', 'loadSearchLayer');
 
-            // 承認機能の使用区分チェック
-            if (!($dao->selectShoninKubun() === '1')) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
-            }
-
             // 食の安心機能の使用区分チェック
-            if (!($dao->selectFDBKubun() === '1')) {
+            if (!($dao->selectExistFDBKubun())) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+            } else {
+                // 承認機能の使用区分チェック
+                if (!($dao->selectExistShoninKubun())) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
+                }
             }
 
         } catch (AspitException $e) {
@@ -106,33 +109,56 @@ class Fmf250Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf250Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $meisaiFormData = $this->request->getData()
-            + [
-                'shoninRouteCodeFrom'   => '',
-                'shoninRouteCodeTo'     => '',
-                'shoninRouteCodeMethod' => '',
-                'shoninRouteName'       => '',
-                'shoninRouteNameMethod' => '',
-                'shonintantoUser'       => '',
-                'shoninOrderMethod'     => '',
-                'shoninOrderUser'       => '',
-            ];
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime'        => '',
+            'pageLimit'             => self::PAGE_LIMIT_DEFAULT,
+            'shoninRouteCodeFrom'   => '',
+            'shoninRouteCodeTo'     => '',
+            'shoninRouteCodeMethod' => '',
+            'shoninRouteName'       => '',
+            'shoninRouteNameMethod' => '',
+            'shonintantoUser'       => '',
+            'shoninOrderMethod'     => '',
+            'shoninOrderUser'       => '',
+        ];
 
         $dao = new Fmf250Dao($this);
-        $meisaiData = [];
+        $pagingData = new PagingItem();
+
         try {
-            $meisaiData = $dao->selectMeisaiData($meisaiFormData);
-            if ($meisaiData) {
-                $resultCode = CODE_SUCCESSFUL;
+            if ($requestData['createDateTime'] === '') {
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //ワークデータの登録
+                $num = $dao->insertWorkTableList($requestData['createDateTime'], $requestData);
+                print($num);
+                //初回は１ページ目を表示
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
             } else {
+                //指定ページへのページネーション
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
+            }
+
+            //表示データをワークより取得
+            $pagingData = $dao->selectSearchMeisai($requestData['createDateTime'], $pagingData);
+
+            if ($pagingData->total === 0) {
+                // 結果0件
                 $resultCode = CODE_NO_RECORD;
+            } else if ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
+                // 件数オーバー
+                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'meisaiData', 'meisaiFormData'));
+        $this->set(compact('resultCode', 'pagingData', 'requestData'));
     }
 
     /**

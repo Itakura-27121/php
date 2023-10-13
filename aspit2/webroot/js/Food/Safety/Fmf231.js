@@ -283,6 +283,10 @@ function as_deleteRecords(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+            //fmf230の検索実行
+            var fmf230Window = window.opener;
+            fmf230Window.$("#actionSearch").trigger("click");
+
         }, error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -357,7 +361,7 @@ function afValidate_updateRecords() {
     let $phoneNumber = $("#phoneNumber");
     $phoneNumber.val(aspit.zenkakuToHankaku($phoneNumber.val()));
     //電話番号：英数字と一部の記号チェック
-    if (!aspit.validateStringCode($phoneNumber, "電話番号", 12)) {
+    if (!aspit.validateStringCode($phoneNumber, "電話番号", 13)) {
         return false;
     }
     //担当者メールアドレス必須チェック
@@ -396,6 +400,9 @@ function as_updateRecords(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+            //fmf230の検索実行
+            var fmf230Window = window.opener;
+            fmf230Window.$("#actionSearch").trigger("click");
 
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -443,7 +450,7 @@ function afValidate_insertRecord() {
         return false;
     }
     //連絡先コード整数チェック
-    if (!aspit.validateNumeric($contactCode, "連絡先コード", 4)) {
+    if (!aspit.validateNumericCode0($contactCode, "連絡先コード", 4)) {
         return false;
     }
     //担当者名必須チェック
@@ -517,6 +524,9 @@ function as_insertRecord(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+            //fmf230の検索実行
+            var fmf230Window = window.opener;
+            fmf230Window.$("#actionSearch").trigger("click");
 
         }, error: () => { // Ajaxエラー時処理
             //Ajaxエラー

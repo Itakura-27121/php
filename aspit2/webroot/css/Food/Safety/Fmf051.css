@@ -87,19 +87,12 @@
 #detailArea_tableContent {
     margin-left: 10px;
     margin-right: 10px;
-    margin-bottom: 30px;
+    margin-bottom: 10px;
 }
 
 /*endregion*/
 
 /*region loadMeisai用 */
-
-.divNonTable {
-    text-align: center;
-    font-weight: bold;
-    color: red;
-    margin-top: 20px;
-}
 
 #divLoadMeisai_shokuzai {
     width: 700px;
@@ -195,10 +188,6 @@
     /*table.detail-table 指定*/
 }
 
-#mailListContainer {
-    margin-bottom: 20px;
-}
-
 #detailArea_addressMeisai {
     width: 850px;
 }
@@ -251,6 +240,7 @@
 }
 
 #deleteMailList_Area {
+    margin-top: 38px;
     margin-bottom: 5px;
 }
 
@@ -260,7 +250,26 @@
 }
 
 #paginationArea_loadMeisai_footer {
+    width: 700px;
+    margin-left: 10px;
+}
+
+#paginationArea_loadMeisai_footer {
     margin-top: 5px;
+    margin-bottom: 20px;
+}
+
+#addressListArea {
+    margin-bottom: 10px;
+}
+
+#mailListTitleArea {
+    margin: 47px 0 0 30px;
+}
+
+#mailListMessageArea {
+    width: 500px;
+    margin-top: 50px;
 }
 
 /*endregion*/

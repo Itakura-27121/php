@@ -7,12 +7,18 @@
  */
 
 /*region index用 */
-#commandConfigureDownloadOutputItem,
-#commandConfigureDiscontinue,
+#commandConfigureDownloadOutputItem {
+    width: 100px;
+    min-width: 100px;
+}
+#commandConfigureDiscontinue {
+    width: 100px;
+    min-width: 100px;
+}
+
 #commandShowLayerDlUlHistory {
-    width: 90px;
-    min-width: 90px;
-    /* 文字がはみ出る場合は、個別に幅を調整する */
+    width: 116px;
+    min-width: 116px;
 }
 
 #criteriaTable {
@@ -43,7 +49,7 @@
 }
 
 #shokuzaiCodeRangeArea {
-    width: 310px;
+    width: 320px;
 }
 
 #shokuzaiCodeRangeArea input {

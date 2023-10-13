@@ -1,9 +1,17 @@
 /*以下、グローバル変数定義 */
 /*global dataForm: false */
 /*global requestForm: false */
+/*global inputForm: false */
+/*global shokuzaiFileUpload_criteriaForm: false */
 
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
+
+/*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
 /*global URL_UPDATE_RECORD: false */
+/*global URL_LOAD_LAYER_IMAGE: false */
+/*global URL_LOAD_LAYER_TABLE: false */
 
 /*global VIEW_TYPE_INPUT: false */
 /*global VIEW_TYPE_UPDATE: false */
@@ -11,8 +19,9 @@
 /*global VIEW_TYPE_RECONFIRM: false */
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
-/*global VIEW_TYPE_TEMP: false */
 /*global VIEW_TYPE_SHONIN: false */
+
+/*global isMaker: false */
 
 
 /**
@@ -22,15 +31,23 @@
  */
 
 /**
- * データフォームの要素定義 TODO:dataForm → inputForm, requestForm に書き換え
+ * リクエストフォームの要素定義
+ * ・indexに利用
  *
- * @typedef {Object} dataForm
- * @property {Object} enableSearchName
- * @property {Object} minAmount
- * @property {Object} maxAmount
+ * @typedef {Object} requestForm
+ */
+
+/**
+ * 入力フォームの要素定義
+ * ・load_data_XXXに埋め込んでいる
+ *
+ * @typedef {Object} inputForm
+ * @property {Object} viewType
+ * @property {Object} currentStep
  */
 
 //DateObj
+let dateObjList = [];
 //編集フラグ
 let isModified_dataForm;
 //セレクトボックス用のDeferredインタフェース
@@ -62,15 +79,15 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandOpenWindowTMF210":
+            case "commandOpenWindowTmf210":
                 //食材登録（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandOpenWindowTMF210");
+                console.log("commandOpenWindowTmf210");
                 break;
-            case "commandOpenWindowTMF430":
+            case "commandOpenWindowTmf430":
                 //食材登録（コマンドリスト）
                 // TODO: 実装まだ
-                console.log("commandOpenWindowTMF430");
+                console.log("commandOpenWindowTmf430");
                 break;
             case "commandLoadDataCopy":
                 //複写登録（コマンドリスト）
@@ -114,13 +131,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandLoadDataNext":
                 //次へ（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandLoadDataNext");
+                asOnClick_loadNextData();
                 break;
             case "commandUpdate":
                 //登録（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandUpdate");
+                asOnClick_updateRecord();
                 break;
             case "commandUpdateShonin":
                 //承認（コマンドリスト）
@@ -132,12 +147,28 @@ function afOnloadOnce() { // jshint ignore:line
                 // TODO: 実装まだ
                 console.log("commandLoadRejectLayer");
                 break;
+            case "actionLoadNewData":
+                //読込せず入力を始める
+                asOnClick_loadNewData();
+                break;
             case "actionResetCriteria":
                 // TODO: タブ毎の入力リセット？
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     asInitialize(true);
                 }
+                break;
+            case "actionCheckAllFilter":
+                //表示項目の絞り込み：全選択
+                asOnClick_checkAllFilter();
+                break;
+            case "actionUncheckAllFilter":
+                //表示項目の絞り込み：全選択解除
+                asOnClick_uncheckAllFilter();
+                break;
+            case "actionFilterColumns":
+                //表示項目の絞り込み：選択した内容で表示項目を絞り込む
+                asOnClick_filterColumns();
                 break;
             default:
                 if (!this.id.indexOf("actionLoadTempData")) {
@@ -151,12 +182,18 @@ function afOnloadOnce() { // jshint ignore:line
                 } else if (!this.id.indexOf("actionToggleCategory")) {
                     //カテゴリ開閉ボタン
                     asOnClick_toggleCategory(this);
+                } else if (!this.id.indexOf("actionLoadLayerTable")) {
+                    //商品情報：表入力ボタン
+                    asOnClick_loadLayerTable(this);
                 } else if (!this.id.indexOf("actionEnableImage")) {
                     //画像情報：登録ボタン
                     asOnClick_enableImage(this);
                 } else if (!this.id.indexOf("actionDisableImage")) {
                     //画像情報：削除ボタン
                     asOnClick_disableImage(this);
+                } else if (!this.id.indexOf("actionLoadLayerImage")) {
+                    //画像情報：画像登録
+                    asOnClick_loadImageLayer(this);
                 }
         }
         window.setTimeout(function () {
@@ -168,12 +205,19 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
+    aspit.setCalenderCallChangeEvent();
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
     /*--------------------
      * 検索レイヤ表示用
      */
+    //ＪＩＣＦＳコード（標準分類）
+    $(document).on("click", "#jicfsSearchSingle", () => {
+        aspit.openSfJicfsSingleSearchLayer("jicfsSingleCode", "jicfsSingleName");
+    });
     /*--------------------
      * 入力画面、確認画面イベント割り当て
      */
@@ -186,6 +230,14 @@ function afOnloadOnce() { // jshint ignore:line
         $xLayerContainer.find(".title-main").find("span").html(xTitle);
         $xLayerContainer.find(".description-text").html(xText);
     });
+    //年月日
+    $(document).on("change", ".nengappi-year, .nengappi-month, .nengappi-day", function () {
+        asOnChange_nengappi(this);
+    });
+    //カレンダー
+    $(document).on("click", ".image-calender", function () {
+        asOnClick_openCalendar(this);
+    });
     //タブ切替
     $(document).on("click", "#tabArea_loadData .criteria-tab-item-off", function () {
         asOnClick_loadData_tab(this);
@@ -194,7 +246,25 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true;
     });
-
+    /*--------------------
+     * レイヤ部イベント割り当て
+     */
+    //入力値反映
+    $(document).on("click", "#actionInput_loadTableLayer", function () {
+        asOnClick_inputFromTableLayer();
+    });
+    //行追加
+    $(document).on("click", "#actionAddRow_loadTableLayer", function () {
+        asOnClick_addRowInTableLayer();
+    });
+    //行削除
+    $(document).on("click", "#detailTable_loadTableLayer .table-layer-row-delete", function () {
+        asOnClick_deleteRowInTableLayer(this);
+    });
+    //末尾カラム変更時
+    $(document).on("change", "#detailTable_loadTableLayer td:nth-last-child(2) input", function () {
+        asOnChange_lastNameInTableLayer();
+    });
     return true;
 }
 
@@ -309,6 +379,31 @@ function asHideMainMessage() {
 //region loadData用の関数（商品情報表示）
 
 /**
+ * 読込せず入力を始めるボタン押下時処理。
+ */
+function asOnClick_loadNewData() {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //FDB情報表示
+    as_loadData(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * 次へボタン押下時処理。
+ */
+function asOnClick_loadNextData() {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //TODO:jsにて入力チェック
+    //TODO:fmf022にて入力チェック
+
+    //FDB情報表示
+    as_loadData(aspit.getFormData(inputForm, null, null));
+}
+
+/**
  * loadDataボタン押下時処理。
  */
 function asOnClick_loadData() {
@@ -350,9 +445,8 @@ function afValidate_loadData() {
 function as_loadData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //商品情報エリア・コマンドボタンを非表示
-    $("#commandLoadConfirm, #commandUpdateRecord").addClass("display-none"); //TODO
-    $("#resultContainer").empty().hide();
+    //コマンドボタンを非表示
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -383,8 +477,8 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //商品情報エリアを表示
             $("#resultContainer").show();
-            //要素の表示切替
-            as_toggleElement();
+            //初期化
+            asInitialize_loadData();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -400,20 +494,35 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
 
 /**
  * loadData後の要素表示切替
- * ・viewType：表示しているctpファイル
- * ・TODO 他
  *
  */
-function as_toggleElement() {
+function asInitialize_loadData() {
+    //コマンドリストの初期化
+    asInitialize_commandList();
+    //ステップ領域の初期化
+    asInitialize_stepContainer();
+    //タブの指定：商品情報
+    asSwitch_loadData_tab("shohin");
+    //カテゴリ折り畳みの初期化
+    asInitialize_categoryGroup();
+    //カレンダーオブジェクトの初期化
+    asInitialize_calender();
+}
+
+/**
+ * コマンドリストの初期化処理
+ *
+ */
+function asInitialize_commandList() {
     //コマンドボタンの表示制御
-    switch ($("#viewType").val()) {
+    switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_INPUT: //入力画面
         case VIEW_TYPE_UPDATE: //更新画面
-            $("#stepContainer, #commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
+            $("#commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
             break;
         case VIEW_TYPE_CONFIRM: //確認画面
-            $("#commandOpenWindowTMF210").removeClass("display-none");
-            $("#commandOpenWindowTMF430").removeClass("display-none");
+            $("#commandOpenWindowTmf210").removeClass("display-none");
+            $("#commandOpenWindowTmf430").removeClass("display-none");
             $("#commandOpenWindowTmf310").removeClass("display-none");
             $("#commandLoadHistoryLayer").removeClass("display-none");
             $("#commandLoadOutputLayer").removeClass("display-none");
@@ -422,27 +531,170 @@ function as_toggleElement() {
             $("#commandDelete").removeClass("display-none");
             break;
         case VIEW_TYPE_RECONFIRM: //確認画面（入力後）
-            $("#stepContainer, #commandLoadDataBack").removeClass("display-none");
-            $("#commandLoadDataNext").removeClass("display-none"); //TODO メーカーログイン時
-            $("#commandUpdate").removeClass("display-none");　//TODO メーカーログイン以外時
+            $("#commandLoadDataBack").removeClass("display-none");
+            if (isMaker) {
+                $("#commandLoadDataNext").removeClass("display-none");
+            } else {
+                $("#commandUpdate").removeClass("display-none");
+            }
             break;
         case VIEW_TYPE_PUBLISH: //公開設定画面
-            $("#stepContainer, #commandLoadDataBack, #commandUpdate").removeClass("display-none");
-            break;
-        case VIEW_TYPE_COMPLETE: //完了画面
-            // TODO: 特に無し？
-            break;
-        case VIEW_TYPE_TEMP: //一時保存データ読込画面
-            // TODO: 特に無し？
+            $("#commandLoadDataBack, #commandUpdate").removeClass("display-none");
             break;
         case VIEW_TYPE_SHONIN: //承認画面
-            $("#stepContainer, #commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
+            $("#commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
+            break;
+        default: //完了画面／一時保存データ読込画面
+            //表示なし
             break;
     }
-
-    // カテゴリを開く
-    asToggle_AllCategoryGroup();
 }
+
+/**
+ * ステップ領域の初期化処理
+ *
+ */
+function asInitialize_stepContainer() {
+    const $stepContainer = $("#stepContainer");
+    const $step1 = $("#step1");
+    const $step2 = $("#step2");
+    const $step3 = $("#step3");
+    const $step4 = $("#step4");
+    const xViewType = $(inputForm.viewType).val();
+    const xCurrentStep = $(inputForm.currentStep).val();
+
+    /**
+     * ステップの非表示
+     * @param {object} $step 非表示にする要素
+     * @private
+     */
+    const _hideStep = ($step) => {
+        $step.addClass("display-none");
+        $step.prev("div").addClass("display-none");
+    };
+
+    //ステップ領域を表示する画面
+    switch (xViewType) {
+        case VIEW_TYPE_INPUT: //入力画面
+        case VIEW_TYPE_UPDATE: //入力画面（更新）
+        case VIEW_TYPE_RECONFIRM: //確認画面（入力後）
+        case VIEW_TYPE_PUBLISH: //公開設定画面
+        case VIEW_TYPE_COMPLETE: //完了画面
+        case VIEW_TYPE_SHONIN: //承認画面
+            $stepContainer.removeClass("display-none");
+            break;
+        default:
+            $stepContainer.addClass("display-none");
+            break;
+    }
+    //ステップ領域を表示しない場合、以降の処理しない
+    if ($stepContainer.hasClass("display-none")) {
+        return;
+    }
+
+    //ステップを強調
+    $stepContainer.find(".setting-step").removeClass("setting-step-current");
+    $("#step" + xCurrentStep).addClass("setting-step-current");
+
+    //ステップの文言変更
+    switch (xViewType) {
+        case VIEW_TYPE_INPUT: //入力画面
+            $step1.text("（１）商品情報の入力");
+            $step2.text("（２）入力内容の確認");
+            if (isMaker) {
+                $step3.text("（３）公開設定");
+                $step4.text("（４）登録完了");
+            } else {
+                $step3.text("（３）登録完了");
+                _hideStep($step4);
+            }
+            break;
+        case VIEW_TYPE_UPDATE: //入力画面（更新）
+            $step1.text("（１）商品情報の入力");
+            $step2.text("（２）入力内容の確認");
+            if (isMaker) {
+                $step3.text("（３）公開設定");
+                $step4.text("（４）更新完了");
+            } else {
+                $step3.text("（３）更新完了");
+                _hideStep($step4);
+            }
+            break;
+        case VIEW_TYPE_SHONIN: //承認画面
+            $step1.text("（１）商品情報の確認");
+            $step2.text("（２）完了");
+            _hideStep($step3);
+            _hideStep($step4);
+            break;
+        default:
+            break;
+    }
+}
+
+/**
+ * カテゴリの折り畳み初期化処理。
+ *
+ */
+function asInitialize_categoryGroup() {
+    //先に表示項目絞り込みによる表示制御
+    asControl_filterColumns();
+    //カテゴリ開閉による表示制御
+    af_categoryUniqueKeys("criteriaTabTable_shohin").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_itf").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_uchiwake").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, true);
+    });
+    af_categoryUniqueKeys("criteriaTabTable_image").forEach((xKey) => {
+        asToggle_categoryGroup(xKey, false);
+    });
+}
+
+/**
+ * カレンダーオブジェクトの初期化処理
+ *
+ */
+function asInitialize_calender() {
+    //カレンダーオブジェクト用意
+    dateObjList = [];
+    const $years = $(".nengappi-year"); //代表して年を取得
+    if (!$years.length) {
+        return;
+    }
+    $years.each((index, elem) => {
+        const $elem = $(elem);
+        const xPrefix = $elem.data("prefix");
+        //カレンダーを使用不可に
+        if ($elem.prop("disabled")) {
+            $("#img_" + xPrefix + "_calender").toggleClass("display-none");
+            $("#img_" + xPrefix + "_calender_off").toggleClass("display-none");
+        }
+        const xDateObj = aspit.getDateObj(xPrefix, $elem.data("name"));
+        xDateObj.setWeekName();
+        dateObjList.push(xDateObj);
+    });
+}
+
+/**
+ * カテゴリのユニークキーを全て取得する
+ * ・ユニークキー：ﾏｽﾀ識別CD_カテゴリCD の形式
+ *
+ * @param {string} vTableId 指定テーブルID
+ * @return {array} ユニークキーリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
+ */
+function af_categoryUniqueKeys(vTableId) {
+    const p = [];
+    const $keys = $("#" + vTableId).find(".category-unique-key");
+    for (let i = 0; i < $keys.length; i++) {
+        p.push($keys.eq(i).val());
+    }
+    return p;
+}
+
+//endregion
 
 //region カテゴリ開閉用の関数
 /**
@@ -510,59 +762,107 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
  * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
  */
 function asToggle_categoryGroup(vCategory, vFlg) {
-    const $tr = $(".category-group-" + vCategory);
+    const $groups = $(".category-group-" + vCategory);
     const $on = $("#categoryToggleIcon_" + vCategory + "_on");
     const $off = $("#categoryToggleIcon_" + vCategory + "_off");
-    let xSwitch;
+    let xToggleOn;
     if (typeof vFlg === "boolean") {
-        xSwitch = vFlg;
+        xToggleOn = vFlg;
     } else {
-        xSwitch = $on.hasClass("display-none");
+        xToggleOn = $on.hasClass("display-none");
     }
-    if (xSwitch) {
-        $tr.removeClass("display-none");
+    //カテゴリの表示制御
+    if (xToggleOn) {
+        $groups.each((index, elem) => {
+            as_controlDisplayToCategoryGroup($(elem), true);
+        });
+    } else {
+        $groups.addClass("display-none");
+    }
+    //トグルアイコンの表示制御
+    if (xToggleOn) {
         $on.removeClass("display-none");
         $off.addClass("display-none");
+        //カテゴリヘッダに非表示クラスを削除（表示項目絞り込み処理の表示制御に利用）
+        $groups.prevAll(".category-group-header:first").removeClass("category-toggle-icon-off");
     } else {
-        $tr.addClass("display-none");
         $on.addClass("display-none");
         $off.removeClass("display-none");
+        //カテゴリヘッダに非表示クラスを追加（表示項目絞り込み処理の表示制御に利用）
+        $groups.prevAll(".category-group-header:first").addClass("category-toggle-icon-off");
     }
 }
 
+//endregion
+
+//region 表示項目の絞り込み用の関数
 /**
- * 全てのカテゴリ開閉処理。
+ * 表示項目の絞り込み：全選択 押下時処理
  *
  */
-function asToggle_AllCategoryGroup() {
-    af_categoryUniqueKeys("criteriaTabTable_shohin").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_itf").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_uchiwake").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, true);
-    });
-    af_categoryUniqueKeys("criteriaTabTable_image").forEach((xKey) => {
-        asToggle_categoryGroup(xKey, false);
+function asOnClick_checkAllFilter() {
+    $("#filterColumnsContent label > input").prop("checked", true);
+}
+
+/**
+ * 表示項目の絞り込み：全選択解除 押下時処理
+ *
+ */
+function asOnClick_uncheckAllFilter() {
+    $("#filterColumnsContent label > input").prop("checked", false);
+}
+
+/**
+ * 表示項目の絞り込み：選択した内容で表示項目を絞り込む 押下時処理
+ *
+ */
+function asOnClick_filterColumns() {
+    asControl_filterColumns();
+}
+
+/**
+ * 表示項目の絞り込み：チェック状態と合致するカテゴリ表示制御処理
+ *
+ */
+function asControl_filterColumns() {
+    const $groups = $(".category-group-column");
+
+    //・チェックされた絞り込みを抽出
+    const xKeyList = $("#filterColumnsContent label > input:checked").map(function () {
+        return this.value;
+    }).get();
+
+    if (xKeyList.length > 0) {
+        //・一旦すべてに非表示クラスを追加する
+        $groups.addClass("filter-column-off");
+        //・チェックされた絞り込みの該当行から非表示クラスを削除
+        xKeyList.forEach((vKey) => {
+            $(".filter-column-" + vKey).closest(".category-group-column").removeClass("filter-column-off");
+        });
+    } else {
+        //・全選択解除時は全選択と見なす
+        $groups.removeClass("filter-column-off");
+    }
+
+    //・表示制御（カテゴリ開閉で閉じられている場合は閉じたままにする）
+    $groups.each((index, elem) => {
+        const xToggleOn = !$(elem).prevAll(".category-group-header:first").hasClass("category-toggle-icon-off");
+        as_controlDisplayToCategoryGroup($(elem), xToggleOn);
     });
 }
 
 /**
- * カテゴリのユニークキーを全て取得する
- * ・ユニークキー：ﾏｽﾀ識別CD_カテゴリCD の形式
+ * 表示項目の絞り込みによる非表示クラスを持っているか判定
  *
- * @param {string} vTableName 指定テーブル
- * @return {array} ユニークキーリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
+ * @param {object} $group .category-group-column または category-group-{category} クラスセレクタ
+ * @param {boolean} vIsToggle true:カテゴリ開閉ボタンで折り畳み済み／false:折り畳んでいない
  */
-function af_categoryUniqueKeys(vTableName) {
-    const p = [];
-    const $keys = $("#" + vTableName + " .category-unique-key");
-    for (let i = 0; i < $keys.length; i++) {
-        p.push($keys.eq(i).val());
+function as_controlDisplayToCategoryGroup($group, vIsToggle) {
+    if (vIsToggle && !$group.hasClass("filter-column-off")) {
+        $group.removeClass("display-none");
+    } else {
+        $group.addClass("display-none");
     }
-    return p;
 }
 
 //endregion
@@ -584,35 +884,34 @@ function asOnClick_loadData_tab(obj) {
  * @param {string} open "shohin" or "itf" or "uchiwake" or "image"
  */
 function asSwitch_loadData_tab(open) {
-    const $fixedTable = $("#criteriaFixedTable");
     switch (open) {
-        case "shohin":      //商品情報
-            $fixedTable.find(".criteria-fixed-group-shohin").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-itf, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
+        case "shohin": //商品情報
+            $("#criteriaFixedTable_shohin").removeClass("display-none");
+            $("#criteriaFixedTable_itf, #criteriaFixedTable_uchiwake, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_shohin").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_itf, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_shohin").removeClass("display-none");
             $("#criteriaTabContent_itf, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
-        case "itf":         //ITF情報
-            $fixedTable.find(".criteria-fixed-group-itf").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-uchiwake, .criteria-fixed-group-image").addClass("display-none");
+        case "itf": //ITF情報
+            $("#criteriaFixedTable_itf").removeClass("display-none");
+            $("#criteriaFixedTable_shohin, #criteriaFixedTable_uchiwake, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_itf").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_uchiwake, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_itf").removeClass("display-none");
             $("#criteriaTabContent_shohin, #criteriaTabContent_uchiwake, #criteriaTabContent_image").addClass("display-none");
             break;
-        case "uchiwake":    //内訳情報
-            $fixedTable.find(".criteria-fixed-group-uchiwake").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-itf, .criteria-fixed-group-image").addClass("display-none");
+        case "uchiwake": //内訳情報
+            $("#criteriaFixedTable_uchiwake").removeClass("display-none");
+            $("#criteriaFixedTable_shohin, #criteriaFixedTable_itf, #criteriaFixedTable_image").addClass("display-none");
             $("#criteriaTab_uchiwake").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_image").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_uchiwake").removeClass("display-none");
             $("#criteriaTabContent_shohin, #criteriaTabContent_itf, #criteriaTabContent_image").addClass("display-none");
             break;
-        case "image":       //画像・添付ファイル情報
-            $fixedTable.find(".criteria-fixed-group-image").removeClass("display-none");
-            $fixedTable.find(".criteria-fixed-group-shohin, .criteria-fixed-group-itf, .criteria-fixed-group-uchiwake").addClass("display-none");
+        case "image": //画像・添付ファイル情報
+            $("#criteriaFixedTable_image").removeClass("display-none");
+            $("#criteriaFixedTable_shohin, #criteriaFixedTable_itf, #criteriaFixedTable_uchiwake").addClass("display-none");
             $("#criteriaTab_image").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $("#criteriaTab_shohin, #criteriaTab_itf, #criteriaTab_uchiwake").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $("#criteriaTabContent_image").removeClass("display-none");
@@ -623,41 +922,54 @@ function asSwitch_loadData_tab(open) {
 
 //endregion
 
-//endregion
+//region 年月日関連用の関数
+/**
+ * 年月日セレクトの変更時処理
+ *
+ * @param {object} vObj 変更オブジェクト
+ */
+function asOnChange_nengappi(vObj) {
+    const xCalendar = dateObjList.find(dateObj => {
+        return dateObj["idPrefix"] + "_Y" === vObj.id ||
+            dateObj["idPrefix"] + "_M" === vObj.id ||
+            dateObj["idPrefix"] + "_D" === vObj.id;
+    });
+    if (xCalendar) {
+        xCalendar.setWeekName();
+    }
+}
 
+/**
+ * カレンダーを表示
+ *
+ * @param {object} vObj 押下カレンダー
+ */
+function asOnClick_openCalendar(vObj) {
+    const xFieldPrefix = $(vObj).data("fieldPrefix");
+    const xCalendar = dateObjList.find(dateObj => function (vFieldPrefix) {
+        return dateObj["idPrefix"] === vFieldPrefix;
+    }(xFieldPrefix));
+    if (xCalendar) {
+        xCalendar.openCalendar();
+    }
+}
+
+//endregion
 
 //region updateRecord用の関数（更新処理）
 
 /**
- * updateRecordボタン押下時処理。
+ * 登録ボタン押下時処理。
  */
 function asOnClick_updateRecord() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateRecord()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
-    }
     isModified_dataForm = false;
 
-    //更新実行
-    as_updateRecord(aspit.getFormData(dataForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateRecord() {
-    //チェックOK
-    return true;
+    //更新実行 TODO:inputForm？
+    as_updateRecord(aspit.getFormData(requestForm, null, null));
 }
 
 /**
@@ -669,10 +981,7 @@ function as_updateRecord(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateRecord").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
-    asHideMainMessage();
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateRecord"
@@ -683,17 +992,648 @@ function as_updateRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-            as_loadData(aspit.getFormData(null, null, null));
+            as_loadData(aspit.getFormData(inputForm, null, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: () => { // 共通後処理
+    });
+}
+
+//endregion
+
+//region loadUpload用の関数（画像登録レイヤ）
+
+/**
+ * loadImageLayerボタン押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_loadImageLayer(vObj) {
+    asHideMainMessage();
+
+    const xMergeData = [{
+        "name": "category", "value": $(vObj).data("category"),
+    }];
+    //レイヤ表示
+    as_loadImageLayer(aspit.getFormData(null, xMergeData, null));
+}
+
+/**
+ * 画像登録レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadImageLayer(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadImageLayer"
+        , url: URL_LOAD_LAYER_IMAGE
+        , data: vData
+        , success: () => {
+            asInitialize_loadImageLayer();
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
+    });
+}
+
+/**
+ * 画像登録レイヤ初期化処理。
+ *
+ * ・ShokuzaiFileUpload.js をほぼコピー。（単一画像用に改修）
+ * ・そのため、 load_image_layer.ctp の内容も ShokuzaiFileUpload/load_layer.ctp に合わせている。
+ * ・upload時の処理を独自実装するため個別対応
+ *
+ * TODO: 不要な処理、など無いか後で精査
+ */
+function asInitialize_loadImageLayer() {
+    const xLayerLevel = 1;
+
+    const $fileImage = $("#shokuzaiFileUpload_fileImage");
+    const $fileName = $("#shokuzaiFileUpload_fileName");
+    const $fileSelect = $("#shokuzaiFileUpload_fileSelect");
+    const $fileCancel = $("#shokuzaiFileUpload_fileCancel");
+    const $file = $("#shokuzaiFileUpload_file");
+    const xExtensionList = $file.attr("accept").replace(/\./g, "").split(",");
+    const LIMIT_SIZE_MB = $("#LIMIT_SIZE_MB").val();
+
+    //TODO: 役割不明
+    const $file_Id = $("#shokuzaiFileUpload_file_Id");
+    const $file_Name = $("#shokuzaiFileUpload_file_Name");
+    const xFileId = $("#shokuzaiFileUpload_fileId").val();
+
+    let xSelectedFile = null;
+    let xModifyFlag = false;
+
+    /**
+     * ファイル選択処理。
+     *
+     * @param {File} vFile ファイル情報
+     * @private
+     */
+    const _selectFile = function (vFile) {
+        const xTemp = vFile.name.split(".");
+        const xExtension = (xTemp.length === 1 || (xTemp[0] === "" && xTemp.length === 2)) ? "" : xTemp.pop().toLowerCase();
+        if (!xExtension || $.inArray(xExtension, xExtensionList) < 0) {
+            $fileName.html(aspit.lfToBr("登録できないファイル種類です。\n登録可能なファイルの拡張子は、" + xExtensionList.join("、") + "となります。"));
+            return false;
+        }
+        const xLimitSize = LIMIT_SIZE_MB * 1024 * 1024;
+        if (xLimitSize < vFile.size) {
+            $fileName.html(aspit.lfToBr("登録できるファイルのファイルサイズは" + LIMIT_SIZE_MB + "MBまでです。\n" + LIMIT_SIZE_MB + "MB以内で登録してください。"));
+            return false;
+        }
+        // OK、ファイル情報取得
+        aspit.log(vFile, "_selectFile");
+        if (vFile.type.match(/image.*/)) {
+            const xFileReader = new FileReader();
+            xFileReader.onloadend = function () {
+                aspit.log("ファイルの読み込み後、画像をロードする", "_selectFile");
+                _loadImageByUrl(xFileReader.result, $fileImage);
+            };
+            xFileReader.readAsDataURL(vFile);
+        } else {
+            $fileImage.attr("src", "");
+        }
+        xModifyFlag = true;
+        xSelectedFile = vFile;
+        $file_Id.val("");
+        $file_Name.val("");
+        _setFileName(vFile.name);
+    };
+    /**
+     * ファイル名の設定処理。
+     *
+     * @param {string} vFileName ファイル名
+     * @private
+     */
+    const _setFileName = function (vFileName) {
+        // ファイル名表示は120文字を限界としそれ以上は切捨てて表示する
+        const maxStringLength = 120;
+        let displayFileName = aspit.getSubstrByStringCount(vFileName, 0, maxStringLength);
+        if (aspit.getStringCount(vFileName) > maxStringLength) {
+            displayFileName += "  ...";
+        }
+        $fileName.text(displayFileName);
+        $fileSelect.addClass("display-none");
+        $fileCancel.removeClass("display-none");
+    };
+    /**
+     * ファイル名のクリア処理。
+     *
+     * @param {string} vMessage メッセージ
+     * @private
+     */
+    const _clearFileName = function (vMessage) {
+        //ファイルのクリア、画像のクリア、ファイル名＝vMessage、選択ボタン表示、キャンセルボタン非表示
+        xModifyFlag = true;
+        xSelectedFile = null;
+        $file_Id.val("");
+        $file_Name.val("");
+        $file.val("");
+        $fileImage.attr("src", "");
+        $fileName.text(vMessage);
+        $fileSelect.removeClass("display-none");
+        $fileCancel.addClass("display-none");
+    };
+    /**
+     * 画像ロード元URLから$imageへの画像ロード処理。
+     *
+     * @param {string} vUrl   画像ロード元URL
+     * @param {object} $image 読み込み先<img>のjQueryオブジェクト
+     * @private
+     */
+    const _loadImageByUrl = function (vUrl, $image) {
+        const xImage = new Image();
+        xImage.onload = function () {
+            const xCanvas = $("#shokuzaiFileUpload_workCanvas").get(0);
+            const xMaxWidth = 480;
+            const xMaxHeight = 80;
+            const xContext = xCanvas.getContext("2d");
+            let xWidth, xHeight;
+            try {
+                xContext.clearRect(0, 0, xCanvas.width, xCanvas.height);
+                if (xMaxWidth < xImage.width || xMaxHeight < xImage.height) {
+                    if ((xImage.width / xMaxWidth) > (xImage.height / xMaxHeight)) {
+                        xWidth = xMaxWidth;
+                        xHeight = Math.floor(xImage.height * xMaxWidth / xImage.width);
+                    } else {
+                        xWidth = Math.floor(xImage.width * xMaxHeight / xImage.height);
+                        xHeight = xMaxHeight;
+                    }
+                } else {
+                    xWidth = xImage.width;
+                    xHeight = xImage.height;
+                }
+                xCanvas.width = xWidth;
+                xCanvas.height = xHeight;
+            } catch (e) {
+                aspit.log(e, "_loadImageByUrl");
+            }
+            try {
+                xContext.drawImage(xImage, 0, 0, xWidth, xHeight);
+            } catch (e) {
+                //画像ではないファイルの拡張子偽装
+                aspit.log(e, "_loadImageByUrl");
+                return;
+            }
+            try {
+                $image.attr("src", xCanvas.toDataURL());
+            } catch (e) {
+                aspit.log(e, "_loadImageByUrl");
+            }
+        };
+        try {
+            xImage.src = vUrl;
+        } catch (e) {
+            aspit.log(e, "_loadImageByUrl");
+            alert(e);
+        }
+    };
+    /**
+     * ファイルアップロード処理。
+     *
+     * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+     * @private
+     */
+    const _uploadFile = function (vData) {
+        const xFormData = new FormData();
+        for (let i = 0; i < vData.length; i++) {
+            let xNameValue = vData[i];
+            xFormData.append(xNameValue.name, xNameValue.value);
+        }
+        if (xSelectedFile) {
+            xFormData.append("file", xSelectedFile);
+        }
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        // アップロード・送信
+        aspit.log(vData, "_uploadFile");
+        aspit.log(xSelectedFile, "_uploadFile");
+        const xData = {
+            type: "POST"
+            , dataType: "json"
+            , data: xFormData
+            , processData: false
+            , contentType: false
+            , success: function (json) {
+                aspit.log(json, "_uploadFile");
+                if (json.resultCode === CODE_SUCCESSFUL) {
+                    if (json["file_IdSelector"]) {
+                        $(json["file_IdSelector"]).val(json["file_Id"]);
+                    }
+                    if (json["file_NameSelector"]) {
+                        $(json["file_NameSelector"]).text(json["file_Name"]);
+                    }
+                    xModifyFlag = false;
+                    aspit.closeLayer(xLayerLevel);
+                } else {
+                    if ($fileCancel.hasClass("display-none")) {
+                        _clearFileName("ファイルの登録に失敗しました。", 1);
+                    }
+                }
+            }
+            , error: function (jqXHR, textStatus, errorThrown) {
+                aspit.log(jqXHR, "_uploadFile");
+                aspit.log(errorThrown, "_uploadFile");
+                if (jqXHR["responseJSON"] && ("spCode" in jqXHR["responseJSON"])) {
+                    top.window.location.href = URL_ERROR + jqXHR["responseJSON"]["spCode"];
+                    return;
+                }
+                if (jqXHR.responseText && (jqXHR.responseText.indexOf("__ASPIT_CUSTOM_ERROR__") > -1)) {
+                    //画面全体を受信したページに置換
+                    $("html").empty().append(jqXHR.responseText);
+                }
+            }
+            , complete: function () {
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        };
+        $.ajax($("#shokuzaiFileUpload_criteriaForm").attr("action"), xData);
+    };
+
+    //登録済みの画像を表示
+    const xFileUrl = $("#shokuzaiFileUpload_fileIdUrl").val();
+    if (xFileUrl) {
+        const xIsImage = $("#shokuzaiFileUpload_fileIdImage").val();
+        if (xIsImage) {
+            _loadImageByUrl(xFileUrl, $fileImage);
+        }
+        const xFileName = $("#shokuzaiFileUpload_fileIdName").val();
+        if (xFileName) {
+            _setFileName(xFileName);
+        }
+    }
+
+    //イベント割り当て
+    //・レイヤ内でのドラッグ＆ドロップ時=>デフォルト処理無効
+    $("#shokuzaiFileUpload_container").on("dragenter", function (event) {
+        event.preventDefault();
+    }).on("dragover", function (event) {
+        event.preventDefault();
+    }).on("dragleave", function (event) {
+        event.preventDefault();
+    }).on("drop", function (event) {
+        event.stopPropagation();
+        event.preventDefault();
+    });
+
+    //・ドラッグ要素がドロップ要素に入った時=>領域の色を変える＆デフォルト処理無効
+    //・ドラッグ要素がドロップ要素中にある間=>デフォルト処理無効
+    //・ドラッグ要素がドロップ要素から出た処理=>領域の色を戻す＆デフォルト処理無効
+    //・ドロップ時=>ファイル選択処理を起動する
+    $("#shokuzaiFileUpload_fileContainer").on("dragenter", function (event) {
+        event.stopPropagation();
+        event.preventDefault();
+        $(this).addClass("dragover");
+    }).on("dragover", function (event) {
+        event.stopPropagation();
+        event.preventDefault();
+    }).on("dragleave", function (event) {
+        event.stopPropagation();
+        event.preventDefault();
+        $(this).addClass("dragover");
+    }).on("drop", (function (selectFile, confirm, vFileId) {
+        return function (event) {
+            event.stopPropagation();
+            event.preventDefault();
+            const xData = event.originalEvent.dataTransfer;
+            const xFiles = xData.files;
+            if (xFiles) {
+                if (vFileId > 0) {
+                    if (!confirm("ファイルの選択を上書きしてよろしいですか？")) {
+                        return;
+                    }
+                    vFileId = 0;
+                }
+                //ファイル選択処理呼び出し
+                selectFile(xFiles[0]);
+            }
+        };
+    })(_selectFile, confirm, xFileId));
+
+    //・ファイル選択ボタン押下時=>隠しフォームの<input type="file">の押下時処理を起動する=>ファイル選択処理へ
+    $fileSelect.on("click", (function ($file) {
+        return function () {
+            $file.trigger("click");
+        };
+    })($file));
+
+    //・ファイルキャンセルボタン押下時=>選択したファイルを取り消す
+    $fileCancel.on("click", (function (confirm, clearFileName, vFileId) {
+        return function () {
+            if (vFileId > 0) {
+                if (!confirm("ファイルの選択を取り消してよろしいですか？")) {
+                    return;
+                }
+                vFileId = 0;
+            }
+            //ファイルのクリア、画像のクリア、ファイル名＝「選択されていません」、選択ボタン表示、キャンセルボタン非表示
+            clearFileName("選択されていません");
+        };
+    })(confirm, _clearFileName, xFileId));
+
+    //・隠しフォームの<input type="file">の変更時=>ファイル選択処理を起動する
+    $file.on("change", (function (selectFile, $file) {
+        return function () {
+            if ($file.val()) {
+                //ファイル選択処理呼び出し
+                selectFile($file.prop("files")[0]);
+            }
+        };
+    })(_selectFile, $file));
+
+    //・ファイル登録ボタン押下時=>アップロード処理起動
+    $("#shokuzaiFileUpload_upload").on("click", function () {
+        if (!confirm("選択したファイルを登録します。\nよろしいですか？")) {
+            return;
+        }
+        _uploadFile(aspit.getFormData(shokuzaiFileUpload_criteriaForm, null, null));
+    });
+
+    //・レイヤを閉じる場合に確認処理を入れる
+    const xBackupFunction = afConfirmCloseLayer;
+    // noinspection JSUndeclaredVariable, JSUnusedLocalSymbols
+    afConfirmCloseLayer = function (vLayerLevel) {
+        if (xModifyFlag) {
+            //入力内容が破棄されますが、よろしいですか？
+            if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                return false;
+            }
+        }
+        // noinspection JSUndeclaredVariable
+        afConfirmCloseLayer = xBackupFunction;
+        return true;
+    };
+
+    //・レイヤを表示
+    aspit.openLayer(xLayerLevel);
+}
+
+//endregion
+
+//region loadLayerTable用の関数（表入力レイヤ）
+/**
+ * 表入力ボタン押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_loadLayerTable(vObj) {
+    const $obj = $(vObj);
+
+    /**
+     * 項目連番キーの取得
+     * ・ numberKey と合わせること
+     *
+     * @param {string} vIndex 番号
+     * @return {array} 項目連番キー（numberKey）
+     * @private
+     */
+    const _getNumberKey = (vIndex) => {
+        return [
+            $obj.data("masterKeyCode"),
+            $obj.data("category"),
+            $obj.data("number" + vIndex),
+        ].join("_");
+    };
+
+    /**
+     * 入力値の取得
+     * @param {string} vIndex 番号
+     * @return {string} 入力値
+     * @private
+     */
+    const _getInputData = (vIndex) => {
+        return aspit.convertByRule($("#fdbInput_" + _getNumberKey(vIndex)).val());
+    };
+
+    const xMergeData = [
+        {"name": "title", "value": $obj.data("title")},
+        {"name": "name1", "value": $obj.data("name1")},
+        {"name": "name2", "value": $obj.data("name2")},
+        {"name": "name3", "value": $obj.data("name3")},
+        {"name": "masterKeyCode", "value": $obj.data("masterKeyCode")},
+        {"name": "number1", "value": $obj.data("number1")},
+        {"name": "number2", "value": $obj.data("number2")},
+        {"name": "number3", "value": $obj.data("number3")},
+        {"name": "numberKey1", "value": _getNumberKey("1")},
+        {"name": "numberKey2", "value": _getNumberKey("2")},
+        {"name": "numberKey3", "value": _getNumberKey("3")},
+        {"name": "value1", "value": _getInputData("1")},
+        {"name": "value2", "value": _getInputData("2")},
+        {"name": "value3", "value": _getInputData("3")},
+        {"name": "isSum", "value": +$obj.data("isSum")},
+    ];
+    //レイヤ表示
+    as_loadLayerTable(aspit.getFormData(null, xMergeData, null));
+}
+
+/**
+ * 表入力レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerTable(vData) {
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerTable"
+        , url: URL_LOAD_LAYER_TABLE
+        , data: vData
+        , success: function () {
+            aspit.openLayer(xLayerLevel);
+        }
+        , error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 表入力レイヤ：入力値反映ボタン押下時処理。
+ *
+ */
+function asOnClick_inputFromTableLayer() {
+    const xLayerLevel = 1; //表入力レイヤ表示時と合わせる
+    const xNumberKey1 = $("#tableLayerTheadName1").val();
+    const xNumberKey2 = $("#tableLayerTheadName2").val();
+    const xNumberKey3 = $("#tableLayerTheadName3").val();
+
+    /**
+     * 親画面の項目連番に入力値を反映
+     * @param {string} xNumberKey 項目連番キー
+     * @private
+     */
+    const _setFdbInput = (xNumberKey) => {
+        if (xNumberKey > "") {
+            //・列ごとに入力値を取得、「$」で結合
+            const xValue = $("#detailTable_loadTableLayer").find(".table-layer-tbody-" + xNumberKey).find("input, select").map(function () {
+                return aspit.convertByRule(this.value);
+            }).get().join("$");
+            //・入力値反映
+            $("#fdbInput_" + xNumberKey).val(xValue);
+        }
+    };
+
+    //・未入力の行を削除
+    $("#detailTable_loadTableLayer tbody tr").each((index, elem) => {
+        const $tr = $(elem);
+        const $td = $tr.find(".table-layer-tbody-" + xNumberKey1);
+        const $input = $td.find("input, select");
+        const xValue1 = $(elem).find(".table-layer-tbody-" + xNumberKey1).find("input, select").val();
+        const xValue2 = $(elem).find(".table-layer-tbody-" + xNumberKey2).find("input, select").val();
+        const xValue3 = $(elem).find(".table-layer-tbody-" + xNumberKey3).find("input, select").val();
+        if (xValue1 === "" && xValue2 === "" && xValue3 === "") {
+            //削除
+            $(elem).remove();
+        }
+    });
+
+    //・各列を親画面に反映
+    _setFdbInput(xNumberKey1);
+    _setFdbInput(xNumberKey2);
+    _setFdbInput(xNumberKey3);
+
+    //レイヤを閉じる
+    aspit.closeLayer(xLayerLevel);
+}
+
+/**
+ * 表入力レイヤ：行追加ボタン押下時処理。
+ *
+ */
+function asOnClick_addRowInTableLayer() {
+    const $clone = $("#templateTable_loadTableLayer tr").clone();
+    const xNumberKey1 = $("#tableLayerTheadName1").val();
+    const xNumberKey2 = $("#tableLayerTheadName2").val();
+    const xNumberKey3 = $("#tableLayerTheadName3").val();
+    const $maxKey = $("#tableLayerTbodyMaxKey");
+    const xNextKey = +$maxKey.val() + 1;
+
+    /**
+     * idとnameを更新
+     * @param {string} xNumberKey 項目連番キー
+     * @private
+     */
+    const _setIdName = (xNumberKey) => {
+        if (xNumberKey > "") {
+            const $input = $clone.find(".table-layer-tbody-" + xNumberKey).find("input, select");
+            //id="tableInput_{項目連番}_tempKey" を置換する
+            const xNewKey = $input.attr("id").replace("tempKey", xNextKey);
+            $input.attr("id", xNewKey);
+            $input.attr("name", xNewKey);
+        }
+    };
+
+    //idとnameを更新
+    _setIdName(xNumberKey1);
+    _setIdName(xNumberKey2);
+    _setIdName(xNumberKey3);
+
+    //テーブルに追加
+    $("#detailTable_loadTableLayer").find("tbody").append($clone);
+
+    //番号の更新
+    as_updateKeyInTableLayer();
+
+    //hiddenを更新
+    $maxKey.val(xNextKey);
+}
+
+/**
+ * 表入力レイヤ：削除ボタン押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_deleteRowInTableLayer(vObj) {
+    const xNumberKey1 = $("#tableLayerTheadName1").val();
+    const xNumberKey2 = $("#tableLayerTheadName2").val();
+    const xNumberKey3 = $("#tableLayerTheadName3").val();
+
+    /**
+     * inputを初期化
+     * @param {string} xNumberKey 項目連番キー
+     * @private
+     */
+    const _setEmpty = (xNumberKey) => {
+        if (xNumberKey > "") {
+            const $input = $(vObj).closest("tr").find(".table-layer-tbody-" + xNumberKey).find("input, select");
+            $input.val("");
+        }
+    };
+
+    //表示行数により処理分岐
+    if ($("#detailTable_loadTableLayer tbody tr").length > 1) {
+        //削除
+        $(vObj).closest("tr").remove();
+
+        //番号の更新
+        as_updateKeyInTableLayer();
+    } else {
+        //初期化（空欄をセット）
+        _setEmpty(xNumberKey1);
+        _setEmpty(xNumberKey2);
+        _setEmpty(xNumberKey3);
+    }
+}
+
+/**
+ * 表入力レイヤ：末尾カラム変更時処理。
+ *
+ */
+function asOnChange_lastNameInTableLayer() {
+    if (!$("#sumTable_loadTableLayer").length) {
+        //合計欄は表示しないので処理中断
+        return;
+    }
+    //・末尾カラムの入力値を取得（フォーマットして更新）
+    const xValues = $("#detailTable_loadTableLayer tbody tr td:nth-last-child(2)").find("input").map(function () {
+        const xValue = aspit.zenkakuToHankaku(aspit.convertByRule(this.value));
+        this.value = xValue;
+        return xValue;
+    }).get();
+    //・数値のみ抽出
+    const xValue = xValues.filter(function (v) {
+        return aspit.isValidNumeric(v);
+    });
+    //・合計を設定
+    $("#sumText_loadTableLayer").text(xValue.reduce((n, m) => (+n) + (+m)));
+}
+
+/**
+ * 表入力レイヤ：番号の更新処理
+ *
+ */
+function as_updateKeyInTableLayer() {
+    const $tdKeyList = $("#detailTable_loadTableLayer tbody tr td:nth-child(1)");
+    $tdKeyList.each((index, elem) => {
+        $(elem).text(index + 1);
     });
 }
 

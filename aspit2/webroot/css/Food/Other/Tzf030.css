@@ -58,53 +58,55 @@
 /*endregion*/
 
 /*region loadMeisai用 */
-
-#paginationArea_loadMeisai {
-    width: 850px;
+#paginationArea_loadMeisai,
+#detailArea_loadMeisai {
+    width: calc(100% - 5px);
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    width: 100%;
     /*table.detail-table 指定*/
 }
 
-#detailTable_loadMeisai tbody td {
+/* レコード番号 */
+#detailTable_loadMeisai td.table-cell-record-no {
+    width: 70px;
+}
+
+/* モジュール */
+#detailTable_loadMeisai td.table-cell-module {
+    width: 70px;
+}
+
+/* 内部設定名 */
+#detailTable_loadMeisai td.table-cell-name {
+    width: 150px;
+}
+
+/* 内部設定内容 */
+#detailTable_loadMeisai td.table-cell-content {
+    width: 500px;
+}
+
+#detailTable_loadMeisai td {
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+/* 内部設定名 */
+#detailTable_loadMeisai tbody td.table-cell-name {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+/* 内部設定内容 */
+#detailTable_loadMeisai tbody td.table-cell-content {
+    text-align: left;
 }
 
 /*endregion*/
 
 /*region loadLayerSettingMeisai用 */
 #layerContainer_loadLayerSettingMeisai {
-    width: 600px;
+    width: 1100px;
     height: auto;
     padding: 10px;
 }
@@ -119,45 +121,13 @@
 
 /*region loadSettingMeisai用 */
 
-#paginationArea_loadMeisai {
-    width: 850px;
+#paginationArea_loadSettingMeisai {
+    width: 1100px;
 }
 
-#detailTable_loadMeisai {
-    width: 850px;
+#detailTable_loadSettingMeisai {
+    width: 1000px;
     /*table.detail-table 指定*/
-}
-
-#detailTable_loadMeisai tbody td {
-    text-align: center;
-}
-
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
 }
 
 /*endregion*/

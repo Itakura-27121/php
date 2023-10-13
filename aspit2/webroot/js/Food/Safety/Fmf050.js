@@ -21,7 +21,6 @@
 /*global MIN_YEAR_LAST_UPDATE_DATE: false */
 /*global MAX_YEAR_LAST_UPDATE_DATE: false */
 /*global MIN_YEAR_HANDLING_DATE: false */
-/*global MAX_YEAR_HANDLING_DATE: false */
 
 /**
  * 「商品データ照会」画面用JavaScriptファイル
@@ -54,6 +53,7 @@
  * @property {Object} kikakuCondition
  * @property {Object} genzairyoCondition
  * @property {Object} genzairyoGensanchiCondition
+ * @property {Object} createDateTime
  *
 
 
@@ -79,10 +79,28 @@ let dfd_tenpo;
 let dfd_bumon;
 
 // ユーザータイプ定数
+// 利用者区分(仕入先)
 const USER_TYPE_SHIIRE = 2;
+// 利用者区分(企業本部)
 const USER_TYPE_HONBU = 3;
+// 利用者区分(企業店舗)
 const USER_TYPE_TENPO = 4;
+// 利用者区分(メーカー)
 const USER_TYPE_MAKER = 6;
+
+// バッチ検索実行ステータス定数
+// 正常終了
+const SEARCH_SUCCESS = 100;
+// エラーデータ有り
+const SEARCH_ERROR_DATA = 994;
+// タイムアウトエラー
+const SEARCH_TIME_OUT = 996;
+// データ制限数オーバーエラー
+const SEARCH_OVER_DATA = 997;
+// 抽出データ無し
+const SEARCH_NONE_DATA = 998;
+// 異常終了
+const SEARCH_ERROR_END = 999;
 
 //region 共通定義の上書き関数
 
@@ -1539,7 +1557,7 @@ function as_kickExeLoadMeisai(vData) {
                 // 待ち合わせ（初回は10秒）
                 setTimeout(() => {
                     as_waitLoadMeisai(json);
-                }, 5000);
+                }, 10000);
             } else {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 //処理待ち画像非表示化
@@ -1557,7 +1575,7 @@ function as_kickExeLoadMeisai(vData) {
 
 //endregion
 
-//region waitLiadMeisai用の関数（loadMeisai待ち合わせ処理）
+//region waitLoadMeisai用の関数（loadMeisai待ち合わせ処理）
 
 /**
  * waitLoadMeisaiの処理。
@@ -1583,15 +1601,39 @@ function as_waitLoadMeisai(jsonOfWaiting) {
         , url: URL_WAIT_LOAD_MEISAI
         , data: xData
         , success: json => { // 正常系処理
-            const xMergeData = [
-                {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
-                {"name": "kensakuFlg", "value": $("#kensakuFlg").val()},
-                {"name": "pageLimit", "value": $("#pageLimit option:selected").val()},
-            ];
-            //検索条件ワーク登録用の処理
-            asPrepareRegistration();
-            //検索実行
-            as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
+            if (json.status - 0 < 100) {
+                //処理ｽﾃｰﾀｽ < 100 の場合は処理中
+                setTimeout(() => {
+                    as_waitLoadMeisai(jsonOfWaiting);
+                }, 1000);
+            } else {
+                switch (json.status - 0) {
+                    case SEARCH_SUCCESS:
+                        const xMergeData = [
+                            {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
+                            {"name": "kensakuFlg", "value": $("#kensakuFlg").val()},
+                            {"name": "pageLimit", "value": $("#pageLimit option:selected").val()},
+                        ];
+                        //検索実行
+                        as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
+                        break;
+                    case SEARCH_TIME_OUT:
+                        asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                        break;
+                    case SEARCH_NONE_DATA:
+                        asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+                        break;
+                    case SEARCH_OVER_DATA:
+                        asShowMainMessage("データ制限数を超えたため、検索条件を見直して再度検索を実行してください。");
+                        break;
+                    case SEARCH_ERROR_END:
+                        asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+                        break;
+                    default:
+                        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                        break;
+                }
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1895,7 +1937,7 @@ function as_waitDownload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを表示
-                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
+                    const open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
                     as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
                 }
             }
@@ -2176,7 +2218,7 @@ function as_waitUpload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを表示
-                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
+                    const open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
                     as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
                 }
             }

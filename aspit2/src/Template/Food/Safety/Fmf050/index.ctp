@@ -191,7 +191,7 @@ use App\Common\Enum\UserType;
                 </td>
                 <td>
                     <?= $this->AspitFood->nengappi('dateHandlingBaseDate', $searchFormData['handlingDateMinYear'], $searchFormData['handlingDateMaxYear'],
-                        $searchFormData['today'], ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
+                        $searchFormData['baseDate'], ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                     <div id="noSelectHandlingBaseDate" class="text-button input-button normal-color-button reset-baseDate">指定無し</div>
                 </td>
             </tr>
@@ -499,6 +499,7 @@ use App\Common\Enum\UserType;
                 アレルゲンコンタミ注意喚起を含む
             </td>
         </tr>
+        <tr>
             <td colspan="3" class="allergenContents">
                 <div id="selectAll_allergen" class="text-button input-button normal-color-button">全選択</div>
                 <div id="removeAll_allergen" class="text-button input-button normal-color-button">全選択解除</div>
@@ -512,6 +513,7 @@ use App\Common\Enum\UserType;
                 <?php endforeach; ?>
                 <?= $this->AspitFood->hidden('hidAllergenChecked'); ?>
             </td>
+        </tr>
         <tr>
             <td class="criteria-group-header" colspan="4">
                 <div id="nutrition_header" class="criteria-group-header flexbox-space-between">
@@ -531,19 +533,21 @@ use App\Common\Enum\UserType;
                 表示用栄養成分を含む
             </td>
         </tr>
-        <td colspan="3" class="nutritionContents">
-            <div id="selectAll_nutrition" class="text-button input-button normal-color-button">全選択</div>
-            <div id="removeAll_nutrition" class="text-button input-button normal-color-button">全選択解除</div>
-            <?php $count = 0;?>
-            <?php foreach ($settingList['nutritionList'] as $key => $nutritionName):?>
-                <?php if ($count % 5 === 0):?><br><?php endif;?>
-                <?= $this->AspitFood->checkbox('nutritionId[]'
-                    ,['class' => 'nutritionCheckBox','value' => $key]); ?>
-                <label class="nameLabel"><?= h($nutritionName)?></label>
-                <?php $count++; ?>
-            <?php endforeach; ?>
-            <?= $this->AspitFood->hidden('hidNutritionChecked'); ?>
-        </td>
+        <tr>
+            <td colspan="3" class="nutritionContents">
+                <div id="selectAll_nutrition" class="text-button input-button normal-color-button">全選択</div>
+                <div id="removeAll_nutrition" class="text-button input-button normal-color-button">全選択解除</div>
+                <?php $count = 0;?>
+                <?php foreach ($settingList['nutritionList'] as $key => $nutritionName):?>
+                    <?php if ($count % 5 === 0):?><br><?php endif;?>
+                    <?= $this->AspitFood->checkbox('nutritionId[]'
+                        ,['class' => 'nutritionCheckBox','value' => $key]); ?>
+                    <label class="nameLabel"><?= h($nutritionName)?></label>
+                    <?php $count++; ?>
+                <?php endforeach; ?>
+                <?= $this->AspitFood->hidden('hidNutritionChecked'); ?>
+            </td>
+        </tr>
   </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
