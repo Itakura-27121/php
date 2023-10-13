@@ -12,6 +12,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string        $resultMessage
  * @var array         $requestData
  * @var Fmf020FdbData $fdbShohin
  * @var Fmf020FdbData $fdbItf
@@ -103,9 +104,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
 
 ?>
 
-<div id="criteriaHeaderArea_loadData">
+<div id="messageContainer_loadData">
     <div class="flexbox-center">
-        <span class="notice-message">各タブの入力が完了したら「次へ」ボタンを押してください。</span>
+        <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
     </div>
 </div>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>

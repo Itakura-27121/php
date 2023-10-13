@@ -112,7 +112,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
             $requestData += [
-                'modeType'         => Fmf020Define::MODE_INSERT,
+                'mode'             => Fmf020Define::MODE_SHONIN,
                 'makerCode'        => '',
                 'makerPrivateCode' => '',
                 'commonShohinCode' => '',
@@ -142,11 +142,14 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('MODE_UPDATE', Fmf020Define::MODE_UPDATE);
             $this->addJsStringParameter('MODE_SHONIN', Fmf020Define::MODE_SHONIN);
             $this->addJsStringParameter('VIEW_TYPE_REFER', Fmf020Define::VIEW_TYPE_REFER);
+            $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
             $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
             $this->addJsStringParameter('VIEW_TYPE_CONFIRM', Fmf020Define::VIEW_TYPE_CONFIRM);
             $this->addJsStringParameter('VIEW_TYPE_PUBLISH', Fmf020Define::VIEW_TYPE_PUBLISH);
             $this->addJsStringParameter('VIEW_TYPE_COMPLETE', Fmf020Define::VIEW_TYPE_COMPLETE);
-            $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
+            $this->addJsStringParameter('COMMAND_RETRY', Fmf020Define::COMMAND_RETRY);
+            $this->addJsStringParameter('COMMAND_NEXT', Fmf020Define::COMMAND_NEXT);
+            $this->addJsStringParameter('COMMAND_COMPLETE', Fmf020Define::COMMAND_COMPLETE);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -175,18 +178,20 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $requestData = $this->request->getData();
         $requestData += [
-            'modeType'                 => Fmf020Define::MODE_INSERT,
+            'mode'                     => Fmf020Define::MODE_INSERT,
             'viewType'                 => '',
             'currentStep'              => 0,
-            'commandId'                => '',
+            'command'                  => '',
             'checkFilter_gyomuBase'    => 1,
             'checkFilter_gyomuQuality' => 1,
         ];
         $prevViewType = $requestData['viewType'];
-        $prevCurrentStep = $requestData['currentStep'];
+        $prevStep = $requestData['currentStep'];
 
-        //次のVIEWタイプを取得する
-        $requestData['viewType'] = self::getNextViewType($requestData);
+        //次のVIEWタイプとステップを取得する
+        [$nextViewType, $nextStep] = self::getNextViewType($requestData);
+        $requestData['viewType'] = $nextViewType;
+        $requestData['currentStep'] = $nextStep;
 
         //TODO 表示項目絞り込みの初回チェック状態
         $requestData += [
@@ -205,7 +210,6 @@ class Fmf020Controller extends BaseAspitSafetyController
         $publishList = [];
 
         $settingList = [];
-
         try {
             // TODO: 一旦仮
             //・FDB項目の取得
@@ -221,6 +225,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $fdbUchiwake = $dao->selectFdbInfo($requestData, MasterKeyCode::UCHIWAKE);
                 $fdbImage = $dao->selectFdbInfo($requestData, MasterKeyCode::IMAGE);
             }
+
             // TODO: 一旦仮
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
                 $criteria = [
@@ -231,66 +236,45 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $publishList = $dao->selectPublishList($criteria);
             }
 
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-            if ($settingList) {
-                $resultCode = CODE_SUCCESSFUL;
-            } else {
-                $resultCode = CODE_NO_RECORD;
+            // TODO: 一時保存データ読込画面のダミー
+            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_TEMP) {
+                for ($i = 0; $i < 5; $i++) {
+                    $tempList[] = [
+                        '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
+                        'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
+                        'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
+                        '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
+                        'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
+                        'ITF'                => ($i % 3 == 0 ? '有' : '－'),
+                        '内訳'               => ($i % 4 == 0 ? '有' : '－'),
+                        '画像'               => ($i % 5 == 0 ? '有' : '－'),
+                    ];
+                }
+                for ($i = 100; $i < 105; $i++) {
+                    $workList[] = [
+                        '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
+                        'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
+                        'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
+                        '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
+                        'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
+                        'ITF'                => ($i % 3 == 0 ? '有' : '－'),
+                        '内訳'               => ($i % 4 == 0 ? '有' : '－'),
+                        '画像'               => ($i % 5 == 0 ? '有' : '－'),
+                    ];
+                }
             }
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = self::getResultMessage($requestData);
         } catch (AspitDatabaseException $e) {
             //TODO:例外時の処理見直す
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
-
-        // TODO: 一時保存データ読込画面のダミー
-        if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_TEMP) {
-            for ($i = 0; $i < 5; $i++) {
-                $tempList[] = [
-                    '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
-                    'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
-                    'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
-                    '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
-                    'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
-                    'ITF'                => ($i % 3 == 0 ? '有' : '－'),
-                    '内訳'               => ($i % 4 == 0 ? '有' : '－'),
-                    '画像'               => ($i % 5 == 0 ? '有' : '－'),
-                ];
-            }
-            for ($i = 100; $i < 105; $i++) {
-                $workList[] = [
-                    '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
-                    'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
-                    'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
-                    '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
-                    'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
-                    'ITF'                => ($i % 3 == 0 ? '有' : '－'),
-                    '内訳'               => ($i % 4 == 0 ? '有' : '－'),
-                    '画像'               => ($i % 5 == 0 ? '有' : '－'),
-                ];
-            }
-        }
-
-        // TODO: メモ）初期表示時、処理モード毎に分岐
-        // TODO: ●企業本部、企業店舗
-        // TODO:   ・食材マスタ
-        // TODO:     ・商品有り -> 確認
-        // TODO:     ・商品無し -> 入力（一時保存）
-        // TODO: ●企業本部、企業店舗、仕入先、メーカー
-        // TODO:   ・商品データ照会
-        // TODO:     ・更新 -> 確認
-        // TODO:     ・登録 -> 入力（一時保存）
-        // TODO:   ・商品データ承認照会
-        // TODO:     ・リンク -> 確認（差異）
 
         //テンプレートの切替
         switch ($requestData['viewType']) {
-            case Fmf020Define::VIEW_TYPE_REFER:
-            case Fmf020Define::VIEW_TYPE_CONFIRM:
-            case Fmf020Define::VIEW_TYPE_COMPLETE:
-                $this->viewBuilder()->setTemplate('load_data_confirm');
-                break;
             case Fmf020Define::VIEW_TYPE_INPUT:
                 $this->viewBuilder()->setTemplate('load_data_input');
                 break;
@@ -301,13 +285,12 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $this->viewBuilder()->setTemplate('load_data_temp');
                 break;
             default:
-                $this->logger->error('Fmf020Controller->loadData：テンプレート取得処理エラー');
-                $resultCode = CODE_DB_ERROR;
-                break;
+                $this->viewBuilder()->setTemplate('load_data_confirm');
         }
         //・画面固有View変数の初期化
         $this->set(compact(
             'resultCode',
+            'resultMessage',
             'requestData',
             'settingList',
             'fdbShohin',
@@ -325,103 +308,161 @@ class Fmf020Controller extends BaseAspitSafetyController
      * 次のVIEWタイプ取得処理。
      *
      * @param array $requestData 画面からの引継ぎパラメータ
-     * @return string VIEWタイプ定数
+     * @return array [VIEWタイプ定数, ステップ]
      */
-    private function getNextViewType(array $requestData): string
+    private function getNextViewType(array $requestData): array
     {
         $prevViewType = $requestData['viewType'];
-        $modeType = $requestData['modeType'];
-        $commandType = $requestData['commandType'];
+        $mode = $requestData['mode'];
+        $command = $requestData['command'];
         $isMaker = $requestData['isMaker'];
 
         $dao = new Fmf020Dao($this);
 
-        //-- ①前画面による分岐
-        if ($prevViewType === '') {
-            //-- ②利用機能による分岐
-            if ($modeType === Fmf020Define::MODE_INSERT) {
-                //-- ④例外による分岐
-                //・一時保存データ存在時
-                //TODO:一時保存・未更新の取得 if ($dao->selectExistTmporaryFDBInfo()) {
-                $isTemp = true;
-                if ($isTemp) {
-                    return Fmf020Define::VIEW_TYPE_TEMP;
-                } else {
-                    return Fmf020Define::VIEW_TYPE_INPUT;
+        //前画面による分岐
+        switch ($prevViewType) {
+            case Fmf020Define::VIEW_TYPE_REFER:
+                switch ($command) {
+                    case Fmf020Define::COMMAND_RETRY:
+                        //-- 複写登録
+                        return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                    case Fmf020Define::COMMAND_NEXT:
+                        //-- 内容を修正する
+                        //・一時保存データ存在時
+                        //TODO:一時保存・未更新の取得 if ($dao->selectExistTmporaryFDBInfo()) {
+                        $isTemp = true;
+                        if ($isTemp) {
+                            return [Fmf020Define::VIEW_TYPE_TEMP];
+                        } else {
+                            return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                        }
+                    default:
+                        return [];
                 }
-            }
-            if ($modeType === Fmf020Define::MODE_UPDATE) {
-                return Fmf020Define::VIEW_TYPE_REFER;
-
-            }
-            if ($modeType === Fmf020Define::MODE_SHONIN) {
-                return Fmf020Define::VIEW_TYPE_REFER;
-            }
-        }
-
-        if ($prevViewType === Fmf020Define::VIEW_TYPE_REFER) {
-            //-- ③操作による分岐
-            if ($commandType === Fmf020Define::COMMAND_TYPE_RETRY) {
-                return Fmf020Define::VIEW_TYPE_INPUT;
-            }
-            if ($commandType === Fmf020Define::COMMAND_TYPE_NEXT) {
-                //-- ④例外による分岐
-                //・一時保存データ存在時
-                //TODO:一時保存・未更新の取得 if ($dao->selectExistTmporaryFDBInfo()) {
-                $isTemp = true;
-                if ($isTemp) {
-                    return Fmf020Define::VIEW_TYPE_TEMP;
-                } else {
-                    return Fmf020Define::VIEW_TYPE_INPUT;
+            case Fmf020Define::VIEW_TYPE_TEMP:
+                return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+            case Fmf020Define::VIEW_TYPE_INPUT:
+                switch ($command) {
+                    case Fmf020Define::COMMAND_NEXT:
+                        //-- 次へ
+                        return [Fmf020Define::VIEW_TYPE_CONFIRM, 2];
+                    case Fmf020Define::COMMAND_COMPLETE:
+                        //-- 一時保存
+                        return [Fmf020Define::VIEW_TYPE_COMPLETE, ($isMaker ? 4 : 3)];
+                    default:
+                        return [];
                 }
-            }
-        }
-
-        if ($prevViewType === Fmf020Define::VIEW_TYPE_TEMP) {
-            return Fmf020Define::VIEW_TYPE_INPUT;
-        }
-
-        if ($prevViewType === Fmf020Define::VIEW_TYPE_INPUT) {
-            //-- ③操作による分岐
-            if ($commandType === Fmf020Define::COMMAND_TYPE_NEXT) {
-                return Fmf020Define::VIEW_TYPE_CONFIRM;
-            }
-            if ($commandType === Fmf020Define::COMMAND_TYPE_COMPLETE) {
-                return Fmf020Define::VIEW_TYPE_COMPLETE;
-            }
-        }
-
-        if ($prevViewType === Fmf020Define::VIEW_TYPE_CONFIRM) {
-            //-- ③操作による分岐
-            if ($commandType === Fmf020Define::COMMAND_TYPE_RETRY) {
-                return Fmf020Define::VIEW_TYPE_INPUT;
-            }
-            if ($commandType === Fmf020Define::COMMAND_TYPE_NEXT) {
-                //-- ④例外による分岐
-                //・メーカーログイン時
-                if ($isMaker) {
-                    return Fmf020Define::VIEW_TYPE_PUBLISH;
+            case Fmf020Define::VIEW_TYPE_CONFIRM:
+                if ($mode === Fmf020Define::MODE_SHONIN) {
+                    return [Fmf020Define::VIEW_TYPE_COMPLETE, 2];
                 } else {
-                    return Fmf020Define::VIEW_TYPE_COMPLETE;
+                    switch ($command) {
+                        case Fmf020Define::COMMAND_RETRY:
+                            //-- 入力内容を修正
+                            return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                        case Fmf020Define::COMMAND_NEXT:
+                            //-- 次へ
+                            //・メーカーログイン時
+                            if ($isMaker) {
+                                return [Fmf020Define::VIEW_TYPE_PUBLISH, 3];
+                            } else {
+                                return [Fmf020Define::VIEW_TYPE_COMPLETE, 3];
+                            }
+                        default:
+                            return [];
+                    }
                 }
-            }
+            case Fmf020Define::VIEW_TYPE_PUBLISH:
+                switch ($command) {
+                    case Fmf020Define::COMMAND_RETRY:
+                        //-- 入力内容を修正
+                        return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                    case Fmf020Define::COMMAND_NEXT:
+                        //-- 次へ
+                        return [Fmf020Define::VIEW_TYPE_COMPLETE, ($isMaker ? 4 : 3)];
+                    default:
+                        return [];
+                }
+            case Fmf020Define::VIEW_TYPE_COMPLETE:
+                return [Fmf020Define::VIEW_TYPE_REFER];
+            default:
+                //-- 初回表示
+                switch ($mode) {
+                    case Fmf020Define::MODE_INSERT:
+                        //・一時保存データ存在時
+                        //TODO:一時保存・未更新の取得 if ($dao->selectExistTmporaryFDBInfo()) {
+                        $isTemp = true;
+                        if ($isTemp) {
+                            return [Fmf020Define::VIEW_TYPE_TEMP];
+                        } else {
+                            return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                        }
+                    case Fmf020Define::MODE_UPDATE:
+                        return [Fmf020Define::VIEW_TYPE_REFER];
+                    case Fmf020Define::MODE_SHONIN:
+                        return [Fmf020Define::VIEW_TYPE_CONFIRM, 1];
+                    default:
+                        return [];
+                }
         }
+    }
 
-        if ($prevViewType === Fmf020Define::VIEW_TYPE_PUBLISH) {
-            //-- ③操作による分岐
-            if ($commandType === Fmf020Define::COMMAND_TYPE_RETRY) {
-                return Fmf020Define::VIEW_TYPE_INPUT;
-            }
-            if ($commandType === Fmf020Define::COMMAND_TYPE_NEXT) {
-                return Fmf020Define::VIEW_TYPE_COMPLETE;
-            }
+    /**
+     * 結果メッセージ取得処理。
+     *
+     * @param array $requestData 画面からの引継ぎパラメータ
+     * @return string 結果メッセージ
+     */
+    private function getResultMessage(array $requestData): string
+    {
+        $viewType = $requestData['viewType'];
+        $mode = $requestData['mode'];
+
+        //画面による分岐
+        switch ($viewType) {
+            case Fmf020Define::VIEW_TYPE_REFER:
+                return <<<HTML
+修正を行う場合は、以下の「内容を修正する」ボタンを押してください。
+HTML;
+            case Fmf020Define::VIEW_TYPE_INPUT:
+                return <<<HTML
+各タブの入力が完了したら「次へ」ボタンを押してください。
+HTML;
+            case Fmf020Define::VIEW_TYPE_CONFIRM:
+                if ($mode === Fmf020Define::MODE_SHONIN) {
+                    return <<<HTML
+各タブの内容を確認してください。
+すべて確認が完了したら、「承認」ボタンを押してください。
+承認不可の場合は「却下」ボタンを押してください。
+HTML;
+                } else {
+                    return <<<HTML
+以下の内容で登録します。
+入力内容をご確認ください。
+入力に誤りが無ければ「登録」ボタンを押してください。
+修正を行う場合は、「入力内容の修正」ボタンを押してください。
+HTML;
+                }
+            case Fmf020Define::VIEW_TYPE_PUBLISH:
+                return <<<HTML
+"全企業"を選択すると、『食の安心情報サービス』に加入している全ての外食企業様、
+"全業者"を選択すると、『食の安心情報サービス』に加入している全ての卸企業様に商品情報を公開できます。
+ＰＢ商品、留め型商品など、特定の相手先以外に情報を公開したくない商品は、
+"全企業"にチェックを付けず情報公開する卸企業様だけにチェックを付けてください。
+HTML;
+            case Fmf020Define::VIEW_TYPE_COMPLETE:
+                if ($mode === Fmf020Define::MODE_SHONIN) {
+                    return <<<HTML
+承認が完了しました。
+HTML;
+                } else {
+                    return <<<HTML
+登録が完了しました。
+HTML;
+                }
+            default:
+                return '';
         }
-
-        if ($prevViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
-            return Fmf020Define::VIEW_TYPE_REFER;
-        }
-
-        return '';
     }
 
     /**

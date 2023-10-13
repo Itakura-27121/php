@@ -12,7 +12,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var string           $resultMessage
+ * @var string        $resultMessage
  * @var array         $requestData
  * @var Fmf020FdbData $fdbShohin
  * @var Fmf020FdbData $fdbItf
@@ -21,37 +21,25 @@ use App\View\AspitFoodView;
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 ?>
+<div id="messageContainer_loadData">
+    <div class="flexbox-center">
+        <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
+    </div>
+</div>
+
+<?php // TODO 以下をこのifで囲う ?>
+<?php if ($resultCode === CODE_SUCCESSFUL): ?>
+<?php endif; ?>
+
 <div id="criteriaHeaderArea_loadData">
-    <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_RECONFIRM): ?>
-        <div class="flexbox-center">
-            <span class="notice-message">
-                以下の内容で登録します。<br>
-                入力内容をご確認ください。<br>
-                入力に誤りが無ければ「登録」ボタンを押してください。<br>
-                修正を行う場合は、「入力内容の修正」ボタンを押してください。
-            </span>
-        </div>
-    <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM): ?>
-        <div class="flexbox-center">
-            <span class="notice-message">修正を行う場合は、以下の「内容を修正する」ボタンを押してください。</span>
-        </div>
+    <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER): ?>
         <div class="flexbox-center">
             <div id="actionLoadDataUpdate" class="request-action-button text-button">
                 内容を修正する
             </div>
         </div>
-    <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_SHONIN): ?>
-        <div class="flexbox-center">
-            <span class="notice-message">
-                各タブの内容を確認してください。<br>
-                すべて確認が完了したら、「承認」ボタンを押してください。<br>
-                承認不可の場合は「却下」ボタンを押してください。
-            </span>
-        </div>
-    <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE): ?>
-        <div class="flexbox-center">
-            <span class="notice-message"><?= h($resultMessage) ?></span>
-        </div>
+    <?php endif; ?>
+    <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE): ?>
         <div class="flexbox-center">
             <div id="actionLoadDataUpdate" class="normal-button text-button base-color-button">登録内容の確認</div>
             <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU || $this->getAspitSession()->workUserType() === UserType::TENPO): ?>

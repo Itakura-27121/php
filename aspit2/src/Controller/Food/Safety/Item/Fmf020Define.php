@@ -30,25 +30,25 @@ class Fmf020Define
     //region VIEWタイプ定数
     /** 参照画面 */
     const VIEW_TYPE_REFER = '1';
-    /** 入力画面 */
-    const VIEW_TYPE_INPUT = '2';
-    /** 確認画面 */
-    const VIEW_TYPE_CONFIRM = '3';
-    /** 公開設定画面 */
-    const VIEW_TYPE_PUBLISH = '4';
-    /** 完了画面 */
-    const VIEW_TYPE_COMPLETE = '5';
     /** 一時保存データ読込画面 */
-    const VIEW_TYPE_TEMP = '6';
+    const VIEW_TYPE_TEMP = '2';
+    /** 入力画面 */
+    const VIEW_TYPE_INPUT = '3';
+    /** 確認画面 */
+    const VIEW_TYPE_CONFIRM = '4';
+    /** 公開設定画面 */
+    const VIEW_TYPE_PUBLISH = '5';
+    /** 完了画面 */
+    const VIEW_TYPE_COMPLETE = '9';
     //endregion
 
     //region 操作タイプ定数
-    /** 入力内容を修正／内容を変更する */
-    const COMMAND_TYPE_RETRY = '1';
-    /** 次へ */
-    const COMMAND_TYPE_NEXT = '2';
+    /** 複写登録／入力内容を修正 */
+    const COMMAND_RETRY = '1';
+    /** 次へ／内容を修正する */
+    const COMMAND_NEXT = '2';
     /** 一時保存 */
-    const COMMAND_TYPE_COMPLETE = '9';
+    const COMMAND_COMPLETE = '3';
     //endregion
 
     //region 表示項目絞り込み定数
@@ -116,7 +116,7 @@ HTML;
      */
     public static function includeFormNameAsRequestData(string $name): bool
     {
-        $nameList = ['aspitDummy', 'modeType', 'checkShiire', 'checkKigyo'];
+        $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
         if (in_array($name, $nameList)) {
             return true;
         }

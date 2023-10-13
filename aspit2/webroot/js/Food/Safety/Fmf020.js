@@ -25,12 +25,15 @@
 /*global MODE_SHONIN: false */
 
 /*global VIEW_TYPE_REFER: false */
+/*global VIEW_TYPE_TEMP: false */
 /*global VIEW_TYPE_INPUT: false */
 /*global VIEW_TYPE_CONFIRM: false */
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
-/*global VIEW_TYPE_TEMP: false */
 
+/*global COMMAND_RETRY: false */
+/*global COMMAND_NEXT: false */
+/*global COMMAND_COMPLETE: false */
 
 /**
  * 「商品情報登録」画面用JavaScriptファイル
@@ -43,6 +46,7 @@
  * ・indexに利用
  *
  * @typedef {Object} requestForm
+ * @property {Object} mode
  * @property {Object} isMaker
  */
 
@@ -397,8 +401,11 @@ function asOnClick_loadCopyData() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    const xMergeData = [
+        {"name": "command", "value": COMMAND_RETRY}
+    ];
     //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, null, null));
+    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -409,10 +416,13 @@ function asOnClick_loadNextData() {
     aspit.scrollTop();
 
     //TODO:jsにて入力チェック
-    //TODO:fmf022にて入力チェック
+    //TODO:fmf022にて入力チェックしたあとで次の画面へ
 
+    const xMergeData = [
+        {"name": "command", "value": COMMAND_NEXT}
+    ];
     //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, null, null));
+    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 //endregion
@@ -507,27 +517,25 @@ function asInitialize_commandList() {
             $("#commandLoadDataCopy").removeClass("display-none");
             $("#commandUpdateConfirm").removeClass("display-none");
             $("#commandDelete").removeClass("display-none");
-            break;
+            return;
         case VIEW_TYPE_INPUT: //入力画面
             $("#commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
-            break;
-        case VIEW_TYPE_CONFIRM: //確認画面（入力後）
-            $("#commandLoadDataBack").removeClass("display-none");
-            if ($(requestForm.isMaker).val()) {
-                $("#commandLoadDataNext").removeClass("display-none");
+            return;
+        case VIEW_TYPE_CONFIRM: //確認画面
+            if ($(requestForm.mode).val() === MODE_SHONIN) {
+                $("#commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
             } else {
-                $("#commandUpdate").removeClass("display-none");
+                $("#commandLoadDataBack").removeClass("display-none");
+                if ($(requestForm.isMaker).val()) {
+                    $("#commandLoadDataNext").removeClass("display-none");
+                } else {
+                    $("#commandUpdate").removeClass("display-none");
+                }
             }
-            break;
+            return;
         case VIEW_TYPE_PUBLISH: //公開設定画面
             $("#commandLoadDataBack, #commandUpdate").removeClass("display-none");
-            break;
-        case VIEW_TYPE_SHONIN: //承認画面
-            $("#commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
-            break;
-        default: //完了画面／一時保存データ読込画面
-            //表示なし
-            break;
+            return;
     }
 }
 
@@ -541,6 +549,8 @@ function asInitialize_stepContainer() {
     const $step2 = $("#step2");
     const $step3 = $("#step3");
     const $step4 = $("#step4");
+    const xMode = $(requestForm.mode).val();
+    const xIsMaker = $(requestForm.isMaker).val();
     const xViewType = $(inputForm.viewType).val();
     const xCurrentStep = $(inputForm.currentStep).val();
 
@@ -557,19 +567,10 @@ function asInitialize_stepContainer() {
     //ステップ領域を表示する画面
     switch (xViewType) {
         case VIEW_TYPE_INPUT: //入力画面
-        case VIEW_TYPE_UPDATE: //入力画面（更新）
-        case VIEW_TYPE_RECONFIRM: //確認画面（入力後）
+        case VIEW_TYPE_CONFIRM: //確認画面
         case VIEW_TYPE_PUBLISH: //公開設定画面
-        case VIEW_TYPE_SHONIN: //承認画面
-            $stepContainer.removeClass("display-none");
-            break;
         case VIEW_TYPE_COMPLETE: //完了画面
-            //登録ボタン以外の遷移では表示しない（ステップ=0）
-            if (xCurrentStep > 0) {
-                $stepContainer.removeClass("display-none");
-            } else {
-                $stepContainer.addClass("display-none");
-            }
+            $stepContainer.removeClass("display-none");
             break;
         default:
             $stepContainer.addClass("display-none");
@@ -587,34 +588,24 @@ function asInitialize_stepContainer() {
     //ステップの文言変更
     switch (xViewType) {
         case VIEW_TYPE_INPUT: //入力画面
+            const str = xMode === MODE_INSERT ? "登録" : "更新";
             $step1.text("（１）商品情報の入力");
             $step2.text("（２）入力内容の確認");
-            if ($(requestForm.isMaker).val()) {
+            if (xIsMaker) {
                 $step3.text("（３）公開設定");
-                $step4.text("（４）登録完了");
+                $step4.text("（４）" + str + "完了");
             } else {
-                $step3.text("（３）登録完了");
+                $step3.text("（３）" + str + "完了");
                 _hideStep($step4);
             }
             break;
-        case VIEW_TYPE_UPDATE: //入力画面（更新）
-            $step1.text("（１）商品情報の入力");
-            $step2.text("（２）入力内容の確認");
-            if ($(requestForm.isMaker).val()) {
-                $step3.text("（３）公開設定");
-                $step4.text("（４）更新完了");
-            } else {
-                $step3.text("（３）更新完了");
+        case VIEW_TYPE_CONFIRM: //承認画面
+            if (xMode === MODE_SHONIN) {
+                $step1.text("（１）商品情報の確認");
+                $step2.text("（２）完了");
+                _hideStep($step3);
                 _hideStep($step4);
             }
-            break;
-        case VIEW_TYPE_SHONIN: //承認画面
-            $step1.text("（１）商品情報の確認");
-            $step2.text("（２）完了");
-            _hideStep($step3);
-            _hideStep($step4);
-            break;
-        default:
             break;
     }
 }
