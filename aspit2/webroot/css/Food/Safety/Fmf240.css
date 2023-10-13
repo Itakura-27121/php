@@ -76,12 +76,12 @@
 #paginationArea_loadMeisaiShonin_bottom,
 #paginationArea_loadMeisaiHistory,
 #paginationArea_loadMeisaiHistory_bottom {
-    width: 1400px;
+    width: calc(100% - 20px);
 }
 
 #detailTable_loadMeisaiShonin,
 #detailTable_loadMeisaiHistory {
-    width: 1400px;
+    width: calc(100% - 20px);
     /*table.detail-table 指定*/
 }
 
