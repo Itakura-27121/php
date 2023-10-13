@@ -49,33 +49,36 @@ class Fmf240Dao extends BaseAspitFoodDao
     /**
      * 食の安心機能使用区分の取得処理。
      *
-     * @return string 食の安心機能使用区分 1: 使用する 0: 使用しない
+     * @return bool レコード有無
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
      */
-    public function selectFDBKubun(): string
+    public function selectExistFDBKubun(): bool
     {
         //SQL構築
         switch ($this->getAspitSession()->workUserType()) {
             case UserType::SHIIRE:
                 $sql = <<<SHIIRE
-SELECT [M_仕入先].[FDB使用区分]
+SELECT *
 FROM [M_仕入先] WITH(NOLOCK)
 WHERE [M_仕入先].[仕入先CD] = :workComCode
+AND [M_仕入先].[FDB使用区分] = 1
 SHIIRE;
                 break;
             case UserType::MAKER:
                 $sql = <<<MAKER
-SELECT [M_ﾒｰｶｰ].[FDB使用区分]
+SELECT *
 FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
 WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :workComCode
+AND [M_ﾒｰｶｰ].[FDB使用区分] = 1
 MAKER;
                 break;
             case UserType::HONBU:
                 $sql = <<<HONBU
-SELECT [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分]
+SELECT *
 FROM [M_企業修正] WITH(NOLOCK)
 WHERE [M_企業修正].[企業CD] = :workComCode
+AND [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1
 HONBU;
                 break;
             default:
@@ -87,40 +90,33 @@ HONBU;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
 
-        try {
-            //単一項目取得
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
+        //存在チェック
+        return $stmt->selectExistData();
     }
 
     /**
      * 承認機能使用区分の取得処理。
      *
-     * @return string 承認機能使用区分 1: 使用する 0: 使用しない
+     * @return bool レコード有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShoninKubun(): string
+    public function selectExistShoninKubun(): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [M_FDB商品情報基本].[承認機能利用フラグ]
+SELECT *
 FROM [M_FDB商品情報基本] WITH(NOLOCK)
 WHERE [M_FDB商品情報基本].[企業CD] = :workComCode
 AND [M_FDB商品情報基本].[利用者区分] = :workUserType
+AND [M_FDB商品情報基本].[承認機能利用フラグ] = 1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
 
-        try {
-            //単一項目取得
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
+        //存在チェック
+        return $stmt->selectExistData();
     }
     //endregion
 
@@ -288,9 +284,6 @@ SQL;
         //INSERT実行
         $this->insertWorkTable_forShonin($createDateTime, $criteria);
 
-        //行番号の更新
-        //MEMO:未使用
-        //$this->updateWorkRowNumber_forShonin($createDateTime);
     }
 
     /**
@@ -304,42 +297,6 @@ SQL;
     {
         $stmt = $this->getStmt_insertWorkTableByShonin($createDateTime, $criteria);
         //登録処理実行
-        $stmt->executeSql();
-    }
-
-    /* MEMO:未使用 */
-    /**
-     * ワークテーブルの行番号更新処理。
-     *
-     * @param string $createDateTime 作成日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateWorkRowNumber_forShonin(string $createDateTime): void
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WM_FDB商品情報承認一覧] SET
- [行番号] = TMP.行番号
- FROM
-(SELECT
- [WM_FDB商品情報承認一覧].[作成日時]
-,[WM_FDB商品情報承認一覧].[AspitID]
-,[WM_FDB商品情報承認一覧].[承認ルートCD]
-,ROW_NUMBER() OVER (ORDER BY [WM_FDB商品情報承認一覧].[承認ルートCD]) AS 行番号
- FROM [WM_FDB商品情報承認一覧]
- WHERE [WM_FDB商品情報承認一覧].[作成日時] = :createDateTime
- AND [WM_FDB商品情報承認一覧].[AspitID] = :aspitId
-) AS TMP
- WHERE TMP.[作成日時] = [WM_FDB商品情報承認一覧].[作成日時]
- AND TMP.[AspitID] = [WM_FDB商品情報承認一覧].[AspitID]
- AND TMP.[承認ルートCD] = [WM_FDB商品情報承認一覧].[承認ルートCD]
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //更新処理
         $stmt->executeSql();
     }
 
@@ -571,9 +528,6 @@ SQL;
         //INSERT実行
         $this->insertWorkTable_forHistory($createDateTime, $criteria);
 
-        //行番号の更新
-        //MEMO:未使用
-        //$this->updateWorkRowNumber_forHistory($createDateTime);
     }
 
     /**
@@ -591,43 +545,6 @@ SQL;
         $stmt->executeSql();
     }
 
-    /* MEMO:未使用 */
-    /**
-     * ワークテーブルの行番号更新処理。
-     *
-     * @param string $createDateTime 作成日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateWorkRowNumber_forHistory(string $createDateTime): void
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WM_FDB商品情報承認一覧] SET
- [行番号] = TMP.行番号
- FROM
-(SELECT
- [WM_FDB商品情報承認一覧].[作成日時]
-,[WM_FDB商品情報承認一覧].[AspitID]
-,[WM_FDB商品情報承認一覧].[承認ルートCD]
-,ROW_NUMBER() OVER (ORDER BY [WM_FDB商品情報承認一覧].[承認ルートCD]) AS 行番号
- FROM [WM_FDB商品情報承認一覧]
- WHERE [WM_FDB商品情報承認一覧].[作成日時] = :createDateTime
- AND [WM_FDB商品情報承認一覧].[AspitID] = :aspitId
-) AS TMP
- WHERE TMP.[作成日時] = [WM_FDB商品情報承認一覧].[作成日時]
- AND TMP.[AspitID] = [WM_FDB商品情報承認一覧].[AspitID]
- AND TMP.[承認ルートCD] = [WM_FDB商品情報承認一覧].[承認ルートCD]
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //更新処理
-        $stmt->executeSql();
-    }
-
-    /* MEMO:未使用 */
     /**
      * チェックの状態を反映する
      *
@@ -710,6 +627,7 @@ SELECT
 ,[承認依頼ID]
 ,[画像]
 ,[拡張子]
+,[処理ユーザID]
 ,[ステータス]
 ,[承認ステータス]
 ,[承認段階]
@@ -907,7 +825,7 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
         END
       AND [M_FDB承認ルート].[企業CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
       AND [M_FDB承認ルート].[利用者区分] = [M_FDB商品情報_承認履歴].[承認担当利用者区分]
-    INNER JOIN [M_FDB承認ルート詳細] WITH(NOLOCK)
+    LEFT JOIN [M_FDB承認ルート詳細] WITH(NOLOCK)
       ON [M_FDB承認ルート].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]
       AND [M_FDB承認ルート].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
       AND [M_FDB承認ルート].[利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
@@ -1888,51 +1806,6 @@ SQL;
         return $shoriId;
     }
 
-    //MEMO:未使用
-
-    /**
-     * 処理中データの作成
-     *
-     * @param string $shoriId        処理ID
-     * @param string $createDateTime [WM_食材承認一覧].[作成日時]
-     * @return int 更新系SQL実行によって作用した行数
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertProcessing(string $shoriId, string $createDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [M_業者企業食材_処理中]
-(
-   [食材ID]
-  ,[処理ID]
-  ,[処理開始日時]
-)
-SELECT
-   [食材ID]
-  ,:shoriId
-  ,:dateTime
-FROM [WM_食材承認一覧] WITH(NOLOCK)
-WHERE [AspitID] = :aspitID
-  AND [作成日時] = :createDateTime
-  AND [処理対象ﾌﾗｸﾞ] = 1
-  AND NOT EXISTS (
-    SELECT * FROM [M_業者企業食材_処理中]
-    WHERE [WM_食材承認一覧].[食材ID] = [M_業者企業食材_処理中].[食材ID]
-  )
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindStrValue('dateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
-        $stmt->bindStrValue('aspitID', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        //登録処理
-        return $stmt->executeSql();
-
-    }
-
     /**
      * L_商品情報承認実行ログの登録
      *
@@ -2179,7 +2052,7 @@ SQL;
     }
 
     /**
-     * [L_食材承認実行ログ] の取得処理（ダウンロードファイルパスの取得）。
+     * [L_商品情報承認実行ログ] の取得処理（ダウンロードファイルパスの取得）。
      *
      * @param string $shoriId 処理ID
      * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
@@ -2194,7 +2067,7 @@ SQL;
 SELECT
  ログ.[実行日時]
 ,ログ.[保存先ﾌｧｲﾙﾊﾟｽ]
- FROM [L_食材承認実行ログ] AS ログ WITH(NOLOCK)
+ FROM [L_商品情報承認実行ログ] AS ログ WITH(NOLOCK)
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[ComType] = :logonUserType
  AND ログ.[企業CD] = :kigyoCode
@@ -2219,7 +2092,7 @@ SQL;
     }
 
     /**
-     * [L_食材承認実行ログ].[処理ｽﾃｰﾀｽ] の取得処理。
+     * [L_商品情報承認実行ログ].[処理ｽﾃｰﾀｽ] の取得処理。
      *
      * @param string $shoriId 処理ID
      * @return string [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]
@@ -2228,7 +2101,7 @@ SQL;
     public function selectShoninStatus(string $shoriId): string
     {
         //SQL構築
-        $sql = 'SELECT [処理ｽﾃｰﾀｽ] FROM [L_食材承認実行ログ] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
+        $sql = 'SELECT [処理ｽﾃｰﾀｽ] FROM [L_商品情報承認実行ログ] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
