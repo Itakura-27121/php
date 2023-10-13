@@ -1772,7 +1772,7 @@ SQL;
         foreach ($criteria['targetCode'] as $key => $targetCode) {
             $shokuzaiList = $this->selectInsertShokuzai($targetCode);
             $rowCount = 1;
-            $rowCount += $this->insertMailRecords($criteria, $shokuzaiList, $criteria['mailAddress'][$key], $criteria['iraisakiName'][$key]);
+            $rowCount += $this->insertMailRecords($criteria, $shokuzaiList, $criteria['mailAddress'][$key], $criteria['targetName'][$key]);
             // [FD_ﾒｰﾙ送信ﾘｽﾄ]のメールアドレスを更新
             $this->updatemailAddress($criteria['mailAddress'][$key], $targetCode);
         }
@@ -1940,16 +1940,31 @@ SQL;
     private function updateMailAddress(string $mailAddress, string $targetCode)
     {
         //SQL構築
-        $sql = <<<SQL
+        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            //企業ログオンの場合
+            $sql = <<<SQL
 UPDATE [FD_ﾒｰﾙ送信ﾘｽﾄ]
 SET
     [送信先ﾒｰﾙｱﾄﾞﾚｽ] = :mailAddress
 WHERE
-    企業CD = :kigyoCode
+    [企業CD] = :kigyoCode
     AND [業者CD] = :targetCode
     AND [ﾕｰｻﾞID] = :logonUserId
     AND [送信ﾌﾗｸﾞ] = '0'
 SQL;
+        } else {
+            // 仕入先ログオンの場合
+            $sql = <<<SQL
+UPDATE [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先]
+SET
+    [送信先ﾒｰﾙｱﾄﾞﾚｽ] = :mailAddress
+WHERE
+    [業者CD] = :kigyoCode
+    AND [ﾒｰｶｰCD] = :targetCode
+    AND [ﾕｰｻﾞID] = :logonUserId
+    AND [送信ﾌﾗｸﾞ] = '0'
+SQL;
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

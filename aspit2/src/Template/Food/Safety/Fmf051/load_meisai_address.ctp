@@ -47,11 +47,11 @@ use App\View\AspitFoodView;
                         <label class="iraisakiCode">
                             <?= h($row['取引先CD']) ?>
                         </label>
-                        <?= $this->AspitFood->hidden('iraisakiCode[]', ['value' => h($row['取引先CD'])]); ?>
+                        <?= $this->AspitFood->hidden('targetCode[]', ['value' => h($row['取引先CD'])]); ?>
                     </td>
                     <td class="shiiresakiName">
                         <?= h($row['取引先名称']) ?>
-                        <?= $this->AspitFood->hidden('iraisakiName[]', ['value' => h($row['取引先名称'])]); ?>
+                        <?= $this->AspitFood->hidden('targetName[]', ['value' => h($row['取引先名称'])]); ?>
                     </td>
                     <td class="contactInformation">
                         <?= $this->AspitFood->select('mailSelect_'.$row['取引先CD'], $array,
