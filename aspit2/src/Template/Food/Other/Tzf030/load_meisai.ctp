@@ -14,13 +14,12 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm_loadMeisai', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -34,19 +33,18 @@ use App\View\AspitFoodView;
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <?php /* TODO 検索結果内容の設定 */ ?>
                 <tr>
                     <td class="table-cell-record-no">
-                        レコード番号
+                        <span id="<?= h($row['レコード番号']) ?>" class="link-text">nib-<?= h($row['レコード番号']) ?></span>
                     </td>
                     <td class="table-cell-module">
-                        モジュール
+                        <?= h($row['モジュール']) ?>
                     </td>
                     <td class="table-cell-name">
-                        内部設定名
+                        <?= h($row['内部設定名']) ?>
                     </td>
                     <td class="table-cell-content">
-                        内部設定内容
+                        <?= h($row['内部設定内容']) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -83,6 +81,7 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
+    <?= $this->AspitFood->hidden('selectRecodeNo', ['val' => 0]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>

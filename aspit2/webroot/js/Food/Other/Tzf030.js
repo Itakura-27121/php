@@ -8,7 +8,6 @@
 /*global URL_LOAD_SETTING_MEISAI: false */
 /*global URL_LOAD_SETTING_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_RECORDS: false */
-/*global layerForm_loadLayerSettingMeisai: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -57,10 +56,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandLoadLayerSettingMeisai":
-                //レイヤ表示（コマンドリスト）
-                asOnClick_loadLayerSettingMeisai();
-                break;
             case "commandUpdateRecords":
                 //更新（コマンドリスト）
                 asOnClick_updateRecords();
@@ -153,23 +148,6 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_loadLayerSettingMeisai").click(function () {
-        asOnClick_loadLayerSettingMeisai();
-    });
-    $(document).on("click", "#actionInsert_loadLayerSettingMeisai", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_loadSettingMeisai").click(function () {
-        asOnClick_loadSettingMeisai();
-    });
-
-
-    /*--------------------
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
@@ -194,6 +172,10 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 明細部イベント割り当て
      */
+    //明細部：レコード番号押下時
+    $(document).on("click", ".link-text", function () {
+        asOnClick_loadLayerSettingMeisai(this.id);
+    });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
         asStartPagination_loadMeisai(this, this.name);
@@ -338,7 +320,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -758,71 +740,15 @@ function as_loadMeisai_forAppend_error(code) {
 /**
  * loadLayerSettingMeisaiボタン押下時処理。
  */
-function asOnClick_loadLayerSettingMeisai() {
+function asOnClick_loadLayerSettingMeisai(vId) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
+    $("#selectRecodeNo").val(vId);
 
     //レイヤ表示
-    as_loadLayerSettingMeisai(aspit.getFormData(null, null, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerSettingMeisai() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerSettingMeisai");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerSettingMeisai");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerSettingMeisai");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerSettingMeisai");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerSettingMeisai");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
+    as_loadLayerSettingMeisai(aspit.getFormData(meisaiForm_loadMeisai, null, null));
 }
 
 /**

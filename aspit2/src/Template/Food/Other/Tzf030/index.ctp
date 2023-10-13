@@ -86,7 +86,7 @@ use App\View\AspitFoodView;
                 レコード番号
             </td>
             <td>
-                <?= $this->AspitFood->text('recordNo', 8); ?>
+                nib-<?= $this->AspitFood->text('recordNo', 8); ?>
             </td>
         </tr>
         <tr>
