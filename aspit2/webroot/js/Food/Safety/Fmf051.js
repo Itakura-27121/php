@@ -341,6 +341,13 @@ function afOnloadOnce() { // jshint ignore:line
             });
     });
 
+    //ワーク登録用メーカー名称保持
+    $(document).on("change", "#maker", function () {
+        if (WORK_USER_TYPE === USER_TYPE_SHIIRE) {
+            $("#hidMakerName").val($("#maker option:selected").text());
+        }
+    });
+
     //定型文セレクトの変更イベント
     $(document).on("change", "#fixedFormatSelect", function () {
         asControlPhraseText(true);
@@ -441,6 +448,10 @@ function asInitialize(vResetFlg) {
     if (WORK_USER_TYPE === USER_TYPE_HONBU) {
         dateShiireBaseDateFrom.setWeekName();
         dateShiireBaseDateTo.setWeekName();
+    }
+
+    if (WORK_USER_TYPE === USER_TYPE_SHIIRE) {
+        $("#hidMakerName").val($("#maker option:selected").text());
     }
 
     if (!vResetFlg) {

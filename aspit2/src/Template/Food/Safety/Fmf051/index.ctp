@@ -97,6 +97,7 @@ use App\View\AspitFoodView;
                 <td colspan="3">
                     <?= $this->AspitFood->select('maker', $searchFormData['makerList'],
                         ['class' => 'width-full', 'multiple' => false]) ?>
+                    <?= $this->AspitFood->hidden('hidMakerName'); ?>
                 </td>
             </tr>
         <?php endif; ?>
