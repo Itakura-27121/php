@@ -22,6 +22,7 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
  *
  * @category DataAccessObject
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 23.10.16 V2A9-953 【保守対応】アスピットタイムで表示されない勤務区分がある不具合（help-10288） by 松尾
  */
 class ApplyWorkDao extends BaseAppKintaiDao
 {
@@ -167,7 +168,7 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
 
-        return ($setting['社員区分'] !== "0") && ($setting['半休表示'] !== "1");
+        return $setting['社員区分'] === "0" || $setting['半休表示'] === "1";
     }
 
     /**
