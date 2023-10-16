@@ -70,7 +70,7 @@ FROM [M_企業修正] WITH(NOLOCK)
 WHERE [M_企業修正].[企業CD] = :kigyoCode
 SQL;
 
-        switch ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+        switch ($this->getAspitSession()->workUserType()) {
             case UserType::SHIIRE:
                 $sql = str_replace('[M_企業修正]', '[M_仕入先]', $sql);
                 $sql = str_replace('[食の安心情報ｻｰﾋﾞｽ使用区分]', '[FDB使用区分]', $sql);
