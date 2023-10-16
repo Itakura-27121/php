@@ -183,11 +183,9 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $requestData = $this->request->getData();
         $requestData += [
-            'viewType'                 => '',
-            'currentStep'              => 0,
-            'command'                  => '',
-            'checkFilter_gyomuBase'    => 1,
-            'checkFilter_gyomuQuality' => 1,
+            'viewType'    => '',
+            'currentStep' => 0,
+            'command'     => '',
         ];
         $prevViewType = $requestData['viewType'];
         $prevStep = $requestData['currentStep'];
@@ -679,6 +677,9 @@ HTML;
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
+        $requestData += [
+            'rejectReason' => '',
+        ];
 
         //・更新処理
         //TODO: 業務要件に応じて実装してください。

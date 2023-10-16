@@ -1899,11 +1899,10 @@ function asOnClick_rejectInRejectLayer() {
     //TODO:編集フラグ？ 確認アラート？ 見直す
     isModified_dataForm = false;
 
-    // TODO：原因調査中）却下理由がサーバに送れない
     const xMergeData = [
-        {"name": "rejectReason", "value": $("#rejectReason_loadRejectLayer").val()}
+        {"name": "rejectReason", "value": $("#rejectReason_loadRejectLayer").val()},
     ];
-    //却下実行 TODO:inputForm？
+    //却下実行
     as_updateReject(aspit.getFormData(requestForm, xMergeData, null));
 
     //レイヤを閉じる
