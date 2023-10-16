@@ -41,10 +41,10 @@ use App\View\AspitFoodView;
     <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE): ?>
         <div class="flexbox-center">
             <div id="actionLoadDataRefer" class="normal-button text-button base-color-button">登録内容の確認</div>
-            <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU || $this->getAspitSession()->workUserType() === UserType::TENPO): ?>
+            <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
                 <div id="actionOpenWindowTmf210" class="normal-button text-button base-color-button">商品情報の関連付けを行う</div>
             <?php endif; ?>
-            <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+            <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
                 <div id="actionOpenWindowTmf430" class="normal-button text-button base-color-button">商品情報の関連付けを行う</div>
             <?php endif; ?>
         </div>

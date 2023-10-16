@@ -64,6 +64,34 @@
  * @property {Object} currentStep
  */
 
+/**
+ * Tmf210フォームの要素定義
+ *
+ * @typedef {Object} openWindowTmf210Form
+ * @property {Object} makerCode
+ * @property {Object} makerPrivateCode
+ * @property {Object} kyotuShohinCode
+ * @property {Object} defaultShokuzaiName
+ * @property {Object} shohinNameLong
+ * @property {Object} shohinNameKana
+ * @property {Object} FDBFLG
+ * @property {Object} TBLFLG
+ */
+
+/**
+ * Tmf430フォームの要素定義
+ *
+ * @typedef {Object} openWindowTmf430Form
+ * @property {Object} makerCode
+ * @property {Object} makerPrivateCode
+ * @property {Object} kyotuShohinCode
+ * @property {Object} defaultShokuzaiName
+ * @property {Object} shohinNameLong
+ * @property {Object} shohinNameKana
+ * @property {Object} FDBFLG
+ * @property {Object} TBLFLG
+ */
+
 //DateObj
 let dateObjList = [];
 
@@ -168,13 +196,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionOpenWindowTmf210":
                 //商品情報の関連付けを行う
-                // TODO: 実装まだ
-                console.log("actionOpenWindowTmf210");
+                asOnClick_openWindowTmf210();
                 break;
             case "actionOpenWindowTmf430":
                 //商品情報の関連付けを行う
-                // TODO: 実装まだ
-                console.log("actionOpenWindowTmf430");
+                asOnClick_openWindowTmf430();
                 break;
             case "actionResetCriteria":
                 // TODO: タブ毎の入力リセット？
@@ -1957,6 +1983,16 @@ function asOnClick_openWindowTmf210() {
     }
     windowTmf210 = aspit.openWindow("", "windowTmf210", 1100, 600);
 
+    //TODO:引継ぎ値設定
+    openWindowTmf210Form.makerCode.value = "";
+    openWindowTmf210Form.makerPrivateCode.value = "";
+    openWindowTmf210Form.kyotuShohinCode.value = ""; //TODO:リネーム？
+    openWindowTmf210Form.defaultShokuzaiName.value = "";
+    openWindowTmf210Form.shohinNameLong.value = "";
+    openWindowTmf210Form.shohinNameKana.value = "";
+    openWindowTmf210Form.FDBFLG.value = "";
+    openWindowTmf210Form.TBLFLG.value = "";
+
     openWindowTmf210Form.submit();
 }
 
@@ -1976,6 +2012,8 @@ function asOnClick_openWindowTmf310() {
     }
     windowTmf310 = aspit.openWindow("", "windowTmf310", 1100, 600);
 
+    //TODO:引継ぎ値設定
+
     openWindowTmf310Form.submit();
 }
 
@@ -1994,6 +2032,16 @@ function asOnClick_openWindowTmf430() {
         windowTmf430.close();
     }
     windowTmf430 = aspit.openWindow("", "windowTmf430", 1100, 600);
+
+    //TODO:引継ぎ値設定
+    openWindowTmf430Form.makerCode.value = "";
+    openWindowTmf430Form.makerPrivateCode.value = "";
+    openWindowTmf430Form.kyotuShohinCode.value = ""; //TODO:リネーム？
+    openWindowTmf430Form.defaultShokuzaiName.value = "";
+    openWindowTmf430Form.shohinNameLong.value = "";
+    openWindowTmf430Form.shohinNameKana.value = "";
+    openWindowTmf430Form.FDBFLG.value = "";
+    openWindowTmf430Form.TBLFLG.value = "";
 
     openWindowTmf430Form.submit();
 }
@@ -2021,6 +2069,8 @@ function as_openWindowFmf021() {
     }
     windowFmf021 = aspit.openWindow("", "windowFmf021", 1100, 600);
 
+    //TODO:引継ぎ値設定
+
     openWindowFmf021Form.submit();
 }
 
@@ -2039,6 +2089,8 @@ function as_openWindowFmf022() {
         windowFmf022.close();
     }
     windowFmf022 = aspit.openWindow("", "windowFmf022", 1100, 600);
+
+    //TODO:引継ぎ値設定
 
     openWindowFmf022Form.submit();
 }
