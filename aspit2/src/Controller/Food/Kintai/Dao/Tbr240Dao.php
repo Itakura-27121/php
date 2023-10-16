@@ -25,6 +25,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.10.16 20191016 勤務中従業員照会不具合修正 by 力久
  * @version  Rev 20.8.20  【保守対応】タイムアウト対応（help-5883） by tamura
  * @version  Rev 22.11.10 V2A9-405 レスポンス向上対応 第1フェーズ保守対応 by 白水
+ * @version  Rev 23.10.16 V2A9-450 レスポンス向上対応 第2フェーズ タイムアウト対応 by 山下
  */
 class Tbr240Dao extends KintaiDao
 {
