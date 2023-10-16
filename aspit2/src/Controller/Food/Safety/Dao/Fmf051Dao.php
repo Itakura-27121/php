@@ -595,7 +595,7 @@ INSERT INTO [WM_商品情報登録依頼食材一覧]
 ,[依頼先CD]
 ,[仕入先食材CD]
 ,[仕入先食材名称]
-,[仕入先名称]
+,[依頼先名称]
 ,[ﾒｰﾙ送信済ﾌﾗｸﾞ]
 ,[追加ﾎﾞﾀﾝ表示ﾌﾗｸﾞ]
 ,[取引先連絡先存在ﾌﾗｸﾞ]
@@ -609,7 +609,7 @@ SELECT
     , TMP.[業者CD] AS [依頼先CD]
     , TMP.[業者食材CD] AS [仕入先食材CD]
     , TMP.[業者食材名称] AS [仕入先食材名称]
-    , TMP.[仕入先名称] AS [仕入先名称]
+    , TMP.[仕入先名称] AS [依頼先名称]
     , CASE TMP.[送信ﾌﾗｸﾞ]
         WHEN 1 THEN 1
         WHEN 2 THEN 1
@@ -950,7 +950,7 @@ INSERT INTO [WM_商品情報登録依頼食材一覧]
 ,[仕入先食材CD]
 ,[仕入先食材名称]
 ,[JANCD]
-,[仕入先名称]
+,[依頼先名称]
 ,[ﾒｰﾙ送信済ﾌﾗｸﾞ]
 ,[追加ﾎﾞﾀﾝ表示ﾌﾗｸﾞ]
 ,[取引先連絡先存在ﾌﾗｸﾞ]
@@ -965,7 +965,7 @@ SELECT
     , TMP.[業者食材CD] AS [仕入先食材CD]
     , TMP.[業者食材名称] AS [仕入先食材名称]
     , TMP.[JANCD] AS [JANCD]
-    , '' AS [仕入先名称]
+    , :hidMakerName AS [依頼先名称]
     , CASE TMP.[送信ﾌﾗｸﾞ]
         WHEN 1 THEN 1
         WHEN 2 THEN 1
@@ -1037,6 +1037,7 @@ SQL;
         $parameterInfoList->addIntValue('makerCode_select', $criteria['maker']);
         $parameterInfoList->addIntValue('makerCode_mail', $criteria['maker']);
         $parameterInfoList->addIntValue('makerCode_list', $criteria['maker']);
+        $parameterInfoList->addStrValue('hidMakerName', $criteria['hidMakerName']);
 
         //--------------------
         // メール送信
@@ -1165,7 +1166,7 @@ SELECT
 ,[仕入先食材CD]
 ,[仕入先食材名称]
 ,[JANCD]
-,[仕入先名称]
+,[依頼先名称]
 ,[ﾒｰﾙ送信済ﾌﾗｸﾞ]
 ,[取引先連絡先存在ﾌﾗｸﾞ]
 ,[追加ﾎﾞﾀﾝ表示ﾌﾗｸﾞ]
@@ -1536,7 +1537,7 @@ PARTS;
 SELECT
     [企業CD]
     , [依頼先CD]
-    , [仕入先名称]
+    , [依頼先名称]
     , [仕入先食材名称]
     , [仕入先食材CD]
     , [JANCD]
@@ -1772,7 +1773,7 @@ SQL;
         foreach ($criteria['targetCode'] as $key => $targetCode) {
             $shokuzaiList = $this->selectInsertShokuzai($targetCode);
             $rowCount = 1;
-            $rowCount += $this->insertMailRecords($criteria, $shokuzaiList, $criteria['mailAddress'][$key], $criteria['iraisakiName'][$key]);
+            $rowCount += $this->insertMailRecords($criteria, $shokuzaiList, $criteria['mailAddress'][$key], $criteria['targetName'][$key]);
             // [FD_ﾒｰﾙ送信ﾘｽﾄ]のメールアドレスを更新
             $this->updatemailAddress($criteria['mailAddress'][$key], $targetCode);
         }
@@ -1940,16 +1941,31 @@ SQL;
     private function updateMailAddress(string $mailAddress, string $targetCode)
     {
         //SQL構築
-        $sql = <<<SQL
+        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            //企業ログオンの場合
+            $sql = <<<SQL
 UPDATE [FD_ﾒｰﾙ送信ﾘｽﾄ]
 SET
     [送信先ﾒｰﾙｱﾄﾞﾚｽ] = :mailAddress
 WHERE
-    企業CD = :kigyoCode
+    [企業CD] = :kigyoCode
     AND [業者CD] = :targetCode
     AND [ﾕｰｻﾞID] = :logonUserId
     AND [送信ﾌﾗｸﾞ] = '0'
 SQL;
+        } else {
+            // 仕入先ログオンの場合
+            $sql = <<<SQL
+UPDATE [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先]
+SET
+    [送信先ﾒｰﾙｱﾄﾞﾚｽ] = :mailAddress
+WHERE
+    [業者CD] = :kigyoCode
+    AND [ﾒｰｶｰCD] = :targetCode
+    AND [ﾕｰｻﾞID] = :logonUserId
+    AND [送信ﾌﾗｸﾞ] = '0'
+SQL;
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

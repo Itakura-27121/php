@@ -140,16 +140,16 @@ class Fmf240Controller extends BaseAspitSafetyController
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
-            // 承認機能の使用区分チェック
-            if (!($dao->selectShoninKubun() === '1')) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
-            }
-
             // 食の安心機能の使用区分チェック
-            if (!($dao->selectFDBKubun() === '1')) {
+            if (!($dao->selectExistFDBKubun())) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+            } else {
+                // 承認機能の使用区分チェック
+                if (!($dao->selectExistShoninKubun())) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
+                }
             }
 
             //承認依頼元（企業／仕入先）の指定
@@ -659,10 +659,6 @@ class Fmf240Controller extends BaseAspitSafetyController
             $dao->updateWorkTable_forShonin($requestData);
 
             $shoriId = $this->transaction(function () use ($dao, $requestData) {
-
-                //処理中データの作成
-                //MEMO:未使用
-                //$dao->insertProcessing($shoriId, $requestData['createDateTime']);
 
                 //商品情報承認実行ログに保存
                 return $dao->insertShoninLogTables($requestData);

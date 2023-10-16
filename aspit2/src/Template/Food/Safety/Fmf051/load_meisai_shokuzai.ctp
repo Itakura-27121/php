@@ -48,11 +48,11 @@ use App\Common\Enum\UserType;
             <?php $beforeShiiresakiName = ''; ?>
             <?php $rowNumber = ""; ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
-            <?php if (($key === 0 || $row['仕入先名称'] !== $beforeShiiresakiName) &&
+            <?php if (($key === 0 || $row['依頼先名称'] !== $beforeShiiresakiName) &&
                     $this->getAspitSession()->workUserType() === UserType::HONBU):?>
                 <tr>
                     <td colspan="2" class="shiiresakiNameTitle">
-                        <?= h($row['仕入先名称']) ?>
+                        <?= h($row['依頼先名称']) ?>
                     </td>
                     <td colspan="2" class="shiiresakiNameTitle">
                         <?php if ($row['取引先連絡先存在ﾌﾗｸﾞ'] === "0"):?>
@@ -76,9 +76,9 @@ use App\Common\Enum\UserType;
                             <div class="text-button input-button normal-color-button addMailList">追加</div>
                         <?php endif; ?>
                     </td>
-                    <?php $beforeShiiresakiName = $row['仕入先名称']; ?>
+                    <?php $beforeShiiresakiName = $row['依頼先名称']; ?>
                     <input type="hidden" class="targetCode" value="<?= h($row['依頼先CD']) ?>"/>
-                    <input type="hidden" class="targetName" value="<?= h($row['仕入先名称']) ?>"/>
+                    <input type="hidden" class="targetName" value="<?= h($row['依頼先名称']) ?>"/>
                     <input type="hidden" class="JANCode" value="<?= h($row['JANCD']) ?>"/>
 
                     <?php if ($rowNumber === ""):?>

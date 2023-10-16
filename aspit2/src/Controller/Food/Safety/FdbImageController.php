@@ -15,6 +15,8 @@ use Cake\Http\Response;
 /**
  * [M_FDB画像情報].[画像ファイル]または、[M_FDB画像情報_企業].[画像ファイル]または、[M_FDB画像情報_承認前].[画像ファイル]の表示処理用コントローラー。
  *
+ * AspitFoodHelperのfdbImage()、fdbImageKigyo()、fdbImageUnapproved()で使われている。
+ *
  * URL:/ASPIT_BASE/food/safety/fdb-image/ と対応。
  *
  * @category Controller

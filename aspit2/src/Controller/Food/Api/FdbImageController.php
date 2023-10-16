@@ -17,6 +17,8 @@ use App\Controller\Food\Api\Dao\FdbInfoDao;
 /**
  * FDB画像表示処理用のコントローラー。
  *
+ * マスタ用。Master/ShokuzaiFileUploadControllerで使われている。
+ *
  * URL:/ASPIT_BASE/food/api/fdb-image/ と対応。
  *
  * @category Controller
