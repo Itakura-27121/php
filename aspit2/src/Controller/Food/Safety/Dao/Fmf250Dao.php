@@ -8,6 +8,7 @@ namespace App\Controller\Food\Safety\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\NameMethod;
@@ -192,7 +193,14 @@ WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
  AND [M_FDB承認ルート].[利用者区分] = :workUserType
 SQL;
 
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+
         //入力フォームより検索条件絞込
+        //承認ルートコードFrom
         if ($criteria['shoninRouteCodeFrom']) {
             if ($criteria['shoninRouteCodeMethod'] === CodeMethod::VALUE) {
                 //承認ルートFrom:値指定
@@ -201,22 +209,39 @@ SQL;
                 //承認ルートFrom:範囲指定
                 $sql .= " AND [M_FDB承認ルート].[承認ルートCD] >= :shoninRouteCodeFrom";
             }
+            $parameterInfoList->addIntValue('shoninRouteCodeFrom', $criteria['shoninRouteCodeFrom']);
         }
+        //承認ルートコードTo:範囲指定
         if ($criteria['shoninRouteCodeMethod'] === CodeMethod::RANGE && $criteria['shoninRouteCodeTo']) {
             //承認ルートTo:範囲指定
             $sql .= " AND [M_FDB承認ルート].[承認ルートCD] <= :shoninRouteCodeTo";
+            $parameterInfoList->addIntValue('shoninRouteCodeTo', $criteria['shoninRouteCodeTo']);
         }
-
+        //承認ルート名
         if ($criteria['shoninRouteName']) {
             $sql .= " AND [M_FDB承認ルート].[承認ルート名称] LIKE :shoninRouteName";
+            //承認ルート名
+            if ($criteria['shoninRouteNameMethod'] === NameMethod::FUZZY_SEARCH) {
+                $parameterInfoList->addStrValue('shoninRouteName', '%' . $criteria['shoninRouteName'] . '%');
+            } else if ($criteria['shoninRouteNameMethod'] === NameMethod::EXACT_MATCH) {
+                $parameterInfoList->addStrValue('shoninRouteName', $criteria['shoninRouteName']);
+            } else if ($criteria['shoninRouteNameMethod'] === NameMethod::FORWARD_MATCH) {
+                $parameterInfoList->addStrValue('shoninRouteName', $criteria['shoninRouteName'] . '%');
+            } else if ($criteria['shoninRouteNameMethod'] === NameMethod::BACKWARD_MATCH) {
+                $parameterInfoList->addStrValue('shoninRouteName', '%' . $criteria['shoninRouteName']);
+            }
         }
-
+        //承認担当ユーザ情報
         if ($criteria['shonintantoUser']) {
-            //承認担当ユーザ情報
-            $sql .= " AND ([M_FDB承認ルート詳細].[承認ユーザID] = :shonintantoUser_1"
-                . "   OR [M_FDB承認ルート詳細].[承認ユーザID] = :shonintantoUser_2"
-                . "   OR [M_FDB承認ルート詳細].[承認ユーザID] = :shonintantoUser_3"
-                . "   OR [M_FDB承認ルート詳細].[承認ユーザID] = :shonintantoUser_4 )";
+            $replace = 'FROM [M_FDB承認ルート]'
+                . 'LEFT JOIN [M_FDB承認ルート詳細]'
+                . 'ON [M_FDB承認ルート].[利用者区分] = [M_FDB承認ルート詳細].[利用者区分]'
+                . 'AND [M_FDB承認ルート].[企業CD] = [M_FDB承認ルート詳細].[企業CD]'
+                . 'AND [M_FDB承認ルート].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]';
+            $sql = str_replace('FROM [M_FDB承認ルート]', $replace, $sql);
+
+            $sql .= " AND [M_FDB承認ルート詳細].[承認ユーザID] = :shonintantoUser";
+            $parameterInfoList->addStrValue('shonintantoUser', $criteria['shonintantoUser']);
         }
 
         //承認依頼先:企業以外のみ
@@ -233,9 +258,9 @@ SQL;
             if ($criteria['shoninOrderUser'] !== "") {
                 //承認依頼先ユーザID入力有
                 $sql .= " AND [M_FDB承認ルート].[承認依頼先ユーザID] = :shoninOrderUser";
+                $parameterInfoList->addStrValue('shoninOrderUser', $criteria['shoninOrderUser']);
             }
         }
-
         $sql .= " ORDER BY [M_FDB承認ルート].[承認ルートCD] ASC";
 
         //プリペアドステートメント
@@ -245,40 +270,13 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
 
-        if ($criteria['shoninRouteCodeFrom']) {
-            //承認ルートFrom
-            $stmt->bindIntValue("shoninRouteCodeFrom", $criteria["shoninRouteCodeFrom"]);
-        }
-
-        if ($criteria['shoninRouteCodeTo']) {
-            //承認ルートTo
-            $stmt->bindIntValue("shoninRouteCodeTo", $criteria["shoninRouteCodeTo"]);
-        }
-
-        if ($criteria['shoninRouteName']) {
-            //承認ルート名
-            if ($criteria['shoninRouteNameMethod'] === NameMethod::FUZZY_SEARCH) {
-                $stmt->bindStrValue('shoninRouteName', '%' . $criteria['shoninRouteName'] . '%');
-            } else if ($criteria['shoninRouteNameMethod'] === NameMethod::EXACT_MATCH) {
-                $stmt->bindStrValue('shoninRouteName', $criteria['shoninRouteName']);
-            } else if ($criteria['shoninRouteNameMethod'] === NameMethod::FORWARD_MATCH) {
-                $stmt->bindStrValue('shoninRouteName', $criteria['shoninRouteName'] . '%');
-            } else if ($criteria['shoninRouteNameMethod'] === NameMethod::BACKWARD_MATCH) {
-                $stmt->bindStrValue('shoninRouteName', '%' . $criteria['shoninRouteName']);
-            }
-        }
-
-        if ($criteria["shonintantoUser"]) {
-            //承認担当ユーザ情報
-            $stmt->bindStrValue("shonintantoUser_1", $criteria["shonintantoUser"]);
-            $stmt->bindStrValue("shonintantoUser_2", $criteria["shonintantoUser"]);
-            $stmt->bindStrValue("shonintantoUser_3", $criteria["shonintantoUser"]);
-            $stmt->bindStrValue("shonintantoUser_4", $criteria["shonintantoUser"]);
-        }
 
         if ($criteria["shoninOrderUser"] !== "" && $this->getAspitSession()->workUserType() !== UserType::HONBU) {
             $stmt->bindStrValue("shoninOrderUser", $criteria["shoninOrderUser"]);
         }
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
 
         //Insert処理
         $stmt->executeSql();
