@@ -38,7 +38,7 @@ use App\Controller\Food\Kintai\Dao\Tbr240Dao;
 class Tbr240Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.8.20';
+    const REVISION = '23.10.16';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 結果コード：検索データ過多 */
