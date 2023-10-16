@@ -1543,12 +1543,9 @@ SQL;
         $sql = <<<SQL
 SELECT
 [ﾊﾟﾀｰﾝID] AS パターンID
+,[企業区分] AS 企業区分
+,[企業CD] AS 企業CD
 ,[ﾊﾟﾀｰﾝ名] AS パターン名
-,[商品情報ﾌｧｲﾙ名] AS 商品情報
-,[ITF情報ﾌｧｲﾙ名] AS ITF情報
-,[内訳情報ﾌｧｲﾙ名] AS 内訳情報
-,[画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名] AS 画像添付ファイル情報
-,[食材情報ﾌｧｲﾙ名] AS 食材情報ファイル名
 ,[ﾕｰｻﾞID] AS ユーザID
   FROM [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] WITH(NOLOCK)
 WHERE [企業区分] = :workUserType
@@ -1559,7 +1556,11 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('workUserType', UserType::HONBU);
+        } else {
+            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        }
 
         //複数項目取得
         return $stmt->selectArrayData();

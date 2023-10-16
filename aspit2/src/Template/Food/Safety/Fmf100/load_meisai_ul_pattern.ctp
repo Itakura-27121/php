@@ -23,11 +23,6 @@ use App\View\AspitFoodView;
             <tr>
                 <td class="patternName">パターン名</td>
                 <td class="control">操作</td>
-                <td class="shohin">商品情報</td>
-                <td class="itf">ITF情報</td>
-                <td class="breakdown">内訳情報</td>
-                <td class="attached">画像添付ファイル情報</td>
-                <td class="shokuzai">食材情報</td>
             </tr>
             </thead>
             <tbody>
@@ -47,21 +42,6 @@ use App\View\AspitFoodView;
                             <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">複写
                             </div>
                         <?php endif; ?>
-                    </td>
-                    <td class="shohin">
-                        <span><?= h($row['商品情報']) ?></span>
-                    </td>
-                    <td class="itf">
-                        <span><?= h($row['ITF情報']) ?></span>
-                    </td>
-                    <td class="breakdown">
-                        <span><?= h($row['内訳情報']) ?></span>
-                    </td>
-                    <td class="attached">
-                        <span><?= h($row['画像添付ファイル情報']) ?></span>
-                    </td>
-                    <td class="shokuzai">
-                        <span><?= h($row['食材情報ファイル名']) ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>
