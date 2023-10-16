@@ -25,6 +25,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.10.16 20191016 勤務中従業員照会不具合修正 by 力久
  * @version  Rev 20.8.20  【保守対応】タイムアウト対応（help-5883） by tamura
  * @version  Rev 22.11.10 V2A9-405 レスポンス向上対応 第1フェーズ保守対応 by 白水
+ * @version  Rev 23.10.16 V2A9-450 レスポンス向上対応 第2フェーズ タイムアウト対応 by 山下
  */
 class Tbr240Dao extends KintaiDao
 {
@@ -1704,6 +1705,7 @@ FROM WB_出勤者一覧2018
 LEFT JOIN B_勤怠実績F
 ON
     B_勤怠実績F.企業CD = :kigyoCode_01
+AND B_勤怠実績F.年月日 = :today_01
 AND WB_出勤者一覧2018.社員CD = B_勤怠実績F.社員CD
 AND WB_出勤者一覧2018.入力店舗CD = B_勤怠実績F.店舗CD
 AND (
@@ -1717,9 +1719,11 @@ AND (
         AND WB_出勤者一覧2018.退店時間 <> B_勤怠実績F.退勤時間
       )
     )
+
 LEFT JOIN B_応援実績F
 ON
     B_応援実績F.企業CD = :kigyoCode_02
+AND B_応援実績F.年月日 = :today_02
 AND WB_出勤者一覧2018.社員CD = B_応援実績F.社員CD
 AND WB_出勤者一覧2018.入力店舗CD = B_応援実績F.店舗CD
 AND (
@@ -1744,6 +1748,8 @@ sql;
         $stmt->bindStrValue('serverDate', $serverDate);
         $stmt->bindStrValue('kigyoCode_01', $criteria["kigyoCode"]);
         $stmt->bindStrValue('kigyoCode_02', $criteria["kigyoCode"]);
+        $stmt->bindStrValue('today_01', $criteria["today"]);
+        $stmt->bindStrValue('today_02', $criteria["today"]);
 
         //SQL実行
         $stmt->executeSql();
