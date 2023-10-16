@@ -119,12 +119,11 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formEnd(); ?>
     </div>
 
-    <div id="privateSelectContainer"></div>
-
-    <div id="privateSetContainer">
-        <div class="criteria-group-header">非公開商品一覧</div>
+    <div id="privateSelectContainer">
+        <?php //ダミーデータ ?>
+        <div class="criteria-group-header">商品選択</div>
         <div class="border-box">
-            <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
+            <div id="addAll_top" class="text-button input-button normal-color-button">全て選択</div>
             <table id="selectTable" class="criteria-table">
                 <thead>
                 <tr>
@@ -133,14 +132,43 @@ use App\View\AspitFoodView;
                 </tr>
                 </thead>
                 <tbody>
-                <tr>
-                    <td>aa</td>
-                    <td class="center select">済</td>
-                </tr>
-                <tr>
-                    <td>aaa</td>
+                <tr class="addRow">
+                    <td>テキスト</td>
                     <td class="center">
-                        <div class="text-button select-button normal-color-button select">追加</div>
+                        <div class="text-button select-button normal-color-button" data-add="100">追加
+                        </div>
+                        <span style="display:none;">済</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div id="addAll_bottom" class="text-button input-button normal-color-button">全て選択</div>
+        </div>
+    </div>
+
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
+    <div id="privateSetContainer">
+        <div class="criteria-group-header">非公開商品一覧</div>
+        <div class="border-box">
+            <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
+            <table id="setTable" class="criteria-table">
+                <thead>
+                <tr>
+                    <td class="criteria-cell-label center">商品名称</td>
+                    <td class="criteria-cell-label center select">選択</td>
+                </tr>
+                </thead>
+                <tbody>
+                <tr class="addRow">
+                    <td>
+                        <?= $this->AspitFood->hidden('code[]', ["value" => "100"]); ?>
+                        <span>テキスト</span>
+                    </td>
+                    <td class="center">
+                        <div class="text-button select-button normal-color-button"
+                             data-release="100">解除
+                        </div>
+                        <span style="display:none;">済</span>
                     </td>
                 </tr>
                 </tbody>
@@ -148,6 +176,7 @@ use App\View\AspitFoodView;
             <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
         </div>
     </div>
+    <?= $this->AspitFood->formEnd(); ?>
 </div>
 <input type="hidden" id="resultCode_loadMeisaiPrivate" value="<?= h($resultCode) ?>"/>
 
