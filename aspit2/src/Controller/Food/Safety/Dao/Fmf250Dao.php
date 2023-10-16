@@ -267,12 +267,6 @@ REPLACE;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-
-        $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
 
         //Insert処理
