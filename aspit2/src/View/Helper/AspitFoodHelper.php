@@ -815,7 +815,7 @@ HTML;
      */
     public function fdbImageUnapproved(string $requestId, string $gyoshaCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, array $options = []): string
     {
-        $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show-kigyo', 'prefix' => 'food/safety', '_base' => false])
+        $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show-unapproved', 'prefix' => 'food/safety', '_base' => false])
             . "?requestId=$requestId&gyoshaCode=$gyoshaCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun";
         return $this->Html->image($url, $options);
     }
