@@ -171,6 +171,7 @@ PARTS;
     private function selectFdbCategoryList(string $masterKeyCode): array
     {
         if ($masterKeyCode === MasterKeyCode::IMAGE) {
+            //TODO: Fmf020FdbData->setCategoryList 内で作る return [];
             //画像情報は固定
             $list = Fmf020FdbData::getCategoryInImage();
             return array_map(function ($category, $name) {

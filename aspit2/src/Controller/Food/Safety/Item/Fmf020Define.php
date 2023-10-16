@@ -42,7 +42,7 @@ class Fmf020Define
     const VIEW_TYPE_COMPLETE = '9';
     //endregion
 
-    //region 操作タイプ定数
+    //region 画面操作タイプ定数 TODO:COMMAND_PATTERN1 の方が良いか？
     /** 複写登録／入力内容を修正 */
     const COMMAND_RETRY = '1';
     /** 次へ／内容を修正する */
@@ -94,6 +94,7 @@ class Fmf020Define
         //表示項目の絞り込みの隠し項目に変換
         return join('', array_map(function ($name, $key) use ($column, $isAlways) {
             if ($isAlways) {
+                //常に表示する
                 $value = 1;
             } else {
                 $value = $column[$name] ? 1 : 0;

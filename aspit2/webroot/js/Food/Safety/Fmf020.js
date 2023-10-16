@@ -47,7 +47,6 @@
 
 /**
  * リクエストフォームの要素定義
- * ・indexに利用
  *
  * @typedef {Object} requestForm
  * @property {Object} mode
@@ -57,6 +56,7 @@
 /**
  * 入力フォームの要素定義
  * ・load_data_XXXに埋め込んでいる
+ * ・リクエストデータの要素も一部含む
  *
  * @typedef {Object} inputForm
  * @property {Object} viewType
@@ -266,24 +266,24 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true;
+        isModified_dataForm = true; //TODO
     });
     /*--------------------
      * レイヤ部イベント割り当て
      */
-    //入力値反映
+    //表入力レイヤ：入力値反映
     $(document).on("click", "#actionInput_loadTableLayer", function () {
         asOnClick_inputFromTableLayer();
     });
-    //行追加
+    //表入力レイヤ：行追加
     $(document).on("click", "#actionAddRow_loadTableLayer", function () {
         asOnClick_addRowInTableLayer();
     });
-    //行削除
+    //表入力レイヤ：行削除
     $(document).on("click", "#detailTable_loadTableLayer .table-layer-row-delete", function () {
         asOnClick_deleteRowInTableLayer(this);
     });
-    //末尾カラム変更時
+    //表入力レイヤ：末尾カラム変更時
     $(document).on("change", "#detailTable_loadTableLayer td:nth-last-child(2) input", function () {
         asOnChange_lastNameInTableLayer();
     });
@@ -300,41 +300,12 @@ function afOnloadOnce() { // jshint ignore:line
  */
 function asInitialize(vResetFlg) {
     if (vResetFlg) {
+        //TODO 入力リセット処理はどうなる、、？
         //処理待ち画像表示
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
-        dataForm.reset();
+        dataForm.reset();//TODO dataFormは無い
     }
-    //表示制御
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
 
     if (vResetFlg) {
         aspit.closeLoadingWait();
@@ -493,7 +464,7 @@ function asOnClick_loadDataRefer() {
 function as_loadData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
     $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.load({
@@ -542,7 +513,6 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
 
 /**
  * loadData後の要素表示切替
- *
  */
 function asInitialize_loadData() {
     //コマンドリストの初期化
@@ -559,7 +529,7 @@ function asInitialize_loadData() {
 
 /**
  * コマンドリストの初期化処理
- *
+ * TODO:見直す
  */
 function asInitialize_commandList() {
     //コマンドボタンの表示制御
@@ -597,7 +567,6 @@ function asInitialize_commandList() {
 
 /**
  * ステップ領域の初期化処理
- *
  */
 function asInitialize_stepContainer() {
     const $stepContainer = $("#stepContainer");
@@ -625,8 +594,12 @@ function asInitialize_stepContainer() {
         case VIEW_TYPE_INPUT: //入力画面
         case VIEW_TYPE_CONFIRM: //確認画面
         case VIEW_TYPE_PUBLISH: //公開設定画面
-        case VIEW_TYPE_COMPLETE: //完了画面
             $stepContainer.removeClass("display-none");
+            break;
+        case VIEW_TYPE_COMPLETE: //完了画面
+            if (xCurrentStep > 0) {
+                $stepContainer.removeClass("display-none");
+            }
             break;
         default:
             $stepContainer.addClass("display-none");
@@ -668,7 +641,7 @@ function asInitialize_stepContainer() {
 
 /**
  * カテゴリの折り畳み初期化処理。
- *
+ * TODO:見直す
  */
 function asInitialize_categoryGroup() {
     //先に表示項目絞り込みによる表示制御
@@ -690,7 +663,6 @@ function asInitialize_categoryGroup() {
 
 /**
  * カレンダーオブジェクトの初期化処理
- *
  */
 function asInitialize_calender() {
     //カレンダーオブジェクト用意
@@ -716,6 +688,8 @@ function asInitialize_calender() {
 /**
  * カテゴリのユニークキーを全て取得する
  * ・ユニークキー：ﾏｽﾀ識別CD_カテゴリCD の形式
+ *
+ * TODO:見直す
  *
  * @param {string} vTableId 指定テーブルID
  * @return {array} ユニークキーリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
@@ -887,7 +861,7 @@ function asControl_filterColumns() {
 }
 
 /**
- * 表示項目の絞り込みによる非表示クラスを持っているか判定
+ * 表示項目の絞り込みとカテゴリ開閉による表示制御
  *
  * @param {object} $group .category-group-column または category-group-{category} クラスセレクタ
  * @param {boolean} vIsToggle true:カテゴリ開閉ボタンで折り畳み済み／false:折り畳んでいない
@@ -904,7 +878,7 @@ function as_controlDisplayToCategoryGroup($group, vIsToggle) {
 
 //region タブ切替用の関数
 /**
- * 商品情報のタブ押下時処理。
+ * タブ押下時処理。
  *
  * @param {object} obj 押下されたタブのオブジェクト
  */
@@ -913,8 +887,8 @@ function asOnClick_loadData_tab(obj) {
 }
 
 /**
- * 商品情報のタブ切り替え処理。
- * ・タブボタンの表示切替のみで、タブ内テーブルなどの表示制御は行っていない。
+ * タブ切り替え処理。
+ * ・タブの表示切替に加えて固定項目の表示切り替えも行う。
  *
  * @param {string} open "shohin" or "itf" or "uchiwake" or "image"
  */
@@ -996,6 +970,7 @@ function asOnClick_openCalendar(vObj) {
  * 登録ボタン押下時処理。
  */
 function asOnClick_updateRecord() {
+    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1014,7 +989,7 @@ function asOnClick_updateRecord() {
 function as_updateRecord(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
     $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1042,6 +1017,7 @@ function as_updateRecord(vData) {
  * 確認ボタン押下時処理。
  */
 function asOnClick_updateConfirm() {
+    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1060,7 +1036,7 @@ function asOnClick_updateConfirm() {
 function as_updateConfirm(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
     $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1072,7 +1048,10 @@ function as_updateConfirm(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            as_loadData(aspit.getFormData(inputForm, null, null));
+            const xMergeData = [
+                {"name": "command", "value": COMMAND_COMPLETE}
+            ];
+            as_loadData(aspit.getFormData(inputForm, xMergeData, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1087,9 +1066,9 @@ function as_updateConfirm(vData) {
 
 /**
  * 一時保存ボタン押下時処理。
- * TODO
  */
 function asOnClick_updateTemporary() {
+    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1102,14 +1081,13 @@ function asOnClick_updateTemporary() {
 
 /**
  * 一時保存実行処理。
- * TODO
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_updateTemporary(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
     $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1117,14 +1095,13 @@ function as_updateTemporary(vData) {
         , url: URL_UPDATE_TEMPORARY
         , data: vData
         , success: json => { // 正常系処理
-            //TODO:見直す
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            const xMergeData = [{
-                "name": "commandId", "value": "temp" //TODO 定数化？
-            }];
+            const xMergeData = [
+                {"name": "command", "value": COMMAND_COMPLETE}
+            ];
             as_loadData(aspit.getFormData(inputForm, xMergeData, null));
         }
         , error: () => { // Ajaxエラー時処理
@@ -1141,6 +1118,7 @@ function as_updateTemporary(vData) {
  * 削除ボタン押下時処理。
  */
 function asOnClick_deleteRecord() {
+    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1159,7 +1137,7 @@ function asOnClick_deleteRecord() {
 function as_deleteRecord(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
     $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //商品情報エリアを表示
     $("#resultContainer").hide();
@@ -1190,6 +1168,7 @@ function as_deleteRecord(vData) {
  * 承認ボタン押下時処理。
  */
 function asOnClick_updateShonin() {
+    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1208,7 +1187,7 @@ function asOnClick_updateShonin() {
 function as_updateShonin(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
     $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1238,6 +1217,7 @@ function as_updateShonin(vData) {
  * TODO: 却下ボタン押下 → レイヤ表示 → 却下ボタン押下 → 却下処理
  */
 function asOnClick_updateReject() {
+    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1256,7 +1236,7 @@ function asOnClick_updateReject() {
 function as_updateReject(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
     $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1644,7 +1624,7 @@ function asInitialize_loadImageLayer() {
 
     //・レイヤを閉じる場合に確認処理を入れる
     const xBackupFunction = afConfirmCloseLayer;
-    // noinspection JSUndeclaredVariable, JSUnusedLocalSymbols
+    //noinspection JSUndeclaredVariable, JSUnusedLocalSymbols
     afConfirmCloseLayer = function (vLayerLevel) {
         if (xModifyFlag) {
             //入力内容が破棄されますが、よろしいですか？
@@ -1920,7 +1900,6 @@ let windowTmf210;
 
 /**
  * openWindowTmf210ボタン押下時処理。
- * TODO
  */
 function asOnClick_openWindowTmf210() {
     if (windowTmf210 != null && !windowTmf210.closed) {
@@ -1940,7 +1919,6 @@ let windowTmf310;
 
 /**
  * openWindowTmf310ボタン押下時処理。
- * TODO
  */
 function asOnClick_openWindowTmf310() {
     if (windowTmf310 != null && !windowTmf310.closed) {
@@ -1960,7 +1938,6 @@ let windowTmf430;
 
 /**
  * openWindowTmf430ボタン押下時処理。
- * TODO
  */
 function asOnClick_openWindowTmf430() {
     if (windowTmf430 != null && !windowTmf430.closed) {
@@ -1980,7 +1957,6 @@ let windowFmf021;
 
 /**
  * 変更履歴ボタン押下時処理。
- * TODO
  */
 function asOnClick_loadHistoryLayer() {
     as_openWindowFmf021();
@@ -2007,7 +1983,6 @@ let windowFmf022;
 
 /**
  * 入力不備一覧のポップアップ表示処理。
- * TODO
  */
 function as_openWindowFmf022() {
     if (windowFmf022 != null && !windowFmf022.closed) {

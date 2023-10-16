@@ -340,6 +340,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                         } else {
                             return [Fmf020Define::VIEW_TYPE_INPUT, 1];
                         }
+                    case Fmf020Define::COMMAND_COMPLETE:
+                        //-- 確認
+                        return [Fmf020Define::VIEW_TYPE_COMPLETE];
+
                     default:
                         return [];
                 }
