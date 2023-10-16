@@ -364,7 +364,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao) {
-                return $dao->delete();
+                return $dao->delete($this->request->getData());
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;

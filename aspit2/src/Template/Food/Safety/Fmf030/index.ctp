@@ -147,7 +147,7 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->nengappi('updateDate', 1900, 2999,
                     '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                 以降
-                <input type="button" id="noDate" value="指定無し">
+                <div id="noDate" class="text-button input-button normal-color-button">指定無し</div>
             </td>
         </tr>
         <tr>
@@ -214,5 +214,12 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileCSVForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFileCSV', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
+<?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'selectMeisaiForm', 'type' => 'post', 'target' => 'selectMeisaiForm', 'url' => $this->Url->build(['controller' => 'Fmf030', '_base' => false])]); ?>
+<input type="hidden" name="deleteFlag" value="">
+<input type="hidden" name="shiiresakiShokuzaiCode" value="">
+<input type="hidden" name="kigyoCode" value="">
+<input type="hidden" name="fdbFlg" value="">
 <?= $this->AspitFood->formEnd(); ?>
 

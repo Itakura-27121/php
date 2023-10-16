@@ -115,6 +115,10 @@
     background-color: #ffcc65;
 }
 
+#noDate {
+    display: inline-block;
+}
+
 /*endregion*/
 
 /*region loadLayerShouhinInfoSelect用 */

@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global selectMeisaiForm: false */
 /*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
@@ -219,6 +220,20 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
+    });
+
+    //明細部フォーム：現関連商品情報
+    $("body").on("click", ".shohinInfo div", function () {
+        asOnClick_loadLayerShohinInfoSelect();
+    });
+
+    //明細部フォーム：商品関連付け削除
+    $("body").on("click", ".delete div", function () {
+        let key = $(this).closest("tr").find("input[name='key']").val();
+        $("[name='shiiresakiShokuzaiCode']").val($("#shiiresakiShokuzaiCode_" + key).val());
+        $("[name='kigyoCode']").val($("#kigyoCode_" + key).val());
+        $("[name='fdbFlg']").val($("#fdbFlg_" + key).val());
+        asOnClick_deleteRecords();
     });
 
     /*--------------------
@@ -807,7 +822,7 @@ function asOnClick_deleteRecords() {
 
     //削除実行
     //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteRecords(aspit.getFormData(searchForm, null, null));
+    as_deleteRecords(aspit.getFormData(selectMeisaiForm, null, null));
 }
 
 /**
@@ -867,6 +882,10 @@ function asOnClick_loadLayerShohinInfoSelect() {
     //    }
     //}
     //isModified_meisaiForm = false;
+    if (!$(".select").is(":checked")) {
+        alert("1つ以上選択チェックボックスにチェックを入れてください");
+        return;
+    }
 
     //レイヤ表示
     as_loadLayerShohinInfoSelect(aspit.getFormData(null, null, null));

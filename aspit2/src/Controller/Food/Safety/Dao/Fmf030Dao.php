@@ -1796,4 +1796,32 @@ SQL;
         return [$fileName, $filePath];
     }
     //endregion
+
+    //region M_FDB商品関連の削除メソッド
+    /**
+     * M_FDB商品関連の削除
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function delete(array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_FDB商品関連]
+ WHERE [業者食材CD] = :shiiresakiShokuzaiCode
+ AND [業者CD] = :gyoshaCode
+ AND [企業CD] = :kigyoCode
+ AND [FDBFLG] = :fdbFlg
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+        $stmt->bindStrValue('gyoshaCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindStrValue('fdbFlg', $requestData['fdbFlg']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+    //endregion
 }
