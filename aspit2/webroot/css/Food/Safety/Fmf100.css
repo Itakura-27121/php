@@ -65,6 +65,7 @@
 .caution-alert {
     margin: 5px 0;
     color: #c00000;
+    font-size: 16px;
 }
 
 #stepArea {
@@ -248,6 +249,10 @@ table td.order input {
 #patternTable {
     margin-bottom: 25px;
     width: calc(100% - 20px);
+}
+
+#patternName {
+    width: 250px;
 }
 
 .textBox-short {

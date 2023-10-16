@@ -19,7 +19,7 @@ use App\View\AspitFoodView;
 
 <div id="detailArea_loadMeisai" class="gridLayout">
     <div>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'selectForm', 'type' => 'post']); ?>
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'privateSearchForm', 'type' => 'post']); ?>
         <div class="criteria-group-header">商品情報絞込</div>
         <div class="border-box">
             <table id="narrowTable" class="criteria-table">
@@ -30,7 +30,7 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <tr>
-                    <td class="bg_skin">メーカーコード</td>
+                    <td class="bg_color_2">メーカーコード</td>
                 </tr>
                 <tr>
                     <td>
@@ -40,7 +40,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">メーカープライベートコード</td>
+                    <td class="bg_color_2">メーカープライベートコード</td>
                 </tr>
                 <tr>
                     <td>
@@ -50,7 +50,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">共通商品コード</td>
+                    <td class="bg_color_2">共通商品コード</td>
                 </tr>
                 <tr>
                     <td>
@@ -60,19 +60,19 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">メーカー名</td>
+                    <td class="bg_color_2">メーカー名</td>
                 </tr>
                 <tr>
                     <td>＊<?= $this->AspitFood->text('textShohinName', 80, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">商品名</td>
+                    <td class="bg_color_2">商品名</td>
                 </tr>
                 <tr>
                     <td>＊<?= $this->AspitFood->text('textShohinName', 80, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">企業食材コード</td>
+                    <td class="bg_color_2">企業食材コード</td>
                 </tr>
                 <tr>
                     <td>
@@ -82,7 +82,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">企業食材名称</td>
+                    <td class="bg_color_2">企業食材名称</td>
                 </tr>
                 <tr>
                     <td>＊<?= $this->AspitFood->text('textShohinName', 20, ['class' => 'input-search-text']); ?>＊</td>
@@ -98,13 +98,13 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">PB/NB</td>
+                    <td class="bg_color_2">PB/NB</td>
                 </tr>
                 <tr>
                     <td>
-                        <?= $this->AspitFood->radio('pb_nb', ['0' => '全商品', '1' => 'PB商品', '2' => 'NB商品'], ['val' => $selectFormData['notShonin']]) ?>
+                        <?= $this->AspitFood->radio('pb_nb', ['0' => '全商品', '1' => 'PB商品', '2' => 'NB商品'], ['value' => 0]) ?>
                         <div id="narrowButtonArea" class="flexbox-center">
-                            <div class="reset-criteria-button text-button">
+                            <div id="actionPrivateSearch" class="reset-criteria-button text-button">
                                 検索
                             </div>
                             <div class="reset-criteria-button text-button">
@@ -119,41 +119,9 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formEnd(); ?>
     </div>
 
-    <div>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-        <div class="criteria-group-header">商品選択</div>
-        <div class="border-box">
-            <div id="addAll_top" class="text-button input-button normal-color-button">全て選択</div>
-            <div id="paginationArea_loadMeisaiPrivate" class="flexbox-space-between">
-                <?= $this->AspitPaginator->createMini($pagingData, 'loadMeisaiPrivate_'); ?>
-            </div>
-            <table id="selectTable" class="criteria-table">
-                <thead>
-                <tr>
-                    <td class="criteria-cell-label center">商品名称</td>
-                    <td class="criteria-cell-label center select">選択</td>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td>aa</td>
-                    <td class="center select">済</td>
-                </tr>
-                <tr>
-                    <td>aaa</td>
-                    <td class="center select">
-                        <div class="text-button select-button normal-color-button">追加</div>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <div id="addAll_bottom" class="text-button input-button normal-color-button">全て選択</div>
-        </div>
-        <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
-        <?= $this->AspitFood->formEnd(); ?>
-    </div>
+    <div id="privateSelectContainer"></div>
 
-    <div>
+    <div id="privateSetContainer">
         <div class="criteria-group-header">非公開商品一覧</div>
         <div class="border-box">
             <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>

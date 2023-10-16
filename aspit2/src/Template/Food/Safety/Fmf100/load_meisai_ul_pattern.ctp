@@ -31,46 +31,22 @@ use App\View\AspitFoodView;
             </tr>
             </thead>
             <tbody>
-            <tr>
-                <td colspan="7" class="column-header">ASPIT標準パターン</td>
-            </tr>
-            <tr>
-                <td class="patternName">
-                    <span>商品情報UL標準パターン</span>
-                </td>
-                <td class="control center">
-                    <div class="text-button normal-button modify">編集</div>
-                    <div class="text-button normal-button duplicate">複写</div>
-                    <div class="text-button normal-button delete">削除</div>
-                </td>
-                <td class="shohin">
-                    <span>data1.csv</span>
-                </td>
-                <td class="itf">
-                    <span>data2.csv</span>
-                </td>
-                <td class="breakdown">
-                    <span>data3.csv</span>
-                </td>
-                <td class="attached">
-                    <span>data4.csv</span>
-                </td>
-                <td class="shokuzai">
-                    <span>data5.csv</span>
-                </td>
-            </tr>
             <?php foreach ($meisaiData as $key => $row): ?>
-                <tr>
-                    <td colspan="7" class="column-header">自社登録パターン</td>
-                </tr>
                 <tr>
                     <td class="patternName">
                         <span><?= h($row['パターン名']) ?></span>
                     </td>
                     <td class="control center">
-                        <div class="text-button normal-button modify">編集</div>
-                        <div class="text-button normal-button duplicate">複写</div>
-                        <div class="text-button normal-button delete">削除</div>
+                        <?php if ($this->getAspitSession()->logonUserId() === h($row['ユーザID'])): ?>
+                            <div class="text-button normal-button modifyPattern" data-id="<?= h($row['パターンID']) ?>" data-action="modify">編集</div>
+                            <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">
+                                複写
+                            </div>
+                            <div class="text-button normal-button deletePattern" data-id="<?= h($row['パターンID']) ?>">削除</div>
+                        <?php else: ?>
+                            <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">複写
+                            </div>
+                        <?php endif; ?>
                     </td>
                     <td class="shohin">
                         <span><?= h($row['商品情報']) ?></span>
@@ -85,7 +61,7 @@ use App\View\AspitFoodView;
                         <span><?= h($row['画像添付ファイル情報']) ?></span>
                     </td>
                     <td class="shokuzai">
-                        <span><?= h($row['食材情報']) ?></span>
+                        <span><?= h($row['食材情報ファイル名']) ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>

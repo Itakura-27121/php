@@ -1,15 +1,20 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
+/*global privateSearchForm: false */
 /*global meisaiForm: false */
 /*global setForm: false */
 /*global URL_LOAD_MEISAI_REQUIRED: false */
 /*global URL_LOAD_MEISAI_PRIVATE: false */
+/*global URL_KICK_EXE_LOAD_MEISAI: false */
+/*global URL_WAIT_LOAD_MEISAI: false */
+/*global URL_DELETE_PATTERN: false */
 /*global URL_LOAD_MEISAI_DL_PATTERN: false */
-/*global URL_DELETE_DL_PATTERN: false */
+/*global URL_LOAD_MEISAI_UL_PATTERN: false */
 /*global URL_LOAD_MEISAI_SELECT_ITEM: false */
 /*global URL_LOAD_MEISAI_SET_DL: false */
-/*global URL_LOAD_MEISAI_UL_PATTERN: false */
-/*global URL_LOAD_SET_UL_PATTERN: false */
+/*global URL_LOAD_MEISAI_SET_UL: false */
+/*global URL_UPDATE_DL_PATTERN: false */
+/*global URL_UPDATE_UL_PATTERN: false */
 
 /**
  * 「商品情報条件設定」画面用JavaScriptファイル
@@ -21,10 +26,6 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
  */
 
@@ -58,12 +59,11 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
 
             case "commandInsert":
-                //新規登録（コマンドリスト）：DLパターン設定：パターン選択
-                //TODO:後で
-                //asOnClick_loadMeisaiDlPattern();
+                //新規登録（コマンドリスト）：DL/ULパターン明細
+                asOnClick_insert();
                 break;
             case "commandUpdate":
-                //更新:必須項目、非公開商品制御
+                //更新:必須項目、非公開商品制御、DL/ULパターン
                 asOnClick_update();
                 break;
             case "commandToggleCriteria":
@@ -91,6 +91,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "loadMeisaiRequired_toggleOff":
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
+                break;
+            case "actionPrivateSearch":
+                //検索（要求部その他）
+                asOnClick_actionPrivateSearch();
                 break;
             case "loadMeisaiPrivate_first":
                 //ページネーション処理（明細部）
@@ -132,131 +136,12 @@ function afOnloadOnce() { // jshint ignore:line
                     asStart_loadMeisaiSetUl();
                 }
                 break;
-            //TODO:DLパターン一覧
-            case "deleteDlPattern":
-                asOnClick_deleteDlPattern($(this));
-                break;
-            //TODO:DLパターン設定
-            case "loadMeisaiDlPattern_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadMeisaiDlPattern_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
-                break;
-            //TODO:項目設定
-
-            //TODO:DLパターン設定
-            case "loadSetDlPattern_first":
-                //ページネーション処理（明細部）
-                asStartPagination_loadSetDlPattern(this, "first");
-                break;
-            case "loadSetDlPattern_prev":
-                //ページネーション処理（明細部）
-                asStartPagination_loadSetDlPattern(this, "prev");
-                break;
-            case "loadSetDlPattern_next":
-                //ページネーション処理（明細部）
-                asStartPagination_loadSetDlPattern(this, "next");
-                break;
-            case "loadSetDlPattern_last":
-                //ページネーション処理（明細部）
-                asStartPagination_loadSetDlPattern(this, "last");
-                break;
-            case "loadSetDlPattern_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadSetDlPattern_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
-                break;
-            case "loadMeisaiUlPattern_first":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisaiUlPattern(this, "first");
-                break;
-            case "loadMeisaiUlPattern_prev":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisaiUlPattern(this, "prev");
-                break;
-            case "loadMeisaiUlPattern_next":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisaiUlPattern(this, "next");
-                break;
-            case "loadMeisaiUlPattern_last":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisaiUlPattern(this, "last");
-                break;
-            case "loadMeisaiUlPattern_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadMeisaiUlPattern_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
-                break;
-            case "loadSetUlPattern_first":
-                //ページネーション処理（明細部）
-                asStartPagination_loadSetUlPattern(this, "first");
-                break;
-            case "loadSetUlPattern_prev":
-                //ページネーション処理（明細部）
-                asStartPagination_loadSetUlPattern(this, "prev");
-                break;
-            case "loadSetUlPattern_next":
-                //ページネーション処理（明細部）
-                asStartPagination_loadSetUlPattern(this, "next");
-                break;
-            case "loadSetUlPattern_last":
-                //ページネーション処理（明細部）
-                asStartPagination_loadSetUlPattern(this, "last");
-                break;
-            case "loadSetUlPattern_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadSetUlPattern_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
-                break;
 
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
-    });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisaiRequired").click(function () {
-        asStart_loadMeisaiRequired();
-    });
-
-    $("#dummy_loadMeisaiPrivate").click(function () {
-        asStart_loadMeisaiPrivate();
-    });
-
-    $("#dummy_loadMeisaiSelectItem").click(function () {
-        asStart_loadMeisaiSelectItem("DL", null);
-    });
-
-    $("#dummy_loadMeisaiSetDl").click(function () {
-        asStart_loadMeisaiSetDl();
-    });
-
-    $("#dummy_loadMeisaiDlPattern").click(function () {
-        asStart_loadMeisaiDlPattern();
-    });
-
-
-    $("#dummy_loadMeisaiUlPattern").click(function () {
-        asOnClick_loadMeisaiUlPattern();
-    });
-    $("#dummy_loadSetUlPattern").click(function () {
-        asOnClick_loadSetUlPattern();
     });
 
     /*--------------------
@@ -316,11 +201,15 @@ function afOnloadOnce() { // jshint ignore:line
         asClickReleaseButton($(this));
     });
 
-    //複製ボタン押下時処理
-    $(document).on("click", ".duplicate", function () {
-        asOnClick_duplicate($(this));
+    //複写、編集ボタン押下時処理
+    $(document).on("click", ".duplicatePattern, .modifyPattern", function () {
+        asOnClick_actionType($(this));
     });
-    //TODO:編集ボタン、登録ボタン
+
+    //削除ボタン押下時処理
+    $(document).on("click", ".deletePattern", function () {
+        asOnClick_deletePattern($(this));
+    });
 
     //DL/UL項目選択、項目順変更時
     $(document).on("change", "#setForm .order input", function () {
@@ -352,7 +241,7 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_selectAllGyosha(false);
     });
     //全業者チェック変更時
-    $(document).on("change", "input[name='gyosha']:eq(0)", function () {
+    $(document).on("change", "input[name='gyosha[]']:eq(0)", function () {
         asOnChange_checkAllGyosha();
     });
     //戻るボタン
@@ -485,23 +374,23 @@ function asChangeCondition() {
     const $targetTenpo = $("input[name=targetTenpo]");
     const $settingType = $("input[name=settingType]");
     const $privateType = $("input[name=privateType]");
-    const $itemType = $("input[name=itemType]");
+    const $shohinType = $("input[name=shohinType]");
 
     if ($("#searchForm input[name=condition]:checked").val() === "1") {
         $targetTenpo.prop("disabled", false);
         $settingType.prop("disabled", false);
         if ($("input[name=settingType]:checked").val() === "0") {
             $privateType.prop("disabled", false);
-            $itemType.prop("disabled", false);
+            $shohinType.prop("disabled", false);
         } else {
             $privateType.prop("disabled", true);
-            $itemType.prop("disabled", true);
+            $shohinType.prop("disabled", true);
         }
     } else {
         $targetTenpo.prop("disabled", true);
         $settingType.prop("disabled", true);
         $privateType.prop("disabled", true);
-        $itemType.prop("disabled", true);
+        $shohinType.prop("disabled", true);
     }
 }
 
@@ -510,16 +399,16 @@ function asChangeCondition() {
  */
 function asChangeSettingType() {
     const $privateType = $("input[name=privateType]");
-    const $itemType = $("input[name=itemType]");
+    const $shohinType = $("input[name=shohinType]");
 
     switch ($("#searchForm input[name=settingType]:checked").val()) {
         case "0":
             $privateType.prop("disabled", false);
-            $itemType.prop("disabled", false);
+            $shohinType.prop("disabled", false);
             break;
         default:
             $privateType.prop("disabled", true);
-            $itemType.prop("disabled", true);
+            $shohinType.prop("disabled", true);
     }
 }
 
@@ -534,20 +423,34 @@ function asOnClick_actionSearch() {
     let settingType = $("#searchForm input[name=settingType]:checked").val();
     let privateType = $("#searchForm input[name=privateType]:checked").val();
 
-    if (condition === 0 || (condition === 1 && settingType === 0)) {
+    if (condition === "0" || (condition === "1" && settingType === "0")) {
         //検索条件：必須項目設定
         //または
         //検索条件：公開制御設定
         //設定方法：項目制御
-        asStart_loadMeisaiRequired();
-    } else if (settingType === 1 && privateType === 1) {
+        //設定方法：非公開項目制御 or 公開項目制御
+        let status;
+        if (condition === "0") {
+            //必須項目設定
+            status = 0;
+        } else if (privateType === "0") {
+            //非公開項目制御
+            status = 1;
+        } else {
+            //公開項目制御
+            status = 2;
+        }
+        //値の保存
+        $("#pageStatus").val(status);
+        asStart_loadMeisaiRequired(status);
+    } else if (condition === "1" && settingType === "1") {
         //検索条件：公開制御設定
         //設定方法：非公開商品制御
         asStart_loadMeisaiPrivate();
-    } else if (condition === 2) {
+    } else if (condition === "2") {
         //検索条件：DLパターン設定
         asStart_loadMeisaiDlPattern();
-    } else if (condition === 3) {
+    } else if (condition === "3") {
         //検索条件：ULパターン設定
         asStart_loadMeisaiUlPattern();
     }
@@ -701,8 +604,6 @@ function asClickAddButton($target) {
     //ボタンを非表示、ラベルを表示
     $target.hide().next().show();
 
-    //TODO:setTable項目順で並び替え
-
 }
 
 /**
@@ -757,15 +658,22 @@ function asHideMainMessage() {
  * commandUpdate押下時
  */
 function asOnClick_update() {
-    //必須項目設定、非公開商品制御（更新コマンドボタン）
+    //更新コマンドボタン
     let pageType = $("#pageType").val();
+    let actionType = $("#actionType").val();
+
+    let xMergeData = [
+        {"name": "pageType", "value": pageType},
+        {"name": "actionType", "value": actionType}
+    ];
 
     if (pageType === "required") {
         as_updateRequired(aspit.getFormData(setForm, null, null));
-    } else if (pageType === "###") {
-        //TODO:他ページの更新処理
+    } else if (pageType === "DL") {
+        as_updateDlPattern(aspit.getFormData(setForm, xMergeData, null));
+    } else if (pageType === "UL") {
+        as_updateUlPattern(aspit.getFormData(setForm, xMergeData, null));
     }
-
 }
 
 /**
@@ -809,8 +717,10 @@ function as_updateRequired(vData) {
 
 /**
  * loadMeisaiRequiredボタン押下時処理。
+ *
+ * @param status 対象のリンク
  */
-function asStart_loadMeisaiRequired() {
+function asStart_loadMeisaiRequired(status) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -823,8 +733,13 @@ function asStart_loadMeisaiRequired() {
 
     //値の保持
     $("#pageType").val("required");
+
+    let pageStatus = $("#pageStatus").val();
+    let xMergeData = [
+        {"name": "pageStatus", "value": pageStatus}
+    ];
     //検索実行
-    as_loadMeisaiRequired(aspit.getFormData(searchForm, null, null));
+    as_loadMeisaiRequired(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 /**
@@ -931,10 +846,12 @@ function asStart_loadMeisaiPrivate() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    /*
     //入力検索条件を検証する
     if (!afValidate_loadMeisaiPrivate()) {
         return;
     }
+    */
     if (isModified_meisaiForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
             return;
@@ -942,95 +859,8 @@ function asStart_loadMeisaiPrivate() {
     }
     isModified_meisaiForm = false;
 
-    //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
-
     //検索実行
     as_loadMeisaiPrivate(aspit.getFormData(searchForm, null, null));
-}
-
-/**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadMeisaiPrivate() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, str => (str !== ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
-    }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
-    }
-    //チェックOK
-    return true;
 }
 
 /**
@@ -1106,8 +936,6 @@ function afValidateMeisai_loadMeisaiPrivate() {
 function as_loadMeisaiPrivate(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -1189,8 +1017,99 @@ function as_loadMeisaiPrivate_complete(responseText, textStatus, jqXHR) {
     //パターンステップの非表示
     asShow_patternStep(false, 0);
 
+    //選択、設定コンテナの非表示
+    //TODO:テスト時未使用
+    //$("#privateSelectContainer").addClass("display-none");
+    //$("#privateSetContainer").addClass("display-none");
+
     //処理待ち画像非表示化
     jQuery.when(dfd_com()).always(aspit.closeLoadingWait);
+}
+
+/**
+ * 検索実行処理。
+ *
+ */
+function asOnClick_actionPrivateSearch() {
+    as_kickExeLoadMeisai(aspit.getFormData(privateSearchForm, null, null));
+}
+
+/**
+ * 商品情報ワーク登録用Exe起動処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_kickExeLoadMeisai(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //検索条件入力部非表示化
+    aspit.toggleSearchBlock(false);
+    //メッセージを非表示
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_kickExeLoadMeisai"
+        , url: URL_KICK_EXE_LOAD_MEISAI
+        , data: vData
+        , success: json => { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                // 待ち合わせ（初回は10秒）
+                setTimeout(() => {
+                    as_waitLoadMeisai(json);
+                }, 5000);
+            } else {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * waitLoadMeisaiの処理。
+ *
+ *
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfWaiting
+ * @property {number} resultCode
+ * @property {string} resultMessage
+ * @property {string} shoriId
+ * @property {string} batchId
+ */
+function as_waitLoadMeisai(jsonOfWaiting) {
+    //待ち合わせ
+    const xMergeData = [
+        {"name": "shoriId", "value": jsonOfWaiting.shoriId},
+        {"name": "batchId", "value": jsonOfWaiting.batchId},
+        {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
+    ];
+    const xData = aspit.getFormData(null, xMergeData, null);
+    aspit.ajaxJSON({
+        name: "as_waitLoadMeisai"
+        , url: URL_WAIT_LOAD_MEISAI
+        , data: xData
+        , success: json => { // 正常系処理
+            const xMergeData = [
+                {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
+                {"name": "pageLimit", "value": $("#pageLimit option:selected").val()},
+            ];
+            //検索実行
+            as_loadMeisaiPrivate(aspit.getFormData(null, xMergeData, null));
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 //endregion
@@ -1230,6 +1149,7 @@ function asStart_loadMeisaiDlPattern() {
             return;
         }
     }
+    isModified_meisaiForm = false;
 
     //検索実行
     as_loadMeisaiDlPattern(aspit.getFormData(searchForm, null, null));
@@ -1308,47 +1228,60 @@ function as_loadMeisaiDlPattern_error(responseText, textStatus, jqXHR) {
 function as_loadMeisaiDlPattern_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
-
     //パターンステップの表示、ステップ１
     asShow_patternStep(true, 1);
-
+    //値の保存
+    $("#pageType").val("DL");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
 
 /**
- * 複製ボタン押下時処理
+ * 新規登録ボタン押下時処理
  *
  * @param $target           押下ボタン
  */
 
-function asOnClick_duplicate($target) {
+function asOnClick_insert($target) {
     //DL or UL
-    let page = $target.data("page");
-    //空の場合 新規 or 有の場合 編集/複製
-    let patternId = $target.data("id");
-    //変数 or 複製
-    let action = $target.data("action");
-    asStart_loadMeisaiSelectItem(page, patternId, action);
+    let pageType = $("#pageType").val();
+    asStart_loadMeisaiSelectItem(pageType, "", "");
 }
 
 /**
- * DLパターン削除ボタン押下時処理
+ * 複写、編集ボタン押下時処理
  *
  * @param $target           押下ボタン
  */
-function asOnClick_deleteDlPattern($target) {
+
+function asOnClick_actionType($target) {
+    //DL or UL
+    let pageType = $("#pageType").val();
+    //空の場合 新規 or 有の場合 編集/複製
+    let patternId = $target.data("id");
+    //編集 or 複製
+    let actionType = $target.data("action");
+    asStart_loadMeisaiSelectItem(pageType, patternId, actionType);
+}
+
+/**
+ * パターン削除ボタン押下時処理
+ *
+ * @param $target           押下ボタン
+ */
+function asOnClick_deletePattern($target) {
 
     //確認
     if (!confirm("削除してもよろしいですか？")) {
         return false;
     }
-
     let patternId = $target.data("id");
+    let pageType = $("#pageType").val();
     let xMergeData = [
-        {"name": "patternId", "value": patternId}
+        {"name": "patternId", "value": patternId},
+        {"name": "pageType", "value": pageType},
     ];
-    as_deleteDlPattern(aspit.getFormData(null, xMergeData, null));
+    as_deletePattern(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -1356,7 +1289,7 @@ function asOnClick_deleteDlPattern($target) {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_deleteDlPattern(vData) {
+function as_deletePattern(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
@@ -1365,8 +1298,8 @@ function as_deleteDlPattern(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_deleteDlPattern",
-        url: URL_DELETE_DL_PATTERN,
+        name: "as_deletePattern",
+        url: URL_DELETE_PATTERN,
         data: vData,
         success: function (json) { // 正常系処理
             /**
@@ -1380,11 +1313,123 @@ function as_deleteDlPattern(vData) {
 
         }, complete: function () { // 共通後処理
             //明細の再読み込み
-            asStart_loadMeisaiDlPattern();
+            if ($("#pageType").val() === "DL") {
+                asStart_loadMeisaiDlPattern();
+            } else {
+                asStart_loadMeisaiUlPattern();
+            }
+
+            //メッセージ表示
+            asShowMainMessage(getAspitMessage(CODE_SUCCESSFUL));
+
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
     });
+}
+
+//endregion
+
+//region loadMeisaiUlPattern用の関数（ULパターン明細）
+/**
+ * loadMeisaiUlPatternボタン押下時処理。
+ */
+function asStart_loadMeisaiUlPattern() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (isModified_meisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+            return;
+        }
+    }
+    isModified_meisaiForm = false;
+
+    //検索実行
+    as_loadMeisaiUlPattern(aspit.getFormData(searchForm, null, null));
+}
+
+/**
+ * 検索実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadMeisaiUlPattern(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#resultContainer"
+        , name: "as_loadMeisaiUlPattern"
+        , url: URL_LOAD_MEISAI_UL_PATTERN
+        , data: vData
+        , success: as_loadMeisaiUlPattern_success
+        , error: as_loadMeisaiUlPattern_error
+        , complete: as_loadMeisaiUlPattern_complete
+    });
+}
+
+/**
+ * as_loadMeisaiUlPatternの成功時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_loadMeisaiUlPattern_success(responseText, textStatus, jqXHR) {
+    switch ($("#resultCode_loadMeisaiUlPattern").val() - 0) {
+        case CODE_SUCCESSFUL:
+            //明細Divを表示
+            $("#resultContainer").show();
+            $("#commandUpdate").addClass("display-none");
+            $("#commandInsert").addClass("display-none");
+            break;
+        case CODE_NO_RECORD:
+            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            break;
+        case CODE_SQL_TIMEOUT:
+            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            break;
+        default: //CODE_DB_ERROR
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            break;
+    }
+}
+
+/**
+ * as_loadMeisaiUlPatternのエラー時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_loadMeisaiUlPattern_error(responseText, textStatus, jqXHR) {
+    //Ajaxエラー
+    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+}
+
+/**
+ * as_loadMeisaiUlPatternの完了時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_loadMeisaiUlPattern_complete(responseText, textStatus, jqXHR) {
+    //検索条件入力部非表示化
+    asToggleSearchBlock(false);
+    //パターンステップの表示、ステップ１
+    asShow_patternStep(true, 1);
+
+    //値の保存
+    $("#pageType").val("UL");
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion
@@ -1394,24 +1439,24 @@ function as_deleteDlPattern(vData) {
 /**
  * loadMeisaiSelectItem処理
  *
- * @param page 表示タイプ(DL/UL)
+ * @param pageType 表示タイプ(DL/UL)
  * @param patternId パターンID
- * @param action 編集/複製
+ * @param actionType 編集/複製
  *
  */
-function asStart_loadMeisaiSelectItem(page, patternId, action) {
+function asStart_loadMeisaiSelectItem(pageType, patternId, actionType) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //値の保持
-    $("#pageType").val(page);
+    $("#pageType").val(pageType);
     $("#patternId").val(patternId);
-    $("#actionType").val(action);
+    $("#actionType").val(actionType);
     //ワークの有無
     //明細から選択の遷移では存在しない
     //設定から選択の遷移（戻る）ではワークの生成時間が記載
-    let createDateTime
+    let createDateTime;
     if ($("#createDateTime").length) {
         createDateTime = $("#createDateTime").val();
     } else {
@@ -1419,9 +1464,9 @@ function asStart_loadMeisaiSelectItem(page, patternId, action) {
     }
 
     let xMergeData = [
-        {"name": "type", "value": page},
+        {"name": "pageType", "value": pageType},
         {"name": "patternId", "value": patternId},
-        {"name": "action", "value": action},
+        {"name": "actionType", "value": actionType},
         {"name": "createDateTime", "value": createDateTime},
     ];
 
@@ -1553,9 +1598,9 @@ function asOnChange_order() {
 
 //endregion
 
-//region meisaiLoadSetDl用の関数（DLパターン内容設定）
+//region loadMeisaiSetDl用の関数（DLパターン内容設定）
 /**
- * meisaiLoadSetDlボタン押下時処理。
+ * loadMeisaiSetPatternボタン押下時処理。
  */
 function asStart_loadMeisaiSetDl() {
     asHideMainMessage();
@@ -1569,18 +1614,14 @@ function asStart_loadMeisaiSetDl() {
     }
 
     //値の保存
-    //内容設定画面から「戻る」ボタンで遷移した場合の選択画面での処理
-    //1=ワークを読み込み 0=ワークを新規登録
-    $("#existWork").val("1");
-
-    let page = $("#pageType").val();
+    let pageType = $("#pageType").val();
     let patternId = $("#patternId").val();
-    let action = $("#actionType").val();
+    let actionType = $("#actionType").val();
 
     let xMergeData = [
-        {"name": "type", "value": page},
+        {"name": "pageType", "value": pageType},
         {"name": "patternId", "value": patternId},
-        {"name": "action", "value": action},
+        {"name": "actionType", "value": actionType},
     ];
 
     //画面遷移
@@ -1594,6 +1635,7 @@ function asStart_loadMeisaiSetDl() {
  */
 function afValidate_loadMeisaiSetDl() {
     //チェックOK
+    //TODO:表示順の重複チェック、数値チェック
     return true;
 }
 
@@ -1671,6 +1713,14 @@ function as_loadMeisaiSetDl_complete(responseText, textStatus, jqXHR) {
 
     //パターンステップの表示、ステップ３
     asShow_patternStep(true, 3);
+    //コマンドボタンの表示切替
+    if ($("#patternId").val() !== "") {
+        $("#commandInsert").addClass("display-none");
+        $("#commandUpdate").removeClass("display-none");
+    } else {
+        $("#commandInsert").removeClass("display-none");
+        $("#commandUpdate").addClass("display-none");
+    }
 
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
@@ -1763,7 +1813,7 @@ function asOnChange_allergy() {
  * @param bool 全選択=true、全解除=false
  */
 function asOnClick_selectAllGyosha(bool) {
-    let $targetCheckbox = $("input[name='gyosha']");
+    let $targetCheckbox = $("input[name='gyosha[]']");
 
     //表示・非表示対象行
     if (bool) {
@@ -1785,7 +1835,7 @@ function asOnClick_selectAllGyosha(bool) {
  *
  */
 function asOnChange_checkAllGyosha() {
-    let $targetCheckbox = $("input[name='gyosha']:eq(0)");
+    let $targetCheckbox = $("input[name='gyosha[]']:eq(0)");
     let bool = $targetCheckbox.prop("checked");
     asOnClick_selectAllGyosha(bool);
 }
@@ -1797,16 +1847,16 @@ function asOnChange_checkAllGyosha() {
 function asOnClick_backToSelectPattern() {
 
     //値の取得
-    let page = $("#pageType").val();
+    let pageType = $("#pageType").val();
     let patternId = $("#patternId").val();
-    let action = $("#actionType").val();
+    let actionType = $("#actionType").val();
     //ワークの有無
     let createDateTime = $("#createDateTime").val();
 
     let xMergeData = [
-        {"name": "type", "value": page},
+        {"name": "pageType", "value": pageType},
         {"name": "patternId", "value": patternId},
-        {"name": "action", "value": action},
+        {"name": "actionType", "value": actionType},
         {"name": "createDateTime", "value": createDateTime},
     ];
 
@@ -1815,37 +1865,75 @@ function asOnClick_backToSelectPattern() {
 
 }
 
+/**
+ * 更新実行処理。(DLパターン設定)
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateDlPattern(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandUpdate").addClass("display-none");
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateDlPattern",
+        url: URL_UPDATE_DL_PATTERN,
+        data: vData,
+        success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+
+        }, error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }, complete: () => { // 共通後処理
+            //コマンドボタン非表示
+            $("#commandUpdate").addClass("display-none");
+            //明細Divを非表示
+            $("#resultContainer").empty().hide();
+            //ステップエリアを非表示
+            asShow_patternStep(false, 0);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
 //endregion
 
-//region loadMeisaiUlPattern用の関数（ULパターン明細）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisaiUlPattern = false;
-
+//region loadMeisaiSetUl用の関数（ULパターン内容設定）
 /**
- * loadMeisaiUlPatternボタン押下時処理。
+ * loadMeisaiSetPatternボタン押下時処理。
  */
-function asStart_loadMeisaiUlPattern() {
+function asStart_loadMeisaiSetUl() {
     asHideMainMessage();
+
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisaiUlPattern()) {
+    if (!afValidate_loadMeisaiSetUl()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
-    //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    //値の保存
+    let pageType = $("#pageType").val();
+    let patternId = $("#patternId").val();
+    let actionType = $("#actionType").val();
 
-    //検索実行
-    as_loadMeisaiUlPattern(aspit.getFormData(searchForm, null, null));
+    let xMergeData = [
+        {"name": "pageType", "value": pageType},
+        {"name": "patternId", "value": patternId},
+        {"name": "actionType", "value": actionType}
+    ];
+
+    //画面遷移
+    as_loadMeisaiSetUl(aspit.getFormData(setForm, xMergeData, null));
 }
 
 /**
@@ -1853,82 +1941,9 @@ function asStart_loadMeisaiUlPattern() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadMeisaiUlPattern() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, str => (str !== ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
-    }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
-    }
+function afValidate_loadMeisaiSetUl() {
     //チェックOK
+    //TODO:表示順の重複チェック、数値チェック
     return true;
 }
 
@@ -1937,35 +1952,34 @@ function afValidate_loadMeisaiUlPattern() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_loadMeisaiUlPattern(vData) {
+function as_loadMeisaiSetUl(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisaiUlPattern = false;
+
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
-        , name: "as_loadMeisaiUlPattern"
-        , url: URL_LOAD_MEISAI_UL_PATTERN
+        , name: "as_loadMeisaiSetUl"
+        , url: URL_LOAD_MEISAI_SET_UL
         , data: vData
-        , success: as_loadMeisaiUlPattern_success
-        , error: as_loadMeisaiUlPattern_error
-        , complete: as_loadMeisaiUlPattern_complete
+        , success: as_loadMeisaiSetUl_success
+        , error: as_loadMeisaiSetUl_error
+        , complete: as_loadMeisaiSetUl_complete
     });
 }
 
 /**
- * as_loadMeisaiUlPatternの成功時処理。
+ * as_loadMeisaiSetUlの成功時処理。
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadMeisaiUlPattern_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadMeisaiUlPattern").val() - 0) {
+function as_loadMeisaiSetUl_success(responseText, textStatus, jqXHR) {
+    switch ($("#resultCode_loadMeisaiSetUl").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
@@ -1983,286 +1997,80 @@ function as_loadMeisaiUlPattern_success(responseText, textStatus, jqXHR) {
 }
 
 /**
- * as_loadMeisaiUlPatternのエラー時処理。
+ * as_loadMeisaiSetUlのエラー時処理。
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadMeisaiUlPattern_error(responseText, textStatus, jqXHR) {
+function as_loadMeisaiSetUl_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
 }
 
 /**
- * as_loadMeisaiUlPatternの完了時処理。
+ * as_loadMeisaiSetUlの完了時処理。
  *
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  */
-function as_loadMeisaiUlPattern_complete(responseText, textStatus, jqXHR) {
+function as_loadMeisaiSetUl_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
+
+    //パターンステップの表示、ステップ３
+    asShow_patternStep(true, 3);
+    //コマンドボタンの表示切替
+    if ($("#patternId").val() !== "") {
+        $("#commandInsert").addClass("display-none");
+        $("#commandUpdate").removeClass("display-none");
+    } else {
+        $("#commandInsert").removeClass("display-none");
+        $("#commandUpdate").addClass("display-none");
+    }
+
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
 
-//region loadSetUlPattern用の関数（ULパターン内容設定）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadSetUlPattern = false;
-
 /**
- * loadSetUlPatternボタン押下時処理。
- */
-function asOnClick_loadSetUlPattern() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadSetUlPattern() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力検索条件を検証する
-    if (!afValidate_loadSetUlPattern()) {
-        return;
-    }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
-
-    //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
-
-    //検索実行
-    as_loadSetUlPattern(aspit.getFormData(searchForm, null, null));
-}
-
-/**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadSetUlPattern() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, str => (str !== ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
-    }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
-    }
-    //チェックOK
-    return true;
-}
-
-/**
- * loadSetUlPattern用のページネーション開始処理。
- *
- * @param vObj           押下ボタン<img> or 選択変更<select>
- * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
- */
-function asStartPagination_loadSetUlPattern(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadSetUlPattern()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
-    //検索実行
-    as_loadSetUlPattern(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadSetUlPattern() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
- * 検索実行処理。
+ * 更新実行処理。(ULパターン設定)
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_loadSetUlPattern(vData) {
+function as_updateUlPattern(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    //コマンドボタンを非表示
+    $("#commandUpdate").addClass("display-none");
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadSetUlPattern = false;
     //Ajax呼び出し
-    aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadSetUlPattern"
-        , url: URL_LOAD_SET_UL_PATTERN
-        , data: vData
-        , success: as_loadSetUlPattern_success
-        , error: as_loadSetUlPattern_error
-        , complete: as_loadSetUlPattern_complete
-    });
-}
+    aspit.ajaxJSON({
+        name: "as_updateUlPattern",
+        url: URL_UPDATE_UL_PATTERN,
+        data: vData,
+        success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
 
-/**
- * as_loadSetUlPatternの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadSetUlPattern_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadSetUlPattern").val() - 0) {
-        case CODE_SUCCESSFUL:
-            //明細Divを表示
-            $("#resultContainer").show();
-            break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-            break;
-        default: //CODE_DB_ERROR
+        }, error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            break;
-    }
-}
-
-/**
- * as_loadSetUlPatternのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadSetUlPattern_error(responseText, textStatus, jqXHR) {
-    //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-}
-
-/**
- * as_loadSetUlPatternの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadSetUlPattern_complete(responseText, textStatus, jqXHR) {
-    //検索条件入力部非表示化
-    asToggleSearchBlock(false);
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
+        }, complete: () => { // 共通後処理
+            //コマンドボタン非表示
+            $("#commandUpdate").addClass("display-none");
+            //明細Divを非表示
+            $("#resultContainer").empty().hide();
+            //ステップエリアを非表示
+            asShow_patternStep(false, 0);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 //endregion
