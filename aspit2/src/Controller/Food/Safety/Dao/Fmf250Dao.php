@@ -233,11 +233,13 @@ SQL;
         }
         //承認担当ユーザ情報
         if ($criteria['shonintantoUser']) {
-            $replace = 'FROM [M_FDB承認ルート]'
-                . 'LEFT JOIN [M_FDB承認ルート詳細]'
-                . 'ON [M_FDB承認ルート].[利用者区分] = [M_FDB承認ルート詳細].[利用者区分]'
-                . 'AND [M_FDB承認ルート].[企業CD] = [M_FDB承認ルート詳細].[企業CD]'
-                . 'AND [M_FDB承認ルート].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]';
+            $replace = <<<REPLACE
+FROM [M_FDB承認ルート]
+LEFT JOIN [M_FDB承認ルート詳細]
+ON [M_FDB承認ルート].[利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
+AND [M_FDB承認ルート].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
+AND [M_FDB承認ルート].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]
+REPLACE;
             $sql = str_replace('FROM [M_FDB承認ルート]', $replace, $sql);
 
             $sql .= " AND [M_FDB承認ルート詳細].[承認ユーザID] = :shonintantoUser";
@@ -269,11 +271,6 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-
-
-        if ($criteria["shoninOrderUser"] !== "" && $this->getAspitSession()->workUserType() !== UserType::HONBU) {
-            $stmt->bindStrValue("shoninOrderUser", $criteria["shoninOrderUser"]);
-        }
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
