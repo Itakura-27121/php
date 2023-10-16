@@ -23,6 +23,7 @@
 /*global URL_UPDATE_REJECT: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_LOAD_LAYER_TABLE: false */
+/*global URL_LOAD_LAYER_REJECT: false */
 
 /*global MODE_INSERT: false */
 /*global MODE_UPDATE: false */
@@ -151,7 +152,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandLoadRejectLayer":
                 //却下（コマンドリスト）
-                asOnClick_updateReject(); //TODO loadLayerに変える
+                asOnClick_loadLayerReject();
                 break;
             case "actionLoadDataNew":
                 //読込せず入力を始める
@@ -286,6 +287,10 @@ function afOnloadOnce() { // jshint ignore:line
     //表入力レイヤ：末尾カラム変更時
     $(document).on("change", "#detailTable_loadTableLayer td:nth-last-child(2) input", function () {
         asOnChange_lastNameInTableLayer();
+    });
+    //却下レイヤ：却下
+    $(document).on("click", "#actionReject_loadRejectLayer", function () {
+        asOnClick_rejectInRejectLayer();
     });
     return true;
 }
@@ -1210,55 +1215,6 @@ function as_updateShonin(vData) {
 
 //endregion
 
-//region updateReject用の関数（却下処理）
-/**
- * 却下ボタン押下時処理。
- *
- * TODO: 却下ボタン押下 → レイヤ表示 → 却下ボタン押下 → 却下処理
- */
-function asOnClick_updateReject() {
-    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    isModified_dataForm = false;
-
-    //更新実行 TODO:inputForm？
-    as_updateReject(aspit.getFormData(requestForm, null, null));
-}
-
-/**
- * 却下実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateReject(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateReject"
-        , url: URL_UPDATE_REJECT
-        , data: vData
-        , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            as_loadData(aspit.getFormData(inputForm, null, null));
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-    });
-}
-
-//endregion
-
 //region loadUpload用の関数（画像登録レイヤ）
 
 /**
@@ -1888,6 +1844,101 @@ function as_updateKeyInTableLayer() {
     const $tdKeyList = $("#detailTable_loadTableLayer tbody tr td:nth-child(1)");
     $tdKeyList.each((index, elem) => {
         $(elem).text(index + 1);
+    });
+}
+
+//endregion
+
+//region loadLayerReject用の関数（却下レイヤ）
+/**
+ * 却下ボタン押下時処理。
+ */
+function asOnClick_loadLayerReject() {
+    //レイヤ表示
+    as_loadLayerReject(aspit.getFormData(null, null, null));
+}
+
+/**
+ * 却下レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerReject(vData) {
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerReject"
+        , url: URL_LOAD_LAYER_REJECT
+        , data: vData
+        , success: function () {
+            aspit.openLayer(xLayerLevel);
+        }
+        , error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 却下レイヤ：却下ボタン押下時処理。
+ */
+function asOnClick_rejectInRejectLayer() {
+    const xLayerLevel = 1; //却下レイヤ表示時と合わせる
+
+    //TODO:編集フラグ？ 確認アラート？ 見直す
+    isModified_dataForm = false;
+
+    // TODO：原因調査中）却下理由がサーバに送れない
+    const xMergeData = [
+        {"name": "rejectReason", "value": $("#rejectReason_loadRejectLayer").val()}
+    ];
+    //却下実行 TODO:inputForm？
+    as_updateReject(aspit.getFormData(requestForm, xMergeData, null));
+
+    //レイヤを閉じる
+    aspit.closeLayer(xLayerLevel);
+}
+
+/**
+ * 却下実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateReject(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateReject"
+        , url: URL_UPDATE_REJECT
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            const xMergeData = [
+                {"name": "command", "value": COMMAND_RETRY}
+            ];
+            as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
     });
 }
 

@@ -112,7 +112,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
             $requestData += [
-                'mode'             => Fmf020Define::MODE_UPDATE,
+                'mode'             => Fmf020Define::MODE_SHONIN,
                 'makerCode'        => '',
                 'makerPrivateCode' => '',
                 'commonShohinCode' => '',
@@ -139,6 +139,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_UPDATE_REJECT', 'fmf020', 'updateReject');
             $this->addJsUrlParameter('URL_LOAD_LAYER_IMAGE', 'fmf020', 'loadLayerImage');
             $this->addJsUrlParameter('URL_LOAD_LAYER_TABLE', 'fmf020', 'loadLayerTable');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_REJECT', 'fmf020', 'loadLayerReject');
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
             //Js側でも判定したい定数
@@ -182,7 +183,6 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $requestData = $this->request->getData();
         $requestData += [
-            'mode'                     => Fmf020Define::MODE_INSERT,
             'viewType'                 => '',
             'currentStep'              => 0,
             'command'                  => '',
@@ -425,6 +425,7 @@ class Fmf020Controller extends BaseAspitSafetyController
     {
         $viewType = $requestData['viewType'];
         $mode = $requestData['mode'];
+        $command = $requestData['command'];
 
         //画面による分岐
         switch ($viewType) {
@@ -460,9 +461,15 @@ HTML;
 HTML;
             case Fmf020Define::VIEW_TYPE_COMPLETE:
                 if ($mode === Fmf020Define::MODE_SHONIN) {
-                    return <<<HTML
+                    if ($command === Fmf020Define::COMMAND_RETRY) {
+                        return <<<HTML
+承認を却下しました。
+HTML;
+                    } else {
+                        return <<<HTML
 承認が完了しました。
 HTML;
+                    }
                 } else {
                     return <<<HTML
 登録が完了しました。
@@ -697,7 +704,7 @@ HTML;
 
     //region loadLayerメソッド
     /**
-     * 表入力レイヤ初期表示処理。
+     * 表入力レイヤHTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerTable で呼ばれる。
      */
@@ -810,10 +817,10 @@ HTML;
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage($resultCode);
-        } catch (AspitException $e) {
+        } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf020Controller->loadLayerTable：表入力レイヤHTML読み込み処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・画面固有View変数の初期化
@@ -821,11 +828,9 @@ HTML;
     }
 
     /**
-     * 画像登録レイヤ初期表示処理。
+     * 画像登録レイヤHTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerImage で呼ばれる。
-     *
-     * @throws AspitException DBエラー発生時
      */
     public function loadLayerImage()
     {
@@ -833,6 +838,7 @@ HTML;
         $this->logger->debug('Fmf020Controller->loadLayerImage：画像登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
         $requestData += [
             'category' => '',
@@ -845,16 +851,33 @@ HTML;
             $accept = implode(',', self::EXTENSION_LIST);
         }
 
-        //・添付ファイル情報の取得
-        $dao = new Fmf020Dao($this);
-        // TODO 画像情報の取得
-        $fileInfo = $dao->selectImageFileInfo($requestData);
-        if ($fileInfo['fileIdName']) {
-            $requestData['file_Name'] = $fileInfo['fileIdName'];
+        try {
+            //・添付ファイル情報の取得
+            // TODO 画像情報の取得
+            $fileInfo = $dao->selectImageFileInfo($requestData);
+            if ($fileInfo['fileIdName']) {
+                $requestData['file_Name'] = $fileInfo['fileIdName'];
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf020Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・View変数の初期化
         $this->set(compact('requestData', 'accept', 'limitSizeMB', 'fileInfo'));
+    }
+
+    /**
+     * 却下レイヤHTML読み込み処理。
+     *
+     * 無条件にHTML返すだけなので特に処理なし。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerReject で呼ばれる。
+     */
+    public function loadLayerReject()
+    {
+        $this->logger->operation('却下レイヤHTML読み込み処理');
     }
     //endregion
 

@@ -47,7 +47,7 @@ class Fmf020Define
     const COMMAND_RETRY = '1';
     /** 次へ／内容を修正する */
     const COMMAND_NEXT = '2';
-    /** 一時保存 */
+    /** 一時保存／確認 */
     const COMMAND_COMPLETE = '3';
     //endregion
 
