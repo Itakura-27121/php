@@ -16,8 +16,11 @@
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
 /*global URL_UPDATE_RECORD: false */
+/*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
+/*global URL_DELETE_RECORD: false */
 /*global URL_UPDATE_SHONIN: false */
+/*global URL_UPDATE_REJECT: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_LOAD_LAYER_TABLE: false */
 
@@ -120,13 +123,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandUpdateConfirm":
                 //確認（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandUpdateConfirm");
+                asOnClick_updateConfirm();
                 break;
             case "commandDelete":
                 //削除（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandDelete");
+                asOnClick_deleteRecord();
                 break;
             case "commandUpdateTemp":
                 //一時保存（コマンドリスト）
@@ -151,8 +152,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandLoadRejectLayer":
                 //却下（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandLoadRejectLayer");
+                asOnClick_updateReject(); //TODO loadLayerに変える
                 break;
             case "actionLoadNewData":
                 //読込せず入力を始める
@@ -935,7 +935,7 @@ function asOnClick_openCalendar(vObj) {
 
 //endregion
 
-//region updateRecord用の関数（更新処理）
+//region updateRecord用の関数（登録処理）
 /**
  * 登録ボタン押下時処理。
  */
@@ -951,7 +951,7 @@ function asOnClick_updateRecord() {
 }
 
 /**
- * 更新実行処理。
+ * 登録実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -964,6 +964,52 @@ function as_updateRecord(vData) {
     aspit.ajaxJSON({
         name: "as_updateRecord"
         , url: URL_UPDATE_RECORD
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            as_loadData(aspit.getFormData(inputForm, null, null));
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+    });
+}
+
+//endregion
+
+//region updateConfirm用の関数（確認処理）
+/**
+ * 確認ボタン押下時処理。
+ */
+function asOnClick_updateConfirm() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    isModified_dataForm = false;
+
+    //更新実行 TODO:inputForm？
+    as_updateConfirm(aspit.getFormData(requestForm, null, null));
+}
+
+/**
+ * 確認実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateConfirm(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateConfirm"
+        , url: URL_UPDATE_CONFIRM
         , data: vData
         , success: json => { // 正常系処理
             /**
@@ -1034,8 +1080,56 @@ function as_updateTemporary(vData) {
 
 //endregion
 
-//region updateShonin用の関数（承認処理）
+//region delete用の関数（削除処理）
+/**
+ * 削除ボタン押下時処理。
+ */
+function asOnClick_deleteRecord() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
 
+    isModified_dataForm = false;
+
+    //更新実行 TODO:inputForm？
+    as_deleteRecord(aspit.getFormData(requestForm, null, null));
+}
+
+/**
+ * 削除実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_deleteRecord(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //商品情報エリアを表示
+    $("#resultContainer").hide();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_deleteRecord"
+        , url: URL_DELETE_RECORD
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
+    });
+}
+
+//endregion
+
+//region updateShonin用の関数（承認処理）
 /**
  * 承認ボタン押下時処理。
  */
@@ -1064,6 +1158,54 @@ function as_updateShonin(vData) {
     aspit.ajaxJSON({
         name: "as_updateShonin"
         , url: URL_UPDATE_SHONIN
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            as_loadData(aspit.getFormData(inputForm, null, null));
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+    });
+}
+
+//endregion
+
+//region updateReject用の関数（却下処理）
+/**
+ * 却下ボタン押下時処理。
+ *
+ * TODO: 却下ボタン押下 → レイヤ表示 → 却下ボタン押下 → 却下処理
+ */
+function asOnClick_updateReject() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    isModified_dataForm = false;
+
+    //更新実行 TODO:inputForm？
+    as_updateReject(aspit.getFormData(requestForm, null, null));
+}
+
+/**
+ * 却下実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateReject(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateReject"
+        , url: URL_UPDATE_REJECT
         , data: vData
         , success: json => { // 正常系処理
             /**

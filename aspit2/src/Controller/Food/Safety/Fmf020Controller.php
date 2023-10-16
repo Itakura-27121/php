@@ -112,7 +112,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
             $requestData += [
-                'mode'             => Fmf020Define::MODE_UPDATE,
+                'mode'             => Fmf020Define::MODE_SHONIN,
                 'makerCode'        => '',
                 'makerPrivateCode' => '',
                 'commonShohinCode' => '',
@@ -132,8 +132,11 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
+            $this->addJsUrlParameter('URL_UPDATE_CONFIRM', 'fmf020', 'updateConfirm');
             $this->addJsUrlParameter('URL_UPDATE_TEMPORARY', 'fmf020', 'updateTemporary');
+            $this->addJsUrlParameter('URL_DELETE_RECORD', 'fmf020', 'deleteRecord');
             $this->addJsUrlParameter('URL_UPDATE_SHONIN', 'fmf020', 'updateShonin');
+            $this->addJsUrlParameter('URL_UPDATE_REJECT', 'fmf020', 'updateReject');
             $this->addJsUrlParameter('URL_LOAD_LAYER_IMAGE', 'fmf020', 'loadLayerImage');
             $this->addJsUrlParameter('URL_LOAD_LAYER_TABLE', 'fmf020', 'loadLayerTable');
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
@@ -466,6 +469,8 @@ HTML;
         }
     }
 
+    //region update/deleteメソッド
+
     /**
      * 更新処理。
      *
@@ -514,6 +519,39 @@ HTML;
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
+    /**
+     * 確認処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/updateConfirm で呼ばれる。
+     */
+    public function updateConfirm()
+    {
+        $this->logger->operation('確認処理');
+        $this->logger->debug('Fmf020Controller->updateConfirm：確認処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        //・更新処理
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //・トランザクションテーブルの更新
+            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
+            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->updateConfirm：確認処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //TODO:ダミー
+        $resultCode = CODE_SUCCESSFUL;
+        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
 
     /**
      * 一時保存処理。
@@ -535,20 +573,7 @@ HTML;
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-//            $rowCount = $this->transaction(function () use ($dao, $requestData) {
-//                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-//                return $dao->updateRecord($requestData, $updateDateTime);
-//            }, $dao->getConnectionNo());
-//
-//            if ($rowCount > 0) {
-//                $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
-//                $resultCode = CODE_SUCCESSFUL;
-//                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-//            } else {
-//                $this->logger->debug('Fmf020Controller->updateRecord：更新対象データ無し');
-//                $resultCode = CODE_UPDATE_NO_RECORD;
-//                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-//            }
+
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateTemporary：一時保存処理エラー', $e);
             $resultCode = $e->getCode();
@@ -557,6 +582,40 @@ HTML;
         //TODO:ダミー
         $resultCode = CODE_SUCCESSFUL;
         $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * 削除処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/deleteRecord で呼ばれる。
+     */
+    public function deleteRecord()
+    {
+        $this->logger->operation('削除処理');
+        $this->logger->debug('Fmf020Controller->deleteRecord：削除処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        //・更新処理
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //・トランザクションテーブルの更新
+            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
+            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->deleteRecord：削除処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //TODO:ダミー
+        $resultCode = CODE_DELETE_SUCCESSFUL;
+        $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
 
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
@@ -596,6 +655,43 @@ HTML;
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
+    /**
+     * 却下処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/updateReject で呼ばれる。
+     */
+    public function updateReject()
+    {
+        $this->logger->operation('却下処理');
+        $this->logger->debug('Fmf020Controller->updateReject：却下処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        //・更新処理
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //・トランザクションテーブルの更新
+            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
+            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->updateReject：却下処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //TODO:ダミー
+        $resultCode = CODE_SUCCESSFUL;
+        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    //endregion
+
+    //region loadLayerメソッド
     /**
      * 表入力レイヤ初期表示処理。
      *
@@ -756,6 +852,7 @@ HTML;
         //・View変数の初期化
         $this->set(compact('requestData', 'accept', 'limitSizeMB', 'fileInfo'));
     }
+    //endregion
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
