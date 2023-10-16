@@ -106,7 +106,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandLoadDataCopy":
                 //複写登録（コマンドリスト）
-                asOnClick_loadCopyData();
+                asOnClick_loadDataCopy();
                 break;
             case "commandLoadHistoryLayer":
                 //変更履歴（コマンドリスト）
@@ -135,12 +135,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandLoadDataBack":
                 //入力内容の修正（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandLoadDataBack");
+                asOnClick_loadDataBack();
                 break;
             case "commandLoadDataNext":
                 //次へ（コマンドリスト）
-                asOnClick_loadNextData();
+                asOnClick_loadDataNext();
                 break;
             case "commandUpdate":
                 //登録（コマンドリスト）
@@ -154,9 +153,27 @@ function afOnloadOnce() { // jshint ignore:line
                 //却下（コマンドリスト）
                 asOnClick_updateReject(); //TODO loadLayerに変える
                 break;
-            case "actionLoadNewData":
+            case "actionLoadDataNew":
                 //読込せず入力を始める
-                asOnClick_loadNewData();
+                asOnClick_loadDataNew();
+                break;
+            case "actionLoadDataUpdate":
+                //内容を修正する
+                asOnClick_loadDataUpdate();
+                break;
+            case "actionLoadDataRefer":
+                //登録内容の確認
+                asOnClick_loadDataRefer();
+                break;
+            case "actionOpenWindowTmf210":
+                //商品情報の関連付けを行う
+                // TODO: 実装まだ
+                console.log("actionOpenWindowTmf210");
+                break;
+            case "actionOpenWindowTmf430":
+                //商品情報の関連付けを行う
+                // TODO: 実装まだ
+                console.log("actionOpenWindowTmf430");
                 break;
             case "actionResetCriteria":
                 // TODO: タブ毎の入力リセット？
@@ -386,7 +403,7 @@ function asHideMainMessage() {
 /**
  * 読込せず入力を始めるボタン押下時処理。
  */
-function asOnClick_loadNewData() {
+function asOnClick_loadDataNew() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -397,7 +414,35 @@ function asOnClick_loadNewData() {
 /**
  * 複写登録ボタン押下時処理。
  */
-function asOnClick_loadCopyData() {
+function asOnClick_loadDataCopy() {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    const xMergeData = [
+        {"name": "command", "value": COMMAND_RETRY}
+    ];
+    //FDB情報表示
+    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * 内容を修正するボタン押下時処理。
+ */
+function asOnClick_loadDataUpdate() {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    const xMergeData = [
+        {"name": "command", "value": COMMAND_NEXT}
+    ];
+    //FDB情報表示
+    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * 入力内容の修正ボタン押下時処理。
+ */
+function asOnClick_loadDataBack() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -411,7 +456,7 @@ function asOnClick_loadCopyData() {
 /**
  * 次へボタン押下時処理。
  */
-function asOnClick_loadNextData() {
+function asOnClick_loadDataNext() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -423,6 +468,17 @@ function asOnClick_loadNextData() {
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * 登録内容の確認ボタン押下時処理。
+ */
+function asOnClick_loadDataRefer() {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //FDB情報表示
+    as_loadData(aspit.getFormData(inputForm, null, null));
 }
 
 //endregion

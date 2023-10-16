@@ -38,10 +38,9 @@ use App\View\AspitFoodView;
                 内容を修正する
             </div>
         </div>
-    <?php endif; ?>
-    <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE): ?>
+    <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE): ?>
         <div class="flexbox-center">
-            <div id="actionLoadDataUpdate" class="normal-button text-button base-color-button">登録内容の確認</div>
+            <div id="actionLoadDataRefer" class="normal-button text-button base-color-button">登録内容の確認</div>
             <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU || $this->getAspitSession()->workUserType() === UserType::TENPO): ?>
                 <div id="actionOpenWindowTmf210" class="normal-button text-button base-color-button">商品情報の関連付けを行う</div>
             <?php endif; ?>

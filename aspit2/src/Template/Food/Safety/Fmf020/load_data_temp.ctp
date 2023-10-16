@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
 ?>
 <?php /* 読込せず入力を始めるボタン */ ?>
 <div class="flexbox-center">
-    <div id="actionLoadNewData" class="request-action-button text-button">
+    <div id="actionLoadDataNew" class="request-action-button text-button">
         読込せず入力を始める
     </div>
 </div>

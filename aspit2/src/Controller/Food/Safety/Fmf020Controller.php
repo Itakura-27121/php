@@ -112,7 +112,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
             $requestData += [
-                'mode'             => Fmf020Define::MODE_SHONIN,
+                'mode'             => Fmf020Define::MODE_UPDATE,
                 'makerCode'        => '',
                 'makerPrivateCode' => '',
                 'commonShohinCode' => '',
