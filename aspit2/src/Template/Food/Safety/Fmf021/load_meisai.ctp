@@ -77,13 +77,14 @@ $categorizedColumnList = array_reduce($masterColumnList, function (array $carry,
                     <?php endforeach; ?>
                 <?php endforeach; ?>
             </tr>
-            <?php foreach ($historyList as $history): ?>
-                <tr>
+            <?php foreach ($historyList as $key => $history): ?>
+                <tr id="historyRow_<?= $key ?>" class="history-row" data-date="<?= $history['変更日付'] ?>" data-user="<?= $history['ﾕｰｻﾞID'] ?>">
                     <td class="changed-date"><?= h($history['変更日付']) ?></td>
                     <td class="changed-user"><?= h($history['ﾕｰｻﾞID']) ?></td>
                     <?php foreach ($categorizedColumnList as $list): ?>
                         <?php foreach ($list as $item): ?>
-                            <td><?= $this->AspitFood->loadingWaitIcon() ?></td>
+                            <td id="history_<?= $key ?>_<?= $item['項目連番'] ?>"
+                                class="cell-type-<?= h($item['型区分']) ?>"><?= $this->AspitFood->loadingWaitIcon() ?></td>
                         <?php endforeach; ?>
                     <?php endforeach; ?>
                 </tr>
