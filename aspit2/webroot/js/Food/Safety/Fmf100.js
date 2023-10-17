@@ -660,19 +660,36 @@ function asHideMainMessage() {
 function asOnClick_update() {
     //更新コマンドボタン
     let pageType = $("#pageType").val();
+    let pageStatus = $("#pageStatus").val();
     let actionType = $("#actionType").val();
+    let targetTenpo = $("input[name='targetTenpo']:checked").val();
+    let shohinType = $("input[name='shohinType']:checked").val();
 
     let xMergeData = [
         {"name": "pageType", "value": pageType},
-        {"name": "actionType", "value": actionType}
+        {"name": "actionType", "value": actionType},
+        {"name": "pageStatus", "value": pageStatus},
+        {"name": "targetTenpo", "value": targetTenpo},
+        {"name": "shohinType", "value": shohinType}
     ];
 
-    if (pageType === "required") {
-        as_updateRequired(aspit.getFormData(setForm, null, null));
-    } else if (pageType === "DL") {
-        as_updateDlPattern(aspit.getFormData(setForm, xMergeData, null));
-    } else if (pageType === "UL") {
-        as_updateUlPattern(aspit.getFormData(setForm, xMergeData, null));
+    switch (pageType) {
+        case "required":
+            if (pageStatus === "0") {
+                as_updateRequired(aspit.getFormData(setForm, null, null));
+            } else {
+                as_updatePrivateItem(aspit.getFormData(setForm, xMergeData, null));
+            }
+            break;
+        case "privateShohin":
+            //TODO:
+            break;
+        case "DL":
+            as_updateDlPattern(aspit.getFormData(setForm, xMergeData, null));
+            break;
+        case "UL":
+            as_updateUlPattern(aspit.getFormData(setForm, xMergeData, null));
+            break;
     }
 }
 
@@ -691,6 +708,41 @@ function as_updateRequired(vData) {
     aspit.ajaxJSON({
         name: "as_updateRequired",
         url: URL_UPDATE_REQUIRED,
+        data: vData,
+        success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+
+        }, error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }, complete: () => { // 共通後処理
+            //コマンドボタン表示
+            $("#commandUpdate").removeClass("display-none");
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 更新実行処理。(非公開項目制御 / 公開項目制御)
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updatePrivateItem(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandUpdate").addClass("display-none");
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updatePrivateItem",
+        url: URL_UPDATE_PRIVATE_ITEM,
         data: vData,
         success: json => { // 正常系処理
             /**
@@ -1556,6 +1608,13 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
         //項目選択テーブルのボタンを非表示、ラベルを表示
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
     });
+    //食材の表示／非表示
+    let $shokuzaiArea = $(".shokuzaiArea");
+    if ($("#pageType").val() === "DL") {
+        $shokuzaiArea.removeClass("display-none");
+    } else {
+        $shokuzaiArea.addClass("display-none");
+    }
 
     //パターンステップの表示、ステップ２
     asShow_patternStep(true, 2);

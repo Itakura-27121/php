@@ -115,10 +115,10 @@ use App\View\AspitFoodView;
                         </div>
                     </td>
                 </tr>
-                <tr>
+                <tr class="shokuzaiArea">
                     <td class="light-color">食材情報</td>
                 </tr>
-                <tr>
+                <tr class="shokuzaiArea">
                     <td class="innerArea">
                         <div class="border">
                             <div id="shokuzai_header" class="bg_color_9 criteria-group-header">
@@ -213,13 +213,13 @@ use App\View\AspitFoodView;
                         </td>
                         <td>
                             <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
-                                <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
+                                <span class="description" data-title="<?= h($row['項目名']) ?>"
                                       data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                                    <?= h($row['表示用項目名']) ?>
+                                    <?= h($row['項目名']) ?>
                                     <input type="hidden" class="id" value="description_items">
                                 </span>
                             <?php else: ?>
-                                <span><?= h($row['表示用項目名']) ?></span>
+                                <span><?= h($row['項目名']) ?></span>
                             <?php endif; ?>
                         </td>
                         <td class="center">

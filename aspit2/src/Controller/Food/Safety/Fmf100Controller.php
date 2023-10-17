@@ -103,6 +103,8 @@ class Fmf100Controller extends BaseAspitSafetyController
             //必須項目設定
             $this->addJsUrlParameter('URL_LOAD_MEISAI_REQUIRED', 'fmf100', 'loadMeisaiRequired');
             $this->addJsUrlParameter('URL_UPDATE_REQUIRED', 'fmf100', 'updateRequired');
+            //非公開項目制御/公開項目制御
+            $this->addJsUrlParameter('URL_UPDATE_PRIVATE_ITEM', 'fmf100', 'as_updatePrivateItem');
             //非公開商品制御
             $this->addJsUrlParameter('URL_LOAD_MEISAI_PRIVATE', 'fmf100', 'loadMeisaiPrivate');
             $this->addJsUrlParameter('URL_KICK_EXE_LOAD_MEISAI', 'fmf100', 'kickExeLoadMeisai');
@@ -258,7 +260,7 @@ class Fmf100Controller extends BaseAspitSafetyController
     public function updateRequired()
     {
         $this->logger->operation('更新処理');
-        $this->logger->debug('Fmf2100Controller->updateRequired：更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf100Controller->updateRequired：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -282,7 +284,50 @@ class Fmf100Controller extends BaseAspitSafetyController
 
         } catch (AspitException $e) {
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
-            $this->logger->error('fmf251Controller->updateRequired：登録・更新失敗', $e);
+            $this->logger->error('fmf100Controller->updateRequired：登録・更新失敗', $e);
+        }
+
+        //返却形式をJSON指定
+        $this->response->withtype('json');
+        //・結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+    //endregion
+
+    //region 非公開項目制御
+    /**
+     * 更新処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf100/updatePrivateItem で呼ばれる。
+     */
+    public function updatePrivateItem()
+    {
+        $this->logger->operation('更新処理');
+        $this->logger->debug('Fmf100Controller->updatePrivateItem：更新処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Fmf100Dao($this);
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+        //・更新処理
+        try {
+
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+
+                //[M_FDB商品情報条件設定_非公開項目] の該当データを削除する
+                $dao->deletePrivateItem($requestData);
+                //[M_FDB商品情報条件設定_非公開項目] の該当データを登録する
+                $dao->insertPrivateItem($requestData, $createDateTime);
+
+            }, $dao->getConnectionNo());
+
+            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            $resultCode = CODE_SUCCESSFUL;
+
+        } catch (AspitException $e) {
+            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
+            $this->logger->error('fmf100Controller->updatePrivateItem：登録・更新失敗', $e);
         }
 
         //返却形式をJSON指定
