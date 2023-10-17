@@ -115,7 +115,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
-            case "actionSearchMeisai":
+            case "loadLayerSettingMeisai_actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadSettingMeisai();
                 break;
@@ -810,7 +810,6 @@ let appendable_loadSettingMeisai = false;
  */
 function asOnClick_loadSettingMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadSettingMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -818,18 +817,12 @@ function asOnClick_loadSettingMeisai() {
     if (!afValidate_loadSettingMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("pageLimit", $(searchMeisaiForm.pageLimit).val());
 
     //検索実行
-    as_loadSettingMeisai(aspit.getFormData(searchForm, null, null));
+    as_loadSettingMeisai(aspit.getFormData(searchMeisaiForm, null, null));
 }
 
 /**
@@ -989,78 +982,32 @@ function afValidateMeisai_loadSettingMeisai() {
 function as_loadSettingMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    $("#meisaiContainer_loadLayerSettingMeisai").empty().hide();
     asHideMainMessage();
     //スマートフォン用の明細追加可否フラグを初期化
     appendable_loadSettingMeisai = false;
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
+        selector: "#meisaiContainer_loadLayerSettingMeisai"
         , name: "as_loadSettingMeisai"
         , url: URL_LOAD_SETTING_MEISAI
         , data: vData
-        , success: as_loadSettingMeisai_success
-        , error: as_loadSettingMeisai_error
-        , complete: as_loadSettingMeisai_complete
+        , success: function () {
+            //明細表示＆縦位置調整
+            aspit.adjustLayerVerticalPosition($("#layerLevel1Container"));
+        }
+        , error: function (responseText) {
+            //Ajaxエラー
+            $("body").empty().append(responseText);
+        }
+        , complete: function () {
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
     });
-}
-
-/**
- * as_loadSettingMeisaiの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadSettingMeisai_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadSettingMeisai").val() - 0) {
-        case CODE_SUCCESSFUL:
-            //明細Divを表示
-            $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadSettingMeisai = true;
-            //コマンドボタンを表示
-            $("#commandUpdateRecords").removeClass("display-none");
-            break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-            break;
-        default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            break;
-    }
-}
-
-/**
- * as_loadSettingMeisaiのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadSettingMeisai_error(responseText, textStatus, jqXHR) {
-    //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-}
-
-/**
- * as_loadSettingMeisaiの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadSettingMeisai_complete(responseText, textStatus, jqXHR) {
-    //検索条件入力部非表示化
-    asToggleSearchBlock(false);
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
 }
 
 //region スマートフォンの場合のみ有効な関数（内部設定明細）
