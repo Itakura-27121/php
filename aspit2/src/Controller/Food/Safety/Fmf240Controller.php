@@ -144,12 +144,10 @@ class Fmf240Controller extends BaseAspitSafetyController
             if (!($dao->selectExistFDBKubun())) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
-            } else {
+            } else if (!($dao->selectExistShoninKubun())) {
                 // 承認機能の使用区分チェック
-                if (!($dao->selectExistShoninKubun())) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
-                }
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
             }
 
             //承認依頼元（企業／仕入先）の指定
@@ -415,19 +413,14 @@ class Fmf240Controller extends BaseAspitSafetyController
 
                 //ワークデータの登録
                 $batchSqlId = $dao->insertBatchSql_ForInsertWorkTable($createDateTime, $requestData);
-
                 //ダウンロードログに保存
                 $shoriId = $dao->insertDownloadLogTables($createDateTime, $fileName, $requestData, $this->getProgramId());
 
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
 
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '';
-
             //バッチ起動
-            /*MEMO:未実装
-            //・商品情報承認ダウンロードバッチを起動： FMP250/FMP250.exe 処理ID バッチSQLID
+            //商品情報承認ダウンロードバッチを起動： FMP250/FMP250.exe 処理ID バッチSQLID
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP250' . DS . 'FMP250.exe ' . $shoriId . ' ' . $batchSqlId;
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -442,7 +435,6 @@ class Fmf240Controller extends BaseAspitSafetyController
                 //バッチエラー時、ログから削除
                 $dao->deleteDownloadLogTables($shoriId);
             }
-            */
 
         } catch (AspitException $e) {
             $this->logger->error('Fmf240Controller->kickExeDownload：ダウンロード処理エラー', $e);
@@ -659,18 +651,19 @@ class Fmf240Controller extends BaseAspitSafetyController
             $dao->updateWorkTable_forShonin($requestData);
 
             $shoriId = $this->transaction(function () use ($dao, $requestData) {
-
                 //商品情報承認実行ログに保存
                 return $dao->insertShoninLogTables($requestData);
             });
 
-            //・商品情報承認バッチを起動： FMP240/FMP240.exe [L_商品情報承認実行ログ].[処理ID]
+            //バッチ起動
+            //商品情報承認バッチを起動： FMP240/FMP240.exe [L_商品情報承認実行ログ].[処理ID]
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP240' . DS . 'FMP240.exe ' . $shoriId;
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
-            $resultCode = $result['resultCode'];
-            $resultMessage = $result['resultMessage'];
-            if ($batchId !== '') {
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+                $resultMessage = $result['resultMessage'];
+            } else {
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '';
             }

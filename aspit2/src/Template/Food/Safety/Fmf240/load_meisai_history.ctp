@@ -40,7 +40,13 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="image">
-                        <img src="https://placehold.jp/40x40.png">
+                        <?php if (h($row['商品情報取得フラグ']) === "0"): ?>
+                            <?= $this->AspitFood->fdbImageUnapproved(h($row['承認依頼ID']), h($row['業者CD']), h($row['メーカーコード']), h($row['メーカープライベートコード']), h($row['共通商品コード']), 'G01') ?>
+                        <?php elseif (h($row['商品情報取得フラグ']) === "1"): ?>
+                            <?= $this->AspitFood->fdbImageKigyo(h($row['業者CD']), h($row['メーカーコード']), h($row['メーカープライベートコード']), h($row['共通商品コード']), 'G01') ?>
+                        <?php elseif (h($row['商品情報取得フラグ']) === "2"): ?>
+                            <?= $this->AspitFood->fdbImage(h($row['業者CD']), h($row['メーカーコード']), h($row['メーカープライベートコード']), h($row['共通商品コード']), 'G01') ?>
+                        <?php endif; ?>
                     </td>
                     <td class="date">
                         <span><?= h($row['処理日時']) ?></span>
