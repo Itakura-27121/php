@@ -11,11 +11,10 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $searchConditionList
  * @var int           $pageLimit
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerSettingMeisai">
@@ -60,24 +59,25 @@ use App\View\AspitFoodView;
                     件
                 </td>
             </tr>
-            <?php //TODO:取得した検索項目を設定すること ?>
-            <tr>
-                <td class="criteria-cell-label">
-                    企業CD
-                </td>
-                <td class="cell-criteria-field">
-                    <div class="flexbox-flex-start">
-                        <div id="kigyoCodeRangeArea">
-                            <?= $this->AspitFood->text('kigyoCodeFrom', 8, ['class' => 'numeric-8']); ?>
-                            ～
-                            <?= $this->AspitFood->text('kigyoCodeTo', 8, ['class' => 'numeric-8']); ?>
+            <?php foreach ($searchConditionList as $i => $searchCondition): ?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        <?= h($searchCondition) ?>
+                    </td>
+                    <td class="cell-criteria-field">
+                        <div class="flexbox-flex-start">
+                            <div id="CodeRangeArea_<?= $i ?>">
+                                <?= $this->AspitFood->text('CodeFrom_' . $i, 8, ['class' => 'numeric-8']); ?>
+                                ～
+                                <?= $this->AspitFood->text('CodeTo_' . $i, 8, ['class' => 'numeric-8']); ?>
+                            </div>
+                            <div id="CodeMethodArea_<?= $i ?>">
+                                <?= $this->AspitFood->radio('CodeMethod_' . $i, CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
+                            </div>
                         </div>
-                        <div id="kigyoCodeMethodArea">
-                            <?= $this->AspitFood->radio('kigyoCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
-                        </div>
-                    </div>
-                </td>
-            </tr>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </table>
     </div>
     <?= $this->AspitFood->formEnd(); ?>
@@ -85,7 +85,7 @@ use App\View\AspitFoodView;
 
     <div id="requestAdditionFlexContainer" class="flexbox-space-between">
         <div id="requestAdditionFlexLeft"></div>
-        <div id="actionSearchMeisai" class="request-action-button text-button">
+        <div id="loadLayerSettingMeisai_actionSearch" class="request-action-button text-button">
             検索
         </div>
         <div id="requestAdditionFlexRight"></div>
@@ -96,6 +96,10 @@ use App\View\AspitFoodView;
         <div class="flexbox-center">
             <span id="messageText_loadLayerSettingMeisai" class="notice-message"></span>
         </div>
+    </div>
+
+    <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
+    <div id="meisaiContainer_loadLayerSettingMeisai">
     </div>
 </div>
 <input type="hidden" id="resultCode_loadLayerSettingMeisai" value="<?= h($resultCode) ?>"/>
