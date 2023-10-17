@@ -48,6 +48,7 @@ class Fmf200Controller extends BaseAspitSafetyController
         if ($this->isPopupRequest()) {
             $this->setIsPopup();
         }
+        $this->AspitAuth->disableSmartphone();
     }
 
 
@@ -68,6 +69,12 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・変数初期化処理
             $dao = new Fmf200Dao($this);
+
+            // 食の安心機能の使用区分チェック
+            if ($dao->selectFDBKubun() !== '1') {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+            }
 
             //・設定リストの取得
             $shohinInfoMaster = $dao->selectShohinInfoMaster();
