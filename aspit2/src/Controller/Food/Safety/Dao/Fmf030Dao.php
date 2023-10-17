@@ -1824,4 +1824,543 @@ SQL;
         $stmt->executeSql();
     }
     //endregion
+
+    //region ワークテーブルの操作関連のメソッド群
+    /**
+     * ワークテーブル登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertFmp080WorkTable(string $createDateTime, array $criteria): int
+    {
+        //事前削除
+        $this->deleteFmp080WorkTable($createDateTime);
+
+        //INSERT実行
+        return $this->insertFmp080WorkByCriteria($createDateTime, $criteria);
+    }
+
+    /**
+     * ワークテーブル事前削除
+     *
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteFmp080WorkTable(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [WM_FDB商品情報出力条件]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 検索条件指定によるワークテーブル登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertFmp080WorkByCriteria(string $createDateTime, array $criteria): int
+    {
+        //[WM_FDB商品情報出力条件]の登録
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WM_FDB商品情報出力条件]
+([AspitID]
+,[作成日時]
+,[企業CD]
+,[業者食材CDFROM]
+,[業者食材CDTO]
+,[業者食材名称]
+,[仕入先CD]
+,[大分類CD]
+,[企業食材CDFROM]
+,[企業食材CDTO]
+,[企業食材名称]
+,[商品関連付]
+,[自社登録商品]
+,[取扱終了食材]
+,[ﾒｰｶｰ名]
+,[ﾒｰｶｰｺｰﾄﾞFROM]
+,[ﾒｰｶｰｺｰﾄﾞTO]
+,[ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞFROM]
+,[ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞTO]
+,[共通商品ｺｰﾄﾞFROM]
+,[共通商品ｺｰﾄﾞTO]
+,[商品名称]
+,[商品名称条件]
+,[規格]
+,[規格条件]
+,[ｱﾚﾙｹﾞﾝ情報]
+,[ｱﾚﾙｹﾞﾝｺﾝﾀﾐ]
+,[原産国ｺｰﾄﾞ]
+,[原産国_曖昧]
+,[原産国条件]
+,[原材料]
+,[原材料条件]
+,[原材料原産地]
+,[原材料原産地条件]
+,[主原料の遺伝子組換]
+,[最終更新日付]
+,[必須項目_全て]
+,[必須項目_一部]
+,[必須項目_取引先]
+,[店舗区分]
+,[参照対象]
+,[取扱食材基準日]
+,[商品情報登録元_企業]
+,[商品情報登録元_仕入先]
+,[商品情報登録元_ﾒｰｶｰ]
+,[仕入実績期間区分]
+,[仕入実績期間From]
+,[仕入実績期間To]
+,[最終更新日付From]
+,[最終更新日付To]
+,[最終確認日付From]
+,[最終確認日付To]
+,[栄養成分区分]
+,[表示用栄養成分]
+,[食材名称区分]
+,[食材ｺｰﾄﾞ検索区分]
+,[ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分]
+,[共通商品ｺｰﾄﾞ検索区分]
+,[自社管理食材CDFROM]
+,[自社管理食材CDTO]
+,[食材ｺｰﾄﾞ種別区分]
+)
+VALUES
+(:aspitId
+,:createDateTime
+,:kigyoCode
+,''
+,''
+,''
+,:shiiresakiCode
+,NULL
+,''
+,''
+,''
+,NULL
+,NULL
+,NULL
+,:makerName
+,:makerCode01
+,:makerCode02
+,:makerPrivateCode01
+,:makerPrivateCode02
+,:janCode01
+,:janCode02
+,:shohinName
+,2
+,''
+,NULL
+,''
+,NULL
+,'0'
+,''
+,0
+,''
+,NULL
+,''
+,NULL
+,NULL
+,''
+,NULL
+,NULL
+,NULL
+,NULL
+,0
+,''
+,NULL
+,NULL
+,NULL
+,NULL
+,''
+,''
+,:lastUpdateDate
+,''
+,''
+,''
+,NULL
+,NULL
+,NULL
+,NULL
+,1
+,1
+,''
+,''
+,NULL
+)
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        //利用者区分
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            //仕入先CD
+            $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode', 0);
+        } else {
+            //企業CD
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('shiiresakiCode', 0);
+        }
+
+        //ﾒｰｶｰ名
+        $stmt->bindStrValue('makerName', $criteria['makerName']);
+
+        //ﾒｰｶｰｺｰﾄﾞ
+        $stmt->bindStrValue('makerCode01', $criteria['makerCode']);
+        $stmt->bindStrValue('makerCode02', $criteria['makerCode']);
+
+
+        //ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ
+        $stmt->bindStrValue('makerPrivateCode01', $criteria['makerPrivateCode']);
+        $stmt->bindStrValue('makerPrivateCode02', $criteria['makerPrivateCode']);
+
+        //共通商品ｺｰﾄﾞ
+        $stmt->bindStrValue('janCode01', $criteria['janCode']);
+        $stmt->bindStrValue('janCode02', $criteria['janCode']);
+
+        //商品名称
+        $stmt->bindStrValue('shohinName', $criteria['shohinName']);
+        //最終更新日付
+        $stmt->bindStrValue('lastUpdateDate', $criteria['updateDate_loadLayerShohinInfoSelect']);
+
+        //登録処理
+        $stmt->executeSql();
+
+        $sql = <<<SQL
+INSERT INTO [WM_FDB商品情報出力条件_ﾒｰｶｰ]
+([AspitID]
+,[作成日時]
+,[ﾒｰｶｰ名]
+)
+VALUES
+(:aspitId
+,:createDateTime
+,:makerName
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //ﾒｰｶｰ名
+        $stmt->bindStrValue('makerName', $criteria['makerName']);
+
+        return $stmt->executeSql();
+    }
+
+
+    /**
+     * [L_商品情報検索実行ﾛｸﾞF]の更新処理
+     *
+     * @param string $createDateTime 作成日時
+     * @return string 処理ID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertSearchLog(string $createDateTime): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_商品情報検索実行ﾛｸﾞF] (
+    [AspitID]
+  , [作成日時]
+  , [処理ｽﾃｰﾀｽ]
+  , [利用者区分]
+  , [企業CD]
+  , [店舗CD]
+  , [ﾕｰｻﾞID]
+)
+VALUES (
+  :aspitId
+, :createDateTime
+, 0
+, :workUserType
+, :kigyoCode
+, :tenpoCode
+, :logonUserId
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->logonBrcCode());
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        //INSERT実行
+        $stmt->executeSql();
+
+        //挿入された最後のID値を返す(@@IDENTIFY)
+        return $this->conn->lastInsertId();
+    }
+
+
+    /**
+     * ワークテーブルの行番号更新処理。
+     *
+     * @param string $createDateTime [WM_FDB商品情報].[作成日時]
+     * @param array  $requestData    明細データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateFmp080WorkConfirmDate(string $createDateTime, array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB商品情報]
+SET
+    [最新確認日付更新ﾌﾗｸﾞ] = TMP.[最新確認日付更新ﾌﾗｸﾞ]
+FROM
+    (
+        SELECT
+              [作成日時]
+            , [AspitID]
+            , [行番号]
+            , CASE WHEN [行番号] IN (1,2) THEN 1 ELSE 0 END AS [最新確認日付更新ﾌﾗｸﾞ]
+        FROM
+            [WM_FDB商品情報]
+        WHERE
+            [WM_FDB商品情報].[作成日時] = :createDateTime
+            AND [WM_FDB商品情報].[AspitID] = :aspitId
+            AND [行番号] BETWEEN :firstRowNumber AND :lastRowNumber
+    ) AS TMP
+WHERE
+    TMP.[作成日時] = [WM_FDB商品情報].[作成日時]
+    AND TMP.[AspitID] = [WM_FDB商品情報].[AspitID]
+    AND TMP.[行番号] = [WM_FDB商品情報].[行番号]
+SQL;
+
+        if ($requestData['checkConfirm']) {
+            $rowNumberList = implode(',', $requestData['checkConfirm']);
+        } else {
+            $rowNumberList = '0';
+        }
+
+        $sql = str_replace('(1,2)', '( ' . $rowNumberList . ' )', $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('firstRowNumber', $requestData['firstRowNumber']);
+        $stmt->bindIntValue('lastRowNumber', $requestData['lastRowNumber']);
+        //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * 表示明細以外にチェック済みの行が無いかを確認する。
+     *
+     * @param string $createDateTime [WM_FDB商品情報].[作成日時]
+     * @param array  $requestData    明細データ
+     * @return boolean バッチのステータス
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistCheckedRecord(string $createDateTime, array $requestData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    *
+FROM
+    [WM_FDB商品情報] WITH (NOLOCK)
+WHERE
+    [作成日時] = :createDateTime
+    AND [AspitID] = :aspitId
+    AND [行番号] NOT BETWEEN :firstRowNumber AND :lastRowNumber
+    AND [最新確認日付更新ﾌﾗｸﾞ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('firstRowNumber', $requestData['firstRowNumber']);
+        $stmt->bindIntValue('lastRowNumber', $requestData['lastRowNumber']);
+
+        try {
+            return $stmt->selectExistData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
+    //region 検索実行時のバッチのステータスの確認
+
+    /**
+     * 検索実行時のバッチのステータスを確認する。
+     *
+     * @return string バッチのステータス
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSearchStatus($createDateTime): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [処理ｽﾃｰﾀｽ]
+FROM
+    [L_商品情報検索実行ﾛｸﾞF] WITH (NOLOCK)
+WHERE
+    [作成日時] = :createDateTime
+    AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
+    //region [WM_FDB商品情報]取得メソッド
+    /**
+     * ワークテーブルの行番号更新処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
+     *
+     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateFmp080WorkRowNumber(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB商品情報] SET
+ [行番号] = TMP.行番号
+ FROM
+(SELECT
+ [WM_FDB商品情報].[作成日時]
+,[WM_FDB商品情報].[AspitID]
+,[WM_FDB商品情報].[業者食材CD]
+,[WM_FDB商品情報].[企業CD]
+,[WM_FDB商品情報].[メーカーコード]
+,[WM_FDB商品情報].[メーカープライベートコード]
+,[WM_FDB商品情報].[共通商品コード]
+,[WM_FDB商品情報].[FDBFLG]
+,[WM_FDB商品情報].[業者食材CD]
+,[WM_FDB商品情報].[業者食材名称]
+,[WM_FDB商品情報].[業者CD]
+
+,ROW_NUMBER() OVER (ORDER BY [WM_FDB商品情報].[メーカーコード] DESC,[WM_FDB商品情報].[メーカープライベートコード],[WM_FDB商品情報].[共通商品コード],[WM_FDB商品情報].[FDBFLG],[WM_FDB商品情報].[業者食材CD],[WM_FDB商品情報].[業者食材名称],[WM_FDB商品情報].[業者CD]) AS 行番号
+ FROM [WM_FDB商品情報]
+ WHERE [WM_FDB商品情報].[作成日時] = :createDateTime
+ AND [WM_FDB商品情報].[AspitID] = :aspitId
+) AS TMP
+ WHERE TMP.[作成日時] = [WM_FDB商品情報].[作成日時]
+ AND TMP.[AspitID] = [WM_FDB商品情報].[AspitID]
+ AND TMP.[業者食材CD] = [WM_FDB商品情報].[業者食材CD]
+ AND TMP.[企業CD] = [WM_FDB商品情報].[企業CD]
+ AND TMP.[メーカーコード] = [WM_FDB商品情報].[メーカーコード]
+ AND TMP.[メーカープライベートコード] = [WM_FDB商品情報].[メーカープライベートコード]
+ AND TMP.[共通商品コード] = [WM_FDB商品情報].[共通商品コード]
+ AND TMP.[FDBFLG] = [WM_FDB商品情報].[FDBFLG]
+ AND TMP.[業者食材CD] = [WM_FDB商品情報].[業者食材CD]
+ AND TMP.[業者食材名称] = [WM_FDB商品情報].[業者食材名称]
+ AND TMP.[業者食材名称] = [WM_FDB商品情報].[業者食材名称]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param PagingItem $pagingData     ページネーション用
+     * @return PagingItem 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function getShohinInfo(string $createDateTime, PagingItem $pagingData): PagingItem
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ COUNT(*) AS 件数
+ FROM [WM_FDB商品情報] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        try {
+            //集約結果取得
+            $pagingData->total = $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+        if ($pagingData->total === 0) {
+            return $pagingData;
+        }
+
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+SELECT
+[WM_FDB商品情報].[メーカーコード]
+,[WM_FDB商品情報].[メーカープライベートコード]
+,[WM_FDB商品情報].[共通商品コード]
+,[WM_FDB商品情報].[行番号]
+,[WM_FDB商品情報].[FDBFLG]
+,[WM_FDB商品情報].[メーカー名]
+,[WM_FDB商品情報].[商品名]
+ FROM [WM_FDB商品情報] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
+ ORDER BY [行番号]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+
+        $pagingData->data = $data;
+
+        return $pagingData;
+    }
+
+    //endregion
+
 }

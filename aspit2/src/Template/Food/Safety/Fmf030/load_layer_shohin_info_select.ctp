@@ -43,7 +43,7 @@ use App\View\AspitFoodView;
                         表示件数
                     </td>
                     <td class="cell-criteria-field">
-                        <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
+                        <?= $this->AspitFood->numberselect('pageLimit_loadLayerShohinInfoSelect', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                         件
                     </td>
                 </tr>
@@ -90,7 +90,7 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
             <div class="flexbox-space-between">
-                <div class="text-button clear-layer-criteria-button" id="actionInsert_loadLayerShohinInfoSelect">
+                <div class="text-button clear-layer-criteria-button" id="actionResetCriteria_loadLayerShohinInfoSelect">
                     クリア
                 </div>
                 <div class="text-button request-layer-action-button" id="actionInsert_loadLayerShohinInfoSelect">

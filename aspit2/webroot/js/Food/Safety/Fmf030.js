@@ -138,7 +138,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //仕入先食材更新
                 targetDate.openCalendar();
                 break;
-
+            case "img_updateDate_loadLayerShohinInfoSelect_calender":
+                //商品情報選択 最終更新日時
+                targetDate_loadLayerShohinInfoSelect.openCalendar();
+                break;
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -154,9 +157,6 @@ function afOnloadOnce() { // jshint ignore:line
     });
     $("#dummy_loadLayerShohinInfoSelect").click(function () {
         asOnClick_loadLayerShohinInfoSelect();
-    });
-    $(document).on("click", "#actionInsert_loadLayerShohinInfoSelect", function () {
-        alert("ダミーです");
     });
     $("#dummy_loadLayerShohinRequest").click(function () {
         asOnClick_loadLayerShohinRequest();
@@ -185,6 +185,7 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setStandardMinYear(1900);
     aspit.setStandardMaxYear(2999);
     targetDate = aspit.getDateObj("updateDate", "年月日", "");
+    targetDate_loadLayerShohinInfoSelect = aspit.getDateObj("updateDate_loadLayerShohinInfoSelect", "年月日", "");
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -234,6 +235,13 @@ function afOnloadOnce() { // jshint ignore:line
         $("[name='kigyoCode']").val($("#kigyoCode_" + key).val());
         $("[name='fdbFlg']").val($("#fdbFlg_" + key).val());
         asOnClick_deleteRecords();
+    });
+
+    /*--------------------
+ * 商品情報選択レイヤイベント割り当て
+ */
+    $(document).on("click", "#actionInsert_loadLayerShohinInfoSelect", function () {
+        asOnClick_kickExeFmp080();
     });
 
     /*--------------------
@@ -898,42 +906,42 @@ function asOnClick_loadLayerShohinInfoSelect() {
  */
 function afValidate_loadLayerShohinInfoSelect() {
     let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerShohinInfoSelect");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
+    //メーカー名：最大長チェック(最大30桁)
+    $obj = $("#makerName");
+    if (!aspit.validateMaxLength($obj, "メーカー名", 30)) {
         return false;
     }
 
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerShohinInfoSelect");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
+    //メーカーコード：コードチェック(最大8桁)
+    $obj = $("#makerCode_loadLayerShohinInfoSelect");
+    if (!aspit.validateNotEmpty($obj, "メーカーコード")) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($obj, "メーカーコード", 8)) {
         return false;
     }
 
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerShohinInfoSelect");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
+    //メーカープライベートコード：コードチェック(最大8桁)
+    $obj = $("#makerPrivateCode_loadLayerShohinInfoSelect");
+    if (!aspit.validateNotEmpty($obj, "メーカープライベートコード")) {
         return false;
     }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerShohinInfoSelect");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
+    if (!aspit.validateNumericCode1($obj, "メーカープライベートコード", 8)) {
         return false;
     }
 
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerShohinInfoSelect");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
+    //共通商品コード：コードチェック(最大8桁)
+    $obj = $("#janCode_loadLayerShohinInfoSelect");
+    if (!aspit.validateNotEmpty($obj, "共通商品コード")) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($obj, "共通商品コード", 8)) {
+        return false;
+    }
+
+    //商品名称：最大長チェック(最大100桁)
+    $obj = $("#shohinName");
+    if (!aspit.validateFileName($obj, "商品名称", 100)) {
         return false;
     }
 
@@ -1125,20 +1133,16 @@ function previewFileShohinRequest(vObj) {
  */
 function asOnClick_kickExeFmp080() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_kickExeFmp080() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //TODO: 入力内容を検証する
-    //if (!afValidate_kickExeFmp080()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
-        return;
-    }
+    // if (!afValidate_loadLayerShohinInfoSelect()) {
+    //     return;
+    // }
 
     //Exe起動処理要求
-    as_kickExeFmp080(aspit.getFormData(searchForm, null, null));
+    as_kickExeFmp080(aspit.getFormData(layerForm_loadLayerShohinInfoSelect, null, null));
 }
 
 /**
@@ -1159,11 +1163,9 @@ function as_kickExeFmp080(vData) {
         , url: URL_KICK_EXE_FMP_080
         , data: vData
         , success: json => { // 正常系処理
-            //履歴レイヤ表示
-            as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
             // 待ち合わせ（初回は10秒）
             setTimeout(() => {
-                as_wait_kickExeFmp080(json);
+                as_waitFmp080(json);
             }, 10000);
         }
         , error: () => { // Ajaxエラー時処理
@@ -1198,7 +1200,15 @@ function as_waitFmp080(jsonOfPdf) {
         const xMergeData = [
             {"name": "batchId", "value": jsonOfPdf.batchId}
             ,
+            {"name": "shoriId", "value": jsonOfPdf.shoriId}
+            ,
             {"name": "fileName", "value": jsonOfPdf.fileName}
+            ,
+            {"name": "createDateTime", "value": jsonOfPdf.createDateTime}
+            ,
+            {"name": "pageLimit", "value": jsonOfPdf.pageLimit}
+            ,
+            {"name": "waitFmp080Flg", "value": "1"}
         ];
         const xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
@@ -1208,7 +1218,7 @@ function as_waitFmp080(jsonOfPdf) {
             , success: json => { // 正常系処理
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
-                        aspit.showPdf(jsonOfPdf.fileName, "納品明細書");
+                        as_getShohinInfo(aspit.getFormData(null, xMergeData, null));
                         aspit.closeLoadingWait();
                         break;
                     case CODE_PROCESSING:
