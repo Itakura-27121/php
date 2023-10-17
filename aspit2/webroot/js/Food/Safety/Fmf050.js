@@ -323,9 +323,18 @@ function afOnloadOnce() { // jshint ignore:line
 
     //仕入先
     let shiiresakiCriteriaFactory;
-    shiiresakiCriteriaFactory = function () {
-        return {"flagRefineOnlyKigyo": "1"};
-    };
+    if (WORK_USER_TYPE === USER_TYPE_HONBU) {
+        shiiresakiCriteriaFactory = function () {
+            return {"flagRefineOnlyKigyo": "1",};
+        };
+    } else {
+        shiiresakiCriteriaFactory = function () {
+            return {
+                "flagRefineOnlyKigyo": "0",
+                "showNotTraded": "1"
+            };
+        };
+    }
     dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての仕入先"
@@ -1376,16 +1385,6 @@ function showDetail_layer($Obj) {
     } else {
         $targetRow.addClass("display-none");
     }
-
-    if (aspit.isSmartphone()) {
-        if ($Obj.hasClass("open")) {
-            $Obj.addClass("display-none");
-            $Obj.next(".close").removeClass("display-none");
-        } else {
-            $Obj.addClass("display-none");
-            $Obj.prev(".open").removeClass("display-none");
-        }
-    }
 }
 
 /**
@@ -1619,18 +1618,23 @@ function as_waitLoadMeisai(jsonOfWaiting) {
                         break;
                     case SEARCH_TIME_OUT:
                         asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                        aspit.closeLoadingWait();
                         break;
                     case SEARCH_NONE_DATA:
                         asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+                        aspit.closeLoadingWait();
                         break;
                     case SEARCH_OVER_DATA:
                         asShowMainMessage("データ制限数を超えたため、検索条件を見直して再度検索を実行してください。");
+                        aspit.closeLoadingWait();
                         break;
                     case SEARCH_ERROR_END:
                         asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+                        aspit.closeLoadingWait();
                         break;
                     default:
                         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                        aspit.closeLoadingWait();
                         break;
                 }
             }
@@ -2377,20 +2381,6 @@ function asSwitch_loadHistoryLayer_tab(open) {
             $criteriaTabContent_download.addClass("display-none");
             $criteriaTabContent_preview.addClass("display-none");
             break;
-    }
-}
-
-/**
- * 履歴レイヤの詳細表示切り替え処理。
- *
- * @param {object} obj 押下された"検索設定参照"の<span>オブジェクト
- */
-function asOnClick_loadHistoryLayer_detailLink(obj) {
-    const $targetRow = $(obj).parents("tr").next();
-    if ($targetRow.hasClass("display-none")) {
-        $targetRow.removeClass("display-none");
-    } else {
-        $targetRow.addClass("display-none");
     }
 }
 
