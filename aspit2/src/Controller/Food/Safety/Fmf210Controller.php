@@ -85,7 +85,6 @@ class Fmf210Controller extends BaseAspitSafetyController
             $dao = new Fmf210Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
-            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
             if ($this->isAspit()) {
                 $minYear = DateTimeUtility::MIN_YEAR;
                 $maxYear = DateTimeUtility::MAX_YEAR;
@@ -139,7 +138,7 @@ class Fmf210Controller extends BaseAspitSafetyController
     public function loadMeisai()
     {
         $this->logger->operation('明細画面HTML読み込み処理');
-        $this->logger->debug('Fmf210Controller->loadMeisai：サンプル明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf210Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
