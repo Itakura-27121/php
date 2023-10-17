@@ -145,6 +145,8 @@ class Tzf030Controller extends BaseAspitOtherController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'recordNo'       => '',
+            'module'         => '',
         ];
 
         $dao = new Tzf030Dao($this);
