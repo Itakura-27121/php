@@ -132,10 +132,12 @@ use App\View\AspitFoodView;
 <input type="hidden" name="TBLFLG" value="">
 <input type="hidden" name="shoriMode" value="<?= h(ShokuzaiMasterShoriMode::INSERT_WITH_FDB) ?>">
 <?= $this->AspitFood->formEnd(); ?>
+
 <?php //TODO:TMF310 引継ぎ値 要精査  ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf310Form', 'type' => 'post', 'target' => 'windowTmf310', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm/tmf310/default.asp']); ?>
 <input type="hidden" name="hidMenuPhase" value="0">
 <?= $this->AspitFood->formEnd(); ?>
+
 <?php //TODO:TMF430 引継ぎ値 要精査  ?>
 <?php //TODO:kyotuShohinCode はASP基準なので特例。 commonShohinCodeに変更する？ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf430Form', 'type' => 'post', 'target' => 'windowTmf430', 'url' => $this->Url->build(['controller' => 'tmf430', 'prefix' => 'food/master', '_base' => false])]); ?>
@@ -149,11 +151,19 @@ use App\View\AspitFoodView;
 <input type="hidden" name="TBLFLG" value="">
 <input type="hidden" name="shoriMode" value="<?= h(ShokuzaiMasterShoriMode::INSERT_WITH_FDB) ?>">
 <?= $this->AspitFood->formEnd(); ?>
+
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf021Form', 'type' => 'post', 'target' => 'windowFmf021', 'url' => $this->Url->build(['controller' => 'fmf021', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <?= $this->AspitFood->formEnd(); ?>
+
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf022Form', 'type' => 'post', 'target' => 'windowFmf022', 'url' => $this->Url->build(['controller' => 'fmf022', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php /* 進捗率は[W_処理状況]から取得するので作成日時が必要 */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('createDateTime', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('fileName', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 

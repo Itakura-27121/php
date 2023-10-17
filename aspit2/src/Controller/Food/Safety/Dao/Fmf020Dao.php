@@ -997,6 +997,140 @@ SQL;
     }
     //endregion
 
+    //region loadLayerOutputメソッドでの利用を想定したメソッド
+    /**
+     * [M_FDBﾌｧｲﾙﾃﾝﾌﾟﾚｰﾄ]リストの取得処理。
+     *
+     * @return array [M_FDBﾌｧｲﾙﾃﾝﾌﾟﾚｰﾄ]リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFdbFileTemplate(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [ﾃﾝﾌﾟﾚｰﾄID]
+,[ﾃﾝﾌﾟﾚｰﾄ名称]
+ FROM [M_FDBﾌｧｲﾙﾃﾝﾌﾟﾚｰﾄ] WITH(NOLOCK)
+ WHERE [ﾌｧｲﾙ区分] = 0
+ AND ([企業区分] = 0 OR [企業区分] = :workUserType)
+ AND ([企業CD] = 0 OR [企業CD] = :workComCode)
+ ORDER BY [ﾃﾝﾌﾟﾚｰﾄID]
+SQL;
+        $workUserType = $this->getAspitSession()->workUserType();
+        //仕入先 or メーカー の場合、企業CDの絞り込みは不要
+        $replaceWorkComCode = $workUserType === UserType::SHIIRE || $workUserType === UserType::MAKER;
+        if ($replaceWorkComCode) {
+            $sql = str_replace('OR [企業CD] = :workComCode', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workUserType', $workUserType);
+        if (!$replaceWorkComCode) {
+            $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        }
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * [W_処理状況]の処理率取得処理。
+     *
+     * @return string [W_処理状況].[処理率]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
+     */
+    public function selectProgress(string $createDateTime): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [処理率]
+ FROM [W_処理状況] WITH(NOLOCK)
+ WHERE [SESSIONID] = :aspitId
+ AND [作成日時] = :createDateTime
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        //単一項目取得用
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * 処理ステータスの取得処理。
+     *
+     * ・[W_処理状況].[処理率]を元に処理ステータスを導出する。
+     *
+     * @param string $createDateTime 作成日時
+     * @return string [W_処理状況].[処理率]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectBatchFdbProgress(string $createDateTime): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [処理率]
+ FROM [W_処理状況] WITH(NOLOCK)
+ WHERE [SESSIONID] = :aspitId
+ AND [作成日時] = :createDateTime
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        //単一項目取得用
+        try {
+            $progress = (int)$stmt->selectFirstData();
+            if ($progress < 100) {
+                //処理中
+                return LStatusCode::STATUS_1;
+            } else if ($progress === 100) {
+                //正常終了
+                return LStatusCode::SUCCESSFUL;
+            } else {
+                return LStatusCode::NG;
+            }
+        } catch (AspitNoRecordException $e) {
+            return LStatusCode::NG;
+        }
+    }
+
+    /**
+     * [W_処理状況].[処理率]が100未満だった場合に、999(異常終了)に更新する処理。
+     *
+     * バッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
+     *
+     * @param string $createDateTime 作成日時
+     * @return int 更新行数
+     */
+    public function updateProcessingStatus_ProcessingToFailed(string $createDateTime): int
+    {
+        try {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [W_処理状況] SET
+ [処理率] = 999
+ WHERE [SESSIONID] = :aspitId
+ AND [作成日時] = :createDateTime
+ AND [処理率] < 100
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            //UPDATE実行
+            return $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+            return 0;
+        }
+    }
+    //endregion
+
     //region getメソッドでの利用を想定したサンプルメソッド
     /**
      * DBシステム日時の取得処理。

@@ -8,11 +8,13 @@ namespace App\Controller\Food\Safety;
 
 //インポート
 use App\Common\Enum\Food\KigyoTenpoSelection;
+use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
@@ -20,7 +22,9 @@ use App\Controller\Food\Safety\Dao\Fmf020Dao;
 use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\Controller\Food\Safety\Item\Fmf020FdbData;
 use Cake\Event\Event;
+use Cake\Filesystem\File;
 use Cake\Http\Response;
+use Cake\Network\Exception\NotFoundException;
 
 
 /**
@@ -140,6 +144,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_LAYER_IMAGE', 'fmf020', 'loadLayerImage');
             $this->addJsUrlParameter('URL_LOAD_LAYER_TABLE', 'fmf020', 'loadLayerTable');
             $this->addJsUrlParameter('URL_LOAD_LAYER_REJECT', 'fmf020', 'loadLayerReject');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_OUTPUT', 'fmf020', 'loadLayerOutput');
+            $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'fmf020', 'kickExeDownload');
+            $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'fmf020', 'waitDownload');
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
             //Js側でも判定したい定数
@@ -191,7 +198,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         $prevStep = $requestData['currentStep'];
 
         //次のVIEWタイプとステップを取得する
-        [$nextViewType, $nextStep] = self::getNextViewType($requestData);
+        [$nextViewType, $nextStep] = $this->getNextViewType($requestData);
         $requestData['viewType'] = $nextViewType;
         $requestData['currentStep'] = $nextStep;
 
@@ -267,7 +274,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = self::getResultMessage($requestData);
+            $resultMessage = $this->getResultMessage($requestData);
         } catch (AspitDatabaseException $e) {
             //TODO:例外時の処理見直す
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
@@ -879,6 +886,266 @@ HTML;
     public function loadLayerReject()
     {
         $this->logger->operation('却下レイヤHTML読み込み処理');
+    }
+
+    /**
+     * 規格書出力レイヤHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerOutput で呼ばれる。
+     */
+    public function loadLayerOutput()
+    {
+        $this->logger->operation('規格書出力レイヤHTML読み込み処理');
+        $this->logger->debug('Fmf020Controller->loadLayerOutput：規格書出力レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+
+        $templateList = [];
+        try {
+            //・テンプレート一覧の取得
+            $templateList = $dao->selectFdbFileTemplate();
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf020Controller->loadLayerOutput：規格書出力レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・View変数の初期化
+        $this->set(compact('resultCode', 'templateList'));
+    }
+
+    /**
+     * 規格書出力バッチ実行処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/kickExeDownload で呼ばれる。
+     */
+    public function kickExeDownload()
+    {
+        $this->logger->operation('規格書出力バッチ実行処理');
+        $this->logger->debug('Fmf020Controller->kickExeDownload：規格書出力バッチ実行処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+
+        //TODO ざっくり
+        $date = date_create_immutable();
+        $createDateTime = $date->format(DateTimeUtility::DATE_TIME_MS);
+        $fileName = 'result' . $this->getAspitSession()->aspitId() . $date->format(DateTimeUtility::TIME_STRING_FORMAT);
+        $templateId = $requestData['templateId'];
+
+        //TODO: 何か必要なデータが有るか？ $dao->select???()
+
+        $command = 'BatchFdb\\batchfdbkikaku.bat'; //TODO: AspitPath::getPathOfBatchFcmBat() のようにする？
+        $command .= $this->getAspitSession()->aspitId();
+        $command .= $createDateTime;
+        $command .= AspitPath::getBaseUrlOfFileServerPdf() . 'ShokuzaiFileUpload' . DS . $fileName;
+        //TODO ASPコピペ
+        //  '-----------------------------------------------
+        //	' Javaプログラムの起動コマンドラインを作成
+        //	'-----------------------------------------------
+        //	xExe = Replace(SERVER_EXEPATH_FDB, "\", "\\") & "BatchFdb\\batchfdbkikaku.bat"
+        //	xExe = xExe & " " & apstrSessionID
+        //	xExe = xExe & " " & Replace(apstrDateTime, " ", "-")
+        //	xExe = xExe & " " & apstrOutPutPath & apstrOutPutFile
+        //        //FDB商品のときは0,それ以外のときは登録業者CDをTraderCdに渡す
+        //        if (xFdbFlg=='1'){  ← WM_FDB商品情報.FDBFLG  ← 業者CD=0で登録されている場合 1
+        //            xTraderCd = 0;
+        //        }else{
+        //            xTraderCd = xGyosyaCd; ← 企業自社=M_FDB商品情報_商品基本他.企業CD, それ以外=M_FDB商品情報_商品基本他.業者CD
+        //        }
+        //	If Trim(apstrKigyoRegistFlg) <> "1" Then  ← 企業・店舗ログイン時 M_FDB商品情報_商品基本他_企業から取得=1 M_FDB公開商品から取得=0
+        //	                                          ← 仕入先・メーカー 0
+        //		xExe = xExe & " " & Trim(xTraderCd)
+        //	Else
+        //		xExe = xExe & " " & Trim(apstrKigyoCd) ← apstrKigyoCd 中身不明
+        //	End If              メーカーログオン時は 0 それ以外は　workComCode
+        //	xExe = xExe & " " & Trim(apstrMakerCd) ← 参照画面から参照
+        //	xExe = xExe & " " & Trim(apstrMakerPrivateCd) ← 参照画面から参照
+        //	xExe = xExe & " " & Trim(apstrCommonItemCd) ← 参照画面から参照
+        //	xExe = xExe & " " & Trim(apstrItfCd) ← 中身不明 複数ある場合、"*****" で区切る
+        //	xExe = xExe & " " & Trim(apstrKigyoRegistFlg) ← 企業・店舗ログイン時 M_FDB商品情報_商品基本他_企業から取得=1 M_FDB公開商品から取得=0
+        //        	                                      ← 仕入先・メーカー 0
+        //	xExe = xExe & " " & Trim(apstrSecretFlg) ← 店舗ログインなら 1 それ以外 0
+        //	xExe = xExe & " " & Trim(apstrSecretQualityFlg) ← M_FDB商品情報_商品基本他.品質非公開ﾌﾗｸﾞ    企業・店舗ログイン時は 品質非公開ﾌﾗｸﾞ=0 固定
+        //	xExe = xExe & " " & Trim(apstrSecretValueFlg) ← M_FDB商品情報_商品基本他.価格非公開ﾌﾗｸﾞ    企業・店舗ログイン時は 価格非公開ﾌﾗｸﾞ=0 固定
+        //	xExe = xExe & " " & Trim(Session("wk_ComCd")) ← セッション
+        //	xExe = xExe & " " & Trim(Session("wk_BrcCd")) ← セッション
+        //	xExe = xExe & " " & テンプレートID  ← セレクトボックス選択
+        //	xExe = xExe & " " & 利用者区分 ← セッション
+        // ★参考★ java側引数メモ
+        //    SESSIONID
+        //    作成日時
+        //    出力ﾌｧｲﾙﾊﾟｽ
+        //    業者CD
+        //    メーカーCD
+        //    メーカーPVCD
+        //    共通商品CD
+        //    ITFコード
+        //    企業登録FLG
+        //    非公開FLG
+        //    品質非公開FLG
+        //    価格非公開FLG
+        //    企業CD
+        //    店舗CD
+        //    FileTemplateID
+        //    利用者区分
+
+        //TODO: 登録しないで正常終了とする
+        //$result = $this->requestBatchCommand($command);
+        $result['resultCode'] = CODE_SUCCESSFUL;
+
+        $resultCode = $result['resultCode'];
+        if ($resultCode === CODE_SUCCESSFUL) {
+            $this->logger->debug('Fmf020Controller->kickExeDownload：BatchFdb実行：' . $command);
+        } else {
+            $this->logger->error('Fmf020Controller->kickExeDownload：BatchFdb実行エラー：' . $command);
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'createDateTime', 'fileName'));
+    }
+
+    /**
+     * ダウンロード待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/waitDownload で呼ばれる。
+     */
+    public function waitDownload()
+    {
+        $this->logger->operation('ダウンロード待ち合わせ処理');
+        $this->logger->debug('Fmf020Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $batchId = $requestData['batchId'];
+        $createDateTime = $requestData['createDateTime'];
+
+        // バッチ
+        //$batchStatus = $this->selectBatchStatus($batchId);
+        //TODO: 正常終了とする
+        $batchStatus = ['resultCode' => CODE_SUCCESSFUL, 'resultMessage' => 'ダウンロード待ち合わせテストダミー'];
+
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+
+        try {
+            $dao = new Fmf020Dao($this);
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //作成日時をもとに処理ステータスを取得
+                    $status = $dao->selectBatchFdbProgress($createDateTime);
+                    break;
+                default:
+                    //バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //[W_処理状況].[処理率]を999(異常終了)に更新
+                    $dao->updateProcessingStatus_ProcessingToFailed($createDateTime);
+                    break;
+            }
+
+            //TODO: 正常終了とする
+            $status = LStatusCode::SUCCESSFUL;
+
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->waitDownload：ダウンロード待ち合わせ処理要求失敗', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
+        //返却形式をJSON指定
+        $this->response->withType('json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'createDateTime', 'status'));
+    }
+
+    /**
+     * 指定ファイルのダウンロード。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/downloadFile で呼ばれる。
+     *
+     * @return Response|null ダウンロードレスポンス
+     */
+    public function downloadFile(): ?Response
+    {
+        $this->logger->operation('指定ファイルのダウンロード');
+        $this->logger->debug('Fmf020Controller->downloadFile：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $createDateTime = $requestData['createDateTime'];
+        $fileName = $requestData['fileName'];
+
+        try {
+            //・ファイル名・保存先ファイルパスを取得
+            //TODO:ASPからコピペ
+            //  '変数に値をセット
+            //	ReadDirectory         = Trim(CStr(Request("hidOutPutPath")))
+            //	FileNmExcel           = Trim(CStr(Request("hidOutPutFile")))
+            //	FileNmOpenOfice       = Replace(FileNmExcel, ".xls", ".ods")
+            //	IsExistExcelFile      = False
+            //	IsExistOpenOfficeFile = False
+            //	Set FSO = CreateObject("Scripting.FileSystemObject")
+            //	'エクセルファイルの存在チェック
+            //	If FSO.FileExists(ReadDirectory & FileNmExcel) Then
+            //		IsExistExcelFile = True
+            //	End If
+            //            'オープンオフィスファイルの存在チェック
+            //	If FSO.FileExists(ReadDirectory & FileNmOpenOfice) Then
+            //		IsExistOpenOfficeFile = True
+            //	End If
+            //	'ファイルが存在しない場合エラーメッセージを表示
+            //	If (IsExistExcelFile = False) And (IsExistOpenOfficeFile = False) Then
+            //		afCSVDL = False
+            //		Call asErrorHTML(3)
+            //		Exit Function
+            //            End If
+            // 'ファイルのダウンロードを実行
+            //	Set objBASP = Server.CreateObject("BASP21")
+            //	If IsExistExcelFile Then
+            //		Buffer = objBASP.BinaryRead(ReadDirectory & FileNmExcel)
+            //	Else
+            //		Buffer = objBASP.BinaryRead(ReadDirectory & FileNmOpenOfice)
+            //	End If
+            //	If InStr(Request.ServerVariables("HTTP_USER_AGENT"), " MSIE 5.5;") > 0 Then
+            //	'IE 5.5 の場合の回避策
+            //		Response.ContentType = "application/octet-stream-dummy"
+            //	Else
+            //	'その他のブラウザ
+            //		Response.ContentType = "application/octet-stream"
+            //	End If
+            //	If IsExistExcelFile Then
+            //		'Response.ContentType = "application/vnd.ms-excel"
+            //		'Response.AddHeader "content-disposition", "inline;filename=商品規格書.xls"
+            //		Response.AddHeader "Content-Disposition", "attachment;filename=商品規格書.xls"
+            //	Else
+            //		'Response.AddHeader "content-disposition", "inline;filename=商品規格書.ods"
+            //		Response.AddHeader "Content-Disposition", "attachment;filename=商品規格書.ods"
+            //	End If
+
+            //TODO:ダミー
+            $filePath = AspitPath::getBaseUrlOfFileServerPdf() . DS . $fileName;
+            $file = new File($filePath);
+            if (!$file->exists()) {
+                $this->logger->error('Fmf020Controller->waitDownload：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            }
+            if (!$file->readable()) {
+                $this->logger->error('Fmf020Controller->waitDownload：ダウンロード失敗：ファイルの読み込みができません：' . $filePath);
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            }
+            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
+            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
+        } catch (NotFoundException $e) {
+            $this->logger->error('Fmf020Controller->waitDownload：ダウンロード待ち合わせ処理エラー', new AspitException($e->getMessage()));
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        }
     }
     //endregion
 

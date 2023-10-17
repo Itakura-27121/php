@@ -8,7 +8,10 @@
 /*global openWindowFmf021Form: false */
 /*global openWindowFmf022Form: false */
 
+/*global downloadFileForm: false */
+
 /*global shokuzaiFileUpload_criteriaForm: false */
+
 
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -21,9 +24,13 @@
 /*global URL_DELETE_RECORD: false */
 /*global URL_UPDATE_SHONIN: false */
 /*global URL_UPDATE_REJECT: false */
+/*global URL_UPDATE_REJECT: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_LOAD_LAYER_TABLE: false */
 /*global URL_LOAD_LAYER_REJECT: false */
+/*global URL_LOAD_LAYER_OUTPUT: false */
+/*global URL_KICK_EXE_DOWNLOAD: false */
+/*global URL_WAIT_DOWNLOAD: false */
 
 /*global MODE_INSERT: false */
 /*global MODE_UPDATE: false */
@@ -62,6 +69,15 @@
  * @typedef {Object} inputForm
  * @property {Object} viewType
  * @property {Object} currentStep
+ */
+
+/**
+ * ファイルダウンロードフォームの要素定義
+ * ・[W_処理状況]から進捗率を取得するので特殊。
+ *
+ * @typedef {Object} downloadFileForm
+ * @property {Object} createDateTime
+ * @property {Object} fileName
  */
 
 /**
@@ -147,8 +163,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandLoadOutputLayer":
                 //規格書出力（コマンドリスト）
-                // TODO: 実装まだ
-                console.log("commandLoadOutputLayer");
+                asOnClick_loadLayerOutput();
                 break;
             case "commandUpdateConfirm":
                 //確認（コマンドリスト）
@@ -317,6 +332,10 @@ function afOnloadOnce() { // jshint ignore:line
     //却下レイヤ：却下
     $(document).on("click", "#actionReject_loadRejectLayer", function () {
         asOnClick_rejectInRejectLayer();
+    });
+    //規格書出力レイヤ：帳票出力
+    $(document).on("click", "#actionOutput_loadOutputLayer", function () {
+        asOnClick_outputInOutputLayer();
     });
     return true;
 }
@@ -1144,7 +1163,7 @@ function as_updateTemporary(vData) {
 
 //endregion
 
-//region delete用の関数（削除処理）
+//region deleteRecord用の関数（削除処理）
 /**
  * 削除ボタン押下時処理。
  */
@@ -1965,6 +1984,154 @@ function as_updateReject(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
     });
+}
+
+//endregion
+
+//region loadLayerOutput用の関数（規格書出力レイヤ）
+/**
+ * 規格書出力ボタン押下時処理。
+ */
+function asOnClick_loadLayerOutput() {
+    //レイヤ表示
+    as_loadLayerOutput(aspit.getFormData(null, null, null));
+}
+
+/**
+ * 規格書出力レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerOutput(vData) {
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerOutput"
+        , url: URL_LOAD_LAYER_OUTPUT
+        , data: vData
+        , success: function () {
+            aspit.openLayer(xLayerLevel);
+        }
+        , error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 規格書出力レイヤ：帳票出力ボタン押下時処理。
+ */
+function asOnClick_outputInOutputLayer() {
+    //TODO xMergeData 精査
+    const xMergeData = [{}];
+
+    //ダウンロード用Exe起動処理要求
+    as_kickExeDownload(aspit.getFormData(requestForm, xMergeData, null));
+}
+
+/**
+ * ダウンロード用Exe起動処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_kickExeDownload(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_kickExeDownload"
+        , url: URL_KICK_EXE_DOWNLOAD
+        , data: vData
+        , success: json => { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                // 待ち合わせ（初回は5秒）
+                setTimeout(() => {
+                    as_waitDownload(json);
+                }, 5000);
+            } else {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * waitDownloadの処理。
+ *
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfWaiting
+ * @property {number} resultCode
+ * @property {string} resultMessage
+ * @property {string} batchId
+ * @property {string} createDateTime
+ * @property {string} fileName
+ */
+function as_waitDownload(jsonOfWaiting) {
+    //待ち合わせ
+    const xMergeData = [
+        {"name": "batchId", "value": jsonOfWaiting.batchId},
+        {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
+    ];
+    const xData = aspit.getFormData(null, xMergeData, null);
+    aspit.ajaxJSON({
+        name: "as_waitDownload"
+        , url: URL_WAIT_DOWNLOAD
+        , data: xData
+        , success: json => { // 正常系処理
+            const xStatus = json.status - 0;
+            if (xStatus < 100) {
+                //毎秒更新チェック
+                setTimeout(() => {
+                    as_waitDownload(jsonOfWaiting);
+                }, 1000);
+            } else if (xStatus === 100) {
+                as_downloadFile(jsonOfWaiting.createDateTime, jsonOfWaiting.fileName);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            } else {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * ファイルダウンロード処理
+ *
+ * @param {string} vCreateDateTime 作成日時
+ * @param {string} vFileName ファイル名
+ */
+function as_downloadFile(vCreateDateTime, vFileName) {
+    downloadFileForm.createDateTime.value = vCreateDateTime;
+    downloadFileForm.fileName.value = vFileName;
+    downloadFileForm.submit();
 }
 
 //endregion
