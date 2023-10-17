@@ -10,6 +10,8 @@ namespace App\Controller\Food\Safety\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitDatabaseUnexpectedException;
+use App\Common\Enum\UserType;
 use App\Common\Item\AspitItem;
 
 /**
@@ -31,6 +33,46 @@ class Fmf200Dao extends BaseAspitFoodDao
     }
 
     //region データ取得SQL
+
+    /**
+     * 食の安心機能使用区分の取得処理。
+     *
+     * @return string 食の安心機能使用区分 1: 使用する 0: 使用しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFDBKubun(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分]
+FROM [M_企業修正] WITH(NOLOCK)
+WHERE [M_企業修正].[企業CD] = :kigyoCode
+SQL;
+
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::SHIIRE:
+                $sql = str_replace('[M_企業修正]', '[M_仕入先]', $sql);
+                $sql = str_replace('[食の安心情報ｻｰﾋﾞｽ使用区分]', '[FDB使用区分]', $sql);
+                $sql = str_replace('[企業CD]', '[仕入先CD]', $sql);
+                break;
+            case UserType::MAKER:
+                $sql = str_replace('[M_企業修正]', '[M_ﾒｰｶｰ]', $sql);
+                $sql = str_replace('[食の安心情報ｻｰﾋﾞｽ使用区分]', '[FDB使用区分]', $sql);
+                $sql = str_replace('[企業CD]', '[ASPITﾒｰｶｰCD]', $sql);
+                break;
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
 
     /**
      * 設定リストの取得処理。
@@ -68,14 +110,14 @@ class Fmf200Dao extends BaseAspitFoodDao
         } catch (AspitNoRecordException $e) {
             //throw new AspitDatabaseUnexpectedException();
             return [
-                '初期表示_業務用商品_基本' => 0,
-                '初期表示_業務用商品_品質' => 0,
-                '初期表示_家庭用商品_基本' => 0,
-                '初期表示_家庭用商品_品質' => 0,
-                '初期表示_酒類_基本'      => 0,
-                '初期表示_必須項目'       => 0,
-                '初期表示_カテゴリーなし'  => 0,
-                '初期表示_PITS項目'      => 0,
+                '初期表示_業務用商品_基本' => 1,
+                '初期表示_業務用商品_品質' => 1,
+                '初期表示_家庭用商品_基本' => 1,
+                '初期表示_家庭用商品_品質' => 1,
+                '初期表示_酒類_基本'      => 1,
+                '初期表示_必須項目'       => 1,
+                '初期表示_カテゴリーなし'  => 1,
+                '初期表示_PITS項目'      => 1,
                 '承認機能利用フラグ'      => 0,
             ];
         }
