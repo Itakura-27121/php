@@ -316,6 +316,7 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
     const $kigyo = $("#kigyo");
+    const $shiiresaki = $("#shiiresaki");
     const $gyotai = $("#gyotai");
     const $chiku = $("#chiku");
     const $tenpo = $("#tenpo");
@@ -323,22 +324,28 @@ function afOnloadOnce() { // jshint ignore:line
 
     //仕入先
     let shiiresakiCriteriaFactory;
-    if (WORK_USER_TYPE === USER_TYPE_HONBU) {
-        shiiresakiCriteriaFactory = function () {
-            return {"flagRefineOnlyKigyo": "1",};
-        };
-    } else {
+    if ($shiiresaki.length) {
+        let flagRefineOnlyKigyo;
+        if (WORK_USER_TYPE === USER_TYPE_HONBU) {
+            //本部ユーザログオン
+            flagRefineOnlyKigyo = "1";
+        } else {
+            //店舗ユーザログオン
+            flagRefineOnlyKigyo = "0";
+        }
         shiiresakiCriteriaFactory = function () {
             return {
-                "flagRefineOnlyKigyo": "0",
+                "flagRefineOnlyKigyo": flagRefineOnlyKigyo,
                 "showNotTraded": "1"
             };
         };
+        dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての仕入先"
+        }]);
+    } else {
+        dfd_shiiresaki = aspit.createDummyDeferred();
     }
-    dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
-        value: "0",
-        text: "全ての仕入先"
-    }]);
 
     //企業
     let kigyoCriteriaFactory;
@@ -1606,6 +1613,7 @@ function as_waitLoadMeisai(jsonOfWaiting) {
                     as_waitLoadMeisai(jsonOfWaiting);
                 }, 1000);
             } else {
+                const $resultContainer = $("#resultContainer");
                 switch (json.status - 0) {
                     case SEARCH_SUCCESS:
                         const xMergeData = [
@@ -1618,22 +1626,27 @@ function as_waitLoadMeisai(jsonOfWaiting) {
                         break;
                     case SEARCH_TIME_OUT:
                         asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                        $resultContainer.empty();
                         aspit.closeLoadingWait();
                         break;
                     case SEARCH_NONE_DATA:
                         asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+                        $resultContainer.empty();
                         aspit.closeLoadingWait();
                         break;
                     case SEARCH_OVER_DATA:
                         asShowMainMessage("データ制限数を超えたため、検索条件を見直して再度検索を実行してください。");
+                        $resultContainer.empty();
                         aspit.closeLoadingWait();
                         break;
                     case SEARCH_ERROR_END:
+                        $resultContainer.empty();
                         asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
                         aspit.closeLoadingWait();
                         break;
                     default:
                         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                        $resultContainer.empty();
                         aspit.closeLoadingWait();
                         break;
                 }
