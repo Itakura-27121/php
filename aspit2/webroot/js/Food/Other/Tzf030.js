@@ -115,6 +115,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
+            case "actionSearchMeisai":
+                //検索（要求部その他）
+                asOnClick_loadSettingMeisai();
+                break;
             case "loadSettingMeisai_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadSettingMeisai(this, "first");
@@ -167,7 +171,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#searchMeisaiForm input[name^=CodeMethod]", asChangeProtoCodeMethod);
 
     /*--------------------
      * 明細部イベント割り当て
