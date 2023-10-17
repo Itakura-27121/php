@@ -32,8 +32,8 @@
 /*global URL_KICK_EXE_DOWNLOAD: false */
 /*global URL_WAIT_DOWNLOAD: false */
 
-/*global MODE_INSERT: false */
-/*global MODE_UPDATE: false */
+/*global MODE_NORMAL: false */
+/*global MODE_REFER: false */
 /*global MODE_SHONIN: false */
 
 /*global VIEW_TYPE_REFER: false */
@@ -59,6 +59,7 @@
  * @typedef {Object} requestForm
  * @property {Object} mode
  * @property {Object} isMaker
+ * @property {Object} isUpdate
  */
 
 /**
@@ -626,6 +627,7 @@ function asInitialize_stepContainer() {
     const $step4 = $("#step4");
     const xMode = $(requestForm.mode).val();
     const xIsMaker = $(requestForm.isMaker).val();
+    const xIsUpdate = $(requestForm.isUpdate).val();
     const xViewType = $(inputForm.viewType).val();
     const xCurrentStep = $(inputForm.currentStep).val();
 
@@ -667,7 +669,7 @@ function asInitialize_stepContainer() {
     //ステップの文言変更
     switch (xViewType) {
         case VIEW_TYPE_INPUT: //入力画面
-            const str = xMode === MODE_INSERT ? "登録" : "更新";
+            const str = xIsUpdate ? "更新" : "登録";
             $step1.text("（１）商品情報の入力");
             $step2.text("（２）入力内容の確認");
             if (xIsMaker) {

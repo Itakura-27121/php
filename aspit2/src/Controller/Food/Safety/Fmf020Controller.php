@@ -116,18 +116,31 @@ class Fmf020Controller extends BaseAspitSafetyController
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
             $requestData += [
-                'mode'             => Fmf020Define::MODE_INSERT,
-                'isFdbKigyo'       => '0',
-                'fdbComCode'       => '',
-                'makerCode'        => '',
-                'makerPrivateCode' => '',
-                'commonShohinCode' => '',
+                'mode'               => Fmf020Define::MODE_NORMAL,
+                'kigyoCode'          => '',
+                'gyoshaCode'         => '',
+                'makerCode'          => '',
+                'makerPrivateCode'   => '',
+                'commonShohinCode'   => '',
+                'gyoshaShokuzaiCode' => '',
             ];
+            //TODO: 'mode' === MODE_SHONIN の場合、商品情報承認一覧 からの遷移として扱う
+            //TODO: 'mode' !== MODE_SHONIN の場合
+            //TODO:   gyoshaShokuzaiCode !== '' の場合、企業食材マスタ からの遷移として扱う
+            //TODO:     M_FDB商品関連_企業　workComCode(kigyoCode), gyoshaCode, gyoshaShokuzaiCode
+            //TODO:       存在しない : $requestData['isUpdate'] = false
+            //TODO:       存在      : $requestData['isUpdate'] = true
+            //TODO:   gyoshaShokuzaiCode === '' の場合、メニュー画面・食材承認一覧・商品データ照会・商品関連付けマスタ からの遷移として扱う
+            //TODO:     M_FDB商品情報_基本他　gyoshaCode, makerCode, makerPrivateCode, commonShohinCode
+            //TODO:       存在しない : $requestData['isUpdate'] = false
+            //TODO:       存在      : $requestData['isUpdate'] = true
+
+            //TODO: 更新権限の取得
 
             //TODO テストデータ
-            $requestData['makerCode'] = '1234567';
-            $requestData['makerPrivateCode'] = '0000000000000';
-            $requestData['commonShohinCode'] = '0000000000000';
+            //$requestData['makerCode'] = '1234567';
+            //$requestData['makerPrivateCode'] = '0000000000000';
+            //$requestData['commonShohinCode'] = '0000000000000';
 
             //メーカーログイン判定（なりすましを加味）
             $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData);
@@ -152,8 +165,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
             //Js側でも判定したい定数
-            $this->addJsStringParameter('MODE_INSERT', Fmf020Define::MODE_INSERT);
-            $this->addJsStringParameter('MODE_UPDATE', Fmf020Define::MODE_UPDATE);
+            $this->addJsStringParameter('MODE_NORMAL', Fmf020Define::MODE_NORMAL);
+            $this->addJsStringParameter('MODE_REFER', Fmf020Define::MODE_REFER);
             $this->addJsStringParameter('MODE_SHONIN', Fmf020Define::MODE_SHONIN);
             $this->addJsStringParameter('VIEW_TYPE_REFER', Fmf020Define::VIEW_TYPE_REFER);
             $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
@@ -218,7 +231,6 @@ class Fmf020Controller extends BaseAspitSafetyController
         $workList = [];
         $publishList = [];
 
-        $settingList = [];
         try {
             // TODO: 一旦仮
             //・FDB項目の取得
@@ -301,7 +313,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             'resultCode',
             'resultMessage',
             'requestData',
-            'settingList',
             'fdbShohin',
             'fdbItf',
             'fdbUchiwake',
@@ -325,6 +336,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         $mode = $requestData['mode'];
         $command = $requestData['command'];
         $isMaker = $requestData['isMaker'];
+        $isUpdate = $requestData['isUpdate'];
 
         $dao = new Fmf020Dao($this);
 
@@ -400,8 +412,12 @@ class Fmf020Controller extends BaseAspitSafetyController
                 return [Fmf020Define::VIEW_TYPE_REFER];
             default:
                 //-- 初回表示
-                switch ($mode) {
-                    case Fmf020Define::MODE_INSERT:
+                if ($mode === Fmf020Define::MODE_SHONIN) {
+                    return [Fmf020Define::VIEW_TYPE_CONFIRM, 1];
+                } else {
+                    if ($isUpdate) {
+                        return [Fmf020Define::VIEW_TYPE_REFER];
+                    } else {
                         //・一時保存データ存在時
                         //TODO:一時保存・未更新の取得 if ($dao->selectExistTmporaryFDBInfo()) {
                         $isTemp = true;
@@ -410,12 +426,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                         } else {
                             return [Fmf020Define::VIEW_TYPE_INPUT, 1];
                         }
-                    case Fmf020Define::MODE_UPDATE:
-                        return [Fmf020Define::VIEW_TYPE_REFER];
-                    case Fmf020Define::MODE_SHONIN:
-                        return [Fmf020Define::VIEW_TYPE_CONFIRM, 1];
-                    default:
-                        return [];
+                    }
                 }
         }
     }

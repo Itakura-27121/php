@@ -19,10 +19,10 @@ namespace App\Controller\Food\Safety\Item;
 class Fmf020Define
 {
     //region 利用機能モード定数
-    /** 新規登録機能 */
-    const MODE_INSERT = '1';
-    /** 更新機能 */
-    const MODE_UPDATE = '2';
+    /** 通常機能 */
+    const MODE_NORMAL = '1';
+    /** 閲覧機能 */
+    const MODE_REFER = '2';
     /** 承認機能 */
     const MODE_SHONIN = '5';
     //endregion
@@ -69,6 +69,7 @@ class Fmf020Define
     /** 表示項目絞り込み：PITS標準項目 */
     const FILTER_PITS = '8';
     //endregion
+
 
 
     /**
