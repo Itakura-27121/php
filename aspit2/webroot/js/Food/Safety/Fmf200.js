@@ -17,8 +17,8 @@
 //DateObj
 //編集フラグ
 let isModified_dataForm;
-// ユーザータイプ定数
-// 利用者区分(メーカー)
+//ユーザータイプ定数
+//利用者区分(メーカー)
 const USER_TYPE_MAKER = "6";
 //セレクトボックス用のDeferredインタフェース
 
@@ -258,8 +258,8 @@ function asOnClick_updateRecord() {
         return;
     }
 
-    //通知先メールアドレスが未入力の場合は確認メッセージの内容を変更する
     if ($("#hidWorkUserType").val() !== USER_TYPE_MAKER && $("#notificationMailAddress").val() === "") {
+        //通知先メールアドレスが未入力の場合は確認メッセージの内容を変更する
         if (!confirm("通知先メールアドレスが入力されていないため、メールでの通知は行われませんがよろしいですか？")) {
             return;
         }
