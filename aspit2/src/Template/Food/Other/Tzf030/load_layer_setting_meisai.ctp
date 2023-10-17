@@ -85,7 +85,7 @@ use App\View\AspitFoodView;
 
     <div id="requestAdditionFlexContainer" class="flexbox-space-between">
         <div id="requestAdditionFlexLeft"></div>
-        <div id="actionSearchMeisai" class="request-action-button text-button">
+        <div id="loadLayerSettingMeisai_actionSearch" class="request-action-button text-button">
             検索
         </div>
         <div id="requestAdditionFlexRight"></div>
@@ -96,6 +96,10 @@ use App\View\AspitFoodView;
         <div class="flexbox-center">
             <span id="messageText_loadLayerSettingMeisai" class="notice-message"></span>
         </div>
+    </div>
+
+    <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
+    <div id="meisaiContainer_loadLayerSettingMeisai">
     </div>
 </div>
 <input type="hidden" id="resultCode_loadLayerSettingMeisai" value="<?= h($resultCode) ?>"/>
