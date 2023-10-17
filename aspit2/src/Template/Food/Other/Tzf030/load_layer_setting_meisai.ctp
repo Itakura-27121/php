@@ -66,12 +66,12 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="cell-criteria-field">
                         <div class="flexbox-flex-start">
-                            <div id="CodeRangeArea_" . $i>
+                            <div id="CodeRangeArea_<?= $i ?>">
                                 <?= $this->AspitFood->text('CodeFrom_' . $i, 8, ['class' => 'numeric-8']); ?>
                                 ～
                                 <?= $this->AspitFood->text('CodeTo_' . $i, 8, ['class' => 'numeric-8']); ?>
                             </div>
-                            <div id="CodeMethodArea_" . $i>
+                            <div id="CodeMethodArea_<?= $i ?>">
                                 <?= $this->AspitFood->radio('CodeMethod_' . $i, CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
                             </div>
                         </div>
