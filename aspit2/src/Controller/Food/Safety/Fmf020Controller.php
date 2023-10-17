@@ -85,7 +85,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
-        //本部・店舗は、商品データ照会、（業者／企業）食材マスタからのポップアップで遷移
+        //本部・店舗は、商品データ照会・（業者／企業）食材マスタからのポップアップでのみ遷移
         $workUserType = $this->getAspitSession()->workUserType();
         if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO) {
             $this->AspitAuth->disableAuthorizeValidator();
@@ -116,7 +116,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
             $requestData += [
-                'mode'             => Fmf020Define::MODE_UPDATE,
+                'mode'             => Fmf020Define::MODE_INSERT,
+                'isFdbKigyo'       => '0',
+                'fdbComCode'       => '',
                 'makerCode'        => '',
                 'makerPrivateCode' => '',
                 'commonShohinCode' => '',
@@ -194,8 +196,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             'currentStep' => 0,
             'command'     => '',
         ];
-        $prevViewType = $requestData['viewType'];
-        $prevStep = $requestData['currentStep'];
 
         //次のVIEWタイプとステップを取得する
         [$nextViewType, $nextStep] = $this->getNextViewType($requestData);
