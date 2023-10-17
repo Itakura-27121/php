@@ -432,6 +432,7 @@ use App\View\AspitFoodView;
 <?php endif?>
 
 <?= $this->AspitFood->hidden('lastTimeCheckDateTime', ['value' => $shohinInfoMaster['前回ﾁｪｯｸ日時']])?>
+<?= $this->AspitFood->hidden('hidWorkUserType', ['value' => $this->getAspitSession()->workUserType()])?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
