@@ -324,7 +324,10 @@ function afOnloadOnce() { // jshint ignore:line
     //仕入先
     let shiiresakiCriteriaFactory;
     shiiresakiCriteriaFactory = function () {
-        return {"flagRefineOnlyKigyo": "1"};
+        return {
+            "flagRefineOnlyKigyo": "0",
+            "showNotTraded": "1"
+        };
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
         value: "0",

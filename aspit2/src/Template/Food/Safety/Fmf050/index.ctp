@@ -204,7 +204,7 @@ use App\Common\Enum\UserType;
                 </td>
                 <td colspan="3">
                     <?= $this->AspitFood->radio('relationShohinKbn',
-                        [0 => '有り', 1 => '無し', 2 => '全て'],
+                        [0 => '有', 1 => '無', 2 => '全て'],
                         ['val' => $searchFormData['relationShohinKbn']]); ?>
                 </td>
             </tr>
