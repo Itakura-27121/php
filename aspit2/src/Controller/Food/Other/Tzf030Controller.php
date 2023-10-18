@@ -227,12 +227,12 @@ class Tzf030Controller extends BaseAspitOtherController
         $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定明細HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
+        //TODO: 検索項目数によってCodeFrom/codeToのループが必要
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
+            'codeFrom_'      => '',
+            'codeTo_'        => '',
         ];
         $dao = new Tzf030Dao($this);
         $pagingData = new PagingItem();
@@ -243,26 +243,19 @@ class Tzf030Controller extends BaseAspitOtherController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tzf030Controller->loadSettingMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tzf030Controller->loadSettingMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //・ワークデータのレコードを取得
+            //内部設定データの取得
             $this->logger->debug('Tzf030Controller->loadSettingMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            $pagingData = $dao->selectSettingDataList($requestData['recodeNo']);
+            
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
