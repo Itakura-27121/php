@@ -4,6 +4,8 @@
 /*global meisaiForm: false */
 /*global setForm: false */
 /*global URL_LOAD_MEISAI_REQUIRED: false */
+/*global URL_UPDATE_REQUIRED: false */
+/*global URL_UPDATE_PRIVATE_ITEM: false */
 /*global URL_LOAD_MEISAI_PRIVATE: false */
 /*global URL_KICK_EXE_LOAD_MEISAI: false */
 /*global URL_WAIT_LOAD_MEISAI: false */
@@ -418,6 +420,14 @@ function asChangeSettingType() {
  */
 function asOnClick_actionSearch() {
 
+    let $pageStatus = $("#pageStatus");
+
+    //初期化
+    $("#pageType").val("");
+    $("#patternId").val("");
+    $("#actionType").val("");
+    $pageStatus.val("");
+
     //indexからの検索
     let condition = $("#searchForm input[name=condition]:checked").val();
     let settingType = $("#searchForm input[name=settingType]:checked").val();
@@ -441,7 +451,7 @@ function asOnClick_actionSearch() {
             status = 2;
         }
         //値の保存
-        $("#pageStatus").val(status);
+        $pageStatus.val(status);
         asStart_loadMeisaiRequired(status);
     } else if (condition === "1" && settingType === "1") {
         //検索条件：公開制御設定
@@ -660,8 +670,8 @@ function asHideMainMessage() {
 function asOnClick_update() {
     //更新コマンドボタン
     let pageType = $("#pageType").val();
-    let pageStatus = $("#pageStatus").val();
     let actionType = $("#actionType").val();
+    let pageStatus = $("#pageStatus").val();
     let targetTenpo = $("input[name='targetTenpo']:checked").val();
     let shohinType = $("input[name='shohinType']:checked").val();
 
@@ -701,6 +711,8 @@ function asOnClick_update() {
 function as_updateRequired(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
     //コマンドボタンを非表示
     $("#commandUpdate").addClass("display-none");
     asHideMainMessage();
@@ -736,6 +748,8 @@ function as_updateRequired(vData) {
 function as_updatePrivateItem(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
     //コマンドボタンを非表示
     $("#commandUpdate").addClass("display-none");
     asHideMainMessage();
@@ -832,6 +846,8 @@ function as_loadMeisaiRequired_success(responseText, textStatus, jqXHR) {
             $("#resultContainer").show();
             $("#commandUpdate").removeClass("display-none");
             $("#commandInsert").addClass("display-none");
+            //パターンステップの非表示
+            asShow_patternStep(false, 0);
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -878,9 +894,6 @@ function as_loadMeisaiRequired_complete(responseText, textStatus, jqXHR) {
         //項目選択テーブルのボタンを非表示、ラベルを表示
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
     });
-
-    //パターンステップの非表示
-    asShow_patternStep(false, 0);
 
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
@@ -1017,6 +1030,8 @@ function as_loadMeisaiPrivate_success(responseText, textStatus, jqXHR) {
             $("#resultContainer").show();
             $("#commandUpdate").addClass("display-none");
             $("#commandInsert").addClass("display-none");
+            //パターンステップの非表示
+            asShow_patternStep(false, 0);
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -1065,9 +1080,6 @@ function as_loadMeisaiPrivate_complete(responseText, textStatus, jqXHR) {
     dfd_com = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", comCriteriaFactory, "0", false, [
         {value: "", text: "選択なし"},
     ]);
-
-    //パターンステップの非表示
-    asShow_patternStep(false, 0);
 
     //選択、設定コンテナの非表示
     //TODO:テスト時未使用
@@ -1245,6 +1257,8 @@ function as_loadMeisaiDlPattern_success(responseText, textStatus, jqXHR) {
             $("#resultContainer").show();
             $("#commandUpdate").addClass("display-none");
             $("#commandInsert").removeClass("display-none");
+            //パターンステップの表示、ステップ１
+            asShow_patternStep(true, 1);
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -1280,8 +1294,6 @@ function as_loadMeisaiDlPattern_error(responseText, textStatus, jqXHR) {
 function as_loadMeisaiDlPattern_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
-    //パターンステップの表示、ステップ１
-    asShow_patternStep(true, 1);
     //値の保存
     $("#pageType").val("DL");
     //処理待ち画像非表示化
@@ -1440,6 +1452,8 @@ function as_loadMeisaiUlPattern_success(responseText, textStatus, jqXHR) {
             $("#resultContainer").show();
             $("#commandUpdate").addClass("display-none");
             $("#commandInsert").addClass("display-none");
+            //パターンステップの表示、ステップ１
+            asShow_patternStep(true, 1);
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -1475,9 +1489,6 @@ function as_loadMeisaiUlPattern_error(responseText, textStatus, jqXHR) {
 function as_loadMeisaiUlPattern_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
-    //パターンステップの表示、ステップ１
-    asShow_patternStep(true, 1);
-
     //値の保存
     $("#pageType").val("UL");
     //処理待ち画像非表示化
@@ -1562,6 +1573,18 @@ function as_loadMeisaiSelectItem_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
+            $("#commandInsert").addClass("display-none");
+            $("#commandUpdate").addClass("display-none");
+            //パターンステップの表示、ステップ２
+            asShow_patternStep(true, 2);
+
+            //食材の表示／非表示
+            let $shokuzaiArea = $(".shokuzaiArea");
+            if ($("#pageType").val() === "DL") {
+                $shokuzaiArea.removeClass("display-none");
+            } else {
+                $shokuzaiArea.addClass("display-none");
+            }
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -1608,16 +1631,6 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
         //項目選択テーブルのボタンを非表示、ラベルを表示
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
     });
-    //食材の表示／非表示
-    let $shokuzaiArea = $(".shokuzaiArea");
-    if ($("#pageType").val() === "DL") {
-        $shokuzaiArea.removeClass("display-none");
-    } else {
-        $shokuzaiArea.addClass("display-none");
-    }
-
-    //パターンステップの表示、ステップ２
-    asShow_patternStep(true, 2);
 
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
@@ -1734,6 +1747,18 @@ function as_loadMeisaiSetDl_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
+            //コマンドボタンの表示切替
+            $("#commandInsert").addClass("display-none");
+            $("#commandUpdate").removeClass("display-none");
+            //パターンステップの表示、ステップ３
+            asShow_patternStep(true, 3);
+            //初期イベント処理
+            asOnChange_fileType();
+            asOnChange_outputType();
+            asOnChange_allergy();
+            if ($("input[name='gyosha[]']:eq(0)").prop("checked")) {
+                asOnClick_selectAllGyosha(true);
+            }
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -1769,18 +1794,6 @@ function as_loadMeisaiSetDl_error(responseText, textStatus, jqXHR) {
 function as_loadMeisaiSetDl_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
-
-    //パターンステップの表示、ステップ３
-    asShow_patternStep(true, 3);
-    //コマンドボタンの表示切替
-    if ($("#patternId").val() !== "") {
-        $("#commandInsert").addClass("display-none");
-        $("#commandUpdate").removeClass("display-none");
-    } else {
-        $("#commandInsert").removeClass("display-none");
-        $("#commandUpdate").addClass("display-none");
-    }
-
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1932,8 +1945,6 @@ function asOnClick_backToSelectPattern() {
 function as_updateDlPattern(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdate").addClass("display-none");
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1953,10 +1964,12 @@ function as_updateDlPattern(vData) {
         }, complete: () => { // 共通後処理
             //コマンドボタン非表示
             $("#commandUpdate").addClass("display-none");
-            //明細Divを非表示
-            $("#resultContainer").empty().hide();
             //ステップエリアを非表示
-            asShow_patternStep(false, 0);
+            asShow_patternStep(true, 1);
+            //明細の再読み込み
+            asStart_loadMeisaiDlPattern();
+            //メッセージ表示
+            asShowMainMessage(getAspitMessage(CODE_SUCCESSFUL));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -2042,6 +2055,11 @@ function as_loadMeisaiSetUl_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
+            //コマンドボタンの表示切替
+            $("#commandInsert").addClass("display-none");
+            $("#commandUpdate").removeClass("display-none");
+            //パターンステップの表示、ステップ３
+            asShow_patternStep(true, 3);
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -2077,18 +2095,6 @@ function as_loadMeisaiSetUl_error(responseText, textStatus, jqXHR) {
 function as_loadMeisaiSetUl_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
-
-    //パターンステップの表示、ステップ３
-    asShow_patternStep(true, 3);
-    //コマンドボタンの表示切替
-    if ($("#patternId").val() !== "") {
-        $("#commandInsert").addClass("display-none");
-        $("#commandUpdate").removeClass("display-none");
-    } else {
-        $("#commandInsert").removeClass("display-none");
-        $("#commandUpdate").addClass("display-none");
-    }
-
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -2101,8 +2107,6 @@ function as_loadMeisaiSetUl_complete(responseText, textStatus, jqXHR) {
 function as_updateUlPattern(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdate").addClass("display-none");
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -2122,10 +2126,12 @@ function as_updateUlPattern(vData) {
         }, complete: () => { // 共通後処理
             //コマンドボタン非表示
             $("#commandUpdate").addClass("display-none");
-            //明細Divを非表示
-            $("#resultContainer").empty().hide();
             //ステップエリアを非表示
-            asShow_patternStep(false, 0);
+            asShow_patternStep(true, 1);
+            //明細の再読み込み
+            asStart_loadMeisaiUlPattern();
+            //メッセージ表示
+            asShowMainMessage(getAspitMessage(CODE_SUCCESSFUL));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

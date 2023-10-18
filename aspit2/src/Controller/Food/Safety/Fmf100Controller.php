@@ -104,7 +104,7 @@ class Fmf100Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_MEISAI_REQUIRED', 'fmf100', 'loadMeisaiRequired');
             $this->addJsUrlParameter('URL_UPDATE_REQUIRED', 'fmf100', 'updateRequired');
             //非公開項目制御/公開項目制御
-            $this->addJsUrlParameter('URL_UPDATE_PRIVATE_ITEM', 'fmf100', 'as_updatePrivateItem');
+            $this->addJsUrlParameter('URL_UPDATE_PRIVATE_ITEM', 'fmf100', 'updatePrivateItem');
             //非公開商品制御
             $this->addJsUrlParameter('URL_LOAD_MEISAI_PRIVATE', 'fmf100', 'loadMeisaiPrivate');
             $this->addJsUrlParameter('URL_KICK_EXE_LOAD_MEISAI', 'fmf100', 'kickExeLoadMeisai');
@@ -157,7 +157,6 @@ class Fmf100Controller extends BaseAspitSafetyController
 
         try {
             $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-            $requestData['createDateTime'] = $createDateTime;
 
             switch ($requestData['pageStatus']) {
                 case "0":
@@ -165,7 +164,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                     $label = "必須項目選択";
                     //ワークデータを登録
                     $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]ワークデータ登録');
-                    $dao->insertWorkTableList_required($createDateTime);
+                    $dao->insertWorkTableList_requiredItem($createDateTime);
                     break;
                 case "1":
                     $caution = "指定した対象店舗に対して「非公開」とする\n項目を選択してください。";
@@ -180,23 +179,34 @@ class Fmf100Controller extends BaseAspitSafetyController
                     break;
             }
 
-
             //ワークデータのレコードを取得
             $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]ワークデータのレコードを取得');
-            $setListData = $dao->selectSearchMeisai_required($createDateTime);
+            $workData = $dao->selectSearchMeisai_item($requestData, $createDateTime);
 
-            //選択リストから除外する項目(常時表示項目）
-            foreach ($setListData as $value) {
+            $alwaysListData = [];
+            $setListData = [];
+            foreach ($workData as $value) {
+                //常時表示項目を取得
                 if ($value['常時表示ﾌﾗｸﾞ'] === "1") {
-                    $excludeData[] = [
-                        "ﾏｽﾀ識別CD" => $value['ﾏｽﾀ識別CD'],
-                        "項目連番"  => $value['項目連番']
+                    $alwaysListData[] = [
+                        "ﾏｽﾀ識別CD"    => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"     => $value['項目連番'],
+                        "表示用項目名" => $value['表示用項目名']
+                    ];
+                }
+                //登録済み項目を取得
+                if ($value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "0") {
+                    $setListData[] = [
+                        "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"       => $value['項目連番'],
+                        "表示用項目名"   => $value['表示用項目名'],
+                        "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ" => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']
                     ];
                 }
             }
 
-            //項目選択一覧を取得（必須項目を除外）
-            $shohinListData = $dao->selectShohinListData($excludeData);
+            //項目選択一覧を取得（常時表示項目を除外）
+            $shohinListData = $dao->selectShohinListData($alwaysListData);
 
             foreach ($shohinListData as $key => $value) {
                 //フィルター
@@ -249,7 +259,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'categoryData', 'shohinListData', 'setListData', 'caution', 'label'));
+        $this->set(compact('resultCode', 'requestData', 'createDateTime', 'categoryData', 'alwaysListData', 'shohinListData', 'setListData', 'caution', 'label'));
     }
 
     /**
@@ -307,8 +317,17 @@ class Fmf100Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
+        $requestData += [
+            'pageType'       => '',
+            'actionType'     => '',
+            'pageStatus'     => '0',
+            'targetTenpo'    => '0',
+            'shohinType'     => '0',
+            'createDateTime' => ''
+        ];
+
         $dao = new Fmf100Dao($this);
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = $requestData["createDateTime"];
 
         //・更新処理
         try {
@@ -317,7 +336,9 @@ class Fmf100Controller extends BaseAspitSafetyController
 
                 //[M_FDB商品情報条件設定_非公開項目] の該当データを削除する
                 $dao->deletePrivateItem($requestData);
-                //[M_FDB商品情報条件設定_非公開項目] の該当データを登録する
+                //[WM_FDB商品情報条件設定_項目設定]の更新
+                $dao->updateWorkTable_privateItem($requestData, $createDateTime);
+                //[M_FDB商品情報条件設定_非公開項目] に選択データを登録する
                 $dao->insertPrivateItem($requestData, $createDateTime);
 
             }, $dao->getConnectionNo());
@@ -617,23 +638,36 @@ class Fmf100Controller extends BaseAspitSafetyController
             //ワークデータのレコードを取得
             $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワークデータのレコードを取得');
             //DL/UL項目選択の一覧を取得
-            $setListData = $dao->selectSearchMeisai_patternMeisai($createDateTime, $requestData, $existWorkFlag);
+            $workData = $dao->selectSearchMeisai_patternMeisai($createDateTime, $requestData, $existWorkFlag);
 
-            //選択リストから除外する項目(常時表示項目）
-            $excludeData = [];
-            foreach ($setListData as $value) {
-                if ($value['常時表示ﾌﾗｸﾞ'] === "1") {
-                    $excludeData[] = [
-                        "ﾏｽﾀ識別CD" => $value['ﾏｽﾀ識別CD'],
-                        "項目連番"  => $value['項目連番']
+            $alwaysListData = [];
+            $setListData = [];
+            foreach ($workData as $value) {
+                //常時表示項目を取得
+                if (($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "0") || ($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "9")) {
+                    $alwaysListData[] = [
+                        "ﾏｽﾀ識別CD"    => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"     => $value['項目連番'],
+                        "表示用項目名" => $value['表示用項目名'] ?: $value['項目名'],
+                        "表示順_設定"  => $value['表示順_設定']
+                    ];
+                }
+                //登録済み項目を取得
+                if ($value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "0") {
+                    $setListData[] = [
+                        "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"       => $value['項目連番'],
+                        "表示用項目名"   => $value['表示用項目名'] ?: $value['項目名'],
+                        "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ" => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'],
+                        "表示順_設定"    => $value['表示順_設定']
                     ];
                 }
             }
 
             //項目選択一覧（商品情報）を取得（常時表示項目を除外）
-            $shohinListData = $dao->selectShohinListData($excludeData);
+            $shohinListData = $dao->selectShohinListData($alwaysListData);
             //項目選択一覧（食材情報）を取得（常時表示項目を除外）
-            $shokuzaiListData = $dao->selectShokuzaiListData($excludeData);
+            $shokuzaiListData = $dao->selectShokuzaiListData($alwaysListData);
 
             foreach ($shohinListData as $key => $value) {
                 //フィルター
@@ -686,7 +720,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'createDateTime', 'categoryData', 'shohinListData', 'shokuzaiListData', 'setListData'));
+        $this->set(compact('resultCode', 'requestData', 'createDateTime', 'categoryData', 'alwaysListData', 'shohinListData', 'shokuzaiListData', 'setListData'));
     }
     //endregion
 
@@ -761,6 +795,7 @@ class Fmf100Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
+
         $dao = new Fmf100Dao($this);
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
@@ -802,12 +837,12 @@ class Fmf100Controller extends BaseAspitSafetyController
                 //企業ログイン時のみ（M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定）
                 if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
                     $deleteFlag = 0;
-                    if ($requestData["patternId"] !== "" && $requestData["actionType"] === "modify") {
-                        //編集時
-                        $deleteFlag = 1;
-                    } else if ($requestData["outputType"] !== "0") {
+                    if ($requestData["outputType"] !== "0") {
                         //バッチ選択時
                         $deleteFlag = 2;
+                    } else if ($requestData["patternId"] !== "") {
+                        //更新時
+                        $deleteFlag = 1;
                     }
                     if ($deleteFlag === 1 || $deleteFlag === 2) {
                         //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の削除
@@ -825,7 +860,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                     //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の新規登録、または複写時
                     $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の新規登録');
                     $dao->insertDlPatternSetting($requestData, $createDateTime);
-                    //M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]の最大値を取得
+                    //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]の最大値を取得
                     $requestData["patternId"] = $dao->getMaxPatternId($requestData);
                 } else {
                     //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の更新

@@ -56,7 +56,7 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">項目名出力</td>
         <td>
             <div class="padding-checkbox"><?= $this->AspitFood->checkbox('itemName',
-                    ['value' => h($patternData['項目名出力ﾌﾗｸﾞ']), 'checked' => ($patternData['checked'] === "1") ? "checked" : ""]); ?>
+                    ['value' => h($patternData['項目名出力ﾌﾗｸﾞ']), 'checked' => ($patternData['項目名出力ﾌﾗｸﾞ'] === "1") ? "checked" : ""]); ?>
                 <span>項目名を出力する</span></div>
         </td>
     </tr>
@@ -87,7 +87,7 @@ use App\View\AspitFoodView;
     </tr>
     <tr>
         <td class="criteria-cell-label">画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ</td>
-        <td>
+        <td><?= h($patternData['画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ']) ?>
             <?= $this->AspitFood->radio('imageOutputPattern', ['0' => 'コード', '1' => 'コード+商品名', '9' => '出力しない'], ['value' => h($patternData['画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ'])]) ?>
         </td>
     </tr>

@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $categoryData
+ * @var array         $alwaysListData
  * @var array         $shohinListData
  * @var array         $shokuzaiListData
  * @var array         $setListData
@@ -148,38 +149,34 @@ use App\View\AspitFoodView;
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($setListData as $key => $row): ?>
-                    <?php if (h($row['常時表示ﾌﾗｸﾞ']) === "1"): ?>
-                        <tr class="addRow">
-                            <td class="order" style="display:none;">
-                                <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
-                                <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
-                                <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
-                            </td>
-                            <td>
-                                <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
-                                    <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
-                                          data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                                    <?= h($row['表示用項目名']) ?>
-                                    <input type="hidden" class="id" value="description_items">
-                                </span>
-                                <?php else: ?>
-                                    <span><?= h($row['表示用項目名']) ?></span>
-                                <?php endif; ?>
-                            </td>
-                            <td class="center">
-                                <div class="text-button select-button normal-color-button"
-                                     data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>" style="display:none;">
-                                    追加
-                                </div>
-                            </td>
-                        </tr>
-                    <?php endif; ?>
+                <?php foreach ($alwaysListData as $key => $row): ?>
+                    <tr class="addRow">
+                        <td class="order" style="display:none;">
+                            <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
+                            <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
+                            <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                        </td>
+                        <td>
+                            <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
+                                      data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                <?= h($row['表示用項目名']) ?>
+                                <input type="hidden" class="id" value="description_items">
+                            </span>
+                            <?php else: ?>
+                                <span><?= h($row['表示用項目名']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="center">
+                            <div class="text-button select-button normal-color-button"
+                                 data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>" style="display:none;">
+                                追加
+                            </div>
+                        </td>
+                    </tr>
                 <?php endforeach; ?>
                 <?php foreach ($shohinListData as $key => $row): ?>
-
-                    <tr class="addRow <?= (h($row['常時表示ﾌﾗｸﾞ']) === "1") ? "" : "bg_color_" . h($row['ﾏｽﾀ識別CD']); ?> <?= h($row['フィルター']) ?>"
-                        style="display:none;">
+                    <tr class="addRow bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?> <?= h($row['フィルター']) ?>" style="display:none;">
                         <td class="order" style="display:none;">
                             <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
@@ -252,8 +249,33 @@ use App\View\AspitFoodView;
                 </tr>
                 </thead>
                 <tbody>
+                <?php foreach ($alwaysListData as $key => $row): ?>
+                    <tr>
+                        <td class="order">
+                            <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
+                            <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
+                            <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                        </td>
+                        <td>
+                            <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
+                                      data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                <?= h($row['表示用項目名']) ?>
+                                <input type="hidden" class="id" value="description_items">
+                            </span>
+                            <?php else: ?>
+                                <span><?= h($row['表示用項目名']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="center">
+                            <div class="text-button select-button normal-color-button"
+                                 data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
                 <?php foreach ($setListData as $key => $row): ?>
-                    <tr class="<?= (h($row['常時表示ﾌﾗｸﾞ']) === "1") ? "" : "bg_color_" . h($row['ﾏｽﾀ識別CD']); ?>">
+                    <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?>">
                         <td class="order">
                             <?= $this->AspitFood->text('order[]', 3, ["value" => h($row['表示順_設定'])]); ?>
                             <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
