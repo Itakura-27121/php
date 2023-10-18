@@ -14,6 +14,7 @@ use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\DenpyoTypeKubun;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\NameMethod;
+use App\Common\Enum\RecompileOption;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -39,6 +40,7 @@ use App\Controller\Food\Juchu\Tjf040Controller;
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  * @varsion  Rev 23.5.12  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.6.01  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
+ * @version  Rev 23.10.18  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）　by 阿部
  */
 class Tjf040Dao extends JuchuDao
 {
@@ -173,7 +175,24 @@ class Tjf040Dao extends JuchuDao
             //-----WTJ_未出荷一覧の更新-----
             //ﾏｽﾀ単価差異を更新
             $this->logger->debug('Tjf040Dao->insertWorkTable：[WTJ_未出荷一覧]ﾏｽﾀ単価差異更新処理');
-            $this->updateMasterTankaDifference($criteria);
+            $aspitSession = $this->getAspitSession();
+
+            //仕入先ログインの場合、WTJ_未出荷一覧に存在する企業CDを指定してﾏｽﾀ単価差異更新処理を呼び出す
+            if ($aspitSession->workUserType() === UserType::SHIIRE) {
+                //WTJ_未出荷一覧に登録された企業CDを抽出する
+                $kigyoCodeList = $this->selectWorkKigyoCodeList($criteria['createDateTime']);
+                foreach ($kigyoCodeList as $index => $kigyoCode) {
+                    if ($index === array_key_first($kigyoCodeList)) {
+                        $this->updateMasterTankaDifference($criteria, $kigyoCode);
+                    } else {
+                        // 2企業目以降はrecompileOptionを1に設定し、SQLの末尾にOPTION(RECOMPILE)を付与しない
+                        $this->updateMasterTankaDifference($criteria, $kigyoCode, RecompileOption::NONE);
+                    }
+                }
+            } else {
+                $this->updateMasterTankaDifference($criteria);
+            }
+
             //ﾏｽﾀ単価差異の有無で不要な方のデータを削除
             $this->logger->debug('Tjf040Dao->insertWorkTable：[WTJ_未出荷一覧]非対象データ削除');
             $rowCount -= $this->deleteWorkTableForMasterTankaDifference($criteria['createDateTime'], $criteria['masterTankaDifference']);
@@ -866,10 +885,12 @@ SQL;
     /**
      * [WTJ_未出荷一覧].[ﾏｽﾀ単価差異]更新処理。
      *
-     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @param array  $criteria        検索条件（画面からのリクエストデータ）
+     * @param string $kigyoCode       企業CD（仕入先ログイン時のみ指定）
+     * @param int    $recompileOption OPTION(RECOMPILE)を付与するかどうか
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateMasterTankaDifference(array $criteria)
+    private function updateMasterTankaDifference(array $criteria, string $kigyoCode = '0', int $recompileOption = 0)
     {
         //-------------------------------------------------------------
         // マスタ単価差異があるとみなす条件は・・・以下のいずれかが成立する時
@@ -962,6 +983,11 @@ WHERE [作成日時] = :createDateTime_01
   )
 SQL;
         $aspitSession = $this->getAspitSession();
+
+        if ($aspitSession->workUserType() === UserType::SHIIRE) {
+            $sql .= 'AND [企業CD] = :kigyoCode';
+        }
+
         //サブクエリの生成
         $replaceSql = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyo'], $criteria['tenpo'], [
             'kigyo'      => true,
@@ -979,7 +1005,7 @@ SQL;
         }
 
         //プリペアドステートメント
-        $stmt = $this->prepare($sql);
+        $stmt = $this->prepare($sql, 0, $recompileOption);
         $stmt->bindStrValue('createDateTime_01', $criteria['createDateTime']);
         $stmt->bindStrValue('aspitId_01', $this->getAspitID());
         $stmt->bindStrValue('createDateTime_02', $criteria['createDateTime']);
@@ -989,9 +1015,35 @@ SQL;
             $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         } else {
             $stmt->bindIntValue('shiiresakiCode', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
         }
         //更新処理
         $stmt->executeSql();
+    }
+
+    /**
+     * WTJ_未出荷一覧の企業CDを抽出する
+     *
+     * @param string $createDateTime 作成日時
+     * @return array 対象企業CDリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectWorkKigyoCodeList(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT [企業CD]
+  FROM [WTJ_未出荷一覧] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        //SQL実行
+        return $stmt->selectFirstCol();
     }
 
     /**
@@ -2159,7 +2211,7 @@ SQL;
         foreach ($isanData as $index => $row) {
             $prefix = str_pad((string)$index, 4, '0', STR_PAD_LEFT);
             $paramList[] = [
-                '企業CD' => ':kigyoCode_' . $prefix,
+                '企業CD'   => ':kigyoCode_' . $prefix,
                 '伝票番号' => ':denpyoNo_' . $prefix,
             ];
             $parameterInfoList->addIntValue('kigyoCode_' . $prefix, $row['企業CD']);
