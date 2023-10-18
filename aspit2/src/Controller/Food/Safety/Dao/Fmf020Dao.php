@@ -18,12 +18,10 @@ use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
-use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Safety\Item\Fmf020FdbData;
 use DateTimeImmutable;
 
@@ -69,26 +67,10 @@ class Fmf020Dao extends BaseAspitFoodDao
     //region index等での利用を想定したメソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistTenpoList(array $criteria): bool
-    {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
-        $dao = new SelectboxTenpoDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
-
-    /**
      * メーカーログインチェック処理。
      *
      * @param string $makerCode メーカーコード
-     * @return bool
+     * @return bool メーカーの場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectExistMakerInfo(string $makerCode): bool
@@ -97,38 +79,81 @@ class Fmf020Dao extends BaseAspitFoodDao
             case UserType::MAKER:
                 return true;
             case UserType::SHIIRE:
-                return $this->selectRelationUserId($makerCode) > '';
+                return $this->selectMakerInfo_shiiresaki($makerCode)['関連ﾕｰｻﾞID'] > '';
             default:
                 return false;
         }
     }
 
     /**
-     * [M_ﾕｰｻﾞ関連付け].[関連ﾕｰｻﾞID]の取得処理。
+     * メーカーコード取得処理。
      *
      * @param string $makerCode メーカーコード
-     * @return string [M_ﾕｰｻﾞ関連付け].[関連ﾕｰｻﾞID]
+     * @return string メーカーコード
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectRelationUserId(string $makerCode): string
+    public function selectDefaultMakerCode(string $makerCode): string
+    {
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::MAKER:
+                return $this->selectMakerInfo_maker()['ﾒｰｶｰCD'];
+            case UserType::SHIIRE:
+                return $this->selectMakerInfo_shiiresaki($makerCode)['ﾒｰｶｰCD'];
+            default:
+                return '';
+        }
+    }
+
+    /**
+     * メーカー情報（メーカー用）の取得処理。
+     *
+     * @return array メーカー情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectMakerInfo_maker(): array
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [関連ﾕｰｻﾞID]
- FROM [M_ﾕｰｻﾞ関連付け] WITH (NOLOCK)
- WHERE [ﾕｰｻﾞID] = :userId
- AND [企業CD] = :workComCode
+SELECT
+ [ﾒｰｶｰCD]
+ FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
+ WHERE [ASPITﾒｰｶｰCD] = :workComCode
 SQL;
-        //メーカーコードの指定がある場合絞り込む
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        //１行の全項目取得用
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //デフォルト値
+            return ['ﾒｰｶｰCD' => ''];
+        }
+    }
+
+    /**
+     * メーカー情報（仕入先用）の取得処理。
+     *
+     * @param string $makerCode メーカーコード
+     * @return array メーカー情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectMakerInfo_shiiresaki(string $makerCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_ﾒｰｶｰ].[ﾒｰｶｰCD]
+,ISNULL([M_ﾕｰｻﾞ関連付け].[関連ﾕｰｻﾞID], '') AS 関連ﾕｰｻﾞID
+ FROM [M_ﾕｰｻﾞ関連付け] WITH (NOLOCK)
+ INNER JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
+ ON [M_ﾕｰｻﾞ関連付け].[関連企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
+ WHERE [M_ﾕｰｻﾞ関連付け].[ﾕｰｻﾞID] = :userId
+ AND [M_ﾕｰｻﾞ関連付け].[企業CD] = :workComCode
+SQL;
+        //引継ぎ値：メーカーコードの指定がある場合絞り込む
         if ($makerCode > '') {
-            $sql .= <<<PARTS
- AND EXISTS (
-    SELECT *
-    FROM [M_ﾒｰｶｰ] WITH (NOLOCK)
-    WHERE [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = :makerCode
-    AND [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ﾕｰｻﾞ関連付け].[関連企業CD]
- )
-PARTS;
+            $sql .= 'AND [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = :makerCode';
         }
 
         //プリペアドステートメント
@@ -138,12 +163,12 @@ PARTS;
         if ($makerCode > '') {
             $stmt->bindStrValue('makerCode', $makerCode);
         }
-        //単一項目取得用
+        //１行の全項目取得用
         try {
-            return $stmt->selectFirstData();
+            return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             //デフォルト値
-            return '';
+            return ['ﾒｰｶｰCD' => '', '関連ﾕｰｻﾞID' => ''];
         }
     }
 
@@ -195,7 +220,6 @@ SQL;
         // 存在チェック
         return $stmt->selectExistData();
     }
-
     //endregion
 
     //region loadDataでの利用を想定したメソッド
@@ -210,155 +234,263 @@ SQL;
      * @return bool 存在する場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistWorkFdbInfo(array $requestData): bool
+    public function selectExistWorkFdbInfo(array $requestData): bool
     {
-        $aspitSession = $this->getAspitSession();
-        $gyoshaCode = $aspitSession->workUserType() === UserType::SHIIRE ? $this->getAspitSession()->workComCode() : '0';
-        $kigyoCode = $aspitSession->workUserType() === UserType::HONBU || $aspitSession->workUserType() === UserType::TENPO ? $this->getAspitSession()->workComCode() : '0';
-
         //・[TMP_FDB商品情報_商品基本他]の存在チェック
-        //SQL構築
-        $sql = <<<SQL
-SELECT *
- FROM [TMP_FDB商品情報_商品基本他] WITH(NOLOCK)
- WHERE [更新ﾓｰﾄﾞﾌﾗｸﾞ] IN (0, 1)
- AND [業者CD] = :gyoshaCode
- AND [企業CD] = :kigyoCode
-SQL;
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addIntValue('gyoshaCode', $gyoshaCode);
-        $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
-
-        if ($requestData['isUpdate']) {
-            $sql .= <<<PARTS
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
-PARTS;
-            $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
-            $parameterInfoList->addStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
-            $parameterInfoList->addStrValue('commonShohinCode', $requestData['commonShohinCode']);
-        } else if ($requestData['isMaker']) {
-            $sql .= <<<PARTS
- AND [メーカーコード] = :makerCode
-PARTS;
-            $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
-        }
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-        //存在チェック
-        $exist = $stmt->selectExistData();
+        $exist = count($this->selectTMPFdbInfo($requestData)) > 0;
         if ($exist) {
             //以降の処理は不要
             return true;
         }
 
         //・[WM_FDB商品情報_商品基本他]の存在チェック
+        return count($this->selectWMFdbInfo($requestData)) > 0;
+    }
+
+    /**
+     * [TMP_FDB商品情報_商品基本他]リストの取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array [TMP_FDB商品情報_商品基本他]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTMPFdbInfo(array $requestData): array
+    {
+        $aspitSession = $this->getAspitSession();
+
         //SQL構築
         $sql = <<<SQL
-SELECT *
+SELECT
+ [作成日時] AS 保存日時
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[メーカー正式商品名（カナ）]
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [TMP_FDBITF情報] WITH(NOLOCK)
+     WHERE [作成日時] =[TMP_FDB商品情報_商品基本他].[作成日時]
+     AND [業者CD] = [TMP_FDB商品情報_商品基本他].[業者CD]
+     AND [企業CD] = [TMP_FDB商品情報_商品基本他].[企業CD]
+     AND [メーカーコード] = [TMP_FDB商品情報_商品基本他].[メーカーコード]
+     AND [メーカープライベートコード] = [TMP_FDB商品情報_商品基本他].[メーカープライベートコード]
+     AND [共通商品コード] = [TMP_FDB商品情報_商品基本他].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS ITF
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [TMP_FDB内訳情報] WITH(NOLOCK)
+     WHERE [作成日時] =[TMP_FDB商品情報_商品基本他].[作成日時]
+     AND [業者CD] = [TMP_FDB商品情報_商品基本他].[業者CD]
+     AND [企業CD] = [TMP_FDB商品情報_商品基本他].[企業CD]
+     AND [メーカーコード] = [TMP_FDB商品情報_商品基本他].[メーカーコード]
+     AND [メーカープライベートコード] = [TMP_FDB商品情報_商品基本他].[メーカープライベートコード]
+     AND [共通商品コード] = [TMP_FDB商品情報_商品基本他].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS 内訳
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [TMP_FDB画像情報] WITH(NOLOCK)
+     WHERE [作成日時] =[TMP_FDB商品情報_商品基本他].[作成日時]
+     AND [業者CD] = [TMP_FDB商品情報_商品基本他].[業者CD]
+     AND [企業CD] = [TMP_FDB商品情報_商品基本他].[企業CD]
+     AND [メーカーコード] = [TMP_FDB商品情報_商品基本他].[メーカーコード]
+     AND [メーカープライベートコード] = [TMP_FDB商品情報_商品基本他].[メーカープライベートコード]
+     AND [共通商品コード] = [TMP_FDB商品情報_商品基本他].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS 画像
+ FROM [TMP_FDB商品情報_商品基本他] WITH(NOLOCK)
+ WHERE [更新ﾓｰﾄﾞﾌﾗｸﾞ] IN (0, 1)
+ AND [業者CD] = :gyoshaCode
+ AND [企業CD] = :kigyoCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        if ($aspitSession->workUserType() === UserType::HONBU || $aspitSession->workUserType() === UserType::TENPO) {
+            $parameterInfoList->addIntValue('gyoshaCode', 0);
+            $parameterInfoList->addIntValue('kigyoCode', $aspitSession->workComCode());
+        } else if ($aspitSession->workUserType() === UserType::SHIIRE) {
+            $parameterInfoList->addIntValue('gyoshaCode', $aspitSession->workComCode());
+            $parameterInfoList->addIntValue('kigyoCode', 0);
+        } else {
+            $parameterInfoList->addIntValue('gyoshaCode', 0);
+            $parameterInfoList->addIntValue('kigyoCode', 0);
+        }
+
+        if ($requestData['isUpdate']) {
+            //-- 更新時 --
+
+            //引継ぎ値で絞り込み
+            $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
+            $parameterInfoList->addStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+            $parameterInfoList->addStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        } else {
+            //-- 新規登録時 --
+
+            if ($requestData['isMaker']) {
+                $search = <<<PARTS
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+PARTS;
+                $sql = str_replace($search, '', $sql);
+                $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
+            }
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //複数項目取得用
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * [WM_FDB商品情報_商品基本他]リストの取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array [TMP_FDB商品情報_商品基本他]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectWMFdbInfo(array $requestData): array
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //関連ﾕｰｻﾞIDで絞り込む TODO:毎回取得じゃなくてindexで取得して引き回す
+        if ($aspitSession->workUserType() === UserType::SHIIRE) {
+            $relationUserId = $this->selectMakerInfo_shiiresaki($requestData['makerCode'])['関連ﾕｰｻﾞID'];
+        } else {
+            $relationUserId = '';
+        }
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [作成日時] AS 保存日時
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[メーカー正式商品名（カナ）]
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [WM_FDBITF情報] WITH(NOLOCK)
+     WHERE [作成日時] =[WM_FDB商品情報_商品基本他].[作成日時]
+     AND [AspitID] = [WM_FDB商品情報_商品基本他].[AspitID]
+     AND [業者CD] = [WM_FDB商品情報_商品基本他].[業者CD]
+     AND [メーカーコード] = [WM_FDB商品情報_商品基本他].[メーカーコード]
+     AND [メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
+     AND [共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS ITF
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [WM_FDB内訳情報] WITH(NOLOCK)
+     WHERE [作成日時] =[WM_FDB商品情報_商品基本他].[作成日時]
+     AND [AspitID] = [WM_FDB商品情報_商品基本他].[AspitID]
+     AND [業者CD] = [WM_FDB商品情報_商品基本他].[業者CD]
+     AND [メーカーコード] = [WM_FDB商品情報_商品基本他].[メーカーコード]
+     AND [メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
+     AND [共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS 内訳
+,CASE WHEN EXISTS (
+     SELECT *
+     FROM [WM_FDB画像情報] WITH(NOLOCK)
+     WHERE [作成日時] =[WM_FDB商品情報_商品基本他].[作成日時]
+     AND [AspitID] = [WM_FDB商品情報_商品基本他].[AspitID]
+     AND [業者CD] = [WM_FDB商品情報_商品基本他].[業者CD]
+     AND [メーカーコード] = [WM_FDB商品情報_商品基本他].[メーカーコード]
+     AND [メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
+     AND [共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
+ ) THEN '有' ELSE '－' END AS 画像
  FROM [WM_FDB商品情報_商品基本他] WITH(NOLOCK)
  WHERE [更新ﾓｰﾄﾞﾌﾗｸﾞ] IN (0, 1)
+ AND [業者CD] = :gyoshaCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+ AND [ﾕｰｻﾞID] = :userId
  AND DATEADD(
       minute
      ,ISNULL((SELECT [保存期間] FROM [M_ﾃｰﾌﾞﾙ管理] WITH(NOLOCK) WHERE [ﾃｰﾌﾞﾙ名] = 'WM_FDB商品情報_商品基本他'), 60)
      ,[作成日時]
      ) > GETDATE()
- AND [ﾕｰｻﾞID] = :userId
+ AND NOT EXISTS (
+     SELECT *
+     FROM [M_FDB商品情報_商品基本他] AS TMP WITH(NOLOCK)
+     WHERE TMP.[業者CD] = :workComCode
+     AND TMP.[メーカーコード] = [WM_FDB商品情報_商品基本他].[メーカーコード]
+     AND TMP.[メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
+     AND TMP.[共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
+ )
 SQL;
-        $relationUserId = $this->selectRelationUserId($requestData['makerCode']);
-
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('userId', $relationUserId ?: $this->getAspitSession()->logonUserId());
 
         if ($requestData['isUpdate']) {
-            $sql .= <<<PARTS
- AND [業者CD] = :gyoshaCode
+            //-- 更新時 --
+
+            //引継ぎ値で絞り込み
+            $parameterInfoList->addIntValue('gyoshaCode', $requestData['gyoshaCode']);
+            $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
+            $parameterInfoList->addStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+            $parameterInfoList->addStrValue('commonShohinCode', $requestData['commonShohinCode']);
+
+            //マスタ存在チェックは不要
+            $search = <<<PARTS
+ AND NOT EXISTS (
+     SELECT *
+     FROM [M_FDB商品情報_商品基本他] AS TMP WITH(NOLOCK)
+     WHERE TMP.[業者CD] = :workComCode
+     AND TMP.[メーカーコード] = [WM_FDB商品情報_商品基本他].[メーカーコード]
+     AND TMP.[メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
+     AND TMP.[共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
+ )
+PARTS;
+            $sql = str_replace($search, '', $sql);
+
+        } else {
+            //-- 新規登録時 --
+
+            if ($requestData['isMaker']) {
+                //メーカー判定時は、[M_ﾒｰｶｰ].[ﾒｰｶｰCD]で絞り込み
+                $search = <<<PARTS
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+PARTS;
+                $sql = str_replace($search, '', $sql);
+                $parameterInfoList->addIntValue('gyoshaCode', 0);
+                $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
+            } else {
+                //企業・仕入先は、作業ユーザ企業CDで絞り込み
+                $search = <<<PARTS
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
 PARTS;
-            $parameterInfoList->addStrValue('gyoshaCode', $requestData['makerCode']);
-            $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
-            $parameterInfoList->addStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
-            $parameterInfoList->addStrValue('commonShohinCode', $requestData['commonShohinCode']);
-        } else if ($requestData['isMaker']) {
-            $sql .= <<<PARTS
- AND [メーカーコード] = :makerCode
+                $sql = str_replace($search, '', $sql);
+                $parameterInfoList->addIntValue('gyoshaCode', $aspitSession->workComCode());
+            }
+
+            //・マスタに存在する商品情報は除外
+            if ($requestData['kigyoCode'] > '') {
+                //FDB商品情報_企業をチェック
+                $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_KIGYO, 'M_FDB商品情報_商品基本他');
+                $sql = str_replace('[M_FDB商品情報_商品基本他]', "[$tableName]", $sql);
+                $sql = str_replace('TMP.[業者CD]', 'TMP.[企業CD]', $sql);
+                $search = <<<PARTS
+     AND TMP.[メーカーコード] = [WM_FDB商品情報_商品基本他].[メーカーコード]
+     AND TMP.[メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
+     AND TMP.[共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
 PARTS;
-            $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
+                $sql = str_replace($search, '', $sql);
+            }
+            //メーカーログイン：0、それ以外：作業ユーザ企業CD
+            $workComCode = $aspitSession->workUserType() === UserType::MAKER ? 0 : $aspitSession->workComCode();
+            $parameterInfoList->addIntValue('workComCode', $workComCode);
         }
-        //TODO: ASPコピー
-        //	'未完了ﾃﾞｰﾀ取得
-        //	xSql = "SELECT *
-        //	xSql = xSql & "FROM WM_FDB商品情報_商品基本他
-        //	if agKanrenUserID<>"" then
-        //		xSql = xSql & "WHERE WM_FDB商品情報_商品基本他.ﾕｰｻﾞID = '" & agKanrenUserID & "' "
-        //	else
-        //		xSql = xSql & "WHERE WM_FDB商品情報_商品基本他.ﾕｰｻﾞID = '" & SESSION("LogonID") & "' "
-        //	end if
-        //    xSql = xSql & "AND WM_FDB商品情報_商品基本他.作成日時 >= '" & xSavePeriod & "'"
-        //    if Request("hyojiFlg") = "1" then	'更新ﾓｰﾄﾞの場合条件追加
-        //		xSql = xSql & " AND WM_FDB商品情報_商品基本他.業者CD = " & Request("gyosyaCd")
-        //		xSql = xSql & " AND WM_FDB商品情報_商品基本他.メーカーコード = '" & Request("makerCd") & "'"
-        //		xSql = xSql & " AND WM_FDB商品情報_商品基本他.メーカープライベートコード = '" & Request("makerPrvCd") & "'"
-        //		xSql = xSql & " AND WM_FDB商品情報_商品基本他.共通商品コード = '" & Request("cmGoodsCd") & "'"
-        //	else
-        //		if cstr(SESSION("wk_ComType")) <> CON_MAKERKBN and agKanrenUserID="" then
-        //			xSql = xSql & " AND WM_FDB商品情報_商品基本他.業者CD = " & SESSION("Wk_ComCd")
-        //		else
-        //			xSql = xSql & " AND WM_FDB商品情報_商品基本他.業者CD = 0 AND WM_FDB商品情報_商品基本他.メーカーコード=" & agstrMakerCD
-        //		end if
-        //	end if
-        //	xSql = xSql & "AND WM_FDB商品情報_商品基本他.更新ﾓｰﾄﾞﾌﾗｸﾞ = " & Request("hyojiFlg")
-        //	xSql = xSql & " GROUP BY WM_FDB商品情報_商品基本他.作成日時, WM_FDB商品情報_商品基本他.メーカーコード,"
-        //	xSql = xSql & " WM_FDB商品情報_商品基本他.メーカープライベートコード, WM_FDB商品情報_商品基本他.共通商品コード,"
-        //	xSql = xSql & " WM_FDB商品情報_商品基本他.[メーカー正式商品名（カナ）], WM_FDB商品情報_商品基本他.AspitID, WM_FDB商品情報_商品基本他.業者CD"
-        //	xSql = xSql & ",WM_FDB商品情報_商品基本他.メーカーコード区分 "
-        //	xSql = xSql & " ORDER BY WM_FDB商品情報_商品基本他.作成日時 DESC"
-        //	xResult = cfMkArraySearchData(xSql,xTemp,agstrWorkData,false)
-        //	select case xResult
-        //	case SQL_NG
-        //		call csOutputLogTxt(err.number, "afGetWorkData(meisai.asp):" & err.Description & "【SQL】" & xSql, "Error","fmf020")
-        //		call asDisplayMsg(99)
-        //		exit function
-        //	case SQL_DATA_NONE
-        //		agintMeisaiFlg = 0
-        //	case SQL_SUCCESS
-        //		'新規登録でかつ同ｷｰﾃﾞｰﾀが既にﾏｽﾀに存在するﾁｪｯｸ
-        //		if Request("hyojiFlg")="0" then
-        //			Dim xCnt
-        //			Dim xIdx
-        //			for xIdx=0 to ubound(agstrWorkData,2)
-        //            if agblTblFlg=1 then
-        //					xSql = "SELECT 業者CD FROM M_FDB商品情報_商品基本他_企業 WHERE "
-        //					xSql = xSql & "企業CD=" & SESSION("Wk_ComCD")
-        //				else
-        //					xSql = "SELECT 業者CD FROM M_FDB商品情報_商品基本他 WHERE "
-        //					xSql = xSql & "業者CD=" & agstrGyosyaCd
-        //					xSql = xSql & " AND メーカーコード='" & agstrWorkData(1,xIdx) & "'"
-        //					xSql = xSql & " AND メーカープライベートコード='" & agstrWorkData(2,xIdx) & "'"
-        //					xSql = xSql & " AND 共通商品コード='" & agstrWorkData(3,xIdx) & "'"
-        //				end if
-        //    select case cfGetSearchData(xSql,xTemp,false)
-        //				case SQL_SUCCESS
-        //					xCnt = xCnt + 1
-        //				end select
-        //			next
-        //		end if
-        //    if xCnt = ubound(agstrWorkData,2)+1 then
-        //			agintMeisaiFlg = 0
-        //		else
-        //			agintMeisaiFlg = 1
-        //		end if
-        //    end select
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
-        return $stmt->selectExistData();
+        //複数項目取得用
+        return $stmt->selectArrayData();
     }
 
     /**

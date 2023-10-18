@@ -42,7 +42,9 @@ class Fmf020Define
     const VIEW_TYPE_COMPLETE = '9';
     //endregion
 
-    //region 画面操作タイプ定数 TODO:COMMAND_PATTERN1 の方が良いか？
+    //region 画面操作タイプ定数
+    //TODO: COMMAND_PATTERN1 の方が良いか？
+    //TODO: 定数じゃなくてベタ文字列のほうが何をしたか分かりやすいか。
     /** 複写登録／入力内容を修正 */
     const COMMAND_RETRY = '1';
     /** 次へ／内容を修正する */

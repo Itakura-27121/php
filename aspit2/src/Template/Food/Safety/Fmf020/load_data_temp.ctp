@@ -56,7 +56,7 @@ use App\View\AspitFoodView;
                         <td class="td-code"><?= h($row['メーカーコード']); ?></td>
                         <td class="td-private-code"><?= h($row['メーカープライベートコード']); ?></td>
                         <td class="td-shohin-code"><?= h($row['共通商品コード']); ?></td>
-                        <td class="td-kana-name"><?= h($row['メーカー正式商品名(カナ)']); ?></td>
+                        <td class="td-kana-name"><?= h($row['メーカー正式商品名（カナ）']); ?></td>
                         <td class="td-exists"><?= h($row['ITF']); ?></td>
                         <td class="td-exists"><?= h($row['内訳']); ?></td>
                         <td class="td-exists"><?= h($row['画像']); ?></td>
@@ -104,7 +104,7 @@ use App\View\AspitFoodView;
                         <td class="td-code"><?= h($row['メーカーコード']); ?></td>
                         <td class="td-private-code"><?= h($row['メーカープライベートコード']); ?></td>
                         <td class="td-shohin-code"><?= h($row['共通商品コード']); ?></td>
-                        <td class="td-kana-name"><?= h($row['メーカー正式商品名(カナ)']); ?></td>
+                        <td class="td-kana-name"><?= h($row['メーカー正式商品名（カナ）']); ?></td>
                         <td class="td-exists"><?= h($row['ITF']); ?></td>
                         <td class="td-exists"><?= h($row['内訳']); ?></td>
                         <td class="td-exists"><?= h($row['画像']); ?></td>
