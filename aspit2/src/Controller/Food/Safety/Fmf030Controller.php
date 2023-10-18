@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
+use app\common\enum\food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -477,10 +478,14 @@ class Fmf030Controller extends BaseAspitSafetyController
             switch ($resultCode) {
                 case CODE_SUCCESSFUL:
                     //・ワークデータの行番号更新
-                    $dao->updateFmp080WorkRowNumber($createDateTime);
+                    $status = $dao->selectSearchStatus($createDateTime)['処理ｽﾃｰﾀｽ'];
+                    if ($status !== LStatusCode::NG) {
+                        $dao->updateFmp080WorkRowNumber($createDateTime);
+                    }
+                    break;
                 case CODE_PROCESSING:
                     //・処理IDをもとに処理ステータスを取得
-                    $status = $dao->selectSearchStatus($createDateTime);
+                    $status = $dao->selectSearchStatus($createDateTime)['処理ｽﾃｰﾀｽ'];
                     break;
                 default:
                     //・バッチ起動時に異常終了

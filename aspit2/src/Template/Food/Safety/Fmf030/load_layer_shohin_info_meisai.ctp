@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm_loadLayerShohinInfoMeisai', 'type' => 'post']); ?>
     <div id="paginationArea_loadLayerShohinInfoMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadLayerShohinInfoMeisai_', 'ページ内'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadLayerShohinInfoMeisai_'); ?>
     </div>
     <div id="layerContainer_loadLayerShohinInfoMeisai">
         <table id="detailTable_loadLayerShohinInfoMeisai" class="detail-table">

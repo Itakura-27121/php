@@ -665,97 +665,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（明細画面）
-
-/**
- * loadMeisai用のスクロール時処理
- */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadMeisai");
-    const $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: () => {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
-//endregion
-
 //endregion
 
 //region updateRecords用の関数（関連付け更新）
@@ -906,7 +815,7 @@ function as_deleteRecords(vData) {
  * loadLayerShohinInfoSelectボタン押下時処理。
  */
 function asOnClick_loadLayerShohinInfoSelect() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerShohinInfoSelect();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -991,7 +900,7 @@ function as_loadLayerShohinInfoSelect(vData) {
     //TODO: 必要ならば、明細Divをクリア・非表示
     //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
+    asHideMainMessage_loadLayerShohinInfoSelect();
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -1005,12 +914,12 @@ function as_loadLayerShohinInfoSelect(vData) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+                asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(resultCode));
             }
         }
         , error: () => {
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => {
             //処理待ち画像非表示化
@@ -1018,6 +927,25 @@ function as_loadLayerShohinInfoSelect(vData) {
         }
     });
 }
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerShohinInfoSelect(vMessage) {
+    $("#messageText_loadLayerShohinInfoSelect").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerShohinInfoSelect").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ */
+function asHideMainMessage_loadLayerShohinInfoSelect() {
+    $("#messageText_loadLayerShohinInfoSelect").empty();
+    $("#messageContainer_loadLayerShohinInfoSelect").addClass("display-none");
+}
+
 
 //endregion
 
@@ -1159,7 +1087,7 @@ function previewFileShohinRequest(vObj) {
  * kickExeFmp080ボタン押下時処理。
  */
 function asOnClick_kickExeFmp080() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerShohinInfoSelect();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1183,7 +1111,7 @@ function as_kickExeFmp080(vData) {
     //検索条件入力部非表示化
     aspit.toggleSearchBlock(false);
     //メッセージを非表示
-    asHideMainMessage();
+    asHideMainMessage_loadLayerShohinInfoSelect();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_kickExeFmp080"
@@ -1197,7 +1125,7 @@ function as_kickExeFmp080(vData) {
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_COMMAND_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1221,35 +1149,6 @@ function as_kickExeFmp080(vData) {
  * @property {string} batchId
  * @property {string} fileName
  */
-// function as_waitFmp080(vData) {
-//     aspit.ajaxJSON({
-//         name: "asWaitPdf"
-//         , url: URL_WAIT_FMP_080
-//         , data: vData
-//         , success: () => {
-//             const resultCode = +$("#resultCode_loadMeisai_loadLayerShohinInfoSelect").val();
-//             if (resultCode === CODE_SUCCESSFUL) {
-//                 //明細Divを表示
-//                 $("#resultContainer_loadLayerShohinInfoSelect").show();
-//             } else if (resultCode === CODE_PROCESSING) {
-//                 window.setTimeout(() => {
-//                     as_waitFmp080(vData);
-//                 }, 5000);
-//             } else {
-//                 asShowMainMessage(getAspitMessage(resultCode));
-//             }
-//         }
-//         , error: () => {
-//             //Ajaxエラー
-//             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-//         }
-//         , complete: () => {
-//             //処理待ち画像非表示化
-//             aspit.closeLoadingWait();
-//         }
-//     });
-// }
-
 function as_waitFmp080(jsonOfPdf) {
     if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
@@ -1285,7 +1184,7 @@ function as_waitFmp080(jsonOfPdf) {
                         break;
                     default:
                         //エラー
-                        asShowMainMessage(json.resultMessage);
+                        asShowMainMessage_loadLayerShohinInfoSelect(json.resultMessage);
                         //処理待ち画像非表示化
                         aspit.closeLoadingWait();
                         break;
@@ -1293,14 +1192,14 @@ function as_waitFmp080(jsonOfPdf) {
             }
             , error: () => { // Ajaxエラー時処理
                 //Ajaxエラー
-                asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+                asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_COMMAND_ERROR));
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }
         });
     } else {
         //エラー
-        asShowMainMessage(jsonOfPdf.resultMessage);
+        asShowMainMessage_loadLayerShohinInfoSelect(jsonOfPdf.resultMessage);
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }
@@ -1339,14 +1238,14 @@ function as_getShohinInfo(vData) {
                 //明細Divを表示
                 $("#resultContainer_loadLayerShohinInfoSelect").show();
             } else if (resultCode === CODE_NO_RECORD) {
-                asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+                asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_NO_RECORD));
             } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+                asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(resultCode));
             }
         }
         , error: () => {
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => {
             //処理待ち画像非表示化

@@ -128,10 +128,25 @@
     padding: 10px;
 }
 
-#actionInsert_loadLayerShohinInfoSelect {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
+/*endregion*/
+
+/*region loadLayerShouhinInfoMeisai用 */
+#layerContainer_loadLayerShohinInfoMeisai {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#detailTable_loadLayerShohinInfoMeisai tbody tr td.makerName {
+    width: 260px;
+}
+
+#detailTable_loadLayerShohinInfoMeisai tbody tr td.shohinName {
+    width: 280px;
+}
+
+#detailTable_loadLayerShohinInfoMeisai tbody tr td.detail {
+    width: 60px;
 }
 
 /*endregion*/

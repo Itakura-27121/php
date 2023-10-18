@@ -26,12 +26,7 @@ use App\View\AspitFoodView;
             </div>
         </div>
     </div>
-    <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
-    <div id="messageContainer_loadLayerShohinInfoSelect" class="display-none">
-        <div class="flexbox-center">
-            <span id="messageText_loadLayerShohinInfoSelect" class="notice-message"></span>
-        </div>
-    </div>
+
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerShohinInfoSelect', 'type' => 'post']); ?>
@@ -100,6 +95,12 @@ use App\View\AspitFoodView;
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
+    <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
+    <div id="messageContainer_loadLayerShohinInfoSelect" class="display-none">
+        <div class="flexbox-center">
+            <span id="messageText_loadLayerShohinInfoSelect" class="notice-message"></span>
+        </div>
+    </div>
 </div>
 <input type="hidden" id="resultCode_loadLayerShohinInfoSelect" value="<?= h($resultCode) ?>"/>
 <div id="resultContainer_loadLayerShohinInfoSelect">
