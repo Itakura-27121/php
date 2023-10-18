@@ -68,7 +68,7 @@
 /*endregion*/
 
 /*region load_data_input用 */
-#criteriaHeaderArea_loadData > div {
+#messageContainer_loadData > div {
     padding-bottom: 18px;
 }
 
@@ -164,9 +164,6 @@ td img.required-icon {
 /*endregion*/
 
 /*region load_data_publish用 */
-#messageContainer_loadPublishData {
-    padding: 15px 0;
-}
 
 /*endregion*/
 
@@ -202,6 +199,35 @@ td img.required-icon {
 #actionInput_loadTableLayer {
     width: 120px;
     height: 24px;
+}
+
+/*endregion*/
+
+/*region load_layer_reject用 */
+/* テーブル */
+#rejectTable_loadRejectLayer {
+    width: 720px;
+    margin: 10px 0;
+}
+
+#rejectTable_loadRejectLayer td:nth-child(1) {
+    width: 180px;
+    min-width: 180px;
+}
+
+/* 却下ボタン */
+#actionReject_loadRejectLayer {
+    width: 100px;
+    height: 25px;
+    margin: 2px 2px 0 0;
+    padding: 2px;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 10.5pt;
+    font-weight: bold;
+    border-color: red;
+    color: white;
+    background-color: red;
 }
 
 /*endregion*/

@@ -65,6 +65,7 @@ class Fmf020FdbData
     {
         $newList = [];
         foreach ($list as $item) {
+            //TODO: DAOでの categoryKey をここで作る
             $newList[$item['ｶﾃｺﾞﾘｰCD']] = $item;
         }
         $this->categoryList = $newList;
@@ -89,6 +90,7 @@ class Fmf020FdbData
     {
         $newList = [];
         foreach ($list as $item) {
+            //TODO: DAOでの numberKey, categoryKey をここで作る
             $newList[$item['項目連番']] = $item;
         }
         switch ($this->masterKeyCode) {
@@ -246,7 +248,10 @@ class Fmf020FdbData
         }
         if ($column['要素'] === '1') {
             //セレクトボックスは置き替え
-            return $this->getCodeList($column['項目連番'])[$data];
+            $codeList = $this->getCodeList($column);
+            if (array_key_exists($data, $codeList)) {
+                return $codeList[$data];
+            }
         }
         return $data;
     }
@@ -278,24 +283,20 @@ class Fmf020FdbData
     public function getCodeList(array $column): array
     {
         $list = [];
+        //必須項目でない場合、セレクトボックスに空欄を追加
+        if ($column['必須項目'] !== '1') {
+            $list += ['' => ''];
+        }
         foreach ($this->codeList as $item) {
             if ($item['項目連番'] === $column['項目連番']) {
                 $list += [$item['ｺｰﾄﾞ値'] => $item['ｺｰﾄﾞ名称']];
             }
-        }
-        //必須項目でない場合、セレクトボックスに空欄を追加
-        if (count($list) > 0 && $column['必須項目'] !== '1') {
-            $list = array_merge(['' => ''], $list);
         }
         return $list;
     }
 
     /**
      * 項目連番の非活性判定処理
-     *
-     * TODO: ※ASPコピペ
-     * TODO: 判定はテーブルに無いと項目連番が変わった際に一気に崩れる
-     * TODO: ・非活性区分：活性=0、常時=1、更新時のみ=2、メーカーログイン時のみ=3、更新時またはメーカーログイン時のみ=4
      *
      * @param string $number   項目連番
      * @param bool   $isUpdate 更新フラグ
