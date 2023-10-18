@@ -78,7 +78,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('updateDate_' . $key, ['val' => $row['更新日付']]); ?>
                     </td>
                     <td class="shohin-info-kanri-kubun">
-                        <?= ($row['商品情報管理区分'] === '1')? '対象':'対象外'?>
+                        <?= ($row['商品情報管理区分'] === '0')? '対象':'対象外'?>
                         <?= $this->AspitFood->hidden('shohinKanriKubun_' . $key, ['val' => $row['商品情報管理区分']]); ?>
                     </td>
                     <td class="temperature">
