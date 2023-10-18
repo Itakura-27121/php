@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $searchConditionList
  * @var int           $pageLimit
+ * @var int           $recodeNo
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
  */
 ?>
@@ -80,6 +81,7 @@ use App\View\AspitFoodView;
             <?php endforeach; ?>
         </table>
     </div>
+    <input type="hidden" name="recodeNo" value="<?= h($recodeNo) ?>"/>
     <?= $this->AspitFood->formEnd(); ?>
     <?php /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
