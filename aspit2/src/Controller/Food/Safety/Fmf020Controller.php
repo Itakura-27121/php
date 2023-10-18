@@ -85,7 +85,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
-        //本部・店舗は、商品データ照会・（業者／企業）食材マスタからのポップアップでのみ遷移
+        //本部・店舗はポップアップでのみ遷移可（商品データ照会／企業食材マスタ）
         $workUserType = $this->getAspitSession()->workUserType();
         if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO) {
             $this->AspitAuth->disableAuthorizeValidator();
@@ -94,7 +94,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->setIsPopup();
         }
     }
-
 
     /**
      * 初期表示。
@@ -124,26 +123,31 @@ class Fmf020Controller extends BaseAspitSafetyController
                 'commonShohinCode'   => '',
                 'gyoshaShokuzaiCode' => '',
             ];
-            //TODO: 'mode' === MODE_SHONIN の場合、商品情報承認一覧 からの遷移として扱う
-            //TODO: 'mode' !== MODE_SHONIN の場合
-            //TODO:   gyoshaShokuzaiCode !== '' の場合、企業食材マスタ からの遷移として扱う
-            //TODO:     M_FDB商品関連_企業　workComCode(kigyoCode), gyoshaCode, gyoshaShokuzaiCode
-            //TODO:       存在しない : $requestData['isUpdate'] = false
-            //TODO:       存在      : $requestData['isUpdate'] = true
-            //TODO:   gyoshaShokuzaiCode === '' の場合、メニュー画面・食材承認一覧・商品データ照会・商品関連付けマスタ からの遷移として扱う
-            //TODO:     M_FDB商品情報_基本他　gyoshaCode, makerCode, makerPrivateCode, commonShohinCode
-            //TODO:       存在しない : $requestData['isUpdate'] = false
-            //TODO:       存在      : $requestData['isUpdate'] = true
-
-            //TODO: 更新権限の取得
 
             //TODO テストデータ
             //$requestData['makerCode'] = '1234567';
             //$requestData['makerPrivateCode'] = '0000000000000';
             //$requestData['commonShohinCode'] = '0000000000000';
 
-            //メーカーログイン判定（なりすましを加味）
-            $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData);
+            //・メーカーログイン判定（なりすましを加味）
+            $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData['makerCode']);
+
+            //・FDB商品情報を特定するためのキー項目（企業CD or 業者CD or 0）を設定
+            if ($requestData['kigyoCode'] > '') {
+                //FDB商品情報_企業 を企業CDで絞り込む
+                $requestData['fdbComCode'] = $requestData['kigyoCode'];
+            } else if ($requestData['isMaker']) {
+                //FDB商品情報 を「業者CD=0」で絞り込む
+                $requestData['fdbComCode'] = '0';
+            } else {
+                //FDB商品情報 を業者CDで絞り込む
+                $requestData['fdbComCode'] = $requestData['gyoshaCode'];
+            }
+
+            //・商品情報の存在チェック
+            $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
+
+            //TODO: 更新権限の取得
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど

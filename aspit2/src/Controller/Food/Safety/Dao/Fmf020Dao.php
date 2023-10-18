@@ -87,17 +87,17 @@ class Fmf020Dao extends BaseAspitFoodDao
     /**
      * メーカーログインチェック処理。
      *
-     * @param array $requestData 画面からのリクエストデータ
+     * @param string $makerCode メーカーコード
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistMakerInfo(array $requestData): bool
+    public function selectExistMakerInfo(string $makerCode): bool
     {
         switch ($this->getAspitSession()->workUserType()) {
             case UserType::MAKER:
                 return true;
             case UserType::SHIIRE:
-                return $this->selectRelationUserId($requestData['makerCode']) > '';
+                return $this->selectRelationUserId($makerCode) > '';
             default:
                 return false;
         }
@@ -147,6 +147,55 @@ PARTS;
         }
     }
 
+    /**
+     * 商品情報の存在チェック処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool 存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistFdbInfo(array $requestData): bool
+    {
+        //・引継ぎ値のキー項目が指定無し
+        if ($requestData['makerCode'] === '' ||
+            $requestData['makerPrivateCode'] === '' ||
+            $requestData['commonShohinCode'] === '') {
+            return false;
+        }
+
+        //・参照テーブルの変更
+        if ($requestData['kigyoCode']) {
+            //企業CDの指定有りの場合、FDB商品情報_企業
+            $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
+        } else {
+            $fdbTableType = self::FDB_TABLE_TYPE_NORMAL;
+        }
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+ FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
+ WHERE [業者CD] = :fdbComCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB商品情報_商品基本他');
+        $sql = str_replace('M_FDB商品情報_商品基本他', $tableName, $sql);
+        //企業情報取得の場合、企業CDで抽出
+        if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        // プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('fdbComCode', $requestData['fdbComCode']);
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        // 存在チェック
+        return $stmt->selectExistData();
+    }
+
     //endregion
 
     //region loadDataでの利用を想定したメソッド
@@ -161,7 +210,7 @@ PARTS;
      * @return bool 存在する場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistTMPFdbInfo(array $requestData): bool
+    private function selectExistWorkFdbInfo(array $requestData): bool
     {
         $aspitSession = $this->getAspitSession();
         $gyoshaCode = $aspitSession->workUserType() === UserType::SHIIRE ? $this->getAspitSession()->workComCode() : '0';
@@ -502,6 +551,7 @@ SQL;
         $makerCode = $requestData['makerCode'];
         $makerPrivateCode = $requestData['makerPrivateCode'];
         $commonShohinCode = $requestData['commonShohinCode'];
+        //TODO: 企業店舗時、引継ぎ値で参照（0 or 仕入先CD）？　メーカーなりすましの考慮？
         switch ($this->getAspitSession()->workUserType()) {
             case UserType::HONBU:
             case UserType::TENPO:
