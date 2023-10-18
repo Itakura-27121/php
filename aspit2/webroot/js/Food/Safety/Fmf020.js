@@ -241,12 +241,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //TODO:classに変更　検討
                 if (!this.id.indexOf("actionLoadTempData")) {
                     //一時保存データ読込画面：一時保存データ -> 読込ボタン
-                    // TODO: 実装まだ
-                    console.log(this.id);
+                    asOnClick_loadDataTemp(this);
                 } else if (!this.id.indexOf("actionLoadWorkData")) {
                     //一時保存データ読込画面：更新未完了データ -> 読込ボタン
-                    // TODO: 実装まだ
-                    console.log(this.id);
+                    asOnClick_loadDataWork(this);
                 } else if (!this.id.indexOf("actionToggleCategory")) {
                     //カテゴリ開閉ボタン
                     asOnClick_toggleCategory(this);
@@ -431,6 +429,52 @@ function asOnClick_loadDataNew() {
 
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * 一時保存データ読込：読込ボタン（一時保存）押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_loadDataTemp(vObj) {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    const $obj = $(vObj);
+    const xMergeData = [
+        {"name": "tempLoad_loadType", "value": "temp"}, //サーバ側で取得先制御用 TMP or WM
+        {"name": "tempLoad_saveDateTime", "value": $obj.data("saveDateTime")},
+        {"name": "tempLoad_gyoshaCode", "value": $obj.data("gyoshaCode")},
+        {"name": "tempLoad_kigyoCode", "value": $obj.data("kigyoCode")},
+        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
+        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
+        {"name": "tempLoad_commonShoninCode", "value": $obj.data("commonShoninCode")},
+    ];
+    //FDB情報表示
+    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * 一時保存データ読込：読込ボタン（未更新）押下時処理。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function asOnClick_loadDataWork(vObj) {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    const $obj = $(vObj);
+    const xMergeData = [
+        {"name": "tempLoad_loadType", "value": "work"}, //サーバ側で取得先制御用 TMP or WM
+        {"name": "tempLoad_saveDateTime", "value": $obj.data("saveDateTime")},
+        {"name": "tempLoad_aspitId", "value": $obj.data("aspitId")},
+        {"name": "tempLoad_gyoshaCode", "value": $obj.data("gyoshaCode")},
+        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
+        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
+        {"name": "tempLoad_commonShoninCode", "value": $obj.data("commonShoninCode")},
+    ];
+    //FDB情報表示
+    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -1053,6 +1097,10 @@ function as_updateRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
+
+            //TODO 更新完了したので requestForm を登録データで更新？
+            //$(requestForm.isUpdate).value("");
+
             as_loadData(aspit.getFormData(inputForm, null, null));
         }
         , error: () => { // Ajaxエラー時処理

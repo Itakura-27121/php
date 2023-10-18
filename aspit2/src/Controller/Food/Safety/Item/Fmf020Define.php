@@ -124,7 +124,9 @@ HTML;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['fdbInput_'];
+        //・fdbInput_：入力画面のinput要素
+        //・tempLoad_：一時保存データ読込画面のキー要素
+        $prefixList = ['fdbInput_', 'tempLoad_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
