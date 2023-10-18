@@ -1261,7 +1261,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  ログ.[処理対象ﾌｧｲﾙ名]
-,ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
+,ログ.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙパス]
  FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_仕入先自社管理食材] AS ログ WITH(NOLOCK)
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[仕入先CD] = :kigyoCode
@@ -1271,12 +1271,11 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         //１次元配列取得用
         $fileInfo = $stmt->selectFirstRow();
         $fileName = $fileInfo['処理対象ﾌｧｲﾙ名'];
-        $filePath = AspitPath::getPathOfFileServerUpload(). $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名'];
+        $filePath = $fileInfo['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙパス'];
         return [$fileName, $filePath];
     }
 
@@ -1294,8 +1293,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- ログ.[処理対象ﾌｧｲﾙ名]
-,ログ.[ｴﾗｰﾌｧｲﾙ名]
+ ログ.[ｴﾗｰﾌｧｲﾙ名]
+,ログ.[ｴﾗｰﾌｧｲﾙﾊﾟｽ]
  FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_仕入先自社管理食材] AS ログ WITH(NOLOCK)
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[仕入先CD] = :shiiresakiCode
@@ -1306,8 +1305,8 @@ SQL;
         $stmt->bindIntValue('shiiresakiCode', $aspitSession->workComCode());
         //１次元配列取得用
         $fileInfo = $stmt->selectFirstRow();
-        $fileName = 'err_' . $fileInfo['処理対象ﾌｧｲﾙ名'];
-        $filePath = AspitPath::getPathOfFileServerUpload(). $fileInfo['ｴﾗｰﾌｧｲﾙ名'];
+        $fileName = $fileInfo['ｴﾗｰﾌｧｲﾙ名'];
+        $filePath = $fileInfo['ｴﾗｰﾌｧｲﾙﾊﾟｽ'];
         return [$fileName, $filePath];
     }
     //endregion
