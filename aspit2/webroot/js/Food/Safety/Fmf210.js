@@ -181,19 +181,19 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
         /* 明細上部から明細下部へセレクトボックスの値を同期 */
-        $("#loadMeisaiUnder_page").val($("#loadMeisai_page").val());
-        $("#loadMeisaiUnder_limit").val($("#loadMeisai_limit").val());
+        $("#loadMeisaiUnder_page").val($("#loadMeisai_page option:selected").val());
+        $("#loadMeisaiUnder_limit").val($("#loadMeisai_limit option:selected").val());
         /* 遷移開始 */
         asStartPagination_loadMeisai(this, this.name);
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント（明細下部）
     $(document).on("change", "#loadMeisaiUnder_page, #loadMeisaiUnder_limit", function () {
-        $("#loadMeisai_page").val($("#loadMeisaiUnder_page").val());
-        $("#loadMeisai_limit").val($("#loadMeisaiUnder_limit").val());
+        $("#loadMeisai_page").val($("#loadMeisaiUnder_page option:selected").val());
+        $("#loadMeisai_limit").val($("#loadMeisaiUnder_limit option:selected").val());
         asStartPagination_loadMeisai(this, this.name);
     });
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit ,#loadMeisaiUnder_page", function () {
+    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit ,#loadMeisaiUnder_page ,#loadMeisaiUnder_limit", function () {
         this.prevValue = this.value;
     });
 
@@ -204,7 +204,6 @@ function afOnloadOnce() { // jshint ignore:line
 
     //明細部：リンク押下
     $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
-        console.log($("#detailTable_loadMeisai span.link-text"));
         openWindowFmf220(this);
     });
 
@@ -426,7 +425,6 @@ function openWindowFmf220(obj) {
         const $div = $("#link-parameter-" + key);
         openFmf220Form.shoriMode.value = 2;
         openFmf220Form.shokuzaiCode.value = $div.find(".shokuzaiCode").val();
-        console.log($div.find(".shokuzaiCode").val());
     } else {
         //新規登録：処理モード＝1
         openFmf220Form.shoriMode.value = 1;
@@ -562,8 +560,13 @@ function afValidate_loadMeisai() {
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     const xPrevValue = vObj.prevValue;
     if (vObj.tagName.toLowerCase() === "select") {
-        vObj.value = xPrevValue;
+        if (vPaginatorName === "limit") {
+            vObj.value = $("#loadMeisai_limit option:selected").val() - 0;
+        } else {
+            vObj.value = $("#loadMeisai_page option:selected").val() - 0;
+        }
         vObj.prevValue = xPrevValue;
+        vObj.blur();
     }
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
