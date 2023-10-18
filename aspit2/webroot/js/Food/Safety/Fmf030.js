@@ -11,7 +11,7 @@
 /*global URL_LOAD_LAYER_SHOHIN_REQUEST: false */
 /*global URL_KICK_EXE_FMP_080: false */
 /*global URL_WAIT_FMP_080: false */
-/*global URL_GET_SHOHIN_INFO: false */
+/*global URL_LOAD_LAYER_SHOHIN_INFO_MEISAI: false */
 /*global downloadFileCSVForm: false */
 /*global layerForm_loadLayerShohinInfoSelect: false */
 
@@ -243,6 +243,33 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#actionInsert_loadLayerShohinInfoSelect", function () {
         asOnClick_kickExeFmp080();
     });
+
+    /*--------------------
+ * 商品情報選択レイヤ明細イベント割り当て
+ */
+    $(document).on("change", "#loadLayerShohinInfoMeisai_page, #loadLayerShohinInfoMeisai_limit", function () {
+        asStartPagination_layerForm_loadLayerShohinInfoSelect(this, this.name);
+    });
+    $(document).on("click", "#loadLayerShohinInfoMeisai_first", function () {
+        asStartPagination_layerForm_loadLayerShohinInfoSelect(this, "first");
+    });
+    $(document).on("click", "#loadLayerShohinInfoMeisai_prev", function () {
+        asStartPagination_layerForm_loadLayerShohinInfoSelect(this, "prev");
+    });
+    $(document).on("click", "#loadLayerShohinInfoMeisai_next", function () {
+        asStartPagination_layerForm_loadLayerShohinInfoSelect(this, "next");
+    });
+    $(document).on("click", "#loadLayerShohinInfoMeisai_last", function () {
+        asStartPagination_layerForm_loadLayerShohinInfoSelect(this, "last");
+    });
+
+
+    //TODO
+    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+    $(document).on("focus", "#loadLayerShohinInfoMeisai_page, #loadLayerShohinInfoMeisai_limit", function () {
+        this.prevValue = this.value;
+    });
+
 
     /*--------------------
      * スクロールイベント割り当て
@@ -1194,6 +1221,35 @@ function as_kickExeFmp080(vData) {
  * @property {string} batchId
  * @property {string} fileName
  */
+// function as_waitFmp080(vData) {
+//     aspit.ajaxJSON({
+//         name: "asWaitPdf"
+//         , url: URL_WAIT_FMP_080
+//         , data: vData
+//         , success: () => {
+//             const resultCode = +$("#resultCode_loadMeisai_loadLayerShohinInfoSelect").val();
+//             if (resultCode === CODE_SUCCESSFUL) {
+//                 //明細Divを表示
+//                 $("#resultContainer_loadLayerShohinInfoSelect").show();
+//             } else if (resultCode === CODE_PROCESSING) {
+//                 window.setTimeout(() => {
+//                     as_waitFmp080(vData);
+//                 }, 5000);
+//             } else {
+//                 asShowMainMessage(getAspitMessage(resultCode));
+//             }
+//         }
+//         , error: () => {
+//             //Ajaxエラー
+//             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+//         }
+//         , complete: () => {
+//             //処理待ち画像非表示化
+//             aspit.closeLoadingWait();
+//         }
+//     });
+// }
+
 function as_waitFmp080(jsonOfPdf) {
     if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
@@ -1218,7 +1274,7 @@ function as_waitFmp080(jsonOfPdf) {
             , success: json => { // 正常系処理
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
-                        as_getShohinInfo(aspit.getFormData(null, xMergeData, null));
+                        as_getShohinInfo(xData);
                         aspit.closeLoadingWait();
                         break;
                     case CODE_PROCESSING:
@@ -1262,7 +1318,7 @@ function as_waitFmp080(jsonOfPdf) {
  */
 function asOnClick_getShohinInfo() {
     //取得実行
-    as_getShohinInfo(aspit.getFormData(null, null, null));
+    as_getShohinInfo(aspit.getFormData(layerForm_loadLayerShohinInfoSelect, null, null));
 }
 
 /**
@@ -1272,26 +1328,45 @@ function asOnClick_getShohinInfo() {
  */
 function as_getShohinInfo(vData) {
     //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_getShohinInfo"
-        , url: URL_GET_SHOHIN_INFO
+    aspit.load({
+        selector: "#resultContainer_loadLayerShohinInfoSelect"
+        , name: "as_loadLayerShohinInfoMeisai"
+        , url: URL_LOAD_LAYER_SHOHIN_INFO_MEISAI
         , data: vData
-        , success: json => { // 正常系処理
-            alert("getShohinInfoの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getShohinInfo");
+        , success: () => {
+            const resultCode = +$("#resultCode_loadMeisai_loadLayerShohinInfoSelect").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //明細Divを表示
+                $("#resultContainer_loadLayerShohinInfoSelect").show();
+            } else if (resultCode === CODE_NO_RECORD) {
+                asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            } else {
+                asShowMainMessage(getAspitMessage(resultCode));
+            }
         }
-        , error: () => { // Ajaxエラー時処理
+        , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+        , complete: () => {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
     });
 }
+
+
+/**
+ * loadMeisai用のページネーション開始処理。
+ *
+ * @param vObj           押下ボタン<img> or 選択変更<select>
+ * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
+ */
+function asStartPagination_layerForm_loadLayerShohinInfoSelect(vObj, vPaginatorName) {
+    //検索実行
+    as_getShohinInfo(aspit.getFormData(meisaiForm_loadLayerShohinInfoMeisai, null, vPaginatorName));
+}
+
 
 //endregion
 

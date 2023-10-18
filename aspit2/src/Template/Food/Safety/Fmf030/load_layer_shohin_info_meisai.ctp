@@ -19,7 +19,7 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm_loadLayerShohinInfoMeisai', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
+    <div id="paginationArea_loadLayerShohinInfoMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadLayerShohinInfoMeisai_', 'ページ内'); ?>
     </div>
     <div id="layerContainer_loadLayerShohinInfoMeisai">
@@ -35,15 +35,15 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="makerName">
-                        <span><?= h($row['プロトタイプ名称']) ?></span>
+                        <span><?= h($row['メーカー名']) ?></span>
                         <?= $this->AspitFood->hidden('makerName_' . $key, ['val' => $row['プロトタイプ名称']]); ?>
                     </td>
                     <td class="shohinName">
-                        <span><?= h($row['プロトタイプファイル名']) ?></span>
+                        <span><?= h($row['商品名']) ?></span>
                         <?= $this->AspitFood->hidden('shohinName_' . $key, ['val' => $row['プロトタイプファイル名']]); ?>
                     </td>
                     <td class="detail">
-                        <input type="button" value="詳細">
+                        <div class="text-button input-button normal-color-button">詳細</div>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -83,5 +83,4 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
-<input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
-
+<input type="hidden" id="resultCode_loadMeisai_loadLayerShohinInfoSelect" value="<?= h($resultCode) ?>"/>

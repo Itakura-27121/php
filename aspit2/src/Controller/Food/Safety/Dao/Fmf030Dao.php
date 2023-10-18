@@ -2266,7 +2266,6 @@ UPDATE [WM_FDB商品情報] SET
 ,[WM_FDB商品情報].[メーカープライベートコード]
 ,[WM_FDB商品情報].[共通商品コード]
 ,[WM_FDB商品情報].[FDBFLG]
-,[WM_FDB商品情報].[業者食材CD]
 ,[WM_FDB商品情報].[業者食材名称]
 ,[WM_FDB商品情報].[業者CD]
 
@@ -2283,7 +2282,6 @@ UPDATE [WM_FDB商品情報] SET
  AND TMP.[メーカープライベートコード] = [WM_FDB商品情報].[メーカープライベートコード]
  AND TMP.[共通商品コード] = [WM_FDB商品情報].[共通商品コード]
  AND TMP.[FDBFLG] = [WM_FDB商品情報].[FDBFLG]
- AND TMP.[業者食材CD] = [WM_FDB商品情報].[業者食材CD]
  AND TMP.[業者食材名称] = [WM_FDB商品情報].[業者食材名称]
  AND TMP.[業者食材名称] = [WM_FDB商品情報].[業者食材名称]
 SQL;
