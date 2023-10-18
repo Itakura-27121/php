@@ -194,14 +194,14 @@ class Tzf030Controller extends BaseAspitOtherController
         $this->logger->debug('Tzf030Controller->loadLayerSettingMeisai：内部設定明細検索条件入力HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tzf030Dao($this);
         $searchConditionList = [];
+        $recodeNo = $requestData["selectRecodeNo"];
 
         try {
             //検索条件の取得
-            $settingList = $dao->selectSearchCondition($requestData["selectRecodeNo"]);
+            $settingList = $dao->selectSearchCondition($recodeNo);
             $searchConditionList = explode(',', $settingList['検索項目']);
 
             $resultCode = CODE_SUCCESSFUL;
@@ -212,7 +212,7 @@ class Tzf030Controller extends BaseAspitOtherController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'searchConditionList'));
+        $this->set(compact('resultCode', 'searchConditionList', 'recodeNo'));
     }
 
     /**
