@@ -38,12 +38,13 @@ use Cake\Http\Response;
  * @version  Rev 20.1.22  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  * @varsion  Rev 23.5.12  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 23.10.18  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）　by 阿部
  */
 class Tjf040Controller extends BaseAspitJuchuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.5.12';
+    const REVISION = '23.10.18';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 15;
     /** 検索結果表示件数上限値 */
