@@ -344,10 +344,7 @@ PARTS;
         }
         $parameterInfoListGyotai = new ParameterInfoList();
         if ($criteria['gyotaiCode'] !== '') {
-            $gyotaiCodeList = [];
-            if ($this->notEmpty($criteria['gyotaiCode'])) {
-                $gyotaiCodeList = explode(',', $criteria['gyotaiCode']);
-            }
+            $gyotaiCodeList = explode(',', $criteria['gyotaiCode']);
             if ($gyotaiCodeList) {
                 $parameterList = [];
                 for ($idx = 0; $idx < count($gyotaiCodeList); $idx++) {
@@ -364,10 +361,7 @@ PARTS;
 
         $parameterInfoListChiku = new ParameterInfoList();
         if ($criteria['chikuCode'] !== '') {
-            $chikuCodeList = [];
-            if ($this->notEmpty($criteria['chikuCode'])) {
-                $chikuCodeList = explode(',', $criteria['chikuCode']);
-            }
+            $chikuCodeList = explode(',', $criteria['chikuCode']);
             if ($chikuCodeList) {
                 $parameterList = [];
                 for ($idx = 0; $idx < count($chikuCodeList); $idx++) {
