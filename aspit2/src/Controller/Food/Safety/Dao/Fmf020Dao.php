@@ -840,33 +840,6 @@ PARTS;
 
     //endregion
 
-    //region 入力画面での利用を想定したメソッド
-    /**
-     * [WM_FDB商品情報_商品基本他]レコードのマージ処理<br>
-     *
-     * ・一時保存：TMP を元に WM をINSERT<br>
-     * ・未更新：WM をUPDATE<br>
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectFdbInfoFromLoadTemp(array $requestData)
-    {
-        // TODO TMP か WM から select
-
-        //・一時保存 or 未更新 の読込ボタン判定
-//        switch ($requestData['tempLoad_loadType']) {
-//            case 'temp':
-//                return $this->insertWorkFdbFromTMPTable($requestData);
-//            case 'work':
-//                return $this->updateWorkFdbFromWMTable($requestData);
-//            default:
-//                throw new AspitDatabaseUnexpectedException('ワークテーブルのマージ処理エラー');
-//        }
-    }
-
-    //endregion
-
     //region 一時保存データ読込画面での利用を想定したメソッド
     /**
      * [WM_FDB商品情報_商品基本他]の存在チェック処理。
