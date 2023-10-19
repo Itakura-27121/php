@@ -9,7 +9,6 @@ namespace App\Controller\Food\Safety;
 //インポート
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\LStatusCode;
-use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -85,7 +84,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
-        //本部・店舗は、商品データ照会・（業者／企業）食材マスタからのポップアップでのみ遷移
+        //本部・店舗はポップアップでのみ遷移可（商品データ照会／企業食材マスタ）
         $workUserType = $this->getAspitSession()->workUserType();
         if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO) {
             $this->AspitAuth->disableAuthorizeValidator();
@@ -94,7 +93,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->setIsPopup();
         }
     }
-
 
     /**
      * 初期表示。
@@ -117,33 +115,27 @@ class Fmf020Controller extends BaseAspitSafetyController
             $requestData = $this->request->getData();
             $requestData += [
                 'mode'               => Fmf020Define::MODE_NORMAL,
-                'kigyoCode'          => '',
-                'gyoshaCode'         => '',
+                'kigyoCode'          => '0',
+                'gyoshaCode'         => '0',
                 'makerCode'          => '',
                 'makerPrivateCode'   => '',
                 'commonShohinCode'   => '',
                 'gyoshaShokuzaiCode' => '',
             ];
-            //TODO: 'mode' === MODE_SHONIN の場合、商品情報承認一覧 からの遷移として扱う
-            //TODO: 'mode' !== MODE_SHONIN の場合
-            //TODO:   gyoshaShokuzaiCode !== '' の場合、企業食材マスタ からの遷移として扱う
-            //TODO:     M_FDB商品関連_企業　workComCode(kigyoCode), gyoshaCode, gyoshaShokuzaiCode
-            //TODO:       存在しない : $requestData['isUpdate'] = false
-            //TODO:       存在      : $requestData['isUpdate'] = true
-            //TODO:   gyoshaShokuzaiCode === '' の場合、メニュー画面・食材承認一覧・商品データ照会・商品関連付けマスタ からの遷移として扱う
-            //TODO:     M_FDB商品情報_基本他　gyoshaCode, makerCode, makerPrivateCode, commonShohinCode
-            //TODO:       存在しない : $requestData['isUpdate'] = false
-            //TODO:       存在      : $requestData['isUpdate'] = true
-
-            //TODO: 更新権限の取得
 
             //TODO テストデータ
+            //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
             //$requestData['makerCode'] = '1234567';
             //$requestData['makerPrivateCode'] = '0000000000000';
             //$requestData['commonShohinCode'] = '0000000000000';
 
-            //メーカーログイン判定（なりすましを加味）
-            $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData);
+            //・メーカーログイン判定（なりすましを加味）
+            $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData['makerCode']);
+
+            //・商品情報の存在チェック
+            $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
+
+            //TODO: 更新権限の取得
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -210,16 +202,12 @@ class Fmf020Controller extends BaseAspitSafetyController
             'command'     => '',
         ];
 
-        //次のVIEWタイプとステップを取得する
-        [$nextViewType, $nextStep] = $this->getNextViewType($requestData);
-        $requestData['viewType'] = $nextViewType;
-        $requestData['currentStep'] = $nextStep;
-
         //TODO 表示項目絞り込みの初回チェック状態
         $requestData += [
             'checkFilter_gyomuBase'    => 1,
             'checkFilter_gyomuQuality' => 1,
         ];
+
         //FDB情報アイテムクラス
         $fdbShohin = null;
         $fdbItf = null;
@@ -232,19 +220,36 @@ class Fmf020Controller extends BaseAspitSafetyController
         $publishList = [];
 
         try {
-            // TODO: 一旦仮
-            //・FDB項目の取得
-            $haystack = [
-                Fmf020Define::VIEW_TYPE_REFER,
-                Fmf020Define::VIEW_TYPE_INPUT,
-                Fmf020Define::VIEW_TYPE_CONFIRM,
-                Fmf020Define::VIEW_TYPE_COMPLETE,
-            ];
-            if (in_array($requestData['viewType'], $haystack)) {
-                $fdbShohin = $dao->selectFdbInfo($requestData, MasterKeyCode::SHOHIN);
-                $fdbItf = $dao->selectFdbInfo($requestData, MasterKeyCode::ITF);
-                $fdbUchiwake = $dao->selectFdbInfo($requestData, MasterKeyCode::UCHIWAKE);
-                $fdbImage = $dao->selectFdbInfo($requestData, MasterKeyCode::IMAGE);
+            //・エラー時に結果コードを上書きする
+            $resultCode = CODE_SUCCESSFUL;
+
+            //・次のVIEWタイプとステップを取得する
+            [$nextViewType, $nextStep] = $this->getNextViewType($requestData);
+            $requestData['viewType'] = $nextViewType;
+            $requestData['currentStep'] = $nextStep;
+
+            //・一時保存データ読込画面の表示
+            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_TEMP) {
+                //一時保存データの取得
+                $tempList = $dao->selectTMPFdbInfo($requestData);
+                //未更新データの取得
+                $workList = $dao->selectWMFdbInfo($requestData);
+            }
+
+            //・確認画面の表示
+            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER) {
+                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoForUpdate($requestData);
+            }
+
+            //・入力画面の表示
+            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
+                if ($requestData['isUpdate']) {
+                    //商品情報の更新時
+                    [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoForUpdate($requestData);
+                } else {
+                    //新規登録
+                    [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoForNew($requestData);
+                }
             }
 
             // TODO: 一旦仮
@@ -257,41 +262,16 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $publishList = $dao->selectPublishList($criteria);
             }
 
-            // TODO: 一時保存データ読込画面のダミー
-            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_TEMP) {
-                for ($i = 0; $i < 5; $i++) {
-                    $tempList[] = [
-                        '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
-                        'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
-                        'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
-                        '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
-                        'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
-                        'ITF'                => ($i % 3 == 0 ? '有' : '－'),
-                        '内訳'               => ($i % 4 == 0 ? '有' : '－'),
-                        '画像'               => ($i % 5 == 0 ? '有' : '－'),
-                    ];
-                }
-                for ($i = 100; $i < 105; $i++) {
-                    $workList[] = [
-                        '保存日時'           => date_create_immutable()->format('Y/m/d H:i'),
-                        'メーカーコード'            => str_pad(strval($i), 9, '0', STR_PAD_LEFT),
-                        'メーカープライベートコード'      => str_pad(strval($i * 2), 13, '0', STR_PAD_LEFT),
-                        '共通商品コード'        => str_pad(strval($i * 4), 13, '0', STR_PAD_LEFT),
-                        'メーカー正式商品名(カナ)' => "壱弐参肆伍陸質捌玖拾壱弐参肆伍陸質捌玖廿壱弐参肆伍",
-                        'ITF'                => ($i % 3 == 0 ? '有' : '－'),
-                        '内訳'               => ($i % 4 == 0 ? '有' : '－'),
-                        '画像'               => ($i % 5 == 0 ? '有' : '－'),
-                    ];
-                }
-            }
-
-            $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getResultMessage($requestData);
         } catch (AspitDatabaseException $e) {
             //TODO:例外時の処理見直す
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
 
         //テンプレートの切替
@@ -329,10 +309,10 @@ class Fmf020Controller extends BaseAspitSafetyController
      *
      * @param array $requestData 画面からの引継ぎパラメータ
      * @return array [VIEWタイプ定数, ステップ]
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function getNextViewType(array $requestData): array
     {
-        $prevViewType = $requestData['viewType'];
         $mode = $requestData['mode'];
         $command = $requestData['command'];
         $isMaker = $requestData['isMaker'];
@@ -341,7 +321,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         $dao = new Fmf020Dao($this);
 
         //前画面による分岐
-        switch ($prevViewType) {
+        switch ($requestData['viewType']) {
             case Fmf020Define::VIEW_TYPE_REFER:
                 switch ($command) {
                     case Fmf020Define::COMMAND_RETRY:
@@ -350,9 +330,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     case Fmf020Define::COMMAND_NEXT:
                         //-- 内容を修正する
                         //・一時保存データ存在時
-                        //TODO:一時保存・未更新の取得 if ($dao->selectExistTmporaryFDBInfo()) {
-                        $isTemp = true;
-                        if ($isTemp) {
+                        if ($dao->selectExistWorkFdbInfo($requestData)) {
                             return [Fmf020Define::VIEW_TYPE_TEMP];
                         } else {
                             return [Fmf020Define::VIEW_TYPE_INPUT, 1];
@@ -419,9 +397,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                         return [Fmf020Define::VIEW_TYPE_REFER];
                     } else {
                         //・一時保存データ存在時
-                        //TODO:一時保存・未更新の取得 if ($dao->selectExistTmporaryFDBInfo()) {
-                        $isTemp = true;
-                        if ($isTemp) {
+                        if ($dao->selectExistWorkFdbInfo($requestData)) {
                             return [Fmf020Define::VIEW_TYPE_TEMP];
                         } else {
                             return [Fmf020Define::VIEW_TYPE_INPUT, 1];
