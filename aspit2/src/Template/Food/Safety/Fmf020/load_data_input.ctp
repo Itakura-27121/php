@@ -285,23 +285,24 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
     <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 
     <table id="criteriaFixedTable" class="criteria-table">
-        <?php //TODO: 承認機能を利用する場合のみ表示する。 ?>
-        <tr>
-            <td class="criteria-cell-label table-cell-center" colspan="2">
-                承認情報
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                承認ルート
-                <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
-            </td>
-            <td>
-                <div class="flexbox-flex-start">
-                    <?= $this->AspitFood->select('shonin-route', $shoninOptions); ?>
-                </div>
-            </td>
-        </tr>
+        <?php if ($requestData['mode'] === Fmf020Define::MODE_SHONIN): ?>
+            <tr>
+                <td class="criteria-cell-label table-cell-center" colspan="2">
+                    承認情報
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    承認ルート
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                </td>
+                <td>
+                    <div class="flexbox-flex-start">
+                        <?= $this->AspitFood->select('shonin-route', $shoninOptions); ?>
+                    </div>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label table-cell-center" colspan="2">
                 表示項目の絞り込み

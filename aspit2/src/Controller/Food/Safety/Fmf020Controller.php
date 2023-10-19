@@ -123,11 +123,18 @@ class Fmf020Controller extends BaseAspitSafetyController
                 'gyoshaShokuzaiCode' => '',
             ];
 
-            //TODO テストデータ
-            //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
-            //$requestData['makerCode'] = '1234567';
-            //$requestData['makerPrivateCode'] = '0000000000000';
-            //$requestData['commonShohinCode'] = '0000000000000';
+            //TODO ↓テストデータ
+            if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+                //$requestData['makerCode'] = '10000003';
+                //$requestData['makerPrivateCode'] = 'TESTNAKAMA3';
+                //$requestData['commonShohinCode'] = '4901001019700';
+            } else {
+                //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
+                //$requestData['makerCode'] = '1234567';
+                //$requestData['makerPrivateCode'] = '0000000000000';
+                //$requestData['commonShohinCode'] = '0000000000000';
+            }
+            //TODO ↑テストデータ
 
             //・メーカーログイン判定（なりすましを加味）
             $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData['makerCode']);

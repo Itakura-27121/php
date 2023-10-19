@@ -269,7 +269,7 @@ SQL;
      */
     public function selectFdbInfoForUpdate(array $requestData): array
     {
-        $fdbTableType = '';
+        $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
         if (array_key_exists('tempLoad_loadType', $requestData)) {
             //-- 一時保存データ読込画面：読込ボタン押下の遷移
             if ($requestData['tempLoad_loadType'] === 'temp') {
@@ -293,12 +293,10 @@ SQL;
         $fdbImage = $this->selectFdbDataOfMaster(MasterKeyCode::IMAGE);
 
         //・各テーブルを取得
-        if ($fdbTableType > '') {
-            $fdbShohin->setDataList($this->selectFdbDataList(MasterKeyCode::SHOHIN, $fdbTableType, $requestData));
-            $fdbItf->setDataList($this->selectFdbDataList(MasterKeyCode::ITF, $fdbTableType, $requestData));
-            $fdbUchiwake->setDataList($this->selectFdbDataList(MasterKeyCode::UCHIWAKE, $fdbTableType, $requestData));
-            $fdbImage->setDataList($this->selectFdbDataList(MasterKeyCode::IMAGE, $fdbTableType, $requestData));
-        }
+        $fdbShohin->setDataList($this->selectFdbDataList(MasterKeyCode::SHOHIN, $fdbTableType, $requestData));
+        $fdbItf->setDataList($this->selectFdbDataList(MasterKeyCode::ITF, $fdbTableType, $requestData));
+        $fdbUchiwake->setDataList($this->selectFdbDataList(MasterKeyCode::UCHIWAKE, $fdbTableType, $requestData));
+        $fdbImage->setDataList($this->selectFdbDataList(MasterKeyCode::IMAGE, $fdbTableType, $requestData));
 
         //TODO 承認前データが有る場合は取得する必要がある
         if (false) {
@@ -659,28 +657,29 @@ SQL;
      */
     private function selectFdbImageDataList(string $fdbTableType, array $criteria): array
     {
-        $data = [];
-
         //SQL構築
         $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB画像情報');
-        $sql .= ' AND [画像区分] = :imageKubun ';
 
-        //TODO:SQLを一回に出来ないか検討
+        //プリペアドステートメント
+        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+        //複数項目取得用
+        $data = $stmt->selectArrayData();
+
+        //テーブル名 -> カテゴリCD -> [M_FDB画像情報] の形式で持たせる。
         $rows = [];
         foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
-            //プリペアドステートメント
-            $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-            $stmt->bindStrValue('imageKubun', $category);
-            //１行の全項目取得
-            try {
-                //テーブル名 -> カテゴリCD -> [M_FDB画像情報] の形式で持たせる。
-                $rows += [$category => $stmt->selectFirstRow()];
-            } catch (AspitNoRecordException $e) {
-                $rows += [$category => []];
+            //画像情報カテゴリCDごとに抽出し、データ有りなら先頭データを設定（1件しかない想定）
+            $filter = array_filter($data, function ($item) use ($category) {
+                return $item['画像区分'] === $category;
+            });
+            if (count($filter) > 0) {
+                $rows[$category] = $filter[0];
+            } else {
+                $rows[$category] = [];
             }
         }
-        $data += ['M_FDB画像情報' => $rows];
-        return $data;
+
+        return ['M_FDB画像情報' => $rows];
     }
 
     /**
