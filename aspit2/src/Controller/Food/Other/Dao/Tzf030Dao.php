@@ -103,7 +103,6 @@ SQL;
      * @param string $recodeNo レコード番号
      * @return array 検索条件情報
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException データ無し時
      */
     public function selectSettingDataList(string $recodeNo): array
     {
