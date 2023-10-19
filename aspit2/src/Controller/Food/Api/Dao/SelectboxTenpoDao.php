@@ -32,6 +32,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
+ * @version  Rev 23.10.19 V2A9-98 食の安心情報サービス リニューアル(s-1162) 検索条件に「multiGyotaiCode、multiChikuCode」を追加 by 村山
  */
 class SelectboxTenpoDao extends BaseSelectboxDao
 {
@@ -193,8 +194,10 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        企業本部・店舗・SVRユーザログオン時：
      *                        [
      *                        'fcmode'           => 'FCMode',
-     *                        'gyotaiCode'       => '業態CD',
-     *                        'chikuCode'        => '地区CD',
+     *                        'gyotaiCode'       => '業態CD（※単一指定・multiGyotaiCodeより優先）',
+     *                        'multiGyotaiCode'  => '業態CDマルチセレクト用（※カンマ区切りで複数指定可）',
+     *                        'chikuCode'        => '地区CD（※単一指定・multiChikuCodeより優先）',
+     *                        'multiChikuCode'   => '地区CDマルチセレクト用（※カンマ区切りで複数指定可）',
      *                        'shiiresakiCode'   => '仕入先CD',
      *                        'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
      *                        'checkTrueFcKubun' => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
@@ -232,7 +235,9 @@ class SelectboxTenpoDao extends BaseSelectboxDao
             'name'             => '',
             'kigyoCode'        => 0,
             'gyotaiCode'       => 0,
+            'multiGyotaiCode'  => '',
             'chikuCode'        => 0,
+            'multiChikuCode'   => '',
             'shiiresakiCode'   => 0,
             'shiiresakiFilter' => 0,
             'eigyoshoCode'     => '',
@@ -345,10 +350,22 @@ PARTS;
             $sql = str_replace(' AND [M_店舗].[企業CD] = :kigyoCode', '', $sql);
         }
         if ($criteria['gyotaiCode'] === 0) {
-            $sql = str_replace(' AND [M_店舗].[業態CD] = :gyotaiCode', '', $sql);
+            $search = ' AND [M_店舗].[業態CD] = :gyotaiCode';
+            if ($criteria['multiGyotaiCode'] !== '') {
+                $replace = ' AND [M_店舗].[業態CD] IN ('. $criteria['multiGyotaiCode']. ')';
+            } else {
+                $replace = '';
+            }
+            $sql = str_replace($search, $replace, $sql);
         }
         if ($criteria['chikuCode'] === 0) {
-            $sql = str_replace(' AND [M_店舗].[地区CD] = :chikuCode', '', $sql);
+            $search = ' AND [M_店舗].[地区CD] = :chikuCode';
+            if ($criteria['multiChikuCode'] !== '') {
+                $replace = ' AND [M_店舗].[地区CD] IN ('. $criteria['multiChikuCode']. ')';
+            } else {
+                $replace = '';
+            }
+            $sql = str_replace($search, $replace, $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
