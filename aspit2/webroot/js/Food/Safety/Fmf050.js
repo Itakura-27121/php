@@ -388,13 +388,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //地区セレクト用
     let chikuCriteriaFactory = function () {
-        let kigyoCode = 0;
-        if (WORK_USER_TYPE === USER_TYPE_HONBU) {
-            kigyoCode = WORK_KIGYO_CODE;
-        }
-        return {
-            "kigyoCode": kigyoCode,
-        };
+        return {};
     };
 
     if ($chiku.length) {
@@ -406,9 +400,33 @@ function afOnloadOnce() { // jshint ignore:line
 
     //店舗セレクト用
     let tenpoCriteriaFactory = function () {
+        //選択業態コードを取得
+        let gyotaiList = [];
+        if ($gyotai.val()) {
+            gyotaiList = $gyotai.val();
+        }
+        let gyotaiPKey;
+        if ($("#gyotai option:selected").val() !== "0" && WORK_USER_TYPE === USER_TYPE_HONBU ) {
+            //カンマ区切りの文字列に変換
+            gyotaiPKey = gyotaiList.join(",");
+        } else {
+            gyotaiPKey = "";
+        }
+        //選択地区コードを取得
+        let chikuList = [];
+        if ($chiku.val()) {
+            chikuList = $chiku.val();
+        }
+        let chikuPKey;
+        if ($("#chiku option:selected").val() !== "0" && WORK_USER_TYPE === USER_TYPE_HONBU ) {
+            //カンマ区切りの文字列に変換
+            chikuPKey = chikuList.join(",");
+        } else {
+            chikuPKey = "";
+        }
         return {
-            "gyotaiCode": $("[name='gyotai[]'] option:selected").val(),
-            "chikuCode": $("[name='chiku[]'] option:selected").val()
+            "gyotaiCode": gyotaiPKey,
+            "chikuCode": chikuPKey
         };
     };
     if ($tenpo.length) {
@@ -416,30 +434,38 @@ function afOnloadOnce() { // jshint ignore:line
             value: "0",
             text: "全ての店舗"
         }]);
+    } else {
+        dfd_tenpo = aspit.createDummyDeferred();
     }
 
     //部門セレクト用
     let bumonCriteriaFactory = function () {
-        let kigyoCode = 0;
-        let tenpoCode = 0;
-        switch (WORK_USER_TYPE) {
-            case USER_TYPE_HONBU:
-                tenpoCode = $("[name='tenpo[]'] option:selected").val();
-                break;
-            case USER_TYPE_TENPO:
-                tenpoCode = WORK_TENPO_CODE;
-                break;
+        let tenpoList = [];
+        if ($tenpo.val()) {
+            tenpoList = $tenpo.val();
+        }
+        let tenpoListAddZero = tenpoList.map(function (element) {
+            return ("00000000" + WORK_KIGYO_CODE).slice(-8) + ("0000" + element).slice(-4);
+        });
+        let tenpoPKey;
+        if ($("#tenpo option:selected").val() !== "0" && WORK_USER_TYPE === USER_TYPE_HONBU ) {
+            //カンマ区切りの文字列に変換
+            tenpoPKey = tenpoListAddZero.join(",");
+        } else {
+            tenpoPKey = "";
         }
         return {
-            "kigyoCode": kigyoCode,
-            "tenpoCode": tenpoCode,
+            "tenpoPKey": tenpoPKey
         };
     };
+
     if ($bumon.length) {
         dfd_bumon = aspit.createSelectboxDeferred("bumon", "#bumon", "codeName", "name", bumonCriteriaFactory, "0", false, [{
             value: "0",
             text: "全ての部門"
         }]);
+    } else {
+        dfd_bumon = aspit.createDummyDeferred();
     }
 
     /*--------------------
@@ -447,7 +473,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
 
     //仕入先
-    aspit.addSearchLayer("shiiresaki", "#shiiresakiLabel", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
+    aspit.addSearchLayer("shiiresaki", "#shiiresakiLabel", 1, "#shiiresaki", "code", "name", shiiresakiCriteriaFactory);
     //大分類
     aspit.addSearchLayer("daibunrui", "#daibunruiLabel", 1, "#daibunrui", "code", "name", daibunruiCriteriaFactory);
     //企業
@@ -479,21 +505,30 @@ function afOnloadOnce() { // jshint ignore:line
 
     //業態セレクトの変更イベント
     $(document).on("change", "#gyotai", function () {
-        jQuery.when(dfd_tenpo().then(dfd_bumon)).always(aspit.closeLoadingWait);
+        jQuery.when(dfd_tenpo().then(dfd_bumon))
+            .always(aspit.openLoadingWait())
+            .fail(function () {
+                asShowCriticalErrorMessage(CODE_DB_ERROR);
+            })
+            .always(aspit.closeLoadingWait);
     });
     //地区セレクトの変更イベント
     $(document).on("change", "#chiku", function () {
-        dfd_tenpo()
+        dfd_tenpo().then(dfd_bumon)
+            .always(aspit.openLoadingWait())
             .fail(function () {
                 asShowCriticalErrorMessage(CODE_DB_ERROR);
-            });
+            })
+            .always(aspit.closeLoadingWait);
     });
     //店舗セレクトの変更イベント
     $(document).on("change", "#tenpo", function () {
         dfd_bumon()
+            .always(aspit.openLoadingWait())
             .fail(function () {
                 asShowCriticalErrorMessage(CODE_DB_ERROR);
-            });
+            })
+            .always(aspit.closeLoadingWait);
     });
 
     //検索フォーム：取扱食材基準日
@@ -667,7 +702,7 @@ function asInitialize(vResetFlg) {
         case USER_TYPE_HONBU:
             // 本部ユーザログオン
             $("#shiiresaki, #daibunrui, #gyotai, #chiku, #tenpo, #bumon").empty();
-            jQuery.when(dfd_shiiresaki(), dfd_daibunrui(), dfd_tenpo(), dfd_gyotai(), dfd_chiku(), dfd_bumon())
+            jQuery.when(dfd_shiiresaki(), dfd_daibunrui(), dfd_gyotai(), dfd_chiku(), dfd_tenpo(), dfd_bumon())
                 .fail(function () {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 }).always(aspit.closeLoadingWait);
