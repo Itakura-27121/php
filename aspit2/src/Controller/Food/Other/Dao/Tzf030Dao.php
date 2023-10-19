@@ -129,8 +129,29 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('recordNo', $recodeNo);
-        //１行の全項目取得
-        return $stmt->selectFirstRow();
+        //全項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 更新対象項目の取得処理（ページネーションあり）
+     *
+     * @param array      $searchItem  検索条件
+     * @param array      $requestData 検索条件（画面項目）
+     * @param PagingItem $pagingData  ページネーション用
+     * @return PagingItem 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUpdateItemList(array $searchItem, array $requestData, PagingItem $pagingData): PagingItem
+    {
+        //SQL構築
+        $sql = <<<SQL
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        return $stmt->selectPageData($pagingData);
     }
     //endregion
 
