@@ -342,7 +342,7 @@ PARTS;
         if ($criteria['kigyoCode'] === 0) {
             $sql = str_replace(' AND [M_店舗].[企業CD] = :kigyoCode', '', $sql);
         }
-        $parameterInfoListGyotai = new ParameterInfoList();
+        $parameterInfoList = new ParameterInfoList();
         if ($criteria['gyotaiCode'] !== '') {
             $gyotaiCodeList = explode(',', $criteria['gyotaiCode']);
             if ($gyotaiCodeList) {
@@ -350,7 +350,7 @@ PARTS;
                 for ($idx = 0; $idx < count($gyotaiCodeList); $idx++) {
                     $parameter = 'gyotaiCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
                     $parameterList[] = ':' . $parameter;
-                    $parameterInfoListGyotai->addIntValue($parameter, $gyotaiCodeList[$idx]);
+                    $parameterInfoList->addIntValue($parameter, $gyotaiCodeList[$idx]);
                 }
                 $replace = ' AND [M_店舗].[業態CD] IN (' . implode(',', $parameterList) . ')';
             }
@@ -359,7 +359,6 @@ PARTS;
         }
         $sql = str_replace(" AND '__gyotaiCode__'", $replace, $sql);
 
-        $parameterInfoListChiku = new ParameterInfoList();
         if ($criteria['chikuCode'] !== '') {
             $chikuCodeList = explode(',', $criteria['chikuCode']);
             if ($chikuCodeList) {
@@ -367,7 +366,7 @@ PARTS;
                 for ($idx = 0; $idx < count($chikuCodeList); $idx++) {
                     $parameter = 'chikuCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
                     $parameterList[] = ':' . $parameter;
-                    $parameterInfoListChiku->addIntValue($parameter, $chikuCodeList[$idx]);
+                    $parameterInfoList->addIntValue($parameter, $chikuCodeList[$idx]);
                 }
                 $replace = ' AND [M_店舗].[地区CD] IN (' . implode(',', $parameterList) . ')';
             }
@@ -404,12 +403,7 @@ PARTS;
         if ($criteria['kigyoCode'] !== 0) {
             $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
         }
-        if ($criteria['gyotaiCode'] !== '') {
-            $stmt->bindParameterInfoList($parameterInfoListGyotai);
-        }
-        if ($criteria['chikuCode'] !== '') {
-            $stmt->bindParameterInfoList($parameterInfoListChiku);
-        }
+        $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt;
     }
 }
