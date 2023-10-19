@@ -397,16 +397,21 @@ class Fmf100Controller extends BaseAspitSafetyController
         $dao = new Fmf100Dao($this);
         $shoriId = '';
         $batchId = '';
+        /* TODO:DUMMY
         $createDateTime = '';
         $aspitId = $this->getAspitSession()->aspitId();
+        */
+
+        $createDateTime = '2023/10/17 17:30:27';
+        $aspitId = '$2y$10$f77abn6WCofXn48vGt7pZe.pBz9YTHv7R.iI6A//juJ283S4qd5Du';
 
         try {
             //・トランザクション処理
-            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            //$createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
             $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・ワークデータの事前削除
                 $this->logger->debug('Fmf100Controller->kickExeLoadMeisai：ワークデータ事前削除');
-                $dao->deleteWorkTable($createDateTime);
+                //$dao->deleteWorkTable($createDateTime);
                 //ログテーブルへ登録
                 $dao->insertSearchLog($createDateTime);
             }, $dao->getConnectionNo());

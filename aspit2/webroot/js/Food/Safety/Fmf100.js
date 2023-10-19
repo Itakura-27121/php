@@ -695,12 +695,120 @@ function asOnClick_update() {
             //TODO:
             break;
         case "DL":
+            //入力検索条件を検証する
+            if (!afValidate_updateDlPattern()) {
+                return;
+            }
             as_updateDlPattern(aspit.getFormData(setForm, xMergeData, null));
             break;
         case "UL":
+            //入力検索条件を検証する
+            if (!afValidate_updateUlPattern()) {
+                return;
+            }
             as_updateUlPattern(aspit.getFormData(setForm, xMergeData, null));
             break;
     }
+}
+
+/**
+ * 入力検索条件を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_updateDlPattern() {
+    let $obj;
+
+    //パターン名
+    $obj = $("#patternName");
+    if (!aspit.validateNotEmpty($obj, "パターン名")) {
+        return false;
+    }
+    //商品情報ファイル名
+    $obj = $("#shohin");
+    if (!aspit.validateNotEmpty($obj, "商品情報ファイル名")) {
+        return false;
+    }
+    if (!aspit.isValidStringCode($obj.val())) {
+        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "商品情報ファイル名"));
+        aspit.setFocus($obj);
+        return false;
+    }
+    //ITF情報ファイル名
+    $obj = $("#itf");
+    if (!aspit.validateNotEmpty($obj, "ITF情報ファイル名")) {
+        return false;
+    }
+    if (!aspit.isValidStringCode($obj.val())) {
+        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "ITF情報ファイル名"));
+        aspit.setFocus($obj);
+        return false;
+    }
+    //内訳情報ファイル名
+    $obj = $("#breakdown");
+    if (!aspit.validateNotEmpty($obj, "内訳情報ファイル名")) {
+        return false;
+    }
+    if (!aspit.isValidStringCode($obj.val())) {
+        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "内訳情報ファイル名"));
+        aspit.setFocus($obj);
+        return false;
+    }
+    //画像添付ファイル情報ファイル名
+    $obj = $("#attached");
+    if (!aspit.validateNotEmpty($obj, "画像添付ファイル情報ファイル名")) {
+        return false;
+    }
+    if (!aspit.isValidStringCode($obj.val())) {
+        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "画像添付ファイル情報ファイル名"));
+        aspit.setFocus($obj);
+        return false;
+    }
+    //食材情報ファイル名
+    $obj = $("#shokuzai");
+    if ($obj.val() !== "") {
+        if (!aspit.isValidStringCode($obj.val())) {
+            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "食材情報ファイル名"));
+            aspit.setFocus($obj);
+            return false;
+        }
+    }
+    //アレルギー情報出力パターン
+    if ($("input[name='allergy']:checked").val() === "2") {
+        if (!aspit.validateNotEmpty($("#allergy_include"), "アレルギー情報出力パターン 含む")) {
+            return false;
+        }
+        if (!aspit.validateNotEmpty($("#allergy_notInclude"), "アレルギー情報出力パターン 含まない")) {
+            return false;
+        }
+        if (!aspit.validateNotEmpty($("#allergy_notEntered"), "アレルギー情報出力パターン 未入力")) {
+            return false;
+        }
+        if (!aspit.validateNotEmpty($("#allergy_later"), "アレルギー情報出力パターン 後日登録")) {
+            return false;
+        }
+    }
+
+    //チェックOK
+    return true;
+}
+
+/**
+ * 入力検索条件を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_updateUlPattern() {
+    let $obj;
+
+    //パターン名
+    $obj = $("#patternName");
+    if (!aspit.validateNotEmpty($obj, "パターン名")) {
+        return false;
+    }
+
+    //チェックOK
+    return true;
 }
 
 /**
@@ -911,12 +1019,6 @@ function asStart_loadMeisaiPrivate() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    /*
-    //入力検索条件を検証する
-    if (!afValidate_loadMeisaiPrivate()) {
-        return;
-    }
-    */
     if (isModified_meisaiForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
             return;
@@ -1255,10 +1357,6 @@ function as_loadMeisaiDlPattern_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            $("#commandUpdate").addClass("display-none");
-            $("#commandInsert").removeClass("display-none");
-            //パターンステップの表示、ステップ１
-            asShow_patternStep(true, 1);
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -1296,6 +1394,11 @@ function as_loadMeisaiDlPattern_complete(responseText, textStatus, jqXHR) {
     asToggleSearchBlock(false);
     //値の保存
     $("#pageType").val("DL");
+    //コマンドボタン表示
+    $("#commandUpdate").addClass("display-none");
+    $("#commandInsert").removeClass("display-none");
+    //パターンステップの表示、ステップ１
+    asShow_patternStep(true, 1);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1450,10 +1553,6 @@ function as_loadMeisaiUlPattern_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            $("#commandUpdate").addClass("display-none");
-            $("#commandInsert").addClass("display-none");
-            //パターンステップの表示、ステップ１
-            asShow_patternStep(true, 1);
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -1491,6 +1590,11 @@ function as_loadMeisaiUlPattern_complete(responseText, textStatus, jqXHR) {
     asToggleSearchBlock(false);
     //値の保存
     $("#pageType").val("UL");
+    //コマンドボタン表示
+    $("#commandUpdate").addClass("display-none");
+    $("#commandInsert").addClass("display-none");
+    //パターンステップの表示、ステップ１
+    asShow_patternStep(true, 1);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1642,7 +1746,6 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
  */
 
 function asOnChange_order() {
-    //TODO:同じ並び順、数値以外のバリデート
     //tr要素を取得して並び替え
     let $elements = $("#setTable tbody tr").sort(function (before, after) {
 
@@ -1681,7 +1784,7 @@ function asStart_loadMeisaiSetDl() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisaiSetDl()) {
+    if (!afValidate_loadMeisaiSetPattern()) {
         return;
     }
 
@@ -1705,9 +1808,29 @@ function asStart_loadMeisaiSetDl() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadMeisaiSetDl() {
+function afValidate_loadMeisaiSetPattern() {
+
+    //項目順
+    let errCount = 0;
+    let numArray = [];
+    $("#setTable input[name='order[]'").each(function () {
+        //数値チェック
+        if (!aspit.validateNumericCode1($(this), "項目順", 3)) {
+            errCount++;
+        }
+        numArray.push($(this).val());
+    });
+    if (errCount > 0) {
+        return false;
+    }
+    //重複チェック
+    let resultArray = Array.from(new Set(numArray));
+    if (resultArray.length > 0) {
+        alert("項目順が重複しています");
+        return false;
+    }
+
     //チェックOK
-    //TODO:表示順の重複チェック、数値チェック
     return true;
 }
 
@@ -1989,7 +2112,7 @@ function asStart_loadMeisaiSetUl() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisaiSetUl()) {
+    if (!afValidate_loadMeisaiSetPattern()) {
         return;
     }
 
@@ -2006,17 +2129,6 @@ function asStart_loadMeisaiSetUl() {
 
     //画面遷移
     as_loadMeisaiSetUl(aspit.getFormData(setForm, xMergeData, null));
-}
-
-/**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadMeisaiSetUl() {
-    //チェックOK
-    //TODO:表示順の重複チェック、数値チェック
-    return true;
 }
 
 /**
