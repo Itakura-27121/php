@@ -253,9 +253,10 @@ class Tzf030Controller extends BaseAspitOtherController
             }
 
             //内部設定データの取得
-            $this->logger->debug('Tzf030Controller->loadSettingMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSettingDataList($requestData['recodeNo']);
-            
+            $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
+            $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
+            $pagingData = $dao->selectUpdateItemList($searchConditionData, $requestData, $pagingData);
+
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -268,6 +269,7 @@ class Tzf030Controller extends BaseAspitOtherController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
+        $this->viewBuilder()->setTemplate('load_setting_meisai');
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
