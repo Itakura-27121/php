@@ -96,6 +96,62 @@ SQL;
         //１行の全項目取得
         return $stmt->selectFirstRow();
     }
+
+    /**
+     * 内部設定データの取得処理
+     *
+     * @param string $recodeNo レコード番号
+     * @return array 検索条件情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSettingDataList(string $recodeNo): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [MNT_内部設定].[DB接続先区分]
+     , [MNT_内部設定].[検索テーブル]
+     , [MNT_内部設定].[検索項目]
+     , [MNT_内部設定].[表示項目]
+     , [MNT_内部設定].[更新対象テーブル]
+     , [MNT_内部設定].[削除有無]
+     , [MNT_内部設定明細].[項目名]
+     , [MNT_内部設定明細].[入力方法]
+     , [MNT_内部設定明細].[桁数]
+     , [MNT_内部設定明細].[登録コード]
+     , [MNT_内部設定明細].[コード内容]
+     , [MNT_内部設定明細].[内部設定方法]
+  FROM [MNT_内部設定] WITH(NOLOCK)
+ INNER JOIN [MNT_内部設定明細]
+    ON [MNT_内部設定].[レコード番号] = [MNT_内部設定明細].[レコード番号]
+ WHERE [MNT_内部設定].[レコード番号] = :recordNo
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('recordNo', $recodeNo);
+        //全項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 更新対象項目の取得処理（ページネーションあり）
+     *
+     * @param array      $searchItem  検索条件
+     * @param array      $requestData 検索条件（画面項目）
+     * @param PagingItem $pagingData  ページネーション用
+     * @return PagingItem 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUpdateItemList(array $searchItem, array $requestData, PagingItem $pagingData): PagingItem
+    {
+        //SQL構築
+        $sql = <<<SQL
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        return $stmt->selectPageData($pagingData);
+    }
     //endregion
 
     //region getメソッドでの利用を想定したサンプルメソッド
