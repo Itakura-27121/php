@@ -138,15 +138,15 @@ SQL;
 SELECT
  [M_ﾒｰｶｰ].[ﾒｰｶｰCD]
 ,ISNULL([M_ﾕｰｻﾞ関連付け].[関連ﾕｰｻﾞID], '') AS 関連ﾕｰｻﾞID
- FROM [M_ﾕｰｻﾞ関連付け] WITH (NOLOCK)
- INNER JOIN [M_ﾒｰｶｰ] WITH (NOLOCK)
+ FROM [M_ﾕｰｻﾞ関連付け] WITH(NOLOCK)
+ INNER JOIN [M_ﾒｰｶｰ] WITH(NOLOCK)
  ON [M_ﾕｰｻﾞ関連付け].[関連企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
  WHERE [M_ﾕｰｻﾞ関連付け].[ﾕｰｻﾞID] = :userId
  AND [M_ﾕｰｻﾞ関連付け].[企業CD] = :workComCode
 SQL;
         //引継ぎ値：メーカーコードの指定がある場合絞り込む
         if ($makerCode > '') {
-            $sql .= 'AND [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = :makerCode';
+            $sql .= ' AND [M_ﾒｰｶｰ].[ﾒｰｶｰCD] = :makerCode ';
         }
 
         //プリペアドステートメント
@@ -885,6 +885,33 @@ SQL;
 
     //endregion
 
+    //region 入力画面での利用を想定したメソッド
+    /**
+     * [WM_FDB商品情報_商品基本他]レコードのマージ処理<br>
+     *
+     * ・一時保存：TMP を元に WM をINSERT<br>
+     * ・未更新：WM をUPDATE<br>
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFdbInfoFromLoadTemp(array $requestData)
+    {
+        // TODO TMP か WM から select
+
+        //・一時保存 or 未更新 の読込ボタン判定
+//        switch ($requestData['tempLoad_loadType']) {
+//            case 'temp':
+//                return $this->insertWorkFdbFromTMPTable($requestData);
+//            case 'work':
+//                return $this->updateWorkFdbFromWMTable($requestData);
+//            default:
+//                throw new AspitDatabaseUnexpectedException('ワークテーブルのマージ処理エラー');
+//        }
+    }
+
+    //endregion
+
     //region 一時保存データ読込画面での利用を想定したメソッド
     /**
      * [WM_FDB商品情報_商品基本他]の存在チェック処理。
@@ -992,12 +1019,21 @@ SQL;
             //-- 新規登録時 --
 
             if ($requestData['isMaker']) {
+                //メーカ―判定時は、メーカーコードで絞り込み
                 $search = <<<PARTS
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
 PARTS;
                 $sql = str_replace($search, '', $sql);
                 $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
+            } else {
+                //キー項目で絞り込みなし
+                $search = <<<PARTS
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+PARTS;
+                $sql = str_replace($search, '', $sql);
             }
         }
 

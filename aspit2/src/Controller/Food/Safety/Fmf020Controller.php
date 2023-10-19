@@ -125,6 +125,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             ];
 
             //TODO テストデータ
+            //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
             //$requestData['makerCode'] = '1234567';
             //$requestData['makerPrivateCode'] = '0000000000000';
             //$requestData['commonShohinCode'] = '0000000000000';
@@ -237,15 +238,25 @@ class Fmf020Controller extends BaseAspitSafetyController
         $publishList = [];
 
         try {
-            //次のVIEWタイプとステップを取得する
+            //・次のVIEWタイプとステップを取得する
             [$nextViewType, $nextStep] = $this->getNextViewType($requestData);
             $requestData['viewType'] = $nextViewType;
             $requestData['currentStep'] = $nextStep;
 
             //・一時保存データ読込画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_TEMP) {
+                //一時保存データの取得
                 $tempList = $dao->selectTMPFdbInfo($requestData);
+                //未更新データの取得
                 $workList = $dao->selectWMFdbInfo($requestData);
+            }
+
+            //・入力画面の表示
+            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
+                if (array_key_exists('tempLoad_loadType', $requestData)) {
+                    //一時保存データ読込画：ワークから参照
+                    $dao->selectFdbInfoFromLoadTemp($requestData);
+                }
             }
 
             // TODO: 一旦仮
