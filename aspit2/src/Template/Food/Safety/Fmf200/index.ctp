@@ -150,6 +150,16 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->radio('approvalFunctionUseFlag', [0 => '利用しない', 1 => '利用する'], ['val' => $shohinInfoMaster['承認機能利用フラグ']]); ?>
             </td>
         </tr>
+        <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER):?>
+            <tr>
+                <td class="criteria-cell-label">
+                    通知先メールアドレス
+                </td>
+                <td>
+                    <?= $this->AspitFood->text('notificationMailAddress', 50, ['value' => $shohinInfoMaster['ﾒｰﾙｱﾄﾞﾚｽ']])?>
+                </td>
+            </tr>
+        <?php endif;?>
 
     </table>
 </div>
@@ -421,6 +431,8 @@ use App\View\AspitFoodView;
     </div>
 <?php endif?>
 
+<?= $this->AspitFood->hidden('lastTimeCheckDateTime', ['value' => $shohinInfoMaster['前回ﾁｪｯｸ日時']])?>
+<?= $this->AspitFood->hidden('hidWorkUserType', ['value' => $this->getAspitSession()->workUserType()])?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 

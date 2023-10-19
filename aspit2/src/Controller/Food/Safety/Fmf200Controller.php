@@ -117,6 +117,8 @@ class Fmf200Controller extends BaseAspitSafetyController
             'noCategory'                => '0',
             'PTISItem'                   => '0',
             'approvalFunctionUseFlag'   => '0',
+            'notificationMailAddress'   => '',
+            'lastTimeCheckDateTime'   => '',
 
             'emailNotificationAllShohinInfo'                    => '0',
             'popupNotificationAllShohinInfo'                    => '0',
