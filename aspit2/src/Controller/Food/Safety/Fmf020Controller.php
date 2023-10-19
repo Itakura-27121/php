@@ -133,22 +133,10 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・メーカーログイン判定（なりすましを加味）
             $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData['makerCode']);
 
-            //・FDB商品情報を特定するためのキー項目（企業CD or 業者CD or 0）を設定
-            if ($requestData['kigyoCode'] > '') {
-                //FDB商品情報_企業 を企業CDで絞り込む
-                $requestData['fdbComCode'] = $requestData['kigyoCode'];
-            } else if ($requestData['isMaker']) {
-                //FDB商品情報 を「業者CD=0」で絞り込む
-                $requestData['fdbComCode'] = '0';
-            } else {
-                //FDB商品情報 を業者CDで絞り込む
-                $requestData['fdbComCode'] = $requestData['gyoshaCode'];
-            }
-
             //・商品情報の存在チェック
             $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
 
-            //・メーカーコードの取得（更新時でない場合、マスタ値で上書き）
+            //・メーカーコードの取得（更新時でない場合、マスタ値で上書き） TODO：ここじゃないかも。一時保存データ取得時にのみすればいい気配
             if (!$requestData['isUpdate']) {
                 $requestData['makerCode'] = $dao->selectDefaultMakerCode($requestData['makerCode']);
             }
@@ -254,8 +242,10 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・入力画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
                 if (array_key_exists('tempLoad_loadType', $requestData)) {
-                    //一時保存データ読込画：ワークから参照
+                    //一時保存データ読込画面：ワークから参照
                     $dao->selectFdbInfoFromLoadTemp($requestData);
+                } else {
+                    // TODO: 一時保存読込せず、一時保存データなし、更新時、新規登録時　の考慮
                 }
             }
 

@@ -51,15 +51,13 @@ use App\View\AspitFoodView;
                     <tr>
                         <td class="td-load">
                             <div id="actionLoadTempData_<?= h($key) ?>" class="normal-button text-button"
-                                 data-save-date-time="<?= h($row['保存日時']) ?>"
-                                 data-gyosha-code="<?= h($row['業者CD']) ?>"
-                                 data-kigyo-code="<?= h($row['企業CD']) ?>"
+                                 data-create-date-time="<?= h($row['作成日時']) ?>"
                                  data-maker-code="<?= h($row['メーカーコード']) ?>"
                                  data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
                                  data-common-shohin-code="<?= h($row['共通商品コード']) ?>">読込
                             </div>
                         </td>
-                        <td class="td-date"><?= h($row['保存日時']); ?></td>
+                        <td class="td-date"><?= h($row['作成日時']); ?></td>
                         <td class="td-code"><?= h($row['メーカーコード']); ?></td>
                         <td class="td-private-code"><?= h($row['メーカープライベートコード']); ?></td>
                         <td class="td-shohin-code"><?= h($row['共通商品コード']); ?></td>
@@ -106,15 +104,14 @@ use App\View\AspitFoodView;
                     <tr>
                         <td class="td-load">
                             <div id="actionLoadWorkData_<?= h($key) ?>" class="normal-button text-button"
-                                 data-save-date-time="<?= h($row['保存日時']) ?>"
+                                 data-create-date-time="<?= h($row['作成日時']) ?>"
                                  data-aspit-id="<?= h($row['AspitID']) ?>"
-                                 data-gyosha-code="<?= h($row['業者CD']) ?>"
                                  data-maker-code="<?= h($row['メーカーコード']) ?>"
                                  data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
                                  data-common-shohin-code="<?= h($row['共通商品コード']) ?>">読込
                             </div>
                         </td>
-                        <td class="td-date"><?= h($row['保存日時']); ?></td>
+                        <td class="td-date"><?= h($row['作成日時']); ?></td>
                         <td class="td-code"><?= h($row['メーカーコード']); ?></td>
                         <td class="td-private-code"><?= h($row['メーカープライベートコード']); ?></td>
                         <td class="td-shohin-code"><?= h($row['共通商品コード']); ?></td>

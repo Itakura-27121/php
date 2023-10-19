@@ -443,9 +443,7 @@ function asOnClick_loadDataTemp(vObj) {
     const $obj = $(vObj);
     const xMergeData = [
         {"name": "tempLoad_loadType", "value": "temp"}, //サーバ側で取得先制御用 TMP or WM
-        {"name": "tempLoad_saveDateTime", "value": $obj.data("saveDateTime")},
-        {"name": "tempLoad_gyoshaCode", "value": $obj.data("gyoshaCode")},
-        {"name": "tempLoad_kigyoCode", "value": $obj.data("kigyoCode")},
+        {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
         {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
         {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
         {"name": "tempLoad_commonShoninCode", "value": $obj.data("commonShoninCode")},
@@ -466,9 +464,8 @@ function asOnClick_loadDataWork(vObj) {
     const $obj = $(vObj);
     const xMergeData = [
         {"name": "tempLoad_loadType", "value": "work"}, //サーバ側で取得先制御用 TMP or WM
-        {"name": "tempLoad_saveDateTime", "value": $obj.data("saveDateTime")},
+        {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
         {"name": "tempLoad_aspitId", "value": $obj.data("aspitId")},
-        {"name": "tempLoad_gyoshaCode", "value": $obj.data("gyoshaCode")},
         {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
         {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
         {"name": "tempLoad_commonShoninCode", "value": $obj.data("commonShoninCode")},
