@@ -112,6 +112,15 @@ SQL;
     /**
      * [M_FDBﾏｽﾀ項目名管理]のレコードリスト取得処理
      *
+     * ただし、以下は除く
+     * ・メーカーコード区分
+     * ・メーカーコード
+     * ・メーカープライベートコード
+     * ・共通商品コード
+     * ・ITFコード
+     * ・内訳商品のメーカープライベートコード
+     * ・画像区分
+     *
      * @param array $requestData リクエストデータ
      * @return array [M_FDBﾏｽﾀ項目名管理]のレコードリスト
      * @throws AspitDatabaseException DBエラー発生時
@@ -133,11 +142,21 @@ SELECT
  ON [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
  AND [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理].[ｶﾃｺﾞﾘｰCD] = [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
  WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = :masterIdCode
- AND [M_FDBﾏｽﾀ項目名管理].[表示用項目名] NOT IN ('メーカーコード区分', 'メーカーコード', 'メーカープライベートコード', '共通商品コード', 'ITFコード', '内訳商品のメーカープライベートコード', '画像区分')
+ AND [M_FDBﾏｽﾀ項目名管理].[項目連番] NOT IN (1,2,3,4)
  ORDER BY
  [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
 ,[M_FDBﾏｽﾀ項目名管理].[表示順]
 SQL;
+        switch ($requestData['masterIdCode']) {
+            case 1:
+            case 2:
+            case 3:
+                $sql = str_replace('NOT IN (1,2,3,4)', 'NOT IN (1,2,3,4,5)', $sql);
+                break;
+            default:
+                //[ﾏｽﾀ識別CD]＝0の時はNOT IN (1,2,3,4)のまま
+                break;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('masterIdCode', $requestData['masterIdCode']);
