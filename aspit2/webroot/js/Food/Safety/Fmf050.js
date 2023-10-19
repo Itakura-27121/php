@@ -92,7 +92,7 @@ const USER_TYPE_MAKER = 6;
 // 正常終了
 const SEARCH_SUCCESS = 100;
 // エラーデータ有り
-const SEARCH_ERROR_DATA = 994;
+//const SEARCH_ERROR_DATA = 994;
 // タイムアウトエラー
 const SEARCH_TIME_OUT = 996;
 // データ制限数オーバーエラー
@@ -543,14 +543,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#allergenSelect", asControlAllergenContamination);
 
     //必須項目絞込のラベルの表示制御
-    $(document).on("change","[name=kigyo]",function () {
-        const $kigyoSelect = $("[name=kigyo] option:selected");
-        if ($kigyoSelect.val() === "0") {
-            $("#requiredKigyoLabel").text("外食企業の指定必須項目");
-        } else {
-            $("#requiredKigyoLabel").text("「" + $kigyoSelect.text() + "」の指定必須項目");
-        }
-    });
+    $(document).on("change","[name=kigyo]", asChangeRequiredKigyoLabel);
 
     //仕入実績期間のラジオボタンによる表示制御
     $(document).on("change","[name=shiireAchievementsKbn]:checked",function () {
@@ -648,6 +641,7 @@ function asInitialize(vResetFlg) {
     asChangeShokuzaiCodeMethod();
     asLabelControl();
     asControlShiireLabel();
+    asChangeRequiredKigyoLabel();
     asChangeMakerPrivateCodeMethod();
     asChangeCommonShohinCodeMethod();
 
@@ -666,7 +660,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#allergen_on,#nutrition_on,#commandGotoFmf100,#commandOpenWindowFmf051,#commandLoadDownloadLayer,#commandLoadUploadLayer,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
+        $("#allergen_on,#nutrition_on,#commandGotoFmf100,#commandOpenWindowFmf051,#commandLoadDownloadLayer,#commandLoadUploadLayer,#commandLoadHistoryLayer").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     switch (WORK_USER_TYPE) {
@@ -888,6 +882,18 @@ function asClearDateBaseDate(vPrefix, vName) {
     $("#" + vPrefix + "_D").val("");
     const $obj = aspit.getDateObj(vPrefix, vName);
     $obj.setWeekName();
+}
+
+/**
+ * 必須項目絞込のラベル制御
+ */
+function asChangeRequiredKigyoLabel() {
+    const $kigyoSelect = $("[name=kigyo] option:selected");
+    if ($kigyoSelect.val() === "0") {
+        $("#requiredKigyoLabel").text("外食企業の指定必須項目");
+    } else {
+        $("#requiredKigyoLabel").text("「" + $kigyoSelect.text() + "」の指定必須項目");
+    }
 }
 
 /**
