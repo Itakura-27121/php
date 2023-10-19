@@ -245,18 +245,12 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・確認画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER) {
-                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoForUpdate($requestData);
+                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoList($requestData);
             }
 
             //・入力画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
-                if ($requestData['isUpdate']) {
-                    //商品情報の更新時
-                    [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoForUpdate($requestData);
-                } else {
-                    //新規登録
-                    [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoForNew($requestData);
-                }
+                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoList($requestData);
             }
 
             // TODO: 一旦仮

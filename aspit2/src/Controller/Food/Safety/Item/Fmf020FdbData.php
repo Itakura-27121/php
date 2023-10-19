@@ -100,16 +100,19 @@ class Fmf020FdbData
     /**
      * [M_FDBﾏｽﾀ項目名管理]リストを設定
      *
-     * @param array $list [M_FDBﾏｽﾀ項目名管理]リスト
+     * @param array $list     [M_FDBﾏｽﾀ項目名管理]リスト
+     * @param bool  $isUpdate 更新フラグ
+     * @param bool  $isMaker  メーカーログイン判定
      */
-    public function setColumnList(array $list)
+    public function setColumnList(array $list, bool $isUpdate, bool $isMaker)
     {
         $newList = [];
         //一意のキーを設定（項目連番、カテゴリCD）
         foreach ($list as $item) {
             $newList[$item['項目連番']] = $item + [
                     'numberKey'   => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}",
-                    'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}"
+                    'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}",
+                    'isDisabled'  => $this->isDisabledColumn($item['項目連番'], $isUpdate, $isMaker),
                 ];
         }
         switch ($this->masterKeyCode) {
@@ -327,63 +330,6 @@ class Fmf020FdbData
     }
 
     /**
-     * 項目連番の非活性判定処理
-     *
-     * @param string $number   項目連番
-     * @param bool   $isUpdate 更新フラグ
-     * @param bool   $isMaker  メーカーログオン
-     * @return bool true:活性／false:非活性
-     */
-    public function isDisabledColumn(string $number, bool $isUpdate, bool $isMaker): bool
-    {
-        $disabled = false;
-
-        //・必ず非活性になる項目
-        switch ($this->masterKeyCode) {
-            case MasterKeyCode::SHOHIN:
-                $disabled = in_array($number, [15, 54, 61, 66, 69, 70, 91, 92, 93, 109, 133, 313, 340, 354]);
-                break;
-            case MasterKeyCode::ITF:
-                $disabled = in_array($number, [8, 86, 87, 92]);
-                break;
-            case MasterKeyCode::UCHIWAKE:
-                break;
-            case MasterKeyCode::IMAGE:
-                $disabled = $number == 27;
-                break;
-        }
-        //・更新の場合、キー項目が非活性
-        if ($isUpdate) {
-            switch ($this->masterKeyCode) {
-                case MasterKeyCode::SHOHIN:
-                case MasterKeyCode::UCHIWAKE:
-                case MasterKeyCode::IMAGE:
-                    $disabled = in_array($number, [0, 1, 2, 3]);
-                    break;
-                case MasterKeyCode::ITF:
-                    $disabled = in_array($number, [1, 2, 3, 4]);
-                    break;
-            }
-        }
-        //・メーカーログインの場合、メーカー情報が非活性
-        if ($isMaker) {
-            switch ($this->masterKeyCode) {
-                case MasterKeyCode::SHOHIN:
-                    $disabled = in_array($number, [1, 2, 73, 74]);
-                    break;
-                case MasterKeyCode::ITF:
-                    $disabled = in_array($number, [2, 3]);
-                    break;
-                case MasterKeyCode::UCHIWAKE:
-                case MasterKeyCode::IMAGE:
-                    $disabled = in_array($number, [1, 2]);
-                    break;
-            }
-        }
-        return $disabled;
-    }
-
-    /**
      * 表入力レイヤに必要なデータの取得処理
      *
      * @param array $column [M_FDBﾏｽﾀ項目名管理]
@@ -446,6 +392,67 @@ class Fmf020FdbData
         }
         return [];
     }
+    //endregion
+
+    //region privateメソッド
+
+    /**
+     * 項目連番の非活性判定処理
+     *
+     * @param string $number   項目連番
+     * @param bool   $isUpdate 更新フラグ
+     * @param bool   $isMaker  メーカーログイン判定
+     * @return bool true:活性／false:非活性
+     */
+    private function isDisabledColumn(string $number, bool $isUpdate, bool $isMaker): bool
+    {
+        $disabled = false;
+
+        //・必ず非活性になる項目
+        switch ($this->masterKeyCode) {
+            case MasterKeyCode::SHOHIN:
+                $disabled = in_array($number, [15, 54, 61, 66, 69, 70, 91, 92, 93, 109, 133, 313, 340, 354]);
+                break;
+            case MasterKeyCode::ITF:
+                $disabled = in_array($number, [8, 86, 87, 92]);
+                break;
+            case MasterKeyCode::UCHIWAKE:
+                break;
+            case MasterKeyCode::IMAGE:
+                $disabled = $number == 27;
+                break;
+        }
+        //・更新の場合、キー項目が非活性
+        if ($isUpdate) {
+            switch ($this->masterKeyCode) {
+                case MasterKeyCode::SHOHIN:
+                case MasterKeyCode::UCHIWAKE:
+                case MasterKeyCode::IMAGE:
+                    $disabled = in_array($number, [0, 1, 2, 3]);
+                    break;
+                case MasterKeyCode::ITF:
+                    $disabled = in_array($number, [1, 2, 3, 4]);
+                    break;
+            }
+        }
+        //・メーカーログインの場合、メーカー情報が非活性
+        if ($isMaker) {
+            switch ($this->masterKeyCode) {
+                case MasterKeyCode::SHOHIN:
+                    $disabled = in_array($number, [1, 2, 73, 74]);
+                    break;
+                case MasterKeyCode::ITF:
+                    $disabled = in_array($number, [2, 3]);
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                case MasterKeyCode::IMAGE:
+                    $disabled = in_array($number, [1, 2]);
+                    break;
+            }
+        }
+        return $disabled;
+    }
+
     //endregion
 
     //region staticメソッド
