@@ -473,6 +473,7 @@ SQL;
      * @param array  $requestData   画面からのリクエストデータ
      * @return array FDB情報リスト
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException
      */
     private function selectFdbDataList(string $masterKeyCode, string $fdbTableType, array $requestData): array
     {
@@ -487,10 +488,18 @@ SQL;
             'makerPrivateCode' => '',
             'commonShohinCode' => '',
         ];
+        //TODO: 最終承認すると、「_承認前」の業者CDは「_企業」の企業CDに登録される
+        //TODO: 最終承認時、「_承認前」から実テーブルに反映するときに考慮が必要
         switch ($fdbTableType) {
             case self::FDB_TABLE_TYPE_MAIN:
-            case self::FDB_TABLE_TYPE_SHONIN:
                 $criteria['gyoshaCode'] = $requestData['isMaker'] ? '0' : $requestData['gyoshaCode'];
+                $criteria['makerCode'] = $requestData['makerCode'];
+                $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
+                $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
+                break;
+            case self::FDB_TABLE_TYPE_SHONIN:
+                //・承認前テーブルの業者CDには作業ユーザ企業CDが設定されている（企業CDも入る）
+                $criteria['gyoshaCode'] = $aspitSession->workComCode();
                 $criteria['makerCode'] = $requestData['makerCode'];
                 $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
@@ -531,6 +540,9 @@ SQL;
                 $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
                 $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
                 break;
+            default:
+                //想定外エラー
+                throw new AspitUnexpectedException();
         }
         //各テーブルを取得
         switch ($masterKeyCode) {
@@ -825,9 +837,9 @@ PARTS;
     {
         switch ($fdbTableType) {
             case self::FDB_TABLE_TYPE_WORK:
-                return str_replace('M', 'WM', $tableName);
+                return 'WM' . substr($tableName, 1);
             case self::FDB_TABLE_TYPE_TEMP:
-                return str_replace('M', 'TMP', $tableName);
+                return 'TMP' . substr($tableName, 1);
             case self::FDB_TABLE_TYPE_KIGYO:
                 return $tableName . '_企業';
             case self::FDB_TABLE_TYPE_SHONIN:
