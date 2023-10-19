@@ -16,6 +16,7 @@ use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Controller\Food\Safety\Item\Fmf020FdbData;
 
@@ -38,15 +39,15 @@ use App\Controller\Food\Safety\Item\Fmf020FdbData;
 class Fmf020Dao extends BaseAspitFoodDao
 {
     //region 参照元FDBテーブル区分定数
-    /** 通常 */
-    const FDB_TABLE_TYPE_NORMAL = '1';
-    /** 企業 */
+    /** 通常（M_） */
+    const FDB_TABLE_TYPE_MAIN = '1';
+    /** 企業（_企業） */
     const FDB_TABLE_TYPE_KIGYO = '2';
-    /** ワーク */
+    /** ワーク（WM_） */
     const FDB_TABLE_TYPE_WORK = '3';
-    /** 一時保存 */
+    /** 一時保存（TMP_） */
     const FDB_TABLE_TYPE_TEMP = '4';
-    /** 承認前 */
+    /** 承認前（_承認前） */
     const FDB_TABLE_TYPE_SHONIN = '5';
     //endregion
 
@@ -189,7 +190,7 @@ SQL;
             //企業CDの指定有りの場合、FDB商品情報_企業
             $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
         } else {
-            $fdbTableType = self::FDB_TABLE_TYPE_NORMAL;
+            $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
         }
 
         //・絞り込み条件
@@ -209,19 +210,119 @@ SQL;
     //endregion
 
     //region 商品情報の取得処理
+
     /**
-     * FDB情報の取得処理。<br>
-     * ・M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理<br>
-     * ・M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ<br>
-     * ・M_FDBﾏｽﾀ項目名管理<br>
-     * ・M_FDB(商品/ITF/内訳/画像)情報<br>
+     * FDB情報アイテムクラスの取得処理。<br>
      *
-     * @param array  $requestData   画面からのリクエストデータ
+     * ・新規登録用<br>
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array FDB関連情報アイテムクラスのリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException
+     */
+    public function selectFdbInfoForNew(array $requestData): array
+    {
+        $fdbTableType = '';
+        if (array_key_exists('tempLoad_loadType', $requestData)) {
+            //-- 一時保存データ読込画面：読込ボタン押下の遷移
+            if ($requestData['tempLoad_loadType'] === 'temp') {
+                //一時保存
+                $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
+            } else if ($requestData['tempLoad_loadType'] === 'work') {
+                //未更新
+                $fdbTableType = self::FDB_TABLE_TYPE_WORK;
+            } else {
+                throw new AspitUnexpectedException();
+            }
+        }
+
+        //・商品情報用アイテムクラスを取得
+        $fdbShohin = $this->selectFdbDataOfMaster(MasterKeyCode::SHOHIN);
+        //・ITF情報用アイテムクラスを取得
+        $fdbItf = $this->selectFdbDataOfMaster(MasterKeyCode::ITF);
+        //・内訳情報用アイテムクラスを取得
+        $fdbUchiwake = $this->selectFdbDataOfMaster(MasterKeyCode::UCHIWAKE);
+        //・画像情報用アイテムクラスを取得
+        $fdbImage = $this->selectFdbDataOfMaster(MasterKeyCode::IMAGE);
+
+        //・各テーブルを取得
+        if ($fdbTableType > '') {
+            $fdbShohin->setDataList($this->selectFdbDataList(MasterKeyCode::SHOHIN, $fdbTableType, $requestData));
+            $fdbItf->setDataList($this->selectFdbDataList(MasterKeyCode::ITF, $fdbTableType, $requestData));
+            $fdbUchiwake->setDataList($this->selectFdbDataList(MasterKeyCode::UCHIWAKE, $fdbTableType, $requestData));
+            $fdbImage->setDataList($this->selectFdbDataList(MasterKeyCode::IMAGE, $fdbTableType, $requestData));
+        }
+
+        return [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage];
+    }
+
+    /**
+     * FDB情報アイテムクラスの取得処理。<br>
+     *
+     * ・更新用<br>
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array FDB関連情報アイテムクラスのリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException
+     */
+    public function selectFdbInfoForUpdate(array $requestData): array
+    {
+        $fdbTableType = '';
+        if (array_key_exists('tempLoad_loadType', $requestData)) {
+            //-- 一時保存データ読込画面：読込ボタン押下の遷移
+            if ($requestData['tempLoad_loadType'] === 'temp') {
+                //一時保存
+                $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
+            } else if ($requestData['tempLoad_loadType'] === 'work') {
+                //未更新
+                $fdbTableType = self::FDB_TABLE_TYPE_WORK;
+            } else {
+                throw new AspitUnexpectedException();
+            }
+        }
+
+        //・商品情報用アイテムクラスを取得
+        $fdbShohin = $this->selectFdbDataOfMaster(MasterKeyCode::SHOHIN);
+        //・ITF情報用アイテムクラスを取得
+        $fdbItf = $this->selectFdbDataOfMaster(MasterKeyCode::ITF);
+        //・内訳情報用アイテムクラスを取得
+        $fdbUchiwake = $this->selectFdbDataOfMaster(MasterKeyCode::UCHIWAKE);
+        //・画像情報用アイテムクラスを取得
+        $fdbImage = $this->selectFdbDataOfMaster(MasterKeyCode::IMAGE);
+
+        //・各テーブルを取得
+        if ($fdbTableType > '') {
+            $fdbShohin->setDataList($this->selectFdbDataList(MasterKeyCode::SHOHIN, $fdbTableType, $requestData));
+            $fdbItf->setDataList($this->selectFdbDataList(MasterKeyCode::ITF, $fdbTableType, $requestData));
+            $fdbUchiwake->setDataList($this->selectFdbDataList(MasterKeyCode::UCHIWAKE, $fdbTableType, $requestData));
+            $fdbImage->setDataList($this->selectFdbDataList(MasterKeyCode::IMAGE, $fdbTableType, $requestData));
+        }
+
+        //TODO 承認前データが有る場合は取得する必要がある
+        if (false) {
+            $fdbShohin->setDataList($this->selectFdbDataList(MasterKeyCode::SHOHIN, self::FDB_TABLE_TYPE_SHONIN, $requestData));
+            $fdbItf->setDataList($this->selectFdbDataList(MasterKeyCode::ITF, self::FDB_TABLE_TYPE_SHONIN, $requestData));
+            $fdbUchiwake->setDataList($this->selectFdbDataList(MasterKeyCode::UCHIWAKE, self::FDB_TABLE_TYPE_SHONIN, $requestData));
+            $fdbImage->setDataList($this->selectFdbDataList(MasterKeyCode::IMAGE, self::FDB_TABLE_TYPE_SHONIN, $requestData));
+        }
+
+        return [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage];
+    }
+
+    /**
+     * FDB情報アイテムクラスの取得処理。<br>
+     * 以下のマスタテーブルを取得する。<br>
+     * - M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理
+     * - M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ
+     * - M_FDBﾏｽﾀ項目名管理
+     *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @return Fmf020FdbData FDB関連情報アイテムクラス
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFdbInfo(array $requestData, string $masterKeyCode): Fmf020FdbData
+    private function selectFdbDataOfMaster(string $masterKeyCode): Fmf020FdbData
     {
         $fdbData = new Fmf020FdbData($masterKeyCode);
         //１．M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理の取得
@@ -230,8 +331,6 @@ SQL;
         $fdbData->setCodeList($this->selectFdbCodeList($masterKeyCode));
         //３．M_FDBﾏｽﾀ項目名管理の取得
         $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode));
-        //４．FDB情報の取得 TODO:承認前などには2回呼び出す
-        $fdbData->setDataList($this->selectFdbDataList(self::FDB_TABLE_TYPE_NORMAL, $requestData, $masterKeyCode));
         return $fdbData;
     }
 
@@ -371,13 +470,13 @@ SQL;
     /**
      * FDB情報リストの取得処理。
      *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param string $fdbTableType  参照元FDBテーブル区分
      * @param array  $requestData   画面からのリクエストデータ
-     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @return array FDB情報リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbDataList(string $fdbTableType, array $requestData, string $masterKeyCode): array
+    private function selectFdbDataList(string $masterKeyCode, string $fdbTableType, array $requestData): array
     {
         $aspitSession = $this->getAspitSession();
         //・絞り込み条件の設定
@@ -391,7 +490,7 @@ SQL;
             'commonShohinCode' => '',
         ];
         switch ($fdbTableType) {
-            case self::FDB_TABLE_TYPE_NORMAL:
+            case self::FDB_TABLE_TYPE_MAIN:
             case self::FDB_TABLE_TYPE_SHONIN:
                 $criteria['gyoshaCode'] = $requestData['isMaker'] ? '0' : $requestData['gyoshaCode'];
                 $criteria['makerCode'] = $requestData['makerCode'];
@@ -407,6 +506,7 @@ SQL;
             case self::FDB_TABLE_TYPE_WORK:
                 $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
                 $criteria['aspitId'] = $requestData['tempLoad_aspitId'];
+                //・WMテーブルの業者CDには作業ユーザ企業CDが設定されている（企業CDも入る）
                 $criteria['gyoshaCode'] = $aspitSession->workComCode();
                 $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
                 $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
@@ -431,7 +531,7 @@ SQL;
                 }
                 $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
                 $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
-                $criteria['commonShohinCode'] = $requestData['tempLoad_commonShoninCode'];
+                $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
                 break;
         }
         //各テーブルを取得
@@ -878,12 +978,13 @@ SQL;
 
             if ($requestData['isMaker']) {
                 //メーカ―判定時は、メーカーコードで絞り込み
+                $masterCode = $this->selectDefaultMakerCode($requestData['makerCode']);
                 $search = <<<PARTS
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
 PARTS;
                 $sql = str_replace($search, '', $sql);
-                $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
+                $parameterInfoList->addStrValue('makerCode', $masterCode);
             } else {
                 //キー項目で絞り込みなし
                 $search = <<<PARTS
@@ -1010,13 +1111,14 @@ PARTS;
 
             if ($requestData['isMaker']) {
                 //メーカー判定時は、[M_ﾒｰｶｰ].[ﾒｰｶｰCD]で絞り込み
+                $masterCode = $this->selectDefaultMakerCode($requestData['makerCode']);
                 $search = <<<PARTS
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
 PARTS;
                 $sql = str_replace($search, '', $sql);
                 $parameterInfoList->addIntValue('gyoshaCode', 0);
-                $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
+                $parameterInfoList->addStrValue('makerCode', $masterCode);
             } else {
                 //企業・仕入先は、作業ユーザ企業CDで絞り込み（企業ログイン時は業者CDに企業CDが入る）
                 $search = <<<PARTS

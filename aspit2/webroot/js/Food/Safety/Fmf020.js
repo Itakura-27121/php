@@ -446,7 +446,7 @@ function asOnClick_loadDataTemp(vObj) {
         {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
         {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
         {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "tempLoad_commonShoninCode", "value": $obj.data("commonShoninCode")},
+        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -468,7 +468,7 @@ function asOnClick_loadDataWork(vObj) {
         {"name": "tempLoad_aspitId", "value": $obj.data("aspitId")},
         {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
         {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "tempLoad_commonShoninCode", "value": $obj.data("commonShoninCode")},
+        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));

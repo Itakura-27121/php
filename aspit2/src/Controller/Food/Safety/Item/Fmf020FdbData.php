@@ -51,6 +51,8 @@ class Fmf020FdbData
             case MasterKeyCode::IMAGE:
                 $this->fixedHeaderLabel = '画像・添付ファイル情報';
                 break;
+            default:
+                $this->fixedHeaderLabel = '';
         }
     }
     //endregion
