@@ -185,7 +185,7 @@ SQL;
         }
 
         //・参照テーブルの変更
-        if ($requestData['kigyoCode'] > '') {
+        if ($requestData['kigyoCode'] > '0') {
             //企業CDの指定有りの場合、FDB商品情報_企業
             $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
         } else {
@@ -244,36 +244,22 @@ SQL;
      */
     private function selectFdbCategoryList(string $masterKeyCode): array
     {
-        if ($masterKeyCode === MasterKeyCode::IMAGE) {
-            //TODO: Fmf020FdbData->setCategoryList 内で作る return [];
-            //画像情報は固定
-            $list = Fmf020FdbData::getCategoryInImage();
-            return array_map(function ($category, $name) {
-                return [
-                    'categoryKey' => MasterKeyCode::IMAGE . '_' . $category,
-                    'ｶﾃｺﾞﾘｰCD'    => $category,
-                    'ｶﾃｺﾞﾘｰ名称'  => $category . '　' . $name,
-                ];
-            }, array_keys($list), array_values($list));
-        } else {
-            //SQL構築
-            $sql = <<<SQL
+        //SQL構築
+        $sql = <<<SQL
 SELECT
- CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD]) AS categoryKey
-,[ﾏｽﾀ識別CD]
+ [ﾏｽﾀ識別CD]
 ,[ｶﾃｺﾞﾘｰCD]
 ,[ｶﾃｺﾞﾘｰ名称]
  FROM [M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理] WITH(NOLOCK)
  WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
  ORDER BY [ｶﾃｺﾞﾘｰCD]
 SQL;
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
 
-            //複数項目取得
-            return $stmt->selectArrayData();
-        }
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
 
     /**
@@ -329,9 +315,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD], '_' , [項目連番]) AS numberKey
-,CONCAT([ﾏｽﾀ識別CD], '_', [ｶﾃｺﾞﾘｰCD]) AS categoryKey
-,[ﾏｽﾀ識別CD]
+ [ﾏｽﾀ識別CD]
 ,[ｶﾃｺﾞﾘｰCD]
 ,[項目連番]
 ,[項目名]
@@ -1045,7 +1029,7 @@ PARTS;
             }
 
             //・マスタに存在する商品情報は除外
-            if ($requestData['kigyoCode'] > '') {
+            if ($requestData['kigyoCode'] > '0') {
                 //FDB商品情報_企業をチェック
                 $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_KIGYO, 'M_FDB商品情報_商品基本他');
                 $sql = str_replace('[M_FDB商品情報_商品基本他]', "[$tableName]", $sql);

@@ -116,8 +116,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             $requestData = $this->request->getData();
             $requestData += [
                 'mode'               => Fmf020Define::MODE_NORMAL,
-                'kigyoCode'          => '',
-                'gyoshaCode'         => '',
+                'kigyoCode'          => '0',
+                'gyoshaCode'         => '0',
                 'makerCode'          => '',
                 'makerPrivateCode'   => '',
                 'commonShohinCode'   => '',

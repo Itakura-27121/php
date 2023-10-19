@@ -64,9 +64,23 @@ class Fmf020FdbData
     public function setCategoryList(array $list)
     {
         $newList = [];
-        foreach ($list as $item) {
-            //TODO: DAOでの categoryKey をここで作る
-            $newList[$item['ｶﾃｺﾞﾘｰCD']] = $item;
+        if ($this->masterKeyCode === MasterKeyCode::IMAGE) {
+            //画像情報は固定
+            foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
+                $newList[$category] = [
+                    'categoryKey' => "{$this->masterKeyCode}_$category",
+                    'ﾏｽﾀ識別CD'   => $this->masterKeyCode,
+                    'ｶﾃｺﾞﾘｰCD'    => $category,
+                    'ｶﾃｺﾞﾘｰ名称'  => "{$category}　$name",
+                ];
+            }
+        } else {
+            //一意のキーを設定（カテゴリCD）
+            foreach ($list as $item) {
+                $newList[$item['ｶﾃｺﾞﾘｰCD']] = $item + [
+                        'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}"
+                    ];
+            }
         }
         $this->categoryList = $newList;
     }
@@ -89,14 +103,18 @@ class Fmf020FdbData
     public function setColumnList(array $list)
     {
         $newList = [];
+        //一意のキーを設定（項目連番、カテゴリCD）
         foreach ($list as $item) {
-            //TODO: DAOでの numberKey, categoryKey をここで作る
-            $newList[$item['項目連番']] = $item;
+            $newList[$item['項目連番']] = $item + [
+                    'numberKey'   => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}",
+                    'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}"
+                ];
         }
         switch ($this->masterKeyCode) {
             case MasterKeyCode::SHOHIN:
             case MasterKeyCode::ITF:
             case MasterKeyCode::UCHIWAKE:
+                //固定項目とタブ項目に振り分け
                 $this->fdbFixedList = array_filter($newList, function ($column) {
                     return $column['ｶﾃｺﾞﾘｰCD'] == 0;
                 });
@@ -109,25 +127,21 @@ class Fmf020FdbData
                 $this->fdbFixedList = array_filter($newList, function ($column) {
                     return in_array($column['項目連番'], [1, 2, 3, 4]);
                 });
-
                 //・画像情報のカテゴリCDは getCategoryInImage() 参照。
                 //・カテゴリCD × 項目連番(1~5以外) となるので以下の通りとする。
-                $columnList = [];
                 $tempList = array_filter($newList, function ($column) {
                     return !in_array($column['項目連番'], [1, 2, 3, 4, 5]);
                 });
                 foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
                     foreach ($tempList as $item) {
                         //SQLより取得済みデータを上書き
-                        $columnList[] = array_merge($item, [
-                            'numberKey'   => MasterKeyCode::IMAGE . '_' . $category . '_' . $item['項目連番'],
-                            'categoryKey' => MasterKeyCode::IMAGE . '_' . $category,
-                            'ﾏｽﾀ識別CD'   => MasterKeyCode::IMAGE,
-                            'ｶﾃｺﾞﾘｰCD'    => $category,
+                        $this->fdbTabList[] = array_merge($item, [
+                            'numberKey'   => "{$item['ﾏｽﾀ識別CD']}_{$category}_{$item['項目連番']}",
+                            'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_$category",
+                            'ｶﾃｺﾞﾘｰCD'    => $category
                         ]);
                     }
                 }
-                $this->fdbTabList = $columnList;
         }
     }
 
@@ -275,6 +289,20 @@ class Fmf020FdbData
     }
 
     /**
+     * [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]の存在チェック
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return bool [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]が存在する場合true
+     */
+    public function isExistCodeList(array $column): bool
+    {
+        $numberList = array_map(function ($row) {
+            return $row['項目連番'];
+        }, $this->codeList);
+        return in_array($column['項目連番'], array_values($numberList));
+    }
+
+    /**
      * セレクトボックス用リストを取得
      *
      * @param array $column [M_FDBﾏｽﾀ項目名管理]
@@ -282,10 +310,11 @@ class Fmf020FdbData
      */
     public function getCodeList(array $column): array
     {
-        $list = [];
-        //必須項目でない場合、セレクトボックスに空欄を追加
+        //必須項目でない場合、空欄あり
         if ($column['必須項目'] !== '1') {
-            $list += ['' => ''];
+            $list = ['' => ''];
+        } else {
+            $list = [];
         }
         foreach ($this->codeList as $item) {
             if ($item['項目連番'] === $column['項目連番']) {

@@ -58,8 +58,6 @@ $getRequiredIcon = function (array $item): string {
  * @return string input要素(HTML)
  */
 $getInput = function (Fmf020FdbData $fdbData, array $column): string {
-    //セレクトボックスのリスト取得
-    $codeList = $fdbData->getCodeList($column);
 
     //非活性項目かどうか判定する TODO:更新時 , メーカ―ログイン
     $disabled = $fdbData->isDisabledColumn($column['項目連番'], false, false);
@@ -67,7 +65,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
     $fieldName = "fdbInput_{$column['numberKey']}";
     switch ($column['要素']) {
         case '1': //・セレクトボックス
-            return $this->AspitFood->select($fieldName, $codeList, ['disabled' => $disabled]);
+            return $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), ['disabled' => $disabled]);
         case '2': //・テキストエリア
             return $this->AspitFood->textarea($fieldName, 2, ['disabled' => $disabled]);
         case '0':
@@ -87,11 +85,11 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                     'data-name'     => $column['項目名'], //カレンダータイトルに使用
                     'data-prefix'   => $fieldName, //カレンダー表示用オブジェクト作成時に使用
                 ]);
-            } elseif (count($codeList) > 0) {
+            } elseif ($fdbData->isExistCodeList($column)) {
                 //・テキスト（非活性固定） + セレクトボックス
                 $html = $this->AspitFood->text("text_$fieldName", $column['ﾁｪｯｸ用桁数'],
                     ['class' => "numeric-{$column['ﾁｪｯｸ用桁数']}", 'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'], 'disabled' => 'disabled']);
-                return $html . $this->AspitFood->select($fieldName, $codeList, []);
+                return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), []);
             } else {
                 //・テキスト
                 return $this->AspitFood->text($fieldName, $column['ﾁｪｯｸ用桁数'],
