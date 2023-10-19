@@ -9,6 +9,7 @@
 /*global URL_LOAD_MEISAI_PRIVATE: false */
 /*global URL_KICK_EXE_LOAD_MEISAI: false */
 /*global URL_WAIT_LOAD_MEISAI: false */
+/*global URL_LOAD_MEISAI_PRIVATE_SHOHIN: false */
 /*global URL_DELETE_PATTERN: false */
 /*global URL_LOAD_MEISAI_DL_PATTERN: false */
 /*global URL_LOAD_MEISAI_UL_PATTERN: false */
@@ -1264,10 +1265,11 @@ function as_waitLoadMeisai(jsonOfWaiting) {
         , success: json => { // 正常系処理
             const xMergeData = [
                 {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
+                {"name": "kensakuFlg", "value": $("#kensakuFlg").val()},
                 {"name": "pageLimit", "value": $("#pageLimit option:selected").val()},
             ];
             //検索実行
-            as_loadMeisaiPrivate(aspit.getFormData(null, xMergeData, null));
+            as_loadMeisaiPrivateShohin(aspit.getFormData(null, xMergeData, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1276,6 +1278,85 @@ function as_waitLoadMeisai(jsonOfWaiting) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * 検索実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadMeisaiPrivateShohin(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandUpdateRecords").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#resultContainer"
+        , name: "as_loadMeisaiPrivateShohin"
+        , url: URL_LOAD_MEISAI_PRIVATE_SHOHIN
+        , data: vData
+        , success: as_loadMeisaiPrivateShohin_success
+        , error: as_loadMeisaiPrivateShohin_error
+        , complete: as_loadMeisaiPrivateShohin_complete
+    });
+}
+
+/**
+ * as_loadMeisaiPrivateShohinの成功時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_loadMeisaiPrivateShohin_success(responseText, textStatus, jqXHR) {
+    switch ($("#resultCode_loadMeisai").val() - 0) {
+        case CODE_SUCCESSFUL:
+            //明細Divを表示
+            $("#resultContainer").show();
+            //コマンドボタンを表示
+            $("#commandUpdateRecords").removeClass("display-none");
+            break;
+        case CODE_NO_RECORD:
+            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            break;
+        case CODE_SQL_TIMEOUT:
+            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            break;
+        default: //CODE_DB_ERROR
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            break;
+    }
+
+}
+
+/**
+ * as_loadMeisaiPrivateShohinのエラー時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_loadMeisaiPrivateShohin_error(responseText, textStatus, jqXHR) {
+    //Ajaxエラー
+    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+}
+
+/**
+ * as_loadMeisaiPrivateShohinの完了時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_loadMeisaiPrivateShohin_complete(responseText, textStatus, jqXHR) {
+    //検索条件入力部非表示化
+    asToggleSearchBlock(false);
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion

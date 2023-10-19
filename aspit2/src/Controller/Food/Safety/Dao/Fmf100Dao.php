@@ -16,6 +16,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
+use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 
@@ -1158,6 +1159,121 @@ SQL;
 
         //挿入された最後のID値を返す
         return $this->conn->lastInsertId();
+    }
+
+    /**
+     * ワークテーブルの行番号更新処理。
+     *
+     * @param string $createDateTime [WM_FDB商品情報].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkRowNumber_privateShohin(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB商品情報]
+SET
+    [行番号] = TMP.行番号
+FROM
+    (
+        SELECT
+              [作成日時]
+            , [AspitID]
+            , [業者CD]
+            , [業者食材CD]
+            , [業者食材名称]
+            , ROW_NUMBER() OVER (
+                ORDER BY
+                    [作成日時]
+                    , [AspitID]
+                    , [業者CD]
+            ) AS 行番号
+        FROM
+            [WM_FDB商品情報]
+        WHERE
+            [WM_FDB商品情報].[作成日時] = :createDateTime
+            AND [WM_FDB商品情報].[AspitID] = :aspitId
+    ) AS TMP
+WHERE
+    TMP.[作成日時] = [WM_FDB商品情報].[作成日時]
+    AND TMP.[AspitID] = [WM_FDB商品情報].[AspitID]
+    AND TMP.[業者CD] = [WM_FDB商品情報].[業者CD]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WM_FDB商品情報]レコード取得処理（ページネーションあり）。
+     *
+     *
+     * @param string     $createDateTime [WM_FDB商品情報].[作成日時]
+     * @param PagingItem $pagingData     ページネーション用
+     * @return PagingItem 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSearchMeisai_privateShohin(string $createDateTime, PagingItem $pagingData): PagingItem
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ COUNT(*) AS 件数
+ FROM [WM_FDB商品情報] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [行番号] > 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        try {
+            //集約結果取得
+            $pagingData->total = $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+        if ($pagingData->total === 0) {
+            return $pagingData;
+        }
+
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+SELECT
+    [メーカーコード]
+    , [メーカープライベートコード]
+    , [共通商品コード]
+    , [商品名]
+    , [業者食材CD]
+    , [業者食材名称]
+    , [メーカー名]
+    , [画像ﾌｧｲﾙﾌﾗｸﾞ]
+    , [企業登録ﾌﾗｸﾞ]
+    , [FDBFLG]
+    , [最新確認日付更新ﾌﾗｸﾞ]
+    , [行番号]
+ FROM [WM_FDB商品情報] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
+ ORDER BY [行番号]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+        $pagingData->data = $data;
+
+        return $pagingData;
     }
     //endregion
 

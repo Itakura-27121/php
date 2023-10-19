@@ -119,32 +119,7 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formEnd(); ?>
     </div>
 
-    <div id="privateSelectContainer">
-        <?php //ダミーデータ ?>
-        <div class="criteria-group-header">商品選択</div>
-        <div class="border-box">
-            <div id="addAll_top" class="text-button input-button normal-color-button">全て選択</div>
-            <table id="selectTable" class="criteria-table">
-                <thead>
-                <tr>
-                    <td class="criteria-cell-label center">商品名称</td>
-                    <td class="criteria-cell-label center select">選択</td>
-                </tr>
-                </thead>
-                <tbody>
-                <tr class="addRow">
-                    <td>テキスト</td>
-                    <td class="center">
-                        <div class="text-button select-button normal-color-button" data-add="100">追加
-                        </div>
-                        <span style="display:none;">済</span>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <div id="addAll_bottom" class="text-button input-button normal-color-button">全て選択</div>
-        </div>
-    </div>
+    <div id="privateSelectContainer"></div>
 
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
     <div id="privateSetContainer">

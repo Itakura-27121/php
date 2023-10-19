@@ -12,6 +12,7 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -109,6 +110,7 @@ class Fmf100Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_MEISAI_PRIVATE', 'fmf100', 'loadMeisaiPrivate');
             $this->addJsUrlParameter('URL_KICK_EXE_LOAD_MEISAI', 'fmf100', 'kickExeLoadMeisai');
             $this->addJsUrlParameter('URL_WAIT_LOAD_MEISAI', 'fmf100', 'waitLoadMeisai');
+            $this->addJsUrlParameter('URL_LOAD_MEISAI_PRIVATE_SHOHIN', 'fmf100', 'loadMeisaiPrivateShohin');
             //DL/ULパターン（明細共通）
             $this->addJsUrlParameter('URL_DELETE_PATTERN', 'fmf100', 'deletePattern');
             //DLパターン（明細）
@@ -409,11 +411,11 @@ class Fmf100Controller extends BaseAspitSafetyController
             //・トランザクション処理
             //$createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
             $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                //・ワークデータの事前削除
-                $this->logger->debug('Fmf100Controller->kickExeLoadMeisai：ワークデータ事前削除');
-                //$dao->deleteWorkTable($createDateTime);
+                //・ワークデータを登録
+                $this->logger->debug('Fmf050Controller->kickExeLoadMeisai：ワークデータ登録');
+                //$dao->insertWorkTable($createDateTime, $requestData, $tableName);
                 //ログテーブルへ登録
-                $dao->insertSearchLog($createDateTime);
+                //$dao->insertSearchLog($createDateTime);
             }, $dao->getConnectionNo());
 
             //・商品情報抽出用用バッチを起動： FMP080/FMP080.exe AspitID 作成日時
@@ -482,6 +484,65 @@ class Fmf100Controller extends BaseAspitSafetyController
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime'));
     }
+
+    /**
+     * 明細画面HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf100/loadMeisaiPrivateShohin で呼ばれる。
+     */
+    public function loadMeisaiPrivateShohin()
+    {
+        $this->logger->operation('明細画面HTML読み込み処理');
+        $this->logger->debug('Fmf100Controller->loadMeisaiPrivateShohin：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+        ];
+        $dao = new Fmf100Dao($this);
+        $pagingData = new PagingItem();
+
+        $createDateTime = $requestData['createDateTime'];
+
+        try {
+            if ($requestData['kensakuFlg'] === '0') {
+                //・初回は１ページ目を表示
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
+
+                //行番号の更新
+                $dao->updateWorkRowNumber_privateShohin($createDateTime);
+            } else {
+
+                //・指定ページへのページネーション
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
+            }
+
+            //・ワークデータのレコードを取得
+            $this->logger->debug('Fmf100Controller->loadMeisaiPrivateShohin：[WM_FDB商品情報]ワークデータのレコードを取得');
+            $pagingData = $dao->selectSearchMeisai_privateShohin($createDateTime, $pagingData);
+            if ($pagingData->total === 0) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+            unset($requestData['page']);
+            unset($requestData['limit']);
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf050Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        // 利用者区分を取得
+        $workUserType = $this->getAspitSession()->workUserType();
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'workUserType'));
+    }
+
+
     //endregion
 
     //region DLパターン明細
