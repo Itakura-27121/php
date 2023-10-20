@@ -2,7 +2,7 @@
 /*global searchForm: false */
 /*global privateSearchForm: false */
 /*global meisaiForm: false */
-/*global privateShohinMeisaiForm: false */
+/*global selectForm: false */
 /*global setForm: false */
 /*global URL_LOAD_MEISAI_REQUIRED: false */
 /*global URL_UPDATE_REQUIRED: false */
@@ -30,7 +30,10 @@
 /**
  * 検索条件フォームの要素定義
  *
+ * @typedef {Object} selectForm
  * @typedef {Object} searchForm
+ * @property {Object} limit
+ * @property {Object} page
  * @property {Object} pageLimit
  */
 
@@ -915,9 +918,6 @@ function asStart_loadMeisaiRequired(status) {
         }
     }
 
-    //値の保持
-    $("#pageType").val("required");
-
     let pageStatus = $("#pageStatus").val();
     let xMergeData = [
         {"name": "pageStatus", "value": pageStatus}
@@ -1013,6 +1013,9 @@ function as_loadMeisaiRequired_complete(responseText, textStatus, jqXHR) {
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
     });
 
+    //値の保持
+    $("#pageType").val("required");
+
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1048,15 +1051,8 @@ function asStart_loadMeisaiPrivate() {
  */
 function asStartPagination_loadMeisaiPrivateShohin(vObj, vPaginatorName) {
 
-    const xMergeData = [
-        {"name": "page", "value": $("#loadMeisaiPrivateShohin_page option:selected").val()},
-        {"name": "limit", "value": $("#loadMeisaiPrivateShohin_limit option:selected").val()},
-    ];
-    console.log("---");
-    console.log(privateShohinMeisaiForm);
-
     //検索実行
-    as_loadMeisaiPrivateShohin(aspit.getFormData(privateShohinMeisaiForm, null, vPaginatorName));
+    as_loadMeisaiPrivateShohin(aspit.getFormData(selectForm, null, vPaginatorName));
 }
 
 /**
@@ -1150,6 +1146,9 @@ function as_loadMeisaiPrivate_complete(responseText, textStatus, jqXHR) {
     //選択、設定コンテナの非表示
     $("#privateSelectContainer").addClass("display-none");
     $("#privateSetContainer").addClass("display-none");
+
+    //値の保持
+    $("#pageType").val("privateShohin");
 
     //処理待ち画像非表示化
     jQuery.when(dfd_com()).always(aspit.closeLoadingWait);
@@ -1322,6 +1321,15 @@ function as_loadMeisaiPrivateShohin_complete(responseText, textStatus, jqXHR) {
     asToggleSearchBlock(false);
     //コマンドボタンを表示
     $("#commandUpdate").removeClass("display-none");
+
+    let str;
+    //必須項目選択に表示のある項目の「追加」ボタン（項目選択テーブル）非表示
+    $("#setTable .select-button").each(function (index, elem) {
+        str = $(elem).data("release");
+        //項目選択テーブルのボタンを非表示、ラベルを表示
+        $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
+    });
+
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }

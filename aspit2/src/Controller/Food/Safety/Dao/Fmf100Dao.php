@@ -1149,7 +1149,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->logonBrcCode());
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
@@ -1243,8 +1243,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', '$2y$10$f77abn6WCofXn48vGt7pZe.pBz9YTHv7R.iI6A//juJ283S4qd5Du'); //TODO:テスト
-        //$stmt->bindStrValue('aspitId', '$2y$10$f77abn6WCofXn48vGt7pZe.pBz9YTHv7R.iI6A//juJ283S4qd5Du'); //TODO:業者CD
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //更新処理
         $stmt->executeSql();
     }
@@ -1272,7 +1271,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', '$2y$10$f77abn6WCofXn48vGt7pZe.pBz9YTHv7R.iI6A//juJ283S4qd5Du'); //TODO:テスト
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         try {
             //集約結果取得
             $pagingData->total = $stmt->selectCaluculateFirst();
@@ -1303,7 +1302,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', '$2y$10$f77abn6WCofXn48vGt7pZe.pBz9YTHv7R.iI6A//juJ283S4qd5Du');
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
@@ -1410,7 +1409,7 @@ INSERT INTO [WM_FDB商品情報出力条件]
 SELECT
 :aspitId AS [AspitID]
 ,:createDateTime AS [作成日時]
-,:kigyoCode AS [企業CD]
+,0 AS [企業CD]
 ,'' AS [業者食材CDFROM]
 ,'' AS [業者食材CDTO]
 ,'' AS [業者食材名称]
@@ -1475,7 +1474,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         //仕入先
         if ($criteria['shiiresaki'] !== "") {
             $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresaki']);
@@ -1593,9 +1591,9 @@ SQL;
                 $parameterInfoList->addIntValue("targetTenpo_$suffix", $record['targetTenpo']);
                 $parameterInfoList->addIntValue("kigyoEntryFlag_$suffix", $record['kigyoEntryFlag']);
                 $parameterInfoList->addIntValue("gyoshaCode_$suffix", $record['gyoshaCode']);
-                $parameterInfoList->addIntValue("makerCode_$suffix", $record['makerCode']);
-                $parameterInfoList->addIntValue("makerPrivateCode_$suffix", $record['makerPrivateCode']);
-                $parameterInfoList->addIntValue("commonShohinCode_$suffix", $record['commonShohinCode']);
+                $parameterInfoList->addStrValue("makerCode_$suffix", $record['makerCode']);
+                $parameterInfoList->addStrValue("makerPrivateCode_$suffix", $record['makerPrivateCode']);
+                $parameterInfoList->addStrValue("commonShohinCode_$suffix", $record['commonShohinCode']);
                 $parameterInfoList->addStrValue("userId_$suffix", $record['userId']);
                 $parameterInfoList->addStrValue("createDateTime_$suffix", $record['createDateTime']);
             }
@@ -1607,6 +1605,48 @@ SQL;
             //更新系SQL実行
             $stmt->executeSql();
         }
+    }
+
+    /**
+     * 非公開商品の取得処理。
+     **
+     * @param array $criteria 入力フォームの情報
+     * @return array 表示情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPrivateShohinListData(array $criteria): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[M_FDB商品情報条件設定_非公開商品].[企業CD]
+,[M_FDB商品情報条件設定_非公開商品].[FC区分]
+,[M_FDB商品情報条件設定_非公開商品].[企業登録ﾌﾗｸﾞ]
+,[M_FDB商品情報条件設定_非公開商品].[業者CD]
+,[M_FDB商品情報条件設定_非公開商品].[メーカーコード]
+,[M_FDB商品情報条件設定_非公開商品].[メーカープライベートコード]
+,[M_FDB商品情報条件設定_非公開商品].[共通商品コード]
+,[M_FDB商品情報_商品基本他_企業].[商品名・長] AS 商品名
+  FROM [M_FDB商品情報条件設定_非公開商品] WITH(NOLOCK)
+  LEFT JOIN [M_FDB商品情報_商品基本他_企業]
+   ON [M_FDB商品情報_商品基本他_企業].[企業CD] = [M_FDB商品情報条件設定_非公開商品].[業者CD]
+   AND [M_FDB商品情報_商品基本他_企業].[メーカーコード] = [M_FDB商品情報条件設定_非公開商品].[メーカーコード]
+   AND [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード] = [M_FDB商品情報条件設定_非公開商品].[メーカープライベートコード]
+   AND [M_FDB商品情報_商品基本他_企業].[共通商品コード] = [M_FDB商品情報条件設定_非公開商品].[共通商品コード]
+  WHERE [M_FDB商品情報条件設定_非公開商品].[企業CD] = :kigyoCode
+  AND   [M_FDB商品情報条件設定_非公開商品].[FC区分] = :targetTenpo
+  ORDER BY [業者CD], [メーカーコード], [メーカープライベートコード], [共通商品コード]
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+
+        $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('targetTenpo', $criteria["targetTenpo"]);
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
     //endregion
 

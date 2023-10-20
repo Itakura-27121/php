@@ -199,7 +199,7 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <?php foreach ($alwaysListData as $key => $row): ?>
-                    <tr class="addRow">
+                    <tr>
                         <td>
                             <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
                                 <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
@@ -215,7 +215,7 @@ use App\View\AspitFoodView;
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($setListData as $key => $row): ?>
-                    <tr class="addRow bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?>">
+                    <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?>">
                         <td>
                             <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
                                 <span class="description" data-title="<?= h($row['表示用項目名']) ?>"

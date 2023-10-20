@@ -11,10 +11,10 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array[]       $selectFormData
+ * @var array[]       $privateShohinListData
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
 ?>
-
 <div id="detailArea_loadMeisai" class="gridLayout">
     <div>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'privateSearchForm', 'type' => 'post']); ?>
@@ -133,7 +133,24 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label center select">選択</td>
                 </tr>
                 </thead>
-                <tbody></tbody>
+                <tbody>
+                <?php foreach ($privateShohinListData as $key => $row): ?>
+                    <tr>
+                        <td><?= h($row['商品名']) ?></td>
+                        <td class="center">
+                            <div class="text-button select-button normal-color-button"
+                                 data-release="<?= h($row['業者CD']) . '_' . h($row['メーカーコード']) . '_' . h($row['メーカープライベートコード']) . '_' . h($row['共通商品コード']) ?>">
+                                解除
+                            </div>
+                            <?= $this->AspitFood->hidden('gyoshaCode[]', ["value" => $row['業者CD']]); ?>
+                            <?= $this->AspitFood->hidden('makerCode[]', ["value" => $row['メーカーコード']]); ?>
+                            <?= $this->AspitFood->hidden('makerPrivateCode[]', ["value" => $row['メーカープライベートコード']]); ?>
+                            <?= $this->AspitFood->hidden('commonShohinCode[]', ["value" => $row['共通商品コード']]); ?>
+                            <?= $this->AspitFood->hidden('kigyoEntryFlag[]', ["value" => $row['企業登録ﾌﾗｸﾞ']]); ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
             </table>
             <div class="right-block">
                 <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>

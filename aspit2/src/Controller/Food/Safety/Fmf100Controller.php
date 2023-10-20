@@ -13,6 +13,7 @@ use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
@@ -77,10 +78,9 @@ class Fmf100Controller extends BaseAspitSafetyController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '商品情報条件設定';
+            parent::initializeForIndexPage(22012, 0);
 
+            //・変数初期化処理
             $dao = new Fmf100Dao($this);
 
             //・必須マスタ存在チェック
@@ -376,12 +376,19 @@ class Fmf100Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
 
         $dao = new Fmf100Dao($this);
+        $privateShohinListData = [];
+        //非公開商品一覧を取得
+        try {
+            $privateShohinListData = $dao->selectPrivateShohinListData($requestData);
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf100Controller->loadMeisaiRequired：ワーク操作処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
 
-        //TODO:M_FDB商品情報条件設定_非公開商品の登録がある場合
         //jsで選択リストのボタンの表示も変える
 
         //・画面固有View変数の初期化
-        $this->set(compact('requestData'));
+        $this->set(compact('requestData', 'privateShohinListData'));
     }
 
     /**
@@ -416,26 +423,21 @@ class Fmf100Controller extends BaseAspitSafetyController
         $shoriId = '';
         $batchId = '';
 
-        //TODO:テスト
-        //$createDateTime = '';
-        //$aspitId = $this->getAspitSession()->aspitId();
-
-        $createDateTime = '2023/10/17 17:30:27';
-        $aspitId = '$2y$10$f77abn6WCofXn48vGt7pZe.pBz9YTHv7R.iI6A//juJ283S4qd5Du';
+        $createDateTime = '';
+        $aspitId = $this->getAspitSession()->aspitId();
 
         try {
             //・トランザクション処理
-            //$createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
             $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・ワークデータを登録
-                $this->logger->debug('Fmf050Controller->kickExeLoadMeisai：ワークデータ登録');
-                //$dao->insertWorkTable_privateShohin($createDateTime, $requestData);
+                $this->logger->debug('Fmf100Controller->kickExeLoadMeisai：ワークデータ登録');
+                $dao->insertWorkTable_privateShohin($createDateTime, $requestData);
                 //ログテーブルへ登録
-                //$dao->insertSearchLog($createDateTime);
+                $dao->insertSearchLog($createDateTime);
             }, $dao->getConnectionNo());
 
             //・商品情報抽出用用バッチを起動： FMP080/FMP080.exe AspitID 作成日時
-            /*
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP080' . DS . 'FMP080.exe ' . $aspitId . ' ' . '"' . $createDateTime . '"';
             $this->logger->debug('Fmf100Controller->kickExeLoadMeisai：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
@@ -445,8 +447,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-            */
-            $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitException $e) {
             $this->logger->error('Fmf100Controller->kickExeLoadMeisai：検索実行開始処理エラー', $e);
@@ -484,10 +484,17 @@ class Fmf100Controller extends BaseAspitSafetyController
         $resultCode = $batchStatus['resultCode'];
         $resultMessage = $batchStatus['resultMessage'];
 
-        $dao = new Fmf100Dao($this);
-
-        // TODO:未
         try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //処理IDをもとに処理ステータスを取得
+                    $status = LStatusCode::SUCCESSFUL;
+                    break;
+                default:
+                    $status = LStatusCode::NG;
+                    break;
+            }
 
         } catch (AspitException $e) {
             $this->logger->error('Fmf100Controller->waitLoadMeisai：検索実行待ち合わせ要求失敗', $e);
@@ -513,9 +520,6 @@ class Fmf100Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-        ];
         $dao = new Fmf100Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
@@ -523,7 +527,6 @@ class Fmf100Controller extends BaseAspitSafetyController
         try {
             if ($requestData['detailCount'] === "") {
                 //・初回は１ページ目を表示
-                $pagingData->limit = 5;
                 $pagingData->page = 1;
 
                 //行番号の更新
@@ -531,7 +534,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             } else {
 
                 //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
@@ -543,10 +545,9 @@ class Fmf100Controller extends BaseAspitSafetyController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-            unset($requestData['page']);
-            unset($requestData['limit']);
+
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf050Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Fmf100Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
