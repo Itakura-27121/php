@@ -61,10 +61,10 @@ use App\View\AspitFoodView;
                         <td>
                             <?php if ($item['isShiire']): ?>
                                 <?= $this->AspitFood->checkbox('checkShiire[]',
-                                    ['value' => $item['code'], 'checked' => $item['check'], 'disabled' => $item['disabled']]); ?>
+                                    ['value' => $item['code'], 'checked' => $item['checked'], 'disabled' => $item['disabled']]); ?>
                             <?php else: ?>
                                 <?= $this->AspitFood->checkbox('checkKigyo[]',
-                                    ['value' => $item['code'], 'checked' => $item['check'], 'disabled' => $item['disabled']]); ?>
+                                    ['value' => $item['code'], 'checked' => $item['checked'], 'disabled' => $item['disabled']]); ?>
                             <?php endif; ?>
                         </td>
                         <td>

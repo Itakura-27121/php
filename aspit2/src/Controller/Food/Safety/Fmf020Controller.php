@@ -142,13 +142,13 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
             //TODO ↑テストデータ
 
-            //・メーカーログイン判定（なりすましを加味）
+            //メーカーログイン判定（なりすましを加味）
             $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData['makerCode']);
 
             //・商品情報の存在チェック
             $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
 
-            //TODO: 更新権限の取得
+            //TODO:メーカー判定 かつ 新規登録時は $requestData['makerCode'] を上書き
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -264,7 +264,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     'baseDate'   => $this->getBaseDate(),
                     'kigyoTenpo' => $this->getKigyoTenpo(),
                 ];
-                $publishList = $dao->selectPublishList($criteria);
+                $publishList = $dao->selectPublishList($criteria, $requestData);
             }
 
             $resultMessage = $this->getResultMessage($requestData);
