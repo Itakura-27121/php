@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 
 <div id="criteriaHeaderArea_loadData">
-    <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER): ?>
+    <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER && $requestData['mode'] === Fmf020Define::MODE_NORMAL): ?>
         <div class="flexbox-center">
             <div id="actionLoadDataUpdate" class="request-action-button text-button">
                 内容を修正する
