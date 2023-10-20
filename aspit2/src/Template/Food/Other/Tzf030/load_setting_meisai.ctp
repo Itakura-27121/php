@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $displayItemList
  * @var array         $searchConditionData
+ * @var array         $codeItemList
  * @var int           $rowCount
  * @var PagingItem    $pagingData
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
@@ -60,10 +61,10 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->text('settingContent', $searchConditionData[0]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
                         <?php endif; ?>
                         <?php if ($searchConditionData[0]['入力方法'] === '2'): ?>
-
+                            <?= $this->AspitFood->select('settingContent', $codeItemList[0], ['id' => 'name_loadSettingMeisai']); ?>
                         <?php endif; ?>
                         <?php if ($searchConditionData[0]['入力方法'] === '3'): ?>
-
+                            <?= $this->AspitFood->radio('settingContent', $codeItemList[0]); ?>
                         <?php endif; ?>
                     </td>
                     <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
@@ -78,10 +79,10 @@ use App\View\AspitFoodView;
                                 <?= $this->AspitFood->text('settingContent', $searchConditionData[$i]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
                             <?php endif; ?>
                             <?php if ($searchConditionData[$i]['入力方法'] === '2'): ?>
-
+                                <?= $this->AspitFood->select('settingContent', $codeItemList[$i], ['id' => 'name_loadSettingMeisai']); ?>
                             <?php endif; ?>
                             <?php if ($searchConditionData[$i]['入力方法'] === '3'): ?>
-
+                                <?= $this->AspitFood->radio('settingContent', $codeItemList[$i]); ?>
                             <?php endif; ?>
                         </td>
                         <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
