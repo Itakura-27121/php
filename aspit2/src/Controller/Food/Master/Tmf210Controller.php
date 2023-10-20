@@ -64,11 +64,12 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
  * @version  Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
  * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
+ * @version  Rev 23.10.20 V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 山下
  */
 class Tmf210Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '23.6.20';
+    const REVISION = '23.10.20';
 
     /** 備考の文字数の最大値 */
     const NOTE_MAX_LENGTH = '77';
@@ -292,6 +293,8 @@ class Tmf210Controller extends BaseAspitMasterController
         $isDeliveryPatternChangeControl = false;
         $requestData['isDuplicate'] = ($requestData['commandId'] === 'commandDuplicate' || $requestData['isDuplicate'] === '1') ? '1' : '0';
         $createDateTime = $requestData['createDateTime'];
+        $subTitle = "";
+        $mainTitle = "";
 
         try {
             $dao = new Tmf210Dao($this);
@@ -612,7 +615,7 @@ class Tmf210Controller extends BaseAspitMasterController
         }
 
         //View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'shoriPhase', 'requestData', 'shokuzai', 'unitData',
+        $this->set(compact('resultCode', 'resultMessage', 'shoriPhase', 'requestData', 'shokuzai', 'unitData', 'subTitle', 'mainTitle',
             'controlMaster', 'shiiresakiMaster', 'shokuzaiRuleMaster', 'otherMaster', 'validateError', 'errorDeliveryPatternList', 'isDeliveryPatternChangeControl'));
     }
 
