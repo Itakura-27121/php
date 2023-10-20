@@ -552,6 +552,7 @@ use App\Common\Enum\UserType;
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
+<input type="hidden" id="hidTenpoChangeFlg" value="0">
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>
 <div id="requestAdditionFlexContainer" class="flexbox-space-between">
