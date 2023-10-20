@@ -143,13 +143,102 @@ SQL;
      */
     public function selectUpdateItemList(array $searchItem, array $requestData, PagingItem $pagingData): PagingItem
     {
-        //SQL構築
-        $sql = <<<SQL
+        $searchTable = $searchItem[0]['検索テーブル'];
+        $updateTable = $searchItem[0]['更新対象テーブル'];
 
-SQL;
+        //SQL構築
+        $sql = 'SELECT ';
+        $displayItemList = explode(',', $searchItem[0]['表示項目']);
+        foreach ($displayItemList as $displayItem) {
+            $sql = $sql . $searchTable . '.' . $displayItem;
+            $sql .= ' , ';
+        }
+        $i = 0;
+        foreach ($searchItem as $item) {
+            $sql .= $updateTable . '.' . $item['項目名'];
+            if ($i + 1 < count($searchItem)) {
+                $sql .= ' , ';
+            }
+            $i++;
+        }
+        $sql .= ' FROM ';
+        $sql .= $searchTable;
+        $sql .= ' LEFT OUTER JOIN ';
+        $sql .= $updateTable;
+        $sql .= ' ON ';
+        // 結合条件の生成
+        $searchConditionList = explode(',', $searchItem[0]['検索項目']);
+        $i = 0;
+        foreach ($searchConditionList as $searchCondition) {
+            $sql = $sql . $searchTable . '.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
+            if ($i + 1 < count($searchConditionList)) {
+                $sql .= ' AND ';
+            }
+            $i++;
+        }
+        // 検索条件の生成
+        $whereConditionList = '';
+        $i = 0;
+        foreach ($searchConditionList as $searchCondition) {
+            $whereCondition = '';
+            $codeFrom = 'codeFrom_' . $i;
+            $codeTo = 'codeTo_' . $i;
+            $codeMethod = 'codeMethod_' . $i;
+            switch ($requestData[$codeMethod]) {
+                case CodeMethod::VALUE:
+                    if ($this->notEmpty($requestData[$codeFrom])) {
+                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' = :codeFrom_' . $i;
+                    }
+                    break;
+                case CodeMethod::RANGE:
+                    if ($this->notEmpty($requestData[$codeFrom])) {
+                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' >= :codeFrom_' . $i;
+                    }
+                    if ($this->notEmpty($requestData[$codeFrom]) && $this->notEmpty($requestData[$codeTo])) {
+                        $whereCondition .= ' AND ';
+                    }
+                    if ($this->notEmpty($requestData[$codeTo])) {
+                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' <= :codeTo_' . $i;
+                    }
+                    break;
+            }
+            if ($this->notEmpty($whereCondition)) {
+                if ($this->notEmpty($whereConditionList)) {
+                    $whereConditionList .= ' AND ';
+                }
+                $whereConditionList .= $whereCondition;
+            }
+            $i++;
+        }
+        if ($this->notEmpty($whereConditionList)) {
+            $sql = $sql . ' WHERE ' . $whereConditionList;
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $i = 0;
+        foreach ($searchConditionList as $searchCondition) {
+            $whereCondition = '';
+            $codeFrom = 'codeFrom_' . $i;
+            $codeTo = 'codeTo_' . $i;
+            $codeMethod = 'codeMethod_' . $i;
+            switch ($requestData[$codeMethod]) {
+                case CodeMethod::VALUE:
+                    if ($this->notEmpty($requestData[$codeFrom])) {
+                        $stmt->bindIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
+                    }
+                    break;
+                case CodeMethod::RANGE:
+                    if ($this->notEmpty($requestData[$codeFrom])) {
+                        $stmt->bindIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
+                    }
+                    if ($this->notEmpty($requestData[$codeTo])) {
+                        $stmt->bindIntValue('codeTo_' . $i, $requestData[$codeTo]);
+                    }
+                    break;
+            }
+            $i++;
+        }
         return $stmt->selectPageData($pagingData);
     }
     //endregion
