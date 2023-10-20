@@ -319,7 +319,7 @@ function afOnloadOnce() { // jshint ignore:line
     const $shiiresaki = $("#shiiresaki");
     const $gyotai = $("#gyotai");
     const $chiku = $("#chiku");
-    const $tenpo = $("#tenpo");
+    let $tenpo = $("#tenpo");
     const $bumon = $("#bumon");
 
     //仕入先
@@ -440,22 +440,20 @@ function afOnloadOnce() { // jshint ignore:line
 
     //部門セレクト用
     let bumonCriteriaFactory = function () {
+        $tenpo = $("#tenpo");
         let tenpoList = [];
         if ($("#tenpo option:selected").val() === "0") {
             //「全ての店舗」が選択済みになっている場合は。「全ての店舗」以外のoptionが入る
-            $("#tenpo option:not(:selected)").each(function (index) {
+            $("#tenpo .data").each(function (i) {
                 tenpoList.push($(this).val());
             });
-            if (!tenpoList.length) {
-                //「全ての店舗」のみの選択の場合は「全ての部門」のみの抽出となる
-                tenpoList.push("0");
-            }
         } else {
             if ($tenpo.val()) {
                 tenpoList = $tenpo.val();
             }
         }
-        let tenpoListAddZero = tenpoList.map(function (element) {
+        let tenpoListAddZero = [];
+        tenpoListAddZero = tenpoList.map(function (element) {
             return ("00000000" + WORK_KIGYO_CODE).slice(-8) + ("0000" + element).slice(-4);
         });
         let tenpoPKey;
@@ -465,8 +463,16 @@ function afOnloadOnce() { // jshint ignore:line
         } else {
             tenpoPKey = "";
         }
+        let tenpoCode;
+        if (tenpoPKey === "" && $("#hidTenpoChangeFlg").val() === "1") {
+            //店舗名で「全ての店舗」のみ表示の場合は、部門名が「全ての部門」のみとなる
+            tenpoCode = 99999;
+        } else {
+            tenpoCode = 0;
+        }
         return {
-            "tenpoPKey": tenpoPKey
+            "tenpoPKey": tenpoPKey,
+            "tenpoCode": tenpoCode
         };
     };
 
@@ -522,6 +528,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asShowCriticalErrorMessage(CODE_DB_ERROR);
             })
             .always(aspit.closeLoadingWait);
+        $("#hidTenpoChangeFlg").val("1");
     });
     //地区セレクトの変更イベント
     $(document).on("change", "#chiku", function () {
@@ -531,6 +538,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asShowCriticalErrorMessage(CODE_DB_ERROR);
             })
             .always(aspit.closeLoadingWait);
+        $("#hidTenpoChangeFlg").val("1");
     });
     //店舗セレクトの変更イベント
     $(document).on("change", "#tenpo", function () {
@@ -540,6 +548,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asShowCriticalErrorMessage(CODE_DB_ERROR);
             })
             .always(aspit.closeLoadingWait);
+        $("#hidTenpoChangeFlg").val("1");
     });
 
     //検索フォーム：取扱食材基準日
