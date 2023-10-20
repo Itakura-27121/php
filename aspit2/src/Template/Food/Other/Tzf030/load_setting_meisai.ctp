@@ -58,13 +58,13 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="setting-content">
                         <?php if ($searchConditionData[0]['入力方法'] === '1'): ?>
-                            <?= $this->AspitFood->text('settingContent', $searchConditionData[0]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
+                            <?= $this->AspitFood->text('settingContent_' . $key, $searchConditionData[0]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row[$searchConditionData[0]['項目名']]]); ?>
                         <?php endif; ?>
                         <?php if ($searchConditionData[0]['入力方法'] === '2'): ?>
-                            <?= $this->AspitFood->select('settingContent', $codeItemList[0], ['id' => 'name_loadSettingMeisai']); ?>
+                            <?= $this->AspitFood->select('settingContent_' . $key, $codeItemList[0], ['id' => 'name_loadSettingMeisai', 'val' => $row[$searchConditionData[0]['項目名']]]); ?>
                         <?php endif; ?>
                         <?php if ($searchConditionData[0]['入力方法'] === '3'): ?>
-                            <?= $this->AspitFood->radio('settingContent', $codeItemList[0]); ?>
+                            <?= $this->AspitFood->radio('settingContent_' . $key, $codeItemList[0], ['val' => $row[$searchConditionData[0]['項目名']]]); ?>
                         <?php endif; ?>
                     </td>
                     <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
@@ -76,13 +76,13 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="setting-content">
                             <?php if ($searchConditionData[$i]['入力方法'] === '1'): ?>
-                                <?= $this->AspitFood->text('settingContent', $searchConditionData[$i]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
+                                <?= $this->AspitFood->text('settingContent' . $i . '_' . $key, $searchConditionData[$i]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row[$searchConditionData[$i]['項目名']]]); ?>
                             <?php endif; ?>
                             <?php if ($searchConditionData[$i]['入力方法'] === '2'): ?>
-                                <?= $this->AspitFood->select('settingContent', $codeItemList[$i], ['id' => 'name_loadSettingMeisai']); ?>
+                                <?= $this->AspitFood->select('settingContent' . $i . '_' . $key, $codeItemList[$i], ['id' => 'name_loadSettingMeisai', 'val' => $row[$searchConditionData[$i]['項目名']]]); ?>
                             <?php endif; ?>
                             <?php if ($searchConditionData[$i]['入力方法'] === '3'): ?>
-                                <?= $this->AspitFood->radio('settingContent', $codeItemList[$i]); ?>
+                                <?= $this->AspitFood->radio('settingContent' . $i . '_' . $key, $codeItemList[$i], ['val' => $row[$searchConditionData[$i]['項目名']]]); ?>
                             <?php endif; ?>
                         </td>
                         <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
