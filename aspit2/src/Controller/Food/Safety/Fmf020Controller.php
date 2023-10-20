@@ -97,6 +97,8 @@ class Fmf020Controller extends BaseAspitSafetyController
     /**
      * 初期表示。
      *
+     * TODO 引継ぎ値について詳細を記載
+     *
      * URL:/ASPIT_BASE/food/safety/fmf020/index で呼ばれる。
      */
     public function index()
@@ -114,13 +116,17 @@ class Fmf020Controller extends BaseAspitSafetyController
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
             $requestData += [
-                'mode'               => Fmf020Define::MODE_NORMAL,
-                'kigyoCode'          => '0',
-                'gyoshaCode'         => '0',
-                'makerCode'          => '',
-                'makerPrivateCode'   => '',
-                'commonShohinCode'   => '',
-                'gyoshaShokuzaiCode' => '',
+                'mode'                   => Fmf020Define::MODE_NORMAL,
+                'kigyoCode'              => '0',
+                'gyoshaCode'             => '0',
+                'makerCode'              => '',
+                'makerPrivateCode'       => '',
+                'commonShohinCode'       => '',
+                'itfCode'                => '',
+                'shiiresakiCode'         => '0',
+                'shiiresakiShokuzaiCode' => '',
+                'hideQualityFlg'         => '0',
+                'hidePriceFlg'           => '0',
             ];
 
             //TODO ↓テストデータ
@@ -391,19 +397,23 @@ class Fmf020Controller extends BaseAspitSafetyController
                 return [Fmf020Define::VIEW_TYPE_REFER];
             default:
                 //-- 初回表示
-                if ($mode === Fmf020Define::MODE_SHONIN) {
-                    return [Fmf020Define::VIEW_TYPE_CONFIRM, 1];
-                } else {
-                    if ($isUpdate) {
+                switch ($mode) {
+                    case  Fmf020Define::MODE_REFER:
                         return [Fmf020Define::VIEW_TYPE_REFER];
-                    } else {
-                        //・一時保存データ存在時
-                        if ($dao->selectExistWorkFdbInfo($requestData)) {
-                            return [Fmf020Define::VIEW_TYPE_TEMP];
+                    case  Fmf020Define::MODE_SHONIN:
+                        return [Fmf020Define::VIEW_TYPE_CONFIRM, 1];
+                    default:
+                        if ($isUpdate) {
+                            return [Fmf020Define::VIEW_TYPE_REFER];
                         } else {
-                            return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                            //・一時保存データ存在時
+                            if ($dao->selectExistWorkFdbInfo($requestData)) {
+                                return [Fmf020Define::VIEW_TYPE_TEMP];
+                            } else {
+                                return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                            }
                         }
-                    }
+
                 }
         }
     }

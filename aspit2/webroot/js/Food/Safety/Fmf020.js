@@ -632,9 +632,11 @@ function asInitialize_commandList() {
             $("#commandOpenWindowTmf310").removeClass("display-none");
             $("#commandLoadHistoryLayer").removeClass("display-none");
             $("#commandLoadOutputLayer").removeClass("display-none");
-            $("#commandLoadDataCopy").removeClass("display-none");
-            $("#commandUpdateConfirm").removeClass("display-none");
-            $("#commandDelete").removeClass("display-none");
+            if ($(requestForm.mode).val() !== MODE_REFER) {
+                $("#commandLoadDataCopy").removeClass("display-none");
+                $("#commandUpdateConfirm").removeClass("display-none");
+                $("#commandDelete").removeClass("display-none");
+            }
             return;
         case VIEW_TYPE_INPUT: //入力画面
             $("#commandLoadDataNext, #commandUpdateTemp").removeClass("display-none");
