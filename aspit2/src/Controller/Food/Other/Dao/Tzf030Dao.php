@@ -187,18 +187,18 @@ SQL;
             switch ($requestData[$codeMethod]) {
                 case CodeMethod::VALUE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' = ' . $requestData[$codeFrom];
+                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' = :codeFrom_' . $i;
                     }
                     break;
                 case CodeMethod::RANGE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' >= ' . $requestData[$codeFrom];
+                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' >= :codeFrom_' . $i;
                     }
                     if ($this->notEmpty($requestData[$codeFrom]) && $this->notEmpty($requestData[$codeTo])) {
                         $whereCondition .= ' AND ';
                     }
                     if ($this->notEmpty($requestData[$codeTo])) {
-                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' <= ' . $requestData[$codeTo];
+                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' <= :codeTo_' . $i;
                     }
                     break;
             }
@@ -216,6 +216,29 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $i = 0;
+        foreach ($searchConditionList as $searchCondition) {
+            $whereCondition = '';
+            $codeFrom = 'codeFrom_' . $i;
+            $codeTo = 'codeTo_' . $i;
+            $codeMethod = 'codeMethod_' . $i;
+            switch ($requestData[$codeMethod]) {
+                case CodeMethod::VALUE:
+                    if ($this->notEmpty($requestData[$codeFrom])) {
+                        $stmt->bindIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
+                    }
+                    break;
+                case CodeMethod::RANGE:
+                    if ($this->notEmpty($requestData[$codeFrom])) {
+                        $stmt->bindIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
+                    }
+                    if ($this->notEmpty($requestData[$codeTo])) {
+                        $stmt->bindIntValue('codeTo_' . $i, $requestData[$codeTo]);
+                    }
+                    break;
+            }
+            $i++;
+        }
         return $stmt->selectPageData($pagingData);
     }
     //endregion
