@@ -228,8 +228,6 @@ SQL;
     /**
      * FDB情報アイテムクラスの取得処理。<br>
      *
-     * ・新規登録用
-     *
      * @param array $requestData 画面からのリクエストデータ
      * @return array FDB関連情報アイテムクラスのリスト
      * @throws AspitDatabaseException DBエラー発生時
@@ -251,7 +249,7 @@ SQL;
 
     /**
      * FDB情報アイテムクラスの取得処理。<br>
-     * 以下のマスタテーブルを取得する。<br>
+     *
      * - M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理
      * - M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ
      * - M_FDBﾏｽﾀ項目名管理
@@ -1091,12 +1089,8 @@ PARTS;
     {
         $aspitSession = $this->getAspitSession();
 
-        //関連ﾕｰｻﾞIDで絞り込む TODO:毎回取得じゃなくてindexで取得して引き回す
-        if ($aspitSession->workUserType() === UserType::SHIIRE) {
-            $relationUserId = $this->selectMakerInfo_shiiresaki($requestData['makerCode'])['関連ﾕｰｻﾞID'];
-        } else {
-            $relationUserId = '';
-        }
+        //メーカ―情報取得
+        $makerInfo = $this->selectMakerInfo($requestData['makerCode']);
 
         //SQL構築
         $sql = <<<SQL
@@ -1159,7 +1153,7 @@ SELECT
  )
 SQL;
         $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('userId', $relationUserId ?: $this->getAspitSession()->logonUserId());
+        $parameterInfoList->addStrValue('userId', $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId());
 
         if ($requestData['isUpdate']) {
             //-- 更新時 --
@@ -1188,7 +1182,6 @@ PARTS;
 
             if ($requestData['isMaker']) {
                 //メーカー判定時は、[M_ﾒｰｶｰ].[ﾒｰｶｰCD]で絞り込み
-                $makerInfo = $this->selectMakerInfo($requestData['makerCode']);
                 $search = <<<PARTS
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
@@ -1241,7 +1234,7 @@ PARTS;
      *
      * @param array $criteria    検索条件
      * @param array $requestData 画面からのリクエストデータ
-     * @return array 設定リスト
+     * @return array 公開設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectPublishList(array $criteria, array $requestData): array
@@ -1274,7 +1267,7 @@ PARTS;
      *
      * @param string $fdbTableType 参照元FDBテーブル区分
      * @param array  $criteria     検索条件
-     * @return array 設定リスト
+     * @return array 公開設定リスト（企業）
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectFdbPublishList_kigyo(string $fdbTableType, array $criteria): array
@@ -1376,7 +1369,7 @@ PARTS;
      *
      * @param string $fdbTableType 参照元FDBテーブル区分
      * @param array  $criteria     検索条件
-     * @return array 設定リスト
+     * @return array 公開設定リスト（仕入先）
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectFdbPublishList_shiiresaki(string $fdbTableType, array $criteria): array

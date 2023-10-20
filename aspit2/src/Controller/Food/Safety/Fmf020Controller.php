@@ -179,9 +179,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('VIEW_TYPE_CONFIRM', Fmf020Define::VIEW_TYPE_CONFIRM);
             $this->addJsStringParameter('VIEW_TYPE_PUBLISH', Fmf020Define::VIEW_TYPE_PUBLISH);
             $this->addJsStringParameter('VIEW_TYPE_COMPLETE', Fmf020Define::VIEW_TYPE_COMPLETE);
-            $this->addJsStringParameter('COMMAND_RETRY', Fmf020Define::COMMAND_RETRY);
-            $this->addJsStringParameter('COMMAND_NEXT', Fmf020Define::COMMAND_NEXT);
-            $this->addJsStringParameter('COMMAND_COMPLETE', Fmf020Define::COMMAND_COMPLETE);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -329,10 +326,10 @@ class Fmf020Controller extends BaseAspitSafetyController
         switch ($requestData['viewType']) {
             case Fmf020Define::VIEW_TYPE_REFER:
                 switch ($command) {
-                    case Fmf020Define::COMMAND_RETRY:
+                    case 'copy':
                         //-- 複写登録
                         return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                    case Fmf020Define::COMMAND_NEXT:
+                    case 'edit':
                         //-- 内容を修正する
                         //・一時保存データ存在時
                         if ($dao->selectExistWorkFdbInfo($requestData)) {
@@ -340,10 +337,9 @@ class Fmf020Controller extends BaseAspitSafetyController
                         } else {
                             return [Fmf020Define::VIEW_TYPE_INPUT, 1];
                         }
-                    case Fmf020Define::COMMAND_COMPLETE:
+                    case 'confirm':
                         //-- 確認
                         return [Fmf020Define::VIEW_TYPE_COMPLETE];
-
                     default:
                         return [];
                 }
@@ -351,10 +347,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                 return [Fmf020Define::VIEW_TYPE_INPUT, 1];
             case Fmf020Define::VIEW_TYPE_INPUT:
                 switch ($command) {
-                    case Fmf020Define::COMMAND_NEXT:
+                    case 'next':
                         //-- 次へ
                         return [Fmf020Define::VIEW_TYPE_CONFIRM, 2];
-                    case Fmf020Define::COMMAND_COMPLETE:
+                    case 'temporary':
                         //-- 一時保存
                         return [Fmf020Define::VIEW_TYPE_COMPLETE, ($isMaker ? 4 : 3)];
                     default:
@@ -365,10 +361,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                     return [Fmf020Define::VIEW_TYPE_COMPLETE, 2];
                 } else {
                     switch ($command) {
-                        case Fmf020Define::COMMAND_RETRY:
+                        case 'retry':
                             //-- 入力内容を修正
                             return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                        case Fmf020Define::COMMAND_NEXT:
+                        case 'next':
                             //-- 次へ
                             //・メーカーログイン時
                             if ($isMaker) {
@@ -382,10 +378,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                 }
             case Fmf020Define::VIEW_TYPE_PUBLISH:
                 switch ($command) {
-                    case Fmf020Define::COMMAND_RETRY:
+                    case 'retry':
                         //-- 入力内容を修正
                         return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                    case Fmf020Define::COMMAND_NEXT:
+                    case 'next':
                         //-- 次へ
                         return [Fmf020Define::VIEW_TYPE_COMPLETE, ($isMaker ? 4 : 3)];
                     default:
@@ -396,9 +392,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             default:
                 //-- 初回表示
                 switch ($mode) {
-                    case  Fmf020Define::MODE_REFER:
+                    case Fmf020Define::MODE_REFER:
                         return [Fmf020Define::VIEW_TYPE_REFER];
-                    case  Fmf020Define::MODE_SHONIN:
+                    case Fmf020Define::MODE_SHONIN:
                         return [Fmf020Define::VIEW_TYPE_CONFIRM, 1];
                     default:
                         if ($isUpdate) {
@@ -465,7 +461,7 @@ HTML;
 HTML;
             case Fmf020Define::VIEW_TYPE_COMPLETE:
                 if ($mode === Fmf020Define::MODE_SHONIN) {
-                    if ($command === Fmf020Define::COMMAND_RETRY) {
+                    if ($command === 'reject') {
                         return <<<HTML
 承認を却下しました。
 HTML;

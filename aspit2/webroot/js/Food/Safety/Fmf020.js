@@ -43,10 +43,6 @@
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
 
-/*global COMMAND_RETRY: false */
-/*global COMMAND_NEXT: false */
-/*global COMMAND_COMPLETE: false */
-
 /**
  * 「商品情報登録」画面用JavaScriptファイル
  *
@@ -482,7 +478,7 @@ function asOnClick_loadDataCopy() {
     aspit.scrollTop();
 
     const xMergeData = [
-        {"name": "command", "value": COMMAND_RETRY}
+        {"name": "command", "value": "copy"}
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -496,7 +492,7 @@ function asOnClick_loadDataUpdate() {
     aspit.scrollTop();
 
     const xMergeData = [
-        {"name": "command", "value": COMMAND_NEXT}
+        {"name": "command", "value": "edit"}
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -510,7 +506,7 @@ function asOnClick_loadDataBack() {
     aspit.scrollTop();
 
     const xMergeData = [
-        {"name": "command", "value": COMMAND_RETRY}
+        {"name": "command", "value": "retry"}
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -527,7 +523,7 @@ function asOnClick_loadDataNext() {
     //TODO:fmf022にて入力チェックしたあとで次の画面へ
 
     const xMergeData = [
-        {"name": "command", "value": COMMAND_NEXT},
+        {"name": "command", "value": "next"},
         {"name": "inputLoad_createDateTime", "value": ""},   //TODO:ワーク更新Ajaxの戻り値で
         {"name": "inputLoad_makerCode", "value": ""},        //TODO:ワーク更新Ajaxの戻り値で
         {"name": "inputLoad_makerPrivateCode", "value": ""}, //TODO:ワーク更新Ajaxの戻り値で
@@ -1152,7 +1148,7 @@ function as_updateConfirm(vData) {
              * @property {string} resultMessage
              */
             const xMergeData = [
-                {"name": "command", "value": COMMAND_COMPLETE}
+                {"name": "command", "value": "confirm"}
             ];
             as_loadData(aspit.getFormData(inputForm, xMergeData, null));
         }
@@ -1203,7 +1199,7 @@ function as_updateTemporary(vData) {
              * @property {string} resultMessage
              */
             const xMergeData = [
-                {"name": "command", "value": COMMAND_COMPLETE}
+                {"name": "command", "value": "temporary"}
             ];
             as_loadData(aspit.getFormData(inputForm, xMergeData, null));
         }
@@ -2028,7 +2024,7 @@ function as_updateReject(vData) {
              * @property {string} resultMessage
              */
             const xMergeData = [
-                {"name": "command", "value": COMMAND_RETRY}
+                {"name": "command", "value": "reject"}
             ];
             as_loadData(aspit.getFormData(inputForm, xMergeData, null));
         }

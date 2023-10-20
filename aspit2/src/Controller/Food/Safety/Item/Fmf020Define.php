@@ -42,17 +42,6 @@ class Fmf020Define
     const VIEW_TYPE_COMPLETE = '9';
     //endregion
 
-    //region 画面操作タイプ定数
-    //TODO: COMMAND_PATTERN1 の方が良いか？
-    //TODO: 定数じゃなくてベタ文字列のほうが何をしたか分かりやすいか。
-    /** 複写登録／入力内容を修正 */
-    const COMMAND_RETRY = '1';
-    /** 次へ／内容を修正する */
-    const COMMAND_NEXT = '2';
-    /** 一時保存／確認 */
-    const COMMAND_COMPLETE = '3';
-    //endregion
-
     //region 表示項目絞り込み定数
     /** 表示項目絞り込み：業務用商品（基本） */
     const FILTER_GYOMU_BASE = '1';
@@ -71,7 +60,6 @@ class Fmf020Define
     /** 表示項目絞り込み：PITS標準項目 */
     const FILTER_PITS = '8';
     //endregion
-
 
 
     /**
