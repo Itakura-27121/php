@@ -90,7 +90,7 @@ table td.order input {
 /*region loadMeisaiRequired , loadSelectDlPattern */
 .gridLayout {
     display: grid;
-    grid-template-columns:2fr 2fr 2fr;
+    grid-template-columns:360px 1.5fr 1.5fr;
 }
 
 .gridLayout > div {
@@ -173,13 +173,17 @@ table td.order input {
     border: 1px solid #1d1f21;
 }
 
+.right-block {
+    text-align: right;
+    margin: 5px 0;
+}
+
 .input-button {
     display: inline;
     margin: 5px 0;
     padding: 4px;
     font-size: 92%;
     border-radius: 2px;
-    float: right;
 }
 
 .border-box:after {
@@ -191,7 +195,7 @@ table td.order input {
 .select-button,
 .release-button {
     display: inline-block;
-    margin: 5px 0;
+    margin: 2px 0;
     padding: 4px;
     border-radius: 2px;
 }

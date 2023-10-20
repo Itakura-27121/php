@@ -13,7 +13,6 @@ use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
@@ -111,6 +110,7 @@ class Fmf100Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_KICK_EXE_LOAD_MEISAI', 'fmf100', 'kickExeLoadMeisai');
             $this->addJsUrlParameter('URL_WAIT_LOAD_MEISAI', 'fmf100', 'waitLoadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_PRIVATE_SHOHIN', 'fmf100', 'loadMeisaiPrivateShohin');
+            $this->addJsUrlParameter('URL_UPDATE_PRIVATE_SHOHIN', 'fmf100', 'updatePrivateShohin');
             //DL/ULパターン（明細共通）
             $this->addJsUrlParameter('URL_DELETE_PATTERN', 'fmf100', 'deletePattern');
             //DLパターン（明細）
@@ -183,7 +183,7 @@ class Fmf100Controller extends BaseAspitSafetyController
 
             //ワークデータのレコードを取得
             $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]ワークデータのレコードを取得');
-            $workData = $dao->selectSearchMeisai_item($requestData, $createDateTime);
+            $workData = $dao->selectSearchMeisai_item($createDateTime);
 
             $alwaysListData = [];
             $setListData = [];
@@ -377,6 +377,9 @@ class Fmf100Controller extends BaseAspitSafetyController
 
         $dao = new Fmf100Dao($this);
 
+        //TODO:M_FDB商品情報条件設定_非公開商品の登録がある場合
+        //jsで選択リストのボタンの表示も変える
+
         //・画面固有View変数の初期化
         $this->set(compact('requestData'));
     }
@@ -394,15 +397,28 @@ class Fmf100Controller extends BaseAspitSafetyController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
+            'createDateTime'        => '',
+            'makerCodeFrom'         => '',
+            'makerCodeTo'           => '',
+            'makerPrivateCodeFrom'  => '',
+            'makerPrivateCodeTo'    => '',
+            'commonShohinCodeFrom'  => '',
+            'commonShohinCodeTo'    => '',
+            'makerName'             => '',
+            'kigyoShokuzaiCodeFrom' => '',
+            'kigyoShokuzaiCodeTo'   => '',
+            'kigyoShokuzaiName'     => '',
+            'shiiresaki'            => '',
+            'pb_nbCode'             => '',
+            'shohinName'            => '',
         ];
         $dao = new Fmf100Dao($this);
         $shoriId = '';
         $batchId = '';
-        /* TODO:DUMMY
-        $createDateTime = '';
-        $aspitId = $this->getAspitSession()->aspitId();
-        */
+
+        //TODO:テスト
+        //$createDateTime = '';
+        //$aspitId = $this->getAspitSession()->aspitId();
 
         $createDateTime = '2023/10/17 17:30:27';
         $aspitId = '$2y$10$f77abn6WCofXn48vGt7pZe.pBz9YTHv7R.iI6A//juJ283S4qd5Du';
@@ -413,12 +429,13 @@ class Fmf100Controller extends BaseAspitSafetyController
             $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・ワークデータを登録
                 $this->logger->debug('Fmf050Controller->kickExeLoadMeisai：ワークデータ登録');
-                //$dao->insertWorkTable($createDateTime, $requestData, $tableName);
+                //$dao->insertWorkTable_privateShohin($createDateTime, $requestData);
                 //ログテーブルへ登録
                 //$dao->insertSearchLog($createDateTime);
             }, $dao->getConnectionNo());
 
             //・商品情報抽出用用バッチを起動： FMP080/FMP080.exe AspitID 作成日時
+            /*
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP080' . DS . 'FMP080.exe ' . $aspitId . ' ' . '"' . $createDateTime . '"';
             $this->logger->debug('Fmf100Controller->kickExeLoadMeisai：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
@@ -428,8 +445,8 @@ class Fmf100Controller extends BaseAspitSafetyController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-
-            //TODO:ワークより取得
+            */
+            $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitException $e) {
             $this->logger->error('Fmf100Controller->kickExeLoadMeisai：検索実行開始処理エラー', $e);
@@ -472,7 +489,6 @@ class Fmf100Controller extends BaseAspitSafetyController
         // TODO:未
         try {
 
-
         } catch (AspitException $e) {
             $this->logger->error('Fmf100Controller->waitLoadMeisai：検索実行待ち合わせ要求失敗', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -502,13 +518,12 @@ class Fmf100Controller extends BaseAspitSafetyController
         ];
         $dao = new Fmf100Dao($this);
         $pagingData = new PagingItem();
-
         $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($requestData['kensakuFlg'] === '0') {
+            if ($requestData['detailCount'] === "") {
                 //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->limit = 5;
                 $pagingData->page = 1;
 
                 //行番号の更新
@@ -535,13 +550,50 @@ class Fmf100Controller extends BaseAspitSafetyController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
-        // 利用者区分を取得
-        $workUserType = $this->getAspitSession()->workUserType();
-
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'workUserType'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
+    /**
+     * 更新処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf100/updatePrivateShohin で呼ばれる。
+     */
+    public function updatePrivateShohin()
+    {
+        $this->logger->operation('更新処理');
+        $this->logger->debug('Fmf100Controller->updatePrivateShohin：更新処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Fmf100Dao($this);
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+        //・更新処理
+        try {
+
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+
+                //[M_FDB商品情報条件設定_非公開商品] の該当データを削除する
+                $dao->deletePrivateShohin($requestData);
+                //[M_FDB商品情報条件設定_非公開商品] の該当データを登録する
+                $dao->insertPrivateShohin($requestData, $createDateTime);
+
+            }, $dao->getConnectionNo());
+
+            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            $resultCode = CODE_SUCCESSFUL;
+
+        } catch (AspitException $e) {
+            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
+            $this->logger->error('fmf100Controller->updatePrivateShohin：登録・更新失敗', $e);
+        }
+
+        //返却形式をJSON指定
+        $this->response->withtype('json');
+        //・結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
 
     //endregion
 

@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
@@ -11,7 +10,6 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
  * @var array[]       $selectFormData
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
@@ -63,13 +61,13 @@ use App\View\AspitFoodView;
                     <td class="bg_color_2">メーカー名</td>
                 </tr>
                 <tr>
-                    <td>＊<?= $this->AspitFood->text('textShohinName', 80, ['class' => 'input-search-text']); ?>＊</td>
+                    <td>＊<?= $this->AspitFood->text('makerName', 80, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
                     <td class="bg_color_2">商品名</td>
                 </tr>
                 <tr>
-                    <td>＊<?= $this->AspitFood->text('textShohinName', 80, ['class' => 'input-search-text']); ?>＊</td>
+                    <td>＊<?= $this->AspitFood->text('shohinName', 80, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
                     <td class="bg_color_2">企業食材コード</td>
@@ -85,7 +83,7 @@ use App\View\AspitFoodView;
                     <td class="bg_color_2">企業食材名称</td>
                 </tr>
                 <tr>
-                    <td>＊<?= $this->AspitFood->text('textShohinName', 20, ['class' => 'input-search-text']); ?>＊</td>
+                    <td>＊<?= $this->AspitFood->text('kigyoShokuzaiName', 20, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
                     <td id="comSearch" class="bg_skin criteria-cell-label-search">
@@ -102,7 +100,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td>
-                        <?= $this->AspitFood->radio('pb_nb', ['0' => '全商品', '1' => 'PB商品', '2' => 'NB商品'], ['value' => 0]) ?>
+                        <?= $this->AspitFood->radio('pb_nbCode', ['0' => '全商品', '1' => 'PB商品', '2' => 'NB商品'], ['value' => 0]) ?>
                         <div id="narrowButtonArea" class="flexbox-center">
                             <div id="actionPrivateSearch" class="reset-criteria-button text-button">
                                 検索
@@ -119,13 +117,15 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formEnd(); ?>
     </div>
 
-    <div id="privateSelectContainer"></div>
+    <div id="privateResultContainer"></div>
 
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
     <div id="privateSetContainer">
         <div class="criteria-group-header">非公開商品一覧</div>
         <div class="border-box">
-            <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
+            <div class="right-block">
+                <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
+            </div>
             <table id="setTable" class="criteria-table">
                 <thead>
                 <tr>
@@ -133,25 +133,15 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label center select">選択</td>
                 </tr>
                 </thead>
-                <tbody>
-                <tr class="addRow">
-                    <td>
-                        <?= $this->AspitFood->hidden('code[]', ["value" => "100"]); ?>
-                        <span>テキスト</span>
-                    </td>
-                    <td class="center">
-                        <div class="text-button select-button normal-color-button"
-                             data-release="100">解除
-                        </div>
-                        <span style="display:none;">済</span>
-                    </td>
-                </tr>
-                </tbody>
+                <tbody></tbody>
             </table>
-            <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
+            <div class="right-block">
+                <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
+            </div>
         </div>
     </div>
     <?= $this->AspitFood->formEnd(); ?>
 </div>
+
 <input type="hidden" id="resultCode_loadMeisaiPrivate" value="<?= h($resultCode) ?>"/>
 

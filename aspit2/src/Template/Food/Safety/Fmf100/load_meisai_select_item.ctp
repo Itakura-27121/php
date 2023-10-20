@@ -140,7 +140,9 @@ use App\View\AspitFoodView;
     <div>
         <div class="criteria-group-header">項目選択</div>
         <div class="border-box">
-            <div id="addAll_top" class="text-button input-button normal-color-button">全て追加</div>
+            <div class="right-block">
+                <div id="addAll_top" class="text-button input-button normal-color-button">全て追加</div>
+            </div>
             <table id="selectTable" class="criteria-table">
                 <thead>
                 <tr>
@@ -230,7 +232,9 @@ use App\View\AspitFoodView;
                 </tbody>
 
             </table>
-            <div id="addAll_bottom" class="text-button input-button normal-color-button">全て追加</div>
+            <div class="right-block">
+                <div id="addAll_bottom" class="text-button input-button normal-color-button">全て追加</div>
+            </div>
         </div>
     </div>
 
@@ -239,7 +243,9 @@ use App\View\AspitFoodView;
     <div>
         <div class="criteria-group-header"><?= h($requestData["pageType"]) ?>項目選択</div>
         <div class="border-box">
-            <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
+            <div class="right-block">
+                <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
+            </div>
             <table id="setTable" class="criteria-table">
                 <thead>
                 <tr>
@@ -302,7 +308,9 @@ use App\View\AspitFoodView;
                 </tbody>
 
             </table>
-            <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
+            <div class="right-block">
+                <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
+            </div>
         </div>
     </div>
     <?= $this->AspitFood->formEnd(); ?>
