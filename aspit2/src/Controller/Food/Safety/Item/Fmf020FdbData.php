@@ -100,19 +100,24 @@ class Fmf020FdbData
     /**
      * [M_FDBﾏｽﾀ項目名管理]リストを設定
      *
-     * @param array $list     [M_FDBﾏｽﾀ項目名管理]リスト
-     * @param bool  $isUpdate 更新フラグ
-     * @param bool  $isMaker  メーカーログイン判定
+     * @param array $list        [M_FDBﾏｽﾀ項目名管理]リスト
+     * @param bool  $isUpdate    更新フラグ
+     * @param bool  $isMaker     メーカーログイン判定
+     * @param bool  $hideQuality 品質非公開ﾌﾗｸﾞ
+     * @param bool  $hidePrice   価格非公開ﾌﾗｸﾞ
      */
-    public function setColumnList(array $list, bool $isUpdate, bool $isMaker)
+    public function setColumnList(array $list, bool $isUpdate, bool $isMaker, bool $hideQuality, bool $hidePrice)
     {
         $newList = [];
         //一意のキーを設定（項目連番、カテゴリCD）
         foreach ($list as $item) {
+            //非公開にするかつ該当項目
+            $isHide = $hideQuality && $item['品質公開項目'] === '1' || $hidePrice && $item['価格公開項目'] === '1';
             $newList[$item['項目連番']] = $item + [
                     'numberKey'   => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}",
                     'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}",
                     'isDisabled'  => $this->isDisabledColumn($item['項目連番'], $isUpdate, $isMaker),
+                    'hideKubun'   => $isHide ? ($item['非公開項目'] === '0' ? '2' : '1') : '0', //2:空欄で表示,1:「非公開」表示,0:表示
                 ];
         }
         switch ($this->masterKeyCode) {
@@ -261,12 +266,19 @@ class Fmf020FdbData
      */
     public function getDataLabel(array $column): string
     {
+        //・非公開フラグによる表示
+        if ($column['hideKubun'] === '1') {
+            return '非公開';
+        } else if ($column['hideKubun'] === '2') {
+            return '';
+        }
+        //・各テーブルから取得
         $data = $this->getData($column);
         if ($data === '') {
             return '';
         }
+        //・セレクトボックスは置き替え
         if ($column['要素'] === '1') {
-            //セレクトボックスは置き替え
             $codeList = $this->getCodeList($column);
             if (array_key_exists($data, $codeList)) {
                 return $codeList[$data];
