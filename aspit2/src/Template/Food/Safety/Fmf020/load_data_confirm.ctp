@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 
 <div id="criteriaHeaderArea_loadData">
-    <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER): ?>
+    <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER && $requestData['mode'] === Fmf020Define::MODE_NORMAL): ?>
         <div class="flexbox-center">
             <div id="actionLoadDataUpdate" class="request-action-button text-button">
                 内容を修正する
@@ -159,20 +159,21 @@ use App\View\AspitFoodView;
     <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 
     <table id="criteriaFixedTable" class="criteria-table">
-        <?php //TODO: 承認機能を利用する場合のみ表示する。 ?>
-        <tr>
-            <td class="criteria-cell-label table-cell-center" colspan="2">
-                承認情報
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                承認ルート
-            </td>
-            <td>
-                <span><?= h($requestData['shoninRoute']) ?></span>
-            </td>
-        </tr>
+        <?php if ($requestData['mode'] === Fmf020Define::MODE_SHONIN): ?>
+            <tr>
+                <td class="criteria-cell-label table-cell-center" colspan="2">
+                    承認情報
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    承認ルート
+                </td>
+                <td>
+                    <span><?= h($requestData['shoninRoute']) ?></span>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label table-cell-center" colspan="2">
                 表示項目の絞り込み

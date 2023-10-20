@@ -97,6 +97,8 @@ class Fmf020Controller extends BaseAspitSafetyController
     /**
      * 初期表示。
      *
+     * TODO 引継ぎ値について詳細を記載
+     *
      * URL:/ASPIT_BASE/food/safety/fmf020/index で呼ばれる。
      */
     public function index()
@@ -114,20 +116,31 @@ class Fmf020Controller extends BaseAspitSafetyController
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
             $requestData += [
-                'mode'               => Fmf020Define::MODE_NORMAL,
-                'kigyoCode'          => '0',
-                'gyoshaCode'         => '0',
-                'makerCode'          => '',
-                'makerPrivateCode'   => '',
-                'commonShohinCode'   => '',
-                'gyoshaShokuzaiCode' => '',
+                'mode'                   => Fmf020Define::MODE_NORMAL,
+                'kigyoCode'              => '0',
+                'gyoshaCode'             => '0',
+                'makerCode'              => '',
+                'makerPrivateCode'       => '',
+                'commonShohinCode'       => '',
+                'itfCode'                => '',
+                'shiiresakiCode'         => '0',
+                'shiiresakiShokuzaiCode' => '',
+                'hideQualityFlg'         => '0',
+                'hidePriceFlg'           => '0',
             ];
 
-            //TODO テストデータ
-            //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
-            //$requestData['makerCode'] = '1234567';
-            //$requestData['makerPrivateCode'] = '0000000000000';
-            //$requestData['commonShohinCode'] = '0000000000000';
+            //TODO ↓テストデータ
+            if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+                //$requestData['makerCode'] = '10000003';
+                //$requestData['makerPrivateCode'] = 'TESTNAKAMA3';
+                //$requestData['commonShohinCode'] = '4901001019700';
+            } else {
+                //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
+                //$requestData['makerCode'] = '1234567';
+                //$requestData['makerPrivateCode'] = '0000000000000';
+                //$requestData['commonShohinCode'] = '0000000000000';
+            }
+            //TODO ↑テストデータ
 
             //・メーカーログイン判定（なりすましを加味）
             $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData['makerCode']);
@@ -238,18 +251,12 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・確認画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER) {
-                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoForUpdate($requestData);
+                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoList($requestData);
             }
 
             //・入力画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
-                if ($requestData['isUpdate']) {
-                    //商品情報の更新時
-                    [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoForUpdate($requestData);
-                } else {
-                    //新規登録
-                    [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoForNew($requestData);
-                }
+                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoList($requestData);
             }
 
             // TODO: 一旦仮
@@ -390,19 +397,23 @@ class Fmf020Controller extends BaseAspitSafetyController
                 return [Fmf020Define::VIEW_TYPE_REFER];
             default:
                 //-- 初回表示
-                if ($mode === Fmf020Define::MODE_SHONIN) {
-                    return [Fmf020Define::VIEW_TYPE_CONFIRM, 1];
-                } else {
-                    if ($isUpdate) {
+                switch ($mode) {
+                    case  Fmf020Define::MODE_REFER:
                         return [Fmf020Define::VIEW_TYPE_REFER];
-                    } else {
-                        //・一時保存データ存在時
-                        if ($dao->selectExistWorkFdbInfo($requestData)) {
-                            return [Fmf020Define::VIEW_TYPE_TEMP];
+                    case  Fmf020Define::MODE_SHONIN:
+                        return [Fmf020Define::VIEW_TYPE_CONFIRM, 1];
+                    default:
+                        if ($isUpdate) {
+                            return [Fmf020Define::VIEW_TYPE_REFER];
                         } else {
-                            return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                            //・一時保存データ存在時
+                            if ($dao->selectExistWorkFdbInfo($requestData)) {
+                                return [Fmf020Define::VIEW_TYPE_TEMP];
+                            } else {
+                                return [Fmf020Define::VIEW_TYPE_INPUT, 1];
+                            }
                         }
-                    }
+
                 }
         }
     }
@@ -422,9 +433,12 @@ class Fmf020Controller extends BaseAspitSafetyController
         //画面による分岐
         switch ($viewType) {
             case Fmf020Define::VIEW_TYPE_REFER:
-                return <<<HTML
+                if ($mode === Fmf020Define::MODE_NORMAL) {
+                    return <<<HTML
 修正を行う場合は、以下の「内容を修正する」ボタンを押してください。
 HTML;
+                }
+                break;
             case Fmf020Define::VIEW_TYPE_INPUT:
                 return <<<HTML
 各タブの入力が完了したら「次へ」ボタンを押してください。
@@ -467,9 +481,8 @@ HTML;
 登録が完了しました。
 HTML;
                 }
-            default:
-                return '';
         }
+        return '';
     }
 
     //region update/deleteメソッド

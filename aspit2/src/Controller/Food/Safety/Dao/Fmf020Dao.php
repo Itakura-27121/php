@@ -189,17 +189,24 @@ SQL;
         if ($requestData['kigyoCode'] > '0') {
             //企業CDの指定有りの場合、FDB商品情報_企業
             $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
+            //・絞り込み条件
+            $criteria = [
+                'kigyoCode'        => $requestData['kigyoCode'],
+                'makerCode'        => $requestData['makerCode'],
+                'makerPrivateCode' => $requestData['makerPrivateCode'],
+                'commonShohinCode' => $requestData['commonShohinCode'],
+            ];
         } else {
             $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+            //・絞り込み条件
+            $criteria = [
+                'gyoshaCode'       => $requestData['gyoshaCode'],
+                'makerCode'        => $requestData['makerCode'],
+                'makerPrivateCode' => $requestData['makerPrivateCode'],
+                'commonShohinCode' => $requestData['commonShohinCode'],
+            ];
         }
 
-        //・絞り込み条件
-        $criteria = [
-            'gyoshaCode'       => $requestData['gyoshaCode'],
-            'makerCode'        => $requestData['makerCode'],
-            'makerPrivateCode' => $requestData['makerPrivateCode'],
-            'commonShohinCode' => $requestData['commonShohinCode'],
-        ];
         //SQL構築
         $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_商品基本他');
         // プリペアドステートメント
@@ -214,99 +221,21 @@ SQL;
     /**
      * FDB情報アイテムクラスの取得処理。<br>
      *
-     * ・新規登録用<br>
-     *
      * @param array $requestData 画面からのリクエストデータ
      * @return array FDB関連情報アイテムクラスのリスト
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitUnexpectedException
      */
-    public function selectFdbInfoForNew(array $requestData): array
+    public function selectFdbInfoList(array $requestData): array
     {
-        $fdbTableType = '';
-        if (array_key_exists('tempLoad_loadType', $requestData)) {
-            //-- 一時保存データ読込画面：読込ボタン押下の遷移
-            if ($requestData['tempLoad_loadType'] === 'temp') {
-                //一時保存
-                $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
-            } else if ($requestData['tempLoad_loadType'] === 'work') {
-                //未更新
-                $fdbTableType = self::FDB_TABLE_TYPE_WORK;
-            } else {
-                throw new AspitUnexpectedException();
-            }
-        }
-
         //・商品情報用アイテムクラスを取得
-        $fdbShohin = $this->selectFdbDataOfMaster(MasterKeyCode::SHOHIN);
+        $fdbShohin = $this->selectFdbInfo(MasterKeyCode::SHOHIN, $requestData);
         //・ITF情報用アイテムクラスを取得
-        $fdbItf = $this->selectFdbDataOfMaster(MasterKeyCode::ITF);
+        $fdbItf = $this->selectFdbInfo(MasterKeyCode::ITF, $requestData);
         //・内訳情報用アイテムクラスを取得
-        $fdbUchiwake = $this->selectFdbDataOfMaster(MasterKeyCode::UCHIWAKE);
+        $fdbUchiwake = $this->selectFdbInfo(MasterKeyCode::UCHIWAKE, $requestData);
         //・画像情報用アイテムクラスを取得
-        $fdbImage = $this->selectFdbDataOfMaster(MasterKeyCode::IMAGE);
-
-        //・各テーブルを取得
-        if ($fdbTableType > '') {
-            $fdbShohin->setDataList($this->selectFdbDataList(MasterKeyCode::SHOHIN, $fdbTableType, $requestData));
-            $fdbItf->setDataList($this->selectFdbDataList(MasterKeyCode::ITF, $fdbTableType, $requestData));
-            $fdbUchiwake->setDataList($this->selectFdbDataList(MasterKeyCode::UCHIWAKE, $fdbTableType, $requestData));
-            $fdbImage->setDataList($this->selectFdbDataList(MasterKeyCode::IMAGE, $fdbTableType, $requestData));
-        }
-
-        return [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage];
-    }
-
-    /**
-     * FDB情報アイテムクラスの取得処理。<br>
-     *
-     * ・更新用<br>
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @return array FDB関連情報アイテムクラスのリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException
-     */
-    public function selectFdbInfoForUpdate(array $requestData): array
-    {
-        $fdbTableType = '';
-        if (array_key_exists('tempLoad_loadType', $requestData)) {
-            //-- 一時保存データ読込画面：読込ボタン押下の遷移
-            if ($requestData['tempLoad_loadType'] === 'temp') {
-                //一時保存
-                $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
-            } else if ($requestData['tempLoad_loadType'] === 'work') {
-                //未更新
-                $fdbTableType = self::FDB_TABLE_TYPE_WORK;
-            } else {
-                throw new AspitUnexpectedException();
-            }
-        }
-
-        //・商品情報用アイテムクラスを取得
-        $fdbShohin = $this->selectFdbDataOfMaster(MasterKeyCode::SHOHIN);
-        //・ITF情報用アイテムクラスを取得
-        $fdbItf = $this->selectFdbDataOfMaster(MasterKeyCode::ITF);
-        //・内訳情報用アイテムクラスを取得
-        $fdbUchiwake = $this->selectFdbDataOfMaster(MasterKeyCode::UCHIWAKE);
-        //・画像情報用アイテムクラスを取得
-        $fdbImage = $this->selectFdbDataOfMaster(MasterKeyCode::IMAGE);
-
-        //・各テーブルを取得
-        if ($fdbTableType > '') {
-            $fdbShohin->setDataList($this->selectFdbDataList(MasterKeyCode::SHOHIN, $fdbTableType, $requestData));
-            $fdbItf->setDataList($this->selectFdbDataList(MasterKeyCode::ITF, $fdbTableType, $requestData));
-            $fdbUchiwake->setDataList($this->selectFdbDataList(MasterKeyCode::UCHIWAKE, $fdbTableType, $requestData));
-            $fdbImage->setDataList($this->selectFdbDataList(MasterKeyCode::IMAGE, $fdbTableType, $requestData));
-        }
-
-        //TODO 承認前データが有る場合は取得する必要がある
-        if (false) {
-            $fdbShohin->setDataList($this->selectFdbDataList(MasterKeyCode::SHOHIN, self::FDB_TABLE_TYPE_SHONIN, $requestData));
-            $fdbItf->setDataList($this->selectFdbDataList(MasterKeyCode::ITF, self::FDB_TABLE_TYPE_SHONIN, $requestData));
-            $fdbUchiwake->setDataList($this->selectFdbDataList(MasterKeyCode::UCHIWAKE, self::FDB_TABLE_TYPE_SHONIN, $requestData));
-            $fdbImage->setDataList($this->selectFdbDataList(MasterKeyCode::IMAGE, self::FDB_TABLE_TYPE_SHONIN, $requestData));
-        }
+        $fdbImage = $this->selectFdbInfo(MasterKeyCode::IMAGE, $requestData);
 
         return [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage];
     }
@@ -317,20 +246,55 @@ SQL;
      * - M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理
      * - M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ
      * - M_FDBﾏｽﾀ項目名管理
+     * - FDM情報（M or WM or TMP or _企業 or _承認前）
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param array  $requestData   画面からのリクエストデータ
      * @return Fmf020FdbData FDB関連情報アイテムクラス
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException
      */
-    private function selectFdbDataOfMaster(string $masterKeyCode): Fmf020FdbData
+    private function selectFdbInfo(string $masterKeyCode, array $requestData): Fmf020FdbData
     {
+        //・参照するFDBテーブルを決める
+        if ($requestData['isUpdate']) {
+            $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+        } else {
+            $fdbTableType = '';
+        }
+        if (array_key_exists('tempLoad_loadType', $requestData)) {
+            //一時保存データ読込画面：読込ボタン押下の遷移
+            if ($requestData['tempLoad_loadType'] === 'temp') {
+                //-- 一時保存
+                $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
+            } else if ($requestData['tempLoad_loadType'] === 'work') {
+                //-- 未更新
+                $fdbTableType = self::FDB_TABLE_TYPE_WORK;
+            } else {
+                //想定外エラー
+                throw new AspitUnexpectedException();
+            }
+        }
+
+        //・FDB情報テーブルを取得
         $fdbData = new Fmf020FdbData($masterKeyCode);
         //１．M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理の取得
         $fdbData->setCategoryList($this->selectFdbCategoryList($masterKeyCode));
         //２．M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄの取得
         $fdbData->setCodeList($this->selectFdbCodeList($masterKeyCode));
         //３．M_FDBﾏｽﾀ項目名管理の取得
-        $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode));
+        $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode), $requestData['isUpdate'], $requestData['isMaker']);
+        if ($fdbTableType > '') {
+            //４．FDB情報を取得
+            $fdbData->setDataList($this->selectFdbDataList($masterKeyCode, $fdbTableType, $requestData));
+        }
+        if ($requestData['isUpdate']) {
+            //５．FDB情報_承認前を取得
+            //TODO 承認前データが有る場合 は取得する必要がある
+            if (false) {
+                $fdbData->setDataList($this->selectFdbDataList(MasterKeyCode::SHOHIN, self::FDB_TABLE_TYPE_SHONIN, $requestData));
+            }
+        }
         return $fdbData;
     }
 
@@ -475,6 +439,7 @@ SQL;
      * @param array  $requestData   画面からのリクエストデータ
      * @return array FDB情報リスト
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException
      */
     private function selectFdbDataList(string $masterKeyCode, string $fdbTableType, array $requestData): array
     {
@@ -489,10 +454,18 @@ SQL;
             'makerPrivateCode' => '',
             'commonShohinCode' => '',
         ];
+        //TODO: 最終承認すると、「_承認前」の業者CDは「_企業」の企業CDに登録される
+        //TODO: 最終承認時、「_承認前」から実テーブルに反映するときに考慮が必要
         switch ($fdbTableType) {
             case self::FDB_TABLE_TYPE_MAIN:
-            case self::FDB_TABLE_TYPE_SHONIN:
                 $criteria['gyoshaCode'] = $requestData['isMaker'] ? '0' : $requestData['gyoshaCode'];
+                $criteria['makerCode'] = $requestData['makerCode'];
+                $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
+                $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
+                break;
+            case self::FDB_TABLE_TYPE_SHONIN:
+                //・承認前テーブルの業者CDには作業ユーザ企業CDが設定されている（企業CDも入る）
+                $criteria['gyoshaCode'] = $aspitSession->workComCode();
                 $criteria['makerCode'] = $requestData['makerCode'];
                 $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
@@ -533,6 +506,9 @@ SQL;
                 $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
                 $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
                 break;
+            default:
+                //想定外エラー
+                throw new AspitUnexpectedException();
         }
         //各テーブルを取得
         switch ($masterKeyCode) {
@@ -659,28 +635,29 @@ SQL;
      */
     private function selectFdbImageDataList(string $fdbTableType, array $criteria): array
     {
-        $data = [];
-
         //SQL構築
         $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB画像情報');
-        $sql .= ' AND [画像区分] = :imageKubun ';
 
-        //TODO:SQLを一回に出来ないか検討
+        //プリペアドステートメント
+        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+        //複数項目取得用
+        $data = $stmt->selectArrayData();
+
+        //テーブル名 -> カテゴリCD -> [M_FDB画像情報] の形式で持たせる。
         $rows = [];
         foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
-            //プリペアドステートメント
-            $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-            $stmt->bindStrValue('imageKubun', $category);
-            //１行の全項目取得
-            try {
-                //テーブル名 -> カテゴリCD -> [M_FDB画像情報] の形式で持たせる。
-                $rows += [$category => $stmt->selectFirstRow()];
-            } catch (AspitNoRecordException $e) {
-                $rows += [$category => []];
+            //画像情報カテゴリCDごとに抽出し、データ有りなら先頭データを設定（1件しかない想定）
+            $filter = array_filter($data, function ($item) use ($category) {
+                return $item['画像区分'] === $category;
+            });
+            if (count($filter) > 0) {
+                $rows[$category] = $filter[0];
+            } else {
+                $rows[$category] = [];
             }
         }
-        $data += ['M_FDB画像情報' => $rows];
-        return $data;
+
+        return ['M_FDB画像情報' => $rows];
     }
 
     /**
@@ -826,9 +803,9 @@ PARTS;
     {
         switch ($fdbTableType) {
             case self::FDB_TABLE_TYPE_WORK:
-                return str_replace('M', 'WM', $tableName);
+                return 'WM' . substr($tableName, 1);
             case self::FDB_TABLE_TYPE_TEMP:
-                return str_replace('M', 'TMP', $tableName);
+                return 'TMP' . substr($tableName, 1);
             case self::FDB_TABLE_TYPE_KIGYO:
                 return $tableName . '_企業';
             case self::FDB_TABLE_TYPE_SHONIN:
