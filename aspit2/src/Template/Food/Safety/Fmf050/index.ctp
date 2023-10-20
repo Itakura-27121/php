@@ -33,13 +33,13 @@ use App\Common\Enum\UserType;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandGotoFmf020" class="text-button command-button">新規登録</li>
+<li id="commandOpenWindowFmf020" class="text-button command-button display-none">新規登録</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandGotoFmf100" class="text-button command-button display-none">商品情報<br>条件設定</li>
+<li id="commandOpenWindowFmf100" class="text-button command-button display-none">商品情報<br>条件設定</li>
 <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::SHIIRE): ?>
     <li id="commandOpenWindowFmf051" class="text-button command-button display-none">商品情報<br>登録依頼</li>
 <?php endif;?>
@@ -696,9 +696,26 @@ use App\Common\Enum\UserType;
 
 <input type="hidden" id="kensakuFlg" value="0">
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf051Form', 'type' => 'post', 'target' => 'windowFmf051', 'url' => $this->Url->build(['controller' => 'Fmf051', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf100Form', 'type' => 'post', 'target' => 'windowFmf100', 'url' => $this->Url->build(['controller' => 'Fmf100', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf020Form', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
+<input type="hidden" name="mode">
+<input type="hidden" name="kigyoCode">
+<input type="hidden" name="gyoshaCode">
+<input type="hidden" name="makerCode">
+<input type="hidden" name="makerPrivateCode">
+<input type="hidden" name="commonShohinCode">
+<input type="hidden" name="itfCode">
+<input type="hidden" name="shiiresakiCode">
+<input type="hidden" name="shiiresakiShokuzaiCode">
+<input type="hidden" name="hideQualityFlg">
+<input type="hidden" name="hidePriceFlg">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
