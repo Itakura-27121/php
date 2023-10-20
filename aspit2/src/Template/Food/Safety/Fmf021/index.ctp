@@ -19,6 +19,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
+ * @var array         $requestData
  * @var array         $headerData
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
@@ -137,6 +138,11 @@ use App\View\AspitFoodView;
             </tbody>
         </table>
     <?php endif; ?>
+    <input type="hidden" name="dataType" value="2">
+    <input type="hidden" name="gyoshaCode" value="<?= $requestData['gyoshaCode'] ?>">
+    <input type="hidden" name="makerCode" value="<?= $requestData['makerCode'] ?>">
+    <input type="hidden" name="makerPrivateCode" value="<?= $requestData['makerPrivateCode'] ?>">
+    <input type="hidden" name="commonItemCode" value="<?= $requestData['commonItemCode'] ?>">
     <?= $this->AspitFood->formEnd(); ?>
 
 </div>

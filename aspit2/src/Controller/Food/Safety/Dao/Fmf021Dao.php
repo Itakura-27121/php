@@ -107,7 +107,7 @@ SQL;
     }
     //endregion
 
-    //region indexでの利用を想定したメソッド群
+    //region loadMeisaiでの利用を想定したメソッド群
 
     /**
      * [M_FDBﾏｽﾀ項目名管理]のレコードリスト取得処理
@@ -198,7 +198,7 @@ TEMPLATE;
             $parameterInfoList->addStrValue("commonItemCode_$key", $requestData['commonItemCode']);
         }
         $sql = implode(' UNION ', $list);
-        $sql .= ' ORDER BY [変更日付],[ﾕｰｻﾞID]';
+        $sql .= ' ORDER BY [変更日付] DESC,[ﾕｰｻﾞID]';
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -217,17 +217,19 @@ TEMPLATE;
      */
     public function selectCurrentData(array $requestData, array $masterColumnList): array
     {
+        //登録テーブル名のリストを取得
         $masterTableNameList = array_unique(array_map(function ($item) {
             return $item['登録ﾃｰﾌﾞﾙ名'];
         }, $masterColumnList));
+        //最初の登録テーブルをメインテーブルとして扱う
         $mainTable = $masterTableNameList[0];
 
         //SELECT句用
         $selectList = array_map(function (array $item) {
-            return "[{$item['登録ﾃｰﾌﾞﾙ名']}].[{$item['項目名']}]";
+            return "[{$item['登録ﾃｰﾌﾞﾙ名']}].[{$item['項目名']}] AS [col_{$item['項目連番']}]";
         }, $masterColumnList);
-        $selectList[] = "[{$mainTable}].[更新日付]";
-        $selectList[] = "[{$mainTable}].[ﾕｰｻﾞID]";
+        $selectList[] = "[$mainTable].[更新日付]";
+        $selectList[] = "[$mainTable].[ﾕｰｻﾞID]";
         //FROM句用
         $from = '';
         foreach ($masterTableNameList as $tableName) {
@@ -243,7 +245,7 @@ TEMPLATE;
         }
 
         //SQL構築
-        $sql = 'SELECT ' . implode(',', $selectList) . "";
+        $sql = 'SELECT ' . implode(',', $selectList);
         $sql .= ' FROM ' . $from;
         $sql .= " WHERE [$mainTable].[業者CD] = :gyoshaCode";
         $sql .= " AND [$mainTable].[メーカーコード] = :makerCode";
@@ -261,6 +263,61 @@ TEMPLATE;
         } catch (AspitNoRecordException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
+    }
+    //endregion
+
+    //region getMeisaiDataでの利用を想定したメソッド群
+    /**
+     * 履歴データの取得処理
+     *
+     * @param array $requestData      リクエストデータ
+     * @param array $masterColumnList [M_FDBﾏｽﾀ項目名管理]のレコードリスト
+     * @return array 『キー：'col_'+[M_FDBﾏｽﾀ項目名管理].[項目連番]、値：履歴データ』の配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectHistoryData(array $requestData, array $masterColumnList): array
+    {
+        //登録テーブル名のリストを取得
+        $masterTableNameList = array_unique(array_map(function ($item) {
+            return $item['登録ﾃｰﾌﾞﾙ名'];
+        }, $masterColumnList));
+
+        $data = [];
+        foreach ($masterTableNameList as $tableName) {
+            $historyTableName = str_replace('M_', 'M_履歴_', $tableName);
+            $selectedColumnList = array_filter($masterColumnList, function (array $item) use ($tableName) {
+                return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
+            });
+
+            //SELECT句用
+            $selectList = array_map(function (array $item) {
+                return "[{$item['項目名']}] AS [col_{$item['項目連番']}]";
+            }, $selectedColumnList);
+
+            //SQL構築
+            $sql = 'SELECT ' . implode(',', $selectList);
+            $sql .= " FROM [$historyTableName] WITH(NOLOCK)";
+            $sql .= " WHERE [業者CD] = :gyoshaCode";
+            $sql .= " AND [メーカーコード] = :makerCode";
+            $sql .= " AND [メーカープライベートコード] = :makerPrivateCode";
+            $sql .= " AND [共通商品コード] = :commonItemCode";
+            $sql .= " AND [変更日付] = :historyDate";
+            $sql .= " AND [ﾕｰｻﾞID] = :historyUser";
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+            $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+            $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
+            $stmt->bindStrValue('historyDate', $requestData['historyDate']);
+            $stmt->bindStrValue('historyUser', $requestData['historyUser']);
+            try {
+                //１行の全項目取得
+                $data = array_merge($data, $stmt->selectFirstRow());
+            } catch (AspitNoRecordException $ignore) {
+            }
+        }
+        return $data;
     }
     //endregion
 }

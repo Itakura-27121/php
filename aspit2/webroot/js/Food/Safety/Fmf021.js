@@ -1,6 +1,8 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
+/*global meisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
+/*global URL_GET_MEISAI_DATA: false */
 
 /**
  * 「商品情報変更履歴（商品情報登録）」画面用JavaScriptファイル
@@ -12,10 +14,7 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} masterIdCode
- * @property {Object} itfCode
- * @property {Object} uchiwakeCode
- * @property {Object} imageKubun
+ * @typedef {Object} meisaiForm
  */
 
 //region 共通定義の上書き関数
@@ -32,27 +31,6 @@ function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
         return false;
     }
-
-    /*--------------------
-     * テキストボタン・画像ボタンのアクション呼び出し
-     */
-    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
-        $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        switch (this.id) {
-            case "actionToggleCriteria":
-                //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
-                break;
-        }
-        window.setTimeout(() => {
-            //100ミリ秒後にdisabledを解除
-            $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
-        }, 100);
-    });
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -72,7 +50,6 @@ function afOnloadOnce() { // jshint ignore:line
  */
 function asInitialize() { // jshint ignore:line
     //表示制御
-    asToggleSearchBlock(true);
     asChangeMasterIdCode();
 
     //明細表示実行
@@ -84,15 +61,6 @@ function asInitialize() { // jshint ignore:line
 //----- 以下、画面固有関数
 
 //region index用の関数（検索条件画面）
-
-/**
- * 検索条件の表示切替処理。
- *
- * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
- */
-function asToggleSearchBlock(vFlg) {
-    aspit.toggleSearchBlock(vFlg);
-}
 
 /**
  * 表示情報の変更時処理。
@@ -116,11 +84,16 @@ function asChangeSubKey() {
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
- * @param vMessage 指定メッセージ
+ * @param {string}  vMessage      指定メッセージ
+ * @param {boolean} vCloseLoading true指定時、処理待ち画像非表示化
  */
-function asShowMainMessage(vMessage) {
+function asShowMainMessage(vMessage, vCloseLoading) {
     $("#messageText").html(aspit.lfToBr(vMessage));
     $("#messageContainer").removeClass("display-none");
+    if (vCloseLoading) {
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
+    }
 }
 
 /**
@@ -152,68 +125,107 @@ function as_loadMeisai(vData) {
         , name: "as_loadMeisai"
         , url: URL_LOAD_MEISAI
         , data: vData
-        , success: as_loadMeisai_success
-        , error: as_loadMeisai_error
-        , complete: as_loadMeisai_complete
+        , success: (responseText, textStatus, jqXHR) => {
+            switch ($("#resultCode_loadMeisai").val() - 0) {
+                case CODE_SUCCESSFUL:
+                    //明細Divを表示
+                    $("#resultContainer").show();
+                    asLoadHistories();
+                    break;
+                case CODE_NO_RECORD:
+                    asShowMainMessage(getAspitMessage(CODE_NO_RECORD), true);
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT), true);
+                    break;
+                default: //CODE_DB_ERROR
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR), true);
+                    break;
+            }
+        }
+        , error: (responseText, textStatus, jqXHR) => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR), true);
+        }
     });
 }
 
 /**
- * as_loadMeisaiの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
+ * 履歴データのロード
  */
-function as_loadMeisai_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadMeisai").val() - 0) {
-        case CODE_SUCCESSFUL:
-            //明細Divを表示
-            $("#resultContainer").show();
-            break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-            break;
-        default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            break;
+function asLoadHistories() {
+    const $tr = $("#detailTable_loadMeisai > tbody > tr.history-row-loading:first");
+    if ($tr.length) {
+        const key = $tr.data("key");
+        const xMergeData = [
+            {"name": "historyDate", "value": $tr.data("date")},
+            {"name": "historyUser", "value": $tr.data("user")}
+        ];
+        //履歴明細データ取得
+        as_getMeisaiData(key, aspit.getFormData(meisaiForm, xMergeData));
+    } else {
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
     }
-}
-
-/**
- * as_loadMeisaiのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_error(responseText, textStatus, jqXHR) {
-    //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-}
-
-/**
- * as_loadMeisaiの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
-    //検索条件入力部非表示化
-    asToggleSearchBlock(false);
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
 }
 
 //endregion
 
-//region getMeisaiData用の関数（明細データ）
+//region getMeisaiData用の関数（履歴明細データ）
 
-//TODO: 実装する
-//TODO: 特記事項として、「変更時に内容が変わった項目」のclass指定もJSでやる
+/**
+ * 履歴明細取得処理。
+ *
+ * @param key   履歴明細の行を特定するキー
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getMeisaiData(key, vData) {
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getMeisaiData"
+        , url: URL_GET_MEISAI_DATA
+        , data: vData
+        , success: (json) => {
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    //取得した履歴明細データを画面に反映する
+                    for (let colNo in json.data) {
+                        const value = json.data[colNo] ? json.data[colNo] : "";
+                        $("#history_" + key + "_" + colNo).text(value);
+                        let tmpKey = key;
+                        while (tmpKey >= 0) {
+                            tmpKey--;
+                            const $compare = $(tmpKey >= 0 ? "#history_" + tmpKey + "_" + colNo : "#history_current_" + colNo);
+                            if ($compare.hasClass("loading")) {
+                                $compare.text(value).removeClass("loading");
+                            } else {
+                                if ($compare.text() !== value) {
+                                    //差異ありの場合、色変え
+                                    $compare.addClass("changed");
+                                }
+                                tmpKey = -1;
+                            }
+                        }
+                    }
+                    $("#historyRow_" + key).removeClass("history-row-loading").addClass("history-row");
+                    asLoadHistories();
+                    break;
+                case CODE_NO_RECORD:
+                    asShowMainMessage(getAspitMessage(CODE_NO_RECORD), true);
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT), true);
+                    break;
+                default: //CODE_DB_ERROR
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR), true);
+                    break;
+            }
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR), true);
+        }
+    });
+}
 
 //endregion

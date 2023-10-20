@@ -124,13 +124,9 @@ class Fmf021Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf021', 'loadMeisai');
             $this->addJsUrlParameter('URL_GET_MEISAI_DATA', 'fmf021', 'getMeisaiData');
-            $this->addJsNumberParameter('gyoshaCode', $requestData['gyoshaCode']);
-            $this->addJsStringParameter('makerCode', $requestData['makerCode']);
-            $this->addJsStringParameter('makerPrivateCode', $requestData['makerPrivateCode']);
-            $this->addJsStringParameter('commonItemCode', $requestData['commonItemCode']);
 
             //・画面固有View変数の初期化
-            $this->set(compact('headerData'));
+            $this->set(compact('requestData', 'headerData'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf021Controller->index：商品情報変更履歴画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -197,9 +193,41 @@ class Fmf021Controller extends BaseAspitSafetyController
     public function getMeisaiData()
     {
         $this->logger->operation('明細データ取得処理');
-        $this->logger->debug('Fmf021Controller->loadMeisai：明細データ取得処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf021Controller->getMeisaiData：明細データ取得処理' . var_export($this->request->getData(), TRUE));
 
-        //TODO: 実装する
+        //・変数初期化処理
+        $requestData = $this->request->getData() + [
+                'gyoshaCode'       => '0',
+                'makerCode'        => '5252611',
+                'makerPrivateCode' => '185003F000',
+                'commonItemCode'   => '4901001019700',
+                'masterIdCode'     => '0',
+                'itfCode'          => '',
+                'uchiwakeCode'     => '',
+                'imageKubun'       => '',
+                'historyDate'      => '',
+                'historyUser'      => '',
+            ];
+        $dao = new Fmf021Dao($this);
+        $data = [];
+
+        try {
+            $this->logger->debug('Fmf021Controller->getMeisaiData：明細データ取得処理');
+
+            //・[M_FDBﾏｽﾀ項目名管理]のレコードリストを取得
+            $masterColumnList = $dao->selectMasterColumnList($requestData);
+
+            //・履歴データの取得
+            $data = $dao->selectHistoryData($requestData, $masterColumnList);
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf021Controller->getMeisaiData：明細データ取得処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'data'));
     }
 
     /**
