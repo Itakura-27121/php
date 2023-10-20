@@ -450,25 +450,30 @@ class Fmf020FdbData
             case MasterKeyCode::ITF:
                 $disabled = in_array($number, [8, 86, 87, 92]);
                 break;
-            case MasterKeyCode::UCHIWAKE:
-                break;
             case MasterKeyCode::IMAGE:
                 $disabled = $number == 27;
                 break;
+            default:
+                break;
         }
+        //非活性が確定したので以降の処理は不要。
+        if ($disabled) {
+            return true;
+        }
+
         //・更新の場合、キー項目が非活性
         if ($isUpdate) {
-            switch ($this->masterKeyCode) {
-                case MasterKeyCode::SHOHIN:
-                case MasterKeyCode::UCHIWAKE:
-                case MasterKeyCode::IMAGE:
-                    $disabled = in_array($number, [0, 1, 2, 3]);
-                    break;
-                case MasterKeyCode::ITF:
-                    $disabled = in_array($number, [1, 2, 3, 4]);
-                    break;
+            if ($this->masterKeyCode === MasterKeyCode::ITF) {
+                $disabled = in_array($number, [1, 2, 3, 4]);
+            } else {
+                $disabled = in_array($number, [0, 1, 2, 3]);
+            }
+            //非活性が確定したので以降の処理は不要。
+            if ($disabled) {
+                return true;
             }
         }
+
         //・メーカーログインの場合、メーカー情報が非活性
         if ($isMaker) {
             switch ($this->masterKeyCode) {
@@ -478,13 +483,17 @@ class Fmf020FdbData
                 case MasterKeyCode::ITF:
                     $disabled = in_array($number, [2, 3]);
                     break;
-                case MasterKeyCode::UCHIWAKE:
-                case MasterKeyCode::IMAGE:
+                default:
                     $disabled = in_array($number, [1, 2]);
                     break;
             }
+            //非活性が確定したので以降の処理は不要。
+            if ($disabled) {
+                return true;
+            }
         }
-        return $disabled;
+
+        return false;
     }
 
     //endregion
