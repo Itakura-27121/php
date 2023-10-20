@@ -441,14 +441,21 @@ function afOnloadOnce() { // jshint ignore:line
     //部門セレクト用
     let bumonCriteriaFactory = function () {
         let tenpoList = [];
-        if ($tenpo.val()) {
-            tenpoList = $tenpo.val();
+        if ($("#tenpo option:selected").val() === "0") {
+            //「全ての店舗」が選択済みになっている場合は。「全ての店舗」以外のoptionが入る
+            $("#tenpo option:not(:selected)").each(function (index) {
+                tenpoList.push($(this).val());
+            });
+        } else {
+            if ($tenpo.val()) {
+                tenpoList = $tenpo.val();
+            }
         }
         let tenpoListAddZero = tenpoList.map(function (element) {
             return ("00000000" + WORK_KIGYO_CODE).slice(-8) + ("0000" + element).slice(-4);
         });
         let tenpoPKey;
-        if ($("#tenpo option:selected").val() !== "0" && WORK_USER_TYPE === USER_TYPE_HONBU ) {
+        if (WORK_USER_TYPE === USER_TYPE_HONBU) {
             //カンマ区切りの文字列に変換
             tenpoPKey = tenpoListAddZero.join(",");
         } else {
