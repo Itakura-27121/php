@@ -125,6 +125,9 @@ class Tmf210Controller extends BaseAspitMasterController
 
         try {
 
+            //・業務基盤コントローラーの初期表示用処理を呼ぶ
+            //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
+            parent::initializeForIndexPage(13062, 0);
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
             $requestData += [
@@ -168,10 +171,6 @@ class Tmf210Controller extends BaseAspitMasterController
                     'keyId'          => '0',
                 ];
             }
-
-            //・業務基盤コントローラーの初期表示用処理を呼ぶ
-            //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(13062, 0);
             switch ($requestData['shoriMode']) {
                 case ShokuzaiMasterShoriMode::UPDATE_SHOKUZAI:
                 case ShokuzaiMasterShoriMode::UPDATE_WITH_SOFT_MERIT:
