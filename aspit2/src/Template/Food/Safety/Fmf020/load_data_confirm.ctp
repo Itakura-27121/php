@@ -20,6 +20,10 @@ use App\View\AspitFoodView;
  * @var Fmf020FdbData $fdbImage
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
+
+$hideQuality = boolval($requestData['hideQualityFlg']);
+$hidePrice = boolval($requestData['hidePriceFlg']);
+
 ?>
 <div id="messageContainer_loadData">
     <div class="flexbox-center">
@@ -71,8 +75,7 @@ use App\View\AspitFoodView;
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= lfToBr(h($fdbShohin->getDataLabel($item))) ?></span>
+                    <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -97,8 +100,8 @@ use App\View\AspitFoodView;
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= lfToBr(h($fdbItf->getDataLabel($item))) ?></span>
+                    <?php // TODO ITFコード　はセレクト表示 ?>
+                    <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -123,9 +126,8 @@ use App\View\AspitFoodView;
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <?php // TODO 内訳商品のメーカープライベートコード　はカンマ区切り？ ?>
-                    <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= lfToBr(h($fdbUchiwake->getDataLabel($item))) ?></span>
+                    <?php // TODO 内訳商品のメーカープライベートコード　はセレクト表示 ?>
+                    <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -150,8 +152,7 @@ use App\View\AspitFoodView;
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= lfToBr(h($fdbImage->getDataLabel($item))) ?></span>
+                    <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -298,8 +299,7 @@ use App\View\AspitFoodView;
                             <?php if ($item['項目連番'] === '13'): //ＪＩＣＦＳコード（標準分類） ?>
                                 <span><?= h($item['jicfsSingleCode']) ?></span>
                             <?php else: ?>
-                                <?php // TODO M_ or WM_ から取得 ?>
-                                <span><?= lfToBr(h($fdbShohin->getDataLabel($item))) ?></span>
+                                <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -355,8 +355,7 @@ use App\View\AspitFoodView;
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
-                            <?php // TODO M_ or WM_ から取得 ?>
-                            <span><?= lfToBr(h($fdbItf->getDataLabel($item))) ?></span>
+                            <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                         </td>
                     </tr>
                     <?php
@@ -411,8 +410,7 @@ use App\View\AspitFoodView;
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
-                            <?php // TODO M_ or WM_ から取得 ?>
-                            <span><?= lfToBr(h($fdbUchiwake->getDataLabel($item))) ?></span>
+                            <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                         </td>
                     </tr>
                     <?php
@@ -481,7 +479,7 @@ use App\View\AspitFoodView;
                             <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
                         <td>
-                            <span><?= lfToBr(h($fdbImage->getDataLabel($item))) ?></span>
+                            <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                         </td>
                     </tr>
                     <?php

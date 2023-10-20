@@ -300,13 +300,7 @@ SQL;
         //２．M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄの取得
         $fdbData->setCodeList($this->selectFdbCodeList($masterKeyCode));
         //３．M_FDBﾏｽﾀ項目名管理の取得
-        $fdbData->setColumnList(
-            $this->selectFdbColumnList($masterKeyCode, $requestData),
-            boolval($requestData['isUpdate']),
-            boolval($requestData['isMaker']),
-            boolval($requestData['hideQualityFlg']),
-            boolval($requestData['hidePriceFlg'])
-        );
+        $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode, $requestData));
 
         if ($fdbTableType > '') {
             //４．FDB情報を取得
