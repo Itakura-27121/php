@@ -249,13 +249,11 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $workList = $dao->selectWMFdbInfo($requestData);
             }
 
-            //・確認画面の表示
-            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER) {
-                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoList($requestData);
-            }
-
-            //・入力画面の表示
-            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
+            //・参照画面／入力画面／確認画面／完了画面の表示
+            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
+                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ||
+                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
+                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
                 [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoList($requestData);
             }
 

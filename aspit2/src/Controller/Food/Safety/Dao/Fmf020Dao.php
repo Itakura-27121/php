@@ -18,6 +18,7 @@ use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
+use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\Controller\Food\Safety\Item\Fmf020FdbData;
 
 
@@ -217,9 +218,10 @@ SQL;
     //endregion
 
     //region 商品情報の取得処理
-
     /**
      * FDB情報アイテムクラスの取得処理。<br>
+     *
+     * ・新規登録用
      *
      * @param array $requestData 画面からのリクエストデータ
      * @return array FDB関連情報アイテムクラスのリスト
@@ -256,24 +258,31 @@ SQL;
      */
     private function selectFdbInfo(string $masterKeyCode, array $requestData): Fmf020FdbData
     {
-        $isUpdate = boolval($requestData['isUpdate']);
         //・参照するFDBテーブルを決める
-        if ($isUpdate) {
+        $fdbTableType = '';
+        if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
+            //完了画面はマスタから取得
             $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+        } else if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM) {
+            //確認画面はワークから取得
+            $fdbTableType = self::FDB_TABLE_TYPE_WORK;
         } else {
-            $fdbTableType = '';
-        }
-        //一時保存データ読込画面：読込ボタン押下の遷移
-        if (array_key_exists('tempLoad_loadType', $requestData)) {
-            if ($requestData['tempLoad_loadType'] === 'temp') {
-                //-- 一時保存
-                $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
-            } else if ($requestData['tempLoad_loadType'] === 'work') {
-                //-- 未更新
-                $fdbTableType = self::FDB_TABLE_TYPE_WORK;
-            } else {
-                //想定外エラー
-                throw new AspitUnexpectedException();
+            //参照画面／入力画面
+            if ($requestData['isUpdate']) {
+                $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+            }
+            //一時保存データ読込画面：読込ボタン押下の遷移
+            if (array_key_exists('tempLoad_loadType', $requestData)) {
+                if ($requestData['tempLoad_loadType'] === 'temp') {
+                    //-- 一時保存
+                    $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
+                } else if ($requestData['tempLoad_loadType'] === 'work') {
+                    //-- 未更新
+                    $fdbTableType = self::FDB_TABLE_TYPE_WORK;
+                } else {
+                    //想定外エラー
+                    throw new AspitUnexpectedException();
+                }
             }
         }
 
@@ -286,7 +295,7 @@ SQL;
         //３．M_FDBﾏｽﾀ項目名管理の取得
         $fdbData->setColumnList(
             $this->selectFdbColumnList($masterKeyCode, $requestData),
-            $isUpdate,
+            boolval($requestData['isUpdate']),
             boolval($requestData['isMaker']),
             boolval($requestData['hideQualityFlg']),
             boolval($requestData['hidePriceFlg'])
@@ -296,7 +305,7 @@ SQL;
             //４．FDB情報を取得
             $fdbData->setDataList($this->selectFdbDataList($masterKeyCode, $fdbTableType, $requestData));
         }
-        if ($isUpdate) {
+        if ($requestData['isUpdate']) {
             //５．FDB情報_承認前を取得
             //TODO 承認前データが有る場合 は取得する必要がある
             if (false) {
@@ -593,13 +602,14 @@ PARTS;
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 break;
             case self::FDB_TABLE_TYPE_WORK:
-                $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
-                $criteria['aspitId'] = $requestData['tempLoad_aspitId'];
+                $isTempLoad = array_key_exists('tempLoad_loadType', $requestData);
+                $criteria['createDateTime'] = $isTempLoad ? $requestData['tempLoad_createDateTime'] : $requestData['inputLoad_createDateTime'];
+                $criteria['aspitId'] = $isTempLoad ? $requestData['tempLoad_aspitId'] : $aspitSession->aspitId();
                 //・WMテーブルの業者CDには作業ユーザ企業CDが設定されている（企業CDも入る）
                 $criteria['gyoshaCode'] = $aspitSession->workComCode();
-                $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
-                $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
-                $criteria['commonShohinCode'] = $requestData['tempLoad_commonShoninCode'];
+                $criteria['makerCode'] = $isTempLoad ? $requestData['tempLoad_makerCode'] : $requestData['inputLoad_makerCode'];
+                $criteria['makerPrivateCode'] = $isTempLoad ? $requestData['tempLoad_makerPrivateCode'] : $requestData['inputLoad_makerPrivateCode'];
+                $criteria['commonShohinCode'] = $isTempLoad ? $requestData['tempLoad_commonShohinCode'] : $requestData['inputLoad_commonShohinCode'];
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
                 $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];

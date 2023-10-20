@@ -527,7 +527,11 @@ function asOnClick_loadDataNext() {
     //TODO:fmf022にて入力チェックしたあとで次の画面へ
 
     const xMergeData = [
-        {"name": "command", "value": COMMAND_NEXT}
+        {"name": "command", "value": COMMAND_NEXT},
+        {"name": "inputLoad_createDateTime", "value": ""},   //TODO:ワーク更新Ajaxの戻り値で
+        {"name": "inputLoad_makerCode", "value": ""},        //TODO:ワーク更新Ajaxの戻り値で
+        {"name": "inputLoad_makerPrivateCode", "value": ""}, //TODO:ワーク更新Ajaxの戻り値で
+        {"name": "inputLoad_commonShohinCode", "value": ""}, //TODO:ワーク更新Ajaxの戻り値で
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
