@@ -446,6 +446,10 @@ function afOnloadOnce() { // jshint ignore:line
             $("#tenpo option:not(:selected)").each(function (index) {
                 tenpoList.push($(this).val());
             });
+            if (!tenpoList.length) {
+                //「全ての店舗」のみの選択の場合は「全ての部門」のみの抽出となる
+                tenpoList.push("0");
+            }
         } else {
             if ($tenpo.val()) {
                 tenpoList = $tenpo.val();
