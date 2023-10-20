@@ -22,8 +22,8 @@
     'codeTo'           =>'店舗CD(To)',
     'name'             =>'店舗名称',
     'kigyoCode'        =>'企業CD',
-    'gyotaiCode'       =>'業態CD',
-    'chikuCode'        =>'地区CD',
+    'gyotaiCode'       =>'業態CD（※カンマ区切りで複数指定可）',
+    'chikuCode'        =>'地区CD（※カンマ区切りで複数指定可）',
     'checkTrueFcKubun' => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
     ]
 

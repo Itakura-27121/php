@@ -50,5 +50,9 @@ use App\View\AspitFoodView;
         <span id="messageText" class="notice-message"><?= lfToBr(h(getAspitMessage($resultCode))) ?></span>
     </div>
 </div>
+<input type="hidden" id="uploadMode" value="uploadFile">
+<?= $this->AspitFood->hidden("resultCode", ["value" => $resultCode]) ?>
+<?= $this->AspitFood->hidden("uploadBatchId", ["value" => $batchId]) ?>
+<?= $this->AspitFood->hidden("uploadShoriId", ["value" => $shoriId]) ?>
 </body>
 </html>

@@ -14,6 +14,7 @@ use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\DenpyoTypeKubun;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\NameMethod;
+use App\Common\Enum\RecompileOption;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -39,6 +40,7 @@ use App\Controller\Food\Juchu\Tjf040Controller;
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  * @varsion  Rev 23.5.12  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.6.01  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
+ * @version  Rev 23.10.18  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）　by 阿部
  */
 class Tjf040Dao extends JuchuDao
 {
@@ -174,6 +176,7 @@ class Tjf040Dao extends JuchuDao
             //ﾏｽﾀ単価差異を更新
             $this->logger->debug('Tjf040Dao->insertWorkTable：[WTJ_未出荷一覧]ﾏｽﾀ単価差異更新処理');
             $this->updateMasterTankaDifference($criteria);
+
             //ﾏｽﾀ単価差異の有無で不要な方のデータを削除
             $this->logger->debug('Tjf040Dao->insertWorkTable：[WTJ_未出荷一覧]非対象データ削除');
             $rowCount -= $this->deleteWorkTableForMasterTankaDifference($criteria['createDateTime'], $criteria['masterTankaDifference']);
@@ -962,36 +965,85 @@ WHERE [作成日時] = :createDateTime_01
   )
 SQL;
         $aspitSession = $this->getAspitSession();
-        //サブクエリの生成
-        $replaceSql = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyo'], $criteria['tenpo'], [
-            'kigyo'      => true,
-            'shiiresaki' => true,
-            'baika'      => true,
-            'perTenpo'   => true,
-        ]);
-        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 企業食材CD, 0 AS 店舗CD, 0 AS 仕入先CD, '' AS 開始日, '' AS 終了日, 0 AS 相場品区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗売価, 0 AS 店舗単価適用ﾌﾗｸﾞ, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, '' 新消費税区分開始日", $replaceSql, $sql);
-        $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpoByCode($criteria['kigyo'], $criteria['tenpo'], '店舗使用食材一覧', '[WTJ_未出荷一覧明細].[出荷日]'), $sql);
 
-        if ($aspitSession->workUserType() === UserType::HONBU) {
-            //企業ユーザの場合
-            $sql = str_replace('[仕入先CD] = :shiiresakiCode', '[企業CD] = :kigyoCode', $sql);
-            $sql = str_replace('AND ISNULL([M_企業仕入先].[店舗仕入単価設定区分], 0) <> 1', '', $sql);
+        if ($aspitSession->workUserType() === UserType::SHIIRE) {
+            //WTJ_未出荷一覧に登録された企業CDを抽出する
+            $kigyoCodeList = $this->selectWorkKigyoCodeList($criteria['createDateTime']);
+            //SQLに企業CD条件を追加
+            $sql .= 'AND [企業CD] = :kigyoCode';
+        } else {
+            $kigyoCodeList[] = $criteria['kigyo'];
         }
 
+        $baseSql = $sql;
+        //企業ユーザーでのログインの場合、繰り返しは一度のみとなる
+        foreach ($kigyoCodeList as $index => $kigyoCode) {
+            //置換前のSQLに戻す
+            $sql = $baseSql;
+
+            //サブクエリの生成
+            $replaceSql = $this->getTenpoUsableShokuzaiSubQuery($kigyoCode, $criteria['tenpo'], [
+                'kigyo'      => true,
+                'shiiresaki' => true,
+                'baika'      => true,
+                'perTenpo'   => true,
+            ]);
+            $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 企業食材CD, 0 AS 店舗CD, 0 AS 仕入先CD, '' AS 開始日, '' AS 終了日, 0 AS 相場品区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗売価, 0 AS 店舗単価適用ﾌﾗｸﾞ, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, '' 新消費税区分開始日", $replaceSql, $sql);
+            $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpoByCode($kigyoCode, $criteria['tenpo'], '店舗使用食材一覧', '[WTJ_未出荷一覧明細].[出荷日]'), $sql);
+
+            if ($aspitSession->workUserType() === UserType::HONBU) {
+                //企業ユーザの場合
+                $sql = str_replace('[仕入先CD] = :shiiresakiCode', '[企業CD] = :kigyoCode', $sql);
+                $sql = str_replace('AND ISNULL([M_企業仕入先].[店舗仕入単価設定区分], 0) <> 1', '', $sql);
+            }
+
+            //プリペアドステートメント
+            if ($index === array_key_first($kigyoCodeList)) {
+                $stmt = $this->prepare($sql);
+            } else {
+                //2企業目以降はrecompileOptionを1に設定し、SQLの末尾にOPTION(RECOMPILE)を付与しない
+                $stmt = $this->prepare($sql, 0, RecompileOption::NONE);
+            }
+
+            $stmt->bindStrValue('createDateTime_01', $criteria['createDateTime']);
+            $stmt->bindStrValue('aspitId_01', $this->getAspitID());
+            $stmt->bindStrValue('createDateTime_02', $criteria['createDateTime']);
+            $stmt->bindStrValue('aspitId_02', $this->getAspitID());
+            $stmt->bindStrValue('reducedTaxRateDate', $reducedTaxRateDate);
+            if ($aspitSession->workUserType() === UserType::HONBU) {
+                $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+            } else {
+                $stmt->bindIntValue('shiiresakiCode', $aspitSession->workComCode());
+                $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            }
+            //更新処理
+            $stmt->executeSql();
+        }
+    }
+
+    /**
+     * WTJ_未出荷一覧の企業CDを抽出する
+     *
+     * @param string $createDateTime 作成日時
+     * @return array 対象企業CDリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectWorkKigyoCodeList(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT [企業CD]
+  FROM [WTJ_未出荷一覧] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime_01', $criteria['createDateTime']);
-        $stmt->bindStrValue('aspitId_01', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime_02', $criteria['createDateTime']);
-        $stmt->bindStrValue('aspitId_02', $this->getAspitID());
-        $stmt->bindStrValue('reducedTaxRateDate', $reducedTaxRateDate);
-        if ($aspitSession->workUserType() === UserType::HONBU) {
-            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        } else {
-            $stmt->bindIntValue('shiiresakiCode', $aspitSession->workComCode());
-        }
-        //更新処理
-        $stmt->executeSql();
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        //SQL実行
+        return $stmt->selectFirstCol();
     }
 
     /**
@@ -2159,7 +2211,7 @@ SQL;
         foreach ($isanData as $index => $row) {
             $prefix = str_pad((string)$index, 4, '0', STR_PAD_LEFT);
             $paramList[] = [
-                '企業CD' => ':kigyoCode_' . $prefix,
+                '企業CD'   => ':kigyoCode_' . $prefix,
                 '伝票番号' => ':denpyoNo_' . $prefix,
             ];
             $parameterInfoList->addIntValue('kigyoCode_' . $prefix, $row['企業CD']);

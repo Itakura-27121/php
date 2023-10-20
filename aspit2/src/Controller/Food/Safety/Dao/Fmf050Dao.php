@@ -3001,8 +3001,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- ログ.[出力ﾌｧｲﾙ名]
-,ログ.[保存先ﾌｧｲﾙﾊﾟｽ]
+ ログ.[出力ﾌｧｲﾙ名] AS ﾌｧｲﾙ名
+,ログ.[保存先ﾌｧｲﾙﾊﾟｽ] AS 保存先ファイルパス
  FROM [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] AS ログ WITH(NOLOCK)
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[ComType] = :logonUserType

@@ -552,6 +552,7 @@ use App\Common\Enum\UserType;
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
+<input type="hidden" id="hidTenpoChangeFlg" value="0">
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>
 <div id="requestAdditionFlexContainer" class="flexbox-space-between">
@@ -649,7 +650,7 @@ use App\Common\Enum\UserType;
     </div>
     <div class="layer-description" id="description_lastConfirmDate">
         <div class="flexbox-space-between">
-            <div class="title-main">「最終更新日付」の説明</div>
+            <div class="title-main">「最終確認日付」の説明</div>
             <div>
                 <div class="layer-closer-description layer-close-button text-button">
                     閉じる

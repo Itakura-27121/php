@@ -67,7 +67,7 @@ use App\View\AspitFoodView;
                         </span>
                     </td>
                     <td class="image">
-                        <img src="<?= h($row['画像']) ?>">
+                        <?= $this->AspitFood->fdbImageUnapproved(h($row['承認依頼ID']), h($row['業者CD']), h($row['メーカーコード']), h($row['メーカープライベートコード']), h($row['共通商品コード']), 'G01') ?>
                     </td>
                     <td class="status">
                         <span><?= h($row['ステータス_表示']) ?></span>

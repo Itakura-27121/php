@@ -1,7 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
-use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
@@ -12,93 +10,95 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
+ * @var array         $masterColumnList
+ * @var array         $historyList
+ * @var array         $currentData
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+switch ($requestData['masterIdCode']) {
+    case 0:
+    case 1:
+        $rowspan = 2;
+        break;
+    default:
+        $rowspan = 1;
+        break;
+}
+$categorizedColumnList = array_reduce($masterColumnList, function (array $carry, array $item) {
+    $categoryCode = $item['ｶﾃｺﾞﾘｰCD'] ?? '';
+    if (!array_key_exists($categoryCode, $carry)) {
+        $carry[$categoryCode] = [];
+    }
+    $carry[$categoryCode][] = $item;
+    return $carry;
+}, [])
 ?>
-
-<?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+<?php if ($resultCode === CODE_SUCCESSFUL): ?>
+    <div>
+        <div class="sample-changed"></div>
+        ：変更時に内容が変わった項目
+        <div class="sample-current"></div>
+        ：現在の設定内容
+        <span class="show-count">現在の表示件数：<?= count($historyList) ?>件</span>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="changed-date" rowspan="<?= $rowspan ?>">変更日付</td>
+                <td class="changed-user" rowspan="<?= $rowspan ?>">変更ユーザ</td>
+                <?php foreach ($categorizedColumnList as $key => $list): ?>
+                    <?php if ($list[0]['ｶﾃｺﾞﾘｰ名称']): ?>
+                        <td colspan="<?= count($list) ?>"><?= h($list[0]['ｶﾃｺﾞﾘｰ名称']) ?></td>
+                    <?php else: ?>
+                        <?php foreach ($list as $item): ?>
+                            <td rowspan="<?= $rowspan ?>"><?= h($item['表示用項目名']) ?></td>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </tr>
+            <tr>
+                <?php foreach ($categorizedColumnList as $key => $list): ?>
+                    <?php if ($list[0]['ｶﾃｺﾞﾘｰ名称']): ?>
+                        <?php foreach ($list as $item): ?>
+                            <td rowspan="<?= $rowspan ?>"><?= h($item['表示用項目名']) ?></td>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                <?php endforeach; ?>
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
-                    </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
+            <tr class="current">
+                <td class="changed-date"><?= h($currentData['更新日付']) ?></td>
+                <td class="changed-user"><?= h($currentData['ﾕｰｻﾞID']) ?></td>
+                <?php foreach ($categorizedColumnList as $list): ?>
+                    <?php foreach ($list as $item): ?>
+                        <td class="cell-type-<?= h($item['型区分']) ?>"><?= h($currentData[$item['項目名']]) ?></td>
+                    <?php endforeach; ?>
+                <?php endforeach; ?>
+            </tr>
+            <?php foreach ($historyList as $key => $history): ?>
+                <tr id="historyRow_<?= $key ?>" class="history-row" data-date="<?= $history['変更日付'] ?>" data-user="<?= $history['ﾕｰｻﾞID'] ?>">
+                    <td class="changed-date"><?= h($history['変更日付']) ?></td>
+                    <td class="changed-user"><?= h($history['ﾕｰｻﾞID']) ?></td>
+                    <?php foreach ($categorizedColumnList as $list): ?>
+                        <?php foreach ($list as $item): ?>
+                            <td id="history_<?= $key ?>_<?= $item['項目連番'] ?>"
+                                class="cell-type-<?= h($item['型区分']) ?>"><?= $this->AspitFood->loadingWaitIcon() ?></td>
+                        <?php endforeach; ?>
+                    <?php endforeach; ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
-
-    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
-    <?php
-    /**
-     * meisaiFormに含まれる名称かどうか判定
-     *
-     * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
-     */
-    $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-        if (in_array($name, $nameList)) {
-            return true;
-        }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
-        }
-        return false;
-    };
-    ?>
-    <?php foreach ($requestData as $name => $value): ?>
-        <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php endif; ?>
-    <?php endforeach; ?>
-    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
-
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
-    <?= $this->AspitFood->formEnd(); ?>
+    <div>
+        <div class="sample-changed"></div>
+        ：変更時に内容が変わった項目
+        <div class="sample-current"></div>
+        ：現在の設定内容
+        <span class="show-count">現在の表示件数：<?= count($historyList) ?>件</span>
+    </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 
