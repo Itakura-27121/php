@@ -59,22 +59,26 @@ $getRequiredIcon = function (array $item): string {
  */
 $getInput = function (Fmf020FdbData $fdbData, array $column): string {
 
-    //登録値の取得
-    $value = $fdbData->getData($column);
-
+    //要素ID
     $fieldName = "fdbInput_{$column['numberKey']}";
+
     switch ($column['要素']) {
         case '1': //・セレクトボックス
-            return $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), ['value' => $value, 'disabled' => $column['isDisabled']]);
+            return $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
+                'value'    => $fdbData->getData($column),
+                'disabled' => $column['isDisabled'],
+            ]);
         case '2': //・テキストエリア
-            return $this->AspitFood->textarea($fieldName, 2, ['value' => $value, 'disabled' => $column['isDisabled']]);
+            return $this->AspitFood->textarea($fieldName, 2, [
+                'value'    => $fdbData->getData($column),
+                'disabled' => $column['isDisabled'],
+            ]);
         case '0':
             if ($column['型区分'] === '2') {
                 //・年月日
-                $date = date_create_immutable($value)->format(DateTimeUtility::DATE);
-                return $this->AspitFood->nengappi($fieldName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $date, [
+                return $this->AspitFood->nengappi($fieldName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $fdbData->getDataOfDate($column), [
                     'unlimitedYear' => true,
-                    'prependBlank'  => true,
+                    'prependBlank'  => $column['必須区分'] !== '1',
                     'disabled'      => $column['isDisabled'],
                     'data-name'     => $column['項目名'], //カレンダータイトルに使用
                     'data-prefix'   => $fieldName, //カレンダー表示用オブジェクト作成時に使用
@@ -83,16 +87,18 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
                 //・テキスト（非活性固定） + セレクトボックス
                 $html = $this->AspitFood->text("text_$fieldName", $column['ﾁｪｯｸ用桁数'], [
                     'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
-                    'value'       => $value,
+                    'value'       => $fdbData->getData($column),
                     'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
                     'disabled'    => $column['isDisabled'],
                 ]);
-                return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), ['value' => $value,]);
+                return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
+                        'value' => $fdbData->getData($column),
+                    ]);
             } else {
                 //・テキスト
                 return $this->AspitFood->text($fieldName, $column['ﾁｪｯｸ用桁数'], [
                     'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
-                    'value'       => $value,
+                    'value'       => $fdbData->getData($column),
                     'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
                     'disabled'    => $column['isDisabled'],
                 ]);

@@ -3,6 +3,7 @@
 namespace App\Controller\Food\Safety\Item;
 
 use App\Common\Enum\Food\Safety\MasterKeyCode;
+use App\Common\Utility\DateTimeUtility;
 
 /**
  * 「商品情報登録」画面用のFDB関連情報のアイテムクラス。
@@ -256,6 +257,27 @@ class Fmf020FdbData
         }
 
         return $data[$column['項目名']] ?: '';
+    }
+
+    /**
+     * FDB情報（日付）を取得
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return string 項目名のFDB情報（日付）
+     */
+    public function getDataOfDate(array $column): string
+    {
+        $data = $this->getData($column);
+        //空で必須項目の場合、現在日時を返す
+        if ($data === '') {
+            if ($column['必須項目'] === '1') {
+                return date_create_immutable()->format(DateTimeUtility::DATE);
+            } else {
+                return '';
+            }
+        }
+
+        return date_create_immutable($data)->format(DateTimeUtility::DATE);
     }
 
     /**
