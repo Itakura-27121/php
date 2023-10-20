@@ -433,9 +433,12 @@ class Fmf020Controller extends BaseAspitSafetyController
         //画面による分岐
         switch ($viewType) {
             case Fmf020Define::VIEW_TYPE_REFER:
-                return <<<HTML
+                if ($mode === Fmf020Define::MODE_NORMAL) {
+                    return <<<HTML
 修正を行う場合は、以下の「内容を修正する」ボタンを押してください。
 HTML;
+                }
+                break;
             case Fmf020Define::VIEW_TYPE_INPUT:
                 return <<<HTML
 各タブの入力が完了したら「次へ」ボタンを押してください。
@@ -478,9 +481,8 @@ HTML;
 登録が完了しました。
 HTML;
                 }
-            default:
-                return '';
         }
+        return '';
     }
 
     //region update/deleteメソッド
