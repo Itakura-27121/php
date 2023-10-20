@@ -1389,9 +1389,6 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[商品情報登録元_企業]
 ,[商品情報登録元_仕入先]
 ,[商品情報登録元_ﾒｰｶｰ]
-,[仕入実績期間区分]
-,[仕入実績期間From]
-,[仕入実績期間To]
 ,[最終更新日付From]
 ,[最終更新日付To]
 ,[最終確認日付From]
@@ -1418,7 +1415,7 @@ SELECT
 ,:kigyoShokuzaiCodeFrom AS [企業食材CDFROM]
 ,:kigyoShokuzaiCodeTo AS [企業食材CDTO]
 ,:kigyoShokuzaiName AS [企業食材名称]
-,0 AS [商品関連付]
+,2 AS [商品関連付]
 ,0 AS [自社登録商品]
 ,0 AS [取扱終了食材]
 ,:makerName AS [ﾒｰｶｰ名]
@@ -1430,46 +1427,48 @@ SELECT
 ,:commonShohinCodeTo AS [共通商品ｺｰﾄﾞTO]
 ,:pb_nbCode AS [PB/NB分類ｺｰﾄﾞ]
 ,:shohinName AS [商品名称]
-,1 AS [商品名称条件]
+,2 AS [商品名称条件]
 ,'' AS [規格]
-,0 AS [規格条件]
+,2 AS [規格条件]
 ,0 AS [ｱﾚﾙｹﾞﾝ情報]
 ,0 AS [ｱﾚﾙｹﾞﾝｺﾝﾀﾐ]
-,'' AS [原産国ｺｰﾄﾞ]
+,'0' AS [原産国ｺｰﾄﾞ]
 ,'' AS [原産国_曖昧]
 ,0 AS [原産国条件]
 ,'' AS [原材料]
-,0 AS [原材料条件]
+,2 AS [原材料条件]
 ,'' AS [原材料原産地]
-,0 AS [原材料原産地条件]
+,2 AS [原材料原産地条件]
 ,0 AS [主原料の遺伝子組換]
 ,'' AS [最終更新日付]
 ,0 AS [必須項目_全て]
 ,0 AS [必須項目_一部]
 ,0 AS [必須項目_取引先]
-,0 AS [店舗区分]
+,:workUserType AS [店舗区分]
 ,0 AS [参照対象]
 ,'' AS [取扱食材基準日]
-,0 AS [商品情報登録元_企業]
-,0 AS [商品情報登録元_仕入先]
-,0 AS [商品情報登録元_ﾒｰｶｰ]
-,0 AS [仕入実績期間区分]
-,'' AS [仕入実績期間From]
-,'' AS [仕入実績期間To]
+,1 AS [商品情報登録元_企業]
+,1 AS [商品情報登録元_仕入先]
+,1 AS [商品情報登録元_ﾒｰｶｰ]
 ,'' AS [最終更新日付From]
 ,'' AS [最終更新日付To]
 ,'' AS [最終確認日付From]
 ,'' AS [最終確認日付To]
 ,9 AS [栄養成分区分]
-,1 AS [表示用栄養成分]
+,0 AS [表示用栄養成分]
 ,1 AS [食材名称区分]
-,4 AS [食材ｺｰﾄﾞ検索区分]
-,4 AS [ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分]
-,4 AS [共通商品ｺｰﾄﾞ検索区分]
+,0 AS [食材ｺｰﾄﾞ検索区分]
+,0 AS [ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分]
+,0 AS [共通商品ｺｰﾄﾞ検索区分]
 ,'' AS [自社管理食材CDFROM]
 ,''AS [自社管理食材CDTO]
 ,1 AS [食材ｺｰﾄﾞ種別区分]
 SQL;
+        if ($criteria['pb_nbCode'] === "0") {
+            $sql = str_replace(",[PB/NB分類ｺｰﾄﾞ]", "", $sql);
+            $sql = str_replace(",:pb_nbCode AS [PB/NB分類ｺｰﾄﾞ]", "", $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
@@ -1480,6 +1479,8 @@ SQL;
         } else {
             $stmt->bindIntValue('shiiresakiCode', 0);
         }
+        //店舗区分
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         //企業食材
         $stmt->bindStrValue('kigyoShokuzaiCodeFrom', $criteria['kigyoShokuzaiCodeFrom']);
         $stmt->bindStrValue('kigyoShokuzaiCodeTo', $criteria['kigyoShokuzaiCodeTo']);
@@ -1496,7 +1497,9 @@ SQL;
         $stmt->bindStrValue('commonShohinCodeFrom', $criteria['commonShohinCodeFrom']);
         $stmt->bindStrValue('commonShohinCodeTo', $criteria['commonShohinCodeTo']);
         //PB/NBコード
-        $stmt->bindIntValue('pb_nbCode', $criteria['pb_nbCode']);
+        if ($criteria['pb_nbCode'] !== "0") {
+            $stmt->bindIntValue('pb_nbCode', $criteria['pb_nbCode']);
+        }
         //商品名
         $stmt->bindStrValue('shohinName', $criteria['shohinName']);
 
