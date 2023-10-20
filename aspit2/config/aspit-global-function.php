@@ -24,11 +24,7 @@ if (!function_exists('lfToBr')) {
      */
     function lfToBr(string $value): string
     {
-        if (is_null($value)){
-            return "";
-        }else{
-            return str_replace("\n", '<br>', $value);
-        }
+        return str_replace("\n", '<br>', $value);
     }
 }
 if (!function_exists('strContains')) {
