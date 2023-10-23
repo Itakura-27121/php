@@ -1249,7 +1249,7 @@ SQL;
      *
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
      * @param array $requestData 明細データ
-     * @param PagingItem $pagingData     ページネーション用
+     * @param PagingItem $pagingData 行番号の範囲取得用
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateWorkConfirmDate(string $createDateTime, array $requestData, PagingItem $pagingData)
@@ -1308,7 +1308,7 @@ SQL;
      *
      * @return boolean バッチのステータス
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
-     * @param PagingItem $pagingData  行番号取得用
+     * @param PagingItem $pagingData  行番号の範囲取得用
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectExistCheckedRecord(string $createDateTime, PagingItem $pagingData): bool
