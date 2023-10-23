@@ -147,20 +147,15 @@ SQL;
         $updateTable = $searchItem[0]['更新対象テーブル'];
 
         //SQL構築
-        $sql = 'SELECT ';
-        $displayItemList = explode(',', $searchItem[0]['表示項目']);
-        foreach ($displayItemList as $displayItem) {
-            $sql = $sql . $searchTable . '.' . $displayItem;
-            $sql .= ' , ';
-        }
-        $i = 0;
-        foreach ($searchItem as $item) {
-            $sql .= $updateTable . '.' . $item['項目名'];
-            if ($i + 1 < count($searchItem)) {
-                $sql .= ' , ';
-            }
-            $i++;
-        }
+        $selectList = array_map(function ($item) use ($searchTable) {
+            return $searchTable . '.' . $item;
+        }, explode(',', $searchItem[0]['表示項目']));
+        $updateItemList = array_map(function ($item) use ($updateTable) {
+            return $updateTable . '.' . $item['項目名'];
+        }, $searchItem);
+        $selectList = array_merge($selectList, $updateItemList);
+
+        $sql = 'SELECT ' . implode(' , ', $selectList);
         $sql .= ' FROM ';
         $sql .= $searchTable;
         $sql .= ' LEFT OUTER JOIN ';
