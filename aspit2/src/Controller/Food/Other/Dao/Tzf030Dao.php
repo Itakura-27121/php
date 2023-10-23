@@ -170,27 +170,32 @@ SQL;
 
         // 検索条件の生成
         $whereConditionList = '';
+        $parameterInfoList = new ParameterInfoList();
         $i = 0;
         foreach ($searchConditionList as $searchCondition) {
             $whereCondition = '';
             $codeFrom = 'codeFrom_' . $i;
             $codeTo = 'codeTo_' . $i;
             $codeMethod = 'codeMethod_' . $i;
+
             switch ($requestData[$codeMethod]) {
                 case CodeMethod::VALUE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' = :codeFrom_' . $i;
+                        $whereCondition = $searchTable . '.' . $searchCondition . ' = :' . $codeFrom;
+                        $parameterInfoList->addIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
                     }
                     break;
                 case CodeMethod::RANGE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' >= :codeFrom_' . $i;
+                        $whereCondition = $searchTable . '.' . $searchCondition . ' >= :' . $codeFrom;
+                        $parameterInfoList->addIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
                     }
                     if ($this->notEmpty($requestData[$codeFrom]) && $this->notEmpty($requestData[$codeTo])) {
                         $whereCondition .= ' AND ';
                     }
                     if ($this->notEmpty($requestData[$codeTo])) {
-                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' <= :codeTo_' . $i;
+                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' <= :' . $codeTo;
+                        $parameterInfoList->addIntValue('codeTo_' . $i, $requestData[$codeTo]);
                     }
                     break;
             }
@@ -203,34 +208,12 @@ SQL;
             $i++;
         }
         if ($this->notEmpty($whereConditionList)) {
-            $sql = $sql . ' WHERE ' . $whereConditionList;
+            $sql .= ' WHERE ' . $whereConditionList;
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $i = 0;
-        foreach ($searchConditionList as $searchCondition) {
-            $whereCondition = '';
-            $codeFrom = 'codeFrom_' . $i;
-            $codeTo = 'codeTo_' . $i;
-            $codeMethod = 'codeMethod_' . $i;
-            switch ($requestData[$codeMethod]) {
-                case CodeMethod::VALUE:
-                    if ($this->notEmpty($requestData[$codeFrom])) {
-                        $stmt->bindIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
-                    }
-                    break;
-                case CodeMethod::RANGE:
-                    if ($this->notEmpty($requestData[$codeFrom])) {
-                        $stmt->bindIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
-                    }
-                    if ($this->notEmpty($requestData[$codeTo])) {
-                        $stmt->bindIntValue('codeTo_' . $i, $requestData[$codeTo]);
-                    }
-                    break;
-            }
-            $i++;
-        }
+        $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->selectPageData($pagingData);
     }
     //endregion
