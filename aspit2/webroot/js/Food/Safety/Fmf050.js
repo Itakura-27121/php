@@ -1766,7 +1766,7 @@ function asOnClick_updateRecords() {
     if (!afValidate_updateRecords()) {
         return;
     }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    if (!confirm("選択された商品情報の最新確認日付を更新します。よろしいですか？")) {
         return;
     }
     isModified_meisaiForm = false;
@@ -1790,7 +1790,7 @@ function afValidate_updateRecords() {
     });
 
     if (!(checkedFlg || $("#hidCheckedRecordFlg").val() === "1")) {
-        alert("チェックボックスにチェックがありません。");
+        alert("対象が選択されていません。\n検索結果より、確認対象の商品を選択してください。");
         return false;
     }
 
@@ -2413,7 +2413,7 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
             const $progressMessage = $("#progressMessage_loadHistoryLayer");
             if (isProcessing) {
                 $progressMessage.html(aspit.lfToBr("この画面を閉じても処理は継続されます。\n" +
-                    "条件によっては処理に時間がかかりますので、「閉じる」を押してしばらくしてから履歴画面から状況をご確認ください。"));
+                    "条件によっては処理に時間がかかりますので、「閉じる」を押してしばらくしてから「ダウンロード/アップロード履歴」画面から状況をご確認ください。"));
                 $progressMessage.removeClass("display-none");
             } else {
                 $progressMessage.empty().addClass("display-none");

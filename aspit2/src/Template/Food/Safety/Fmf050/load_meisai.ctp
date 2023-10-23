@@ -66,9 +66,6 @@ use App\View\AspitFoodView;
 
                 <?php // 商品の種類ごとに背景色を変更するためのクラス ?>
                 <?php $bgColor = ''; ?>
-                <?php $firstRowNumber = ''; ?>
-                <?php $lastRowNumber = ''; ?>
-                <?php $count = 0; ?>
                 <?php foreach ($pagingData->data as $key => $row): ?>
                     <?php switch ($workUserType):
                         case UserType::HONBU:
@@ -164,7 +161,7 @@ use App\View\AspitFoodView;
                         </td>
                         <?php if ($workUserType !== UserType::MAKER):?>
                             <td class="shiiresakiShokuzaiCode <?= $bgColor; ?>">
-                                <span></span><?= h($row['業者食材CD'])?></span>
+                                <span><?= h($row['業者食材CD'])?></span>
                                 <input type="hidden" id="hidShiiresakiShokuzaiCode_<?=h($key) ?>" value="<?= h(($row['業者食材CD'])) ?>"/>
                             </td>
                             <td class="shiiresakiShokuzaiName <?= $bgColor; ?>">
@@ -185,15 +182,8 @@ use App\View\AspitFoodView;
                             <span class="<?= $row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': ''; ?>" data-key="<?=$key?>"><?= h($row['共通商品コード'])?></span>
                             <input type="hidden" id="hidCommonShohinCode_<?=h($key) ?>" class="commonShohinCode" data-key="<?=$key?>" value="<?= h(($row['共通商品コード'])) ?>"/>
                         </td>
-                        <?php if ($count === 0):?>
-                            <?php $firstRowNumber = $row['行番号'];?>
-                        <?php endif;?>
-                        <?php $lastRowNumber = $row['行番号'];?>
-                        <?php $count++; ?>
                     </tr>
                 <?php endforeach; ?>
-                <?= $this->AspitFood->hidden('firstRowNumber', ['val' => $firstRowNumber]); ?>
-                <?= $this->AspitFood->hidden('lastRowNumber', ['val' => $lastRowNumber]); ?>
             </tbody>
         </table>
         <div class="display-none">
