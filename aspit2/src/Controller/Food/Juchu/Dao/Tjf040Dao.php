@@ -975,6 +975,14 @@ SQL;
             $kigyoCodeList[] = $criteria['kigyo'];
         }
 
+        if ($criteria['kigyo'] === "0") {
+            //「企業名」条件で「全ての企業」を選んだ場合、店舗CDは0固定（「全ての店舗」固定）
+            $tenpoCode = "0";
+        } else {
+            //「企業名」条件の選択あり
+            $tenpoCode = $criteria['tenpo'];
+        }
+
         $baseSql = $sql;
         //企業ユーザーでのログインの場合、繰り返しは一度のみとなる
         foreach ($kigyoCodeList as $index => $kigyoCode) {
@@ -982,14 +990,14 @@ SQL;
             $sql = $baseSql;
 
             //サブクエリの生成
-            $replaceSql = $this->getTenpoUsableShokuzaiSubQuery($kigyoCode, $criteria['tenpo'], [
+            $replaceSql = $this->getTenpoUsableShokuzaiSubQuery($kigyoCode, $tenpoCode, [
                 'kigyo'      => true,
                 'shiiresaki' => true,
                 'baika'      => true,
                 'perTenpo'   => true,
             ]);
             $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 企業食材CD, 0 AS 店舗CD, 0 AS 仕入先CD, '' AS 開始日, '' AS 終了日, 0 AS 相場品区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗売価, 0 AS 店舗単価適用ﾌﾗｸﾞ, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, '' 新消費税区分開始日", $replaceSql, $sql);
-            $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpoByCode($kigyoCode, $criteria['tenpo'], '店舗使用食材一覧', '[WTJ_未出荷一覧明細].[出荷日]'), $sql);
+            $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpoByCode($kigyoCode, $tenpoCode, '店舗使用食材一覧', '[WTJ_未出荷一覧明細].[出荷日]'), $sql);
 
             if ($aspitSession->workUserType() === UserType::HONBU) {
                 //企業ユーザの場合
