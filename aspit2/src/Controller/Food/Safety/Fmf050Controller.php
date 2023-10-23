@@ -238,7 +238,7 @@ class Fmf050Controller extends BaseAspitSafetyController
                 $dao->updateWorkRowNumber($createDateTime, $requestData['referenceTarget']);
             } else {
                 //・ワーク「最新確認日付更新フラグ」の更新
-                $dao->updateWorkConfirmDate($createDateTime, $requestData, $pagingData);
+                $dao->updateWorkConfirmDate($createDateTime, $requestData);
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
@@ -248,12 +248,6 @@ class Fmf050Controller extends BaseAspitSafetyController
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf050Controller->loadMeisai：[WM_FDB商品情報]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-
-            unset($requestData['page']);
-            unset($requestData['limit']);
-            unset($requestData['checkConfirm']);
-            unset($requestData['firstRowNumber']);
-            unset($requestData['lastRowNumber']);
 
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -265,6 +259,10 @@ class Fmf050Controller extends BaseAspitSafetyController
             $this->logger->error('Fmf050Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
+
+        unset($requestData['page']);
+        unset($requestData['limit']);
+        unset($requestData['checkConfirm']);
 
         // 利用者区分を取得
         $workUserType = $this->getAspitSession()->workUserType();
