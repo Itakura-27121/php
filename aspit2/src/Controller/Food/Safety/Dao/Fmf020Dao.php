@@ -268,27 +268,24 @@ SQL;
         if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
             //完了画面はマスタから取得
             $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
-        } else if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM) {
-            //確認画面はワークから取得
+        } else if (array_key_exists('createDateTime', $requestData)) {
+            //ワークに登録した後は、ワークから取得
             $fdbTableType = self::FDB_TABLE_TYPE_WORK;
-        } else {
-            //参照画面／入力画面
-            if ($requestData['isUpdate']) {
-                $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
-            }
+        } else if (array_key_exists('tempLoad_loadType', $requestData)) {
             //一時保存データ読込画面：読込ボタン押下の遷移
-            if (array_key_exists('tempLoad_loadType', $requestData)) {
-                if ($requestData['tempLoad_loadType'] === 'temp') {
-                    //-- 一時保存
-                    $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
-                } else if ($requestData['tempLoad_loadType'] === 'work') {
-                    //-- 未更新
-                    $fdbTableType = self::FDB_TABLE_TYPE_WORK;
-                } else {
-                    //想定外エラー
-                    throw new AspitUnexpectedException();
-                }
+            if ($requestData['tempLoad_loadType'] === 'temp') {
+                //-- 一時保存
+                $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
+            } else if ($requestData['tempLoad_loadType'] === 'work') {
+                //-- 未更新
+                $fdbTableType = self::FDB_TABLE_TYPE_WORK;
+            } else {
+                //想定外エラー
+                throw new AspitUnexpectedException();
             }
+        } else if ($requestData['isUpdate']) {
+            //参照画面／入力画面
+            $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
         }
 
         //・FDB情報テーブルを取得
@@ -707,14 +704,14 @@ PARTS;
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 break;
             case self::FDB_TABLE_TYPE_WORK:
-                $isTempLoad = array_key_exists('tempLoad_loadType', $requestData);
-                $criteria['createDateTime'] = $isTempLoad ? $requestData['tempLoad_createDateTime'] : $requestData['inputLoad_createDateTime'];
-                $criteria['aspitId'] = $isTempLoad ? $requestData['tempLoad_aspitId'] : $aspitSession->aspitId();
-                //・WMテーブルの業者CDには作業ユーザ企業CDが設定されている（企業CDも入る）
-                $criteria['gyoshaCode'] = $aspitSession->workComCode();
-                $criteria['makerCode'] = $isTempLoad ? $requestData['tempLoad_makerCode'] : $requestData['inputLoad_makerCode'];
-                $criteria['makerPrivateCode'] = $isTempLoad ? $requestData['tempLoad_makerPrivateCode'] : $requestData['inputLoad_makerPrivateCode'];
-                $criteria['commonShohinCode'] = $isTempLoad ? $requestData['tempLoad_commonShohinCode'] : $requestData['inputLoad_commonShohinCode'];
+                //-- 一時保存データ読込画面からは、ワークテーブルの 作成日時, AspitId で取得
+                if (array_key_exists('tempLoad_loadType', $requestData)) {
+                    $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
+                    $criteria['aspitId'] = $requestData['tempLoad_aspitId'];
+                } else {
+                    $criteria['createDateTime'] = $requestData['createDateTime'];
+                    $criteria['aspitId'] = $this->getAspitID();
+                }
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
                 $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
@@ -733,9 +730,6 @@ PARTS;
                         $criteria['gyoshaCode'] = '0';
                         $criteria['kigyoCode'] = '0';
                 }
-                $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
-                $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
-                $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
                 break;
             default:
                 //想定外エラー
@@ -940,6 +934,9 @@ SQL;
                 //M_FDBxxx_企業
                 $sql .= <<<PARTS
  WHERE [企業CD] = :kigyoCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
 PARTS;
                 break;
             case self::FDB_TABLE_TYPE_WORK:
@@ -947,7 +944,6 @@ PARTS;
                 $sql .= <<<PARTS
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [業者CD] = :gyoshaCode
 PARTS;
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
@@ -963,14 +959,11 @@ PARTS;
                 //M_FDBxxx_承認前
                 $sql .= <<<PARTS
  WHERE [業者CD] = :gyoshaCode
-PARTS;
-        }
-        //（共通条件）
-        $sql .= <<<PARTS
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
 PARTS;
+        }
 
         return $sql;
     }
@@ -994,12 +987,14 @@ PARTS;
             case self::FDB_TABLE_TYPE_KIGYO:
                 //M_FDBxxx_企業
                 $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyoCode']);
+                $parameterInfoList->addStrValue('makerCode', $criteria['makerCode']);
+                $parameterInfoList->addStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue('commonShohinCode', $criteria['commonShohinCode']);
                 break;
             case self::FDB_TABLE_TYPE_WORK:
                 //WM_FDBxxx
                 $parameterInfoList->addStrValue('createDateTime', $criteria['createDateTime']);
                 $parameterInfoList->addStrValue('aspitId', $criteria['aspitId']);
-                $parameterInfoList->addIntValue('gyoshaCode', $criteria['gyoshaCode']);
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
                 //TMP_FDBxxx
@@ -1011,12 +1006,10 @@ PARTS;
                 //M_FDBxxx
                 //M_FDBxxx_承認前
                 $parameterInfoList->addIntValue('gyoshaCode', $criteria['gyoshaCode']);
+                $parameterInfoList->addStrValue('makerCode', $criteria['makerCode']);
+                $parameterInfoList->addStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue('commonShohinCode', $criteria['commonShohinCode']);
         }
-        //（共通条件）
-        $parameterInfoList->addStrValue('makerCode', $criteria['makerCode']);
-        $parameterInfoList->addStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-        $parameterInfoList->addStrValue('commonShohinCode', $criteria['commonShohinCode']);
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);

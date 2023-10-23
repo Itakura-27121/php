@@ -441,9 +441,6 @@ function asOnClick_loadDataTemp(vObj) {
     const xMergeData = [
         {"name": "tempLoad_loadType", "value": "temp"}, //サーバ側で取得先制御用 TMP or WM
         {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
-        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
-        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -463,9 +460,6 @@ function asOnClick_loadDataWork(vObj) {
         {"name": "tempLoad_loadType", "value": "work"}, //サーバ側で取得先制御用 TMP or WM
         {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
         {"name": "tempLoad_aspitId", "value": $obj.data("aspitId")},
-        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
-        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -1080,18 +1074,12 @@ function as_updateWorkRecord(vData) {
              * @property {number} resultCode
              * @property {string} resultMessage
              * @property {string} createDateTime
-             * @property {string} makerCode
-             * @property {string} makerPrivateCode
-             * @property {string} commonShohinCode
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //TODO:ワーク登録完了
                 const xMergeData = [
                     {"name": "command", "value": "next"},
-                    {"name": "inputLoad_createDateTime", "value": json.createDateTime},
-                    {"name": "inputLoad_makerCode", "value": json.makerCode},
-                    {"name": "inputLoad_makerPrivateCode", "value": json.makerPrivateCode},
-                    {"name": "inputLoad_commonShohinCode", "value": json.commonShohinCode},
+                    {"name": "createDateTime", "value": json.createDateTime},
                 ];
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
             } else {
