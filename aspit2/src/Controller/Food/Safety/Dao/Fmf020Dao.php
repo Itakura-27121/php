@@ -310,8 +310,11 @@ SQL;
         }
         $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode, $criteria));
 
-        if ($fdbTableType > '') {
-            //４．FDB情報を取得
+        //４．FDB情報を取得
+        if (!$fdbTableType) {
+            //・新規登録時
+            $fdbData->setDataList($this->selectDefaultFdbDataList($masterKeyCode, $requestData));
+        } else {
             $fdbData->setDataList($this->selectFdbDataList($masterKeyCode, $fdbTableType, $requestData));
         }
         if ($requestData['isUpdate']) {
@@ -562,6 +565,106 @@ PARTS;
      * FDB情報リストの取得処理。
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param array  $requestData   画面からのリクエストデータ
+     * @return array FDB情報リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectDefaultFdbDataList(string $masterKeyCode, array $requestData): array
+    {
+        //・メーカ―情報取得
+        $makerInfo = $this->selectMakerInfo($requestData['makerCode']);
+        $criteria['makerCodeKubun'] = $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'];
+        $criteria['makerCode'] = $makerInfo['ﾒｰｶｰCD'];
+        $criteria['makerName'] = $makerInfo['ﾒｰｶｰ名称'];
+
+        //各テーブルを取得
+        switch ($masterKeyCode) {
+            case MasterKeyCode::SHOHIN:
+                return $this->getDefaultFdbShohinDataList($criteria);
+            case MasterKeyCode::ITF:
+                return $this->getDefaultFdbItfDataList($criteria);
+            case MasterKeyCode::UCHIWAKE:
+                return $this->getDefaultFdbUchiwakeDataList($criteria);
+            case MasterKeyCode::IMAGE:
+                return $this->getDefaultFdbImageDataList($criteria);
+            default:
+                return [];
+        }
+    }
+
+    /**
+     * FDB商品情報リストの取得処理。
+     *
+     * @param array $criteria 抽出条件
+     * @return array FDB商品情報リスト
+     */
+    private function getDefaultFdbShohinDataList(array $criteria): array
+    {
+        //・固定項目で非活性となる項目を設定
+        return [
+            'M_FDB商品情報_商品基本他' => [
+                'メーカーコード区分'        => $criteria['makerCodeKubun'],
+                'メーカーコード'            => $criteria['makerCode'],
+                'メーカー名（正式メーカー名）' => $criteria['makerName'],
+            ]
+        ];
+    }
+
+    /**
+     * [M_FDBITF情報]リストの取得処理。
+     *
+     * @param array $criteria 抽出条件
+     * @return array [M_FDBITF情報]リスト
+     */
+    private function getDefaultFdbItfDataList(array $criteria): array
+    {
+        //・固定項目で非活性となる項目を設定
+        return [
+            'M_FDBITF情報' => [
+                'メーカーコード区分' => $criteria['makerCodeKubun'],
+                'メーカーコード'     => $criteria['makerCode'],
+            ]
+        ];
+    }
+
+    /**
+     * [M_FDB内訳情報]リストの取得処理。
+     *
+     * @param array $criteria 抽出条件
+     * @return array [M_FDB内訳情報]リスト
+     */
+    private function getDefaultFdbUchiwakeDataList(array $criteria): array
+    {
+        //・固定項目で非活性となる項目を設定
+        return [
+            'M_FDB内訳情報' => [
+                'メーカーコード区分' => $criteria['makerCodeKubun'],
+                'メーカーコード'     => $criteria['makerCode'],
+            ]
+        ];
+    }
+
+    /**
+     * [M_FDB画像情報]リストの取得処理。
+     *
+     * @param array $criteria 抽出条件
+     * @return array [M_FDB画像情報]リスト
+     */
+    private function getDefaultFdbImageDataList(array $criteria): array
+    {
+        //・固定項目で非活性となる項目を設定
+        return [
+            'M_FDB画像情報' => [
+                'メーカーコード区分' => $criteria['makerCodeKubun'],
+                'メーカーコード'     => $criteria['makerCode'],
+            ]
+        ];
+    }
+
+    /**
+     * FDB情報リストの取得処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param string $fdbTableType  参照元FDBテーブル区分
      * @param array  $requestData   画面からのリクエストデータ
      * @return array FDB情報リスト
@@ -774,12 +877,12 @@ PARTS;
         //テーブル名 -> カテゴリCD -> [M_FDB画像情報] の形式で持たせる。
         $rows = [];
         foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
-            //画像情報カテゴリCDごとに抽出し、データ有りなら先頭データを設定（1件しかない想定）
+            //画像情報カテゴリCDごとに抽出し、データ有りなら先頭データを設定
             $filter = array_filter($data, function ($item) use ($category) {
                 return $item['画像区分'] === $category;
             });
             if (count($filter) > 0) {
-                $rows[$category] = $filter[0];
+                $rows[$category] = $filter[0]; //1件しかない想定
             } else {
                 $rows[$category] = [];
             }
