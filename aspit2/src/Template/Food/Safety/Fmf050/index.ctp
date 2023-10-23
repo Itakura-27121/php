@@ -47,7 +47,7 @@ use App\Common\Enum\UserType;
 <li id="commandLoadUploadLayer" class="text-button command-button display-none">アップ<br>ロード</li>
 <li id="commandLoadHistoryLayer" class="text-button command-button display-none">ダウンロード／<br>アップロード<br>履歴</li>
 
-<li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
+<li id="commandUpdateRecords" class="text-button command-button command-important display-none">確認</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
