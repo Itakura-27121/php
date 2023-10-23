@@ -160,17 +160,14 @@ SQL;
         $sql .= $searchTable;
         $sql .= ' LEFT OUTER JOIN ';
         $sql .= $updateTable;
-        $sql .= ' ON ';
+
         // 結合条件の生成
         $searchConditionList = explode(',', $searchItem[0]['検索項目']);
-        $i = 0;
-        foreach ($searchConditionList as $searchCondition) {
-            $sql = $sql . $searchTable . '.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
-            if ($i + 1 < count($searchConditionList)) {
-                $sql .= ' AND ';
-            }
-            $i++;
-        }
+        $onList = array_map(function ($searchCondition) use ($searchTable, $updateTable) {
+            return $searchTable . '.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
+        }, $searchConditionList);
+        $sql .= ' ON ' . implode(' AND ', $onList);
+
         // 検索条件の生成
         $whereConditionList = '';
         $i = 0;
