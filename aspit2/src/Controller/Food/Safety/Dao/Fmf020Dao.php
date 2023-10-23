@@ -1657,8 +1657,15 @@ PARTS;
         //・メーカ―情報取得
         $makerInfo = $this->selectMakerInfo($makerCode);
 
-        //SQL構築
-        $sql = <<<SQL
+        //削除SQL構築
+        $deleteSql = <<<SQL
+DELETE FROM [WM_FDB商品情報_商品基本他]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+
+        //登録SQL構築
+        $insertSql = <<<SQL
 INSERT INTO [WM_FDB商品情報_商品基本他]
 ([作成日時]
 ,[AspitID]
@@ -1690,11 +1697,20 @@ PARTS;
 PARTS;
         $count = 0;
         foreach ($list as $tableName => $column) {
+            $replace = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
+            //---- 削除SQL発行 ----
+            $subSql = str_replace('WM_FDB商品情報_商品基本他', $replace, $deleteSql);
+            //プリペアドステートメント
+            $stmt = $this->prepare($subSql);
+            $stmt->bindStrValue('createDateTime', $requestData['createDateTime'] ?: '');
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->executeSql();
+
+            //---- 登録SQL発行 ----
             $keys = ',' . join(',', array_keys($column));
             $values = ',' . join(',', array_values($column));
 
-            $replace = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
-            $subSql = str_replace('WM_FDB商品情報_商品基本他', $replace, $sql);
+            $subSql = str_replace('WM_FDB商品情報_商品基本他', $replace, $insertSql);
             $subSql = str_replace($searchKey, $keys, $subSql);
             $subSql = str_replace($searchValue, $values, $subSql);
 
