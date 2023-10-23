@@ -527,6 +527,8 @@ SQL;
             $sql .= ' and [モジュール] = :module ';
         }
 
+        $sql .= ' ORDER BY [レコード番号] ';
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         if ($this->notEmpty($requestData['recordNo'])) {
