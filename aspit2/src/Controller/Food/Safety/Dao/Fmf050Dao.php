@@ -1249,10 +1249,9 @@ SQL;
      *
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
      * @param array $requestData 明細データ
-     * @param PagingItem $pagingData 行番号の範囲取得用
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkConfirmDate(string $createDateTime, array $requestData, PagingItem $pagingData)
+    public function updateWorkConfirmDate(string $createDateTime, array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1281,7 +1280,7 @@ SQL;
 
         $parameterInfoList = new ParameterInfoList();
         $rowNumberList = $requestData['checkConfirm'];
-        if ($rowNumberList) {
+        if (isset($rowNumberList)) {
             $parameterList = [];
             for ($idx = 0; $idx < count($rowNumberList); $idx++) {
                 $parameter = 'ConfirmCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
@@ -1296,8 +1295,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
-        $parameterInfoList->addIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        $parameterInfoList->addIntValue('rowNumberFrom', $requestData['rowNumberFrom']);
+        $parameterInfoList->addIntValue('rowNumberTo', $requestData['rowNumberTo']);
         $stmt->bindParameterInfoList($parameterInfoList);
         //更新処理
         $stmt->executeSql();

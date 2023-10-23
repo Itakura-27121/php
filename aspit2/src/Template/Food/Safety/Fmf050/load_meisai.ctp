@@ -224,7 +224,8 @@ use App\View\AspitFoodView;
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <input type="hidden" id="hidCheckedRecordFlg" value="<?= $checkedRecordFlg?>">
-
+    <?= $this->AspitFood->hidden('rowNumberFrom', ['val' => $pagingData->rowNumberFrom()]); ?>
+    <?= $this->AspitFood->hidden('rowNumberTo', ['val' => $pagingData->rowNumberTo()]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 
