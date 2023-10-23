@@ -1629,21 +1629,31 @@ SELECT
 ,[M_FDB商品情報条件設定_非公開商品].[メーカーコード]
 ,[M_FDB商品情報条件設定_非公開商品].[メーカープライベートコード]
 ,[M_FDB商品情報条件設定_非公開商品].[共通商品コード]
-,[M_FDB商品情報_商品基本他_企業].[商品名・長] AS 商品名
+,CASE WHEN [M_FDB商品情報条件設定_非公開商品].[企業登録ﾌﾗｸﾞ] = 1
+    THEN [M_FDB商品情報_商品基本他_企業].[商品名・長]
+    ELSE [M_FDB商品情報_商品基本他].[商品名・長]
+  END AS 商品名
   FROM [M_FDB商品情報条件設定_非公開商品] WITH(NOLOCK)
   LEFT JOIN [M_FDB商品情報_商品基本他_企業]
-   ON [M_FDB商品情報_商品基本他_企業].[企業CD] = [M_FDB商品情報条件設定_非公開商品].[業者CD]
+   ON [M_FDB商品情報_商品基本他_企業].[企業CD] = :kigyoCode_1
    AND [M_FDB商品情報_商品基本他_企業].[メーカーコード] = [M_FDB商品情報条件設定_非公開商品].[メーカーコード]
    AND [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード] = [M_FDB商品情報条件設定_非公開商品].[メーカープライベートコード]
    AND [M_FDB商品情報_商品基本他_企業].[共通商品コード] = [M_FDB商品情報条件設定_非公開商品].[共通商品コード]
-  WHERE [M_FDB商品情報条件設定_非公開商品].[企業CD] = :kigyoCode
+  LEFT JOIN [M_FDB商品情報_商品基本他]
+   ON [M_FDB商品情報_商品基本他].[業者CD] = [M_FDB商品情報条件設定_非公開商品].[業者CD]
+   AND [M_FDB商品情報_商品基本他].[メーカーコード] = [M_FDB商品情報条件設定_非公開商品].[メーカーコード]
+   AND [M_FDB商品情報_商品基本他].[メーカープライベートコード] = [M_FDB商品情報条件設定_非公開商品].[メーカープライベートコード]
+   AND [M_FDB商品情報_商品基本他].[共通商品コード] = [M_FDB商品情報条件設定_非公開商品].[共通商品コード]
+  WHERE [M_FDB商品情報条件設定_非公開商品].[企業CD] = :kigyoCode_2
   AND   [M_FDB商品情報条件設定_非公開商品].[FC区分] = :targetTenpo
   ORDER BY [業者CD], [メーカーコード], [メーカープライベートコード], [共通商品コード]
 SQL;
         $parameterInfoList = new ParameterInfoList();
 
-        $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
         $parameterInfoList->addIntValue('targetTenpo', $criteria["targetTenpo"]);
+
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
