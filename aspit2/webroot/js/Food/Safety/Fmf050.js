@@ -1766,7 +1766,7 @@ function asOnClick_updateRecords() {
     if (!afValidate_updateRecords()) {
         return;
     }
-    if (!confirm("確認日付を更新してよろしいですか？")) {
+    if (!confirm("選択された商品情報の最新確認日付を更新します。よろしいですか？")) {
         return;
     }
     isModified_meisaiForm = false;
