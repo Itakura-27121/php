@@ -164,15 +164,15 @@ use App\View\AspitFoodView;
                         </td>
                         <?php if ($workUserType !== UserType::MAKER):?>
                             <td class="shiiresakiShokuzaiCode <?= $bgColor; ?>">
-                                <span data-key="<?=$key?>"><?= h($row['業者食材CD'])?></span>
+                                <span></span><?= h($row['業者食材CD'])?></span>
                                 <input type="hidden" id="hidShiiresakiShokuzaiCode_<?=h($key) ?>" value="<?= h(($row['業者食材CD'])) ?>"/>
                             </td>
                             <td class="shiiresakiShokuzaiName <?= $bgColor; ?>">
-                                <span data-key="<?=$key?>"><?= h($row['業者食材名称'])?></span>
+                                <span><?= h($row['業者食材名称'])?></span>
                             </td>
                         <?php endif;?>
                         <td class="makerName <?= $bgColor; ?>">
-                            <span data-key="<?=$key?>"><?= h($row['メーカー名'])?></span>
+                            <span><?= h($row['メーカー名'])?></span>
                         </td>
                         <td class="shohinName <?= $bgColor; ?>">
                             <span class="<?= $row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': ''; ?>" data-key="<?=$key?>"><?= h($row['商品名'])?></span>
@@ -196,6 +196,33 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->hidden('lastRowNumber', ['val' => $lastRowNumber]); ?>
             </tbody>
         </table>
+        <div class="display-none">
+            <?php /*▼▼▼ 商品情報登録画面起動用の隠しパラメータ ▼▼▼*/ ?>
+            <?php foreach ($pagingData->data as $key => $row): ?>
+                <div id="link-parameter-<?= $key; ?>">
+                    <?= $this->AspitFood->hidden('', ['class' => 'kigyoCode', 'value' =>
+                        $workUserType === UserType::HONBU || UserType::TENPO ? $this->getAspitSession()->workComCode() : '']); ?>
+                    <?php
+                    switch ($workUserType) {
+                        case UserType::SHIIRE:
+                            $gyoshaCode = $this->getAspitSession()->workComCode();
+                            break;
+                        case UserType::MAKER:
+                            $gyoshaCode = '0';
+                            break;
+                        default:
+                            $gyoshaCode = '';
+                    }
+                    ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'gyoshaCode', 'value' => $gyoshaCode]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'makerCode', 'value' => $row['メーカーコード']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'makerPrivateCode', 'value' => $row['メーカープライベートコード']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'commonShohinCode', 'value' => $row['共通商品コード']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'hideQualityFlg', 'value' => $row['品質非公開ﾌﾗｸﾞ']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'hidePriceFlg', 'value' => $row['価格非公開ﾌﾗｸﾞ']]); ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
