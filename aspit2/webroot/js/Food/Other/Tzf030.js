@@ -540,7 +540,7 @@ function afValidateMeisai_loadMeisai() {
         if (!aspit.validateNotEmpty($obj, "数量")) {
             return false;
         }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
+        if (!aspit.validateNumeric($obj, "数量", 8, 0)) {
             return false;
         }
 
@@ -950,7 +950,7 @@ function afValidateMeisai_loadSettingMeisai() {
         if (!aspit.validateNotEmpty($obj, "数量")) {
             return false;
         }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
+        if (!aspit.validateNumeric($obj, "数量", 8, 0)) {
             return false;
         }
 
