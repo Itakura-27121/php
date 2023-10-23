@@ -18,6 +18,7 @@
 
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
+/*global URL_UPDATE_WORK_RECORD: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
@@ -519,18 +520,15 @@ function asOnClick_loadDataNext() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO:jsにて入力チェック
-    //TODO:fmf022にて入力チェックしたあとで次の画面へ
+    //TODO:jsにて入力チェック？
 
-    const xMergeData = [
-        {"name": "command", "value": "next"},
-        {"name": "inputLoad_createDateTime", "value": ""},   //TODO:ワーク更新Ajaxの戻り値で
-        {"name": "inputLoad_makerCode", "value": ""},        //TODO:ワーク更新Ajaxの戻り値で
-        {"name": "inputLoad_makerPrivateCode", "value": ""}, //TODO:ワーク更新Ajaxの戻り値で
-        {"name": "inputLoad_commonShohinCode", "value": ""}, //TODO:ワーク更新Ajaxの戻り値で
-    ];
-    //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+    //TODO:１．fmf022 の validate を呼び出す（aspit.ajaxJSON）
+    //TODO:２．１でエラーの場合、fmf022 のポップアップ画面を表示
+    //TODO:３．fmf020 の WM更新処理 を呼び出す（aspit.ajaxJSON）
+    //TODO:４．as_loadDataを呼び出す
+
+    //ワーク登録処理
+    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -1056,6 +1054,60 @@ function asOnClick_openCalendar(vObj) {
     if (xCalendar) {
         xCalendar.openCalendar();
     }
+}
+
+//endregion
+
+//region updateWorkRecord用の関数（ワーク登録処理）
+/**
+ * ワーク登録実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateWorkRecord(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateWorkRecord"
+        , url: URL_UPDATE_WORK_RECORD
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {number} resultCode
+             * @property {string} resultMessage
+             * @property {string} createDateTime
+             * @property {string} makerCode
+             * @property {string} makerPrivateCode
+             * @property {string} commonShohinCode
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //TODO:ワーク登録完了
+                const xMergeData = [
+                    {"name": "command", "value": "next"},
+                    {"name": "inputLoad_createDateTime", "value": json.createDateTime},
+                    {"name": "inputLoad_makerCode", "value": json.makerCode},
+                    {"name": "inputLoad_makerPrivateCode", "value": json.makerPrivateCode},
+                    {"name": "inputLoad_commonShohinCode", "value": json.commonShohinCode},
+                ];
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //ワーク登録エラー
+                asShowMainMessage(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 //endregion
@@ -2214,7 +2266,7 @@ function asOnClick_openWindowTmf210() {
 
 //endregion
 
-//region openWindowTmf310用の関数（企業食材マスタのポップアップ）
+//region openWindowTmf310用の関数（レシピマスタのポップアップ）
 
 // ポップアップウィンドウ
 let windowTmf310;

@@ -101,7 +101,7 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                 </td>
                 <td>
                     <?php // TODO ITFコード　はセレクト表示 ?>
-                    <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                    <span><?= lfToBr(h($fdbItf->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -127,7 +127,7 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                 </td>
                 <td>
                     <?php // TODO 内訳商品のメーカープライベートコード　はセレクト表示 ?>
-                    <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                    <span><?= lfToBr(h($fdbUchiwake->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -152,7 +152,7 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                    <span><?= lfToBr(h($fdbImage->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -355,7 +355,7 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
-                            <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                            <span><?= lfToBr(h($fdbItf->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                         </td>
                     </tr>
                     <?php
@@ -410,7 +410,7 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
-                            <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                            <span><?= lfToBr(h($fdbUchiwake->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                         </td>
                     </tr>
                     <?php
@@ -479,7 +479,7 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                             <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
                         <td>
-                            <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                            <span><?= lfToBr(h($fdbImage->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
                         </td>
                     </tr>
                     <?php

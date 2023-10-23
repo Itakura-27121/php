@@ -70,46 +70,53 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     //・非活性
     $isDisabled = $fdbData->isDisabled($column, $isUpdate, $isMaker);
 
+    //・非活性の項目はhidden値を追加
+    $html = '';
+    if ($isDisabled) {
+        $html .= $this->AspitFood->hidden($fieldName, ['value' => $fdbData->getData($column)]);
+    }
+
     switch ($column['要素']) {
         case '1': //・セレクトボックス
-            return $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                'value'    => $fdbData->getData($column),
-                'disabled' => $isDisabled,
-            ]);
+            return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
+                    'value'    => $fdbData->getData($column),
+                    'disabled' => $isDisabled,
+                ]);
         case '2': //・テキストエリア
-            return $this->AspitFood->textarea($fieldName, 2, [
-                'value'    => $fdbData->getData($column),
-                'disabled' => $isDisabled,
-            ]);
+            return $html . $this->AspitFood->textarea($fieldName, 2, [
+                    'value'    => $fdbData->getData($column),
+                    'disabled' => $isDisabled,
+                ]);
         case '0':
             if ($column['型区分'] === '2') {
                 //・年月日
-                return $this->AspitFood->nengappi($fieldName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $fdbData->getDataOfDate($column), [
-                    'unlimitedYear' => true,
-                    'prependBlank'  => $column['必須区分'] !== '1',
-                    'disabled'      => $isDisabled,
-                    'data-name'     => $column['項目名'], //カレンダータイトルに使用
-                    'data-prefix'   => $fieldName, //カレンダー表示用オブジェクト作成時に使用
-                ]);
+                return $html . $this->AspitFood->nengappi($fieldName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $fdbData->getDataOfDate($column), [
+                        'unlimitedYear' => true,
+                        'prependBlank'  => $column['必須区分'] !== '1',
+                        'disabled'      => $isDisabled,
+                        'data-name'     => $column['項目名'], //カレンダータイトルに使用
+                        'data-prefix'   => $fieldName, //カレンダー表示用オブジェクト作成時に使用
+                    ]);
             } elseif ($fdbData->isExistCodeList($column)) {
                 //・テキスト（非活性固定） + セレクトボックス
-                $html = $this->AspitFood->text("text_$fieldName", $column['ﾁｪｯｸ用桁数'], [
+                $html .= $this->AspitFood->text("text_{$column['numberKey']}", $column['ﾁｪｯｸ用桁数'], [
                     'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
                     'value'       => $fdbData->getData($column),
                     'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
-                    'disabled'    => $isDisabled,
+                    'disabled'    => true,
                 ]);
                 return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                        'value' => $fdbData->getData($column),
+                        'value'    => $fdbData->getData($column),
+                        'disabled' => $isDisabled,
                     ]);
             } else {
                 //・テキスト
-                return $this->AspitFood->text($fieldName, $column['ﾁｪｯｸ用桁数'], [
-                    'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
-                    'value'       => $fdbData->getData($column),
-                    'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
-                    'disabled'    => $isDisabled,
-                ]);
+                return $html . $this->AspitFood->text($fieldName, $column['ﾁｪｯｸ用桁数'], [
+                        'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
+                        'value'       => $fdbData->getData($column),
+                        'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
+                        'disabled'    => $isDisabled,
+                    ]);
             }
         default:
             return '';
@@ -181,7 +188,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
+                        <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
                         <?php if ($item['項目連番'] === '1'): //ITFコード ?>
                             <div id="actionAddItf_<?= h($numberKey) ?>"
                                  class="input-additional-button text-button base-color-button">ITF･新規追加
@@ -235,7 +242,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
+                        <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
                         <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
                             <div id="actionAddUchiwake_<?= h($numberKey) ?>"
                                  class="input-additional-button text-button base-color-button">内訳･新規追加
@@ -286,7 +293,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
+                        <div><?= $getInput($fdbImage, $item, $isUpdate, $isMaker); ?></div>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
@@ -541,7 +548,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
+                                <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
@@ -604,7 +611,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
+                                <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
@@ -703,7 +710,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
+                                <div><?= $getInput($fdbImage, $item, $isUpdate, $isMaker); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
