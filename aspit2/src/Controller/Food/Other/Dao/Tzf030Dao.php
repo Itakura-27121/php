@@ -211,6 +211,8 @@ SQL;
             $sql .= ' WHERE ' . $whereConditionList;
         }
 
+        $sql .= ' ORDER BY ' . $searchItem[0]['表示項目'];
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
