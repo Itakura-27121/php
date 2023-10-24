@@ -1611,8 +1611,8 @@ PARTS;
         $count = $this->updateWorkFdbShohinData($criteria, $createDateTime);
         //・ITF情報を登録
         $count = $this->updateWorkFdbItfData($criteria, $createDateTime);
-        // TODO 内訳情報を登録
-        //$count = $this->updateWorkFdbShohinData($criteria, $createDateTime);
+        //・内訳情報を登録
+        $count = $this->updateWorkFdbUchiwakeData($criteria, $createDateTime);
         // TODO 画像情報を登録
         //$count = $this->updateWorkFdbShohinData($criteria, $createDateTime);
 
@@ -1864,6 +1864,136 @@ PARTS;
                 $stmt->bindStrValue('makerCode', $makerCode);
                 $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
                 $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+                $stmt->bindStrValue('userId', $criteria['userId']);
+                $stmt->bindStrValue('updateDateTime', $createDateTime);
+                //更新処理
+                $count += $stmt->executeSql();
+            }
+        }
+        return $count;
+    }
+
+    /**
+     * 内訳情報ワークのレコード更新処理。
+     *
+     * @param array  $criteria       登録データ
+     * @param string $createDateTime 作成日時
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkFdbUchiwakeData(array $criteria, string $createDateTime): int
+    {
+        $masterKeyCode = MasterKeyCode::UCHIWAKE;
+
+        //・主キーの決め打ち取得（[M_FDBﾏｽﾀ項目名管理]を参考にする）
+        $makerCode = $criteria[$masterKeyCode . '_0_2'];
+        $makerPrivateCode = $criteria[$masterKeyCode . '_0_3'];
+        $commonShohinCode = $criteria[$masterKeyCode . '_0_4'];
+        //-- 内訳商品のメーカープライベートコード：カンマ区切りの想定
+        $uchiwakeCodeList = explode(',', $criteria[$masterKeyCode . '_0_5']);
+
+        //・入力値を抽出
+        $fdbInput = [];
+        foreach ($criteria as $key => $item) {
+            if (strpos($key, $masterKeyCode) === 0) {
+                $keys = explode('_', $key);
+                //-- 項目連番 => 入力値 の形式に持ち替え
+                $fdbInput[$keys[2]] = $item;
+            }
+        }
+
+        //・入力値を[M_FDBﾏｽﾀ項目名管理]に合わせて振り分け
+        $list = $this->selectFdbColumnList($masterKeyCode);
+        $list = array_reduce($list, function ($carry, $item) use ($fdbInput) {
+            //主キーを除外する
+            if (!in_array($item['項目連番'], [2, 3, 4, 5])) {
+                $tableName = $item['登録ﾃｰﾌﾞﾙ名'];
+                if (!array_key_exists($tableName, $carry)) {
+                    $carry[$tableName] = [];
+                }
+                $value = $fdbInput[$item['項目連番']];
+                if ($item['型区分'] === '0') {
+                    //数値で登録する
+                    $value = $value ?: 'null';
+                } else {
+                    //文字列で登録する
+                    $value = '\'' . $value . '\'';
+                }
+                //カラム名を[]で囲む
+                $carry[$tableName]['[' . $item['項目名'] . ']'] = $value;
+            }
+            return $carry;
+        }, []);
+
+        //削除SQL構築
+        $deleteSql = <<<SQL
+DELETE FROM [WM_FDB内訳情報]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //登録SQL構築
+        $insertSql = <<<SQL
+INSERT INTO [WM_FDB内訳情報]
+([作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[内訳商品のメーカープライベートコード]
+,[ﾕｰｻﾞID]
+,[更新日付]
+,[メーカーコード区分]
+) VALUES
+(:createDateTime
+,:aspitId
+,:gyoshaCode
+,:makerCode
+,:makerPrivateCode
+,:commonShohinCode
+,:uchiwakeCode
+,:userId
+,:updateDateTime
+,:makerCodeKubun
+)
+SQL;
+        //・キー項目と入力値以外の項目を置換する
+        $searchKey = <<<PARTS
+,[メーカーコード区分]
+PARTS;
+        $searchValue = <<<PARTS
+,:makerCodeKubun
+PARTS;
+        $count = 0;
+        foreach ($list as $tableName => $column) {
+            $replace = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
+            //---- 削除SQL発行 ----
+            $subSql = str_replace('WM_FDB内訳情報', $replace, $deleteSql);
+            //プリペアドステートメント
+            $stmt = $this->prepare($subSql);
+            $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->executeSql();
+
+            //---- 登録SQL発行 ----
+            // TODO: プレースホルダに書き換える事！
+            $keys = ',' . join(',', array_keys($column));
+            $values = ',' . join(',', array_values($column));
+
+            $subSql = str_replace('WM_FDB内訳情報', $replace, $insertSql);
+            $subSql = str_replace($searchKey, $keys, $subSql);
+            $subSql = str_replace($searchValue, $values, $subSql);
+            //・ITFコード毎に発行
+            foreach ($uchiwakeCodeList as $uchiwakeCode) {
+                //プリペアドステートメント
+                $stmt = $this->prepare($subSql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
+                $stmt->bindStrValue('makerCode', $makerCode);
+                $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+                $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+                $stmt->bindStrValue('uchiwakeCode', $uchiwakeCode);
                 $stmt->bindStrValue('userId', $criteria['userId']);
                 $stmt->bindStrValue('updateDateTime', $createDateTime);
                 //更新処理
