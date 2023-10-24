@@ -31,7 +31,8 @@ $categorizedColumnList = array_reduce($masterColumnList, function (array $carry,
     }
     $carry[$categoryCode][] = $item;
     return $carry;
-}, [])
+}, []);
+$fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 0 0;';
 ?>
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
     <div class="sample-container">
@@ -39,10 +40,11 @@ $categorizedColumnList = array_reduce($masterColumnList, function (array $carry,
         <div class="sample-text">：変更時に内容が変わった項目</div>
         <div class="sample-current"></div>
         <div class="sample-text">：現在の設定内容</div>
-        <div class="sample-text">現在の表示件数：<?= count($historyList) ?>件</div>
+        <div class="sample-text">現在の表示件数：<?= 1 + count($historyList) ?>件</div>
     </div>
     <div id="detailArea_loadMeisai">
-        <table id="detailTable_loadMeisai" class="detail-table">
+        <!--suppress HtmlUnknownAttribute : 履歴見出し固定の為 -->
+        <table id="detailTable_loadMeisai" class="detail-table" _fixedhead="<?= $fixedHead; ?>">
             <thead>
             <tr>
                 <td class="changed-date" rowspan="<?= $rowspan ?>">変更日付</td>

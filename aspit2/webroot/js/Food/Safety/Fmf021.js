@@ -186,6 +186,8 @@ function asLoadHistories() {
     } else {
         //loadingの残骸を処置
         $("#detailTable_loadMeisai td.loading").text("").removeClass("loading");
+        //<table>の履歴見出し固定のHTML生成
+        FixedMidashi.create();
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }
