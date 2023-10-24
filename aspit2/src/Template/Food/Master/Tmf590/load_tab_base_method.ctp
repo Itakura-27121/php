@@ -561,7 +561,7 @@ use App\View\AspitFoodView;
             <?php /*▼▼▼ 人件費適用 ▼▼▼*/ ?>
             <tr>
 
-                <td class="criteria-cell-label width-50px" rowspan="30">
+                <td class="criteria-cell-label width-50px" rowspan="31">
                     人件費
                 </td>
                 <td class="criteria-cell-label center-text">
@@ -662,7 +662,7 @@ use App\View\AspitFoodView;
 
             <?php /*▼▼▼ 計算対象 ▼▼▼*/ ?>
             <tr>
-                <td class="criteria-cell-label center-text" rowspan="7">
+                <td class="criteria-cell-label center-text" rowspan="8">
                     計算対象
                 </td>
                 <td colspan="4">
@@ -692,7 +692,15 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
 
-            <?php /*TODO 休出（加算あり）*/?>
+            <?php /*▼▼▼ 休出（加算あり） ▼▼▼*/?>
+            <tr>
+                <td class="criteria-cell-label center-text">
+                    休出（加算あり）
+                </td>
+                <td colspan="3">
+                    <?= $this->AspitFood->radio('HolidayShiftIn40Hour', ['1' => '週40時間計算に含める（変形含む）', '0' => '含めない'], ['val' => $baseInformationDataList['週40時間計算対象休出加算ありﾌﾗｸﾞ']]); ?>
+                </td>
+            </tr>
 
             <?php /*▼▼▼ 深夜時間 ▼▼▼*/ ?>
             <tr>
