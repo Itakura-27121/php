@@ -256,6 +256,14 @@ class Tzf030Controller extends BaseAspitOtherController
             $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
             $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
             $pagingData = $dao->selectUpdateItemList($searchConditionData, $requestData, $pagingData);
+            $displayItemList = explode(',', $searchConditionData[0]['表示項目']);
+            $rowCount = count($searchConditionData);
+            $codeItemList = [];
+            foreach ($searchConditionData as $item) {
+                $codeItem = explode(',', $item['登録コード']);
+                $codeContents = explode(',', $item['コード内容']);
+                $codeItemList[] = array_combine($codeItem, $codeContents);
+            }
 
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -270,7 +278,7 @@ class Tzf030Controller extends BaseAspitOtherController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->viewBuilder()->setTemplate('load_setting_meisai');
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'displayItemList', 'rowCount', 'searchConditionData', 'codeItemList'));
     }
 
     /**

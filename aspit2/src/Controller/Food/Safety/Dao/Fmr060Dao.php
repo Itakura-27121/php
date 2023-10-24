@@ -565,6 +565,7 @@ SQL;
                     $nameList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $criteria[$name])))), function ($var) {
                         return $this->notEmpty($var);
                     });
+                    $nameList = array_unique($nameList, SORT_STRING);
                     foreach ($nameList as $data) {
                         $stmt = $this->prepare($sql);
                         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -602,7 +603,7 @@ SQL;
                     $count += $stmt->executeSql();
                     break;
                 case 16:    //非公開項目
-                    if ($this->getAspitSession()->workBrcCode() === UserType::TENPO) {
+                    if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
                         $privateList = $this->selectPrivateList();
                         foreach ($privateList as $data) {
                             $stmt = $this->prepare($sql);
@@ -1111,7 +1112,7 @@ PARTS;
         }
         $criteriaList[] = ['name' => 'メニュー分類1', 'value' => $criteria];
 
-        //・メニュー分類1
+        //・メニュー分類2
         $count = count($requestData['menuCategory_2']);
         $criteria = $requestData['menuCategory2Name'];
         if ($count > 1) {
@@ -1190,8 +1191,12 @@ PARTS;
         $shohinNameList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['shohinName'])))), function ($var) {
             return $this->notEmpty($var);
         });
+        $shohinNameList = array_unique($shohinNameList, SORT_STRING);
         if ($shohinNameList) {
-            $criteria = implode(' ', $shohinNameList);
+            $criteria = $shohinNameList[0];
+            if (count($shohinNameList) > 1) {
+                $criteria .= "　他" . ($count - 1) . "件";
+            }
             switch ($requestData['shohinNameCondition']) {
                 case "0":
                     $criteria .= '（全て含む）';
@@ -1209,11 +1214,11 @@ PARTS;
         $criteriaList[] = ['name' => '商品名称', 'value' => $criteria];
 
         //--メーカー名称
-        if (!$requestData['makerName']) {
+        if (!isset($requestData['makerName'])) {
             $criteria = '全て';
         } else {
             $count = count($requestData['makerName']);
-            $criteria = $requestData['makerName'];
+            $criteria = $requestData['makerName'][0];
             if ($count > 1) {
                 $criteria .= "　他" . ($count - 1) . "件";
             }
@@ -1221,11 +1226,11 @@ PARTS;
         $criteriaList[] = ['name' => 'メーカー名称', 'value' => $criteria];
 
         //--JICFSカテゴリ
-        if (!$requestData['jicfsCode']) {
+        if (!isset($requestData['jicfsCode'])) {
             $criteria = '全て';
         } else {
             $count = count($requestData['jicfsCode']);
-            $criteria = $requestData['jicfsCode'];
+            $criteria = $requestData['jicfsName'][0];
             if ($count > 1) {
                 $criteria .= "　他" . ($count - 1) . "件";
             }
@@ -1233,23 +1238,32 @@ PARTS;
         $criteriaList[] = ['name' => 'JICFSカテゴリ', 'value' => $criteria];
 
         //--原産国選択
-        if ($requestData['gensankokuSelect'] === '') {
-            $criteria = '全て';
+        $criteriaList[] = ['name' => '原産国選択', 'value' => $requestData['gensankokuSelectName']];
+
+        //--原産国(曖昧検索)
+        if ($requestData['gensankokuName'] === '') {
+            $criteria = '指定無し';
         } else {
-            $criteria = $requestData['gensankokuName'];
-            if ($requestData['gensankokuNotIncluded'] === "1") {
-                $criteria .= ' を含まない';
-            } else {
-                $criteria .= ' を含む';
+            //改行・全角空白を半角空白に変換後、半角空白で分割
+            $gensankokuList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['gensankokuInput'])))), function ($var) {
+                return $this->notEmpty($var);
+            });
+            $gensankokuList = array_unique($gensankokuList, SORT_STRING);
+            if ($gensankokuList) {
+                $criteria = $gensankokuList[0];
+                if (count($gensankokuList) > 1) {
+                    $criteria .= "　他" . (count($gensankokuList) - 1) . "件";
+                }
             }
         }
-        $criteriaList[] = ['name' => '原産国', 'value' => $criteria];
+        $criteriaList[] = ['name' => '原産国曖昧検索', 'value' => $criteria];
 
         //--原材料
         //改行・全角空白を半角空白に変換後、半角空白で分割
         $genzairyoList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['genzairyo'])))), function ($var) {
             return $this->notEmpty($var);
         });
+        $genzairyoList = array_unique($genzairyoList, SORT_STRING);
         if ($genzairyoList) {
             $criteria = implode(' ', $genzairyoList);
             switch ($requestData['genzairyoCondition']) {
@@ -1273,6 +1287,7 @@ PARTS;
         $genzairyoGensanchiList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['genzairyoGensanchi'])))), function ($var) {
             return $this->notEmpty($var);
         });
+        $genzairyoGensanchiList = array_unique($genzairyoGensanchiList, SORT_STRING);
         if ($genzairyoGensanchiList) {
             $criteria = implode(' ', $genzairyoGensanchiList);
             switch ($requestData['genzairyoGensanchiCondition']) {
@@ -1329,8 +1344,7 @@ PARTS;
         $criteriaList[] = ['name' => '出力パターン', 'value' => $requestData['outputPatternName']];
 
         //--レシピ展開
-
-        switch ($requestData['recipeDeploymentName']) {
+        switch ($requestData['recipeDeployment']) {
             case '2':
                 $criteria = '全て';
                 break;

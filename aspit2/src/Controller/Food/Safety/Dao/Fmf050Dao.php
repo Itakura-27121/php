@@ -19,6 +19,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Common\Dao\ParameterInfoList;
 
 /**
  * 「商品データ照会」画面のDAOクラス。
@@ -1244,7 +1245,7 @@ SQL;
     }
 
     /**
-     * ワークテーブルの行番号更新処理。
+     * ワークテーブルの最新確認日付更新ﾌﾗｸﾞ更新処理。
      *
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
      * @param array $requestData 明細データ
@@ -1263,13 +1264,13 @@ FROM
               [作成日時]
             , [AspitID]
             , [行番号]
-            , CASE WHEN [行番号] IN (1,2) THEN 1 ELSE 0 END AS [最新確認日付更新ﾌﾗｸﾞ]
+            , [最新確認日付更新ﾌﾗｸﾞ]
         FROM
             [WM_FDB商品情報]
         WHERE
             [WM_FDB商品情報].[作成日時] = :createDateTime
             AND [WM_FDB商品情報].[AspitID] = :aspitId
-            AND [行番号] BETWEEN :firstRowNumber AND :lastRowNumber
+            AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
     ) AS TMP
 WHERE
     TMP.[作成日時] = [WM_FDB商品情報].[作成日時]
@@ -1277,20 +1278,26 @@ WHERE
     AND TMP.[行番号] = [WM_FDB商品情報].[行番号]
 SQL;
 
-        if ($requestData['checkConfirm']) {
-            $rowNumberList = implode(',', $requestData['checkConfirm']);
-        } else {
-            $rowNumberList = '0';
+        $parameterInfoList = new ParameterInfoList();
+        $rowNumberList = $requestData['checkConfirm'];
+        if (isset($rowNumberList)) {
+            $parameterList = [];
+            for ($idx = 0; $idx < count($rowNumberList); $idx++) {
+                $parameter = 'ConfirmCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameterList[] = ':' . $parameter;
+                $parameterInfoList->addIntValue($parameter, $rowNumberList[$idx]);
+            }
+            $replace = ', CASE WHEN [行番号] IN ('. implode(',', $parameterList) . ') THEN 1 ELSE 0 END AS [最新確認日付更新ﾌﾗｸﾞ]';
+            $sql = str_replace(', [最新確認日付更新ﾌﾗｸﾞ]', $replace, $sql);
         }
-
-        $sql = str_replace('(1,2)', '( '.$rowNumberList.' )', $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('firstRowNumber', $requestData['firstRowNumber']);
-        $stmt->bindIntValue('lastRowNumber', $requestData['lastRowNumber']);
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addIntValue('rowNumberFrom', $requestData['rowNumberFrom']);
+        $parameterInfoList->addIntValue('rowNumberTo', $requestData['rowNumberTo']);
+        $stmt->bindParameterInfoList($parameterInfoList);
         //更新処理
         $stmt->executeSql();
     }
@@ -1300,10 +1307,10 @@ SQL;
      *
      * @return boolean バッチのステータス
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
-     * @param array $requestData 明細データ
+     * @param PagingItem $pagingData  行番号の範囲取得用
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistCheckedRecord(string $createDateTime, array $requestData): bool
+    public function selectExistCheckedRecord(string $createDateTime, PagingItem $pagingData): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1314,15 +1321,15 @@ FROM
 WHERE
     [作成日時] = :createDateTime
     AND [AspitID] = :aspitId
-    AND [行番号] NOT BETWEEN :firstRowNumber AND :lastRowNumber
+    AND [行番号] NOT BETWEEN :rowNumberFrom AND :rowNumberTo
     AND [最新確認日付更新ﾌﾗｸﾞ] = 1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('firstRowNumber', $requestData['firstRowNumber']);
-        $stmt->bindIntValue('lastRowNumber', $requestData['lastRowNumber']);
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
 
         try {
             return $stmt->selectExistData();

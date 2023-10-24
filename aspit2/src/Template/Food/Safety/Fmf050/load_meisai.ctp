@@ -66,9 +66,6 @@ use App\View\AspitFoodView;
 
                 <?php // 商品の種類ごとに背景色を変更するためのクラス ?>
                 <?php $bgColor = ''; ?>
-                <?php $firstRowNumber = ''; ?>
-                <?php $lastRowNumber = ''; ?>
-                <?php $count = 0; ?>
                 <?php foreach ($pagingData->data as $key => $row): ?>
                     <?php switch ($workUserType):
                         case UserType::HONBU:
@@ -164,15 +161,15 @@ use App\View\AspitFoodView;
                         </td>
                         <?php if ($workUserType !== UserType::MAKER):?>
                             <td class="shiiresakiShokuzaiCode <?= $bgColor; ?>">
-                                <span data-key="<?=$key?>"><?= h($row['業者食材CD'])?></span>
+                                <span><?= h($row['業者食材CD'])?></span>
                                 <input type="hidden" id="hidShiiresakiShokuzaiCode_<?=h($key) ?>" value="<?= h(($row['業者食材CD'])) ?>"/>
                             </td>
                             <td class="shiiresakiShokuzaiName <?= $bgColor; ?>">
-                                <span data-key="<?=$key?>"><?= h($row['業者食材名称'])?></span>
+                                <span><?= h($row['業者食材名称'])?></span>
                             </td>
                         <?php endif;?>
                         <td class="makerName <?= $bgColor; ?>">
-                            <span data-key="<?=$key?>"><?= h($row['メーカー名'])?></span>
+                            <span><?= h($row['メーカー名'])?></span>
                         </td>
                         <td class="shohinName <?= $bgColor; ?>">
                             <span class="<?= $row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': ''; ?>" data-key="<?=$key?>"><?= h($row['商品名'])?></span>
@@ -185,17 +182,37 @@ use App\View\AspitFoodView;
                             <span class="<?= $row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': ''; ?>" data-key="<?=$key?>"><?= h($row['共通商品コード'])?></span>
                             <input type="hidden" id="hidCommonShohinCode_<?=h($key) ?>" class="commonShohinCode" data-key="<?=$key?>" value="<?= h(($row['共通商品コード'])) ?>"/>
                         </td>
-                        <?php if ($count === 0):?>
-                            <?php $firstRowNumber = $row['行番号'];?>
-                        <?php endif;?>
-                        <?php $lastRowNumber = $row['行番号'];?>
-                        <?php $count++; ?>
                     </tr>
                 <?php endforeach; ?>
-                <?= $this->AspitFood->hidden('firstRowNumber', ['val' => $firstRowNumber]); ?>
-                <?= $this->AspitFood->hidden('lastRowNumber', ['val' => $lastRowNumber]); ?>
             </tbody>
         </table>
+        <div class="display-none">
+            <?php /*▼▼▼ 商品情報登録画面起動用の隠しパラメータ ▼▼▼*/ ?>
+            <?php foreach ($pagingData->data as $key => $row): ?>
+                <div id="link-parameter-<?= $key; ?>">
+                    <?= $this->AspitFood->hidden('', ['class' => 'kigyoCode', 'value' =>
+                        $workUserType === UserType::HONBU || UserType::TENPO ? $this->getAspitSession()->workComCode() : '']); ?>
+                    <?php
+                    switch ($workUserType) {
+                        case UserType::SHIIRE:
+                            $gyoshaCode = $this->getAspitSession()->workComCode();
+                            break;
+                        case UserType::MAKER:
+                            $gyoshaCode = '0';
+                            break;
+                        default:
+                            $gyoshaCode = '';
+                    }
+                    ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'gyoshaCode', 'value' => $gyoshaCode]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'makerCode', 'value' => $row['メーカーコード']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'makerPrivateCode', 'value' => $row['メーカープライベートコード']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'commonShohinCode', 'value' => $row['共通商品コード']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'hideQualityFlg', 'value' => $row['品質非公開ﾌﾗｸﾞ']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'hidePriceFlg', 'value' => $row['価格非公開ﾌﾗｸﾞ']]); ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
@@ -207,7 +224,8 @@ use App\View\AspitFoodView;
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <input type="hidden" id="hidCheckedRecordFlg" value="<?= $checkedRecordFlg?>">
-
+    <?= $this->AspitFood->hidden('rowNumberFrom', ['val' => $pagingData->rowNumberFrom()]); ?>
+    <?= $this->AspitFood->hidden('rowNumberTo', ['val' => $pagingData->rowNumberTo()]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 

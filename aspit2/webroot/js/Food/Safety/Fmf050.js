@@ -15,7 +15,6 @@
 /*global URL_LOAD_DOWNLOAD_LAYER: false */
 /*global WORK_USER_TYPE: false */
 /*global WORK_KIGYO_CODE: false */
-/*global WORK_TENPO_CODE: false */
 /*global SHIIRE_MIN_YEAR: false */
 /*global SHIIRE_MAX_YEAR: false */
 /*global MIN_YEAR_LAST_UPDATE_DATE: false */
@@ -33,6 +32,9 @@
  *
  * @typedef {Object} searchForm
  * @typedef {Object} meisaiForm
+ * @typedef {Object} openWindowFmf020Form
+ * @typedef {Object} openWindowFmf051Form
+ * @typedef {Object} openWindowFmf100Form
  * @property {Object} pageLimit
  * @property {Object} shokuzaiCodeFrom
  * @property {Object} shokuzaiCodeTo
@@ -54,9 +56,15 @@
  * @property {Object} genzairyoCondition
  * @property {Object} genzairyoGensanchiCondition
  * @property {Object} createDateTime
+ * @property {Object} mode
+ * @property {Object} kigyoCode
+ * @property {Object} gyoshaCode
+ * @property {Object} makerCode
+ * @property {Object} makerPrivateCode
+ * @property {Object} commonShohinCode
+ * @property {Object} hideQualityFlg
+ * @property {Object} hidePriceFlg
  *
-
-
  */
 
 //DateObj
@@ -77,6 +85,10 @@ let dfd_gyotai;
 let dfd_chiku;
 let dfd_tenpo;
 let dfd_bumon;
+//ポップアップウィンドウ
+let windowFmf020;
+let windowFmf051;
+let windowFmf100;
 
 // ユーザータイプ定数
 // 利用者区分(仕入先)
@@ -128,9 +140,17 @@ function afOnloadOnce() { // jshint ignore:line
         const $nutritionCheckBox = $(".nutritionCheckBox");
 
         switch (this.id) {
+            case "commandOpenWindowFmf020":
+                //ポップアップ（コマンドリスト）
+                asOnClick_openWindowFmf020();
+                break;
             case "commandOpenWindowFmf051":
                 //ポップアップ（コマンドリスト）
                 asOnClick_openWindowFmf051();
+                break;
+            case "commandOpenWindowFmf100":
+                //ポップアップ（コマンドリスト）
+                asOnClick_openWindowFmf100();
                 break;
             case "commandUpdateRecords":
                 //更新（コマンドリスト）
@@ -641,6 +661,11 @@ function afOnloadOnce() { // jshint ignore:line
         this.prevValue = this.value;
     });
 
+    //明細部：リンク押下
+    $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
+        asOnClick_openWindowFmf020(this);
+    });
+
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
@@ -715,7 +740,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#allergen_on,#nutrition_on,#commandGotoFmf100,#commandOpenWindowFmf051,#commandLoadDownloadLayer,#commandLoadUploadLayer,#commandLoadHistoryLayer").removeClass("display-none");
+        $("#allergen_on,#nutrition_on,#commandOpenWindowFmf020,#commandOpenWindowFmf100,#commandOpenWindowFmf051,#commandLoadDownloadLayer,#commandLoadUploadLayer,#commandLoadHistoryLayer").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     switch (WORK_USER_TYPE) {
@@ -1741,7 +1766,7 @@ function asOnClick_updateRecords() {
     if (!afValidate_updateRecords()) {
         return;
     }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    if (!confirm("選択された商品情報の最新確認日付を更新します。よろしいですか？")) {
         return;
     }
     isModified_meisaiForm = false;
@@ -1765,7 +1790,7 @@ function afValidate_updateRecords() {
     });
 
     if (!(checkedFlg || $("#hidCheckedRecordFlg").val() === "1")) {
-        alert("チェックボックスにチェックがありません。");
+        alert("対象が選択されていません。\n検索結果より、確認対象の商品を選択してください。");
         return false;
     }
 
@@ -2388,7 +2413,7 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
             const $progressMessage = $("#progressMessage_loadHistoryLayer");
             if (isProcessing) {
                 $progressMessage.html(aspit.lfToBr("この画面を閉じても処理は継続されます。\n" +
-                    "条件によっては処理に時間がかかりますので、「閉じる」を押してしばらくしてから履歴画面から状況をご確認ください。"));
+                    "条件によっては処理に時間がかかりますので、「閉じる」を押してしばらくしてから「ダウンロード/アップロード履歴」画面から状況をご確認ください。"));
                 $progressMessage.removeClass("display-none");
             } else {
                 $progressMessage.empty().addClass("display-none");
@@ -2507,17 +2532,70 @@ function as_loadDownloadLayer(vData) {
     });
 }
 
-//region openWindowFmf051用の関数（fmf051のポップアップ）
+//region openWindowFmf020用の関数（fmf020のポップアップ）
 
-// ポップアップウィンドウ
-let windowFmf051;
+/**
+ * 新規登録ボタン or 商品リンク押下時処理。
+ *
+ * @param obj 新規登録ボタン押下時はNULL、リンク押下時は押下リンクオブジェクト
+ */
+function asOnClick_openWindowFmf020(obj) {
+    if (windowFmf020 != null && !windowFmf020.closed) {
+        windowFmf020.close();
+        windowFmf051.close();
+        windowFmf100.close();
+    }
+    windowFmf020 = aspit.openWindow(URL_BLANK, "windowFmf020", 1250, 550);
+    openWindowFmf020Form.reset();
+    if (obj) {
+        //商品リンク遷移
+        const key = $(obj).attr("data-key");
+        const $div = $("#link-parameter-" + key);
+        openWindowFmf020Form.mode.value = "1"; //Fmf020Define MODE_NORMAL
+        openWindowFmf020Form.kigyoCode.value = $div.find(".shokuzaiCode").val();
+        openWindowFmf020Form.gyoshaCode.value = $div.find(".shokuzaiCode").val();
+        openWindowFmf020Form.makerCode.value = $div.find(".shokuzaiCode").val();
+        openWindowFmf020Form.makerPrivateCode.value = $div.find(".shokuzaiCode").val();
+        openWindowFmf020Form.commonShohinCode.value = $div.find(".shokuzaiCode").val();
+        openWindowFmf020Form.hideQualityFlg.value = $div.find(".shokuzaiCode").val();
+        openWindowFmf020Form.hidePriceFlg.value = $div.find(".shokuzaiCode").val();
+    } else {
+        //新規登録：Fmf020Define MODE_NORMAL
+        openWindowFmf020Form.mode.value = "1";
+    }
+    openWindowFmf020Form.submit();
+}
+
+//endregion
+
+//region openWindowFmf100用の関数（fmf100のポップアップ）
+
+/**
+ * openWindowFmf100ボタン押下時処理。
+ */
+function asOnClick_openWindowFmf100() {
+    if (windowFmf100 != null && !windowFmf100.closed) {
+        windowFmf051.close();
+        windowFmf100.close();
+        windowFmf020.close();
+    }
+    windowFmf100 = aspit.openWindow("", "windowFmf100", 1100, 600);
+
+    openWindowFmf100Form.submit();
+}
+
+//endregion
+
+//region openWindowFmf051用の関数（fmf051のポップアップ）
 
 /**
  * openWindowFmf051ボタン押下時処理。
  */
 function asOnClick_openWindowFmf051() {
     if (windowFmf051 != null && !windowFmf051.closed) {
+        windowFmf020.close();
         windowFmf051.close();
+        windowFmf100.close();
     }
     windowFmf051 = aspit.openWindow("", "windowFmf051", 1100, 600);
 
