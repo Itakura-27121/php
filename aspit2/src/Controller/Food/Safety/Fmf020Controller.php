@@ -132,9 +132,9 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //TODO ↓テストデータ
             if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
-                $requestData['makerCode'] = '4901411';
-                $requestData['makerPrivateCode'] = '018245';
-                $requestData['commonShohinCode'] = '4901411099361';
+                //$requestData['makerCode'] = '4901411';
+                //$requestData['makerPrivateCode'] = '018245';
+                //$requestData['commonShohinCode'] = '4901411099361';
             } else {
                 //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
                 //$requestData['makerCode'] = '1234567';
@@ -263,6 +263,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     'kigyoTenpo' => $this->getKigyoTenpo(),
                 ];
                 $publishList = $dao->selectPublishList($criteria, $requestData);
+                //TODO: 仕入先ログイン時に 公開企業選択 画面を表示
             }
 
             $resultMessage = $this->getResultMessage($requestData);

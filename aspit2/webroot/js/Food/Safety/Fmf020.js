@@ -524,12 +524,13 @@ function asOnClick_loadDataNext() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO:jsにて入力チェック？
-
-    //TODO:１．fmf022 の validate を呼び出す（aspit.ajaxJSON）
-    //TODO:２．１でエラーの場合、fmf022 のポップアップ画面を表示
-    //TODO:３．fmf020 の WM更新処理 を呼び出す（aspit.ajaxJSON）
-    //TODO:４．as_loadDataを呼び出す
+    //TODO:１．JSチェック（ワークに登録するための最低限のチェック。桁数とか）
+    //TODO:２．WMワークに登録
+    //TODO:３．入力チェックのバッチ呼び出し
+    //TODO:４．３の待ち合わせ
+    //TODO:５．４の正常終了後、以下の処理。
+    //TODO:５－１．３で不備有り：ポップアップ表示
+    //TODO:５－２．３で不備無し：確認画面に遷移
 
     //ワーク登録処理
     as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
