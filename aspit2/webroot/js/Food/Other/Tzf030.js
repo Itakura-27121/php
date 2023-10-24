@@ -58,23 +58,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandUpdateRecords":
-                //更新（コマンドリスト）
-                asOnClick_updateRecords();
-                break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
-                break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
                 if (aspit.isSmartphone()) {
@@ -109,14 +92,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
-                break;
             case "loadLayerSettingMeisai_actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadSettingMeisai();
@@ -137,13 +112,8 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadSettingMeisai(this, "last");
                 break;
-            case "loadSettingMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadSettingMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+            case "actionInsert_loadLayerSettingMeisai":
+                asOnClick_updateRecords();
                 break;
 
         }
@@ -333,9 +303,9 @@ function asToggleSearchBlock(vFlg) {
  * コード・指定方法の変更時処理。
  */
 function asChangeCodeMethod() {
-    const nameNo = this.attr("name").substring(11);
-    const $codeMethod = $("#codeMethod_" + nameNo);
-    const $codeTo = $("#codeTo_" + nameNo);
+    const nameNo = this.name.substring(11);
+    const $codeMethod = $("searchMeisaiForm.codeMethod_" + nameNo);
+    const $codeTo = $("searchMeisaiForm.codeTo_" + nameNo);
     switch ($codeMethod.filter(":checked").val()) {
         case "1":
             //値指定
