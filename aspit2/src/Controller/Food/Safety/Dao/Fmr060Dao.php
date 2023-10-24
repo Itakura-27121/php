@@ -555,8 +555,8 @@ SQL;
             16  => '',
         ];
 
-        foreach ($conditionName as $key => $name) {
-            switch ($key) {
+        foreach ($conditionName as $kensakuKubun => $name) {
+            switch ($kensakuKubun) {
                 case 1:     //商品名称
                 case 7:     //原産国(入力)
                 case 9:     //原材料(入力)
@@ -565,26 +565,30 @@ SQL;
                     $nameList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $criteria[$name])))), function ($var) {
                         return $this->notEmpty($var);
                     });
-                    $nameList = array_unique($nameList, SORT_STRING);
-                    foreach ($nameList as $data) {
-                        $stmt = $this->prepare($sql);
-                        $stmt->bindStrValue('createDateTime', $createDateTime);
-                        $stmt->bindStrValue('aspitId', $this->getAspitID());
-                        $stmt->bindIntValue('kensakuKubun', $key);
-                        $stmt->bindStrValue('content', $data);
-                        $count += $stmt->executeSql();
+                    foreach ($nameList as $subKey => $data) {
+                        // 「入力値」が重複する場合は登録を行わない
+                        if ($subKey !== 0 && !$this->selectExistColumnData($createDateTime, $kensakuKubun, $data)) {
+                            $stmt = $this->prepare($sql);
+                            $stmt->bindStrValue('createDateTime', $createDateTime);
+                            $stmt->bindStrValue('aspitId', $this->getAspitID());
+                            $stmt->bindIntValue('kensakuKubun', $kensakuKubun);
+                            $stmt->bindStrValue('content', $data);
+                            $count += $stmt->executeSql();
+                        }
                     }
                     break;
                 case 2:     //メーカー名称
                 case 3:     //JICFSカテゴリ
                 case 5:     //ｱﾚﾙｹﾞﾝﾁｪｯｸ
-                    foreach ($criteria[$name] as $data) {
-                        $stmt = $this->prepare($sql);
-                        $stmt->bindStrValue('createDateTime', $createDateTime);
-                        $stmt->bindStrValue('aspitId', $this->getAspitID());
-                        $stmt->bindIntValue('kensakuKubun', $key);
-                        $stmt->bindStrValue('content', $data);
-                        $count += $stmt->executeSql();
+                    foreach ($criteria[$name] as $subKey => $data) {
+                        if ($kensakuKubun === 2 && $subKey !== 0 && !$this->selectExistColumnData($createDateTime, $kensakuKubun, $data)) {
+                            $stmt = $this->prepare($sql);
+                            $stmt->bindStrValue('createDateTime', $createDateTime);
+                            $stmt->bindStrValue('aspitId', $this->getAspitID());
+                            $stmt->bindIntValue('kensakuKubun', $kensakuKubun);
+                            $stmt->bindStrValue('content', $data);
+                            $count += $stmt->executeSql();
+                        }
                     }
                     break;
                 case 4:     //アレルゲン検索条件
@@ -598,7 +602,7 @@ SQL;
                     $stmt = $this->prepare($sql);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('kensakuKubun', $key);
+                    $stmt->bindIntValue('kensakuKubun', $kensakuKubun);
                     $stmt->bindStrValue('content', $criteria[$name]);
                     $count += $stmt->executeSql();
                     break;
@@ -609,7 +613,7 @@ SQL;
                             $stmt = $this->prepare($sql);
                             $stmt->bindStrValue('createDateTime', $createDateTime);
                             $stmt->bindStrValue('aspitId', $this->getAspitID());
-                            $stmt->bindIntValue('kensakuKubun', $key);
+                            $stmt->bindIntValue('kensakuKubun', $kensakuKubun);
                             $stmt->bindStrValue('content', $data);
                             $count += $stmt->executeSql();
                         }
@@ -618,6 +622,44 @@ SQL;
             }
         }
         return $count;
+    }
+
+    /**
+     * [WM_FDBﾒﾆｭｰ別商品情報検索条件]登録前のキー重複チェック。
+     *
+     * @param string $createDateTime [WM_FDBﾒﾆｭｰ別商品情報検索条件].[作成日時]
+     * @param int $kensakuKubun [WM_FDBﾒﾆｭｰ別商品情報検索条件].[検索条件区分]
+     * @param string $content [WM_FDBﾒﾆｭｰ別商品情報検索条件].[入力値]
+     * @return bool true:存在する false:存在しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistColumnData(string $createDateTime, int $kensakuKubun, string $content): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ TMP.[作成日時]
+,TMP.[AspitID]
+,TMP.[検索条件区分]
+,TMP.[入力値]
+ FROM (SELECT :createDateTime AS [作成日時],:aspitId AS [AspitID],:kensakuKubun AS [検索条件区分],:content AS [入力値]) AS TMP
+ WHERE NOT EXISTS
+(SELECT * FROM [WM_FDBﾒﾆｭｰ別商品情報検索条件] WITH(NOLOCK)
+ WHERE [作成日時] = TMP.[作成日時]
+ AND [AspitID] = TMP.[AspitID]
+ AND [検索条件区分] = TMP.[検索条件区分]
+ AND [入力値] = TMP.[入力値]
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kensakuKubun', $kensakuKubun);
+        $stmt->bindStrValue('content', $content);
+
+        return $stmt->selectExistData();
     }
 
     /**
@@ -1191,10 +1233,10 @@ PARTS;
         $shohinNameList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['shohinName'])))), function ($var) {
             return $this->notEmpty($var);
         });
-        $shohinNameList = array_unique($shohinNameList, SORT_STRING);
         if ($shohinNameList) {
             $criteria = $shohinNameList[0];
-            if (count($shohinNameList) > 1) {
+            $count = count($shohinNameList);
+            if ($count > 1) {
                 $criteria .= "　他" . ($count - 1) . "件";
             }
             switch ($requestData['shohinNameCondition']) {
@@ -1248,11 +1290,11 @@ PARTS;
             $gensankokuList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['gensankokuInput'])))), function ($var) {
                 return $this->notEmpty($var);
             });
-            $gensankokuList = array_unique($gensankokuList, SORT_STRING);
             if ($gensankokuList) {
                 $criteria = $gensankokuList[0];
-                if (count($gensankokuList) > 1) {
-                    $criteria .= "　他" . (count($gensankokuList) - 1) . "件";
+                $count = count($gensankokuList);
+                if ($count > 1) {
+                    $criteria .= "　他" . ($count - 1) . "件";
                 }
             }
         }
@@ -1263,7 +1305,6 @@ PARTS;
         $genzairyoList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['genzairyo'])))), function ($var) {
             return $this->notEmpty($var);
         });
-        $genzairyoList = array_unique($genzairyoList, SORT_STRING);
         if ($genzairyoList) {
             $criteria = implode(' ', $genzairyoList);
             switch ($requestData['genzairyoCondition']) {
@@ -1287,7 +1328,6 @@ PARTS;
         $genzairyoGensanchiList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['genzairyoGensanchi'])))), function ($var) {
             return $this->notEmpty($var);
         });
-        $genzairyoGensanchiList = array_unique($genzairyoGensanchiList, SORT_STRING);
         if ($genzairyoGensanchiList) {
             $criteria = implode(' ', $genzairyoGensanchiList);
             switch ($requestData['genzairyoGensanchiCondition']) {
