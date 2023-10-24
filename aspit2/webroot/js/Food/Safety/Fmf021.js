@@ -68,17 +68,37 @@ function asInitialize() { // jshint ignore:line
 function asChangeMasterIdCode() {
     $("#criteriaTable tr.category-key").addClass("display-none");
     $("#masterId_" + $("#masterIdCode").val()).removeClass("display-none");
-
-    //TODO: このタイミングで明細表示実行か？？？
-    //TODO: as_loadMeisai(aspit.getFormData(searchForm));
+    $("#itfCode, #uchiwakeCode, #imageKubun").val("");
+    asChangeSubKey();
 }
 
 /**
  * ITFコード・内訳商品のメーカープライベートコード・画像区分の変更時処理。
  */
 function asChangeSubKey() {
-    //TODO: このタイミングで明細表示実行か？？？
-    //TODO: as_loadMeisai(aspit.getFormData(searchForm));
+    switch ($("#masterIdCode").val()) {
+        case "0": //商品情報
+            break;
+        case "1": //ITF情報
+            if ($("#itfCode").val() === "") {
+                return; //何もしない
+            }
+            break;
+        case "2": //内訳情報
+            if ($("#uchiwakeCode").val() === "") {
+                return; //何もしない
+            }
+            break;
+        case "3": //画像情報
+            if ($("#imageKubun").val() === "") {
+                return; //何もしない
+            }
+            break;
+        default:
+            return;
+    }
+    //明細表示実行
+    as_loadMeisai(aspit.getFormData(searchForm));
 }
 
 /**
@@ -164,6 +184,8 @@ function asLoadHistories() {
         //履歴明細データ取得
         as_getMeisaiData(key, aspit.getFormData(meisaiForm, xMergeData));
     } else {
+        //loadingの残骸を処置
+        $("#detailTable_loadMeisai td.loading").text("").removeClass("loading");
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }
@@ -191,7 +213,7 @@ function as_getMeisaiData(key, vData) {
                     //取得した履歴明細データを画面に反映する
                     for (let colNo in json.data) {
                         const value = json.data[colNo] ? json.data[colNo] : "";
-                        $("#history_" + key + "_" + colNo).text(value);
+                        $("#history_" + key + "_" + colNo).text(value).removeClass("loading");
                         let tmpKey = key;
                         while (tmpKey >= 0) {
                             tmpKey--;

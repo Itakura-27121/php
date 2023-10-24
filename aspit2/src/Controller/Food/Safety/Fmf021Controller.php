@@ -117,6 +117,19 @@ class Fmf021Controller extends BaseAspitSafetyController
                 $dao = new Fmf021Dao($this);
                 //ヘッダ表示用の情報を取得
                 $headerData = $dao->selectHeaderData($requestData);
+                //ITFコード/内訳商品のメーカープライベートコード/画像区分のリスト取得
+                $itfCodeList = ['' => ''];
+                $uchiwakeCodeList = ['' => ''];
+                $imageKubunList = ['' => ''];
+                if ($headerData['ITF情報有無']) {
+                    $itfCodeList += $dao->selectItfCodeList($requestData);
+                }
+                if ($headerData['内訳情報有無']) {
+                    $uchiwakeCodeList += $dao->selectUchiwakeCodeList($requestData);
+                }
+                if ($headerData['画像情報有無']) {
+                    $imageKubunList += $dao->selectImageKubunList($requestData);
+                }
             } catch (AspitNoRecordException $e) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_NO_RECORD));
@@ -128,7 +141,7 @@ class Fmf021Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_GET_MEISAI_DATA', 'fmf021', 'getMeisaiData');
 
             //・画面固有View変数の初期化
-            $this->set(compact('requestData', 'headerData'));
+            $this->set(compact('requestData', 'headerData', 'itfCodeList', 'uchiwakeCodeList', 'imageKubunList'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf021Controller->index：商品情報変更履歴画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

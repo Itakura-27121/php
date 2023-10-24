@@ -105,6 +105,93 @@ SQL;
         //１行の全項目取得
         return $stmt->selectFirstRow();
     }
+
+    /**
+     * ITFコードリストの取得処理
+     *
+     * @param array $requestData リクエストデータ
+     * @return array ITFコードリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectItfCodeList(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [ITFコード] AS CODE,[ITFコード] AS VAL FROM [M_FDBITF情報] WITH(NOLOCK)
+ WHERE [業者CD] = :gyoshaCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonItemCode
+ ORDER BY [ITFコード]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
+
+        //key-value取得
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 内訳商品のメーカープライベートコードリストの取得処理
+     *
+     * @param array $requestData リクエストデータ
+     * @return array 内訳商品のメーカープライベートコードリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUchiwakeCodeList(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [内訳商品のメーカープライベートコード] AS CODE,[内訳商品のメーカープライベートコード] AS VAL FROM [M_FDB内訳情報] WITH(NOLOCK)
+ WHERE [業者CD] = :gyoshaCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonItemCode
+ ORDER BY [内訳商品のメーカープライベートコード]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
+
+        //key-value取得
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 画像区分リストの取得処理
+     *
+     * @param array $requestData リクエストデータ
+     * @return array 画像区分リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectImageKubunList(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [画像区分] AS CODE,[画像区分] AS VAL FROM [M_FDB画像情報] WITH(NOLOCK)
+ WHERE [業者CD] = :gyoshaCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonItemCode
+ ORDER BY [画像区分]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
+
+        //key-value取得
+        return $stmt->selectKeyValueData();
+    }
     //endregion
 
     //region loadMeisaiでの利用を想定したメソッド群
@@ -188,6 +275,20 @@ SELECT [変更日付],[ﾕｰｻﾞID] FROM [%1$s] WITH(NOLOCK)
  AND [メーカープライベートコード] = :makerPrivateCode_%2$s
  AND [共通商品コード] = :commonItemCode_%2$s
 TEMPLATE;
+        switch ($requestData['masterIdCode']) {
+            case 1: //ITF情報
+                $template .= ' AND [ITFコード] = :itfCode_%2$s';
+                break;
+            case 2: //内訳情報
+                $template .= ' AND [内訳商品のメーカープライベートコード] = :uchiwakeCode_%2$s';
+                break;
+            case 3: //画像情報
+                $template .= ' AND [画像区分] = :imageKubun_%2$s';
+                break;
+            default:
+                //[ﾏｽﾀ識別CD]＝0の時は無し
+                break;
+        }
         $list = [];
         foreach ($masterTableNameList as $idx => $tableName) {
             $key = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
@@ -196,6 +297,20 @@ TEMPLATE;
             $parameterInfoList->addStrValue("makerCode_$key", $requestData['makerCode']);
             $parameterInfoList->addStrValue("makerPrivateCode_$key", $requestData['makerPrivateCode']);
             $parameterInfoList->addStrValue("commonItemCode_$key", $requestData['commonItemCode']);
+            switch ($requestData['masterIdCode']) {
+                case 1: //ITF情報
+                    $parameterInfoList->addStrValue("itfCode_$key", $requestData['itfCode']);
+                    break;
+                case 2: //内訳情報
+                    $parameterInfoList->addStrValue("uchiwakeCode_$key", $requestData['uchiwakeCode']);
+                    break;
+                case 3: //画像情報
+                    $parameterInfoList->addStrValue("imageKubun_$key", $requestData['imageKubun']);
+                    break;
+                default:
+                    //[ﾏｽﾀ識別CD]＝0の時は無し
+                    break;
+            }
         }
         $sql = implode(' UNION ', $list);
         $sql .= ' ORDER BY [変更日付] DESC,[ﾕｰｻﾞID]';
@@ -239,6 +354,20 @@ TEMPLATE;
                 $from .= " AND [$tableName].[メーカーコード] = [$mainTable].[メーカーコード]";
                 $from .= " AND [$tableName].[メーカープライベートコード] = [$mainTable].[メーカープライベートコード]";
                 $from .= " AND [$tableName].[共通商品コード] = [$mainTable].[共通商品コード]";
+                switch ($requestData['masterIdCode']) {
+                    case 1: //ITF情報
+                        $from .= " AND [$tableName].[ITFコード] = [$mainTable].[ITFコード]";
+                        break;
+                    case 2: //内訳情報
+                        $from .= " AND [$tableName].[内訳商品のメーカープライベートコード] = [$mainTable].[内訳商品のメーカープライベートコード]";
+                        break;
+                    case 3: //画像情報
+                        $from .= " AND [$tableName].[画像区分] = [$mainTable].[画像区分]";
+                        break;
+                    default:
+                        //[ﾏｽﾀ識別CD]＝0の時は無し
+                        break;
+                }
             } else {
                 $from = "[$tableName] WITH(NOLOCK)";
             }
@@ -251,15 +380,39 @@ TEMPLATE;
         $sql .= " AND [$mainTable].[メーカーコード] = :makerCode";
         $sql .= " AND [$mainTable].[メーカープライベートコード] = :makerPrivateCode";
         $sql .= " AND [$mainTable].[共通商品コード] = :commonItemCode";
+        switch ($requestData['masterIdCode']) {
+            case 1: //ITF情報
+                $sql .= " AND [$mainTable].[ITFコード] = :itfCode";
+                break;
+            case 2: //内訳情報
+                $sql .= " AND [$mainTable].[内訳商品のメーカープライベートコード] = :uchiwakeCode";
+                break;
+            case 3: //画像情報
+                $sql .= " AND [$mainTable].[画像区分] = :imageKubun";
+                break;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
+        switch ($requestData['masterIdCode']) {
+            case 1: //ITF情報
+                $stmt->bindStrValue('itfCode', $requestData['itfCode']);
+                break;
+            case 2: //内訳情報
+                $stmt->bindStrValue('uchiwakeCode', $requestData['uchiwakeCode']);
+                break;
+            case 3: //画像情報
+                $stmt->bindStrValue('imageKubun', $requestData['imageKubun']);
+                break;
+        }
         try {
             //１行の全項目取得
-            return $stmt->selectFirstRow();
+            return array_map(function ($value) {
+                return Fmf021Dao::zeroFormat($value);
+            }, $stmt->selectFirstRow());
         } catch (AspitNoRecordException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
@@ -301,6 +454,17 @@ TEMPLATE;
             $sql .= " AND [メーカーコード] = :makerCode";
             $sql .= " AND [メーカープライベートコード] = :makerPrivateCode";
             $sql .= " AND [共通商品コード] = :commonItemCode";
+            switch ($requestData['masterIdCode']) {
+                case 1: //ITF情報
+                    $sql .= " AND [ITFコード] = :itfCode";
+                    break;
+                case 2: //内訳情報
+                    $sql .= " AND [内訳商品のメーカープライベートコード] = :uchiwakeCode";
+                    break;
+                case 3: //画像情報
+                    $sql .= " AND [画像区分] = :imageKubun";
+                    break;
+            }
             $sql .= " AND [変更日付] = :historyDate";
             $sql .= " AND [ﾕｰｻﾞID] = :historyUser";
             //プリペアドステートメント
@@ -309,15 +473,53 @@ TEMPLATE;
             $stmt->bindStrValue('makerCode', $requestData['makerCode']);
             $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
             $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
+            switch ($requestData['masterIdCode']) {
+                case 1: //ITF情報
+                    $stmt->bindStrValue('itfCode', $requestData['itfCode']);
+                    break;
+                case 2: //内訳情報
+                    $stmt->bindStrValue('uchiwakeCode', $requestData['uchiwakeCode']);
+                    break;
+                case 3: //画像情報
+                    $stmt->bindStrValue('imageKubun', $requestData['imageKubun']);
+                    break;
+            }
             $stmt->bindStrValue('historyDate', $requestData['historyDate']);
             $stmt->bindStrValue('historyUser', $requestData['historyUser']);
             try {
                 //１行の全項目取得
-                $data = array_merge($data, $stmt->selectFirstRow());
+                $row = array_map(function ($value) {
+                    return Fmf021Dao::zeroFormat($value);
+                }, $stmt->selectFirstRow());
+                $data = array_merge($data, $row);
             } catch (AspitNoRecordException $ignore) {
             }
         }
         return $data;
     }
+
     //endregion
+
+    /**
+     * 小数の0から整数部分が消える事に対応したフォーマット。
+     *
+     * @param string|null $value 入力値
+     * @return string|null フォーマット後
+     */
+    static function zeroFormat(?string $value): ?string
+    {
+        if ($value === '.0000') {
+            return '0.0000';
+        }
+        if ($value === '.000') {
+            return '0.000';
+        }
+        if ($value === '.00') {
+            return '0.00';
+        }
+        if ($value === '.0') {
+            return '0.0';
+        }
+        return $value;
+    }
 }
