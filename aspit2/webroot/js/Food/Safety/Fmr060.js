@@ -247,13 +247,14 @@ function asInitialize(vResetFlg) {
     asControlAllergenContamination();
     //曜日表示リセット
     baseDate.setWeekName();
-    //表示単位の表示制御
-    asControlDisplayUnit();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandKickExeDownload_excel,#commandKickExeDownload_csv,#commandLoadHistoryLayer, #allergen_on").removeClass("display-none");
     }
+
+    //表示単位の表示制御
+    asControlDisplayUnit();
 
     //セレクトボックス初期化処理
     if (WORK_USER_TYPE === USER_TYPE_HONBU) {
@@ -469,7 +470,7 @@ function asOnClick_kickExeDownload(vMode) {
     if (WORK_USER_TYPE === USER_TYPE_TENPO) {
         tenpoName = $("#tenpoName").val();
     } else {
-        tenpoName = $("#gyotai option:selected").text();
+        tenpoName = $("#tenpo option:selected").text();
     }
     //検索条件（メニューグループ）
     const menuGroup = $("[name='menuGroup[]'] option:selected").text();
@@ -489,10 +490,6 @@ function asOnClick_kickExeDownload(vMode) {
     if (allergenVal !== null) {
         allergenName = allergenVal;
     }
-    //検索条件（メーカー名称）
-    const makerName = $("[name='makerName[]'] option:selected").val();
-    //検索条件（メーカー名称）
-    const jicfsName = $("[name='jicfsName[]'] option:selected").val();
 
     const xMergeData = [
         {"name": "downloadMode", "value": vMode},
@@ -502,10 +499,8 @@ function asOnClick_kickExeDownload(vMode) {
         {"name": "menuBumonName", "value": menuBumon},
         {"name": "menuCategory1Name", "value": menuCategory_1},
         {"name": "menuCategory2Name", "value": menuCategory_2},
-        {"name": "gensankokuName", "value": gensankoku},
+        {"name": "gensankokuSelectName", "value": gensankoku},
         {"name": "geneticRecombinationName", "value": geneticRecombination},
-        {"name": "makerName", "value": makerName},
-        {"name": "jicfsName", "value": jicfsName},
         {"name": "allergenFirstName", "value": allergenName},
         {"name": "outputPatternName", "value": $("#outputPattern option:selected").text()},
     ];
@@ -595,10 +590,10 @@ function afValidate_kickExeDownload() {
     //全角文字数チェック
     const maxLengthArray = [
         ["#menuName", "メニュー名称", 50],
-        ["#shohinName", "商品名称", 100],
-        ["#gensankokuInput", "原産国", 500],
-        ["#genzairyo", "原材料", 500],
-        ["#genzairyoGensanchi", "原材料原産地", 500],
+        ["#shohinName", "商品名称", 120],
+        ["#gensankokuInput", "原産国", 200],
+        ["#genzairyo", "原材料", 200],
+        ["#genzairyoGensanchi", "原材料原産地", 200],
     ];
     for (let i in maxLengthArray) {
         if (!aspit.validateMaxLength($(maxLengthArray[i][0]), maxLengthArray[i][1], maxLengthArray[i][2])) {

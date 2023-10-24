@@ -213,7 +213,7 @@ use App\View\AspitFoodView;
             </td>
             <td colspan="3">
                 <div id="shohinNameArea">
-                    <?= $this->AspitFood->text('shohinName', 100); ?>
+                    <?= $this->AspitFood->text('shohinName', 120); ?>
                     <?= $this->AspitFood->radio('shohinNameCondition', $settingList['containList']
                         , ['val' => h($searchFormData['shohinNameCondition'])]); ?>
                 </div>
@@ -240,7 +240,7 @@ use App\View\AspitFoodView;
                     ['multiple' => false, 'val' => h($searchFormData['gensankokuSelect'])]) ?>
                 <div id="gensankokuArea">
                     ＊
-                    <?= $this->AspitFood->text('gensankokuInput', 500); ?> ＊
+                    <?= $this->AspitFood->text('gensankokuInput', 200); ?> ＊
                     <label>
                         <?= $this->AspitFood->checkbox('gensankokuNotIncluded', []); ?>
                         含まない
@@ -252,7 +252,7 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">原材料</td>
             <td colspan="3">
                 <div id="genzairyoArea">
-                    <?= $this->AspitFood->text('genzairyo', 500); ?>
+                    <?= $this->AspitFood->text('genzairyo', 200); ?>
                     <?= $this->AspitFood->radio('genzairyoCondition', [0 => '全て含む', 1 => 'いずれかを含む']
                         , ['val' => h($searchFormData['genzairyoCondition'])]); ?>
                 </div>
@@ -262,7 +262,7 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">原材料原産地</td>
             <td colspan="3">
                 <div id="genzairyoGensanchiArea">
-                    <?= $this->AspitFood->text('genzairyoGensanchi', 500); ?>
+                    <?= $this->AspitFood->text('genzairyoGensanchi', 200); ?>
                     <?= $this->AspitFood->radio('genzairyoGensanchiCondition', $settingList['containList']
                         , ['val' => h($searchFormData['genzairyoGensanchiCondition'])]); ?>
                 </div>
