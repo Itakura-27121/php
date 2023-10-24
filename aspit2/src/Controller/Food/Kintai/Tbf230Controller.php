@@ -46,6 +46,7 @@ use Cake\Http\Response;
  * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  * @version  Rev 22.12.06 【保守対応】V2A9-468 日付切替のポップアップが表示されない不具合(help-8720) by 松尾
  * @version  Rev 23.01.16 V2A9-450 レスポンス向上対応 第2フェーズ by 田坂
+ * @version  Rev 23.10.24 V2A9-450 レスポンス向上対応 第2フェーズ by 阿部
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
