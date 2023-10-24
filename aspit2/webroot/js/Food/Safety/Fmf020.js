@@ -18,7 +18,7 @@
 
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
-/*global URL_GET_ITF_INFO: false */
+/*global URL_GET_FDB_INFO: false */
 /*global URL_UPDATE_WORK_RECORD: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
@@ -34,16 +34,17 @@
 /*global URL_KICK_EXE_DOWNLOAD: false */
 /*global URL_WAIT_DOWNLOAD: false */
 
-/*global MODE_NORMAL: false */
 /*global MODE_REFER: false */
 /*global MODE_SHONIN: false */
 
 /*global VIEW_TYPE_REFER: false */
-/*global VIEW_TYPE_TEMP: false */
 /*global VIEW_TYPE_INPUT: false */
 /*global VIEW_TYPE_CONFIRM: false */
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
+
+/*global MASTER_KEY_CODE_ITF: false */
+/*global MASTER_KEY_CODE_UCHIWAKE: false */
 
 /**
  * 「商品情報登録」画面用JavaScriptファイル
@@ -975,28 +976,38 @@ function as_controlDisplayToCategoryGroup($group, vIsToggle) {
 //region ITFコード、内訳商品のメーカープライベートコード用の関数
 /**
  * ITFコードセレクト変更時処理。
- *
  */
 function asOnChange_itfCodeList() {
-
     const xMergeData = [
-        {"name": "itfCode", "value": $("#itfCodeList").val()}
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
+        {"name": "itfCode", "value": $("#itfCodeList").val()},
     ];
-    as_getItfInfo(aspit.getFormData(inputForm, xMergeData, null));
+    as_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
- * ITF情報取得実行処理。
- *
- * ・選択したITFコードで登録されたITF情報を取得し表示する。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * 内訳商品のメーカープライベートコードセレクト変更時処理。
  */
-function as_getItfInfo(vData) {
+function asOnChange_uchiwakeCodeList() {
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
+        {"name": "uchiwakeCode", "value": $("#uchiwakeCodeList").val()},
+    ];
+    as_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * FDB情報取得実行処理。
+ *
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getFdbInfo(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_getItfInfo"
-        , url: URL_GET_ITF_INFO
+        name: "as_getFdbInfo"
+        , url: URL_GET_FDB_INFO
         , data: vData
         , success: json => { // 正常系処理
             /**
@@ -1006,7 +1017,6 @@ function as_getItfInfo(vData) {
              * @property {Object} dataList
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
-                //TODO:itfCodeList も作成し直し
                 as_changeFdbData(json.dataList);
             } else {
                 //取得エラー
@@ -1022,13 +1032,6 @@ function as_getItfInfo(vData) {
             aspit.closeLoadingWait();
         }
     });
-}
-
-/**
- * 内訳商品のメーカープライベートコードセレクト変更時処理。
- */
-function asOnChange_uchiwakeCodeList() {
-    aspit.log("asOnChange_uchiwakeCodeList");
 }
 
 /**

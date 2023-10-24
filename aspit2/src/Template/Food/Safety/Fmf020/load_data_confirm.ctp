@@ -124,15 +124,15 @@ HTML;
                     <?php if ($item['項目連番'] === '1'): //ITFコード ?>
                         <?php
                         //・ITFコードを配列に変換
-                        $itfCodeList = [];
+                        $codeList = [];
                         foreach (explode(',', $fdbItf->getData($item)) as $code) {
-                            $itfCodeList[$code] = $code;
+                            $codeList[$code] = $code;
                         }
                         ?>
-                        <?php if (count($itfCodeList) > 1): ?>
+                        <?php if (count($codeList) > 1): ?>
                             <?php /* ITFコード：セレクト表示 */ ?>
                             <div>
-                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
+                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
                                     'id' => 'itfCodeList',
                                 ]); ?>
                             </div>
@@ -168,9 +168,29 @@ HTML;
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <?php // TODO 内訳商品のメーカープライベートコード　はセレクト表示 ?>
-                    <?php /* 通常：単一ラベル表示 */ ?>
-                    <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
+                    <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
+                        <?php
+                        //・内訳商品のメーカープライベートコードを配列に変換
+                        $codeList = [];
+                        foreach (explode(',', $fdbUchiwake->getData($item)) as $code) {
+                            $codeList[$code] = $code;
+                        }
+                        ?>
+                        <?php if (count($codeList) > 1): ?>
+                            <?php /* 内訳商品のメーカープライベートコード：セレクト表示 */ ?>
+                            <div>
+                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
+                                    'id' => 'uchiwakeCodeList',
+                                ]); ?>
+                            </div>
+                        <?php else: ?>
+                            <?php /* 内訳商品のメーカープライベートコード：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <?php /* 通常：単一ラベル表示 */ ?>
+                        <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
+                    <?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>

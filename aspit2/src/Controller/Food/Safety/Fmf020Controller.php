@@ -9,6 +9,7 @@ namespace App\Controller\Food\Safety;
 //インポート
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -131,9 +132,9 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //TODO ↓テストデータ
             if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
-                //$requestData['makerCode'] = '4901004';
-                //$requestData['makerPrivateCode'] = 'H2208';
-                //$requestData['commonShohinCode'] = '4904230025559';
+                $requestData['makerCode'] = '4901411';
+                $requestData['makerPrivateCode'] = '018245';
+                $requestData['commonShohinCode'] = '4901411099361';
             } else {
                 //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
                 //$requestData['makerCode'] = '1234567';
@@ -153,7 +154,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
-            $this->addJsUrlParameter('URL_GET_ITF_INFO', 'fmf020', 'getItfInfo');
+            $this->addJsUrlParameter('URL_GET_FDB_INFO', 'fmf020', 'getFdbInfo');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORD', 'fmf020', 'updateWorkRecord');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             $this->addJsUrlParameter('URL_UPDATE_CONFIRM', 'fmf020', 'updateConfirm');
@@ -170,15 +171,15 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
             //Js側でも判定したい定数
-            $this->addJsStringParameter('MODE_NORMAL', Fmf020Define::MODE_NORMAL);
             $this->addJsStringParameter('MODE_REFER', Fmf020Define::MODE_REFER);
             $this->addJsStringParameter('MODE_SHONIN', Fmf020Define::MODE_SHONIN);
             $this->addJsStringParameter('VIEW_TYPE_REFER', Fmf020Define::VIEW_TYPE_REFER);
-            $this->addJsStringParameter('VIEW_TYPE_TEMP', Fmf020Define::VIEW_TYPE_TEMP);
             $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
             $this->addJsStringParameter('VIEW_TYPE_CONFIRM', Fmf020Define::VIEW_TYPE_CONFIRM);
             $this->addJsStringParameter('VIEW_TYPE_PUBLISH', Fmf020Define::VIEW_TYPE_PUBLISH);
             $this->addJsStringParameter('VIEW_TYPE_COMPLETE', Fmf020Define::VIEW_TYPE_COMPLETE);
+            $this->addJsStringParameter('MASTER_KEY_CODE_ITF', MasterKeyCode::ITF);
+            $this->addJsStringParameter('MASTER_KEY_CODE_UCHIWAKE', MasterKeyCode::UCHIWAKE);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -306,14 +307,14 @@ class Fmf020Controller extends BaseAspitSafetyController
     }
 
     /**
-     * ITF情報取得処理。
+     * FDB情報取得処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/getItfInfo で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/getFdbInfo で呼ばれる。
      */
-    public function getItfInfo()
+    public function getFdbInfo()
     {
-        $this->logger->operation('ITF情報取得処理');
-        $this->logger->debug('Fmf020Controller->getItfInfo：ITF情報取得処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('FDB情報取得処理');
+        $this->logger->debug('Fmf020Controller->getFdbInfo：FDB情報取得処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
@@ -322,8 +323,8 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $dataList = [];
         try {
-            //・ITF情報を取得
-            $fdbData = $dao->selectFdbItfInfo($requestData);
+            //・FDB情報を取得
+            $fdbData = $dao->selectFdbInfo($requestData['masterKeyCode'], $requestData);
 
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
