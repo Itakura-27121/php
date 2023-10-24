@@ -131,9 +131,9 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //TODO ↓テストデータ
             if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
-                //$requestData['makerCode'] = '10000003';
-                //$requestData['makerPrivateCode'] = 'TESTNAKAMA3';
-                //$requestData['commonShohinCode'] = '4901001019700';
+                //$requestData['makerCode'] = '4901004';
+                //$requestData['makerPrivateCode'] = 'H2208';
+                //$requestData['commonShohinCode'] = '4904230025559';
             } else {
                 //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
                 //$requestData['makerCode'] = '1234567';
@@ -329,7 +329,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
                 //ラベル表示する場合
-                $dataList = $fdbData->getFdbDataLabelList($requestData['hideQualityFlg'], $requestData['hidePriceFlg']);
+                $dataList = $fdbData->getFdbDataLabelList(boolval($requestData['hideQualityFlg']), boolval($requestData['hidePriceFlg']));
             } else {
                 //input要素にセットする場合
                 $dataList = $fdbData->getFdbDataList();

@@ -789,7 +789,7 @@ PARTS;
         //・並び替え
         if ($criteria['itfCode'] > '') {
             //指定ITFコードを先頭にする
-            $orderBy = ' ORDER BY CASE WHEN [ITFコード] = :itfCode THEN 1 ELSE 0 END, [ITFコード] ';
+            $orderBy = ' ORDER BY CASE WHEN [ITFコード] = :itfCode THEN 0 ELSE 1 END, [ITFコード] ';
         } else {
             $orderBy = ' ORDER BY [ITFコード] ';
         }

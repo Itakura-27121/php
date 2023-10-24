@@ -1033,14 +1033,29 @@ function asOnChange_uchiwakeCodeList() {
 
 /**
  * FDB情報データ変更処理。
+ * 以下の場合に呼ばれる。
+ * - ITFコードセレクト変更時
+ * - 内訳商品のメーカープライベートコードセレクト変更時
+ *
+ * @param {Object} vDataList FDB情報リスト
  */
 function as_changeFdbData(vDataList) {
-    vDataList.forEach((data) => {
-        //TODO:日付の場合
-        //TODO:ラベル表示の場合
-        //TODO:セレクトボックスで必須の場合（は要らない？）
-        $("#fdbInput_" + data.key).val(data.value);
-    });
+    switch ($(inputForm.viewType).val()) {
+        case VIEW_TYPE_REFER:
+        case VIEW_TYPE_CONFIRM:
+        case VIEW_TYPE_COMPLETE:
+            //ラベルを設定
+            vDataList.forEach((data) => {
+                $("#fdbSpan_" + data.key).text(data.value);
+            });
+            break;
+        default:
+            vDataList.forEach((data) => {
+                //TODO:日付の場合
+                //TODO:セレクトボックスで必須の場合（は要らない？）
+                $("#fdbInput_" + data.key).val(data.value);
+            });
+    }
 }
 
 //endregion

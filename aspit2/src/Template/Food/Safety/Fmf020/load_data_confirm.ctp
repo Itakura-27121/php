@@ -24,6 +24,27 @@ use App\View\AspitFoodView;
 $hideQuality = boolval($requestData['hideQualityFlg']);
 $hidePrice = boolval($requestData['hidePriceFlg']);
 
+/**
+ * [M_FDBﾏｽﾀ項目名管理].[要素]を元にspan要素を返却する
+ *
+ * @param Fmf020FdbData $fdbData     FDB情報アイテムクラス
+ * @param array         $column      [M_FDBﾏｽﾀ項目名管理]
+ * @param bool          $hideQuality 更新フラグ
+ * @param bool          $hidePrice   メーカーログイン判定
+ * @return string span要素(HTML)
+ */
+$getSpan = function (Fmf020FdbData $fdbData, array $column, bool $hideQuality, bool $hidePrice): string {
+
+    //・要素ID
+    $fieldName = "fdbSpan_{$column['numberKey']}";
+
+    $label = lfToBr(h($fdbData->getDataLabel($column, $hideQuality, $hidePrice)));
+
+    return <<<HTML
+<span id="$fieldName">$label</span>
+HTML;
+};
+
 ?>
 <div id="messageContainer_loadData">
     <div class="flexbox-center">
@@ -75,7 +96,7 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                    <div><?= $getSpan($fdbShohin, $item, $hideQuality, $hidePrice) ?></div>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -100,8 +121,29 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <?php // TODO ITFコード　はセレクト表示 ?>
-                    <span><?= lfToBr(h($fdbItf->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                    <?php if ($item['項目連番'] === '1'): //ITFコード ?>
+                        <?php
+                        //・ITFコードを配列に変換
+                        $itfCodeList = [];
+                        foreach (explode(',', $fdbItf->getData($item)) as $code) {
+                            $itfCodeList[$code] = $code;
+                        }
+                        ?>
+                        <?php if (count($itfCodeList) > 1): ?>
+                            <?php /* ITFコード：セレクト表示 */ ?>
+                            <div>
+                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
+                                    'id' => 'itfCodeList',
+                                ]); ?>
+                            </div>
+                        <?php else: ?>
+                            <?php /* ITFコード：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <?php /* 通常：単一ラベル表示 */ ?>
+                        <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
+                    <?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -127,7 +169,8 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                 </td>
                 <td>
                     <?php // TODO 内訳商品のメーカープライベートコード　はセレクト表示 ?>
-                    <span><?= lfToBr(h($fdbUchiwake->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                    <?php /* 通常：単一ラベル表示 */ ?>
+                    <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -152,7 +195,8 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <span><?= lfToBr(h($fdbImage->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                    <?php /* 通常：単一ラベル表示 */ ?>
+                    <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -296,11 +340,8 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
-                            <?php if ($item['項目連番'] === '13'): //ＪＩＣＦＳコード（標準分類） ?>
-                                <span><?= h($item['jicfsSingleCode']) ?></span>
-                            <?php else: ?>
-                                <span><?= lfToBr(h($fdbShohin->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
-                            <?php endif; ?>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbShohin, $item, $hideQuality, $hidePrice) ?></div>
                         </td>
                     </tr>
                     <?php
@@ -355,7 +396,8 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
-                            <span><?= lfToBr(h($fdbItf->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
                         </td>
                     </tr>
                     <?php
@@ -410,7 +452,8 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
-                            <span><?= lfToBr(h($fdbUchiwake->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
                         </td>
                     </tr>
                     <?php
@@ -479,7 +522,8 @@ $hidePrice = boolval($requestData['hidePriceFlg']);
                             <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
                         <td>
-                            <span><?= lfToBr(h($fdbImage->getDataLabel($item, $hideQuality, $hidePrice))) ?></span>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
                         </td>
                     </tr>
                     <?php
