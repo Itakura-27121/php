@@ -433,6 +433,10 @@ function afOnloadOnce() { // jshint ignore:line
         asOnchangeDayChange(2);
     });
 
+    $(document).on("change", "[name=calculateTargetHolidayShift]", function () {
+        asChangeCalculateTargetHolidayShift();
+    });
+
     //----------------
 
 
@@ -1076,6 +1080,7 @@ function as_loadTabBaseMethod_success(responseText, textStatus, jqXHR) {
             asOnchangeDayChange(1);
             asChangeTrainTermValue();
             asChangeTankaChangeDate();
+            asChangeCalculateTargetHolidayShift();
             $("#resultContainer").show();
             $("#commandUpdate").removeClass("display-none");
 
@@ -3234,7 +3239,18 @@ function asChangeTankaChangeDate() {
     }
 }
 
-/* TODO 休日出勤変更時処理（休出（加算あり）の活性/非活性化）*/
+/**
+ * 休日出勤変更時処理。
+ *
+ */
+function asChangeCalculateTargetHolidayShift() {
+    const $holidayShiftIn40Hour = $("input[name=holidayShiftIn40Hour]");
+    if ($("input[name=calculateTargetHolidayShift]:checked").val() === "1") {
+        $holidayShiftIn40Hour.prop("disabled", false);
+    } else {
+        $holidayShiftIn40Hour.prop("disabled", true);
+    }
+}
 
 //region 遷移処理
 
