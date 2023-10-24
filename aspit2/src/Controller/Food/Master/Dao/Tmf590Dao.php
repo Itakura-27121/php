@@ -417,6 +417,7 @@ SET
   , 月給変動単価算出区分 = :salaryOfMonthTankaCalculate
   , 時間外区分 = :calculateTargetOvertimeWork
   , 週40時間超過ﾌﾗｸﾞ = :overtimeWork40HourOver
+  , 休出加算ありﾌﾗｸﾞ = :holidayShiftIn40Hour
   , 深夜時間ﾌﾗｸﾞ = :calculateTargetMidnightTime
   , 休日出勤ﾌﾗｸﾞ = :calculateTargetHolidayShift
   , 欠勤適用ﾌﾗｸﾞ = :calculateTargetAbsence
@@ -951,6 +952,7 @@ SQL;
         $stmt->bindDecValue('salaryOfMonthTankaCalculate', $dataList['salaryOfMonthTankaCalculate']);
         $stmt->bindDecValue('calculateTargetOvertimeWork', $dataList['calculateTargetOvertimeWork']);
         $stmt->bindDecValue('overtimeWork40HourOver', $dataList['overtimeWork40HourOver']);
+        $stmt->bindDecValue('holidayShiftIn40Hour', $dataList['calculateTargetHolidayShift'] === '1' ? $dataList['holidayShiftIn40Hour'] : '1');
         $stmt->bindDecValue('calculateTargetMidnightTime', $dataList['calculateTargetMidnightTime']);
         $stmt->bindDecValue('calculateTargetHolidayShift', $dataList['calculateTargetHolidayShift']);
         $stmt->bindDecValue('calculateTargetAbsence', $dataList['calculateTargetAbsence']);
