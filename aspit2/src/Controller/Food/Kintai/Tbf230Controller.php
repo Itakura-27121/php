@@ -736,6 +736,10 @@ class Tbf230Controller extends BaseAspitKintaiController
         $existsBusho = '';
         try {
             if ($request["hidEmployeeDisplayKubun"] === self::EMPLOYEE_DISPLAY_CODE && $request["hidUsePasswordFlg"] !== self::ALWAYS_FACE) {
+                if (!$this->notEmpty($request["inputEmployeeCode"])) {
+                    //原因不明の表示用社員CDが空で渡ってくるエラー回避用
+                    return;
+                }
                 $realEmployeeCode = $dao->selectRealEmployeeCode($request["hidKigyoCode"], $request["inputEmployeeCode"]);
             } else {
                 $realEmployeeCode = $request["hidEmployeeCode"];
