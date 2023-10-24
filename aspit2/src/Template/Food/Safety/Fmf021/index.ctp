@@ -145,7 +145,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             </tbody>
         </table>
     <?php endif; ?>
-    <input type="hidden" name="dataType" value="2">
+    <input type="hidden" name="dataType" value="<?= $requestData['dataType'] ?>">
     <input type="hidden" name="comCode" value="<?= $requestData['comCode'] ?>">
     <input type="hidden" name="makerCode" value="<?= $requestData['makerCode'] ?>">
     <input type="hidden" name="makerPrivateCode" value="<?= $requestData['makerPrivateCode'] ?>">

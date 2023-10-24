@@ -9,6 +9,7 @@ namespace App\Controller\Food\Safety\Dao;
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
@@ -55,7 +56,8 @@ class Fmf021Dao extends BaseAspitFoodDao
     public function selectHeaderData(array $requestData): array
     {
         //SQL構築
-        $sql = <<<SQL
+        if ($requestData['dataType'] === UserType::SHIIRE) {
+            $sql = <<<SQL
 SELECT
  CASE [メーカーコード区分]
  WHEN 1 THEN '7桁JANメーカーコード'
@@ -90,14 +92,56 @@ SELECT * FROM [M_FDB画像情報] WITH(NOLOCK)
  AND [M_FDB画像情報].[共通商品コード] = [M_FDB商品情報_商品基本他].[共通商品コード]
 ) THEN 1 ELSE 0 END AS 画像情報有無
  FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
- WHERE [業者CD] = :gyoshaCode
+ WHERE [業者CD] = :comCode
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonItemCode
 SQL;
+        } else {
+            $sql = <<<SQL
+SELECT
+ CASE [メーカーコード区分]
+ WHEN 1 THEN '7桁JANメーカーコード'
+ WHEN 2 THEN '9桁JANメーカーコード'
+ WHEN 3 THEN 'JANメーカーコードなし'
+ WHEN 4 THEN '10桁JANメーカーコード'
+ END AS メーカーコード区分名称
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[メーカー名（正式メーカー名）]
+,[商品名・長]
+,CASE WHEN EXISTS (
+SELECT * FROM [M_FDBITF情報_企業] WITH(NOLOCK)
+ WHERE [M_FDBITF情報_企業].[企業CD] = [M_FDB商品情報_商品基本他_企業].[企業CD]
+ AND [M_FDBITF情報_企業].[メーカーコード] = [M_FDB商品情報_商品基本他_企業].[メーカーコード]
+ AND [M_FDBITF情報_企業].[メーカープライベートコード] = [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード]
+ AND [M_FDBITF情報_企業].[共通商品コード] = [M_FDB商品情報_商品基本他_企業].[共通商品コード]
+) THEN 1 ELSE 0 END AS ITF情報有無
+,CASE WHEN EXISTS (
+SELECT * FROM [M_FDB内訳情報_企業] WITH(NOLOCK)
+ WHERE [M_FDB内訳情報_企業].[企業CD] = [M_FDB商品情報_商品基本他_企業].[企業CD]
+ AND [M_FDB内訳情報_企業].[メーカーコード] = [M_FDB商品情報_商品基本他_企業].[メーカーコード]
+ AND [M_FDB内訳情報_企業].[メーカープライベートコード] = [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード]
+ AND [M_FDB内訳情報_企業].[共通商品コード] = [M_FDB商品情報_商品基本他_企業].[共通商品コード]
+) THEN 1 ELSE 0 END AS 内訳情報有無
+,CASE WHEN EXISTS (
+SELECT * FROM [M_FDB画像情報_企業] WITH(NOLOCK)
+ WHERE [M_FDB画像情報_企業].[企業CD] = [M_FDB商品情報_商品基本他_企業].[企業CD]
+ AND [M_FDB画像情報_企業].[メーカーコード] = [M_FDB商品情報_商品基本他_企業].[メーカーコード]
+ AND [M_FDB画像情報_企業].[メーカープライベートコード] = [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード]
+ AND [M_FDB画像情報_企業].[共通商品コード] = [M_FDB商品情報_商品基本他_企業].[共通商品コード]
+) THEN 1 ELSE 0 END AS 画像情報有無
+ FROM [M_FDB商品情報_商品基本他_企業] WITH(NOLOCK)
+ WHERE [企業CD] = :comCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonItemCode
+SQL;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
+        $stmt->bindIntValue('comCode', $requestData['comCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
@@ -116,17 +160,28 @@ SQL;
     public function selectItfCodeList(array $requestData): array
     {
         //SQL構築
-        $sql = <<<SQL
+        if ($requestData['dataType'] === UserType::SHIIRE) {
+            $sql = <<<SQL
 SELECT [ITFコード] AS CODE,[ITFコード] AS VAL FROM [M_FDBITF情報] WITH(NOLOCK)
- WHERE [業者CD] = :gyoshaCode
+ WHERE [業者CD] = :comCode
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonItemCode
  ORDER BY [ITFコード]
 SQL;
+        } else {
+            $sql = <<<SQL
+SELECT [ITFコード] AS CODE,[ITFコード] AS VAL FROM [M_FDBITF情報_企業] WITH(NOLOCK)
+ WHERE [企業CD] = :comCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonItemCode
+ ORDER BY [ITFコード]
+SQL;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
+        $stmt->bindIntValue('comCode', $requestData['comCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
@@ -145,17 +200,28 @@ SQL;
     public function selectUchiwakeCodeList(array $requestData): array
     {
         //SQL構築
-        $sql = <<<SQL
+        if ($requestData['dataType'] === UserType::SHIIRE) {
+            $sql = <<<SQL
 SELECT [内訳商品のメーカープライベートコード] AS CODE,[内訳商品のメーカープライベートコード] AS VAL FROM [M_FDB内訳情報] WITH(NOLOCK)
- WHERE [業者CD] = :gyoshaCode
+ WHERE [業者CD] = :comCode
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonItemCode
  ORDER BY [内訳商品のメーカープライベートコード]
 SQL;
+        } else {
+            $sql = <<<SQL
+SELECT [内訳商品のメーカープライベートコード] AS CODE,[内訳商品のメーカープライベートコード] AS VAL FROM [M_FDB内訳情報_企業] WITH(NOLOCK)
+ WHERE [企業CD] = :comCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonItemCode
+ ORDER BY [内訳商品のメーカープライベートコード]
+SQL;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
+        $stmt->bindIntValue('comCode', $requestData['comCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
@@ -174,17 +240,28 @@ SQL;
     public function selectImageKubunList(array $requestData): array
     {
         //SQL構築
-        $sql = <<<SQL
+        if ($requestData['dataType'] === UserType::SHIIRE) {
+            $sql = <<<SQL
 SELECT [画像区分] AS CODE,[画像区分] AS VAL FROM [M_FDB画像情報] WITH(NOLOCK)
- WHERE [業者CD] = :gyoshaCode
+ WHERE [業者CD] = :comCode
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonItemCode
  ORDER BY [画像区分]
 SQL;
+        } else {
+            $sql = <<<SQL
+SELECT [画像区分] AS CODE,[画像区分] AS VAL FROM [M_FDB画像情報_企業] WITH(NOLOCK)
+ WHERE [企業CD] = :comCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonItemCode
+ ORDER BY [画像区分]
+SQL;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
+        $stmt->bindIntValue('comCode', $requestData['comCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
@@ -262,19 +339,26 @@ SQL;
     public function selectHistoryList(array $requestData, array $masterColumnList): array
     {
         //登録テーブル名のリストを取得
-        $masterTableNameList = array_unique(array_map(function ($item) {
-            return $item['登録ﾃｰﾌﾞﾙ名'];
+        $historyTableNameList = array_unique(array_map(function ($item) use ($requestData) {
+            if ($requestData['dataType'] === UserType::SHIIRE) {
+                return str_replace('M_', 'M_履歴_', $item['登録ﾃｰﾌﾞﾙ名']);
+            } else {
+                return str_replace('M_', 'M_履歴_', $item['登録ﾃｰﾌﾞﾙ名']) . '_企業';
+            }
         }, $masterColumnList));
 
         $parameterInfoList = new ParameterInfoList();
         $template = /** @lang text */
             <<<'TEMPLATE'
 SELECT [変更日付],[ﾕｰｻﾞID] FROM [%1$s] WITH(NOLOCK)
- WHERE [業者CD] = :gyoshaCode_%2$s
+ WHERE [業者CD] = :comCode_%2$s
  AND [メーカーコード] = :makerCode_%2$s
  AND [メーカープライベートコード] = :makerPrivateCode_%2$s
  AND [共通商品コード] = :commonItemCode_%2$s
 TEMPLATE;
+        if ($requestData['dataType'] === UserType::HONBU) {
+            $template = str_replace('[業者CD]', '[企業CD]', $template);
+        }
         switch ($requestData['masterIdCode']) {
             case 1: //ITF情報
                 $template .= ' AND [ITFコード] = :itfCode_%2$s';
@@ -290,10 +374,10 @@ TEMPLATE;
                 break;
         }
         $list = [];
-        foreach ($masterTableNameList as $idx => $tableName) {
+        foreach ($historyTableNameList as $idx => $historyTableName) {
             $key = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-            $list[] = sprintf($template, str_replace('M_', 'M_履歴_', $tableName), $key);
-            $parameterInfoList->addIntValue("gyoshaCode_$key", $requestData['comCode']);
+            $list[] = sprintf($template, $historyTableName, $key);
+            $parameterInfoList->addIntValue("comCode_$key", $requestData['comCode']);
             $parameterInfoList->addStrValue("makerCode_$key", $requestData['makerCode']);
             $parameterInfoList->addStrValue("makerPrivateCode_$key", $requestData['makerPrivateCode']);
             $parameterInfoList->addStrValue("commonItemCode_$key", $requestData['commonItemCode']);
@@ -333,15 +417,23 @@ TEMPLATE;
     public function selectCurrentData(array $requestData, array $masterColumnList): array
     {
         //登録テーブル名のリストを取得
-        $masterTableNameList = array_unique(array_map(function ($item) {
-            return $item['登録ﾃｰﾌﾞﾙ名'];
+        $masterTableNameList = array_unique(array_map(function ($item) use ($requestData) {
+            if ($requestData['dataType'] === UserType::SHIIRE) {
+                return $item['登録ﾃｰﾌﾞﾙ名'];
+            } else {
+                return $item['登録ﾃｰﾌﾞﾙ名'] . '_企業';
+            }
         }, $masterColumnList));
         //最初の登録テーブルをメインテーブルとして扱う
         $mainTable = $masterTableNameList[0];
 
         //SELECT句用
-        $selectList = array_map(function (array $item) {
-            return "[{$item['登録ﾃｰﾌﾞﾙ名']}].[{$item['項目名']}] AS [col_{$item['項目連番']}]";
+        $selectList = array_map(function (array $item) use ($requestData) {
+            if ($requestData['dataType'] === UserType::SHIIRE) {
+                return "[{$item['登録ﾃｰﾌﾞﾙ名']}].[{$item['項目名']}] AS [col_{$item['項目連番']}]";
+            } else {
+                return "[{$item['登録ﾃｰﾌﾞﾙ名']}_企業].[{$item['項目名']}] AS [col_{$item['項目連番']}]";
+            }
         }, $masterColumnList);
         $selectList[] = "[$mainTable].[更新日付]";
         $selectList[] = "[$mainTable].[ﾕｰｻﾞID]";
@@ -373,10 +465,11 @@ TEMPLATE;
             }
         }
 
+
         //SQL構築
         $sql = 'SELECT ' . implode(',', $selectList);
         $sql .= ' FROM ' . $from;
-        $sql .= " WHERE [$mainTable].[業者CD] = :gyoshaCode";
+        $sql .= " WHERE [$mainTable].[業者CD] = :comCode";
         $sql .= " AND [$mainTable].[メーカーコード] = :makerCode";
         $sql .= " AND [$mainTable].[メーカープライベートコード] = :makerPrivateCode";
         $sql .= " AND [$mainTable].[共通商品コード] = :commonItemCode";
@@ -391,9 +484,12 @@ TEMPLATE;
                 $sql .= " AND [$mainTable].[画像区分] = :imageKubun";
                 break;
         }
+        if ($requestData['dataType'] === UserType::HONBU) {
+            $sql = str_replace('[業者CD]', '[企業CD]', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
+        $stmt->bindIntValue('comCode', $requestData['comCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
@@ -431,8 +527,12 @@ TEMPLATE;
     public function selectHistoryData(array $requestData, array $masterColumnList): array
     {
         //登録テーブル名のリストを取得
-        $masterTableNameList = array_unique(array_map(function ($item) {
-            return $item['登録ﾃｰﾌﾞﾙ名'];
+        $masterTableNameList = array_unique(array_map(function ($item) use ($requestData) {
+            if ($requestData['dataType'] === UserType::SHIIRE) {
+                return $item['登録ﾃｰﾌﾞﾙ名'];
+            } else {
+                return $item['登録ﾃｰﾌﾞﾙ名'] . '_企業';
+            }
         }, $masterColumnList));
 
         $data = [];
@@ -450,7 +550,7 @@ TEMPLATE;
             //SQL構築
             $sql = 'SELECT ' . implode(',', $selectList);
             $sql .= " FROM [$historyTableName] WITH(NOLOCK)";
-            $sql .= " WHERE [業者CD] = :gyoshaCode";
+            $sql .= " WHERE [業者CD] = :comCode";
             $sql .= " AND [メーカーコード] = :makerCode";
             $sql .= " AND [メーカープライベートコード] = :makerPrivateCode";
             $sql .= " AND [共通商品コード] = :commonItemCode";
@@ -467,9 +567,12 @@ TEMPLATE;
             }
             $sql .= " AND [変更日付] = :historyDate";
             $sql .= " AND [ﾕｰｻﾞID] = :historyUser";
+            if ($requestData['dataType'] === UserType::HONBU) {
+                $sql = str_replace('[業者CD]', '[企業CD]', $sql);
+            }
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
+            $stmt->bindIntValue('comCode', $requestData['comCode']);
             $stmt->bindStrValue('makerCode', $requestData['makerCode']);
             $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
             $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
