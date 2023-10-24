@@ -1524,9 +1524,8 @@ SQL;
             $sql = str_replace('[仕入先CD] = :workComCode_2 OR', '', $sql);
         }
 
-        //・参照元テーブルによって絞り込み
-        //・仕入先ログインの場合、[M_ユーザ]で絞り込み
         if ($isWorkTable) {
+            //・参照元テーブルによって絞り込み
             $search = <<<PARTS
     AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
     AND [メーカーコード] = :makerCode
@@ -1538,7 +1537,9 @@ PARTS;
     AND [AspitId] = :aspitId
 PARTS;
             $sql = str_replace($search, $replace, $sql);
+
         } else if ($isShiireLogin) {
+            //・仕入先ログインの場合、[M_ユーザ]で絞り込み
             $search = <<<PARTS
     AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
 PARTS;
@@ -1591,48 +1592,62 @@ PARTS;
      */
     public function updateWorkRecord(array $requestData, string $createDateTime): int
     {
+        $aspitSession = $this->getAspitSession();
+        //・固定値
+        $criteria = [
+            'createDateTime' => $requestData['createDateTime'] ?: '', //同セッション内の前回ワーク作成日時
+            'gyoshaCode'     => $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode(),
+            'userId'         => $this->selectMakerInfo($requestData['makerCode'])['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
+        ];
+        //・入力値を抽出
+        //「{numberKey} => 入力値」の形式に持ち替え
+        foreach ($requestData as $key => $item) {
+            if (strpos($key, 'fdbInput_') === 0) {
+                $criteria[substr($key, strlen('fdbInput_'))] = $item;
+            }
+        }
+
         //・商品情報を登録
-        $count = $this->updateWorkFdbShohinData($requestData, $createDateTime);
-        // TODO ITF情報を登録
-        //$count = $this->updateWorkFdbShohinData($requestData, $createDateTime);
+        $count = $this->updateWorkFdbShohinData($criteria, $createDateTime);
+        //・ITF情報を登録
+        $count = $this->updateWorkFdbItfData($criteria, $createDateTime);
         // TODO 内訳情報を登録
-        //$count = $this->updateWorkFdbShohinData($requestData, $createDateTime);
+        //$count = $this->updateWorkFdbShohinData($criteria, $createDateTime);
         // TODO 画像情報を登録
-        //$count = $this->updateWorkFdbShohinData($requestData, $createDateTime);
+        //$count = $this->updateWorkFdbShohinData($criteria, $createDateTime);
 
         return $count;
     }
 
     /**
-     * FDB情報ワークのレコード更新処理。
+     * 商品情報ワークのレコード更新処理。
      *
-     * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $criteria       登録データ
      * @param string $createDateTime 作成日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkFdbShohinData(array $requestData, string $createDateTime): int
+    public function updateWorkFdbShohinData(array $criteria, string $createDateTime): int
     {
-        $aspitSession = $this->getAspitSession();
+        $masterKeyCode = MasterKeyCode::SHOHIN;
 
-        //・主キーの決め打ち取得（[M_FDBﾏｽﾀ項目名管理]を参考にする）
-        //-- fdbInput_X_Y_Z：load_data_input.ctp -> $getInput を参照
-        $makerCode = $requestData['fdbInput_0_0_2'];
-        $makerPrivateCode = $requestData['fdbInput_0_0_3'];
-        $commonShohinCode = $requestData['fdbInput_0_0_4'];
+        //・主キーの決め打ち取得（[M_FDBﾏｽﾀ項目名管理]を参考）
+        $makerCode = $criteria[$masterKeyCode . '_0_2'];
+        $makerPrivateCode = $criteria[$masterKeyCode . '_0_3'];
+        $commonShohinCode = $criteria[$masterKeyCode . '_0_4'];
 
         //・入力値を抽出
         $fdbInput = [];
-        foreach ($requestData as $key => $item) {
-            if (strpos($key, 'fdbInput_' . MasterKeyCode::SHOHIN) === 0) {
+        foreach ($criteria as $key => $item) {
+            if (strpos($key, $masterKeyCode) === 0) {
                 $keys = explode('_', $key);
-                //・{ 項目連番 => fdbInput_X_Y_Zの入力値 } の形式で抽出
-                $fdbInput[$keys[3]] = $item;
+                //-- 項目連番 => 入力値 の形式に持ち替え
+                $fdbInput[$keys[2]] = $item;
             }
         }
 
         //・入力値を[M_FDBﾏｽﾀ項目名管理]に合わせて振り分け
-        $list = $this->selectFdbColumnList(MasterKeyCode::SHOHIN);
+        $list = $this->selectFdbColumnList($masterKeyCode);
         $list = array_reduce($list, function ($carry, $item) use ($fdbInput) {
             //主キーを除外する
             if (!in_array($item['項目連番'], [2, 3, 4])) {
@@ -1654,16 +1669,12 @@ PARTS;
             return $carry;
         }, []);
 
-        //・メーカ―情報取得
-        $makerInfo = $this->selectMakerInfo($makerCode);
-
         //削除SQL構築
         $deleteSql = <<<SQL
 DELETE FROM [WM_FDB商品情報_商品基本他]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-
         //登録SQL構築
         $insertSql = <<<SQL
 INSERT INTO [WM_FDB商品情報_商品基本他]
@@ -1688,13 +1699,14 @@ INSERT INTO [WM_FDB商品情報_商品基本他]
 ,:makerCodeKubun
 )
 SQL;
-        //・キー項目と入力値以外の項目を結合する
+        //・キー項目以外の項目を入力値で置換する
         $searchKey = <<<PARTS
 ,[メーカーコード区分]
 PARTS;
         $searchValue = <<<PARTS
 ,:makerCodeKubun
 PARTS;
+
         $count = 0;
         foreach ($list as $tableName => $column) {
             $replace = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
@@ -1702,11 +1714,12 @@ PARTS;
             $subSql = str_replace('WM_FDB商品情報_商品基本他', $replace, $deleteSql);
             //プリペアドステートメント
             $stmt = $this->prepare($subSql);
-            $stmt->bindStrValue('createDateTime', $requestData['createDateTime'] ?: '');
+            $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
             $stmt->bindStrValue('aspitId', $this->getAspitID());
             $stmt->executeSql();
 
             //---- 登録SQL発行 ----
+            // TODO: プレースホルダに書き換える事！
             $keys = ',' . join(',', array_keys($column));
             $values = ',' . join(',', array_values($column));
 
@@ -1718,14 +1731,144 @@ PARTS;
             $stmt = $this->prepare($subSql);
             $stmt->bindStrValue('createDateTime', $createDateTime);
             $stmt->bindStrValue('aspitId', $this->getAspitID());
-            $stmt->bindIntValue('gyoshaCode', $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode());
+            $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
             $stmt->bindStrValue('makerCode', $makerCode);
             $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
             $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
-            $stmt->bindStrValue('userId', $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId());
+            $stmt->bindStrValue('userId', $criteria['userId']);
             $stmt->bindStrValue('updateDateTime', $createDateTime);
             //更新処理
             $count += $stmt->executeSql();
+        }
+        return $count;
+    }
+
+    /**
+     * ITF情報ワークのレコード更新処理。
+     *
+     * @param array  $criteria       登録データ
+     * @param string $createDateTime 作成日時
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkFdbItfData(array $criteria, string $createDateTime): int
+    {
+        $masterKeyCode = MasterKeyCode::ITF;
+
+        //・主キーの決め打ち取得（[M_FDBﾏｽﾀ項目名管理]を参考にする）
+        $makerCode = $criteria[$masterKeyCode . '_0_3'];
+        $makerPrivateCode = $criteria[$masterKeyCode . '_0_4'];
+        $commonShohinCode = $criteria[$masterKeyCode . '_0_5'];
+        //-- ITFコード：カンマ区切りの想定
+        $itfCodeList = explode(',', $criteria[$masterKeyCode . '_0_1']);
+
+        //・入力値を抽出
+        $fdbInput = [];
+        foreach ($criteria as $key => $item) {
+            if (strpos($key, $masterKeyCode) === 0) {
+                $keys = explode('_', $key);
+                //-- 項目連番 => 入力値 の形式に持ち替え
+                $fdbInput[$keys[2]] = $item;
+            }
+        }
+
+        //・入力値を[M_FDBﾏｽﾀ項目名管理]に合わせて振り分け
+        $list = $this->selectFdbColumnList($masterKeyCode);
+        $list = array_reduce($list, function ($carry, $item) use ($fdbInput) {
+            //主キーを除外する
+            if (!in_array($item['項目連番'], [1, 3, 4, 5])) {
+                $tableName = $item['登録ﾃｰﾌﾞﾙ名'];
+                if (!array_key_exists($tableName, $carry)) {
+                    $carry[$tableName] = [];
+                }
+                $value = $fdbInput[$item['項目連番']];
+                if ($item['型区分'] === '0') {
+                    //数値で登録する
+                    $value = $value ?: 'null';
+                } else {
+                    //文字列で登録する
+                    $value = '\'' . $value . '\'';
+                }
+                //カラム名を[]で囲む
+                $carry[$tableName]['[' . $item['項目名'] . ']'] = $value;
+            }
+            return $carry;
+        }, []);
+
+        //削除SQL構築
+        $deleteSql = <<<SQL
+DELETE FROM [WM_FDBITF情報]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //登録SQL構築
+        $insertSql = <<<SQL
+INSERT INTO [WM_FDBITF情報]
+([作成日時]
+,[AspitID]
+,[業者CD]
+,[ITFコード]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ﾕｰｻﾞID]
+,[更新日付]
+,[メーカーコード区分]
+) VALUES
+(:createDateTime
+,:aspitId
+,:gyoshaCode
+,:itfCode
+,:makerCode
+,:makerPrivateCode
+,:commonShohinCode
+,:userId
+,:updateDateTime
+,:makerCodeKubun
+)
+SQL;
+        //・キー項目と入力値以外の項目を置換する
+        $searchKey = <<<PARTS
+,[メーカーコード区分]
+PARTS;
+        $searchValue = <<<PARTS
+,:makerCodeKubun
+PARTS;
+        $count = 0;
+        foreach ($list as $tableName => $column) {
+            $replace = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
+            //---- 削除SQL発行 ----
+            $subSql = str_replace('WM_FDBITF情報', $replace, $deleteSql);
+            //プリペアドステートメント
+            $stmt = $this->prepare($subSql);
+            $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->executeSql();
+
+            //---- 登録SQL発行 ----
+            // TODO: プレースホルダに書き換える事！
+            $keys = ',' . join(',', array_keys($column));
+            $values = ',' . join(',', array_values($column));
+
+            $subSql = str_replace('WM_FDBITF情報', $replace, $insertSql);
+            $subSql = str_replace($searchKey, $keys, $subSql);
+            $subSql = str_replace($searchValue, $values, $subSql);
+            //・ITFコード毎に発行
+            foreach ($itfCodeList as $itfCode) {
+                //プリペアドステートメント
+                $stmt = $this->prepare($subSql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
+                $stmt->bindStrValue('itfCode', $itfCode);
+                $stmt->bindStrValue('makerCode', $makerCode);
+                $stmt->bindStrValue('makerPrivateCode', $makerPrivateCode);
+                $stmt->bindStrValue('commonShohinCode', $commonShohinCode);
+                $stmt->bindStrValue('userId', $criteria['userId']);
+                $stmt->bindStrValue('updateDateTime', $createDateTime);
+                //更新処理
+                $count += $stmt->executeSql();
+            }
         }
         return $count;
     }
