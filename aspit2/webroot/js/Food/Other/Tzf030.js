@@ -1070,30 +1070,13 @@ function asOnClick_updateRecords() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateRecords()) {
-        return;
-    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
     isModified_meisaiForm = false;
 
     //更新実行
-    as_updateRecords(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateRecords() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
+    as_updateRecords(aspit.getFormData(searchMeisaiForm, null, null));
 }
 
 /**
