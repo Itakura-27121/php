@@ -395,7 +395,7 @@ SELECT
 ,[承認ユーザID]
 ,[承認ルートCD]
 ,[承認ルート名]
-,CASE WHEN [承認依頼ID] IS NULL THEN 0 ELSE [承認依頼ID] END AS 承認依頼ID
+,ISNULL([承認依頼ID], 0) AS 承認依頼ID
 ,[ステータス]
 ,[承認ステータス]
 ,[承認段階]
@@ -405,9 +405,9 @@ SELECT
 ,[メーカー名]
 ,[商品名]
 ,[業者CD]
-,CASE WHEN [メーカーコード] IS NULL OR [メーカーコード] = '' THEN '0' ELSE [メーカーコード] END AS メーカーコード
-,CASE WHEN [メーカープライベートコード] IS NULL OR [メーカープライベートコード] = '' THEN '0' ELSE [メーカープライベートコード] END AS メーカープライベートコード
-,CASE WHEN [共通商品コード] IS NULL OR [共通商品コード] = '' THEN '0' ELSE [共通商品コード] END AS 共通商品コード
+,ISNULL([メーカーコード], 0) AS メーカーコード
+,ISNULL([メーカープライベートコード], 0) AS メーカープライベートコード
+,ISNULL([共通商品コード], 0) AS 共通商品コード
 ,[商品情報取得フラグ]
 ,[行番号]
   FROM [WM_FDB商品情報承認一覧] WITH(NOLOCK)
