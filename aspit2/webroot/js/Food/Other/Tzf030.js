@@ -1,6 +1,8 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global searchMeisaiForm: false */
+/*global meisaiForm_loadMeisai: false */
 /*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
@@ -171,7 +173,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchMeisaiForm input[name^=CodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#searchMeisaiForm input[name^=codeMethod]", asChangeCodeMethod);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -237,7 +239,6 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -331,34 +332,18 @@ function asToggleSearchBlock(vFlg) {
 /**
  * コード・指定方法の変更時処理。
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangeCodeMethod() {
+    const nameNo = this.attr("name").substring(11);
+    const $codeMethod = $("#codeMethod_" + nameNo);
+    const $codeTo = $("#codeTo_" + nameNo);
+    switch ($codeMethod.filter(":checked").val()) {
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
+            //値指定
+            $codeTo.prop("disabled", true);
             break;
         case "4":
             //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            $codeTo.prop("disabled", false);
             break;
     }
 }
