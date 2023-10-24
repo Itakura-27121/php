@@ -217,7 +217,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             $rows = $dao->selectShoninRouteData_forShonin();
 
             foreach ($rows as $value) {
-                $selectShoninRoute[$value['userId']][$value['code']] = $value['name'];
+                $selectShoninRoute[$value['code']] = $value['name'];
             }
 
             // ページ処理

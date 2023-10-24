@@ -176,12 +176,14 @@ FROM [M_FDB承認ルート]
     AND [M_FDB承認ルート詳細].[承認段階] = 1
 WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
   AND [M_FDB承認ルート].[利用者区分] = :workUserType
+  AND [M_FDB承認ルート詳細].[承認ユーザID] = :userId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
 
         //複数項目取得
         return $stmt->selectArrayData();
@@ -390,6 +392,7 @@ SELECT
 [企業CD]
 ,[処理対象ﾌﾗｸﾞ]
 ,[選択承認ルート]
+,[承認ユーザID]
 ,[承認ルートCD]
 ,[承認ルート名]
 ,[承認依頼ID]
@@ -399,7 +402,6 @@ SELECT
 ,[処理日時]
 ,[承認依頼元CD]
 ,[承認依頼元名]
-,[承認依頼元ユーザID]
 ,[メーカー名]
 ,[商品名]
 ,[業者CD]
@@ -741,6 +743,7 @@ SQL;
     ,[処理日時]
     ,[承認依頼元CD]
     ,[承認依頼元名]
+    ,[承認ユーザID]
     ,[承認ルートCD]
     ,[承認ルート名]
     ,[メーカー名]
@@ -765,6 +768,7 @@ SELECT
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理日時]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_承認依頼元CD]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_承認依頼元名]
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ユーザID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ルートCD]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ルート名]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカー名]
@@ -799,6 +803,7 @@ FROM
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_仕入先].[仕入先名称]
     END AS 承認依頼_承認依頼元名
+    ,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
     ,[M_FDB承認ルート].[承認ルートCD] AS 承認ルートCD
     ,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名
     ,[M_FDB商品情報_商品基本他_承認前].[メーカー名（正式メーカー名）] AS メーカー名
@@ -808,7 +813,6 @@ FROM
     ,[M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] AS メーカープライベートコード
     ,[M_FDB商品情報_商品基本他_承認前].[共通商品コード] AS 共通商品コード
     ,[M_FDB商品情報_表示1_承認前].[一括表示：内容量] AS 規格
-    ,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
 FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
     INNER JOIN [M_FDB商品情報_承認依頼] WITH(NOLOCK)
       ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
