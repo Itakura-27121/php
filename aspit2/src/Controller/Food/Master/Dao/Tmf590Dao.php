@@ -336,7 +336,6 @@ SQL;
      */
     public function updateKintaiMaster(array $dataList): int
     {
-        //TODO 休出加算ありﾌﾗｸﾞを追加
         $sql = <<<SQL
 UPDATE M_勤怠基本
 SET
@@ -505,7 +504,6 @@ SQL;
      */
     public function insertKintaiMaster(array $dataList): int
     {
-        //TODO 休出加算ありﾌﾗｸﾞを追加
         $sql = <<<SQL
 INSERT INTO M_勤怠基本
 ( 企業CD
@@ -610,6 +608,7 @@ INSERT INTO M_勤怠基本
 , 月給変動単価算出区分
 , 時間外区分
 , 週40時間超過ﾌﾗｸﾞ
+, 休出加算ありﾌﾗｸﾞ
 , 深夜時間ﾌﾗｸﾞ
 , 休日出勤ﾌﾗｸﾞ
 , 欠勤適用ﾌﾗｸﾞ
@@ -781,6 +780,7 @@ VALUES(
   , :salaryOfMonthTankaCalculate
   , :calculateTargetOvertimeWork
   , :overtimeWork40HourOver
+  , :holidayShiftIn40Hour
   , :calculateTargetMidnightTime
   , :calculateTargetHolidayShift
   , :calculateTargetAbsence
