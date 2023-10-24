@@ -95,13 +95,15 @@ class Fmf021Controller extends BaseAspitSafetyController
             //・変数初期化処理
             //TODO: 落ち着いたら初期値を空文字にする
             $requestData = $this->request->getData() + [
-                    'gyoshaCode'       => '0',
+                    'dataType'         => '2',
+                    'comCode'          => '0',
                     'makerCode'        => '5252611',
                     'makerPrivateCode' => '185003F000',
                     'commonItemCode'   => '4901001019700',
                 ];
             //未指定チェック
-            if (!$this->notEmpty($requestData['gyoshaCode'])
+            if (!$this->notEmpty($requestData['dataType'])
+                || !$this->notEmpty($requestData['comCode'])
                 || !$this->notEmpty($requestData['makerCode'])
                 || !$this->notEmpty($requestData['makerPrivateCode'])
                 || !$this->notEmpty($requestData['commonItemCode'])) {
@@ -147,16 +149,7 @@ class Fmf021Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf021Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + [
-                'gyoshaCode'       => '0',
-                'makerCode'        => '5252611',
-                'makerPrivateCode' => '185003F000',
-                'commonItemCode'   => '4901001019700',
-                'masterIdCode'     => '0',
-                'itfCode'          => '',
-                'uchiwakeCode'     => '',
-                'imageKubun'       => '',
-            ];
+        $requestData = $this->request->getData() + ['dataType' => '', 'comCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'masterIdCode' => '0', 'itfCode' => '', 'uchiwakeCode' => '', 'imageKubun' => ''];
         $dao = new Fmf021Dao($this);
         $masterColumnList = [];
         $historyList = [];
@@ -196,18 +189,7 @@ class Fmf021Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf021Controller->getMeisaiData：明細データ取得処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + [
-                'gyoshaCode'       => '0',
-                'makerCode'        => '5252611',
-                'makerPrivateCode' => '185003F000',
-                'commonItemCode'   => '4901001019700',
-                'masterIdCode'     => '0',
-                'itfCode'          => '',
-                'uchiwakeCode'     => '',
-                'imageKubun'       => '',
-                'historyDate'      => '',
-                'historyUser'      => '',
-            ];
+        $requestData = $this->request->getData() + ['dataType' => '', 'comCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'masterIdCode' => '', 'itfCode' => '', 'uchiwakeCode' => '', 'imageKubun' => ''];
         $dao = new Fmf021Dao($this);
         $data = [];
 

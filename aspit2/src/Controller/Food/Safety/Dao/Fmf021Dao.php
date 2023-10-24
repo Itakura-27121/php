@@ -97,7 +97,7 @@ SELECT * FROM [M_FDB画像情報] WITH(NOLOCK)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+        $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
@@ -192,7 +192,7 @@ TEMPLATE;
         foreach ($masterTableNameList as $idx => $tableName) {
             $key = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
             $list[] = sprintf($template, str_replace('M_', 'M_履歴_', $tableName), $key);
-            $parameterInfoList->addIntValue("gyoshaCode_$key", $requestData['gyoshaCode']);
+            $parameterInfoList->addIntValue("gyoshaCode_$key", $requestData['comCode']);
             $parameterInfoList->addStrValue("makerCode_$key", $requestData['makerCode']);
             $parameterInfoList->addStrValue("makerPrivateCode_$key", $requestData['makerPrivateCode']);
             $parameterInfoList->addStrValue("commonItemCode_$key", $requestData['commonItemCode']);
@@ -253,7 +253,7 @@ TEMPLATE;
         $sql .= " AND [$mainTable].[共通商品コード] = :commonItemCode";
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+        $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
@@ -305,7 +305,7 @@ TEMPLATE;
             $sql .= " AND [ﾕｰｻﾞID] = :historyUser";
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+            $stmt->bindIntValue('gyoshaCode', $requestData['comCode']);
             $stmt->bindStrValue('makerCode', $requestData['makerCode']);
             $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
             $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);

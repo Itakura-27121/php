@@ -34,12 +34,12 @@ $categorizedColumnList = array_reduce($masterColumnList, function (array $carry,
 }, [])
 ?>
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
-    <div>
+    <div class="sample-container">
         <div class="sample-changed"></div>
-        ：変更時に内容が変わった項目
+        <div class="sample-text">：変更時に内容が変わった項目</div>
         <div class="sample-current"></div>
-        ：現在の設定内容
-        <span class="show-count">現在の表示件数：<?= count($historyList) ?>件</span>
+        <div class="sample-text">：現在の設定内容</div>
+        <div class="sample-text">現在の表示件数：<?= count($historyList) ?>件</div>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -94,16 +94,16 @@ $categorizedColumnList = array_reduce($masterColumnList, function (array $carry,
             </tbody>
         </table>
     </div>
-    <div>
+    <div class="sample-container">
         <div class="sample-changed"></div>
-        ：変更時に内容が変わった項目
+        <div class="sample-text">：変更時に内容が変わった項目</div>
         <div class="sample-current"></div>
-        ：現在の設定内容
-        <span class="show-count">現在の表示件数：<?= count($historyList) ?>件</span>
+        <div class="sample-text">：現在の設定内容</div>
+        <div class="sample-text">現在の表示件数：<?= count($historyList) ?>件</div>
     </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <input type="hidden" name="dataType" value="2">
-    <input type="hidden" name="gyoshaCode" value="<?= $requestData['gyoshaCode'] ?>">
+    <input type="hidden" name="dataType" value="<?= $requestData['dataType'] ?>">
+    <input type="hidden" name="comCode" value="<?= $requestData['comCode'] ?>">
     <input type="hidden" name="makerCode" value="<?= $requestData['makerCode'] ?>">
     <input type="hidden" name="makerPrivateCode" value="<?= $requestData['makerPrivateCode'] ?>">
     <input type="hidden" name="commonItemCode" value="<?= $requestData['commonItemCode'] ?>">
