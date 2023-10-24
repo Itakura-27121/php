@@ -52,7 +52,7 @@ class Tbf230Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '22.12.06';
+    const REVISION = '23.10.24';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
@@ -737,8 +737,8 @@ class Tbf230Controller extends BaseAspitKintaiController
         $existsBusho = '';
         try {
             if ($request["hidEmployeeDisplayKubun"] === self::EMPLOYEE_DISPLAY_CODE && $request["hidUsePasswordFlg"] !== self::ALWAYS_FACE) {
-                if (!$this->notEmpty($request["inputEmployeeCode"])) {
-                    //原因不明の表示用社員CDが空で渡ってくるエラー回避用
+                if (!$this->notEmpty($request["inputEmployeeCode"]) || !is_numeric($request["inputEmployeeCode"])) {
+                    //原因不明の表示用社員CDが空または不正な値で渡ってくるエラー回避用
                     return;
                 }
                 $realEmployeeCode = $dao->selectRealEmployeeCode($request["hidKigyoCode"], $request["inputEmployeeCode"]);
