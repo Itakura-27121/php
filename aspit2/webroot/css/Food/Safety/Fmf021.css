@@ -29,10 +29,21 @@
 
 /*region loadMeisai用 */
 
+div.sample-container {
+    margin: 10px 0 5px 0;
+}
+
 div.sample-current, div.sample-changed {
-    display: inline-block;
+    display: table-cell;
     width: 40px;
     height: 20px;
+}
+
+div.sample-text {
+    display: table-cell;
+    height: 20px;
+    vertical-align: middle;
+    padding-right: 20px;
 }
 
 #detailTable_loadMeisai {
