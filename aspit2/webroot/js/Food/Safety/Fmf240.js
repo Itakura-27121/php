@@ -859,7 +859,6 @@ function asOnClick_updateCheckbox() {
  * @param vData 送信フォームデータ
  */
 function updateCheckbox(vData) {
-    console.log(vData);
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示
