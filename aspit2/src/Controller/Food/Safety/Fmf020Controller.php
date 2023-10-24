@@ -148,13 +148,12 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・商品情報の存在チェック
             $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
 
-            //TODO: 更新権限の取得
-
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
+            $this->addJsUrlParameter('URL_UPDATE_WORK_RECORD', 'fmf020', 'updateWorkRecord');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             $this->addJsUrlParameter('URL_UPDATE_CONFIRM', 'fmf020', 'updateConfirm');
             $this->addJsUrlParameter('URL_UPDATE_TEMPORARY', 'fmf020', 'updateTemporary');
@@ -179,9 +178,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('VIEW_TYPE_CONFIRM', Fmf020Define::VIEW_TYPE_CONFIRM);
             $this->addJsStringParameter('VIEW_TYPE_PUBLISH', Fmf020Define::VIEW_TYPE_PUBLISH);
             $this->addJsStringParameter('VIEW_TYPE_COMPLETE', Fmf020Define::VIEW_TYPE_COMPLETE);
-            $this->addJsStringParameter('COMMAND_RETRY', Fmf020Define::COMMAND_RETRY);
-            $this->addJsStringParameter('COMMAND_NEXT', Fmf020Define::COMMAND_NEXT);
-            $this->addJsStringParameter('COMMAND_COMPLETE', Fmf020Define::COMMAND_COMPLETE);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -249,13 +245,11 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $workList = $dao->selectWMFdbInfo($requestData);
             }
 
-            //・確認画面の表示
-            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER) {
-                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoList($requestData);
-            }
-
-            //・入力画面の表示
-            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
+            //・参照画面／入力画面／確認画面／完了画面の表示
+            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
+                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ||
+                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
+                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
                 [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoList($requestData);
             }
 
@@ -266,10 +260,25 @@ class Fmf020Controller extends BaseAspitSafetyController
                     'baseDate'   => $this->getBaseDate(),
                     'kigyoTenpo' => $this->getKigyoTenpo(),
                 ];
-                $publishList = $dao->selectPublishList($criteria);
+                $publishList = $dao->selectPublishList($criteria, $requestData);
             }
 
             $resultMessage = $this->getResultMessage($requestData);
+
+            //テンプレートの切替
+            switch ($requestData['viewType']) {
+                case Fmf020Define::VIEW_TYPE_INPUT:
+                    $this->viewBuilder()->setTemplate('load_data_input');
+                    break;
+                case Fmf020Define::VIEW_TYPE_PUBLISH:
+                    $this->viewBuilder()->setTemplate('load_data_publish');
+                    break;
+                case Fmf020Define::VIEW_TYPE_TEMP:
+                    $this->viewBuilder()->setTemplate('load_data_temp');
+                    break;
+                default:
+                    $this->viewBuilder()->setTemplate('load_data_confirm');
+            }
         } catch (AspitDatabaseException $e) {
             //TODO:例外時の処理見直す
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
@@ -278,22 +287,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
             $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', $this->getMessage($e->getCode()));
-        }
-
-        //テンプレートの切替
-        switch ($requestData['viewType']) {
-            case Fmf020Define::VIEW_TYPE_INPUT:
-                $this->viewBuilder()->setTemplate('load_data_input');
-                break;
-            case Fmf020Define::VIEW_TYPE_PUBLISH:
-                $this->viewBuilder()->setTemplate('load_data_publish');
-                break;
-            case Fmf020Define::VIEW_TYPE_TEMP:
-                $this->viewBuilder()->setTemplate('load_data_temp');
-                break;
-            default:
-                $this->viewBuilder()->setTemplate('load_data_confirm');
+            $resultMessage = $this->getMessage($e->getCode());
         }
         //・画面固有View変数の初期化
         $this->set(compact(
@@ -331,10 +325,10 @@ class Fmf020Controller extends BaseAspitSafetyController
         switch ($requestData['viewType']) {
             case Fmf020Define::VIEW_TYPE_REFER:
                 switch ($command) {
-                    case Fmf020Define::COMMAND_RETRY:
+                    case 'copy':
                         //-- 複写登録
                         return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                    case Fmf020Define::COMMAND_NEXT:
+                    case 'edit':
                         //-- 内容を修正する
                         //・一時保存データ存在時
                         if ($dao->selectExistWorkFdbInfo($requestData)) {
@@ -342,10 +336,9 @@ class Fmf020Controller extends BaseAspitSafetyController
                         } else {
                             return [Fmf020Define::VIEW_TYPE_INPUT, 1];
                         }
-                    case Fmf020Define::COMMAND_COMPLETE:
+                    case 'confirm':
                         //-- 確認
                         return [Fmf020Define::VIEW_TYPE_COMPLETE];
-
                     default:
                         return [];
                 }
@@ -353,10 +346,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                 return [Fmf020Define::VIEW_TYPE_INPUT, 1];
             case Fmf020Define::VIEW_TYPE_INPUT:
                 switch ($command) {
-                    case Fmf020Define::COMMAND_NEXT:
+                    case 'next':
                         //-- 次へ
                         return [Fmf020Define::VIEW_TYPE_CONFIRM, 2];
-                    case Fmf020Define::COMMAND_COMPLETE:
+                    case 'temporary':
                         //-- 一時保存
                         return [Fmf020Define::VIEW_TYPE_COMPLETE, ($isMaker ? 4 : 3)];
                     default:
@@ -367,10 +360,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                     return [Fmf020Define::VIEW_TYPE_COMPLETE, 2];
                 } else {
                     switch ($command) {
-                        case Fmf020Define::COMMAND_RETRY:
+                        case 'retry':
                             //-- 入力内容を修正
                             return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                        case Fmf020Define::COMMAND_NEXT:
+                        case 'next':
                             //-- 次へ
                             //・メーカーログイン時
                             if ($isMaker) {
@@ -384,10 +377,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                 }
             case Fmf020Define::VIEW_TYPE_PUBLISH:
                 switch ($command) {
-                    case Fmf020Define::COMMAND_RETRY:
+                    case 'retry':
                         //-- 入力内容を修正
                         return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                    case Fmf020Define::COMMAND_NEXT:
+                    case 'next':
                         //-- 次へ
                         return [Fmf020Define::VIEW_TYPE_COMPLETE, ($isMaker ? 4 : 3)];
                     default:
@@ -398,9 +391,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             default:
                 //-- 初回表示
                 switch ($mode) {
-                    case  Fmf020Define::MODE_REFER:
+                    case Fmf020Define::MODE_REFER:
                         return [Fmf020Define::VIEW_TYPE_REFER];
-                    case  Fmf020Define::MODE_SHONIN:
+                    case Fmf020Define::MODE_SHONIN:
                         return [Fmf020Define::VIEW_TYPE_CONFIRM, 1];
                     default:
                         if ($isUpdate) {
@@ -467,7 +460,7 @@ HTML;
 HTML;
             case Fmf020Define::VIEW_TYPE_COMPLETE:
                 if ($mode === Fmf020Define::MODE_SHONIN) {
-                    if ($command === Fmf020Define::COMMAND_RETRY) {
+                    if ($command === 'reject') {
                         return <<<HTML
 承認を却下しました。
 HTML;
@@ -486,6 +479,52 @@ HTML;
     }
 
     //region update/deleteメソッド
+
+    /**
+     * ワーク更新処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkRecord で呼ばれる。
+     */
+    public function updateWorkRecord()
+    {
+        $this->logger->operation('ワーク更新処理');
+        $this->logger->debug('Fmf020Controller->updateWorkRecord：ワーク更新処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+        //・ワーク更新処理
+        try {
+            //・トランザクションテーブルの更新
+            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
+            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                return $dao->updateWorkRecord($requestData, $createDateTime);
+            }, $dao->getConnectionNo());
+
+            if ($rowCount > 0) {
+                $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Fmf020Controller->updateRecord：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->updateWorkRecord：ワーク更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //TODO:ダミー
+        $resultCode = CODE_SUCCESSFUL;
+        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'createDateTime'));
+    }
 
     /**
      * 更新処理。

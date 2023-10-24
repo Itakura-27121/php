@@ -18,6 +18,7 @@
 
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
+/*global URL_UPDATE_WORK_RECORD: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
@@ -42,10 +43,6 @@
 /*global VIEW_TYPE_CONFIRM: false */
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
-
-/*global COMMAND_RETRY: false */
-/*global COMMAND_NEXT: false */
-/*global COMMAND_COMPLETE: false */
 
 /**
  * 「商品情報登録」画面用JavaScriptファイル
@@ -444,9 +441,6 @@ function asOnClick_loadDataTemp(vObj) {
     const xMergeData = [
         {"name": "tempLoad_loadType", "value": "temp"}, //サーバ側で取得先制御用 TMP or WM
         {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
-        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
-        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -466,9 +460,6 @@ function asOnClick_loadDataWork(vObj) {
         {"name": "tempLoad_loadType", "value": "work"}, //サーバ側で取得先制御用 TMP or WM
         {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
         {"name": "tempLoad_aspitId", "value": $obj.data("aspitId")},
-        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
-        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -482,7 +473,7 @@ function asOnClick_loadDataCopy() {
     aspit.scrollTop();
 
     const xMergeData = [
-        {"name": "command", "value": COMMAND_RETRY}
+        {"name": "command", "value": "copy"}
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -496,7 +487,7 @@ function asOnClick_loadDataUpdate() {
     aspit.scrollTop();
 
     const xMergeData = [
-        {"name": "command", "value": COMMAND_NEXT}
+        {"name": "command", "value": "edit"}
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -510,7 +501,7 @@ function asOnClick_loadDataBack() {
     aspit.scrollTop();
 
     const xMergeData = [
-        {"name": "command", "value": COMMAND_RETRY}
+        {"name": "command", "value": "retry"}
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -523,14 +514,15 @@ function asOnClick_loadDataNext() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO:jsにて入力チェック
-    //TODO:fmf022にて入力チェックしたあとで次の画面へ
+    //TODO:jsにて入力チェック？
 
-    const xMergeData = [
-        {"name": "command", "value": COMMAND_NEXT}
-    ];
-    //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+    //TODO:１．fmf022 の validate を呼び出す（aspit.ajaxJSON）
+    //TODO:２．１でエラーの場合、fmf022 のポップアップ画面を表示
+    //TODO:３．fmf020 の WM更新処理 を呼び出す（aspit.ajaxJSON）
+    //TODO:４．as_loadDataを呼び出す
+
+    //ワーク登録処理
+    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -1060,6 +1052,54 @@ function asOnClick_openCalendar(vObj) {
 
 //endregion
 
+//region updateWorkRecord用の関数（ワーク登録処理）
+/**
+ * ワーク登録実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateWorkRecord(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateWorkRecord"
+        , url: URL_UPDATE_WORK_RECORD
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {number} resultCode
+             * @property {string} resultMessage
+             * @property {string} createDateTime
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //TODO:ワーク登録完了
+                const xMergeData = [
+                    {"name": "command", "value": "next"},
+                    {"name": "createDateTime", "value": json.createDateTime},
+                ];
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //ワーク登録エラー
+                asShowMainMessage(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
 //region updateRecord用の関数（登録処理）
 /**
  * 登録ボタン押下時処理。
@@ -1148,7 +1188,7 @@ function as_updateConfirm(vData) {
              * @property {string} resultMessage
              */
             const xMergeData = [
-                {"name": "command", "value": COMMAND_COMPLETE}
+                {"name": "command", "value": "confirm"}
             ];
             as_loadData(aspit.getFormData(inputForm, xMergeData, null));
         }
@@ -1199,7 +1239,7 @@ function as_updateTemporary(vData) {
              * @property {string} resultMessage
              */
             const xMergeData = [
-                {"name": "command", "value": COMMAND_COMPLETE}
+                {"name": "command", "value": "temporary"}
             ];
             as_loadData(aspit.getFormData(inputForm, xMergeData, null));
         }
@@ -2024,7 +2064,7 @@ function as_updateReject(vData) {
              * @property {string} resultMessage
              */
             const xMergeData = [
-                {"name": "command", "value": COMMAND_RETRY}
+                {"name": "command", "value": "reject"}
             ];
             as_loadData(aspit.getFormData(inputForm, xMergeData, null));
         }
@@ -2214,7 +2254,7 @@ function asOnClick_openWindowTmf210() {
 
 //endregion
 
-//region openWindowTmf310用の関数（企業食材マスタのポップアップ）
+//region openWindowTmf310用の関数（レシピマスタのポップアップ）
 
 // ポップアップウィンドウ
 let windowTmf310;

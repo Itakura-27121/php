@@ -3,6 +3,7 @@
 namespace App\Controller\Food\Safety\Item;
 
 use App\Common\Enum\Food\Safety\MasterKeyCode;
+use App\Common\Utility\DateTimeUtility;
 
 /**
  * 「商品情報登録」画面用のFDB関連情報のアイテムクラス。
@@ -100,11 +101,9 @@ class Fmf020FdbData
     /**
      * [M_FDBﾏｽﾀ項目名管理]リストを設定
      *
-     * @param array $list     [M_FDBﾏｽﾀ項目名管理]リスト
-     * @param bool  $isUpdate 更新フラグ
-     * @param bool  $isMaker  メーカーログイン判定
+     * @param array $list [M_FDBﾏｽﾀ項目名管理]リスト
      */
-    public function setColumnList(array $list, bool $isUpdate, bool $isMaker)
+    public function setColumnList(array $list)
     {
         $newList = [];
         //一意のキーを設定（項目連番、カテゴリCD）
@@ -112,7 +111,6 @@ class Fmf020FdbData
             $newList[$item['項目連番']] = $item + [
                     'numberKey'   => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}",
                     'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}",
-                    'isDisabled'  => $this->isDisabledColumn($item['項目連番'], $isUpdate, $isMaker),
                 ];
         }
         switch ($this->masterKeyCode) {
@@ -254,19 +252,118 @@ class Fmf020FdbData
     }
 
     /**
-     * FDB情報（表示用）を取得
+     * FDB情報（日付）を取得
      *
      * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return string 項目名のFDB情報（日付）
+     */
+    public function getDataOfDate(array $column): string
+    {
+        $data = $this->getData($column);
+        //空で必須項目の場合、現在日時を返す
+        if ($data === '') {
+            if ($column['必須項目'] === '1') {
+                return date_create_immutable()->format(DateTimeUtility::DATE);
+            } else {
+                return '';
+            }
+        }
+
+        return date_create_immutable($data)->format(DateTimeUtility::DATE);
+    }
+
+    /**
+     * 項目連番の非活性判定処理
+     *
+     * @param array $column   [M_FDBﾏｽﾀ項目名管理]
+     * @param bool  $isUpdate 更新フラグ
+     * @param bool  $isMaker  メーカーログイン判定
+     * @return bool true:活性／false:非活性
+     */
+    public function isDisabled(array $column, bool $isUpdate, bool $isMaker): bool
+    {
+        $disabled = false;
+        $number = $column['項目連番'];
+
+        //・必ず非活性になる項目
+        switch ($this->masterKeyCode) {
+            case MasterKeyCode::SHOHIN:
+                $disabled = in_array($number, [15, 54, 61, 66, 69, 70, 91, 92, 93, 109, 133, 313, 340, 354]);
+                break;
+            case MasterKeyCode::ITF:
+                $disabled = in_array($number, [8, 86, 87, 92]);
+                break;
+            case MasterKeyCode::IMAGE:
+                $disabled = $number == 27;
+                break;
+            default:
+                break;
+        }
+        //非活性が確定したので以降の処理は不要。
+        if ($disabled) {
+            return true;
+        }
+
+        //・更新の場合、キー項目が非活性
+        if ($isUpdate) {
+            if ($this->masterKeyCode === MasterKeyCode::ITF) {
+                $disabled = in_array($number, [1, 2, 3, 4]);
+            } else {
+                $disabled = in_array($number, [0, 1, 2, 3]);
+            }
+            //非活性が確定したので以降の処理は不要。
+            if ($disabled) {
+                return true;
+            }
+        }
+
+        //・メーカーログインの場合、メーカー情報が非活性
+        if ($isMaker) {
+            switch ($this->masterKeyCode) {
+                case MasterKeyCode::SHOHIN:
+                    $disabled = in_array($number, [1, 2, 73, 74]);
+                    break;
+                case MasterKeyCode::ITF:
+                    $disabled = in_array($number, [2, 3]);
+                    break;
+                default:
+                    $disabled = in_array($number, [1, 2]);
+                    break;
+            }
+            //非活性が確定したので以降の処理は不要。
+            if ($disabled) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * FDB情報（表示用）を取得
+     *
+     * @param array $column      [M_FDBﾏｽﾀ項目名管理]
+     * @param bool  $hideQuality 品質非公開ﾌﾗｸﾞ
+     * @param bool  $hidePrice   価格非公開ﾌﾗｸﾞ
      * @return string 項目名のFDB情報
      */
-    public function getDataLabel(array $column): string
+    public function getDataLabel(array $column, bool $hideQuality, bool $hidePrice): string
     {
+        //・非公開フラグによる表示
+        if ($hideQuality && $column['品質公開項目'] === '1' || $hidePrice && $column['価格公開項目'] === '1') {
+            if ($column['非公開項目'] === '1') {
+                return '非公開';
+            } else {
+                return '';
+            }
+        }
+        //・各テーブルから取得
         $data = $this->getData($column);
         if ($data === '') {
             return '';
         }
+        //・セレクトボックスは置き替え
         if ($column['要素'] === '1') {
-            //セレクトボックスは置き替え
             $codeList = $this->getCodeList($column);
             if (array_key_exists($data, $codeList)) {
                 return $codeList[$data];
@@ -391,66 +488,6 @@ class Fmf020FdbData
             }
         }
         return [];
-    }
-    //endregion
-
-    //region privateメソッド
-
-    /**
-     * 項目連番の非活性判定処理
-     *
-     * @param string $number   項目連番
-     * @param bool   $isUpdate 更新フラグ
-     * @param bool   $isMaker  メーカーログイン判定
-     * @return bool true:活性／false:非活性
-     */
-    private function isDisabledColumn(string $number, bool $isUpdate, bool $isMaker): bool
-    {
-        $disabled = false;
-
-        //・必ず非活性になる項目
-        switch ($this->masterKeyCode) {
-            case MasterKeyCode::SHOHIN:
-                $disabled = in_array($number, [15, 54, 61, 66, 69, 70, 91, 92, 93, 109, 133, 313, 340, 354]);
-                break;
-            case MasterKeyCode::ITF:
-                $disabled = in_array($number, [8, 86, 87, 92]);
-                break;
-            case MasterKeyCode::UCHIWAKE:
-                break;
-            case MasterKeyCode::IMAGE:
-                $disabled = $number == 27;
-                break;
-        }
-        //・更新の場合、キー項目が非活性
-        if ($isUpdate) {
-            switch ($this->masterKeyCode) {
-                case MasterKeyCode::SHOHIN:
-                case MasterKeyCode::UCHIWAKE:
-                case MasterKeyCode::IMAGE:
-                    $disabled = in_array($number, [0, 1, 2, 3]);
-                    break;
-                case MasterKeyCode::ITF:
-                    $disabled = in_array($number, [1, 2, 3, 4]);
-                    break;
-            }
-        }
-        //・メーカーログインの場合、メーカー情報が非活性
-        if ($isMaker) {
-            switch ($this->masterKeyCode) {
-                case MasterKeyCode::SHOHIN:
-                    $disabled = in_array($number, [1, 2, 73, 74]);
-                    break;
-                case MasterKeyCode::ITF:
-                    $disabled = in_array($number, [2, 3]);
-                    break;
-                case MasterKeyCode::UCHIWAKE:
-                case MasterKeyCode::IMAGE:
-                    $disabled = in_array($number, [1, 2]);
-                    break;
-            }
-        }
-        return $disabled;
     }
 
     //endregion
