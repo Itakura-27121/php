@@ -56,6 +56,7 @@
  * @version  Rev 20.8.11  【保守】No.180 交通費が反映してる日としていない日がある(help-5843) by 松尾
  * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  *           Rev 22.6.27  V2A9-400 勤怠基本マスタにて内部エラーが発生する不具合 by 大隈
+ * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
  */
 
 var urlString = "";
@@ -3232,6 +3233,8 @@ function asChangeTankaChangeDate() {
         $newLitter.prop("disabled", true);
     }
 }
+
+/* TODO 休日出勤変更時処理（休出（加算あり）の活性/非活性化）*/
 
 //region 遷移処理
 
