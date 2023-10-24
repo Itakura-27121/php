@@ -81,6 +81,7 @@
  * @version Rev 19.11.12 No.17_089 勤怠大改修PJ_3次（s-682） 打刻時に締済、確認済の場合、エラーメッセージ表示する修正 by 力久
  * @version Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  * @version Rev 22.12.06 【保守対応】V2A9-468 日付切替のポップアップが表示されない不具合(help-8720) by 松尾
+ * @version Rev 23.10.24 V2A9-450 レスポンス向上対応 第2フェーズ by 阿部
  */
 
 //編集フラグ
@@ -743,8 +744,8 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
             // 部署選択のボタン以外を押下して閉じた場合
             // noinspection JSDeprecatedSymbols 「event」は非推奨だが書き換えはリスクがあるため警告抑止
             if ((event.target.className.indexOf("c-button_name") < 0 &&
-                event.target.className.indexOf("c-button_cell") < 0 &&
-                event.target.className.indexOf("c-button_box") < 0) &&
+                    event.target.className.indexOf("c-button_cell") < 0 &&
+                    event.target.className.indexOf("c-button_box") < 0) &&
                 $hidBushoFlag.val() === "0") {
                 asResetInput();
             }
@@ -3832,6 +3833,9 @@ function asGetTimeRecorderMessageList(vData) {
                 // その他エラーは画面操作不可
                 $("#unknownMessageLayer").removeClass("display-none");
                 $(".critical-message").html(aspit.lfToBr(jsonData["errorInfo"]["message"]));
+                return;
+            } else if (jsonData["errorInfo"]["errorType"] === "3") {
+                // 原因不明の表示用社員CDが空または不正な値で渡ってくるエラー回避用
                 return;
             }
 
