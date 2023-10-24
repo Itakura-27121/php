@@ -153,6 +153,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
+            $this->addJsUrlParameter('URL_GET_ITF_INFO', 'fmf020', 'getItfInfo');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORD', 'fmf020', 'updateWorkRecord');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             $this->addJsUrlParameter('URL_UPDATE_CONFIRM', 'fmf020', 'updateConfirm');
@@ -304,6 +305,50 @@ class Fmf020Controller extends BaseAspitSafetyController
         ));
     }
 
+    /**
+     * ITF情報取得処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/getItfInfo で呼ばれる。
+     */
+    public function getItfInfo()
+    {
+        $this->logger->operation('ITF情報取得処理');
+        $this->logger->debug('Fmf020Controller->getItfInfo：ITF情報取得処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+
+        $requestData = $this->request->getData();
+
+        $dataList = [];
+        try {
+            //・ITF情報を取得
+            $fdbData = $dao->selectFdbItfInfo($requestData);
+
+            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
+                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
+                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
+                //ラベル表示する場合
+                $dataList = $fdbData->getFdbDataLabelList($requestData['hideQualityFlg'], $requestData['hidePriceFlg']);
+            } else {
+                //input要素にセットする場合
+                $dataList = $fdbData->getFdbDataList();
+            }
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage($resultCode);
+        } catch (AspitDatabaseException|AspitException $e) {
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //返却形式をJSON指定
+        $this->response->withType('json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'dataList'));
+    }
+
+    //region privateメソッド
 
     /**
      * 次のVIEWタイプ取得処理。
@@ -478,6 +523,8 @@ HTML;
         return '';
     }
 
+    //endregion
+
     //region update/deleteメソッド
 
     /**
@@ -506,11 +553,11 @@ HTML;
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
-                $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
+                $this->logger->debug('Fmf020Controller->updateRecord：ワーク更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             } else {
-                $this->logger->debug('Fmf020Controller->updateRecord：更新対象データ無し');
+                $this->logger->debug('Fmf020Controller->updateRecord：ワーク更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }

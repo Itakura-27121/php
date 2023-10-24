@@ -490,6 +490,59 @@ class Fmf020FdbData
         return [];
     }
 
+    /**
+     * FDB情報リストの取得処理
+     *
+     * - key   :{ﾏｽﾀ識別CD}_{ｶﾃｺﾞﾘｰCD}_{項目連番}
+     * - value :登録値
+     *
+     * @return array
+     */
+    public function getFdbDataList(): array
+    {
+        $data = [];
+        foreach ($this->fdbFixedList as $item) {
+            $data[] = [
+                'key'   => $item['numberKey'],
+                'value' => $this->getData($item),
+            ];
+        }
+        foreach ($this->fdbTabList as $item) {
+            $data[] = [
+                'key'   => $item['numberKey'],
+                'value' => $this->getData($item),
+            ];
+        }
+        return $data;
+    }
+
+    /**
+     * FDB情報リスト（ラベル）の取得処理
+     *
+     * - key   :{ﾏｽﾀ識別CD}_{ｶﾃｺﾞﾘｰCD}_{項目連番}
+     * - value :登録値（ラベル）
+     *
+     * @param bool $hideQuality 品質非公開ﾌﾗｸﾞ
+     * @param bool $hidePrice   価格非公開ﾌﾗｸﾞ
+     * @return array
+     */
+    public function getFdbDataLabelList(bool $hideQuality, bool $hidePrice): array
+    {
+        $data = [];
+        foreach ($this->fdbFixedList as $item) {
+            $data[] = [
+                'key'   => $item['numberKey'],
+                'value' => $this->getDataLabel($item, $hideQuality, $hidePrice),
+            ];
+        }
+        foreach ($this->fdbTabList as $item) {
+            $data[] = [
+                'key'   => $item['numberKey'],
+                'value' => $this->getDataLabel($item, $hideQuality, $hidePrice),
+            ];
+        }
+        return $data;
+    }
     //endregion
 
     //region staticメソッド

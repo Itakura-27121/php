@@ -18,6 +18,7 @@
 
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
+/*global URL_GET_ITF_INFO: false */
 /*global URL_UPDATE_WORK_RECORD: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
@@ -301,6 +302,14 @@ function afOnloadOnce() { // jshint ignore:line
     //タブ切替
     $(document).on("click", "#tabArea_loadData .criteria-tab-item-off", function () {
         asOnClick_loadData_tab(this);
+    });
+    //ITFコードセレクト
+    $(document).on("change", "#itfCodeList", function () {
+        asOnChange_itfCodeList();
+    });
+    //内訳商品のメーカープライベートコードセレクト
+    $(document).on("change", "#uchiwakeCodeList", function () {
+        asOnChange_uchiwakeCodeList();
     });
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
@@ -959,6 +968,79 @@ function as_controlDisplayToCategoryGroup($group, vIsToggle) {
     } else {
         $group.addClass("display-none");
     }
+}
+
+//endregion
+
+//region ITFコード、内訳商品のメーカープライベートコード用の関数
+/**
+ * ITFコードセレクト変更時処理。
+ *
+ */
+function asOnChange_itfCodeList() {
+
+    const xMergeData = [
+        {"name": "itfCode", "value": $("#itfCodeList").val()}
+    ];
+    as_getItfInfo(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * ITF情報取得実行処理。
+ *
+ * ・選択したITFコードで登録されたITF情報を取得し表示する。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getItfInfo(vData) {
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getItfInfo"
+        , url: URL_GET_ITF_INFO
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {number} resultCode
+             * @property {string} resultMessage
+             * @property {Object} dataList
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //TODO:itfCodeList も作成し直し
+                as_changeFdbData(json.dataList);
+            } else {
+                //取得エラー
+                asShowMainMessage(json.resultMessage);
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => { // 共通後処理
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 内訳商品のメーカープライベートコードセレクト変更時処理。
+ */
+function asOnChange_uchiwakeCodeList() {
+    aspit.log("asOnChange_uchiwakeCodeList");
+}
+
+/**
+ * FDB情報データ変更処理。
+ */
+function as_changeFdbData(vDataList) {
+    vDataList.forEach((data) => {
+        //TODO:日付の場合
+        //TODO:ラベル表示の場合
+        //TODO:セレクトボックスで必須の場合（は要らない？）
+        $("#fdbInput_" + data.key).val(data.value);
+    });
 }
 
 //endregion

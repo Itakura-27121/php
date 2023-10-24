@@ -190,29 +190,30 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                     <div class="input-fdb-column flexbox-flex-start">
                         <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
                         <?php if ($item['項目連番'] === '1'): //ITFコード ?>
+                            <?php
+                            //TODO : ITFコード ダミー
+                            $itfCodeList = ['' => ''];
+                            for ($i = 0; $i < 5; $i++) {
+                                $code = '12345678901234' . str_pad($i, 2, '0');
+                                $itfCodeList[$code] = $code;
+                            }
+                            ?>
                             <div id="actionAddItf_<?= h($numberKey) ?>"
                                  class="input-additional-button text-button base-color-button">ITF･新規追加
                             </div>
-                            <div id="actionDeleteItf_<?= h($numberKey) ?>"
-                                 class="input-additional-button text-button base-color-button">表示ITF削除
-                            </div>
+                            <?php if (count($itfCodeList) > 1): ?>
+                                <div>
+                                    <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
+                                        'id' => 'itfCodeList',
+                                    ]); ?>
+                                </div>
+                                <div id="actionDeleteItf_<?= h($numberKey) ?>"
+                                     class="input-additional-button text-button base-color-button">表示ITF削除
+                                </div>
+                            <?php endif; ?>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
-                    <?php if ($item['項目連番'] === '1'): //ITFコード リンク表示 ?>
-                        <?php
-                        //TODO : ITFコード ダミー
-                        $itfCodes = [];
-                        for ($i = 0; $i < 5; $i++) {
-                            $itfCodes[] = '12345678901234' . str_pad($i, 2, '0');
-                        }
-                        ?>
-                        <div class="link-text-group">
-                            <?php foreach ($itfCodes as $code): ?>
-                                <span class="link-text"><?= h($code) ?></span>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -247,26 +248,26 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                             <div id="actionAddUchiwake_<?= h($numberKey) ?>"
                                  class="input-additional-button text-button base-color-button">内訳･新規追加
                             </div>
-                            <div id="actionDeleteUchiwake_<?= h($numberKey) ?>"
-                                 class="input-additional-button text-button base-color-button">表示内訳削除
-                            </div>
+                            <?php
+                            //TODO : 内訳商品のメーカープライベートコード ダミー
+                            $uchiwakeCodeList = ['' => ''];
+                            for ($i = 0; $i < 5; $i++) {
+                                $uchiwakeCodeList[] = '12345678901234' . str_pad($i, 2, '0');
+                            }
+                            ?>
+                            <?php if (count($uchiwakeCodeList) > 1): ?>
+                                <div>
+                                    <?= $this->AspitFood->select("select_{$item['numberKey']}", $uchiwakeCodeList, [
+                                        'id' => 'uchiwakeCodeList',
+                                    ]); ?>
+                                </div>
+                                <div id="actionDeleteUchiwake_<?= h($numberKey) ?>"
+                                     class="input-additional-button text-button base-color-button">表示内訳削除
+                                </div>
+                            <?php endif; ?>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
-                    <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード リンク表示 ?>
-                        <?php
-                        //TODO : 内訳商品のメーカープライベートコード ダミー
-                        $uchiwakeCodes = [];
-                        for ($i = 0; $i < 5; $i++) {
-                            $uchiwakeCodes[] = '12345678901234' . str_pad($i, 2, '0');
-                        }
-                        ?>
-                        <div class="link-text-group">
-                            <?php foreach ($uchiwakeCodes as $code): ?>
-                                <span class="link-text"><?= h($code) ?></span>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>

@@ -740,6 +740,9 @@ PARTS;
             case MasterKeyCode::SHOHIN:
                 return $this->selectFdbShohinDataList($fdbTableType, $criteria);
             case MasterKeyCode::ITF:
+                $criteria += [
+                    'itfCode' => $requestData['itfCode'] ?: '',
+                ];
                 return $this->selectFdbItfDataList($fdbTableType, $criteria);
             case MasterKeyCode::UCHIWAKE:
                 return $this->selectFdbUchiwakeDataList($fdbTableType, $criteria);
@@ -783,32 +786,44 @@ PARTS;
      */
     private function selectFdbItfDataList(string $fdbTableType, array $criteria): array
     {
-        $data = [];
+        //・並び替え
+        if ($criteria['itfCode'] > '') {
+            //指定ITFコードを先頭にする
+            $orderBy = ' ORDER BY CASE WHEN [ITFコード] = :itfCode THEN 1 ELSE 0 END, [ITFコード] ';
+        } else {
+            $orderBy = ' ORDER BY [ITFコード] ';
+        }
 
         //SQL構築
         $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBITF情報');
-        $sql .= ' ORDER BY [ITFコード] '; //最小を先頭にする
+        $sql .= $orderBy;
 
         //プリペアドステートメント
         $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+        if ($criteria['itfCode'] > '') {
+            $stmt->bindStrValue('itfCode', $criteria['itfCode']);
+        }
         try {
+            //１行の全項目取得用
             $row = $stmt->selectFirstRow();
 
             //-- ITFコードをカンマ区切りで取得する --
             //SQL構築
             $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBITF情報', ['ITFコード']);
-            $sql .= ' ORDER BY [ITFコード] '; //最小を先頭にする
+            $sql .= $orderBy;
 
             //プリペアドステートメント
             $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+            if ($criteria['itfCode'] > '') {
+                $stmt->bindStrValue('itfCode', $criteria['itfCode']);
+            }
             //１項目の全行取得
             $row['ITFコード'] = join(',', array_values($stmt->selectFirstCol()));
         } catch (AspitNoRecordException $e) {
             $row = [];
         }
 
-        $data += ['M_FDBITF情報' => $row];
-        return $data;
+        return ['M_FDBITF情報' => $row];
     }
 
     /**
@@ -906,6 +921,62 @@ PARTS;
         } catch (AspitNoRecordException $e) {
             return [];
         }
+    }
+
+    /**
+     * ITF情報アイテムクラスの取得処理。
+     *
+     * - M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ
+     * - M_FDBﾏｽﾀ項目名管理
+     * - FDM情報（M or WM or TMP or _企業 or _承認前）
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return Fmf020FdbData FDB関連情報アイテムクラス
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException
+     */
+    public function selectFdbItfInfo(array $requestData): Fmf020FdbData
+    {
+        //・参照するFDBテーブルを決める（通常はマスタから）
+        $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+        if (array_key_exists('createDateTime', $requestData)) {
+            //ワークに登録した後は、ワークから取得
+            $fdbTableType = self::FDB_TABLE_TYPE_WORK;
+        } else if (array_key_exists('tempLoad_loadType', $requestData)) {
+            //一時保存データ読込画面：読込ボタン押下の遷移
+            if ($requestData['tempLoad_loadType'] === 'temp') {
+                //-- 一時保存
+                $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
+            } else if ($requestData['tempLoad_loadType'] === 'work') {
+                //-- 未更新
+                $fdbTableType = self::FDB_TABLE_TYPE_WORK;
+            } else {
+                //想定外エラー
+                throw new AspitUnexpectedException();
+            }
+        }
+
+        $masterKeyCode = MasterKeyCode::ITF;
+
+        //・FDB情報テーブルを取得
+        $fdbData = new Fmf020FdbData($masterKeyCode);
+        //１．M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理の取得は不要
+        //２．M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄの取得
+        $fdbData->setCodeList($this->selectFdbCodeList($masterKeyCode));
+        //３．M_FDBﾏｽﾀ項目名管理の取得
+        $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode));
+        //４．FDB情報を取得
+        $fdbData->setDataList($this->selectFdbDataList($masterKeyCode, $fdbTableType, $requestData));
+
+        if ($requestData['isUpdate']) {
+            //５．FDB情報_承認前を取得
+            //TODO 承認前データが有る場合 は取得する必要がある
+            if (false) {
+                //$fdbData->setDataList($this->selectFdbDataList(MasterKeyCode::SHOHIN, self::FDB_TABLE_TYPE_SHONIN, $requestData));
+            }
+        }
+
+        return $fdbData;
     }
 
     /**
