@@ -56,6 +56,7 @@
  * @version  Rev 20.8.11  【保守】No.180 交通費が反映してる日としていない日がある(help-5843) by 松尾
  * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  *           Rev 22.6.27  V2A9-400 勤怠基本マスタにて内部エラーが発生する不具合 by 大隈
+ * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
  */
 
 var urlString = "";
@@ -430,6 +431,10 @@ function afOnloadOnce() { // jshint ignore:line
     //日付切替時刻変更時処理(店舗別)
     $(document).on("change", "#dateChangeTimeHour_loadLayerDateChangeTimeSetting, #dateChangeTimeMinute_loadLayerDateChangeTimeSetting", function () {
         asOnchangeDayChange(2);
+    });
+
+    $(document).on("change", "[name=calculateTargetHolidayShift]", function () {
+        asChangeCalculateTargetHolidayShift();
     });
 
     //----------------
@@ -1075,6 +1080,7 @@ function as_loadTabBaseMethod_success(responseText, textStatus, jqXHR) {
             asOnchangeDayChange(1);
             asChangeTrainTermValue();
             asChangeTankaChangeDate();
+            asChangeCalculateTargetHolidayShift();
             $("#resultContainer").show();
             $("#commandUpdate").removeClass("display-none");
 
@@ -3230,6 +3236,19 @@ function asChangeTankaChangeDate() {
         $newLitter.prop("disabled", false);
     } else {
         $newLitter.prop("disabled", true);
+    }
+}
+
+/**
+ * 休日出勤変更時処理。
+ *
+ */
+function asChangeCalculateTargetHolidayShift() {
+    const $holidayShiftIn40Hour = $("input[name=holidayShiftIn40Hour]");
+    if ($("input[name=calculateTargetHolidayShift]:checked").val() === "1") {
+        $holidayShiftIn40Hour.prop("disabled", false);
+    } else {
+        $holidayShiftIn40Hour.prop("disabled", true);
     }
 }
 

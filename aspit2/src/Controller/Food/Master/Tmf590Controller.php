@@ -36,6 +36,7 @@ use Cake\Http\Response;
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 22.2.2   No.332 勤怠基本マスタ画面で更新時にエラー（help-7474） by 松尾
  *           Rev 22.6.27  V2A9-400 勤怠基本マスタにて内部エラーが発生する不具合 by 大隈
+ * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
  */
 class Tmf590Controller extends BaseAspitMasterController
 {
@@ -395,6 +396,7 @@ class Tmf590Controller extends BaseAspitMasterController
                 $kintaiMasterDataList['応援計算順'] !== $baseInformationDataList['tankaCalculatePriorityOuen'] ||
                 $kintaiMasterDataList['人件費計算対象時間外区分'] !== $baseInformationDataList['calculateTargetOvertimeWork'] ||
                 $kintaiMasterDataList['人件費計算対象週40時間超過ﾌﾗｸﾞ'] !== $baseInformationDataList['overtimeWork40HourOver'] ||
+                //TODO 休出加算ありﾌﾗｸﾞ変更あり ||
                 $kintaiMasterDataList['人件費計算対象深夜時間ﾌﾗｸﾞ'] !== $baseInformationDataList['calculateTargetMidnightTime'] ||
                 $kintaiMasterDataList['人件費計算対象休日出勤ﾌﾗｸﾞ'] !== $baseInformationDataList['calculateTargetHolidayShift'] ||
                 $kintaiMasterDataList['人件費計算対象欠勤適用ﾌﾗｸﾞ'] !== $baseInformationDataList['calculateTargetAbsence'] ||
@@ -440,6 +442,7 @@ class Tmf590Controller extends BaseAspitMasterController
                 $kintaiMasterDataList['応援計算順'] !== $baseInformationDataList['tankaCalculatePriorityOuen'] ||
                 $kintaiMasterDataList['人件費計算対象時間外区分'] !== $baseInformationDataList['calculateTargetOvertimeWork'] ||
                 $kintaiMasterDataList['人件費計算対象週40時間超過ﾌﾗｸﾞ'] !== $baseInformationDataList['overtimeWork40HourOver'] ||
+                //TODO 休出加算ありﾌﾗｸﾞ変更あり ||
                 $kintaiMasterDataList['人件費計算対象深夜時間ﾌﾗｸﾞ'] !== $baseInformationDataList['calculateTargetMidnightTime'] ||
                 $kintaiMasterDataList['人件費計算対象休日出勤ﾌﾗｸﾞ'] !== $baseInformationDataList['calculateTargetHolidayShift'] ||
                 $kintaiMasterDataList['人件費計算対象欠勤適用ﾌﾗｸﾞ'] !== $baseInformationDataList['calculateTargetAbsence'] ||
@@ -706,6 +709,7 @@ class Tmf590Controller extends BaseAspitMasterController
             $kintaiMasterDataList['応援計算順'] === $baseInformationDataList['tankaCalculatePriorityOuen'] &&
             $kintaiMasterDataList['人件費計算対象時間外区分'] === $baseInformationDataList['calculateTargetOvertimeWork'] &&
             $kintaiMasterDataList['人件費計算対象週40時間超過ﾌﾗｸﾞ'] === $baseInformationDataList['overtimeWork40HourOver'] &&
+            //TODO 休出加算ありﾌﾗｸﾞ変更なし &&
             $kintaiMasterDataList['人件費計算対象深夜時間ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetMidnightTime'] &&
             $kintaiMasterDataList['人件費計算対象休日出勤ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetHolidayShift'] &&
             $kintaiMasterDataList['人件費計算対象欠勤適用ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetAbsence'] &&
