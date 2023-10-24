@@ -29,7 +29,9 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadSettingMeisai" class="search-layer-detail-table">
             <thead>
             <tr>
-                <td class="delete">削除</td>
+                <?php if ($searchConditionData[0]['削除有無'] === "1"): ?>
+                    <td class="delete">削除</td>
+                <?php endif; ?>
                 <?php foreach ($displayItemList as $displayItem): ?>
                     <td class="code">
                         <?= h($displayItem) ?>
@@ -42,9 +44,11 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="delete table-cell-center" rowspan=<?= $rowCount ?>>
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
+                    <?php if ($searchConditionData[0]['削除有無'] === "1"): ?>
+                        <td class="delete table-cell-center" rowspan=<?= $rowCount ?>>
+                            <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                        </td>
+                    <?php endif; ?>
                     <?php //TODO ▼マスタから取得した表示項目名を設定する ?>
                     <?php foreach ($displayItemList as $displayItem): ?>
                         <td class="code table-cell-right" rowspan= <?= $rowCount ?>>
