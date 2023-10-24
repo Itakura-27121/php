@@ -2361,4 +2361,132 @@ SQL;
 
     //endregion
 
+    //region 関連付け更新メソッド
+    /**
+     * 関連付け存在チェック。
+     *
+     * @param array  $requestData 画面からのリクエストデータ
+     * @param string $itfCode     IFTｺｰﾄﾞ
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistShohinRelation(array $requestData, string $itfCode): bool
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ *
+ FROM [M_FDB商品関連] WITH(NOLOCK)
+ WHERE [業者CD] = :shiiresakiCode
+ AND [企業CD] = 0
+ AND [業者食材CD] = :shiiresakiShokuzaiCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :janCode
+ AND [ITFコード] = :itfCode
+ AND [FDBFLG] = :fdbFlg
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('janCode', $requestData['janCode']);
+        $stmt->bindStrValue('itfCode', $itfCode);
+        $stmt->bindStrValue('fdbFlg', $requestData['fdbFlg']);
+        return $stmt->selectExistData();
+    }
+
+
+    /**
+     * [M_FDB商品関連]のレコード削除処理。
+     *
+     * @param array  $requestData 画面からのリクエストデータ
+     * @param string $kigyoCode   企業CD
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteShohinRelation(array $requestData, string $kigyoCode): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+    DELETE FROM [M_FDB商品関連]
+    WHERE [業者CD] = :shiiresakiCode
+    AND [企業CD] = :kigyoCode
+    AND [業者食材CD] = :shiiresakiShokuzaiCode
+SQL;
+
+        $aspitSession = $this->getAspitSession();
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shiiresakiCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+
+        //削除処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_FDB商品関連]のレコード登録処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $kigyoCode      企業CD
+     * @param string $itfCode        IFTｺｰﾄﾞ
+     * @param string $updateDateTime 更新日付
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertShohinRelation(array $requestData, string $kigyoCode, string $itfCode, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_FDB商品関連]
+([業者CD]
+,[企業CD]
+,[業者食材CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ITFコード]
+,[FDBFLG]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+ VALUES
+(:shiiresakiCode
+,:kigyoCode
+,:shiiresakiShokuzaiCode
+,:makerCode
+,:makerPrivateCode
+,:janCode
+,:itfCode
+,:fdbFlg
+,:logonUserId
+,:updateDateTime
+);
+SQL;
+
+        $aspitSession = $this->getAspitSession();
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shiiresakiCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('janCode', $requestData['janCode']);
+        $stmt->bindStrValue('itfCode', $itfCode);
+        $stmt->bindStrValue('fdbFlg', $requestData['fdbFlg']);
+        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        //登録処理
+        return $stmt->executeSql();
+    }
+
+
+    //endregion
+
 }

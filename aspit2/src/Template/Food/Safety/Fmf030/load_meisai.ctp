@@ -47,7 +47,7 @@ use App\View\AspitFoodView;
                         <td class="shiiresakiShokuzaiCode">
                             <span><?= h($row['業者食材CD']) ?></span>
                             <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                            <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode_' . $key, ['val' => $row['業者食材CD']]); ?>
+                            <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode', ['val' => $row['業者食材CD']]); ?>
                         </td>
                         <td class="shiiresakiShokuzaiName" colspan="2">
                             <span><?= h($row['業者食材名称']) ?></span>
@@ -55,9 +55,9 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="select">
                             <?php if ($row['全企業選択ﾌﾗｸﾞ'] !== "9"): ?>
-                                <?= $this->AspitFood->checkbox('selectFlag_' . $key, ['class' => 'select', 'checked' => $row['全企業選択ﾌﾗｸﾞ'], 'value' => $row['選択フラグ']]); ?>
+                                <?= $this->AspitFood->checkbox('selectFlag', ['class' => 'select', 'checked' => $row['全企業選択ﾌﾗｸﾞ'], 'value' => $row['選択フラグ']]); ?>
                             <?php else: ?>
-                                <?= $this->AspitFood->checkbox('selectFlag_' . $key, ['class' => 'select', 'disabled' => 'true', 'value' => $row['全企業選択ﾌﾗｸﾞ']]); ?>
+                                <?= $this->AspitFood->checkbox('selectFlag', ['class' => 'select', 'disabled' => 'true', 'value' => $row['全企業選択ﾌﾗｸﾞ']]); ?>
                             <?php endif; ?>
                         </td>
                         <td class="shohinInfo">
@@ -74,8 +74,11 @@ use App\View\AspitFoodView;
                                 <div class="text-button input-button normal-color-button">削除</div>
                             <?php endif; ?>
                         </td>
-                        <?= $this->AspitFood->hidden('kigyoCode_' . $key, ['val' => $row['企業CD']]); ?>
-                        <?= $this->AspitFood->hidden('fdbFlg_' . $key, ['val' => $row['FDBFLG']]); ?>
+                        <?= $this->AspitFood->hidden('kigyoCode', ['val' => 0]); ?>
+                        <?= $this->AspitFood->hidden('fdbFlg', ['val' => $row['全企業FDBFLG']]); ?>
+                        <?= $this->AspitFood->hidden('itfCode', ['val' => $row['全企業ITFコード']]); ?>
+                        <?= $this->AspitFood->hidden('titleFlg', ['val' => true]); ?>
+                        <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>
                     </tr>
                 <?php endif; ?>
 
@@ -87,10 +90,10 @@ use App\View\AspitFoodView;
                         <td class="kigyoName">
                             <span><?= h($row['企業名称']) ?></span>
                             <?= $this->AspitFood->hidden('kigyoName_' . $key, ['val' => $row['企業名称']]); ?>
-                            <?= $this->AspitFood->hidden('kigyoCode_' . $key, ['val' => $row['企業CD']]); ?>
+                            <?= $this->AspitFood->hidden('kigyoCode', ['val' => $row['企業CD']]); ?>
                         </td>
                         <td class="select">
-                            <?= $this->AspitFood->checkbox('selectFlag_' . $key, ['class' => 'select', 'checked' => $row['選択フラグ'], 'value' => $row['選択フラグ']]); ?>
+                            <?= $this->AspitFood->checkbox('selectFlag', ['class' => 'select', 'checked' => $row['選択フラグ'], 'value' => $row['選択フラグ']]); ?>
                         </td>
                         <td class="shohinInfo">
                         </td>
@@ -109,27 +112,31 @@ use App\View\AspitFoodView;
                                 <div class="text-button input-button normal-color-button">削除</div>
                             <?php endif; ?>
                         </td>
-                        <?= $this->AspitFood->hidden('fdbFlg_' . $key, ['val' => $row['FDBFLG']]); ?>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
+                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode', ['val' => $row['業者食材CD']]); ?>
+                        <?= $this->AspitFood->hidden('fdbFlg', ['val' => $row['FDBFLG']]); ?>
+                        <?= $this->AspitFood->hidden('itfCode', ['val' => $row['企業ITFコード']]); ?>
+                        <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>
+                        <?= $this->AspitFood->hidden('titleFlg', ['val' => false]); ?>
+                        <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>
                     </tr>
                 <?php else: ?>
                     <tr id="newDataRow">
                         <td class="shiiresakiShokuzaiCode">
                             <span><?= h($row['業者食材CD']) ?></span>
                             <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                            <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode_' . $key, ['val' => $row['業者食材CD']]); ?>
+                            <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode', ['val' => $row['業者食材CD']]); ?>
                         </td>
                         <td class="shiiresakiShokuzaiName">
                             <span><?= h($row['業者食材名称']) ?></span>
-                            <?= $this->AspitFood->hidden('shiiresakiShokuzaiName_' . $key, ['val' => $row['業者食材名称']]); ?>
+                            <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', ['val' => $row['業者食材名称']]); ?>
                         </td>
                         <td class="kigyoName">
                             <span><?= h($row['企業名称']) ?></span>
                             <?= $this->AspitFood->hidden('kigyoName_' . $key, ['val' => $row['企業名称']]); ?>
-                            <?= $this->AspitFood->hidden('kigyoCode_' . $key, ['val' => $row['企業CD']]); ?>
+                            <?= $this->AspitFood->hidden('kigyoCode', ['val' => $row['企業CD']]); ?>
                         </td>
                         <td class="select">
-                            <?= $this->AspitFood->checkbox('selectFlag_' . $key, ['class' => 'select', 'checked' => $row['選択フラグ']]); ?>
+                            <?= $this->AspitFood->checkbox('selectFlag', ['class' => 'select', 'checked' => $row['選択フラグ']]); ?>
                         </td>
                         <td class="shohinInfo">
                             <div class="text-button input-button normal-color-button">食材登録</div>
@@ -146,7 +153,7 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="delete">
                         </td>
-                        <?= $this->AspitFood->hidden('fdbFlg_' . $key, ['val' => $row['FDBFLG']]); ?>
+                        <?= $this->AspitFood->hidden('fdbFlg', ['val' => $row['FDBFLG']]); ?>
                     </tr>
                 <?php endif; ?>
             <?php endforeach; ?>

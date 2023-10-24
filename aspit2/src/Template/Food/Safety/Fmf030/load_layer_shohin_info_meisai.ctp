@@ -35,16 +35,19 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="makerName">
-                        <span><?= h($row['メーカー名']) ?></span>
-                        <?= $this->AspitFood->hidden('makerName_' . $key, ['val' => $row['プロトタイプ名称']]); ?>
+                        <span class="link-text name-link" id="codeLink<?= h($key) ?>"><?= h($row['メーカー名']) ?></span>
+                        <?= $this->AspitFood->hidden('makerCode_' . $key, ['val' => $row['メーカーコード']]); ?>
                     </td>
                     <td class="shohinName">
-                        <span><?= h($row['商品名']) ?></span>
-                        <?= $this->AspitFood->hidden('shohinName_' . $key, ['val' => $row['プロトタイプファイル名']]); ?>
+                        <span class="link-text name-link" id="codeLink<?= h($key) ?>"><?= h($row['商品名']) ?></span>
+                        <?= $this->AspitFood->hidden('makerPrivateCode_' . $key, ['val' => $row['メーカープライベートコード']]); ?>
+                        <?= $this->AspitFood->hidden('janCode_' . $key, ['val' => $row['共通商品コード']]); ?>
                     </td>
                     <td class="detail">
                         <div class="text-button input-button normal-color-button">詳細</div>
                     </td>
+                    <?= $this->AspitFood->hidden('fdbFlg_loadLayerShohinInfoSelect_' . $key, ['val' => $row['FDBFLG']]); ?>
+                    <?= $this->AspitFood->hidden('Key_loadLayerShohinInfoSelect', ['val' => $key]); ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>

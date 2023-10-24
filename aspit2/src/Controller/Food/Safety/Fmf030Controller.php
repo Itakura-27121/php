@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
-use app\common\enum\food\LStatusCode;
+use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -259,22 +259,28 @@ class Fmf030Controller extends BaseAspitSafetyController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Fmf030Dao($this);
-        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO
-            //・ワークデータ更新
-            $this->logger->debug('Fmf030Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                $kigyoCode = explode(',', $requestData['kigyoCode']);
+                $itfCode = explode(',', $requestData['itfCode']);
+                $count = 0;
+                for ($i = 0; $i < count($kigyoCode); $i++) {
+                    if ($kigyoCode[0] === '0') {
+                        $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
+                        if ($kigyoCode[$i] === '0') {
+                            $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $itfCode[$i], $updateDateTime);
+                        }
+                    } elseif (!$dao->selectExistShohinRelation($requestData, $itfCode[$i])) {
+                        $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
+                        $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $itfCode[$i], $updateDateTime);
+                    }
+                }
+                return $count;
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -309,6 +315,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Fmf030Dao($this);
 
         //・削除処理
@@ -316,8 +323,8 @@ class Fmf030Controller extends BaseAspitSafetyController
         try {
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete($this->request->getData());
+            $this->transaction(function () use ($dao, $requestData) {
+                return $dao->delete($requestData);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
@@ -346,6 +353,7 @@ class Fmf030Controller extends BaseAspitSafetyController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Fmf030Dao($this);
+        $requestData = $this->request->getData();
         $settingList = [];
 
         try {
@@ -360,7 +368,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'settingList', 'requestData'));
     }
 
     /**
@@ -478,14 +486,14 @@ class Fmf030Controller extends BaseAspitSafetyController
             switch ($resultCode) {
                 case CODE_SUCCESSFUL:
                     //・ワークデータの行番号更新
-                    $status = $dao->selectSearchStatus($createDateTime)['処理ｽﾃｰﾀｽ'];
-                    if ($status !== LStatusCode::NG) {
+                    $status = $dao->selectSearchStatus($createDateTime);
+                    if ($status === LStatusCode::SUCCESSFUL) {
                         $dao->updateFmp080WorkRowNumber($createDateTime);
                     }
                     break;
                 case CODE_PROCESSING:
                     //・処理IDをもとに処理ステータスを取得
-                    $status = $dao->selectSearchStatus($createDateTime)['処理ｽﾃｰﾀｽ'];
+                    $status = $dao->selectSearchStatus($createDateTime);
                     break;
                 default:
                     //・バッチ起動時に異常終了
