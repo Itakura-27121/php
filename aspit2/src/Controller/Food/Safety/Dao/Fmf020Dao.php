@@ -822,7 +822,7 @@ PARTS;
                 $stmt->bindStrValue('itfCode', $criteria['itfCode']);
             }
             //１項目の全行取得
-            $row['ITFコード'] = join(',', array_values($stmt->selectFirstCol()));
+            $row['ITFコードリスト'] = join(',', array_values($stmt->selectFirstCol()));
         } catch (AspitNoRecordException $e) {
             $row = [];
         }
@@ -842,7 +842,7 @@ PARTS;
     {
         //・並び替え
         if ($criteria['uchiwakeCode'] > '') {
-            //指定ITFコードを先頭にする
+            //指定内訳商品のメーカープライベートコードを先頭にする
             $orderBy = ' ORDER BY CASE WHEN [内訳商品のメーカープライベートコード] = :uchiwakeCode THEN 0 ELSE 1 END, [内訳商品のメーカープライベートコード] ';
         } else {
             $orderBy = ' ORDER BY [内訳商品のメーカープライベートコード] ';
@@ -872,7 +872,7 @@ PARTS;
                 $stmt->bindStrValue('uchiwakeCode', $criteria['uchiwakeCode']);
             }
             //１項目の全行取得
-            $row['内訳商品のメーカープライベートコード'] = join(',', array_values($stmt->selectFirstCol()));
+            $row['内訳商品のメーカープライベートコードリスト'] = join(',', array_values($stmt->selectFirstCol()));
         } catch (AspitNoRecordException $e) {
             $row = [];
         }
@@ -1637,6 +1637,12 @@ PARTS;
             }
         }
 
+        //TODO: ITFコードなどが複数登録されているFDB情報を考慮して、全ての M → WM が必要
+        //・ワーク初回登録の場合、M or TMP or WM(旧) → WM(新) 登録
+        if ($criteria['createDateTime'] === '') {
+        }
+
+        //・入力値で更新
         $count = 0;
         //・商品情報を登録
         $count += $this->updateWorkFdbShohinData($criteria, $createDateTime);

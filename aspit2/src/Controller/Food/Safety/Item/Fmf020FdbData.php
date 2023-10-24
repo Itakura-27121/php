@@ -227,10 +227,11 @@ class Fmf020FdbData
     /**
      * FDB情報を取得
      *
-     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @param array  $column [M_FDBﾏｽﾀ項目名管理]
+     * @param string $name   項目名（未指定時、[M_FDBﾏｽﾀ項目名管理].[項目名]）
      * @return string 項目名のFDB情報
      */
-    public function getData(array $column): string
+    public function getData(array $column, string $name = ''): string
     {
         $table = $column['登録ﾃｰﾌﾞﾙ名'] ?: '';
         if ($table === '') {
@@ -248,7 +249,10 @@ class Fmf020FdbData
             return '';
         }
 
-        return $data[$column['項目名']] ?: '';
+        if ($name === '') {
+            $name = $column['項目名'];
+        }
+        return $data[$name] ?: '';
     }
 
     /**
@@ -307,9 +311,9 @@ class Fmf020FdbData
         //・更新の場合、キー項目が非活性
         if ($isUpdate) {
             if ($this->masterKeyCode === MasterKeyCode::ITF) {
-                $disabled = in_array($number, [1, 2, 3, 4]);
+                $disabled = in_array($number, [2, 3, 4, 5]);
             } else {
-                $disabled = in_array($number, [0, 1, 2, 3]);
+                $disabled = in_array($number, [1, 2, 3, 4]);
             }
             //非活性が確定したので以降の処理は不要。
             if ($disabled) {

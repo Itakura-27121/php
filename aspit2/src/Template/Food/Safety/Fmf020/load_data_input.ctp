@@ -173,9 +173,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
             </td>
         </tr>
         <?php foreach ($fdbItf->getFixedColumnList() as $item): ?>
-            <?php
-            $numberKey = $item['numberKey'];
-            ?>
             <tr class="category-group-column">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -191,23 +188,22 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
                         <?php if ($item['項目連番'] === '1'): //ITFコード ?>
                             <?php
-                            //TODO : ITFコード ダミー
-                            $itfCodeList = ['' => ''];
-                            for ($i = 0; $i < 5; $i++) {
-                                $code = '12345678901234' . str_pad($i, 2, '0');
-                                $itfCodeList[$code] = $code;
+                            //・ITFコードを配列に変換
+                            $codeList = [];
+                            foreach (explode(',', $fdbItf->getData($item, 'ITFコードリスト')) as $code) {
+                                $codeList[$code] = $code;
                             }
                             ?>
-                            <div id="actionAddItf_<?= h($numberKey) ?>"
+                            <div id="actionAddItf"
                                  class="input-additional-button text-button base-color-button">ITF･新規追加
                             </div>
-                            <?php if (count($itfCodeList) > 1): ?>
+                            <?php if (count($codeList) > 1): ?>
                                 <div>
-                                    <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
+                                    <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
                                         'id' => 'itfCodeList',
                                     ]); ?>
                                 </div>
-                                <div id="actionDeleteItf_<?= h($numberKey) ?>"
+                                <div id="actionDeleteItf"
                                      class="input-additional-button text-button base-color-button">表示ITF削除
                                 </div>
                             <?php endif; ?>
@@ -228,9 +224,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
             </td>
         </tr>
         <?php foreach ($fdbUchiwake->getFixedColumnList() as $item): ?>
-            <?php
-            $numberKey = $item['numberKey'];
-            ?>
             <tr class="category-group-column">
                 <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
                     <?= h($item['項目名']); ?>
@@ -245,23 +238,24 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                     <div class="input-fdb-column flexbox-flex-start">
                         <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
                         <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
-                            <div id="actionAddUchiwake_<?= h($numberKey) ?>"
-                                 class="input-additional-button text-button base-color-button">内訳･新規追加
-                            </div>
                             <?php
-                            //TODO : 内訳商品のメーカープライベートコード ダミー
-                            $uchiwakeCodeList = ['' => ''];
-                            for ($i = 0; $i < 5; $i++) {
-                                $uchiwakeCodeList[] = '12345678901234' . str_pad($i, 2, '0');
+                            //・内訳商品のメーカープライベートコードのカンマ区切りを配列に変換
+                            $codeList = [];
+                            foreach (explode(',', $fdbUchiwake->getData($item, '内訳商品のメーカープライベートコードリスト')) as $code) {
+                                $codeList[$code] = $code;
                             }
                             ?>
-                            <?php if (count($uchiwakeCodeList) > 1): ?>
+                            <div id="actionAddUchiwake"
+                                 class="input-additional-button text-button base-color-button">内訳･新規追加
+                            </div>
+                            <?php if (count($codeList) > 1): ?>
                                 <div>
-                                    <?= $this->AspitFood->select("select_{$item['numberKey']}", $uchiwakeCodeList, [
-                                        'id' => 'uchiwakeCodeList',
+                                    <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
+                                        'id'    => 'uchiwakeCodeList',
+                                        'value' => $fdbUchiwake->getData($item),
                                     ]); ?>
                                 </div>
-                                <div id="actionDeleteUchiwake_<?= h($numberKey) ?>"
+                                <div id="actionDeleteUchiwake"
                                      class="input-additional-button text-button base-color-button">表示内訳削除
                                 </div>
                             <?php endif; ?>

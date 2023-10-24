@@ -125,7 +125,7 @@ HTML;
                         <?php
                         //・ITFコードを配列に変換
                         $codeList = [];
-                        foreach (explode(',', $fdbItf->getData($item)) as $code) {
+                        foreach (explode(',', $fdbItf->getData($item, 'ITFコードリスト')) as $code) {
                             $codeList[$code] = $code;
                         }
                         ?>
@@ -172,7 +172,7 @@ HTML;
                         <?php
                         //・内訳商品のメーカープライベートコードを配列に変換
                         $codeList = [];
-                        foreach (explode(',', $fdbUchiwake->getData($item)) as $code) {
+                        foreach (explode(',', $fdbUchiwake->getData($item, '内訳商品のメーカープライベートコードリスト')) as $code) {
                             $codeList[$code] = $code;
                         }
                         ?>
