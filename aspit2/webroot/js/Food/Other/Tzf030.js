@@ -3,6 +3,7 @@
 /*global meisaiForm: false */
 /*global searchMeisaiForm: false */
 /*global meisaiForm_loadMeisai: false */
+/*global loadSettingMeisaiForm: false */
 /*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
@@ -1076,7 +1077,7 @@ function asOnClick_updateRecords() {
     isModified_meisaiForm = false;
 
     //更新実行
-    as_updateRecords(aspit.getFormData(searchMeisaiForm, null, null));
+    as_updateRecords(aspit.getFormData(loadSettingMeisaiForm, null, null));
 }
 
 /**
