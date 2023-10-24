@@ -92,14 +92,14 @@
 
 #detailTable_loadMeisaiShonin tbody tr td.image,
 #detailTable_loadMeisaiHistory tbody tr td.image {
-    width: 50px;
+    padding: 0;
     text-align: center;
 }
 
 #detailTable_loadMeisaiShonin tbody tr td.image img,
 #detailTable_loadMeisaiHistory tbody tr td.image img {
-    width: 40px;
-    height: auto;
+    height: 40px;
+    width: auto;
 }
 
 #detailTable_loadMeisaiShonin tbody tr td.code,
