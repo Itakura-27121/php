@@ -9,6 +9,7 @@ namespace App\Controller\Food\Safety;
 //インポート
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
@@ -25,26 +26,6 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/safety/fmf021/ と対応。
  *
- * TODO: 次にやるべきこと
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
- *
  * @category Controller
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
@@ -53,8 +34,6 @@ class Fmf021Controller extends BaseAspitSafetyController
     //region 定数
     /** 画面Revision。 */
     const REVISION = '23.9.19';
-    /** 表示件数初期値。 */
-    const PAGE_LIMIT_DEFAULT = 10;
     //endregion
 
     /** @var string FCMode。 */
@@ -95,13 +74,15 @@ class Fmf021Controller extends BaseAspitSafetyController
             //・変数初期化処理
             //TODO: 落ち着いたら初期値を空文字にする
             $requestData = $this->request->getData() + [
-                    'gyoshaCode'       => '0',
+                    'dataType'         => '2',
+                    'comCode'          => '0',
                     'makerCode'        => '5252611',
                     'makerPrivateCode' => '185003F000',
                     'commonItemCode'   => '4901001019700',
                 ];
-            //未指定チェック
-            if (!$this->notEmpty($requestData['gyoshaCode'])
+            //指定値チェック（dataTypeは2or3でないとNG、他は未指定がNG）
+            if (($requestData['dataType'] !== UserType::SHIIRE && $requestData['dataType'] !== UserType::HONBU)
+                || !$this->notEmpty($requestData['comCode'])
                 || !$this->notEmpty($requestData['makerCode'])
                 || !$this->notEmpty($requestData['makerPrivateCode'])
                 || !$this->notEmpty($requestData['commonItemCode'])) {
@@ -115,6 +96,19 @@ class Fmf021Controller extends BaseAspitSafetyController
                 $dao = new Fmf021Dao($this);
                 //ヘッダ表示用の情報を取得
                 $headerData = $dao->selectHeaderData($requestData);
+                //ITFコード/内訳商品のメーカープライベートコード/画像区分のリスト取得
+                $itfCodeList = ['' => ''];
+                $uchiwakeCodeList = ['' => ''];
+                $imageKubunList = ['' => ''];
+                if ($headerData['ITF情報有無']) {
+                    $itfCodeList += $dao->selectItfCodeList($requestData);
+                }
+                if ($headerData['内訳情報有無']) {
+                    $uchiwakeCodeList += $dao->selectUchiwakeCodeList($requestData);
+                }
+                if ($headerData['画像情報有無']) {
+                    $imageKubunList += $dao->selectImageKubunList($requestData);
+                }
             } catch (AspitNoRecordException $e) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_NO_RECORD));
@@ -124,13 +118,9 @@ class Fmf021Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'fmf021', 'loadMeisai');
             $this->addJsUrlParameter('URL_GET_MEISAI_DATA', 'fmf021', 'getMeisaiData');
-            $this->addJsNumberParameter('gyoshaCode', $requestData['gyoshaCode']);
-            $this->addJsStringParameter('makerCode', $requestData['makerCode']);
-            $this->addJsStringParameter('makerPrivateCode', $requestData['makerPrivateCode']);
-            $this->addJsStringParameter('commonItemCode', $requestData['commonItemCode']);
 
             //・画面固有View変数の初期化
-            $this->set(compact('headerData'));
+            $this->set(compact('requestData', 'headerData', 'itfCodeList', 'uchiwakeCodeList', 'imageKubunList'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf021Controller->index：商品情報変更履歴画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -151,16 +141,7 @@ class Fmf021Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf021Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + [
-                'gyoshaCode'       => '0',
-                'makerCode'        => '5252611',
-                'makerPrivateCode' => '185003F000',
-                'commonItemCode'   => '4901001019700',
-                'masterIdCode'     => '0',
-                'itfCode'          => '',
-                'uchiwakeCode'     => '',
-                'imageKubun'       => '',
-            ];
+        $requestData = $this->request->getData() + ['dataType' => '', 'comCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'masterIdCode' => '0', 'itfCode' => '', 'uchiwakeCode' => '', 'imageKubun' => ''];
         $dao = new Fmf021Dao($this);
         $masterColumnList = [];
         $historyList = [];
@@ -197,9 +178,30 @@ class Fmf021Controller extends BaseAspitSafetyController
     public function getMeisaiData()
     {
         $this->logger->operation('明細データ取得処理');
-        $this->logger->debug('Fmf021Controller->loadMeisai：明細データ取得処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf021Controller->getMeisaiData：明細データ取得処理' . var_export($this->request->getData(), TRUE));
 
-        //TODO: 実装する
+        //・変数初期化処理
+        $requestData = $this->request->getData() + ['dataType' => '', 'comCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'masterIdCode' => '', 'itfCode' => '', 'uchiwakeCode' => '', 'imageKubun' => ''];
+        $dao = new Fmf021Dao($this);
+        $data = [];
+
+        try {
+            $this->logger->debug('Fmf021Controller->getMeisaiData：明細データ取得処理');
+
+            //・[M_FDBﾏｽﾀ項目名管理]のレコードリストを取得
+            $masterColumnList = $dao->selectMasterColumnList($requestData);
+
+            //・履歴データの取得
+            $data = $dao->selectHistoryData($requestData, $masterColumnList);
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf021Controller->getMeisaiData：明細データ取得処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'data'));
     }
 
     /**

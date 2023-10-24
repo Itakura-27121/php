@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\ExtJsLib;
 use App\View\AspitFoodView;
 
 /**
@@ -19,9 +20,16 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
+ * @var array         $requestData
  * @var array         $headerData
+ * @var array         $itfCodeList
+ * @var array         $uchiwakeCodeList
+ * @var array         $imageKubunList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
+
+//履歴見出し固定のため、fixed_midashi.jsを利用
+$this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -114,7 +122,7 @@ use App\View\AspitFoodView;
                 <tr id="masterId_1" class="category-key display-none">
                     <td class="criteria-cell-label">ITFコード</td>
                     <td class="cell-plain">
-                        <?= $this->AspitFood->select('itfCode', [], ['class' => 'width-full']) ?>
+                        <?= $this->AspitFood->select('itfCode', $itfCodeList, ['class' => 'width-full']) ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -122,7 +130,7 @@ use App\View\AspitFoodView;
                 <tr id="masterId_2" class="category-key display-none">
                     <td class="criteria-cell-label">内訳商品のメーカープライベートコード</td>
                     <td class="cell-plain">
-                        <?= $this->AspitFood->select('uchiwakeCode', [], ['class' => 'width-full']) ?>
+                        <?= $this->AspitFood->select('uchiwakeCode', $uchiwakeCodeList, ['class' => 'width-full']) ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -130,19 +138,20 @@ use App\View\AspitFoodView;
                 <tr id="masterId_3" class="category-key display-none">
                     <td class="criteria-cell-label">画像区分</td>
                     <td class="cell-plain">
-                        <?= $this->AspitFood->select('imageKubun', [], ['class' => 'width-full']) ?>
+                        <?= $this->AspitFood->select('imageKubun', $imageKubunList, ['class' => 'width-full']) ?>
                     </td>
                 </tr>
             <?php endif; ?>
             </tbody>
         </table>
     <?php endif; ?>
+    <input type="hidden" name="dataType" value="<?= $requestData['dataType'] ?>">
+    <input type="hidden" name="comCode" value="<?= $requestData['comCode'] ?>">
+    <input type="hidden" name="makerCode" value="<?= $requestData['makerCode'] ?>">
+    <input type="hidden" name="makerPrivateCode" value="<?= $requestData['makerPrivateCode'] ?>">
+    <input type="hidden" name="commonItemCode" value="<?= $requestData['commonItemCode'] ?>">
     <?= $this->AspitFood->formEnd(); ?>
 
 </div>
 <div id="resultContainer">
 </div>
-
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
-
-
