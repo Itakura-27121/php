@@ -698,7 +698,7 @@ use App\View\AspitFoodView;
                     休出（加算あり）
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->radio('HolidayShiftIn40Hour', ['1' => '週40時間計算に含める（変形含む）', '0' => '含めない'], ['val' => $baseInformationDataList['週40時間計算対象休出加算ありﾌﾗｸﾞ']]); ?>
+                    <?= $this->AspitFood->radio('holidayShiftIn40Hour', ['1' => '週40時間計算に含める（変形含む）', '0' => '含めない'], ['val' => $baseInformationDataList['週40時間計算対象休出加算ありﾌﾗｸﾞ']]); ?>
                 </td>
             </tr>
 
