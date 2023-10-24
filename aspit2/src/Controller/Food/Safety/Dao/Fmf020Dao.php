@@ -267,7 +267,11 @@ SQL;
         $fdbTableType = '';
         if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
             //完了画面はマスタから取得
-            $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+            if ($requestData['kigyoCode'] > '0') {
+                $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
+            } else {
+                $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+            }
         } else if (array_key_exists('createDateTime', $requestData)) {
             //ワークに登録した後は、ワークから取得
             $fdbTableType = self::FDB_TABLE_TYPE_WORK;
@@ -285,7 +289,11 @@ SQL;
             }
         } else if ($requestData['isUpdate']) {
             //参照画面／入力画面
-            $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+            if ($requestData['kigyoCode'] > '0') {
+                $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
+            } else {
+                $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+            }
         }
 
         //・FDB情報テーブルを取得
