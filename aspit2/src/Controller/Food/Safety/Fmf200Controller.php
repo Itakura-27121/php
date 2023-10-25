@@ -168,7 +168,8 @@ class Fmf200Controller extends BaseAspitSafetyController
                     $dao->insertFDBShohinInfoNotificationSettings($requestData, $updateDateTime, 'SupplierRegisteredShohinInfo', '2');
                 }
                 if ($requestData['individualSettingCompanyRegisteredShohinInfo'] === EnableFilter::ENABLE) {
-                    $dao->insertFDBShohinInfoNotificationSettings($requestData, $updateDateTime, 'CompanyRegisteredShohinInfo', '1');
+                    $dao->insertFDBShohinInfoNotificationSettings($requestData, $updateDateTime, 'CompanyRegisteredShohinInfo',
+                        $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '2':'1');
                 }
             }, $dao->getConnectionNo());
 
