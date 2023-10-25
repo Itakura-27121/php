@@ -93,6 +93,16 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
+            case "loadLayerSettingMeisai_actionToggleCriteria":
+                //検索条件の開閉（タイトルコンテンツ）
+                asToggleSearchBlock_loadLayerSettingMeisai();
+                break;
+            case "actionResetSettingMeisaiCriteria":
+                //入力リセット（抽出条件コンテンツ）
+                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                    asInitialize(true);
+                }
+                break;
             case "loadLayerSettingMeisai_actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadSettingMeisai();
@@ -289,15 +299,21 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
+
+}
+
+/**
+ * 内部設定明細検索条件の表示切替処理。
+ *
+ * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
+ */
+function asToggleSearchBlock_loadLayerSettingMeisai(vFlg) {
+    aspit.toggleTargetBlock($("#searchMeisaiForm")
+        , "検索条件"
+        , $("#actionToggleSettingMeisaiCriteriaText")
+        , $("#actionToggleSettingMeisaiCriteriaSymbol")
+        , vFlg);
 }
 
 /**
@@ -335,6 +351,24 @@ function asShowMainMessage(vMessage) {
 function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
+}
+
+/**
+ * 内部設定明細レイヤメッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerSettingMeisai(vMessage) {
+    $("#messageText_loadLayerSettingMeisai").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerSettingMeisai").removeClass("display-none");
+}
+
+/**
+ * 内部設定明細レイヤメッセージ表示ブロックを非表示にする。
+ */
+function asHideMainMessage_loadLayerSettingMeisai() {
+    $("#messageText_loadLayerSettingMeisai").empty();
+    $("#messageContainer_loadLayerSettingMeisai").addClass("display-none");
 }
 
 //endregion
@@ -701,7 +735,7 @@ function as_loadMeisai_forAppend_error(code) {
  * loadLayerSettingMeisaiボタン押下時処理。
  */
 function asOnClick_loadLayerSettingMeisai(vId) {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerSettingMeisai();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -726,7 +760,7 @@ function as_loadLayerSettingMeisai(vData) {
     //TODO: 必要ならば、明細Divをクリア・非表示
     //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
+    asHideMainMessage_loadLayerSettingMeisai();
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -765,7 +799,7 @@ let appendable_loadSettingMeisai = false;
  * loadSettingMeisaiボタン押下時処理。
  */
 function asOnClick_loadSettingMeisai() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerSettingMeisai();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -940,7 +974,7 @@ function as_loadSettingMeisai(vData) {
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
     $("#meisaiContainer_loadLayerSettingMeisai").empty().hide();
-    asHideMainMessage();
+    asHideMainMessage_loadLayerSettingMeisai();
     //スマートフォン用の明細追加可否フラグを初期化
     appendable_loadSettingMeisai = false;
     //Ajax呼び出し
@@ -1052,7 +1086,7 @@ function as_loadSettingMeisai_forAppend(vData) {
 function as_loadSettingMeisai_forAppend_error(code) {
     $("#resultContainer").empty().hide();
     const message = getAspitMessage(code);
-    asShowMainMessage(message);
+    asShowMainMessage_loadLayerSettingMeisai(message);
     asToggleSearchBlock(false);
 }
 
@@ -1066,7 +1100,7 @@ function as_loadSettingMeisai_forAppend_error(code) {
  * updateRecordsボタン押下時処理。
  */
 function asOnClick_updateRecords() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerSettingMeisai();
     //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1091,11 +1125,12 @@ function as_updateRecords(vData) {
     //コマンドボタンを非表示
     $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    $("#meisaiContainer_loadLayerSettingMeisai").empty().hide();
+    asHideMainMessage_loadLayerSettingMeisai();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateRecords"
+        selector: "#messageContainer_loadLayerSettingMeisai"
+        , name: "as_updateRecords"
         , url: URL_UPDATE_RECORDS
         , data: vData
         , success: json => { // 正常系処理
@@ -1103,11 +1138,11 @@ function as_updateRecords(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            asShowMainMessage_loadLayerSettingMeisai(json.resultMessage);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerSettingMeisai(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
