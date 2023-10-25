@@ -144,7 +144,7 @@ class Fmr060Controller extends BaseAspitSafetyController
             // 原産国コードリストの取得
             $countryList = ['' => '全て'];
             $countryList += $dao->selectCountryList();
-            $countryList += ['Null' => '未入力'];
+            $countryList += ['NULL' => '未入力'];
 
             // 主原料の遺伝子組換区分の取得
             $geneticRecombinationList = ['' => '全て'];
