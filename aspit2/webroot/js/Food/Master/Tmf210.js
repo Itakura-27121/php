@@ -27,6 +27,7 @@
  * @version Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
  * @version Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
+ * @version Rev 23.10.25 V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 山下
  */
 
 /**
@@ -2837,6 +2838,11 @@ function asUpdateShokuzai(vData) {
  * @param {Object} json 返却データ
  */
 function asUpdateShokuzai_success(json) {
+    if (json.resultCode === CODE_UNEXPECTED_ERROR) {
+        asShowMainMessage(json.resultMessage);
+        aspit.closeLoadingWait();
+        return;
+    }
     const $shoriPhase = $("#shoriPhase");
     const $shoriMode = $("#shoriMode");
     const $commandId = $("#commandId");

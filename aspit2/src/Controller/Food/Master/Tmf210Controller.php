@@ -977,17 +977,17 @@ class Tmf210Controller extends BaseAspitMasterController
             $otherMaster = $dao->selectOtherMaster($shokuzai->getValue('kigyoCode'), $this->getWorkComCode());
 
             if ($requestData['daibunruiCode'] === "") {
-                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultCode', CODE_UNEXPECTED_ERROR);
                 $this->set('resultMessage', $this->getMessage(CODE_VALIDATE_SELECTION_REQUIRED, '大分類'));
                 return;
             }
             if ($requestData['chubunruiCode'] === "") {
-                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultCode', CODE_UNEXPECTED_ERROR);
                 $this->set('resultMessage', $this->getMessage(CODE_VALIDATE_SELECTION_REQUIRED, '中分類'));
                 return;
             }
             if ($requestData['deliveryPatternCode'] === "") {
-                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultCode', CODE_UNEXPECTED_ERROR);
                 $this->set('resultMessage', $this->getMessage(CODE_VALIDATE_SELECTION_REQUIRED, '配送パターン'));
                 return;
             }
