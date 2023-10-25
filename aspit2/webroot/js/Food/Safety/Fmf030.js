@@ -69,17 +69,13 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandLoadLayerShohinInfoSelect":
-                //レイヤ表示（コマンドリスト）
-                asOnClick_loadLayerShohinInfoSelect();
+            case "commandInsertShohinInfoRequest":
+                //商品情報登録依頼（コマンドリスト）
+                alert("TODO 商品情報登録依頼実装するまでダミー");
                 break;
-            case "commandKickExeFmp080":
-                //EXE起動（コマンドリスト）
-                asOnClick_kickExeFmp080();
-                break;
-            case "commandOpenWindowTmf210":
-                //ポップアップ（コマンドリスト）
-                asOnClick_openWindowTmf210();
+            case "commandInsertRequestCsv":
+                //登録依頼CSV（コマンドリスト）
+                alert("TODO 登録依頼CSV実装するまでダミー");
                 break;
             case "commandUpdateAssociationRequest":
                 //関連付け依頼確認（コマンドリスト）
@@ -109,7 +105,10 @@ function afOnloadOnce() { // jshint ignore:line
                 ];
                 asOnClick_updateAssociationRequest(xMergeData);
                 break;
-
+            case "commandUpdateAutoAssociation":
+                //自動関連付け（コマンドリスト）
+                alert("TODO 自動関連付け機能実装するまでダミー");
+                break;
             case "commandDummy":
                 //ダミー（コマンドリスト）
                 alert("コマンド部のダミーです");
@@ -389,7 +388,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadLayerShohinInfoSelect,#commandKickExeFmp080,#commandOpenWindowTmf210,#commandDummy").removeClass("display-none");
+        $("#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     dfd_kigyo()
@@ -643,7 +642,10 @@ function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
+    $("#commandInsertShohinInfoRequest").addClass("display-none");
+    $("#commandInsertRequestCsv").addClass("display-none");
     $("#commandUpdateAssociationRequest").addClass("display-none");
+    $("#commandUpdateAutoAssociation").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -676,7 +678,10 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //コマンドボタンを表示
+            $("#commandInsertShohinInfoRequest").removeClass("display-none");
+            $("#commandInsertRequestCsv").removeClass("display-none");
             $("#commandUpdateAssociationRequest").removeClass("display-none");
+            $("#commandUpdateAutoAssociation").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -747,7 +752,10 @@ function as_updateAssociationRequest(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
+    $("#commandInsertShohinInfoRequest").addClass("display-none");
+    $("#commandInsertRequestCsv").addClass("display-none");
     $("#commandUpdateAssociationRequest").addClass("display-none");
+    $("#commandUpdateAutoAssociation").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -1187,7 +1195,10 @@ function as_updateRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
+    $("#commandInsertShohinInfoRequest").addClass("display-none");
+    $("#commandInsertRequestCsv").addClass("display-none");
     $("#commandUpdateAssociationRequest").addClass("display-none");
+    $("#commandUpdateAutoAssociation").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();

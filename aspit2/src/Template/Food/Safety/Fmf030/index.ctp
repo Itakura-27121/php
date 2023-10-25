@@ -31,15 +31,15 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandLoadLayerShohinInfoSelect" class="text-button command-button display-none">レイヤ<br>表示</li>
-<li id="commandKickExeFmp080" class="text-button command-button display-none">EXE起動</li>
-<li id="commandOpenWindowTmf210" class="text-button command-button display-none">ポップ<br>アップ</li>
+<li id="commandInsertShohinInfoRequest" class="text-button command-button display-none">商品情報<br>登録依頼</li>
+<li id="commandInsertRequestCsv" class="text-button command-button display-none">登録依頼CSV</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <li id="commandUpdateAssociationRequest" class="text-button command-button command-important display-none">関連付<br>依頼確認</li>
+<li id="commandUpdateAutoAssociation" class="text-button command-button command-important display-none">自動<br>関連付け</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
