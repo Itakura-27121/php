@@ -2481,7 +2481,7 @@ SQL;
             $kintaiMasterDataList['応援計算順'] === $baseInformationDataList['tankaCalculatePriorityOuen'] &&
             $kintaiMasterDataList['人件費計算対象時間外区分'] === $baseInformationDataList['calculateTargetOvertimeWork'] &&
             $kintaiMasterDataList['人件費計算対象週40時間超過ﾌﾗｸﾞ'] === $baseInformationDataList['overtimeWork40HourOver'] &&
-            //TODO 休出加算ありﾌﾗｸﾞ変更なし &&
+            $kintaiMasterDataList['週40時間計算対象休出加算ありﾌﾗｸﾞ'] === $baseInformationDataList['holidayShiftIn40Hour'] &&
             $kintaiMasterDataList['人件費計算対象深夜時間ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetMidnightTime'] &&
             $kintaiMasterDataList['人件費計算対象休日出勤ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetHolidayShift'] &&
             $kintaiMasterDataList['人件費計算対象欠勤適用ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetAbsence'] &&
