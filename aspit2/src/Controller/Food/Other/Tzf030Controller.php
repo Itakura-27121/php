@@ -354,10 +354,14 @@ class Tzf030Controller extends BaseAspitOtherController
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+            $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
 
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime, $requestData) {
-
-                $searchConditionList = explode(',', $requestData['searchCondition']);
+            $rowCount = $this->transaction(function () use ($dao, $searchConditionData, $requestData) {
+                $result = 0;
+                $searchConditionList = explode(',', $searchConditionData[0]['検索項目']);
+                $updateItemList = array_map(function ($data) {
+                    return $data['項目名'];
+                }, $searchConditionData);
 
                 for ($i = 0; $i < $requestData['detailCount']; $i++) {
 
@@ -365,25 +369,24 @@ class Tzf030Controller extends BaseAspitOtherController
 
                     if (array_key_exists('deleteFlag_' . $i, $requestData)) {
                         // 実テーブル削除処理
-                        $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
+                        $result += $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
                         continue;
                     }
                     // レコード存在チェック
                     $existsRecode = $dao->selectExistsUpdateTable($searchConditionList, $requestData['updateTable'], $keyData);
 
-                    $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
                     if ($existsRecode) {
                         // 実テーブル更新処理
-                        $dao->updateRecords($createDateTime, $updateDateTime);
+                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $i]);
                     } else {
                         if (count(array_filter($requestData['settingContent_' . $i])) != 0) {
                             // 実テーブル登録処理
-                            $dao->updateRecords($createDateTime, $updateDateTime);
+                            $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $i]);
                         }
 
                     }
                 }
+                return $result;
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
