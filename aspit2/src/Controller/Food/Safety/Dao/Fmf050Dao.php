@@ -1017,29 +1017,34 @@ SQL;
         if ($criteria['jicfsCode']) {
             //SQL構築
             $sql = "INSERT ";
-            $sql .= "INTO [WM_FDB商品情報出力条件_JICFS]([作成日時],[AspitID],[ﾒｰｶｰ名]) VALUES ";
-
+            $sql .= "INTO [WM_FDB商品情報出力条件_JICFS]([作成日時],[AspitID]";
+            $sql .= ",[JICFS大分類CD],[JICFS中分類CD],[JICFS小分類CD],[JICFS細分類CD]) VALUES ";
             foreach ($criteria['jicfsCode'] as $key => $code) {
                 if ($key !== 0) {
                     $sql .= ",";
                 }
                 $sql .= "(:createDateTime_".$key;
                 $sql .= ",:aspitId_".$key;
-                $sql .= ",:jicfsCode_".$key .')';
+                $sql .= ",:daiBunrui_".$key;
+                $sql .= ",:chuBunrui_".$key;
+                $sql .= ",:shoBunrui_".$key;
+                $sql .= ",:saiBunrui_".$key .')';
             }
-
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            foreach ($criteria['makerName'] as $key => $name) {
+            foreach ($criteria['jicfsCode'] as $key => $JICFSCode) {
                 $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
                 $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindStrValue('jicfsCode_'.$key, $name);
+                $JICFSCode = str_pad($JICFSCode,6,'0',STR_PAD_RIGHT);
+                $JICFSCode = mb_substr($JICFSCode, 0, 6);
+                $stmt->bindStrValue('daiBunrui_' . $key, mb_substr($JICFSCode, 0, 1));
+                $stmt->bindStrValue('chuBunrui_' . $key, mb_substr($JICFSCode, 1, 1));
+                $stmt->bindStrValue('shoBunrui_' . $key, mb_substr($JICFSCode, 2, 2));
+                $stmt->bindStrValue('saiBunrui_' . $key, mb_substr($JICFSCode, 4, 2));
             }
-
             //登録処理
             $count += $stmt->executeSql();
         }
-
 
         //[WM_FDB商品情報出力条件_ｱﾚﾙｹﾞﾝ]の登録
         if ($criteria['hidAllergenChecked'] === "1") {
@@ -2212,11 +2217,11 @@ SQL;
 
         //--メーカー名称
         if ($workUserType !== UserType::MAKER) {
-            if (!$requestData['makerName']) {
+            if (!isset($requestData['makerName'])) {
                 $criteria = '全て';
             } else {
                 $count = count($requestData['makerName']);
-                $criteria = $requestData['makerName'];
+                $criteria = $requestData['makerName'][array_key_first($requestData['makerName'])];
                 if ($count > 1) {
                     $criteria .= "　他" . ($count - 1) . "件";
                 }
@@ -2225,11 +2230,11 @@ SQL;
         }
 
         //--JICFSカテゴリ
-        if (!$requestData['jicfsCode']) {
+        if (!isset($requestData['jicfsName'])) {
             $criteria = '全て';
         } else {
-            $count = count($requestData['jicfsCode']);
-            $criteria = $requestData['jicfsCode'];
+            $count = count($requestData['jicfsName']);
+            $criteria = $requestData['jicfsName'][array_key_first($requestData['jicfsName'])];
             if ($count > 1) {
                 $criteria .= "　他" . ($count - 1) . "件";
             }
@@ -2240,11 +2245,10 @@ SQL;
         if ($requestData['gensankokuSelect'] === '0') {
             $criteria = '全て';
         } else {
+            $criteria = $requestData['gensankokuName'];
             if ($requestData['gensankokuNotIncluded'] === "1") {
-                $criteria = $requestData['gensankokuName'];
                 $criteria .= ' を含まない';
             } else {
-                $criteria = $requestData['gensankokuName'];
                 $criteria .= ' を含む';
             }
         }

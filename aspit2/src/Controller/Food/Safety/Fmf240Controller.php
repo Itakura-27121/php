@@ -217,7 +217,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             $rows = $dao->selectShoninRouteData_forShonin();
 
             foreach ($rows as $value) {
-                $selectShoninRoute[$value['userId']][$value['code']] = $value['name'];
+                $selectShoninRoute[$value['code']] = $value['name'];
             }
 
             // ページ処理
@@ -409,12 +409,11 @@ class Fmf240Controller extends BaseAspitSafetyController
         try {
             list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $fileName = 'fdbShoninHistory_' . date_create_immutable($requestData['createDateTime'])->format('YmdHis') . '.csv';
 
                 //ワークデータの登録
                 $batchSqlId = $dao->insertBatchSql_ForInsertWorkTable($createDateTime, $requestData);
                 //ダウンロードログに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $fileName, $requestData, $this->getProgramId());
+                $shoriId = $dao->insertDownloadLogTables($createDateTime, '', $requestData, $this->getProgramId());
 
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());

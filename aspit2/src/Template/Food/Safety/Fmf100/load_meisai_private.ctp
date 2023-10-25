@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
@@ -11,15 +10,14 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
  * @var array[]       $selectFormData
+ * @var array[]       $privateShohinListData
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
 ?>
-
 <div id="detailArea_loadMeisai" class="gridLayout">
     <div>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'selectForm', 'type' => 'post']); ?>
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'privateSearchForm', 'type' => 'post']); ?>
         <div class="criteria-group-header">商品情報絞込</div>
         <div class="border-box">
             <table id="narrowTable" class="criteria-table">
@@ -30,7 +28,7 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <tr>
-                    <td class="bg_skin">メーカーコード</td>
+                    <td class="bg_color_2">メーカーコード</td>
                 </tr>
                 <tr>
                     <td>
@@ -40,7 +38,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">メーカープライベートコード</td>
+                    <td class="bg_color_2">メーカープライベートコード</td>
                 </tr>
                 <tr>
                     <td>
@@ -50,7 +48,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">共通商品コード</td>
+                    <td class="bg_color_2">共通商品コード</td>
                 </tr>
                 <tr>
                     <td>
@@ -60,19 +58,19 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">メーカー名</td>
+                    <td class="bg_color_2">メーカー名</td>
                 </tr>
                 <tr>
-                    <td>＊<?= $this->AspitFood->text('textShohinName', 80, ['class' => 'input-search-text']); ?>＊</td>
+                    <td>＊<?= $this->AspitFood->text('makerName', 80, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">商品名</td>
+                    <td class="bg_color_2">商品名</td>
                 </tr>
                 <tr>
-                    <td>＊<?= $this->AspitFood->text('textShohinName', 80, ['class' => 'input-search-text']); ?>＊</td>
+                    <td>＊<?= $this->AspitFood->text('shohinName', 80, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">企業食材コード</td>
+                    <td class="bg_color_2">企業食材コード</td>
                 </tr>
                 <tr>
                     <td>
@@ -82,10 +80,10 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">企業食材名称</td>
+                    <td class="bg_color_2">企業食材名称</td>
                 </tr>
                 <tr>
-                    <td>＊<?= $this->AspitFood->text('textShohinName', 20, ['class' => 'input-search-text']); ?>＊</td>
+                    <td>＊<?= $this->AspitFood->text('kigyoShokuzaiName', 20, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
                     <td id="comSearch" class="bg_skin criteria-cell-label-search">
@@ -98,13 +96,13 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="bg_skin">PB/NB</td>
+                    <td class="bg_color_2">PB/NB</td>
                 </tr>
                 <tr>
                     <td>
-                        <?= $this->AspitFood->radio('pb_nb', ['0' => '全商品', '1' => 'PB商品', '2' => 'NB商品'], ['val' => $selectFormData['notShonin']]) ?>
+                        <?= $this->AspitFood->radio('pb_nbCode', ['0' => '全商品', '1' => 'PB商品', '2' => 'NB商品'], ['value' => 0]) ?>
                         <div id="narrowButtonArea" class="flexbox-center">
-                            <div class="reset-criteria-button text-button">
+                            <div id="actionPrivateSearch" class="reset-criteria-button text-button">
                                 検索
                             </div>
                             <div class="reset-criteria-button text-button">
@@ -119,45 +117,16 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formEnd(); ?>
     </div>
 
-    <div>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-        <div class="criteria-group-header">商品選択</div>
-        <div class="border-box">
-            <div id="addAll_top" class="text-button input-button normal-color-button">全て選択</div>
-            <div id="paginationArea_loadMeisaiPrivate" class="flexbox-space-between">
-                <?= $this->AspitPaginator->createMini($pagingData, 'loadMeisaiPrivate_'); ?>
-            </div>
-            <table id="selectTable" class="criteria-table">
-                <thead>
-                <tr>
-                    <td class="criteria-cell-label center">商品名称</td>
-                    <td class="criteria-cell-label center select">選択</td>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td>aa</td>
-                    <td class="center select">済</td>
-                </tr>
-                <tr>
-                    <td>aaa</td>
-                    <td class="center select">
-                        <div class="text-button select-button normal-color-button">追加</div>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <div id="addAll_bottom" class="text-button input-button normal-color-button">全て選択</div>
-        </div>
-        <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
-        <?= $this->AspitFood->formEnd(); ?>
-    </div>
+    <div id="privateResultContainer"></div>
 
-    <div>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
+    <div id="privateSetContainer">
         <div class="criteria-group-header">非公開商品一覧</div>
         <div class="border-box">
-            <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
-            <table id="selectTable" class="criteria-table">
+            <div class="right-block">
+                <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
+            </div>
+            <table id="setTable" class="criteria-table">
                 <thead>
                 <tr>
                     <td class="criteria-cell-label center">商品名称</td>
@@ -165,21 +134,31 @@ use App\View\AspitFoodView;
                 </tr>
                 </thead>
                 <tbody>
-                <tr>
-                    <td>aa</td>
-                    <td class="center select">済</td>
-                </tr>
-                <tr>
-                    <td>aaa</td>
-                    <td class="center">
-                        <div class="text-button select-button normal-color-button select">追加</div>
-                    </td>
-                </tr>
+                <?php foreach ($privateShohinListData as $key => $row): ?>
+                    <tr>
+                        <td><?= h($row['商品名']) ?></td>
+                        <td class="center">
+                            <div class="text-button select-button normal-color-button"
+                                 data-release="<?= h($row['業者CD']) . '_' . h($row['メーカーコード']) . '_' . h($row['メーカープライベートコード']) . '_' . h($row['共通商品コード']) ?>">
+                                解除
+                            </div>
+                            <?= $this->AspitFood->hidden('gyoshaCode[]', ["value" => $row['業者CD']]); ?>
+                            <?= $this->AspitFood->hidden('makerCode[]', ["value" => $row['メーカーコード']]); ?>
+                            <?= $this->AspitFood->hidden('makerPrivateCode[]', ["value" => $row['メーカープライベートコード']]); ?>
+                            <?= $this->AspitFood->hidden('commonShohinCode[]', ["value" => $row['共通商品コード']]); ?>
+                            <?= $this->AspitFood->hidden('kigyoEntryFlag[]', ["value" => $row['企業登録ﾌﾗｸﾞ']]); ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
                 </tbody>
             </table>
-            <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
+            <div class="right-block">
+                <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
+            </div>
         </div>
     </div>
+    <?= $this->AspitFood->formEnd(); ?>
 </div>
+
 <input type="hidden" id="resultCode_loadMeisaiPrivate" value="<?= h($resultCode) ?>"/>
 

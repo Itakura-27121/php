@@ -91,9 +91,9 @@ use App\View\AspitFoodView;
             <td>
                 <div class="flexbox-flex-start">
                     <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
-                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '1' => '公開制御設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['val' => $searchFormData['condition']]) ?>
+                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '1' => '公開制御設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['value' => 0]) ?>
                     <?php else: ?>
-                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['val' => $searchFormData['condition']]) ?>
+                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['value' => 0]) ?>
 
                     <?php endif ?>
                 </div>
@@ -105,7 +105,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div class="flexbox-flex-start">
-                    <?= $this->AspitFood->radio('targetTenpo', ['0' => '直営店舗', '1' => 'FC店舗', '9' => '全店舗'], ['val' => $searchFormData['targetTenpo']]) ?>
+                    <?= $this->AspitFood->radio('targetTenpo', ['0' => '直営店舗', '1' => 'FC店舗', '9' => '全店舗'], ['value' => 0]) ?>
                 </div>
             </td>
         </tr>
@@ -115,13 +115,13 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div>
-                    <?= $this->AspitFood->radio('settingType', ['0' => '項目制御', '1' => '非公開商品制御'], ['val' => $searchFormData['settingType']]) ?>
+                    <?= $this->AspitFood->radio('settingType', ['0' => '項目制御', '1' => '非公開商品制御'], ['value' => 0]) ?>
                 </div>
             </td>
         </tr>
         <td>
             <div>
-                <?= $this->AspitFood->radio('privateType', ['0' => '非公開項目制御', '1' => '公開項目制御'], ['val' => $searchFormData['privateType']]) ?>
+                <?= $this->AspitFood->radio('privateType', ['0' => '非公開項目制御', '1' => '公開項目制御'], ['value' => 0]) ?>
             </div>
         </td>
         <tr>
@@ -130,7 +130,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div class="flexbox-flex-start">
-                    <?= $this->AspitFood->radio('itemType', ['0' => '全商品', '1' => 'PB商品', '2' => 'NB商品'], ['val' => $searchFormData['itemType']]) ?>
+                    <?= $this->AspitFood->radio('shohinType', ['0' => '全商品', '1' => 'PB商品', '2' => 'NB商品'], ['value' => 0]) ?>
                 </div>
             </td>
         </tr>
@@ -149,18 +149,6 @@ use App\View\AspitFoodView;
         検索
     </div>
     <div id="requestAdditionFlexRight"></div>
-</div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisaiRequired" value="(済)VIEW02">
-    <input type="button" id="dummy_loadMeisaiPrivate" value="VIEW03">
-    <input type="button" id="dummy_loadMeisaiDlPattern" value="VIEW11">
-    <input type="button" id="dummy_loadMeisaiSelectItem" value="loadMeisaiSelectItem">
-    <input type="button" id="dummy_loadSetDlPattern" value="loadSetDlPattern">
-    <input type="button" id="dummy_loadMeisaiUlPattern" value="loadMeisaiUlPattern">
-    <input type="button" id="dummy_loadSetUlPattern" value="loadSetUlPattern">
-
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
@@ -188,9 +176,9 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
-<input type="hidden" id="pageType" value=""/>
-<input type="hidden" id="patternId" value=""/>
-<input type="hidden" id="actionType" value=""/>
-<input type="hidden" id="existWork" value=""/>
+<?= $this->AspitFood->hidden('pageType', []); ?>
+<?= $this->AspitFood->hidden('patternId', []); ?>
+<?= $this->AspitFood->hidden('actionType', []); ?>
+<?= $this->AspitFood->hidden('pageStatus', []); ?>
 
 

@@ -44,7 +44,7 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="check">
-                        <?php if ($row['承認ルートCD'] || $selectShoninRoute[$row['承認依頼元ユーザID']]): ?>
+                        <?php if ($row['承認ルートCD'] || $selectShoninRoute): ?>
                             <?= $this->AspitFood->checkbox('check_' . $key, ['class' => 'shonin', 'checked' => $row['処理対象ﾌﾗｸﾞ']]); ?>
                         <?php else: ?>
                             <?= $this->AspitFood->hidden('check_' . $key, ['class' => 'shonin', 'value' => '0']); ?>
@@ -57,8 +57,8 @@ use App\View\AspitFoodView;
                                 <?= h($row['承認ルート名']) ?>
                                 <?= $this->AspitFood->hidden('selectShoninRoute_' . $key, ['value' => $row['承認ルートCD']]); ?>
                             <?php else: ?>
-                                <?php if ($selectShoninRoute[$row['承認依頼元ユーザID']]): ?>
-                                    <?= $this->AspitFood->select('selectShoninRoute_' . $key, $selectShoninRoute[$row['承認依頼元ユーザID']],
+                                <?php if ($selectShoninRoute): ?>
+                                    <?= $this->AspitFood->select('selectShoninRoute_' . $key, $selectShoninRoute,
                                         ['class' => 'width-full selectShoninRoute', 'multiple' => false, 'value' => $row['選択承認ルート']]) ?>
                                 <?php else: ?>
                                     承認ルートがありません

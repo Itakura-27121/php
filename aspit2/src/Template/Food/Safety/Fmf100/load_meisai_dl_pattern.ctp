@@ -42,18 +42,15 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="control center">
                         <?php if ($this->getAspitSession()->logonUserId() === h($row['ユーザID'])): ?>
-                            <div class="text-button normal-button modify" data-id="<?= h($row['パターンID']) ?>" data-page="dl" data-action="modify">
-                                編集
+                            <div class="text-button normal-button modifyPattern" data-id="<?= h($row['パターンID']) ?>" data-action="modify">編集</div>
+                            <div class="text-button normal-button duplicatePattern"
+                                 data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">
+                                複写
                             </div>
-                            <div class="text-button normal-button duplicate" data-id="<?= h($row['パターンID']) ?>" data-page="dl"
-                                 data-action="duplicate">複写
-                            </div>
-                            <div id="deleteDlPattern" class="text-button normal-button delete" data-id="<?= h($row['パターンID']) ?>" data-page="dl">
-                                削除
-                            </div>
+                            <div class="text-button normal-button deletePattern" data-id="<?= h($row['パターンID']) ?>">削除</div>
                         <?php else: ?>
-                            <div class="text-button normal-button duplicate" data-id="<?= h($row['パターンID']) ?>" data-page="dl"
-                                 data-action="duplicate">複写
+                            <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">
+                                複写
                             </div>
                         <?php endif; ?>
                     </td>

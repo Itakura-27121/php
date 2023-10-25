@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  * @var array         $historyList
  * @var array         $currentData
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
+ * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 吉村
  */
 switch ($requestData['masterIdCode']) {
     case 0:

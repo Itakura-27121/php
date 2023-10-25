@@ -26,6 +26,7 @@ use App\View\AspitFoodView;
  * @var array         $uchiwakeCodeList
  * @var array         $imageKubunList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
+ * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 吉村
  */
 
 //履歴見出し固定のため、fixed_midashi.jsを利用

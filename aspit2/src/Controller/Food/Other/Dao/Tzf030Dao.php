@@ -147,58 +147,55 @@ SQL;
         $updateTable = $searchItem[0]['更新対象テーブル'];
 
         //SQL構築
-        $sql = 'SELECT ';
-        $displayItemList = explode(',', $searchItem[0]['表示項目']);
-        foreach ($displayItemList as $displayItem) {
-            $sql = $sql . $searchTable . '.' . $displayItem;
-            $sql .= ' , ';
-        }
-        $i = 0;
-        foreach ($searchItem as $item) {
-            $sql .= $updateTable . '.' . $item['項目名'];
-            if ($i + 1 < count($searchItem)) {
-                $sql .= ' , ';
-            }
-            $i++;
-        }
+        $selectList = array_map(function ($item) use ($searchTable) {
+            return $searchTable . '.' . $item;
+        }, explode(',', $searchItem[0]['表示項目']));
+        $updateItemList = array_map(function ($item) use ($updateTable) {
+            return $updateTable . '.' . $item['項目名'];
+        }, $searchItem);
+        $selectList = array_merge($selectList, $updateItemList);
+
+        $sql = 'SELECT ' . implode(' , ', $selectList);
         $sql .= ' FROM ';
         $sql .= $searchTable;
         $sql .= ' LEFT OUTER JOIN ';
         $sql .= $updateTable;
-        $sql .= ' ON ';
+
         // 結合条件の生成
         $searchConditionList = explode(',', $searchItem[0]['検索項目']);
-        $i = 0;
-        foreach ($searchConditionList as $searchCondition) {
-            $sql = $sql . $searchTable . '.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
-            if ($i + 1 < count($searchConditionList)) {
-                $sql .= ' AND ';
-            }
-            $i++;
-        }
+        $onList = array_map(function ($searchCondition) use ($searchTable, $updateTable) {
+            return $searchTable . '.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
+        }, $searchConditionList);
+        $sql .= ' ON ' . implode(' AND ', $onList);
+
         // 検索条件の生成
         $whereConditionList = '';
+        $parameterInfoList = new ParameterInfoList();
         $i = 0;
         foreach ($searchConditionList as $searchCondition) {
             $whereCondition = '';
             $codeFrom = 'codeFrom_' . $i;
             $codeTo = 'codeTo_' . $i;
             $codeMethod = 'codeMethod_' . $i;
+
             switch ($requestData[$codeMethod]) {
                 case CodeMethod::VALUE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' = :codeFrom_' . $i;
+                        $whereCondition = $searchTable . '.' . $searchCondition . ' = :' . $codeFrom;
+                        $parameterInfoList->addIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
                     }
                     break;
                 case CodeMethod::RANGE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' >= :codeFrom_' . $i;
+                        $whereCondition = $searchTable . '.' . $searchCondition . ' >= :' . $codeFrom;
+                        $parameterInfoList->addIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
                     }
                     if ($this->notEmpty($requestData[$codeFrom]) && $this->notEmpty($requestData[$codeTo])) {
                         $whereCondition .= ' AND ';
                     }
                     if ($this->notEmpty($requestData[$codeTo])) {
-                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' <= :codeTo_' . $i;
+                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' <= :' . $codeTo;
+                        $parameterInfoList->addIntValue('codeTo_' . $i, $requestData[$codeTo]);
                     }
                     break;
             }
@@ -211,36 +208,47 @@ SQL;
             $i++;
         }
         if ($this->notEmpty($whereConditionList)) {
-            $sql = $sql . ' WHERE ' . $whereConditionList;
+            $sql .= ' WHERE ' . $whereConditionList;
         }
+
+        $sql .= ' ORDER BY ' . $searchItem[0]['表示項目'];
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $i = 0;
-        foreach ($searchConditionList as $searchCondition) {
-            $whereCondition = '';
-            $codeFrom = 'codeFrom_' . $i;
-            $codeTo = 'codeTo_' . $i;
-            $codeMethod = 'codeMethod_' . $i;
-            switch ($requestData[$codeMethod]) {
-                case CodeMethod::VALUE:
-                    if ($this->notEmpty($requestData[$codeFrom])) {
-                        $stmt->bindIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
-                    }
-                    break;
-                case CodeMethod::RANGE:
-                    if ($this->notEmpty($requestData[$codeFrom])) {
-                        $stmt->bindIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
-                    }
-                    if ($this->notEmpty($requestData[$codeTo])) {
-                        $stmt->bindIntValue('codeTo_' . $i, $requestData[$codeTo]);
-                    }
-                    break;
-            }
-            $i++;
-        }
+        $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->selectPageData($pagingData);
     }
+
+    /**
+     * 更新対象テーブルレコード存在チェック
+     *
+     * @param array  $searchConditionList 検索項目リスト
+     * @param string $updateTable         更新対象テーブル
+     * @param array  $requestData         検索条件
+     * @throws AspitDatabaseException
+     */
+    public function selectExistsUpdateTable(array $searchConditionList, string $updateTable, array $requestData): bool
+    {
+        //SQL生成
+        $sql = 'SELECT *';
+        $sql .= ' FROM ' . $updateTable;
+        $sql .= ' WHERE ';
+
+        // 検索条件の生成
+        $parameterInfoList = new ParameterInfoList();
+        $whereList = array_map(function ($searchCondition, $targetData, $index) use ($parameterInfoList) {
+            $parameterInfoList->addIntValue('code_' . $index, $targetData);
+            return $searchCondition . ' = :code_' . $index;
+        }, $searchConditionList, $requestData, range(0, count($searchConditionList) - 1));
+        $sql .= implode(' AND ', $whereList);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
     //endregion
 
     //region getメソッドでの利用を想定したサンプルメソッド
@@ -295,25 +303,30 @@ SQL;
     }
 
     /**
-     * ワークテーブル事前削除
+     * テーブル削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $updateTable         更新対象テーブル
+     * @param array  $searchConditionList 検索条件
+     * @param array  $targetDataKeyList   削除対象キーリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWorkTable(string $createDateTime)
+    public function deleteTable(string $updateTable, array $searchConditionList, array $targetDataKeyList)
     {
         //SQL構築
-        $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
+        $sql = 'DELETE FROM ' . $updateTable;
+        $sql .= ' WHERE ';
+
+        // 検索条件の生成
+        $parameterInfoList = new ParameterInfoList();
+        $whereList = array_map(function ($searchCondition, $targetDataKey, $index) use ($parameterInfoList) {
+            $parameterInfoList->addIntValue('code_' . $index, $targetDataKey);
+            return $searchCondition . ' = :code_' . $index;
+        }, $searchConditionList, $targetDataKeyList, range(0, count($searchConditionList) - 1));
+        $sql .= implode(' AND ', $whereList);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindParameterInfoList($parameterInfoList);
         //SQL実行
         $stmt->executeSql();
     }
@@ -551,6 +564,8 @@ SQL;
         if ($this->notEmpty($requestData['module'])) {
             $sql .= ' and [モジュール] = :module ';
         }
+
+        $sql .= ' ORDER BY [レコード番号] ';
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

@@ -29,7 +29,9 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadSettingMeisai" class="search-layer-detail-table">
             <thead>
             <tr>
-                <td class="delete">削除</td>
+                <?php if ($searchConditionData[0]['削除有無'] === "1"): ?>
+                    <td class="delete">削除</td>
+                <?php endif; ?>
                 <?php foreach ($displayItemList as $displayItem): ?>
                     <td class="code">
                         <?= h($displayItem) ?>
@@ -42,13 +44,16 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="delete table-cell-center" rowspan=<?= $rowCount ?>>
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
+                    <?php if ($searchConditionData[0]['削除有無'] === "1"): ?>
+                        <td class="delete table-cell-center" rowspan=<?= $rowCount ?>>
+                            <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete']); ?>
+                        </td>
+                    <?php endif; ?>
                     <?php //TODO ▼マスタから取得した表示項目名を設定する ?>
                     <?php foreach ($displayItemList as $displayItem): ?>
                         <td class="code table-cell-right" rowspan= <?= $rowCount ?>>
                             <?= $row[$displayItem] ?>
+                            <?= $this->AspitFood->hidden('displayItem_' . $key . '[]', ['val' => $row[$displayItem]]); ?>
                         </td>
                     <?php endforeach; ?>
                     <?php //TODO ▲マスタから取得した表示項目名を設定する ?>
@@ -58,13 +63,13 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="setting-content">
                         <?php if ($searchConditionData[0]['入力方法'] === '1'): ?>
-                            <?= $this->AspitFood->text('settingContent_' . $key, $searchConditionData[0]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row[$searchConditionData[0]['項目名']]]); ?>
+                            <?= $this->AspitFood->text('settingContent_' . $key . '[]', $searchConditionData[0]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row[$searchConditionData[0]['項目名']]]); ?>
                         <?php endif; ?>
                         <?php if ($searchConditionData[0]['入力方法'] === '2'): ?>
-                            <?= $this->AspitFood->select('settingContent_' . $key, $codeItemList[0], ['id' => 'name_loadSettingMeisai', 'val' => $row[$searchConditionData[0]['項目名']]]); ?>
+                            <?= $this->AspitFood->select('settingContent_' . $key . '[]', $codeItemList[0], ['id' => 'name_loadSettingMeisai', 'val' => $row[$searchConditionData[0]['項目名']]]); ?>
                         <?php endif; ?>
                         <?php if ($searchConditionData[0]['入力方法'] === '3'): ?>
-                            <?= $this->AspitFood->radio('settingContent_' . $key, $codeItemList[0], ['val' => $row[$searchConditionData[0]['項目名']]]); ?>
+                            <?= $this->AspitFood->radio('settingContent_' . $key . '[]', $codeItemList[0], ['val' => $row[$searchConditionData[0]['項目名']]]); ?>
                         <?php endif; ?>
                     </td>
                     <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
@@ -76,13 +81,13 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="setting-content">
                             <?php if ($searchConditionData[$i]['入力方法'] === '1'): ?>
-                                <?= $this->AspitFood->text('settingContent' . $i . '_' . $key, $searchConditionData[$i]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row[$searchConditionData[$i]['項目名']]]); ?>
+                                <?= $this->AspitFood->text('settingContent_' . $key . '[]', $searchConditionData[$i]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row[$searchConditionData[$i]['項目名']]]); ?>
                             <?php endif; ?>
                             <?php if ($searchConditionData[$i]['入力方法'] === '2'): ?>
-                                <?= $this->AspitFood->select('settingContent' . $i . '_' . $key, $codeItemList[$i], ['id' => 'name_loadSettingMeisai', 'val' => $row[$searchConditionData[$i]['項目名']]]); ?>
+                                <?= $this->AspitFood->select('settingContent_' . $key . '[]', $codeItemList[$i], ['id' => 'name_loadSettingMeisai', 'val' => $row[$searchConditionData[$i]['項目名']]]); ?>
                             <?php endif; ?>
                             <?php if ($searchConditionData[$i]['入力方法'] === '3'): ?>
-                                <?= $this->AspitFood->radio('settingContent' . $i . '_' . $key, $codeItemList[$i], ['val' => $row[$searchConditionData[$i]['項目名']]]); ?>
+                                <?= $this->AspitFood->radio('settingContent_' . $key . '[]', $codeItemList[$i], ['val' => $row[$searchConditionData[$i]['項目名']]]); ?>
                             <?php endif; ?>
                         </td>
                         <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
@@ -128,6 +133,8 @@ use App\View\AspitFoodView;
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->hidden('updateTable', ['val' => $searchConditionData[0]['更新対象テーブル']]); ?>
+    <?= $this->AspitFood->hidden('searchCondition', ['val' => $searchConditionData[0]['検索項目']]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadSettingMeisai" value="<?= h($resultCode) ?>"/>
