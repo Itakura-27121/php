@@ -2217,11 +2217,11 @@ SQL;
 
         //--メーカー名称
         if ($workUserType !== UserType::MAKER) {
-            if (!$requestData['makerName']) {
+            if (!isset($requestData['makerName'])) {
                 $criteria = '全て';
             } else {
                 $count = count($requestData['makerName']);
-                $criteria = $requestData['makerName'];
+                $criteria = $requestData['makerName'][array_key_first($requestData['makerName'])];
                 if ($count > 1) {
                     $criteria .= "　他" . ($count - 1) . "件";
                 }
@@ -2230,11 +2230,11 @@ SQL;
         }
 
         //--JICFSカテゴリ
-        if (!$requestData['jicfsCode']) {
+        if (!isset($requestData['jicfsName'])) {
             $criteria = '全て';
         } else {
-            $count = count($requestData['jicfsCode']);
-            $criteria = $requestData['jicfsName'];
+            $count = count($requestData['jicfsName']);
+            $criteria = $requestData['jicfsName'][array_key_first($requestData['jicfsName'])];
             if ($count > 1) {
                 $criteria .= "　他" . ($count - 1) . "件";
             }
@@ -2245,11 +2245,10 @@ SQL;
         if ($requestData['gensankokuSelect'] === '0') {
             $criteria = '全て';
         } else {
+            $criteria = $requestData['gensankokuName'];
             if ($requestData['gensankokuNotIncluded'] === "1") {
-                $criteria = $requestData['gensankokuName'];
                 $criteria .= ' を含まない';
             } else {
-                $criteria = $requestData['gensankokuName'];
                 $criteria .= ' を含む';
             }
         }
