@@ -31,12 +31,14 @@ use App\View\AspitFoodView;
  * @version  Rev 20.10.26 No.202 【保守】食材マスタの複写登録について（help-5830） by 鈴木
  * @version  Rev 23.4.24  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
+ * @version  Rev 23.10.25 V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 山下
  */
 //colSpanを計算（単価ヘッダは3価まで表示した場合を考慮）
 $colSpan = 1 + ($shokuzai->isUpdateMode() ? 1 : 0);
 $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') ? 1 : 0) + ($shokuzai->getValue('tankaExistFlag_3') ? 1 : 0));
 ?>
 
+<?php if ($resultCode === CODE_SUCCESSFUL): ?>
 <?php if ($shokuzai->existRejectReason()): ?>
     <div class="criteria-none-tab-area">
         <table id="rejectReasonTable" class="criteria-table">
@@ -1538,4 +1540,5 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
 </div>
 
 <?= $this->AspitFood->hidden('otherMaster', ['value' => json_encode($otherMaster)]) ?>
+<?php endif; ?>
 <?= $this->AspitFood->hidden('resultCode', ['value' => $resultCode]) ?>

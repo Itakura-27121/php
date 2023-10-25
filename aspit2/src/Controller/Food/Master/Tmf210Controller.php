@@ -292,8 +292,6 @@ class Tmf210Controller extends BaseAspitMasterController
         $isDeliveryPatternChangeControl = false;
         $requestData['isDuplicate'] = ($requestData['commandId'] === 'commandDuplicate' || $requestData['isDuplicate'] === '1') ? '1' : '0';
         $createDateTime = $requestData['createDateTime'];
-        $subTitle = "";
-        $mainTitle = "";
 
         try {
             $dao = new Tmf210Dao($this);
@@ -596,7 +594,7 @@ class Tmf210Controller extends BaseAspitMasterController
             }
         }
 
-        // 遷移するctpファイルの選択
+        // 処理成功で確認画面を表示する場合は、CTPを切替
         if ($resultCode === CODE_SUCCESSFUL) {
             switch ($shoriPhase->getShoriPhase()) {
                 case ShoriPhase::REFER_PHASE:
@@ -604,17 +602,11 @@ class Tmf210Controller extends BaseAspitMasterController
                 case ShoriPhase::COMPLETE_PHASE:
                     $this->viewBuilder()->setTemplate('load_shokuzai_confirm');
                     break;
-                case ShoriPhase::INPUT_PHASE:
-                    $this->viewBuilder()->setTemplate('load_shokuzai');
-                    break;
             }
-        } else {
-            // エラー画面
-            $this->viewBuilder()->setTemplate('error');
         }
 
         //View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'shoriPhase', 'requestData', 'shokuzai', 'unitData', 'subTitle', 'mainTitle',
+        $this->set(compact('resultCode', 'resultMessage', 'shoriPhase', 'requestData', 'shokuzai', 'unitData',
             'controlMaster', 'shiiresakiMaster', 'shokuzaiRuleMaster', 'otherMaster', 'validateError', 'errorDeliveryPatternList', 'isDeliveryPatternChangeControl'));
     }
 
