@@ -109,7 +109,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
 
     /**
-     * 検索条件画面初期表示。
+     * FDB商品業者食材情報 検索条件画面初期表示。
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/index で呼ばれる。
      */
@@ -181,7 +181,7 @@ class Fmf030Controller extends BaseAspitSafetyController
     }
 
     /**
-     * 明細画面HTML読み込み処理。
+     * FDB商品業者食材情報 明細画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/loadMeisai で呼ばれる。
      */
@@ -245,65 +245,7 @@ class Fmf030Controller extends BaseAspitSafetyController
     }
 
     /**
-     * 関連付け更新。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf030/updateRecords で呼ばれる。
-     */
-    public function updateRecords()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('関連付け更新');
-        $this->logger->debug('Fmf030Controller->updateRecords：関連付け更新' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
-        $dao = new Fmf030Dao($this);
-
-        //・更新処理
-        //TODO: 業務要件に応じて実装してください。
-        try {
-            //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $kigyoCode = explode(',', $requestData['kigyoCode']);
-                $itfCode = explode(',', $requestData['itfCode']);
-                $count = 0;
-                for ($i = 0; $i < count($kigyoCode); $i++) {
-                    if ($kigyoCode[0] === '0') {
-                        $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
-                        if ($kigyoCode[$i] === '0') {
-                            $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $itfCode[$i], $updateDateTime);
-                        }
-                    } elseif (!$dao->selectExistShohinRelation($requestData, $itfCode[$i])) {
-                        $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
-                        $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $itfCode[$i], $updateDateTime);
-                    }
-                }
-                return $count;
-            }, $dao->getConnectionNo());
-
-            if ($rowCount > 0) {
-                $this->logger->debug('Fmf030Controller->updateRecords：関連付け更新成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Fmf030Controller->updateRecords：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf030Controller->updateRecords：関連付け更新エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
-    }
-
-    /**
-     * 削除処理。
+     * 関連付け削除処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/deleteRecords で呼ばれる。
      */
@@ -369,37 +311,6 @@ class Fmf030Controller extends BaseAspitSafetyController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'settingList', 'requestData'));
-    }
-
-    /**
-     * 商品情報登録依頼表HTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerShohinRequest で呼ばれる。
-     */
-    public function loadLayerShohinRequest()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('商品情報登録依頼表HTML読み込み処理');
-        $this->logger->debug('Fmf030Controller->loadLayerShohinRequest：商品情報登録依頼表HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Fmf030Dao($this);
-        $settingList = [];
-
-        try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
-
-            $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf030Controller->loadLayerShohinRequest：商品情報登録依頼表HTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
     }
 
     /**
@@ -564,6 +475,95 @@ class Fmf030Controller extends BaseAspitSafetyController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
+    }
+
+    /**
+     * 関連付け更新。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf030/updateRecords で呼ばれる。
+     */
+    public function updateRecords()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('関連付け更新');
+        $this->logger->debug('Fmf030Controller->updateRecords：関連付け更新' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $dao = new Fmf030Dao($this);
+
+        //・更新処理
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //・トランザクションテーブルの更新
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $kigyoCode = explode(',', $requestData['kigyoCode']);
+                $itfCode = explode(',', $requestData['itfCode']);
+                $count = 0;
+                for ($i = 0; $i < count($kigyoCode); $i++) {
+                    if ($kigyoCode[0] === '0') {
+                        $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
+                        if ($kigyoCode[$i] === '0') {
+                            $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $itfCode[$i], $updateDateTime);
+                        }
+                    } elseif (!$dao->selectExistShohinRelation($requestData, $itfCode[$i])) {
+                        $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
+                        $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $itfCode[$i], $updateDateTime);
+                    }
+                }
+                return $count;
+            }, $dao->getConnectionNo());
+
+            if ($rowCount > 0) {
+                $this->logger->debug('Fmf030Controller->updateRecords：関連付け更新成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Fmf030Controller->updateRecords：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf030Controller->updateRecords：関連付け更新エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * 商品情報登録依頼表HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerShohinRequest で呼ばれる。
+     */
+    public function loadLayerShohinRequest()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('商品情報登録依頼表HTML読み込み処理');
+        $this->logger->debug('Fmf030Controller->loadLayerShohinRequest：商品情報登録依頼表HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $dao = new Fmf030Dao($this);
+        $settingList = [];
+
+        try {
+            //TODO: 画面表示に必要な情報の取得
+            $settingList = $dao->selectSettingList();
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf030Controller->loadLayerShohinRequest：商品情報登録依頼表HTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・画面固有View変数の初期化
+        //TODO: CTPファイルの処理に渡す値を指定
+        $this->set(compact('resultCode', 'settingList'));
     }
 
     /**

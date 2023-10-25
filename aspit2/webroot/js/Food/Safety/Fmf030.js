@@ -407,7 +407,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 
 //----- 以下、画面固有関数
 
-//region index用の関数（検索条件画面）
+//region index用の関数（FDB商品業者食材情報 検索条件画面）
 
 /**
  * 検索条件の表示切替処理。
@@ -481,7 +481,7 @@ function asHideMainMessage() {
 
 //endregion
 
-//region loadMeisai用の関数（明細画面）
+//region loadMeisai用の関数（FDB商品業者食材情報 明細画面）
 
 //同時実行抑止のための、明細追加可否フラグ
 let appendable_loadMeisai = false;
@@ -693,69 +693,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //endregion
 
-//region updateRecords用の関数（関連付け更新）
-
-/**
- * updateRecordsボタン押下時処理。
- */
-function asOnClick_updateRecords(vMergeData) {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
-    }
-    isModified_meisaiForm = false;
-
-    //更新実行
-    as_updateRecords(aspit.getFormData(null, vMergeData, null));
-}
-
-/**
- * 更新実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateRecords(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateRecords").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-    //レイヤ非表示化
-    aspit.closeLayer(1);
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateRecords"
-        , url: URL_UPDATE_RECORDS
-        , data: vData
-        , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
-            $("#actionSearch").trigger("click");
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
 //region deleteRecords用の関数（関連付け削除）
 
 /**
@@ -912,138 +849,6 @@ function asHideMainMessage_loadLayerShohinInfoSelect() {
     $("#messageContainer_loadLayerShohinInfoSelect").addClass("display-none");
 }
 
-
-//endregion
-
-//region loadLayerShohinRequest用の関数（商品情報登録依頼表）
-
-/**
- * loadLayerShohinRequestボタン押下時処理。
- */
-function asOnClick_loadLayerShohinRequest() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
-    //レイヤ表示
-    as_loadLayerShohinRequest(aspit.getFormData(null, null, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerShohinRequest() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerShohinRequest");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerShohinRequest");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerShohinRequest");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerShohinRequest");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerShohinRequest");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
- * レイヤ表示処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadLayerShohinRequest(vData) {
-    //TODO: 以下はレイヤレベル１の場合
-    const xLayerLevel = 1;
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
-    //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
-    $("#layerLevel1Container").empty();
-    //Ajax呼び出し
-    aspit.load({
-        selector: "#layerLevel1Container"
-        , name: "as_loadLayerShohinRequest"
-        , url: URL_LOAD_LAYER_SHOHIN_REQUEST
-        , data: vData
-        , success: () => {
-            const resultCode = +$("#resultCode_loadLayerShohinRequest").val();
-            if (resultCode === CODE_SUCCESSFUL) {
-                //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
-            } else {
-                asShowMainMessage(getAspitMessage(resultCode));
-            }
-        }
-        , error: () => {
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region previewFileShohinRequest用の関数（商品情報登録依頼表出力）
-/**
- * previewFileShohinRequestの処理。
- *
- * 帳票のダウンロード or ポップアップ表示処理。
- *
- * @param {object} vObj クリックされた対象のdivオブジェクト
- */
-function previewFileShohinRequest(vObj) {
-    const xShoriId = $(vObj).data("shoriId");
-    aspit.showPdfByPreviewLog(xShoriId, "帳票サンプル");
-}
 
 //endregion
 
@@ -1262,6 +1067,69 @@ function asStartPagination_layerForm_loadLayerShohinInfoSelect(vObj, vPaginatorN
 
 //endregion
 
+//region updateRecords用の関数（関連付け更新）
+
+/**
+ * updateRecordsボタン押下時処理。
+ */
+function asOnClick_updateRecords(vMergeData) {
+    asHideMainMessage();
+    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+    isModified_meisaiForm = false;
+
+    //更新実行
+    as_updateRecords(aspit.getFormData(null, vMergeData, null));
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateRecords(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandUpdateRecords").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //レイヤ非表示化
+    aspit.closeLayer(1);
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateRecords"
+        , url: URL_UPDATE_RECORDS
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+            $("#actionSearch").trigger("click");
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
 //region openWindowTmf210用の関数（Tmf210のポップアップ）
 
 // ポップアップウィンドウ
@@ -1296,6 +1164,138 @@ function asOnClick_openWindowFmf020() {
     windowFmf020 = aspit.openWindow("", "windowFmf020", 1100, 600);
 
     openWindowFmf020Form.submit();
+}
+
+//endregion
+
+//region loadLayerShohinRequest用の関数（商品情報登録依頼表）
+
+/**
+ * loadLayerShohinRequestボタン押下時処理。
+ */
+function asOnClick_loadLayerShohinRequest() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //TODO: 必要ならば、確認メッセージ表示
+    //if (isModified_meisaiForm) {
+    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+    //        return;
+    //    }
+    //}
+    //isModified_meisaiForm = false;
+
+    //レイヤ表示
+    as_loadLayerShohinRequest(aspit.getFormData(null, null, null));
+}
+
+/**
+ * レイヤフォーム入力データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_loadLayerShohinRequest() {
+    let $obj;
+    //コード：コードチェック(最大8桁)
+    $obj = $("#code_loadLayerShohinRequest");
+    if (!aspit.validateNotEmpty($obj, "コード")) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
+        return false;
+    }
+
+    //名称：最大長チェック(最大30桁)
+    $obj = $("#name_loadLayerShohinRequest");
+    if (!aspit.validateMaxLength($obj, "名称", 30)) {
+        return false;
+    }
+
+    //数量：数値チェック(整数8桁・最小値・最大値)
+    $obj = $("#amount_loadLayerShohinRequest");
+    if (!aspit.validateNotEmpty($obj, "数量")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
+        return false;
+    }
+
+    //倍率：数値チェック(整数4桁,小数3桁)
+    $obj = $("#rate_loadLayerShohinRequest");
+    if (!aspit.validateNotEmpty($obj, "倍率")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
+        return false;
+    }
+
+    //ファイル名：最大長チェック(最大100桁)
+    $obj = $("#fileName_loadLayerShohinRequest");
+    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
+        return false;
+    }
+
+    //チェックOK
+    return true;
+}
+
+/**
+ * レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerShohinRequest(vData) {
+    //TODO: 以下はレイヤレベル１の場合
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //TODO: 必要ならば、コマンドボタンを非表示
+    //$("#commandUpdate").addClass("display-none");
+    //TODO: 必要ならば、明細Divをクリア・非表示
+    //$("#resultContainer").empty().hide();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerShohinRequest"
+        , url: URL_LOAD_LAYER_SHOHIN_REQUEST
+        , data: vData
+        , success: () => {
+            const resultCode = +$("#resultCode_loadLayerShohinRequest").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+            } else {
+                asShowMainMessage(getAspitMessage(resultCode));
+            }
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
+//region previewFileShohinRequest用の関数（商品情報登録依頼表出力）
+/**
+ * previewFileShohinRequestの処理。
+ *
+ * 帳票のダウンロード or ポップアップ表示処理。
+ *
+ * @param {object} vObj クリックされた対象のdivオブジェクト
+ */
+function previewFileShohinRequest(vObj) {
+    const xShoriId = $(vObj).data("shoriId");
+    aspit.showPdfByPreviewLog(xShoriId, "帳票サンプル");
 }
 
 //endregion
