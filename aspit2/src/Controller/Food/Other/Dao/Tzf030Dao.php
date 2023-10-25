@@ -218,6 +218,37 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->selectPageData($pagingData);
     }
+
+    /**
+     * 更新対象テーブルレコード存在チェック
+     *
+     * @param array  $searchConditionList 検索項目リスト
+     * @param string $updateTable         更新対象テーブル
+     * @param array  $requestData         検索条件
+     * @throws AspitDatabaseException
+     */
+    public function selectExistsUpdateTable(array $searchConditionList, string $updateTable, array $requestData): bool
+    {
+        //SQL生成
+        $sql = 'SELECT *';
+        $sql .= ' FROM ' . $updateTable;
+        $sql .= ' WHERE ';
+
+        // 検索条件の生成
+        $parameterInfoList = new ParameterInfoList();
+        $whereList = array_map(function ($searchCondition, $targetData, $index) use ($parameterInfoList) {
+            $parameterInfoList->addIntValue('code_' . $index, $targetData);
+            return $searchCondition . ' = :code_' . $index;
+        }, $searchConditionList, $requestData, range(0, count($searchConditionList) - 1));
+        $sql .= implode(' AND ', $whereList);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
     //endregion
 
     //region getメソッドでの利用を想定したサンプルメソッド
@@ -272,14 +303,12 @@ SQL;
     }
 
     /**
-     * ワークテーブル事前削除
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * テーブル削除
      *
      * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWorkTable(string $createDateTime)
+    private function deleteTable(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
