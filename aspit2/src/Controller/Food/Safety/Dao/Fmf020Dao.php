@@ -650,16 +650,44 @@ SQL;
      */
     private function selectFdbShohinDataList(string $fdbTableType, array $criteria): array
     {
-        //TODO:[M_FDBﾏｽﾀ項目名管理]からテーブル名取得
-        return [
-            'M_FDB商品情報_商品基本他' => $this->selectFirstRowOfFdbInfoData($fdbTableType, 'M_FDB商品情報_商品基本他', $criteria),
-            'M_FDB商品情報_価格他'     => $this->selectFirstRowOfFdbInfoData($fdbTableType, 'M_FDB商品情報_価格他', $criteria),
-            'M_FDB商品情報_表示1'      => $this->selectFirstRowOfFdbInfoData($fdbTableType, 'M_FDB商品情報_表示1', $criteria),
-            'M_FDB商品情報_表示2'      => $this->selectFirstRowOfFdbInfoData($fdbTableType, 'M_FDB商品情報_表示2', $criteria),
-            'M_FDB商品情報_品質詳細'   => $this->selectFirstRowOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細', $criteria),
-            'M_FDB商品情報_品質詳細2'  => $this->selectFirstRowOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細2', $criteria),
-            'M_FDB商品情報_アレルゲン他'    => $this->selectFirstRowOfFdbInfoData($fdbTableType, 'M_FDB商品情報_ｱﾚﾙｹﾞﾝ他', $criteria),
-        ];
+        $masterKeyCode = MasterKeyCode::SHOHIN;
+
+        //・[M_FDBﾏｽﾀ項目名管理]を取得
+        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode);
+
+        $tableNameList = array_unique(array_map(function ($item) {
+            return $item['登録ﾃｰﾌﾞﾙ名'];
+        }, $fdbColumnList));
+
+        $list = [];
+        foreach ($tableNameList as $baseTableName) {
+            $columnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
+                return $item['登録ﾃｰﾌﾞﾙ名'] === $baseTableName;
+            });
+
+            //SELECT句用
+            $selectList = array_map(function ($item) use ($masterKeyCode) {
+                return "[{$item['項目名']}] AS [{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}]";
+            }, $columnList);
+
+            //SQL構築
+            $sql = $this->getSqlOfFdbInfoData($fdbTableType, $baseTableName, $selectList);
+            //プリペアドステートメント
+            $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+            try {
+                //１行の全項目取得
+                $data = $stmt->selectFirstRow();
+            } catch (AspitNoRecordException $e) {
+                //登録無しの場合
+                $data = array_reduce($columnList, function ($carry, $item) use ($masterKeyCode) {
+                    $numberKey = "{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}";
+                    $carry[$numberKey] = '';
+                    return $carry;
+                }, []);
+            }
+            $list = array_merge($list, $data);
+        }
+        return $list;
     }
 
     /**
@@ -795,29 +823,6 @@ SQL;
         }
 
         return ['M_FDB画像情報' => $rows];
-    }
-
-    /**
-     * 指定したFDBテーブルの取得処理。
-     *
-     * @param string $fdbTableType  参照元FDBテーブル区分
-     * @param string $baseTableName 基準のテーブル名
-     * @param array  $criteria      抽出条件
-     * @return array 指定テーブルのデータリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectFirstRowOfFdbInfoData(string $fdbTableType, string $baseTableName, array $criteria): array
-    {
-        //SQL構築
-        $sql = $this->getSqlOfFdbInfoData($fdbTableType, $baseTableName);
-        //プリペアドステートメント
-        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            return [];
-        }
     }
 
     /**
