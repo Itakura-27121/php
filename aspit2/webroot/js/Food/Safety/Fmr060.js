@@ -484,12 +484,6 @@ function asOnClick_kickExeDownload(vMode) {
     const gensankoku = $("[name=gensankokuSelect] option:selected").text();
     //検索条件（主原料の遺伝子組換）
     const geneticRecombination = $("[name=geneticRecombination] option:selected").text();
-    //検索条件（最初にチェックが入っているアレルゲン名）
-    let allergenName = "";
-    const allergenVal = $(".allergenCheckBox:checked").val();
-    if (allergenVal !== null) {
-        allergenName = allergenVal;
-    }
 
     const xMergeData = [
         {"name": "downloadMode", "value": vMode},
@@ -501,7 +495,6 @@ function asOnClick_kickExeDownload(vMode) {
         {"name": "menuCategory2Name", "value": menuCategory_2},
         {"name": "gensankokuSelectName", "value": gensankoku},
         {"name": "geneticRecombinationName", "value": geneticRecombination},
-        {"name": "allergenFirstName", "value": allergenName},
         {"name": "outputPatternName", "value": $("#outputPattern option:selected").text()},
     ];
 
