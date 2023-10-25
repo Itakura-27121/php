@@ -252,14 +252,16 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
+                //メーカ―情報取得
+                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                 //・商品情報用アイテムクラスを取得
-                $fdbShohin = $dao->selectFdbInfo(MasterKeyCode::SHOHIN, $requestData);
+                $fdbShohin = $dao->selectFdbInfo(MasterKeyCode::SHOHIN, $requestData, $makerInfo);
                 //・ITF情報用アイテムクラスを取得
-                $fdbItf = $dao->selectFdbInfo(MasterKeyCode::ITF, $requestData);
+                $fdbItf = $dao->selectFdbInfo(MasterKeyCode::ITF, $requestData, $makerInfo);
                 //・内訳情報用アイテムクラスを取得
-                $fdbUchiwake = $dao->selectFdbInfo(MasterKeyCode::UCHIWAKE, $requestData);
+                $fdbUchiwake = $dao->selectFdbInfo(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo);
                 //・画像情報用アイテムクラスを取得
-                $fdbImage = $dao->selectFdbInfo(MasterKeyCode::IMAGE, $requestData);
+                $fdbImage = $dao->selectFdbInfo(MasterKeyCode::IMAGE, $requestData, $makerInfo);
             }
 
             // TODO: 一旦仮

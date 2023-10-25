@@ -16,7 +16,6 @@ use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\Controller\Food\Safety\Item\Fmf020FdbData;
@@ -187,9 +186,9 @@ SQL;
     public function selectExistFdbInfo(array $requestData): bool
     {
         //・引継ぎ値のキー項目が指定無し
-        if ($requestData['makerCode'] === '' ||
-            $requestData['makerPrivateCode'] === '' ||
-            $requestData['commonShohinCode'] === '') {
+        if (!$this->notEmpty($requestData['makerCode']) ||
+            !$this->notEmpty($requestData['makerPrivateCode']) ||
+            !$this->notEmpty($requestData['commonShohinCode'])) {
             return false;
         }
 
@@ -235,11 +234,11 @@ SQL;
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $requestData   画面からのリクエストデータ
+     * @param array  $makerInfo     メーカー情報
      * @return Fmf020FdbData FDB関連情報アイテムクラス
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitUnexpectedException
      */
-    public function selectFdbInfo(string $masterKeyCode, array $requestData): Fmf020FdbData
+    public function selectFdbInfo(string $masterKeyCode, array $requestData, array $makerInfo): Fmf020FdbData
     {
         //・FDB情報テーブルを取得
         $fdbData = new Fmf020FdbData($masterKeyCode);
@@ -265,7 +264,7 @@ SQL;
         $fdbTableType = $this->getFdbTableType($requestData);
         if (!$fdbTableType) {
             //・新規登録時
-            $fdbData->setDataList($this->getDefaultFdbDataList($masterKeyCode, $requestData));
+            $fdbData->setDataList($this->getDefaultFdbDataList($masterKeyCode, $makerInfo));
         } else {
             $fdbData->setDataList($this->selectFdbDataList($masterKeyCode, $fdbTableType, $requestData));
         }
@@ -526,7 +525,8 @@ PARTS;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [項目連番]
+ [ｶﾃｺﾞﾘｰCD]
+,[項目連番]
 ,[項目名]
 ,[登録ﾃｰﾌﾞﾙ名]
 ,[型区分]
@@ -551,7 +551,7 @@ SQL;
                 }
                 break;
             default:
-                //[ﾏｽﾀ識別CD]＝商品,内訳,画像の時はNOT IN (2,3,4)のまま
+                //[ﾏｽﾀ識別CD]＝商品,画像の時はNOT IN (2,3,4)のまま
                 break;
         }
         //プリペアドステートメント
@@ -562,103 +562,47 @@ SQL;
     }
 
     /**
-     * FDB情報リストの取得処理。
+     * FDB情報の初期値リスト取得処理。
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param array  $requestData   画面からのリクエストデータ
+     * @param array  $makerInfo     メーカー情報
      * @return array FDB情報リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getDefaultFdbDataList(string $masterKeyCode, array $requestData): array
+    private function getDefaultFdbDataList(string $masterKeyCode, array $makerInfo): array
     {
-        //・メーカ―情報取得
-        $makerInfo = $this->selectMakerInfo($requestData['makerCode']);
-        $criteria['makerCodeKubun'] = $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'];
-        $criteria['makerCode'] = $makerInfo['ﾒｰｶｰCD'];
-        $criteria['makerName'] = $makerInfo['ﾒｰｶｰ名称'];
+        //・[M_FDBﾏｽﾀ項目名管理]を取得
+        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode);
 
-        //各テーブルを取得
+        $list = array_reduce($fdbColumnList, function ($carry, $item) use ($masterKeyCode) {
+            $numberKey = "{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}";
+            $carry[$numberKey] = '';
+            return $carry;
+        }, []);
+
+        //・初期値を設定したい項目
         switch ($masterKeyCode) {
             case MasterKeyCode::SHOHIN:
-                return $this->getDefaultFdbShohinDataList($criteria);
+                return array_merge($list, [
+                    "{$masterKeyCode}_0_1"  => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                    "{$masterKeyCode}_0_2"  => $makerInfo['ﾒｰｶｰCD'],
+                    "{$masterKeyCode}_0_73" => $makerInfo['ﾒｰｶｰ名称'],
+                    "{$masterKeyCode}_0_74" => $makerInfo['ﾒｰｶｰｶﾅ名称'],
+                ]);
             case MasterKeyCode::ITF:
-                return $this->getDefaultFdbItfDataList($criteria);
+                return array_merge($list, [
+                    "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                    "{$masterKeyCode}_0_3" => $makerInfo['ﾒｰｶｰCD'],
+                ]);
             case MasterKeyCode::UCHIWAKE:
-                return $this->getDefaultFdbUchiwakeDataList($criteria);
             case MasterKeyCode::IMAGE:
-                return $this->getDefaultFdbImageDataList($criteria);
+                return array_merge($list, [
+                    "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                    "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
+                ]);
             default:
                 return [];
         }
-    }
-
-    /**
-     * FDB商品情報リストの取得処理。
-     *
-     * @param array $criteria 抽出条件
-     * @return array FDB商品情報リスト
-     */
-    private function getDefaultFdbShohinDataList(array $criteria): array
-    {
-        //・固定項目で非活性となる項目を設定
-        return [
-            'M_FDB商品情報_商品基本他' => [
-                'メーカーコード区分'        => $criteria['makerCodeKubun'],
-                'メーカーコード'            => $criteria['makerCode'],
-                'メーカー名（正式メーカー名）' => $criteria['makerName'],
-            ]
-        ];
-    }
-
-    /**
-     * [M_FDBITF情報]リストの取得処理。
-     *
-     * @param array $criteria 抽出条件
-     * @return array [M_FDBITF情報]リスト
-     */
-    private function getDefaultFdbItfDataList(array $criteria): array
-    {
-        //・固定項目で非活性となる項目を設定
-        return [
-            'M_FDBITF情報' => [
-                'メーカーコード区分' => $criteria['makerCodeKubun'],
-                'メーカーコード'     => $criteria['makerCode'],
-            ]
-        ];
-    }
-
-    /**
-     * [M_FDB内訳情報]リストの取得処理。
-     *
-     * @param array $criteria 抽出条件
-     * @return array [M_FDB内訳情報]リスト
-     */
-    private function getDefaultFdbUchiwakeDataList(array $criteria): array
-    {
-        //・固定項目で非活性となる項目を設定
-        return [
-            'M_FDB内訳情報' => [
-                'メーカーコード区分' => $criteria['makerCodeKubun'],
-                'メーカーコード'     => $criteria['makerCode'],
-            ]
-        ];
-    }
-
-    /**
-     * [M_FDB画像情報]リストの取得処理。
-     *
-     * @param array $criteria 抽出条件
-     * @return array [M_FDB画像情報]リスト
-     */
-    private function getDefaultFdbImageDataList(array $criteria): array
-    {
-        //・固定項目で非活性となる項目を設定
-        return [
-            'M_FDB画像情報' => [
-                'メーカーコード区分' => $criteria['makerCodeKubun'],
-                'メーカーコード'     => $criteria['makerCode'],
-            ]
-        ];
     }
 
     /**
@@ -965,16 +909,11 @@ SQL;
      */
     private function getSqlOfFdbInfoData(string $fdbTableType, string $baseTableName, array $columns = ['*']): string
     {
+        $tableName = $this->getReplacedTableName($fdbTableType, $baseTableName);
+
         //SQL構築
-        $sql = <<<SQL
-SELECT *
- FROM [M_FDB商品情報_商品基本他] WITH(NOLOCK)
-SQL;
-        //・SELECTを置換
-        $sql = str_replace('*', join(',', $columns), $sql);
-        //・FROMを置換
-        $replace = $this->getReplacedTableName($fdbTableType, $baseTableName);
-        $sql = str_replace('M_FDB商品情報_商品基本他', $replace, $sql);
+        $sql = 'SELECT ' . implode(',', $columns);
+        $sql .= " FROM [$tableName] WITH(NOLOCK)";
 
         //・参照テーブル毎の絞り込み条件
         switch ($fdbTableType) {
