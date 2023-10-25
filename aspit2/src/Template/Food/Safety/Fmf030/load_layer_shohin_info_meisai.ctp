@@ -47,6 +47,7 @@ use App\View\AspitFoodView;
                         <div class="text-button input-button normal-color-button">詳細</div>
                     </td>
                     <?= $this->AspitFood->hidden('fdbFlg_loadLayerShohinInfoSelect_' . $key, ['val' => $row['FDBFLG']]); ?>
+                    <?= $this->AspitFood->hidden('itfCode_loadLayerShohinInfoSelect_' . $key, ['val' => $row['ITFコード']]); ?>
                     <?= $this->AspitFood->hidden('Key_loadLayerShohinInfoSelect', ['val' => $key]); ?>
                 </tr>
             <?php endforeach; ?>

@@ -544,17 +544,16 @@ class Fmf030Controller extends BaseAspitSafetyController
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $kigyoCode = explode(',', $requestData['kigyoCode']);
-                $itfCode = explode(',', $requestData['itfCode']);
                 $count = 0;
                 for ($i = 0; $i < count($kigyoCode); $i++) {
                     if ($kigyoCode[0] === '0') {
                         $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
                         if ($kigyoCode[$i] === '0') {
-                            $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $itfCode[$i], $updateDateTime);
+                            $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $updateDateTime);
                         }
-                    } elseif (!$dao->selectExistShohinRelation($requestData, $itfCode[$i])) {
+                    } elseif (!$dao->selectExistShohinRelation($requestData)) {
                         $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
-                        $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $itfCode[$i], $updateDateTime);
+                        $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $updateDateTime);
                     }
                 }
                 return $count;

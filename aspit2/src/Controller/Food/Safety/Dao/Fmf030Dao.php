@@ -1246,18 +1246,35 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
-[WM_FDB商品情報].[メーカーコード]
-,[WM_FDB商品情報].[メーカープライベートコード]
-,[WM_FDB商品情報].[共通商品コード]
-,[WM_FDB商品情報].[行番号]
-,[WM_FDB商品情報].[FDBFLG]
-,[WM_FDB商品情報].[メーカー名]
-,[WM_FDB商品情報].[商品名]
- FROM [WM_FDB商品情報] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
+ [WM_FDB商品情報].[メーカーコード]
+ , [WM_FDB商品情報].[メーカープライベートコード]
+ , [WM_FDB商品情報].[共通商品コード]
+ , [WM_FDB商品情報].[行番号]
+ , [WM_FDB商品情報].[FDBFLG]
+ , [WM_FDB商品情報].[メーカー名]
+ , [WM_FDB商品情報].[商品名]
+ ,  ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ','),'0') AS ITFコード
+ FROM
+ [WM_FDB商品情報] WITH (NOLOCK)
+ LEFT JOIN [M_FDBITF情報]
+ ON [M_FDBITF情報].[業者CD] = [WM_FDB商品情報].[業者CD]
+ AND [M_FDBITF情報].[メーカーコード] = [WM_FDB商品情報].[メーカーコード]
+ AND [M_FDBITF情報].[メーカープライベートコード] = [WM_FDB商品情報].[メーカープライベートコード]
+ AND [M_FDBITF情報].[共通商品コード] = [WM_FDB商品情報].[共通商品コード]
+ WHERE
+ [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
+ GROUP BY
+ [WM_FDB商品情報].[メーカーコード]
+ , [WM_FDB商品情報].[メーカープライベートコード]
+ , [WM_FDB商品情報].[共通商品コード]
+ , [WM_FDB商品情報].[行番号]
+ , [WM_FDB商品情報].[FDBFLG]
+ , [WM_FDB商品情報].[メーカー名]
+ , [WM_FDB商品情報].[商品名]
+ ORDER BY
+ [行番号];
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1280,12 +1297,11 @@ SQL;
     /**
      * 関連付け存在チェック。
      *
-     * @param array  $requestData 画面からのリクエストデータ
-     * @param string $itfCode     IFTｺｰﾄﾞ
+     * @param array $requestData 画面からのリクエストデータ
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistShohinRelation(array $requestData, string $itfCode): bool
+    public function selectExistShohinRelation(array $requestData): bool
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
@@ -1307,7 +1323,7 @@ SQL;
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('janCode', $requestData['janCode']);
-        $stmt->bindStrValue('itfCode', $itfCode);
+        $stmt->bindStrValue('itfCode', $requestData['itfCode']);
         $stmt->bindStrValue('fdbFlg', $requestData['fdbFlg']);
         return $stmt->selectExistData();
     }
@@ -1347,12 +1363,11 @@ SQL;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $kigyoCode      企業CD
-     * @param string $itfCode        IFTｺｰﾄﾞ
      * @param string $updateDateTime 更新日付
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertShohinRelation(array $requestData, string $kigyoCode, string $itfCode, string $updateDateTime): int
+    public function insertShohinRelation(array $requestData, string $kigyoCode, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1392,7 +1407,7 @@ SQL;
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('janCode', $requestData['janCode']);
-        $stmt->bindStrValue('itfCode', $itfCode);
+        $stmt->bindStrValue('itfCode', $requestData['itfCode']);
         $stmt->bindStrValue('fdbFlg', $requestData['fdbFlg']);
         $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);

@@ -324,19 +324,21 @@ function afOnloadOnce() { // jshint ignore:line
         let makerPrivateCode = $("#makerPrivateCode_" + key).val();
         let janCode = $("#janCode_" + key).val();
         let fdbFlg = $("#fdbFlg_loadLayerShohinInfoSelect_" + key).val();
-
+        let itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
+        let itfCodeList = itfCode.split(",");
+        if (itfCodeList.length > 1) {
+            alert("TODO ITFｺｰﾄﾞが複数存在するケースはITFｺｰﾄﾞ選択レイヤーを表示");
+            return;
+        }
         let targetTr = $("input[name='titleKey']").filter(function () {
             return $(this).val() === titleKey;
         }).closest("tr");
 
         let kigyoCodeArray = [];
-        let itfCodeArray = [];
         targetTr.each(function () {
             if ($(this).find("input[name='selectFlag']").is(":checked")) {
                 let kigyoCode = $(this).find("input[name='kigyoCode']").val();
                 kigyoCodeArray.push(kigyoCode);
-                let itfCode = $(this).find("input[name='itfCode']").val();
-                itfCodeArray.push(itfCode);
             }
         });
         let shiiresakiShokuzaiCode = targetTr.find("input[name='shiiresakiShokuzaiCode']").val();
@@ -350,13 +352,11 @@ function afOnloadOnce() { // jshint ignore:line
             ,
             {"name": "fdbFlg", "value": fdbFlg}
             ,
-            {"name": "titleKey", "value": titleKey}
-            ,
             {"name": "kigyoCode", "value": kigyoCodeArray}
             ,
             {"name": "shiiresakiShokuzaiCode", "value": shiiresakiShokuzaiCode}
             ,
-            {"name": "itfCode", "value": itfCodeArray}
+            {"name": "itfCode", "value": itfCode}
         ];
 
         asOnClick_updateRecords(xMergeData);
