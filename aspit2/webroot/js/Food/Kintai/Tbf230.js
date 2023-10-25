@@ -1053,6 +1053,9 @@ function asGetTimeRecorderData(vData) {
                 $("#unknownMessageLayer").removeClass("display-none");
                 $(".critical-message").html(aspit.lfToBr(jsonData["errorInfo"]["message"]));
                 return;
+            } else if (jsonData["errorInfo"]["errorType"] === "3") {
+                // 原因不明の表示用社員CDが空または不正な値で渡ってくるエラー回避用
+                return;
             }
 
             // タイムレコーダー情報の反映
@@ -3833,9 +3836,6 @@ function asGetTimeRecorderMessageList(vData) {
                 // その他エラーは画面操作不可
                 $("#unknownMessageLayer").removeClass("display-none");
                 $(".critical-message").html(aspit.lfToBr(jsonData["errorInfo"]["message"]));
-                return;
-            } else if (jsonData["errorInfo"]["errorType"] === "3") {
-                // 原因不明の表示用社員CDが空または不正な値で渡ってくるエラー回避用
                 return;
             }
 
