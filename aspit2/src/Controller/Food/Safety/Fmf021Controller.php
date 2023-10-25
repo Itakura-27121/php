@@ -26,8 +26,16 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/safety/fmf021/ と対応。
  *
+ * 以下を指定してPOSTで呼び出す想定。未指定だとエラー。
+ * ・dataType：2(仕入先)または3(企業)
+ * ・comCode：業者CD(仕入先CD)または企業CD
+ * ・makerCode：メーカーコード
+ * ・makerPrivateCode：メーカープライベートコード
+ * ・commonItemCode：共通商品コード
+ *
  * @category Controller
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
+ * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 吉村
  */
 class Fmf021Controller extends BaseAspitSafetyController
 {
@@ -72,13 +80,12 @@ class Fmf021Controller extends BaseAspitSafetyController
             parent::initializeForIndexPage(22010, 1);
 
             //・変数初期化処理
-            //TODO: 落ち着いたら初期値を空文字にする
             $requestData = $this->request->getData() + [
-                    'dataType'         => '2',
-                    'comCode'          => '0',
-                    'makerCode'        => '5252611',
-                    'makerPrivateCode' => '185003F000',
-                    'commonItemCode'   => '4901001019700',
+                    'dataType'         => '',
+                    'comCode'          => '',
+                    'makerCode'        => '',
+                    'makerPrivateCode' => '',
+                    'commonItemCode'   => '',
                 ];
             //指定値チェック（dataTypeは2or3でないとNG、他は未指定がNG）
             if (($requestData['dataType'] !== UserType::SHIIRE && $requestData['dataType'] !== UserType::HONBU)
@@ -97,9 +104,9 @@ class Fmf021Controller extends BaseAspitSafetyController
                 //ヘッダ表示用の情報を取得
                 $headerData = $dao->selectHeaderData($requestData);
                 //ITFコード/内訳商品のメーカープライベートコード/画像区分のリスト取得
-                $itfCodeList = ['' => ''];
-                $uchiwakeCodeList = ['' => ''];
-                $imageKubunList = ['' => ''];
+                $itfCodeList = ['' => 'ITFコードを選択してください'];
+                $uchiwakeCodeList = ['' => '内訳商品のメーカープライベートコードを選択してください'];
+                $imageKubunList = ['' => '画像区分を選択してください'];
                 if ($headerData['ITF情報有無']) {
                     $itfCodeList += $dao->selectItfCodeList($requestData);
                 }
