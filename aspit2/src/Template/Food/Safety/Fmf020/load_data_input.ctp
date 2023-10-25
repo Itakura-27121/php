@@ -193,20 +193,21 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                             foreach (explode(',', $fdbItf->getData($item, 'ITFコードリスト')) as $code) {
                                 $codeList[$code] = $code;
                             }
+                            $displayNone = count($codeList) > 1 ? '' : 'display-none';
                             ?>
                             <div id="actionAddItf"
                                  class="input-additional-button text-button base-color-button">ITF･新規追加
                             </div>
-                            <?php if (count($codeList) > 1): ?>
-                                <div>
-                                    <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
-                                        'id' => 'itfCodeList',
-                                    ]); ?>
-                                </div>
+                            <div class="itf-code-list-content <?= h($displayNone) ?>">
+                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
+                                    'id' => 'itfCodeList',
+                                ]); ?>
+                            </div>
+                            <div class="itf-code-list-content <?= h($displayNone) ?>">
                                 <div id="actionDeleteItf"
                                      class="input-additional-button text-button base-color-button">表示ITF削除
                                 </div>
-                            <?php endif; ?>
+                            </div>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
@@ -244,21 +245,22 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                             foreach (explode(',', $fdbUchiwake->getData($item, '内訳商品のメーカープライベートコードリスト')) as $code) {
                                 $codeList[$code] = $code;
                             }
+                            $displayNone = count($codeList) > 1 ? '' : 'display-none';
                             ?>
                             <div id="actionAddUchiwake"
                                  class="input-additional-button text-button base-color-button">内訳･新規追加
                             </div>
-                            <?php if (count($codeList) > 1): ?>
-                                <div>
-                                    <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
-                                        'id'    => 'uchiwakeCodeList',
-                                        'value' => $fdbUchiwake->getData($item),
-                                    ]); ?>
-                                </div>
+                            <div class="uchiwake-code-list-content <?= h($displayNone) ?>">
+                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
+                                    'id'    => 'uchiwakeCodeList',
+                                    'value' => $fdbUchiwake->getData($item),
+                                ]); ?>
+                            </div>
+                            <div class="uchiwake-code-list-content <?= h($displayNone) ?>">
                                 <div id="actionDeleteUchiwake"
                                      class="input-additional-button text-button base-color-button">表示内訳削除
                                 </div>
-                            <?php endif; ?>
+                            </div>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>

@@ -236,6 +236,22 @@ function afOnloadOnce() { // jshint ignore:line
                 //表示項目の絞り込み：選択した内容で表示項目を絞り込む
                 asOnClick_filterColumns();
                 break;
+            case "actionAddItf":
+                //ITF･新規追加
+                asOnClick_addItf();
+                break;
+            case "actionDeleteItf":
+                //表示ITF削除
+                asOnClick_deleteItf();
+                break;
+            case "actionAddUchiwake":
+                //内訳･新規追加
+                asOnClick_addUchiwake();
+                break;
+            case "actionDeleteUchiwake":
+                //表示内訳削除
+                asOnClick_deleteUchiwake();
+                break;
             default:
                 //TODO:classに変更　検討
                 if (!this.id.indexOf("actionLoadTempData")) {
@@ -975,6 +991,38 @@ function as_controlDisplayToCategoryGroup($group, vIsToggle) {
 //endregion
 
 //region ITFコード、内訳商品のメーカープライベートコード用の関数
+/**
+ * ITF追加ボタン押下時処理。
+ */
+function asOnClick_addItf() {
+    //TODO:ワーク登録処理 コールバックで loadData しない
+    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * ITF削除ボタン押下時処理。
+ */
+function asOnClick_deleteItf() {
+    //TODO:まだ
+    aspit.log("asOnClick_deleteItf");
+}
+
+/**
+ * 内訳追加ボタン押下時処理。
+ */
+function asOnClick_addUchiwake() {
+    //TODO:ワーク登録処理 コールバックで loadData しない
+    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * 内訳削除ボタン押下時処理。
+ */
+function asOnClick_deleteUchiwake() {
+    //TODO:まだ
+    aspit.log("asOnClick_deleteUchiwake");
+}
+
 /**
  * ITFコードセレクト変更時処理。
  */

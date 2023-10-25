@@ -252,7 +252,14 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
-                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoList($requestData);
+                //・商品情報用アイテムクラスを取得
+                $fdbShohin = $dao->selectFdbInfo(MasterKeyCode::SHOHIN, $requestData);
+                //・ITF情報用アイテムクラスを取得
+                $fdbItf = $dao->selectFdbInfo(MasterKeyCode::ITF, $requestData);
+                //・内訳情報用アイテムクラスを取得
+                $fdbUchiwake = $dao->selectFdbInfo(MasterKeyCode::UCHIWAKE, $requestData);
+                //・画像情報用アイテムクラスを取得
+                $fdbImage = $dao->selectFdbInfo(MasterKeyCode::IMAGE, $requestData);
             }
 
             // TODO: 一旦仮
@@ -551,7 +558,11 @@ HTML;
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                return $dao->updateWorkRecord($requestData, $createDateTime);
+                //・初回のワーク更新はマスタなどからワークに複写する
+                if (!$this->notEmpty($requestData['createDateTime'])) {
+                    $dao->insertWorkRecords($requestData, $createDateTime);
+                }
+                return $dao->updateWorkRecords($requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
