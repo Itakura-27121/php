@@ -517,10 +517,11 @@ PARTS;
      * [M_FDBﾏｽﾀ項目名管理]の取得処理。（テーブルと項目名の紐づけ用）
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param bool   $isPrimary     主キーを加味する
      * @return array [M_FDBﾏｽﾀ項目名管理]リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbColumnListAsTableName(string $masterKeyCode): array
+    private function selectFdbColumnListAsTableName(string $masterKeyCode, bool $isPrimary = false): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -533,9 +534,21 @@ SELECT
  WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
  AND [項目連番] NOT IN (2,3,4)
 SQL;
+        //・「メーカーコード」「メーカープライベートコード」「共通商品コード」以外を取得
         switch ($masterKeyCode) {
             case MasterKeyCode::ITF:
-                $sql = str_replace('NOT IN (2,3,4)', 'NOT IN (3,4,5)', $sql);
+                if ($isPrimary) {
+                    //・「ITFコード」以外を取得
+                    $sql = str_replace('NOT IN (2,3,4)', 'NOT IN (1,3,4,5)', $sql);
+                } else {
+                    $sql = str_replace('NOT IN (2,3,4)', 'NOT IN (3,4,5)', $sql);
+                }
+                break;
+            case MasterKeyCode::UCHIWAKE:
+                if ($isPrimary) {
+                    //・「内訳商品のメーカープライベートコード」以外を取得
+                    $sql = str_replace('NOT IN (2,3,4)', 'NOT IN (2,3,4,5)', $sql);
+                }
                 break;
             default:
                 //[ﾏｽﾀ識別CD]＝商品,内訳,画像の時はNOT IN (2,3,4)のまま
@@ -1872,7 +1885,7 @@ PARTS;
     private function updateWorkFdbData(string $masterKeyCode, array $inputValues, array $criteria, string $createDateTime): int
     {
         //・登録ワークテーブルのリストを取得
-        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode);
+        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, true);
         $tableNameList = array_unique(array_map(function ($item) {
             return $item['登録ﾃｰﾌﾞﾙ名'];
         }, $fdbColumnList));
