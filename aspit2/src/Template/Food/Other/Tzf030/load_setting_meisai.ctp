@@ -53,6 +53,7 @@ use App\View\AspitFoodView;
                     <?php foreach ($displayItemList as $displayItem): ?>
                         <td class="code table-cell-right" rowspan= <?= $rowCount ?>>
                             <?= $row[$displayItem] ?>
+                            <?= $this->AspitFood->hidden('displayItem_' . $key . '[]', ['val' => $row[$displayItem]]); ?>
                         </td>
                     <?php endforeach; ?>
                     <?php //TODO ▲マスタから取得した表示項目名を設定する ?>
@@ -133,6 +134,7 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->hidden('updateTable', ['val' => $searchConditionData[0]['更新対象テーブル']]); ?>
+    <?= $this->AspitFood->hidden('searchCondition', ['val' => $searchConditionData[0]['検索項目']]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadSettingMeisai" value="<?= h($resultCode) ?>"/>
