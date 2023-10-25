@@ -1260,7 +1260,7 @@ PARTS;
             $criteria = '全て';
         } else {
             $count = count($requestData['makerName']);
-            $criteria = $requestData['makerName'][0];
+            $criteria = $requestData['makerName'][array_key_first($requestData['makerName'])];
             if ($count > 1) {
                 $criteria .= "　他" . ($count - 1) . "件";
             }
@@ -1268,11 +1268,11 @@ PARTS;
         $criteriaList[] = ['name' => 'メーカー名称', 'value' => $criteria];
 
         //--JICFSカテゴリ
-        if (!isset($requestData['jicfsCode'])) {
+        if (!isset($requestData['jicfsName'])) {
             $criteria = '全て';
         } else {
-            $count = count($requestData['jicfsCode']);
-            $criteria = $requestData['jicfsName'][0];
+            $count = count($requestData['jicfsName']);
+            $criteria = $requestData['jicfsName'][array_key_first($requestData['jicfsName'])];
             if ($count > 1) {
                 $criteria .= "　他" . ($count - 1) . "件";
             }
