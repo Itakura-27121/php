@@ -377,8 +377,11 @@ class Tzf030Controller extends BaseAspitOtherController
                         // 実テーブル更新処理
                         $dao->updateRecords($createDateTime, $updateDateTime);
                     } else {
-                        // 実テーブル登録処理
-                        $dao->updateRecords($createDateTime, $updateDateTime);
+                        if (count(array_filter($requestData['settingContent_' . $i])) != 0) {
+                            // 実テーブル登録処理
+                            $dao->updateRecords($createDateTime, $updateDateTime);
+                        }
+
                     }
                 }
             }, $dao->getConnectionNo());
