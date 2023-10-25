@@ -613,9 +613,6 @@ function afValidate_kickExeDownload() {
 function as_kickExeDownload(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandKickExeDownload_excel").addClass("display-none");
-    $("#commandKickExeDownload_csv").addClass("display-none");
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_kickExeDownload"
