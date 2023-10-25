@@ -1221,6 +1221,10 @@ PARTS;
         });
         if ($menuNameList) {
             $criteria = $menuNameList[array_key_first($menuNameList)];;
+            $count = count($menuNameList);
+            if ($count > 1) {
+                $criteria .= "　他" . ($count - 1) . "件";
+            }
             switch ($requestData['menuNameCondition']) {
                 case "0":
                     $criteria .= '（全て含む）';
