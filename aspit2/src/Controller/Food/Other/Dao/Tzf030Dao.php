@@ -305,21 +305,28 @@ SQL;
     /**
      * テーブル削除
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $updateTable         更新対象テーブル
+     * @param array  $searchConditionList 検索条件
+     * @param array  $targetDataKeyList   削除対象キーリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteTable(string $createDateTime)
+    public function deleteTable(string $updateTable, array $searchConditionList, array $targetDataKeyList)
     {
         //SQL構築
-        $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
+        $sql = 'DELETE FROM ' . $updateTable;
+        $sql .= ' WHERE ';
+
+        // 検索条件の生成
+        $parameterInfoList = new ParameterInfoList();
+        $whereList = array_map(function ($searchCondition, $targetDataKey, $index) use ($parameterInfoList) {
+            $parameterInfoList->addIntValue('code_' . $index, $targetDataKey);
+            return $searchCondition . ' = :code_' . $index;
+        }, $searchConditionList, $targetDataKeyList, range(0, count($searchConditionList) - 1));
+        $sql .= implode(' AND ', $whereList);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindParameterInfoList($parameterInfoList);
         //SQL実行
         $stmt->executeSql();
     }
