@@ -1231,6 +1231,7 @@ function asLoadShokuzai_success(responseText, textStatus, jqXHR) {
             // 画面固有エラー
             $messageContainer.removeClass("display-none");
             $resultContainer.show();
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             aspit.closeLoadingWait();
             break;
         case CODE_SQL_TIMEOUT:
