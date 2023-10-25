@@ -18,6 +18,7 @@
 
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
+/*global URL_GET_FDB_INFO: false */
 /*global URL_UPDATE_WORK_RECORD: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
@@ -33,16 +34,17 @@
 /*global URL_KICK_EXE_DOWNLOAD: false */
 /*global URL_WAIT_DOWNLOAD: false */
 
-/*global MODE_NORMAL: false */
 /*global MODE_REFER: false */
 /*global MODE_SHONIN: false */
 
 /*global VIEW_TYPE_REFER: false */
-/*global VIEW_TYPE_TEMP: false */
 /*global VIEW_TYPE_INPUT: false */
 /*global VIEW_TYPE_CONFIRM: false */
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
+
+/*global MASTER_KEY_CODE_ITF: false */
+/*global MASTER_KEY_CODE_UCHIWAKE: false */
 
 /**
  * 「商品情報登録」画面用JavaScriptファイル
@@ -234,6 +236,22 @@ function afOnloadOnce() { // jshint ignore:line
                 //表示項目の絞り込み：選択した内容で表示項目を絞り込む
                 asOnClick_filterColumns();
                 break;
+            case "actionAddItf":
+                //ITF･新規追加
+                asOnClick_addItf();
+                break;
+            case "actionDeleteItf":
+                //表示ITF削除
+                asOnClick_deleteItf();
+                break;
+            case "actionAddUchiwake":
+                //内訳･新規追加
+                asOnClick_addUchiwake();
+                break;
+            case "actionDeleteUchiwake":
+                //表示内訳削除
+                asOnClick_deleteUchiwake();
+                break;
             default:
                 //TODO:classに変更　検討
                 if (!this.id.indexOf("actionLoadTempData")) {
@@ -301,6 +319,14 @@ function afOnloadOnce() { // jshint ignore:line
     //タブ切替
     $(document).on("click", "#tabArea_loadData .criteria-tab-item-off", function () {
         asOnClick_loadData_tab(this);
+    });
+    //ITFコードセレクト
+    $(document).on("change", "#itfCodeList", function () {
+        asOnChange_itfCodeList();
+    });
+    //内訳商品のメーカープライベートコードセレクト
+    $(document).on("change", "#uchiwakeCodeList", function () {
+        asOnChange_uchiwakeCodeList();
     });
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
@@ -514,12 +540,13 @@ function asOnClick_loadDataNext() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO:jsにて入力チェック？
-
-    //TODO:１．fmf022 の validate を呼び出す（aspit.ajaxJSON）
-    //TODO:２．１でエラーの場合、fmf022 のポップアップ画面を表示
-    //TODO:３．fmf020 の WM更新処理 を呼び出す（aspit.ajaxJSON）
-    //TODO:４．as_loadDataを呼び出す
+    //TODO:１．JSチェック（ワークに登録するための最低限のチェック。桁数とか）
+    //TODO:２．WMワークに登録
+    //TODO:３．入力チェックのバッチ呼び出し
+    //TODO:４．３の待ち合わせ
+    //TODO:５．４の正常終了後、以下の処理。
+    //TODO:５－１．３で不備有り：ポップアップ表示
+    //TODO:５－２．３で不備無し：確認画面に遷移
 
     //ワーク登録処理
     as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
@@ -958,6 +985,128 @@ function as_controlDisplayToCategoryGroup($group, vIsToggle) {
         $group.removeClass("display-none");
     } else {
         $group.addClass("display-none");
+    }
+}
+
+//endregion
+
+//region ITFコード、内訳商品のメーカープライベートコード用の関数
+/**
+ * ITF追加ボタン押下時処理。
+ */
+function asOnClick_addItf() {
+    //TODO:ワーク登録処理 コールバックで loadData しない
+    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * ITF削除ボタン押下時処理。
+ */
+function asOnClick_deleteItf() {
+    //TODO:まだ
+    aspit.log("asOnClick_deleteItf");
+}
+
+/**
+ * 内訳追加ボタン押下時処理。
+ */
+function asOnClick_addUchiwake() {
+    //TODO:ワーク登録処理 コールバックで loadData しない
+    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * 内訳削除ボタン押下時処理。
+ */
+function asOnClick_deleteUchiwake() {
+    //TODO:まだ
+    aspit.log("asOnClick_deleteUchiwake");
+}
+
+/**
+ * ITFコードセレクト変更時処理。
+ */
+function asOnChange_itfCodeList() {
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
+        {"name": "itfCode", "value": $("#itfCodeList").val()},
+    ];
+    as_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * 内訳商品のメーカープライベートコードセレクト変更時処理。
+ */
+function asOnChange_uchiwakeCodeList() {
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
+        {"name": "uchiwakeCode", "value": $("#uchiwakeCodeList").val()},
+    ];
+    as_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * FDB情報取得実行処理。
+ *
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getFdbInfo(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getFdbInfo"
+        , url: URL_GET_FDB_INFO
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {number} resultCode
+             * @property {string} resultMessage
+             * @property {Object} dataList
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                as_changeFdbData(json.dataList);
+            } else {
+                //取得エラー
+                asShowMainMessage(json.resultMessage);
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => { // 共通後処理
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * FDB情報データ変更処理。
+ * 以下の場合に呼ばれる。
+ * - ITFコードセレクト変更時
+ * - 内訳商品のメーカープライベートコードセレクト変更時
+ *
+ * @param {Object} vDataList FDB情報リスト
+ */
+function as_changeFdbData(vDataList) {
+    switch ($(inputForm.viewType).val()) {
+        case VIEW_TYPE_REFER:
+        case VIEW_TYPE_CONFIRM:
+        case VIEW_TYPE_COMPLETE:
+            //ラベルを設定
+            vDataList.forEach((data) => {
+                $("#fdbSpan_" + data.key).text(data.value);
+            });
+            break;
+        default:
+            vDataList.forEach((data) => {
+                //TODO:日付の場合
+                //TODO:セレクトボックスで必須の場合（は要らない？）
+                $("#fdbInput_" + data.key).val(data.value);
+            });
     }
 }
 

@@ -37,6 +37,7 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 <li id="commandLoadDataCopy" class="text-button command-button display-none">複写<br>登録</li>
 <li id="commandLoadHistoryLayer" class="text-button command-button display-none">変更<br>履歴</li>
+<?php /*TODO:仕入先ログイン時、公開設定画面に遷移するコマンドボタンが必要 */ ?>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 

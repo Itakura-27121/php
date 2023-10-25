@@ -123,14 +123,8 @@
     margin-right: 8px;
 }
 
-/* リンク表示（ITFプライベートコードなど） */
-.link-text-group {
-    padding: 4px 0;
-}
-
 /* 入力補助ボタン */
 .input-additional-button {
-    display: inline-block;
     border: 1px solid #cacaca;
     padding: 3px;
     border-radius: 3px;
