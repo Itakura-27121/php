@@ -26,6 +26,13 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/safety/fmf021/ と対応。
  *
+ * 以下を指定してPOSTで呼び出す想定。未指定だとエラー。
+ * ・dataType：2(仕入先)または3(企業)
+ * ・comCode：業者CD(仕入先CD)または企業CD
+ * ・makerCode：メーカーコード
+ * ・makerPrivateCode：メーカープライベートコード
+ * ・commonItemCode：共通商品コード
+ *
  * @category Controller
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 吉村
