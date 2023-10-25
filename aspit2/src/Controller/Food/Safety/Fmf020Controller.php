@@ -579,9 +579,6 @@ HTML;
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
-        //TODO:ダミー
-        $resultCode = CODE_SUCCESSFUL;
-        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage', 'createDateTime'));
     }

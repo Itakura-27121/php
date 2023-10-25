@@ -528,6 +528,7 @@ SELECT
  [項目連番]
 ,[項目名]
 ,[登録ﾃｰﾌﾞﾙ名]
+,[型区分]
  FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
  WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
  AND [項目連番] NOT IN (2,3,4)
@@ -1687,68 +1688,7 @@ PARTS;
     }
 
     /**
-     * FDB情報ワークのレコード更新処理。
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $createDateTime 作成日時
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateWorkRecords(array $requestData, string $createDateTime): int
-    {
-        $count = 0;
-        //・商品情報を更新
-        $count += $this->updateWorkFdbInfo(MasterKeyCode::SHOHIN, $requestData, $createDateTime);
-        //・ITF情報を更新
-        $count += $this->updateWorkFdbInfo(MasterKeyCode::ITF, $requestData, $createDateTime);
-        //・内訳情報を更新
-        $count += $this->updateWorkFdbInfo(MasterKeyCode::UCHIWAKE, $requestData, $createDateTime);
-        //・画像情報を更新
-        $count += $this->updateWorkFdbInfo(MasterKeyCode::IMAGE, $requestData, $createDateTime);
-
-        return $count;
-    }
-
-    /**
-     * ワーク更新処理。
-     *
-     * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param array  $requestData    画面からのリクエストパラメータ
-     * @param string $createDateTime 作成日時
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateWorkFdbInfo(string $masterKeyCode, array $requestData, string $createDateTime): int
-    {
-        //・入力値を抽出
-        $inputValues = [];
-        //「項目連番 => 入力値」の形式に持ち替え
-        foreach ($requestData as $key => $item) {
-            if (strpos($key, 'fdbInput_') === 0) {
-                $keys = explode('_', $key);
-                if ($keys[1] === $masterKeyCode) {
-                    $inputValues[substr($key, strlen('fdbInput_'))] = $item;
-                }
-            }
-        }
-
-        //・更新
-        switch ($masterKeyCode) {
-            case MasterKeyCode::SHOHIN:
-                return $this->updateWorkFdbShohinData($inputValues, $createDateTime);
-            case MasterKeyCode::ITF:
-                return $this->updateWorkFdbItfData($inputValues, $createDateTime);
-            case MasterKeyCode::UCHIWAKE:
-                return $this->updateWorkFdbUchiwakeData($inputValues, $createDateTime);
-            case MasterKeyCode::IMAGE:
-                return $this->updateWorkFdbImageData($inputValues, $createDateTime);
-            default:
-                return 0;
-        }
-    }
-
-    /**
-     * ワーク登録処理。
+     * ワーク初回登録処理。
      *
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param string $fdbTableType   参照元FDBテーブル区分
@@ -1798,6 +1738,7 @@ PARTS;
                 '[ﾕｰｻﾞID]',
                 '[更新日付]',
             ]);
+            // ↑↓ 項目が一致する事
             $fromSelectList = array_merge($selectList, [
                 ':createDateTime_00',
                 ':aspitId_00',
@@ -1823,64 +1764,256 @@ PARTS;
     }
 
     /**
-     * 商品情報ワークのレコード更新処理。
+     * FDB情報ワークのレコード更新処理。
      *
-     * @param array  $insertValues   入力値
+     * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime 作成日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkFdbShohinData(array $insertValues, string $createDateTime): int
+    public function updateWorkRecords(array $requestData, string $createDateTime): int
     {
-        //TODO:ワークに存在すれば更新
-        //TODO:ワークに存在しなければ登録
-        return 0;
+        $count = 0;
+        //・商品情報を更新
+        $count += $this->updateWorkRecord(MasterKeyCode::SHOHIN, $requestData, $createDateTime);
+        //・ITF情報を更新
+        $count += $this->updateWorkRecord(MasterKeyCode::ITF, $requestData, $createDateTime);
+        //・内訳情報を更新
+        $count += $this->updateWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $createDateTime);
+        //・画像情報を更新 TODO G01~G99の考慮
+        //$count += $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $createDateTime);
+
+        return $count;
     }
 
     /**
-     * ITF情報ワークのレコード更新処理。
+     * FDB情報ワークのレコード更新処理。
      *
-     * @param array  $insertValues   入力値
+     * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime 作成日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkFdbItfData(array $insertValues, string $createDateTime): int
+    public function updateWorkRecord(string $masterKeyCode, array $requestData, string $createDateTime): int
     {
-        //TODO:ワークに存在すれば更新
-        //TODO:ワークに存在しなければ登録
-        return 0;
+        $criteria = [
+            'createDateTime'     => $requestData['createDateTime'] ?: $createDateTime,
+            'gyoshaCode'         => $requestData['isMaker'] ? '0' : $this->getAspitSession()->workComCode(),
+            'userId'             => $this->selectMakerInfo($requestData['makerCode'])['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
+            'beforeItfCode'      => $requestData['itfCode'] ?: '',
+            'beforeUchiwakeCode' => $requestData['uchiwakeCode'] ?: '',
+        ];
+
+        //・入力値を抽出
+        $inputValues = [];
+        //項目連番 => 入力値 の形式に持ち替え
+        foreach ($requestData as $key => $item) {
+            if (strpos($key, 'fdbInput_') === 0) {
+                $keys = explode('_', $key);
+                if ($keys[1] === $masterKeyCode) {
+                    if ($masterKeyCode === MasterKeyCode::IMAGE) {
+                        //画像情報は、G01,G02,...=> [項目連番 => 入力値] の形式に持ち替え
+                        $inputValues[$keys[2]][$keys[3]] = $item;
+                    } else {
+                        $inputValues[$keys[3]] = $item;
+                    }
+                }
+            }
+        }
+
+        switch ($masterKeyCode) {
+            case MasterKeyCode::SHOHIN:
+                $criteria += [
+                    'makerCode'        => $inputValues[2],
+                    'makerPrivateCode' => $inputValues[3],
+                    'commonShohinCode' => $inputValues[4],
+                ];
+                break;
+            case MasterKeyCode::ITF:
+                $criteria += [
+                    'itfCode'          => $inputValues[1],
+                    'makerCode'        => $inputValues[3],
+                    'makerPrivateCode' => $inputValues[4],
+                    'commonShohinCode' => $inputValues[5],
+                ];
+                break;
+            case MasterKeyCode::UCHIWAKE:
+                $criteria += [
+                    'makerCode'        => $inputValues[2],
+                    'makerPrivateCode' => $inputValues[3],
+                    'commonShohinCode' => $inputValues[4],
+                    'uchiwakeCode'     => $inputValues[5],
+                ];
+                break;
+            case MasterKeyCode::IMAGE:
+                $criteria += [
+                    'makerCode'        => $inputValues[0][2],
+                    'makerPrivateCode' => $inputValues[0][3],
+                    'commonShohinCode' => $inputValues[0][4],
+                ];
+                break;
+            default:
+                break;
+        }
+        return $this->updateWorkFdbData($masterKeyCode, $inputValues, $criteria, $createDateTime);
     }
 
     /**
-     * 内訳情報ワークのレコード更新処理。
+     * FDBワークのレコード更新処理。
      *
-     * @param array  $insertValues   入力値
+     * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param array  $inputValues    入力値
+     * @param array  $criteria       抽出条件
      * @param string $createDateTime 作成日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkFdbUchiwakeData(array $insertValues, string $createDateTime): int
+    private function updateWorkFdbData(string $masterKeyCode, array $inputValues, array $criteria, string $createDateTime): int
     {
-        //TODO:ワークに存在すれば更新
-        //TODO:ワークに存在しなければ登録
-        return 0;
+        //・登録ワークテーブルのリストを取得
+        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode);
+        $tableNameList = array_unique(array_map(function ($item) {
+            return $item['登録ﾃｰﾌﾞﾙ名'];
+        }, $fdbColumnList));
+
+        $count = 0;
+        foreach ($tableNameList as $tableName) {
+            $workTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
+
+            //-- ワークテーブル事前削除（同セッション内のワーク削除）
+            //SQL構築
+            $sql = 'DELETE FROM ' . $workTableName;
+            $sql .= " WHERE [作成日時] = :createDateTime";
+            $sql .= " AND [AspitID] = :aspitId";
+            switch ($masterKeyCode) {
+                case MasterKeyCode::ITF:
+                    $sql .= " AND [ITFコード] = :itfCode";
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                    $sql .= " AND [内訳商品のメーカープライベートコード] = :uchiwakeCode";
+                    break;
+                default:
+                    //追加無し
+                    break;
+            }
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            switch ($masterKeyCode) {
+                case MasterKeyCode::ITF:
+                    $stmt->bindStrValue('itfCode', $criteria['beforeItfCode']);
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                    $stmt->bindStrValue('uchiwakeCode', $criteria['beforeUchiwakeCode']);
+                    break;
+                default:
+                    //追加無し
+                    break;
+            }
+            $stmt->executeSql();
+
+            //-- ワークテーブル登録
+            $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {
+                return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
+            });
+
+            $selectList = [];
+            $valuesList = [];
+            foreach ($columnList as $item) {
+                $key = str_pad((string)$item['項目連番'], 4, '0', STR_PAD_LEFT);
+                $value = $inputValues[$item['項目連番']];
+                //未入力は null で登録
+                if ($this->notEmpty($value)) {
+                    $selectList[] = "[{$item['項目名']}]";
+                    $valuesList[] = ":values_$key";
+                }
+            }
+
+            //SELECT句用（主キー、追加項目）
+            $selectList = array_merge($selectList, [
+                '[作成日時]',
+                '[AspitId]',
+                '[業者CD]',
+                '[メーカーコード]',
+                '[メーカープライベートコード]',
+                '[共通商品コード]',
+                '[ﾕｰｻﾞID]',
+                '[更新日付]',
+            ]);
+            // ↑↓ 項目が一致する事
+            //VALUES句用
+            $valuesList = array_merge($valuesList, [
+                ':createDateTime',
+                ':aspitId',
+                ':gyoshaCode',
+                ':makerCode',
+                ':makerPrivateCode',
+                ':commonShohinCode',
+                ':userId',
+                ':updateDateTime',
+            ]);
+            switch ($masterKeyCode) {
+                case MasterKeyCode::ITF:
+                    $selectList = array_merge($selectList, ['ITFコード']);
+                    $valuesList = array_merge($valuesList, [':itfCode']);
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                    $selectList = array_merge($selectList, ['内訳商品のメーカープライベートコード']);
+                    $valuesList = array_merge($valuesList, [':uchiwakeCode']);
+                    break;
+                default:
+                    //追加無し
+                    break;
+            }
+
+            //SQL構築
+            $sql = 'INSERT INTO ' . $workTableName;
+            $sql .= ' ( ' . implode(',', $selectList) . ' ) ';
+            $sql .= ' VALUES ( ' . implode(',', $valuesList) . ' ) ';
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
+            $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
+            $stmt->bindStrValue('userId', $criteria['userId']);
+            $stmt->bindStrValue('updateDateTime', $createDateTime);
+            switch ($masterKeyCode) {
+                case MasterKeyCode::ITF:
+                    $stmt->bindStrValue('itfCode', $criteria['itfCode']);
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                    $stmt->bindStrValue('uchiwakeCode', $criteria['uchiwakeCode']);
+                    break;
+                default:
+                    //追加無し
+                    break;
+            }
+            foreach ($columnList as $item) {
+                $key = str_pad((string)$item['項目連番'], 4, '0', STR_PAD_LEFT);
+                $value = $inputValues[$item['項目連番']];
+                //未入力は null で登録
+                if ($this->notEmpty($value)) {
+                    if ($item['型区分'] === '0') {
+                        //数値
+                        $stmt->bindIntValue("values_$key", $value);
+                    } else {
+                        //文字列
+                        $stmt->bindStrValue("values_$key", $value);
+                    }
+                }
+            }
+            $count += $stmt->executeSql();
+        }
+        return $count;
     }
 
-    /**
-     * 画像情報ワークのレコード更新処理。
-     *
-     * @param array  $insertValues   入力値
-     * @param string $createDateTime 作成日時
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateWorkFdbImageData(array $insertValues, string $createDateTime): int
-    {
-        //TODO:ワークに存在すれば更新
-        //TODO:ワークに存在しなければ登録
-        return 0;
-    }
     //endregion
 
     //region loadLayerImageメソッドでの利用を想定したメソッド

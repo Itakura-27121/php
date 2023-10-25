@@ -208,6 +208,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                      class="input-additional-button text-button base-color-button">表示ITF削除
                                 </div>
                             </div>
+                            <?= $this->AspitFood->hidden("itfCode", ['value' => $fdbItf->getData($item)]) ?>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
@@ -261,6 +262,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                      class="input-additional-button text-button base-color-button">表示内訳削除
                                 </div>
                             </div>
+                            <?= $this->AspitFood->hidden("uchiwakeCode", ['value' => $fdbItf->getData($item)]) ?>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>

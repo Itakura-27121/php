@@ -245,7 +245,7 @@ class Fmf020FdbData
                 $data = $data[$column['ｶﾃｺﾞﾘｰCD']];
             }
         }
-        if (count($data) === 0) {
+        if (is_null($data)) {
             return '';
         }
 
@@ -390,8 +390,11 @@ class Fmf020FdbData
         //コピーして先頭を取得（fdbDataList -> [M_FDB画像情報 -> [G01 -> [], G02 -> [], …
         $copy = $this->fdbDataList;
         $table = array_shift($copy);
+        if (is_null($table)) {
+            return false;
+        }
         //指定カテゴリにデータ件数有り
-        return count($table[$category]) > 0;
+        return !empty($table[$category]);
     }
 
     /**
