@@ -38,7 +38,7 @@ class Fmr060Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド群
 
     /**
      * 店舗リストの存在チェック処理。
@@ -1103,7 +1103,7 @@ PARTS;
     }
 
 
-    //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
+    //region kickExeDownloadメソッドでの利用を想定したメソッド
     /**
      * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
      *
@@ -1343,13 +1343,13 @@ PARTS;
                 $criteria .= "　他" . ($count - 1) . "件";
             }
             switch ($requestData['genzairyoGensanchiCondition']) {
-                case "1":
+                case "0":
                     $criteria .= '（全て含む）';
                     break;
-                case "2":
+                case "1":
                     $criteria .= '（いずれかを含む）';
                     break;
-                case "3":
+                case "2":
                     $criteria .= '（含まない）';
                     break;
                 default:
@@ -1436,7 +1436,7 @@ PARTS;
     }
     //endregion
 
-    //region waitDownloadメソッドでの利用を想定したサンプルメソッド
+    //region waitDownloadメソッドでの利用を想定したメソッド
     /**
      * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
      *
@@ -1466,7 +1466,7 @@ PARTS;
     }
     //endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+    //region loadHistoryLayerメソッドでの利用を想定したメソッド
     /**
      * [L_ダウンロードログF] の取得処理。
      *
