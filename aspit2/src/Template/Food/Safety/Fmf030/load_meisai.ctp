@@ -51,7 +51,7 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="shiiresakiShokuzaiName" colspan="2">
                             <span><?= h($row['業者食材名称']) ?></span>
-                            <?= $this->AspitFood->hidden('shiiresakiShokuzaiName_' . $key, ['val' => $row['業者食材名称']]); ?>
+                            <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', ['val' => $row['業者食材名称']]); ?>
                         </td>
                         <td class="select">
                             <?php if ($row['全企業選択ﾌﾗｸﾞ'] !== "9"): ?>
@@ -113,6 +113,7 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         </td>
                         <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode', ['val' => $row['業者食材CD']]); ?>
+                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', ['val' => $row['業者食材名称']]); ?>
                         <?= $this->AspitFood->hidden('fdbFlg', ['val' => $row['FDBFLG']]); ?>
                         <?= $this->AspitFood->hidden('itfCode', ['val' => $row['企業ITFコード']]); ?>
                         <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>

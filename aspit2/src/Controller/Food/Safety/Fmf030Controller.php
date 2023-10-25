@@ -164,6 +164,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_KICK_EXE_FMP_080', 'fmf030', 'kickExeFmp080');
             $this->addJsUrlParameter('URL_WAIT_FMP_080', 'fmf030', 'waitFmp080');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHOHIN_INFO_MEISAI', 'fmf030', 'loadLayerShohinInfoMeisai');
+            $this->addJsUrlParameter('URL_UPDATE_ASSOCIATION_REQUEST', 'fmf030', 'updateAssociationRequest');
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -216,11 +217,6 @@ class Fmf030Controller extends BaseAspitSafetyController
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //TODO
-                //・ワークデータ更新
-                $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
@@ -245,6 +241,54 @@ class Fmf030Controller extends BaseAspitSafetyController
     }
 
     /**
+     * 関連付け依頼確認。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf030/updateAssociationRequest で呼ばれる。
+     */
+    public function updateAssociationRequest()
+    {
+        $this->logger->operation('関連付け依頼確認');
+        $this->logger->debug('Fmf030Controller->updateAssociationRequest：関連付け依頼確認' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Fmf030Dao($this);
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $kigyoCode = explode(',', $requestData['kigyoCode']);
+                $shiiresakiShokuzaiCode = explode(',', $requestData['shiiresakiShokuzaiCode']);
+                $shiiresakiShokuzaiName = explode(',', $requestData['shiiresakiShokuzaiName']);
+                $count = 0;
+                for ($i = 0; $i < count($kigyoCode); $i++) {
+                    $count += $dao->updateMailList($kigyoCode[$i], $shiiresakiShokuzaiCode[$i], $shiiresakiShokuzaiName[$i], $updateDateTime);
+                }
+                return $count;
+            }, $dao->getConnectionNo());
+
+            if ($rowCount > 0) {
+                $this->logger->debug('Fmf030Controller->updateRecords：関連付け依頼確認成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Fmf030Controller->updateRecords：対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf030Controller->updateRecords：関連付け依頼確認エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
      * 関連付け削除処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/deleteRecords で呼ばれる。
@@ -266,7 +310,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
-                return $dao->delete($requestData);
+                $dao->delete($requestData);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;

@@ -766,6 +766,44 @@ SQL;
     }
     //endregion
 
+    //region 関連付け依頼確認メソッド
+    /**
+     * [FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ]の更新
+     *
+     * @param string $kigyoCode              企業CD
+     * @param string $shiiresakiShokuzaiCode 仕入先食材CD
+     * @param string $shiiresakiShokuzaiName 仕入先食材名称
+     * @param string $updateDateTime         更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateMailList(string $kigyoCode, string $shiiresakiShokuzaiCode, string $shiiresakiShokuzaiName, string $updateDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [FD_ﾒｰﾙ送信ﾘｽﾄ] SET
+ [送信ﾌﾗｸﾞ] = 2
+,[新規ﾌﾗｸﾞ] = 0
+,[確認ﾕｰｻﾞID] = :logonUserName
+,[確認日時] = :updateDateTime
+ WHERE [業者食材CD] = :shiiresakiShokuzaiCode
+ AND [業者食材名称] = :shiiresakiShokuzaiName
+ AND [業者CD] = :shiiresakiCode
+ AND [企業CD] = :kigyoCode
+ AND [送信ﾌﾗｸﾞ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('logonUserName', $this->getAspitSession()->logonUserName());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('shiiresakiShokuzaiCode', $shiiresakiShokuzaiCode);
+        $stmt->bindStrValue('shiiresakiShokuzaiName', $shiiresakiShokuzaiName);
+        $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        //SQL実行
+        $stmt->executeSql();
+    }
+    //endregion
+
     //region 商品関連付けの削除メソッド
     /**
      * [M_FDB商品関連]の削除

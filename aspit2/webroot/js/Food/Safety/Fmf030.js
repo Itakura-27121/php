@@ -4,6 +4,7 @@
 /*global selectMeisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
+/*global URL_UPDATE_ASSOCIATION_REQUEST: false */
 /*global URL_DELETE_RECORDS: false */
 /*global URL_LOAD_LAYER_SHOHIN_INFO_SELECT: false */
 /*global URL_LOAD_LAYER_SHOHIN_REQUEST: false */
@@ -80,9 +81,33 @@ function afOnloadOnce() { // jshint ignore:line
                 //ポップアップ（コマンドリスト）
                 asOnClick_openWindowTmf210();
                 break;
-            case "commandUpdateRecords":
-                //更新（コマンドリスト）
-                asOnClick_updateRecords();
+            case "commandUpdateAssociationRequest":
+                //関連付け依頼確認（コマンドリスト）
+                if ($("input[name='selectFlag']:checked").length === 0) {
+                    alert("1つ以上選択チェックボックスにチェックを入れてください");
+                    break;
+                }
+                let kigyoCodeArray = [];
+                let shiiresakiShokuzaiCodeArray = [];
+                let shiiresakiShokuzaiNameArray = [];
+                $("input[name='selectFlag']:checked").closest("tr").find("input[name='kigyoCode']").each(function () {
+                    kigyoCodeArray.push($(this).val());
+                });
+                $("input[name='selectFlag']:checked").closest("tr").find("input[name='shiiresakiShokuzaiCode']").each(function () {
+                    shiiresakiShokuzaiCodeArray.push($(this).val());
+                });
+                $("input[name='selectFlag']:checked").closest("tr").find("input[name='shiiresakiShokuzaiName']").each(function () {
+                    shiiresakiShokuzaiNameArray.push($(this).val());
+                });
+                let xMergeData = [
+                    {"name": "kigyoCode", "value": kigyoCodeArray}
+                    ,
+                    {"name": "shiiresakiShokuzaiCode", "value": shiiresakiShokuzaiCodeArray}
+                    ,
+                    {"name": "shiiresakiShokuzaiName", "value": shiiresakiShokuzaiNameArray}
+                    ,
+                ];
+                asOnClick_updateAssociationRequest(xMergeData);
                 break;
 
             case "commandDummy":
@@ -618,7 +643,7 @@ function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateRecords").addClass("display-none");
+    $("#commandUpdateAssociationRequest").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -651,7 +676,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //コマンドボタンを表示
-            $("#commandUpdateRecords").removeClass("display-none");
+            $("#commandUpdateAssociationRequest").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -689,6 +714,72 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     asToggleSearchBlock(false);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+}
+
+//endregion
+
+//region updateAssociationRequest用の関数（関連付け依頼確認）
+
+/**
+ * updateRecordsボタン押下時処理。
+ */
+function asOnClick_updateAssociationRequest(vMergeData) {
+    asHideMainMessage();
+    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!confirm("チェックされた商品の関連付け依頼を確認済みにしますか？")) {
+        return;
+    }
+    isModified_meisaiForm = false;
+
+    //更新実行
+    as_updateAssociationRequest(aspit.getFormData(null, vMergeData, null));
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateAssociationRequest(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandUpdateAssociationRequest").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //レイヤ非表示化
+    aspit.closeLayer(1);
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateAssociationRequest"
+        , url: URL_UPDATE_ASSOCIATION_REQUEST
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+            if (json.resultCode === 0 || json.resultCode === 2042) {
+                //再検索
+                $("#actionSearch").trigger("click");
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 //endregion
@@ -1096,7 +1187,7 @@ function as_updateRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateRecords").addClass("display-none");
+    $("#commandUpdateAssociationRequest").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
