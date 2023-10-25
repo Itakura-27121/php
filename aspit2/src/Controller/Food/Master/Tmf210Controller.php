@@ -64,11 +64,12 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
  * @version  Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
  * @version  Rev 23.4.24  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
+ * @version  Rev 23.10.20 V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 山下
  */
 class Tmf210Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '23.6.20';
+    const REVISION = '23.10.20';
 
     /** 備考の文字数の最大値 */
     const NOTE_MAX_LENGTH = '77';
@@ -124,6 +125,9 @@ class Tmf210Controller extends BaseAspitMasterController
 
         try {
 
+            //・業務基盤コントローラーの初期表示用処理を呼ぶ
+            //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
+            parent::initializeForIndexPage(13062, 0);
             //遷移元画面からの引継情報を取得
             $requestData = $this->request->getData();
             $requestData += [
@@ -167,10 +171,6 @@ class Tmf210Controller extends BaseAspitMasterController
                     'keyId'          => '0',
                 ];
             }
-
-            //・業務基盤コントローラーの初期表示用処理を呼ぶ
-            //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(13062, 0);
             switch ($requestData['shoriMode']) {
                 case ShokuzaiMasterShoriMode::UPDATE_SHOKUZAI:
                 case ShokuzaiMasterShoriMode::UPDATE_WITH_SOFT_MERIT:
@@ -594,7 +594,7 @@ class Tmf210Controller extends BaseAspitMasterController
             }
         }
 
-        // 遷移するctpファイルの選択
+        // 処理成功で確認画面を表示する場合は、CTPを切替
         if ($resultCode === CODE_SUCCESSFUL) {
             switch ($shoriPhase->getShoriPhase()) {
                 case ShoriPhase::REFER_PHASE:
@@ -602,13 +602,7 @@ class Tmf210Controller extends BaseAspitMasterController
                 case ShoriPhase::COMPLETE_PHASE:
                     $this->viewBuilder()->setTemplate('load_shokuzai_confirm');
                     break;
-                case ShoriPhase::INPUT_PHASE:
-                    $this->viewBuilder()->setTemplate('load_shokuzai');
-                    break;
             }
-        } else {
-            // エラー画面
-            $this->viewBuilder()->setTemplate('error');
         }
 
         //View変数の初期化
@@ -983,17 +977,17 @@ class Tmf210Controller extends BaseAspitMasterController
             $otherMaster = $dao->selectOtherMaster($shokuzai->getValue('kigyoCode'), $this->getWorkComCode());
 
             if ($requestData['daibunruiCode'] === "") {
-                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultCode', CODE_UNEXPECTED_ERROR);
                 $this->set('resultMessage', $this->getMessage(CODE_VALIDATE_SELECTION_REQUIRED, '大分類'));
                 return;
             }
             if ($requestData['chubunruiCode'] === "") {
-                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultCode', CODE_UNEXPECTED_ERROR);
                 $this->set('resultMessage', $this->getMessage(CODE_VALIDATE_SELECTION_REQUIRED, '中分類'));
                 return;
             }
             if ($requestData['deliveryPatternCode'] === "") {
-                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultCode', CODE_UNEXPECTED_ERROR);
                 $this->set('resultMessage', $this->getMessage(CODE_VALIDATE_SELECTION_REQUIRED, '配送パターン'));
                 return;
             }
