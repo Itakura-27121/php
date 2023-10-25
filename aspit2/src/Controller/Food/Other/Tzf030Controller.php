@@ -356,15 +356,19 @@ class Tzf030Controller extends BaseAspitOtherController
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
 
             $rowCount = $this->transaction(function () use ($dao, $createDateTime, $requestData) {
+
+                $searchConditionList = explode(',', $requestData['searchCondition']);
+
                 for ($i = 0; $i < $requestData['detailCount']; $i++) {
+
+                    $keyData = array_slice($requestData['displayItem_' . $i], 0, count($searchConditionList));
+
                     if (array_key_exists('deleteFlag_' . $i, $requestData)) {
                         // 実テーブル削除処理
-
+                        $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
                         continue;
                     }
                     // レコード存在チェック
-                    $searchConditionList = explode(',', $requestData['searchCondition']);
-                    $keyData = array_slice($requestData['displayItem_' . $i], 0, 2);
                     $existsRecode = $dao->selectExistsUpdateTable($searchConditionList, $requestData['updateTable'], $keyData);
 
                     $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
