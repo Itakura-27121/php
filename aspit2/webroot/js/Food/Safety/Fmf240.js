@@ -23,6 +23,7 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
+ * @typedef {Object} meisaiForm
  * @property {Object} shoninStatus
  * @property {Object} radioShoninUser
  * @property {Object} makerPrivateCodeFrom
@@ -845,7 +846,7 @@ function asOnClick_updateCheckbox() {
                 "name": "createDateTime",
                 "value": $("#meisaiForm #createDateTime").val()
             }];
-            updateCheckbox(aspit.getFormData(searchForm, xMergeData, null));
+            updateCheckbox(aspit.getFormData(meisaiForm, xMergeData, null));
         }
     }
 
