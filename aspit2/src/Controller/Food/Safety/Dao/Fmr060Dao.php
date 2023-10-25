@@ -567,7 +567,7 @@ SQL;
                     });
                     foreach ($nameList as $data) {
                         // 「入力値」が重複する場合は登録を行わない
-                        if ($this->selectExistColumnData($createDateTime, $kensakuKubun, $data)) {
+                        if ($this->selectCheckDuplicateData($createDateTime, $kensakuKubun, $data)) {
                             $stmt = $this->prepare($sql);
                             $stmt->bindStrValue('createDateTime', $createDateTime);
                             $stmt->bindStrValue('aspitId', $this->getAspitID());
@@ -582,7 +582,7 @@ SQL;
                 case 5:     // 「アレルゲン情報」各チェックボックスのアレルゲン名
                     foreach ($criteria[$name] as $data) {
                         // 「入力値」が重複する場合は登録を行わない(※メーカー名のみ)
-                        if ($kensakuKubun !== 2 || $this->selectExistColumnData($createDateTime, $kensakuKubun, $data)) {
+                        if ($kensakuKubun !== 2 || $this->selectCheckDuplicateData($createDateTime, $kensakuKubun, $data)) {
                             $stmt = $this->prepare($sql);
                             $stmt->bindStrValue('createDateTime', $createDateTime);
                             $stmt->bindStrValue('aspitId', $this->getAspitID());
@@ -631,10 +631,10 @@ SQL;
      * @param string $createDateTime [WM_FDBﾒﾆｭｰ別商品情報検索条件].[作成日時]
      * @param int $kensakuKubun [WM_FDBﾒﾆｭｰ別商品情報検索条件].[検索条件区分]
      * @param string $content [WM_FDBﾒﾆｭｰ別商品情報検索条件].[入力値]
-     * @return bool true:存在する false:存在しない
+     * @return bool true:キー重複無し false:重複あり
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistColumnData(string $createDateTime, int $kensakuKubun, string $content): bool
+    public function selectCheckDuplicateData(string $createDateTime, int $kensakuKubun, string $content): bool
     {
         //SQL構築
         $sql = <<<SQL
