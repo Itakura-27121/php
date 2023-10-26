@@ -610,17 +610,12 @@ SQL;
                 $criteria += [
                     'itfCode' => $requestData['itfCode'] ?: '',
                 ];
-                $list = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
-                $codeList = $this->selectItfCodeList($fdbTableType, $criteria);
-                return array_merge($list, ['itfCodeList' => $codeList]);
-                break;
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
             case MasterKeyCode::UCHIWAKE:
                 $criteria += [
                     'uchiwakeCode' => $requestData['uchiwakeCode'] ?: '',
                 ];
-                $list = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
-                $codeList = $this->selectUchiwakePrivateCodeList($fdbTableType, $criteria);
-                return array_merge($list, ['uchiwakeCodeList' => $codeList]);
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
             case MasterKeyCode::IMAGE:
                 return $this->selectFdbImageDataList($fdbTableType, $criteria);
             default:
@@ -710,62 +705,6 @@ SQL;
     }
 
     /**
-     * ITFコード（カンマ区切り）の取得処理。
-     *
-     * @param string $fdbTableType 参照元FDBテーブル区分
-     * @param array  $criteria     抽出条件
-     * @return string ITFコード（カンマ区切り）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectItfCodeList(string $fdbTableType, array $criteria): string
-    {
-        //SQL構築
-        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBITF情報', ['ITFコード']);
-        //・並び替え：指定ITFコードを先頭にする
-        if ($criteria['itfCode'] > '') {
-            $sql .= ' ORDER BY CASE WHEN [ITFコード] = :itfCode THEN 0 ELSE 1 END, [ITFコード] ';
-        } else {
-            $sql .= ' ORDER BY [ITFコード] ';
-        }
-
-        //プリペアドステートメント
-        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-        if ($criteria['itfCode'] > '') {
-            $stmt->bindStrValue('itfCode', $criteria['itfCode']);
-        }
-        //１項目の全行取得（カンマ区切り）
-        return implode(',', array_values($stmt->selectFirstCol()));
-    }
-
-    /**
-     * 内訳商品のメーカープライベートコード（カンマ区切り）の取得処理。
-     *
-     * @param string $fdbTableType 参照元FDBテーブル区分
-     * @param array  $criteria     抽出条件
-     * @return string 内訳商品のメーカープライベートコード（カンマ区切り）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectUchiwakePrivateCodeList(string $fdbTableType, array $criteria): string
-    {
-        //SQL構築
-        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB内訳情報', ['内訳商品のメーカープライベートコード']);
-        //・並び替え：指定内訳商品のメーカープライベートコードを先頭にする
-        if ($criteria['uchiwakeCode'] > '') {
-            $sql .= ' ORDER BY CASE WHEN [内訳商品のメーカープライベートコード] = :uchiwakeCode THEN 0 ELSE 1 END, [内訳商品のメーカープライベートコード] ';
-        } else {
-            $sql .= ' ORDER BY [内訳商品のメーカープライベートコード] ';
-        }
-
-        //プリペアドステートメント
-        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-        if ($criteria['uchiwakeCode'] > '') {
-            $stmt->bindStrValue('uchiwakeCode', $criteria['uchiwakeCode']);
-        }
-        //１項目の全行取得
-        return implode(',', array_values($stmt->selectFirstCol()));
-    }
-
-    /**
      * [M_FDB画像情報]リストの取得処理。
      *
      * @param string $fdbTableType 参照元FDBテーブル区分
@@ -846,6 +785,110 @@ SQL;
     }
 
     /**
+     * ITFコードリストの取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array ITFコードリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectItfCodeList(array $requestData): array
+    {
+        $fdbTableType = $this->getFdbTableType($requestData);
+        //・抽出条件の取得
+        $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
+        $criteria += [
+            'itfCode' => $requestData['itfCode'] ?: '',
+        ];
+
+        return $this->selectKeyValueItfCodeList($fdbTableType, $criteria);
+    }
+
+    /**
+     * 内訳商品のメーカープライベートコードリストの取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 内訳商品のメーカープライベートコードリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUchiwakeCodeList(array $requestData): array
+    {
+        $fdbTableType = $this->getFdbTableType($requestData);
+        //・抽出条件の取得
+        $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
+        $criteria += [
+            'uchiwakeCode' => $requestData['uchiwakeCode'] ?: '',
+        ];
+
+        return $this->selectKeyValueUchiwakeCodeList($fdbTableType, $criteria);
+    }
+
+    /**
+     * ITFコードリスト（key-value）の取得処理。
+     *
+     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param array  $criteria     抽出条件
+     * @return array ITFコードリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectKeyValueItfCodeList(string $fdbTableType, array $criteria): array
+    {
+        $selectList = [
+            '[ITFコード] AS [key]',
+            '[ITFコード] AS [value]',
+        ];
+
+        //SQL構築
+        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBITF情報', $selectList);
+        //・並び替え：指定ITFコードを先頭にする
+        if ($criteria['itfCode'] > '') {
+            $sql .= ' ORDER BY CASE WHEN [ITFコード] = :itfCode THEN 0 ELSE 1 END, [ITFコード] ';
+        } else {
+            $sql .= ' ORDER BY [ITFコード] ';
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+        if ($criteria['itfCode'] > '') {
+            $stmt->bindStrValue('itfCode', $criteria['itfCode']);
+        }
+        //key-value取得
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 内訳商品のメーカープライベートコードリスト（key-value）の取得処理。
+     *
+     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param array  $criteria     抽出条件
+     * @return array 内訳商品のメーカープライベートコードリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectKeyValueUchiwakeCodeList(string $fdbTableType, array $criteria): array
+    {
+        $selectList = [
+            '[内訳商品のメーカープライベートコード] AS [key]',
+            '[内訳商品のメーカープライベートコード] AS [value]',
+        ];
+
+        //SQL構築
+        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB内訳情報', $selectList);
+        //・並び替え：指定内訳商品のメーカープライベートコードを先頭にする
+        if ($criteria['uchiwakeCode'] > '') {
+            $sql .= ' ORDER BY CASE WHEN [内訳商品のメーカープライベートコード] = :uchiwakeCode THEN 0 ELSE 1 END, [内訳商品のメーカープライベートコード] ';
+        } else {
+            $sql .= ' ORDER BY [内訳商品のメーカープライベートコード] ';
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+        if ($criteria['uchiwakeCode'] > '') {
+            $stmt->bindStrValue('uchiwakeCode', $criteria['uchiwakeCode']);
+        }
+        //key-value取得
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
      * 参照元テーブルによるの抽出条件の取得処理。
      *
      * ・getSqlOfFdbInfoData() や getStmtOfFdbInfoData() を呼ぶ前に実施する想定
@@ -890,7 +933,7 @@ SQL;
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 break;
             case self::FDB_TABLE_TYPE_WORK:
-                if (array_key_exists('createDateTime', $requestData)) {
+                if ($this->notEmpty($requestData['createDateTime'])) {
                     //-- ワーク登録後は、作成日時で取得
                     $criteria['createDateTime'] = $requestData['createDateTime'];
                     $criteria['aspitId'] = $this->getAspitID();
@@ -1040,7 +1083,7 @@ PARTS;
      */
     private function getFdbTableType(array $requestData): string
     {
-        if (array_key_exists('createDateTime', $requestData)) {
+        if ($this->notEmpty($requestData['createDateTime'])) {
             //・WM参照
             return self::FDB_TABLE_TYPE_WORK;
         }
@@ -1785,6 +1828,7 @@ PARTS;
             'userId'             => $this->selectMakerInfo($requestData['makerCode'])['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
             'beforeItfCode'      => $requestData['beforeItfCode'] ?: '',
             'beforeUchiwakeCode' => $requestData['beforeUchiwakeCode'] ?: '',
+            'isPreDelete'        => !$this->notEmpty($requestData['masterKeyCode']), //個別更新は事前削除しない
         ];
 
         //・入力値を抽出
@@ -1876,38 +1920,40 @@ PARTS;
             $workTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
 
             //-- ワークテーブル事前削除（同セッション内のワーク削除）
-            //SQL構築
-            $sql = 'DELETE FROM ' . $workTableName;
-            $sql .= " WHERE [作成日時] = :createDateTime";
-            $sql .= " AND [AspitID] = :aspitId";
-            switch ($masterKeyCode) {
-                case MasterKeyCode::ITF:
-                    $sql .= " AND [ITFコード] = :itfCode";
-                    break;
-                case MasterKeyCode::UCHIWAKE:
-                    $sql .= " AND [内訳商品のメーカープライベートコード] = :uchiwakeCode";
-                    break;
-                default:
-                    //追加無し
-                    break;
-            }
+            if ($criteria['isPreDelete']) {
+                //SQL構築
+                $sql = 'DELETE FROM ' . $workTableName;
+                $sql .= " WHERE [作成日時] = :createDateTime";
+                $sql .= " AND [AspitID] = :aspitId";
+                switch ($masterKeyCode) {
+                    case MasterKeyCode::ITF:
+                        $sql .= " AND [ITFコード] = :itfCode";
+                        break;
+                    case MasterKeyCode::UCHIWAKE:
+                        $sql .= " AND [内訳商品のメーカープライベートコード] = :uchiwakeCode";
+                        break;
+                    default:
+                        //追加無し
+                        break;
+                }
 
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
-            $stmt->bindStrValue('aspitId', $this->getAspitID());
-            switch ($masterKeyCode) {
-                case MasterKeyCode::ITF:
-                    $stmt->bindStrValue('itfCode', $criteria['beforeItfCode']);
-                    break;
-                case MasterKeyCode::UCHIWAKE:
-                    $stmt->bindStrValue('uchiwakeCode', $criteria['beforeUchiwakeCode']);
-                    break;
-                default:
-                    //追加無し
-                    break;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                switch ($masterKeyCode) {
+                    case MasterKeyCode::ITF:
+                        $stmt->bindStrValue('itfCode', $criteria['beforeItfCode']);
+                        break;
+                    case MasterKeyCode::UCHIWAKE:
+                        $stmt->bindStrValue('uchiwakeCode', $criteria['beforeUchiwakeCode']);
+                        break;
+                    default:
+                        //追加無し
+                        break;
+                }
+                $stmt->executeSql();
             }
-            $stmt->executeSql();
 
             //-- ワークテーブル登録
             $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {

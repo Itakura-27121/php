@@ -19,7 +19,8 @@
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
 /*global URL_GET_FDB_INFO: false */
-/*global URL_UPDATE_WORK_RECORD: false */
+/*global URL_UPDATE_WORK_FDB_DATA: false */
+/*global URL_UPDATE_WORK_FDB_DATA_ALL: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
@@ -549,7 +550,7 @@ function asOnClick_loadDataNext() {
     //TODO:５－２．３で不備無し：確認画面に遷移
 
     //ワーク登録処理
-    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
+    as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -995,8 +996,10 @@ function as_controlDisplayToCategoryGroup($group, vIsToggle) {
  * ITF追加ボタン押下時処理。
  */
 function asOnClick_addItf() {
-    //TODO:ワーク登録処理 コールバックで loadData しない
-    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
+    ];
+    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -1011,8 +1014,10 @@ function asOnClick_deleteItf() {
  * 内訳追加ボタン押下時処理。
  */
 function asOnClick_addUchiwake() {
-    //TODO:ワーク登録処理 コールバックで loadData しない
-    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
+    ];
+    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -1021,6 +1026,68 @@ function asOnClick_addUchiwake() {
 function asOnClick_deleteUchiwake() {
     //TODO:まだ
     aspit.log("asOnClick_deleteUchiwake");
+}
+
+/**
+ * ワーク登録実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateWorkRecord(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateWorkRecord"
+        , url: URL_UPDATE_WORK_FDB_DATA
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {Object} itfCodeList
+             * @property {Object} uchiwakeCodeList
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //・inputFormを更新
+                $(inputForm.createDateTime).val(json.createDateTime);
+
+                //・セレクトボックス生成
+                if (json.itfCodeList) {
+                    const xValue = $("#itfCodeTextContent").find("input").val();
+                    as_createSelectbox($("#itfCodeList"), json.itfCodeList, xValue);
+                }
+                if (json.uchiwakeCodeList) {
+                    const xValue = $("#uchiwakeCodeTextContent").find("input").val();
+                    as_createSelectbox($("#uchiwakeCodeList"), json.uchiwakeCodeList, xValue);
+                }
+            } else {
+                //ワーク登録エラー
+                asShowMainMessage(json.resultMessage);
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => aspit.closeLoadingWait()
+    });
+}
+
+/**
+ * セレクトボックス作成処理。
+ *
+ * @param {Object} $select セレクトボックスオブジェクト
+ * @param {Object} vList リスト
+ * @param {string} vValue 選択値
+ */
+function as_createSelectbox($select, vList, vValue) {
+    $select.empty();
+    for (let xKey in vList) {
+        $("<option>").attr("value", xKey).text(xKey).appendTo($select);
+    }
+    $select.children("option[value=" + vValue + "]").prop("selected", true);
 }
 
 /**
@@ -1209,30 +1276,31 @@ function asOnClick_openCalendar(vObj) {
 /**
  * ワーク登録実行処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_updateWorkRecord(vData) {
+function as_updateWorkRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
     $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateWorkRecord"
-        , url: URL_UPDATE_WORK_RECORD
+        name: "as_updateWorkRecords"
+        , url: URL_UPDATE_WORK_FDB_DATA_ALL
         , data: vData
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {number} resultCode
-             * @property {string} resultMessage
              * @property {string} createDateTime
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
+                //・inputFormを更新
+                $(inputForm.createDateTime).val(json.createDateTime);
+
                 //TODO:ワーク登録完了
+                //TODO:バッチ実行
                 const xMergeData = [
                     {"name": "command", "value": "next"},
-                    {"name": "createDateTime", "value": json.createDateTime},
                 ];
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
             } else {

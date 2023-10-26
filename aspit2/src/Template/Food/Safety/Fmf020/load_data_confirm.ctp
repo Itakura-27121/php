@@ -18,6 +18,8 @@ use App\View\AspitFoodView;
  * @var Fmf020FdbData $fdbItf
  * @var Fmf020FdbData $fdbUchiwake
  * @var Fmf020FdbData $fdbImage
+ * @var array         $itfCodeList
+ * @var array         $uchiwakeCodeList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
@@ -122,17 +124,10 @@ HTML;
                 </td>
                 <td>
                     <?php if ($item['項目連番'] === '1'): //ITFコード ?>
-                        <?php
-                        //・ITFコードを配列に変換
-                        $codeList = [];
-                        foreach (explode(',', $fdbItf->getData('itfCodeList')) as $code) {
-                            $codeList[$code] = $code;
-                        }
-                        ?>
-                        <?php if (count($codeList) > 1): ?>
+                        <?php if (count($itfCodeList) > 1): ?>
                             <?php /* ITFコード：セレクト表示 */ ?>
                             <div>
-                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
+                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
                                     'id' => 'itfCodeList',
                                 ]); ?>
                             </div>
@@ -169,17 +164,10 @@ HTML;
                 </td>
                 <td>
                     <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
-                        <?php
-                        //・内訳商品のメーカープライベートコードを配列に変換
-                        $codeList = [];
-                        foreach (explode(',', $fdbUchiwake->getData('uchiwakeCodeList')) as $code) {
-                            $codeList[$code] = $code;
-                        }
-                        ?>
-                        <?php if (count($codeList) > 1): ?>
+                        <?php if (count($uchiwakeCodeList) > 1): ?>
                             <?php /* 内訳商品のメーカープライベートコード：セレクト表示 */ ?>
                             <div>
-                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
+                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $uchiwakeCodeList, [
                                     'id' => 'uchiwakeCodeList',
                                 ]); ?>
                             </div>

@@ -18,6 +18,8 @@ use App\View\AspitFoodView;
  * @var Fmf020FdbData $fdbItf
  * @var Fmf020FdbData $fdbUchiwake
  * @var Fmf020FdbData $fdbImage
+ * @var array         $itfCodeList
+ * @var array         $uchiwakeCodeList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
@@ -188,21 +190,21 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
-                        <?php if ($item['項目連番'] === '1'): //ITFコード ?>
+                        <?php if ($item['項目連番'] !== '1'): ?>
+                            <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
+                        <?php else: ?>
                             <?php
-                            //・ITFコードを配列に変換
-                            $codeList = [];
-                            foreach (explode(',', $fdbItf->getData('itfCodeList')) as $code) {
-                                $codeList[$code] = $code;
-                            }
-                            $displayNone = count($codeList) > 1 ? '' : 'display-none';
+                            //・ITFコード
+                            $displayNone = count($itfCodeList) > 1 ? '' : 'display-none';
                             ?>
+                            <div id="itfCodeTextContent">
+                                <?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?>
+                            </div>
                             <div id="actionAddItf"
                                  class="input-additional-button text-button base-color-button">ITF･新規追加
                             </div>
                             <div class="itf-code-list-content <?= h($displayNone) ?>">
-                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
+                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
                                     'id' => 'itfCodeList',
                                 ]); ?>
                             </div>
@@ -241,21 +243,21 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
-                        <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
+                        <?php if ($item['項目連番'] !== '5'): ?>
+                            <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
+                        <?php else: ?>
                             <?php
-                            //・内訳商品のメーカープライベートコードのカンマ区切りを配列に変換
-                            $codeList = [];
-                            foreach (explode(',', $fdbUchiwake->getData('uchiwakeCodeList')) as $code) {
-                                $codeList[$code] = $code;
-                            }
-                            $displayNone = count($codeList) > 1 ? '' : 'display-none';
+                            //・内訳商品のメーカープライベートコード
+                            $displayNone = count($uchiwakeCodeList) > 1 ? '' : 'display-none';
                             ?>
+                            <div id="uchiwakeCodeTextContent">
+                                <?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?>
+                            </div>
                             <div id="actionAddUchiwake"
                                  class="input-additional-button text-button base-color-button">内訳･新規追加
                             </div>
                             <div class="uchiwake-code-list-content <?= h($displayNone) ?>">
-                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
+                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $uchiwakeCodeList, [
                                     'id'    => 'uchiwakeCodeList',
                                     'value' => $fdbUchiwake->getData($item['numberKey']),
                                 ]); ?>
