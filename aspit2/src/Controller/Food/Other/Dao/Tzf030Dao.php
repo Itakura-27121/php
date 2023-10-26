@@ -225,6 +225,7 @@ SQL;
         // 検索条件の生成
         $parameterInfoList = new ParameterInfoList();
         $whereList = array_map(function ($searchCondition, $targetData, $index) use ($parameterInfoList) {
+            $index = str_pad((string)$index, 3, '0', STR_PAD_LEFT);
             $parameterInfoList->addIntValue('code_' . $index, $targetData);
             return $searchCondition . ' = :code_' . $index;
         }, $searchConditionList, $requestData, range(0, count($searchConditionList) - 1));
