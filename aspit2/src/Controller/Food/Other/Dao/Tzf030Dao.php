@@ -167,46 +167,36 @@ SQL;
         $sql .= ' ON ' . implode(' AND ', $onList);
 
         // 検索条件の生成
-        $whereConditionList = '';
+        $whereConditionList = [];
         $parameterInfoList = new ParameterInfoList();
         $i = 0;
         foreach ($searchConditionList as $searchCondition) {
-            $whereCondition = '';
-            $codeFrom = 'codeFrom_' . $i;
-            $codeTo = 'codeTo_' . $i;
-            $codeMethod = 'codeMethod_' . $i;
+            $codeFrom = 'codeFrom_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT);
+            $codeTo = 'codeTo_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT);
+            $codeMethod = 'codeMethod_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT);
 
             switch ($requestData[$codeMethod]) {
                 case CodeMethod::VALUE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        $whereCondition = $searchTable . '.' . $searchCondition . ' = :' . $codeFrom;
-                        $parameterInfoList->addIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
+                        $whereConditionList[] = $searchTable . '.' . $searchCondition . ' = :' . $codeFrom;
+                        $parameterInfoList->addIntValue($codeFrom, $requestData[$codeFrom]);
                     }
                     break;
                 case CodeMethod::RANGE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        $whereCondition = $searchTable . '.' . $searchCondition . ' >= :' . $codeFrom;
-                        $parameterInfoList->addIntValue('codeFrom_' . $i, $requestData[$codeFrom]);
-                    }
-                    if ($this->notEmpty($requestData[$codeFrom]) && $this->notEmpty($requestData[$codeTo])) {
-                        $whereCondition .= ' AND ';
+                        $whereConditionList[] = $searchTable . '.' . $searchCondition . ' >= :' . $codeFrom;
+                        $parameterInfoList->addIntValue($codeFrom, $requestData[$codeFrom]);
                     }
                     if ($this->notEmpty($requestData[$codeTo])) {
-                        $whereCondition = $whereCondition . $searchTable . '.' . $searchCondition . ' <= :' . $codeTo;
-                        $parameterInfoList->addIntValue('codeTo_' . $i, $requestData[$codeTo]);
+                        $whereConditionList[] = $searchTable . '.' . $searchCondition . ' <= :' . $codeTo;
+                        $parameterInfoList->addIntValue($codeTo, $requestData[$codeTo]);
                     }
                     break;
-            }
-            if ($this->notEmpty($whereCondition)) {
-                if ($this->notEmpty($whereConditionList)) {
-                    $whereConditionList .= ' AND ';
-                }
-                $whereConditionList .= $whereCondition;
             }
             $i++;
         }
         if ($this->notEmpty($whereConditionList)) {
-            $sql .= ' WHERE ' . $whereConditionList;
+            $sql .= ' WHERE ' . implode(' AND ', $whereConditionList);
         }
 
         $sql .= ' ORDER BY ' . $searchItem[0]['表示項目'];
