@@ -795,7 +795,7 @@ FROM
 PARTS;
 
         // Excelダウンロードの場合
-        if ($criteria['downloadMode'] === 'Excel') {
+        if ($criteria['downloadMode'] === '0') {
             // 登録テーブル名の変更
             $search = '[WM_FDBﾒﾆｭｰ別商品情報対象ﾒﾆｭｰCSV]';
             $replace = '[WM_FDBﾒﾆｭｰ別商品情報対象ﾒﾆｭｰ]';
