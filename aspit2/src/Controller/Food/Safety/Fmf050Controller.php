@@ -187,10 +187,10 @@ class Fmf050Controller extends BaseAspitSafetyController
                 'shiireAchievementsKbn'         => 1,
                 'makerPrivateCodeMethod'        => CodeMethod::VALUE,
                 'commonShohinCodeMethod'        => CodeMethod::VALUE,
-                'shohinNameCondition'           => 2,
-                'kikakuCondition'               => 2,
-                'genzairyoCondition'            => 2,
-                'genzairyoGensanchiCondition'   => 2,
+                'shohinNameCondition'           => 1,
+                'kikakuCondition'               => 1,
+                'genzairyoCondition'            => 1,
+                'genzairyoGensanchiCondition'   => 1,
                 'shiireAchievementsMinYear'     => $shiireAchievementsMinYear,
                 'shiireAchievementsMaxYear'     => $shiireAchievementsMaxYear,
                 'handlingDateMinYear'           => $handlingDateMinYear,
@@ -301,6 +301,8 @@ class Fmf050Controller extends BaseAspitSafetyController
             'dateHandlingBaseDate'      => '',
             'dateShiireBaseDateFrom'    => '',
             'dateShiireBaseDateTo'      => '',
+            'makerPrivateCodeMethod'    => '0',
+            'commonShohinCodeMethod'    => '0',
             'gensankokuNotIncluded'     => '0',
             'allChecked'                => '0',
             'notChecked'                => '0',
@@ -477,6 +479,8 @@ class Fmf050Controller extends BaseAspitSafetyController
             'dateHandlingBaseDate'      => '',
             'dateShiireBaseDateFrom'    => '',
             'dateShiireBaseDateTo'      => '',
+            'makerPrivateCodeMethod'    => '0',
+            'commonShohinCodeMethod'    => '0',
             'gensankokuNotIncluded'     => '0',
             'allChecked'                => '0',
             'notChecked'                => '0',
@@ -492,12 +496,8 @@ class Fmf050Controller extends BaseAspitSafetyController
         $shoriId = '';
         $batchId = '';
         $aspitId = $this->getAspitSession()->aspitId();
-
-        if ($requestData['downloadPatternCondition'] === '4') {
-            $downLoadPatternFlg = '1';
-        } else {
-            $downLoadPatternFlg = '0';
-        }
+        //・アップロードフォーマットを使用するかのフラグ
+        $downLoadPatternFlg = $requestData['downloadPatternCondition'] === '4' ? '1' : '0';
 
         try {
             //・トランザクション処理
