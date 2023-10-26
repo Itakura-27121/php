@@ -360,24 +360,17 @@ class Fmf020FdbData
     }
 
     /**
-     * 画像情報の存在チェック
+     * カテゴリの存在チェック
      *
      * @param string $category 指定カテゴリCD
      * @return bool true:存在する／false:存在しない
      */
-    public function isExistImage(string $category): bool
+    public function isExistCategory(string $category): bool
     {
-        if ($this->masterKeyCode !== MasterKeyCode::IMAGE) {
-            return false;
-        }
-        //コピーして先頭を取得（fdbDataList -> [M_FDB画像情報 -> [G01 -> [], G02 -> [], …
-        $copy = $this->fdbDataList;
-        $table = array_shift($copy);
-        if (is_null($table)) {
-            return false;
-        }
-        //指定カテゴリにデータ件数有り
-        return !empty($table[$category]);
+        $data = array_filter(array_keys($this->fdbDataList), function ($key) use ($category) {
+            return strpos($key, "{$this->masterKeyCode}_$category") === 0;
+        });
+        return count($data) > 0;
     }
 
     /**

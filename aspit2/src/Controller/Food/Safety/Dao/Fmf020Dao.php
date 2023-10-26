@@ -661,11 +661,7 @@ SQL;
                 $data = $stmt->selectFirstRow();
             } catch (AspitNoRecordException $e) {
                 //登録無しの場合
-                $data = array_reduce($columnList, function ($carry, $item) use ($masterKeyCode) {
-                    $numberKey = "{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}";
-                    $carry[$numberKey] = '';
-                    return $carry;
-                }, []);
+                $data = [];
             }
             $list = array_merge($list, $data);
         }
@@ -722,11 +718,7 @@ SQL;
                 $data = $stmt->selectFirstRow();
             } catch (AspitNoRecordException $e) {
                 //登録無しの場合
-                $data = array_reduce($columnList, function ($carry, $item) use ($masterKeyCode) {
-                    $numberKey = "{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}";
-                    $carry[$numberKey] = '';
-                    return $carry;
-                }, []);
+                $data = [];
             }
             $list = array_merge($list, $data);
         }
@@ -796,11 +788,7 @@ SQL;
                 $data = $stmt->selectFirstRow();
             } catch (AspitNoRecordException $e) {
                 //登録無しの場合
-                $data = array_reduce($columnList, function ($carry, $item) use ($masterKeyCode) {
-                    $numberKey = "{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}";
-                    $carry[$numberKey] = '';
-                    return $carry;
-                }, []);
+                $data = [];
             }
             $list = array_merge($list, $data);
         }
@@ -830,29 +818,75 @@ SQL;
      */
     private function selectFdbImageDataList(string $fdbTableType, array $criteria): array
     {
-        //SQL構築
-        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB画像情報');
+        $masterKeyCode = MasterKeyCode::IMAGE;
 
-        //プリペアドステートメント
-        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-        //複数項目取得用
-        $data = $stmt->selectArrayData();
+        //・[M_FDBﾏｽﾀ項目名管理]を取得（全て）
+        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
+        $tableNameList = array_unique(array_map(function ($item) {
+            return $item['登録ﾃｰﾌﾞﾙ名'];
+        }, $fdbColumnList));
 
-        //テーブル名 -> カテゴリCD -> [M_FDB画像情報] の形式で持たせる。
-        $rows = [];
-        foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
-            //画像情報カテゴリCDごとに抽出し、データ有りなら先頭データを設定
-            $filter = array_filter($data, function ($item) use ($category) {
-                return $item['画像区分'] === $category;
+        $list = [];
+        foreach ($tableNameList as $baseTableName) {
+            $fixedColumnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
+                return $item['登録ﾃｰﾌﾞﾙ名'] === $baseTableName && in_array($item['項目連番'], [1, 2, 3, 4]);
             });
-            if (count($filter) > 0) {
-                $rows[$category] = $filter[0]; //1件しかない想定
-            } else {
-                $rows[$category] = [];
+
+            $tabColumnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
+                return $item['登録ﾃｰﾌﾞﾙ名'] === $baseTableName && !in_array($item['項目連番'], [1, 2, 3, 4, 5]);
+            });
+
+            //・固定項目の取得
+            //SELECT句用
+            $selectList = array_map(function ($item) use ($masterKeyCode) {
+                return "[{$item['項目名']}] AS [{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}]";
+            }, $fixedColumnList);
+
+            //SQL構築
+            $sql = $this->getSqlOfFdbInfoData($fdbTableType, $baseTableName, $selectList);
+
+            //プリペアドステートメント
+            $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+            try {
+                //１行の全項目取得
+                $data = $stmt->selectFirstRow();
+            } catch (AspitNoRecordException $e) {
+                //登録無しの場合
+                $data = [];
+            }
+            $list = array_merge($list, $data);
+
+            //・タブ項目の取得
+            foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
+                //SELECT句用
+                $selectList = array_map(function ($item) use ($masterKeyCode, $category) {
+                    return "[{$item['項目名']}] AS [{$masterKeyCode}_{$category}_{$item['項目連番']}]";
+                }, $tabColumnList);
+                $selectList = array_merge($selectList, [
+                    '[画像区分]',
+                ]);
+
+                //SQL構築
+                $sql = 'SELECT * ';
+                $sql .= ' FROM ( ';
+                $sql .= $this->getSqlOfFdbInfoData($fdbTableType, $baseTableName, $selectList);
+                $sql .= ' ) AS [SUB] ';
+                $sql .= ' WHERE [SUB].[画像区分] = :category ';
+
+                //プリペアドステートメント
+                $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                $stmt->bindStrValue('category', $category);
+                try {
+                    //１行の全項目取得
+                    $data = $stmt->selectFirstRow();
+                } catch (AspitNoRecordException $e) {
+                    //登録無しの場合
+                    $data = [];
+                }
+                $list = array_merge($list, $data);
             }
         }
-
-        return ['M_FDB画像情報' => $rows];
+        return $list;
     }
 
     /**

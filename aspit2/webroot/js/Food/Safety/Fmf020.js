@@ -1027,6 +1027,8 @@ function asOnClick_deleteUchiwake() {
  * ITFコードセレクト変更時処理。
  */
 function asOnChange_itfCodeList() {
+    asHideMainMessage();
+
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
         {"name": "itfCode", "value": $("#itfCodeList").val()},
@@ -1038,6 +1040,8 @@ function asOnChange_itfCodeList() {
  * 内訳商品のメーカープライベートコードセレクト変更時処理。
  */
 function asOnChange_uchiwakeCodeList() {
+    asHideMainMessage();
+
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
         {"name": "uchiwakeCode", "value": $("#uchiwakeCodeList").val()},

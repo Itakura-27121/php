@@ -649,7 +649,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 $categoryKey = $category['categoryKey'];
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
-                $isExistImage = $fdbImage->isExistImage($category['ｶﾃｺﾞﾘｰCD']);
+                $isExistImage = $fdbImage->isExistCategory($category['ｶﾃｺﾞﾘｰCD']);
                 ?>
                 <?php foreach ($fdbImage->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php
@@ -686,11 +686,17 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                 画像ファイル
                             </td>
                             <td>
-                                <?php //TODO : 画像は仮 ?>
-                                <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
-                                <div id="actionLoadLayerImage_<?= h($numberKey) ?>"
-                                     class="input-additional-button text-button base-color-button" data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
-                                    画像登録
+                                <div class="flexbox-flex-start">
+                                    <?php //TODO : 画像は仮 ?>
+                                    <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
+
+                                    <div>
+                                        <div id="actionLoadLayerImage_<?= h($numberKey) ?>"
+                                             class="input-additional-button text-button base-color-button"
+                                             data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
+                                            画像登録
+                                        </div>
+                                    </div>
                                 </div>
                                 <?php
                                 //TODO : G09、G10、G99 の場合、登録できる拡張子が違う。
