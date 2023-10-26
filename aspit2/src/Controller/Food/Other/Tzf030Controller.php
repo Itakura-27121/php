@@ -371,19 +371,8 @@ class Tzf030Controller extends BaseAspitOtherController
                         // 実テーブル削除処理
                         $result += $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
                     } else {
-                        // レコード存在チェック
-                        $existsRecode = $dao->selectExistsUpdateTable($searchConditionList, $requestData['updateTable'], $keyData);
-
-                        if ($existsRecode) {
-                            // 実テーブル更新処理
-                            $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $i]);
-                        } else {
-                            if (count(array_filter($requestData['settingContent_' . $i])) != 0) {
-                                // 実テーブル登録処理
-                                $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $i]);
-                            }
-
-                        }
+                        // 実テーブル登録・更新処理
+                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $i]);
                     }
                 }
                 return $result;

@@ -215,7 +215,7 @@ SQL;
      * @param array  $requestData         検索条件
      * @throws AspitDatabaseException
      */
-    public function selectExistsUpdateTable(array $searchConditionList, string $updateTable, array $requestData): bool
+    private function selectExistsUpdateTable(array $searchConditionList, string $updateTable, array $requestData): bool
     {
         //SQL生成
         $sql = 'SELECT *';
@@ -315,7 +315,7 @@ SQL;
     //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
-     * 更新対象テーブルのレコード登録・更新処理。
+     * レコード登録・更新処理
      *
      * @param string $updateTable         更新対象テーブル
      * @param array  $searchConditionList 検索条件項目リスト
@@ -326,6 +326,33 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateRecords(string $updateTable, array $searchConditionList, array $updateItemList, array $targetDataKeyList, array $updateDataKeyList): int
+    {
+        $existsRecode = $this->selectExistsUpdateTable($searchConditionList, $updateTable, $targetDataKeyList);
+
+        if ($existsRecode) {
+            // 実テーブル更新処理
+            return $this->mergeRecord($updateTable, $searchConditionList, $updateItemList, $targetDataKeyList, $updateDataKeyList);
+        } else {
+            if (count(array_filter($updateDataKeyList)) != 0) {
+                // 実テーブル登録処理
+                return $this->mergeRecord($updateTable, $searchConditionList, $updateItemList, $targetDataKeyList, $updateDataKeyList);
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * 更新対象テーブルのレコード登録・更新処理。
+     *
+     * @param string $updateTable         更新対象テーブル
+     * @param array  $searchConditionList 検索条件項目リスト
+     * @param array  $updateItemList      更新対象項目リスト
+     * @param array  $targetDataKeyList   更新対象キーリスト
+     * @param array  $updateDataKeyList   更新内容リスト
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function mergeRecord(string $updateTable, array $searchConditionList, array $updateItemList, array $targetDataKeyList, array $updateDataKeyList): int
     {
         // selectの生成
         $parameterInfoList = new ParameterInfoList();
