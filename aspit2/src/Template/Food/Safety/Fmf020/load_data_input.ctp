@@ -194,7 +194,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         <?php if ($item['項目連番'] === '1'): ?>
                             <?php
                             //・ITFコード
-                            $displayNone = count($itfCodeList) > 1 ? '' : 'display-none';
+                            $displayNone = count($itfCodeList) > 0 ? '' : 'display-none';
                             ?>
                             <div id="actionAddItf"
                                  class="input-additional-button text-button base-color-button">ITF･新規追加
@@ -243,7 +243,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         <?php if ($item['項目連番'] === '5'): ?>
                             <?php
                             //・内訳商品のメーカープライベートコード
-                            $displayNone = count($uchiwakeCodeList) > 1 ? '' : 'display-none';
+                            $displayNone = count($uchiwakeCodeList) > 0 ? '' : 'display-none';
                             ?>
                             <div id="actionAddUchiwake"
                                  class="input-additional-button text-button base-color-button">内訳･新規追加

@@ -580,12 +580,9 @@ HTML;
         $itfCodeList = [];
         $uchiwakeCodeList = [];
 
-        //・この日時でワークを登録する
-        if ($this->notEmpty($requestData['createDateTime'])) {
-            //直前の作成日時で登録
-            $createDateTime = $requestData['createDateTime'];
-        } else {
-            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = $requestData['createDateTime'];
+        if ($createDateTime === '') {
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
         }
 
         //・ワーク更新処理
@@ -644,8 +641,10 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
-        //・この日時でワークを登録する
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = $requestData['createDateTime'];
+        if ($createDateTime === '') {
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
+        }
 
         //・ワーク更新処理
         try {
@@ -695,12 +694,9 @@ HTML;
         $itfCodeList = [];
         $uchiwakeCodeList = [];
 
-        //・この日時でワークを登録する
-        if ($this->notEmpty($requestData['createDateTime'])) {
-            //直前の作成日時で登録
-            $createDateTime = $requestData['createDateTime'];
-        } else {
-            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = $requestData['createDateTime'];
+        if ($createDateTime === '') {
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
         }
 
         //・更新処理

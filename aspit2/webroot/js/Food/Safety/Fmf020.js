@@ -1079,7 +1079,6 @@ function as_updateWorkRecord(vMasterKeyCode, vData) {
                     case MASTER_KEY_CODE_UCHIWAKE:
                         $select = $("#uchiwakeCodeList");
                         af_isShowSelectboxAndControl($select, json.uchiwakeCodeList);
-
                         $(inputForm.hidUchiwakeCode).val($select.val());
                         break;
                     default:
@@ -1133,16 +1132,18 @@ function as_deleteWorkRecord(vMasterKeyCode, vData) {
                         if (af_isShowSelectboxAndControl($select, json.itfCodeList)) {
                             asOnChange_itfCodeList();
                             return;
+                        } else {
+                            $(inputForm.hidItfCode).val("");
                         }
-                        $(inputForm.hidItfCode).val("");
                         break;
                     case MASTER_KEY_CODE_UCHIWAKE:
                         $select = $("#uchiwakeCodeList");
                         if (af_isShowSelectboxAndControl($select, json.uchiwakeCodeList)) {
                             asOnChange_uchiwakeCodeList();
                             return;
+                        } else {
+                            $(inputForm.hidUchiwakeCode).val("");
                         }
-                        $(inputForm.hidUchiwakeCode).val("");
                         break;
                     default:
                         //商品,画像
@@ -1187,16 +1188,12 @@ function af_isShowSelectboxAndControl($select, vList) {
         if (!$select.children("option:selected").length) {
             $select.children("option:first").prop("selected", true);
         }
-
         $content.removeClass("display-none");
-
         return true;
     } else {
         //セレクトの内容が無くなる場合、非表示にしてテキストを空にする
         $input.val("");
-
         $content.addClass("display-none");
-
         return false;
     }
 }
@@ -1249,7 +1246,9 @@ function as_getFdbInfo(vMasterKeyCode, vData) {
              * @property {Object} dataList
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
+                //描画更新
                 as_changeFdbData(json.dataList);
+
                 switch (vMasterKeyCode) {
                     case MASTER_KEY_CODE_ITF:
                         $(inputForm.hidItfCode).val($("#itfCodeList").val());

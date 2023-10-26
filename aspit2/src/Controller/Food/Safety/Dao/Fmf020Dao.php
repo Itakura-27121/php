@@ -1822,14 +1822,10 @@ PARTS;
      */
     public function updateWorkRecord(string $masterKeyCode, array $requestData, string $createDateTime): int
     {
-        //・ﾏｽﾀ識別CD指定時かつ初回更新時は事前削除しない
         $criteria = [
-            'createDateTime'     => $requestData['createDateTime'] ?: $createDateTime,
-            'gyoshaCode'         => $requestData['isMaker'] ? '0' : $this->getAspitSession()->workComCode(),
-            'userId'             => $this->selectMakerInfo($requestData['makerCode'])['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
-            'deleteItfCode'      => $requestData['hidItfCode'] ?: '',
-            'deleteUchiwakeCode' => $requestData['hidUchiwakeCode'] ?: '',
-            'isPreDelete'        => $this->notEmpty($requestData['createDateTime']) || !$this->notEmpty($requestData['masterKeyCode']),
+            'createDateTime' => $requestData['createDateTime'] ?: $createDateTime,
+            'gyoshaCode'     => $requestData['isMaker'] ? '0' : $this->getAspitSession()->workComCode(),
+            'userId'         => $this->selectMakerInfo($requestData['makerCode'])['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
         ];
 
         //・入力値を抽出
@@ -1858,19 +1854,35 @@ PARTS;
                 ];
                 break;
             case MasterKeyCode::ITF:
+                if ($this->notEmpty($requestData['masterKeyCode'])) {
+                    //・変更してないまま追加した場合、更新とみなす
+                    $isDelete = $inputValues[1] === $requestData['hidItfCode'];
+                } else {
+                    //・もともと表示していたITFコードを強制的に削除
+                    $isDelete = true;
+                }
                 $criteria += [
                     'itfCode'          => $inputValues[1],
                     'makerCode'        => $inputValues[3],
                     'makerPrivateCode' => $inputValues[4],
                     'commonShohinCode' => $inputValues[5],
+                    'deleteItfCode'    => $isDelete ? $requestData['hidItfCode'] : '',
                 ];
                 break;
             case MasterKeyCode::UCHIWAKE:
+                if ($this->notEmpty($requestData['masterKeyCode'])) {
+                    //・変更してないまま追加した場合、更新とみなす
+                    $isDelete = $inputValues[5] === $requestData['hidUchiwakeCode'];
+                } else {
+                    //・もともと表示していた内訳商品のメーカープライベートコードを強制的に削除
+                    $isDelete = true;
+                }
                 $criteria += [
-                    'makerCode'        => $inputValues[2],
-                    'makerPrivateCode' => $inputValues[3],
-                    'commonShohinCode' => $inputValues[4],
-                    'uchiwakeCode'     => $inputValues[5],
+                    'makerCode'          => $inputValues[2],
+                    'makerPrivateCode'   => $inputValues[3],
+                    'commonShohinCode'   => $inputValues[4],
+                    'uchiwakeCode'       => $inputValues[5],
+                    'deleteUchiwakeCode' => $isDelete ? $requestData['hidUchiwakeCode'] : '',
                 ];
                 break;
             case MasterKeyCode::IMAGE:
@@ -1921,9 +1933,7 @@ PARTS;
             $workTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
 
             //-- ワークテーブル事前削除（同セッション内のワーク削除）
-            if ($criteria['isPreDelete']) {
-                $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
-            }
+            $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
 
             //-- ワークテーブル登録
             $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {
