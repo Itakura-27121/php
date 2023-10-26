@@ -975,6 +975,8 @@ function as_loadSettingMeisai(vData) {
             //明細表示＆縦位置調整
             aspit.adjustLayerVerticalPosition($("#layerLevel1Container"));
             $("#meisaiContainer_loadLayerSettingMeisai").show();
+            // 検索条件を非表示
+            asToggleSearchBlock_loadLayerSettingMeisai(false);
         }
         , error: function (responseText) {
             //Ajaxエラー
