@@ -1339,7 +1339,6 @@ SQL;
     private function insertWorkByCriteria_privateShohin(string $createDateTime, array $criteria): int
     {
         //[WM_FDB商品情報出力条件]の登録
-
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [WM_FDB商品情報出力条件]
@@ -1364,7 +1363,7 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞTO]
 ,[共通商品ｺｰﾄﾞFROM]
 ,[共通商品ｺｰﾄﾞTO]
-,[PB/NB分類ｺｰﾄﾞ]
+,[PB/NB分類コード]
 ,[商品名称]
 ,[商品名称条件]
 ,[規格]
@@ -2573,7 +2572,7 @@ FROM
     THEN 1 ELSE 0
    END AS 常時表示ﾌﾗｸﾞ
   ,CASE
-    WHEN [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番] IS NULL
+    WHEN ISNULL([M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番], '') = ''
     THEN 0 ELSE 1
    END AS 選択ﾌﾗｸﾞ
   ,CASE
