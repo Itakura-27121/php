@@ -64,8 +64,11 @@ $getRequiredIcon = function (array $column): string {
  */
 $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, bool $isMaker): string {
 
+    //・キー
+    $key = $column['numberKey'];
+
     //・要素ID
-    $fieldName = "fdbInput_{$column['numberKey']}";
+    $fieldName = "fdbInput_$key";
 
     //・非活性
     $isDisabled = $fdbData->isDisabled($column, $isUpdate, $isMaker);
@@ -73,18 +76,18 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     //・非活性の項目はhidden値を追加
     $html = '';
     if ($isDisabled) {
-        $html .= $this->AspitFood->hidden($fieldName, ['value' => $fdbData->getData($column)]);
+        $html .= $this->AspitFood->hidden($fieldName, ['value' => $fdbData->getData($key)]);
     }
 
     switch ($column['要素']) {
         case '1': //・セレクトボックス
             return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                    'value'    => $fdbData->getData($column),
+                    'value'    => $fdbData->getData($key),
                     'disabled' => $isDisabled,
                 ]);
         case '2': //・テキストエリア
             return $html . $this->AspitFood->textarea($fieldName, 2, [
-                    'value'    => $fdbData->getData($column),
+                    'value'    => $fdbData->getData($key),
                     'disabled' => $isDisabled,
                 ]);
         case '0':
@@ -101,19 +104,19 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 //・テキスト（非活性固定） + セレクトボックス
                 $html .= $this->AspitFood->text("text_{$column['numberKey']}", $column['ﾁｪｯｸ用桁数'], [
                     'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
-                    'value'       => $fdbData->getData($column),
+                    'value'       => $fdbData->getData($key),
                     'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
                     'disabled'    => true,
                 ]);
                 return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                        'value'    => $fdbData->getData($column),
+                        'value'    => $fdbData->getData($key),
                         'disabled' => $isDisabled,
                     ]);
             } else {
                 //・テキスト
                 return $html . $this->AspitFood->text($fieldName, $column['ﾁｪｯｸ用桁数'], [
                         'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
-                        'value'       => $fdbData->getData($column),
+                        'value'       => $fdbData->getData($key),
                         'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
                         'disabled'    => $isDisabled,
                     ]);
@@ -190,7 +193,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                             <?php
                             //・ITFコードを配列に変換
                             $codeList = [];
-                            foreach (explode(',', $fdbItf->getData($item, 'ITFコードリスト')) as $code) {
+                            foreach (explode(',', $fdbItf->getData('itfCodeList')) as $code) {
                                 $codeList[$code] = $code;
                             }
                             $displayNone = count($codeList) > 1 ? '' : 'display-none';
@@ -208,7 +211,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                      class="input-additional-button text-button base-color-button">表示ITF削除
                                 </div>
                             </div>
-                            <?= $this->AspitFood->hidden("itfCode", ['value' => $fdbItf->getData($item)]) ?>
+                            <?= $this->AspitFood->hidden("beforeItfCode", ['value' => $fdbItf->getData($item['numberKey'])]) ?>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
@@ -243,7 +246,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                             <?php
                             //・内訳商品のメーカープライベートコードのカンマ区切りを配列に変換
                             $codeList = [];
-                            foreach (explode(',', $fdbUchiwake->getData($item, '内訳商品のメーカープライベートコードリスト')) as $code) {
+                            foreach (explode(',', $fdbUchiwake->getData('uchiwakeCodeList')) as $code) {
                                 $codeList[$code] = $code;
                             }
                             $displayNone = count($codeList) > 1 ? '' : 'display-none';
@@ -254,7 +257,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                             <div class="uchiwake-code-list-content <?= h($displayNone) ?>">
                                 <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
                                     'id'    => 'uchiwakeCodeList',
-                                    'value' => $fdbUchiwake->getData($item),
+                                    'value' => $fdbUchiwake->getData($item['numberKey']),
                                 ]); ?>
                             </div>
                             <div class="uchiwake-code-list-content <?= h($displayNone) ?>">
@@ -262,7 +265,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                      class="input-additional-button text-button base-color-button">表示内訳削除
                                 </div>
                             </div>
-                            <?= $this->AspitFood->hidden("uchiwakeCode", ['value' => $fdbItf->getData($item)]) ?>
+                            <?= $this->AspitFood->hidden("beforeUchiwakeCode", ['value' => $fdbItf->getData($item['numberKey'])]) ?>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>

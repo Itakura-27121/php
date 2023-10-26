@@ -333,8 +333,10 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $dataList = [];
         try {
+            //メーカ―情報取得
+            $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
             //・FDB情報を取得
-            $fdbData = $dao->selectFdbInfo($requestData['masterKeyCode'], $requestData);
+            $fdbData = $dao->selectFdbInfo($requestData['masterKeyCode'], $requestData, $makerInfo);
 
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
