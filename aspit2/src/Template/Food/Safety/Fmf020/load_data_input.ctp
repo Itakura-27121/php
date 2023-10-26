@@ -200,8 +200,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                  class="input-additional-button text-button base-color-button">ITF･新規追加
                             </div>
                             <div class="code-list-content <?= h($displayNone) ?>">
-                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
-                                    'id'    => 'itfCodeList',
+                                <?= $this->AspitFood->select('itfCodeList', $itfCodeList, [
                                     'value' => $fdbItf->getData($item['numberKey']),
                                 ]); ?>
                             </div>
@@ -210,7 +209,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                      class="input-additional-button text-button base-color-button">表示ITF削除
                                 </div>
                             </div>
-                            <?= $this->AspitFood->hidden("beforeItfCode", ['value' => $fdbItf->getData($item['numberKey'])]) ?>
+                            <?= $this->AspitFood->hidden("hidItfCode", ['value' => $fdbItf->getData($item['numberKey'])]) ?>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
@@ -250,8 +249,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                  class="input-additional-button text-button base-color-button">内訳･新規追加
                             </div>
                             <div class="code-list-content <?= h($displayNone) ?>">
-                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $uchiwakeCodeList, [
-                                    'id'    => 'uchiwakeCodeList',
+                                <?= $this->AspitFood->select('uchiwakeCodeList', $uchiwakeCodeList, [
                                     'value' => $fdbUchiwake->getData($item['numberKey']),
                                 ]); ?>
                             </div>
@@ -260,7 +258,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                      class="input-additional-button text-button base-color-button">表示内訳削除
                                 </div>
                             </div>
-                            <?= $this->AspitFood->hidden("beforeUchiwakeCode", ['value' => $fdbItf->getData($item['numberKey'])]) ?>
+                            <?= $this->AspitFood->hidden("hidUchiwakeCode", ['value' => $fdbItf->getData($item['numberKey'])]) ?>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>

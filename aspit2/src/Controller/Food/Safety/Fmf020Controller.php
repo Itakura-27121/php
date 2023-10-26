@@ -166,6 +166,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_GET_FDB_INFO', 'fmf020', 'getFdbInfo');
             $this->addJsUrlParameter('URL_UPDATE_WORK_FDB_DATA', 'fmf020', 'updateWorkFdbData');
             $this->addJsUrlParameter('URL_UPDATE_WORK_FDB_DATA_ALL', 'fmf020', 'updateWorkFdbDataAll');
+            $this->addJsUrlParameter('URL_DELETE_WORK_FDB_DATA', 'fmf020', 'deleteWorkFdbData');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             $this->addJsUrlParameter('URL_UPDATE_CONFIRM', 'fmf020', 'updateConfirm');
             $this->addJsUrlParameter('URL_UPDATE_TEMPORARY', 'fmf020', 'updateTemporary');
@@ -575,9 +576,7 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
-        $masterKeyCode = $requestData['masterKeyCode'];
-
-        //ITFコード、内訳商品のメーカープライベートコードの追加時、新しいリストを返す
+        //ITFコード、内訳商品のメーカープライベートコードの新しいリストを返す
         $itfCodeList = [];
         $uchiwakeCodeList = [];
 
@@ -592,13 +591,13 @@ HTML;
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $masterKeyCode, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・初回のワーク更新はマスタなどからワークに複写する
                 if (!$this->notEmpty($requestData['createDateTime'])) {
                     $dao->insertWorkRecords($requestData, $createDateTime);
                 }
                 //・ワーク更新
-                return $dao->updateWorkRecord($masterKeyCode, $requestData, $createDateTime);
+                return $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -606,7 +605,7 @@ HTML;
 
                 $requestData['createDateTime'] = $createDateTime;
                 //・セレクトボックスのリストを取得しなおす
-                switch ($masterKeyCode) {
+                switch ($requestData['masterKeyCode']) {
                     case MasterKeyCode::ITF:
                         $itfCodeList = $dao->selectItfCodeList($requestData);
                         break;
@@ -628,7 +627,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'masterKeyCode', 'itfCodeList', 'uchiwakeCodeList'));
+        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'itfCodeList', 'uchiwakeCodeList'));
     }
 
     /**
@@ -676,6 +675,67 @@ HTML;
         }
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage', 'createDateTime'));
+    }
+
+    /**
+     * FDB情報ワーク削除処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/deleteWorkFdbData で呼ばれる。
+     */
+    public function deleteWorkFdbData()
+    {
+        $this->logger->operation('FDB情報ワーク削除処理');
+        $this->logger->debug('Fmf020Controller->deleteWorkFdbData：FDB情報ワーク削除処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        //ITFコード、内訳商品のメーカープライベートコードの新しいリストを返す
+        $itfCodeList = [];
+        $uchiwakeCodeList = [];
+
+        //・この日時でワークを登録する
+        if ($this->notEmpty($requestData['createDateTime'])) {
+            //直前の作成日時で登録
+            $createDateTime = $requestData['createDateTime'];
+        } else {
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        }
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・初回のワーク更新はマスタなどからワークに複写する
+                if (!$this->notEmpty($requestData['createDateTime'])) {
+                    $dao->insertWorkRecords($requestData, $createDateTime);
+                }
+                //・ワーク削除
+                $dao->deleteWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
+            }, $dao->getConnectionNo());
+
+            $requestData['createDateTime'] = $createDateTime;
+            //・セレクトボックスのリストを取得しなおす
+            switch ($requestData['masterKeyCode']) {
+                case MasterKeyCode::ITF:
+                    $itfCodeList = $dao->selectItfCodeList($requestData);
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                    $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
+                    break;
+                default:
+                    break;
+            }
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->deleteWorkFdbData：FDB情報ワーク削除処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'itfCodeList', 'uchiwakeCodeList'));
     }
 
     /**

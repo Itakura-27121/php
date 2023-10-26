@@ -1822,13 +1822,14 @@ PARTS;
      */
     public function updateWorkRecord(string $masterKeyCode, array $requestData, string $createDateTime): int
     {
+        //・ﾏｽﾀ識別CD指定時かつ初回更新時は事前削除しない
         $criteria = [
             'createDateTime'     => $requestData['createDateTime'] ?: $createDateTime,
             'gyoshaCode'         => $requestData['isMaker'] ? '0' : $this->getAspitSession()->workComCode(),
             'userId'             => $this->selectMakerInfo($requestData['makerCode'])['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
-            'beforeItfCode'      => $requestData['beforeItfCode'] ?: '',
-            'beforeUchiwakeCode' => $requestData['beforeUchiwakeCode'] ?: '',
-            'isPreDelete'        => !$this->notEmpty($requestData['masterKeyCode']), //個別更新は事前削除しない
+            'deleteItfCode'      => $requestData['hidItfCode'] ?: '',
+            'deleteUchiwakeCode' => $requestData['hidUchiwakeCode'] ?: '',
+            'isPreDelete'        => $this->notEmpty($requestData['createDateTime']) || !$this->notEmpty($requestData['masterKeyCode']),
         ];
 
         //・入力値を抽出
@@ -1921,38 +1922,7 @@ PARTS;
 
             //-- ワークテーブル事前削除（同セッション内のワーク削除）
             if ($criteria['isPreDelete']) {
-                //SQL構築
-                $sql = 'DELETE FROM ' . $workTableName;
-                $sql .= " WHERE [作成日時] = :createDateTime";
-                $sql .= " AND [AspitID] = :aspitId";
-                switch ($masterKeyCode) {
-                    case MasterKeyCode::ITF:
-                        $sql .= " AND [ITFコード] = :itfCode";
-                        break;
-                    case MasterKeyCode::UCHIWAKE:
-                        $sql .= " AND [内訳商品のメーカープライベートコード] = :uchiwakeCode";
-                        break;
-                    default:
-                        //追加無し
-                        break;
-                }
-
-                //プリペアドステートメント
-                $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
-                $stmt->bindStrValue('aspitId', $this->getAspitID());
-                switch ($masterKeyCode) {
-                    case MasterKeyCode::ITF:
-                        $stmt->bindStrValue('itfCode', $criteria['beforeItfCode']);
-                        break;
-                    case MasterKeyCode::UCHIWAKE:
-                        $stmt->bindStrValue('uchiwakeCode', $criteria['beforeUchiwakeCode']);
-                        break;
-                    default:
-                        //追加無し
-                        break;
-                }
-                $stmt->executeSql();
+                $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
             }
 
             //-- ワークテーブル登録
@@ -2042,7 +2012,7 @@ PARTS;
                 if ($this->notEmpty($value)) {
                     if ($item['型区分'] === '0') {
                         //数値
-                        $stmt->bindIntValue("values_$key", $value);
+                        $stmt->bindDecValue("values_$key", $value);
                     } else {
                         //文字列
                         $stmt->bindStrValue("values_$key", $value);
@@ -2052,6 +2022,93 @@ PARTS;
             $count += $stmt->executeSql();
         }
         return $count;
+    }
+
+
+    /**
+     * FDB情報ワークのレコード削除処理。
+     *
+     * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteWorkRecord(string $masterKeyCode, array $requestData, string $createDateTime)
+    {
+        $criteria = [
+            'createDateTime'     => $requestData['createDateTime'] ?: $createDateTime,
+            'deleteItfCode'      => $requestData['itfCodeList'] ?: '',
+            'deleteUchiwakeCode' => $requestData['uchiwakeCodeList'] ?: '',
+        ];
+        //削除
+        $this->deleteWorkFdbData($masterKeyCode, $criteria);
+    }
+
+    /**
+     * FDBワークのレコード更新処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param array  $criteria      抽出条件
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkFdbData(string $masterKeyCode, array $criteria)
+    {
+        //・[M_FDBﾏｽﾀ項目名管理]を取得
+        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
+        $tableNameList = array_unique(array_map(function ($item) {
+            return $item['登録ﾃｰﾌﾞﾙ名'];
+        }, $fdbColumnList));
+
+        foreach ($tableNameList as $tableName) {
+            $workTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
+
+            //-- ワークテーブル削除
+            $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
+        }
+    }
+
+    /**
+     * FDB情報ワークのレコード削除処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param string $workTableName ワークテーブル名
+     * @param array  $criteria      抽出条件
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkFdbTable(string $masterKeyCode, string $workTableName, array $criteria)
+    {
+        //SQL構築
+        $sql = 'DELETE FROM ' . $workTableName;
+        $sql .= " WHERE [作成日時] = :createDateTime";
+        $sql .= " AND [AspitID] = :aspitId";
+        switch ($masterKeyCode) {
+            case MasterKeyCode::ITF:
+                $sql .= " AND [ITFコード] = :itfCode";
+                break;
+            case MasterKeyCode::UCHIWAKE:
+                $sql .= " AND [内訳商品のメーカープライベートコード] = :uchiwakeCode";
+                break;
+            default:
+                //追加無し
+                break;
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        switch ($masterKeyCode) {
+            case MasterKeyCode::ITF:
+                $stmt->bindStrValue('itfCode', $criteria['deleteItfCode']);
+                break;
+            case MasterKeyCode::UCHIWAKE:
+                $stmt->bindStrValue('uchiwakeCode', $criteria['deleteUchiwakeCode']);
+                break;
+            default:
+                //追加無し
+                break;
+        }
+        $stmt->executeSql();
     }
 
     //endregion
@@ -2075,6 +2132,7 @@ PARTS;
             "fileIdImage" => 0,
         ];
     }
+
     //endregion
 
     //region loadLayerTableメソッドでの利用を想定したメソッド
@@ -2108,6 +2166,7 @@ SQL;
         //先頭に空欄追加
         return count($data) > 0 ? ['' => ''] + $data : [];
     }
+
     //endregion
 
     //region loadLayerOutputメソッドでの利用を想定したメソッド

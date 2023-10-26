@@ -21,12 +21,12 @@
 /*global URL_GET_FDB_INFO: false */
 /*global URL_UPDATE_WORK_FDB_DATA: false */
 /*global URL_UPDATE_WORK_FDB_DATA_ALL: false */
+/*global URL_DELETE_WORK_FDB_DATA: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
 /*global URL_DELETE_RECORD: false */
 /*global URL_UPDATE_SHONIN: false */
-/*global URL_UPDATE_REJECT: false */
 /*global URL_UPDATE_REJECT: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_LOAD_LAYER_TABLE: false */
@@ -70,6 +70,8 @@
  * @typedef {Object} inputForm
  * @property {Object} viewType
  * @property {Object} currentStep
+ * @property {Object} hidItfCode
+ * @property {Object} hidUchiwakeCode
  */
 
 /**
@@ -996,44 +998,57 @@ function as_controlDisplayToCategoryGroup($group, vIsToggle) {
  * ITF追加ボタン押下時処理。
  */
 function asOnClick_addItf() {
+    asHideMainMessage();
+
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
     ];
-    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null));
+    as_updateWorkRecord(MASTER_KEY_CODE_ITF, aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
  * ITF削除ボタン押下時処理。
  */
 function asOnClick_deleteItf() {
-    //TODO:まだ
-    aspit.log("asOnClick_deleteItf");
+    asHideMainMessage();
+
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
+    ];
+    as_deleteWorkRecord(MASTER_KEY_CODE_ITF, aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
  * 内訳追加ボタン押下時処理。
  */
 function asOnClick_addUchiwake() {
+    asHideMainMessage();
+
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
     ];
-    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null));
+    as_updateWorkRecord(MASTER_KEY_CODE_UCHIWAKE, aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
  * 内訳削除ボタン押下時処理。
  */
 function asOnClick_deleteUchiwake() {
-    //TODO:まだ
-    aspit.log("asOnClick_deleteUchiwake");
+    asHideMainMessage();
+
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
+    ];
+    as_deleteWorkRecord(MASTER_KEY_CODE_UCHIWAKE, aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
  * ワーク登録実行処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_updateWorkRecord(vData) {
+function as_updateWorkRecord(vMasterKeyCode, vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
@@ -1046,7 +1061,6 @@ function as_updateWorkRecord(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {string} masterKeyCode
              * @property {Object} itfCodeList
              * @property {Object} uchiwakeCodeList
              */
@@ -1055,11 +1069,22 @@ function as_updateWorkRecord(vData) {
                 $(inputForm.createDateTime).val(json.createDateTime);
 
                 //・セレクトボックス生成
-                if (json.masterKeyCode === MASTER_KEY_CODE_ITF) {
-                    as_controlSelectbox($("#itfCodeList"), json.itfCodeList);
-                }
-                if (json.masterKeyCode === MASTER_KEY_CODE_UCHIWAKE) {
-                    as_controlSelectbox($("#uchiwakeCodeList"), json.uchiwakeCodeList);
+                let $select;
+                switch (vMasterKeyCode) {
+                    case MASTER_KEY_CODE_ITF:
+                        $select = $("#itfCodeList");
+                        af_isShowSelectboxAndControl($select, json.itfCodeList);
+                        $(inputForm.hidItfCode).val($select.val());
+                        break;
+                    case MASTER_KEY_CODE_UCHIWAKE:
+                        $select = $("#uchiwakeCodeList");
+                        af_isShowSelectboxAndControl($select, json.uchiwakeCodeList);
+
+                        $(inputForm.hidUchiwakeCode).val($select.val());
+                        break;
+                    default:
+                        //商品,画像
+                        break;
                 }
             } else {
                 //ワーク登録エラー
@@ -1075,25 +1100,104 @@ function as_updateWorkRecord(vData) {
 }
 
 /**
+ * ワーク削除実行処理。
+ *
+ * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_deleteWorkRecord(vMasterKeyCode, vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
+    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_deleteWorkRecord"
+        , url: URL_DELETE_WORK_FDB_DATA
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {Object} itfCodeList
+             * @property {Object} uchiwakeCodeList
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //・inputFormを更新
+                $(inputForm.createDateTime).val(json.createDateTime);
+
+                //・セレクトボックス生成、描画更新
+                let $select;
+                switch (vMasterKeyCode) {
+                    case MASTER_KEY_CODE_ITF:
+                        $select = $("#itfCodeList");
+                        if (af_isShowSelectboxAndControl($select, json.itfCodeList)) {
+                            asOnChange_itfCodeList();
+                            return;
+                        }
+                        $(inputForm.hidItfCode).val("");
+                        break;
+                    case MASTER_KEY_CODE_UCHIWAKE:
+                        $select = $("#uchiwakeCodeList");
+                        if (af_isShowSelectboxAndControl($select, json.uchiwakeCodeList)) {
+                            asOnChange_uchiwakeCodeList();
+                            return;
+                        }
+                        $(inputForm.hidUchiwakeCode).val("");
+                        break;
+                    default:
+                        //商品,画像
+                        break;
+                }
+            } else {
+                //ワーク削除エラー
+                asShowMainMessage(json.resultMessage);
+            }
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
  * セレクトボックス制御処理。
  *
  * @param {Object} $select セレクトボックスオブジェクト
  * @param {Object} vList リスト
+ * @return {boolean} 表示する場合true
  */
-function as_controlSelectbox($select, vList) {
-    const $content = $select.closest(".input-fdb-column").find(".code-list-content");
-    const xValue = $select.closest(".input-fdb-column").find("input").val();
+function af_isShowSelectboxAndControl($select, vList) {
+    const $parent = $select.closest(".input-fdb-column");
+    const $content = $parent.find(".code-list-content");
+    const $input = $parent.find("input");
 
+    $select.empty();
     if (Object.keys(vList).length > 0) {
-        $select.empty();
+        //セレクトの内容を作成
         for (let xKey in vList) {
             $("<option>").attr("value", xKey).text(xKey).appendTo($select);
         }
-        $select.children("option[value=" + xValue + "]").prop("selected", true);
+        //選択
+        $select.children("option[value=" + $input.val() + "]").prop("selected", true);
+        if (!$select.children("option:selected").length) {
+            $select.children("option:first").prop("selected", true);
+        }
 
         $content.removeClass("display-none");
+
+        return true;
     } else {
+        //セレクトの内容が無くなる場合、非表示にしてテキストを空にする
+        $input.val("");
+
         $content.addClass("display-none");
+
+        return false;
     }
 }
 
@@ -1107,7 +1211,7 @@ function asOnChange_itfCodeList() {
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
         {"name": "itfCode", "value": $("#itfCodeList").val()},
     ];
-    as_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null));
+    as_getFdbInfo(MASTER_KEY_CODE_ITF, aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -1120,15 +1224,16 @@ function asOnChange_uchiwakeCodeList() {
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
         {"name": "uchiwakeCode", "value": $("#uchiwakeCodeList").val()},
     ];
-    as_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null));
+    as_getFdbInfo(MASTER_KEY_CODE_UCHIWAKE, aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
  * FDB情報取得実行処理。
  *
+ * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_getFdbInfo(vData) {
+function as_getFdbInfo(vMasterKeyCode, vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
@@ -1145,6 +1250,16 @@ function as_getFdbInfo(vData) {
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
                 as_changeFdbData(json.dataList);
+                switch (vMasterKeyCode) {
+                    case MASTER_KEY_CODE_ITF:
+                        $(inputForm.hidItfCode).val($("#itfCodeList").val());
+                        break;
+                    case MASTER_KEY_CODE_UCHIWAKE:
+                        $(inputForm.hidUchiwakeCode).val($("#uchiwakeCodeList").val());
+                        break;
+                    default:
+                        break;
+                }
             } else {
                 //取得エラー
                 asShowMainMessage(json.resultMessage);
