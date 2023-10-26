@@ -401,7 +401,7 @@ class Fmr060Controller extends BaseAspitSafetyController
      */
     public function getTenpoKubun(): string
     {
-        return TenpoKubun::ALL;
+        return TenpoKubun::TENPO;
     }
 
     /**

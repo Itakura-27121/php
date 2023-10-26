@@ -950,89 +950,93 @@ PARTS;
         //--------------------
         // メニューグループ
         //--------------------
-        if ($criteria['menuGroup'] && $criteria['menuGroup'][0] !== '0') {
-            $sql .= ' AND [WK_ﾒﾆｭｰ].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] IN (';
-            foreach ($criteria['menuGroup'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+        if (isset($criteria['menuGroup']) && !in_array('0', $criteria['menuGroup'])) {
+            $menuGroupList = $criteria['menuGroup'];
+            if ($menuGroupList) {
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuGroupList); $idx++) {
+                    $parameter = 'menuGroup_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuGroupList[$idx]);
                 }
-                $sql .= $code;
+                $sql .= ' AND [WK_ﾒﾆｭｰ].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] IN (' . implode(',', $parameterList) . ')';
             }
-            $sql .= ')';
         }
 
         //--------------------
         // メニュー部門
         //--------------------
-        if ($criteria['menuBumon']  && $criteria['menuBumon'][0] !== '0') {
-            $sql .= ' AND [WK_ﾒﾆｭｰ].[ﾒﾆｭｰ部門CD] IN (';
-            foreach ($criteria['menuBumon'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+        if (isset($criteria['menuBumon']) && !in_array('0', $criteria['menuBumon'])) {
+            $menuBumonList = $criteria['menuBumon'];
+            if ($menuBumonList) {
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuBumonList); $idx++) {
+                    $parameter = 'menuBumon_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuBumonList[$idx]);
                 }
-                $sql .= $code;
+                $sql .= ' AND [WK_ﾒﾆｭｰ].[ﾒﾆｭｰ部門CD] IN (' . implode(',', $parameterList) . ')';
             }
-            $sql .= ')';
         }
 
         //--------------------
         // メニュー分類1
         //--------------------
-        if ($criteria['menuCategory_1'] && $criteria['menuCategory_1'][0] !== '0') {
-            $sql .= ' AND ([M_ﾒﾆｭｰ分類1_業態].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_1'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+        if (isset($criteria['menuCategory_1']) && !in_array('0', $criteria['menuCategory_1'])) {
+            $menuCategoryList = $criteria['menuCategory_1'];
+            if ($menuCategoryList) {
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory1_1_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
-            }
-            $sql .= ')';
-            $sql .= ' OR [M_ﾒﾆｭｰ分類1_店舗].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_1'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+                $sql .= ' AND ([M_ﾒﾆｭｰ分類1_業態].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . ')';
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory1_2_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
-            }
-            $sql .= ')';
-            $sql .= ' OR [M_ﾒﾆｭｰ分類1_共通].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_1'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+                $sql .= ' OR [M_ﾒﾆｭｰ分類1_店舗].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . ')';
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory1_3_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
+                $sql .= ' OR [M_ﾒﾆｭｰ分類1_共通].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . '))';
             }
-            $sql .= '))';
         }
 
         //--------------------
         // メニュー分類2
         //--------------------
-        if ($criteria['menuCategory_2'] && $criteria['menuCategory_2'][0] !== '0') {
-            $sql .= ' AND ([M_ﾒﾆｭｰ分類2_業態].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_2'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+        if (isset($criteria['menuCategory_2']) && !in_array('0', $criteria['menuCategory_2'])) {
+            $menuCategoryList = $criteria['menuCategory_2'];
+            if ($menuCategoryList) {
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory2_1_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
-            }
-            $sql .= ')';
-            $sql .= ' OR [M_ﾒﾆｭｰ分類2_店舗].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_2'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+                $sql .= ' AND ([M_ﾒﾆｭｰ分類2_業態].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . ')';
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory2_2_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
-            }
-            $sql .= ')';
-            $sql .= ' OR [M_ﾒﾆｭｰ分類2_共通].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_2'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+                $sql .= ' OR [M_ﾒﾆｭｰ分類2_店舗].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . ')';
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory2_3_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
+                $sql .= ' OR [M_ﾒﾆｭｰ分類2_共通].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . '))';
             }
-            $sql .= '))';
         }
 
         //--------------------
