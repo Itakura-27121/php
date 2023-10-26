@@ -190,25 +190,22 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <?php if ($item['項目連番'] !== '1'): ?>
-                            <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
-                        <?php else: ?>
+                        <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
+                        <?php if ($item['項目連番'] === '1'): ?>
                             <?php
                             //・ITFコード
                             $displayNone = count($itfCodeList) > 1 ? '' : 'display-none';
                             ?>
-                            <div id="itfCodeTextContent">
-                                <?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?>
-                            </div>
                             <div id="actionAddItf"
                                  class="input-additional-button text-button base-color-button">ITF･新規追加
                             </div>
-                            <div class="itf-code-list-content <?= h($displayNone) ?>">
+                            <div class="code-list-content <?= h($displayNone) ?>">
                                 <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
-                                    'id' => 'itfCodeList',
+                                    'id'    => 'itfCodeList',
+                                    'value' => $fdbItf->getData($item['numberKey']),
                                 ]); ?>
                             </div>
-                            <div class="itf-code-list-content <?= h($displayNone) ?>">
+                            <div class="code-list-content <?= h($displayNone) ?>">
                                 <div id="actionDeleteItf"
                                      class="input-additional-button text-button base-color-button">表示ITF削除
                                 </div>
@@ -243,26 +240,22 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 </td>
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
-                        <?php if ($item['項目連番'] !== '5'): ?>
-                            <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
-                        <?php else: ?>
+                        <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
+                        <?php if ($item['項目連番'] === '5'): ?>
                             <?php
                             //・内訳商品のメーカープライベートコード
                             $displayNone = count($uchiwakeCodeList) > 1 ? '' : 'display-none';
                             ?>
-                            <div id="uchiwakeCodeTextContent">
-                                <?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?>
-                            </div>
                             <div id="actionAddUchiwake"
                                  class="input-additional-button text-button base-color-button">内訳･新規追加
                             </div>
-                            <div class="uchiwake-code-list-content <?= h($displayNone) ?>">
+                            <div class="code-list-content <?= h($displayNone) ?>">
                                 <?= $this->AspitFood->select("select_{$item['numberKey']}", $uchiwakeCodeList, [
                                     'id'    => 'uchiwakeCodeList',
                                     'value' => $fdbUchiwake->getData($item['numberKey']),
                                 ]); ?>
                             </div>
-                            <div class="uchiwake-code-list-content <?= h($displayNone) ?>">
+                            <div class="code-list-content <?= h($displayNone) ?>">
                                 <div id="actionDeleteUchiwake"
                                      class="input-additional-button text-button base-color-button">表示内訳削除
                                 </div>

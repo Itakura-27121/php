@@ -568,43 +568,45 @@ HTML;
      */
     public function updateWorkFdbData()
     {
-        $this->logger->operation('ワーク更新処理');
-        $this->logger->debug('Fmf020Controller->updateWorkFdbData：ワーク更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('FDB情報ワーク更新処理');
+        $this->logger->debug('Fmf020Controller->updateWorkFdbData：FDB情報ワーク更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
+
+        $masterKeyCode = $requestData['masterKeyCode'];
 
         //ITFコード、内訳商品のメーカープライベートコードの追加時、新しいリストを返す
         $itfCodeList = [];
         $uchiwakeCodeList = [];
 
         //・この日時でワークを登録する
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
         if ($this->notEmpty($requestData['createDateTime'])) {
-            //直前の作成日時
+            //直前の作成日時で登録
             $createDateTime = $requestData['createDateTime'];
+        } else {
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
 
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $masterKeyCode, $createDateTime) {
                 //・初回のワーク更新はマスタなどからワークに複写する
                 if (!$this->notEmpty($requestData['createDateTime'])) {
                     $dao->insertWorkRecords($requestData, $createDateTime);
                 }
                 //・ワーク更新
-                return $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
+                return $dao->updateWorkRecord($masterKeyCode, $requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
-                $this->logger->debug('Fmf020Controller->updateRecord：ワーク更新処理成功');
+                $this->logger->debug('Fmf020Controller->updateWorkFdbData：FDB情報ワーク更新処理成功');
 
                 $requestData['createDateTime'] = $createDateTime;
                 //・セレクトボックスのリストを取得しなおす
-                switch ($requestData['masterKeyCode']) {
+                switch ($masterKeyCode) {
                     case MasterKeyCode::ITF:
                         $itfCodeList = $dao->selectItfCodeList($requestData);
                         break;
@@ -616,7 +618,7 @@ HTML;
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             } else {
-                $this->logger->debug('Fmf020Controller->updateRecord：ワーク更新対象データ無し');
+                $this->logger->debug('Fmf020Controller->updateWorkFdbData：ワーク更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
@@ -626,7 +628,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'itfCodeList', 'uchiwakeCodeList'));
+        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'masterKeyCode', 'itfCodeList', 'uchiwakeCodeList'));
     }
 
     /**

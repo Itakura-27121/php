@@ -1046,6 +1046,7 @@ function as_updateWorkRecord(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {string} masterKeyCode
              * @property {Object} itfCodeList
              * @property {Object} uchiwakeCodeList
              */
@@ -1054,13 +1055,11 @@ function as_updateWorkRecord(vData) {
                 $(inputForm.createDateTime).val(json.createDateTime);
 
                 //・セレクトボックス生成
-                if (json.itfCodeList) {
-                    const xValue = $("#itfCodeTextContent").find("input").val();
-                    as_createSelectbox($("#itfCodeList"), json.itfCodeList, xValue);
+                if (json.masterKeyCode === MASTER_KEY_CODE_ITF) {
+                    as_controlSelectbox($("#itfCodeList"), json.itfCodeList);
                 }
-                if (json.uchiwakeCodeList) {
-                    const xValue = $("#uchiwakeCodeTextContent").find("input").val();
-                    as_createSelectbox($("#uchiwakeCodeList"), json.uchiwakeCodeList, xValue);
+                if (json.masterKeyCode === MASTER_KEY_CODE_UCHIWAKE) {
+                    as_controlSelectbox($("#uchiwakeCodeList"), json.uchiwakeCodeList);
                 }
             } else {
                 //ワーク登録エラー
@@ -1076,18 +1075,26 @@ function as_updateWorkRecord(vData) {
 }
 
 /**
- * セレクトボックス作成処理。
+ * セレクトボックス制御処理。
  *
  * @param {Object} $select セレクトボックスオブジェクト
  * @param {Object} vList リスト
- * @param {string} vValue 選択値
  */
-function as_createSelectbox($select, vList, vValue) {
-    $select.empty();
-    for (let xKey in vList) {
-        $("<option>").attr("value", xKey).text(xKey).appendTo($select);
+function as_controlSelectbox($select, vList) {
+    const $content = $select.closest(".input-fdb-column").find(".code-list-content");
+    const xValue = $select.closest(".input-fdb-column").find("input").val();
+
+    if (Object.keys(vList).length > 0) {
+        $select.empty();
+        for (let xKey in vList) {
+            $("<option>").attr("value", xKey).text(xKey).appendTo($select);
+        }
+        $select.children("option[value=" + xValue + "]").prop("selected", true);
+
+        $content.removeClass("display-none");
+    } else {
+        $content.addClass("display-none");
     }
-    $select.children("option[value=" + vValue + "]").prop("selected", true);
 }
 
 /**
