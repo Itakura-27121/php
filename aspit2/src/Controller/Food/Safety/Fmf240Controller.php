@@ -88,6 +88,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             $subTitleHistory = $title1['ｻﾌﾞﾀｲﾄﾙ'];
 
             //・変数初期化処理
+            $requestType = "";
             $minYear = date_create()->modify('-2 year')->format('Y');
             $maxYear = date_create()->format('Y');
             $searchFormData = [
@@ -158,7 +159,6 @@ class Fmf240Controller extends BaseAspitSafetyController
                 case UserType::SHIIRE:
                     $requestType = "maker";
                     break;
-
             }
 
             //承認ルートのセレクトボックス
@@ -241,17 +241,15 @@ class Fmf240Controller extends BaseAspitSafetyController
             // 表示データをワークより取得
             $pagingData = $dao->selectSearchMeisai_forShonin($requestData['createDateTime'], $pagingData);
             //他ページのチェック、選択承認ルートの設定行数を取得
-            $checkCount = $dao->checkShoninOtherPage($requestData['createDateTime'], $pagingData);
-            $otherPageStatus = ($checkCount > 0) ? 1 : 0; //0:全て未設定 1:設定行有り
-
-            if ($pagingData->total === 0) {
-                // 結果0件
+            if (!$dao->selectExistShoninOtherPage($requestData['createDateTime'], $pagingData)) {
                 $resultCode = CODE_NO_RECORD;
-            } else if ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
-                // 件数オーバー
-                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
             } else {
-                $resultCode = CODE_SUCCESSFUL;
+                if ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
+                    // 件数オーバー
+                    $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
+                } else {
+                    $resultCode = CODE_SUCCESSFUL;
+                }
             }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf240Controller->loadMeisaiShonin：ワーク操作処理エラー', $e);
@@ -627,6 +625,8 @@ class Fmf240Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf240Controller->kickExeShoninAndCheck：承認・チェック要求処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $batchId = "";
+        $shoriId = "";
         $dao = new Fmf240Dao($this);
 
         //画面から検索値を取得

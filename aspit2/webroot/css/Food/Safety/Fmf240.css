@@ -94,6 +94,7 @@
 #detailTable_loadMeisaiHistory tbody tr td.image {
     padding: 0;
     text-align: center;
+    width: 60px;
 }
 
 #detailTable_loadMeisaiShonin tbody tr td.image img,

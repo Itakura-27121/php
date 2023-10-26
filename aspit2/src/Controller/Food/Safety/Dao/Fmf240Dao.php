@@ -23,7 +23,6 @@ use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Safety\Fmf240Controller;
-use DateTimeImmutable;
 
 
 /**
@@ -217,33 +216,6 @@ SQL;
         return $stmt->selectKeyValueData();
     }
 
-    //region getメソッドでの利用を想定したサンプルメソッド
-
-    /**
-     * DBシステム日時の取得処理。
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
-
     //ワーク共通-----------------------------------
     //region ワークテーブルの操作関連のサンプルメソッド群
     /**
@@ -433,18 +405,18 @@ SQL;
     }
 
     /**
-     * 画面表示以外の承認チェック確認
+     * 画面表示以外の承認チェックの存在チェック
      *
      * @param string     $createDateTime [WM_FDB商品情報承認一覧].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
-     * @return int 検索結果
+     * @return bool レコードありの場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function checkShoninOtherPage(string $createDateTime, PagingItem $pagingData): int
+    public function selectExistShoninOtherPage(string $createDateTime, PagingItem $pagingData): bool
     {
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
-SELECT COUNT([処理対象ﾌﾗｸﾞ])
+SELECT *
   FROM [WM_FDB商品情報承認一覧] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitID
@@ -459,14 +431,8 @@ SQL;
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
 
-        try {
-            //単一項目取得
-            return (int)$stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            //ページネーションがない場合
-            return 1;
-        }
-
+        //存在チェック
+        return $stmt->selectExistData();
     }
 
     /**
@@ -833,12 +799,11 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
     LEFT JOIN [M_FDB承認ルート] AS 承認依頼元承認ルート
       ON 承認依頼元承認ルート.[承認ルートCD] =
         CASE
-            WHEN
-                [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID] AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2
-                THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
-            WHEN [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID] AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3
-                THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
         END
+      AND [M_FDB承認ルート].[企業CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
+      AND [M_FDB承認ルート].[利用者区分] = [M_FDB商品情報_承認履歴].[承認担当利用者区分]
     LEFT JOIN [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
       ON [M_FDB商品情報_商品基本他_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
       AND [M_FDB商品情報_商品基本他_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
