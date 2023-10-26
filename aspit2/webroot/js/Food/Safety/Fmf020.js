@@ -442,6 +442,14 @@ function asHideMainMessage() {
     $("#messageThinContainer").addClass("display-none");
 }
 
+/**
+ * コマンドボタン非表示処理。
+ */
+function asHideCommandList() {
+    //コマンドボタンを非表示
+    $(".command-button:not(#commandWindowClose, #commandBackToMenu, #commandBackToTop)").addClass("display-none");
+}
+
 //endregion
 
 //region loadData用のボタン押下関数
@@ -578,8 +586,8 @@ function asOnClick_loadDataRefer() {
 function as_loadData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -1051,8 +1059,8 @@ function asOnClick_deleteUchiwake() {
 function as_updateWorkRecord(vMasterKeyCode, vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateWorkRecord"
@@ -1094,7 +1102,7 @@ function as_updateWorkRecord(vMasterKeyCode, vData) {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: () => aspit.closeLoadingWait()
+        , complete: () => as_updateWorkRecord_complete //完了時処理
     });
 }
 
@@ -1107,8 +1115,8 @@ function as_updateWorkRecord(vMasterKeyCode, vData) {
 function as_deleteWorkRecord(vMasterKeyCode, vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deleteWorkRecord"
@@ -1153,14 +1161,14 @@ function as_deleteWorkRecord(vMasterKeyCode, vData) {
                 //ワーク削除エラー
                 asShowMainMessage(json.resultMessage);
             }
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //完了時処理
+            as_updateWorkRecord_complete();
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //完了時処理
+            as_updateWorkRecord_complete();
         }
     });
 }
@@ -1402,8 +1410,8 @@ function asOnClick_openCalendar(vObj) {
 function as_updateWorkRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateWorkRecords"
@@ -1427,17 +1435,27 @@ function as_updateWorkRecords(vData) {
             } else {
                 //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
+                //完了時処理
+                as_updateWorkRecord_complete();
             }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //完了時処理
+            as_updateWorkRecord_complete();
         }
     });
+}
+
+/**
+ * ワーク更新処理の完了時処理
+ */
+function as_updateWorkRecord_complete() {
+    //コマンドリストの初期化
+    asInitialize_commandList();
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion
@@ -1466,8 +1484,8 @@ function asOnClick_updateRecord() {
 function as_updateRecord(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateRecord"
@@ -1517,8 +1535,8 @@ function asOnClick_updateConfirm() {
 function as_updateConfirm(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateConfirm"
@@ -1568,8 +1586,8 @@ function asOnClick_updateTemporary() {
 function as_updateTemporary(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateTemporary"
@@ -1618,9 +1636,8 @@ function asOnClick_deleteRecord() {
 function as_deleteRecord(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
-    //商品情報エリアを表示
+    //コマンドボタン・FDB情報を非表示
+    asHideCommandList();
     $("#resultContainer").hide();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1668,8 +1685,8 @@ function asOnClick_updateShonin() {
 function as_updateShonin(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateShonin"
@@ -2393,8 +2410,8 @@ function asOnClick_rejectInRejectLayer() {
 function as_updateReject(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateReject"
