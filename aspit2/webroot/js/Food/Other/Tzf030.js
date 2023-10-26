@@ -308,7 +308,7 @@ function asToggleSearchBlock_loadLayerSettingMeisai(vFlg) {
  * コード・指定方法の変更時処理。
  */
 function asChangeCodeMethod() {
-    const nameNo = this.name.substring(11);
+    const nameNo = $(this).data("index");
     const $codeMethod = $("searchMeisaiForm.codeMethod_" + nameNo);
     const $codeTo = $("searchMeisaiForm.codeTo_" + nameNo);
     switch ($codeMethod.filter(":checked").val()) {
