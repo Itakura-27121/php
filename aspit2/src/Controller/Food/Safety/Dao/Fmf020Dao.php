@@ -605,17 +605,22 @@ SQL;
         //・FDB情報を取得
         switch ($masterKeyCode) {
             case MasterKeyCode::SHOHIN:
-                return $this->selectFdbShohinDataList($fdbTableType, $criteria);
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
             case MasterKeyCode::ITF:
                 $criteria += [
                     'itfCode' => $requestData['itfCode'] ?: '',
                 ];
-                return $this->selectFdbItfDataList($fdbTableType, $criteria);
+                $list = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
+                $codeList = $this->selectItfCodeList($fdbTableType, $criteria);
+                return array_merge($list, ['itfCodeList' => $codeList]);
+                break;
             case MasterKeyCode::UCHIWAKE:
                 $criteria += [
                     'uchiwakeCode' => $requestData['uchiwakeCode'] ?: '',
                 ];
-                return $this->selectFdbUchiwakeDataList($fdbTableType, $criteria);
+                $list = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
+                $codeList = $this->selectUchiwakePrivateCodeList($fdbTableType, $criteria);
+                return array_merge($list, ['uchiwakeCodeList' => $codeList]);
             case MasterKeyCode::IMAGE:
                 return $this->selectFdbImageDataList($fdbTableType, $criteria);
             default:
@@ -626,15 +631,16 @@ SQL;
     /**
      * FDB商品情報リストの取得処理。
      *
-     * @param string $fdbTableType 参照元FDBテーブル区分
-     * @param array  $criteria     抽出条件
+     * ・商品,ITF,内訳の取得に対応している
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param string $fdbTableType  参照元FDBテーブル区分
+     * @param array  $criteria      抽出条件
      * @return array FDB商品情報リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbShohinDataList(string $fdbTableType, array $criteria): array
+    private function selectFdbData(string $masterKeyCode, string $fdbTableType, array $criteria): array
     {
-        $masterKeyCode = MasterKeyCode::SHOHIN;
-
         //・[M_FDBﾏｽﾀ項目名管理]を取得（全て）
         $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
         $tableNameList = array_unique(array_map(function ($item) {
@@ -654,8 +660,43 @@ SQL;
 
             //SQL構築
             $sql = $this->getSqlOfFdbInfoData($fdbTableType, $baseTableName, $selectList);
+            switch ($masterKeyCode) {
+                case MasterKeyCode::ITF:
+                    //・指定ITFコードを先頭にする
+                    if ($criteria['itfCode'] > '') {
+                        $sql .= ' ORDER BY CASE WHEN [ITFコード] = :itfCode THEN 0 ELSE 1 END, [ITFコード] ';
+                    } else {
+                        $sql .= ' ORDER BY [ITFコード] ';
+                    }
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                    //・並び替え：指定内訳商品のメーカープライベートコードを先頭にする
+                    if ($criteria['uchiwakeCode'] > '') {
+                        $sql .= ' ORDER BY CASE WHEN [内訳商品のメーカープライベートコード] = :uchiwakeCode THEN 0 ELSE 1 END, [内訳商品のメーカープライベートコード] ';
+                    } else {
+                        $sql .= ' ORDER BY [内訳商品のメーカープライベートコード] ';
+                    }
+                    break;
+                default:
+                    break;
+            }
+
             //プリペアドステートメント
             $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+            switch ($masterKeyCode) {
+                case MasterKeyCode::ITF:
+                    if ($criteria['itfCode'] > '') {
+                        $stmt->bindStrValue('itfCode', $criteria['itfCode']);
+                    }
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                    if ($criteria['uchiwakeCode'] > '') {
+                        $stmt->bindStrValue('uchiwakeCode', $criteria['uchiwakeCode']);
+                    }
+                    break;
+                default:
+                    break;
+            }
             try {
                 //１行の全項目取得
                 $data = $stmt->selectFirstRow();
@@ -669,134 +710,51 @@ SQL;
     }
 
     /**
-     * [M_FDBITF情報]リストの取得処理。
+     * ITFコード（カンマ区切り）の取得処理。
      *
      * @param string $fdbTableType 参照元FDBテーブル区分
      * @param array  $criteria     抽出条件
-     * @return array [M_FDBITF情報]リスト
+     * @return string ITFコード（カンマ区切り）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbItfDataList(string $fdbTableType, array $criteria): array
+    private function selectItfCodeList(string $fdbTableType, array $criteria): string
     {
-        $masterKeyCode = MasterKeyCode::ITF;
-
-        //・[M_FDBﾏｽﾀ項目名管理]を取得（全て）
-        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
-        $tableNameList = array_unique(array_map(function ($item) {
-            return $item['登録ﾃｰﾌﾞﾙ名'];
-        }, $fdbColumnList));
-
-        //・並び替え：指定ITFコードを先頭にする
-        if ($criteria['itfCode'] > '') {
-            $orderBy = ' ORDER BY CASE WHEN [ITFコード] = :itfCode THEN 0 ELSE 1 END, [ITFコード] ';
-        } else {
-            $orderBy = ' ORDER BY [ITFコード] ';
-        }
-
-        $list = [];
-        foreach ($tableNameList as $baseTableName) {
-            $columnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
-                return $item['登録ﾃｰﾌﾞﾙ名'] === $baseTableName;
-            });
-
-            //SELECT句用
-            $selectList = array_map(function ($item) use ($masterKeyCode) {
-                return "[{$item['項目名']}] AS [{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}]";
-            }, $columnList);
-
-            //SQL構築
-            $sql = $this->getSqlOfFdbInfoData($fdbTableType, $baseTableName, $selectList);
-            $sql .= $orderBy;
-
-            //プリペアドステートメント
-            $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-            if ($criteria['itfCode'] > '') {
-                $stmt->bindStrValue('itfCode', $criteria['itfCode']);
-            }
-            try {
-                //１行の全項目取得
-                $data = $stmt->selectFirstRow();
-            } catch (AspitNoRecordException $e) {
-                //登録無しの場合
-                $data = [];
-            }
-            $list = array_merge($list, $data);
-        }
-
-        //-- ITFコードをカンマ区切りで取得する
         //SQL構築
         $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBITF情報', ['ITFコード']);
-        $sql .= $orderBy;
+        //・並び替え：指定ITFコードを先頭にする
+        if ($criteria['itfCode'] > '') {
+            $sql .= ' ORDER BY CASE WHEN [ITFコード] = :itfCode THEN 0 ELSE 1 END, [ITFコード] ';
+        } else {
+            $sql .= ' ORDER BY [ITFコード] ';
+        }
 
         //プリペアドステートメント
         $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
         if ($criteria['itfCode'] > '') {
             $stmt->bindStrValue('itfCode', $criteria['itfCode']);
         }
-        //１項目の全行取得
-        $itfCodeList = implode(',', array_values($stmt->selectFirstCol()));
-        return array_merge($list, ['itfCodeList' => $itfCodeList]);
+        //１項目の全行取得（カンマ区切り）
+        return implode(',', array_values($stmt->selectFirstCol()));
     }
 
     /**
-     * [M_FDB内訳情報]リストの取得処理。
+     * 内訳商品のメーカープライベートコード（カンマ区切り）の取得処理。
      *
      * @param string $fdbTableType 参照元FDBテーブル区分
      * @param array  $criteria     抽出条件
-     * @return array [M_FDB内訳情報]リスト
+     * @return string 内訳商品のメーカープライベートコード（カンマ区切り）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbUchiwakeDataList(string $fdbTableType, array $criteria): array
+    private function selectUchiwakePrivateCodeList(string $fdbTableType, array $criteria): string
     {
-        $masterKeyCode = MasterKeyCode::UCHIWAKE;
-
-        //・[M_FDBﾏｽﾀ項目名管理]を取得（全て）
-        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
-        $tableNameList = array_unique(array_map(function ($item) {
-            return $item['登録ﾃｰﾌﾞﾙ名'];
-        }, $fdbColumnList));
-
-        //・並び替え：指定内訳商品のメーカープライベートコードを先頭にする
-        if ($criteria['uchiwakeCode'] > '') {
-            $orderBy = ' ORDER BY CASE WHEN [内訳商品のメーカープライベートコード] = :uchiwakeCode THEN 0 ELSE 1 END, [内訳商品のメーカープライベートコード] ';
-        } else {
-            $orderBy = ' ORDER BY [内訳商品のメーカープライベートコード] ';
-        }
-
-        $list = [];
-        foreach ($tableNameList as $baseTableName) {
-            $columnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
-                return $item['登録ﾃｰﾌﾞﾙ名'] === $baseTableName;
-            });
-
-            //SELECT句用
-            $selectList = array_map(function ($item) use ($masterKeyCode) {
-                return "[{$item['項目名']}] AS [{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}]";
-            }, $columnList);
-
-            //SQL構築
-            $sql = $this->getSqlOfFdbInfoData($fdbTableType, $baseTableName, $selectList);
-            $sql .= $orderBy;
-
-            //プリペアドステートメント
-            $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-            if ($criteria['uchiwakeCode'] > '') {
-                $stmt->bindStrValue('uchiwakeCode', $criteria['uchiwakeCode']);
-            }
-            try {
-                //１行の全項目取得
-                $data = $stmt->selectFirstRow();
-            } catch (AspitNoRecordException $e) {
-                //登録無しの場合
-                $data = [];
-            }
-            $list = array_merge($list, $data);
-        }
-
-        //-- 内訳商品のメーカープライベートコードをカンマ区切りで取得する --
         //SQL構築
         $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB内訳情報', ['内訳商品のメーカープライベートコード']);
-        $sql .= $orderBy;
+        //・並び替え：指定内訳商品のメーカープライベートコードを先頭にする
+        if ($criteria['uchiwakeCode'] > '') {
+            $sql .= ' ORDER BY CASE WHEN [内訳商品のメーカープライベートコード] = :uchiwakeCode THEN 0 ELSE 1 END, [内訳商品のメーカープライベートコード] ';
+        } else {
+            $sql .= ' ORDER BY [内訳商品のメーカープライベートコード] ';
+        }
 
         //プリペアドステートメント
         $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
@@ -804,8 +762,7 @@ SQL;
             $stmt->bindStrValue('uchiwakeCode', $criteria['uchiwakeCode']);
         }
         //１項目の全行取得
-        $uchiwakeCodeList = implode(',', array_values($stmt->selectFirstCol()));
-        return array_merge($list, ['uchiwakeCodeList' => $uchiwakeCodeList]);
+        return implode(',', array_values($stmt->selectFirstCol()));
     }
 
     /**
@@ -828,15 +785,11 @@ SQL;
 
         $list = [];
         foreach ($tableNameList as $baseTableName) {
+            //・固定項目の取得
             $fixedColumnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
                 return $item['登録ﾃｰﾌﾞﾙ名'] === $baseTableName && in_array($item['項目連番'], [1, 2, 3, 4]);
             });
 
-            $tabColumnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
-                return $item['登録ﾃｰﾌﾞﾙ名'] === $baseTableName && !in_array($item['項目連番'], [1, 2, 3, 4, 5]);
-            });
-
-            //・固定項目の取得
             //SELECT句用
             $selectList = array_map(function ($item) use ($masterKeyCode) {
                 return "[{$item['項目名']}] AS [{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}]";
@@ -857,6 +810,9 @@ SQL;
             $list = array_merge($list, $data);
 
             //・タブ項目の取得
+            $tabColumnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
+                return $item['登録ﾃｰﾌﾞﾙ名'] === $baseTableName && !in_array($item['項目連番'], [1, 2, 3, 4, 5]);
+            });
             foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
                 //SELECT句用
                 $selectList = array_map(function ($item) use ($masterKeyCode, $category) {
