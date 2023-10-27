@@ -1400,7 +1400,6 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[共通商品ｺｰﾄﾞ検索区分]
 ,[自社管理食材CDFROM]
 ,[自社管理食材CDTO]
-,[食材ｺｰﾄﾞ種別区分]
 )
 SELECT
 :aspitId AS [AspitID]
@@ -1456,12 +1455,11 @@ SELECT
 ,9 AS [栄養成分区分]
 ,0 AS [表示用栄養成分]
 ,1 AS [食材名称区分]
-,0 AS [食材ｺｰﾄﾞ検索区分]
-,0 AS [ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分]
-,0 AS [共通商品ｺｰﾄﾞ検索区分]
+,4 AS [食材ｺｰﾄﾞ検索区分]
+,4 AS [ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分]
+,4 AS [共通商品ｺｰﾄﾞ検索区分]
 ,'' AS [自社管理食材CDFROM]
 ,''AS [自社管理食材CDTO]
-,1 AS [食材ｺｰﾄﾞ種別区分]
 SQL;
         if ($criteria['pb_nbCode'] === "0") {
             $sql = str_replace(",[PB/NB分類ｺｰﾄﾞ]", "", $sql);
@@ -1803,14 +1801,14 @@ SELECT
 [M_仕入先].[仕入先CD] AS 仕入先CD
 ,[M_仕入先].[仕入先略称] AS 仕入先略称
 ,CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[ﾊﾟﾀｰﾝID] IS NULL
-  THEN '' ELSE
-    CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[業者CD] = 0 THEN '' ELSE 'checked'
+  THEN '0' ELSE
+    CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[業者CD] = 0 THEN '0' ELSE '1'
   END
-END AS チェック
+END AS 業者選択ﾌﾗｸﾞ
 ,CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[業者CD] = 0
-  THEN 'true'
-  ELSE 'false'
-END AS 制御
+  THEN '1'
+  ELSE '0'
+END AS 業者選択非活性ﾌﾗｸﾞ
 FROM [M_企業仕入先]
 LEFT JOIN [M_仕入先]
   ON [M_企業仕入先].[仕入先CD] = [M_仕入先].[仕入先CD]
@@ -1830,10 +1828,10 @@ SELECT
 ,CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[ﾊﾟﾀｰﾝID] IS NULL
   THEN '' ELSE
     CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[業者CD] = 0
-      THEN 'checked' ELSE ''
+      THEN '1' ELSE '0'
     END
-END AS チェック
-,'false' AS 制御
+END AS 業者選択ﾌﾗｸﾞ
+,'0' AS 業者選択非活性ﾌﾗｸﾞ
 FROM [M_企業仕入先]
 LEFT JOIN [M_仕入先]
   ON [M_企業仕入先].[仕入先CD] = [M_仕入先].[仕入先CD]
@@ -2492,7 +2490,7 @@ SQL;
         }
 
         //プリペアドステートメント
-        $stmt = $this->prepare($sql, 60);
+        $stmt = $this->prepare($sql);
         $stmt->bindIntValue('patternId', $criteria['patternId']);
 
         //存在チェック
