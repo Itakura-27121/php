@@ -268,16 +268,11 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
-                //メーカ―情報取得
+                //・メーカ―情報取得
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
-                //・商品情報用アイテムクラスを取得
-                $fdbShohin = $dao->selectFdbInfo(MasterKeyCode::SHOHIN, $requestData, $makerInfo);
-                //・ITF情報用アイテムクラスを取得
-                $fdbItf = $dao->selectFdbInfo(MasterKeyCode::ITF, $requestData, $makerInfo);
-                //・内訳情報用アイテムクラスを取得
-                $fdbUchiwake = $dao->selectFdbInfo(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo);
-                //・画像情報用アイテムクラスを取得
-                $fdbImage = $dao->selectFdbInfo(MasterKeyCode::IMAGE, $requestData, $makerInfo);
+
+                //・FDB情報アイテムクラスを取得
+                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoItemList($requestData, $makerInfo);
 
                 //個別のセレクト
                 $itfCodeList = $dao->selectItfCodeList($requestData);
@@ -355,10 +350,11 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $dataList = [];
         try {
-            //メーカ―情報取得
+            //・メーカ―情報取得
             $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
             //・FDB情報を取得
-            $fdbData = $dao->selectFdbInfo($requestData['masterKeyCode'], $requestData, $makerInfo);
+            $fdbData = $dao->selectFdbInfoItem($requestData, $makerInfo);
 
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||

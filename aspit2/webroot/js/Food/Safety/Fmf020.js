@@ -1190,7 +1190,13 @@ function as_changeFdbData(vDataList) {
             vDataList.forEach((data) => {
                 //TODO:日付の場合
                 //TODO:セレクトボックスで必須の場合（は要らない？）
-                $("#fdbInput_" + data.key).val(data.value);
+                const $fdbInput = $("#fdbInput_" + data.key);
+                $fdbInput.val(data.value);
+                if ($fdbInput.is("select")) {
+                    if (!$fdbInput.children("option:selected").length) {
+                        $fdbInput.children("option:first").prop("selected", true);
+                    }
+                }
             });
     }
 }
