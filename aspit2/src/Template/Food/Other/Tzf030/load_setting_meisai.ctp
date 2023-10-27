@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var array         $searchConditionData
  * @var array         $codeItemList
  * @var int           $rowCount
+ * @var int           $recodeNo
  * @var PagingItem    $pagingData
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
  */
@@ -49,17 +50,17 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete']); ?>
                         </td>
                     <?php endif; ?>
-                    <?php //TODO ▼マスタから取得した表示項目名を設定する ?>
                     <?php foreach ($displayItemList as $displayItem): ?>
                         <td class="code table-cell-right" rowspan= <?= $rowCount ?>>
                             <?= $row[$displayItem] ?>
                             <?= $this->AspitFood->hidden('displayItem_' . $key . '[]', ['val' => $row[$displayItem]]); ?>
                         </td>
                     <?php endforeach; ?>
-                    <?php //TODO ▲マスタから取得した表示項目名を設定する ?>
-                    <?php //TODO ▼マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
                     <td class="name table-cell-center">
-                        <span class="link-text"><?= $searchConditionData[0]['項目名'] ?></span>
+                        <span class="description-item-name" data-id="itemName_<?= $key ?>">
+                            <?= $searchConditionData[0]['項目名'] ?>
+                        </span>
+                        <?= $this->AspitFood->hidden('itemName_' . $key, ['val' => $searchConditionData[0]['項目名']]); ?>
                     </td>
                     <td class="setting-content">
                         <?php if ($searchConditionData[0]['入力方法'] === '1'): ?>
@@ -72,7 +73,6 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->radio('settingContent_' . $key . '[]', $codeItemList[0], ['val' => $row[$searchConditionData[0]['項目名']]]); ?>
                         <?php endif; ?>
                     </td>
-                    <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
                 </tr>
                 <?php for ($i = 1; $i < $rowCount; $i++): ?>
                     <tr>
@@ -90,7 +90,6 @@ use App\View\AspitFoodView;
                                 <?= $this->AspitFood->radio('settingContent_' . $key . '[]', $codeItemList[$i], ['val' => $row[$searchConditionData[$i]['項目名']]]); ?>
                             <?php endif; ?>
                         </td>
-                        <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
                     </tr>
                 <?php endfor ?>
             <?php endforeach; ?>
@@ -138,4 +137,8 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadSettingMeisai" value="<?= h($resultCode) ?>"/>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'descriptionForm', 'type' => 'post']); ?>
+<input type="hidden" id="recodeNo" value="<?= h($recodeNo) ?>"/>
+<?= $this->AspitFood->hidden('itemName', ['val' => '']); ?>
+<?= $this->AspitFood->formEnd(); ?>
 
