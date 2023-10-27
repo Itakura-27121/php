@@ -88,7 +88,6 @@ use App\Common\Enum\UserType;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -197,19 +196,21 @@ use App\Common\Enum\UserType;
                     <div id="noSelectHandlingBaseDate" class="text-button input-button normal-color-button reset-baseDate">指定無し</div>
                 </td>
             </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        商品関連有無
-                        <input type="hidden" class="id" value="description_relationShohinKbn">
-                    </span>
-                </td>
-                <td colspan="3">
-                    <?= $this->AspitFood->radio('relationShohinKbn',
-                        [0 => '有', 1 => '無', 2 => '全て'],
-                        ['val' => $searchFormData['relationShohinKbn']]); ?>
-                </td>
-            </tr>
+            <?php if ($workUserType !== UserType::TENPO): ?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        <span class="description">
+                            商品関連有無
+                            <input type="hidden" class="id" value="description_relationShohinKbn">
+                        </span>
+                    </td>
+                    <td colspan="3">
+                        <?= $this->AspitFood->radio('relationShohinKbn',
+                            [0 => '有', 1 => '無', 2 => '全て'],
+                            ['val' => $searchFormData['relationShohinKbn']]); ?>
+                    </td>
+                </tr>
+            <?php endif;?>
             <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO): ?>
                 <tr>
                     <td colspan="4" class="criteria-cell-label text-center">仕入実績</td>
