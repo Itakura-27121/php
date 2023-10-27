@@ -70,8 +70,8 @@
  * @typedef {Object} inputForm
  * @property {Object} viewType
  * @property {Object} currentStep
- * @property {Object} hidItfCode
- * @property {Object} hidUchiwakeCode
+ * @property {Object} hidDeleteItfCode
+ * @property {Object} hidDeleteUchiwakeCode
  */
 
 /**
@@ -458,6 +458,7 @@ function asHideCommandList() {
  * 読込せず入力を始めるボタン押下時処理。
  */
 function asOnClick_loadDataNew() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -471,6 +472,7 @@ function asOnClick_loadDataNew() {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function asOnClick_loadDataTemp(vObj) {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -489,6 +491,7 @@ function asOnClick_loadDataTemp(vObj) {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function asOnClick_loadDataWork(vObj) {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -506,6 +509,7 @@ function asOnClick_loadDataWork(vObj) {
  * 複写登録ボタン押下時処理。
  */
 function asOnClick_loadDataCopy() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -520,6 +524,7 @@ function asOnClick_loadDataCopy() {
  * 内容を修正するボタン押下時処理。
  */
 function asOnClick_loadDataUpdate() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -534,6 +539,7 @@ function asOnClick_loadDataUpdate() {
  * 入力内容の修正ボタン押下時処理。
  */
 function asOnClick_loadDataBack() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -548,6 +554,7 @@ function asOnClick_loadDataBack() {
  * 次へボタン押下時処理。
  */
 function asOnClick_loadDataNext() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -567,6 +574,7 @@ function asOnClick_loadDataNext() {
  * 登録内容の確認ボタン押下時処理。
  */
 function asOnClick_loadDataRefer() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1082,12 +1090,12 @@ function as_updateWorkRecord(vMasterKeyCode, vData) {
                     case MASTER_KEY_CODE_ITF:
                         $select = $("#itfCodeList");
                         af_isShowSelectboxAndControl($select, json.itfCodeList);
-                        $(inputForm.hidItfCode).val($select.val());
+                        $(inputForm.hidDeleteItfCode).val($select.val());
                         break;
                     case MASTER_KEY_CODE_UCHIWAKE:
                         $select = $("#uchiwakeCodeList");
                         af_isShowSelectboxAndControl($select, json.uchiwakeCodeList);
-                        $(inputForm.hidUchiwakeCode).val($select.val());
+                        $(inputForm.hidDeleteUchiwakeCode).val($select.val());
                         break;
                     default:
                         //商品,画像
@@ -1102,7 +1110,10 @@ function as_updateWorkRecord(vMasterKeyCode, vData) {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: () => as_updateWorkRecord_complete //完了時処理
+        , complete: () => {
+            //完了時処理
+            as_updateWorkRecord_complete();
+        }
     });
 }
 
@@ -1141,7 +1152,7 @@ function as_deleteWorkRecord(vMasterKeyCode, vData) {
                             asOnChange_itfCodeList();
                             return;
                         } else {
-                            $(inputForm.hidItfCode).val("");
+                            $(inputForm.hidDeleteItfCode).val("");
                         }
                         break;
                     case MASTER_KEY_CODE_UCHIWAKE:
@@ -1259,10 +1270,10 @@ function as_getFdbInfo(vMasterKeyCode, vData) {
 
                 switch (vMasterKeyCode) {
                     case MASTER_KEY_CODE_ITF:
-                        $(inputForm.hidItfCode).val($("#itfCodeList").val());
+                        $(inputForm.hidDeleteItfCode).val($("#itfCodeList").val());
                         break;
                     case MASTER_KEY_CODE_UCHIWAKE:
-                        $(inputForm.hidUchiwakeCode).val($("#uchiwakeCodeList").val());
+                        $(inputForm.hidDeleteUchiwakeCode).val($("#uchiwakeCodeList").val());
                         break;
                     default:
                         break;

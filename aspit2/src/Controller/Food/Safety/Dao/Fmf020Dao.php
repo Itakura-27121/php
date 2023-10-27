@@ -1856,7 +1856,7 @@ PARTS;
             case MasterKeyCode::ITF:
                 if ($this->notEmpty($requestData['masterKeyCode'])) {
                     //・変更してないまま追加した場合、更新とみなす
-                    $isDelete = $inputValues[1] === $requestData['hidItfCode'];
+                    $isDelete = $inputValues[1] === $requestData['hidDeleteItfCode'];
                 } else {
                     //・もともと表示していたITFコードを強制的に削除
                     $isDelete = true;
@@ -1866,13 +1866,13 @@ PARTS;
                     'makerCode'        => $inputValues[3],
                     'makerPrivateCode' => $inputValues[4],
                     'commonShohinCode' => $inputValues[5],
-                    'deleteItfCode'    => $isDelete ? $requestData['hidItfCode'] : '',
+                    'deleteItfCode'    => $isDelete ? $requestData['hidDeleteItfCode'] : '',
                 ];
                 break;
             case MasterKeyCode::UCHIWAKE:
                 if ($this->notEmpty($requestData['masterKeyCode'])) {
                     //・変更してないまま追加した場合、更新とみなす
-                    $isDelete = $inputValues[5] === $requestData['hidUchiwakeCode'];
+                    $isDelete = $inputValues[5] === $requestData['hidDeleteUchiwakeCode'];
                 } else {
                     //・もともと表示していた内訳商品のメーカープライベートコードを強制的に削除
                     $isDelete = true;
@@ -1882,7 +1882,7 @@ PARTS;
                     'makerPrivateCode'   => $inputValues[3],
                     'commonShohinCode'   => $inputValues[4],
                     'uchiwakeCode'       => $inputValues[5],
-                    'deleteUchiwakeCode' => $isDelete ? $requestData['hidUchiwakeCode'] : '',
+                    'deleteUchiwakeCode' => $isDelete ? $requestData['hidDeleteUchiwakeCode'] : '',
                 ];
                 break;
             case MasterKeyCode::IMAGE:

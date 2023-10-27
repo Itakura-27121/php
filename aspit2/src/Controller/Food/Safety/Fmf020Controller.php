@@ -582,7 +582,7 @@ HTML;
 
         $createDateTime = $requestData['createDateTime'];
         if ($createDateTime === '') {
-            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
 
         //・ワーク更新処理
@@ -643,7 +643,7 @@ HTML;
 
         $createDateTime = $requestData['createDateTime'];
         if ($createDateTime === '') {
-            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
 
         //・ワーク更新処理
@@ -696,7 +696,7 @@ HTML;
 
         $createDateTime = $requestData['createDateTime'];
         if ($createDateTime === '') {
-            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         }
 
         //・更新処理
