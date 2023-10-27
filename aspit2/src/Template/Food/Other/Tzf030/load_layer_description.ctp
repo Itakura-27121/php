@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        <?= h($itemDescription['内部設定方法']) ?>
+        <?= str_replace("\n", '<br>', h($itemDescription['内部設定方法'])) ?>
     </div>
 </div>
 <input type="hidden" id="resultCode_loadLayerDescription" value="<?= h($resultCode) ?>"/>
