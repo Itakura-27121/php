@@ -1917,18 +1917,20 @@ SQL;
             $criteriaList[] = ['name' => $shokuzaiName, 'value' => $criteria];
 
             //--参照対象
-            switch ($requestData['referenceTarget']) {
-                case "0":
-                    $criteria = "全商品情報";
-                    break;
-                case "1":
-                    $criteria = "企業食材マスタ登録分";
-                    break;
-                case "2":
-                    $criteria = "自社登録食材マスタ登録分";
-                    break;
+            if ($workUserType !== UserType::TENPO) {
+                switch ($requestData['referenceTarget']) {
+                    case "0":
+                        $criteria = "全商品情報";
+                        break;
+                    case "1":
+                        $criteria = "企業食材マスタ登録分";
+                        break;
+                    case "2":
+                        $criteria = "自社登録食材マスタ登録分";
+                        break;
+                }
+                $criteriaList[] = ['name' => '参照対象', 'value' => $criteria];
             }
-            $criteriaList[] = ['name' => '参照対象', 'value' => $criteria];
 
             //--取扱食材基準日
             if ($requestData['dateHandlingBaseDate'] === "") {

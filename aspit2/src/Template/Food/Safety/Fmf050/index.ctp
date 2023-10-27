@@ -174,22 +174,24 @@ use App\Common\Enum\UserType;
                 </td>
             </tr>
             <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        参照対象
-                        <input type="hidden" class="id" value="description_referenceTarget">
-                    </span>
-                </td>
-                <td>
-                    <?= $this->AspitFood->radio('referenceTarget', $settingList['referenceTargetList'], ['val' => $searchFormData['referenceTarget']]); ?>
-                </td>
+                <?php if ($workUserType !== UserType::TENPO): ?>
+                    <td class="criteria-cell-label">
+                        <span class="description">
+                            参照対象
+                            <input type="hidden" class="id" value="description_referenceTarget">
+                        </span>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->radio('referenceTarget', $settingList['referenceTargetList'], ['val' => $searchFormData['referenceTarget']]); ?>
+                    </td>
+                <?php endif;?>
                 <td id="handlingBaseDate" class="criteria-cell-label">
                     <span class="description">
                         取扱食材基準日
                         <input type="hidden" class="id" value="description_handlingDate">
                     </span>
                 </td>
-                <td>
+                <td colspan="<?= h($workUserType === UserType::HONBU ? 1 : 3); ?>">
                     <?= $this->AspitFood->nengappi('dateHandlingBaseDate', $searchFormData['handlingDateMinYear'], $searchFormData['handlingDateMaxYear'],
                         $searchFormData['baseDate'], ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                     <div id="noSelectHandlingBaseDate" class="text-button input-button normal-color-button reset-baseDate">指定無し</div>
