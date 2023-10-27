@@ -116,6 +116,7 @@ class Tzf030Controller extends BaseAspitOtherController
             $this->addJsUrlParameter('URL_LOAD_LAYER_SETTING_MEISAI', 'tzf030', 'loadLayerSettingMeisai');
             $this->addJsUrlParameter('URL_LOAD_SETTING_MEISAI', 'tzf030', 'loadSettingMeisai');
             $this->addJsUrlParameter('URL_LOAD_SETTING_MEISAI_FOR_APPEND', 'tzf030', 'loadSettingMeisaiForAppend');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_DESCRIPTION', 'tzf030', 'loadLayerDescription');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tzf030', 'updateRecords');
 
             //・画面固有View変数の初期化
@@ -216,6 +217,32 @@ class Tzf030Controller extends BaseAspitOtherController
     }
 
     /**
+     * 内部設定明細項目説明HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/other/tzf030/loadLayerDescription で呼ばれる。
+     */
+    public function loadLayerDescription()
+    {
+        $this->logger->operation('内部設定明細項目説明HTML読み込み処理');
+        $this->logger->debug('Tzf030Controller->loadLayerDescription：内部設定明細項目説明HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tzf030Dao($this);
+
+        try {
+            //項目説明の取得
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tzf030Controller->loadLayerDescription：内部設定明細項目説明HTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode'));
+    }
+
+    /**
      * 内部設定明細HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/other/tzf030/loadSettingMeisai で呼ばれる。
@@ -254,7 +281,8 @@ class Tzf030Controller extends BaseAspitOtherController
 
             //内部設定データの取得
             $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
-            $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
+            $recodeNo = $requestData['recodeNo'];
+            $searchConditionData = $dao->selectSettingDataList($recodeNo);
             $pagingData = $dao->selectUpdateItemList($searchConditionData, $requestData, $pagingData);
             $displayItemList = explode(',', $searchConditionData[0]['表示項目']);
             $rowCount = count($searchConditionData);
@@ -278,7 +306,7 @@ class Tzf030Controller extends BaseAspitOtherController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->viewBuilder()->setTemplate('load_setting_meisai');
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'displayItemList', 'rowCount', 'searchConditionData', 'codeItemList'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'displayItemList', 'rowCount', 'searchConditionData', 'codeItemList', 'recodeNo'));
     }
 
     /**
