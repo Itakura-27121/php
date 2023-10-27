@@ -77,6 +77,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('kigyoCode', ['val' => 0]); ?>
                         <?= $this->AspitFood->hidden('fdbFlg', ['val' => $row['全企業FDBFLG']]); ?>
                         <?= $this->AspitFood->hidden('itfCode', ['val' => $row['全企業ITFコード']]); ?>
+                        <?= $this->AspitFood->hidden('shiiresakiKigyoShokuzaiJanCode', ['val' => $row['業者企業食材JANCD']]); ?>
                         <?= $this->AspitFood->hidden('titleFlg', ['val' => true]); ?>
                         <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>
                     </tr>
@@ -89,7 +90,7 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="kigyoName">
                             <span><?= h($row['企業名称']) ?></span>
-                            <?= $this->AspitFood->hidden('kigyoName_' . $key, ['val' => $row['企業名称']]); ?>
+                            <?= $this->AspitFood->hidden('kigyoName', ['val' => $row['企業名称']]); ?>
                             <?= $this->AspitFood->hidden('kigyoCode', ['val' => $row['企業CD']]); ?>
                         </td>
                         <td class="select">
@@ -116,6 +117,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', ['val' => $row['業者食材名称']]); ?>
                         <?= $this->AspitFood->hidden('fdbFlg', ['val' => $row['FDBFLG']]); ?>
                         <?= $this->AspitFood->hidden('itfCode', ['val' => $row['企業ITFコード']]); ?>
+                        <?= $this->AspitFood->hidden('shiiresakiKigyoShokuzaiJanCode', ['val' => $row['業者企業食材JANCD']]); ?>
                         <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>
                         <?= $this->AspitFood->hidden('titleFlg', ['val' => false]); ?>
                         <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>
@@ -133,7 +135,7 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="kigyoName">
                             <span><?= h($row['企業名称']) ?></span>
-                            <?= $this->AspitFood->hidden('kigyoName_' . $key, ['val' => $row['企業名称']]); ?>
+                            <?= $this->AspitFood->hidden('kigyoName', ['val' => $row['企業名称']]); ?>
                             <?= $this->AspitFood->hidden('kigyoCode', ['val' => $row['企業CD']]); ?>
                         </td>
                         <td class="select">

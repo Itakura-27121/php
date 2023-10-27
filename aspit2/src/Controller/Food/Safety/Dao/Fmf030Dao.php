@@ -245,6 +245,7 @@ INSERT
  , CASE WHEN [同一業者食材CD].[業者食材CD] IS NULL THEN '0' ELSE '9' END
  , 0 AS 新規ﾌﾗｸﾞ
  , 0 AS KeyCD
+ , [M_業者企業食材].[業者JANCD]
  , NULL
  FROM
  [M_業者企業食材]
@@ -528,6 +529,7 @@ SQL;
  , 0
  , 1 AS 新規ﾌﾗｸﾞ
  , [FD_ﾒｰﾙ送信ﾘｽﾄ].[KeyCD]
+ , ''
  , NULL
  FROM
  [FD_ﾒｰﾙ送信ﾘｽﾄ]
@@ -679,12 +681,13 @@ SQL;
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime [WM_FDB商品業者食材情報].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
+     * @param array      $reSearchList   再検索リスト
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
+    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData, array $reSearchList): PagingItem
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
@@ -694,10 +697,28 @@ SELECT
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
+        if (count($reSearchList) > 0) {
+            foreach ($reSearchList as $i => $value) {
+                $number = str_pad($i + 1, 2, '0', STR_PAD_LEFT);
+                $sql .= " AND [業者食材CD] = @reSearchShiiresakiShokuzaiCode_" . $number;
+                $sql .= " AND [業者食材名称] = @reSearchShiiresakiShokuzaiName_" . $number;
+                $sql .= " AND [業者CD] = @reSearchGyoshaCode_" . $number;
+            }
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        if (count($reSearchList) > 0) {
+            foreach ($reSearchList as $i => $value) {
+                $number = str_pad($i + 1, 2, '0', STR_PAD_LEFT);
+                $stmt->bindStrValue('reSearchShiiresakiShokuzaiCode_' . $number, $value['shiiresakiShokuzaiCode']);
+                $stmt->bindStrValue('reSearchShiiresakiShokuzaiName_' . $number, $value['shiiresakiShokuzaiName']);
+                $stmt->bindStrValue('reSearchGyoshaCode_' . $number, $value['gyoshaCode']);
+            }
+        }
+
         try {
             //集約結果取得
             $pagingData->total = $stmt->selectCaluculateFirst();
@@ -730,6 +751,7 @@ SELECT
 ,[新規ﾌﾗｸﾞ]
 ,ISNULL([企業_FDB商品関連].[ITFコード],0) AS 企業ITFコード
 ,ISNULL([全企業_FDB商品関連].[ITFコード],0) AS 全企業ITFコード
+,[WM_FDB商品業者食材情報].[業者企業食材JANCD]
  FROM [WM_FDB商品業者食材情報] WITH(NOLOCK)
  LEFT JOIN [M_FDB商品関連] [企業_FDB商品関連]
  ON [企業_FDB商品関連].[業者CD] = :gyoshaCode01
@@ -748,8 +770,16 @@ SELECT
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
 SQL;
+        if (count($reSearchList) > 0) {
+            foreach ($reSearchList as $i => $value) {
+                $number = str_pad($i + 1, 2, '0', STR_PAD_LEFT);
+                $sql .= " AND [業者食材CD] = @reSearchShiiresakiShokuzaiCode_" . $number;
+                $sql .= " AND [業者食材名称] = @reSearchShiiresakiShokuzaiName_" . $number;
+                $sql .= " AND [業者CD] = @reSearchGyoshaCode_" . $number;
+            }
+        }
+        $sql .= " ORDER BY [行番号]";
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -758,6 +788,14 @@ SQL;
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         $stmt->bindIntValue('gyoshaCode01', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('gyoshaCode02', $this->getAspitSession()->workComCode());
+        if (count($reSearchList) > 0) {
+            foreach ($reSearchList as $i => $value) {
+                $number = str_pad($i + 1, 2, '0', STR_PAD_LEFT);
+                $stmt->bindStrValue('reSearchShiiresakiShokuzaiCode_' . $number, $value['shiiresakiShokuzaiCode']);
+                $stmt->bindStrValue('reSearchShiiresakiShokuzaiName_' . $number, $value['shiiresakiShokuzaiName']);
+                $stmt->bindStrValue('reSearchGyoshaCode_' . $number, $value['gyoshaCode']);
+            }
+        }
         //複数項目取得
         $data = $stmt->selectArrayData();
         $pagingData->data = $data;
@@ -801,6 +839,59 @@ SQL;
         $stmt->bindStrValue('kigyoCode', $kigyoCode);
         //SQL実行
         $stmt->executeSql();
+    }
+    //endregion
+
+    //region 自動関連付けのメソッド
+    /**
+     * [WM_FDB商品情報]レコード取得処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param string $createDateTime [WM_FDB商品情報].[作成日時]
+     * @param string $janCode        JANCODE
+     * @return array 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function getShohinInfoAutoRelation(string $createDateTime, string $janCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [WM_FDB商品情報].[メーカーコード]
+ , [WM_FDB商品情報].[メーカープライベートコード]
+ , [WM_FDB商品情報].[共通商品コード]
+ , [WM_FDB商品情報].[FDBFLG]
+ , [WM_FDB商品情報].[メーカー名]
+ , [WM_FDB商品情報].[商品名]
+ ,  ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ','),'0') AS ITFコード
+ FROM
+ [WM_FDB商品情報] WITH (NOLOCK)
+ LEFT JOIN [M_FDBITF情報]
+ ON [M_FDBITF情報].[業者CD] = [WM_FDB商品情報].[業者CD]
+ AND [M_FDBITF情報].[メーカーコード] = [WM_FDB商品情報].[メーカーコード]
+ AND [M_FDBITF情報].[メーカープライベートコード] = [WM_FDB商品情報].[メーカープライベートコード]
+ AND [M_FDBITF情報].[共通商品コード] = [WM_FDB商品情報].[共通商品コード]
+ WHERE
+ [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [WM_FDB商品情報].[共通商品コード] = :janCode
+ GROUP BY
+ [WM_FDB商品情報].[メーカーコード]
+ , [WM_FDB商品情報].[メーカープライベートコード]
+ , [WM_FDB商品情報].[共通商品コード]
+ , [WM_FDB商品情報].[FDBFLG]
+ , [WM_FDB商品情報].[メーカー名]
+ , [WM_FDB商品情報].[商品名]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('janCode', $janCode);
+
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
     //endregion
 
@@ -948,7 +1039,6 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[共通商品ｺｰﾄﾞ検索区分]
 ,[自社管理食材CDFROM]
 ,[自社管理食材CDTO]
-,[食材ｺｰﾄﾞ種別区分]
 )
 VALUES
 (:aspitId
@@ -1011,7 +1101,6 @@ VALUES
 ,1
 ,''
 ,''
-,NULL
 )
 
 SQL;

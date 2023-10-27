@@ -38,8 +38,8 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateAssociationRequest" class="text-button command-button command-important display-none">関連付<br>依頼確認</li>
-<li id="commandUpdateAutoAssociation" class="text-button command-button command-important display-none">自動<br>関連付け</li>
+<li id="commandUpdateRelationRequest" class="text-button command-button command-important display-none">関連付<br>依頼確認</li>
+<li id="commandUpdateAutoRelation" class="text-button command-button command-important display-none">自動<br>関連付け</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>

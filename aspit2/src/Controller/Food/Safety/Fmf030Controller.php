@@ -164,7 +164,8 @@ class Fmf030Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_KICK_EXE_FMP_080', 'fmf030', 'kickExeFmp080');
             $this->addJsUrlParameter('URL_WAIT_FMP_080', 'fmf030', 'waitFmp080');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHOHIN_INFO_MEISAI', 'fmf030', 'loadLayerShohinInfoMeisai');
-            $this->addJsUrlParameter('URL_UPDATE_ASSOCIATION_REQUEST', 'fmf030', 'updateAssociationRequest');
+            $this->addJsUrlParameter('URL_UPDATE_RELATION_REQUEST', 'fmf030', 'updateRelationRequest');
+            $this->addJsUrlParameter('URL_LOAD_AUTO_RELATION_RESULT', 'fmf030', 'loadAutoRelationResult');
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -198,11 +199,11 @@ class Fmf030Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
         ];
         $dao = new Fmf030Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $reSearchList = [];
 
         try {
             if ($createDateTime === '') {
@@ -224,7 +225,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData, $reSearchList);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -243,12 +244,12 @@ class Fmf030Controller extends BaseAspitSafetyController
     /**
      * 関連付け依頼確認。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf030/updateAssociationRequest で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf030/updateRelationRequest で呼ばれる。
      */
-    public function updateAssociationRequest()
+    public function updateRelationRequest()
     {
         $this->logger->operation('関連付け依頼確認');
-        $this->logger->debug('Fmf030Controller->updateAssociationRequest：関連付け依頼確認' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf030Controller->updateRelationRequest：関連付け依頼確認' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -286,6 +287,95 @@ class Fmf030Controller extends BaseAspitSafetyController
 
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * 自動関連付け。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf030/loadAutoRelationResult で呼ばれる。
+     */
+    public function loadAutoRelationResult()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('自動関連付け');
+        $this->logger->debug('Fmf030Controller->updateRecords：自動関連付け' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $batchId = $requestData['batchId'];
+        $createDateTime = $requestData['createDateTime'];
+        $resultArrayData = array_slice($requestData, 3);
+        $dao = new Fmf030Dao($this);
+
+        //・更新処理
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //・トランザクションテーブルの更新
+            $noJanCodeData = [];
+            $noShohinData = [];
+            $multipleShohinData = [];
+            $multipleItfCodeData = [];
+
+            $rowCount = 0;
+            foreach ($resultArrayData as $value) {
+                $resultArray = array();
+                $names = array('kigyoCode', 'kigyoName', 'shiiresakiShokuzaiCode', 'shiiresakiShokuzaiName', 'janCode');
+                $result = explode(",", $value);
+                for ($i = 0; $i < count($result); $i++) {
+                    $resultArray[$names[$i]] = $result[$i];
+                }
+                if ($resultArray['janCode'] === "") {
+                    $noJanCodeData[] = $resultArray;
+                    continue;
+                } else {
+                    $shohinInfo = $dao->getShohinInfoAutoRelation($createDateTime, $resultArray['janCode']);
+                    if (count($shohinInfo) === 0) {
+                        $noShohinData[] = $resultArray;
+                        continue;
+                    } elseif (count($shohinInfo) > 1) {
+                        $multipleShohinData[] = $resultArray;
+                        continue;
+                    } elseif (count(explode(',', $shohinInfo[0]['ITFコード'])) > 1) {
+                        $multipleItfCodeData[] = $resultArray;
+                        continue;
+                    }
+
+                    $resultArray += [
+                        'makerCode'        => $shohinInfo[0]['メーカーコード'],
+                        'makerPrivateCode' => $shohinInfo[0]['メーカープライベートコード'],
+                        'janCode'          => $shohinInfo[0]['共通商品コード'],
+                        'itfCode'          => $shohinInfo[0]['ITFコード'],
+                        'fdbFlg'           => $shohinInfo[0]['FDBFLG'],
+                    ];
+
+                    $rowCount += $this->transaction(function () use ($dao, $resultArray) {
+                        $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                        $dao->deleteShohinRelation($resultArray, $resultArray['kigyoCode']);
+                        if ($resultArray['kigyoCode'] === '0' or !$dao->selectExistShohinRelation($resultArray)) {
+                            return $dao->insertShohinRelation($resultArray, $resultArray['kigyoCode'], $updateDateTime);
+                        }
+                    }, $dao->getConnectionNo());
+                }
+            }
+
+            if ($rowCount > 0) {
+                $this->logger->debug('Fmf030Controller->updateRecords：関連付け更新成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Fmf030Controller->updateRecords：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf030Controller->updateRecords：関連付け更新エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'noJanCodeData', 'noShohinData', 'multipleShohinData', 'multipleItfCodeData'));
     }
 
     /**
@@ -377,6 +467,14 @@ class Fmf030Controller extends BaseAspitSafetyController
 
         //画面から検索値を取得
         $requestData = $this->request->getData();
+        $requestData += [
+            'makerName'                            => '',
+            'makerCode'                            => '',
+            'makerPrivateCode'                     => '',
+            'janCode'                              => '',
+            'shohinName'                           => '',
+            'updateDate_loadLayerShohinInfoSelect' => '',
+        ];
         $pageLimit = $requestData['pageLimit_loadLayerShohinInfoSelect'];
 
         try {
@@ -546,13 +644,8 @@ class Fmf030Controller extends BaseAspitSafetyController
                 $kigyoCode = explode(',', $requestData['kigyoCode']);
                 $count = 0;
                 for ($i = 0; $i < count($kigyoCode); $i++) {
-                    if ($kigyoCode[0] === '0') {
-                        $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
-                        if ($kigyoCode[$i] === '0') {
-                            $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $updateDateTime);
-                        }
-                    } elseif (!$dao->selectExistShohinRelation($requestData)) {
-                        $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
+                    $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
+                    if ($kigyoCode[$i] === '0' or !$dao->selectExistShohinRelation($requestData)) {
                         $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $updateDateTime);
                     }
                 }
