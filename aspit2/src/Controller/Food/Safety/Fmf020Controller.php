@@ -134,7 +134,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
                 //・ITF確認
                 //$requestData['makerCode'] = '4901004';
-                //$requestData['makerPrivateCode'] = 'H2208';
+                //$['makerPrivateCode'] = 'H2208';
                 //$requestData['commonShohinCode'] = '4904230025559';
                 //・内訳確認
                 //$requestData['makerCode'] = '4901411';
@@ -651,24 +651,17 @@ HTML;
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・初回のワーク更新はマスタなどからワークに複写する
                 if (!$this->notEmpty($requestData['createDateTime'])) {
                     $dao->insertWorkRecords($requestData, $createDateTime);
                 }
                 //・ワーク一括更新
-                return $dao->updateWorkRecords($requestData, $createDateTime);
+                $dao->updateWorkRecords($requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Fmf020Controller->updateWorkRecords：ワーク更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateWorkRecords：ワーク更新処理エラー', $e);
             $resultCode = $e->getCode();

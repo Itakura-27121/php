@@ -501,8 +501,8 @@ function asOnClick_loadDataWork(vObj) {
         {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
         {"name": "tempLoad_aspitId", "value": $obj.data("aspitId")},
     ];
-    //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+    //ワーク更新
+    as_updateWorkRecordsBeforeLoadWork(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -1439,6 +1439,47 @@ function as_updateWorkRecords(vData) {
                     {"name": "command", "value": "next"},
                 ];
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //ワーク登録エラー
+                asShowMainMessage(json.resultMessage);
+                //完了時処理
+                as_updateWorkRecord_complete();
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //完了時処理
+            as_updateWorkRecord_complete();
+        }
+    });
+}
+
+/**
+ * ワーク登録実行処理。（未更新データ読み込み時）
+ *
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateWorkRecordsBeforeLoadWork(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    asHideCommandList();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateWorkRecords"
+        , url: URL_UPDATE_WORK_RECORDS
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} createDateTime
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //・inputFormを更新
+                $(inputForm.createDateTime).val(json.createDateTime);
+
+                as_loadData(aspit.getFormData(inputForm, null, null));
             } else {
                 //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);

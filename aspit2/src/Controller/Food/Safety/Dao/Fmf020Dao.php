@@ -988,35 +988,35 @@ SQL;
             case self::FDB_TABLE_TYPE_KIGYO:
                 //M_FDBxxx_企業
                 $sql .= <<<PARTS
- WHERE [企業CD] = :kigyoCode
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
+ WHERE [企業CD] = :__kigyoCode__
+ AND [メーカーコード] = :__makerCode__
+ AND [メーカープライベートコード] = :__makerPrivateCode__
+ AND [共通商品コード] = :__commonShohinCode__
 PARTS;
                 break;
             case self::FDB_TABLE_TYPE_WORK:
                 //WM_FDBxxx
                 $sql .= <<<PARTS
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+ WHERE [作成日時] = :__createDateTime__
+ AND [AspitID] = :__aspitId__
 PARTS;
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
                 //TMP_FDBxxx
                 $sql .= <<<PARTS
- WHERE [作成日時] = :createDateTime
- AND [業者CD] = :gyoshaCode
- AND [企業CD] = :kigyoCode
+ WHERE [作成日時] = :__createDateTime__
+ AND [業者CD] = :__gyoshaCode__
+ AND [企業CD] = :__kigyoCode__
 PARTS;
                 break;
             default:
                 //M_FDBxxx
                 //M_FDBxxx_承認前
                 $sql .= <<<PARTS
- WHERE [業者CD] = :gyoshaCode
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
+ WHERE [業者CD] = :__gyoshaCode__
+ AND [メーカーコード] = :__makerCode__
+ AND [メーカープライベートコード] = :__makerPrivateCode__
+ AND [共通商品コード] = :__commonShohinCode__
 PARTS;
         }
 
@@ -1041,29 +1041,29 @@ PARTS;
         switch ($fdbTableType) {
             case self::FDB_TABLE_TYPE_KIGYO:
                 //M_FDBxxx_企業
-                $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyoCode']);
-                $parameterInfoList->addStrValue('makerCode', $criteria['makerCode']);
-                $parameterInfoList->addStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue('commonShohinCode', $criteria['commonShohinCode']);
+                $parameterInfoList->addIntValue('__kigyoCode__', $criteria['kigyoCode']);
+                $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
+                $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
                 break;
             case self::FDB_TABLE_TYPE_WORK:
                 //WM_FDBxxx
-                $parameterInfoList->addStrValue('createDateTime', $criteria['createDateTime']);
-                $parameterInfoList->addStrValue('aspitId', $criteria['aspitId']);
+                $parameterInfoList->addStrValue('__createDateTime__', $criteria['createDateTime']);
+                $parameterInfoList->addStrValue('__aspitId__', $criteria['aspitId']);
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
                 //TMP_FDBxxx
-                $parameterInfoList->addStrValue('createDateTime', $criteria['createDateTime']);
-                $parameterInfoList->addIntValue('gyoshaCode', $criteria['gyoshaCode']);
-                $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyoCode']);
+                $parameterInfoList->addStrValue('__createDateTime__', $criteria['createDateTime']);
+                $parameterInfoList->addIntValue('__gyoshaCode__', $criteria['gyoshaCode']);
+                $parameterInfoList->addIntValue('__kigyoCode__', $criteria['kigyoCode']);
                 break;
             default:
                 //M_FDBxxx
                 //M_FDBxxx_承認前
-                $parameterInfoList->addIntValue('gyoshaCode', $criteria['gyoshaCode']);
-                $parameterInfoList->addStrValue('makerCode', $criteria['makerCode']);
-                $parameterInfoList->addStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue('commonShohinCode', $criteria['commonShohinCode']);
+                $parameterInfoList->addIntValue('__gyoshaCode__', $criteria['gyoshaCode']);
+                $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
+                $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1689,10 +1689,6 @@ PARTS;
     {
         //・参照元テーブルの取得
         $fdbTableType = $this->getFdbTableType($requestData);
-        if (!$fdbTableType) {
-            //-- 新規登録は参照元無し
-            return;
-        }
 
         //・抽出条件
         $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
@@ -1733,18 +1729,20 @@ PARTS;
             $workTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
 
             //-- ワークテーブル事前削除
-            //SQL構築
-            $sql = 'DELETE FROM ' . $workTableName;
-            $sql .= " WHERE [作成日時] = :createDateTime";
-            $sql .= " AND [AspitID] = :aspitId";
-
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $this->getAspitID());
-            $stmt->executeSql();
+            //未更新データ読込時は、登録後に削除
+            if ($fdbTableType !== self::FDB_TABLE_TYPE_WORK) {
+                $deleteCriteria = array_merge($criteria, [
+                    'createDateTime' => $createDateTime,
+                    'aspitId'        => $this->getAspitID(),
+                ]);
+                $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $deleteCriteria);
+            }
 
             //-- ワークテーブル登録
+            if (!$this->notEmpty($fdbTableType)) {
+                //新規登録は参照元が無いので登録無し
+                continue;
+            }
             $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {
                 return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
             });
@@ -1785,6 +1783,11 @@ PARTS;
             $stmt->bindStrValue('createDateTime_00', $createDateTime);
             $stmt->bindStrValue('aspitId_00', $this->getAspitID());
             $stmt->executeSql();
+
+            if ($fdbTableType === self::FDB_TABLE_TYPE_WORK) {
+                //未更新データ読込時は、登録後に削除
+                $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
+            }
         }
     }
 
@@ -1824,6 +1827,7 @@ PARTS;
     {
         $criteria = [
             'createDateTime' => $requestData['createDateTime'] ?: $createDateTime,
+            'aspitId'        => $this->getAspitID(),
             'gyoshaCode'     => $requestData['isMaker'] ? '0' : $this->getAspitSession()->workComCode(),
             'userId'         => $this->selectMakerInfo($requestData['makerCode'])['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
         ];
@@ -2015,7 +2019,7 @@ PARTS;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindStrValue('aspitId', $criteria['aspitId']);
             $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
             $stmt->bindStrValue('makerCode', $criteria['makerCode']);
             $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
@@ -2052,7 +2056,6 @@ PARTS;
         return $count;
     }
 
-
     /**
      * FDB情報ワークのレコード削除処理。
      *
@@ -2065,6 +2068,7 @@ PARTS;
     {
         $criteria = [
             'createDateTime'     => $requestData['createDateTime'] ?: $createDateTime,
+            'aspitId'            => $this->getAspitID(),
             'deleteItfCode'      => $requestData['itfCodeList'] ?: '',
             'deleteUchiwakeCode' => $requestData['uchiwakeCodeList'] ?: '',
         ];
@@ -2105,16 +2109,30 @@ PARTS;
      */
     private function deleteWorkFdbTable(string $masterKeyCode, string $workTableName, array $criteria)
     {
+        //・特定のキーのみ削除する場合
+        $itfCode = $criteria['deleteItfCode'] ?: '';
+        $uchiwakeCode = $criteria['deleteUchiwakeCode'] ?: '';
+        $imageKubun = $criteria['imageKubun'] ?: '';
+
         //SQL構築
         $sql = 'DELETE FROM ' . $workTableName;
         $sql .= " WHERE [作成日時] = :createDateTime";
         $sql .= " AND [AspitID] = :aspitId";
         switch ($masterKeyCode) {
             case MasterKeyCode::ITF:
-                $sql .= " AND [ITFコード] = :itfCode";
+                if ($this->notEmpty($itfCode)) {
+                    $sql .= " AND [ITFコード] = :itfCode";
+                }
                 break;
             case MasterKeyCode::UCHIWAKE:
-                $sql .= " AND [内訳商品のメーカープライベートコード] = :uchiwakeCode";
+                if ($this->notEmpty($uchiwakeCode)) {
+                    $sql .= " AND [内訳商品のメーカープライベートコード] = :uchiwakeCode";
+                }
+                break;
+            case MasterKeyCode::IMAGE:
+                if ($this->notEmpty($imageKubun)) {
+                    $sql .= " AND [画像区分] = :imageKubun";
+                }
                 break;
             default:
                 //追加無し
@@ -2124,13 +2142,22 @@ PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('aspitId', $criteria['aspitId']);
         switch ($masterKeyCode) {
             case MasterKeyCode::ITF:
-                $stmt->bindStrValue('itfCode', $criteria['deleteItfCode']);
+                if ($this->notEmpty($itfCode)) {
+                    $stmt->bindStrValue('itfCode', $itfCode);
+                }
                 break;
             case MasterKeyCode::UCHIWAKE:
-                $stmt->bindStrValue('uchiwakeCode', $criteria['deleteUchiwakeCode']);
+                if ($this->notEmpty($uchiwakeCode)) {
+                    $stmt->bindStrValue('uchiwakeCode', $uchiwakeCode);
+                }
+                break;
+            case MasterKeyCode::IMAGE:
+                if ($this->notEmpty($imageKubun)) {
+                    $stmt->bindStrValue('imageKubun', $imageKubun);
+                }
                 break;
             default:
                 //追加無し
