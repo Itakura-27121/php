@@ -57,10 +57,9 @@ use App\View\AspitFoodView;
                         </td>
                     <?php endforeach; ?>
                     <td class="name table-cell-center">
-                        <span class="description-item-name" data-id="itemName_<?= $key ?>">
+                        <span class="description-item-name" data-id="itemName_0">
                             <?= $searchConditionData[0]['項目名'] ?>
                         </span>
-                        <?= $this->AspitFood->hidden('itemName_' . $key, ['val' => $searchConditionData[0]['項目名']]); ?>
                     </td>
                     <td class="setting-content">
                         <?php if ($searchConditionData[0]['入力方法'] === '1'): ?>
@@ -77,7 +76,9 @@ use App\View\AspitFoodView;
                 <?php for ($i = 1; $i < $rowCount; $i++): ?>
                     <tr>
                         <td class="name table-cell-center">
-                            <span class="link-text"><?= $searchConditionData[$i]['項目名'] ?></span>
+                            <span class="description-item-name" data-id="itemName_<?= $i ?>">
+                                <?= $searchConditionData[$i]['項目名'] ?>
+                            </span>
                         </td>
                         <td class="setting-content">
                             <?php if ($searchConditionData[$i]['入力方法'] === '1'): ?>
@@ -95,6 +96,9 @@ use App\View\AspitFoodView;
             <?php endforeach; ?>
             </tbody>
         </table>
+        <?php foreach ($searchConditionData as $key => $searchCondition): ?>
+            <?= $this->AspitFood->hidden('itemName_' . $key, ['val' => $searchCondition['項目名']]); ?>
+        <?php endforeach; ?>
         <div class="flexbox-flex-end">
             <div class="text-button command-important command-button" id="actionInsert_loadLayerSettingMeisai">
                 登録
@@ -138,7 +142,7 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadSettingMeisai" value="<?= h($resultCode) ?>"/>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'descriptionForm', 'type' => 'post']); ?>
-<input type="hidden" id="recodeNo" value="<?= h($recodeNo) ?>"/>
+<?= $this->AspitFood->hidden('recodeNo', ['val' => h($recodeNo)]); ?>
 <?= $this->AspitFood->hidden('itemName', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
