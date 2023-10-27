@@ -141,7 +141,6 @@ FROM [M_FDB承認ルート]
     AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
 WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
   AND [M_FDB承認ルート].[利用者区分] = :workUserType
-  AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId
 GROUP BY [M_FDB承認ルート].[承認ルートCD],[M_FDB承認ルート].[承認ルート名称]
 SQL;
 
@@ -149,7 +148,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
 
         //複数項目取得
         return $stmt->selectArrayData();
