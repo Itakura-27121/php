@@ -1941,18 +1941,20 @@ SQL;
             $criteriaList[] = ['name' => '取扱食材基準日', 'value' => $criteria];
 
             //--商品関連有無
-            switch ($requestData['relationShohinKbn']) {
-                case "0":
-                    $criteria = "有り";
-                    break;
-                case "1":
-                    $criteria = "無し";
-                    break;
-                case "2":
-                    $criteria = "全て";
-                    break;
+            if ($workUserType !== UserType::TENPO) {
+                switch ($requestData['relationShohinKbn']) {
+                    case "0":
+                        $criteria = "有り";
+                        break;
+                    case "1":
+                        $criteria = "無し";
+                        break;
+                    case "2":
+                        $criteria = "全て";
+                        break;
+                }
+                $criteriaList[] = ['name' => '商品情報有無', 'value' => $criteria];
             }
-            $criteriaList[] = ['name' => '商品情報有無', 'value' => $criteria];
 
             //--仕入実績期間
             if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO) {
