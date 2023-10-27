@@ -84,7 +84,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     switch ($column['要素']) {
         case '1': //・セレクトボックス
             return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                    'value'    => $fdbData->getData($key),
+                    'value'    => $fdbData->getDataAsSelect($column),
                     'disabled' => $isDisabled,
                 ]);
         case '2': //・テキストエリア
@@ -95,7 +95,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
         case '0':
             if ($column['型区分'] === '2') {
                 //・年月日
-                return $html . $this->AspitFood->nengappi($fieldName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $fdbData->getDataOfDate($column), [
+                return $html . $this->AspitFood->nengappi($fieldName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $fdbData->getDataAsDate($column), [
                         'unlimitedYear' => true,
                         'prependBlank'  => $column['必須区分'] !== '1',
                         'disabled'      => $isDisabled,
@@ -111,7 +111,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                     'disabled'    => true,
                 ]);
                 return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                        'value'    => $fdbData->getData($key),
+                        'value'    => $fdbData->getDataAsSelect($column),
                         'disabled' => $isDisabled,
                     ]);
             } else {
