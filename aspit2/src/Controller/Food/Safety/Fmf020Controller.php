@@ -164,9 +164,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
             $this->addJsUrlParameter('URL_GET_FDB_INFO', 'fmf020', 'getFdbInfo');
-            $this->addJsUrlParameter('URL_UPDATE_WORK_FDB_DATA', 'fmf020', 'updateWorkFdbData');
-            $this->addJsUrlParameter('URL_UPDATE_WORK_FDB_DATA_ALL', 'fmf020', 'updateWorkFdbDataAll');
-            $this->addJsUrlParameter('URL_DELETE_WORK_FDB_DATA', 'fmf020', 'deleteWorkFdbData');
+            $this->addJsUrlParameter('URL_UPDATE_WORK_RECORD', 'fmf020', 'updateWorkRecord');
+            $this->addJsUrlParameter('URL_UPDATE_WORK_RECORDS', 'fmf020', 'updateWorkRecords');
+            $this->addJsUrlParameter('URL_DELETE_WORK_RECORD', 'fmf020', 'deleteWorkRecord');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             $this->addJsUrlParameter('URL_UPDATE_CONFIRM', 'fmf020', 'updateConfirm');
             $this->addJsUrlParameter('URL_UPDATE_TEMPORARY', 'fmf020', 'updateTemporary');
@@ -565,16 +565,18 @@ HTML;
     /**
      * FDB情報ワーク更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkFdbData で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkRecord で呼ばれる。
      */
-    public function updateWorkFdbData()
+    public function updateWorkRecord()
     {
         $this->logger->operation('FDB情報ワーク更新処理');
-        $this->logger->debug('Fmf020Controller->updateWorkFdbData：FDB情報ワーク更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf020Controller->updateWorkRecord：FDB情報ワーク更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
+
+        $masterKeyCode = $requestData['masterKeyCode'];
 
         //ITFコード、内訳商品のメーカープライベートコードの新しいリストを返す
         $itfCodeList = [];
@@ -588,21 +590,21 @@ HTML;
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $masterKeyCode, $createDateTime) {
                 //・初回のワーク更新はマスタなどからワークに複写する
                 if (!$this->notEmpty($requestData['createDateTime'])) {
                     $dao->insertWorkRecords($requestData, $createDateTime);
                 }
                 //・ワーク更新
-                return $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
+                return $dao->updateWorkRecord($masterKeyCode, $requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
-                $this->logger->debug('Fmf020Controller->updateWorkFdbData：FDB情報ワーク更新処理成功');
+                $this->logger->debug('Fmf020Controller->updateWorkRecord：FDB情報ワーク更新処理成功');
 
                 $requestData['createDateTime'] = $createDateTime;
                 //・セレクトボックスのリストを取得しなおす
-                switch ($requestData['masterKeyCode']) {
+                switch ($masterKeyCode) {
                     case MasterKeyCode::ITF:
                         $itfCodeList = $dao->selectItfCodeList($requestData);
                         break;
@@ -614,28 +616,28 @@ HTML;
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             } else {
-                $this->logger->debug('Fmf020Controller->updateWorkFdbData：ワーク更新対象データ無し');
+                $this->logger->debug('Fmf020Controller->updateWorkRecord：ワーク更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->updateWorkFdbData：ワーク更新処理エラー', $e);
+            $this->logger->error('Fmf020Controller->updateWorkRecord：ワーク更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'itfCodeList', 'uchiwakeCodeList'));
+        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'masterKeyCode', 'itfCodeList', 'uchiwakeCodeList'));
     }
 
     /**
      * FDB情報ワーク一括更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkFdbDataAll で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkRecords で呼ばれる。
      */
-    public function updateWorkFdbDataAll()
+    public function updateWorkRecords()
     {
         $this->logger->operation('FDB情報ワーク一括更新処理');
-        $this->logger->debug('Fmf020Controller->updateWorkFdbDataAll：FDB情報ワーク一括更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
@@ -659,16 +661,16 @@ HTML;
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
-                $this->logger->debug('Fmf020Controller->updateWorkFdbDataAll：FDB情報ワーク一括更新処理成功');
+                $this->logger->debug('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             } else {
-                $this->logger->debug('Fmf020Controller->updateWorkFdbDataAll：ワーク更新対象データ無し');
+                $this->logger->debug('Fmf020Controller->updateWorkRecords：ワーク更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->updateWorkFdbDataAll：ワーク更新処理エラー', $e);
+            $this->logger->error('Fmf020Controller->updateWorkRecords：ワーク更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -679,16 +681,18 @@ HTML;
     /**
      * FDB情報ワーク削除処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/deleteWorkFdbData で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/deleteWorkRecord で呼ばれる。
      */
-    public function deleteWorkFdbData()
+    public function deleteWorkRecord()
     {
         $this->logger->operation('FDB情報ワーク削除処理');
-        $this->logger->debug('Fmf020Controller->deleteWorkFdbData：FDB情報ワーク削除処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf020Controller->deleteWorkRecord：FDB情報ワーク削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
+
+        $masterKeyCode = $requestData['masterKeyCode'];
 
         //ITFコード、内訳商品のメーカープライベートコードの新しいリストを返す
         $itfCodeList = [];
@@ -702,18 +706,18 @@ HTML;
         //・更新処理
         try {
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData, $masterKeyCode, $createDateTime) {
                 //・初回のワーク更新はマスタなどからワークに複写する
                 if (!$this->notEmpty($requestData['createDateTime'])) {
                     $dao->insertWorkRecords($requestData, $createDateTime);
                 }
                 //・ワーク削除
-                $dao->deleteWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
+                $dao->deleteWorkRecord($masterKeyCode, $requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
             $requestData['createDateTime'] = $createDateTime;
             //・セレクトボックスのリストを取得しなおす
-            switch ($requestData['masterKeyCode']) {
+            switch ($masterKeyCode) {
                 case MasterKeyCode::ITF:
                     $itfCodeList = $dao->selectItfCodeList($requestData);
                     break;
@@ -726,12 +730,12 @@ HTML;
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->deleteWorkFdbData：FDB情報ワーク削除処理エラー', $e);
+            $this->logger->error('Fmf020Controller->deleteWorkRecord：FDB情報ワーク削除処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'itfCodeList', 'uchiwakeCodeList'));
+        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'masterKeyCode', 'itfCodeList', 'uchiwakeCodeList'));
     }
 
     /**

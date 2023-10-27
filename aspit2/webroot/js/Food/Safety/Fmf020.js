@@ -19,9 +19,9 @@
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
 /*global URL_GET_FDB_INFO: false */
-/*global URL_UPDATE_WORK_FDB_DATA: false */
-/*global URL_UPDATE_WORK_FDB_DATA_ALL: false */
-/*global URL_DELETE_WORK_FDB_DATA: false */
+/*global URL_UPDATE_WORK_RECORD: false */
+/*global URL_UPDATE_WORK_RECORDS: false */
+/*global URL_DELETE_WORK_RECORD: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
@@ -1019,7 +1019,7 @@ function asOnClick_addItf() {
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
     ];
-    as_updateWorkRecord(MASTER_KEY_CODE_ITF, aspit.getFormData(inputForm, xMergeData, null));
+    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -1031,7 +1031,7 @@ function asOnClick_deleteItf() {
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
     ];
-    as_deleteWorkRecord(MASTER_KEY_CODE_ITF, aspit.getFormData(inputForm, xMergeData, null));
+    as_deleteWorkRecord(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -1043,7 +1043,7 @@ function asOnClick_addUchiwake() {
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
     ];
-    as_updateWorkRecord(MASTER_KEY_CODE_UCHIWAKE, aspit.getFormData(inputForm, xMergeData, null));
+    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -1055,133 +1055,7 @@ function asOnClick_deleteUchiwake() {
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
     ];
-    as_deleteWorkRecord(MASTER_KEY_CODE_UCHIWAKE, aspit.getFormData(inputForm, xMergeData, null));
-}
-
-/**
- * ワーク登録実行処理。
- *
- * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
- * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateWorkRecord(vMasterKeyCode, vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    asHideCommandList();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateWorkRecord"
-        , url: URL_UPDATE_WORK_FDB_DATA
-        , data: vData
-        , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {Object} itfCodeList
-             * @property {Object} uchiwakeCodeList
-             */
-            if (json.resultCode === CODE_SUCCESSFUL) {
-                //・inputFormを更新
-                $(inputForm.createDateTime).val(json.createDateTime);
-
-                //・セレクトボックス生成
-                let $select;
-                switch (vMasterKeyCode) {
-                    case MASTER_KEY_CODE_ITF:
-                        $select = $("#itfCodeList");
-                        af_isShowSelectboxAndControl($select, json.itfCodeList);
-                        $(inputForm.hidDeleteItfCode).val($select.val());
-                        break;
-                    case MASTER_KEY_CODE_UCHIWAKE:
-                        $select = $("#uchiwakeCodeList");
-                        af_isShowSelectboxAndControl($select, json.uchiwakeCodeList);
-                        $(inputForm.hidDeleteUchiwakeCode).val($select.val());
-                        break;
-                    default:
-                        //商品,画像
-                        break;
-                }
-            } else {
-                //ワーク登録エラー
-                asShowMainMessage(json.resultMessage);
-            }
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => {
-            //完了時処理
-            as_updateWorkRecord_complete();
-        }
-    });
-}
-
-/**
- * ワーク削除実行処理。
- *
- * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
- * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_deleteWorkRecord(vMasterKeyCode, vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    asHideCommandList();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_deleteWorkRecord"
-        , url: URL_DELETE_WORK_FDB_DATA
-        , data: vData
-        , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {Object} itfCodeList
-             * @property {Object} uchiwakeCodeList
-             */
-            if (json.resultCode === CODE_SUCCESSFUL) {
-                //・inputFormを更新
-                $(inputForm.createDateTime).val(json.createDateTime);
-
-                //・セレクトボックス生成、描画更新
-                let $select;
-                switch (vMasterKeyCode) {
-                    case MASTER_KEY_CODE_ITF:
-                        $select = $("#itfCodeList");
-                        if (af_isShowSelectboxAndControl($select, json.itfCodeList)) {
-                            asOnChange_itfCodeList();
-                            return;
-                        } else {
-                            $(inputForm.hidDeleteItfCode).val("");
-                        }
-                        break;
-                    case MASTER_KEY_CODE_UCHIWAKE:
-                        $select = $("#uchiwakeCodeList");
-                        if (af_isShowSelectboxAndControl($select, json.uchiwakeCodeList)) {
-                            asOnChange_uchiwakeCodeList();
-                            return;
-                        } else {
-                            $(inputForm.hidUchiwakeCode).val("");
-                        }
-                        break;
-                    default:
-                        //商品,画像
-                        break;
-                }
-            } else {
-                //ワーク削除エラー
-                asShowMainMessage(json.resultMessage);
-            }
-            //完了時処理
-            as_updateWorkRecord_complete();
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            //完了時処理
-            as_updateWorkRecord_complete();
-        }
-    });
+    as_deleteWorkRecord(aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
@@ -1413,6 +1287,128 @@ function asOnClick_openCalendar(vObj) {
 //endregion
 
 //region updateWorkRecord用の関数（ワーク登録処理）
+
+
+/**
+ * ワーク登録実行処理。
+ *
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateWorkRecord(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    asHideCommandList();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateWorkRecord"
+        , url: URL_UPDATE_WORK_RECORD
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} masterKeyCode
+             * @property {Object} itfCodeList
+             * @property {Object} uchiwakeCodeList
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //・inputFormを更新
+                $(inputForm.createDateTime).val(json.createDateTime);
+
+                //・セレクトボックス生成
+                let $select;
+                switch (json.masterKeyCode) {
+                    case MASTER_KEY_CODE_ITF:
+                        $select = $("#itfCodeList");
+                        af_isShowSelectboxAndControl($select, json.itfCodeList);
+                        $(inputForm.hidDeleteItfCode).val($select.val());
+                        break;
+                    case MASTER_KEY_CODE_UCHIWAKE:
+                        $select = $("#uchiwakeCodeList");
+                        af_isShowSelectboxAndControl($select, json.uchiwakeCodeList);
+                        $(inputForm.hidDeleteUchiwakeCode).val($select.val());
+                        break;
+                    default:
+                        //商品,画像
+                        break;
+                }
+            } else {
+                //ワーク登録エラー
+                asShowMainMessage(json.resultMessage);
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //完了時処理
+            as_updateWorkRecord_complete();
+        }
+    });
+}
+
+/**
+ * ワーク削除実行処理。
+ *
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_deleteWorkRecord(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    asHideCommandList();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_deleteWorkRecord"
+        , url: URL_DELETE_WORK_RECORD
+        , data: vData
+        , success: json => { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //・inputFormを更新
+                $(inputForm.createDateTime).val(json.createDateTime);
+
+                //・セレクトボックス生成、描画更新
+                let $select;
+                switch (json.masterKeyCode) {
+                    case MASTER_KEY_CODE_ITF:
+                        $select = $("#itfCodeList");
+                        if (af_isShowSelectboxAndControl($select, json.itfCodeList)) {
+                            asOnChange_itfCodeList();
+                            return;
+                        } else {
+                            $(inputForm.hidDeleteItfCode).val("");
+                        }
+                        break;
+                    case MASTER_KEY_CODE_UCHIWAKE:
+                        $select = $("#uchiwakeCodeList");
+                        if (af_isShowSelectboxAndControl($select, json.uchiwakeCodeList)) {
+                            asOnChange_uchiwakeCodeList();
+                            return;
+                        } else {
+                            $(inputForm.hidDeleteUchiwakeCode).val("");
+                        }
+                        break;
+                    default:
+                        //商品,画像
+                        break;
+                }
+            } else {
+                //ワーク削除エラー
+                asShowMainMessage(json.resultMessage);
+            }
+            //完了時処理
+            as_updateWorkRecord_complete();
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //完了時処理
+            as_updateWorkRecord_complete();
+        }
+    });
+}
+
 /**
  * ワーク登録実行処理。
  *
@@ -1426,7 +1422,7 @@ function as_updateWorkRecords(vData) {
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateWorkRecords"
-        , url: URL_UPDATE_WORK_FDB_DATA_ALL
+        , url: URL_UPDATE_WORK_RECORDS
         , data: vData
         , success: json => { // 正常系処理
             /**

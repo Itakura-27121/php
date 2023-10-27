@@ -1845,6 +1845,12 @@ PARTS;
             }
         }
 
+        //・入力値が無い場合、スキップ
+        if (!$this->notEmpty($inputValues)) {
+            return 0;
+        }
+
+        //・メーカーコードなどの主キーを決め打ち（indexは項目連番に相当）
         switch ($masterKeyCode) {
             case MasterKeyCode::SHOHIN:
                 $criteria += [
@@ -1868,6 +1874,12 @@ PARTS;
                     'commonShohinCode' => $inputValues[5],
                     'deleteItfCode'    => $isDelete ? $requestData['hidDeleteItfCode'] : '',
                 ];
+
+                //・ITFコードが未入力の場合、ワーク登録をスキップする
+                if (!$this->notEmpty($inputValues[1])) {
+                    return 0;
+                }
+
                 break;
             case MasterKeyCode::UCHIWAKE:
                 if ($this->notEmpty($requestData['masterKeyCode'])) {
@@ -1884,6 +1896,12 @@ PARTS;
                     'uchiwakeCode'       => $inputValues[5],
                     'deleteUchiwakeCode' => $isDelete ? $requestData['hidDeleteUchiwakeCode'] : '',
                 ];
+
+                //・内訳商品のメーカープライベートコードが未入力の場合、ワーク登録をスキップする
+                if (!$this->notEmpty($inputValues[5])) {
+                    return 0;
+                }
+
                 break;
             case MasterKeyCode::IMAGE:
                 $criteria += [
