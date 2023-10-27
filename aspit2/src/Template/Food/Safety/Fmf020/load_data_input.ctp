@@ -672,6 +672,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                     </div>
                                 </div>
                                 <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
+                                <?= $this->AspitFood->hidden("hidExistImage_$categoryKey", ['value' => $isExistImage ? '1' : '0']) ?>
                             </td>
                         </tr>
                         <tr class="category-group-<?= h($categoryKey) ?>">

@@ -1823,8 +1823,8 @@ PARTS;
         $count += $this->updateWorkRecord(MasterKeyCode::ITF, $requestData, $createDateTime);
         //・内訳情報を更新
         $count += $this->updateWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $createDateTime);
-        //・画像情報を更新 TODO G01~G99の考慮
-        //$count += $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $createDateTime);
+        //・画像情報を更新
+        $count += $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $createDateTime);
 
         return $count;
     }
@@ -1850,6 +1850,7 @@ PARTS;
 
         //・入力値を抽出
         $inputValues = [];
+        $imageKubunList = [];
         //項目連番 => 入力値 の形式に持ち替え
         foreach ($requestData as $key => $item) {
             if (strpos($key, 'fdbInput_') === 0) {
@@ -1861,6 +1862,11 @@ PARTS;
                     } else {
                         $inputValues[$keys[3]] = $item;
                     }
+                }
+            } elseif (strpos($key, 'hidExistImage_') === 0) {
+                $keys = explode('_', $key);
+                if ($item === '1') {
+                    $imageKubunList[] = $keys[2];
                 }
             }
         }
@@ -1910,10 +1916,15 @@ PARTS;
 
                 break;
             case MasterKeyCode::IMAGE:
+                if ($this->notEmpty($requestData['imageKubun'])) {
+                    //画像情報の登録ボタンをしたカテゴリのみ対象
+                    $imageKubunList = [$requestData['imageKubun']];
+                }
                 $criteria += [
                     'makerCode'        => $inputValues[0][2],
                     'makerPrivateCode' => $inputValues[0][3],
                     'commonShohinCode' => $inputValues[0][4],
+                    'imageKubunList'   => $imageKubunList,
                 ];
                 break;
             default:
@@ -1958,144 +1969,163 @@ PARTS;
         foreach ($tableNameList as $tableName) {
             $workTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
 
-            //-- ワークテーブル事前削除（同セッション内のワーク削除）
-            if ($criteria['isPreDelete']) {
-                $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
-            }
-
-            //-- ワークテーブルマージ
             $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {
                 return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
             });
 
-            $parameterInfoList = new ParameterInfoList();
-            $updateList = [];
-            $insertList = [];
-            $valuesList = [];
-            foreach ($columnList as $item) {
-                $key = str_pad((string)$item['項目連番'], 4, '0', STR_PAD_LEFT);
-                $value = $inputValues[$item['項目連番']];
-                //未入力は null で登録
-                if ($this->notEmpty($value)) {
-                    $updateList[] = "[{$item['項目名']}] = :upd_$key";
-                    $insertList[] = "[{$item['項目名']}]";
-                    $valuesList[] = ":val_$key";
-                    if ($item['型区分'] === '0') {
-                        //数値
-                        $parameterInfoList->addDecValue("upd_$key", $value);
-                        $parameterInfoList->addDecValue("val_$key", $value);
-                    } else {
-                        //文字列
-                        $parameterInfoList->addStrValue("upd_$key", $value);
-                        $parameterInfoList->addStrValue("val_$key", $value);
+            //・画像情報はカテゴリ分回す。それ以外は1回。
+            $max = 1;
+            if ($masterKeyCode === MasterKeyCode::IMAGE) {
+                $max = count($criteria['imageKubunList']);
+            }
+            for ($index = 0; $index < $max; $index++) {
+
+                //・画像情報はさらに持ち替え
+                if ($masterKeyCode === MasterKeyCode::IMAGE) {
+                    $imageKubun = $criteria['imageKubunList'][$index];
+                    $criteria['imageKubun'] = $imageKubun;   //画像区分毎にSQL実施
+                    $tempValues = $inputValues[$imageKubun]; //画像区分に紐づく入力値を取得
+                } else {
+                    $tempValues = $inputValues;
+                }
+
+                //-- ワークテーブル事前削除（同セッション内のワーク削除）
+                if ($criteria['isPreDelete']) {
+                    $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
+                }
+
+                //-- ワークテーブルマージ
+                $parameterInfoList = new ParameterInfoList();
+                $updateList = [];
+                $insertList = [];
+                $valuesList = [];
+
+                //USING-ON句用
+                $usingList = [
+                    ':use_createDateTime AS [作成日時]',
+                    ':use_aspitId AS [AspitID]',
+                ];
+                // ↑↓ 項目が一致する事
+                //USING-ON句用
+                $onList = [
+                    '[SUB].[作成日時] = [WM].[作成日時]',
+                    '[SUB].[AspitID] = [WM].[AspitID]',
+                ];
+                $parameterInfoList->addStrValue('use_createDateTime', $createDateTime);
+                $parameterInfoList->addStrValue('use_aspitId', $criteria['aspitId']);
+
+                //UPDATE句用（追加項目）
+                $updateList = array_merge($updateList, [
+                    '[メーカープライベートコード] = :upd_makerPrivateCode',
+                    '[共通商品コード] = :upd_commonShohinCode',
+                    '[ﾕｰｻﾞID] = :upd_userId',
+                    '[更新日付] = :upd_updateDateTime',
+                ]);
+                $parameterInfoList->addStrValue('upd_makerPrivateCode', $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue('upd_commonShohinCode', $criteria['commonShohinCode']);
+                $parameterInfoList->addStrValue('upd_userId', $criteria['userId']);
+                $parameterInfoList->addStrValue('upd_updateDateTime', $createDateTime);
+
+                //SELECT句用（主キー、追加項目）
+                $insertList = array_merge($insertList, [
+                    '[作成日時]',
+                    '[AspitId]',
+                    '[業者CD]',
+                    '[メーカーコード]',
+                    '[メーカープライベートコード]',
+                    '[共通商品コード]',
+                    '[ﾕｰｻﾞID]',
+                    '[更新日付]',
+                ]);
+                // ↑↓ 項目が一致する事
+                //VALUES句用
+                $valuesList = array_merge($valuesList, [
+                    ':val_createDateTime',
+                    ':val_aspitId',
+                    ':val_gyoshaCode',
+                    ':val_makerCode',
+                    ':val_makerPrivateCode',
+                    ':val_commonShohinCode',
+                    ':val_userId',
+                    ':val_updateDateTime',
+                ]);
+                $parameterInfoList->addStrValue('val_createDateTime', $createDateTime);
+                $parameterInfoList->addStrValue('val_aspitId', $criteria['aspitId']);
+                $parameterInfoList->addIntValue('val_gyoshaCode', $criteria['gyoshaCode']);
+                $parameterInfoList->addStrValue('val_makerCode', $criteria['makerCode']);
+                $parameterInfoList->addStrValue('val_makerPrivateCode', $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue('val_commonShohinCode', $criteria['commonShohinCode']);
+                $parameterInfoList->addStrValue('val_userId', $criteria['userId']);
+                $parameterInfoList->addStrValue('val_updateDateTime', $createDateTime);
+
+                //・項目名を羅列
+                foreach ($columnList as $item) {
+                    $key = str_pad((string)$item['項目連番'], 4, '0', STR_PAD_LEFT);
+                    $value = $tempValues[$item['項目連番']];
+                    //未入力は null で登録
+                    if ($this->notEmpty($value)) {
+                        $updateList[] = "[{$item['項目名']}] = :upd_$key";
+                        $insertList[] = "[{$item['項目名']}]";
+                        $valuesList[] = ":val_$key";
+                        if ($item['型区分'] === '0') {
+                            //数値
+                            $parameterInfoList->addDecValue("upd_$key", $value);
+                            $parameterInfoList->addDecValue("val_$key", $value);
+                        } else {
+                            //文字列
+                            $parameterInfoList->addStrValue("upd_$key", $value);
+                            $parameterInfoList->addStrValue("val_$key", $value);
+                        }
                     }
                 }
+
+                //・ITFコード、内訳商品のメーカープライベートコードを追加
+                switch ($masterKeyCode) {
+                    case MasterKeyCode::ITF:
+                        $usingList = array_merge($usingList, [':use_itfCode AS [ITFコード]']);
+                        $onList = array_merge($onList, ['[SUB].[ITFコード] = [WM].[ITFコード]']);
+                        $insertList = array_merge($insertList, ['ITFコード']);
+                        $valuesList = array_merge($valuesList, [':val_itfCode']);
+                        $parameterInfoList->addStrValue('use_itfCode', $criteria['itfCode']);
+                        $parameterInfoList->addStrValue('val_itfCode', $criteria['itfCode']);
+                        break;
+                    case MasterKeyCode::UCHIWAKE:
+                        $usingList = array_merge($usingList, [':use_uchiwakeCode AS [内訳商品のメーカープライベートコード]']);
+                        $onList = array_merge($onList, ['[SUB].[内訳商品のメーカープライベートコード] = [WM].[内訳商品のメーカープライベートコード]']);
+                        $insertList = array_merge($insertList, ['内訳商品のメーカープライベートコード']);
+                        $valuesList = array_merge($valuesList, [':val_uchiwakeCode']);
+                        $parameterInfoList->addStrValue('use_uchiwakeCode', $criteria['uchiwakeCode']);
+                        $parameterInfoList->addStrValue('val_uchiwakeCode', $criteria['uchiwakeCode']);
+                        break;
+                    case MasterKeyCode::IMAGE:
+                        $usingList = array_merge($usingList, [':use_imageKubun AS [画像区分]']);
+                        $onList = array_merge($onList, ['[SUB].[画像区分] = [WM].[画像区分]']);
+                        $insertList = array_merge($insertList, ['[画像区分]']);
+                        $valuesList = array_merge($valuesList, [':val_imageKubun']);
+                        $parameterInfoList->addStrValue('use_imageKubun', $criteria['imageKubun']);
+                        $parameterInfoList->addStrValue('val_imageKubun', $criteria['imageKubun']);
+                        break;
+                    default:
+                        break;
+                }
+
+                //SQL構築
+                $sql = "MERGE INTO [$workTableName] AS WM ";
+                $sql .= ' USING (';
+                $sql .= ' SELECT ' . implode(',', $usingList) . ') SUB';
+                $sql .= ' ON (' . implode(' AND ', $onList) . ')';
+                $sql .= ' WHEN MATCHED THEN';
+                $sql .= ' UPDATE SET ' . implode(',', $updateList);
+                $sql .= ' WHEN NOT MATCHED THEN';
+                $sql .= ' INSERT (' . implode(',', $insertList) . ')';
+                $sql .= ' VALUES (' . implode(',', $valuesList) . ')';
+                $sql .= ';'; //終了
+
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindParameterInfoList($parameterInfoList);
+                $count += $stmt->executeSql();
             }
-
-            //USING-ON句用
-            $usingList = [
-                ':use_createDateTime AS [作成日時]',
-                ':use_aspitId AS [AspitID]',
-            ];
-            // ↑↓ 項目が一致する事
-            //USING-ON句用
-            $onList = [
-                '[SUB].[作成日時] = [WM].[作成日時]',
-                '[SUB].[AspitID] = [WM].[AspitID]',
-            ];
-            $parameterInfoList->addStrValue('use_createDateTime', $createDateTime);
-            $parameterInfoList->addStrValue('use_aspitId', $criteria['aspitId']);
-
-            //UPDATE句用（追加項目）
-            $updateList = array_merge($updateList, [
-                '[メーカープライベートコード] = :upd_makerPrivateCode',
-                '[共通商品コード] = :upd_commonShohinCode',
-                '[ﾕｰｻﾞID] = :upd_userId',
-                '[更新日付] = :upd_updateDateTime',
-            ]);
-            $parameterInfoList->addStrValue('upd_makerPrivateCode', $criteria['makerPrivateCode']);
-            $parameterInfoList->addStrValue('upd_commonShohinCode', $criteria['commonShohinCode']);
-            $parameterInfoList->addStrValue('upd_userId', $criteria['userId']);
-            $parameterInfoList->addStrValue('upd_updateDateTime', $createDateTime);
-
-            //SELECT句用（主キー、追加項目）
-            $insertList = array_merge($insertList, [
-                '[作成日時]',
-                '[AspitId]',
-                '[業者CD]',
-                '[メーカーコード]',
-                '[メーカープライベートコード]',
-                '[共通商品コード]',
-                '[ﾕｰｻﾞID]',
-                '[更新日付]',
-            ]);
-            // ↑↓ 項目が一致する事
-            //VALUES句用
-            $valuesList = array_merge($valuesList, [
-                ':val_createDateTime',
-                ':val_aspitId',
-                ':val_gyoshaCode',
-                ':val_makerCode',
-                ':val_makerPrivateCode',
-                ':val_commonShohinCode',
-                ':val_userId',
-                ':val_updateDateTime',
-            ]);
-            $parameterInfoList->addStrValue('val_createDateTime', $createDateTime);
-            $parameterInfoList->addStrValue('val_aspitId', $criteria['aspitId']);
-            $parameterInfoList->addIntValue('val_gyoshaCode', $criteria['gyoshaCode']);
-            $parameterInfoList->addStrValue('val_makerCode', $criteria['makerCode']);
-            $parameterInfoList->addStrValue('val_makerPrivateCode', $criteria['makerPrivateCode']);
-            $parameterInfoList->addStrValue('val_commonShohinCode', $criteria['commonShohinCode']);
-            $parameterInfoList->addStrValue('val_userId', $criteria['userId']);
-            $parameterInfoList->addStrValue('val_updateDateTime', $createDateTime);
-
-            //・ITFコード、内訳商品のメーカープライベートコードを追加
-            switch ($masterKeyCode) {
-                case MasterKeyCode::ITF:
-                    $usingList = array_merge($usingList, [':use_itfCode AS [ITFコード]']);
-                    $onList = array_merge($onList, ['[SUB].[ITFコード] = [WM].[ITFコード]']);
-                    $insertList = array_merge($insertList, ['ITFコード']);
-                    $valuesList = array_merge($valuesList, [':val_itfCode']);
-                    $parameterInfoList->addStrValue('use_itfCode', $criteria['itfCode']);
-                    $parameterInfoList->addStrValue('val_itfCode', $criteria['itfCode']);
-                    break;
-                case MasterKeyCode::UCHIWAKE:
-                    $usingList = array_merge($usingList, [':use_uchiwakeCode AS [内訳商品のメーカープライベートコード]']);
-                    $onList = array_merge($onList, ['[SUB].[内訳商品のメーカープライベートコード] = [WM].[内訳商品のメーカープライベートコード]']);
-                    $insertList = array_merge($insertList, ['内訳商品のメーカープライベートコード']);
-                    $valuesList = array_merge($valuesList, [':val_uchiwakeCode']);
-                    $parameterInfoList->addStrValue('use_uchiwakeCode', $criteria['uchiwakeCode']);
-                    $parameterInfoList->addStrValue('val_uchiwakeCode', $criteria['uchiwakeCode']);
-                    break;
-                case MasterKeyCode::IMAGE:
-                    $usingList = array_merge($usingList, [':use_imageKubun AS [画像区分]']);
-                    $onList = array_merge($onList, ['[SUB].[画像区分] = [WM].[画像区分]']);
-                    $insertList = array_merge($insertList, ['画像区分']);
-                    $valuesList = array_merge($valuesList, [':val_imageKubun']);
-                    $parameterInfoList->addStrValue('use_imageKubun', $criteria['imageKubun']);
-                    $parameterInfoList->addStrValue('val_imageKubun', $criteria['imageKubun']);
-                    break;
-                default:
-                    break;
-            }
-
-            //SQL構築
-            $sql = "MERGE INTO [$workTableName] AS WM ";
-            $sql .= ' USING (';
-            $sql .= ' SELECT ' . implode(',', $usingList) . ') SUB';
-            $sql .= ' ON (' . implode(' AND ', $onList) . ')';
-            $sql .= ' WHEN MATCHED THEN';
-            $sql .= ' UPDATE SET ' . implode(',', $updateList);
-            $sql .= ' WHEN NOT MATCHED THEN';
-            $sql .= ' INSERT (' . implode(',', $insertList) . ')';
-            $sql .= ' VALUES (' . implode(',', $valuesList) . ')';
-            $sql .= ';'; //終了
-
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindParameterInfoList($parameterInfoList);
-            $count += $stmt->executeSql();
         }
         return $count;
     }

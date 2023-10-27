@@ -113,7 +113,7 @@ HTML;
             return true;
         }
         //・fdbInput_：入力画面のinput要素
-        $prefixList = ['fdbInput_'];
+        $prefixList = ['fdbInput_', 'hidExistImage_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

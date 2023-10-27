@@ -46,6 +46,7 @@
 
 /*global MASTER_KEY_CODE_ITF: false */
 /*global MASTER_KEY_CODE_UCHIWAKE: false */
+/*global MASTER_KEY_CODE_IMAGE: false */
 
 /**
  * 「商品情報登録」画面用JavaScriptファイル
@@ -566,7 +567,7 @@ function asOnClick_loadDataNext() {
     //TODO:５－１．３で不備有り：ポップアップ表示
     //TODO:５－２．３で不備無し：確認画面に遷移
 
-    //ワーク登録処理
+    //ワーク登録
     as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
 }
 
@@ -855,8 +856,22 @@ function asOnClick_toggleCategory(vObj) {
  */
 function asOnClick_enableImage(vObj) {
     const xCategory = $(vObj).data("category");
-    asToggle_categoryToggleIcon(xCategory);
-    asToggle_categoryGroup(xCategory, false);
+    /**
+     * コールバック処理
+     */
+    const xCallback = ((vCategory) => {
+        return () => {
+            asToggle_categoryToggleIcon(vCategory);
+            asToggle_categoryGroup(vCategory, false);
+        };
+    })(xCategory);
+
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_IMAGE},
+        {"name": "imageKubun", "value": xCategory.split("_")[1]},
+    ];
+    //ワーク更新
+    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null), xCallback);
 }
 
 /**
@@ -880,6 +895,7 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
     const $enableButton = $("#actionEnableImage_" + vCategory);
     const $disableButton = $("#actionDisableImage_" + vCategory);
     const $toggleIcon = $("#actionToggleCategory_" + vCategory);
+    const $exist = $("#hidExistImage_" + vCategory);
     let xSwitch;
     if (typeof vFlg === "boolean") {
         xSwitch = vFlg;
@@ -887,13 +903,17 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
         xSwitch = $enableButton.hasClass("display-none");
     }
     if (xSwitch) {
+        //登録ボタンを表示し、更新対象から外す
         $enableButton.removeClass("display-none");
         $disableButton.addClass("display-none");
         $toggleIcon.addClass("display-none");
+        $exist.val("0");
     } else {
+        //削除ボタンを表示し、更新対象にする
         $enableButton.addClass("display-none");
         $disableButton.removeClass("display-none");
         $toggleIcon.removeClass("display-none");
+        $exist.val("1");
     }
 }
 
@@ -1016,10 +1036,23 @@ function as_controlDisplayToCategoryGroup($group, vIsToggle) {
 function asOnClick_addItf() {
     asHideMainMessage();
 
+    /**
+     * コールバック処理
+     * @param {Object} vList ITFコードリスト
+     */
+    const xCallback = (() => {
+        return (vList) => {
+            const $select = $("#itfCodeList");
+            af_isShowSelectboxAndControl($select, vList);
+            $(inputForm.hidDeleteItfCode).val($select.val());
+        };
+    })();
+
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
     ];
-    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null));
+    //ワーク更新
+    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null), xCallback);
 }
 
 /**
@@ -1040,10 +1073,23 @@ function asOnClick_deleteItf() {
 function asOnClick_addUchiwake() {
     asHideMainMessage();
 
+    /**
+     * コールバック処理
+     * @param {Object} vList 内訳商品のメーカープライベートコードリスト
+     */
+    const xCallback = (() => {
+        return (vList) => {
+            const $select = $("#uchiwakeCodeList");
+            af_isShowSelectboxAndControl($select, vList);
+            $(inputForm.hidDeleteUchiwakeCode).val($select.val());
+        };
+    })();
+
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
     ];
-    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null));
+    //ワーク更新
+    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null), xCallback);
 }
 
 /**
@@ -1299,8 +1345,9 @@ function asOnClick_openCalendar(vObj) {
  * ワーク登録実行処理。
  *
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {Function} vCallback コールバック関数
  */
-function as_updateWorkRecord(vData) {
+function as_updateWorkRecord(vData, vCallback) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
@@ -1322,17 +1369,21 @@ function as_updateWorkRecord(vData) {
                 $(inputForm.createDateTime).val(json.createDateTime);
 
                 //・セレクトボックス生成
-                let $select;
                 switch (json.masterKeyCode) {
                     case MASTER_KEY_CODE_ITF:
-                        $select = $("#itfCodeList");
-                        af_isShowSelectboxAndControl($select, json.itfCodeList);
-                        $(inputForm.hidDeleteItfCode).val($select.val());
+                        if (typeof vCallback === "function") {
+                            vCallback(json.itfCodeList);
+                        }
                         break;
                     case MASTER_KEY_CODE_UCHIWAKE:
-                        $select = $("#uchiwakeCodeList");
-                        af_isShowSelectboxAndControl($select, json.uchiwakeCodeList);
-                        $(inputForm.hidDeleteUchiwakeCode).val($select.val());
+                        if (typeof vCallback === "function") {
+                            vCallback(json.uchiwakeCodeList);
+                        }
+                        break;
+                    case MASTER_KEY_CODE_IMAGE:
+                        if (typeof vCallback === "function") {
+                            vCallback();
+                        }
                         break;
                     default:
                         //商品,画像
