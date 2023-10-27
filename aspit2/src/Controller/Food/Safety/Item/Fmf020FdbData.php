@@ -225,34 +225,14 @@ class Fmf020FdbData
     }
 
     /**
-     * FDB情報を取得
+     * FDB情報の登録データを取得
      *
-     * @param array  $column [M_FDBﾏｽﾀ項目名管理]
-     * @param string $name   項目名（未指定時、[M_FDBﾏｽﾀ項目名管理].[項目名]）
+     * @param string $key key名
      * @return string 項目名のFDB情報
      */
-    public function getData(array $column, string $name = ''): string
+    public function getData(string $key): string
     {
-        $table = $column['登録ﾃｰﾌﾞﾙ名'] ?: '';
-        if ($table === '') {
-            return '';
-        }
-
-        $data = $this->fdbDataList[$table];
-        //画像情報のタブ内カテゴリCDは構造が違う。（参考）$dao->selectFdbImageDataList()
-        if ($this->masterKeyCode === MasterKeyCode::IMAGE) {
-            if (substr($column['ｶﾃｺﾞﾘｰCD'], 0, 1) === 'G') {
-                $data = $data[$column['ｶﾃｺﾞﾘｰCD']];
-            }
-        }
-        if (count($data) === 0) {
-            return '';
-        }
-
-        if ($name === '') {
-            $name = $column['項目名'];
-        }
-        return $data[$name] ?: '';
+        return $this->fdbDataList[$key] ?: '';
     }
 
     /**
@@ -263,16 +243,19 @@ class Fmf020FdbData
      */
     public function getDataOfDate(array $column): string
     {
-        $data = $this->getData($column);
+        $data = $this->getData($column['numberKey']);
+        //置換
+        if ($data === '9999/99/99') {
+            return '';
+        }
         //空で必須項目の場合、現在日時を返す
-        if ($data === '') {
+        if (empty($data)) {
             if ($column['必須項目'] === '1') {
                 return date_create_immutable()->format(DateTimeUtility::DATE);
             } else {
                 return '';
             }
         }
-
         return date_create_immutable($data)->format(DateTimeUtility::DATE);
     }
 
@@ -361,8 +344,8 @@ class Fmf020FdbData
                 return '';
             }
         }
-        //・各テーブルから取得
-        $data = $this->getData($column);
+        //・データ取得
+        $data = $this->getData($column['numberKey']);
         if ($data === '') {
             return '';
         }
@@ -377,21 +360,17 @@ class Fmf020FdbData
     }
 
     /**
-     * 画像情報の存在チェック
+     * カテゴリの存在チェック
      *
      * @param string $category 指定カテゴリCD
      * @return bool true:存在する／false:存在しない
      */
-    public function isExistImage(string $category): bool
+    public function isExistCategory(string $category): bool
     {
-        if ($this->masterKeyCode !== MasterKeyCode::IMAGE) {
-            return false;
-        }
-        //コピーして先頭を取得（fdbDataList -> [M_FDB画像情報 -> [G01 -> [], G02 -> [], …
-        $copy = $this->fdbDataList;
-        $table = array_shift($copy);
-        //指定カテゴリにデータ件数有り
-        return count($table[$category]) > 0;
+        $data = array_filter(array_keys($this->fdbDataList), function ($key) use ($category) {
+            return strpos($key, "{$this->masterKeyCode}_$category") === 0;
+        });
+        return count($data) > 0;
     }
 
     /**
@@ -508,13 +487,13 @@ class Fmf020FdbData
         foreach ($this->fdbFixedList as $item) {
             $data[] = [
                 'key'   => $item['numberKey'],
-                'value' => $this->getData($item),
+                'value' => $this->getData($item['numberKey']),
             ];
         }
         foreach ($this->fdbTabList as $item) {
             $data[] = [
                 'key'   => $item['numberKey'],
-                'value' => $this->getData($item),
+                'value' => $this->getData($item['numberKey']),
             ];
         }
         return $data;

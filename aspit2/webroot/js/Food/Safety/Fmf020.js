@@ -19,13 +19,14 @@
 /*global URL_ERROR: false */
 /*global URL_LOAD_DATA: false */
 /*global URL_GET_FDB_INFO: false */
-/*global URL_UPDATE_WORK_RECORD: false */
+/*global URL_UPDATE_WORK_FDB_DATA: false */
+/*global URL_UPDATE_WORK_FDB_DATA_ALL: false */
+/*global URL_DELETE_WORK_FDB_DATA: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
 /*global URL_DELETE_RECORD: false */
 /*global URL_UPDATE_SHONIN: false */
-/*global URL_UPDATE_REJECT: false */
 /*global URL_UPDATE_REJECT: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_LOAD_LAYER_TABLE: false */
@@ -69,6 +70,8 @@
  * @typedef {Object} inputForm
  * @property {Object} viewType
  * @property {Object} currentStep
+ * @property {Object} hidDeleteItfCode
+ * @property {Object} hidDeleteUchiwakeCode
  */
 
 /**
@@ -439,6 +442,14 @@ function asHideMainMessage() {
     $("#messageThinContainer").addClass("display-none");
 }
 
+/**
+ * コマンドボタン非表示処理。
+ */
+function asHideCommandList() {
+    //コマンドボタンを非表示
+    $(".command-button:not(#commandWindowClose, #commandBackToMenu, #commandBackToTop)").addClass("display-none");
+}
+
 //endregion
 
 //region loadData用のボタン押下関数
@@ -447,6 +458,7 @@ function asHideMainMessage() {
  * 読込せず入力を始めるボタン押下時処理。
  */
 function asOnClick_loadDataNew() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -460,6 +472,7 @@ function asOnClick_loadDataNew() {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function asOnClick_loadDataTemp(vObj) {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -478,6 +491,7 @@ function asOnClick_loadDataTemp(vObj) {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function asOnClick_loadDataWork(vObj) {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -495,6 +509,7 @@ function asOnClick_loadDataWork(vObj) {
  * 複写登録ボタン押下時処理。
  */
 function asOnClick_loadDataCopy() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -509,6 +524,7 @@ function asOnClick_loadDataCopy() {
  * 内容を修正するボタン押下時処理。
  */
 function asOnClick_loadDataUpdate() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -523,6 +539,7 @@ function asOnClick_loadDataUpdate() {
  * 入力内容の修正ボタン押下時処理。
  */
 function asOnClick_loadDataBack() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -537,6 +554,7 @@ function asOnClick_loadDataBack() {
  * 次へボタン押下時処理。
  */
 function asOnClick_loadDataNext() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -549,13 +567,14 @@ function asOnClick_loadDataNext() {
     //TODO:５－２．３で不備無し：確認画面に遷移
 
     //ワーク登録処理
-    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
+    as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
 }
 
 /**
  * 登録内容の確認ボタン押下時処理。
  */
 function asOnClick_loadDataRefer() {
+    asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -575,8 +594,8 @@ function asOnClick_loadDataRefer() {
 function as_loadData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -995,62 +1014,242 @@ function as_controlDisplayToCategoryGroup($group, vIsToggle) {
  * ITF追加ボタン押下時処理。
  */
 function asOnClick_addItf() {
-    //TODO:ワーク登録処理 コールバックで loadData しない
-    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
+    asHideMainMessage();
+
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
+    ];
+    as_updateWorkRecord(MASTER_KEY_CODE_ITF, aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
  * ITF削除ボタン押下時処理。
  */
 function asOnClick_deleteItf() {
-    //TODO:まだ
-    aspit.log("asOnClick_deleteItf");
+    asHideMainMessage();
+
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
+    ];
+    as_deleteWorkRecord(MASTER_KEY_CODE_ITF, aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
  * 内訳追加ボタン押下時処理。
  */
 function asOnClick_addUchiwake() {
-    //TODO:ワーク登録処理 コールバックで loadData しない
-    as_updateWorkRecord(aspit.getFormData(inputForm, null, null));
+    asHideMainMessage();
+
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
+    ];
+    as_updateWorkRecord(MASTER_KEY_CODE_UCHIWAKE, aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
  * 内訳削除ボタン押下時処理。
  */
 function asOnClick_deleteUchiwake() {
-    //TODO:まだ
-    aspit.log("asOnClick_deleteUchiwake");
+    asHideMainMessage();
+
+    const xMergeData = [
+        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
+    ];
+    as_deleteWorkRecord(MASTER_KEY_CODE_UCHIWAKE, aspit.getFormData(inputForm, xMergeData, null));
+}
+
+/**
+ * ワーク登録実行処理。
+ *
+ * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateWorkRecord(vMasterKeyCode, vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    asHideCommandList();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateWorkRecord"
+        , url: URL_UPDATE_WORK_FDB_DATA
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {Object} itfCodeList
+             * @property {Object} uchiwakeCodeList
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //・inputFormを更新
+                $(inputForm.createDateTime).val(json.createDateTime);
+
+                //・セレクトボックス生成
+                let $select;
+                switch (vMasterKeyCode) {
+                    case MASTER_KEY_CODE_ITF:
+                        $select = $("#itfCodeList");
+                        af_isShowSelectboxAndControl($select, json.itfCodeList);
+                        $(inputForm.hidDeleteItfCode).val($select.val());
+                        break;
+                    case MASTER_KEY_CODE_UCHIWAKE:
+                        $select = $("#uchiwakeCodeList");
+                        af_isShowSelectboxAndControl($select, json.uchiwakeCodeList);
+                        $(inputForm.hidDeleteUchiwakeCode).val($select.val());
+                        break;
+                    default:
+                        //商品,画像
+                        break;
+                }
+            } else {
+                //ワーク登録エラー
+                asShowMainMessage(json.resultMessage);
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //完了時処理
+            as_updateWorkRecord_complete();
+        }
+    });
+}
+
+/**
+ * ワーク削除実行処理。
+ *
+ * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_deleteWorkRecord(vMasterKeyCode, vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    asHideCommandList();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_deleteWorkRecord"
+        , url: URL_DELETE_WORK_FDB_DATA
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {Object} itfCodeList
+             * @property {Object} uchiwakeCodeList
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //・inputFormを更新
+                $(inputForm.createDateTime).val(json.createDateTime);
+
+                //・セレクトボックス生成、描画更新
+                let $select;
+                switch (vMasterKeyCode) {
+                    case MASTER_KEY_CODE_ITF:
+                        $select = $("#itfCodeList");
+                        if (af_isShowSelectboxAndControl($select, json.itfCodeList)) {
+                            asOnChange_itfCodeList();
+                            return;
+                        } else {
+                            $(inputForm.hidDeleteItfCode).val("");
+                        }
+                        break;
+                    case MASTER_KEY_CODE_UCHIWAKE:
+                        $select = $("#uchiwakeCodeList");
+                        if (af_isShowSelectboxAndControl($select, json.uchiwakeCodeList)) {
+                            asOnChange_uchiwakeCodeList();
+                            return;
+                        } else {
+                            $(inputForm.hidUchiwakeCode).val("");
+                        }
+                        break;
+                    default:
+                        //商品,画像
+                        break;
+                }
+            } else {
+                //ワーク削除エラー
+                asShowMainMessage(json.resultMessage);
+            }
+            //完了時処理
+            as_updateWorkRecord_complete();
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //完了時処理
+            as_updateWorkRecord_complete();
+        }
+    });
+}
+
+/**
+ * セレクトボックス制御処理。
+ *
+ * @param {Object} $select セレクトボックスオブジェクト
+ * @param {Object} vList リスト
+ * @return {boolean} 表示する場合true
+ */
+function af_isShowSelectboxAndControl($select, vList) {
+    const $parent = $select.closest(".input-fdb-column");
+    const $content = $parent.find(".code-list-content");
+    const $input = $parent.find("input");
+
+    $select.empty();
+    if (Object.keys(vList).length > 0) {
+        //セレクトの内容を作成
+        for (let xKey in vList) {
+            $("<option>").attr("value", xKey).text(xKey).appendTo($select);
+        }
+        //選択
+        $select.children("option[value=" + $input.val() + "]").prop("selected", true);
+        if (!$select.children("option:selected").length) {
+            $select.children("option:first").prop("selected", true);
+        }
+        $content.removeClass("display-none");
+        return true;
+    } else {
+        //セレクトの内容が無くなる場合、非表示にしてテキストを空にする
+        $input.val("");
+        $content.addClass("display-none");
+        return false;
+    }
 }
 
 /**
  * ITFコードセレクト変更時処理。
  */
 function asOnChange_itfCodeList() {
+    asHideMainMessage();
+
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
         {"name": "itfCode", "value": $("#itfCodeList").val()},
     ];
-    as_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null));
+    as_getFdbInfo(MASTER_KEY_CODE_ITF, aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
  * 内訳商品のメーカープライベートコードセレクト変更時処理。
  */
 function asOnChange_uchiwakeCodeList() {
+    asHideMainMessage();
+
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
         {"name": "uchiwakeCode", "value": $("#uchiwakeCodeList").val()},
     ];
-    as_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null));
+    as_getFdbInfo(MASTER_KEY_CODE_UCHIWAKE, aspit.getFormData(inputForm, xMergeData, null));
 }
 
 /**
  * FDB情報取得実行処理。
  *
+ * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_getFdbInfo(vData) {
+function as_getFdbInfo(vMasterKeyCode, vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
@@ -1066,7 +1265,19 @@ function as_getFdbInfo(vData) {
              * @property {Object} dataList
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
+                //描画更新
                 as_changeFdbData(json.dataList);
+
+                switch (vMasterKeyCode) {
+                    case MASTER_KEY_CODE_ITF:
+                        $(inputForm.hidDeleteItfCode).val($("#itfCodeList").val());
+                        break;
+                    case MASTER_KEY_CODE_UCHIWAKE:
+                        $(inputForm.hidDeleteUchiwakeCode).val($("#uchiwakeCodeList").val());
+                        break;
+                    default:
+                        break;
+                }
             } else {
                 //取得エラー
                 asShowMainMessage(json.resultMessage);
@@ -1205,46 +1416,57 @@ function asOnClick_openCalendar(vObj) {
 /**
  * ワーク登録実行処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_updateWorkRecord(vData) {
+function as_updateWorkRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateWorkRecord"
-        , url: URL_UPDATE_WORK_RECORD
+        name: "as_updateWorkRecords"
+        , url: URL_UPDATE_WORK_FDB_DATA_ALL
         , data: vData
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {number} resultCode
-             * @property {string} resultMessage
              * @property {string} createDateTime
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
+                //・inputFormを更新
+                $(inputForm.createDateTime).val(json.createDateTime);
+
                 //TODO:ワーク登録完了
+                //TODO:バッチ実行
                 const xMergeData = [
                     {"name": "command", "value": "next"},
-                    {"name": "createDateTime", "value": json.createDateTime},
                 ];
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
             } else {
                 //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
+                //完了時処理
+                as_updateWorkRecord_complete();
             }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //完了時処理
+            as_updateWorkRecord_complete();
         }
     });
+}
+
+/**
+ * ワーク更新処理の完了時処理
+ */
+function as_updateWorkRecord_complete() {
+    //コマンドリストの初期化
+    asInitialize_commandList();
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion
@@ -1273,8 +1495,8 @@ function asOnClick_updateRecord() {
 function as_updateRecord(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateRecord"
@@ -1324,8 +1546,8 @@ function asOnClick_updateConfirm() {
 function as_updateConfirm(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateConfirm"
@@ -1375,8 +1597,8 @@ function asOnClick_updateTemporary() {
 function as_updateTemporary(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateTemporary"
@@ -1425,9 +1647,8 @@ function asOnClick_deleteRecord() {
 function as_deleteRecord(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
-    //商品情報エリアを表示
+    //コマンドボタン・FDB情報を非表示
+    asHideCommandList();
     $("#resultContainer").hide();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1475,8 +1696,8 @@ function asOnClick_updateShonin() {
 function as_updateShonin(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateShonin"
@@ -2200,8 +2421,8 @@ function asOnClick_rejectInRejectLayer() {
 function as_updateReject(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示 TODO:一括で非表示にする関数を用意
-    $("#commandOpenWindowTmf210, #commandOpenWindowTmf430, #commandLoadDataCopy, #commandLoadHistoryLayer, #commandOpenWindowTmf310, #commandLoadOutputLayer, #commandUpdateConfirm, #commandDelete, #commandUpdateTemp, #commandLoadDataBack, #commandLoadDataNext, #commandUpdate, #commandUpdateShonin, #commandLoadRejectLayer").addClass("display-none");
+    //コマンドボタンを非表示
+    asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateReject"

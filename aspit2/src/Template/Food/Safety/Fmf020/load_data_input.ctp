@@ -18,6 +18,8 @@ use App\View\AspitFoodView;
  * @var Fmf020FdbData $fdbItf
  * @var Fmf020FdbData $fdbUchiwake
  * @var Fmf020FdbData $fdbImage
+ * @var array         $itfCodeList
+ * @var array         $uchiwakeCodeList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
@@ -64,8 +66,11 @@ $getRequiredIcon = function (array $column): string {
  */
 $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, bool $isMaker): string {
 
+    //・キー
+    $key = $column['numberKey'];
+
     //・要素ID
-    $fieldName = "fdbInput_{$column['numberKey']}";
+    $fieldName = "fdbInput_$key";
 
     //・非活性
     $isDisabled = $fdbData->isDisabled($column, $isUpdate, $isMaker);
@@ -73,18 +78,18 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     //・非活性の項目はhidden値を追加
     $html = '';
     if ($isDisabled) {
-        $html .= $this->AspitFood->hidden($fieldName, ['value' => $fdbData->getData($column)]);
+        $html .= $this->AspitFood->hidden($fieldName, ['value' => $fdbData->getData($key)]);
     }
 
     switch ($column['要素']) {
         case '1': //・セレクトボックス
             return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                    'value'    => $fdbData->getData($column),
+                    'value'    => $fdbData->getData($key),
                     'disabled' => $isDisabled,
                 ]);
         case '2': //・テキストエリア
             return $html . $this->AspitFood->textarea($fieldName, 2, [
-                    'value'    => $fdbData->getData($column),
+                    'value'    => $fdbData->getData($key),
                     'disabled' => $isDisabled,
                 ]);
         case '0':
@@ -101,19 +106,19 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 //・テキスト（非活性固定） + セレクトボックス
                 $html .= $this->AspitFood->text("text_{$column['numberKey']}", $column['ﾁｪｯｸ用桁数'], [
                     'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
-                    'value'       => $fdbData->getData($column),
+                    'value'       => $fdbData->getData($key),
                     'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
                     'disabled'    => true,
                 ]);
                 return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                        'value'    => $fdbData->getData($column),
+                        'value'    => $fdbData->getData($key),
                         'disabled' => $isDisabled,
                     ]);
             } else {
                 //・テキスト
                 return $html . $this->AspitFood->text($fieldName, $column['ﾁｪｯｸ用桁数'], [
                         'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
-                        'value'       => $fdbData->getData($column),
+                        'value'       => $fdbData->getData($key),
                         'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
                         'disabled'    => $isDisabled,
                     ]);
@@ -186,28 +191,25 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
                         <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
-                        <?php if ($item['項目連番'] === '1'): //ITFコード ?>
+                        <?php if ($item['項目連番'] === '1'): ?>
                             <?php
-                            //・ITFコードを配列に変換
-                            $codeList = [];
-                            foreach (explode(',', $fdbItf->getData($item, 'ITFコードリスト')) as $code) {
-                                $codeList[$code] = $code;
-                            }
-                            $displayNone = count($codeList) > 1 ? '' : 'display-none';
+                            //・ITFコード
+                            $displayNone = count($itfCodeList) > 0 ? '' : 'display-none';
                             ?>
                             <div id="actionAddItf"
                                  class="input-additional-button text-button base-color-button">ITF･新規追加
                             </div>
-                            <div class="itf-code-list-content <?= h($displayNone) ?>">
-                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
-                                    'id' => 'itfCodeList',
+                            <div class="code-list-content <?= h($displayNone) ?>">
+                                <?= $this->AspitFood->select('itfCodeList', $itfCodeList, [
+                                    'value' => $fdbItf->getData($item['numberKey']),
                                 ]); ?>
                             </div>
-                            <div class="itf-code-list-content <?= h($displayNone) ?>">
+                            <div class="code-list-content <?= h($displayNone) ?>">
                                 <div id="actionDeleteItf"
                                      class="input-additional-button text-button base-color-button">表示ITF削除
                                 </div>
                             </div>
+                            <?= $this->AspitFood->hidden("hidDeleteItfCode", ['value' => $fdbItf->getData($item['numberKey'])]) ?>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
@@ -238,29 +240,25 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 <td>
                     <div class="input-fdb-column flexbox-flex-start">
                         <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
-                        <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
+                        <?php if ($item['項目連番'] === '5'): ?>
                             <?php
-                            //・内訳商品のメーカープライベートコードのカンマ区切りを配列に変換
-                            $codeList = [];
-                            foreach (explode(',', $fdbUchiwake->getData($item, '内訳商品のメーカープライベートコードリスト')) as $code) {
-                                $codeList[$code] = $code;
-                            }
-                            $displayNone = count($codeList) > 1 ? '' : 'display-none';
+                            //・内訳商品のメーカープライベートコード
+                            $displayNone = count($uchiwakeCodeList) > 0 ? '' : 'display-none';
                             ?>
                             <div id="actionAddUchiwake"
                                  class="input-additional-button text-button base-color-button">内訳･新規追加
                             </div>
-                            <div class="uchiwake-code-list-content <?= h($displayNone) ?>">
-                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $codeList, [
-                                    'id'    => 'uchiwakeCodeList',
-                                    'value' => $fdbUchiwake->getData($item),
+                            <div class="code-list-content <?= h($displayNone) ?>">
+                                <?= $this->AspitFood->select('uchiwakeCodeList', $uchiwakeCodeList, [
+                                    'value' => $fdbUchiwake->getData($item['numberKey']),
                                 ]); ?>
                             </div>
-                            <div class="uchiwake-code-list-content <?= h($displayNone) ?>">
+                            <div class="code-list-content <?= h($displayNone) ?>">
                                 <div id="actionDeleteUchiwake"
                                      class="input-additional-button text-button base-color-button">表示内訳削除
                                 </div>
                             </div>
+                            <?= $this->AspitFood->hidden("hidDeleteUchiwakeCode", ['value' => $fdbItf->getData($item['numberKey'])]) ?>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
@@ -644,7 +642,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 $categoryKey = $category['categoryKey'];
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
-                $isExistImage = $fdbImage->isExistImage($category['ｶﾃｺﾞﾘｰCD']);
+                $isExistImage = $fdbImage->isExistCategory($category['ｶﾃｺﾞﾘｰCD']);
                 ?>
                 <?php foreach ($fdbImage->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php
@@ -681,11 +679,17 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                 画像ファイル
                             </td>
                             <td>
-                                <?php //TODO : 画像は仮 ?>
-                                <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
-                                <div id="actionLoadLayerImage_<?= h($numberKey) ?>"
-                                     class="input-additional-button text-button base-color-button" data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
-                                    画像登録
+                                <div class="flexbox-flex-start">
+                                    <?php //TODO : 画像は仮 ?>
+                                    <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
+
+                                    <div>
+                                        <div id="actionLoadLayerImage_<?= h($numberKey) ?>"
+                                             class="input-additional-button text-button base-color-button"
+                                             data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
+                                            画像登録
+                                        </div>
+                                    </div>
                                 </div>
                                 <?php
                                 //TODO : G09、G10、G99 の場合、登録できる拡張子が違う。

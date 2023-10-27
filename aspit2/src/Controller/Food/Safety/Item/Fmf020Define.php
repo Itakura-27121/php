@@ -108,7 +108,7 @@ HTML;
      */
     public static function includeFormNameAsRequestData(string $name): bool
     {
-        $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
+        $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo', 'itfCodeList', 'uchiwakeCodeList', 'hidDeleteItfCode', 'hidDeleteUchiwakeCode'];
         if (in_array($name, $nameList)) {
             return true;
         }
