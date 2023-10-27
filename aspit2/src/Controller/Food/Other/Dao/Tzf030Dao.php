@@ -117,7 +117,6 @@ SELECT [MNT_内部設定].[DB接続先区分]
      , [MNT_内部設定明細].[桁数]
      , [MNT_内部設定明細].[登録コード]
      , [MNT_内部設定明細].[コード内容]
-     , [MNT_内部設定明細].[内部設定方法]
   FROM [MNT_内部設定] WITH(NOLOCK)
  INNER JOIN [MNT_内部設定明細]
     ON [MNT_内部設定].[レコード番号] = [MNT_内部設定明細].[レコード番号]
@@ -236,6 +235,32 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
         //存在チェック
         return $stmt->selectExistData();
+    }
+
+    /**
+     * 項目説明の取得処理
+     *
+     * @param string $recodeNo レコード番号
+     * @param string $itemName 項目名
+     * @return array 項目説明情報
+     * @throws AspitDatabaseException|AspitNoRecordException DBエラー発生時
+     */
+    public function selectItemDescription(string $recodeNo, string $itemName): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [MNT_内部設定明細].[項目名]
+     , [MNT_内部設定明細].[内部設定方法]
+  FROM [MNT_内部設定明細] WITH(NOLOCK)
+ WHERE [MNT_内部設定明細].[レコード番号] = :recordNo
+   AND [MNT_内部設定明細].[項目名] = :itemName
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('recordNo', $recodeNo);
+        $stmt->bindStrValue('itemName', $itemName);
+        //1行の全項目取得
+        return $stmt->selectFirstRow();
     }
 
     //endregion
