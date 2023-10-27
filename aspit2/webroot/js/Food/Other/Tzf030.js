@@ -4,8 +4,10 @@
 /*global searchMeisaiForm: false */
 /*global meisaiForm_loadMeisai: false */
 /*global loadSettingMeisaiForm: false */
+/*global descriptionForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_LAYER_SETTING_MEISAI: false */
+/*global URL_LOAD_LAYER_DESCRIPTION: false */
 /*global URL_LOAD_SETTING_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
 
@@ -166,6 +168,10 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
     $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
         this.prevValue = this.value;
+    });
+    //明細部：項目名押下時
+    $(document).on("click", ".description-item-name", function () {
+        asOnClick_loadLayerDescription($(this).data("id"));
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadSettingMeisai_page, #loadSettingMeisai_limit", function () {
@@ -936,6 +942,61 @@ function as_updateRecords(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
+//region loadLayerDescription用の関数（項目説明表示）
+
+/**
+ * loadLayerDescriptionリンク押下時処理。
+ *
+ * @param vDataId 対象項目id
+ */
+function asOnClick_loadLayerDescription(vDataId) {
+    const itemName = $("#" + vDataId).val();
+    $("#itemName").val(itemName);
+
+    //レイヤ表示
+    as_loadLayerDescription(aspit.getFormData(descriptionForm, null, null));
+}
+
+/**
+ * 表示処理実行
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerDescription(vData) {
+    const xLayerLevel = 2;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage_loadLayerSettingMeisai();
+    $("#layerLevel2Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel2Container"
+        , name: "as_loadLayerDescription"
+        , url: URL_LOAD_LAYER_DESCRIPTION
+        , data: vData
+        , success: () => {
+            const resultCode = +$("#resultCode_loadLayerDescription").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+            } else {
+                asShowMainMessage(getAspitMessage(resultCode));
+            }
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
