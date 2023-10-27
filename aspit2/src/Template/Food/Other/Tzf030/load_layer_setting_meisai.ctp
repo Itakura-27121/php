@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
         </div>
         <div>
             <div>
-                <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
+                <div id="loadLayerSettingMeisai_actionToggleCriteria" class="toggle-criteria-button text-button">
                     <span id="actionToggleSettingMeisaiCriteriaText">検索条件を閉じる</span>
                     <span id="actionToggleSettingMeisaiCriteriaSymbol" class="toggle-symbol">▲</span>
                 </div>
@@ -68,12 +68,12 @@ use App\View\AspitFoodView;
                     <td class="cell-criteria-field">
                         <div class="flexbox-flex-start">
                             <div id="codeRangeArea_<?= $i ?>">
-                                <?= $this->AspitFood->text('codeFrom_' . $i, 8, ['class' => 'numeric-8']); ?>
+                                <?= $this->AspitFood->text('codeFrom_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT), 8, ['class' => 'numeric-8', 'data-index' => str_pad((string)$i, 3, '0', STR_PAD_LEFT)]); ?>
                                 ～
-                                <?= $this->AspitFood->text('codeTo_' . $i, 8, ['class' => 'numeric-8']); ?>
+                                <?= $this->AspitFood->text('codeTo_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT), 8, ['class' => 'numeric-8', 'data-index' => str_pad((string)$i, 3, '0', STR_PAD_LEFT)]); ?>
                             </div>
                             <div id="codeMethodArea_<?= $i ?>">
-                                <?= $this->AspitFood->radio('codeMethod_' . $i, CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
+                                <?= $this->AspitFood->radio('codeMethod_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT), CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE, 'data-index' => str_pad((string)$i, 3, '0', STR_PAD_LEFT)]); ?>
                             </div>
                         </div>
                     </td>
@@ -82,8 +82,6 @@ use App\View\AspitFoodView;
         </table>
     </div>
     <input type="hidden" name="recodeNo" value="<?= h($recodeNo) ?>"/>
-    <?= $this->AspitFood->formEnd(); ?>
-    <?php /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
     <div id="requestAdditionFlexContainer" class="flexbox-space-between">
         <div id="requestAdditionFlexLeft"></div>
@@ -92,6 +90,9 @@ use App\View\AspitFoodView;
         </div>
         <div id="requestAdditionFlexRight"></div>
     </div>
+
+    <?= $this->AspitFood->formEnd(); ?>
+    <?php /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
     <div id="messageContainer_loadLayerSettingMeisai" class="display-none">

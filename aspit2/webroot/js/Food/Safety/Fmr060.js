@@ -458,13 +458,6 @@ function asOnClick_kickExeDownload(vMode) {
     //クッキー値保存
     asSaveCookie();
 
-    //ダウンロードモード
-    let downloadMode;
-    if (vMode === "0") {
-        downloadMode = "Excel";
-    } else {
-        downloadMode = "CSV";
-    }
     //検索条件（業態名）
     let gyotaiName;
     if (WORK_USER_TYPE === USER_TYPE_TENPO) {
@@ -493,7 +486,7 @@ function asOnClick_kickExeDownload(vMode) {
     const geneticRecombination = $("[name=geneticRecombination] option:selected").text();
 
     const xMergeData = [
-        {"name": "downloadMode", "value": downloadMode},
+        {"name": "downloadMode", "value": vMode},
         {"name": "gyotaiName", "value": gyotaiName},
         {"name": "tenpoName", "value": tenpoName},
         {"name": "menuGroupName", "value": menuGroup},

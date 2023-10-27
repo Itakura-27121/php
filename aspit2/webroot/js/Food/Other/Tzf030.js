@@ -4,14 +4,10 @@
 /*global searchMeisaiForm: false */
 /*global meisaiForm_loadMeisai: false */
 /*global loadSettingMeisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_LOAD_LAYER_SETTING_MEISAI: false */
 /*global URL_LOAD_SETTING_MEISAI: false */
-/*global URL_LOAD_SETTING_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_RECORDS: false */
-
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -49,7 +45,6 @@ let isModified_meisaiForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -93,6 +88,16 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
+            case "loadLayerSettingMeisai_actionToggleCriteria":
+                //検索条件の開閉（タイトルコンテンツ）
+                asToggleSearchBlock_loadLayerSettingMeisai();
+                break;
+            case "actionResetSettingMeisaiCriteria":
+                //入力リセット（抽出条件コンテンツ）
+                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                    asReset_loadLayerSettingMeisai();
+                }
+                break;
             case "loadLayerSettingMeisai_actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadSettingMeisai();
@@ -114,6 +119,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asStartPagination_loadSettingMeisai(this, "last");
                 break;
             case "actionInsert_loadLayerSettingMeisai":
+                //更新処理
                 asOnClick_updateRecords();
                 break;
 
@@ -175,19 +181,6 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_meisaiForm = true;
     });
 
-    /*--------------------
-     * スクロールイベント割り当て
-     *
-     * ※スマートフォンの場合のみ有効
-     */
-    if (aspit.isSmartphone()) {
-        $(document).scroll(() => {
-            asScroll_loadMeisai();
-            asScroll_loadSettingMeisai();
-
-        });
-    }
-
     return true;
 }
 
@@ -215,36 +208,24 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandLoadLayerSettingMeisai,#commandDummy").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
+    aspit.closeLoadingWait();
+}
+
+/**
+ * 内部設定明細レイヤ入力リセット処理
+ */
+function asReset_loadLayerSettingMeisai() {
+
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //フォームコンポーネントの初期化
+    searchMeisaiForm.reset();
+
+    //クッキー値の適用
+    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    //表示制御
+    asToggleSearchBlock_loadLayerSettingMeisai(true);
+
     aspit.closeLoadingWait();
 }
 
@@ -289,22 +270,28 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
+
+}
+
+/**
+ * 内部設定明細検索条件の表示切替処理。
+ *
+ * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
+ */
+function asToggleSearchBlock_loadLayerSettingMeisai(vFlg) {
+    aspit.toggleTargetBlock($("#searchMeisaiForm")
+        , "検索条件"
+        , $("#actionToggleSettingMeisaiCriteriaText")
+        , $("#actionToggleSettingMeisaiCriteriaSymbol")
+        , vFlg);
 }
 
 /**
  * コード・指定方法の変更時処理。
  */
 function asChangeCodeMethod() {
-    const nameNo = this.name.substring(11);
+    const nameNo = $(this).data("index");
     const $codeMethod = $("searchMeisaiForm.codeMethod_" + nameNo);
     const $codeTo = $("searchMeisaiForm.codeTo_" + nameNo);
     switch ($codeMethod.filter(":checked").val()) {
@@ -337,6 +324,24 @@ function asHideMainMessage() {
     $("#messageContainer").addClass("display-none");
 }
 
+/**
+ * 内部設定明細レイヤメッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerSettingMeisai(vMessage) {
+    $("#messageText_loadLayerSettingMeisai").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerSettingMeisai").removeClass("display-none");
+}
+
+/**
+ * 内部設定明細レイヤメッセージ表示ブロックを非表示にする。
+ */
+function asHideMainMessage_loadLayerSettingMeisai() {
+    $("#messageText_loadLayerSettingMeisai").empty();
+    $("#messageContainer_loadLayerSettingMeisai").addClass("display-none");
+}
+
 //endregion
 
 //region loadMeisai用の関数（内部設定一覧）
@@ -349,7 +354,6 @@ let appendable_loadMeisai = false;
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -602,97 +606,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（内部設定一覧）
-
-/**
- * loadMeisai用のスクロール時処理
- */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadMeisai");
-    const $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: () => {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
-//endregion
-
 //endregion
 
 //region loadLayerSettingMeisai用の関数（内部設定明細検索条件入力）
@@ -701,7 +614,7 @@ function as_loadMeisai_forAppend_error(code) {
  * loadLayerSettingMeisaiボタン押下時処理。
  */
 function asOnClick_loadLayerSettingMeisai(vId) {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerSettingMeisai();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -726,7 +639,7 @@ function as_loadLayerSettingMeisai(vData) {
     //TODO: 必要ならば、明細Divをクリア・非表示
     //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
+    asHideMainMessage_loadLayerSettingMeisai();
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -765,7 +678,7 @@ let appendable_loadSettingMeisai = false;
  * loadSettingMeisaiボタン押下時処理。
  */
 function asOnClick_loadSettingMeisai() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerSettingMeisai();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -940,7 +853,7 @@ function as_loadSettingMeisai(vData) {
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
     $("#meisaiContainer_loadLayerSettingMeisai").empty().hide();
-    asHideMainMessage();
+    asHideMainMessage_loadLayerSettingMeisai();
     //スマートフォン用の明細追加可否フラグを初期化
     appendable_loadSettingMeisai = false;
     //Ajax呼び出し
@@ -953,6 +866,8 @@ function as_loadSettingMeisai(vData) {
             //明細表示＆縦位置調整
             aspit.adjustLayerVerticalPosition($("#layerLevel1Container"));
             $("#meisaiContainer_loadLayerSettingMeisai").show();
+            // 検索条件を非表示
+            asToggleSearchBlock_loadLayerSettingMeisai(false);
         }
         , error: function (responseText) {
             //Ajaxエラー
@@ -967,97 +882,6 @@ function as_loadSettingMeisai(vData) {
     });
 }
 
-//region スマートフォンの場合のみ有効な関数（内部設定明細）
-
-/**
- * loadSettingMeisai用のスクロール時処理
- */
-function asScroll_loadSettingMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadSettingMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadSettingMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadSettingMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadSettingMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadSettingMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadSettingMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadSettingMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadSettingMeisai");
-    const $endBlock = $("#endBlock_loadSettingMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadSettingMeisai_forAppend"
-        , url: URL_LOAD_SETTING_MEISAI_FOR_APPEND
-        , data: vData
-        , success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadSettingMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadSettingMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: () => {
-            as_loadSettingMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadSettingMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadSettingMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
-//endregion
-
 //endregion
 
 //region updateRecords用の関数（更新処理）
@@ -1066,8 +890,7 @@ function as_loadSettingMeisai_forAppend_error(code) {
  * updateRecordsボタン押下時処理。
  */
 function asOnClick_updateRecords() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
+    asHideMainMessage_loadLayerSettingMeisai();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1091,11 +914,12 @@ function as_updateRecords(vData) {
     //コマンドボタンを非表示
     $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    $("#meisaiContainer_loadLayerSettingMeisai").empty().hide();
+    asHideMainMessage_loadLayerSettingMeisai();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateRecords"
+        selector: "#messageContainer_loadLayerSettingMeisai"
+        , name: "as_updateRecords"
         , url: URL_UPDATE_RECORDS
         , data: vData
         , success: json => { // 正常系処理
@@ -1103,11 +927,11 @@ function as_updateRecords(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            asShowMainMessage_loadLayerSettingMeisai(json.resultMessage);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerSettingMeisai(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
