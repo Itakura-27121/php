@@ -821,7 +821,7 @@ SQL;
 
         //[WM_FDB商品情報出力条件_部門]の登録
         if (($workUserType === UserType::HONBU || $workUserType === UserType::TENPO) &&
-            $criteria['bumon'][0] !== '0') {
+            !in_array('0', $criteria['bumon'])) {
             //SQL構築
             $sql = "INSERT ";
             $sql .= "INTO [WM_FDB商品情報出力条件_部門]([作成日時],[AspitID],[部門CD],[部門名称]) VALUES ";
