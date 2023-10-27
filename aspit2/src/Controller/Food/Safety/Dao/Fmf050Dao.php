@@ -1493,7 +1493,12 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        if ($this->getAspitSession()->workUserType() !== UserType::TENPO) {
+            $workKubun = $this->getAspitSession()->workUserType();
+        } else {
+            $workKubun = UserType::HONBU;
+        }
+        $stmt->bindIntValue('workUserType', $workKubun);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
 
         try {
@@ -1537,7 +1542,12 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        if ($this->getAspitSession()->workUserType() !== UserType::TENPO) {
+            $workKubun = $this->getAspitSession()->workUserType();
+        } else {
+            $workKubun = UserType::HONBU;
+        }
+        $stmt->bindIntValue('workUserType', $workKubun);
 
         try {
             return $stmt->selectKeyValueData();
