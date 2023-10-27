@@ -1377,7 +1377,9 @@ function afValidate_loadMeisai(vFlg) {
         const bumonVal = $("#bumon option:selected").val();
 
         // 仕入実績期間無しで業態名・地区名・店舗名・部門名を選択することはできない
-        if (dayFrom === "" && dayTo === "" && !(gyotaiVal === "0" && chikuVal === "0" && tenpoVal === "0" && bumonVal === "0")) {
+        if (dayFrom === "" && dayTo === "" &&
+            !(gyotaiVal === "0" && chikuVal === "0" && tenpoVal === "0" && bumonVal === "0") &&
+            WORK_USER_TYPE === USER_TYPE_HONBU) {
             alert("仕入実績で絞込みをする場合、期間の入力が必須です。");
             return false;
         }
