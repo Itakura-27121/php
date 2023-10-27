@@ -105,6 +105,8 @@ ON 承認依頼先.[承認ルートCD] = [M_FDB承認ルート].[承認ルート
 AND 承認依頼先.[承認依頼先ユーザ企業CD] = [M_FDB承認ルート].[承認依頼先ユーザ企業CD]
 AND 承認依頼先.[利用者区分] = [M_FDB承認ルート].[利用者区分]
 WHERE [M_FDB承認ルート].[承認ルートCD] = :shoninRouteCode
+AND [M_FDB承認ルート].[企業CD] = :kigyoCode
+AND [M_FDB承認ルート].[利用者区分] = :workUserType
 ORDER BY 承認担当.[承認段階] ASC
 SQL;
 
@@ -140,6 +142,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoninRouteCode', $shoninRouteCode);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
 
         return $stmt->selectArrayData();
     }

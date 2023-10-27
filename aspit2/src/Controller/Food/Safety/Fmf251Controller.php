@@ -171,13 +171,13 @@ class Fmf251Controller extends BaseAspitSafetyController
         //・更新処理
         try {
             $validateFlag = true;
-            //更新(登録)対象の食材承認ルートの存在チェック
+            //更新(登録)対象の承認ルートの存在チェック
             $shoninRouteArray = $dao->selectShoninRoute($requestData['shoninRouteCode']);
 
             if (!$requestData["initialShoninRouteCode"]) {
                 //新規モード
                 if ($shoninRouteArray) {
-                    //登録モードかつ食材承認ルートが存在する：コード重複エラー
+                    //登録モードかつ承認ルートが存在する：コード重複エラー
                     $resultMessage = $this->getMessage(CODE_INSERTED, '承認ルート', $requestData['shoninRouteCode']);
                     $resultCode = CODE_INSERTED;
                     $validateFlag = false;
