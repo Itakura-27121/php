@@ -320,7 +320,7 @@ use App\Common\Enum\UserType;
                 <div id="shohinNameArea">
                     <?= $this->AspitFood->text('shohinName', 100); ?>
                     <?= $this->AspitFood->radio('shohinNameCondition',
-                        [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
+                        [0 => '全て含む', 1 => 'いずれかを含む', 2 => '含まない'],
                         ['val' => $searchFormData['shohinNameCondition']]); ?>
                 </div>
             </td>
@@ -333,7 +333,7 @@ use App\Common\Enum\UserType;
                 <div id="kikakuArea">
                     <?= $this->AspitFood->text('kikaku', 100); ?>
                     <?= $this->AspitFood->radio('kikakuCondition',
-                        [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
+                        [0 => '全て含む', 1 => 'いずれかを含む', 2 => '含まない'],
                         ['val' => $searchFormData['kikakuCondition']]); ?>
                 </div>
             </td>
@@ -375,7 +375,7 @@ use App\Common\Enum\UserType;
                 <div id="genzairyoArea">
                     <?= $this->AspitFood->text('genzairyo', 500); ?>
                     <?= $this->AspitFood->radio('genzairyoCondition',
-                        [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
+                        [0 => '全て含む', 1 => 'いずれかを含む', 2 => '含まない'],
                         ['val' => $searchFormData['genzairyoCondition']]); ?>
                 </div>
             </td>
@@ -386,7 +386,7 @@ use App\Common\Enum\UserType;
                 <div id="genzairyoGensanchiArea">
                     <?= $this->AspitFood->text('genzairyoGensanchi', 500); ?>
                     <?= $this->AspitFood->radio('genzairyoGensanchiCondition',
-                        [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
+                        [0 => '全て含む', 1 => 'いずれかを含む', 2 => '含まない'],
                         ['val' => $searchFormData['genzairyoGensanchi']]); ?>
                 </div>
             </td>
