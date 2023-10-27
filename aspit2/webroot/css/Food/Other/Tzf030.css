@@ -130,4 +130,9 @@
     /*table.detail-table 指定*/
 }
 
+.description-item-name {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 /*endregion*/
