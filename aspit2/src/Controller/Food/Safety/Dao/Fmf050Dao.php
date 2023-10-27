@@ -1823,6 +1823,9 @@ SQL;
         $criteriaList = [];
         $workUserType = $this->getAspitSession()->workUserType();
 
+        //--ダウンロードパターン名称
+        $criteriaList[] = ['name' => 'ダウンロードパターン名称', 'value' => $requestData['patternName']];
+
         //--食材情報部の検索条件
         if ($workUserType !== UserType::MAKER) {
 
