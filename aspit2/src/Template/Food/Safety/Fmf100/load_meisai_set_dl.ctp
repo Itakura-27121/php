@@ -166,7 +166,7 @@ use App\View\AspitFoodView;
         <?php foreach ($releaseData as $key => $row): ?>
             <tr>
                 <td>
-                    <div><?= $this->AspitFood->checkbox('gyosha[]', ['value' => h($row['仕入先CD']), 'checked' => h($row['チェック']), 'disabled' => h($row['制御'])]); ?>
+                    <div><?= $this->AspitFood->checkbox('gyosha[]', ['value' => h($row['仕入先CD']), 'checked' => (h($row['業者選択ﾌﾗｸﾞ']) === '1' ? 'checked': ''), 'disabled' => (h($row['業者選択非活性ﾌﾗｸﾞ']=== '1') ? 'true':'false')]); ?>
                         <span><?= h($row['仕入先略称']) ?></span>
                     </div>
                 </td>
