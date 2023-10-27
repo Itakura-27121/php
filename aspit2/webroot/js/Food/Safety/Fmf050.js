@@ -803,10 +803,10 @@ function asLoadCookie() {
     $(searchForm.shiireAchievementsKbn).val([aspit.loadCookie("shiireAchievementsKbn", 1)]);
     $(searchForm.makerPrivateCodeMethod).val([aspit.loadCookie("makerPrivateCodeMethod", 1)]);
     $(searchForm.commonShohinCodeMethod).val([aspit.loadCookie("commonShohinCodeMethod", 1)]);
-    $(searchForm.shohinNameCondition).val([aspit.loadCookie("shohinNameCondition", 2)]);
-    $(searchForm.kikakuCondition).val([aspit.loadCookie("kikakuCondition", 2)]);
-    $(searchForm.genzairyoCondition).val([aspit.loadCookie("genzairyoCondition", 2)]);
-    $(searchForm.genzairyoGensanchiCondition).val([aspit.loadCookie("genzairyoGensanchiCondition", 2)]);
+    $(searchForm.shohinNameCondition).val([aspit.loadCookie("shohinNameCondition", 1)]);
+    $(searchForm.kikakuCondition).val([aspit.loadCookie("kikakuCondition", 1)]);
+    $(searchForm.genzairyoCondition).val([aspit.loadCookie("genzairyoCondition", 1)]);
+    $(searchForm.genzairyoGensanchiCondition).val([aspit.loadCookie("genzairyoGensanchiCondition", 1)]);
 }
 
 /**
