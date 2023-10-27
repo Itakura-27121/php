@@ -38,7 +38,6 @@ class Fmf251Dao extends BaseAspitFoodDao
      * セッションキャッシュに保持するマスタ情報の取得処理
      *
      * @param string $shoninRouteCode 対象の承認ルートCD
-     * @throws AspitNoRecordException レコードなし時。
      * @throws AspitDatabaseException DBエラー発生時
      */
 
@@ -80,7 +79,9 @@ LEFT JOIN (
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
 ) AS 承認担当
-ON 承認担当.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+ON 承認担当.[企業CD] = [M_FDB承認ルート].[企業CD]
+AND 承認担当.[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+AND 承認担当.[利用者区分] = [M_FDB承認ルート].[利用者区分]
 LEFT JOIN (
   SELECT
     依頼先.[承認依頼先ユーザID]
