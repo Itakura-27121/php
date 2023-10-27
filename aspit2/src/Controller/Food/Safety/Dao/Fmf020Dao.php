@@ -2141,11 +2141,28 @@ PARTS;
     public function deleteWorkRecord(string $masterKeyCode, array $requestData, string $createDateTime)
     {
         $criteria = [
-            'createDateTime'     => $requestData['createDateTime'] ?: $createDateTime,
-            'aspitId'            => $this->getAspitID(),
-            'deleteItfCode'      => $requestData['itfCodeList'] ?: '',
-            'deleteUchiwakeCode' => $requestData['uchiwakeCodeList'] ?: '',
+            'createDateTime' => $requestData['createDateTime'] ?: $createDateTime,
+            'aspitId'        => $this->getAspitID(),
         ];
+        switch ($masterKeyCode) {
+            case MasterKeyCode::ITF:
+                $criteria += [
+                    'deleteItfCode' => $requestData['itfCodeList'] ?: '',
+                ];
+                break;
+            case MasterKeyCode::UCHIWAKE:
+                $criteria += [
+                    'deleteUchiwakeCode' => $requestData['uchiwakeCodeList'] ?: '',
+                ];
+                break;
+            case MasterKeyCode::IMAGE:
+                $criteria += [
+                    'imageKubun' => $requestData['imageKubun'] ?: '',
+                ];
+                break;
+            default:
+                break;
+        }
         //削除
         $this->deleteWorkFdbData($masterKeyCode, $criteria);
     }
