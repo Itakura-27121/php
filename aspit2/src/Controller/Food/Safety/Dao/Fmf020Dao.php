@@ -2200,29 +2200,35 @@ PARTS;
      */
     private function deleteWorkFdbTable(string $masterKeyCode, string $workTableName, array $criteria)
     {
-        //・特定のキーのみ削除する場合
-        $itfCode = $criteria['deleteItfCode'] ?: '';
-        $uchiwakeCode = $criteria['deleteUchiwakeCode'] ?: '';
-        $imageKubun = $criteria['imageKubun'] ?: '';
-
         //SQL構築
         $sql = 'DELETE FROM ' . $workTableName;
         $sql .= " WHERE [作成日時] = :createDateTime";
         $sql .= " AND [AspitID] = :aspitId";
+
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('createDateTime', $criteria['createDateTime']);
+        $parameterInfoList->addStrValue('aspitId', $criteria['aspitId']);
+        //・特定のキーのみ削除する場合
         switch ($masterKeyCode) {
             case MasterKeyCode::ITF:
+                $itfCode = $criteria['deleteItfCode'] ?: '';
                 if ($this->notEmpty($itfCode)) {
-                    $sql .= " AND [ITFコード] = :itfCode";
+                    $sql .= ' AND [ITFコード] = :itfCode';
+                    $parameterInfoList->addStrValue('itfCode', $itfCode);
                 }
                 break;
             case MasterKeyCode::UCHIWAKE:
+                $uchiwakeCode = $criteria['deleteUchiwakeCode'] ?: '';
                 if ($this->notEmpty($uchiwakeCode)) {
-                    $sql .= " AND [内訳商品のメーカープライベートコード] = :uchiwakeCode";
+                    $sql .= ' AND [内訳商品のメーカープライベートコード] = :uchiwakeCode';
+                    $parameterInfoList->addStrValue('uchiwakeCode', $uchiwakeCode);
                 }
                 break;
             case MasterKeyCode::IMAGE:
+                $imageKubun = $criteria['imageKubun'] ?: '';
                 if ($this->notEmpty($imageKubun)) {
-                    $sql .= " AND [画像区分] = :imageKubun";
+                    $sql .= ' AND [画像区分] = :imageKubun';
+                    $parameterInfoList->addStrValue('imageKubun', $imageKubun);
                 }
                 break;
             default:
@@ -2232,28 +2238,7 @@ PARTS;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
-        $stmt->bindStrValue('aspitId', $criteria['aspitId']);
-        switch ($masterKeyCode) {
-            case MasterKeyCode::ITF:
-                if ($this->notEmpty($itfCode)) {
-                    $stmt->bindStrValue('itfCode', $itfCode);
-                }
-                break;
-            case MasterKeyCode::UCHIWAKE:
-                if ($this->notEmpty($uchiwakeCode)) {
-                    $stmt->bindStrValue('uchiwakeCode', $uchiwakeCode);
-                }
-                break;
-            case MasterKeyCode::IMAGE:
-                if ($this->notEmpty($imageKubun)) {
-                    $stmt->bindStrValue('imageKubun', $imageKubun);
-                }
-                break;
-            default:
-                //追加無し
-                break;
-        }
+        $stmt->bindParameterInfoList($parameterInfoList);
         $stmt->executeSql();
     }
 
