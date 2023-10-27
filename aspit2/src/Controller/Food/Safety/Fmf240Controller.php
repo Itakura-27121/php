@@ -210,7 +210,7 @@ class Fmf240Controller extends BaseAspitSafetyController
         $dao = new Fmf240Dao($this);
         $pagingData = new PagingItem();
         $selectShoninRoute = [];
-        $otherPageStatus = 1;
+        $otherPageStatus = 0;
 
         try {
             //承認ルートのセレクトボックス
@@ -240,17 +240,21 @@ class Fmf240Controller extends BaseAspitSafetyController
 
             // 表示データをワークより取得
             $pagingData = $dao->selectSearchMeisai_forShonin($requestData['createDateTime'], $pagingData);
-            //他ページのチェック、選択承認ルートの設定行数を取得
-            if (!$dao->selectExistShoninOtherPage($requestData['createDateTime'], $pagingData)) {
+            if ($pagingData->total === 0) {
+                // 結果0件
                 $resultCode = CODE_NO_RECORD;
+            } else if ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
+                // 件数オーバー
+                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
             } else {
-                if ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
-                    // 件数オーバー
-                    $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
-                } else {
-                    $resultCode = CODE_SUCCESSFUL;
-                }
+                $resultCode = CODE_SUCCESSFUL;
             }
+
+            //他ページのチェック、選択承認ルートの設定行数を取得
+            if ($dao->selectExistShoninOtherPage($requestData['createDateTime'], $pagingData)) {
+                $otherPageStatus = 1;
+            }
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf240Controller->loadMeisaiShonin：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
