@@ -200,6 +200,11 @@ table td.order input {
     border-radius: 2px;
 }
 
+#detailArea_loadMeisaiRequired_tenpo {
+    padding: 20px;
+    background: #fff;
+}
+
 /*endregion*/
 
 /*region loadMeisaiPrivate用 */

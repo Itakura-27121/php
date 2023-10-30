@@ -81,6 +81,7 @@ AND [M_ﾒｰｶｰ].[FDB使用区分] = 1
 MAKER;
                 break;
             case UserType::HONBU:
+            case UserType::TENPO:
                 $sql = <<<HONBU
 SELECT *
 FROM [M_企業修正] WITH(NOLOCK)

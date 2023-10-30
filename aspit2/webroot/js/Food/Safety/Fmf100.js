@@ -65,7 +65,10 @@ function afOnloadOnce() { // jshint ignore:line
         let pageType = $("#pageType").val();
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-
+            case "dummy_actionRequireView":
+                //必須項目確認（店舗ユーザー）
+                asStart_loadMeisaiRequired(4);
+                break;
             case "commandInsert":
                 //新規登録（コマンドリスト）：DL/ULパターン明細
                 asOnClick_insert();
@@ -430,13 +433,11 @@ function asChangeSettingType() {
  */
 function asOnClick_actionSearch() {
 
-    let $pageStatus = $("#pageStatus");
-
     //初期化
     $("#pageType").val("");
     $("#patternId").val("");
     $("#actionType").val("");
-    $pageStatus.val("");
+    $("#pageStatus").val("");
 
     //indexからの検索
     let condition = $("#searchForm input[name=condition]:checked").val();
@@ -449,20 +450,18 @@ function asOnClick_actionSearch() {
         //検索条件：公開制御設定
         //設定方法：項目制御
         //設定方法：非公開項目制御 or 公開項目制御
-        let status;
+        let pageStatus;
         if (condition === "0") {
             //必須項目設定
-            status = 0;
+            pageStatus = 0;
         } else if (privateType === "0") {
             //非公開項目制御
-            status = 1;
+            pageStatus = 1;
         } else {
             //公開項目制御
-            status = 2;
+            pageStatus = 2;
         }
-        //値の保存
-        $pageStatus.val(status);
-        asStart_loadMeisaiRequired(status);
+        asStart_loadMeisaiRequired(pageStatus);
     } else if (condition === "1" && settingType === "1") {
         //検索条件：公開制御設定
         //設定方法：非公開商品制御
@@ -905,9 +904,9 @@ function as_updatePrivateItem(vData) {
 /**
  * loadMeisaiRequiredボタン押下時処理。
  *
- * @param status 対象のリンク
+ * @param pageStatus 処理ステータス
  */
-function asStart_loadMeisaiRequired(status) {
+function asStart_loadMeisaiRequired(pageStatus) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -918,7 +917,8 @@ function asStart_loadMeisaiRequired(status) {
         }
     }
 
-    let pageStatus = $("#pageStatus").val();
+    //値の保持
+    $("#pageStatus").val(pageStatus);
     let xMergeData = [
         {"name": "pageStatus", "value": pageStatus}
     ];
@@ -1015,6 +1015,14 @@ function as_loadMeisaiRequired_complete(responseText, textStatus, jqXHR) {
 
     //値の保持
     $("#pageType").val("required");
+
+    //店舗ユーザの場合
+    if ($("#pageStatus").val() === "4") {
+        $("#commandUpdate").addClass("display-none");
+        $("#titleArea").addClass("display-none");
+        $("#detailArea_loadMeisaiRequired").removeClass("gridLayout").addClass("display-none");
+        $("#detailArea_loadMeisaiRequired_tenpo").removeClass("display-none");
+    }
 
     //処理待ち画像非表示化
     aspit.closeLoadingWait();

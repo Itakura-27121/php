@@ -135,7 +135,12 @@ use App\View\AspitFoodView;
             </td>
         </tr>
     </table>
+
+    <div id="dummyButtonArea">
+        <input type="button" id="dummy_actionRequireView" class="text-button" value="必須条件確認（店舗ユーザ）">
+    </div>
 </div>
+
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

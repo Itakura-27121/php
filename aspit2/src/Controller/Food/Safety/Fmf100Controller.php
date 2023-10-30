@@ -59,9 +59,12 @@ class Fmf100Controller extends BaseAspitSafetyController
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
 
-        if ($this->isPopupRequest()) {
+        //店舗はポップアップでのみ遷移可（商品データ照会）
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $this->AspitAuth->disableAuthorizeValidator();
             $this->setIsPopup();
         }
+
     }
 
 
@@ -167,24 +170,33 @@ class Fmf100Controller extends BaseAspitSafetyController
         try {
             $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
-            switch ($requestData['pageStatus']) {
-                case "0":
-                    $label = "必須項目選択";
-                    //ワークデータを登録
-                    $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]ワークデータ登録');
-                    $dao->insertWorkTableList_requiredItem($createDateTime);
-                    break;
-                case "1":
-                    $caution = "指定した対象店舗に対して「非公開」とする\n項目を選択してください。";
-                    $label = "非公開項目設定";
-                    $this->logger->debug('Fmf100Controller->非公開項目設定：[必須項目設定]ワークデータ登録');
-                    $dao->insertWorkTableList_privateItem($requestData, $createDateTime);
-                    break;
-                case "2":
-                    $caution = "指定した対象店舗に対して「公開」とする\n項目を選択してください。";
-                    $label = "公開項目設定";
-                    $dao->insertWorkTableList_privateItem($requestData, $createDateTime);
-                    break;
+            //店舗ログインの場合
+            if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+                $label = "必須項目確認";
+                //ワークデータを登録
+                $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]ワークデータ確認');
+                $dao->insertWorkTableList_requiredItem($createDateTime);
+            } else {
+
+                switch ($requestData['pageStatus']) {
+                    case "0":
+                        $label = "必須項目選択";
+                        //ワークデータを登録
+                        $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]ワークデータ登録');
+                        $dao->insertWorkTableList_requiredItem($createDateTime);
+                        break;
+                    case "1":
+                        $caution = "指定した対象店舗に対して「非公開」とする\n項目を選択してください。";
+                        $label = "非公開項目設定";
+                        $this->logger->debug('Fmf100Controller->非公開項目設定：[必須項目設定]ワークデータ登録');
+                        $dao->insertWorkTableList_privateItem($requestData, $createDateTime);
+                        break;
+                    case "2":
+                        $caution = "指定した対象店舗に対して「公開」とする\n項目を選択してください。";
+                        $label = "公開項目設定";
+                        $dao->insertWorkTableList_privateItem($requestData, $createDateTime);
+                        break;
+                }
             }
 
             //ワークデータのレコードを取得
@@ -214,49 +226,52 @@ class Fmf100Controller extends BaseAspitSafetyController
             //項目選択一覧を取得（常時表示項目を除外）
             $shohinListData = $dao->selectShohinListData($alwaysListData);
 
-            foreach ($shohinListData as $key => $value) {
-                //フィルター
-                //ﾏｽﾀ識別CD
-                $filter = "master_" . $value["ﾏｽﾀ識別CD"];
+            if ($this->getAspitSession()->workUserType() !== UserType::TENPO) {
+                foreach ($shohinListData as $key => $value) {
+                    //フィルター
+                    //ﾏｽﾀ識別CD
+                    $filter = "master_" . $value["ﾏｽﾀ識別CD"];
 
-                //ｶﾃｺﾞﾘｰCD=0 は ｶﾃｺﾞﾘｰCD=1として扱う
-                if ($value["ｶﾃｺﾞﾘｰCD"] === "0") {
-                    $filter .= " category_1";
-                } else {
-                    $filter .= " category_" . $value["ｶﾃｺﾞﾘｰCD"];
+                    //ｶﾃｺﾞﾘｰCD=0 は ｶﾃｺﾞﾘｰCD=1として扱う
+                    if ($value["ｶﾃｺﾞﾘｰCD"] === "0") {
+                        $filter .= " category_1";
+                    } else {
+                        $filter .= " category_" . $value["ｶﾃｺﾞﾘｰCD"];
+                    }
+                    if ($value["家庭用商品_基本"] === "1") {
+                        $filter .= " home_basic";
+                    }
+                    if ($value["家庭用商品_品質"] === "1") {
+                        $filter .= " home_quality";
+                    }
+                    if ($value["業務用商品_基本"] === "1") {
+                        $filter .= " business_basic";
+                    }
+                    if ($value["業務用商品_品質"] === "1") {
+                        $filter .= " business_quality";
+                    }
+                    if ($value["酒類_基本"] === "1") {
+                        $filter .= " liquor_basic";
+                    }
+                    if ($value["PITS標準項目"] === "1") {
+                        $filter .= " pits";
+                    }
+                    if ($value["家庭用商品_基本"] === "0" && $value["家庭用商品_品質"] === "0" && $value["業務用商品_基本"] === "0" && $value["業務用商品_品質"] === "0" && $value["酒類_基本"] === "0" && $value["PITS標準項目"] === "0") {
+                        $filter .= " category_none";
+                    }
+                    $shohinListData[$key]["フィルター"] = $filter;
                 }
-                if ($value["家庭用商品_基本"] === "1") {
-                    $filter .= " home_basic";
+
+                //商品情報一覧を取得
+                $rows = $dao->selectCategoryData();
+                foreach ($rows as $value) {
+                    $categoryData[$value["ﾏｽﾀ識別CD"]][] = [
+                        "ｶﾃｺﾞﾘｰCD"   => $value["ｶﾃｺﾞﾘｰCD"],
+                        "ｶﾃｺﾞﾘｰ名称" => $value["ｶﾃｺﾞﾘｰ名称"]
+                    ];
                 }
-                if ($value["家庭用商品_品質"] === "1") {
-                    $filter .= " home_quality";
-                }
-                if ($value["業務用商品_基本"] === "1") {
-                    $filter .= " business_basic";
-                }
-                if ($value["業務用商品_品質"] === "1") {
-                    $filter .= " business_quality";
-                }
-                if ($value["酒類_基本"] === "1") {
-                    $filter .= " liquor_basic";
-                }
-                if ($value["PITS標準項目"] === "1") {
-                    $filter .= " pits";
-                }
-                if ($value["家庭用商品_基本"] === "0" && $value["家庭用商品_品質"] === "0" && $value["業務用商品_基本"] === "0" && $value["業務用商品_品質"] === "0" && $value["酒類_基本"] === "0" && $value["PITS標準項目"] === "0") {
-                    $filter .= " category_none";
-                }
-                $shohinListData[$key]["フィルター"] = $filter;
             }
 
-            //商品情報一覧を取得
-            $rows = $dao->selectCategoryData();
-            foreach ($rows as $value) {
-                $categoryData[$value["ﾏｽﾀ識別CD"]][] = [
-                    "ｶﾃｺﾞﾘｰCD"   => $value["ｶﾃｺﾞﾘｰCD"],
-                    "ｶﾃｺﾞﾘｰ名称" => $value["ｶﾃｺﾞﾘｰ名称"]
-                ];
-            }
             $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitDatabaseException $e) {

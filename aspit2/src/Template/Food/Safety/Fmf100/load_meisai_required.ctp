@@ -245,6 +245,60 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <?= $this->AspitFood->formEnd(); ?>
+</div>
+
+<div id="detailArea_loadMeisaiRequired_tenpo" class="display-none">
+    <div>
+        <div class="criteria-group-header"><?= h($label) ?></div>
+        <div class="border-box">
+            <table id="setTable" class="criteria-table">
+                <thead>
+                <tr>
+                    <td class="criteria-cell-label center">項目名</td>
+                    <td class="criteria-cell-label center select">選択</td>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($alwaysListData as $key => $row): ?>
+                    <tr>
+                        <td>
+                            <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
+                                      data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?= h($row['表示用項目名']) ?>
+                                    <input type="hidden" class="id" value="description_items">
+                                </span>
+                            <?php else: ?>
+                                <span><?= h($row['表示用項目名']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="center">必須</td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php foreach ($setListData as $key => $row): ?>
+                    <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?>">
+                        <td>
+                            <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
+                                      data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?= h($row['表示用項目名']) ?>
+                                    <input type="hidden" class="id" value="description_items">
+                                </span>
+                            <?php else: ?>
+                                <span><?= h($row['表示用項目名']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="center">
+                            <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
+                            <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+
+            </table>
+        </div>
+    </div>
 
 </div>
 
