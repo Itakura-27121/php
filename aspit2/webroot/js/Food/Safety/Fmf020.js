@@ -820,17 +820,21 @@ function asInitialize_calender() {
 }
 
 /**
- * カテゴリのユニークキーを全て取得する
- * ・ユニークキー：ﾏｽﾀ識別CD_カテゴリCD の形式
+ * カテゴリを全て取得する
  *
- * TODO:見直す
+ * ・ﾏｽﾀ識別CD_カテゴリCD の形式
  *
- * @param {string} vTableId 指定テーブルID
- * @return {array} ユニークキーリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
+ * @param {string} vTableId 指定テーブルID（未指定時、全て対象）
+ * @return {array} カテゴリリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
  */
 function af_categoryUniqueKeys(vTableId) {
     const p = [];
-    const $keys = $("#" + vTableId).find(".category-unique-key");
+    let $keys;
+    if (vTableId) {
+        $keys = $("#" + vTableId).find(".category-unique-key");
+    } else {
+        $keys = $(".category-unique-key");
+    }
     for (let i = 0; i < $keys.length; i++) {
         p.push($keys.eq(i).val());
     }
@@ -942,7 +946,7 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
  * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
  */
 function asToggle_categoryGroup(vCategory, vFlg) {
-    const $groups = $(".category-group-" + vCategory);
+    const $groups = $(".category-group-column.category-group-" + vCategory);
     const $on = $("#categoryToggleIcon_" + vCategory + "_on");
     const $off = $("#categoryToggleIcon_" + vCategory + "_off");
     let xToggleOn;
@@ -1028,6 +1032,17 @@ function asControl_filterColumns() {
     $groups.each((index, elem) => {
         const xToggleOn = !$(elem).prevAll(".category-group-header:first").hasClass("category-toggle-icon-off");
         as_controlDisplayToCategoryGroup($(elem), xToggleOn);
+    });
+
+    //・カテゴリ配下が全て非表示の場合、カテゴリヘッダを非表示にする
+    af_categoryUniqueKeys().forEach((xKey) => {
+        const $header = $(".category-group-header.category-group-" + xKey);
+        const $column = $(".category-group-column.category-group-" + xKey + ":not(.filter-column-off)");
+        if ($column.length) {
+            $header.removeClass("display-none");
+        } else {
+            $header.addClass("display-none");
+        }
     });
 }
 

@@ -326,7 +326,7 @@ HTML;
                 ?>
                 <?php foreach ($fdbShohin->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
-                        <tr class="category-group-header">
+                        <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
@@ -382,7 +382,7 @@ HTML;
                 ?>
                 <?php foreach ($fdbItf->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
-                        <tr class="category-group-header">
+                        <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
@@ -438,7 +438,7 @@ HTML;
                 ?>
                 <?php foreach ($fdbUchiwake->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
-                        <tr class="category-group-header">
+                        <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
@@ -495,7 +495,7 @@ HTML;
                 ?>
                 <?php foreach ($fdbImage->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
-                        <tr class="category-group-header">
+                        <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
@@ -510,9 +510,11 @@ HTML;
                                 <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
                             </td>
                         </tr>
-                        <tr class="category-group-<?= h($categoryKey) ?>">
+                        <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label">
                                 画像ファイル
+                                <?php //表示項目絞り込み用のhidden ?>
+                                <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                             </td>
                             <td>
                                 <?php //TODO : 画像は仮 ?>

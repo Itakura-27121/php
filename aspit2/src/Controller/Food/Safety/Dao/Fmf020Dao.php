@@ -1982,9 +1982,8 @@ PARTS;
 
                 //・画像情報はさらに持ち替え
                 if ($masterKeyCode === MasterKeyCode::IMAGE) {
-                    $imageKubun = $criteria['imageKubunList'][$index];
-                    $criteria['imageKubun'] = $imageKubun;   //画像区分毎にSQL実施
-                    $tempValues = $inputValues[$imageKubun]; //画像区分に紐づく入力値を取得
+                    $criteria['imageKubun'] = $criteria['imageKubunList'][$index];   //画像区分を抽出条件に
+                    $tempValues = $inputValues[$criteria['imageKubunList'][$index]]; //画像区分に紐づく入力値を取得
                 } else {
                     $tempValues = $inputValues;
                 }
