@@ -15,7 +15,6 @@ use App\View\AspitFoodView;
  * @var array         $searchConditionData
  * @var array         $codeItemList
  * @var int           $rowCount
- * @var int           $recodeNo
  * @var PagingItem    $pagingData
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
  */
@@ -154,7 +153,7 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadSettingMeisai" value="<?= h($resultCode) ?>"/>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'descriptionForm', 'type' => 'post']); ?>
-<?= $this->AspitFood->hidden('recodeNo', ['val' => h($recodeNo)]); ?>
+<?= $this->AspitFood->hidden('recodeNo', ['val' => h($requestData['recodeNo'])]); ?>
 <?= $this->AspitFood->hidden('itemName', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
