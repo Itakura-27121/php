@@ -25,6 +25,9 @@ use App\View\AspitFoodView;
  * @var string        $mainTitle
  * @var string        $subTitle
  * @var array[]       $searchFormData
+ * @var int           $userType
+ * @var array[]       $setListData
+ * @var array[]       $alwaysListData
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
 ?>
@@ -135,14 +138,65 @@ use App\View\AspitFoodView;
             </td>
         </tr>
     </table>
-
-    <div id="dummyButtonArea">
-        <input type="button" id="dummy_actionRequireView" class="text-button" value="必須条件確認（店舗ユーザ）">
-    </div>
 </div>
 
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
+
+<div id="detailArea_loadMeisaiRequired_tenpo" class="display-none">
+    <div>
+        <div class="criteria-group-header">必須項目確認</div>
+        <div class="border-box">
+            <table id="setTable" class="criteria-table">
+                <thead>
+                <tr>
+                    <td class="criteria-cell-label center">項目名</td>
+                    <td class="criteria-cell-label center select">選択</td>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($alwaysListData as $key => $row): ?>
+                    <tr>
+                        <td>
+                            <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
+                                      data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?= h($row['表示用項目名']) ?>
+                                    <input type="hidden" class="id" value="description_items">
+                                </span>
+                            <?php else: ?>
+                                <span><?= h($row['表示用項目名']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="center">必須</td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php foreach ($setListData as $key => $row): ?>
+                    <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?>">
+                        <td>
+                            <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
+                                      data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?= h($row['表示用項目名']) ?>
+                                    <input type="hidden" class="id" value="description_items">
+                                </span>
+                            <?php else: ?>
+                                <span><?= h($row['表示用項目名']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="center">
+                            <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
+                            <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
 
 <?php /*▼▼▼ 検索レイヤ 明細画面で使用 ▼▼▼*/ ?>
 <?php $this->addSearchLayerList("shiiresaki"); ?>
@@ -185,5 +239,6 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('patternId', []); ?>
 <?= $this->AspitFood->hidden('actionType', []); ?>
 <?= $this->AspitFood->hidden('pageStatus', []); ?>
+<?= $this->AspitFood->hidden('userType', ["value" => $userType]); ?>
 
 

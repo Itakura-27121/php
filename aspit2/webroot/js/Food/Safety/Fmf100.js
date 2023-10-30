@@ -65,10 +65,6 @@ function afOnloadOnce() { // jshint ignore:line
         let pageType = $("#pageType").val();
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "dummy_actionRequireView":
-                //必須項目確認（店舗ユーザー）
-                asStart_loadMeisaiRequired(4);
-                break;
             case "commandInsert":
                 //新規登録（コマンドリスト）：DL/ULパターン明細
                 asOnClick_insert();
@@ -290,12 +286,22 @@ function afOnloadOnce() { // jshint ignore:line
  * @param vResetFlg リセット時のみtrue
  */
 function asInitialize(vResetFlg) {
+
     if (vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
         searchForm.reset();
     }
+
+    //店舗ユーザの場合
+    if ($("#userType").val() === "4") {
+        $("#commandUpdate").addClass("display-none");
+        $("#titleArea").addClass("display-none");
+        $("#requestContainer").addClass("display-none");
+        $("#detailArea_loadMeisaiRequired_tenpo").removeClass("display-none");
+    }
+
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
@@ -1015,14 +1021,6 @@ function as_loadMeisaiRequired_complete(responseText, textStatus, jqXHR) {
 
     //値の保持
     $("#pageType").val("required");
-
-    //店舗ユーザの場合
-    if ($("#pageStatus").val() === "4") {
-        $("#commandUpdate").addClass("display-none");
-        $("#titleArea").addClass("display-none");
-        $("#detailArea_loadMeisaiRequired").removeClass("gridLayout").addClass("display-none");
-        $("#detailArea_loadMeisaiRequired_tenpo").removeClass("display-none");
-    }
 
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
