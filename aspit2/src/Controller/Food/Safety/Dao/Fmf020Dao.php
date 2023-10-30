@@ -691,7 +691,7 @@ SQL;
                             "{$masterKeyCode}_0_1"  => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
                             "{$masterKeyCode}_0_2"  => $makerInfo['ﾒｰｶｰCD'],
                             "{$masterKeyCode}_0_73" => $makerInfo['ﾒｰｶｰ名称'],
-                            "{$masterKeyCode}_0_74" => $makerInfo['ﾒｰｶｰｶﾅ名称'],
+                            "{$masterKeyCode}_1_74" => $makerInfo['ﾒｰｶｰｶﾅ名称'],
                         ];
                         break;
                     case MasterKeyCode::ITF:
