@@ -150,7 +150,10 @@ SQL;
         $updateItemList = array_map(function ($item) use ($updateTable) {
             return $updateTable . '.' . $item['項目名'];
         }, $searchItem);
-        $selectList = array_merge($selectList, $updateItemList);
+        $searchItemList = array_map(function ($item) use ($searchTable) {
+            return $searchTable . '.' . $item . ' AS 検索' . $item;
+        }, explode(',', $searchItem[0]['検索項目']));
+        $selectList = array_merge($selectList, $updateItemList, $searchItemList);
 
         $sql = 'SELECT ' . implode(' , ', $selectList);
         $sql .= ' FROM ';
