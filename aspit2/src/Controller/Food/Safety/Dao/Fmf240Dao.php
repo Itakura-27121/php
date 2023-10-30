@@ -136,9 +136,9 @@ SELECT
 ,MAX([M_FDB承認ルート詳細].[承認段階]) AS step
 FROM [M_FDB承認ルート]
   INNER JOIN [M_FDB承認ルート詳細]
-    ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
-    AND [M_FDB承認ルート詳細].[承認段階] = 1
-    AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId
+    ON [M_FDB承認ルート詳細].[企業CD] = [M_FDB承認ルート].[企業CD]
+    AND [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+    AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
 WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
   AND [M_FDB承認ルート].[利用者区分] = :workUserType
 GROUP BY [M_FDB承認ルート].[承認ルートCD],[M_FDB承認ルート].[承認ルート名称]
@@ -148,7 +148,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
 
         //複数項目取得
         return $stmt->selectArrayData();
@@ -171,18 +170,20 @@ SELECT
 ,[M_FDB承認ルート詳細].[承認ユーザID] AS userId
 FROM [M_FDB承認ルート]
   INNER JOIN [M_FDB承認ルート詳細]
-    ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
-    AND [M_FDB承認ルート詳細].[承認段階] = 1
+    ON [M_FDB承認ルート詳細].[企業CD] = [M_FDB承認ルート].[企業CD]
+    AND [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+    AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
 WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
   AND [M_FDB承認ルート].[利用者区分] = :workUserType
-  AND [M_FDB承認ルート詳細].[承認ユーザID] = :userId
+  AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId
+  AND [M_FDB承認ルート詳細].[承認段階] = 1
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
 
         //複数項目取得
         return $stmt->selectArrayData();

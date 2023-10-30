@@ -803,10 +803,10 @@ function asLoadCookie() {
     $(searchForm.shiireAchievementsKbn).val([aspit.loadCookie("shiireAchievementsKbn", 1)]);
     $(searchForm.makerPrivateCodeMethod).val([aspit.loadCookie("makerPrivateCodeMethod", 1)]);
     $(searchForm.commonShohinCodeMethod).val([aspit.loadCookie("commonShohinCodeMethod", 1)]);
-    $(searchForm.shohinNameCondition).val([aspit.loadCookie("shohinNameCondition", 2)]);
-    $(searchForm.kikakuCondition).val([aspit.loadCookie("kikakuCondition", 2)]);
-    $(searchForm.genzairyoCondition).val([aspit.loadCookie("genzairyoCondition", 2)]);
-    $(searchForm.genzairyoGensanchiCondition).val([aspit.loadCookie("genzairyoGensanchiCondition", 2)]);
+    $(searchForm.shohinNameCondition).val([aspit.loadCookie("shohinNameCondition", 1)]);
+    $(searchForm.kikakuCondition).val([aspit.loadCookie("kikakuCondition", 1)]);
+    $(searchForm.genzairyoCondition).val([aspit.loadCookie("genzairyoCondition", 1)]);
+    $(searchForm.genzairyoGensanchiCondition).val([aspit.loadCookie("genzairyoGensanchiCondition", 1)]);
 }
 
 /**
@@ -1370,16 +1370,24 @@ function afValidate_loadMeisai(vFlg) {
         }
 
         const dayFrom = $("#dateShiireBaseDateFrom_D").val();
-        const dayTo = $("#dateShiireBaseDateTo_D").val();
         const gyotaiVal = $("#gyotai option:selected").val();
         const chikuVal = $("#chiku option:selected").val();
         const tenpoVal = $("#tenpo option:selected").val();
         const bumonVal = $("#bumon option:selected").val();
 
         // 仕入実績期間無しで業態名・地区名・店舗名・部門名を選択することはできない
-        if (dayFrom === "" && dayTo === "" && !(gyotaiVal === "0" && chikuVal === "0" && tenpoVal === "0" && bumonVal === "0")) {
-            alert("仕入実績で絞込みをする場合、期間の入力が必須です。");
-            return false;
+        if (WORK_USER_TYPE === USER_TYPE_HONBU) {
+            if (dayFrom === "" && !(gyotaiVal === "0" && chikuVal === "0" && tenpoVal === "0" && bumonVal === "0")) {
+                alert("仕入実績で絞込みをする場合、期間の入力が必須です。");
+                aspit.setFocus($shiireBaseDateFrom);
+                return false;
+            }
+        } else {
+            if (dayFrom === "" && bumonVal !== "0") {
+                alert("仕入実績で絞込みをする場合、期間の入力が必須です。");
+                aspit.setFocus($shiireBaseDateFrom);
+                return false;
+            }
         }
     }
 

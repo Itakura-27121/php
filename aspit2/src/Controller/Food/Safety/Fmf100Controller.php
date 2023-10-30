@@ -38,7 +38,7 @@ class Fmf100Controller extends BaseAspitSafetyController
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 定期バッチ最大件数。 */
-    const CON_MAX_BATCH_CNT = 2;
+    const CON_MAX_BATCH_CNT = 1;
     /** 検索結果上限値。 */
     const SEARCH_RESULT_LIMIT = 100000;
     //endregion
@@ -142,6 +142,13 @@ class Fmf100Controller extends BaseAspitSafetyController
      */
     public function loadMeisaiRequired()
     {
+        $alwaysListData = [];
+        $setListData = [];
+        $categoryData = [];
+        $shohinListData = [];
+        $caution = "";
+        $label = "";
+
         $this->logger->operation('必須項目設定HTML読み込み処理');
         $this->logger->debug('Fmf100Controller->loadMeisaiRequired：必須項目設定HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -162,7 +169,6 @@ class Fmf100Controller extends BaseAspitSafetyController
 
             switch ($requestData['pageStatus']) {
                 case "0":
-                    $caution = "";
                     $label = "必須項目選択";
                     //ワークデータを登録
                     $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]ワークデータ登録');
@@ -185,8 +191,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             $this->logger->debug('Fmf100Controller->loadMeisaiRequired：[必須項目設定]ワークデータのレコードを取得');
             $workData = $dao->selectSearchMeisai_item($createDateTime);
 
-            $alwaysListData = [];
-            $setListData = [];
             foreach ($workData as $value) {
                 //常時表示項目を取得
                 if ($value['常時表示ﾌﾗｸﾞ'] === "1") {
@@ -253,7 +257,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                     "ｶﾃｺﾞﾘｰ名称" => $value["ｶﾃｺﾞﾘｰ名称"]
                 ];
             }
-
+            $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf100Controller->loadMeisaiRequired：ワーク操作処理エラー', $e);
@@ -292,7 +296,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             }, $dao->getConnectionNo());
 
             $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
-            $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitException $e) {
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
@@ -302,7 +305,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         //返却形式をJSON指定
         $this->response->withtype('json');
         //・結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultMessage'));
     }
     //endregion
 
@@ -346,7 +349,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             }, $dao->getConnectionNo());
 
             $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
-            $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitException $e) {
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
@@ -356,7 +358,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         //返却形式をJSON指定
         $this->response->withtype('json');
         //・結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultMessage'));
     }
     //endregion
 
@@ -380,6 +382,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         //非公開商品一覧を取得
         try {
             $privateShohinListData = $dao->selectPrivateShohinListData($requestData);
+            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf100Controller->loadMeisaiRequired：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -388,7 +391,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         //jsで選択リストのボタンの表示も変える
 
         //・画面固有View変数の初期化
-        $this->set(compact('requestData', 'privateShohinListData'));
+        $this->set(compact('resultCode', 'requestData', 'privateShohinListData'));
     }
 
     /**
@@ -484,28 +487,20 @@ class Fmf100Controller extends BaseAspitSafetyController
         $resultCode = $batchStatus['resultCode'];
         $resultMessage = $batchStatus['resultMessage'];
 
-        try {
-            switch ($resultCode) {
-                case CODE_SUCCESSFUL:
-                case CODE_PROCESSING:
-                    //処理IDをもとに処理ステータスを取得
-                    $status = LStatusCode::SUCCESSFUL;
-                    break;
-                default:
-                    $status = LStatusCode::NG;
-                    break;
-            }
-
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf100Controller->waitLoadMeisai：検索実行待ち合わせ要求失敗', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
-            $status = LStatusCode::NG;
+        switch ($resultCode) {
+            case CODE_SUCCESSFUL:
+            case CODE_PROCESSING:
+                //処理IDをもとに処理ステータスを取得
+                $status = LStatusCode::SUCCESSFUL;
+                break;
+            default:
+                $status = LStatusCode::NG;
+                break;
         }
         //返却形式をJSON指定
         $this->response->withType('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime', 'status'));
     }
 
     /**
@@ -583,7 +578,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             }, $dao->getConnectionNo());
 
             $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
-            $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitException $e) {
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
@@ -593,7 +587,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         //返却形式をJSON指定
         $this->response->withtype('json');
         //・結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultMessage'));
     }
 
     //endregion
@@ -724,6 +718,13 @@ class Fmf100Controller extends BaseAspitSafetyController
         $this->logger->operation('DL/ULパターン項目選択HTML読み込み処理');
         $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：DL/ULパターン項目選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
+        $alwaysListData = [];
+        $setListData = [];
+        $categoryData = [];
+        $shohinListData = [];
+        $shokuzaiListData = [];
+        $createDateTime = "";
+
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Fmf100Dao($this);
@@ -759,8 +760,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             //DL/UL項目選択の一覧を取得
             $workData = $dao->selectSearchMeisai_patternMeisai($createDateTime, $requestData, $existWorkFlag);
 
-            $alwaysListData = [];
-            $setListData = [];
             foreach ($workData as $value) {
                 //常時表示項目を取得
                 if (($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "0") || ($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "9")) {
@@ -833,6 +832,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                 ];
             }
 
+            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -854,6 +854,11 @@ class Fmf100Controller extends BaseAspitSafetyController
         $this->logger->operation('DLパターン内容設定HTML読み込み処理');
         $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：DLパターン内容設定' . var_export($this->request->getData(), TRUE));
 
+        $patternData = [];
+        $hourList = [];
+        $minuteList = [];
+        $releaseData = [];
+
         //・変数初期化処理
         $requestData = $this->request->getData();
 
@@ -866,7 +871,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             $dao->updateWorkTable_patternMeisai($createDateTime, $requestData);
 
             //編集時
-            $patternData = [];
             if ($requestData["patternId"]) {
                 //編集時
                 //登録済みのパターンを取得
@@ -874,7 +878,6 @@ class Fmf100Controller extends BaseAspitSafetyController
                 $patternData = $dao->selectDLPatternSettingData($requestData["patternId"]);
             }
 
-            $releaseData = [];
             //企業ログオンの場合のみ公開設定の取得
             if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
                 $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：公開設定取得');
@@ -882,7 +885,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             }
 
             //時刻セレクトボックス
-            $hourList = [];
             for ($idx = 0; $idx < 24; $idx++) {
                 $hourList[sprintf('%02d', $idx)] = sprintf('%02d', $idx);
             }
@@ -892,6 +894,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                 "00" => "00",
                 "30" => "30"
             ];
+            $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf100Controller->loadMeisaiSetDl：ワーク操作処理エラー', $e);
@@ -944,8 +947,8 @@ class Fmf100Controller extends BaseAspitSafetyController
                     //更新対象以外の定期パッチの件数をカウント(新規登録の場合 $requestData["patternId"] = "")
                     $this->logger->debug('Fmf100Controller->updateDlPattern：定期バッチ数カウント');
                     $count = $dao->countRegularBatch($requestData["patternId"]);
-                    if ($count >= 2) {
-                        //最大件数以上の場合はエラー(現在は2件)
+                    if ($count >= self::CON_MAX_BATCH_CNT) {
+                        //最大件数以上の場合はエラー
                         $this->viewBuilder()->setTemplate('error');
                         $resultMessage = '項目「出力形式」で設定できる<br>定期(パッチ)の件数は最大' . self::CON_MAX_BATCH_CNT . '件までです。';
                         $this->set('resultMessage', $resultMessage);
@@ -999,6 +1002,7 @@ class Fmf100Controller extends BaseAspitSafetyController
 
         } catch (AspitException $e) {
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $this->logger->error('Fmf100Controller->updateDlPattern：登録・更新失敗', $e);
         }
 
@@ -1021,6 +1025,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf100Controller->loadMeisaiSetUl：ULパターン内容設定' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $patternData = [];
         $requestData = $this->request->getData();
 
         $dao = new Fmf100Dao($this);
@@ -1032,13 +1037,14 @@ class Fmf100Controller extends BaseAspitSafetyController
             $dao->updateWorkTable_patternMeisai($createDateTime, $requestData);
 
             //編集時
-            $patternData = [];
             if ($requestData["patternId"]) {
                 //編集時
                 //登録済みのパターンを取得
                 $this->logger->debug('Fmf100Controller->loadMeisaiSetUl：ULパターン設定取得');
                 $patternData = $dao->selectULPatternSettingData($requestData["patternId"]);
             }
+
+            $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf100Controller->loadMeisaiSetUl：ワーク操作処理エラー', $e);
@@ -1088,7 +1094,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             }, $dao->getConnectionNo());
 
             $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
-            $resultCode = CODE_SUCCESSFUL;
 
         } catch (AspitException $e) {
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
@@ -1098,7 +1103,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         //返却形式をJSON指定
         $this->response->withtype('json');
         //・結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultMessage'));
     }
 
     //endregion
