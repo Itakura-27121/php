@@ -625,8 +625,9 @@ function asStartPagination_loadSettingMeisai(vObj, vPaginatorName) {
         }
         return;
     }
+    
     //検索実行
-    as_loadSettingMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
+    as_loadSettingMeisai(aspit.getFormData(loadSettingMeisaiForm, null, vPaginatorName));
 }
 
 /**
