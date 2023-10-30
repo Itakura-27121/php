@@ -1,6 +1,5 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
-/*global meisaiForm: false */
 /*global searchMeisaiForm: false */
 /*global meisaiForm_loadMeisai: false */
 /*global loadSettingMeisaiForm: false */
@@ -711,6 +710,11 @@ function as_loadSettingMeisai(vData) {
             $("#meisaiContainer_loadLayerSettingMeisai").show();
             // 検索条件を非表示
             asToggleSearchBlock_loadLayerSettingMeisai(false);
+            const resultCode = +$("#resultCode_loadSettingMeisai").val();
+            if (resultCode === CODE_DB_ERROR) {
+                //レイヤを初期化して表示
+                asShowMainMessage_loadLayerSettingMeisai("内部設定マスタに設定されたテーブル名、または項目名が存在しません。");
+            }
         }
         , error: function (responseText) {
             //Ajaxエラー
