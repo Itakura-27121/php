@@ -10,7 +10,6 @@ namespace App\Controller\Food\Other;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -230,6 +229,7 @@ class Tzf030Controller extends BaseAspitOtherController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tzf030Dao($this);
+        $itemDescription = '';
 
         try {
             //項目説明の取得
@@ -238,7 +238,6 @@ class Tzf030Controller extends BaseAspitOtherController
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tzf030Controller->loadLayerDescription：内部設定明細項目説明HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        } catch (AspitNoRecordException $e) {
         }
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'itemDescription'));
@@ -251,13 +250,11 @@ class Tzf030Controller extends BaseAspitOtherController
      */
     public function loadSettingMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('内部設定明細HTML読み込み処理');
         $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定明細HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        //TODO: 検索項目数によってCodeFrom/codeToのループが必要
         $requestData += [
             'createDateTime' => '',
             'codeFrom_'      => '',
@@ -266,6 +263,10 @@ class Tzf030Controller extends BaseAspitOtherController
         $dao = new Tzf030Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $displayItemList = [];
+        $rowCount = 0;
+        $searchConditionData = [];
+        $codeItemList = [];
 
         try {
             if ($createDateTime === '') {
@@ -283,12 +284,10 @@ class Tzf030Controller extends BaseAspitOtherController
 
             //内部設定データの取得
             $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
-            $recodeNo = $requestData['recodeNo'];
-            $searchConditionData = $dao->selectSettingDataList($recodeNo);
+            $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
             $pagingData = $dao->selectUpdateItemList($searchConditionData, $requestData, $pagingData);
             $displayItemList = explode(',', $searchConditionData[0]['表示項目']);
             $rowCount = count($searchConditionData);
-            $codeItemList = [];
             foreach ($searchConditionData as $item) {
                 $codeItem = explode(',', $item['登録コード']);
                 $codeContents = explode(',', $item['コード内容']);
@@ -301,14 +300,14 @@ class Tzf030Controller extends BaseAspitOtherController
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tzf030Controller->loadSettingMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Tzf030Controller->loadSettingMeisai：データ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->viewBuilder()->setTemplate('load_setting_meisai');
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'displayItemList', 'rowCount', 'searchConditionData', 'codeItemList', 'recodeNo'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'displayItemList', 'rowCount', 'searchConditionData', 'codeItemList'));
     }
 
     /**
