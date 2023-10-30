@@ -861,22 +861,18 @@ function asOnClick_toggleCategory(vObj) {
 function asOnClick_enableImage(vObj) {
     const xCategory = $(vObj).data("category");
 
-    /**
-     * コールバック処理
-     */
-    const xCallback = ((vCategory) => {
-        return () => {
-            asToggle_categoryToggleIcon(vCategory);
-            asToggle_categoryGroup(vCategory, false);
-        };
-    })(xCategory);
-
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_IMAGE},
         {"name": "imageKubun", "value": xCategory.split("_")[1]},
     ];
     //ワーク更新
-    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null), xCallback);
+    dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
+        .then(((vCategory) => {
+            return (vJson) => {
+                asToggle_categoryToggleIcon(vCategory);
+                asToggle_categoryGroup(vCategory, false);
+            };
+        })(xCategory));
 }
 
 /**
@@ -887,24 +883,20 @@ function asOnClick_enableImage(vObj) {
 function asOnClick_disableImage(vObj) {
     const xCategory = $(vObj).data("category");
 
-    /**
-     * コールバック処理
-     */
-    const xCallback = ((vCategory) => {
-        return () => {
-            asToggle_categoryToggleIcon(vCategory);
-            asToggle_categoryGroup(vCategory, false);
-            //完了時処理
-            as_updateWorkRecord_complete();
-        };
-    })(xCategory);
-
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_IMAGE},
         {"name": "imageKubun", "value": xCategory.split("_")[1]},
     ];
     //ワーク削除
-    as_deleteWorkRecord(aspit.getFormData(inputForm, xMergeData, null), xCallback);
+    dfd_deleteWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
+        .then((vCategory) => {
+            return (vJson) => {
+                asToggle_categoryToggleIcon(vCategory);
+                asToggle_categoryGroup(vCategory, false);
+                //完了時処理
+                as_updateWorkRecord_complete();
+            };
+        })(xCategory);
 }
 
 /**
@@ -1069,23 +1061,18 @@ function as_controlDisplayToCategoryGroup($group, vIsToggle) {
 function asOnClick_addItf() {
     asHideMainMessage();
 
-    /**
-     * コールバック処理
-     * @param {Object} vList ITFコードリスト
-     */
-    const xCallback = (() => {
-        return (vList) => {
-            const $select = $("#itfCodeList");
-            af_isShowSelectboxAndControl($select, vList);
-            $(inputForm.hidDeleteItfCode).val($select.val());
-        };
-    })();
-
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
     ];
     //ワーク更新
-    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null), xCallback);
+    dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
+        .then((() => {
+            return (vJson) => {
+                const $select = $("#itfCodeList");
+                as_controlSelectbox($select, vJson.itfCodeList);
+                $(inputForm.hidDeleteItfCode).val($select.val());
+            };
+        })());
 }
 
 /**
@@ -1094,27 +1081,26 @@ function asOnClick_addItf() {
 function asOnClick_deleteItf() {
     asHideMainMessage();
 
-    /**
-     * コールバック処理
-     * @param {Object} vList ITFコードリスト
-     */
-    const xCallback = (() => {
-        return (vList) => {
-            if (af_isShowSelectboxAndControl($("#itfCodeList"), vList)) {
-                asOnChange_itfCodeList();
-            } else {
-                $(inputForm.hidDeleteItfCode).val("");
-                //完了時処理
-                as_updateWorkRecord_complete();
-            }
-        };
-    })();
-
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
     ];
     //ワーク削除
-    as_deleteWorkRecord(aspit.getFormData(inputForm, xMergeData, null), xCallback);
+    dfd_deleteWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
+        .then((() => {
+            return (vJson) => {
+                const $select = $("#itfCodeList");
+                as_controlSelectbox($select, vJson.itfCodeList);
+
+                if ($select.children().length > 0) {
+                    //データ取得
+                    asOnChange_itfCodeList();
+                } else {
+                    $(inputForm.hidDeleteItfCode).val("");
+                    //完了時処理
+                    as_updateWorkRecord_complete();
+                }
+            };
+        })());
 }
 
 /**
@@ -1123,23 +1109,18 @@ function asOnClick_deleteItf() {
 function asOnClick_addUchiwake() {
     asHideMainMessage();
 
-    /**
-     * コールバック処理
-     * @param {Object} vList 内訳商品のメーカープライベートコードリスト
-     */
-    const xCallback = (() => {
-        return (vList) => {
-            const $select = $("#uchiwakeCodeList");
-            af_isShowSelectboxAndControl($select, vList);
-            $(inputForm.hidDeleteUchiwakeCode).val($select.val());
-        };
-    })();
-
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
     ];
     //ワーク更新
-    as_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null), xCallback);
+    dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
+        .then((() => {
+            return (vJson) => {
+                const $select = $("#uchiwakeCodeList");
+                as_controlSelectbox($select, vJson.uchiwakeCodeList);
+                $(inputForm.hidDeleteUchiwakeCode).val($select.val());
+            };
+        })());
 }
 
 /**
@@ -1148,27 +1129,26 @@ function asOnClick_addUchiwake() {
 function asOnClick_deleteUchiwake() {
     asHideMainMessage();
 
-    /**
-     * コールバック処理
-     * @param {Object} vList 内訳商品のメーカープライベートコードリスト
-     */
-    const xCallback = (() => {
-        return (vList) => {
-            if (af_isShowSelectboxAndControl($("#uchiwakeCodeList"), vList)) {
-                asOnChange_uchiwakeCodeList();
-            } else {
-                $(inputForm.hidDeleteUchiwakeCode).val("");
-                //完了時処理
-                as_updateWorkRecord_complete();
-            }
-        };
-    })();
-
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
     ];
     //ワーク削除
-    as_deleteWorkRecord(aspit.getFormData(inputForm, xMergeData, null), xCallback);
+    dfd_deleteWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
+        .then((() => {
+            return (vJson) => {
+                const $select = $("#uchiwakeCodeList");
+                as_controlSelectbox($select, vJson.uchiwakeCodeList);
+
+                if ($select.children().length > 0) {
+                    //データ取得
+                    asOnChange_uchiwakeCodeList();
+                } else {
+                    $(inputForm.hidDeleteUchiwakeCode).val("");
+                    //完了時処理
+                    as_updateWorkRecord_complete();
+                }
+            };
+        })());
 }
 
 /**
@@ -1176,9 +1156,8 @@ function asOnClick_deleteUchiwake() {
  *
  * @param {Object} $select セレクトボックスオブジェクト
  * @param {Object} vList リスト
- * @return {boolean} 表示する場合true
  */
-function af_isShowSelectboxAndControl($select, vList) {
+function as_controlSelectbox($select, vList) {
     const $parent = $select.closest(".input-fdb-column");
     const $content = $parent.find(".code-list-content");
     const $input = $parent.find("input");
@@ -1195,12 +1174,10 @@ function af_isShowSelectboxAndControl($select, vList) {
             $select.children("option:first").prop("selected", true);
         }
         $content.removeClass("display-none");
-        return true;
     } else {
         //セレクトの内容が無くなる場合、非表示にしてテキストを空にする
         $input.val("");
         $content.addClass("display-none");
-        return false;
     }
 }
 
@@ -1214,7 +1191,11 @@ function asOnChange_itfCodeList() {
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
         {"name": "itfCode", "value": $("#itfCodeList").val()},
     ];
-    as_getFdbInfo(MASTER_KEY_CODE_ITF, aspit.getFormData(inputForm, xMergeData, null));
+    //データ取得
+    dfd_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null))
+        .then(() => {
+            $(inputForm.hidDeleteItfCode).val($("#itfCodeList").val());
+        });
 }
 
 /**
@@ -1227,21 +1208,26 @@ function asOnChange_uchiwakeCodeList() {
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
         {"name": "uchiwakeCode", "value": $("#uchiwakeCodeList").val()},
     ];
-    as_getFdbInfo(MASTER_KEY_CODE_UCHIWAKE, aspit.getFormData(inputForm, xMergeData, null));
+    //データ取得
+    dfd_getFdbInfo(aspit.getFormData(inputForm, xMergeData, null))
+        .then(() => {
+            $(inputForm.hidDeleteUchiwakeCode).val($("#uchiwakeCodeList").val());
+        });
 }
 
 /**
  * FDB情報取得実行処理。
  *
- * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_getFdbInfo(vMasterKeyCode, vData) {
+function dfd_getFdbInfo(vData) {
+    const dfd = new $.Deferred();
+
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_getFdbInfo"
+        name: "dfd_getFdbInfo"
         , url: URL_GET_FDB_INFO
         , data: vData
         , success: json => { // 正常系処理
@@ -1254,31 +1240,25 @@ function as_getFdbInfo(vMasterKeyCode, vData) {
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //描画更新
                 as_changeFdbData(json.dataList);
-
-                switch (vMasterKeyCode) {
-                    case MASTER_KEY_CODE_ITF:
-                        $(inputForm.hidDeleteItfCode).val($("#itfCodeList").val());
-                        break;
-                    case MASTER_KEY_CODE_UCHIWAKE:
-                        $(inputForm.hidDeleteUchiwakeCode).val($("#uchiwakeCodeList").val());
-                        break;
-                    default:
-                        break;
-                }
+                dfd.resolve();
             } else {
                 //取得エラー
                 asShowMainMessage(json.resultMessage);
+                dfd.reject();
             }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            dfd.reject();
         }
         , complete: () => { // 共通後処理
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
     });
+
+    return dfd.promise();
 }
 
 /**
@@ -1410,63 +1390,47 @@ function asOnClick_openCalendar(vObj) {
  * ワーク登録実行処理。
  *
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param {Function} vCallback コールバック関数
  */
-function as_updateWorkRecord(vData, vCallback) {
+function dfd_updateWorkRecord(vData) {
+    const dfd = new $.Deferred();
+
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateWorkRecord"
+        name: "dfd_updateWorkRecord"
         , url: URL_UPDATE_WORK_RECORD
         , data: vData
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {string} masterKeyCode
              * @property {Object} itfCodeList
              * @property {Object} uchiwakeCodeList
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //・inputFormを更新
                 $(inputForm.createDateTime).val(json.createDateTime);
-
-                //・ﾏｽﾀ識別CDごとのコールバック処理を実行
-                switch (json.masterKeyCode) {
-                    case MASTER_KEY_CODE_ITF:
-                        if (typeof vCallback === "function") {
-                            vCallback(json.itfCodeList);
-                        }
-                        break;
-                    case MASTER_KEY_CODE_UCHIWAKE:
-                        if (typeof vCallback === "function") {
-                            vCallback(json.uchiwakeCodeList);
-                        }
-                        break;
-                    case MASTER_KEY_CODE_IMAGE:
-                        if (typeof vCallback === "function") {
-                            vCallback();
-                        }
-                        break;
-                    default:
-                        break;
-                }
+                dfd.resolve(json);
             } else {
                 //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
+                dfd.reject();
             }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            dfd.reject();
         }
         , complete: () => {
             //完了時処理
             as_updateWorkRecord_complete();
         }
     });
+
+    return dfd.promise();
 }
 
 /**
@@ -1475,48 +1439,29 @@ function as_updateWorkRecord(vData, vCallback) {
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param {Function} vCallback コールバック関数
  */
-function as_deleteWorkRecord(vData, vCallback) {
+function dfd_deleteWorkRecord(vData, vCallback) {
+    const dfd = new $.Deferred();
+
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     asHideCommandList();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_deleteWorkRecord"
+        name: "dfd_deleteWorkRecord"
         , url: URL_DELETE_WORK_RECORD
         , data: vData
         , success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //・inputFormを更新
                 $(inputForm.createDateTime).val(json.createDateTime);
-
-                //・ﾏｽﾀ識別CDごとのコールバック処理を実行
-                switch (json.masterKeyCode) {
-                    case MASTER_KEY_CODE_ITF:
-                        if (typeof vCallback === "function") {
-                            vCallback(json.itfCodeList);
-                        }
-                        break;
-                    case MASTER_KEY_CODE_UCHIWAKE:
-                        if (typeof vCallback === "function") {
-                            vCallback(json.uchiwakeCodeList);
-                        }
-                        break;
-                    case MASTER_KEY_CODE_IMAGE:
-                        if (typeof vCallback === "function") {
-                            vCallback();
-                        }
-                        break;
-                    default:
-                        //完了時処理
-                        as_updateWorkRecord_complete();
-                        break;
-                }
+                dfd.resolve(json);
             } else {
                 //ワーク削除エラー
                 asShowMainMessage(json.resultMessage);
                 //完了時処理
                 as_updateWorkRecord_complete();
+                dfd.reject();
             }
         }
         , error: () => { // Ajaxエラー時処理
@@ -1524,8 +1469,11 @@ function as_deleteWorkRecord(vData, vCallback) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             //完了時処理
             as_updateWorkRecord_complete();
+            dfd.reject();
         }
     });
+
+    return dfd.promise();
 }
 
 /**

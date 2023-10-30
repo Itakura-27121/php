@@ -573,8 +573,6 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
-        $masterKeyCode = $requestData['masterKeyCode'];
-
         //ITFコード、内訳商品のメーカープライベートコードの新しいリストを返す
         $itfCodeList = [];
         $uchiwakeCodeList = [];
@@ -587,13 +585,13 @@ HTML;
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $masterKeyCode, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・初回のワーク更新はマスタなどからワークに複写する
                 if (!$this->notEmpty($requestData['createDateTime'])) {
                     $dao->insertWorkRecords($requestData, $createDateTime);
                 }
                 //・ワーク更新
-                return $dao->updateWorkRecord($masterKeyCode, $requestData, $createDateTime);
+                return $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -601,7 +599,7 @@ HTML;
 
                 $requestData['createDateTime'] = $createDateTime;
                 //・セレクトボックスのリストを取得しなおす
-                switch ($masterKeyCode) {
+                switch ($requestData['masterKeyCode']) {
                     case MasterKeyCode::ITF:
                         $itfCodeList = $dao->selectItfCodeList($requestData);
                         break;
@@ -623,7 +621,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'masterKeyCode', 'itfCodeList', 'uchiwakeCodeList'));
+        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'itfCodeList', 'uchiwakeCodeList'));
     }
 
     /**
@@ -682,8 +680,6 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
-        $masterKeyCode = $requestData['masterKeyCode'];
-
         //ITFコード、内訳商品のメーカープライベートコードの新しいリストを返す
         $itfCodeList = [];
         $uchiwakeCodeList = [];
@@ -696,18 +692,18 @@ HTML;
         //・更新処理
         try {
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData, $masterKeyCode, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・初回のワーク更新はマスタなどからワークに複写する
                 if (!$this->notEmpty($requestData['createDateTime'])) {
                     $dao->insertWorkRecords($requestData, $createDateTime);
                 }
                 //・ワーク削除
-                $dao->deleteWorkRecord($masterKeyCode, $requestData, $createDateTime);
+                $dao->deleteWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
             $requestData['createDateTime'] = $createDateTime;
             //・セレクトボックスのリストを取得しなおす
-            switch ($masterKeyCode) {
+            switch ($requestData['masterKeyCode']) {
                 case MasterKeyCode::ITF:
                     $itfCodeList = $dao->selectItfCodeList($requestData);
                     break;
@@ -725,7 +721,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'masterKeyCode', 'itfCodeList', 'uchiwakeCodeList'));
+        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'itfCodeList', 'uchiwakeCodeList'));
     }
 
     /**
