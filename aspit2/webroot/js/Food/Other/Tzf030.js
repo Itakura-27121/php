@@ -592,31 +592,25 @@ function asOnClick_loadSettingMeisai() {
  */
 function afValidate_loadSettingMeisai() {
     //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchMeisaiForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchMeisaiForm.protoCodeFrom);
-    const $protoCodeTo = $(searchMeisaiForm.protoCodeTo);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-    }
-    //チェックOK
-    return true;
+    const $codeMethod = $("input[name^=codeMethod]");
+    let ret = true;
+    $.each($codeMethod, function (index, value) {
+        const nameNo = $(value).data("index");
+        const $codeMethod = $("input[name='codeMethod_" + nameNo + "']:checked");
+        const $codeFrom = $("input[name='codeFrom_" + nameNo);
+        const $codeTo = $("input[name='codeTo_" + nameNo);
+        const codeName = $("#codeName_" + nameNo).val();
+        switch ($codeMethod.val()) {
+            case "4":
+                //範囲指定
+                if (!aspit.validateCompareNumeric($codeFrom, $codeTo, codeName)) {
+                    ret = false;
+                    return false;
+                }
+                break;
+        }
+    });
+    return ret;
 }
 
 /**

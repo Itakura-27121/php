@@ -65,6 +65,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">
                         <?= h($searchCondition) ?>
+                        <?= $this->AspitFood->hidden('codeName_' . $suffix, ['val' => h($searchCondition)]); ?>
                     </td>
                     <td class="cell-criteria-field">
                         <div class="flexbox-flex-start">
