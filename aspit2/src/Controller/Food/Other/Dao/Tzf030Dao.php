@@ -71,22 +71,24 @@ SQL;
      * @param string $selectRecodeNo レコード番号
      * @return array 検索条件情報
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException データ無し時
      */
-    public function selectSearchCondition(string $selectRecodeNo): array
+    public function selectSearchCondition(string $selectRecodeNo): string
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [検索テーブル]
-     , [検索項目]
+SELECT [検索項目]
   FROM [MNT_内部設定] WITH(NOLOCK)
  WHERE [レコード番号] = :recordNo
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('recordNo', $selectRecodeNo);
-        //１行の全項目取得
-        return $stmt->selectFirstRow();
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '';
+        }
     }
 
     /**
