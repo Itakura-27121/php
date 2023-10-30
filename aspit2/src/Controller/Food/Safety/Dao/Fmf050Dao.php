@@ -660,7 +660,7 @@ SQL;
         }
         //仕入実績期間To
         if ($criteria['dateShiireBaseDateTo'] !== "") {
-            $stmt->bindStrValue('shiireAchievementsTo', $criteria['dateShiireBaseDateTo']);
+            $stmt->bindStrValue('shiireAchievementsTo',  $criteria['shiireAchievementsKbn'] === '1'? $criteria['dateShiireBaseDateTo']:'');
         }
         //最終更新日付From
         $stmt->bindStrValue('lastUpdateDateFrom', $criteria['lastUpdateDateFrom']);
@@ -793,12 +793,21 @@ SQL;
         }
 
         //[WM_FDB商品情報出力条件_店舗]の登録
-        if ($workUserType === UserType::HONBU && !in_array('0', $criteria['tenpo'])) {
+        if (($workUserType === UserType::HONBU && !in_array('0', $criteria['tenpo'])) ||
+            ($workUserType === UserType::TENPO && $criteria['dateShiireBaseDateFrom'] !== "")) {
+            if ($workUserType === UserType::HONBU) {
+                $tenpoList = $criteria['tenpo'];
+            } else {
+                //店舗ログオン時はセッション情報を固定で登録
+                $tenpoList = [
+                    0 => $this->getAspitSession()->workBrcCode()
+                ];
+            }
             //SQL構築
             $sql = "INSERT ";
             $sql .= "INTO [WM_FDB商品情報出力条件_店舗]([作成日時],[AspitID],[店舗CD]) VALUES ";
 
-            foreach ($criteria['tenpo'] as $key => $code) {
+            foreach ($tenpoList as $key => $code) {
                 if ($key !== 0) {
                     $sql .= ",";
                 }
@@ -809,7 +818,7 @@ SQL;
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            foreach ($criteria['tenpo'] as $key => $code) {
+            foreach ($tenpoList as $key => $code) {
                 $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
                 $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
                 $stmt->bindIntValue('tenpoCode_'.$key, $code);

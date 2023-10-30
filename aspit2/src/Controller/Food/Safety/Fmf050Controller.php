@@ -102,8 +102,8 @@ class Fmf050Controller extends BaseAspitSafetyController
                 $handlingDateMinYear = DateTimeUtility::MIN_YEAR;
                 $handlingDateMaxYear = DateTimeUtility::MAX_YEAR;
             } else {
-                $shiireAchievementsMinYear = date_create()->modify('-1 year')->format('Y');
-                $shiireAchievementsMaxYear = date_create()->modify('+1 year')->format('Y');
+                $shiireAchievementsMinYear = date_create()->modify('-2 year')->format('Y');
+                $shiireAchievementsMaxYear = date_create()->format('Y');
                 // 最終更新日付・最終確認日付用の最大年取得
                 $currentYear = date_create()->format('Y');
 
