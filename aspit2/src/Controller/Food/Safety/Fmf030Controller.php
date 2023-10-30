@@ -198,12 +198,31 @@ class Fmf030Controller extends BaseAspitSafetyController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
+            'kigyoCode'                       => ['0'],
+            'shiiresakiShokuzaiCodeFrom'      => '',
+            'shiiresakiShokuzaiCodeMethod'    => '1',
+            'shiiresakiShokuzaiName'          => '',
+            'shiiresakiShokuzaiNameCondition' => '',
+            'updateDate'                      => '',
+            'shohinUmu'                       => '0',
+            'shohinRequest'                   => '0',
+            'createDateTime'                  => '',
         ];
         $dao = new Fmf030Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
         $reSearchList = [];
+        foreach ($requestData as $key => $value) {
+            if (strpos($key, 'resultArray') === 0) {
+                $valueArray = explode(',', $value);
+                $xArray = [
+                    'kigyoCode'              => $valueArray[0],
+                    'shiiresakiShokuzaiCode' => $valueArray[1],
+                    'shiiresakiShokuzaiName' => $valueArray[2]
+                ];
+                $reSearchList[] = $xArray;
+            }
+        }
 
         try {
             if ($createDateTime === '') {
@@ -212,7 +231,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
                 //・ワークデータを登録
                 $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                $dao->insertWorkTable($createDateTime, $requestData, $reSearchList);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
@@ -225,7 +244,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData, $reSearchList);
+            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {

@@ -166,15 +166,16 @@ SQL;
      *
      * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param array  $reSearchList   再検索リスト
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkTable(string $createDateTime, array $criteria): int
+    public function insertWorkTable(string $createDateTime, array $criteria, array $reSearchList): int
     {
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
+        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria, $reSearchList);
         //行番号の更新
         $this->updateWorkRowNumber($createDateTime);
         return $rowCount;
@@ -211,10 +212,11 @@ SQL;
      *
      * @param string $createDateTime [WM_FDB商品業者食材情報].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param array  $reSearchList   再検索リスト
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkByCriteria(string $createDateTime, array $criteria): int
+    private function insertWorkByCriteria(string $createDateTime, array $criteria, array $reSearchList): int
     {
         $parameterInfoList = new ParameterInfoList();
         //SQL構築
@@ -372,6 +374,26 @@ INSERT
  AND [M_業者企業食材].[商品情報管理区分] = 0
  AND [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1
 SQL;
+        //--------------------
+        // 自動関連付け失敗食材 再検索リスト
+        //--------------------
+        $shokuzaiCodeParameterList = [];
+        $kigyoCodeParameterList = [];
+        if (count($reSearchList) > 0) {
+            foreach ($reSearchList as $i => $value) {
+                $number = str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT);
+                $shokuzaiCodeParameterList[] = ":reSearchShiiresakiShokuzaiCode_" . $number;
+                $parameterInfoList->addStrValue('reSearchShiiresakiShokuzaiCode_' . $number, $value['shiiresakiShokuzaiCode']);
+                if ($value['kigyoCode'] !== '0') {
+                    $kigyoCodeParameterList[] = ":reSearchKigyoCode_" . $number;
+                    $parameterInfoList->addStrValue('reSearchKigyoCode_' . $number, $value['kigyoCode']);
+                }
+            }
+            $sql .= " AND [M_業者企業食材].[業者食材CD] IN (" . implode(",", $shokuzaiCodeParameterList) . ")";
+            if (count($kigyoCodeParameterList) > 0) {
+                $sql .= " AND [M_業者企業食材].[企業CD] IN (" . implode(",", $kigyoCodeParameterList) . ")";
+            }
+        }
 
         //--------------------
         // 選択企業CD
@@ -683,11 +705,10 @@ SQL;
      *
      * @param string     $createDateTime [WM_FDB商品業者食材情報].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
-     * @param array      $reSearchList   再検索リスト
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData, array $reSearchList): PagingItem
+    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
@@ -697,27 +718,11 @@ SELECT
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-        if (count($reSearchList) > 0) {
-            foreach ($reSearchList as $i => $value) {
-                $number = str_pad($i + 1, 2, '0', STR_PAD_LEFT);
-                $sql .= " AND [業者食材CD] = @reSearchShiiresakiShokuzaiCode_" . $number;
-                $sql .= " AND [業者食材名称] = @reSearchShiiresakiShokuzaiName_" . $number;
-                $sql .= " AND [業者CD] = @reSearchGyoshaCode_" . $number;
-            }
-        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        if (count($reSearchList) > 0) {
-            foreach ($reSearchList as $i => $value) {
-                $number = str_pad($i + 1, 2, '0', STR_PAD_LEFT);
-                $stmt->bindStrValue('reSearchShiiresakiShokuzaiCode_' . $number, $value['shiiresakiShokuzaiCode']);
-                $stmt->bindStrValue('reSearchShiiresakiShokuzaiName_' . $number, $value['shiiresakiShokuzaiName']);
-                $stmt->bindStrValue('reSearchGyoshaCode_' . $number, $value['gyoshaCode']);
-            }
-        }
 
         try {
             //集約結果取得
@@ -770,16 +775,8 @@ SELECT
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
+ ORDER BY [行番号]
 SQL;
-        if (count($reSearchList) > 0) {
-            foreach ($reSearchList as $i => $value) {
-                $number = str_pad($i + 1, 2, '0', STR_PAD_LEFT);
-                $sql .= " AND [業者食材CD] = @reSearchShiiresakiShokuzaiCode_" . $number;
-                $sql .= " AND [業者食材名称] = @reSearchShiiresakiShokuzaiName_" . $number;
-                $sql .= " AND [業者CD] = @reSearchGyoshaCode_" . $number;
-            }
-        }
-        $sql .= " ORDER BY [行番号]";
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -788,14 +785,7 @@ SQL;
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         $stmt->bindIntValue('gyoshaCode01', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('gyoshaCode02', $this->getAspitSession()->workComCode());
-        if (count($reSearchList) > 0) {
-            foreach ($reSearchList as $i => $value) {
-                $number = str_pad($i + 1, 2, '0', STR_PAD_LEFT);
-                $stmt->bindStrValue('reSearchShiiresakiShokuzaiCode_' . $number, $value['shiiresakiShokuzaiCode']);
-                $stmt->bindStrValue('reSearchShiiresakiShokuzaiName_' . $number, $value['shiiresakiShokuzaiName']);
-                $stmt->bindStrValue('reSearchGyoshaCode_' . $number, $value['gyoshaCode']);
-            }
-        }
+
         //複数項目取得
         $data = $stmt->selectArrayData();
         $pagingData->data = $data;

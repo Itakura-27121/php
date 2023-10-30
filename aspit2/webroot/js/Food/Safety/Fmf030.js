@@ -1010,24 +1010,20 @@ function asOnClick_ReSearch() {
     aspit.scrollTop();
 
     let xMergeDataArray = [];
-    $("table tbody tr").each(function (index) {
+    let xPageLimitData = {"name": "pageLimit", "value": aspit.loadCookie("pageLimit", 10)};
+    xMergeDataArray.push(xPageLimitData);
+    $("#detailArea_noJanCode tbody tr,#detailArea_noShohin tbody tr,#detailArea_multipleShohin tbody tr,#detailArea_multipleItfCode tbody tr").each(function (index) {
         let kigyoCode = $(this).find("input[name='kigyoCode']").val();
-        let kigyoName = $(this).find("input[name='kigyoName']").val();
         let shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
         let shiiresakiShokuzaiName = $(this).find("input[name='shiiresakiShokuzaiName']").val();
-        let shiiresakiKigyoShokuzaiJanCode = $(this).find("input[name='shiiresakiKigyoShokuzaiJanCode']").val();
-
-        let checkedArray = [kigyoCode, kigyoName, shiiresakiShokuzaiCode, shiiresakiShokuzaiName, shiiresakiKigyoShokuzaiJanCode];
-        let xMergeData = {"name": "resultArray" + index, "value": checkedArray};
-
+        let shiiresakiKigyoShokuzaiJanCode = $(this).find("input[name='janCode']").val();
+        let xArray = [kigyoCode, shiiresakiShokuzaiCode, shiiresakiShokuzaiName, shiiresakiKigyoShokuzaiJanCode];
+        let xMergeData = {"name": "resultArray" + index, "value": xArray};
         xMergeDataArray.push(xMergeData);
     });
 
-// 最終的なxMergeDataArrayを確認（または使用）します。
-    console.log(xMergeDataArray);
-
     //検索処理要求
-    as_loadMeisai(aspit.getFormData(null, null, null));
+    as_loadMeisai(aspit.getFormData(null, xMergeDataArray, null));
 }
 
 //endregion
@@ -1250,7 +1246,7 @@ function as_waitFmp080(jsonOfPdf) {
         ];
         const xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
-            name: "asWaitPdf"
+            name: "as_waitFmp080"
             , url: URL_WAIT_FMP_080
             , data: xData
             , success: json => { // 正常系処理
