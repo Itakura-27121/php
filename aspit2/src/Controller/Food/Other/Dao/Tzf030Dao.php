@@ -272,7 +272,7 @@ SQL;
      * @param array  $targetDataKeyList   削除対象キーリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteTable(string $updateTable, array $searchConditionList, array $targetDataKeyList)
+    public function deleteTable(string $updateTable, array $searchConditionList, array $targetDataKeyList): int
     {
         //SQL構築
         $sql = 'DELETE FROM ' . $updateTable;
@@ -290,7 +290,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         //SQL実行
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     /**
