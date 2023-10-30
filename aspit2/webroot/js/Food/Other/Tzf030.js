@@ -94,17 +94,17 @@ function afOnloadOnce() { // jshint ignore:line
                 asStartPagination_loadMeisai(this, "last");
                 break;
             case "loadLayerSettingMeisai_actionToggleCriteria":
-                //検索条件の開閉（タイトルコンテンツ）
+                //検索条件の開閉（内部設定明細レイヤ）
                 asToggleSearchBlock_loadLayerSettingMeisai();
                 break;
             case "actionResetSettingMeisaiCriteria":
-                //入力リセット（抽出条件コンテンツ）
+                //入力リセット（内部設定明細レイヤ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     asReset_loadLayerSettingMeisai();
                 }
                 break;
             case "loadLayerSettingMeisai_actionSearch":
-                //検索（要求部その他）
+                //検索（内部設定明細レイヤ）
                 asOnClick_loadSettingMeisai();
                 break;
             case "loadSettingMeisai_first":
