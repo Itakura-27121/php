@@ -373,13 +373,10 @@ class Tzf030Controller extends BaseAspitOtherController
         $this->logger->debug('Tzf030Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tzf030Dao($this);
-        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
@@ -395,14 +392,15 @@ class Tzf030Controller extends BaseAspitOtherController
 
                 for ($i = 0; $i < $requestData['detailCount']; $i++) {
 
-                    $keyData = array_slice($requestData['displayItem_' . $i], 0, count($searchConditionList));
+                    $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
+                    $itemSuffix = implode('_', $keyData);
 
-                    if (array_key_exists('deleteFlag_' . $i, $requestData)) {
+                    if (array_key_exists('deleteFlag_' . $itemSuffix, $requestData)) {
                         // 実テーブル削除処理
                         $result += $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
                     } else {
                         // 実テーブル登録・更新処理
-                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $i]);
+                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $itemSuffix]);
                     }
                 }
                 return $result;
