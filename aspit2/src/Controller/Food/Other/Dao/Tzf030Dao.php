@@ -389,7 +389,7 @@ SQL;
             return ' :targetDataKey_' . $index . ' AS ' . $searchCondition;
         }, $searchConditionList, $targetDataKeyList, range(0, count($searchConditionList) - 1));
         $tmpSelectList = array_map(function ($updateItem, $updateDataKey, $index) use ($parameterInfoList) {
-            $parameterInfoList->addIntValue('updateDataKey_' . $index, $updateDataKey);
+            $parameterInfoList->addStrValue('updateDataKey_' . $index, strval($updateDataKey));
             return ' :updateDataKey_' . $index . ' AS ' . $updateItem;
         }, $updateItemList, $updateDataKeyList, range(0, count($updateItemList) - 1));
         $selectList = array_merge($selectList, $tmpSelectList);
