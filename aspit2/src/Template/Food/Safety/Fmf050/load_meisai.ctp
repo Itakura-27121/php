@@ -24,9 +24,12 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
 
     <div id="divSearchFrame">
-        <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO
-        || $workUserType === UserType::SHIIRE):?>
+        <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO):?>
             <label class="cell_field cell-jishaRegistered"></label>
+            <span class="cell_span">：&nbsp;&nbsp; 自社登録商品</span>
+        <?php endif; ?>
+        <?php if ($workUserType === UserType::SHIIRE):?>
+            <label class="cell_field cell-shiiresakiRegistered"></label>
             <span class="cell_span">：&nbsp;&nbsp; 自社登録商品</span>
         <?php endif; ?>
         <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO):?>
@@ -38,6 +41,8 @@ use App\View\AspitFoodView;
             <span class="cell_span">：&nbsp;&nbsp; メーカー登録商品</span>
             <label class="cell_field cell-standard-ingredients"></label>
             <span class="cell_span">：&nbsp;&nbsp; 食品標準成分表登録商品</span>
+        <?php endif; ?>
+        <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO):?>
             <label class="cell_field cell-nonRelation"></label>
             <span class="cell_span">：&nbsp;&nbsp; 商品情報データ無し</span>
         <?php endif; ?>
@@ -67,55 +72,34 @@ use App\View\AspitFoodView;
                 <?php // 商品の種類ごとに背景色を変更するためのクラス ?>
                 <?php $bgColor = ''; ?>
                 <?php foreach ($pagingData->data as $key => $row): ?>
-                    <?php switch ($workUserType):
-                        case UserType::HONBU:
-                        case UserType::TENPO:
-                            if ($row['企業登録ﾌﾗｸﾞ'] === '1'):
-                                // 自社登録商品かつ商品関連情報有り
-                                $bgColor = 'jishaRegistered';
-                            elseif ($row['企業登録ﾌﾗｸﾞ'] === '3'):
-                                // 自社登録商品かつ商品関連情報無し
-                                $bgColor = 'nonRelationShokuzai';
-                            elseif ($row['企業登録ﾌﾗｸﾞ'] === '0' && $row['FDBFLG'] === '0'):
-                                // 仕入先登録商品
-                                $bgColor = 'shiiresakiRegistered';
-                            elseif ($row['企業登録ﾌﾗｸﾞ'] === '2' && $row['FDBFLG'] === '1'):
-                                // 食品標準成分表登録商品
-                                $bgColor = 'standardIngredients';
-                            else:
-                                // メーカー登録商品
-                                $bgColor = 'makerRegistered';
-                            endif;
-                            break;
-                        case UserType::SHIIRE:
-                            switch ($row['企業登録ﾌﾗｸﾞ']):
-                            case '0': // 自社登録商品
-                                $bgColor = 'jishaRegistered';
-                                break;
-                            case '2': // 食品標準成分表登録商品
-                                $bgColor = 'standardIngredients';
-                                break;
-                            default: // メーカー登録商品
-                                $bgColor = 'makerRegistered';
-                                break;
-                            endswitch;
-                            break;
-                        case UserType::MAKER:
-                            // メーカー登録商品
+                    <?php
+                    if ($row['FDBFLG'] === '1'):
+                        if ($row['企業登録ﾌﾗｸﾞ'] === '2'):
+                            $bgColor = 'standardIngredients';
+                        else:
                             $bgColor = 'makerRegistered';
-                        endswitch; ?>
+                        endif;
+                    elseif ($row['企業登録ﾌﾗｸﾞ'] === '1'):
+                        $bgColor = 'jishaRegistered';
+                    elseif ($row['企業登録ﾌﾗｸﾞ'] === '2'):
+                        $bgColor = 'standardIngredients';
+                    elseif ($row['企業登録ﾌﾗｸﾞ'] === '3'):
+                        $bgColor = 'nonRelationShokuzai';
+                    else:
+                        $bgColor = 'shiiresakiRegistered';
+                    endif; ?>
                 <?php $isChecked = $row['最新確認日付更新ﾌﾗｸﾞ'] === '1';?>
                     <tr>
                         <td class="confirm <?= $bgColor; ?>">
                             <?php switch ($workUserType):
                                 case UserType::HONBU:
                                 case UserType::TENPO: ?>
-                                    <?php if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '1'):?>
+                                    <?php if ($bgColor === 'jishaRegistered'):?>
                                         <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => $row['行番号']]); ?>
                                     <?php endif; ?>
                                     <?php break; ?>
                                 <?php case UserType::SHIIRE: ?>
-                                    <?php if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '0'):?>
+                                    <?php if ($bgColor === 'shiiresakiRegistered'):?>
                                         <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => $row['行番号']]); ?>
                                     <?php endif; ?>
                                     <?php break; ?>
