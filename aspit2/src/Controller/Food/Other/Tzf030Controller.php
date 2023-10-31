@@ -263,6 +263,7 @@ class Tzf030Controller extends BaseAspitOtherController
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
         $searchConditionData = [];
+        $searchConditionMeisai = [];
 
         try {
             if ($createDateTime === '') {
@@ -281,7 +282,8 @@ class Tzf030Controller extends BaseAspitOtherController
             //内部設定データの取得
             $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
             $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
-            $pagingData = $dao->selectUpdateItemList($searchConditionData, $requestData, $pagingData);
+            $searchConditionMeisai = $dao->selectSettingDataMeisaiList($requestData['recodeNo']);
+            $pagingData = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData);
 
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -295,7 +297,7 @@ class Tzf030Controller extends BaseAspitOtherController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'searchConditionData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'searchConditionData', 'searchConditionMeisai'));
     }
 
     /**
