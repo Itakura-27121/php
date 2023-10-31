@@ -56,6 +56,8 @@ class Tzf030Controller extends BaseAspitOtherController
     const REVISION = '23.10.2';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** DB接続先区分 勤怠DB */
+    public const DB_CONNECTION_KINTAI = '2';
     //endregion
 
     /** @var string FCMode。 */
@@ -284,8 +286,13 @@ class Tzf030Controller extends BaseAspitOtherController
             $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
             $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
             $searchConditionMeisai = $dao->selectSettingDataMeisaiList($requestData['recodeNo']);
+            if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
+                //・DB接続（勤怠DB接続）
+                $this->connectDatabase(ConnectionNo::KINTAI);
+                $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
+            }
             $pagingData = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData);
-
+            
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -294,6 +301,7 @@ class Tzf030Controller extends BaseAspitOtherController
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tzf030Controller->loadSettingMeisai：データ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitException $e) {
         }
 
         //・画面固有View変数の初期化
@@ -335,7 +343,11 @@ class Tzf030Controller extends BaseAspitOtherController
 
                     $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
                     $itemSuffix = implode('_', $keyData);
-
+                    if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
+                        //・DB接続（勤怠DB接続）
+                        $this->connectDatabase(ConnectionNo::KINTAI);
+                        $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
+                    }
                     if (array_key_exists('deleteFlag_' . $itemSuffix, $requestData)) {
                         // 実テーブル削除処理
                         $result += $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
