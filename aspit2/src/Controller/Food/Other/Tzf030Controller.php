@@ -321,13 +321,14 @@ class Tzf030Controller extends BaseAspitOtherController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
+            $searchConditionMeisai = $dao->selectSettingDataMeisaiList($requestData['recodeNo']);
 
-            $rowCount = $this->transaction(function () use ($dao, $searchConditionData, $requestData) {
+            $rowCount = $this->transaction(function () use ($dao, $searchConditionData, $searchConditionMeisai, $requestData) {
                 $result = 0;
-                $searchConditionList = explode(',', $searchConditionData[0]['検索項目']);
+                $searchConditionList = explode(',', $searchConditionData['検索項目']);
                 $updateItemList = array_map(function ($data) {
                     return $data['項目名'];
-                }, $searchConditionData);
+                }, $searchConditionMeisai);
 
                 for ($i = 0; $i < $requestData['detailCount']; $i++) {
 
