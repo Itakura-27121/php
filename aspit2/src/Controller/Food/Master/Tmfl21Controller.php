@@ -27,6 +27,7 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
  * @version  Rev 23.7.14  V2A9-753 残業時間算出の整合性向上の改修(s-1249) by 吉田
+ * @version  Rev 23.10.30 V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 松本
  */
 class Tmfl21Controller extends BaseAspitMasterController
 {
@@ -189,6 +190,8 @@ class Tmfl21Controller extends BaseAspitMasterController
         $resultMessage = '';
         try {
             $patternData = $dao->selectChangeWorkSetting($meisaiFormData);
+            //TODO 月度リストの設定（変形労働種別が月変形の場合のみ）
+            //TODO 所定時間の取得（変形労働種別が月変形の場合のみ）
         } catch (AspitException $e) {
             $resultMessage = $e->getMessage();
             $this->logger->error('Tmfl21Controller->loadLayerPatternSetting：dao->selectChangeWorkSetting失敗：' . strval($e));
@@ -217,6 +220,7 @@ class Tmfl21Controller extends BaseAspitMasterController
             //[M_変形労働ﾊﾟﾀｰﾝ]の更新トランザクション処理
             $resultCode = $this->transaction(function () use ($dao, $requestData) {
                 return $dao->updateChangeWorkPatternData($requestData, date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+                //TODO [M_変形労働別月別所定時間設定]更新処理（変形労働種別が月変形の場合のみ）
             }, $dao->getConnectionNo());
             if ($resultCode === 0) {
                 //更新成功

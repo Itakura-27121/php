@@ -32,6 +32,7 @@
  * 「変形労働パターン設定」画面用JavaScriptファイル
  *
  * @version Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ * @version  Rev 23.10.30 V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 松本
  */
 
 //DateObj
@@ -124,6 +125,10 @@ function afOnloadOnce() { // jshint ignore:line
                 isModified_layerPatternSetting = false;
                 patternForm.reset();
                 break;
+            //TODO case 所定時間計算実行
+            //TODO case 年度タブ（前年）押下時
+            //TODO case 年度タブ（当年）押下時
+            //TODO case 年度タブ（翌年）押下時
             case "actionSave":
                 //更新処理
                 asOnClickUpdateData();
@@ -445,6 +450,9 @@ function asOnClickPatternName(vObj) {
     asOpenPatternSettingLayer(aspit.getFormData(meisaiForm, null, null));
 }
 
+//TODO 年度タブ押下時処理
+
+//TODO 所定時間計算実行処理
 
 /**
  * 更新ボタン押下時処理。
@@ -578,6 +586,9 @@ function afValidateUpdateDate() {
     }
     //※警告回避のため
     return aspit.validateHankaku($weekWorkTime_Foreign, "週／労働時間(留学生)", 2);
+    //TODO 所定時間（社員）、所定時間（PA）のペアチェック
+    //TODO 所定時間（社員）
+    //TODO 所定時間（PA）
 }
 
 /**
