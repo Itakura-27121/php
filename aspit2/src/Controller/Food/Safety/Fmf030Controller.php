@@ -11,7 +11,6 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -19,7 +18,6 @@ use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmf030Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
 use Exception;
 
@@ -166,6 +164,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHOHIN_INFO_MEISAI', 'fmf030', 'loadLayerShohinInfoMeisai');
             $this->addJsUrlParameter('URL_UPDATE_RELATION_REQUEST', 'fmf030', 'updateRelationRequest');
             $this->addJsUrlParameter('URL_LOAD_AUTO_RELATION_RESULT', 'fmf030', 'loadAutoRelationResult');
+            $this->addJsUrlParameter('URL_DOWNLOAD_FILE_CSV', 'fmf030', 'downloadFileCSV');
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -737,41 +736,46 @@ class Fmf030Controller extends BaseAspitSafetyController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
-        $requestData += [
-            'sourceType' => '',
-            'shoriId'    => '',
-        ];
-        $sourceType = $requestData['sourceType'];
-        $shoriId = $requestData['shoriId'];
+
         $dao = new Fmf030Dao($this);
 
+        $createDateTime = $requestData['createDateTime'];
+        $resultArrayData = array_slice($requestData, 1);
+
         try {
-            //・処理IDをもとにファイル名・保存先ファイルパスを取得
-            switch ($sourceType) {
-                case 'download':
-                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode(), $this->getProgramId());
-                    break;
-                case 'upload':
-                    list($fileName, $filePath) = $dao->selectUploadFileInfo($shoriId);
-                    break;
-                case 'uploadError':
-                    list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($shoriId);
-                    break;
-                default:
-                    throw new AspitUnexpectedException();
+            $header = ['"メーカーコード"', '"メーカープライベートコード"', '"共通商品コード"', '"商品名称"', '"業者食材コード"', '"業者食材名称"', '"規格"'];
+
+            $csvData = implode(",", $header) . "\n";
+            $dataRowCount = 0;
+            foreach ($resultArrayData as $value) {
+                $resultArray = array();
+                $names = array('kigyoCode', 'shiiresakiShokuzaiCode', 'shiiresakiShokuzaiName');
+                $result = explode(",", $value);
+                for ($i = 0; $i < count($result); $i++) {
+                    $resultArray[$names[$i]] = $result[$i];
+                }
+                $record = $dao->selectDownloadFileInfo($resultArray["kigyoCode"], $resultArray["shiiresakiShokuzaiCode"], $createDateTime);
+                $csvRow = [
+                    '"' . $record['メーカーコード'] . '"',
+                    '"' . $record['メーカープライベートコード'] . '"',
+                    '"' . $record['共通商品コード'] . '"',
+                    '"' . $record['FDB商品名称'] . '"',
+                    '"' . $record['業者食材CD'] . '"',
+                    '"' . $record['業者食材名称'] . '"',
+                    '"' . $record['規格'] . '"'
+                ];
+                // CSVデータに追加
+                $csvData .= implode(",", $csvRow) . "\n";
+                $dataRowCount++;
             }
 
-            $file = new File($filePath);
-            if (!$file->exists()) {
-                $this->logger->error('Fmf030Controller->downloadFileCSV：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
+            if ($dataRowCount === 0) {
+                $this->logger->error('Fmf030Controller->downloadFileCSV：ダウンロード失敗：ファイルが見つからないかアクセスできません');
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             }
 
-            //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
-            //TODO: 詳しくは、https://book.cakephp.org/3.0/ja/controllers/request-response.html#cake-response-file を参照
-            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
+            return $this->response->withType('json')->withStringBody(json_encode(['csvData' => $csvData]));
         } catch (AspitException $e) {
             $this->logger->error('Fmf030Controller->downloadFileCSV：ダウンロード失敗：', $e);
             $this->viewBuilder()->setTemplate('error');

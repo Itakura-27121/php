@@ -11,6 +11,7 @@
 /*global URL_KICK_EXE_FMP_080: false */
 /*global URL_WAIT_FMP_080: false */
 /*global URL_LOAD_LAYER_SHOHIN_INFO_MEISAI: false */
+/*global URL_DOWNLOAD_FILE_CSV: false */
 /*global downloadFileCSVForm: false */
 /*global layerForm_loadLayerShohinInfoSelect: false */
 
@@ -74,7 +75,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandInsertRequestCsv":
                 //登録依頼CSV（コマンドリスト）
-                alert("TODO 登録依頼CSV実装するまでダミー");
+                downloadFileCSV();
                 break;
             case "commandUpdateRelationRequest":
                 //関連付け依頼確認（コマンドリスト）
@@ -1571,14 +1572,42 @@ function previewFileShohinRequest(vObj) {
  * downloadFileCSVの処理。
  *
  * ファイルダウンロード処理。
- *
- * @param {object} vObj クリックされた対象のspanオブジェクト
  */
-function downloadFileCSV(vObj) {
-    const $this = $(vObj);
-    downloadFileCSVForm.sourceType.value = $this.data("sourceType");
-    downloadFileCSVForm.shoriId.value = $this.data("shoriId");
-    downloadFileCSVForm.submit();
+function downloadFileCSV() {
+
+    let createDateTime = $("input[name='createDateTime']").val();
+    let xMergeData = [{"name": "createDateTime", "value": createDateTime}];
+
+    let checkedArrays = [];
+    $("input[name='selectFlag']:checked").closest("tr").each(function (index) {
+        let kigyoCode = $(this).find("input[name='kigyoCode']").val();
+        let shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
+        let shiiresakiShokuzaiName = $(this).find("input[name='shiiresakiShokuzaiName']").val();
+        checkedArrays[index] = [kigyoCode, shiiresakiShokuzaiCode, shiiresakiShokuzaiName];
+    });
+
+    xMergeData = xMergeData.concat(checkedArrays.map((checkedArray, index) => {
+        return {"name": "resultArray" + index, "value": checkedArray};
+    }));
+
+    let xData = aspit.getFormData(null, xMergeData, null);
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "downloadFileCSV",
+        url: URL_DOWNLOAD_FILE_CSV,
+        data: xData,
+        success: function (response) {
+            const data = response.csvData;
+            const link = document.createElement("a");
+            link.href = `data:text/csv;charset=utf-8,${encodeURIComponent(data)}`;
+            link.download = "FDB登録依頼.csv";
+            link.click();
+        },
+        error: () => {
+            // エラー処理（詳細は省略）
+        }
+    });
 }
 
 //endregion

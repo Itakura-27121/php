@@ -1503,6 +1503,57 @@ SQL;
 
     //endregion
 
+    //region CSV情報取得
+    /**
+     * CSV登録レコード取得処理
+     *
+     * @param string $createDateTime         ワーク作成日時
+     * @param string $kigyoCode              企業CD
+     * @param string $shiiresakiShokuzaiCode 仕入先食材CD
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDownloadFileInfo(string $kigyoCode, string $shiiresakiShokuzaiCode, string $createDateTime): array
+    {
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+SELECT
+ [メーカーコード] AS メーカーコード
+,[メーカープライベートコード] AS メーカープライベートコード
+,[共通商品コード] AS 共通商品コード
+,[FDB商品名称]
+,[業者食材CD]
+,[業者食材名称]
+,[規格]
+ FROM [WM_FDB商品業者食材情報] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [業者食材CD] =:shiiresakiShokuzaiCode
+ AND [企業CD] = :kigyoCode
+SQL;
+        if ($kigyoCode === "0") {
+            $sql = str_replace('[メーカーコード]', '[全企業メーカーコード]', $sql);
+            $sql = str_replace('[メーカープライベートコード]', '[全企業メーカープライベートコード]', $sql);
+            $sql = str_replace('[共通商品コード]', '[全企業共通商品コード]', $sql);
+            $sql = str_replace('AND [企業CD] = :kigyoCode', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('shiiresakiShokuzaiCode', $shiiresakiShokuzaiCode);
+        if ($kigyoCode !== "0") {
+            $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        }
+
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
     //region previewメソッドでの利用を想定したサンプルメソッド
     /**
      * [SVJ_納品明細書_通常伝票]作成処理。
