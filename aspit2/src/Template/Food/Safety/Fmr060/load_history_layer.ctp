@@ -84,8 +84,9 @@ $getStatusColorClass = function (?string $shoriStatus) {
                             <tr>
                                 <td class="table-cell-file-name">
                                     <?php if ($downloadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
-                                        <span class="link-text download-file" data-source-type="download"
-                                              data-shori-id="<?= h($downloadLog["処理ID"]) ?>"><?= h($downloadLog['ﾌｧｲﾙ名']) ?></span>
+                                        <span class="link-text download-file"><?= h($downloadLog['ﾌｧｲﾙ名']) ?></span>
+                                        <input type="hidden" class="sourceType" value="download"/>
+                                        <input type="hidden" class="shoriId" value="<?= h($downloadLog["処理ID"]) ?>"/>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-create-time">

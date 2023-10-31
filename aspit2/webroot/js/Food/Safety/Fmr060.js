@@ -6,6 +6,7 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global WORK_USER_TYPE: false */
+/*global downloadFileForm: false */
 
 /**
  * 「メニュー別商品情報」画面用JavaScriptファイル
@@ -26,6 +27,10 @@
  * @property {Object} genzairyoCondition
  * @property {Object} genzairyoGensanchiCondition
  * @property {Object} recipeDeployment
+ *
+ * @typedef {Object} downloadFileForm
+ * @property {Object} sourceType
+ * @property {Object} shoriId
  */
 
 //DateObj
@@ -209,12 +214,12 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change","[name=displayUnit]:checked", asControlDisplayUnit);
 
     /*--------------------
-     * DL/UL履歴レイヤーイベント割り当て
+     * 出力履歴レイヤーイベント割り当て
      */
     $(document).on("click", ".show-detail", function () {
         showDetail_downloadUploadHistoryLayer($(this));
     });
-    $(document).on("click", "#detailTable_loadLayerDlHistory .download-file, #detailTable_loadLayerUlHistory .download-file", function () {
+    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
         asDownloadFile_downloadUploadHistoryLayer(this);
     });
 
