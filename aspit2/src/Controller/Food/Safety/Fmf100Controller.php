@@ -74,7 +74,6 @@ class Fmf100Controller extends BaseAspitSafetyController
      */
     public function index()
     {
-        $label = "";
         $setListData = [];
         $alwaysListData = [];
 
