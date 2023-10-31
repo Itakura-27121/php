@@ -266,11 +266,27 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $workList = $dao->selectWMFdbInfo($requestData);
             }
 
+            //・ワークの登録
+            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
+                $createDateTime = $requestData['createDateTime'];
+                if ($createDateTime === '') {
+                    $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+                    //・トランザクションテーブルの更新
+                    $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                        $dao->insertWorkRecords($requestData, $createDateTime);
+                    }, $dao->getConnectionNo());
+
+                    //以降はこの作成日時でWMを参照する
+                    $requestData['createDateTime'] = $createDateTime;
+                }
+            }
             //・参照画面／入力画面／確認画面／完了画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
+
                 //・メーカ―情報取得
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
 
@@ -309,7 +325,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 default:
                     $this->viewBuilder()->setTemplate('load_data_confirm');
             }
-        } catch (AspitDatabaseException $e) {
+        } catch (AspitException $e) {
             //TODO:例外時の処理見直す
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -607,18 +623,11 @@ HTML;
         $uchiwakeCodeList = [];
 
         $createDateTime = $requestData['createDateTime'];
-        if ($createDateTime === '') {
-            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        }
 
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                //・初回のワーク更新はマスタなどからワークに複写する
-                if (!$this->notEmpty($requestData['createDateTime'])) {
-                    $dao->insertWorkRecords($requestData, $createDateTime);
-                }
                 //・ワーク更新
                 return $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
             }, $dao->getConnectionNo());
@@ -626,7 +635,6 @@ HTML;
             if ($rowCount > 0) {
                 $this->logger->debug('Fmf020Controller->updateWorkRecord：FDB情報ワーク更新処理成功');
 
-                $requestData['createDateTime'] = $createDateTime;
                 //・セレクトボックスのリストを取得しなおす
                 switch ($requestData['masterKeyCode']) {
                     case MasterKeyCode::ITF:
@@ -650,7 +658,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'itfCodeList', 'uchiwakeCodeList'));
+        $this->set(compact('resultCode', 'resultMessage', 'itfCodeList', 'uchiwakeCodeList'));
     }
 
     /**
@@ -668,18 +676,11 @@ HTML;
         $requestData = $this->request->getData();
 
         $createDateTime = $requestData['createDateTime'];
-        if ($createDateTime === '') {
-            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        }
 
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                //・初回のワーク更新はマスタなどからワークに複写する
-                if (!$this->notEmpty($requestData['createDateTime'])) {
-                    $dao->insertWorkRecords($requestData, $createDateTime);
-                }
                 //・ワーク一括更新
                 $dao->updateWorkRecords($requestData, $createDateTime);
             }, $dao->getConnectionNo());
@@ -692,7 +693,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'createDateTime'));
+        $this->set(compact('resultCode', 'resultMessage'));
     }
 
     /**
@@ -714,23 +715,15 @@ HTML;
         $uchiwakeCodeList = [];
 
         $createDateTime = $requestData['createDateTime'];
-        if ($createDateTime === '') {
-            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        }
 
         //・更新処理
         try {
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                //・初回のワーク更新はマスタなどからワークに複写する
-                if (!$this->notEmpty($requestData['createDateTime'])) {
-                    $dao->insertWorkRecords($requestData, $createDateTime);
-                }
                 //・ワーク削除
                 $dao->deleteWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
-            $requestData['createDateTime'] = $createDateTime;
             //・セレクトボックスのリストを取得しなおす
             switch ($requestData['masterKeyCode']) {
                 case MasterKeyCode::ITF:
@@ -750,7 +743,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'itfCodeList', 'uchiwakeCodeList'));
+        $this->set(compact('resultCode', 'resultMessage', 'itfCodeList', 'uchiwakeCodeList'));
     }
 
     /**
