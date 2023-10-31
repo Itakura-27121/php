@@ -118,7 +118,32 @@ input#patternName {
     height: 25px;
 }
 
-#patternSettingLayerMeisai td:first-child {
+#patternSettingLayerTable2 td:first-child {
     width: 100px;
+}
+
+/*所定時間*/
+.center-text {
+    text-align: center;
+}
+
+.width-50px {
+    width: 50px;
+}
+
+.width-100px {
+    width: 100px;
+}
+
+.width-300px {
+    width: 300px;
+}
+
+.width-450px {
+    width: 450px;
+}
+
+.width-600px {
+    width: 600px;
 }
 
