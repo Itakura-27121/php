@@ -21,15 +21,25 @@ use App\View\AspitFoodView;
 ?>
 
 <?php if ($pagingData->total > 0): ?>
+    <?php
+    $rowCount = count($searchConditionData);
+    // [MNT_内部設定].[検索項目]
+    $searchItemList = explode(',', $searchConditionData[0]['検索項目']);
+    // [MNT_内部設定].[表示項目]
+    $displayItemList = explode(',', $searchConditionData[0]['表示項目']);
+    // [MNT_内部設定明細].[登録コード]、[コード内容]
+    $codeItemList = array_map(function (array $item) {
+        $codeItem = explode(',', $item['登録コード']);
+        $codeContents = explode(',', $item['コード内容']);
+        return array_combine($codeItem, $codeContents);
+    }, $searchConditionData);
+    ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'loadSettingMeisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadSettingMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->createMini($pagingData, 'loadSettingMeisai_'); ?>
     </div>
     <div id="detailArea_loadSettingMeisai">
         <table id="detailTable_loadSettingMeisai" class="search-layer-detail-table">
-            <?php
-            $searchItemList = explode(',', $searchConditionData[0]['検索項目']);
-            ?>
             <thead>
             <tr>
                 <?php if ($searchConditionData[0]['削除有無'] === "1"): ?>
