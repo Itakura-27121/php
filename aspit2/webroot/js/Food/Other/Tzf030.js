@@ -344,6 +344,16 @@ function asHideMainMessage_loadLayerSettingMeisai() {
     $("#messageContainer_loadLayerSettingMeisai").addClass("display-none");
 }
 
+/**
+ * 内部設定明細項目説明レイヤメッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerDescription(vMessage) {
+    $("#messageText_loadLayerDescription").html(aspit.lfToBr(vMessage));
+    $("#messageText_loadLayerDescription").removeClass("display-none");
+}
+
 //endregion
 
 //region loadMeisai用の関数（内部設定一覧）
@@ -699,15 +709,22 @@ function as_loadSettingMeisai(vData) {
         , url: URL_LOAD_SETTING_MEISAI
         , data: vData
         , success: function () {
-            //明細表示＆縦位置調整
+            //縦位置調整
             aspit.adjustLayerVerticalPosition($("#layerLevel1Container"));
-            $("#meisaiContainer_loadLayerSettingMeisai").show();
             // 検索条件を非表示
             asToggleSearchBlock_loadLayerSettingMeisai(false);
             const resultCode = +$("#resultCode_loadSettingMeisai").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                // 明細表示
+                $("#meisaiContainer_loadLayerSettingMeisai").show();
+            }
             if (resultCode === CODE_DB_ERROR) {
-                //レイヤを初期化して表示
-                asShowMainMessage_loadLayerSettingMeisai("内部設定マスタに設定されたテーブル名、または項目名が存在しません。");
+                // メッセージ表示
+                asShowMainMessage_loadLayerSettingMeisai("内部設定マスタ/内部設定明細マスタに設定されたテーブル名、または項目名が存在しません。");
+            }
+            if (resultCode === CODE_NO_RECORD) {
+                // メッセージ表示
+                asShowMainMessage_loadLayerSettingMeisai(getAspitMessage(CODE_NO_RECORD));
             }
         }
         , error: function (responseText) {
@@ -823,8 +840,10 @@ function as_loadLayerDescription(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
-            } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+            }
+            if (resultCode === CODE_NO_RECORD) {
+                aspit.openLayer(xLayerLevel);
+                asShowMainMessage_loadLayerDescription("内部設定方法が設定されていません。");
             }
         }
         , error: () => {

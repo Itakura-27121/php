@@ -11,6 +11,7 @@ use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -236,10 +237,17 @@ class Tzf030Controller extends BaseAspitOtherController
         try {
             //項目説明の取得
             $itemDescription = $dao->selectItemDescription($requestData['recodeNo'], $requestData['itemName']);
-            $resultCode = CODE_SUCCESSFUL;
+            if (empty($itemDescription['内部設定方法'])) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tzf030Controller->loadLayerDescription：内部設定明細項目説明HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tzf030Controller->loadLayerDescription：内部設定明細項目説明HTML読み込み処理エラー', $e);
+            $resultCode = CODE_DB_ERROR;
         }
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'itemDescription'));
@@ -292,16 +300,16 @@ class Tzf030Controller extends BaseAspitOtherController
                 $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
             }
             $pagingData = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData);
-            
-            if ($pagingData->total === 0) {
+            if (count($searchConditionMeisai) === 0) {
+                $resultCode = CODE_DB_ERROR;
+            } elseif ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-        } catch (AspitDatabaseException $e) {
+        } catch (AspitDatabaseException|AspitException $e) {
             $this->logger->error('Tzf030Controller->loadSettingMeisai：データ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        } catch (AspitException $e) {
         }
 
         //・画面固有View変数の初期化
