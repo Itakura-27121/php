@@ -1813,6 +1813,23 @@ SQL;
         $criteriaList = [];
         $workUserType = $this->getAspitSession()->workUserType();
 
+        $criteria = '';
+        switch ($requestData['downloadPatternCondition']) {
+            case '1':
+                $criteria = '基本パターン';
+                break;
+            case '2':
+                $criteria = '自社登録パターン';
+                break;
+            case '3':
+                $criteria = '共通パターン';
+                break;
+            case '4':
+                $criteria = 'アップロードパターン';
+                break;
+        }
+        $criteriaList[] = ['name' => 'ダウンロードパターン', 'value' => $criteria];
+
         //--ダウンロードパターン名称
         $criteriaList[] = ['name' => 'ダウンロードパターン名称', 'value' => $requestData['patternName']];
 
