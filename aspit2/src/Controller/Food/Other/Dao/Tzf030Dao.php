@@ -72,7 +72,7 @@ SQL;
      * @return array 検索条件情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchCondition(string $selectRecodeNo): string
+    public function selectSearchCondition(string $selectRecodeNo): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -85,9 +85,9 @@ SQL;
         $stmt->bindIntValue('recordNo', $selectRecodeNo);
         try {
             //単一項目取得
-            return $stmt->selectFirstData();
+            return explode(',', $stmt->selectFirstData());
         } catch (AspitNoRecordException $e) {
-            return '';
+            return [];
         }
     }
 

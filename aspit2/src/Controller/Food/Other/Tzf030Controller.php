@@ -202,8 +202,7 @@ class Tzf030Controller extends BaseAspitOtherController
 
         try {
             //検索条件の取得
-            $settingItem = $dao->selectSearchCondition($recodeNo);
-            $searchConditionList = explode(',', $settingItem);
+            $searchConditionList = $dao->selectSearchCondition($recodeNo);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
