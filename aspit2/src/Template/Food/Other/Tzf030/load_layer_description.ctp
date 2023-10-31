@@ -30,5 +30,4 @@ use App\View\AspitFoodView;
         </div>
     </div>
 </div>
-</div>
 <input type="hidden" id="resultCode_loadLayerDescription" value="<?= h($resultCode) ?>"/>
