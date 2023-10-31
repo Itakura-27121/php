@@ -9,6 +9,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var mixed[]       $patternData
  * @var mixed[]       $meisaiFormData
+ * @var array         $fixedTimeSetting
  * @var string        $resultMessage
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
  * @version  Rev 23.10.30 V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 松本
@@ -135,6 +136,26 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="4" class="cell-field">
                     <?= $this->AspitFood->text('weekWorkTime_Foreign', 3, ['value' => h($patternData['週労働時間留学生']), 'class' => 'numeric-4']); ?>
+                </td>
+            </tr>
+            <tr><?php //TODO 月変形の場合のみ表示 ?>
+                <td rowspan="2" class="criteria-cell-label">
+                    所定時間計算設定<br>
+                    ＊月所定時間＝週／労働時間×月の日数÷７
+                </td>
+                <td class="criteria-cell-label">
+                    桁数
+                </td>
+                <td colspan="3">
+                    <?= $this->AspitFood->select('monthDigit', ['1' => '整数', '2' => '小数点以下1桁', '3' => '小数点以下2桁'], ['val' => $fixedTimeSetting['桁数']]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    端数処理
+                </td>
+                <td colspan="3">
+                    <?= $this->AspitFood->select('monthHasuShori', ['1' => '切り上げ', '2' => '四捨五入', '3' => '切り捨て'], ['val' => $fixedTimeSetting['端数処理']]); ?>
                 </td>
             </tr>
         </table>
