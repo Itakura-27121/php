@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $meisaiFormData
  * @var string        $resultMessage
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ * @version  Rev 23.10.30 V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 松本
  */
 ?>
 <div id="patternSettingLayerContainer">
@@ -36,7 +37,7 @@ use App\View\AspitFoodView;
     <div id="patternSettingLayerMeisai">
         <table id="patternSettingLayerTable" class="criteria-table header-table">
             <tr>
-                <?php if($meisaiFormData['execMode'] === Tmfl21Dao::EXEC_MODE_INSERT): ?>
+                <?php if ($meisaiFormData['execMode'] === Tmfl21Dao::EXEC_MODE_INSERT): ?>
                     <?php if (!$patternData['existsKigyoBasePattern']): ?>
                         <td id="patternCodeLabel" class="criteria-cell-label header-table-head table-cell-center" colspan="2">
                             企業基本設定
@@ -50,7 +51,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->text('patternCode', 4, ['val' => '', 'class' => 'numeric-4']); ?>
                         </td>
                     <?php endif; ?>
-                <?php elseif($meisaiFormData['selectedPatternCode'] === '0'): ?>
+                <?php elseif ($meisaiFormData['selectedPatternCode'] === '0'): ?>
                     <td class="criteria-cell-label header-table-head table-cell-center" colspan="2">
                         企業基本設定
                         <?= $this->AspitFood->hidden('patternCode', ['val' => h($meisaiFormData['selectedPatternCode'])]); ?>
@@ -60,7 +61,7 @@ use App\View\AspitFoodView;
                         パターンコード
                     </td>
                     <td class="cell-field">
-                        <?=h($meisaiFormData['selectedPatternCode'])?>
+                        <?= h($meisaiFormData['selectedPatternCode']) ?>
                         <?= $this->AspitFood->hidden('patternCode', ['val' => h($meisaiFormData['selectedPatternCode'])]); ?>
                     </td>
                 <?php endif; ?>
@@ -137,8 +138,10 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         </table>
+        <?php //TODO 所定時間計算実行ボタン ?>
+        <?php //TODO 所定時間 ?>
         <div class="flexbox-flex-end bottom-action-button">
-            <?php if($meisaiFormData['execMode'] !== Tmfl21Dao::EXEC_MODE_INSERT && $meisaiFormData['selectedPatternCode'] !== '0'): ?>
+            <?php if ($meisaiFormData['execMode'] !== Tmfl21Dao::EXEC_MODE_INSERT && $meisaiFormData['selectedPatternCode'] !== '0'): ?>
                 <div id="actionDelete" class="command-button command-important text-button">
                     削除
                 </div>

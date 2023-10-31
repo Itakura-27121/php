@@ -208,7 +208,8 @@ function afOnloadOnce() { // jshint ignore:line
     if ($kigyo.length) {
         kigyoCriteriaFactory = function () {
             return {
-                "kigyoCode": WORK_KIGYO_CODE
+                "baseDate": "",
+                "useSafety": "1"
             };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{

@@ -23,7 +23,6 @@ use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Safety\Fmf240Controller;
-use DateTimeImmutable;
 
 
 /**
@@ -137,9 +136,9 @@ SELECT
 ,MAX([M_FDB承認ルート詳細].[承認段階]) AS step
 FROM [M_FDB承認ルート]
   INNER JOIN [M_FDB承認ルート詳細]
-    ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
-    AND [M_FDB承認ルート詳細].[承認段階] = 1
-    AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId
+    ON [M_FDB承認ルート詳細].[企業CD] = [M_FDB承認ルート].[企業CD]
+    AND [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+    AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
 WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
   AND [M_FDB承認ルート].[利用者区分] = :workUserType
 GROUP BY [M_FDB承認ルート].[承認ルートCD],[M_FDB承認ルート].[承認ルート名称]
@@ -149,7 +148,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
 
         //複数項目取得
         return $stmt->selectArrayData();
@@ -172,16 +170,20 @@ SELECT
 ,[M_FDB承認ルート詳細].[承認ユーザID] AS userId
 FROM [M_FDB承認ルート]
   INNER JOIN [M_FDB承認ルート詳細]
-    ON [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
-    AND [M_FDB承認ルート詳細].[承認段階] = 1
+    ON [M_FDB承認ルート詳細].[企業CD] = [M_FDB承認ルート].[企業CD]
+    AND [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+    AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
 WHERE [M_FDB承認ルート].[企業CD] = :kigyoCode
   AND [M_FDB承認ルート].[利用者区分] = :workUserType
+  AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId
+  AND [M_FDB承認ルート詳細].[承認段階] = 1
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
 
         //複数項目取得
         return $stmt->selectArrayData();
@@ -214,33 +216,6 @@ SQL;
         //複数項目取得
         return $stmt->selectKeyValueData();
     }
-
-    //region getメソッドでの利用を想定したサンプルメソッド
-
-    /**
-     * DBシステム日時の取得処理。
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
 
     //ワーク共通-----------------------------------
     //region ワークテーブルの操作関連のサンプルメソッド群
@@ -387,26 +362,26 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
-[処理対象ﾌﾗｸﾞ]
+[企業CD]
+,[処理対象ﾌﾗｸﾞ]
 ,[選択承認ルート]
+,[承認ユーザID]
 ,[承認ルートCD]
 ,[承認ルート名]
-,[承認依頼ID]
-,[画像]
-,[拡張子]
+,ISNULL([承認依頼ID], 0) AS 承認依頼ID
 ,[ステータス]
 ,[承認ステータス]
 ,[承認段階]
 ,[処理日時]
 ,[承認依頼元CD]
 ,[承認依頼元名]
-,[承認依頼元ユーザID]
 ,[メーカー名]
 ,[商品名]
 ,[業者CD]
-,[メーカーコード]
-,[メーカープライベートコード]
-,[共通商品コード]
+,ISNULL([メーカーコード], 0) AS メーカーコード
+,ISNULL([メーカープライベートコード], 0) AS メーカープライベートコード
+,ISNULL([共通商品コード], 0) AS 共通商品コード
+,[商品情報取得フラグ]
 ,[行番号]
   FROM [WM_FDB商品情報承認一覧] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
@@ -431,18 +406,18 @@ SQL;
     }
 
     /**
-     * 画面表示以外の承認チェック確認
+     * 画面表示以外の承認チェックの存在チェック
      *
      * @param string     $createDateTime [WM_FDB商品情報承認一覧].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
-     * @return int 検索結果
+     * @return bool レコードありの場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function checkShoninOtherPage(string $createDateTime, PagingItem $pagingData): int
+    public function selectExistShoninOtherPage(string $createDateTime, PagingItem $pagingData): bool
     {
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
-SELECT COUNT([処理対象ﾌﾗｸﾞ])
+SELECT *
   FROM [WM_FDB商品情報承認一覧] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitID
@@ -457,14 +432,8 @@ SQL;
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
 
-        try {
-            //単一項目取得
-            return (int)$stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            //ページネーションがない場合
-            return 1;
-        }
-
+        //存在チェック
+        return $stmt->selectExistData();
     }
 
     /**
@@ -622,11 +591,10 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
-[承認ルートCD]
+[企業CD]
+,[承認ルートCD]
 ,[承認ルート名]
 ,[承認依頼ID]
-,[画像]
-,[拡張子]
 ,[処理ユーザID]
 ,[ステータス]
 ,[承認ステータス]
@@ -640,6 +608,7 @@ SELECT
 ,[メーカーコード]
 ,[メーカープライベートコード]
 ,[共通商品コード]
+,[商品情報取得フラグ]
   FROM [WM_FDB商品情報承認一覧] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitID
@@ -734,8 +703,6 @@ SQL;
     ,[企業CD]
     ,[利用者区分]
     ,[承認依頼ID]
-    ,[画像]
-    ,[拡張子]
     ,[処理ユーザID]
     ,[ステータス]
     ,[承認ステータス]
@@ -743,6 +710,7 @@ SQL;
     ,[処理日時]
     ,[承認依頼元CD]
     ,[承認依頼元名]
+    ,[承認ユーザID]
     ,[承認ルートCD]
     ,[承認ルート名]
     ,[メーカー名]
@@ -751,6 +719,7 @@ SQL;
     ,[メーカーコード]
     ,[メーカープライベートコード]
     ,[共通商品コード]
+    ,[商品情報取得フラグ]
     ,[行番号]
 )
 SELECT
@@ -759,8 +728,6 @@ SELECT
     ,:kigyoCode
     ,:workUserType
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼ID]
-    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[画像]
-    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[拡張子]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[ステータス]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス]
@@ -768,6 +735,7 @@ SELECT
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理日時]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_承認依頼元CD]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_承認依頼元名]
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ユーザID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ルートCD]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ルート名]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカー名]
@@ -776,12 +744,11 @@ SELECT
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカーコード]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード]
+    ,0 AS 商品情報取得フラグ
     ,99999 AS 行番号
 FROM
 (SELECT
     [M_FDB商品情報_承認履歴].[承認依頼ID] AS 承認依頼ID
-    ,[M_FDB画像情報_承認前].[画像ファイル] AS 画像
-    ,[M_FDB画像情報_承認前].[拡張子] AS 拡張子
     ,[M_FDB商品情報_承認履歴].[処理ユーザID] AS 処理ユーザID
     ,[M_FDB商品情報_承認履歴].[承認担当企業CD] AS 承認担当企業CD
     ,[M_FDB商品情報_承認履歴].[承認担当利用者区分] AS 利用者区分
@@ -803,6 +770,7 @@ FROM
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_仕入先].[仕入先名称]
     END AS 承認依頼_承認依頼元名
+    ,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
     ,[M_FDB承認ルート].[承認ルートCD] AS 承認ルートCD
     ,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名
     ,[M_FDB商品情報_商品基本他_承認前].[メーカー名（正式メーカー名）] AS メーカー名
@@ -812,7 +780,6 @@ FROM
     ,[M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] AS メーカープライベートコード
     ,[M_FDB商品情報_商品基本他_承認前].[共通商品コード] AS 共通商品コード
     ,[M_FDB商品情報_表示1_承認前].[一括表示：内容量] AS 規格
-    ,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
 FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
     INNER JOIN [M_FDB商品情報_承認依頼] WITH(NOLOCK)
       ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
@@ -833,25 +800,17 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
     LEFT JOIN [M_FDB承認ルート] AS 承認依頼元承認ルート
       ON 承認依頼元承認ルート.[承認ルートCD] =
         CASE
-            WHEN
-                [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID] AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2
-                THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
-            WHEN [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID] AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3
-                THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
+            WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
         END
+      AND [M_FDB承認ルート].[企業CD] = [M_FDB商品情報_承認履歴].[承認担当企業CD]
+      AND [M_FDB承認ルート].[利用者区分] = [M_FDB商品情報_承認履歴].[承認担当利用者区分]
     LEFT JOIN [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
       ON [M_FDB商品情報_商品基本他_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
       AND [M_FDB商品情報_商品基本他_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
       AND [M_FDB商品情報_商品基本他_承認前].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
       AND [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
       AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
-    LEFT JOIN [M_FDB画像情報_承認前] WITH(NOLOCK)
-      ON [M_FDB画像情報_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
-      AND [M_FDB画像情報_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
-      AND [M_FDB画像情報_承認前].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
-      AND [M_FDB画像情報_承認前].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
-      AND [M_FDB画像情報_承認前].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
-      AND [M_FDB画像情報_承認前].[画像区分] = 'G01'
     LEFT JOIN [M_FDB商品情報_表示1_承認前] WITH(NOLOCK)
       ON [M_FDB商品情報_表示1_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
       AND [M_FDB商品情報_表示1_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
@@ -996,7 +955,17 @@ SQL;
         }
 
         //メーカー
-        //MEMO:セレクトボックスの値
+        if ($criteria['makerName']) {
+            $sql .= ' AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカー名] IN (';
+            foreach ($criteria['makerName'] as $key => $value) {
+                if ($key !== 0) {
+                    $sql .= ',';
+                }
+                $sql .= ':makerName_' . $key;
+                $parameterInfoList->addStrValue('makerName_' . $key, $value);
+            }
+            $sql .= ')';
+        }
 
         //対象期間
         if ($criteria['dateBaseDateFrom_Y'] <> "" && $criteria['dateBaseDateFrom_M'] && $criteria['dateBaseDateFrom_D'] <> "") {
@@ -1054,8 +1023,6 @@ SQL;
     ,[企業CD]
     ,[利用者区分]
     ,[承認依頼ID]
-    ,[画像]
-    ,[拡張子]
     ,[処理ユーザID]
     ,[ステータス]
     ,[承認ステータス]
@@ -1071,6 +1038,7 @@ SQL;
     ,[メーカーコード]
     ,[メーカープライベートコード]
     ,[共通商品コード]
+    ,[商品情報取得フラグ]
     ,[行番号]
 )
 SELECT
@@ -1079,8 +1047,6 @@ SELECT
     ,:kigyoCode
     ,:workUserType
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼ID]
-    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[画像]
-    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[拡張子]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[ステータス]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス]
@@ -1096,28 +1062,11 @@ SELECT
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカーコード]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード]
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[商品情報取得フラグ]
     ,99999 AS 行番号
 FROM
 (SELECT
     [M_FDB商品情報_承認履歴].[承認依頼ID] AS 承認依頼ID
-    ,CASE
-        WHEN
-            次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
-            CASE
-                WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN [M_FDB画像情報_企業].[画像ファイル] ELSE [M_FDB画像情報].[画像ファイル]
-            END
-        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB画像情報].[画像ファイル]
-        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB画像情報_承認前].[画像ファイル]
-    END AS 画像
-    ,CASE
-        WHEN
-            次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
-            CASE
-                WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN [M_FDB画像情報_企業].[拡張子] ELSE [M_FDB画像情報].[拡張子]
-            END
-        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB画像情報].[拡張子]
-        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB画像情報_承認前].[拡張子]
-    END AS 拡張子
     ,[M_FDB商品情報_承認履歴].[処理ユーザID] AS 処理ユーザID
     ,[M_FDB商品情報_承認履歴].[承認担当企業CD] AS 承認担当企業CD
     ,[M_FDB商品情報_承認履歴].[承認担当利用者区分] AS 利用者区分
@@ -1206,6 +1155,15 @@ FROM
         WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_表示1_承認前].[一括表示：内容量]
     END AS 規格
     ,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
+    ,CASE
+        WHEN
+            次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
+            CASE
+                WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN 1 ELSE 2
+            END
+        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN 1
+        WHEN 次段階承認.[承認段階] IS NOT NULL THEN 0
+    END AS 商品情報取得フラグ
 FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
     LEFT JOIN [M_FDB商品情報_承認履歴] AS 次段階承認
      ON [M_FDB商品情報_承認履歴].[承認依頼ID] = 次段階承認.[承認依頼ID]
@@ -1244,26 +1202,6 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
       AND [M_FDB商品情報_商品基本他_企業].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
       AND [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
       AND [M_FDB商品情報_商品基本他_企業].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
-
-    LEFT JOIN [M_FDB画像情報_承認前] WITH(NOLOCK)
-      ON [M_FDB画像情報_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[業者CD]
-      AND [M_FDB画像情報_承認前].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
-      AND [M_FDB画像情報_承認前].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
-      AND [M_FDB画像情報_承認前].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
-      AND [M_FDB画像情報_承認前].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
-      AND [M_FDB画像情報_承認前].[画像区分] = 'G01'
-    LEFT JOIN [M_FDB画像情報] WITH(NOLOCK)
-      ON [M_FDB画像情報].[業者CD] = [M_FDB商品情報_承認依頼].[業者CD]
-      AND [M_FDB画像情報].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
-      AND [M_FDB画像情報].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
-      AND [M_FDB画像情報].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
-      AND [M_FDB画像情報].[画像区分] = 'G01'
-    LEFT JOIN [M_FDB画像情報_企業] WITH(NOLOCK)
-      ON [M_FDB画像情報_企業].[企業CD] = [M_FDB商品情報_承認依頼].[業者CD]
-      AND [M_FDB画像情報_企業].[メーカーコード] = [M_FDB商品情報_承認依頼].[メーカーコード]
-      AND [M_FDB画像情報_企業].[メーカープライベートコード] = [M_FDB商品情報_承認依頼].[メーカープライベートコード]
-      AND [M_FDB画像情報_企業].[共通商品コード] = [M_FDB商品情報_承認依頼].[共通商品コード]
-      AND [M_FDB画像情報_企業].[画像区分] = 'G01'
 
     LEFT JOIN [M_FDB商品情報_表示1_承認前] WITH(NOLOCK)
       ON [M_FDB商品情報_表示1_承認前].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
@@ -1439,7 +1377,17 @@ SQL;
         }
 
         //メーカー
-        //MEMO:セレクトボックスの値
+        if ($criteria['makerName']) {
+            $sql .= ' AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカー名] IN (';
+            foreach ($criteria['makerName'] as $key => $value) {
+                if ($key !== 0) {
+                    $sql .= ',';
+                }
+                $sql .= ':makerName_' . $key;
+                $parameterInfoList->addStrValue('makerName_' . $key, $value);
+            }
+            $sql .= ')';
+        }
 
         //対象期間
         if ($this->notEmpty($criteria['dateBaseDateFrom_Y']) && $this->notEmpty($criteria['dateBaseDateFrom_M']) && $this->notEmpty($criteria['dateBaseDateFrom_D'])) {
@@ -1701,8 +1649,18 @@ SQL;
         $criteriaList[] = ['name' => '規格', 'value' => $requestData['textStandard'] . $criteria];
 
         //メーカー
-        //MEMO:セレクトボックスの値
-        $criteriaList[] = ['name' => 'メーカー', 'value' => '指定無し'];
+        $criteria = '';
+        if ($this->notEmpty($requestData['makerName'])) {
+            foreach ($requestData['makerName'] as $key => $value) {
+                if ($key !== 0) {
+                    $criteria .= '、';
+                }
+                $criteria .= $value;
+            }
+        } else {
+            $criteria = '指定無し';
+        }
+        $criteriaList[] = ['name' => 'メーカー', 'value' => $criteria];
 
         //対象期間
         $dateBaseDateFrom = $requestData['dateBaseDateFrom_Y'] . '/' . $requestData['dateBaseDateFrom_M'] . '/' . $requestData['dateBaseDateFrom_D'];

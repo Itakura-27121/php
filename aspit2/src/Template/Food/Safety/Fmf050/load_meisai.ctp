@@ -24,9 +24,12 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
 
     <div id="divSearchFrame">
-        <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO
-        || $workUserType === UserType::SHIIRE):?>
+        <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO):?>
             <label class="cell_field cell-jishaRegistered"></label>
+            <span class="cell_span">：&nbsp;&nbsp; 自社登録商品</span>
+        <?php endif; ?>
+        <?php if ($workUserType === UserType::SHIIRE):?>
+            <label class="cell_field cell-shiiresakiRegistered"></label>
             <span class="cell_span">：&nbsp;&nbsp; 自社登録商品</span>
         <?php endif; ?>
         <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO):?>
@@ -38,6 +41,8 @@ use App\View\AspitFoodView;
             <span class="cell_span">：&nbsp;&nbsp; メーカー登録商品</span>
             <label class="cell_field cell-standard-ingredients"></label>
             <span class="cell_span">：&nbsp;&nbsp; 食品標準成分表登録商品</span>
+        <?php endif; ?>
+        <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO):?>
             <label class="cell_field cell-nonRelation"></label>
             <span class="cell_span">：&nbsp;&nbsp; 商品情報データ無し</span>
         <?php endif; ?>
@@ -66,59 +71,35 @@ use App\View\AspitFoodView;
 
                 <?php // 商品の種類ごとに背景色を変更するためのクラス ?>
                 <?php $bgColor = ''; ?>
-                <?php $firstRowNumber = ''; ?>
-                <?php $lastRowNumber = ''; ?>
-                <?php $count = 0; ?>
                 <?php foreach ($pagingData->data as $key => $row): ?>
-                    <?php switch ($workUserType):
-                        case UserType::HONBU:
-                        case UserType::TENPO:
-                            if ($row['企業登録ﾌﾗｸﾞ'] === '1'):
-                                // 自社登録商品かつ商品関連情報有り
-                                $bgColor = 'jishaRegistered';
-                            elseif ($row['企業登録ﾌﾗｸﾞ'] === '3'):
-                                // 自社登録商品かつ商品関連情報無し
-                                $bgColor = 'nonRelationShokuzai';
-                            elseif ($row['企業登録ﾌﾗｸﾞ'] === '0' && $row['FDBFLG'] === '0'):
-                                // 仕入先登録商品
-                                $bgColor = 'shiiresakiRegistered';
-                            elseif ($row['企業登録ﾌﾗｸﾞ'] === '2' && $row['FDBFLG'] === '1'):
-                                // 食品標準成分表登録商品
-                                $bgColor = 'standardIngredients';
-                            else:
-                                // メーカー登録商品
-                                $bgColor = 'makerRegistered';
-                            endif;
-                            break;
-                        case UserType::SHIIRE:
-                            switch ($row['企業登録ﾌﾗｸﾞ']):
-                            case '0': // 自社登録商品
-                                $bgColor = 'jishaRegistered';
-                                break;
-                            case '2': // 食品標準成分表登録商品
-                                $bgColor = 'standardIngredients';
-                                break;
-                            default: // メーカー登録商品
-                                $bgColor = 'makerRegistered';
-                                break;
-                            endswitch;
-                            break;
-                        case UserType::MAKER:
-                            // メーカー登録商品
+                    <?php
+                    if ($row['FDBFLG'] === '1'):
+                        if ($row['企業登録ﾌﾗｸﾞ'] === '2'):
+                            $bgColor = 'standardIngredients';
+                        else:
                             $bgColor = 'makerRegistered';
-                        endswitch; ?>
+                        endif;
+                    elseif ($row['企業登録ﾌﾗｸﾞ'] === '1'):
+                        $bgColor = 'jishaRegistered';
+                    elseif ($row['企業登録ﾌﾗｸﾞ'] === '2'):
+                        $bgColor = 'standardIngredients';
+                    elseif ($row['企業登録ﾌﾗｸﾞ'] === '3'):
+                        $bgColor = 'nonRelationShokuzai';
+                    else:
+                        $bgColor = 'shiiresakiRegistered';
+                    endif; ?>
                 <?php $isChecked = $row['最新確認日付更新ﾌﾗｸﾞ'] === '1';?>
                     <tr>
                         <td class="confirm <?= $bgColor; ?>">
                             <?php switch ($workUserType):
                                 case UserType::HONBU:
                                 case UserType::TENPO: ?>
-                                    <?php if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '1'):?>
+                                    <?php if ($bgColor === 'jishaRegistered'):?>
                                         <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => $row['行番号']]); ?>
                                     <?php endif; ?>
                                     <?php break; ?>
                                 <?php case UserType::SHIIRE: ?>
-                                    <?php if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '0'):?>
+                                    <?php if ($bgColor === 'shiiresakiRegistered'):?>
                                         <?= $this->AspitFood->checkbox('checkConfirm[]', ['class' => 'confirmCheckBox', 'checked' => $isChecked, 'value' => $row['行番号']]); ?>
                                     <?php endif; ?>
                                     <?php break; ?>
@@ -164,15 +145,15 @@ use App\View\AspitFoodView;
                         </td>
                         <?php if ($workUserType !== UserType::MAKER):?>
                             <td class="shiiresakiShokuzaiCode <?= $bgColor; ?>">
-                                <span data-key="<?=$key?>"><?= h($row['業者食材CD'])?></span>
+                                <span><?= h($row['業者食材CD'])?></span>
                                 <input type="hidden" id="hidShiiresakiShokuzaiCode_<?=h($key) ?>" value="<?= h(($row['業者食材CD'])) ?>"/>
                             </td>
                             <td class="shiiresakiShokuzaiName <?= $bgColor; ?>">
-                                <span data-key="<?=$key?>"><?= h($row['業者食材名称'])?></span>
+                                <span><?= h($row['業者食材名称'])?></span>
                             </td>
                         <?php endif;?>
                         <td class="makerName <?= $bgColor; ?>">
-                            <span data-key="<?=$key?>"><?= h($row['メーカー名'])?></span>
+                            <span><?= h($row['メーカー名'])?></span>
                         </td>
                         <td class="shohinName <?= $bgColor; ?>">
                             <span class="<?= $row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': ''; ?>" data-key="<?=$key?>"><?= h($row['商品名'])?></span>
@@ -185,17 +166,37 @@ use App\View\AspitFoodView;
                             <span class="<?= $row['企業登録ﾌﾗｸﾞ'] !== '3' ? 'link-text': ''; ?>" data-key="<?=$key?>"><?= h($row['共通商品コード'])?></span>
                             <input type="hidden" id="hidCommonShohinCode_<?=h($key) ?>" class="commonShohinCode" data-key="<?=$key?>" value="<?= h(($row['共通商品コード'])) ?>"/>
                         </td>
-                        <?php if ($count === 0):?>
-                            <?php $firstRowNumber = $row['行番号'];?>
-                        <?php endif;?>
-                        <?php $lastRowNumber = $row['行番号'];?>
-                        <?php $count++; ?>
                     </tr>
                 <?php endforeach; ?>
-                <?= $this->AspitFood->hidden('firstRowNumber', ['val' => $firstRowNumber]); ?>
-                <?= $this->AspitFood->hidden('lastRowNumber', ['val' => $lastRowNumber]); ?>
             </tbody>
         </table>
+        <div class="display-none">
+            <?php /*▼▼▼ 商品情報登録画面起動用の隠しパラメータ ▼▼▼*/ ?>
+            <?php foreach ($pagingData->data as $key => $row): ?>
+                <div id="link-parameter-<?= $key; ?>">
+                    <?= $this->AspitFood->hidden('', ['class' => 'kigyoCode', 'value' =>
+                        $workUserType === UserType::HONBU || UserType::TENPO ? $this->getAspitSession()->workComCode() : '']); ?>
+                    <?php
+                    switch ($workUserType) {
+                        case UserType::SHIIRE:
+                            $gyoshaCode = $this->getAspitSession()->workComCode();
+                            break;
+                        case UserType::MAKER:
+                            $gyoshaCode = '0';
+                            break;
+                        default:
+                            $gyoshaCode = '';
+                    }
+                    ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'gyoshaCode', 'value' => $gyoshaCode]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'makerCode', 'value' => $row['メーカーコード']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'makerPrivateCode', 'value' => $row['メーカープライベートコード']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'commonShohinCode', 'value' => $row['共通商品コード']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'hideQualityFlg', 'value' => $row['品質非公開ﾌﾗｸﾞ']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'hidePriceFlg', 'value' => $row['価格非公開ﾌﾗｸﾞ']]); ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
@@ -207,7 +208,8 @@ use App\View\AspitFoodView;
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <input type="hidden" id="hidCheckedRecordFlg" value="<?= $checkedRecordFlg?>">
-
+    <?= $this->AspitFood->hidden('rowNumberFrom', ['val' => $pagingData->rowNumberFrom()]); ?>
+    <?= $this->AspitFood->hidden('rowNumberTo', ['val' => $pagingData->rowNumberTo()]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 

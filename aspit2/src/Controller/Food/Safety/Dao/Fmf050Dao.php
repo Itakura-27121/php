@@ -19,6 +19,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Common\Dao\ParameterInfoList;
 
 /**
  * 「商品データ照会」画面のDAOクラス。
@@ -70,7 +71,7 @@ FROM [M_企業修正] WITH(NOLOCK)
 WHERE [M_企業修正].[企業CD] = :kigyoCode
 SQL;
 
-        switch ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+        switch ($this->getAspitSession()->workUserType()) {
             case UserType::SHIIRE:
                 $sql = str_replace('[M_企業修正]', '[M_仕入先]', $sql);
                 $sql = str_replace('[食の安心情報ｻｰﾋﾞｽ使用区分]', '[FDB使用区分]', $sql);
@@ -402,7 +403,6 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[原材料原産地]
 ,[原材料原産地条件]
 ,[主原料の遺伝子組換]
-,[最終更新日付]
 ,[必須項目_全て]
 ,[必須項目_一部]
 ,[必須項目_取引先]
@@ -427,7 +427,6 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[共通商品ｺｰﾄﾞ検索区分]
 ,[自社管理食材CDFROM]
 ,[自社管理食材CDTO]
-,[食材ｺｰﾄﾞ種別区分]
 )
 SELECT
 :aspitId AS [AspitID]
@@ -462,7 +461,6 @@ SELECT
 ,:gensanchiGenzairyo AS [原材料原産地]
 ,:conditionGenzairyoGensanchi AS [原材料原産地条件]
 ,:geneticRecombination AS [主原料の遺伝子組換]
-,'' AS [最終更新日付]
 ,:RequiredItem_all AS [必須項目_全て]
 ,:RequiredItem_part AS [必須項目_一部]
 ,:RequiredItem_torihikisaki AS [必須項目_取引先]
@@ -487,7 +485,6 @@ SELECT
 ,:commonShohinCodeKubun AS [共通商品ｺｰﾄﾞ検索区分]
 ,:jishaKanriShokuzaiCodeFrom AS [自社管理食材CDFROM]
 ,:jishaKanriShokuzaiCodeTo AS [自社管理食材CDTO]
-,:shokuzaiCodeTypeKubun AS [食材ｺｰﾄﾞ種別区分]
 SQL;
         // 仕入実績期間が未指定の場合は登録を行わない
         if ($criteria['dateShiireBaseDateFrom'] === "" && $criteria['dateShiireBaseDateTo'] === "") {
@@ -663,82 +660,28 @@ SQL;
         }
         //仕入実績期間To
         if ($criteria['dateShiireBaseDateTo'] !== "") {
-            $stmt->bindStrValue('shiireAchievementsTo', $criteria['dateShiireBaseDateTo']);
+            $stmt->bindStrValue('shiireAchievementsTo',  $criteria['shiireAchievementsKbn'] === '1'? $criteria['dateShiireBaseDateTo']:'');
         }
         //最終更新日付From
         $stmt->bindStrValue('lastUpdateDateFrom', $criteria['lastUpdateDateFrom']);
         //最終更新日付To
-        $stmt->bindStrValue('lastUpdateDateTo', $criteria['lastUpdateDateFrom']);
+        $stmt->bindStrValue('lastUpdateDateTo', $criteria['lastUpdateDateTo']);
         //最終確認日付From
         $stmt->bindStrValue('lastConfirmDateFrom', $criteria['lastConfirmDateFrom']);
         //最終確認日付To
-        $stmt->bindStrValue('lastConfirmDateTo', $criteria['lastConfirmDateFrom']);
+        $stmt->bindStrValue('lastConfirmDateTo', $criteria['lastConfirmDateTo']);
         //栄養成分区分
         $stmt->bindIntValue('nutritionalContentKbn', $criteria['nutritionSelect']);
         //表示用栄養成分
         $stmt->bindIntValue('nutritionForLabeling', $criteria['nutritionIncluded'] === "1" ? 1 : 0);
         //食材名称区分
         $stmt->bindIntValue('shokuzaiNameKubun', $criteria['shokuzaiNameCondition']);
-
         //食材ｺｰﾄﾞ検索区分
-        $shokuzaiKubun = $criteria['shokuzaiCodeMethod'];
-        switch ($shokuzaiKubun) {
-            case CodeMethod::VALUE:
-            case CodeMethod::FORWARD_MATCH:
-            case CodeMethod::MULTIPLE:
-                if ($criteria['shokuzaiCodeFrom'] === '') {
-                    $shokuzaiKubun = 0;
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($criteria['shokuzaiCodeFrom'] === '' && $criteria['shokuzaiCodeTo'] === '') {
-                    $shokuzaiKubun = 0;
-                }
-                break;
-            default: // メーカーログイン時
-                $shokuzaiKubun = 0;
-        }
-        $stmt->bindIntValue('shokuzaiCodeKubun', $shokuzaiKubun);
-
+        $stmt->bindIntValue('shokuzaiCodeKubun', $criteria['shokuzaiCodeMethod']);
         //ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分
-        $makerPrivateKubun = $criteria['makerPrivateCodeMethod'];
-        switch ($criteria['makerPrivateCodeMethod']) {
-            case CodeMethod::VALUE:
-            case CodeMethod::FORWARD_MATCH:
-            case CodeMethod::MULTIPLE:
-                if ($criteria['makerPrivateCodeFrom'] === '') {
-                    $makerPrivateKubun = 0;
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($criteria['makerPrivateCodeFrom'] === '' && $criteria['makerPrivateCodeTo'] === '') {
-                    $makerPrivateKubun = 0;
-                }
-                break;
-            default: // メーカーログイン時
-                $makerPrivateKubun = 0;
-        }
-        $stmt->bindIntValue('makerPrivateCodeKubun', $makerPrivateKubun);
-
+        $stmt->bindIntValue('makerPrivateCodeKubun', $criteria['makerPrivateCodeMethod']);
         //共通商品ｺｰﾄﾞ検索区分
-        $commonShohinKubun = $criteria['commonShohinCodeMethod'];
-        switch ($criteria['commonShohinCodeMethod']) {
-            case CodeMethod::VALUE:
-            case CodeMethod::FORWARD_MATCH:
-            case CodeMethod::MULTIPLE:
-                if ($criteria['commonShohinCodeFrom'] === '') {
-                    $commonShohinKubun = 0;
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($criteria['commonShohinCodeFrom'] === '' && $criteria['commonShohinCodeTo'] === '') {
-                    $commonShohinKubun = 0;
-                }
-                break;
-            default: // メーカーログイン時
-                $commonShohinKubun = 0;
-        }
-        $stmt->bindIntValue('commonShohinCodeKubun', $commonShohinKubun);
+        $stmt->bindIntValue('commonShohinCodeKubun', $criteria['commonShohinCodeMethod']);
 
         //自社管理食材CDFROM・自社管理食材CDTO
         if ($workUserType === UserType::SHIIRE && $criteria['referenceTarget'] === "2") {
@@ -760,23 +703,6 @@ SQL;
             $stmt->bindStrValue('jishaKanriShokuzaiCodeFrom', '');
             $stmt->bindStrValue('jishaKanriShokuzaiCodeTo', '');
         }
-
-        //食材ｺｰﾄﾞ種別区分
-        $shokuzaiCodeKubun = 0;
-        switch ($workUserType) {
-            case UserType::HONBU:
-            case UserType::TENPO:
-                $shokuzaiCodeKubun = 1;
-                break;
-            case UserType::SHIIRE:
-                if ($criteria['referenceTarget'] === "2") {
-                    $shokuzaiCodeKubun = 3;
-                } else {
-                    $shokuzaiCodeKubun = 2;
-                }
-                break;
-        }
-        $stmt->bindIntValue('shokuzaiCodeTypeKubun', $shokuzaiCodeKubun);
 
         //登録処理
         $count += $stmt->executeSql();
@@ -813,7 +739,7 @@ SQL;
         }
 
         //[WM_FDB商品情報出力条件_業態]の登録
-        if ($workUserType === UserType::HONBU && $criteria['gyotai'][0] !== '0') {
+        if ($workUserType === UserType::HONBU && !in_array('0', $criteria['gyotai'])) {
             //SQL構築
             $sql = "INSERT ";
             $sql .= "INTO [WM_FDB商品情報出力条件_業態]([作成日時],[AspitID],[業態CD]) VALUES ";
@@ -840,7 +766,7 @@ SQL;
         }
 
         //[WM_FDB商品情報出力条件_地区]の登録
-        if ($workUserType === UserType::HONBU && $criteria['chiku'][0] !== '0') {
+        if ($workUserType === UserType::HONBU && !in_array('0', $criteria['chiku'])) {
             //SQL構築
             $sql = "INSERT ";
             $sql .= "INTO [WM_FDB商品情報出力条件_地区]([作成日時],[AspitID],[地区CD]) VALUES ";
@@ -867,12 +793,21 @@ SQL;
         }
 
         //[WM_FDB商品情報出力条件_店舗]の登録
-        if ($workUserType === UserType::HONBU && $criteria['tenpo'][0] !== '0') {
+        if (($workUserType === UserType::HONBU && !in_array('0', $criteria['tenpo'])) ||
+            ($workUserType === UserType::TENPO && $criteria['dateShiireBaseDateFrom'] !== "")) {
+            if ($workUserType === UserType::HONBU) {
+                $tenpoList = $criteria['tenpo'];
+            } else {
+                //店舗ログオン時はセッション情報を固定で登録
+                $tenpoList = [
+                    0 => $this->getAspitSession()->workBrcCode()
+                ];
+            }
             //SQL構築
             $sql = "INSERT ";
             $sql .= "INTO [WM_FDB商品情報出力条件_店舗]([作成日時],[AspitID],[店舗CD]) VALUES ";
 
-            foreach ($criteria['tenpo'] as $key => $code) {
+            foreach ($tenpoList as $key => $code) {
                 if ($key !== 0) {
                     $sql .= ",";
                 }
@@ -883,7 +818,7 @@ SQL;
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            foreach ($criteria['tenpo'] as $key => $code) {
+            foreach ($tenpoList as $key => $code) {
                 $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
                 $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
                 $stmt->bindIntValue('tenpoCode_'.$key, $code);
@@ -895,7 +830,7 @@ SQL;
 
         //[WM_FDB商品情報出力条件_部門]の登録
         if (($workUserType === UserType::HONBU || $workUserType === UserType::TENPO) &&
-            $criteria['bumon'][0] !== '0') {
+            !in_array('0', $criteria['bumon'])) {
             //SQL構築
             $sql = "INSERT ";
             $sql .= "INTO [WM_FDB商品情報出力条件_部門]([作成日時],[AspitID],[部門CD],[部門名称]) VALUES ";
@@ -987,7 +922,7 @@ SQL;
             $count += $stmt->executeSql();
         }
 
-        if ($criteria['makerName']) {
+        if ($this->getAspitSession()->workUserType() !== UserType::MAKER && $criteria['makerName']) {
             //SQL構築
             $sql = "INSERT ";
             $sql .= "INTO [WM_FDB商品情報出力条件_ﾒｰｶｰ]([作成日時],[AspitID],[ﾒｰｶｰ名]) VALUES ";
@@ -1016,29 +951,34 @@ SQL;
         if ($criteria['jicfsCode']) {
             //SQL構築
             $sql = "INSERT ";
-            $sql .= "INTO [WM_FDB商品情報出力条件_JICFS]([作成日時],[AspitID],[ﾒｰｶｰ名]) VALUES ";
-
+            $sql .= "INTO [WM_FDB商品情報出力条件_JICFS]([作成日時],[AspitID]";
+            $sql .= ",[JICFS大分類CD],[JICFS中分類CD],[JICFS小分類CD],[JICFS細分類CD]) VALUES ";
             foreach ($criteria['jicfsCode'] as $key => $code) {
                 if ($key !== 0) {
                     $sql .= ",";
                 }
                 $sql .= "(:createDateTime_".$key;
                 $sql .= ",:aspitId_".$key;
-                $sql .= ",:jicfsCode_".$key .')';
+                $sql .= ",:daiBunrui_".$key;
+                $sql .= ",:chuBunrui_".$key;
+                $sql .= ",:shoBunrui_".$key;
+                $sql .= ",:saiBunrui_".$key .')';
             }
-
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            foreach ($criteria['makerName'] as $key => $name) {
+            foreach ($criteria['jicfsCode'] as $key => $JICFSCode) {
                 $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
                 $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
-                $stmt->bindStrValue('jicfsCode_'.$key, $name);
+                $JICFSCode = str_pad($JICFSCode,6,'0',STR_PAD_RIGHT);
+                $JICFSCode = mb_substr($JICFSCode, 0, 6);
+                $stmt->bindStrValue('daiBunrui_' . $key, mb_substr($JICFSCode, 0, 1));
+                $stmt->bindStrValue('chuBunrui_' . $key, mb_substr($JICFSCode, 1, 1));
+                $stmt->bindStrValue('shoBunrui_' . $key, mb_substr($JICFSCode, 2, 2));
+                $stmt->bindStrValue('saiBunrui_' . $key, mb_substr($JICFSCode, 4, 2));
             }
-
             //登録処理
             $count += $stmt->executeSql();
         }
-
 
         //[WM_FDB商品情報出力条件_ｱﾚﾙｹﾞﾝ]の登録
         if ($criteria['hidAllergenChecked'] === "1") {
@@ -1171,7 +1111,21 @@ FROM
             , [共通商品コード]
             , ROW_NUMBER() OVER (
                 ORDER BY
-                    [企業登録ﾌﾗｸﾞ]
+                    CASE [企業登録ﾌﾗｸﾞ]
+                        WHEN '1' THEN 1
+                        WHEN '3' THEN 2
+                        ELSE CASE
+                            WHEN [企業登録ﾌﾗｸﾞ] = '0'
+                            AND [FDBFLG] = '0'
+                                THEN 3
+                            ELSE CASE
+                                WHEN [企業登録ﾌﾗｸﾞ] = '2'
+                                AND [FDBFLG] = '1'
+                                    THEN 4
+                                ELSE 5
+                                END
+                            END
+                        END
                     ,[業者CD]
                     ,[業者食材CD]
             ) AS 行番号
@@ -1184,56 +1138,13 @@ FROM
 WHERE
     TMP.[作成日時] = [WM_FDB商品情報].[作成日時]
     AND TMP.[AspitID] = [WM_FDB商品情報].[AspitID]
+    AND TMP.[業者CD] = [WM_FDB商品情報].[業者CD]
     AND TMP.[業者食材CD] = [WM_FDB商品情報].[業者食材CD]
-    AND 1 = 1
+    AND TMP.[商品情報業者CD] = [WM_FDB商品情報].[商品情報業者CD]
+    AND TMP.[メーカーコード] = [WM_FDB商品情報].[メーカーコード]
+    AND TMP.[メーカープライベートコード] = [WM_FDB商品情報].[メーカープライベートコード]
+    AND TMP.[共通商品コード] = [WM_FDB商品情報].[共通商品コード]
 SQL;
-
-        switch ($referenceTarget) {
-            case "1": // 企業食材マスタ登録分
-            case "2": // 自社登録食材マスタ登録分
-                break;
-            case "0": // 全商品情報
-                $search = 'AND 1 = 1';
-                $replace = ' AND TMP.[業者CD] = [WM_FDB商品情報].[業者CD]';
-                $replace .= ' AND TMP.[商品情報業者CD] = [WM_FDB商品情報].[商品情報業者CD]';
-                $replace .= ' AND TMP.[メーカーコード] = [WM_FDB商品情報].[メーカーコード]';
-                $replace .= ' AND TMP.[メーカープライベートコード] = [WM_FDB商品情報].[メーカープライベートコード]';
-                $replace .= ' AND TMP.[共通商品コード] = [WM_FDB商品情報].[共通商品コード]';
-                $sql = str_replace($search, $replace, $sql);
-                break;
-        }
-
-        // ログオン区分によって行番号の振り方を変える
-        switch ($this->getAspitSession()->workUserType()) {
-            case UserType::HONBU:
-            case UserType::TENPO: // 基本は「自社登録商品」→「自社登録商品」→「仕入先登録商品」→「食品標準成分表登録商品」→「メーカー登録商品」の順で表示
-                $search = '[企業登録ﾌﾗｸﾞ]';
-                $replace = 'CASE [企業登録ﾌﾗｸﾞ]';
-                $replace .= " WHEN '1' THEN 1";
-                $replace .= " WHEN '3' THEN 2";
-                $replace .= ' ELSE CASE';
-                $replace .= " WHEN [企業登録ﾌﾗｸﾞ] = '0' AND [FDBFLG] = '0'";
-                $replace .= ' THEN 3';
-                $replace .= ' ELSE CASE';
-                $replace .= " WHEN [企業登録ﾌﾗｸﾞ] = '2' AND [FDBFLG] = '1'";
-                $replace .= ' THEN 4';
-                $replace .= ' ELSE 5';
-                $replace .= ' END';
-                $replace .= ' END';
-                $replace .= ' END';
-                $sql = str_replace($search, $replace, $sql);
-                break;
-            case UserType::SHIIRE: //「確認日付」チェックボックス付きの行を上に表示するように並べる
-                $search = '[企業登録ﾌﾗｸﾞ]';
-                $replace = "CASE WHEN [FDBFLG] = '0' AND [企業登録ﾌﾗｸﾞ] = '0'";
-                $replace .= ' THEN 0';
-                $replace .= ' ELSE 1';
-                $replace .= ' END';
-                $sql = str_replace($search, $replace, $sql);
-                break;
-            default: //メーカーログインの場合はメーカー登録分しか表示されないため考慮不要
-                break;
-        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1244,7 +1155,7 @@ SQL;
     }
 
     /**
-     * ワークテーブルの行番号更新処理。
+     * ワークテーブルの最新確認日付更新ﾌﾗｸﾞ更新処理。
      *
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
      * @param array $requestData 明細データ
@@ -1263,13 +1174,13 @@ FROM
               [作成日時]
             , [AspitID]
             , [行番号]
-            , CASE WHEN [行番号] IN (1,2) THEN 1 ELSE 0 END AS [最新確認日付更新ﾌﾗｸﾞ]
+            , [最新確認日付更新ﾌﾗｸﾞ]
         FROM
             [WM_FDB商品情報]
         WHERE
             [WM_FDB商品情報].[作成日時] = :createDateTime
             AND [WM_FDB商品情報].[AspitID] = :aspitId
-            AND [行番号] BETWEEN :firstRowNumber AND :lastRowNumber
+            AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
     ) AS TMP
 WHERE
     TMP.[作成日時] = [WM_FDB商品情報].[作成日時]
@@ -1277,20 +1188,26 @@ WHERE
     AND TMP.[行番号] = [WM_FDB商品情報].[行番号]
 SQL;
 
-        if ($requestData['checkConfirm']) {
-            $rowNumberList = implode(',', $requestData['checkConfirm']);
-        } else {
-            $rowNumberList = '0';
+        $parameterInfoList = new ParameterInfoList();
+        $rowNumberList = $requestData['checkConfirm'];
+        if (isset($rowNumberList)) {
+            $parameterList = [];
+            for ($idx = 0; $idx < count($rowNumberList); $idx++) {
+                $parameter = 'ConfirmCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameterList[] = ':' . $parameter;
+                $parameterInfoList->addIntValue($parameter, $rowNumberList[$idx]);
+            }
+            $replace = ', CASE WHEN [行番号] IN ('. implode(',', $parameterList) . ') THEN 1 ELSE 0 END AS [最新確認日付更新ﾌﾗｸﾞ]';
+            $sql = str_replace(', [最新確認日付更新ﾌﾗｸﾞ]', $replace, $sql);
         }
-
-        $sql = str_replace('(1,2)', '( '.$rowNumberList.' )', $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('firstRowNumber', $requestData['firstRowNumber']);
-        $stmt->bindIntValue('lastRowNumber', $requestData['lastRowNumber']);
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addIntValue('rowNumberFrom', $requestData['rowNumberFrom']);
+        $parameterInfoList->addIntValue('rowNumberTo', $requestData['rowNumberTo']);
+        $stmt->bindParameterInfoList($parameterInfoList);
         //更新処理
         $stmt->executeSql();
     }
@@ -1300,10 +1217,10 @@ SQL;
      *
      * @return boolean バッチのステータス
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
-     * @param array $requestData 明細データ
+     * @param PagingItem $pagingData  行番号の範囲取得用
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistCheckedRecord(string $createDateTime, array $requestData): bool
+    public function selectExistCheckedRecord(string $createDateTime, PagingItem $pagingData): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1314,15 +1231,15 @@ FROM
 WHERE
     [作成日時] = :createDateTime
     AND [AspitID] = :aspitId
-    AND [行番号] NOT BETWEEN :firstRowNumber AND :lastRowNumber
+    AND [行番号] NOT BETWEEN :rowNumberFrom AND :rowNumberTo
     AND [最新確認日付更新ﾌﾗｸﾞ] = 1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('firstRowNumber', $requestData['firstRowNumber']);
-        $stmt->bindIntValue('lastRowNumber', $requestData['lastRowNumber']);
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
 
         try {
             return $stmt->selectExistData();
@@ -1556,7 +1473,12 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        if ($this->getAspitSession()->workUserType() !== UserType::TENPO) {
+            $workKubun = $this->getAspitSession()->workUserType();
+        } else {
+            $workKubun = UserType::HONBU;
+        }
+        $stmt->bindIntValue('workUserType', $workKubun);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
 
         try {
@@ -1600,7 +1522,12 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        if ($this->getAspitSession()->workUserType() !== UserType::TENPO) {
+            $workKubun = $this->getAspitSession()->workUserType();
+        } else {
+            $workKubun = UserType::HONBU;
+        }
+        $stmt->bindIntValue('workUserType', $workKubun);
 
         try {
             return $stmt->selectKeyValueData();
@@ -1886,6 +1813,26 @@ SQL;
         $criteriaList = [];
         $workUserType = $this->getAspitSession()->workUserType();
 
+        $criteria = '';
+        switch ($requestData['downloadPatternCondition']) {
+            case '1':
+                $criteria = '基本パターン';
+                break;
+            case '2':
+                $criteria = '自社登録パターン';
+                break;
+            case '3':
+                $criteria = '共通パターン';
+                break;
+            case '4':
+                $criteria = 'アップロードパターン';
+                break;
+        }
+        $criteriaList[] = ['name' => 'ダウンロードパターン', 'value' => $criteria];
+
+        //--ダウンロードパターン名称
+        $criteriaList[] = ['name' => 'ダウンロードパターン名称', 'value' => $requestData['patternName']];
+
         //--食材情報部の検索条件
         if ($workUserType !== UserType::MAKER) {
 
@@ -1967,18 +1914,20 @@ SQL;
             $criteriaList[] = ['name' => $shokuzaiName, 'value' => $criteria];
 
             //--参照対象
-            switch ($requestData['referenceTarget']) {
-                case "0":
-                    $criteria = "全商品情報";
-                    break;
-                case "1":
-                    $criteria = "企業食材マスタ登録分";
-                    break;
-                case "2":
-                    $criteria = "自社登録食材マスタ登録分";
-                    break;
+            if ($workUserType !== UserType::TENPO) {
+                switch ($requestData['referenceTarget']) {
+                    case "0":
+                        $criteria = "全商品情報";
+                        break;
+                    case "1":
+                        $criteria = "企業食材マスタ登録分";
+                        break;
+                    case "2":
+                        $criteria = "自社登録食材マスタ登録分";
+                        break;
+                }
+                $criteriaList[] = ['name' => '参照対象', 'value' => $criteria];
             }
-            $criteriaList[] = ['name' => '参照対象', 'value' => $criteria];
 
             //--取扱食材基準日
             if ($requestData['dateHandlingBaseDate'] === "") {
@@ -1989,18 +1938,20 @@ SQL;
             $criteriaList[] = ['name' => '取扱食材基準日', 'value' => $criteria];
 
             //--商品関連有無
-            switch ($requestData['relationShohinKbn']) {
-                case "0":
-                    $criteria = "有り";
-                    break;
-                case "1":
-                    $criteria = "無し";
-                    break;
-                case "2":
-                    $criteria = "全て";
-                    break;
+            if ($workUserType !== UserType::TENPO) {
+                switch ($requestData['relationShohinKbn']) {
+                    case "0":
+                        $criteria = "有り";
+                        break;
+                    case "1":
+                        $criteria = "無し";
+                        break;
+                    case "2":
+                        $criteria = "全て";
+                        break;
+                }
+                $criteriaList[] = ['name' => '商品情報有無', 'value' => $criteria];
             }
-            $criteriaList[] = ['name' => '商品情報有無', 'value' => $criteria];
 
             //--仕入実績期間
             if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO) {
@@ -2205,11 +2156,11 @@ SQL;
 
         //--メーカー名称
         if ($workUserType !== UserType::MAKER) {
-            if (!$requestData['makerName']) {
+            if (!isset($requestData['makerName'])) {
                 $criteria = '全て';
             } else {
                 $count = count($requestData['makerName']);
-                $criteria = $requestData['makerName'];
+                $criteria = $requestData['makerName'][array_key_first($requestData['makerName'])];
                 if ($count > 1) {
                     $criteria .= "　他" . ($count - 1) . "件";
                 }
@@ -2218,11 +2169,11 @@ SQL;
         }
 
         //--JICFSカテゴリ
-        if (!$requestData['jicfsCode']) {
+        if (!isset($requestData['jicfsName'])) {
             $criteria = '全て';
         } else {
-            $count = count($requestData['jicfsCode']);
-            $criteria = $requestData['jicfsCode'];
+            $count = count($requestData['jicfsName']);
+            $criteria = $requestData['jicfsName'][array_key_first($requestData['jicfsName'])];
             if ($count > 1) {
                 $criteria .= "　他" . ($count - 1) . "件";
             }
@@ -2233,11 +2184,10 @@ SQL;
         if ($requestData['gensankokuSelect'] === '0') {
             $criteria = '全て';
         } else {
+            $criteria = $requestData['gensankokuName'];
             if ($requestData['gensankokuNotIncluded'] === "1") {
-                $criteria = $requestData['gensankokuName'];
                 $criteria .= ' を含まない';
             } else {
-                $criteria = $requestData['gensankokuName'];
                 $criteria .= ' を含む';
             }
         }
@@ -3001,8 +2951,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- ログ.[出力ﾌｧｲﾙ名]
-,ログ.[保存先ﾌｧｲﾙﾊﾟｽ]
+ ログ.[出力ﾌｧｲﾙ名] AS ﾌｧｲﾙ名
+,ログ.[保存先ﾌｧｲﾙﾊﾟｽ] AS 保存先ファイルパス
  FROM [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報] AS ログ WITH(NOLOCK)
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[ComType] = :logonUserType

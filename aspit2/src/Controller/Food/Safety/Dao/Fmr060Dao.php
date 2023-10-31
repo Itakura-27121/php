@@ -38,7 +38,7 @@ class Fmr060Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド群
 
     /**
      * 店舗リストの存在チェック処理。
@@ -537,78 +537,84 @@ SELECT
 SQL;
 
         $conditionName = [
-            1   => 'shohinName',
-            2   => 'makerName',
-            3   => 'jicfsCode',
-            4   => 'allergenSelect',
-            5   => 'allergenName',
-            6   => 'gensankokuSelect',
-            7   => 'gensankokuInput',
-            8   => 'gensankokuNotIncluded',
-            9   => 'genzairyoCondition',
-            10  => 'genzairyo',
-            11  => 'genzairyoGensanchiCondition',
-            12  => 'genzairyoGensanchi',
-            13  => 'geneticRecombination',
-            14  => 'recipeDeployment',
-            15  => 'allergenIncluded',
-            16  => '',
+            1   => 'shohinName', // 商品名称
+            2   => 'makerName', // メーカー名
+            3   => 'jicfsCode', // JICFSカテゴリ
+            4   => 'allergenSelect', // 「アレルゲン情報」のセレクトボックス
+            5   => 'allergenName', // 「アレルゲン情報」各チェックボックスのアレルゲン名
+            6   => 'gensankokuSelect', // 「原産国」のセレクトボックス
+            7   => 'gensankokuInput', // 「原産国」のテキストボックス
+            8   => 'gensankokuNotIncluded', // 「原産国」の「含まない」チェックボックス
+            9   => 'genzairyo', // 「原材料」のテキストボックス
+            10  => 'genzairyoCondition', // 「原材料」のラジオボタン
+            11  => 'genzairyoGensanchi', // 「原材料原産地」のテキストボックス
+            12  => 'genzairyoGensanchiCondition', // 「原材料原産地」のラジオボタン
+            13  => 'geneticRecombination', // 「主原料の遺伝子組換」セレクトボックス
+            14  => 'recipeDeployment', // 「レシピ展開」ラジオボタン
+            15  => 'allergenIncluded', // 「アレルゲンコンタミ注意喚起を含む」チェックボックス
+            16  => '' // 非公開項目 画面情報ではなくDBから取得（店舗ログオン時のみ登録）
         ];
 
-        foreach ($conditionName as $key => $name) {
-            switch ($key) {
-                case 1:     //商品名称
-                case 7:     //原産国(入力)
-                case 9:     //原材料(入力)
-                case 11:    //原材料原産地(入力)
+        foreach ($conditionName as $kensakuKubun => $name) {
+            switch ($kensakuKubun) {
+                case 1:     // 商品名称
+                case 7:     // 「原産国」のテキストボックス
+                case 9:     // 「原材料」のテキストボックス
+                case 11:    // 「原材料原産地」のテキストボックス
                     //改行・全角空白を半角空白に変換後、半角空白で分割
                     $nameList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $criteria[$name])))), function ($var) {
                         return $this->notEmpty($var);
                     });
                     foreach ($nameList as $data) {
-                        $stmt = $this->prepare($sql);
-                        $stmt->bindStrValue('createDateTime', $createDateTime);
-                        $stmt->bindStrValue('aspitId', $this->getAspitID());
-                        $stmt->bindIntValue('kensakuKubun', $key);
-                        $stmt->bindStrValue('content', $data);
-                        $count += $stmt->executeSql();
+                        // 「入力値」が重複する場合は登録を行わない
+                        if ($this->selectCheckDuplicateData($createDateTime, $kensakuKubun, $data)) {
+                            $stmt = $this->prepare($sql);
+                            $stmt->bindStrValue('createDateTime', $createDateTime);
+                            $stmt->bindStrValue('aspitId', $this->getAspitID());
+                            $stmt->bindIntValue('kensakuKubun', $kensakuKubun);
+                            $stmt->bindStrValue('content', $data);
+                            $count += $stmt->executeSql();
+                        }
                     }
                     break;
-                case 2:     //メーカー名称
-                case 3:     //JICFSカテゴリ
-                case 5:     //ｱﾚﾙｹﾞﾝﾁｪｯｸ
+                case 2:     // メーカー名
+                case 3:     // JICFSカテゴリ
+                case 5:     // 「アレルゲン情報」各チェックボックスのアレルゲン名
                     foreach ($criteria[$name] as $data) {
-                        $stmt = $this->prepare($sql);
-                        $stmt->bindStrValue('createDateTime', $createDateTime);
-                        $stmt->bindStrValue('aspitId', $this->getAspitID());
-                        $stmt->bindIntValue('kensakuKubun', $key);
-                        $stmt->bindStrValue('content', $data);
-                        $count += $stmt->executeSql();
+                        // 「入力値」が重複する場合は登録を行わない(※メーカー名のみ)
+                        if ($kensakuKubun !== 2 || $this->selectCheckDuplicateData($createDateTime, $kensakuKubun, $data)) {
+                            $stmt = $this->prepare($sql);
+                            $stmt->bindStrValue('createDateTime', $createDateTime);
+                            $stmt->bindStrValue('aspitId', $this->getAspitID());
+                            $stmt->bindIntValue('kensakuKubun', $kensakuKubun);
+                            $stmt->bindStrValue('content', $data);
+                            $count += $stmt->executeSql();
+                        }
                     }
                     break;
-                case 4:     //アレルゲン検索条件
-                case 6:     //原産国(セレクト)
-                case 8:     //原産国(含むor含まない)
-                case 10:    //原材料(全て含むorいずれかを含む)
-                case 12:    //原材料原産地(全て含むorいずれかを含むor含まない)
-                case 13:    //主原料の遺伝子組換区分
-                case 14:    //半製品情報表示(検索条件名.レシピ展開)
-                case 15:    //アレルゲンコンタミ注意喚起を含む
+                case 4:     // 「アレルゲン情報」のセレクトボックス
+                case 6:     // 「原産国」のセレクトボックス
+                case 8:     // 「原産国」の「含まない」チェックボックス
+                case 10:    // 「原材料」のラジオボタン
+                case 12:    // 「原材料原産地」のラジオボタン
+                case 13:    // 「主原料の遺伝子組換」セレクトボックス
+                case 14:    // 「レシピ展開」ラジオボタン
+                case 15:    // 「アレルゲンコンタミ注意喚起を含む」チェックボックス
                     $stmt = $this->prepare($sql);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('kensakuKubun', $key);
+                    $stmt->bindIntValue('kensakuKubun', $kensakuKubun);
                     $stmt->bindStrValue('content', $criteria[$name]);
                     $count += $stmt->executeSql();
                     break;
                 case 16:    //非公開項目
-                    if ($this->getAspitSession()->workBrcCode() === UserType::TENPO) {
+                    if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
                         $privateList = $this->selectPrivateList();
                         foreach ($privateList as $data) {
                             $stmt = $this->prepare($sql);
                             $stmt->bindStrValue('createDateTime', $createDateTime);
                             $stmt->bindStrValue('aspitId', $this->getAspitID());
-                            $stmt->bindIntValue('kensakuKubun', $key);
+                            $stmt->bindIntValue('kensakuKubun', $kensakuKubun);
                             $stmt->bindStrValue('content', $data);
                             $count += $stmt->executeSql();
                         }
@@ -617,6 +623,44 @@ SQL;
             }
         }
         return $count;
+    }
+
+    /**
+     * [WM_FDBﾒﾆｭｰ別商品情報検索条件]登録前のキー重複チェック。
+     *
+     * @param string $createDateTime [WM_FDBﾒﾆｭｰ別商品情報検索条件].[作成日時]
+     * @param int $kensakuKubun [WM_FDBﾒﾆｭｰ別商品情報検索条件].[検索条件区分]
+     * @param string $content [WM_FDBﾒﾆｭｰ別商品情報検索条件].[入力値]
+     * @return bool true:キー重複無し false:重複あり
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCheckDuplicateData(string $createDateTime, int $kensakuKubun, string $content): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ TMP.[作成日時]
+,TMP.[AspitID]
+,TMP.[検索条件区分]
+,TMP.[入力値]
+ FROM (SELECT :createDateTime AS [作成日時],:aspitId AS [AspitID],:kensakuKubun AS [検索条件区分],:content AS [入力値]) AS TMP
+ WHERE NOT EXISTS
+(SELECT * FROM [WM_FDBﾒﾆｭｰ別商品情報検索条件] WITH(NOLOCK)
+ WHERE [作成日時] = TMP.[作成日時]
+ AND [AspitID] = TMP.[AspitID]
+ AND [検索条件区分] = TMP.[検索条件区分]
+ AND [入力値] = TMP.[入力値]
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kensakuKubun', $kensakuKubun);
+        $stmt->bindStrValue('content', $content);
+
+        return $stmt->selectExistData();
     }
 
     /**
@@ -751,7 +795,7 @@ FROM
 PARTS;
 
         // Excelダウンロードの場合
-        if ($criteria['downloadMode'] === 'excel') {
+        if ($criteria['downloadMode'] === '0') {
             // 登録テーブル名の変更
             $search = '[WM_FDBﾒﾆｭｰ別商品情報対象ﾒﾆｭｰCSV]';
             $replace = '[WM_FDBﾒﾆｭｰ別商品情報対象ﾒﾆｭｰ]';
@@ -906,89 +950,93 @@ PARTS;
         //--------------------
         // メニューグループ
         //--------------------
-        if ($criteria['menuGroup'] && $criteria['menuGroup'][0] !== '0') {
-            $sql .= ' AND [WK_ﾒﾆｭｰ].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] IN (';
-            foreach ($criteria['menuGroup'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+        if (isset($criteria['menuGroup']) && !in_array('0', $criteria['menuGroup'])) {
+            $menuGroupList = $criteria['menuGroup'];
+            if ($menuGroupList) {
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuGroupList); $idx++) {
+                    $parameter = 'menuGroup_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuGroupList[$idx]);
                 }
-                $sql .= $code;
+                $sql .= ' AND [WK_ﾒﾆｭｰ].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] IN (' . implode(',', $parameterList) . ')';
             }
-            $sql .= ')';
         }
 
         //--------------------
         // メニュー部門
         //--------------------
-        if ($criteria['menuBumon']  && $criteria['menuBumon'][0] !== '0') {
-            $sql .= ' AND [WK_ﾒﾆｭｰ].[ﾒﾆｭｰ部門CD] IN (';
-            foreach ($criteria['menuBumon'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+        if (isset($criteria['menuBumon']) && !in_array('0', $criteria['menuBumon'])) {
+            $menuBumonList = $criteria['menuBumon'];
+            if ($menuBumonList) {
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuBumonList); $idx++) {
+                    $parameter = 'menuBumon_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuBumonList[$idx]);
                 }
-                $sql .= $code;
+                $sql .= ' AND [WK_ﾒﾆｭｰ].[ﾒﾆｭｰ部門CD] IN (' . implode(',', $parameterList) . ')';
             }
-            $sql .= ')';
         }
 
         //--------------------
         // メニュー分類1
         //--------------------
-        if ($criteria['menuCategory_1'] && $criteria['menuCategory_1'][0] !== '0') {
-            $sql .= ' AND ([M_ﾒﾆｭｰ分類1_業態].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_1'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+        if (isset($criteria['menuCategory_1']) && !in_array('0', $criteria['menuCategory_1'])) {
+            $menuCategoryList = $criteria['menuCategory_1'];
+            if ($menuCategoryList) {
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory1_1_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
-            }
-            $sql .= ')';
-            $sql .= ' OR [M_ﾒﾆｭｰ分類1_店舗].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_1'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+                $sql .= ' AND ([M_ﾒﾆｭｰ分類1_業態].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . ')';
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory1_2_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
-            }
-            $sql .= ')';
-            $sql .= ' OR [M_ﾒﾆｭｰ分類1_共通].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_1'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+                $sql .= ' OR [M_ﾒﾆｭｰ分類1_店舗].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . ')';
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory1_3_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
+                $sql .= ' OR [M_ﾒﾆｭｰ分類1_共通].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . '))';
             }
-            $sql .= '))';
         }
 
         //--------------------
         // メニュー分類2
         //--------------------
-        if ($criteria['menuCategory_2'] && $criteria['menuCategory_2'][0] !== '0') {
-            $sql .= ' AND ([M_ﾒﾆｭｰ分類2_業態].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_2'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+        if (isset($criteria['menuCategory_2']) && !in_array('0', $criteria['menuCategory_2'])) {
+            $menuCategoryList = $criteria['menuCategory_2'];
+            if ($menuCategoryList) {
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory2_1_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
-            }
-            $sql .= ')';
-            $sql .= ' OR [M_ﾒﾆｭｰ分類2_店舗].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_2'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+                $sql .= ' AND ([M_ﾒﾆｭｰ分類2_業態].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . ')';
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory2_2_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
-            }
-            $sql .= ')';
-            $sql .= ' OR [M_ﾒﾆｭｰ分類2_共通].[ﾒﾆｭｰ分類CD] IN (';
-            foreach ($criteria['menuCategory_2'] as $key => $code) {
-                if ($key !== 0) {
-                    $sql .= ',';
+                $sql .= ' OR [M_ﾒﾆｭｰ分類2_店舗].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . ')';
+                $parameterList = [];
+                for ($idx = 0; $idx < count($menuCategoryList); $idx++) {
+                    $parameter = 'menuCategory2_3_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    $parameterList[] = ':' . $parameter;
+                    $parameterInfoList->addIntValue($parameter, $menuCategoryList[$idx]);
                 }
-                $sql .= $code;
+                $sql .= ' OR [M_ﾒﾆｭｰ分類2_共通].[ﾒﾆｭｰ分類CD] IN (' . implode(',', $parameterList) . '))';
             }
-            $sql .= '))';
         }
 
         //--------------------
@@ -1059,7 +1107,7 @@ PARTS;
     }
 
 
-    //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
+    //region kickExeDownloadメソッドでの利用を想定したメソッド
     /**
      * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
      *
@@ -1111,7 +1159,7 @@ PARTS;
         }
         $criteriaList[] = ['name' => 'メニュー分類1', 'value' => $criteria];
 
-        //・メニュー分類1
+        //・メニュー分類2
         $count = count($requestData['menuCategory_2']);
         $criteria = $requestData['menuCategory2Name'];
         if ($count > 1) {
@@ -1135,7 +1183,7 @@ PARTS;
                 }
                 if ($menuCodeList) {
                     $count = count($menuCodeList);
-                    $criteria = $menuCodeList[0];
+                    $criteria = $menuCodeList[array_key_first($menuCodeList)];
                     if ($count > 1) {
                         $criteria .= ' 他' . ($count - 1) . '件';
                     }
@@ -1165,6 +1213,8 @@ PARTS;
                     }
                 }
                 break;
+            default:
+                $criteria = '';
         }
         $criteriaList[] = ['name' => 'メニューコード', 'value' => $criteria];
 
@@ -1174,11 +1224,23 @@ PARTS;
             return $this->notEmpty($var);
         });
         if ($menuNameList) {
-            $criteria = implode(' ', $menuNameList);
-            if ($requestData['menuNameCondition'] === '1') {
-                $criteria .= '（いずれかを含む）';
-            } else {
-                $criteria .= '（全て含む）';
+            $criteria = $menuNameList[array_key_first($menuNameList)];;
+            $count = count($menuNameList);
+            if ($count > 1) {
+                $criteria .= "　他" . ($count - 1) . "件";
+            }
+            switch ($requestData['menuNameCondition']) {
+                case "0":
+                    $criteria .= '（全て含む）';
+                    break;
+                case "1":
+                    $criteria .= '（いずれかを含む）';
+                    break;
+                case "2":
+                    $criteria .= '（含まない）';
+                    break;
+                default:
+                    $criteria = '';
             }
         } else {
             $criteria = '指定無し';
@@ -1191,7 +1253,11 @@ PARTS;
             return $this->notEmpty($var);
         });
         if ($shohinNameList) {
-            $criteria = implode(' ', $shohinNameList);
+            $criteria = $shohinNameList[array_key_first($shohinNameList)];
+            $count = count($shohinNameList);
+            if ($count > 1) {
+                $criteria .= "　他" . ($count - 1) . "件";
+            }
             switch ($requestData['shohinNameCondition']) {
                 case "0":
                     $criteria .= '（全て含む）';
@@ -1202,6 +1268,8 @@ PARTS;
                 case "2":
                     $criteria .= '（含まない）';
                     break;
+                default:
+                    $criteria = '';
             }
         } else {
             $criteria = '指定無し';
@@ -1209,11 +1277,11 @@ PARTS;
         $criteriaList[] = ['name' => '商品名称', 'value' => $criteria];
 
         //--メーカー名称
-        if (!$requestData['makerName']) {
+        if (!isset($requestData['makerName'])) {
             $criteria = '全て';
         } else {
             $count = count($requestData['makerName']);
-            $criteria = $requestData['makerName'];
+            $criteria = $requestData['makerName'][array_key_first($requestData['makerName'])];
             if ($count > 1) {
                 $criteria .= "　他" . ($count - 1) . "件";
             }
@@ -1221,11 +1289,11 @@ PARTS;
         $criteriaList[] = ['name' => 'メーカー名称', 'value' => $criteria];
 
         //--JICFSカテゴリ
-        if (!$requestData['jicfsCode']) {
+        if (!isset($requestData['jicfsName'])) {
             $criteria = '全て';
         } else {
-            $count = count($requestData['jicfsCode']);
-            $criteria = $requestData['jicfsCode'];
+            $count = count($requestData['jicfsName']);
+            $criteria = $requestData['jicfsName'][array_key_first($requestData['jicfsName'])];
             if ($count > 1) {
                 $criteria .= "　他" . ($count - 1) . "件";
             }
@@ -1233,17 +1301,25 @@ PARTS;
         $criteriaList[] = ['name' => 'JICFSカテゴリ', 'value' => $criteria];
 
         //--原産国選択
-        if ($requestData['gensankokuSelect'] === '') {
-            $criteria = '全て';
+        $criteriaList[] = ['name' => '原産国選択', 'value' => $requestData['gensankokuSelectName']];
+
+        //--原産国(曖昧検索)
+        if ($requestData['gensankokuName'] === '') {
+            $criteria = '指定無し';
         } else {
-            $criteria = $requestData['gensankokuName'];
-            if ($requestData['gensankokuNotIncluded'] === "1") {
-                $criteria .= ' を含まない';
-            } else {
-                $criteria .= ' を含む';
+            //改行・全角空白を半角空白に変換後、半角空白で分割
+            $gensankokuList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $requestData['gensankokuInput'])))), function ($var) {
+                return $this->notEmpty($var);
+            });
+            if ($gensankokuList) {
+                $criteria = $gensankokuList[array_key_first($gensankokuList)];
+                $count = count($gensankokuList);
+                if ($count > 1) {
+                    $criteria .= "　他" . ($count - 1) . "件";
+                }
             }
         }
-        $criteriaList[] = ['name' => '原産国', 'value' => $criteria];
+        $criteriaList[] = ['name' => '原産国曖昧検索', 'value' => $criteria];
 
         //--原材料
         //改行・全角空白を半角空白に変換後、半角空白で分割
@@ -1251,18 +1327,13 @@ PARTS;
             return $this->notEmpty($var);
         });
         if ($genzairyoList) {
-            $criteria = implode(' ', $genzairyoList);
-            switch ($requestData['genzairyoCondition']) {
-                case "1":
-                    $criteria .= '（全て含む）';
-                    break;
-                case "2":
-                    $criteria .= '（いずれかを含む）';
-                    break;
-                case "3":
-                    $criteria .= '（含まない）';
-                    break;
+            $criteria = $genzairyoList[array_key_first($genzairyoList)];
+            $count = count($genzairyoList);
+            if ($count > 1) {
+                $criteria .= "　他" . ($count - 1) . "件";
             }
+            $criteria .= $requestData['genzairyoCondition'] === "0" ? '（全て含む）':'（いずれかを含む）';
+
         } else {
             $criteria = '指定無し';
         }
@@ -1274,17 +1345,23 @@ PARTS;
             return $this->notEmpty($var);
         });
         if ($genzairyoGensanchiList) {
-            $criteria = implode(' ', $genzairyoGensanchiList);
+            $criteria = $genzairyoGensanchiList[array_key_first($genzairyoGensanchiList)];
+            $count = count($genzairyoGensanchiList);
+            if ($count > 1) {
+                $criteria .= "　他" . ($count - 1) . "件";
+            }
             switch ($requestData['genzairyoGensanchiCondition']) {
-                case "1":
+                case "0":
                     $criteria .= '（全て含む）';
                     break;
-                case "2":
+                case "1":
                     $criteria .= '（いずれかを含む）';
                     break;
-                case "3":
+                case "2":
                     $criteria .= '（含まない）';
                     break;
+                default:
+                    $criteria = '';
             }
         } else {
             $criteria = '指定無し';
@@ -1296,21 +1373,17 @@ PARTS;
 
         //--アレルゲン情報
         switch ($requestData['allergenSelect']) {
-            case "9":
-                $criteria = "指定無し";
+            case "":
+                $criteria = "全て";
                 break;
             case "1":
             case "2":
-                if ($requestData['allergenFirstName'] === "") {
-                    $criteria = "指定無し";
-                } else {
-                    $count = count($requestData['allergenName']);
-                    $criteria = $requestData['allergenFirstName'];
-                    if ($count > 1) {
-                        $criteria .= "　他" .($count - 1) ."件";
-                    }
-                    $criteria .= $requestData['allergenSelect'] === '1' ? ' を含む':' を含まない';
+                $count = count($requestData['allergenName']);
+                $criteria = $requestData['allergenName'][array_key_first($requestData['allergenName'])];
+                if ($count > 1) {
+                    $criteria .= "　他" .($count - 1) ."件";
                 }
+                $criteria .= $requestData['allergenSelect'] === '1' ? ' を含む':' を含まない';
                 break;
             case "0":
                 $criteria = "未入力";
@@ -1318,6 +1391,8 @@ PARTS;
             case "*":
                 $criteria = "後日入力";
                 break;
+            default:
+                $criteria = '';
         }
         $criteriaList[] = ['name' => 'アレルゲン情報', 'value' => $criteria];
 
@@ -1329,8 +1404,7 @@ PARTS;
         $criteriaList[] = ['name' => '出力パターン', 'value' => $requestData['outputPatternName']];
 
         //--レシピ展開
-
-        switch ($requestData['recipeDeploymentName']) {
+        switch ($requestData['recipeDeployment']) {
             case '2':
                 $criteria = '全て';
                 break;
@@ -1343,6 +1417,8 @@ PARTS;
             case '3':
                 $criteria = 'メニューのみ';
                 break;
+            default:
+                $criteria = '';
         }
         $criteriaList[] = ['name' => 'レシピ展開', 'value' => $criteria];
 
@@ -1368,7 +1444,7 @@ PARTS;
     }
     //endregion
 
-    //region waitDownloadメソッドでの利用を想定したサンプルメソッド
+    //region waitDownloadメソッドでの利用を想定したメソッド
     /**
      * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
      *
@@ -1398,7 +1474,7 @@ PARTS;
     }
     //endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+    //region loadHistoryLayerメソッドでの利用を想定したメソッド
     /**
      * [L_ダウンロードログF] の取得処理。
      *

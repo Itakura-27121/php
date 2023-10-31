@@ -1,6 +1,8 @@
 <?php
 //インポート
+use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode;
 use App\Common\Enum\UserType;
+use App\Common\Utility\AspitPath;
 use App\View\AspitFoodView;
 
 /**
@@ -21,21 +23,21 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $requestData
- * @var array         $settingList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<?php if ($this->getAspitSession()->workUserType() === UserType::HONBU || $this->getAspitSession()->workUserType() === UserType::TENPO): ?>
+<?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
     <li id="commandOpenWindowTmf210" class="text-button command-button display-none">食材<br>登録</li>
 <?php endif; ?>
-<?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+<?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
     <li id="commandOpenWindowTmf430" class="text-button command-button display-none">食材<br>登録</li>
 <?php endif; ?>
 <li id="commandLoadDataCopy" class="text-button command-button display-none">複写<br>登録</li>
 <li id="commandLoadHistoryLayer" class="text-button command-button display-none">変更<br>履歴</li>
+<?php /*TODO:仕入先ログイン時、公開設定画面に遷移するコマンドボタンが必要 */ ?>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -117,11 +119,51 @@ use App\View\AspitFoodView;
 <?= $this->Form->end(); ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf021Form', 'type' => 'post', 'target' => 'windowFmf021', 'url' => $this->Url->build(['controller' => 'Fmf021', '_base' => false])]); ?>
+<?php //TODO:TMF210 引継ぎ値 要精査   ?>
+<?php //TODO:kyotuShohinCode はASP基準なので特例。 commonShohinCodeに変更する？ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'tmf210', 'prefix' => 'food/master', '_base' => false])]); ?>
+<input type="hidden" name="makerCode" value="">
+<input type="hidden" name="makerPrivateCode" value="">
+<input type="hidden" name="kyotuShohinCode" value="">
+<input type="hidden" name="defaultShokuzaiName" value="">
+<input type="hidden" name="shohinNameLong" value="">
+<input type="hidden" name="shohinNameKana" value="">
+<input type="hidden" name="FDBFLG" value="">
+<input type="hidden" name="TBLFLG" value="">
+<input type="hidden" name="shoriMode" value="<?= h(ShokuzaiMasterShoriMode::INSERT_WITH_FDB) ?>">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php //TODO:TMF310 引継ぎ値 要精査  ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf310Form', 'type' => 'post', 'target' => 'windowTmf310', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm/tmf310/default.asp']); ?>
+<input type="hidden" name="hidMenuPhase" value="0">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php //TODO:TMF430 引継ぎ値 要精査  ?>
+<?php //TODO:kyotuShohinCode はASP基準なので特例。 commonShohinCodeに変更する？ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf430Form', 'type' => 'post', 'target' => 'windowTmf430', 'url' => $this->Url->build(['controller' => 'tmf430', 'prefix' => 'food/master', '_base' => false])]); ?>
+<input type="hidden" name="makerCode" value="">
+<input type="hidden" name="makerPrivateCode" value="">
+<input type="hidden" name="kyotuShohinCode" value="">
+<input type="hidden" name="defaultShokuzaiName" value="">
+<input type="hidden" name="shohinNameLong" value="">
+<input type="hidden" name="shohinNameKana" value="">
+<input type="hidden" name="FDBFLG" value="">
+<input type="hidden" name="TBLFLG" value="">
+<input type="hidden" name="shoriMode" value="<?= h(ShokuzaiMasterShoriMode::INSERT_WITH_FDB) ?>">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf021Form', 'type' => 'post', 'target' => 'windowFmf021', 'url' => $this->Url->build(['controller' => 'fmf021', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf022Form', 'type' => 'post', 'target' => 'windowFmf022', 'url' => $this->Url->build(['controller' => 'Fmf022', '_base' => false])]); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf022Form', 'type' => 'post', 'target' => 'windowFmf022', 'url' => $this->Url->build(['controller' => 'fmf022', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php /* 進捗率は[W_処理状況]から取得するので作成日時が必要 */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('createDateTime', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('fileName', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 

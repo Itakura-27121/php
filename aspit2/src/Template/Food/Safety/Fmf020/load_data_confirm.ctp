@@ -12,51 +12,66 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string        $resultMessage
  * @var array         $requestData
  * @var Fmf020FdbData $fdbShohin
  * @var Fmf020FdbData $fdbItf
  * @var Fmf020FdbData $fdbUchiwake
  * @var Fmf020FdbData $fdbImage
+ * @var array         $itfCodeList
+ * @var array         $uchiwakeCodeList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
+
+$hideQuality = boolval($requestData['hideQualityFlg']);
+$hidePrice = boolval($requestData['hidePriceFlg']);
+
+/**
+ * [M_FDBﾏｽﾀ項目名管理].[要素]を元にspan要素を返却する
+ *
+ * @param Fmf020FdbData $fdbData     FDB情報アイテムクラス
+ * @param array         $column      [M_FDBﾏｽﾀ項目名管理]
+ * @param bool          $hideQuality 更新フラグ
+ * @param bool          $hidePrice   メーカーログイン判定
+ * @return string span要素(HTML)
+ */
+$getSpan = function (Fmf020FdbData $fdbData, array $column, bool $hideQuality, bool $hidePrice): string {
+
+    //・要素ID
+    $fieldName = "fdbSpan_{$column['numberKey']}";
+
+    $label = lfToBr(h($fdbData->getDataLabel($column, $hideQuality, $hidePrice)));
+
+    return <<<HTML
+<span id="$fieldName">$label</span>
+HTML;
+};
+
 ?>
+<div id="messageContainer_loadData">
+    <div class="flexbox-center">
+        <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
+    </div>
+</div>
+
+<?php // TODO 以下をこのifで囲う ?>
+<?php if ($resultCode === CODE_SUCCESSFUL): ?>
+<?php endif; ?>
+
 <div id="criteriaHeaderArea_loadData">
-    <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_RECONFIRM): ?>
-        <div class="flexbox-center">
-            <span class="notice-message">
-                以下の内容で登録します。<br>
-                入力内容をご確認ください。<br>
-                入力に誤りが無ければ「登録」ボタンを押してください。<br>
-                修正を行う場合は、「入力内容の修正」ボタンを押してください。
-            </span>
-        </div>
-    <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM): ?>
-        <div class="flexbox-center">
-            <span class="notice-message">修正を行う場合は、以下の「入力内容の修正」ボタンを押してください。</span>
-        </div>
+    <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER && $requestData['mode'] === Fmf020Define::MODE_NORMAL): ?>
         <div class="flexbox-center">
             <div id="actionLoadDataUpdate" class="request-action-button text-button">
                 内容を修正する
             </div>
         </div>
-    <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_SHONIN): ?>
-        <div class="flexbox-center">
-            <span class="notice-message">
-                各タブの内容を確認してください。<br>
-                すべて確認が完了したら、「承認」ボタンを押してください。<br>
-                承認不可の場合は「却下」ボタンを押してください。
-            </span>
-        </div>
     <?php elseif ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE): ?>
         <div class="flexbox-center">
-            <span class="notice-message">登録が完了しました。</span>
-        </div>
-        <div class="flexbox-center">
-            <div id="actionLoadDataUpdate" class="normal-button text-button base-color-button">登録内容の確認</div>
-            <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU || $this->getAspitSession()->workUserType() === UserType::TENPO): ?>
+            <div id="actionLoadDataRefer" class="normal-button text-button base-color-button">登録内容の確認</div>
+            <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
                 <div id="actionOpenWindowTmf210" class="normal-button text-button base-color-button">商品情報の関連付けを行う</div>
             <?php endif; ?>
-            <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+            <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
                 <div id="actionOpenWindowTmf430" class="normal-button text-button base-color-button">商品情報の関連付けを行う</div>
             <?php endif; ?>
         </div>
@@ -83,8 +98,7 @@ use App\View\AspitFoodView;
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= lfToBr(h($fdbShohin->getDataLabel($item))) ?></span>
+                    <div><?= $getSpan($fdbShohin, $item, $hideQuality, $hidePrice) ?></div>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -109,8 +123,22 @@ use App\View\AspitFoodView;
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= lfToBr(h($fdbItf->getDataLabel($item))) ?></span>
+                    <?php if ($item['項目連番'] === '1'): //ITFコード ?>
+                        <?php if (count($itfCodeList) > 1): ?>
+                            <?php /* ITFコード：セレクト表示 */ ?>
+                            <div>
+                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
+                                    'id' => 'itfCodeList',
+                                ]); ?>
+                            </div>
+                        <?php else: ?>
+                            <?php /* ITFコード：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <?php /* 通常：単一ラベル表示 */ ?>
+                        <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
+                    <?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -135,9 +163,22 @@ use App\View\AspitFoodView;
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <?php // TODO 内訳商品のメーカープライベートコード　はカンマ区切り？ ?>
-                    <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= lfToBr(h($fdbUchiwake->getDataLabel($item))) ?></span>
+                    <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
+                        <?php if (count($uchiwakeCodeList) > 1): ?>
+                            <?php /* 内訳商品のメーカープライベートコード：セレクト表示 */ ?>
+                            <div>
+                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $uchiwakeCodeList, [
+                                    'id' => 'uchiwakeCodeList',
+                                ]); ?>
+                            </div>
+                        <?php else: ?>
+                            <?php /* 内訳商品のメーカープライベートコード：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <?php /* 通常：単一ラベル表示 */ ?>
+                        <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
+                    <?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -162,8 +203,8 @@ use App\View\AspitFoodView;
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
                 <td>
-                    <?php // TODO M_ or WM_ から取得 ?>
-                    <span><?= lfToBr(h($fdbImage->getDataLabel($item))) ?></span>
+                    <?php /* 通常：単一ラベル表示 */ ?>
+                    <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -171,20 +212,21 @@ use App\View\AspitFoodView;
     <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 
     <table id="criteriaFixedTable" class="criteria-table">
-        <?php //TODO: 承認機能を利用する場合のみ表示する。 ?>
-        <tr>
-            <td class="criteria-cell-label table-cell-center" colspan="2">
-                承認情報
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                承認ルート
-            </td>
-            <td>
-                <span><?= h($requestData['shoninRoute']) ?></span>
-            </td>
-        </tr>
+        <?php if ($requestData['mode'] === Fmf020Define::MODE_SHONIN): ?>
+            <tr>
+                <td class="criteria-cell-label table-cell-center" colspan="2">
+                    承認情報
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    承認ルート
+                </td>
+                <td>
+                    <span><?= h($requestData['shoninRoute']) ?></span>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label table-cell-center" colspan="2">
                 表示項目の絞り込み
@@ -306,12 +348,8 @@ use App\View\AspitFoodView;
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
-                            <?php if ($item['項目連番'] === '13'): //ＪＩＣＦＳコード（標準分類） ?>
-                                <span><?= h($item['jicfsSingleCode']) ?></span>
-                            <?php else: ?>
-                                <?php // TODO M_ or WM_ から取得 ?>
-                                <span><?= lfToBr(h($fdbShohin->getDataLabel($item))) ?></span>
-                            <?php endif; ?>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbShohin, $item, $hideQuality, $hidePrice) ?></div>
                         </td>
                     </tr>
                     <?php
@@ -366,8 +404,8 @@ use App\View\AspitFoodView;
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
-                            <?php // TODO M_ or WM_ から取得 ?>
-                            <span><?= lfToBr(h($fdbItf->getDataLabel($item))) ?></span>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
                         </td>
                     </tr>
                     <?php
@@ -422,8 +460,8 @@ use App\View\AspitFoodView;
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
                         <td>
-                            <?php // TODO M_ or WM_ から取得 ?>
-                            <span><?= lfToBr(h($fdbUchiwake->getDataLabel($item))) ?></span>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
                         </td>
                     </tr>
                     <?php
@@ -453,7 +491,7 @@ use App\View\AspitFoodView;
                 $categoryKey = $category['categoryKey'];
                 // グループヘッダタイトル
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
-                $isExistImage = $fdbImage->isExistImage($category['ｶﾃｺﾞﾘｰCD']);
+                $isExistImage = $fdbImage->isExistCategory($category['ｶﾃｺﾞﾘｰCD']);
                 ?>
                 <?php foreach ($fdbImage->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
@@ -492,7 +530,8 @@ use App\View\AspitFoodView;
                             <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
                         <td>
-                            <span><?= lfToBr(h($fdbImage->getDataLabel($item))) ?></span>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
                         </td>
                     </tr>
                     <?php

@@ -150,6 +150,16 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->radio('approvalFunctionUseFlag', [0 => '利用しない', 1 => '利用する'], ['val' => $shohinInfoMaster['承認機能利用フラグ']]); ?>
             </td>
         </tr>
+        <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER):?>
+            <tr>
+                <td class="criteria-cell-label">
+                    通知先メールアドレス
+                </td>
+                <td>
+                    <?= $this->AspitFood->text('notificationMailAddress', 50, ['value' => $shohinInfoMaster['ﾒｰﾙｱﾄﾞﾚｽ']])?>
+                </td>
+            </tr>
+        <?php endif;?>
 
     </table>
 </div>
@@ -212,14 +222,16 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodAllShohinInfo',$options,['val' => $shohinInfoMasterTabAllShohinInfo['未確認商品通知期間']]); ?>
                 </td>
             </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    メニューに関連付けされた商品情報の変更
-                </td>
-                <td>
-                    <?= $this->AspitFood->radio('shohinChangeNotificationAllShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['val' => $shohinInfoMasterTabAllShohinInfo['メニュー関連付け商品変更通知']]); ?>
-                </td>
-            </tr>
+            <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU):?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        メニューに関連付けされた商品情報の変更
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->radio('shohinChangeNotificationAllShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['val' => $shohinInfoMasterTabAllShohinInfo['メニュー関連付け商品変更通知']]); ?>
+                    </td>
+                </tr>
+            <?php endif;?>
             <tr>
                 <td class="criteria-cell-label">
                     必須項目が登録されていない商品情報
@@ -272,14 +284,16 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodMakerRegistrationShohinInfo',$options,['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationShohinInfo['未確認商品通知期間']]); ?>
                 </td>
             </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    メニューに関連付けされた商品情報の変更
-                </td>
-                <td>
-                    <?= $this->AspitFood->radio('shohinChangeNotificationMakerRegistrationShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationShohinInfo['メニュー関連付け商品変更通知']]); ?>
-                </td>
-            </tr>
+            <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU):?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        メニューに関連付けされた商品情報の変更
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->radio('shohinChangeNotificationMakerRegistrationShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationShohinInfo['メニュー関連付け商品変更通知']]); ?>
+                    </td>
+                </tr>
+            <?php endif;?>
             <tr>
                 <td class="criteria-cell-label">
                     必須項目が登録されていない商品情報
@@ -332,14 +346,16 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodSupplierRegisteredShohinInfo',$options,['class' => 'individual-setting','val' => $shohinInfoMasterTabSupplierRegisteredShohinInfo['未確認商品通知期間']]); ?>
                     </td>
                 </tr>
-                <tr>
-                    <td class="criteria-cell-label">
-                        メニューに関連付けされた商品情報の変更
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->radio('shohinChangeNotificationSupplierRegisteredShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting','val' => $shohinInfoMasterTabSupplierRegisteredShohinInfo['メニュー関連付け商品変更通知']]); ?>
-                    </td>
-                </tr>
+                <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU):?>
+                    <tr>
+                        <td class="criteria-cell-label">
+                            メニューに関連付けされた商品情報の変更
+                        </td>
+                        <td>
+                            <?= $this->AspitFood->radio('shohinChangeNotificationSupplierRegisteredShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting','val' => $shohinInfoMasterTabSupplierRegisteredShohinInfo['メニュー関連付け商品変更通知']]); ?>
+                        </td>
+                    </tr>
+                <?php endif;?>
                 <tr>
                     <td class="criteria-cell-label">
                         必須項目が登録されていない商品情報
@@ -393,14 +409,16 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('unconfirmedShohinNotificationPeriodCompanyRegisteredShohinInfo',$options,['class' => 'individual-setting','val' => $shohinInfoMasterTabCompanyRegisteredShohinInfo['未確認商品通知期間']]); ?>
                 </td>
             </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    メニューに関連付けされた商品情報の変更
-                </td>
-                <td>
-                    <?= $this->AspitFood->radio('shohinChangeNotificationCompanyRegisteredShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting','val' => $shohinInfoMasterTabCompanyRegisteredShohinInfo['メニュー関連付け商品変更通知']]); ?>
-                </td>
-            </tr>
+            <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU):?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        メニューに関連付けされた商品情報の変更
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->radio('shohinChangeNotificationCompanyRegisteredShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting','val' => $shohinInfoMasterTabCompanyRegisteredShohinInfo['メニュー関連付け商品変更通知']]); ?>
+                    </td>
+                </tr>
+            <?php endif;?>
             <tr>
                 <td class="criteria-cell-label">
                     必須項目が登録されていない商品情報
@@ -413,6 +431,8 @@ use App\View\AspitFoodView;
     </div>
 <?php endif?>
 
+<?= $this->AspitFood->hidden('lastTimeCheckDateTime', ['value' => $shohinInfoMaster['前回ﾁｪｯｸ日時']])?>
+<?= $this->AspitFood->hidden('hidWorkUserType', ['value' => $this->getAspitSession()->workUserType()])?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 

@@ -11,78 +11,105 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
+ * @var array         $displayItemList
+ * @var array         $searchConditionData
+ * @var array         $codeItemList
+ * @var int           $rowCount
  * @var PagingItem    $pagingData
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea" class="flexbox-space-between">
-        <?= $this->AspitPaginator->createMini($pagingData, 'meisai_'); ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'loadSettingMeisaiForm', 'type' => 'post']); ?>
+    <div id="paginationArea_loadSettingMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->createMini($pagingData, 'loadSettingMeisai_'); ?>
     </div>
     <div id="detailArea_loadSettingMeisai">
         <table id="detailTable_loadSettingMeisai" class="search-layer-detail-table">
+            <?php
+            $searchItemList = explode(',', $searchConditionData[0]['検索項目']);
+            ?>
             <thead>
             <tr>
-                <td class="delete">削除</td>
-                <?php //TODO ▼マスタから取得した表示項目を設定する ?>
-                <td class="kigyo-code">企業CD</td>
-                <td class="tenpo-code">店舗CD</td>
-                <td class="tenpo-name">店舗名称</td>
-                <?php //TODO ▲マスタから取得した表示項目を設定する ?>
+                <?php if ($searchConditionData[0]['削除有無'] === "1"): ?>
+                    <td class="delete">削除</td>
+                <?php endif; ?>
+                <?php foreach ($displayItemList as $displayItem): ?>
+                    <td class="code">
+                        <?= h($displayItem) ?>
+                    </td>
+                <?php endforeach; ?>
                 <td class="item-name">項目名</td>
                 <td class="setting-name">設定値</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
+                <?php
+                $itemSuffixList = array_map(function ($item) use ($row) {
+                    return $row['検索' . $item];
+                }, $searchItemList);
+                $itemSuffix = implode('_', $itemSuffixList);
+                ?>
                 <tr>
-                    <td class="delete table-cell-center" rowspan="3">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
-                    <?php //TODO ▼マスタから取得した表示項目名を設定する ?>
-                    <td class="code table-cell-right" rowspan="3">
-                        <?= 10000000 ?>
-                    </td>
-                    <td class="code table-cell-right" rowspan="3">
-                        <?= 1000 ?>
-                    </td>
-                    <td class="name table-cell-left" rowspan="3">
-                        店舗名称
-                    </td>
-                    <?php //TODO ▲マスタから取得した表示項目名を設定する ?>
-                    <?php //TODO ▼マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
+                    <?php if ($searchConditionData[0]['削除有無'] === "1"): ?>
+                        <td class="delete table-cell-center" rowspan=<?= $rowCount ?>>
+                            <?= $this->AspitFood->checkbox('deleteFlag_' . $itemSuffix, ['class' => 'delete']); ?>
+                        </td>
+                    <?php endif; ?>
+                    <?php foreach ($displayItemList as $displayItem): ?>
+                        <td class="code table-cell-right" rowspan= <?= $rowCount ?>>
+                            <?= $row[$displayItem] ?>
+                        </td>
+                    <?php endforeach; ?>
                     <td class="name table-cell-center">
-                        <span class="link-text">項目名1</span>
+                        <span class="description-item-name" data-id="itemName_0">
+                            <?= $searchConditionData[0]['項目名'] ?>
+                        </span>
                     </td>
                     <td class="setting-content">
-                        <?= $this->AspitFood->text('settingContent', 30, ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
+                        <?php if ($searchConditionData[0]['入力方法'] === '1'): ?>
+                            <?= $this->AspitFood->text('settingContent_' . $itemSuffix . '[]', $searchConditionData[0]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row[$searchConditionData[0]['項目名']]]); ?>
+                        <?php endif; ?>
+                        <?php if ($searchConditionData[0]['入力方法'] === '2'): ?>
+                            <?= $this->AspitFood->select('settingContent_' . $itemSuffix . '[]', $codeItemList[0], ['id' => 'name_loadSettingMeisai', 'val' => $row[$searchConditionData[0]['項目名']]]); ?>
+                        <?php endif; ?>
+                        <?php if ($searchConditionData[0]['入力方法'] === '3'): ?>
+                            <?= $this->AspitFood->radio('settingContent_' . $itemSuffix . '[]', $codeItemList[0], ['val' => $row[$searchConditionData[0]['項目名']]]); ?>
+                        <?php endif; ?>
                     </td>
-                    <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
+                    <?php foreach ($searchItemList as $searchItem): ?>
+                        <?= $this->AspitFood->hidden('searchItem_' . $itemSuffix . '[]', ['val' => $row['検索' . $searchItem]]); ?>
+                    <?php endforeach; ?>
+                    <?= $this->AspitFood->hidden('itemSuffix_' . $key, ['val' => $itemSuffix]); ?>
                 </tr>
-                <tr>
-                    <td class="name table-cell-center">
-                        <span class="link-text">項目名2</span>
-                    </td>
-                    <td class="setting-content">
-                        <?= $this->AspitFood->text('settingContent', 30, ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
-                    </td>
-                    <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
-                </tr>
-                <tr>
-                    <td class="name table-cell-center">
-                        <span class="link-text">項目名3</span>
-                    </td>
-                    <td class="setting-content">
-                        <?= $this->AspitFood->text('settingContent', 30, ['id' => 'name_loadSettingMeisai', 'class' => 'width-full']); ?>
-                    </td>
-                    <?php //TODO ▲マスタから取得した項目名を設定する　※複数設定→行を分ける ?>
-                </tr>
+                <?php for ($i = 1; $i < $rowCount; $i++): ?>
+                    <tr>
+                        <td class="name table-cell-center">
+                            <span class="description-item-name" data-id="itemName_<?= $i ?>">
+                                <?= $searchConditionData[$i]['項目名'] ?>
+                            </span>
+                        </td>
+                        <td class="setting-content">
+                            <?php if ($searchConditionData[$i]['入力方法'] === '1'): ?>
+                                <?= $this->AspitFood->text('settingContent_' . $itemSuffix . '[]', $searchConditionData[$i]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row[$searchConditionData[$i]['項目名']]]); ?>
+                            <?php endif; ?>
+                            <?php if ($searchConditionData[$i]['入力方法'] === '2'): ?>
+                                <?= $this->AspitFood->select('settingContent_' . $itemSuffix . '[]', $codeItemList[$i], ['id' => 'name_loadSettingMeisai', 'val' => $row[$searchConditionData[$i]['項目名']]]); ?>
+                            <?php endif; ?>
+                            <?php if ($searchConditionData[$i]['入力方法'] === '3'): ?>
+                                <?= $this->AspitFood->radio('settingContent_' . $itemSuffix . '[]', $codeItemList[$i], ['val' => $row[$searchConditionData[$i]['項目名']]]); ?>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endfor ?>
             <?php endforeach; ?>
             </tbody>
         </table>
+        <?php foreach ($searchConditionData as $key => $searchCondition): ?>
+            <?= $this->AspitFood->hidden('itemName_' . $key, ['val' => $searchCondition['項目名']]); ?>
+        <?php endforeach; ?>
         <div class="flexbox-flex-end">
             <div class="text-button command-important command-button" id="actionInsert_loadLayerSettingMeisai">
                 登録
@@ -103,7 +130,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['displayItem_', 'settingContent_', 'deleteFlag_', 'searchItem_', 'itemSuffix_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
@@ -120,7 +147,13 @@ use App\View\AspitFoodView;
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->hidden('updateTable', ['val' => $searchConditionData[0]['更新対象テーブル']]); ?>
+    <?= $this->AspitFood->hidden('searchCondition', ['val' => $searchConditionData[0]['検索項目']]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadSettingMeisai" value="<?= h($resultCode) ?>"/>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'descriptionForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->hidden('recodeNo', ['val' => h($requestData['recodeNo'])]); ?>
+<?= $this->AspitFood->hidden('itemName', ['val' => '']); ?>
+<?= $this->AspitFood->formEnd(); ?>
 

@@ -23,10 +23,6 @@ use App\View\AspitFoodView;
  * @var int           $previewKeepDays
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO: 一般的な画面では、ダウンロード・アップロード・帳票の履歴が全て必要になることはありません。必要なもの以外は削除してください。
-//TODO: ※履歴レイヤが複数存在するパターンは想定されていません。
-//TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
 
 /**
  * 渡された処理ステータスから処理ステータスのCSSのclassを返す
@@ -100,6 +96,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                     <?php if ($downloadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
                                         <span class="link-text download-file" data-source-type="download"
                                               data-shori-id="<?= h($downloadLog["処理ID"]) ?>"><?= h($downloadLog['出力ﾌｧｲﾙ名']) ?></span>
+                                        <input type="hidden" class="sourceType" value="download"/>
+                                        <input type="hidden" class="shoriId" value="<?= h($downloadLog["処理ID"]) ?>"/>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-create-time">

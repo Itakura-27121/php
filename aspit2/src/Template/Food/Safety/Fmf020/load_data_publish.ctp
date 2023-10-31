@@ -10,18 +10,16 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string        $resultMessage
  * @var array         $requestData
  * @var array         $publishList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 ?>
-<div id="messageContainer_loadPublishData" class="flexbox-center">
-    <span class="notice-message">
-        "全企業"を選択すると、『食の安心情報サービス』に加入している全ての外食企業様、<br>
-        "全業者"を選択すると、『食の安心情報サービス』に加入している全ての卸企業様に商品情報を公開できます。<br>
-        ＰＢ商品、留め型商品など、特定の相手先以外に情報を公開したくない商品は、<br>
-        "全企業"にチェックを付けず情報公開する卸企業様だけにチェックを付けてください。
-    </span>
+<div id="messageContainer_loadData">
+    <div class="flexbox-center">
+        <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
+    </div>
 </div>
 <?php /* 公開対象一覧 */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
@@ -63,10 +61,10 @@ use App\View\AspitFoodView;
                         <td>
                             <?php if ($item['isShiire']): ?>
                                 <?= $this->AspitFood->checkbox('checkShiire[]',
-                                    ['value' => $item['code'], 'checked' => $item['check'], 'disabled' => $item['disabled']]); ?>
+                                    ['value' => $item['code'], 'checked' => $item['checked'], 'disabled' => $item['disabled']]); ?>
                             <?php else: ?>
                                 <?= $this->AspitFood->checkbox('checkKigyo[]',
-                                    ['value' => $item['code'], 'checked' => $item['check'], 'disabled' => $item['disabled']]); ?>
+                                    ['value' => $item['code'], 'checked' => $item['checked'], 'disabled' => $item['disabled']]); ?>
                             <?php endif; ?>
                         </td>
                         <td>

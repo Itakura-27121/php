@@ -79,11 +79,16 @@ use App\View\AspitFoodView;
             <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
         <?php endif; ?>
     <?php endforeach; ?>
+    <input type="hidden" name="recodeNo" value="<?= h($requestData['recodeNo']) ?>"/>
+    <input type="hidden" name="nodule" value="<?= h($requestData['nodule']) ?>"/>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <?= $this->AspitFood->hidden('selectRecodeNo', ['val' => 0]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
+    <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_'); ?>
+    </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 

@@ -9,9 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * @version  Rev 23.6.6   V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO: ※アップロード用のレイヤが複数存在するパターンは想定されていません。
-//TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
+
 ?>
 
 <div id="layerContainer_loadUploadLayer">

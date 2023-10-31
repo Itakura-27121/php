@@ -33,13 +33,13 @@ use App\Common\Enum\UserType;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandGotoFmf020" class="text-button command-button">新規登録</li>
+<li id="commandOpenWindowFmf020" class="text-button command-button display-none">新規登録</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandGotoFmf100" class="text-button command-button display-none">商品情報<br>条件設定</li>
+<li id="commandOpenWindowFmf100" class="text-button command-button display-none">商品情報<br>条件設定</li>
 <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::SHIIRE): ?>
     <li id="commandOpenWindowFmf051" class="text-button command-button display-none">商品情報<br>登録依頼</li>
 <?php endif;?>
@@ -47,7 +47,7 @@ use App\Common\Enum\UserType;
 <li id="commandLoadUploadLayer" class="text-button command-button display-none">アップ<br>ロード</li>
 <li id="commandLoadHistoryLayer" class="text-button command-button display-none">ダウンロード／<br>アップロード<br>履歴</li>
 
-<li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
+<li id="commandUpdateRecords" class="text-button command-button command-important display-none">確認</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -88,7 +88,6 @@ use App\Common\Enum\UserType;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -174,40 +173,44 @@ use App\Common\Enum\UserType;
                 </td>
             </tr>
             <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        参照対象
-                        <input type="hidden" class="id" value="description_referenceTarget">
-                    </span>
-                </td>
-                <td>
-                    <?= $this->AspitFood->radio('referenceTarget', $settingList['referenceTargetList'], ['val' => $searchFormData['referenceTarget']]); ?>
-                </td>
+                <?php if ($workUserType !== UserType::TENPO): ?>
+                    <td class="criteria-cell-label">
+                        <span class="description">
+                            参照対象
+                            <input type="hidden" class="id" value="description_referenceTarget">
+                        </span>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->radio('referenceTarget', $settingList['referenceTargetList'], ['val' => $searchFormData['referenceTarget']]); ?>
+                    </td>
+                <?php endif;?>
                 <td id="handlingBaseDate" class="criteria-cell-label">
                     <span class="description">
                         取扱食材基準日
                         <input type="hidden" class="id" value="description_handlingDate">
                     </span>
                 </td>
-                <td>
+                <td colspan="<?= h($workUserType === UserType::HONBU ? 1 : 3); ?>">
                     <?= $this->AspitFood->nengappi('dateHandlingBaseDate', $searchFormData['handlingDateMinYear'], $searchFormData['handlingDateMaxYear'],
                         $searchFormData['baseDate'], ['prependBlank' => true, 'unlimitedYear' => $isAspit]); ?>
                     <div id="noSelectHandlingBaseDate" class="text-button input-button normal-color-button reset-baseDate">指定無し</div>
                 </td>
             </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        商品関連有無
-                        <input type="hidden" class="id" value="description_relationShohinKbn">
-                    </span>
-                </td>
-                <td colspan="3">
-                    <?= $this->AspitFood->radio('relationShohinKbn',
-                        [0 => '有り', 1 => '無し', 2 => '全て'],
-                        ['val' => $searchFormData['relationShohinKbn']]); ?>
-                </td>
-            </tr>
+            <?php if ($workUserType !== UserType::TENPO): ?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        <span class="description">
+                            商品関連有無
+                            <input type="hidden" class="id" value="description_relationShohinKbn">
+                        </span>
+                    </td>
+                    <td colspan="3">
+                        <?= $this->AspitFood->radio('relationShohinKbn',
+                            [0 => '有', 1 => '無', 2 => '全て'],
+                            ['val' => $searchFormData['relationShohinKbn']]); ?>
+                    </td>
+                </tr>
+            <?php endif;?>
             <?php if ($workUserType === UserType::HONBU || $workUserType === UserType::TENPO): ?>
                 <tr>
                     <td colspan="4" class="criteria-cell-label text-center">仕入実績</td>
@@ -320,7 +323,7 @@ use App\Common\Enum\UserType;
                 <div id="shohinNameArea">
                     <?= $this->AspitFood->text('shohinName', 100); ?>
                     <?= $this->AspitFood->radio('shohinNameCondition',
-                        [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
+                        [0 => '全て含む', 1 => 'いずれかを含む', 2 => '含まない'],
                         ['val' => $searchFormData['shohinNameCondition']]); ?>
                 </div>
             </td>
@@ -333,7 +336,7 @@ use App\Common\Enum\UserType;
                 <div id="kikakuArea">
                     <?= $this->AspitFood->text('kikaku', 100); ?>
                     <?= $this->AspitFood->radio('kikakuCondition',
-                        [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
+                        [0 => '全て含む', 1 => 'いずれかを含む', 2 => '含まない'],
                         ['val' => $searchFormData['kikakuCondition']]); ?>
                 </div>
             </td>
@@ -375,7 +378,7 @@ use App\Common\Enum\UserType;
                 <div id="genzairyoArea">
                     <?= $this->AspitFood->text('genzairyo', 500); ?>
                     <?= $this->AspitFood->radio('genzairyoCondition',
-                        [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
+                        [0 => '全て含む', 1 => 'いずれかを含む', 2 => '含まない'],
                         ['val' => $searchFormData['genzairyoCondition']]); ?>
                 </div>
             </td>
@@ -386,7 +389,7 @@ use App\Common\Enum\UserType;
                 <div id="genzairyoGensanchiArea">
                     <?= $this->AspitFood->text('genzairyoGensanchi', 500); ?>
                     <?= $this->AspitFood->radio('genzairyoGensanchiCondition',
-                        [1 => '全て含む', 2 => 'いずれかを含む', 3 => '含まない'],
+                        [0 => '全て含む', 1 => 'いずれかを含む', 2 => '含まない'],
                         ['val' => $searchFormData['genzairyoGensanchi']]); ?>
                 </div>
             </td>
@@ -552,6 +555,7 @@ use App\Common\Enum\UserType;
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
+<input type="hidden" id="hidTenpoChangeFlg" value="0">
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>
 <div id="requestAdditionFlexContainer" class="flexbox-space-between">
@@ -649,7 +653,7 @@ use App\Common\Enum\UserType;
     </div>
     <div class="layer-description" id="description_lastConfirmDate">
         <div class="flexbox-space-between">
-            <div class="title-main">「最終更新日付」の説明</div>
+            <div class="title-main">「最終確認日付」の説明</div>
             <div>
                 <div class="layer-closer-description layer-close-button text-button">
                     閉じる
@@ -695,9 +699,26 @@ use App\Common\Enum\UserType;
 
 <input type="hidden" id="kensakuFlg" value="0">
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf051Form', 'type' => 'post', 'target' => 'windowFmf051', 'url' => $this->Url->build(['controller' => 'Fmf051', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf100Form', 'type' => 'post', 'target' => 'windowFmf100', 'url' => $this->Url->build(['controller' => 'Fmf100', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf020Form', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
+<input type="hidden" name="mode">
+<input type="hidden" name="kigyoCode">
+<input type="hidden" name="gyoshaCode">
+<input type="hidden" name="makerCode">
+<input type="hidden" name="makerPrivateCode">
+<input type="hidden" name="commonShohinCode">
+<input type="hidden" name="itfCode">
+<input type="hidden" name="shiiresakiCode">
+<input type="hidden" name="shiiresakiShokuzaiCode">
+<input type="hidden" name="hideQualityFlg">
+<input type="hidden" name="hidePriceFlg">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>

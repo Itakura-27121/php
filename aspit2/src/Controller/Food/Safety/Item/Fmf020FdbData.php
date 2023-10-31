@@ -3,6 +3,7 @@
 namespace App\Controller\Food\Safety\Item;
 
 use App\Common\Enum\Food\Safety\MasterKeyCode;
+use App\Common\Utility\DateTimeUtility;
 
 /**
  * 「商品情報登録」画面用のFDB関連情報のアイテムクラス。
@@ -51,6 +52,8 @@ class Fmf020FdbData
             case MasterKeyCode::IMAGE:
                 $this->fixedHeaderLabel = '画像・添付ファイル情報';
                 break;
+            default:
+                $this->fixedHeaderLabel = '';
         }
     }
     //endregion
@@ -64,8 +67,23 @@ class Fmf020FdbData
     public function setCategoryList(array $list)
     {
         $newList = [];
-        foreach ($list as $item) {
-            $newList[$item['ｶﾃｺﾞﾘｰCD']] = $item;
+        if ($this->masterKeyCode === MasterKeyCode::IMAGE) {
+            //画像情報は固定
+            foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
+                $newList[$category] = [
+                    'categoryKey' => "{$this->masterKeyCode}_$category",
+                    'ﾏｽﾀ識別CD'   => $this->masterKeyCode,
+                    'ｶﾃｺﾞﾘｰCD'    => $category,
+                    'ｶﾃｺﾞﾘｰ名称'  => "{$category}　$name",
+                ];
+            }
+        } else {
+            //一意のキーを設定（カテゴリCD）
+            foreach ($list as $item) {
+                $newList[$item['ｶﾃｺﾞﾘｰCD']] = $item + [
+                        'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}"
+                    ];
+            }
         }
         $this->categoryList = $newList;
     }
@@ -88,13 +106,18 @@ class Fmf020FdbData
     public function setColumnList(array $list)
     {
         $newList = [];
+        //一意のキーを設定（項目連番、カテゴリCD）
         foreach ($list as $item) {
-            $newList[$item['項目連番']] = $item;
+            $newList[$item['項目連番']] = $item + [
+                    'numberKey'   => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}",
+                    'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}",
+                ];
         }
         switch ($this->masterKeyCode) {
             case MasterKeyCode::SHOHIN:
             case MasterKeyCode::ITF:
             case MasterKeyCode::UCHIWAKE:
+                //固定項目とタブ項目に振り分け
                 $this->fdbFixedList = array_filter($newList, function ($column) {
                     return $column['ｶﾃｺﾞﾘｰCD'] == 0;
                 });
@@ -107,25 +130,21 @@ class Fmf020FdbData
                 $this->fdbFixedList = array_filter($newList, function ($column) {
                     return in_array($column['項目連番'], [1, 2, 3, 4]);
                 });
-
                 //・画像情報のカテゴリCDは getCategoryInImage() 参照。
                 //・カテゴリCD × 項目連番(1~5以外) となるので以下の通りとする。
-                $columnList = [];
                 $tempList = array_filter($newList, function ($column) {
                     return !in_array($column['項目連番'], [1, 2, 3, 4, 5]);
                 });
                 foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
                     foreach ($tempList as $item) {
                         //SQLより取得済みデータを上書き
-                        $columnList[] = array_merge($item, [
-                            'numberKey'   => MasterKeyCode::IMAGE . '_' . $category . '_' . $item['項目連番'],
-                            'categoryKey' => MasterKeyCode::IMAGE . '_' . $category,
-                            'ﾏｽﾀ識別CD'   => MasterKeyCode::IMAGE,
-                            'ｶﾃｺﾞﾘｰCD'    => $category,
+                        $this->fdbTabList[] = array_merge($item, [
+                            'numberKey'   => "{$item['ﾏｽﾀ識別CD']}_{$category}_{$item['項目連番']}",
+                            'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_$category",
+                            'ｶﾃｺﾞﾘｰCD'    => $category
                         ]);
                     }
                 }
-                $this->fdbTabList = $columnList;
         }
     }
 
@@ -206,67 +225,166 @@ class Fmf020FdbData
     }
 
     /**
-     * FDB情報を取得
+     * FDB情報の登録データを取得
      *
-     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @param string $key key名
      * @return string 項目名のFDB情報
      */
-    public function getData(array $column): string
+    public function getData(string $key): string
     {
-        $table = $column['登録ﾃｰﾌﾞﾙ名'] ?: '';
-        if ($table === '') {
+        return $this->fdbDataList[$key] ?: '';
+    }
+
+    /**
+     * FDB情報（日付）を取得
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return string 項目名のFDB情報（日付）
+     */
+    public function getDataOfDate(array $column): string
+    {
+        $data = $this->getData($column['numberKey']);
+        //置換
+        if ($data === '9999/99/99') {
             return '';
         }
-
-        $data = $this->fdbDataList[$table];
-        //画像情報のタブ内カテゴリCDは構造が違う。（参考）$dao->selectFdbImageDataList()
-        if ($this->masterKeyCode === MasterKeyCode::IMAGE) {
-            if (substr($column['ｶﾃｺﾞﾘｰCD'], 0, 1) === 'G') {
-                $data = $data[$column['ｶﾃｺﾞﾘｰCD']];
+        //空で必須項目の場合、現在日時を返す
+        if (empty($data)) {
+            if ($column['必須項目'] === '1') {
+                return date_create_immutable()->format(DateTimeUtility::DATE);
+            } else {
+                return '';
             }
         }
-        if (count($data) === 0) {
-            return '';
+        return date_create_immutable($data)->format(DateTimeUtility::DATE);
+    }
+
+    /**
+     * 項目連番の非活性判定処理
+     *
+     * @param array $column   [M_FDBﾏｽﾀ項目名管理]
+     * @param bool  $isUpdate 更新フラグ
+     * @param bool  $isMaker  メーカーログイン判定
+     * @return bool true:活性／false:非活性
+     */
+    public function isDisabled(array $column, bool $isUpdate, bool $isMaker): bool
+    {
+        $disabled = false;
+        $number = $column['項目連番'];
+
+        //・必ず非活性になる項目
+        switch ($this->masterKeyCode) {
+            case MasterKeyCode::SHOHIN:
+                $disabled = in_array($number, [15, 54, 61, 66, 69, 70, 91, 92, 93, 109, 133, 313, 340, 354]);
+                break;
+            case MasterKeyCode::ITF:
+                $disabled = in_array($number, [8, 86, 87, 92]);
+                break;
+            case MasterKeyCode::IMAGE:
+                $disabled = $number == 27;
+                break;
+            default:
+                break;
+        }
+        //非活性が確定したので以降の処理は不要。
+        if ($disabled) {
+            return true;
         }
 
-        return $data[$column['項目名']] ?: '';
+        //・更新の場合、キー項目が非活性
+        if ($isUpdate) {
+            if ($this->masterKeyCode === MasterKeyCode::ITF) {
+                $disabled = in_array($number, [2, 3, 4, 5]);
+            } else {
+                $disabled = in_array($number, [1, 2, 3, 4]);
+            }
+            //非活性が確定したので以降の処理は不要。
+            if ($disabled) {
+                return true;
+            }
+        }
+
+        //・メーカーログインの場合、メーカー情報が非活性
+        if ($isMaker) {
+            switch ($this->masterKeyCode) {
+                case MasterKeyCode::SHOHIN:
+                    $disabled = in_array($number, [1, 2, 73, 74]);
+                    break;
+                case MasterKeyCode::ITF:
+                    $disabled = in_array($number, [2, 3]);
+                    break;
+                default:
+                    $disabled = in_array($number, [1, 2]);
+                    break;
+            }
+            //非活性が確定したので以降の処理は不要。
+            if ($disabled) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
      * FDB情報（表示用）を取得
      *
-     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @param array $column      [M_FDBﾏｽﾀ項目名管理]
+     * @param bool  $hideQuality 品質非公開ﾌﾗｸﾞ
+     * @param bool  $hidePrice   価格非公開ﾌﾗｸﾞ
      * @return string 項目名のFDB情報
      */
-    public function getDataLabel(array $column): string
+    public function getDataLabel(array $column, bool $hideQuality, bool $hidePrice): string
     {
-        $data = $this->getData($column);
+        //・非公開フラグによる表示
+        if ($hideQuality && $column['品質公開項目'] === '1' || $hidePrice && $column['価格公開項目'] === '1') {
+            if ($column['非公開項目'] === '1') {
+                return '非公開';
+            } else {
+                return '';
+            }
+        }
+        //・データ取得
+        $data = $this->getData($column['numberKey']);
         if ($data === '') {
             return '';
         }
+        //・セレクトボックスは置き替え
         if ($column['要素'] === '1') {
-            //セレクトボックスは置き替え
-            return $this->getCodeList($column['項目連番'])[$data];
+            $codeList = $this->getCodeList($column);
+            if (array_key_exists($data, $codeList)) {
+                return $codeList[$data];
+            }
         }
         return $data;
     }
 
     /**
-     * 画像情報の存在チェック
+     * カテゴリの存在チェック
      *
      * @param string $category 指定カテゴリCD
      * @return bool true:存在する／false:存在しない
      */
-    public function isExistImage(string $category): bool
+    public function isExistCategory(string $category): bool
     {
-        if ($this->masterKeyCode !== MasterKeyCode::IMAGE) {
-            return false;
-        }
-        //コピーして先頭を取得（fdbDataList -> [M_FDB画像情報 -> [G01 -> [], G02 -> [], …
-        $copy = $this->fdbDataList;
-        $table = array_shift($copy);
-        //指定カテゴリにデータ件数有り
-        return count($table[$category]) > 0;
+        $data = array_filter(array_keys($this->fdbDataList), function ($key) use ($category) {
+            return strpos($key, "{$this->masterKeyCode}_$category") === 0;
+        });
+        return count($data) > 0;
+    }
+
+    /**
+     * [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]の存在チェック
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return bool [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]が存在する場合true
+     */
+    public function isExistCodeList(array $column): bool
+    {
+        $numberList = array_map(function ($row) {
+            return $row['項目連番'];
+        }, $this->codeList);
+        return in_array($column['項目連番'], array_values($numberList));
     }
 
     /**
@@ -277,78 +395,18 @@ class Fmf020FdbData
      */
     public function getCodeList(array $column): array
     {
-        $list = [];
+        //必須項目でない場合、空欄あり
+        if ($column['必須項目'] !== '1') {
+            $list = ['' => ''];
+        } else {
+            $list = [];
+        }
         foreach ($this->codeList as $item) {
             if ($item['項目連番'] === $column['項目連番']) {
                 $list += [$item['ｺｰﾄﾞ値'] => $item['ｺｰﾄﾞ名称']];
             }
         }
-        //必須項目でない場合、セレクトボックスに空欄を追加
-        if (count($list) > 0 && $column['必須項目'] !== '1') {
-            $list = array_merge(['' => ''], $list);
-        }
         return $list;
-    }
-
-    /**
-     * 項目連番の非活性判定処理
-     *
-     * TODO: ※ASPコピペ
-     * TODO: 判定はテーブルに無いと項目連番が変わった際に一気に崩れる
-     * TODO: ・非活性区分：活性=0、常時=1、更新時のみ=2、メーカーログイン時のみ=3、更新時またはメーカーログイン時のみ=4
-     *
-     * @param string $number   項目連番
-     * @param bool   $isUpdate 更新フラグ
-     * @param bool   $isMaker  メーカーログオン
-     * @return bool true:活性／false:非活性
-     */
-    public function isDisabledColumn(string $number, bool $isUpdate, bool $isMaker): bool
-    {
-        $disabled = false;
-
-        //・必ず非活性になる項目
-        switch ($this->masterKeyCode) {
-            case MasterKeyCode::SHOHIN:
-                $disabled = in_array($number, [15, 54, 61, 66, 69, 70, 91, 92, 93, 109, 133, 313, 340, 354]);
-                break;
-            case MasterKeyCode::ITF:
-                $disabled = in_array($number, [8, 86, 87, 92]);
-                break;
-            case MasterKeyCode::UCHIWAKE:
-                break;
-            case MasterKeyCode::IMAGE:
-                $disabled = $number == 27;
-                break;
-        }
-        //・更新の場合、キー項目が非活性
-        if ($isUpdate) {
-            switch ($this->masterKeyCode) {
-                case MasterKeyCode::SHOHIN:
-                case MasterKeyCode::UCHIWAKE:
-                case MasterKeyCode::IMAGE:
-                    $disabled = in_array($number, [0, 1, 2, 3]);
-                    break;
-                case MasterKeyCode::ITF:
-                    $disabled = in_array($number, [1, 2, 3, 4]);
-                    break;
-            }
-        }
-        //・メーカーログインの場合、メーカー情報が非活性
-        if ($isMaker) {
-            switch ($this->masterKeyCode) {
-                case MasterKeyCode::SHOHIN:
-                    $disabled = in_array($number, [1, 2, 73, 74]);
-                    break;
-                case MasterKeyCode::ITF:
-                    $disabled = in_array($number, [2, 3]);
-                    break;
-                case MasterKeyCode::UCHIWAKE:
-                case MasterKeyCode::IMAGE:
-                    $disabled = in_array($number, [1, 2]);
-                    break;
-            }
-        }
-        return $disabled;
     }
 
     /**
@@ -413,6 +471,60 @@ class Fmf020FdbData
             }
         }
         return [];
+    }
+
+    /**
+     * FDB情報リストの取得処理
+     *
+     * - key   :{ﾏｽﾀ識別CD}_{ｶﾃｺﾞﾘｰCD}_{項目連番}
+     * - value :登録値
+     *
+     * @return array
+     */
+    public function getFdbDataList(): array
+    {
+        $data = [];
+        foreach ($this->fdbFixedList as $item) {
+            $data[] = [
+                'key'   => $item['numberKey'],
+                'value' => $this->getData($item['numberKey']),
+            ];
+        }
+        foreach ($this->fdbTabList as $item) {
+            $data[] = [
+                'key'   => $item['numberKey'],
+                'value' => $this->getData($item['numberKey']),
+            ];
+        }
+        return $data;
+    }
+
+    /**
+     * FDB情報リスト（ラベル）の取得処理
+     *
+     * - key   :{ﾏｽﾀ識別CD}_{ｶﾃｺﾞﾘｰCD}_{項目連番}
+     * - value :登録値（ラベル）
+     *
+     * @param bool $hideQuality 品質非公開ﾌﾗｸﾞ
+     * @param bool $hidePrice   価格非公開ﾌﾗｸﾞ
+     * @return array
+     */
+    public function getFdbDataLabelList(bool $hideQuality, bool $hidePrice): array
+    {
+        $data = [];
+        foreach ($this->fdbFixedList as $item) {
+            $data[] = [
+                'key'   => $item['numberKey'],
+                'value' => $this->getDataLabel($item, $hideQuality, $hidePrice),
+            ];
+        }
+        foreach ($this->fdbTabList as $item) {
+            $data[] = [
+                'key'   => $item['numberKey'],
+                'value' => $this->getDataLabel($item, $hideQuality, $hidePrice),
+            ];
+        }
+        return $data;
     }
     //endregion
 

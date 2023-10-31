@@ -77,6 +77,9 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label">
                 <label>承認ルートコード</label>
+                <?php if (!$formData['initialShoninRouteCode']): ?>
+                    <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                <?php endif; ?>
             </td>
             <td>
                 <?php if (!$formData['initialShoninRouteCode']): ?>

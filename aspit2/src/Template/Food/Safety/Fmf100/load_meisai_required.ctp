@@ -11,8 +11,12 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $categoryData
+ * @var array         $alwaysListData
  * @var array         $shohinListData
  * @var array         $setListData
+ * @var string        $caution
+ * @var string        $label
+ * @var string        $createDateTime
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
 ?>
@@ -117,7 +121,10 @@ use App\View\AspitFoodView;
     <div>
         <div class="criteria-group-header">項目選択</div>
         <div class="border-box">
-            <div id="addAll_top" class="text-button input-button normal-color-button">全て追加</div>
+            <div class="caution-alert"><?= h($caution) ?></div>
+            <div class="right-block">
+                <div id="addAll_top" class="text-button input-button normal-color-button">全て追加</div>
+            </div>
             <table id="selectTable" class="criteria-table">
                 <thead>
                 <tr>
@@ -126,38 +133,34 @@ use App\View\AspitFoodView;
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($setListData as $key => $row): ?>
-                    <?php if (h($row['常時表示ﾌﾗｸﾞ']) === "1"): ?>
-                        <tr>
-                            <td>
-                                <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
-                                <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
-                                <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
-                                    <span class="description" data-title="<?= h($row['項目名']) ?>" data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                                    <?= h($row['項目名']) ?>
-                                    <input type="hidden" class="id" value="description_items">
-                                </span>
-                                <?php else: ?>
-                                    <span><?= h($row['項目名']) ?></span>
-                                <?php endif; ?>
-                            </td>
-                            <td></td>
-                        </tr>
-                    <?php endif; ?>
+                <?php foreach ($alwaysListData as $key => $row): ?>
+                    <tr>
+                        <td>
+                            <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
+                                      data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                <?= h($row['表示用項目名']) ?>
+                                <input type="hidden" class="id" value="description_items">
+                            </span>
+                            <?php else: ?>
+                                <span><?= h($row['表示用項目名']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td></td>
+                    </tr>
                 <?php endforeach; ?>
                 <?php foreach ($shohinListData as $key => $row): ?>
-                    <tr class="addRow <?= (h($row['常時表示ﾌﾗｸﾞ']) === "1") ? "" : "bg_color_" . h($row['ﾏｽﾀ識別CD']); ?> <?= h($row['フィルター']) ?>"
+                    <tr class="addRow bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?> <?= h($row['フィルター']) ?>"
                         style="display:none;">
                         <td>
-                            <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
-                            <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
                             <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
-                                <span class="description" data-title="<?= h($row['項目名']) ?>" data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                                    <?= h($row['項目名']) ?>
+                                <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
+                                      data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?= h($row['表示用項目名']) ?>
                                     <input type="hidden" class="id" value="description_items">
                                 </span>
                             <?php else: ?>
-                                <span><?= h($row['項目名']) ?></span>
+                                <span><?= h($row['表示用項目名']) ?></span>
                             <?php endif; ?>
                         </td>
                         <td class="center">
@@ -165,21 +168,28 @@ use App\View\AspitFoodView;
                                  data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
                             </div>
                             <span style="display:none;">済</span>
+                            <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
+                            <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
 
             </table>
-            <div id="addAll_bottom" class="text-button input-button normal-color-button">全て追加</div>
+            <div class="right-block">
+                <div id="addAll_bottom" class="text-button input-button normal-color-button">全て追加</div>
+            </div>
         </div>
     </div>
 
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
+    <?= $this->AspitFood->hidden('createDateTime', ['value' => $createDateTime]); ?>
     <div>
-        <div class="criteria-group-header">必須項目選択</div>
+        <div class="criteria-group-header"><?= h($label) ?></div>
         <div class="border-box">
-            <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
+            <div class="right-block">
+                <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
+            </div>
             <table id="setTable" class="criteria-table">
                 <thead>
                 <tr>
@@ -188,35 +198,50 @@ use App\View\AspitFoodView;
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($setListData as $key => $row): ?>
-                    <tr class="addRow <?= (h($row['常時表示ﾌﾗｸﾞ']) === "1") ? "" : "bg_color_" . h($row['ﾏｽﾀ識別CD']); ?>">
+                <?php foreach ($alwaysListData as $key => $row): ?>
+                    <tr>
                         <td>
-                            <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
-                            <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
                             <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
-                                <span class="description" data-title="<?= h($row['項目名']) ?>" data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                                    <?= h($row['項目名']) ?>
+                                <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
+                                      data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?= h($row['表示用項目名']) ?>
                                     <input type="hidden" class="id" value="description_items">
                                 </span>
                             <?php else: ?>
-                                <span><?= h($row['項目名']) ?></span>
+                                <span><?= h($row['表示用項目名']) ?></span>
                             <?php endif; ?>
                         </td>
-                        <?php if (h($row['常時表示ﾌﾗｸﾞ']) === "1"): ?>
-                            <td class="center">必須</td>
-                        <?php else: ?>
-                            <td class="center">
-                                <div class="text-button select-button normal-color-button"
-                                     data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
-                                </div>
-                            </td>
-                        <?php endif; ?>
+                        <td class="center">必須</td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php foreach ($setListData as $key => $row): ?>
+                    <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?>">
+                        <td>
+                            <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
+                                <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
+                                      data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                    <?= h($row['表示用項目名']) ?>
+                                    <input type="hidden" class="id" value="description_items">
+                                </span>
+                            <?php else: ?>
+                                <span><?= h($row['表示用項目名']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="center">
+                            <div class="text-button select-button normal-color-button"
+                                 data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
+                            </div>
+                            <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>
+                            <?= $this->AspitFood->hidden('num[]', ["value" => h($row['項目連番'])]); ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
 
             </table>
-            <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
+            <div class="right-block">
+                <div id="releaseAll_bottom" class="text-button input-button normal-color-button">全て解除</div>
+            </div>
         </div>
     </div>
     <?= $this->AspitFood->formEnd(); ?>

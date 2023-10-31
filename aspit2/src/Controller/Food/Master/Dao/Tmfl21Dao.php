@@ -21,6 +21,7 @@ use App\Common\Item\PagingItem;
  * @category DataAccessObject
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
  * @version  Rev 23.7.14  V2A9-753 残業時間算出の整合性向上の改修(s-1249) by 吉田
+ * @version  Rev 23.10.30 V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 松本
  */
 class Tmfl21Dao extends BaseKintaiDao
 {
@@ -220,6 +221,7 @@ SQL;
      */
     private function selectChangeWorkSettingFromMaster(string $kigyoCode, string $patternCode)
     {
+        //TODO 桁数、端数処理の項目追加
         $sql = <<<SQL
 SELECT
   変形労働ﾊﾟﾀｰﾝCD
@@ -297,10 +299,12 @@ SQL;
         return $stmt->selectExistData();
     }
 
+    //TODO 所定時間の取得処理
+
     /**
      * [M_変形労働ﾊﾟﾀｰﾝ]データ更新処理
      *
-     * @param array $data 更新データ配列
+     * @param array  $data       更新データ配列
      * @param string $updateDate 更新日付
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
@@ -406,6 +410,7 @@ SQL;
      */
     private function insertChangeWorkPatternData(array $data, string $updateDate)
     {
+        //TODO 桁数、端数処理の項目追加
         $sql = <<<SQL
 INSERT INTO M_変形労働ﾊﾟﾀｰﾝ (
 企業CD
@@ -477,7 +482,7 @@ SQL;
     /**
      * [M_履歴_変形労働ﾊﾟﾀｰﾝ]データ登録
      *
-     * @param array $data 登録データ配列
+     * @param array  $data        登録データ配列
      * @param string $patternCode パターンCD
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
@@ -528,5 +533,9 @@ SQL;
         $stmt->bindIntValue('patternCode', $patternCode);
         return $stmt->executeSql();
     }
+
+    //TODO M_変形労働別月別所定時間設定 削除
+    //TODO M_変形労働別月別所定時間設定 登録
+    //TODO M_履歴_変形労働別月別所定時間設定 登録
 
 }

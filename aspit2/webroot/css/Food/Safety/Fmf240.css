@@ -76,12 +76,12 @@
 #paginationArea_loadMeisaiShonin_bottom,
 #paginationArea_loadMeisaiHistory,
 #paginationArea_loadMeisaiHistory_bottom {
-    width: 1400px;
+    width: calc(100% - 20px);
 }
 
 #detailTable_loadMeisaiShonin,
 #detailTable_loadMeisaiHistory {
-    width: 1400px;
+    width: calc(100% - 20px);
     /*table.detail-table 指定*/
 }
 
@@ -92,14 +92,15 @@
 
 #detailTable_loadMeisaiShonin tbody tr td.image,
 #detailTable_loadMeisaiHistory tbody tr td.image {
-    width: 50px;
+    padding: 0;
     text-align: center;
+    width: 60px;
 }
 
 #detailTable_loadMeisaiShonin tbody tr td.image img,
 #detailTable_loadMeisaiHistory tbody tr td.image img {
-    width: 40px;
-    height: auto;
+    height: 40px;
+    width: auto;
 }
 
 #detailTable_loadMeisaiShonin tbody tr td.code,

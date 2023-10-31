@@ -102,8 +102,8 @@ class Fmf050Controller extends BaseAspitSafetyController
                 $handlingDateMinYear = DateTimeUtility::MIN_YEAR;
                 $handlingDateMaxYear = DateTimeUtility::MAX_YEAR;
             } else {
-                $shiireAchievementsMinYear = date_create()->modify('-1 year')->format('Y');
-                $shiireAchievementsMaxYear = date_create()->modify('+1 year')->format('Y');
+                $shiireAchievementsMinYear = date_create()->modify('-2 year')->format('Y');
+                $shiireAchievementsMaxYear = date_create()->format('Y');
                 // 最終更新日付・最終確認日付用の最大年取得
                 $currentYear = date_create()->format('Y');
 
@@ -187,10 +187,10 @@ class Fmf050Controller extends BaseAspitSafetyController
                 'shiireAchievementsKbn'         => 1,
                 'makerPrivateCodeMethod'        => CodeMethod::VALUE,
                 'commonShohinCodeMethod'        => CodeMethod::VALUE,
-                'shohinNameCondition'           => 2,
-                'kikakuCondition'               => 2,
-                'genzairyoCondition'            => 2,
-                'genzairyoGensanchiCondition'   => 2,
+                'shohinNameCondition'           => 1,
+                'kikakuCondition'               => 1,
+                'genzairyoCondition'            => 1,
+                'genzairyoGensanchiCondition'   => 1,
                 'shiireAchievementsMinYear'     => $shiireAchievementsMinYear,
                 'shiireAchievementsMaxYear'     => $shiireAchievementsMaxYear,
                 'handlingDateMinYear'           => $handlingDateMinYear,
@@ -227,9 +227,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         $dao = new Fmf050Dao($this);
         $pagingData = new PagingItem();
         $checkedRecordFlg = false;
-
         $createDateTime = $requestData['createDateTime'];
-        $batchStatus = '';
 
         try {
             if ($requestData['kensakuFlg'] === '0') {
@@ -239,22 +237,17 @@ class Fmf050Controller extends BaseAspitSafetyController
                 //行番号の更新
                 $dao->updateWorkRowNumber($createDateTime, $requestData['referenceTarget']);
             } else {
+                //・ワーク「最新確認日付更新フラグ」の更新
+                $dao->updateWorkConfirmDate($createDateTime, $requestData);
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
-                $dao->updateWorkConfirmDate($createDateTime, $requestData);
-                $checkedRecordFlg = $dao->selectExistCheckedRecord($createDateTime, $requestData);
+                $checkedRecordFlg = $dao->selectExistCheckedRecord($createDateTime, $pagingData);
             }
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Fmf050Controller->loadMeisai：[WM_FDB商品情報]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-
-            unset($requestData['page']);
-            unset($requestData['limit']);
-            unset($requestData['checkConfirm']);
-            unset($requestData['firstRowNumber']);
-            unset($requestData['lastRowNumber']);
 
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -267,11 +260,15 @@ class Fmf050Controller extends BaseAspitSafetyController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
+        unset($requestData['page']);
+        unset($requestData['limit']);
+        unset($requestData['checkConfirm']);
+
         // 利用者区分を取得
         $workUserType = $this->getAspitSession()->workUserType();
 
         // チェックが入っている行があるかのフラグ
-        $checkedRecordFlg = $checkedRecordFlg? '1':'0';
+        $checkedRecordFlg = $checkedRecordFlg ? '1':'0';
 
         //・画面固有View変数の初期化
         $this->set(compact( 'resultCode', 'requestData', 'pagingData', 'workUserType', 'checkedRecordFlg'));
@@ -304,6 +301,8 @@ class Fmf050Controller extends BaseAspitSafetyController
             'dateHandlingBaseDate'      => '',
             'dateShiireBaseDateFrom'    => '',
             'dateShiireBaseDateTo'      => '',
+            'makerPrivateCodeMethod'    => '0',
+            'commonShohinCodeMethod'    => '0',
             'gensankokuNotIncluded'     => '0',
             'allChecked'                => '0',
             'notChecked'                => '0',
@@ -420,13 +419,14 @@ class Fmf050Controller extends BaseAspitSafetyController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Fmf050Dao($this);
+        $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         try {
             //・ワークデータ更新
             $this->logger->debug('Fmf050Controller->updateRecords：最新確認日付の更新');
-            $dao->updateWorkConfirmDate($createDateTime, $requestData);
+            $dao->updateWorkConfirmDate($createDateTime, $requestData, $pagingData);
 
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
@@ -436,7 +436,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             if ($rowCount > 0) {
                 $this->logger->debug('Fmf050Controller->updateRecords：更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $resultMessage = '商品情報の最新確認日付を更新しました。';
             } else {
                 $this->logger->debug('Fmf050Controller->updateRecords：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
@@ -445,7 +445,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         } catch (AspitException $e) {
             $this->logger->error('Fmf050Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
+            $resultMessage = '商品情報の確認に失敗しました。\n再度検索を行ったうえで対象を指定してください。';
         }
 
         //・JSON形式で結果返却
@@ -479,6 +479,8 @@ class Fmf050Controller extends BaseAspitSafetyController
             'dateHandlingBaseDate'      => '',
             'dateShiireBaseDateFrom'    => '',
             'dateShiireBaseDateTo'      => '',
+            'makerPrivateCodeMethod'    => '0',
+            'commonShohinCodeMethod'    => '0',
             'gensankokuNotIncluded'     => '0',
             'allChecked'                => '0',
             'notChecked'                => '0',
@@ -494,12 +496,8 @@ class Fmf050Controller extends BaseAspitSafetyController
         $shoriId = '';
         $batchId = '';
         $aspitId = $this->getAspitSession()->aspitId();
-
-        if ($requestData['downloadPatternCondition'] === '4') {
-            $downLoadPatternFlg = '1';
-        } else {
-            $downLoadPatternFlg = '0';
-        }
+        //・アップロードフォーマットを使用するかのフラグ
+        $downLoadPatternFlg = $requestData['downloadPatternCondition'] === '4' ? '1' : '0';
 
         try {
             //・トランザクション処理

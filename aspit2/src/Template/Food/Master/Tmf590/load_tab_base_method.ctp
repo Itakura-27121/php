@@ -17,6 +17,7 @@ use App\View\AspitFoodView;
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
  * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
  */
 ?>
 
@@ -560,7 +561,7 @@ use App\View\AspitFoodView;
             <?php /*▼▼▼ 人件費適用 ▼▼▼*/ ?>
             <tr>
 
-                <td class="criteria-cell-label width-50px" rowspan="30">
+                <td class="criteria-cell-label width-50px" rowspan="31">
                     人件費
                 </td>
                 <td class="criteria-cell-label center-text">
@@ -661,7 +662,7 @@ use App\View\AspitFoodView;
 
             <?php /*▼▼▼ 計算対象 ▼▼▼*/ ?>
             <tr>
-                <td class="criteria-cell-label center-text" rowspan="7">
+                <td class="criteria-cell-label center-text" rowspan="8">
                     計算対象
                 </td>
                 <td colspan="4">
@@ -688,6 +689,16 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="3">
                     <?= $this->AspitFood->radio('overtimeWork40HourOver', ['0' => '残業時間としない', '1' => '残業時間とする'], ['val' => $baseInformationDataList['人件費計算対象週40時間超過ﾌﾗｸﾞ']]); ?>
+                </td>
+            </tr>
+
+            <?php /*▼▼▼ 休出（加算あり） ▼▼▼*/?>
+            <tr>
+                <td class="criteria-cell-label center-text">
+                    休出（加算あり）
+                </td>
+                <td colspan="3">
+                    <?= $this->AspitFood->radio('holidayShiftIn40Hour', ['1' => '週40時間計算に含める（変形含む）', '0' => '含めない'], ['val' => $baseInformationDataList['週40時間計算対象休出加算ありﾌﾗｸﾞ']]); ?>
                 </td>
             </tr>
 

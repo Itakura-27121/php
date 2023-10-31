@@ -170,11 +170,11 @@ $getStatusColorClass = function (?string $shoriStatus) {
                             <tr>
                                 <td class="table-cell-file-name">
                                     <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?php if ($uploadLog['バックアップファイルパス']): ?>
+                                        <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙﾊﾟｽ']): ?>
                                             <span class="link-text download-file" data-source-type="upload"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['ファイル名']) ?></span>
+                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['処理対象ﾌｧｲﾙ名']) ?></span>
                                         <?php else: ?>
-                                            <?= h($uploadLog['ファイル名']) ?>
+                                            <?= h($uploadLog['処理対象ﾌｧｲﾙ名']) ?>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
@@ -182,7 +182,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                     <?= h(substr($uploadLog['実行日時'], 0, 19)) ?>
                                 </td>
                                 <td class="table-cell-execute-user-id">
-                                    <?= h($uploadLog['実行ユーザID']) ?>
+                                    <?= h($uploadLog['実行ﾕｰｻﾞID']) ?>
                                 </td>
                                 <td class="table-cell-process-status <?= h($statusColorClass) ?>">
                                     <div id="shoriStatusUpload_<?= h($uploadLog['処理ID']) ?>">
@@ -201,12 +201,12 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 </td>
                                 <td class="table-cell-error-count">
                                     <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?= number_format($uploadLog['エラー件数']) ?>
+                                        <?= number_format($uploadLog['ｴﾗｰ件数']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-error-detail">
                                     <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] > LStatusCode::SUCCESSFUL): ?>
-                                        <?php if ($uploadLog['エラーファイルパス']): ?>
+                                        <?php if ($uploadLog['ｴﾗｰﾌｧｲﾙﾊﾟｽ']): ?>
                                             <span class="link-text download-file" data-source-type="uploadError"
                                                   data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
                                         <?php endif; ?>

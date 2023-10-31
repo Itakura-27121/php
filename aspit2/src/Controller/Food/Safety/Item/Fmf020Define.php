@@ -18,34 +18,28 @@ namespace App\Controller\Food\Safety\Item;
  */
 class Fmf020Define
 {
-    //region 遷移元定数
-    /** メニュー */
-    const FROM_PAGE_MENU = 'menu';
-    /** 業者食材マスタ */
-    const FROM_PAGE_TMF210 = 'tmf210';
-    /** 企業食材マスタ */
-    const FROM_PAGE_TMF430 = 'tmf430';
-    /** 商品データ照会 */
-    const FROM_PAGE_FMF050 = 'fmf050';
+    //region 利用機能モード定数
+    /** 通常機能 */
+    const MODE_NORMAL = '1';
+    /** 閲覧機能 */
+    const MODE_REFER = '2';
+    /** 承認機能 */
+    const MODE_SHONIN = '5';
     //endregion
 
     //region VIEWタイプ定数
+    /** 参照画面 */
+    const VIEW_TYPE_REFER = '1';
+    /** 一時保存データ読込画面 */
+    const VIEW_TYPE_TEMP = '2';
     /** 入力画面 */
-    const VIEW_TYPE_INPUT = '0';
-    /** 入力画面（更新） */
-    const VIEW_TYPE_UPDATE = '1';
+    const VIEW_TYPE_INPUT = '3';
     /** 確認画面 */
-    const VIEW_TYPE_CONFIRM = '2';
-    /** 確認画面（入力後） */
-    const VIEW_TYPE_RECONFIRM = '3';
+    const VIEW_TYPE_CONFIRM = '4';
     /** 公開設定画面 */
-    const VIEW_TYPE_PUBLISH = '6';
+    const VIEW_TYPE_PUBLISH = '5';
     /** 完了画面 */
     const VIEW_TYPE_COMPLETE = '9';
-    /** 一時保存データ読込画面 */
-    const VIEW_TYPE_TEMP = '10';
-    /** 承認画面 */
-    const VIEW_TYPE_SHONIN = '20';
     //endregion
 
     //region 表示項目絞り込み定数
@@ -67,23 +61,6 @@ class Fmf020Define
     const FILTER_PITS = '8';
     //endregion
 
-    /**
-     * 遷移元が食材マスタ判定
-     * TODO: サンプル関数
-     *
-     * @param string $from 遷移元
-     * @return bool 食材マスタから遷移した場合true
-     */
-    public static function isFromTMF(string $from): bool
-    {
-        switch ($from) {
-            case self::FROM_PAGE_TMF210:
-            case self::FROM_PAGE_TMF430:
-                return true;
-            default:
-                return false;
-        }
-    }
 
     /**
      * 表示項目絞り込み用のをhidden要素を返却する
@@ -108,6 +85,7 @@ class Fmf020Define
         //表示項目の絞り込みの隠し項目に変換
         return join('', array_map(function ($name, $key) use ($column, $isAlways) {
             if ($isAlways) {
+                //常に表示する
                 $value = 1;
             } else {
                 $value = $column[$name] ? 1 : 0;
@@ -125,15 +103,16 @@ HTML;
      *
      * TODO: 除外したいnameを精査
      *
-     * @param string $name   パラメータ名
+     * @param string $name パラメータ名
      * @return bool true:inputFormに含まれる／false:含まれない
      */
     public static function includeFormNameAsRequestData(string $name): bool
     {
-        $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo'];
+        $nameList = ['aspitDummy', 'checkShiire', 'checkKigyo', 'itfCodeList', 'uchiwakeCodeList', 'hidDeleteItfCode', 'hidDeleteUchiwakeCode'];
         if (in_array($name, $nameList)) {
             return true;
         }
+        //・fdbInput_：入力画面のinput要素
         $prefixList = ['fdbInput_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {

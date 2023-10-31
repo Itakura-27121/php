@@ -31,6 +31,11 @@
     line-height: 20px;
 }
 
+/*通知先メールアドレス横幅*/
+#notificationMailAddress {
+    width: 30%;
+}
+
 /*タブ名称*/
 .criteria-tab-item{
     width: 150px;

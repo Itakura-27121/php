@@ -49,6 +49,7 @@
  * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
  * @version  Rev 20.11.30 No.212 【保守対応】発注入力画面更新対象なしについて（help-6168） by 松尾
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
+ * @version  Rev 23.10.31  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 阿部
  */
 
 /**
@@ -1593,6 +1594,9 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                                     {"name": "meisaiRowCount", "value": meisaiRowCount},
                                     {"name": "favorite", "value": $("#favorite").val()}
                                 ];
+
+                                //スクロールによる明細行読み込みである場合のフラグ
+                                xMergeData.push({"name": "scrollPagingFlag", "value": "true"});
 
                                 //Ajax呼び出し
                                 aspit.load({

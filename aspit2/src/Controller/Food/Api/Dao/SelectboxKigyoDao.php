@@ -33,6 +33,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「eigyoshoCode」に「9999:全ての営業所」を追加 by 吉村
  * @version  Rev 23.6.26  V2A9-72 FC請求の適格請求書対応（s-1017） 「excludeSelf」「includeOwner」を追加 by 吉村
+ * @version  Rev 23.10.18 V2A9-98 食の安心情報サービス リニューアル(s-1162) 検索条件に「useSafety」を追加 by 村山
  */
 class SelectboxKigyoDao extends BaseSelectboxDao
 {
@@ -68,6 +69,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
      *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
+     *                        'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -103,6 +105,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
      *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
+     *                        'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -162,6 +165,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                               'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
      *                               'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                               'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
+     *                               'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -226,6 +230,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'hasAuthorityInsertShokuzai' =>'0:絞り込み無し 1:仕入先が食材登録権限を有している企業のみに絞り込む',
      *                        'eigyoshoCode'               =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定、9999:全ての営業所）',
      *                        'excludeSoftMerit'           =>'0:絞り込み無し 1:「[M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] = 0」の企業のみにする（※ソフメリ企業の除外）',
+     *                        'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -249,6 +254,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
             'eigyoshoCode'               => '',
             'excludeSoftMerit'           => 0,
             'includeOwner'               => 0,
+            'useSafety'                  => 0,
         ];
         $option = [
             'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
@@ -301,6 +307,7 @@ SELECT
  AND '__excludeSelf__'
  AND '__hasAuthorityInsertShokuzai__'
  AND '__excludeSoftMerit__'
+ AND '__useSafety__'
  ORDER BY
  抽出企業.[ソート用企業]
 SQL;
@@ -370,6 +377,19 @@ PARTS;
         }
         $sql = str_replace($search, $replace, $sql);
 
+        $search = " AND '__useSafety__'";
+        if ($aspitSession->workUserType() === UserType::SHIIRE && $criteria['useSafety'] === '1') {
+            $replace = <<<PARTS
+ AND EXISTS
+ (SELECT * FROM [M_企業修正] WITH(NOLOCK)
+  WHERE [M_企業修正].[企業CD] = [M_企業].[企業CD]
+    AND [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1
+ )
+PARTS;
+        } else {
+            $replace = '';
+        }
+        $sql = str_replace($search, $replace, $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

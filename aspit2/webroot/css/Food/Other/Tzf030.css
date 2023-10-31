@@ -126,8 +126,13 @@
 }
 
 #detailTable_loadSettingMeisai {
-    width: 1000px;
+    width: 1100px;
     /*table.detail-table 指定*/
+}
+
+.description-item-name {
+    text-decoration: underline;
+    cursor: pointer;
 }
 
 /*endregion*/

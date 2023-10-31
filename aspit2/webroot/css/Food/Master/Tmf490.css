@@ -5,15 +5,24 @@
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 神宮
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version Rev 23.5.25  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 23.10.03 V2A9-98 食の安心情報サービス リニューアル by 村山
  */
 
 /*region index用 */
-#commandConfigureDownloadOutputItem,
-#commandConfigureDiscontinue,
-#commandShowLayerDlUlHistory {
+#commandPerTenpoDownload {
     width: 90px;
     min-width: 90px;
-    /* 文字がはみ出る場合は、個別に幅を調整する */
+}
+
+#commandConfigureDownloadOutputItem,
+#commandConfigureDiscontinue {
+    width: 100px;
+    min-width: 100px;
+}
+
+#commandShowLayerDlUlHistory {
+    width: 108px;
+    min-width: 108px;
 }
 
 #criteriaTable {
@@ -44,7 +53,7 @@
 }
 
 #shokuzaiCodeRangeArea {
-    width: 310px;
+    width: 320px;
 }
 
 #shokuzaiCodeRangeArea input {

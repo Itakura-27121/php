@@ -17,6 +17,9 @@
 //DateObj
 //編集フラグ
 let isModified_dataForm;
+//ユーザータイプ定数
+//利用者区分(メーカー)
+const USER_TYPE_MAKER = "6";
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -254,9 +257,19 @@ function asOnClick_updateRecord() {
     if (!afValidate_updateRecord()) {
         return;
     }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
+
+    if ($("#hidWorkUserType").val() !== USER_TYPE_MAKER && $("#notificationMailAddress").val() === "") {
+        //通知先メールアドレスが未入力の場合は確認メッセージの内容を変更する
+        if (!confirm("通知先メールアドレスが入力されていないため、メールでの通知は行われませんがよろしいですか？")) {
+            return;
+        }
+    } else {
+        //通常確認メッセージ
+        if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+            return;
+        }
     }
+
     isModified_dataForm = false;
 
     //更新実行

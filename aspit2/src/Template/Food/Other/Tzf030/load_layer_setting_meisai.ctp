@@ -11,11 +11,11 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $searchConditionList
  * @var int           $pageLimit
+ * @var int           $recodeNo
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerSettingMeisai">
@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
         </div>
         <div>
             <div>
-                <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
+                <div id="loadLayerSettingMeisai_actionToggleCriteria" class="toggle-criteria-button text-button">
                     <span id="actionToggleSettingMeisaiCriteriaText">検索条件を閉じる</span>
                     <span id="actionToggleSettingMeisaiCriteriaSymbol" class="toggle-symbol">▲</span>
                 </div>
@@ -60,42 +60,50 @@ use App\View\AspitFoodView;
                     件
                 </td>
             </tr>
-            <?php //TODO:取得した検索項目を設定すること ?>
-            <tr>
-                <td class="criteria-cell-label">
-                    企業CD
-                </td>
-                <td class="cell-criteria-field">
-                    <div class="flexbox-flex-start">
-                        <div id="kigyoCodeRangeArea">
-                            <?= $this->AspitFood->text('kigyoCodeFrom', 8, ['class' => 'numeric-8']); ?>
-                            ～
-                            <?= $this->AspitFood->text('kigyoCodeTo', 8, ['class' => 'numeric-8']); ?>
+            <?php foreach ($searchConditionList as $i => $searchCondition): ?>
+                <?php $suffix = str_pad((string)$i, 3, '0', STR_PAD_LEFT); ?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        <?= h($searchCondition) ?>
+                    </td>
+                    <td class="cell-criteria-field">
+                        <div class="flexbox-flex-start">
+                            <div id="codeRangeArea_<?= $i ?>">
+                                <?= $this->AspitFood->text('codeFrom_' . $suffix, 8, ['class' => 'numeric-8', 'data-index' => $suffix]); ?>
+                                ～
+                                <?= $this->AspitFood->text('codeTo_' . $suffix, 8, ['class' => 'numeric-8', 'data-index' => $suffix]); ?>
+                            </div>
+                            <div id="codeMethodArea_<?= $i ?>">
+                                <?= $this->AspitFood->radio('codeMethod_' . $suffix, CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE, 'data-index' => $suffix]); ?>
+                            </div>
                         </div>
-                        <div id="kigyoCodeMethodArea">
-                            <?= $this->AspitFood->radio('kigyoCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
-                        </div>
-                    </div>
-                </td>
-            </tr>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </table>
     </div>
-    <?= $this->AspitFood->formEnd(); ?>
-    <?php /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
+    <input type="hidden" name="recodeNo" value="<?= h($recodeNo) ?>"/>
 
     <div id="requestAdditionFlexContainer" class="flexbox-space-between">
         <div id="requestAdditionFlexLeft"></div>
-        <div id="actionSearchMeisai" class="request-action-button text-button">
+        <div id="loadLayerSettingMeisai_actionSearch" class="request-action-button text-button">
             検索
         </div>
         <div id="requestAdditionFlexRight"></div>
     </div>
+
+    <?= $this->AspitFood->formEnd(); ?>
+    <?php /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
     <div id="messageContainer_loadLayerSettingMeisai" class="display-none">
         <div class="flexbox-center">
             <span id="messageText_loadLayerSettingMeisai" class="notice-message"></span>
         </div>
+    </div>
+
+    <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
+    <div id="meisaiContainer_loadLayerSettingMeisai">
     </div>
 </div>
 <input type="hidden" id="resultCode_loadLayerSettingMeisai" value="<?= h($resultCode) ?>"/>

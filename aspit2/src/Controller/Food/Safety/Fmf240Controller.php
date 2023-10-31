@@ -88,6 +88,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             $subTitleHistory = $title1['ｻﾌﾞﾀｲﾄﾙ'];
 
             //・変数初期化処理
+            $requestType = "";
             $minYear = date_create()->modify('-2 year')->format('Y');
             $maxYear = date_create()->format('Y');
             $searchFormData = [
@@ -144,12 +145,10 @@ class Fmf240Controller extends BaseAspitSafetyController
             if (!($dao->selectExistFDBKubun())) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
-            } else {
+            } else if (!($dao->selectExistShoninKubun())) {
                 // 承認機能の使用区分チェック
-                if (!($dao->selectExistShoninKubun())) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
-                }
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
             }
 
             //承認依頼元（企業／仕入先）の指定
@@ -160,7 +159,6 @@ class Fmf240Controller extends BaseAspitSafetyController
                 case UserType::SHIIRE:
                     $requestType = "maker";
                     break;
-
             }
 
             //承認ルートのセレクトボックス
@@ -212,14 +210,14 @@ class Fmf240Controller extends BaseAspitSafetyController
         $dao = new Fmf240Dao($this);
         $pagingData = new PagingItem();
         $selectShoninRoute = [];
-        $otherPageStatus = 1;
+        $otherPageStatus = 0;
 
         try {
             //承認ルートのセレクトボックス
             $rows = $dao->selectShoninRouteData_forShonin();
 
             foreach ($rows as $value) {
-                $selectShoninRoute[$value['userId']][$value['code']] = $value['name'];
+                $selectShoninRoute[$value['code']] = $value['name'];
             }
 
             // ページ処理
@@ -242,10 +240,6 @@ class Fmf240Controller extends BaseAspitSafetyController
 
             // 表示データをワークより取得
             $pagingData = $dao->selectSearchMeisai_forShonin($requestData['createDateTime'], $pagingData);
-            //他ページのチェック、選択承認ルートの設定行数を取得
-            $checkCount = $dao->checkShoninOtherPage($requestData['createDateTime'], $pagingData);
-            $otherPageStatus = ($checkCount > 0) ? 1 : 0; //0:全て未設定 1:設定行有り
-
             if ($pagingData->total === 0) {
                 // 結果0件
                 $resultCode = CODE_NO_RECORD;
@@ -255,6 +249,12 @@ class Fmf240Controller extends BaseAspitSafetyController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
+
+            //他ページのチェック、選択承認ルートの設定行数を取得
+            if ($dao->selectExistShoninOtherPage($requestData['createDateTime'], $pagingData)) {
+                $otherPageStatus = 1;
+            }
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf240Controller->loadMeisaiShonin：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -411,23 +411,17 @@ class Fmf240Controller extends BaseAspitSafetyController
         try {
             list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $fileName = 'fdbShoninHistory_' . date_create_immutable($requestData['createDateTime'])->format('YmdHis') . '.csv';
 
                 //ワークデータの登録
                 $batchSqlId = $dao->insertBatchSql_ForInsertWorkTable($createDateTime, $requestData);
-
                 //ダウンロードログに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $fileName, $requestData, $this->getProgramId());
+                $shoriId = $dao->insertDownloadLogTables($createDateTime, '', $requestData, $this->getProgramId());
 
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
 
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '';
-
             //バッチ起動
-            /*MEMO:未実装
-            //・商品情報承認ダウンロードバッチを起動： FMP250/FMP250.exe 処理ID バッチSQLID
+            //商品情報承認ダウンロードバッチを起動： FMP250/FMP250.exe 処理ID バッチSQLID
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP250' . DS . 'FMP250.exe ' . $shoriId . ' ' . $batchSqlId;
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -442,7 +436,6 @@ class Fmf240Controller extends BaseAspitSafetyController
                 //バッチエラー時、ログから削除
                 $dao->deleteDownloadLogTables($shoriId);
             }
-            */
 
         } catch (AspitException $e) {
             $this->logger->error('Fmf240Controller->kickExeDownload：ダウンロード処理エラー', $e);
@@ -636,6 +629,8 @@ class Fmf240Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf240Controller->kickExeShoninAndCheck：承認・チェック要求処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $batchId = "";
+        $shoriId = "";
         $dao = new Fmf240Dao($this);
 
         //画面から検索値を取得
@@ -659,18 +654,19 @@ class Fmf240Controller extends BaseAspitSafetyController
             $dao->updateWorkTable_forShonin($requestData);
 
             $shoriId = $this->transaction(function () use ($dao, $requestData) {
-
                 //商品情報承認実行ログに保存
                 return $dao->insertShoninLogTables($requestData);
             });
 
-            //・商品情報承認バッチを起動： FMP240/FMP240.exe [L_商品情報承認実行ログ].[処理ID]
+            //バッチ起動
+            //商品情報承認バッチを起動： FMP240/FMP240.exe [L_商品情報承認実行ログ].[処理ID]
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP240' . DS . 'FMP240.exe ' . $shoriId;
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
-            $resultCode = $result['resultCode'];
-            $resultMessage = $result['resultMessage'];
-            if ($batchId !== '') {
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+                $resultMessage = $result['resultMessage'];
+            } else {
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '';
             }

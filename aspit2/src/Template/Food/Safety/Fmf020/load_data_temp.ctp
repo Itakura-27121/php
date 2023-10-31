@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
 ?>
 <?php /* 読込せず入力を始めるボタン */ ?>
 <div class="flexbox-center">
-    <div id="actionLoadNewData" class="request-action-button text-button">
+    <div id="actionLoadDataNew" class="request-action-button text-button">
         読込せず入力を始める
     </div>
 </div>
@@ -50,13 +50,18 @@ use App\View\AspitFoodView;
                 <?php foreach ($tempList as $key => $row): ?>
                     <tr>
                         <td class="td-load">
-                            <div id="actionLoadTempData_<?= h($key) ?>" class="normal-button text-button">読込</div>
+                            <div id="actionLoadTempData_<?= h($key) ?>" class="normal-button text-button"
+                                 data-create-date-time="<?= h($row['作成日時']) ?>"
+                                 data-maker-code="<?= h($row['メーカーコード']) ?>"
+                                 data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
+                                 data-common-shohin-code="<?= h($row['共通商品コード']) ?>">読込
+                            </div>
                         </td>
-                        <td class="td-date"><?= h($row['保存日時']); ?></td>
+                        <td class="td-date"><?= h($row['作成日時']); ?></td>
                         <td class="td-code"><?= h($row['メーカーコード']); ?></td>
                         <td class="td-private-code"><?= h($row['メーカープライベートコード']); ?></td>
                         <td class="td-shohin-code"><?= h($row['共通商品コード']); ?></td>
-                        <td class="td-kana-name"><?= h($row['メーカー正式商品名(カナ)']); ?></td>
+                        <td class="td-kana-name"><?= h($row['メーカー正式商品名（カナ）']); ?></td>
                         <td class="td-exists"><?= h($row['ITF']); ?></td>
                         <td class="td-exists"><?= h($row['内訳']); ?></td>
                         <td class="td-exists"><?= h($row['画像']); ?></td>
@@ -98,13 +103,19 @@ use App\View\AspitFoodView;
                 <?php foreach ($workList as $key => $row): ?>
                     <tr>
                         <td class="td-load">
-                            <div id="actionLoadWorkData_<?= h($key) ?>" class="normal-button text-button">読込</div>
+                            <div id="actionLoadWorkData_<?= h($key) ?>" class="normal-button text-button"
+                                 data-create-date-time="<?= h($row['作成日時']) ?>"
+                                 data-aspit-id="<?= h($row['AspitID']) ?>"
+                                 data-maker-code="<?= h($row['メーカーコード']) ?>"
+                                 data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
+                                 data-common-shohin-code="<?= h($row['共通商品コード']) ?>">読込
+                            </div>
                         </td>
-                        <td class="td-date"><?= h($row['保存日時']); ?></td>
+                        <td class="td-date"><?= h($row['作成日時']); ?></td>
                         <td class="td-code"><?= h($row['メーカーコード']); ?></td>
                         <td class="td-private-code"><?= h($row['メーカープライベートコード']); ?></td>
                         <td class="td-shohin-code"><?= h($row['共通商品コード']); ?></td>
-                        <td class="td-kana-name"><?= h($row['メーカー正式商品名(カナ)']); ?></td>
+                        <td class="td-kana-name"><?= h($row['メーカー正式商品名（カナ）']); ?></td>
                         <td class="td-exists"><?= h($row['ITF']); ?></td>
                         <td class="td-exists"><?= h($row['内訳']); ?></td>
                         <td class="td-exists"><?= h($row['画像']); ?></td>
