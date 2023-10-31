@@ -112,10 +112,11 @@ HTML;
         if (in_array($name, $nameList)) {
             return true;
         }
-        //・fdbInput_：入力画面のinput要素
-        //・tempLoad_：一時保存データ読込画面で読込ボタン押下時のパラメータ
+        //・checkFilter_  ：絞り込み表示項目のチェック
+        //・fdbInput_     ：入力画面のinput要素
+        //・tempLoad_     ：一時保存データ読込画面で読込ボタン押下時のパラメータ
         //・hidExistImage_：登録済みの画像区分を更新対象に含める
-        $prefixList = ['fdbInput_', 'tempLoad_', 'hidExistImage_'];
+        $prefixList = ['checkFilter_', 'fdbInput_', 'tempLoad_', 'hidExistImage_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

@@ -136,7 +136,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
                 //・ITF確認
                 //$requestData['makerCode'] = '4901004';
-                //$['makerPrivateCode'] = 'H2208';
+                //$requestData['makerPrivateCode'] = 'H2208';
                 //$requestData['commonShohinCode'] = '4904230025559';
                 //・内訳確認
                 //$requestData['makerCode'] = '4901411';
@@ -228,12 +228,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             'createDateTime' => '',
         ];
 
-        //TODO 表示項目絞り込みの初回チェック状態
-        $requestData += [
-            'checkFilter_gyomuBase'    => 1,
-            'checkFilter_gyomuQuality' => 1,
-        ];
-
         //FDB情報アイテムクラス
         $fdbShohin = null;
         $fdbItf = null;
@@ -286,6 +280,24 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
+
+                //・表示項目絞り込み
+                $checkList = array_filter(array_keys($requestData), function ($key) {
+                    return strpos($key, 'checkFilter_') === 0;
+                });
+                if (!$this->notEmpty($checkList)) {
+                    //初回チェック状態
+                    $requestData += [
+                        'checkFilter_gyomuBase'    => '1',
+                        'checkFilter_gyomuQuality' => '1',
+                        'checkFilter_homeBase'     => '',
+                        'checkFilter_homeQuality'  => '',
+                        'checkFilter_liquorBase'   => '',
+                        'checkFilter_required'     => '',
+                        'checkFilter_none'         => '',
+                        'checkFilter_pits'         => '',
+                    ];
+                }
 
                 //・メーカ―情報取得
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);

@@ -710,7 +710,7 @@ SQL;
                         $data = [];
                 }
             }
-            $list = array_merge($list, $data);
+            $list += $data;
         }
         return $list;
     }

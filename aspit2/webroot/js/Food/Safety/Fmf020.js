@@ -601,16 +601,33 @@ function asOnClick_loadDataNext() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO:１．JSチェック（ワークに登録するための最低限のチェック。桁数とか）
-    //TODO:２．WMワークに登録
-    //TODO:３．入力チェックのバッチ呼び出し
-    //TODO:４．３の待ち合わせ
-    //TODO:５．４の正常終了後、以下の処理。
-    //TODO:５－１．３で不備有り：ポップアップ表示
-    //TODO:５－２．３で不備無し：確認画面に遷移
+    //・画面によって挙動を変える
+    switch ($(inputForm.viewType).val()) {
+        case VIEW_TYPE_INPUT: //入力画面
 
-    //ワーク登録
-    as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
+            //TODO:１．JSチェック（ワークに登録するための最低限のチェック。桁数とか）
+            //TODO:２．WMワークに登録
+            //TODO:３．入力チェックのバッチ呼び出し
+            //TODO:４．３の待ち合わせ
+            //TODO:５．４の正常終了後、以下の処理。
+            //TODO:５－１．３で不備有り：ポップアップ表示
+            //TODO:５－２．３で不備無し：確認画面に遷移
+
+            //ワーク更新
+            as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
+            return;
+        case VIEW_TYPE_CONFIRM: //確認画面
+            if ($(requestForm.isMaker).val()) {
+                const xMergeData = [
+                    {"name": "command", "value": "next"}
+                ];
+                //FDB情報表示
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            }
+            return;
+        default:
+            return;
+    }
 }
 
 /**
