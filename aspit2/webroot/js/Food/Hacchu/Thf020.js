@@ -1595,10 +1595,8 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                                     {"name": "favorite", "value": $("#favorite").val()}
                                 ];
 
-                                if (aspit.isTablet() && $("#pagingType").val() === "2") {
-                                    //スクロールによる明細行読み込みである場合のフラグ
-                                    xMergeData.push({"name": "scrollPagingFlag", "value": "true"});
-                                }
+                                //スクロールによる明細行読み込みである場合のフラグ
+                                xMergeData.push({"name": "scrollPagingFlag", "value": "true"});
 
                                 //Ajax呼び出し
                                 aspit.load({
