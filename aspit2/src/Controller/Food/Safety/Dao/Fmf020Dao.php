@@ -2245,22 +2245,69 @@ PARTS;
 
     //region loadLayerImageメソッドでの利用を想定したメソッド
     /**
-     * ファイル情報取得処理。
+     * アップロードファイルの登録処理。
      *
-     * @param array $requestData リクエストデータ
-     * @return array ファイル情報
+     * ※PDOでは取得できないため、SQLSrvドライバーを使用する
+     *
+     * @param string $serverName     DBサーバ名
+     * @param array  $connectionInfo DB接続情報
+     *                               [
+     *                               'Database'=>DB名,
+     *                               'UID'     =>DBユーザ,
+     *                               'PWD'     =>DBパスワード,
+     *                               ]
+     * @param array  $fdbInfo        FDB情報
+     *                               [
+     *                               'fileContent'    =>画像ファイル,
+     *                               'createDateTime' =>作成日時,
+     *                               'imageKubun'     =>画像区分,
+     *                               ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectImageFileInfo(array $requestData): array
+    public function updateFdbFile(string $serverName, array $connectionInfo, array $fdbInfo)
     {
-        //TODO : 未実装
-        //TODO : ShokuzaiFileUploadDao->selectFileInfoSub を参考？
-        //デフォルト値返却
-        return [
-            "fileIdName"  => '',
-            "fileIdUrl"   => '',
-            "fileIdImage" => 0,
-        ];
+        //TODO:画像区分ごとに登録先が変わる。予めワークを作成しておく必要がある。→ merge
+        //TODO:画像区分=G09：WM_FDB商品情報_品質詳細 SET [製造工程図],[製造工程図_拡張子]
+        //TODO:画像区分=G10：WM_FDB商品情報_品質詳細 SET [品質規格と管理基準],[品質規格と管理基準_拡張子]
+        //TODO:画像区分=G99：WM_FDBASPIT使用期間 SET [添付ファイル],[添付ファイル_拡張子]
+        //TODO:画像区分=それ以外：WM_FDB画像情報 SET [画像ファイル],[拡張子],[画像登録更新日]
+        //SQLSrvドライバーでのDB接続
+        $conn = sqlsrv_connect($serverName, $connectionInfo);
+        if ($conn === false) {
+            throw new AspitDatabaseException('DB接続エラー');
+        }
+        try {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [WM_FDB画像情報] SET
+ [画像ファイル] = CONVERT(VARBINARY(MAX), ?)
+,[拡張子] = ?
+,[画像登録更新日] = CONVERT(VARCHAR, GETDATE(), 111)
+ WHERE [作成日時] = ?
+ AND [AspitID] = ?
+ AND [画像区分] = ?
+SQL;
+            $params = [
+                $fdbInfo['fileContent'],
+                $fdbInfo['extension'],
+                $fdbInfo['createDateTime'],
+                $this->getAspitID(),
+                $fdbInfo['imageKubun'],
+            ];
+            //実行
+            $stmt = sqlsrv_query($conn, mb_convert_encoding($sql, 'SJIS'), $params);
+            try {
+                if ($stmt === false) {
+                    throw new AspitDatabaseException('ステートメントエラー：' . $sql . '：' . var_export($params, TRUE) . sqlsrv_errors());
+                }
+            } finally {
+                //ステートメントの開放
+                sqlsrv_free_stmt($stmt);
+            }
+        } finally {
+            //SQLSrvドライバーでのDB接続を開放
+            sqlsrv_close($conn);
+        }
     }
 
     //endregion

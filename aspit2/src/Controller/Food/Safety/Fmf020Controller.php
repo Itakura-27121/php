@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
+use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\Safety\MasterKeyCode;
@@ -14,6 +15,7 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -312,10 +314,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
-        } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
-            $this->viewBuilder()->setTemplate('error');
-            $resultMessage = $this->getMessage($e->getCode());
         }
         //・画面固有View変数の初期化
         $this->set(compact(
@@ -369,7 +367,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage($resultCode);
-        } catch (AspitDatabaseException|AspitException $e) {
+        } catch (AspitDatabaseException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -555,6 +553,37 @@ HTML;
         return '';
     }
 
+    /**
+     * サーバ接続情報を返却する。
+     *
+     * ※PDOでは取得できないため、SQLSrvドライバーを使用する
+     *
+     * @return array サーバ接続情報
+     * @throws AspitUnexpectedException
+     */
+    private function getServerConnectionInfo(): array
+    {
+        $connectionInformation = ConnectionNo::getConnectionInformation(ConnectionNo::STANDARD);
+        $dsnInfo = array_reduce(explode(';', $connectionInformation['dsn']),
+            function (array $carry, string $item) {
+                $array = explode('=', $item);
+                if (count($array) >= 2) {
+                    if (strContains($array[0], 'server')) {
+                        $carry['server'] = $array[1];
+                    } else if (strContains($array[0], 'database')) {
+                        $carry['database'] = $array[1];
+                    }
+                }
+                return $carry;
+            }, []);
+        $serverName = $dsnInfo['server'];
+        $connectionInfo = [
+            'Database' => $dsnInfo['database'],
+            'UID'      => $connectionInformation['user'],
+            'PWD'      => $connectionInformation['pass'],
+        ];
+        return [$serverName, $connectionInfo];
+    }
     //endregion
 
     //region update/deleteメソッド
@@ -1084,33 +1113,68 @@ HTML;
 
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
-        $requestData = $this->request->getData();
-        $requestData += [
-            'category' => '',
-        ];
+        $requestData = $this->request->getData() + [
+                'createDateTime' => '',
+                'imageKubun'     => '',
+            ];
+
         $limitSizeMB = self::LIMIT_SIZE_MB;
         //・許可する拡張子を変更
-        if (in_array($requestData['category'], Fmf020FdbData::getImageCategoryToOtherExtension())) {
+        if (in_array($requestData['imageKubun'], Fmf020FdbData::getImageCategoryToOtherExtension())) {
             $accept = implode(',', self::EXTENSION_LIST_OTHER);
         } else {
             $accept = implode(',', self::EXTENSION_LIST);
         }
 
-        try {
-            //・添付ファイル情報の取得
-            // TODO 画像情報の取得
-            $fileInfo = $dao->selectImageFileInfo($requestData);
-            if ($fileInfo['fileIdName']) {
-                $requestData['file_Name'] = $fileInfo['fileIdName'];
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf020Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
-        }
+        //TODO:画像表示するcontrollerURL？ 画像取得してbase64エンコード？
 
         //・View変数の初期化
-        $this->set(compact('requestData', 'accept', 'limitSizeMB', 'fileInfo'));
+        $this->set(compact('requestData', 'accept', 'limitSizeMB'));
+    }
+
+    /**
+     * アップロード処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/upload-files で呼ばれる。
+     */
+    public function uploadFiles()
+    {
+        $this->logger->operation('アップロード処理');
+        $this->logger->debug('Fmf020Controller->uploadFiles：アップロード処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        $fileInfo = $requestData['file'];
+
+        try {
+            //・ファイル情報を取得
+            $fdbInfo = [
+                'fileContent'    => file_get_contents($fileInfo['tmp_name']),
+                'extension'      => substr($fileInfo['name'], strrpos($fileInfo['name'], '.') + 1),
+                'createDateTime' => $requestData['createDateTime'],
+                'imageKubun'     => $requestData['imageKubun'],
+            ];
+            //・サーバ接続情報を取得
+            [$serverName, $connectionInfo] = $this->getServerConnectionInfo();
+            //・ワーク更新
+            $dao->updateFdbFile($serverName, $connectionInfo, $fdbInfo);
+
+            $resultData = [
+                'resultCode' => CODE_SUCCESSFUL,
+            ];
+        } catch (AspitException $e) {
+            $resultData = [
+                'resultCode' => $e->getCode(),
+            ];
+            $this->logger->error('Fmf020Controller->uploadFiles：ファイルアップロード失敗：' . $e);
+        }
+
+        //返却形式をJSON指定
+        $this->response->withType('json');
+        //結果返却
+        $this->set($resultData);
     }
 
     /**
@@ -1229,8 +1293,9 @@ HTML;
         //    FileTemplateID
         //    利用者区分
 
-        //TODO: 登録しないで正常終了とする
-        //$result = $this->requestBatchCommand($command);
+        //$result = $this->requestBatchCommand($command); //TODO:コメントアウト外す
+
+        //TODO: ダミー）強制敵に正常終了とする
         $result['resultCode'] = CODE_SUCCESSFUL;
 
         $resultCode = $result['resultCode'];

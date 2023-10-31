@@ -73,6 +73,7 @@
  * @property {Object} currentStep
  * @property {Object} hidDeleteItfCode
  * @property {Object} hidDeleteUchiwakeCode
+ * @property {Object} createDateTime
  */
 
 /**
@@ -889,14 +890,14 @@ function asOnClick_disableImage(vObj) {
     ];
     //ワーク削除
     dfd_deleteWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
-        .then((vCategory) => {
+        .then(((vCategory) => {
             return (vJson) => {
                 asToggle_categoryToggleIcon(vCategory);
                 asToggle_categoryGroup(vCategory, false);
                 //完了時処理
                 as_updateWorkRecord_complete();
             };
-        })(xCategory);
+        })(xCategory));
 }
 
 /**
@@ -1824,7 +1825,6 @@ function as_updateShonin(vData) {
 //endregion
 
 //region loadUpload用の関数（画像登録レイヤ）
-
 /**
  * loadImageLayerボタン押下時処理。
  *
@@ -1833,9 +1833,10 @@ function as_updateShonin(vData) {
 function asOnClick_loadImageLayer(vObj) {
     asHideMainMessage();
 
-    const xMergeData = [{
-        "name": "category", "value": $(vObj).data("category"),
-    }];
+    const xMergeData = [
+        {"name": "createDateTime", "value": $(inputForm.createDateTime).val()},
+        {"name": "imageKubun", "value": $(vObj).data("category")},
+    ];
     //レイヤ表示
     as_loadImageLayer(aspit.getFormData(null, xMergeData, null));
 }
@@ -2053,12 +2054,9 @@ function asInitialize_loadImageLayer() {
             , success: function (json) {
                 aspit.log(json, "_uploadFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
-                    if (json["file_IdSelector"]) {
-                        $(json["file_IdSelector"]).val(json["file_Id"]);
-                    }
-                    if (json["file_NameSelector"]) {
-                        $(json["file_NameSelector"]).text(json["file_Name"]);
-                    }
+
+                    //TODO: 画像・添付ファイル情報の画像の更新
+
                     xModifyFlag = false;
                     aspit.closeLayer(xLayerLevel);
                 } else {
@@ -2188,16 +2186,14 @@ function asInitialize_loadImageLayer() {
 
     //・レイヤを閉じる場合に確認処理を入れる
     const xBackupFunction = afConfirmCloseLayer;
-    //noinspection JSUndeclaredVariable, JSUnusedLocalSymbols
-    afConfirmCloseLayer = function (vLayerLevel) {
+    afConfirmCloseLayer = function (vLayerLevel) { // jshint ignore:line
         if (xModifyFlag) {
             //入力内容が破棄されますが、よろしいですか？
             if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 return false;
             }
         }
-        // noinspection JSUndeclaredVariable
-        afConfirmCloseLayer = xBackupFunction;
+        afConfirmCloseLayer = xBackupFunction; // jshint ignore:line
         return true;
     };
 

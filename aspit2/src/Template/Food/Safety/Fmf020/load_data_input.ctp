@@ -684,8 +684,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                             <td>
                                 <div class="flexbox-flex-start">
                                     <?php //TODO : 画像は仮 ?>
-                                    <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
-
+                                    <?= $this->AspitFood->fdbImage('5', '4901001', '185003F000', '4901001019700', 'G01') ?>
                                     <div>
                                         <div id="actionLoadLayerImage_<?= h($numberKey) ?>"
                                              class="input-additional-button text-button base-color-button"
