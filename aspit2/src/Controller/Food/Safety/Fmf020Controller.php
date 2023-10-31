@@ -640,33 +640,26 @@ HTML;
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・ワーク更新
-                return $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
+                $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Fmf020Controller->updateWorkRecord：FDB情報ワーク更新処理成功');
-
-                //・セレクトボックスのリストを取得しなおす
-                switch ($requestData['masterKeyCode']) {
-                    case MasterKeyCode::ITF:
-                        $itfCodeList = $dao->selectItfCodeList($requestData);
-                        break;
-                    case MasterKeyCode::UCHIWAKE:
-                        $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
-                        break;
-                }
-
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Fmf020Controller->updateWorkRecord：ワーク更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            //・セレクトボックスのリストを取得しなおす
+            switch ($requestData['masterKeyCode']) {
+                case MasterKeyCode::ITF:
+                    $itfCodeList = $dao->selectItfCodeList($requestData);
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                    $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
+                    break;
             }
+
+            $this->logger->debug('Fmf020Controller->updateWorkRecord：FDB情報ワーク更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->updateWorkRecord：ワーク更新処理エラー', $e);
+            $this->logger->error('Fmf020Controller->updateWorkRecord：FDB情報ワーク更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -698,10 +691,11 @@ HTML;
                 $dao->updateWorkRecords($requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
+            $this->logger->debug('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->updateWorkRecords：ワーク更新処理エラー', $e);
+            $this->logger->error('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -748,6 +742,8 @@ HTML;
                 default:
                     break;
             }
+
+            $this->logger->debug('Fmf020Controller->deleteWorkRecord：FDB情報ワーク削除処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
         } catch (AspitException $e) {
@@ -786,7 +782,7 @@ HTML;
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->updateRecord：更新処理エラー', $e);
+            $this->logger->error('Fmf020Controller->updateWorkPublish：公開設定ワーク更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }

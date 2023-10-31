@@ -1811,22 +1811,18 @@ PARTS;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime 作成日時
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRecords(array $requestData, string $createDateTime): int
+    public function updateWorkRecords(array $requestData, string $createDateTime)
     {
-        $count = 0;
         //・商品情報を更新
-        $count += $this->updateWorkRecord(MasterKeyCode::SHOHIN, $requestData, $createDateTime);
+        $this->updateWorkRecord(MasterKeyCode::SHOHIN, $requestData, $createDateTime);
         //・ITF情報を更新
-        $count += $this->updateWorkRecord(MasterKeyCode::ITF, $requestData, $createDateTime);
+        $this->updateWorkRecord(MasterKeyCode::ITF, $requestData, $createDateTime);
         //・内訳情報を更新
-        $count += $this->updateWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $createDateTime);
+        $this->updateWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $createDateTime);
         //・画像情報を更新
-        $count += $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $createDateTime);
-
-        return $count;
+        $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $createDateTime);
     }
 
     /**
@@ -1835,10 +1831,9 @@ PARTS;
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime 作成日時
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRecord(string $masterKeyCode, array $requestData, string $createDateTime): int
+    public function updateWorkRecord(string $masterKeyCode, array $requestData, string $createDateTime)
     {
         $criteria = [
             'createDateTime' => $requestData['createDateTime'] ?: $createDateTime,
@@ -1864,6 +1859,7 @@ PARTS;
                     }
                 }
             } elseif (strpos($key, 'hidExistImage_') === 0) {
+                //画像区分の更新対象を取得
                 $keys = explode('_', $key);
                 if ($item === '1') {
                     $imageKubunList[] = $keys[2];
@@ -1873,7 +1869,7 @@ PARTS;
 
         //・入力値が無い場合、スキップ
         if (!$this->notEmpty($inputValues)) {
-            return 0;
+            return;
         }
 
         //・メーカーコードなどの主キーを決め打ち（indexは項目連番に相当）
@@ -1896,7 +1892,7 @@ PARTS;
 
                 //・ITFコードが未入力の場合、ワーク登録をスキップする
                 if (!$this->notEmpty($inputValues[1])) {
-                    return 0;
+                    return;
                 }
 
                 break;
@@ -1911,13 +1907,13 @@ PARTS;
 
                 //・内訳商品のメーカープライベートコードが未入力の場合、ワーク登録をスキップする
                 if (!$this->notEmpty($inputValues[5])) {
-                    return 0;
+                    return;
                 }
 
                 break;
             case MasterKeyCode::IMAGE:
                 if ($this->notEmpty($requestData['imageKubun'])) {
-                    //画像情報の登録ボタンをしたカテゴリのみ対象
+                    //画像情報の登録ボタンを押下したカテゴリのみ対象
                     $imageKubunList = [$requestData['imageKubun']];
                 }
                 $criteria += [
@@ -1932,7 +1928,7 @@ PARTS;
         }
 
         //マージ処理
-        return $this->updateWorkFdbData($masterKeyCode, $inputValues, $criteria, $createDateTime);
+        $this->updateWorkFdbData($masterKeyCode, $inputValues, $criteria, $createDateTime);
     }
 
     /**
@@ -1942,10 +1938,9 @@ PARTS;
      * @param array  $inputValues    入力値
      * @param array  $criteria       抽出条件
      * @param string $createDateTime 作成日時
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkFdbData(string $masterKeyCode, array $inputValues, array $criteria, string $createDateTime): int
+    private function updateWorkFdbData(string $masterKeyCode, array $inputValues, array $criteria, string $createDateTime)
     {
         //・[M_FDBﾏｽﾀ項目名管理]を取得（主キー以外）
         switch ($masterKeyCode) {
@@ -1965,7 +1960,6 @@ PARTS;
             return $item['登録ﾃｰﾌﾞﾙ名'];
         }, $fdbColumnList));
 
-        $count = 0;
         foreach ($tableNameList as $tableName) {
             $workTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
 
@@ -2123,10 +2117,9 @@ PARTS;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
                 $stmt->bindParameterInfoList($parameterInfoList);
-                $count += $stmt->executeSql();
+                $stmt->executeSql();
             }
         }
-        return $count;
     }
 
     /**
