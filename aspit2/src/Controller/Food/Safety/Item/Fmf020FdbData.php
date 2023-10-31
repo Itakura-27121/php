@@ -225,7 +225,7 @@ class Fmf020FdbData
     }
 
     /**
-     * FDB情報の登録データを取得
+     * FDB情報（通常）を取得
      *
      * @param string $key key名
      * @return string 項目名のFDB情報
@@ -236,12 +236,33 @@ class Fmf020FdbData
     }
 
     /**
+     * FDB情報（セレクト）を取得
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return string 項目名のFDB情報
+     */
+    public function getDataAsSelect(array $column): string
+    {
+        $data = $this->getData($column['numberKey']);
+        //空で必須項目の場合、リストの先頭を返す
+        if (empty($data)) {
+            if ($column['必須項目'] === '1') {
+                $keys = array_keys($this->getCodeList($column));
+                if (count($keys) > 0) {
+                    $data = array_keys($this->getCodeList($column))[0];
+                }
+            }
+        }
+        return $data;
+    }
+
+    /**
      * FDB情報（日付）を取得
      *
      * @param array $column [M_FDBﾏｽﾀ項目名管理]
      * @return string 項目名のFDB情報（日付）
      */
-    public function getDataOfDate(array $column): string
+    public function getDataAsDate(array $column): string
     {
         $data = $this->getData($column['numberKey']);
         //置換

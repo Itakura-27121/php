@@ -84,7 +84,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     switch ($column['要素']) {
         case '1': //・セレクトボックス
             return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                    'value'    => $fdbData->getData($key),
+                    'value'    => $fdbData->getDataAsSelect($column),
                     'disabled' => $isDisabled,
                 ]);
         case '2': //・テキストエリア
@@ -95,7 +95,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
         case '0':
             if ($column['型区分'] === '2') {
                 //・年月日
-                return $html . $this->AspitFood->nengappi($fieldName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $fdbData->getDataOfDate($column), [
+                return $html . $this->AspitFood->nengappi($fieldName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $fdbData->getDataAsDate($column), [
                         'unlimitedYear' => true,
                         'prependBlank'  => $column['必須区分'] !== '1',
                         'disabled'      => $isDisabled,
@@ -111,7 +111,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                     'disabled'    => true,
                 ]);
                 return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                        'value'    => $fdbData->getData($key),
+                        'value'    => $fdbData->getDataAsSelect($column),
                         'disabled' => $isDisabled,
                     ]);
             } else {
@@ -425,7 +425,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                     $numberKey = $item['numberKey'];
                     ?>
                     <?php if ($groupContents > ''): ?>
-                        <tr class="category-group-header">
+                        <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
@@ -519,7 +519,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 ?>
                 <?php foreach ($fdbItf->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
-                        <tr class="category-group-header">
+                        <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
@@ -582,7 +582,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 ?>
                 <?php foreach ($fdbUchiwake->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
-                        <tr class="category-group-header">
+                        <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
@@ -649,7 +649,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                     $numberKey = $item['numberKey'];
                     ?>
                     <?php if ($groupContents > ''): ?>
-                        <tr class="category-group-header">
+                        <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
@@ -672,17 +672,19 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                     </div>
                                 </div>
                                 <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
+                                <?= $this->AspitFood->hidden("hidExistImage_$categoryKey", ['value' => $isExistImage ? '1' : '0']) ?>
                             </td>
                         </tr>
-                        <tr class="category-group-<?= h($categoryKey) ?>">
+                        <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label">
                                 画像ファイル
+                                <?php //表示項目絞り込み用のhidden ?>
+                                <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                             </td>
                             <td>
                                 <div class="flexbox-flex-start">
                                     <?php //TODO : 画像は仮 ?>
-                                    <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
-
+                                    <?= $this->AspitFood->fdbImage('5', '4901001', '185003F000', '4901001019700', 'G01') ?>
                                     <div>
                                         <div id="actionLoadLayerImage_<?= h($numberKey) ?>"
                                              class="input-additional-button text-button base-color-button"
