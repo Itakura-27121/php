@@ -36,11 +36,12 @@ class Tzf030Dao extends BaseAspitFoodDao
     /**
      * コンストラクタ。
      *
-     * @param AspitItem $info Aspit基盤情報。
+     * @param AspitItem $info         Aspit基盤情報。
+     * @param int       $connectionNo 接続番号
      */
-    public function __construct(AspitItem $info)
+    public function __construct(AspitItem $info, int $connectionNo)
     {
-        parent::__construct($info);
+        parent::__construct($info, $connectionNo);
     }
 
     //region index等での利用を想定したメソッド群

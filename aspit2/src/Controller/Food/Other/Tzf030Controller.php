@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Other;
 
 //インポート
+use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -94,7 +95,7 @@ class Tzf030Controller extends BaseAspitOtherController
             parent::initializeForIndexPage(21001, 0);
 
             //・変数初期化処理
-            $dao = new Tzf030Dao($this);
+            $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             // モジュールセレクトボックス用リスト取得
@@ -150,7 +151,7 @@ class Tzf030Controller extends BaseAspitOtherController
             'module'         => '',
         ];
 
-        $dao = new Tzf030Dao($this);
+        $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
 
@@ -196,7 +197,7 @@ class Tzf030Controller extends BaseAspitOtherController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $dao = new Tzf030Dao($this);
+        $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
         $searchConditionList = [];
         $recodeNo = $requestData["selectRecodeNo"];
 
@@ -227,7 +228,7 @@ class Tzf030Controller extends BaseAspitOtherController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $dao = new Tzf030Dao($this);
+        $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
         $itemDescription = '';
 
         try {
@@ -259,7 +260,7 @@ class Tzf030Controller extends BaseAspitOtherController
             'codeFrom_'      => '',
             'codeTo_'        => '',
         ];
-        $dao = new Tzf030Dao($this);
+        $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
         $searchConditionData = [];
@@ -313,7 +314,7 @@ class Tzf030Controller extends BaseAspitOtherController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $dao = new Tzf030Dao($this);
+        $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
 
         //・更新処理
         try {
