@@ -617,12 +617,13 @@ function asClickAddButton($target) {
     if (pageType === "DL" || pageType === "UL") {
         let numArray = [];
         let maxOrder;
-        let orderCount = $("#setTable input[name='order[]']").length;
+        let $order = $("#setTable input[name='order[]']");
+        let orderCount = $order.length;
 
         //項目順を表示
         $clone.find(".order").show();
 
-        $("#setTable input[name='order[]']").each(function (index, elem) {
+        $order.each(function (index, elem) {
             numArray.push(Number($(elem).val()));
         });
 
