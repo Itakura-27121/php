@@ -51,11 +51,12 @@ use App\Controller\Food\Hacchu\Item\Thf020ItemForLogger;
  * @version  Rev 21.9.3   No.261 発注支援機能の強化（s-1122） by 鈴木
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  * @version  Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by 中間
+ * @version  Rev 23.10.31  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 阿部
  */
 class Thf020Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '22.7.7';
+    const REVISION = '23.10.31';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -496,7 +497,7 @@ class Thf020Controller extends BaseAspitHacchuController
      * ・jsonFlag -------> 更新処理、また使用日変更/追加処理の前処理としてワークを更新するため呼ばれるとき 'true'（処理前チェック、明細データ取得を行わず、結果をJSON形式で返す）
      * ・scrollLoadFlag -> 使用日変更/追加処理において、タブレットでスクロール読み込みの場合 'true'（現在表示しているところまでの全ての明細データを取得し直す）
      * ・reloadFlag -----> 使用日変更/追加処理後の明細再表示のため呼ばれるとき 'true'（ワークの更新は完了しているので、処理前チェックと明細データ取得のみ行う）
-     *
+     * ・scrollPagingFlag -> タブレットで検索条件.改ページ方法 = スクロール読込の場合に、スクロールによる明細行読込が行われたとき 'true'
      * URL:/ASPIT_BASE/food/hacchu/thf020/loadView02 で呼ばれる。
      */
     public function loadView02()
@@ -543,12 +544,13 @@ class Thf020Controller extends BaseAspitHacchuController
                 'reloadFlag'                        => 'false',
                 'hacchuBunruiOrderBookControlKubun' => '0',
                 'favorite'                          => 'all',
+                'scrollPagingFlag'                  => 'false',
             ];
         $targetDataList = [
-            'INSERT対象データリスト' => [],
-            'UPDATE対象データリスト' => [],
-            'DELETE対象データリスト' => [],
-            '行番号-小分け行番号リスト'  => [],
+            'INSERT対象データリスト'    => [],
+            'UPDATE対象データリスト'    => [],
+            'DELETE対象データリスト'    => [],
+            '行番号-小分け行番号リスト' => [],
         ];
 
         try {
@@ -747,8 +749,13 @@ class Thf020Controller extends BaseAspitHacchuController
                         $thf020Dao->updateAdditionalRowNumber($createDateTime);
                     }
                 }
-                //[WH_発注入力更新2018_サブクエリ] の再作成
-                $thf020Dao->insertWorkSubQuery($createDateTime);
+
+                //タブレット使用時、検索条件.改ページ方法 = スクロール読込 の場合にスクロールによる明細行読込が行われたとき、WH_発注入力更新2018_サブクエリ作成をスキップ
+                //スクロール操作と、「全表示」「お気に入りのみ表示」等のボタン押下を同時実行した場合にキー重複エラーが起きる事があるため
+                if ($meisaiFormData['scrollPagingFlag'] === 'false') {
+                    //[WH_発注入力更新2018_サブクエリ] の再作成
+                    $thf020Dao->insertWorkSubQuery($createDateTime);
+                }
 
                 //使用日変更/追加後の再読み込み処理時
                 if ($meisaiFormData['reloadFlag'] === 'true') {
@@ -943,8 +950,8 @@ class Thf020Controller extends BaseAspitHacchuController
                 $baseParamList = $this->getParameterForActionLog('SummaryUpdateStart', $shokuzaiFormData);
                 for ($loop = 0; $loop < $shokuzaiFormData['rowNumber']; $loop++) {
                     $paramList = $baseParamList + [
-                            '納品日'  => $shokuzaiFormData['nouhinDate_' . $loop],
-                            '摘要CD' => $shokuzaiFormData['summaryCode_' . $loop],
+                            '納品日'   => $shokuzaiFormData['nouhinDate_' . $loop],
+                            '摘要CD'   => $shokuzaiFormData['summaryCode_' . $loop],
                             '摘要文言' => $shokuzaiFormData['summaryMessage_' . $loop],
                         ];
                     //アクションログ出力
@@ -1421,11 +1428,11 @@ class Thf020Controller extends BaseAspitHacchuController
     private function createErrorInformationData(array $updateTarget, string $shimeTime): array
     {
         return [
-            '仕入先名'   => $updateTarget['仕入先名'],
+            '仕入先名'     => $updateTarget['仕入先名'],
             '配送パターン' => $updateTarget['配送ﾊﾟﾀｰﾝ名称'],
-            '納品日'    => $updateTarget['納品日'],
-            '締時間'    => $shimeTime,
-            '対象件数'   => $updateTarget['件数'],
+            '納品日'       => $updateTarget['納品日'],
+            '締時間'       => $shimeTime,
+            '対象件数'     => $updateTarget['件数'],
         ];
     }
 
@@ -1438,10 +1445,10 @@ class Thf020Controller extends BaseAspitHacchuController
     private function createTargetDataList(array $formData): array
     {
         $result = [
-            'INSERT対象データリスト' => [],
-            'UPDATE対象データリスト' => [],
-            'DELETE対象データリスト' => [],
-            '行番号-小分け行番号リスト'  => [],
+            'INSERT対象データリスト'    => [],
+            'UPDATE対象データリスト'    => [],
+            'DELETE対象データリスト'    => [],
+            '行番号-小分け行番号リスト' => [],
         ];
 
         //処理対象データのセット
@@ -1457,24 +1464,24 @@ class Thf020Controller extends BaseAspitHacchuController
                         $totalHacchuAmount += (float)($formData['hacchuAmount_' . $id] === '' ? '0' : $formData['hacchuAmount_' . $id]);
                         if (!is_null($formData['hacchuAmount_' . $id])) {
                             $item = [
-                                '作成日時'      => $formData['createDateTime'],
-                                'AspitID'   => $this->getAspitSession()->aspitId(),
-                                '企業CD'      => $this->getAspitSession()->workComCode(),
-                                '店舗CD'      => $formData['tenpoCode'],
-                                '部門CD'      => $formData['hidZenBumonFlag'] === '1' ? $formData['bumonCode_' . $id] : $formData['bumonCode'],
+                                '作成日時'     => $formData['createDateTime'],
+                                'AspitID'      => $this->getAspitSession()->aspitId(),
+                                '企業CD'       => $this->getAspitSession()->workComCode(),
+                                '店舗CD'       => $formData['tenpoCode'],
+                                '部門CD'       => $formData['hidZenBumonFlag'] === '1' ? $formData['bumonCode_' . $id] : $formData['bumonCode'],
                                 '納品日'       => $formData['nouhinDate_' . $rowIndex],
-                                '指定科目CD'    => $formData['hidShiteiKamokuCD'],
-                                '企業食材CD'    => $formData['shokuzaiCode_' . $rowIndex],
+                                '指定科目CD'   => $formData['hidShiteiKamokuCD'],
+                                '企業食材CD'   => $formData['shokuzaiCode_' . $rowIndex],
                                 '仕入先CD'     => $formData['shiiresakiCode_' . $rowIndex],
-                                '配送部門CD'    => $formData['haisouBumonCode_' . $rowIndex],
-                                '配送ﾊﾟﾀｰﾝCD' => $formData['haisouPatternCode_' . $rowIndex],
+                                '配送部門CD'   => $formData['haisouBumonCode_' . $rowIndex],
+                                '配送ﾊﾟﾀｰﾝCD'  => $formData['haisouPatternCode_' . $rowIndex],
                                 '使用日'       => $formData['useDate_' . $rowIndex],
-                                '小分け行番号'    => $addRowIndex,
+                                '小分け行番号' => $addRowIndex,
                                 '行番号'       => $rowIndex,
                                 '発注量'       => $formData['hacchuAmount_' . $id],
-                                '合計発注量'     => $addRowIndex === 1 ? (string)$totalHacchuAmount : '',
-                                '更新ﾌﾗｸﾞ'    => $formData['updateFlag_' . $id],
-                                '小分け行数'     => '1',   //小分け行数は後の処理で更新する
+                                '合計発注量'   => $addRowIndex === 1 ? (string)$totalHacchuAmount : '',
+                                '更新ﾌﾗｸﾞ'     => $formData['updateFlag_' . $id],
+                                '小分け行数'   => '1',   //小分け行数は後の処理で更新する
                             ];
                             if (key_exists('initialExist_' . $rowIndex . '-' . $addRowIndex, $formData)) {
                                 if ($item['更新ﾌﾗｸﾞ'] !== '0') {
@@ -1500,22 +1507,22 @@ class Thf020Controller extends BaseAspitHacchuController
                 if (!in_array(substr($key, 13), $result['行番号-小分け行番号リスト'])) {
                     $keyArray = explode('-', explode('_', $key)[1]);
                     $item = [
-                        '作成日時'      => $formData['createDateTime'],
-                        'AspitID'   => $this->getAspitSession()->aspitId(),
-                        '企業CD'      => $this->getAspitSession()->workComCode(),
-                        '店舗CD'      => $formData['tenpoCode'],
-                        '部門CD'      => 0,
+                        '作成日時'     => $formData['createDateTime'],
+                        'AspitID'      => $this->getAspitSession()->aspitId(),
+                        '企業CD'       => $this->getAspitSession()->workComCode(),
+                        '店舗CD'       => $formData['tenpoCode'],
+                        '部門CD'       => 0,
                         '納品日'       => $formData['nouhinDate_' . $keyArray[0]],
-                        '指定科目CD'    => $formData['hidShiteiKamokuCD'],
-                        '企業食材CD'    => $formData['shokuzaiCode_' . $keyArray[0]],
+                        '指定科目CD'   => $formData['hidShiteiKamokuCD'],
+                        '企業食材CD'   => $formData['shokuzaiCode_' . $keyArray[0]],
                         '仕入先CD'     => $formData['shiiresakiCode_' . $keyArray[0]],
-                        '配送部門CD'    => $formData['haisouBumonCode_' . $keyArray[0]],
-                        '配送ﾊﾟﾀｰﾝCD' => $formData['haisouPatternCode_' . $keyArray[0]],
+                        '配送部門CD'   => $formData['haisouBumonCode_' . $keyArray[0]],
+                        '配送ﾊﾟﾀｰﾝCD'  => $formData['haisouPatternCode_' . $keyArray[0]],
                         '使用日'       => $formData['useDate_' . $keyArray[0]],
-                        '小分け行番号'    => $keyArray[1],
+                        '小分け行番号' => $keyArray[1],
                         '行番号'       => $keyArray[0],
                         '発注量'       => 0,
-                        '更新ﾌﾗｸﾞ'    => 0,
+                        '更新ﾌﾗｸﾞ'     => 0,
                     ];
                     array_push($result['DELETE対象データリスト'], $item);
                 }
@@ -1687,7 +1694,7 @@ class Thf020Controller extends BaseAspitHacchuController
     {
         $result = [
             'メイン項目' => [],
-            'サブ項目'  => [],
+            'サブ項目'   => [],
         ];
         //タブレットのとき、▲ボタン押下で表示するサブ項目をセット（PCのときは空）
         $subColumnList = [
@@ -1934,22 +1941,22 @@ class Thf020Controller extends BaseAspitHacchuController
             case 'Start':
                 $paramList += [
                     '遷移元情報' => $formData['hidSenimoto'],
-                    '企業CD'  => $this->getAspitSession()->workComCode(),
-                    '店舗CD'  => $formData['hidTenpoCD'],
-                    '部門CD'  => $formData['hidBumonCD'],
-                    '科目CD'  => $formData['hidShiteiKamokuCD'],
+                    '企業CD'     => $this->getAspitSession()->workComCode(),
+                    '店舗CD'     => $formData['hidTenpoCD'],
+                    '部門CD'     => $formData['hidBumonCD'],
+                    '科目CD'     => $formData['hidShiteiKamokuCD'],
                     '発注想定日' => $formData['hidHatchuSoteibi']
                 ];
                 break;
             case 'SearchStart':
                 $paramList += [
-                    '処理モード'    => $formData['isRegistered'] === '1' ? '発注入力済検索モード' : '通常検索モード',
-                    '表示件数'     => $formData['pageLimit'],
-                    '発注分類'     => $formData['hacchuBunrui'],
-                    '仕入先CD'    => $formData['shiiresakiCode'],
+                    '処理モード'     => $formData['isRegistered'] === '1' ? '発注入力済検索モード' : '通常検索モード',
+                    '表示件数'       => $formData['pageLimit'],
+                    '発注分類'       => $formData['hacchuBunrui'],
+                    '仕入先CD'       => $formData['shiiresakiCode'],
                     '配送パターンCD' => $formData['deliveryPatternCode'],
-                    '大分類CD'    => $formData['daiBunruiCode'],
-                    '中分類CD'    => $formData['chuBunruiCode']
+                    '大分類CD'       => $formData['daiBunruiCode'],
+                    '中分類CD'       => $formData['chuBunruiCode']
                 ];
                 switch ($formData['shokuzaiCodeMethod']) {
                     case '1':
@@ -1969,18 +1976,18 @@ class Thf020Controller extends BaseAspitHacchuController
                     '食材CD_From'  => $formData['shokuzaiCodeFrom'],
                     '食材CD_To'    => $formData['shokuzaiCodeTo'],
                     '食材CD_Multi' => $formData['shokuzaiCodeList'],
-                    '食材名称'       => $formData['shokuzaiName'],
+                    '食材名称'     => $formData['shokuzaiName'],
                 ];
                 break;
             case 'SummaryUpdateStart':
                 $paramList += [
-                    '食材CD'     => $formData['shokuzaiCode'],
+                    '食材CD'         => $formData['shokuzaiCode'],
                     '配送パターンCD' => $formData['haisouPatternCode'],
                 ];
                 break;
             case 'Transition':
                 $paramList += [
-                    '遷移先'    => $formData['senisaki'] === 'THF010' ? '発注条件設定' : '発注状況一覧',
+                    '遷移先'       => $formData['senisaki'] === 'THF010' ? '発注条件設定' : '発注状況一覧',
                     '未更新データ' => $formData['isModified'] === 'true' ? '有り' : '無し',
                 ];
                 break;
