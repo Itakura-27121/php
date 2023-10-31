@@ -342,3 +342,9 @@ use App\View\AspitFoodView;
 <?= $this->Form->end(); ?>
 <?= $this->Form->create(null, ['id' => 'formJicfsSearchLayer', 'url' => '/food/api/sf-jicfs-search-layer/index', 'type' => 'post']); ?>
 <?= $this->Form->end(); ?>
+<?php /* ▼▼▼ ダウンロード用フォーム ▼▼▼ */ ?>
+<?= $this->Form->create(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden("sourceType", ["value" => ""]) ?>
+<?= $this->AspitFood->hidden("shoriId", ["value" => ""]) ?>
+<?= $this->Form->end(); ?>
+<?php /* ▲▲▲ ダウンロード用フォーム ▲▲▲ */ ?>
