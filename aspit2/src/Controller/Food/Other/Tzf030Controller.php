@@ -116,6 +116,7 @@ class Tzf030Controller extends BaseAspitOtherController
             $this->addJsUrlParameter('URL_LOAD_LAYER_SETTING_MEISAI', 'tzf030', 'loadLayerSettingMeisai');
             $this->addJsUrlParameter('URL_LOAD_SETTING_MEISAI', 'tzf030', 'loadSettingMeisai');
             $this->addJsUrlParameter('URL_LOAD_SETTING_MEISAI_FOR_APPEND', 'tzf030', 'loadSettingMeisaiForAppend');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_DESCRIPTION', 'tzf030', 'loadLayerDescription');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tzf030', 'updateRecords');
 
             //・画面固有View変数の初期化
@@ -201,8 +202,8 @@ class Tzf030Controller extends BaseAspitOtherController
 
         try {
             //検索条件の取得
-            $settingList = $dao->selectSearchCondition($recodeNo);
-            $searchConditionList = explode(',', $settingList['検索項目']);
+            $settingItem = $dao->selectSearchCondition($recodeNo);
+            $searchConditionList = explode(',', $settingItem);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -216,19 +217,44 @@ class Tzf030Controller extends BaseAspitOtherController
     }
 
     /**
+     * 内部設定明細項目説明HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/other/tzf030/loadLayerDescription で呼ばれる。
+     */
+    public function loadLayerDescription()
+    {
+        $this->logger->operation('内部設定明細項目説明HTML読み込み処理');
+        $this->logger->debug('Tzf030Controller->loadLayerDescription：内部設定明細項目説明HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tzf030Dao($this);
+        $itemDescription = '';
+
+        try {
+            //項目説明の取得
+            $itemDescription = $dao->selectItemDescription($requestData['recodeNo'], $requestData['itemName']);
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tzf030Controller->loadLayerDescription：内部設定明細項目説明HTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'itemDescription'));
+    }
+
+    /**
      * 内部設定明細HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/other/tzf030/loadSettingMeisai で呼ばれる。
      */
     public function loadSettingMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('内部設定明細HTML読み込み処理');
         $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定明細HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        //TODO: 検索項目数によってCodeFrom/codeToのループが必要
         $requestData += [
             'createDateTime' => '',
             'codeFrom_'      => '',
@@ -237,6 +263,10 @@ class Tzf030Controller extends BaseAspitOtherController
         $dao = new Tzf030Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $displayItemList = [];
+        $rowCount = 0;
+        $searchConditionData = [];
+        $codeItemList = [];
 
         try {
             if ($createDateTime === '') {
@@ -258,7 +288,6 @@ class Tzf030Controller extends BaseAspitOtherController
             $pagingData = $dao->selectUpdateItemList($searchConditionData, $requestData, $pagingData);
             $displayItemList = explode(',', $searchConditionData[0]['表示項目']);
             $rowCount = count($searchConditionData);
-            $codeItemList = [];
             foreach ($searchConditionData as $item) {
                 $codeItem = explode(',', $item['登録コード']);
                 $codeContents = explode(',', $item['コード内容']);
@@ -271,7 +300,7 @@ class Tzf030Controller extends BaseAspitOtherController
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tzf030Controller->loadSettingMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Tzf030Controller->loadSettingMeisai：データ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
@@ -343,13 +372,10 @@ class Tzf030Controller extends BaseAspitOtherController
         $this->logger->debug('Tzf030Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tzf030Dao($this);
-        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
@@ -365,14 +391,15 @@ class Tzf030Controller extends BaseAspitOtherController
 
                 for ($i = 0; $i < $requestData['detailCount']; $i++) {
 
-                    $keyData = array_slice($requestData['displayItem_' . $i], 0, count($searchConditionList));
+                    $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
+                    $itemSuffix = implode('_', $keyData);
 
-                    if (array_key_exists('deleteFlag_' . $i, $requestData)) {
+                    if (array_key_exists('deleteFlag_' . $itemSuffix, $requestData)) {
                         // 実テーブル削除処理
                         $result += $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
                     } else {
                         // 実テーブル登録・更新処理
-                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $i]);
+                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $itemSuffix]);
                     }
                 }
                 return $result;
