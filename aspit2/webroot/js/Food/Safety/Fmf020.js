@@ -299,7 +299,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //ＪＩＣＦＳコード（標準分類）
     $(document).on("click", "#jicfsSearchSingle", () => {
-        aspit.openSfJicfsSingleSearchLayer("jicfsSingleCode", "jicfsSingleName");
+        aspit.openSfJicfsSingleSearchLayer("jicfsSingleCode", "");
     });
     /*--------------------
      * 入力画面、確認画面イベント割り当て
@@ -336,6 +336,47 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true; //TODO
+    });
+    /*--------------------
+     * 入力部品の個別イベント割り当て
+     * ・id="fdbInput_{ﾏｽﾀ識別CD}_{ｶﾃｺﾞﾘｰCD}_{項目連番}" の形式
+     * ・画像情報のｶﾃｺﾞﾘｰCDは 0 と 画像区分(G01,G02,...）からなる。
+     */
+    //メーカーコード区分
+    $(document).on("change", "#fdbInput_0_0_1, #fdbInput_1_0_2, #fdbInput_2_0_1, #fdbInput_3_0_1", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_0_1").val(value);
+        $("#fdbInput_1_0_2").val(value);
+        $("#fdbInput_2_0_1").val(value);
+        $("#fdbInput_3_0_1").val(value);
+    });
+    //メーカーコード
+    $(document).on("change", "#fdbInput_0_0_2, #fdbInput_1_0_3, #fdbInput_2_0_2, #fdbInput_3_0_2", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_0_2").val(value);
+        $("#fdbInput_1_0_3").val(value);
+        $("#fdbInput_2_0_2").val(value);
+        $("#fdbInput_3_0_2").val(value);
+    });
+    //メーカープライベートコード
+    $(document).on("change", "#fdbInput_0_0_3, #fdbInput_1_0_4, #fdbInput_2_0_3, #fdbInput_3_0_3", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_0_3").val(value);
+        $("#fdbInput_1_0_4").val(value);
+        $("#fdbInput_2_0_3").val(value);
+        $("#fdbInput_3_0_3").val(value);
+    });
+    //共通商品コード
+    $(document).on("change", "#fdbInput_0_0_4, #fdbInput_1_0_5, #fdbInput_2_0_4, #fdbInput_3_0_4", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_0_4").val(value);
+        $("#fdbInput_1_0_5").val(value);
+        $("#fdbInput_2_0_4").val(value);
+        $("#fdbInput_3_0_4").val(value);
     });
     /*--------------------
      * レイヤ部イベント割り当て
