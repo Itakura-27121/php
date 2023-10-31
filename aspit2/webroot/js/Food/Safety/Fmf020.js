@@ -22,6 +22,7 @@
 /*global URL_UPDATE_WORK_RECORD: false */
 /*global URL_UPDATE_WORK_RECORDS: false */
 /*global URL_DELETE_WORK_RECORD: false */
+/*global URL_UPDATE_WORK_PUBLISH: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
@@ -586,11 +587,27 @@ function asOnClick_loadDataBack() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    const xMergeData = [
-        {"name": "command", "value": "retry"}
-    ];
-    //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+    //・画面によって挙動を変える
+    switch ($(inputForm.viewType).val()) {
+        case VIEW_TYPE_CONFIRM: //確認画面
+            if ($(requestForm.mode).val() !== MODE_SHONIN) {
+                const xMergeData = [
+                    {"name": "command", "value": "retry"}
+                ];
+                //FDB情報表示
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+                return;
+            }
+            break;
+        case VIEW_TYPE_PUBLISH: //公開設定画面
+            as_updateWorkPublish(aspit.getFormData(inputForm, null, null))
+            return;
+        default:
+            break;
+    }
+
+    //あり得ない
+    alert(getAspitMessage(CODE_UNEXPECTED_ERROR));
 }
 
 /**
@@ -623,11 +640,15 @@ function asOnClick_loadDataNext() {
                 ];
                 //FDB情報表示
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+                return;
             }
-            return;
+            break;
         default:
-            return;
+            break;
     }
+
+    //あり得ない
+    alert(getAspitMessage(CODE_UNEXPECTED_ERROR));
 }
 
 /**
@@ -1585,6 +1606,48 @@ function as_updateWorkRecord_complete() {
     aspit.closeLoadingWait();
 }
 
+/**
+ * 公開設定ワーク登録実行処理。
+ *
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateWorkPublish(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    asHideCommandList();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateWorkPublish"
+        , url: URL_UPDATE_WORK_PUBLISH
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} createDateTime
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                const xMergeData = [
+                    {"name": "command", "value": "retry"},
+                ];
+                //FDB情報表示
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //ワーク登録エラー
+                asShowMainMessage(json.resultMessage);
+                //完了時処理
+                as_updateWorkRecord_complete();
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //完了時処理
+            as_updateWorkRecord_complete();
+        }
+    });
+}
+
 //endregion
 
 //region updateRecord用の関数（登録処理）
@@ -1599,8 +1662,8 @@ function asOnClick_updateRecord() {
 
     isModified_dataForm = false;
 
-    //更新実行 TODO:inputForm？
-    as_updateRecord(aspit.getFormData(requestForm, null, null));
+    //更新実行
+    as_updateRecord(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -1632,6 +1695,7 @@ function as_updateRecord(vData) {
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            aspit.closeLoadingWait();
         }
     });
 }

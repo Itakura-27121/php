@@ -169,6 +169,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORD', 'fmf020', 'updateWorkRecord');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORDS', 'fmf020', 'updateWorkRecords');
             $this->addJsUrlParameter('URL_DELETE_WORK_RECORD', 'fmf020', 'deleteWorkRecord');
+            $this->addJsUrlParameter('URL_UPDATE_WORK_PUBLISH', 'fmf020', 'updateWorkPublish');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             $this->addJsUrlParameter('URL_UPDATE_CONFIRM', 'fmf020', 'updateConfirm');
             $this->addJsUrlParameter('URL_UPDATE_TEMPORARY', 'fmf020', 'updateTemporary');
@@ -759,32 +760,70 @@ HTML;
     }
 
     /**
+     * 公開設定ワーク更新処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkPublish で呼ばれる。
+     */
+    public function updateWorkPublish()
+    {
+        $this->logger->operation('公開設定ワーク更新処理');
+        $this->logger->debug('Fmf020Controller->updateWorkPublish：公開設定ワーク更新処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        $createDateTime = $requestData['createDateTime'];
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                $dao->updateWorkPublish($requestData, $createDateTime);
+            }, $dao->getConnectionNo());
+
+            $this->logger->debug('Fmf020Controller->updateWorkPublish：公開設定ワーク更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->updateRecord：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
      * 更新処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/updateRecord で呼ばれる。
      */
     public function updateRecord()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('更新処理');
         $this->logger->debug('Fmf020Controller->updateRecord：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
+        $createDateTime = $requestData['createDateTime'];
+
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-//            $rowCount = $this->transaction(function () use ($dao, $requestData) {
-//                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-//                return $dao->updateRecord($requestData, $updateDateTime);
-//            }, $dao->getConnectionNo());
-//
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・公開設定の更新
+                $dao->updateWorkPublish($requestData, $createDateTime);
+
+                //・TODO:ワークからマスタに登録
+                //TODO:FDB商品情報
+                //TODO:公開設定
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                // return $dao->updateRecord($requestData, $updateDateTime);
+            }, $dao->getConnectionNo());
+
 //            if ($rowCount > 0) {
 //                $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
 //                $resultCode = CODE_SUCCESSFUL;
