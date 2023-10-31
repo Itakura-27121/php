@@ -562,7 +562,7 @@ function asClickAddAllButton() {
     let $clone;
 
     $("#selectTable .select-button:visible").each(function (index, elem) {
-        str = $(elem).data("add");
+        str = $(this).data("add");
         $clone = $(elem).parents(".addRow").clone();
         $clone.removeClass("addRow");
         //ボタンの変更
@@ -591,7 +591,7 @@ function asClickAddAllButton() {
         $clone.appendTo("#setTable tbody").show();
 
         //ボタンを非表示、ラベルを表示
-        $(elem).hide().next().show();
+        $(this).hide().next().show();
     });
 
 }
@@ -607,6 +607,7 @@ function asClickAddButton($target) {
     let pageType = $("#pageType").val();
     let $clone = $target.parents(".addRow").clone();
 
+
     //必須項目選択テーブルの行を表示
     $clone.removeClass("addRow");
     //ボタンの変更
@@ -614,13 +615,20 @@ function asClickAddButton($target) {
     $clone.find(".select-button").attr("data-release", str);
 
     if (pageType === "DL" || pageType === "UL") {
-        //項目順を表示
-        $clone.find(".order").show();
-        //最大の項目順 + 1を取得
+        let numArray = [];
         let maxOrder;
         let orderCount = $("#setTable input[name='order[]']").length;
+
+        //項目順を表示
+        $clone.find(".order").show();
+
+        $("#setTable input[name='order[]']").each(function (index, elem) {
+            numArray.push(Number($(elem).val()));
+        });
+
+        //最大の項目順 + 1を取得
         if (orderCount > 0) {
-            maxOrder = $("#setTable input[name='order[]']:last").val();
+            maxOrder = Math.max.apply(null, numArray);
         } else {
             maxOrder = 0;
         }
@@ -640,12 +648,12 @@ function asClickAddButton($target) {
 function asClickReleaseAllButton() {
     let str;
 
-    $("#setTable .select-button:visible").each(function (index, elem) {
+    $("#setTable .select-button").each(function (index, elem) {
         str = $(elem).data("release");
         //項目選択テーブルのボタンを表示、ラベルを非表示
         $("#selectTable").find("[data-add='" + str + "']").show().next().hide();
         //行を削除
-        $(elem).parents("tr").remove();
+        $(this).parents("tr").remove();
     });
 }
 
@@ -1920,7 +1928,10 @@ function afValidate_loadMeisaiSetPattern() {
         }
         numArray.push($(this).val());
     });
-    if (errCount > 0) {
+    if (numArray.length === 0) {
+        alert("DL項目を一つ以上設定してください");
+        return false;
+    } else if (errCount > 0) {
         return false;
     }
     //重複チェック
