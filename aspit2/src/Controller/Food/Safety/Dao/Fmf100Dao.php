@@ -81,6 +81,7 @@ AND [M_ﾒｰｶｰ].[FDB使用区分] = 1
 MAKER;
                 break;
             case UserType::HONBU:
+            case UserType::TENPO:
                 $sql = <<<HONBU
 SELECT *
 FROM [M_企業修正] WITH(NOLOCK)
@@ -2570,7 +2571,7 @@ FROM
     THEN 1 ELSE 0
    END AS 常時表示ﾌﾗｸﾞ
   ,CASE
-    WHEN ISNULL([M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番], '') = ''
+    WHEN ISNULL([M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番],0) = 0
     THEN 0 ELSE 1
    END AS 選択ﾌﾗｸﾞ
   ,CASE
@@ -2615,7 +2616,7 @@ PART;
 
         if ($criteria["pageType"] === "DL") {
             $sql = str_replace(":patternId_1", ":patternId_1 " . $part, $sql);
-            $parameterInfoList->addIntValue('patternId_2', $criteria['patternId']);
+            $parameterInfoList->addIntValue('patternId_2', (int)$criteria['patternId']);
         }
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
@@ -2650,11 +2651,12 @@ PART;
             $sql = str_replace("[DL表示順]", "[UL表示順]", $sql);
         }
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addIntValue('patternId_1', $criteria['patternId']);
+        $parameterInfoList->addIntValue('patternId_1', (int)$criteria['patternId']);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
 
         //登録処理実行

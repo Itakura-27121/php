@@ -65,7 +65,6 @@ function afOnloadOnce() { // jshint ignore:line
         let pageType = $("#pageType").val();
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-
             case "commandInsert":
                 //新規登録（コマンドリスト）：DL/ULパターン明細
                 asOnClick_insert();
@@ -287,12 +286,22 @@ function afOnloadOnce() { // jshint ignore:line
  * @param vResetFlg リセット時のみtrue
  */
 function asInitialize(vResetFlg) {
+
     if (vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
         searchForm.reset();
     }
+
+    //店舗ユーザの場合
+    if ($("#userType").val() === "4") {
+        $("#commandUpdate").addClass("display-none");
+        $("#titleArea").addClass("display-none");
+        $("#requestContainer").addClass("display-none");
+        $("#detailArea_loadMeisaiRequired_tenpo").removeClass("display-none");
+    }
+
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
@@ -430,13 +439,11 @@ function asChangeSettingType() {
  */
 function asOnClick_actionSearch() {
 
-    let $pageStatus = $("#pageStatus");
-
     //初期化
     $("#pageType").val("");
     $("#patternId").val("");
     $("#actionType").val("");
-    $pageStatus.val("");
+    $("#pageStatus").val("");
 
     //indexからの検索
     let condition = $("#searchForm input[name=condition]:checked").val();
@@ -449,20 +456,18 @@ function asOnClick_actionSearch() {
         //検索条件：公開制御設定
         //設定方法：項目制御
         //設定方法：非公開項目制御 or 公開項目制御
-        let status;
+        let pageStatus;
         if (condition === "0") {
             //必須項目設定
-            status = 0;
+            pageStatus = 0;
         } else if (privateType === "0") {
             //非公開項目制御
-            status = 1;
+            pageStatus = 1;
         } else {
             //公開項目制御
-            status = 2;
+            pageStatus = 2;
         }
-        //値の保存
-        $pageStatus.val(status);
-        asStart_loadMeisaiRequired(status);
+        asStart_loadMeisaiRequired(pageStatus);
     } else if (condition === "1" && settingType === "1") {
         //検索条件：公開制御設定
         //設定方法：非公開商品制御
@@ -557,7 +562,7 @@ function asClickAddAllButton() {
     let $clone;
 
     $("#selectTable .select-button:visible").each(function (index, elem) {
-        str = $(elem).data("add");
+        str = $(this).data("add");
         $clone = $(elem).parents(".addRow").clone();
         $clone.removeClass("addRow");
         //ボタンの変更
@@ -586,7 +591,7 @@ function asClickAddAllButton() {
         $clone.appendTo("#setTable tbody").show();
 
         //ボタンを非表示、ラベルを表示
-        $(elem).hide().next().show();
+        $(this).hide().next().show();
     });
 
 }
@@ -602,6 +607,7 @@ function asClickAddButton($target) {
     let pageType = $("#pageType").val();
     let $clone = $target.parents(".addRow").clone();
 
+
     //必須項目選択テーブルの行を表示
     $clone.removeClass("addRow");
     //ボタンの変更
@@ -609,13 +615,21 @@ function asClickAddButton($target) {
     $clone.find(".select-button").attr("data-release", str);
 
     if (pageType === "DL" || pageType === "UL") {
+        let numArray = [];
+        let maxOrder;
+        let $order = $("#setTable input[name='order[]']");
+        let orderCount = $order.length;
+
         //項目順を表示
         $clone.find(".order").show();
+
+        $order.each(function (index, elem) {
+            numArray.push(Number($(elem).val()));
+        });
+
         //最大の項目順 + 1を取得
-        let maxOrder;
-        let orderCount = $("#setTable input[name='order[]']").length;
         if (orderCount > 0) {
-            maxOrder = $("#setTable input[name='order[]']:last").val();
+            maxOrder = Math.max.apply(null, numArray);
         } else {
             maxOrder = 0;
         }
@@ -635,12 +649,12 @@ function asClickAddButton($target) {
 function asClickReleaseAllButton() {
     let str;
 
-    $("#setTable .select-button:visible").each(function (index, elem) {
+    $("#setTable .select-button").each(function (index, elem) {
         str = $(elem).data("release");
         //項目選択テーブルのボタンを表示、ラベルを非表示
         $("#selectTable").find("[data-add='" + str + "']").show().next().hide();
         //行を削除
-        $(elem).parents("tr").remove();
+        $(this).parents("tr").remove();
     });
 }
 
@@ -905,9 +919,9 @@ function as_updatePrivateItem(vData) {
 /**
  * loadMeisaiRequiredボタン押下時処理。
  *
- * @param status 対象のリンク
+ * @param pageStatus 処理ステータス
  */
-function asStart_loadMeisaiRequired(status) {
+function asStart_loadMeisaiRequired(pageStatus) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -918,7 +932,8 @@ function asStart_loadMeisaiRequired(status) {
         }
     }
 
-    let pageStatus = $("#pageStatus").val();
+    //値の保持
+    $("#pageStatus").val(pageStatus);
     let xMergeData = [
         {"name": "pageStatus", "value": pageStatus}
     ];
@@ -1878,7 +1893,7 @@ function asStart_loadMeisaiSetDl() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisaiSetPattern()) {
+    if (!afValidate_loadMeisaiSetPattern("DL")) {
         return;
     }
 
@@ -1899,10 +1914,10 @@ function asStart_loadMeisaiSetDl() {
 
 /**
  * 入力検索条件を検証する。
- *
+ * @param page ページ区分（DL or UL)
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadMeisaiSetPattern() {
+function afValidate_loadMeisaiSetPattern(page) {
 
     //項目順
     let errCount = 0;
@@ -1914,7 +1929,10 @@ function afValidate_loadMeisaiSetPattern() {
         }
         numArray.push($(this).val());
     });
-    if (errCount > 0) {
+    if (numArray.length === 0) {
+        alert(page + "項目を一つ以上設定してください");
+        return false;
+    } else if (errCount > 0) {
         return false;
     }
     //重複チェック
@@ -2206,7 +2224,7 @@ function asStart_loadMeisaiSetUl() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisaiSetPattern()) {
+    if (!afValidate_loadMeisaiSetPattern("UL")) {
         return;
     }
 
