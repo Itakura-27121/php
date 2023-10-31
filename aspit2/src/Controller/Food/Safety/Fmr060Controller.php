@@ -11,6 +11,7 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Common\Dao\Food\MKigyoDao;
@@ -18,8 +19,10 @@ use App\Common\Enum\UserType;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmr060Dao;
+use Cake\Filesystem\File;
 use Cake\Event\Event;
 use Cake\Http\Response;
+use Exception;
 
 /**
  * 「メニュー別商品情報」画面の業務画面コントローラー。
@@ -365,6 +368,55 @@ class Fmr060Controller extends BaseAspitSafetyController
         $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays'));
     }
 
+    /**
+     * 指定ファイルのダウンロード。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmr060/downloadFile で呼ばれる。
+     *
+     * @return Response|null ダウンロードレスポンス
+     */
+    public function downloadFile(): ?Response
+    {
+        $this->logger->operation('指定ファイルのダウンロード');
+        $this->logger->debug('Fmf050Controller->downloadFile：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'sourceType' => '',
+            'shoriId'    => '',
+        ];
+        $sourceType = $requestData['sourceType'];
+        $shoriId = $requestData['shoriId'];
+        $dao = new Fmr060Dao($this);
+
+        try {
+            //・処理IDをもとにファイル名・保存先ファイルパスを取得
+            if ($sourceType === 'download') {
+                list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode(), $this->getProgramId());
+            } else {
+                throw new AspitUnexpectedException();
+            }
+            $file = new File($filePath);
+            if (!$file->exists()) {
+                $this->logger->error('Fmf050Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            }
+            //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
+            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf050Controller->downloadFile：ダウンロード失敗：', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        } catch (Exception $e) {
+            $this->logger->error('Fmf050Controller->downloadFile：ダウンロード失敗：' . $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        }
+    }
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
