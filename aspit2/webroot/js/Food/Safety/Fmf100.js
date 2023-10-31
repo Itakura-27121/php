@@ -1893,7 +1893,7 @@ function asStart_loadMeisaiSetDl() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisaiSetPattern()) {
+    if (!afValidate_loadMeisaiSetPattern("DL")) {
         return;
     }
 
@@ -1914,10 +1914,10 @@ function asStart_loadMeisaiSetDl() {
 
 /**
  * 入力検索条件を検証する。
- *
+ * @param page ページ区分（DL or UL)
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadMeisaiSetPattern() {
+function afValidate_loadMeisaiSetPattern(page) {
 
     //項目順
     let errCount = 0;
@@ -1930,7 +1930,7 @@ function afValidate_loadMeisaiSetPattern() {
         numArray.push($(this).val());
     });
     if (numArray.length === 0) {
-        alert("DL項目を一つ以上設定してください");
+        alert(page + "項目を一つ以上設定してください");
         return false;
     } else if (errCount > 0) {
         return false;
@@ -2224,7 +2224,7 @@ function asStart_loadMeisaiSetUl() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisaiSetPattern()) {
+    if (!afValidate_loadMeisaiSetPattern("UL")) {
         return;
     }
 
