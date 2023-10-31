@@ -138,7 +138,10 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         </table>
-        <?php //TODO 所定時間計算実行ボタン ?>
+        <div id="fixedTimeCalculate" class="reset-criteria-button text-button">
+            <?php //TODO 月変形の場合のみ表示 ?>
+            所定時間計算実行
+        </div>
         <?php //TODO 所定時間 ?>
         <div class="flexbox-flex-end bottom-action-button">
             <?php if ($meisaiFormData['execMode'] !== Tmfl21Dao::EXEC_MODE_INSERT && $meisaiFormData['selectedPatternCode'] !== '0'): ?>
