@@ -60,44 +60,30 @@ use App\View\AspitFoodView;
                 }, $searchItemList);
                 $itemSuffix = implode('_', $itemSuffixList);
                 ?>
-                <tr>
-                    <?php if ($searchConditionData['削除有無'] === "1"): ?>
-                        <td class="delete table-cell-center" rowspan=<?= $rowCount ?>>
-                            <?= $this->AspitFood->checkbox('deleteFlag_' . $itemSuffix, ['class' => 'delete']); ?>
-                        </td>
-                    <?php endif; ?>
-                    <?php foreach ($displayItemList as $displayItem): ?>
-                        <td class="code table-cell-right" rowspan= <?= $rowCount ?>>
-                            <?= $row[$displayItem] ?>
-                        </td>
-                    <?php endforeach; ?>
-                    <td class="name table-cell-center">
-                        <span class="description-item-name" data-id="itemName_0">
-                            <?= $searchConditionMeisai[0]['項目名'] ?>
-                        </span>
-                    </td>
-                    <td class="setting-content">
-                        <?php if ($searchConditionMeisai[0]['入力方法'] === '1'): ?>
-                            <?= $this->AspitFood->text('settingContent_' . $itemSuffix . '[]', $searchConditionMeisai[0]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row[$searchConditionMeisai[0]['項目名']]]); ?>
-                        <?php endif; ?>
-                        <?php if ($searchConditionMeisai[0]['入力方法'] === '2'): ?>
-                            <?= $this->AspitFood->select('settingContent_' . $itemSuffix . '[]', $codeItemList[0], ['id' => 'name_loadSettingMeisai', 'val' => $row[$searchConditionMeisai[0]['項目名']]]); ?>
-                        <?php endif; ?>
-                        <?php if ($searchConditionMeisai[0]['入力方法'] === '3'): ?>
-                            <?= $this->AspitFood->radio('settingContent_' . $itemSuffix . '[]', $codeItemList[0], ['val' => $row[$searchConditionMeisai[0]['項目名']]]); ?>
-                        <?php endif; ?>
-                    </td>
-                    <?php foreach ($searchItemList as $searchItem): ?>
-                        <?= $this->AspitFood->hidden('searchItem_' . $itemSuffix . '[]', ['val' => $row['検索' . $searchItem]]); ?>
-                    <?php endforeach; ?>
-                    <?= $this->AspitFood->hidden('itemSuffix_' . $key, ['val' => $itemSuffix]); ?>
-                </tr>
-                <?php for ($i = 1; $i < $rowCount; $i++): ?>
+                <?php for ($i = 0; $i < $rowCount; $i++): ?>
                     <tr>
+                        <?php if ($i === 0): ?>
+                            <?php if ($searchConditionData['削除有無'] === "1"): ?>
+                                <td class="delete table-cell-center" rowspan=<?= $rowCount ?>>
+                                    <?= $this->AspitFood->checkbox('deleteFlag_' . $itemSuffix, ['class' => 'delete']); ?>
+                                </td>
+                            <?php endif; ?>
+                            <?php foreach ($displayItemList as $displayItem): ?>
+                                <td class="code table-cell-right" rowspan= <?= $rowCount ?>>
+                                    <?= $row[$displayItem] ?>
+                                </td>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                         <td class="name table-cell-center">
-                            <span class="description-item-name" data-id="itemName_<?= $i ?>">
+                            <span class="description-item-name" data-id="itemName_0">
                                 <?= $searchConditionMeisai[$i]['項目名'] ?>
                             </span>
+                            <?php if ($i === 0): ?>
+                                <?php foreach ($searchItemList as $searchItem): ?>
+                                    <?= $this->AspitFood->hidden('searchItem_' . $itemSuffix . '[]', ['val' => $row['検索' . $searchItem]]); ?>
+                                <?php endforeach; ?>
+                                <?= $this->AspitFood->hidden('itemSuffix_' . $key, ['val' => $itemSuffix]); ?>
+                            <?php endif; ?>
                         </td>
                         <td class="setting-content">
                             <?php if ($searchConditionMeisai[$i]['入力方法'] === '1'): ?>
