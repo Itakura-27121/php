@@ -1932,7 +1932,7 @@ SQL;
             ]);
 
             //SQL構築
-            $sql = 'INSERT INTO ' . $workTableName;
+            $sql = 'INSERT INTO' . " [$workTableName] ";
             $sql .= ' ( ' . implode(',', $toSelectList) . ' )';
             $sql .= $this->getSqlOfFdbInfoData($fdbTableType, $tableName, $fromSelectList);
 
@@ -2195,19 +2195,20 @@ PARTS;
      * FDB情報ワークのレコード更新処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $makerInfo      メーカー情報
      * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRecords(array $requestData, string $createDateTime)
+    public function updateWorkRecords(array $requestData, array $makerInfo, string $createDateTime)
     {
         //・商品情報を更新
-        $this->updateWorkRecord(MasterKeyCode::SHOHIN, $requestData, $createDateTime);
+        $this->updateWorkRecord(MasterKeyCode::SHOHIN, $requestData, $makerInfo, $createDateTime);
         //・ITF情報を更新
-        $this->updateWorkRecord(MasterKeyCode::ITF, $requestData, $createDateTime);
+        $this->updateWorkRecord(MasterKeyCode::ITF, $requestData, $makerInfo, $createDateTime);
         //・内訳情報を更新
-        $this->updateWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $createDateTime);
+        $this->updateWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo, $createDateTime);
         //・画像情報を更新
-        $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $createDateTime);
+        $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $makerInfo, $createDateTime);
     }
 
     /**
@@ -2215,16 +2216,17 @@ PARTS;
      *
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $makerInfo      メーカー情報
      * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRecord(string $masterKeyCode, array $requestData, string $createDateTime)
+    public function updateWorkRecord(string $masterKeyCode, array $requestData, array $makerInfo, string $createDateTime)
     {
         $criteria = [
             'createDateTime' => $requestData['createDateTime'] ?: $createDateTime,
             'aspitId'        => $this->getAspitID(),
             'gyoshaCode'     => $requestData['isMaker'] ? '0' : $this->getAspitSession()->workComCode(),
-            'userId'         => $this->selectMakerInfo($requestData['makerCode'])['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
+            'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
             'isPreDelete'    => !$this->notEmpty($requestData['masterKeyCode']), //次へ押下時は事前削除
         ];
 
@@ -2626,7 +2628,7 @@ PARTS;
      * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkFdbPublish(array $requestData, string $createDateTime)
+    public function updateWorkPublish(array $requestData, string $createDateTime)
     {
         //・メーカー判定時のみ実施
         if (!$requestData['isMaker']) {
@@ -2827,6 +2829,124 @@ SQL;
         }
     }
 
+    //endregion
+
+    //region 一時保存での利用を想定したメソッド
+
+    /**
+     * FDB情報テンポラリのレコード一括更新処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime 作成日時（テンポラリテーブル用）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateTemporaryRecords(array $requestData, string $createDateTime)
+    {
+        $criteria = [
+            'createDateTime' => $requestData['createDateTime'],
+            'aspitId'        => $this->getAspitID(),
+        ];
+
+        //・商品情報を更新
+        $this->updateTemporaryFdbData(MasterKeyCode::SHOHIN, $criteria, $createDateTime);
+        //・ITF情報を更新
+        $this->updateTemporaryFdbData(MasterKeyCode::ITF, $criteria, $createDateTime);
+        //・内訳情報を更新
+        $this->updateTemporaryFdbData(MasterKeyCode::UCHIWAKE, $criteria, $createDateTime);
+        //・画像情報を更新
+        $this->updateTemporaryFdbData(MasterKeyCode::IMAGE, $criteria, $createDateTime);
+
+        //・公開設定を更新
+
+    }
+
+    /**
+     * FDB情報テンポラリのレコード更新処理。
+     *
+     * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param array  $criteria       抽出条件
+     * @param string $createDateTime 作成日時（テンポラリテーブル用）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateTemporaryFdbData(string $masterKeyCode, array $criteria, string $createDateTime)
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //・[M_FDBﾏｽﾀ項目名管理]を取得（メーカーコード,メーカープライベートコード,共通商品コード以外）
+        if ($masterKeyCode === MasterKeyCode::ITF) {
+            $exclude = [3, 4, 5];
+        } else {
+            $exclude = [2, 3, 4];
+        }
+        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, $exclude);
+        $tableNameList = array_unique(array_map(function ($item) {
+            return $item['登録ﾃｰﾌﾞﾙ名'];
+        }, $fdbColumnList));
+
+        foreach ($tableNameList as $tableName) {
+            $workTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
+            $tempTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_TEMP, $tableName);
+
+            $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {
+                return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
+            });
+
+            //-- テンポラリテーブル登録
+            //SELECT句用
+            $selectList = array_map(function (array $item) {
+                return "[{$item['項目名']}]";
+            }, $columnList);
+            $toSelectList = array_merge($selectList, [
+                '[作成日時]',
+                '[業者CD]',
+                '[企業CD]',
+                '[メーカーコード]',
+                '[メーカープライベートコード]',
+                '[共通商品コード]',
+                '[ﾕｰｻﾞID]',
+                '[更新日付]',
+            ]);
+            // ↑↓ 項目が一致する事
+            $fromSelectList = array_merge($selectList, [
+                ':createDateTime',
+                ':gyoshaCode',
+                ':kigyoCode',
+                '[メーカーコード]',
+                '[メーカープライベートコード]',
+                '[共通商品コード]',
+                '[ﾕｰｻﾞID]',
+                ':updateDateTime',
+            ]);
+
+            //SQL構築
+            $sql = 'INSERT INTO' . " [$tempTableName] ";
+            $sql .= ' ( ' . implode(',', $toSelectList) . ' )';
+            $sql .= $this->getSqlOfFdbInfoData(self::FDB_TABLE_TYPE_WORK, $tableName, $fromSelectList);
+
+            //プリペアドステートメント
+            $stmt = $this->getStmtOfFdbInfoData($sql, self::FDB_TABLE_TYPE_WORK, $criteria);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('updateDateTime', $createDateTime);
+            switch ($aspitSession->workUserType()) {
+                case UserType::HONBU:
+                case UserType::TENPO:
+                    $stmt->bindIntValue('gyoshaCode', 0);
+                    $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+                    break;
+                case UserType::SHIIRE:
+                    $stmt->bindIntValue('gyoshaCode', $aspitSession->workComCode());
+                    $stmt->bindIntValue('kigyoCode', 0);
+                    break;
+                default:
+                    $stmt->bindIntValue('gyoshaCode', 0);
+                    $stmt->bindIntValue('kigyoCode', 0);
+            }
+            $stmt->executeSql();
+
+            //-- テンポラリテーブルを登録したのでワークテーブルを削除する
+            $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
+        }
+    }
     //endregion
 
     //region loadLayerImageメソッドでの利用を想定したメソッド

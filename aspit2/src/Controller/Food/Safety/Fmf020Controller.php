@@ -661,8 +661,10 @@ HTML;
         try {
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・メーカー情報取得
+                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                 //・ワーク更新
-                $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
+                $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $makerInfo, $createDateTime);
             }, $dao->getConnectionNo());
 
             //・セレクトボックスのリストを取得しなおす
@@ -707,8 +709,10 @@ HTML;
         try {
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・メーカー情報取得
+                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                 //・ワーク一括更新
-                $dao->updateWorkRecords($requestData, $createDateTime);
+                $dao->updateWorkRecords($requestData, $makerInfo, $createDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理成功');
@@ -799,7 +803,7 @@ HTML;
         try {
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                $dao->updateWorkFdbPublish($requestData, $createDateTime);
+                $dao->updateWorkPublish($requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Fmf020Controller->updateWorkPublish：公開設定ワーク更新処理成功');
@@ -839,7 +843,7 @@ HTML;
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・公開設定の更新
-                $dao->updateWorkFdbPublish($requestData, $createDateTime);
+                $dao->updateWorkPublish($requestData, $createDateTime);
 
                 //・TODO:ワークからマスタに登録
                 //TODO:FDB商品情報
@@ -918,20 +922,20 @@ HTML;
         $requestData = $this->request->getData();
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+            $this->transaction(function () use ($dao, $requestData) {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $dao->updateTemporaryRecords($requestData, $createDateTime);
+            }, $dao->getConnectionNo());
 
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateTemporary：一時保存処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
-        //TODO:ダミー
-        $resultCode = CODE_SUCCESSFUL;
-        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
 
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
