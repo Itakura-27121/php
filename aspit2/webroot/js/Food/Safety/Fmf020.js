@@ -262,6 +262,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //表示内訳削除
                 asOnClick_deleteUchiwake();
                 break;
+            case "actionCheckAllPublish":
+                //公開設定：全選択
+                asOnClick_checkAllPublish();
+                break;
+            case "actionUncheckAllPublish":
+                //公開設定：選択解除
+                asOnClick_uncheckAllPublish();
+                break;
             default:
                 //TODO:classに変更　検討
                 if (!this.id.indexOf("actionLoadTempData")) {
@@ -1077,7 +1085,6 @@ function asToggle_categoryGroup(vCategory, vFlg) {
 //region 表示項目の絞り込み用の関数
 /**
  * 表示項目の絞り込み：全選択 押下時処理
- *
  */
 function asOnClick_checkAllFilter() {
     $("#filterColumnsContent label > input").prop("checked", true);
@@ -1085,7 +1092,6 @@ function asOnClick_checkAllFilter() {
 
 /**
  * 表示項目の絞り込み：全選択解除 押下時処理
- *
  */
 function asOnClick_uncheckAllFilter() {
     $("#filterColumnsContent label > input").prop("checked", false);
@@ -1153,6 +1159,23 @@ function as_controlDisplayToCategoryGroup($group, vIsToggle) {
     } else {
         $group.addClass("display-none");
     }
+}
+
+//endregion
+
+//region 公開設定画面用の関数
+/**
+ * 公開設定：全選択 押下時処理
+ */
+function asOnClick_checkAllPublish() {
+    $("#publishTable_loadPublishData input").prop("checked", true);
+}
+
+/**
+ * 公開設定：全選択解除 押下時処理
+ */
+function asOnClick_uncheckAllPublish() {
+    $("#publishTable_loadPublishData input").prop("checked", false);
 }
 
 //endregion

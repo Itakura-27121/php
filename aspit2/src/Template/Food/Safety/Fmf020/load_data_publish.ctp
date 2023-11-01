@@ -32,10 +32,10 @@ use App\View\AspitFoodView;
                     <div class="flexbox-space-between">
                         <span>公開設定</span>
                         <div class="flexbox-flex-end">
-                            <div id="actionCheckAll" class="category-additional-button text-button">
+                            <div id="actionCheckAllPublish" class="category-additional-button text-button">
                                 全選択
                             </div>
-                            <div id="actionUncheckAll" class="category-additional-button text-button">
+                            <div id="actionUncheckAllPublish" class="category-additional-button text-button">
                                 選択解除
                             </div>
                         </div>
@@ -43,7 +43,7 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         </table>
-        <table class="criteria-table">
+        <table id="publishTable_loadPublishData" class="criteria-table">
             <?php foreach ($publishList as $group): ?>
                 <?php
                 // グループヘッダタイトル
