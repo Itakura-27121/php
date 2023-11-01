@@ -11,8 +11,9 @@
 /*global URL_KICK_EXE_FMP_080: false */
 /*global URL_WAIT_FMP_080: false */
 /*global URL_LOAD_LAYER_SHOHIN_INFO_MEISAI: false */
+/*global URL_DOWNLOAD_PDF: false */
+/*global URL_WAIT_PDF: false */
 /*global URL_DOWNLOAD_FILE_CSV: false */
-/*global downloadFileCSVForm: false */
 /*global layerForm_loadLayerShohinInfoSelect: false */
 
 
@@ -71,7 +72,7 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "commandInsertShohinInfoRequest":
                 //商品情報登録依頼（コマンドリスト）
-                alert("TODO 商品情報登録依頼実装するまでダミー");
+                asOnClick_loadLayerShohinRequest();
                 break;
             case "commandInsertRequestCsv":
                 //登録依頼CSV（コマンドリスト）
@@ -79,31 +80,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandUpdateRelationRequest":
                 //関連付け依頼確認（コマンドリスト）
-                if ($("input[name='selectFlag']:checked").length === 0) {
-                    alert("1つ以上選択チェックボックスにチェックを入れてください");
-                    break;
-                }
-                let kigyoCodeArray = [];
-                let shiiresakiShokuzaiCodeArray = [];
-                let shiiresakiShokuzaiNameArray = [];
-                $("input[name='selectFlag']:checked").closest("tr").find("input[name='kigyoCode']").each(function () {
-                    kigyoCodeArray.push($(this).val());
-                });
-                $("input[name='selectFlag']:checked").closest("tr").find("input[name='shiiresakiShokuzaiCode']").each(function () {
-                    shiiresakiShokuzaiCodeArray.push($(this).val());
-                });
-                $("input[name='selectFlag']:checked").closest("tr").find("input[name='shiiresakiShokuzaiName']").each(function () {
-                    shiiresakiShokuzaiNameArray.push($(this).val());
-                });
-                let xMergeData = [
-                    {"name": "kigyoCode", "value": kigyoCodeArray}
-                    ,
-                    {"name": "shiiresakiShokuzaiCode", "value": shiiresakiShokuzaiCodeArray}
-                    ,
-                    {"name": "shiiresakiShokuzaiName", "value": shiiresakiShokuzaiNameArray}
-                    ,
-                ];
-                asOnClick_updateRelationRequest(xMergeData);
+                asOnClick_updateRelationRequest();
                 break;
             case "commandUpdateAutoRelation":
                 //自動関連付け（コマンドリスト）
@@ -161,7 +138,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_toggleOn":
                 //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+                $(meisaiForm).find("input.select").prop("checked", true);
                 break;
             case "loadMeisai_toggleOff":
                 //ページ内全選択解除（明細部）
@@ -186,32 +163,6 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
     });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_loadLayerShohinInfoSelect").click(function () {
-        asOnClick_loadLayerShohinInfoSelect();
-    });
-    $("#dummy_loadLayerShohinRequest").click(function () {
-        asOnClick_loadLayerShohinRequest();
-    });
-    $(document).on("click", "#actionInsert_loadLayerShohinRequest", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_kickExeFmp080").click(function () {
-        asOnClick_kickExeFmp080();
-    });
-    $("#dummy_openWindowTmf210").click(function () {
-        asOnClick_openWindowTmf210();
-    });
-    $("#dummy_openWindowFmf020").click(function () {
-        asOnClick_openWindowFmf020();
-    });
-
 
     /*--------------------
      * DateObj取得
@@ -371,6 +322,13 @@ function afOnloadOnce() { // jshint ignore:line
     return true;
 }
 
+/*--------------------
+* 商品情報登録依頼レイヤイベント割り当て
+*/
+$(document).on("click", "#actionDownloadPdf", function () {
+    downloadPDF();
+});
+
 /**
  * 表示初期処理。
  *
@@ -521,7 +479,6 @@ let appendable_loadMeisai = false;
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -728,22 +685,45 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * updateRecordsボタン押下時処理。
  */
-function asOnClick_updateRelationRequest(vMergeData) {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    if (!confirm("チェックされた商品の関連付け依頼を確認済みにしますか？")) {
+function asOnClick_updateRelationRequest() {
+    if ($("input[name='selectFlag']:checked").length === 0) {
+        alert("1つ以上選択チェックボックスにチェックを入れてください");
+        return;
+    } else if (!confirm("チェックされた商品の関連付け依頼を確認済みにしますか？")) {
         return;
     }
 
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    let kigyoCodeArray = [];
+    let shiiresakiShokuzaiCodeArray = [];
+    let shiiresakiShokuzaiNameArray = [];
+    $("input[name='selectFlag']:checked").closest("tr").find("input[name='kigyoCode']").each(function () {
+        kigyoCodeArray.push($(this).val());
+    });
+    $("input[name='selectFlag']:checked").closest("tr").find("input[name='shiiresakiShokuzaiCode']").each(function () {
+        shiiresakiShokuzaiCodeArray.push($(this).val());
+    });
+    $("input[name='selectFlag']:checked").closest("tr").find("input[name='shiiresakiShokuzaiName']").each(function () {
+        shiiresakiShokuzaiNameArray.push($(this).val());
+    });
+    let xMergeData = [
+        {"name": "kigyoCode", "value": kigyoCodeArray}
+        ,
+        {"name": "shiiresakiShokuzaiCode", "value": shiiresakiShokuzaiCodeArray}
+        ,
+        {"name": "shiiresakiShokuzaiName", "value": shiiresakiShokuzaiNameArray}
+        ,
+    ];
+
     //更新実行
-    as_updateRelationRequest(aspit.getFormData(null, vMergeData, null));
+    as_updateRelationRequest(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
- * 更新実行処理。
+ * 関連付け依頼確認処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -903,22 +883,16 @@ function as_kickExeFmp080_UpdateAutoRelation(vData) {
 /**
  * waitFmp080の処理。
  *
- * @param {Object} jsonOfPdf
- * @typedef {Object} jsonOfPdf
- * @property {number} resultCode
- * @property {string} resultMessage
- * @property {string} batchId
- * @property {string} fileName
  */
-function as_waitFmp080_UpdateAutoRelation(jsonOfPdf) {
-    if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
+function as_waitFmp080_UpdateAutoRelation(jsonFmp080) {
+    if (jsonFmp080.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
         let xMergeData = [
-            {"name": "batchId", "value": jsonOfPdf.batchId}
+            {"name": "batchId", "value": jsonFmp080.batchId}
             ,
-            {"name": "shoriId", "value": jsonOfPdf.shoriId}
+            {"name": "shoriId", "value": jsonFmp080.shoriId}
             ,
-            {"name": "createDateTime", "value": jsonOfPdf.createDateTime}
+            {"name": "createDateTime", "value": jsonFmp080.createDateTime}
         ];
         let xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
@@ -934,7 +908,7 @@ function as_waitFmp080_UpdateAutoRelation(jsonOfPdf) {
                     case CODE_PROCESSING:
                         //待ち合わせ続行
                         window.setTimeout(() => {
-                            as_waitFmp080_UpdateAutoRelation(jsonOfPdf);
+                            as_waitFmp080_UpdateAutoRelation(jsonFmp080);
                         }, 5000);
                         break;
                     default:
@@ -954,7 +928,7 @@ function as_waitFmp080_UpdateAutoRelation(jsonOfPdf) {
         });
     } else {
         //エラー
-        asShowMainMessage_loadLayerShohinInfoSelect(jsonOfPdf.resultMessage);
+        asShowMainMessage_loadLayerShohinInfoSelect(jsonFmp080.resultMessage);
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }
@@ -1445,70 +1419,19 @@ function asOnClick_openWindowFmf020() {
  * loadLayerShohinRequestボタン押下時処理。
  */
 function asOnClick_loadLayerShohinRequest() {
+    if ($("input[name='selectFlag']:checked").length === 0) {
+        alert("1つ以上選択チェックボックスにチェックを入れてください");
+        return;
+    }
+
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
+    let xMergeData = [{"name": "createDateTime_shohinRequest", "value": $("#createDateTime_shohinRequest").val()}];
 
     //レイヤ表示
-    as_loadLayerShohinRequest(aspit.getFormData(null, null, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerShohinRequest() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerShohinRequest");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerShohinRequest");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerShohinRequest");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerShohinRequest");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerShohinRequest");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
+    as_loadLayerShohinRequest(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -1517,7 +1440,6 @@ function afValidate_loadLayerShohinRequest() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerShohinRequest(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -1535,6 +1457,7 @@ function as_loadLayerShohinRequest(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                $("#createDateTime_shohinRequest").val($("#createDateTime_loadLayerShohinRequest").val());
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -1550,19 +1473,75 @@ function as_loadLayerShohinRequest(vData) {
     });
 }
 
-//endregion
-
-//region previewFileShohinRequest用の関数（商品情報登録依頼表出力）
 /**
- * previewFileShohinRequestの処理。
+ * downloadCSVの処理。
  *
- * 帳票のダウンロード or ポップアップ表示処理。
- *
- * @param {object} vObj クリックされた対象のdivオブジェクト
+ * ファイルダウンロード処理。
  */
-function previewFileShohinRequest(vObj) {
-    const xShoriId = $(vObj).data("shoriId");
-    aspit.showPdfByPreviewLog(xShoriId, "帳票サンプル");
+function downloadPDF() {
+    aspit.openLoadingWait();
+    let address = $("#address").val();
+    let comment = $("#comment").val();
+    let sender = $("#sender").val();
+    let createDateTime = $("input[name='createDateTime']").val();
+    let createDateTimeShohinRequest = $("#createDateTime_shohinRequest").val();
+    let xMergeData = [
+        {"name": "address", "value": address}
+        ,
+        {"name": "comment", "value": comment}
+        ,
+        {"name": "sender", "value": sender}
+        ,
+        {"name": "createDateTime", "value": createDateTime}
+        ,
+        {"name": "createDateTimeShohinRequest", "value": createDateTimeShohinRequest}
+        ,
+    ];
+
+    let checkedArrays = [];
+    $("input[name='selectFlag']:checked").closest("tr").each(function (index) {
+        let kigyoCode = $(this).find("input[name='kigyoCode']").val();
+        let shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
+        checkedArrays[index] = [kigyoCode, shiiresakiShokuzaiCode];
+    });
+
+    xMergeData = xMergeData.concat(checkedArrays.map((checkedArray, index) => {
+        return {"name": "resultArray" + index, "value": checkedArray};
+    }));
+
+    let xData = aspit.getFormData(null, xMergeData, null);
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "downloadPDF",
+        url: URL_DOWNLOAD_PDF,
+        data: xData,
+        success: function (jsonOfPdf) { // 正常系処理
+            const xWaitData = aspit.getFormData(null, [{"name": "batchId", "value": jsonOfPdf.batchId}, {
+                "name": "fileName",
+                "value": jsonOfPdf.fileName
+            }, {"name": "shoriId", "value": jsonOfPdf.shoriId}, {"name": "createDateTime", "value": jsonOfPdf.createDateTime}], null);
+            const xParameterMap = {
+                name: "asWaitPreviewPdf", url: URL_WAIT_PDF, interval: 5000, data: xWaitData, success: function (json) {
+                    aspit.showPdfByPreviewLog(json.shoriId, "商品情報登録依頼表", undefined, undefined, undefined, false);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                }, error: function (json) {
+                    asShowMainMessage(json.resultMessage);
+                    aspit.closeLayer(1);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                }
+            };
+            aspit.waitProcessing(xParameterMap);
+        },
+        error: () => {
+            // エラー処理
+            asShowMainMessage(jsonOfPdf.resultMessage);
+            aspit.closeLayer(1);
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 //endregion
@@ -1582,8 +1561,7 @@ function downloadFileCSV() {
     $("input[name='selectFlag']:checked").closest("tr").each(function (index) {
         let kigyoCode = $(this).find("input[name='kigyoCode']").val();
         let shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
-        let shiiresakiShokuzaiName = $(this).find("input[name='shiiresakiShokuzaiName']").val();
-        checkedArrays[index] = [kigyoCode, shiiresakiShokuzaiCode, shiiresakiShokuzaiName];
+        checkedArrays[index] = [kigyoCode, shiiresakiShokuzaiCode];
     });
 
     xMergeData = xMergeData.concat(checkedArrays.map((checkedArray, index) => {

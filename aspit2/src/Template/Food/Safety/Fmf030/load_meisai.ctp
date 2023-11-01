@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var PagingItem    $pagingData
  * @var string        $titleKey
+ * @var string        $createDateTime
  * @version  Rev 23.9.26  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -173,7 +174,7 @@ use App\View\AspitFoodView;
      * @return bool meisaiFormに含まれる名称の場合true
      */
     $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        $nameList = ['shiiresakiShokuzaiCode', 'shiiresakiShokuzaiName', 'kigyoName', 'kigyoCode', 'selectFlag', 'fdbFlg', 'itfCode'];
         if (in_array($name, $nameList)) {
             return true;
         }
@@ -197,4 +198,5 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="createDateTime_shohinRequest" value="">
 

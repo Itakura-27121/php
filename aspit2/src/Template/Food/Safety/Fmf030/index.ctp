@@ -20,6 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
+ * @var array         $requestData
  * ・コントローラーで設定したView変数
  * @var array         $settingList
  * @var int           $pageLimit
@@ -177,18 +178,7 @@ use App\View\AspitFoodView;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_loadLayerShohinInfoSelect" value="loadLayerShohinInfoSelect">
-    <input type="button" id="dummy_loadLayerShohinRequest" value="loadLayerShohinRequest">
-    <input type="button" id="dummy_kickExeFmp080" value="kickExeFmp080">
-    <input type="button" id="dummy_getShohinInfo" value="getShohinInfo">
-    <input type="button" id="dummy_openWindowTmf210" value="openWindowTmf210">
-    <input type="button" id="dummy_openWindowFmf020" value="openWindowFmf020">
 
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>

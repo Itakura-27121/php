@@ -9,7 +9,9 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $resultData
+ * @var array         $requestData
+ * @var string        $createDateTime
  * @version  Rev 23.9.26  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -33,36 +35,39 @@ use App\View\AspitFoodView;
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerShohinRequest', 'type' => 'post']); ?>
-        <div id="detailArea_loadLayerShohinRequest">
-            <table id="criteriaTable_loadLayerShohinRequest" class="criteria-table">
-                <tbody>
-                <tr>
-                    <td class="criteria-cell-label">送信先</td>
-                    <td>
-                        <?= $this->AspitFood->textarea('address', 5, ['id' => 'address_loadLayerShohinRequest', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">コメント</td>
-                    <td>
-                        <?= $this->AspitFood->textarea('comment', 5, ['id' => 'comment_loadLayerShohinRequest', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">発信元</td>
-                    <td>
-                        <?= $this->AspitFood->textarea('sender', 10, ['id' => 'sender_loadLayerShohinRequest', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <div class="flexbox-center">
-                <div class="text-button request-layer-action-button" id="actionInsert_loadLayerShohinRequest">
-                    明細出力
+        <?php foreach ($resultData as $key => $row): ?>
+            <div id="detailArea_loadLayerShohinRequest">
+                <table id="criteriaTable_loadLayerShohinRequest" class="criteria-table">
+                    <tbody>
+                    <tr>
+                        <td class="criteria-cell-label">送信先</td>
+                        <td>
+                            <?= $this->AspitFood->textarea('address', 5, ['id' => 'address', 'class' => 'width-full', 'val' => $row['送信先']]); ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">コメント</td>
+                        <td>
+                            <?= $this->AspitFood->textarea('comment', 5, ['id' => 'comment', 'class' => 'width-full', 'val' => $row['コメント']]); ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">発信元</td>
+                        <td>
+                            <?= $this->AspitFood->textarea('sender', 10, ['id' => 'sender', 'class' => 'width-full', 'val' => $row['発信元']]); ?>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="flexbox-center">
+                    <div class="text-button request-layer-action-button" id="actionDownloadPdf">
+                        明細出力
+                    </div>
                 </div>
             </div>
-        </div>
+        <?php endforeach; ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerShohinRequest" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="createDateTime_loadLayerShohinRequest" value="<?= h($createDateTime) ?>"/>

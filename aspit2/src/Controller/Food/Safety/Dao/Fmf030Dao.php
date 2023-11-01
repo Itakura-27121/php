@@ -19,6 +19,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\AspitPath;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
@@ -1555,177 +1556,6 @@ SQL;
     //endregion
 
     //region previewメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [SVJ_納品明細書_通常伝票]作成処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * サンプルなのでべたべたに固定値。
-     *
-     * @param string $createDateTime [SVJ_納品明細書_通常伝票].[作成日時]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertWorkForPdf(string $createDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [SVJ_納品明細書_通常伝票]
-([SESSIONID]
-,[作成日時]
-,[企業CD]
-,[企業名]
-,[FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
-,[FCｵｰﾅｰ企業CD]
-,[FCｵｰﾅｰ企業名]
-,[店舗CD]
-,[店舗名]
-,[部門CD]
-,[部門名称]
-,[伝票番号]
-,[伝票区分]
-,[仕入先CD]
-,[仕入先名]
-,[営業所CD]
-,[営業所名]
-,[売上日]
-,[発注日]
-,[納品日]
-,[行番号]
-,[企業食材CD]
-,[企業食材名称]
-,[業者食材CD]
-,[業者食材名称]
-,[規格]
-,[入数]
-,[発注数量]
-,[発注単位]
-,[単位]
-,[納品数量]
-,[単価]
-,[食材合計金額]
-,[伝票判定区分]
-,[伝票符号]
-,[税出力区分]
-,[外税対象金額]
-,[消費税]
-,[合計金額]
-,[伝票金額]
-,[店舗仕入単価設定区分]
-,[選択ﾌﾗｸﾞ]
-,[納品先CD]
-,[納品先名称]
-,[納品先住所]
-,[伝票発行区分]
-,[更新ﾌﾗｸﾞ]
-,[摘要文言]
-,[配送ﾊﾟﾀｰﾝCD]
-,[配送ﾊﾟﾀｰﾝ名称]
-)
- VALUES
-(:sessionId
-,:createDateTime
-,0
-,''
-,0
-,0
-,''
-,0
-,''
-,0
-,''
-,0
-,0
-,0
-,''
-,0
-,''
-,''
-,''
-,''
-,0
-,''
-,''
-,''
-,''
-,''
-,0
-,0
-,''
-,''
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,1
-,''
-,''
-,''
-,0
-,0
-,''
-,0
-,''
-)
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('sessionId', substr($this->getAspitID(), 0, 20));
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        //INSERT実行
-        return $stmt->executeSql();
-    }
-
-    /**
-     * ワーク存在チェックと帳票用SQL取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [SVJ_納品明細書_通常伝票].[作成日時]
-     * @return string 帳票用SQL（※データなし時は空文字・※帳票用SQLはアドホッククエリ）
-     * @throws AspitNoRecordException レコードなし時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectExistWorkAndGetPdfSql(string $createDateTime): string
-    {
-        $sessionId = substr($this->getAspitID(), 0, 20);
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [SVJ_納品明細書_通常伝票].*
-,CASE WHEN [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1'
- THEN (CASE WHEN [FCｵｰﾅｰ企業CD] = '0' THEN [企業CD] ELSE ISNULL([FCｵｰﾅｰ企業CD],[企業CD]) END)
- ELSE [企業CD]
- END AS 表示企業CD
-,CASE WHEN [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1'
- THEN (CASE WHEN [FCｵｰﾅｰ企業CD] = '0' THEN [企業名] ELSE ISNULL([FCｵｰﾅｰ企業名],[企業名]) END)
- ELSE [企業名]
- END AS 表示企業名
- FROM [SVJ_納品明細書_通常伝票] WITH(NOLOCK)
- WHERE [SESSIONID] = $sessionId
- AND [作成日時] = $createDateTime
- AND [選択ﾌﾗｸﾞ] = 1
- ORDER BY
- [企業CD]
-,[伝票番号]
-,[納品日]
-,[行番号]
-SQL;
-        //存在チェック処理
-        $stmt = $this->prepare($sql);
-        if ($stmt->selectExistData()) {
-            return $sql;
-        } else {
-            throw new AspitNoRecordException();
-        }
-    }
     //endregion
 
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
@@ -2011,6 +1841,247 @@ SQL;
         $dao = new LDownloadLogDao($this->info);
         return $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
     }
+    //endregion
+
+    //region 商品情報登録依頼関連
+    /**
+     * [WM_FDB商品登録依頼情報]登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertRegisterShohinRequestInfo(string $createDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT
+ INTO [WM_FDB商品登録依頼情報] ([AspitID], [作成日時], [発信元])
+ SELECT
+ :aspitId
+ , :createDateTime
+ , CONCAT(
+ [M_仕入先].[仕入先名称]
+ , CHAR (13) + CHAR (10)
+ , '〒'
+ , [M_仕入先].[所在地郵便番号]
+ , CHAR (13) + CHAR (10)
+ , [M_仕入先].[所在地1]
+ , CHAR (13) + CHAR (10)
+ , [M_仕入先].[所在地2]
+ , CHAR (13) + CHAR (10)
+ , 'TEL：'
+ , [M_仕入先].[電話番号]
+ , CHAR (13) + CHAR (10)
+ , 'FAX：'
+ , [M_仕入先].[FAX番号]
+ , CHAR (13) + CHAR (10)
+ , '担当：'
+ )
+ FROM
+ [M_仕入先]
+ WHERE
+ [M_仕入先].[仕入先CD] = :shiiresakiCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [WM_FDB商品登録依頼情報]取得処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectRegisterShohinRequestInfo(string $createDateTime): array
+    {
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+SELECT
+ [WM_FDB商品登録依頼情報].[送信先]
+ , [WM_FDB商品登録依頼情報].[コメント]
+ , [WM_FDB商品登録依頼情報].[発信元]
+ FROM
+ [WM_FDB商品登録依頼情報] WITH (NOLOCK)
+ WHERE
+ [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * [WM_FDB商品登録依頼情報]更新処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateRegisterShohinRequestInfo(array $requestData): int
+    {
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+UPDATE [WM_FDB商品登録依頼情報] SET
+ [WM_FDB商品登録依頼情報].[送信先] = :address
+ , [WM_FDB商品登録依頼情報].[コメント] = :comment
+ , [WM_FDB商品登録依頼情報].[発信元] = :sender
+ WHERE
+ [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTimeShohinRequest']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('address', str_replace("\n", "\r\n", $requestData['address']));
+        $stmt->bindStrValue('comment', str_replace("\n", "\r\n", $requestData['comment']));
+        $stmt->bindStrValue('sender', str_replace("\n", "\r\n", $requestData['sender']));
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [SVM_FDB商品情報登録依頼表]作成処理。
+     *
+     * @param string $kigyoCode                   企業CD
+     * @param string $shiiresakiShokuzaiCode      業者食材CD
+     * @param string $createDateTimePDF           [SVM_FDB商品情報登録依頼表].[作成日時]
+     * @param string $createDateTime              [WM_FDB商品業者食材情報].[作成日時]
+     * @param string $createDateTimeShohinRequest [WM_FDB商品登録依頼情報].[作成日時]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkForPdf(string $kigyoCode, string $shiiresakiShokuzaiCode, string $createDateTimePDF, string $createDateTimeShohinRequest, string $createDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [SVM_FDB商品情報登録依頼表]
+([AspitID]
+,[作成日時]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[FDB商品名称]
+,[業者食材CD]
+,[業者食材名称]
+,[規格]
+,[送信先]
+,[コメント]
+,[発信元]
+)
+ SELECT DISTINCT
+ [WM_FDB商品業者食材情報].[AspitID]
+,:createDateTimePDF
+,[WM_FDB商品業者食材情報].[メーカーコード]
+,[WM_FDB商品業者食材情報].[メーカープライベートコード]
+,[WM_FDB商品業者食材情報].[共通商品コード]
+,[WM_FDB商品業者食材情報].[FDB商品名称]
+,[WM_FDB商品業者食材情報].[業者食材CD]
+,[WM_FDB商品業者食材情報].[業者食材名称]
+,[WM_FDB商品業者食材情報].[規格]
+,[WM_FDB商品登録依頼情報].[送信先]
+,[WM_FDB商品登録依頼情報].[コメント]
+,[WM_FDB商品登録依頼情報].[発信元]
+ FROM [WM_FDB商品業者食材情報]
+ LEFT JOIN [WM_FDB商品登録依頼情報]
+ ON [WM_FDB商品業者食材情報].[AspitID] = [WM_FDB商品登録依頼情報].[AspitID]
+ AND [WM_FDB商品登録依頼情報].[作成日時] = :createDateTimeShohinRequest
+ WHERE
+ [WM_FDB商品業者食材情報].[作成日時] = :createDateTime
+ AND [WM_FDB商品業者食材情報].[AspitID] = :aspitId
+ AND [WM_FDB商品業者食材情報].[業者食材CD] =:shiiresakiShokuzaiCode
+ AND [WM_FDB商品業者食材情報].[企業CD] = :kigyoCode
+SQL;
+        if ($kigyoCode === "0") {
+            $sql = str_replace('[WM_FDB商品業者食材情報].[メーカーコード]', '[WM_FDB商品業者食材情報].[全企業メーカーコード]', $sql);
+            $sql = str_replace('[WM_FDB商品業者食材情報].[メーカープライベートコード]', '[WM_FDB商品業者食材情報].[全企業メーカープライベートコード]', $sql);
+            $sql = str_replace('[WM_FDB商品業者食材情報].[共通商品コード]', '[WM_FDB商品業者食材情報].[全企業共通商品コード]', $sql);
+            $sql = str_replace('AND [WM_FDB商品業者食材情報].[企業CD] = :kigyoCode', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTimePDF', $createDateTimePDF);
+        $stmt->bindStrValue('createDateTimeShohinRequest', $createDateTimeShohinRequest);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('shiiresakiShokuzaiCode', $shiiresakiShokuzaiCode);
+        if ($kigyoCode !== "0") {
+            $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        }
+
+        //INSERT実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * ワーク存在チェックと帳票用SQL取得処理。
+     *
+     * @param string $createDateTime [SVM_FDB商品情報登録依頼表].[作成日時]
+     * @return string 帳票用SQL（※データなし時は空文字・※帳票用SQLはアドホッククエリ）
+     * @throws AspitNoRecordException レコードなし時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistWorkAndGetPdfSql(string $createDateTime): string
+    {
+        $AspitId = $this->getAspitID();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [SVM_FDB商品情報登録依頼表].*
+ FROM [SVM_FDB商品情報登録依頼表] WITH(NOLOCK)
+ WHERE [AspitID] = '$AspitId'
+ AND [作成日時] = '$createDateTime'
+ ORDER BY
+ [メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+SQL;
+        //存在チェック処理
+        $stmt = $this->prepare($sql);
+        if ($stmt->selectExistData()) {
+            return $sql;
+        } else {
+            throw new AspitNoRecordException();
+        }
+    }
+
+    /**
+     * L_プレビューログFの登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param string $fileName       ファイル名
+     * @return string 処理ID
+     * @throws AspitException DBエラー発生時
+     */
+    public function insertPreviewLogF(string $createDateTime, string $fileName): string
+    {
+        $dao = new LPreviewLogDao($this->info);
+        $shoriId = $dao->insertPreviewLog($createDateTime, 'fmf030', $fileName);
+
+        //SQL構築（保存先ﾌｧｲﾙﾊﾟｽのセット）
+        $sql = <<<SQL
+UPDATE [L_プレビューログF]
+   SET [保存先ﾌｧｲﾙﾊﾟｽ] = :filePath
+ WHERE [処理ID] = :shoriId
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('filePath', AspitPath::getPathOfPdf() . DS . $fileName);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->executeSql();
+
+        return $shoriId;
+    }
+
     //endregion
 
 }

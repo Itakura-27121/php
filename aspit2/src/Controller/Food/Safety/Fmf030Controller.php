@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
+use App\Common\Dao\Food\WZOperationMonitorHistoryDao;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -65,18 +66,6 @@ class Fmf030Controller extends BaseAspitSafetyController
     const REVISION = '23.9.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
-    //TODO: 使わない定数は削除すること
     //endregion
 
     /** @var string FCMode。 */
@@ -93,13 +82,7 @@ class Fmf030Controller extends BaseAspitSafetyController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
         $this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
         if ($this->isPopupRequest()) {
             $this->setIsPopup();
         }
@@ -120,19 +103,11 @@ class Fmf030Controller extends BaseAspitSafetyController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '商品関連付けマスタ';
+            parent::initializeForIndexPage(22013, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Fmf030Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
-            } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            }
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -164,6 +139,8 @@ class Fmf030Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHOHIN_INFO_MEISAI', 'fmf030', 'loadLayerShohinInfoMeisai');
             $this->addJsUrlParameter('URL_UPDATE_RELATION_REQUEST', 'fmf030', 'updateRelationRequest');
             $this->addJsUrlParameter('URL_LOAD_AUTO_RELATION_RESULT', 'fmf030', 'loadAutoRelationResult');
+            $this->addJsUrlParameter('URL_DOWNLOAD_PDF', 'fmf030', 'downloadPDF');
+            $this->addJsUrlParameter('URL_WAIT_PDF', 'fmf030', 'waitPdf');
             $this->addJsUrlParameter('URL_DOWNLOAD_FILE_CSV', 'fmf030', 'downloadFileCSV');
 
             //TODO: 注）以下の定数は共通側で準備されます
@@ -172,7 +149,6 @@ class Fmf030Controller extends BaseAspitSafetyController
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
             $this->set(compact('settingList', 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf030Controller->index：検索条件画面初期表示エラー', $e);
@@ -345,7 +321,6 @@ class Fmf030Controller extends BaseAspitSafetyController
                 }
                 if ($resultArray['janCode'] === "") {
                     $noJanCodeData[] = $resultArray;
-                    continue;
                 } else {
                     $shohinInfo = $dao->getShohinInfoAutoRelation($createDateTime, $resultArray['janCode']);
                     if (count($shohinInfo) === 0) {
@@ -703,11 +678,18 @@ class Fmf030Controller extends BaseAspitSafetyController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Fmf030Dao($this);
-        $settingList = [];
-
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime_shohinRequest' => '',
+        ];
+        $createDateTime = $requestData['createDateTime_shohinRequest'];
+        $resultData = [];
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            if ($createDateTime === "") {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $dao->insertRegisterShohinRequestInfo($createDateTime);
+            }
+            $resultData = $dao->selectRegisterShohinRequestInfo($createDateTime);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -716,9 +698,102 @@ class Fmf030Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'resultData', 'createDateTime'));
     }
+
+    /**
+     * 商品情報登録依頼表PDF出力。
+     *
+     * TODO: このサンプルでは、共通関数requestPdf() により帳票生成をバッチ処理にリクエストします。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf030/downloadPDF で呼ばれる。
+     */
+    public function downloadPDF()
+    {
+        $this->logger->operation('商品情報登録依頼');
+        $this->logger->debug('Fmf030Controller->downloadPDF：商品情報登録依頼' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf030Dao($this);
+        $requestData = $this->request->getData();
+        $createDateTimePDF = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $createDateTimeShohinRequest = $requestData['createDateTimeShohinRequest'];
+        $createDateTime = $requestData['createDateTime'];
+        $resultArrayData = array_slice($requestData, 5);
+
+        try {
+            $this->transaction(function () use ($dao, $requestData, $resultArrayData, $createDateTimePDF, $createDateTimeShohinRequest, $createDateTime) {
+                //商品登録依頼情報更新
+                $dao->updateRegisterShohinRequestInfo($requestData);
+                //・ワークデータを登録
+                foreach ($resultArrayData as $value) {
+                    $resultArray = array();
+                    $names = array('kigyoCode', 'shiiresakiShokuzaiCode');
+                    $result = explode(",", $value);
+                    for ($i = 0; $i < count($result); $i++) {
+                        $resultArray[$names[$i]] = $result[$i];
+                    }
+                    $dao->insertWorkForPdf($resultArray["kigyoCode"], $resultArray["shiiresakiShokuzaiCode"], $createDateTimePDF, $createDateTimeShohinRequest, $createDateTime);
+                }
+            }, $dao->getConnectionNo());
+            //・ワーク抽出ＳＱＬ構築と存在チェック
+            $pdfSql = $dao->selectExistWorkAndGetPdfSql($createDateTimePDF);
+
+            //・帳票出力要求の送信－＞待ち合わせ用の処理IDの取得
+            $result = $this->requestPdf('fmf030.xml', $pdfSql);
+
+            //L_プレビューログFの登録（帳票表示用）
+            $result['shoriId'] = $dao->insertPreviewLogF($createDateTime, $result['fileName']);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf030Controller->downloadPDF：商品情報登録依頼エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+            $batchId = '';
+            $fileName = '';
+
+            //・JSON形式で結果返却
+            $this->set(compact('resultCode', 'resultMessage', 'batchId', 'fileName'));
+            return;
+        }
+
+        //・JSON形式で結果返却
+        $this->set($result);
+    }
+
+    /**
+     * 帳票待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/juchu/tjf060/wait-pdf で呼ばれる。
+     *
+     * ※当画面では履歴レイヤ無しで即時帳票出力
+     */
+    public function waitPdf()
+    {
+        $this->logger->operation('帳票待ち合わせ処理');
+        $this->logger->debug('FMF030Controller->waitPdf：帳票待ち合わせ処理：' . var_export($this->request->getData(), TRUE));
+
+        //終了判定処理
+        $requestData = $this->request->getData();
+        $result = $this->selectBatchStatusAndCheckPdf($requestData['batchId'], $requestData['fileName']);
+
+        if ($result['resultCode'] === CODE_SUCCESSFUL) {
+            try {
+                //[L_プレビューログF].[処理ID]のセット
+                $result['shoriId'] = $requestData['shoriId'];
+                //操作監視履歴（終了）
+                $dao = new WZOperationMonitorHistoryDao($this);
+                $dao->updateForEnd($requestData['createDateTime']);
+            } catch (AspitException $ignore) {
+                //操作監視履歴の更新エラーは無視する
+            }
+        }
+
+        //返却形式をJSON指定
+        $this->response->withType('json');
+        //結果返却
+        $this->set($result);
+    }
+
 
     /**
      * 登録依頼CSV。
@@ -749,7 +824,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             $dataRowCount = 0;
             foreach ($resultArrayData as $value) {
                 $resultArray = array();
-                $names = array('kigyoCode', 'shiiresakiShokuzaiCode', 'shiiresakiShokuzaiName');
+                $names = array('kigyoCode', 'shiiresakiShokuzaiCode');
                 $result = explode(",", $value);
                 for ($i = 0; $i < count($result); $i++) {
                     $resultArray[$names[$i]] = $result[$i];
