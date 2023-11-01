@@ -65,6 +65,10 @@ function afOnloadOnce() { // jshint ignore:line
         let pageType = $("#pageType").val();
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
+            case "commandWindowClose":
+                //ポップアップを閉じる
+                window.close();
+                break;
             case "commandInsert":
                 //新規登録（コマンドリスト）：DL/ULパターン明細
                 asOnClick_insert();
@@ -212,11 +216,6 @@ function afOnloadOnce() { // jshint ignore:line
     //削除ボタン押下時処理
     $(document).on("click", ".deletePattern", function () {
         asOnClick_deletePattern($(this));
-    });
-
-    //DL/UL項目選択、項目順変更時
-    $(document).on("change", "#setForm .order input", function () {
-        asOnChange_order();
     });
 
     /*--------------------
@@ -560,9 +559,22 @@ function asClickAddAllButton() {
     let str;
     let pageType = $("#pageType").val();
     let $clone;
+    let maxOrder = 0;
+    let $order = $("#setTable input[name='order[]']");
+    let orderCount = $order.length;
+
+    //最大の項目順を取得
+    $order.each(function (index, elem) {
+        if (Number($(elem).val()) > maxOrder) {
+            maxOrder = Number($(elem).val());
+        }
+    });
+    if (orderCount !== 0) {
+        maxOrder = Math.floor(maxOrder / 10) * 10;
+    }
 
     $("#selectTable .select-button:visible").each(function (index, elem) {
-        str = $(this).data("add");
+        str = $(elem).data("add");
         $clone = $(elem).parents(".addRow").clone();
         $clone.removeClass("addRow");
         //ボタンの変更
@@ -576,22 +588,17 @@ function asClickAddAllButton() {
             //ボタンの変更
             $clone.find(".select-button").removeData("add").html("解除").next().hide();
             $clone.find(".select-button").attr("data-release", str);
-            //最大の項目順 + 1を取得
-            let maxOrder;
-            let orderCount = $("#setTable input[name='order[]']").length;
-            if (orderCount > 0) {
-                maxOrder = $("#setTable input[name='order[]']:last").val();
-            } else {
-                maxOrder = 0;
-            }
-            $clone.find("input[name='order[]']").val(parseInt(maxOrder) + 1);
+
+            //最大の項目順 + 10を設定
+            $clone.find("input[name='order[]']").val(parseInt(maxOrder) + 10);
+            maxOrder += 10;
 
         }
         //append
         $clone.appendTo("#setTable tbody").show();
 
         //ボタンを非表示、ラベルを表示
-        $(this).hide().next().show();
+        $(elem).hide().next().show();
     });
 
 }
@@ -607,7 +614,6 @@ function asClickAddButton($target) {
     let pageType = $("#pageType").val();
     let $clone = $target.parents(".addRow").clone();
 
-
     //必須項目選択テーブルの行を表示
     $clone.removeClass("addRow");
     //ボタンの変更
@@ -615,25 +621,25 @@ function asClickAddButton($target) {
     $clone.find(".select-button").attr("data-release", str);
 
     if (pageType === "DL" || pageType === "UL") {
-        let numArray = [];
-        let maxOrder;
+        let maxOrder = 0;
         let $order = $("#setTable input[name='order[]']");
         let orderCount = $order.length;
 
         //項目順を表示
         $clone.find(".order").show();
 
+        //最大の項目順を取得
         $order.each(function (index, elem) {
-            numArray.push(Number($(elem).val()));
+            if (Number($(elem).val()) > maxOrder) {
+                maxOrder = Number($(elem).val());
+            }
         });
 
-        //最大の項目順 + 1を取得
-        if (orderCount > 0) {
-            maxOrder = Math.max.apply(null, numArray);
-        } else {
-            maxOrder = 0;
+        if (orderCount !== 0) {
+            maxOrder = Math.floor(maxOrder / 10) * 10;
         }
-        $clone.find("input[name='order[]']").val(parseInt(maxOrder) + 1);
+        //最大の項目順+10を設定
+        $clone.find("input[name='order[]']").val(parseInt(maxOrder) + 10);
     }
     //append
     $clone.appendTo("#setTable tbody").show();
@@ -654,7 +660,7 @@ function asClickReleaseAllButton() {
         //項目選択テーブルのボタンを表示、ラベルを非表示
         $("#selectTable").find("[data-add='" + str + "']").show().next().hide();
         //行を削除
-        $(this).parents("tr").remove();
+        $(elem).parents("tr").remove();
     });
 }
 
@@ -1845,6 +1851,9 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
     });
 
+    //項目順の並び替え
+    asOnChange_order();
+
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1855,10 +1864,10 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
  */
 
 function asOnChange_order() {
+    let orderNum = 10;
     //tr要素を取得して並び替え
     let $elements = $("#setTable tbody tr").sort(function (before, after) {
-
-        //★カスタムデータ属性の値を参照
+        //データ属性の値を参照
         let beforeVal = $(before).find("input[name='order[]']").val();
         let afterVal = $(after).find("input[name='order[]']").val();
         //昇順ソート
@@ -1870,14 +1879,14 @@ function asOnChange_order() {
         return 0;
     });
 
-    //全て削除
     $("#setTable tbody").empty();
 
-    //並び替えた順にliを追加する
     $elements.each(function () {
+        $(this).find("input[name='order[]']").val(orderNum);
         $("#setTable tbody").append($(this));
-
+        orderNum += 10;
     });
+
 }
 
 //endregion
@@ -1936,8 +1945,8 @@ function afValidate_loadMeisaiSetPattern(page) {
         return false;
     }
     //重複チェック
-    let resultArray = Array.from(new Set(numArray));
-    if (resultArray.length > 0) {
+    let resultArray = new Set(numArray);
+    if (resultArray.size !== numArray.length) {
         alert("項目順が重複しています");
         return false;
     }
