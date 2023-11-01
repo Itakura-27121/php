@@ -75,7 +75,7 @@ use App\View\AspitFoodView;
                             <?php endforeach; ?>
                         <?php endif; ?>
                         <td class="name table-cell-center">
-                            <span class="description-item-name" data-id="itemName_0">
+                            <span class="description-item-name" data-id="itemName_<?= $i ?>">
                                 <?= $searchConditionMeisai[$i]['項目名'] ?>
                             </span>
                             <?php if ($i === 0): ?>
