@@ -416,6 +416,11 @@ SQL;
         }, $updateItemList, $updateDataKeyList, range(0, count($updateItemList) - 1));
         $selectList = array_merge($selectList, $tmpSelectList);
 
+        $tmpArray = array_combine($updateItemList, $updateDataKeyList);
+        $targetUpdateList = array_keys(array_filter($tmpArray, function ($updateDataKey, $updateItem) {
+            return ($updateDataKey !== "");
+        }, ARRAY_FILTER_USE_BOTH));
+
         // 検索条件の生成
         $whereList = array_map(function ($searchCondition) use ($updateTable) {
             return ' TMP.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
@@ -424,10 +429,10 @@ SQL;
         // 更新項目の生成
         $updateList = array_map(function ($updateItem) use ($updateTable) {
             return $updateItem . ' =  TMP.' . $updateItem;
-        }, $updateItemList);
+        }, $targetUpdateList);
 
         // 登録項目の生成
-        $insertList = array_merge($searchConditionList, $updateItemList);
+        $insertList = array_merge($searchConditionList, $targetUpdateList);
         $valuesList = array_map(function ($values) {
             return 'TMP.' . $values;
         }, $insertList);
