@@ -383,7 +383,9 @@ SQL;
             // 実テーブル更新処理
             return $this->mergeRecord($updateTable, $searchConditionList, $updateItemList, $targetDataKeyList, $updateDataKeyList);
         } else {
-            if (count(array_filter($updateDataKeyList)) != 0) {
+            if (count(array_filter($updateDataKeyList, function ($updateDataKey) {
+                    return ($updateDataKey !== "");
+                })) != 0) {
                 // 実テーブル登録処理
                 return $this->mergeRecord($updateTable, $searchConditionList, $updateItemList, $targetDataKeyList, $updateDataKeyList);
             }
