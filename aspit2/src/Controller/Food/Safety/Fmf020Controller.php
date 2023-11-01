@@ -14,6 +14,7 @@ use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Utility\AspitPath;
@@ -444,12 +445,16 @@ class Fmf020Controller extends BaseAspitSafetyController
                         } else {
                             return [Fmf020Define::VIEW_TYPE_INPUT, 1];
                         }
+                    case 'publish':
+                        //-- 公開設定
+                        return [Fmf020Define::VIEW_TYPE_PUBLISH, 1];
                     case 'confirm':
                         //-- 確認
                         return [Fmf020Define::VIEW_TYPE_COMPLETE];
                     default:
-                        return [];
+                        break;
                 }
+                break;
             case Fmf020Define::VIEW_TYPE_TEMP:
                 return [Fmf020Define::VIEW_TYPE_INPUT, 1];
             case Fmf020Define::VIEW_TYPE_INPUT:
@@ -461,8 +466,9 @@ class Fmf020Controller extends BaseAspitSafetyController
                         //-- 一時保存
                         return [Fmf020Define::VIEW_TYPE_COMPLETE, ($isMaker ? 4 : 3)];
                     default:
-                        return [];
+                        break;
                 }
+                break;
             case Fmf020Define::VIEW_TYPE_CONFIRM:
                 if ($mode === Fmf020Define::MODE_SHONIN) {
                     return [Fmf020Define::VIEW_TYPE_COMPLETE, 2];
@@ -473,27 +479,30 @@ class Fmf020Controller extends BaseAspitSafetyController
                             return [Fmf020Define::VIEW_TYPE_INPUT, 1];
                         case 'next':
                             //-- 次へ
-                            //・メーカーログイン時
-                            if ($isMaker) {
-                                return [Fmf020Define::VIEW_TYPE_PUBLISH, 3];
-                            } else {
-                                return [Fmf020Define::VIEW_TYPE_COMPLETE, 3];
-                            }
+                            return [Fmf020Define::VIEW_TYPE_PUBLISH, 3];
+                        case 'complete':
+                            //-- 登録
+                            return [Fmf020Define::VIEW_TYPE_COMPLETE, 3];
                         default:
-                            return [];
+                            break;
                     }
                 }
+                break;
             case Fmf020Define::VIEW_TYPE_PUBLISH:
                 switch ($command) {
                     case 'retry':
                         //-- 入力内容を修正
                         return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                    case 'next':
-                        //-- 次へ
-                        return [Fmf020Define::VIEW_TYPE_COMPLETE, ($isMaker ? 4 : 3)];
+                    case 'updatePublish':
+                        //-- 登録（公開設定）
+                        return [Fmf020Define::VIEW_TYPE_COMPLETE, 2];
+                    case 'complete':
+                        //-- 登録
+                        return [Fmf020Define::VIEW_TYPE_COMPLETE, 4];
                     default:
-                        return [];
+                        break;
                 }
+                break;
             case Fmf020Define::VIEW_TYPE_COMPLETE:
                 return [Fmf020Define::VIEW_TYPE_REFER];
             default:
@@ -514,9 +523,11 @@ class Fmf020Controller extends BaseAspitSafetyController
                                 return [Fmf020Define::VIEW_TYPE_INPUT, 1];
                             }
                         }
-
                 }
         }
+
+        //あり得ない
+        throw new AspitDatabaseUnexpectedException();
     }
 
     /**
