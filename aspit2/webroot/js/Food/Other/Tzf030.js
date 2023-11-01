@@ -614,8 +614,23 @@ function afValidate_loadSettingMeisai() {
         const $codeTo = $("input[name='codeTo_" + nameNo);
         const codeName = $("#codeName_" + nameNo).val();
         switch ($codeMethod.val()) {
+            case "1":
+                //値指定
+                if (!aspit.validateHankaku($codeFrom, codeName, 8)) {
+                    ret = false;
+                    return false;
+                }
+                break;
             case "4":
                 //範囲指定
+                if (!aspit.validateHankaku($codeFrom, codeName, 8)) {
+                    ret = false;
+                    return false;
+                }
+                if (!aspit.validateHankaku($codeTo, codeName, 8)) {
+                    ret = false;
+                    return false;
+                }
                 if (!aspit.validateCompareNumeric($codeFrom, $codeTo, codeName)) {
                     ret = false;
                     return false;
