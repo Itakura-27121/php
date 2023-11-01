@@ -1465,10 +1465,6 @@ PARTS;
             'commonShohinCode' => $requestData['commonShohinCode'],
         ];
 
-        //TODO:ダミー↓
-        $criteria['createDateTime'] = '';
-        //TODO:ダミー↑
-
         //・公開設定リストを取得
         return [
             ['title' => '企業選択', 'list' => $this->selectFdbPublishList_kigyo($fdbTableType, $criteria)],
