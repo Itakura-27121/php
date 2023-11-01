@@ -7,9 +7,14 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Dao\Food\Kintai\KintaiDao;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -187,18 +192,70 @@ class Tmfl21Controller extends BaseAspitMasterController
                 'execMode'            => Tmfl21Dao::EXEC_MODE_INSERT,
             ];
         $dao = new Tmfl21Dao($this);
+        $patternData = [];
+        $getsudoList = [];
         $resultMessage = '';
         try {
             $patternData = $dao->selectChangeWorkSetting($meisaiFormData);
-            //TODO 月度リストの設定（変形労働種別が月変形の場合のみ）
-            //TODO 所定時間の取得（変形労働種別が月変形の場合のみ）
+            if ($patternData['変形労働種別'] = Tmfl21Dao::CHANGE_WORK_TYPE_MONTH) {
+                $getsudoList = $this->createGetsudoList();
+                //TODO 所定時間の取得（変形労働種別が月変形の場合のみ）
+            }
         } catch (AspitException $e) {
             $resultMessage = $e->getMessage();
             $this->logger->error('Tmfl21Controller->loadLayerPatternSetting：dao->selectChangeWorkSetting失敗：' . strval($e));
         }
 
         //View変数の初期化
-        $this->set(compact('patternData', 'meisaiFormData', 'resultMessage'));
+        $this->set(compact('patternData', 'meisaiFormData', 'getsudoList', 'resultMessage'));
+    }
+
+    /**
+     * 月度リスト作成処理。
+     *
+     * @return array 年度 × 月度 × (年月,開始日,終了日,範囲,日数)の３次元配列
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
+     */
+    public function createGetsudoList(): array
+    {
+        $kigyoMaster = new MKigyoDao($this);
+        $baseDao = new KintaiDao($this);
+
+        //TMP_店舗別勤怠基本の作成
+        $kintaiMasterDao = new KintaiMasterDao($this);
+        $tenpoCode = '0';
+        $kintaiMaster = $kintaiMasterDao->selectTmpKintaiMaster($this->getAspitSession()->workComCode(), ['0' => $tenpoCode])[$tenpoCode];
+
+        //年度ループ
+        for ($nendoIdx = 0; $nendoIdx < 3; $nendoIdx++) {
+            //年度を設定（前年 → 当年 → 翌年）
+            $nendo[$nendoIdx] = bcadd(date_create_immutable()->format('Y'), (string)($nendoIdx - 1));
+            //年度開始月度を取得
+            $nendoStartGetsudo = $baseDao->getNendoGetsudoByNendoForKintai($nendo[$nendoIdx], $kintaiMaster->getByColName('人件費累計開始日'), $kigyoMaster->selectByKigyoCode($this->getAspitSession()->workComCode())['年度ﾌﾗｸﾞ'])['from'];
+
+            $tempYear = substr($nendoStartGetsudo, 0, 4);
+            $tempMonth = $kintaiMaster->getByColName('人件費累計開始日');
+            //月度ループ
+            for ($getsudoIdx = 0; $getsudoIdx < 12; $getsudoIdx++) {
+                $tempMonth = str_pad($tempMonth, 2, '0', STR_PAD_LEFT);
+                $tempGetsudo = $tempYear . '/' . $tempMonth;
+                $getsudoList[$nendoIdx][$getsudoIdx]['年月'] = $nendo[$nendoIdx] . '/' . $tempMonth;
+                $tempGetsudoDate = $this->getGetsudoDate($tempGetsudo, $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                $getsudoList[$nendoIdx][$getsudoIdx]['開始日'] = $tempGetsudoDate['from'];
+                $getsudoList[$nendoIdx][$getsudoIdx]['終了日'] = $tempGetsudoDate['to'];
+                $getsudoList[$nendoIdx][$getsudoIdx]['範囲'] = $tempGetsudoDate['from'] . ' ～ ' . $tempGetsudoDate['to'];
+                $getsudoList[$nendoIdx][$getsudoIdx]['日数'] = (string)(date_diff(date_create($tempGetsudoDate['to']), date_create($tempGetsudoDate['from']))->days + 1);
+                //次月へ進む
+                if ($tempMonth === '12') {
+                    $tempMonth = '1';
+                    $tempYear = bcadd($tempYear, '1', 0);
+                } else {
+                    $tempMonth = bcadd($tempMonth, '1', 0);
+                }
+            }
+        }
+        return $getsudoList;
     }
 
     /**
