@@ -123,27 +123,25 @@ input#patternName {
 }
 
 /*所定時間*/
-.center-text {
+.cell-dayCount {
     text-align: center;
-}
-
-.width-50px {
     width: 50px;
 }
 
-.width-100px {
+.cell-monthFixedTime {
+    text-align: center;
     width: 100px;
 }
 
-.width-300px {
+.cell-getsudo {
     width: 300px;
 }
 
-.width-450px {
+.nendo-tabs {
     width: 450px;
 }
 
-.width-600px {
+.fixed-time-area {
     width: 600px;
 }
 

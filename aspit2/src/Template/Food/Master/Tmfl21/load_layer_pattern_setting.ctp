@@ -165,8 +165,8 @@ use App\View\AspitFoodView;
             <?php //TODO 月変形の場合のみ表示 ?>
             所定時間計算実行
         </div>
-        <div class="width-600px"><?php //TODO 月変形の場合のみ表示 ?>
-            <div class="criteria-tab-area flexbox-space-between width-450px">
+        <div class="fixed-time-area"><?php //TODO 月変形の場合のみ表示 ?>
+            <div class="criteria-tab-area flexbox-space-between nendo-tabs">
                 <div id="loadTabNendo_1" class="reset-criteria-button text-button">
                     <?= h(substr($getsudoList[0][0]['年月'], 0, 4)) ?>年度
                 </div>
@@ -183,16 +183,16 @@ use App\View\AspitFoodView;
                     <table id="detailTable_fixedTimeSetting_<?= h($idx1 + 1) ?>" class="detail-table">
                         <thead>
                         <tr>
-                            <td rowspan="2" class="width-300px">
+                            <td rowspan="2" class="cell-getsudo">
                                 月度
                             </td>
-                            <td rowspan="2" class="width-50px">
+                            <td rowspan="2">
                                 日数
                             </td>
-                            <td class="width-100px">
+                            <td>
                                 社員
                             </td>
-                            <td class="width-100px">
+                            <td>
                                 ＰＡ
                             </td>
                         </tr>
@@ -214,15 +214,15 @@ use App\View\AspitFoodView;
                                     2023/04/21 ～ 2023/05/20<?php //TODO 仮表示。データ受け取れるようになったら削除 ?>
                                     <?= h($getsudoList[$idx1][$idx2]['範囲']) ?>
                                 </td>
-                                <td class="center-text">
+                                <td class="cell-dayCount">
                                     <?= h($getsudoList[$idx1][$idx2]['日数']) ?>
                                     30<?php //TODO 仮表示。データ受け取れるようになったら削除 ?>
                                     <?= $this->AspitFood->hidden('dayCount_' . h(substr($getsudoList[$idx1][$idx2]['年月'], 0, 4) . substr($getsudoList[$idx1][$idx2]['年月'], -2)), ['val' => $getsudoList[$idx1][$idx2]['日数']]); ?>
                                 </td>
-                                <td class="center-text">
+                                <td class="cell-monthFixedTime">
                                     <?= $this->AspitFood->text('monthFixedTimeShain_' . h(substr($getsudoList[$idx1][$idx2]['年月'], 0, 4) . substr($getsudoList[$idx1][$idx2]['年月'], -2)), 6, ['class' => ' numeric-7', 'value' => isset($fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間社員']) ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間社員'] + 0 !== 0 ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間社員'] + 0 : '' : '']); ?>
                                 </td>
-                                <td class="center-text">
+                                <td class="cell-monthFixedTime">
                                     <?= $this->AspitFood->text('monthFixedTimePA_' . h(substr($getsudoList[$idx1][$idx2]['年月'], 0, 4) . substr($getsudoList[$idx1][$idx2]['年月'], -2)), 6, ['class' => ' numeric-7', 'value' => isset($fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間PA']) ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間PA'] + 0 !== 0 ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間PA'] + 0 : '' : '']); ?>
                                 </td>
                             </tr>
