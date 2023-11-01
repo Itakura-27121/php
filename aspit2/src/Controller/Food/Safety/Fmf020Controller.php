@@ -772,6 +772,10 @@ HTML;
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
+        $requestData += [
+            'checkKigyo'  => [],
+            'checkGyosha' => [],
+        ];
 
         $createDateTime = $requestData['createDateTime'];
 
@@ -779,7 +783,7 @@ HTML;
         try {
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                $dao->updateWorkPublish($requestData, $createDateTime);
+                $dao->updateWorkFdbPublish($requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Fmf020Controller->updateWorkPublish：公開設定ワーク更新処理成功');
@@ -807,6 +811,10 @@ HTML;
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
+        $requestData += [
+            'checkKigyo'  => [],
+            'checkGyosha' => [],
+        ];
 
         $createDateTime = $requestData['createDateTime'];
 
@@ -815,7 +823,7 @@ HTML;
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・公開設定の更新
-                $dao->updateWorkPublish($requestData, $createDateTime);
+                $dao->updateWorkFdbPublish($requestData, $createDateTime);
 
                 //・TODO:ワークからマスタに登録
                 //TODO:FDB商品情報
