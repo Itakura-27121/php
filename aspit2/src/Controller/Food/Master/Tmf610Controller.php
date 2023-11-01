@@ -40,11 +40,12 @@ use Exception;
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 23.9.10  【保守対応】V2A9-888 勤怠シフトアプリのパスワード初期化・変更時の処理追加対応（help-9243、help-9739） by 松尾
+ * @version  Rev 23.10.26  V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 吉田
  */
 class Tmf610Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '23.9.10';
+    const REVISION = '23.10.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** プログラムID */
@@ -709,12 +710,61 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf610Controller->insertDownload：登録実行処理(ダウンロード)：' . var_export($this->request->getData(), TRUE));
         $this->logger->access('従業員マスタ(ダウンロード)');
 
+        //TODO:V2A9-371処理追加（START）
+        //・変数初期化処理
+        $fixedHeaderItemName = [];
+        $fixedDate = [];
+        $dao = new Tmf610Dao($this);
+        //昨年度の取得（YYYY）
+        $fixedYear = (int)date_create_immutable(date_create_immutable('today')->format(DateTimeUtility::DATE))->modify('-1 year')->format('Y');
+        //人件費累計開始日を取得
+        //TODO:★★以下TODO未実装★★
+        //TODO:店舗別で考慮する必要あり（FCの場合、FC企業の人件費累計開始日を採用していることがあるため）
+        //TODO:DL対象が「すべて」の場合、勤怠基本のFC設定がチェックされているか確認（チェックされていた場合：ジー企業の人件費累計開始日とザー企業の人件費累計開始日で差異があったときに考慮が必要）
+        //TODO:DL対象が従業員選択の場合、勤怠基本のFC設定がチェックされているか＆所属店舗がFC企業に準拠しているか確認（FC準拠＆チェックされていた場合：ジー企業の人件費累計開始日とザー企業の人件費累計開始日で差異があったときに考慮が必要）
+        $fixedMonth = (int)$dao->selectTotalCostStartDate($this->getWorkComCode());
+        //所定時間、所定日数に関するヘッダー名のセット
+        //TODO:グレーアウトのものは対象外になるのでループ条件の見直し必須。とりあえず、３年度分（36か月分）全て対象とするロジックを作成。
+        for ($fixedYearAdd = 0; $fixedYearAdd < 3; $fixedYearAdd++) {
+            for ($fixedMonthAdd = 0; $fixedMonthAdd < 12; $fixedMonthAdd++) {
+                //13月度以降は年度+1の1月度に変換
+                if ($fixedMonth + $fixedMonthAdd > 12) {
+                    for ($fixedMonthResetAdd = 0; $fixedMonthResetAdd < ($fixedMonth - 1); $fixedMonthResetAdd++) {
+                        //YYYY年度MM月度_所定時間
+                        $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . (1 + $fixedMonthResetAdd) . '月度_所定時間';
+                        $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . (1 + $fixedMonthResetAdd) . '月度_所定時間';
+                        //YYYY年度MM月度_所定日数
+                        $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . (1 + $fixedMonthResetAdd) . '月度_所定日数';
+                        $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . (1 + $fixedMonthResetAdd) . '月度_所定日数';
+                        //年月「YYYY/MM」
+                        $fixedDate[] = ($fixedYear + $fixedYearAdd) . '/' . (1 + $fixedMonthResetAdd);
+                    }
+                    break;
+                } else {
+                    //YYYY年度MM月度_所定時間
+                    $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonth + $fixedMonthAdd) . '月度_所定時間';
+                    $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonth + $fixedMonthAdd) . '月度_所定時間';
+                    //YYYY年度MM月度_所定日数
+                    $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonth + $fixedMonthAdd) . '月度_所定日数';
+                    $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonth + $fixedMonthAdd) . '月度_所定日数';
+                    //年月「YYYY/MM」
+                    $fixedDate[] = ($fixedYear + $fixedYearAdd) . '/' . ($fixedMonth + $fixedMonthAdd);
+                }
+            }
+        }
+        //TODO:V2A9-371処理追加（END）
+
         //・変数初期化処理
         $searchFormData = $this->request->getData() + [
-                'createDateTime' => '',
-                'headerItem'     => implode(',', $this->employeeMasterItemList),
+                'createDateTime'  => '',
+                'headerItem'      => implode(',', $this->employeeMasterItemList),
+                //TODO:V2A9-371（SQLで加工するために独立した所定時間関連のヘッダーアイテムの変数を用意。年月の変数も用意）
+                'fixedHeaderItem' => implode(',', $fixedHeaderItemName),
+                'fixedDateItem'   => implode(',', $fixedDate),
+
             ];
         $searchFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        //TODO:V2A9-371（以下処理は不要になる？）
         $dao = new Tmf610Dao($this);
 
         try {

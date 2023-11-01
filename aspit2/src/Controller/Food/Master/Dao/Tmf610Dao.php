@@ -185,6 +185,35 @@ SQL;
         return $stmt->selectFirstData();
     }
 
+    //TODO:V2A9-371関数追加（START）
+
+    /**
+     * 人件費累計開始日取得
+     *
+     * @param string $kigyoCode 企業CD
+     * @return string 人件費累計開始日
+     * @throws AspitNoRecordException データ無し時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTotalCostStartDate(string $kigyoCode): string
+    {
+        $sql = <<<SQL
+SELECT
+  人件費累計開始日
+FROM
+  M_勤怠基本 WITH(NOLOCK)
+WHERE
+  企業CD = :kigyoCode
+SQL;
+
+        //TODO:★★以下TODO未実装★★
+        //TODO:店舗別で考慮する必要あり（FCの場合、FC企業の人件費累計開始日を採用していることがあるため）（引数の企業CDに考慮が必要）
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        return $stmt->selectFirstData();
+    }
+    //TODO:V2A9-371関数追加（END）
 
     /**
      * 従業員データリストを取得するSQL作成
@@ -1446,6 +1475,10 @@ SQL;
      */
     private function getStmt_insertWorkByCriteria(string $itemList, array $criteria): AspitStatementForBatch
     {
+        //TODO:V2A9-371（文字列を配列に格納）
+        $fixedHeaderItemArray = explode(',', $criteria['fixedHeaderItem']);
+        $fixedDateItemArray = explode(',', $criteria['fixedDateItem']);
+
         //SQL構築
         $sql = '';
         $sql .= ' SELECT ';
@@ -1454,6 +1487,11 @@ SQL;
             $sql = str_replace('企業CD', 'M_社員.企業CD', $sql);
             $sql = str_replace('勤怠申請店舗承認フラグ', 'ISNULL( CONVERT( INT, 店舗承認フラグ), 0) AS 勤怠申請店舗承認フラグ', $sql);
         }
+        //TODO:V2A9-371　SQLの修正[START]
+        for ($fixedHeaderItemCount = 0; $fixedHeaderItemCount < count($fixedHeaderItemArray); $fixedHeaderItemCount++) {
+            $sql = str_replace($fixedHeaderItemArray[$fixedHeaderItemCount], ':fixedHeader' . $fixedHeaderItemCount, $sql);
+        }
+        //TODO:V2A9-371　SQLの修正[END]
         $sql .= ' FROM M_社員 WITH(NOLOCK)';
         if ($criteria['fcmode'] <> FcMode::FC_SEE) {
             $sql .= ' LEFT JOIN M_勤怠申請承認設定 WITH (NOLOCK)';
@@ -1465,11 +1503,80 @@ SQL;
         $sql .= '   AND W_抽出条件_選択社員.AspitID = :aspitId ';
         $sql .= '   AND W_抽出条件_選択社員.選択企業CD = M_社員.企業CD ';
         $sql .= '   AND W_抽出条件_選択社員.選択社員CD = M_社員.社員CD ';
+        //TODO:V2A9-371　SQLの修正[START]
+        $sql .= ' LEFT JOIN (';
+        $sql .= '     SELECT';
+        $sql .= '       TBL_従業員別所定時間所定日数設定.企業CD';
+        $sql .= '       , TBL_従業員別所定時間所定日数設定.社員CD';
+        for ($fixedHeaderItemCount = 0; $fixedHeaderItemCount < count($fixedHeaderItemArray); $fixedHeaderItemCount++) {
+            $sql .= '       , string_agg(TBL_従業員別所定時間所定日数設定.:fixedHeader' . $fixedHeaderItemCount . ', :comma ) AS :fixedHeader' . $fixedHeaderItemCount;
+        }
+        $sql .= '     FROM M_社員 WITH (NOLOCK)';
+        $sql .= '     LEFT JOIN (';
+        $sql .= '         SELECT';
+        $sql .= '           TBL_従業員別所定時間設定.企業CD';
+        $sql .= '           , TBL_従業員別所定時間設定.社員CD';
+        for ($fixedHeaderItemCount = 0; $fixedHeaderItemCount < count($fixedHeaderItemArray); $fixedHeaderItemCount++) {
+            //TODO:偶数のときにSQLを発行
+            if ($fixedHeaderItemCount % 2 == 0) {
+                $sql .= '           , TBL_従業員別所定時間設定.:fixedHeader' . $fixedHeaderItemCount;
+                $sql .= '           , CASE';
+                $sql .= '             WHEN TBL_従業員別所定時間設定.:fixedHeader' . $fixedHeaderItemCount . ' IS NULL';
+                $sql .= '               THEN NULL';
+                $sql .= '             ELSE TBL_従業員別所定時間設定.月所定日数';
+                $sql .= '             END AS :fixedHeader' . ($fixedHeaderItemCount + 1);
+            }
+        }
+        $sql .= '         FROM (';
+        $sql .= '             SELECT';
+        $sql .= '               企業CD';
+        $sql .= '               , 社員CD';
+        for ($fixedHeaderItemCount = 0; $fixedHeaderItemCount < count($fixedHeaderItemArray); $fixedHeaderItemCount++) {
+            //TODO:偶数のときにSQLを発行
+            if ($fixedHeaderItemCount % 2 == 0) {
+                $sql .= '               , CASE';
+                $sql .= '                 WHEN M_従業員別月別所定時間所定日数設定.年月 = :fixedDate' . $fixedHeaderItemCount;
+                $sql .= '                   THEN M_従業員別月別所定時間所定日数設定.月所定時間';
+                $sql .= '                 END AS :fixedHeader' . $fixedHeaderItemCount;
+            }
+        }
+        $sql .= '               , M_従業員別月別所定時間所定日数設定.月所定日数';
+        $sql .= '             FROM';
+        $sql .= '               M_従業員別月別所定時間所定日数設定 WITH (NOLOCK)';
+        $sql .= '             GROUP BY';
+        $sql .= '               M_従業員別月別所定時間所定日数設定.企業CD';
+        $sql .= '               , M_従業員別月別所定時間所定日数設定.社員CD';
+        $sql .= '               , M_従業員別月別所定時間所定日数設定.年月';
+        $sql .= '               , M_従業員別月別所定時間所定日数設定.月所定時間';
+        $sql .= '               , M_従業員別月別所定時間所定日数設定.月所定日数';
+        $sql .= '         ) AS TBL_従業員別所定時間設定';
+        $sql .= '     ) TBL_従業員別所定時間所定日数設定';
+        $sql .= '     ON M_社員.企業CD = TBL_従業員別所定時間所定日数設定.企業CD ';
+        $sql .= '     AND M_社員.表示用社員CD = TBL_従業員別所定時間所定日数設定.社員CD ';
+        $sql .= '     GROUP BY';
+        $sql .= '       TBL_従業員別所定時間所定日数設定.企業CD';
+        $sql .= '       ,TBL_従業員別所定時間所定日数設定.社員CD';
+        $sql .= ' ) AS TBL_社員_所定設定';
+        $sql .= ' ON TBL_社員_所定設定.企業CD= M_社員.企業CD';
+        $sql .= ' AND TBL_社員_所定設定.社員CD= M_社員.表示用社員CD';
+        //TODO:V2A9-371　SQLの修正[END]
 
         //プリペアドステートメント
+
         $stmt = $this->prepareForBatch($sql);
         $stmt->bindStrValue('createDataTime', $criteria['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //TODO:V2A9-371　SQLの修正[START]
+        //年月「YYYY/MM」
+        for ($fixedDateItemCount = 0; $fixedDateItemCount < count($fixedDateItemArray); $fixedDateItemCount++) {
+            $stmt->bindStrValue('fixedDate' . $fixedDateItemCount * 2, $fixedDateItemArray[$fixedDateItemCount]);
+        }
+        //「YYYY年度MM月度_所定時間」「YYYY年度MM月度_所定日数」
+        for ($fixedHeaderItemCount = 0; $fixedHeaderItemCount < count($fixedHeaderItemArray); $fixedHeaderItemCount++) {
+            $stmt->bindStrValue('fixedHeader' . $fixedHeaderItemCount, '[' . $fixedHeaderItemArray[$fixedHeaderItemCount] . ']');
+        }
+        $stmt->bindStrValue('comma', ',');
+        //TODO:V2A9-371　SQLの修正[END]
 
         return $stmt;
     }
