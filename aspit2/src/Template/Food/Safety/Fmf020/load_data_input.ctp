@@ -449,11 +449,10 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
-                                <?php if ($item['項目連番'] === '13'): //ＪＩＣＦＳコード（標準分類） ?>
-                                    <?php //TODO : 検索レイヤ ?>
+                                <?php if ($item['項目連番'] === '13'): ?>
+                                    <?php /* ＪＩＣＦＳコード（標準分類） */ ?>
                                     <div>
-                                        <input type="text" id="jicfsSingleCode" name="jicfsSingleCode" value="">
-                                        <input type="hidden" id="jicfsSingleName" name="jicfsSingleName" value="">
+                                        <input type="text" id="jicfsSingleCode" name="<?= h("fdbInput_{$item['numberKey']}") ?>" value="">
                                     </div>
                                     <div class="image-button" id="jicfsSearchSingle">
                                         <?= $this->AspitFood->loupeIcon(); ?>

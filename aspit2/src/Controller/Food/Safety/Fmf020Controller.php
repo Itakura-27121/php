@@ -136,7 +136,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
                 //・ITF確認
                 //$requestData['makerCode'] = '4901004';
-                //$['makerPrivateCode'] = 'H2208';
+                //$requestData['makerPrivateCode'] = 'H2208';
                 //$requestData['commonShohinCode'] = '4904230025559';
                 //・内訳確認
                 //$requestData['makerCode'] = '4901411';
@@ -144,6 +144,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                 //$requestData['commonShohinCode'] = '4901411099361';
                 //・画像確認
                 //$requestData['makerCode'] = '4901001';
+                //$requestData['makerPrivateCode'] = '185003F000';
+                //$requestData['commonShohinCode'] = '4901001019700';
+                //・公開設定確認
+                //$requestData['makerCode'] = '5252611';
                 //$requestData['makerPrivateCode'] = '185003F000';
                 //$requestData['commonShohinCode'] = '4901001019700';
             } else {
@@ -169,6 +173,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORD', 'fmf020', 'updateWorkRecord');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORDS', 'fmf020', 'updateWorkRecords');
             $this->addJsUrlParameter('URL_DELETE_WORK_RECORD', 'fmf020', 'deleteWorkRecord');
+            $this->addJsUrlParameter('URL_UPDATE_WORK_PUBLISH', 'fmf020', 'updateWorkPublish');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             $this->addJsUrlParameter('URL_UPDATE_CONFIRM', 'fmf020', 'updateConfirm');
             $this->addJsUrlParameter('URL_UPDATE_TEMPORARY', 'fmf020', 'updateTemporary');
@@ -228,12 +233,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             'createDateTime' => '',
         ];
 
-        //TODO 表示項目絞り込みの初回チェック状態
-        $requestData += [
-            'checkFilter_gyomuBase'    => 1,
-            'checkFilter_gyomuQuality' => 1,
-        ];
-
         //FDB情報アイテムクラス
         $fdbShohin = null;
         $fdbItf = null;
@@ -258,6 +257,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             $requestData['viewType'] = $nextViewType;
             $requestData['currentStep'] = $nextStep;
 
+            //・メーカー情報取得
+            $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
             //・一時保存データ読込画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_TEMP) {
                 //一時保存データの取得
@@ -273,8 +275,8 @@ class Fmf020Controller extends BaseAspitSafetyController
                     $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                     //・トランザクションテーブルの更新
-                    $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                        $dao->insertWorkRecords($requestData, $createDateTime);
+                    $this->transaction(function () use ($dao, $requestData, $makerInfo, $createDateTime) {
+                        $dao->insertWorkRecords($requestData, $makerInfo, $createDateTime);
                     }, $dao->getConnectionNo());
 
                     //以降はこの作成日時でWMを参照する
@@ -287,8 +289,23 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
 
-                //・メーカ―情報取得
-                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+                //・表示項目絞り込み
+                $checkList = array_filter(array_keys($requestData), function ($key) {
+                    return strpos($key, 'checkFilter_') === 0;
+                });
+                if (!$this->notEmpty($checkList)) {
+                    //初回チェック状態
+                    $requestData += [
+                        'checkFilter_gyomuBase'    => '1',
+                        'checkFilter_gyomuQuality' => '1',
+                        'checkFilter_homeBase'     => '',
+                        'checkFilter_homeQuality'  => '',
+                        'checkFilter_liquorBase'   => '',
+                        'checkFilter_required'     => '',
+                        'checkFilter_none'         => '',
+                        'checkFilter_pits'         => '',
+                    ];
+                }
 
                 //・FDB情報アイテムクラスを取得
                 [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoItemList($requestData, $makerInfo);
@@ -627,33 +644,26 @@ HTML;
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・ワーク更新
-                return $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
+                $dao->updateWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Fmf020Controller->updateWorkRecord：FDB情報ワーク更新処理成功');
-
-                //・セレクトボックスのリストを取得しなおす
-                switch ($requestData['masterKeyCode']) {
-                    case MasterKeyCode::ITF:
-                        $itfCodeList = $dao->selectItfCodeList($requestData);
-                        break;
-                    case MasterKeyCode::UCHIWAKE:
-                        $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
-                        break;
-                }
-
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Fmf020Controller->updateWorkRecord：ワーク更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            //・セレクトボックスのリストを取得しなおす
+            switch ($requestData['masterKeyCode']) {
+                case MasterKeyCode::ITF:
+                    $itfCodeList = $dao->selectItfCodeList($requestData);
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                    $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
+                    break;
             }
+
+            $this->logger->debug('Fmf020Controller->updateWorkRecord：FDB情報ワーク更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->updateWorkRecord：ワーク更新処理エラー', $e);
+            $this->logger->error('Fmf020Controller->updateWorkRecord：FDB情報ワーク更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -685,10 +695,11 @@ HTML;
                 $dao->updateWorkRecords($requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
+            $this->logger->debug('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->updateWorkRecords：ワーク更新処理エラー', $e);
+            $this->logger->error('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -735,6 +746,8 @@ HTML;
                 default:
                     break;
             }
+
+            $this->logger->debug('Fmf020Controller->deleteWorkRecord：FDB情報ワーク削除処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
         } catch (AspitException $e) {
@@ -747,32 +760,78 @@ HTML;
     }
 
     /**
+     * 公開設定ワーク更新処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/updateWorkPublish で呼ばれる。
+     */
+    public function updateWorkPublish()
+    {
+        $this->logger->operation('公開設定ワーク更新処理');
+        $this->logger->debug('Fmf020Controller->updateWorkPublish：公開設定ワーク更新処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+        $requestData += [
+            'checkKigyo'  => [],
+            'checkGyosha' => [],
+        ];
+
+        $createDateTime = $requestData['createDateTime'];
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                $dao->updateWorkFdbPublish($requestData, $createDateTime);
+            }, $dao->getConnectionNo());
+
+            $this->logger->debug('Fmf020Controller->updateWorkPublish：公開設定ワーク更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->updateWorkPublish：公開設定ワーク更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
      * 更新処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/updateRecord で呼ばれる。
      */
     public function updateRecord()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('更新処理');
         $this->logger->debug('Fmf020Controller->updateRecord：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
+        $requestData += [
+            'checkKigyo'  => [],
+            'checkGyosha' => [],
+        ];
+
+        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-//            $rowCount = $this->transaction(function () use ($dao, $requestData) {
-//                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-//                return $dao->updateRecord($requestData, $updateDateTime);
-//            }, $dao->getConnectionNo());
-//
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・公開設定の更新
+                $dao->updateWorkFdbPublish($requestData, $createDateTime);
+
+                //・TODO:ワークからマスタに登録
+                //TODO:FDB商品情報
+                //TODO:公開設定
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                // return $dao->updateRecord($requestData, $updateDateTime);
+            }, $dao->getConnectionNo());
+
 //            if ($rowCount > 0) {
 //                $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
 //                $resultCode = CODE_SUCCESSFUL;

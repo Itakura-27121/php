@@ -22,6 +22,7 @@
 /*global URL_UPDATE_WORK_RECORD: false */
 /*global URL_UPDATE_WORK_RECORDS: false */
 /*global URL_DELETE_WORK_RECORD: false */
+/*global URL_UPDATE_WORK_PUBLISH: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
@@ -299,7 +300,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //ＪＩＣＦＳコード（標準分類）
     $(document).on("click", "#jicfsSearchSingle", () => {
-        aspit.openSfJicfsSingleSearchLayer("jicfsSingleCode", "jicfsSingleName");
+        aspit.openSfJicfsSingleSearchLayer("jicfsSingleCode", "");
     });
     /*--------------------
      * 入力画面、確認画面イベント割り当て
@@ -336,6 +337,47 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true; //TODO
+    });
+    /*--------------------
+     * 入力部品の個別イベント割り当て
+     * ・id="fdbInput_{ﾏｽﾀ識別CD}_{ｶﾃｺﾞﾘｰCD}_{項目連番}" の形式
+     * ・画像情報のｶﾃｺﾞﾘｰCDは 0 と 画像区分(G01,G02,...）からなる。
+     */
+    //メーカーコード区分
+    $(document).on("change", "#fdbInput_0_0_1, #fdbInput_1_0_2, #fdbInput_2_0_1, #fdbInput_3_0_1", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_0_1").val(value);
+        $("#fdbInput_1_0_2").val(value);
+        $("#fdbInput_2_0_1").val(value);
+        $("#fdbInput_3_0_1").val(value);
+    });
+    //メーカーコード
+    $(document).on("change", "#fdbInput_0_0_2, #fdbInput_1_0_3, #fdbInput_2_0_2, #fdbInput_3_0_2", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_0_2").val(value);
+        $("#fdbInput_1_0_3").val(value);
+        $("#fdbInput_2_0_2").val(value);
+        $("#fdbInput_3_0_2").val(value);
+    });
+    //メーカープライベートコード
+    $(document).on("change", "#fdbInput_0_0_3, #fdbInput_1_0_4, #fdbInput_2_0_3, #fdbInput_3_0_3", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_0_3").val(value);
+        $("#fdbInput_1_0_4").val(value);
+        $("#fdbInput_2_0_3").val(value);
+        $("#fdbInput_3_0_3").val(value);
+    });
+    //共通商品コード
+    $(document).on("change", "#fdbInput_0_0_4, #fdbInput_1_0_5, #fdbInput_2_0_4, #fdbInput_3_0_4", function () {
+        //同じ項目は同じ入力値にする
+        const value = $(this).val();
+        $("#fdbInput_0_0_4").val(value);
+        $("#fdbInput_1_0_5").val(value);
+        $("#fdbInput_2_0_4").val(value);
+        $("#fdbInput_3_0_4").val(value);
     });
     /*--------------------
      * レイヤ部イベント割り当て
@@ -545,11 +587,27 @@ function asOnClick_loadDataBack() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    const xMergeData = [
-        {"name": "command", "value": "retry"}
-    ];
-    //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+    //・画面によって挙動を変える
+    switch ($(inputForm.viewType).val()) {
+        case VIEW_TYPE_CONFIRM: //確認画面
+            if ($(requestForm.mode).val() !== MODE_SHONIN) {
+                const xMergeData = [
+                    {"name": "command", "value": "retry"}
+                ];
+                //FDB情報表示
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+                return;
+            }
+            break;
+        case VIEW_TYPE_PUBLISH: //公開設定画面
+            as_updateWorkPublish(aspit.getFormData(inputForm, null, null))
+            return;
+        default:
+            break;
+    }
+
+    //あり得ない
+    alert(getAspitMessage(CODE_UNEXPECTED_ERROR));
 }
 
 /**
@@ -560,16 +618,37 @@ function asOnClick_loadDataNext() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO:１．JSチェック（ワークに登録するための最低限のチェック。桁数とか）
-    //TODO:２．WMワークに登録
-    //TODO:３．入力チェックのバッチ呼び出し
-    //TODO:４．３の待ち合わせ
-    //TODO:５．４の正常終了後、以下の処理。
-    //TODO:５－１．３で不備有り：ポップアップ表示
-    //TODO:５－２．３で不備無し：確認画面に遷移
+    //・画面によって挙動を変える
+    switch ($(inputForm.viewType).val()) {
+        case VIEW_TYPE_INPUT: //入力画面
 
-    //ワーク登録
-    as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
+            //TODO:１．JSチェック（ワークに登録するための最低限のチェック。桁数とか）
+            //TODO:２．WMワークに登録
+            //TODO:３．入力チェックのバッチ呼び出し
+            //TODO:４．３の待ち合わせ
+            //TODO:５．４の正常終了後、以下の処理。
+            //TODO:５－１．３で不備有り：ポップアップ表示
+            //TODO:５－２．３で不備無し：確認画面に遷移
+
+            //ワーク更新
+            as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
+            return;
+        case VIEW_TYPE_CONFIRM: //確認画面
+            if ($(requestForm.isMaker).val()) {
+                const xMergeData = [
+                    {"name": "command", "value": "next"}
+                ];
+                //FDB情報表示
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+                return;
+            }
+            break;
+        default:
+            break;
+    }
+
+    //あり得ない
+    alert(getAspitMessage(CODE_UNEXPECTED_ERROR));
 }
 
 /**
@@ -1527,6 +1606,48 @@ function as_updateWorkRecord_complete() {
     aspit.closeLoadingWait();
 }
 
+/**
+ * 公開設定ワーク登録実行処理。
+ *
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateWorkPublish(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    asHideCommandList();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateWorkPublish"
+        , url: URL_UPDATE_WORK_PUBLISH
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} createDateTime
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                const xMergeData = [
+                    {"name": "command", "value": "retry"},
+                ];
+                //FDB情報表示
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //ワーク登録エラー
+                asShowMainMessage(json.resultMessage);
+                //完了時処理
+                as_updateWorkRecord_complete();
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //完了時処理
+            as_updateWorkRecord_complete();
+        }
+    });
+}
+
 //endregion
 
 //region updateRecord用の関数（登録処理）
@@ -1541,8 +1662,8 @@ function asOnClick_updateRecord() {
 
     isModified_dataForm = false;
 
-    //更新実行 TODO:inputForm？
-    as_updateRecord(aspit.getFormData(requestForm, null, null));
+    //更新実行
+    as_updateRecord(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -1574,6 +1695,7 @@ function as_updateRecord(vData) {
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            aspit.closeLoadingWait();
         }
     });
 }
