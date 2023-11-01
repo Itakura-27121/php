@@ -211,12 +211,10 @@ use App\View\AspitFoodView;
                                 <td>
                                     <?= h((integer)substr($getsudoList[$idx1][$idx2]['年月'], -2)) ?>
                                     月度：
-                                    2023/04/21 ～ 2023/05/20<?php //TODO 仮表示。データ受け取れるようになったら削除 ?>
                                     <?= h($getsudoList[$idx1][$idx2]['範囲']) ?>
                                 </td>
                                 <td class="cell-dayCount">
                                     <?= h($getsudoList[$idx1][$idx2]['日数']) ?>
-                                    30<?php //TODO 仮表示。データ受け取れるようになったら削除 ?>
                                     <?= $this->AspitFood->hidden('dayCount_' . h(substr($getsudoList[$idx1][$idx2]['年月'], 0, 4) . substr($getsudoList[$idx1][$idx2]['年月'], -2)), ['val' => $getsudoList[$idx1][$idx2]['日数']]); ?>
                                 </td>
                                 <td class="cell-monthFixedTime">
