@@ -2668,6 +2668,7 @@ INSERT INTO [L_アップロードログF]
 ,[ProgramId]
 ,[実行ユーザID]
 ,[ログオン利用者区分]
+,[作業ユーザ利用者区分]
 ,[作業ユーザ企業CD]
 ,[作業ユーザ店舗CD]
 ,[ファイル名]
@@ -2678,6 +2679,7 @@ VALUES
 ,:programId
 ,:logonUserId
 ,:logonUserType
+,:workUserType
 ,:kigyoCode
 ,:tenpoCode
 ,CONVERT(varchar(200), :targetFileName)
@@ -2690,6 +2692,7 @@ SQL;
         $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
         $stmt->bindStrValue('logonUserType', $aspitSession->logonUserType());
+        $stmt->bindStrValue('workUserType', $aspitSession->workUserType());
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
         $stmt->bindStrValue('targetFileName', $targetFileName);
