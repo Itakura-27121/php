@@ -93,7 +93,10 @@ use App\View\AspitFoodView;
                                 <?= $this->AspitFood->select('settingContent_' . $itemSuffix . '[]', $codeItemList[$i], ['id' => 'name_loadSettingMeisai', 'val' => $row[$searchConditionMeisai[$i]['項目名']]]); ?>
                             <?php endif; ?>
                             <?php if ($searchConditionMeisai[$i]['入力方法'] === '3'): ?>
-                                <?= $this->AspitFood->radio('settingContent_' . $itemSuffix . '[]', $codeItemList[$i], ['val' => $row[$searchConditionMeisai[$i]['項目名']]]); ?>
+                                <?= $this->AspitFood->radio('settingContent_' . $itemSuffix . '[]', $codeItemList[$i], ['val' => $row[$searchConditionMeisai[$i]['項目名']], 'data-suffix' => $itemSuffix]); ?>
+                                <?php if ($row[$searchConditionMeisai[$i]['項目名']] == null): ?>
+                                    <?= $this->AspitFood->hidden('settingContent_' . $itemSuffix . '[]', ['id' => 'hidSettingContentRadio_' . $itemSuffix, 'val' => '']); ?>
+                                <?php endif; ?>
                             <?php endif; ?>
                         </td>
                     </tr>

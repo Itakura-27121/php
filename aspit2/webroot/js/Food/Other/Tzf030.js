@@ -177,6 +177,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("focus", "#loadSettingMeisai_page, #loadSettingMeisai_limit", function () {
         this.prevValue = this.value;
     });
+    //明細部：設定値ラジオボタン
+    $(document).on("change", "input[name^=settingContent_]:radio", function () {
+        asChangeSettingContent(this);
+    });
 
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
@@ -350,8 +354,7 @@ function asHideMainMessage_loadLayerSettingMeisai() {
  * @param vMessage 指定メッセージ
  */
 function asShowMainMessage_loadLayerDescription(vMessage) {
-    $("#messageText_loadLayerDescription").html(aspit.lfToBr(vMessage));
-    $("#messageText_loadLayerDescription").removeClass("display-none");
+    $("#messageText_loadLayerDescription").html(aspit.lfToBr(vMessage)).removeClass("display-none");
 }
 
 //endregion
@@ -645,51 +648,6 @@ function asStartPagination_loadSettingMeisai(vObj, vPaginatorName) {
 }
 
 /**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadSettingMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
  * 検索実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -738,6 +696,17 @@ function as_loadSettingMeisai(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * 設定値ラジオボタン押下時処理。
+ *
+ * @param vSettingContent 設定値
+ */
+function asChangeSettingContent(vSettingContent) {
+    const itemSuffix = $(vSettingContent).data("suffix");
+    const $xObj = $("#hidSettingContentRadio_" + itemSuffix);
+    $xObj.remove();
 }
 
 //endregion
