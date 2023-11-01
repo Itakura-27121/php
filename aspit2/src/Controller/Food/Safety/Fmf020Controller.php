@@ -263,9 +263,9 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・一時保存データ読込画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_TEMP) {
-                //一時保存データの取得
+                //-- 一時保存データの取得
                 $tempList = $dao->selectTMPFdbInfo($requestData);
-                //未更新データの取得
+                //-- 未更新データの取得
                 $workList = $dao->selectWMFdbInfo($requestData);
             }
 
@@ -316,20 +316,25 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
             }
 
-            // TODO: 一旦仮
+            //・一時保存データ読込画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
                 $criteria = [
                     'tenpoKubun' => $this->getTenpoKubun(),
                     'baseDate'   => $this->getBaseDate(),
                     'kigyoTenpo' => $this->getKigyoTenpo(),
                 ];
-                $publishList = $dao->selectPublishList($criteria, $requestData);
-                //TODO: 仕入先ログイン時に 公開企業選択 画面を表示
+                if (!$requestData['isMaker']) {
+                    //メーカー判定でない場合（コマンドボタンからの遷移）、企業選択のみ可能
+                    $publishList = $dao->selectPublishListForShiiresaki($criteria, $requestData);
+                } else {
+                    $publishList = $dao->selectPublishList($criteria, $requestData);
+                }
             }
 
+            //・固定文言を取得
             $resultMessage = $this->getResultMessage($requestData);
 
-            //テンプレートの切替
+            //・テンプレートの切替
             switch ($requestData['viewType']) {
                 case Fmf020Define::VIEW_TYPE_INPUT:
                     $this->viewBuilder()->setTemplate('load_data_input');

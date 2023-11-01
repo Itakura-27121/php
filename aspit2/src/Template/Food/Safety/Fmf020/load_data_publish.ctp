@@ -58,7 +58,7 @@ use App\View\AspitFoodView;
                         </tr>
                     <?php endif; ?>
                     <tr>
-                        <td>
+                        <td class="table-cell-center">
                             <?php if ($item['isShiire']): ?>
                                 <?= $this->AspitFood->checkbox('checkGyosha[]',
                                     ['value' => $item['code'], 'checked' => $item['checked'], 'disabled' => $item['disabled']]); ?>
