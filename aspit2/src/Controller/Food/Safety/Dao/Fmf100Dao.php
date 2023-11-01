@@ -2616,7 +2616,7 @@ PART;
 
         if ($criteria["pageType"] === "DL") {
             $sql = str_replace(":patternId_1", ":patternId_1 " . $part, $sql);
-            $parameterInfoList->addIntValue('patternId_2', (int)$criteria['patternId']);
+            $parameterInfoList->addIntValue('patternId_2', $criteria['patternId']);
         }
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
@@ -2653,7 +2653,7 @@ PART;
 
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addIntValue('patternId_1', (int)$criteria['patternId']);
+        $parameterInfoList->addIntValue('patternId_1', $criteria['patternId']);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

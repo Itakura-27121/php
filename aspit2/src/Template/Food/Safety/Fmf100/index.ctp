@@ -147,7 +147,7 @@ use App\View\AspitFoodView;
     <div>
         <div class="criteria-group-header">必須項目確認</div>
         <div class="border-box">
-            <table id="setTable" class="criteria-table">
+            <table class="criteria-table">
                 <thead>
                 <tr>
                     <td class="criteria-cell-label center">項目名</td>
