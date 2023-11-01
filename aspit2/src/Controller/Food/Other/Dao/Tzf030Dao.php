@@ -158,13 +158,23 @@ SQL;
 
         //SQL構築
         $selectList = array_map(function ($item) use ($searchTable) {
-            return $searchTable . '.' . $item;
+            // 表示項目にテーブル名が設定してある場合を考慮
+            if (strstr($item, '.')) {
+                return $item;
+            } else {
+                return $searchTable . '.' . $item;
+            }
         }, explode(',', $searchItem['表示項目']));
         $updateItemList = array_map(function ($item) use ($updateTable) {
             return $updateTable . '.' . $item['項目名'];
         }, $searchMeisaiItem);
         $searchItemList = array_map(function ($item) use ($searchTable) {
-            return $searchTable . '.' . $item . ' AS 検索' . $item;
+            // 検索項目にテーブル名が設定してある場合を考慮
+            if (strstr($item, '.')) {
+                return $item . ' AS 検索' . mb_substr($item, mb_strrpos($item, '.') + 1, mb_strlen($item));
+            } else {
+                return $searchTable . '.' . $item . ' AS 検索' . $item;
+            }
         }, explode(',', $searchItem['検索項目']));
         $selectList = array_merge($selectList, $updateItemList, $searchItemList);
 
@@ -177,7 +187,12 @@ SQL;
         // 結合条件の生成
         $searchConditionList = explode(',', $searchItem['検索項目']);
         $onList = array_map(function ($searchCondition) use ($searchTable, $updateTable) {
-            return $searchTable . '.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
+            // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+            if (strstr($searchCondition, '.')) {
+                return $searchCondition . ' = ' . $updateTable . '.' . mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
+            } else {
+                return $searchTable . '.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
+            }
         }, $searchConditionList);
         $sql .= ' ON ' . implode(' AND ', $onList);
 
@@ -193,17 +208,32 @@ SQL;
             switch ($requestData[$codeMethod]) {
                 case CodeMethod::VALUE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        $whereConditionList[] = $searchTable . '.' . $searchCondition . ' = :' . $codeFrom;
+                        // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+                        if (strstr($searchCondition, '.')) {
+                            $whereConditionList[] = $searchCondition . ' = :' . $codeFrom;
+                        } else {
+                            $whereConditionList[] = $searchTable . '.' . $searchCondition . ' = :' . $codeFrom;
+                        }
                         $parameterInfoList->addIntValue($codeFrom, $requestData[$codeFrom]);
                     }
                     break;
                 case CodeMethod::RANGE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        $whereConditionList[] = $searchTable . '.' . $searchCondition . ' >= :' . $codeFrom;
+                        // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+                        if (strstr($searchCondition, '.')) {
+                            $whereConditionList[] = $searchCondition . ' >= :' . $codeFrom;
+                        } else {
+                            $whereConditionList[] = $searchTable . '.' . $searchCondition . ' >= :' . $codeFrom;
+                        }
                         $parameterInfoList->addIntValue($codeFrom, $requestData[$codeFrom]);
                     }
                     if ($this->notEmpty($requestData[$codeTo])) {
-                        $whereConditionList[] = $searchTable . '.' . $searchCondition . ' <= :' . $codeTo;
+                        // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+                        if (strstr($searchCondition, '.')) {
+                            $whereConditionList[] = $searchCondition . ' <= :' . $codeTo;
+                        } else {
+                            $whereConditionList[] = $searchTable . '.' . $searchCondition . ' <= :' . $codeTo;
+                        }
                         $parameterInfoList->addIntValue($codeTo, $requestData[$codeTo]);
                     }
                     break;

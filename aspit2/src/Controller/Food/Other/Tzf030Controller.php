@@ -176,7 +176,16 @@ class Tzf030Controller extends BaseAspitOtherController
 
         try {
             //検索条件の取得
-            $searchConditionList = $dao->selectSearchCondition($recodeNo);
+            $tmpSearchConditionList = $dao->selectSearchCondition($recodeNo);
+            $searchConditionList = array_map(function ($searchCondition) {
+                if (strstr($searchCondition, '.')) {
+                    // 検索項目にテーブル名が設定してある場合を考慮
+                    $ret = mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
+                } else {
+                    $ret = $searchCondition;
+                }
+                return $ret;
+            }, $tmpSearchConditionList);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -307,7 +316,15 @@ class Tzf030Controller extends BaseAspitOtherController
 
             $rowCount = $this->transaction(function () use ($dao, $searchConditionData, $searchConditionMeisai, $requestData) {
                 $result = 0;
-                $searchConditionList = explode(',', $searchConditionData['検索項目']);
+                $searchConditionList = array_map(function ($searchCondition) {
+                    if (strstr($searchCondition, '.')) {
+                        // 検索項目にテーブル名が設定してある場合を考慮
+                        $ret = mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
+                    } else {
+                        $ret = $searchCondition;
+                    }
+                    return $ret;
+                }, explode(',', $searchConditionData['検索項目']));
                 $updateItemList = array_map(function ($data) {
                     return $data['項目名'];
                 }, $searchConditionMeisai);

@@ -22,9 +22,23 @@ use App\View\AspitFoodView;
     <?php
     $rowCount = count($searchConditionMeisai);
     // [MNT_内部設定].[検索項目]
-    $searchItemList = explode(',', $searchConditionData['検索項目']);
+    $searchItemList = array_map(function ($item) {
+        // 検索項目にテーブル名が設定してある場合を考慮
+        if (strstr($item, '.')) {
+            return mb_substr($item, mb_strrpos($item, '.') + 1, mb_strlen($item));
+        } else {
+            return $item;
+        }
+    }, explode(',', $searchConditionData['検索項目']));
     // [MNT_内部設定].[表示項目]
-    $displayItemList = explode(',', $searchConditionData['表示項目']);
+    $displayItemList = array_map(function ($item) {
+        // 表示項目にテーブル名が設定してある場合を考慮
+        if (strstr($item, '.')) {
+            return mb_substr($item, mb_strrpos($item, '.') + 1, mb_strlen($item));
+        } else {
+            return $item;
+        }
+    }, explode(',', $searchConditionData['表示項目']));
     // [MNT_内部設定明細].[登録コード]、[コード内容]
     $codeItemList = array_map(function (array $item) {
         $codeItem = explode(',', $item['登録コード']);
