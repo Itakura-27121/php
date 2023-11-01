@@ -687,17 +687,19 @@ function as_loadSettingMeisai(vData) {
             // 検索条件を非表示
             asToggleSearchBlock_loadLayerSettingMeisai(false);
             const resultCode = +$("#resultCode_loadSettingMeisai").val();
-            if (resultCode === CODE_SUCCESSFUL) {
-                // 明細表示
-                $("#meisaiContainer_loadLayerSettingMeisai").show();
-            }
-            if (resultCode === CODE_DB_ERROR) {
-                // メッセージ表示
-                asShowMainMessage_loadLayerSettingMeisai("内部設定マスタ/内部設定明細マスタに設定されたテーブル名、または項目名が存在しません。");
-            }
-            if (resultCode === CODE_NO_RECORD) {
-                // メッセージ表示
-                asShowMainMessage_loadLayerSettingMeisai(getAspitMessage(CODE_NO_RECORD));
+            switch (resultCode) {
+                case CODE_SUCCESSFUL:
+                    // 明細表示
+                    $("#meisaiContainer_loadLayerSettingMeisai").show();
+                    break;
+                case CODE_DB_ERROR:
+                    // メッセージ表示
+                    asShowMainMessage_loadLayerSettingMeisai("内部設定マスタ/内部設定明細マスタに設定されたテーブル名、または項目名が存在しません。");
+                    break;
+                case CODE_NO_RECORD:
+                    // メッセージ表示
+                    asShowMainMessage_loadLayerSettingMeisai(getAspitMessage(CODE_NO_RECORD));
+                    break;
             }
         }
         , error: function (responseText) {
