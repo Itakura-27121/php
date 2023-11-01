@@ -361,7 +361,7 @@ class Tzf030Controller extends BaseAspitOtherController
         } catch (AspitException $e) {
             $this->logger->error('Tzf030Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
+            $resultMessage = 'データの登録に失敗しました。登録内容をご確認ください。';
         }
 
         //・JSON形式で結果返却
