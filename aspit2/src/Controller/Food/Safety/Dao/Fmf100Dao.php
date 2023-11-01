@@ -2848,7 +2848,7 @@ END AS 表示用項目名
   AND [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitId
- ORDER BY [DL表示順]
+ ORDER BY [表示順]
 SQL;
 
         if ($existWorkFlag === 1) {

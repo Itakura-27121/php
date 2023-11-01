@@ -218,11 +218,6 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_deletePattern($(this));
     });
 
-    //DL/UL項目選択、項目順変更時
-    $(document).on("change", "#setForm .order input", function () {
-        asOnChange_order();
-    });
-
     /*--------------------
     * DLパターン内容設定
     * 明細部イベント割り当て
@@ -1856,6 +1851,9 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
     });
 
+    //項目順の並び替え
+    asOnChange_order();
+
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1944,8 +1942,8 @@ function afValidate_loadMeisaiSetPattern(page) {
         return false;
     }
     //重複チェック
-    let resultArray = Array.from(new Set(numArray));
-    if (resultArray.length > 0) {
+    let resultArray = new Set(numArray);
+    if (resultArray.size !== numArray.length) {
         alert("項目順が重複しています");
         return false;
     }
