@@ -146,6 +146,10 @@ class Fmf020Controller extends BaseAspitSafetyController
                 //$requestData['makerCode'] = '4901001';
                 //$requestData['makerPrivateCode'] = '185003F000';
                 //$requestData['commonShohinCode'] = '4901001019700';
+                //・公開設定確認
+                //$requestData['makerCode'] = '5252611';
+                //$requestData['makerPrivateCode'] = '185003F000';
+                //$requestData['commonShohinCode'] = '4901001019700';
             } else {
                 //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
                 //$requestData['makerCode'] = '1234567';
@@ -253,6 +257,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             $requestData['viewType'] = $nextViewType;
             $requestData['currentStep'] = $nextStep;
 
+            //・メーカー情報取得
+            $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
             //・一時保存データ読込画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_TEMP) {
                 //一時保存データの取得
@@ -268,8 +275,8 @@ class Fmf020Controller extends BaseAspitSafetyController
                     $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                     //・トランザクションテーブルの更新
-                    $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                        $dao->insertWorkRecords($requestData, $createDateTime);
+                    $this->transaction(function () use ($dao, $requestData, $makerInfo, $createDateTime) {
+                        $dao->insertWorkRecords($requestData, $makerInfo, $createDateTime);
                     }, $dao->getConnectionNo());
 
                     //以降はこの作成日時でWMを参照する
@@ -299,9 +306,6 @@ class Fmf020Controller extends BaseAspitSafetyController
                         'checkFilter_pits'         => '',
                     ];
                 }
-
-                //・メーカ―情報取得
-                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
 
                 //・FDB情報アイテムクラスを取得
                 [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoItemList($requestData, $makerInfo);
