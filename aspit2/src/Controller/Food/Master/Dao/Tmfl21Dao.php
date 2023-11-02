@@ -336,13 +336,10 @@ SQL;
             //年度開始月度を取得
             $nendoStartGetsudo = $baseDao->getNendoGetsudoByNendoForKintai($nendoYear, $kintaiMaster->getByColName('人件費累計開始日'), $kigyoMaster->selectByKigyoCode($this->getAspitSession()->workComCode())['年度ﾌﾗｸﾞ'])['from'];
 
-            //$tempYear = substr($nendoStartGetsudo, 0, 4);
-            //$tempMonth = $kintaiMaster->getByColName('人件費累計開始日');
             $tempDate = new DateTimeImmutable(substr($nendoStartGetsudo, 0, 4) . '-' . str_pad($kintaiMaster->getByColName('人件費累計開始日'), 2, '0', STR_PAD_LEFT) . '-01');
             //月度ループ
             for ($getsudoIdx = 0; $getsudoIdx < 12; $getsudoIdx++) {
                 $tempYear = $tempDate->format('Y');
-                //$tempMonth = str_pad($tempDate->format('m'), 2, '0', STR_PAD_LEFT);
                 $tempMonth = $tempDate->format('m');
                 $tempGetsudo = $tempYear . '/' . $tempMonth;
                 $getsudoList[$nendoIdx][$getsudoIdx]['年月'] = $nendoYear . '/' . $tempMonth;
