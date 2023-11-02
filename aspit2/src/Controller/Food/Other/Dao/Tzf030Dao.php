@@ -157,7 +157,7 @@ SQL;
         $updateTable = $searchItem['更新対象テーブル'];
 
         //SQL構築
-        $selectList = array_map(function ($item) use ($searchTable) {
+        $searchList = array_map(function ($item) use ($searchTable) {
             // 表示項目にテーブル名が設定してある場合を考慮
             if (strstr($item, '.')) {
                 return $item;
@@ -166,7 +166,7 @@ SQL;
             }
         }, explode(',', $searchItem['表示項目']));
         $updateItemList = array_map(function ($item) use ($updateTable) {
-            return $updateTable . '.' . $item['項目名'];
+            return $updateTable . '.' . $item['項目名'] . ' AS 更新' . $item['項目名'];
         }, $searchMeisaiItem);
         $searchItemList = array_map(function ($item) use ($searchTable) {
             // 検索項目にテーブル名が設定してある場合を考慮
@@ -176,7 +176,7 @@ SQL;
                 return $searchTable . '.' . $item . ' AS 検索' . $item;
             }
         }, explode(',', $searchItem['検索項目']));
-        $selectList = array_merge($selectList, $updateItemList, $searchItemList);
+        $selectList = array_merge($searchList, $updateItemList, $searchItemList);
 
         $sql = 'SELECT ' . implode(' , ', $selectList);
         $sql .= ' FROM ';
@@ -187,7 +187,7 @@ SQL;
         // 結合条件の生成
         $searchConditionList = explode(',', $searchItem['検索項目']);
         $onList = array_map(function ($searchCondition) use ($searchTable, $updateTable) {
-            // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+            // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
             if (strstr($searchCondition, '.')) {
                 return $searchCondition . ' = ' . $updateTable . '.' . mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
             } else {
@@ -208,7 +208,7 @@ SQL;
             switch ($requestData[$codeMethod]) {
                 case CodeMethod::VALUE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+                        // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
                         if (strstr($searchCondition, '.')) {
                             $whereConditionList[] = $searchCondition . ' = :' . $codeFrom;
                         } else {
@@ -219,7 +219,7 @@ SQL;
                     break;
                 case CodeMethod::RANGE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+                        // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
                         if (strstr($searchCondition, '.')) {
                             $whereConditionList[] = $searchCondition . ' >= :' . $codeFrom;
                         } else {
@@ -228,7 +228,7 @@ SQL;
                         $parameterInfoList->addIntValue($codeFrom, $requestData[$codeFrom]);
                     }
                     if ($this->notEmpty($requestData[$codeTo])) {
-                        // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+                        // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
                         if (strstr($searchCondition, '.')) {
                             $whereConditionList[] = $searchCondition . ' <= :' . $codeTo;
                         } else {
@@ -244,7 +244,7 @@ SQL;
             $sql .= ' WHERE ' . implode(' AND ', $whereConditionList);
         }
 
-        $sql .= ' ORDER BY ' . $searchItem['表示項目'];
+        $sql .= ' ORDER BY ' . implode(',', $searchList);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -435,7 +435,7 @@ SQL;
         }, $searchConditionList, $targetDataKeyList, range(0, count($searchConditionList) - 1));
         $tmpSelectList = array_map(function ($updateItem, $updateDataKey, $index) use ($parameterInfoList) {
             $parameterInfoList->addStrValue('updateDataKey_' . $index, strval($updateDataKey));
-            return ' :updateDataKey_' . $index . ' AS ' . $updateItem;
+            return ' :updateDataKey_' . $index . ' AS 更新' . $updateItem;
         }, $updateItemList, $updateDataKeyList, range(0, count($updateItemList) - 1));
         $selectList = array_merge($selectList, $tmpSelectList);
 
@@ -451,14 +451,19 @@ SQL;
 
         // 更新項目の生成
         $updateList = array_map(function ($updateItem) use ($updateTable) {
-            return $updateItem . ' =  TMP.' . $updateItem;
+            return $updateItem . ' =  TMP.更新' . $updateItem;
         }, $targetUpdateList);
 
         // 登録項目の生成
-        $insertList = array_merge($searchConditionList, $targetUpdateList);
+        $tmpTargetUpdateList = array_diff($targetUpdateList, $searchConditionList);
+        $insertList = array_merge($searchConditionList, $tmpTargetUpdateList);
         $valuesList = array_map(function ($values) {
             return 'TMP.' . $values;
-        }, $insertList);
+        }, $searchConditionList);
+        $tmpValuesList = array_map(function ($values) {
+            return 'TMP.更新' . $values;
+        }, $tmpTargetUpdateList);
+        $valuesList = array_merge($valuesList, $tmpValuesList);
 
         //SQL構築
         $sql = ' MERGE INTO ' . $updateTable;

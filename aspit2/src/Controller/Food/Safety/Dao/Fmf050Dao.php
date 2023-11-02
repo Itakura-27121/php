@@ -3046,6 +3046,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         //１次元配列取得用
         $fileInfo = $stmt->selectFirstRow();

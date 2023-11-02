@@ -59,10 +59,13 @@ class Fmf100Controller extends BaseAspitSafetyController
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
 
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
+
         //店舗はポップアップでのみ遷移可（商品データ照会）
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             $this->AspitAuth->disableAuthorizeValidator();
-            $this->setIsPopup();
         }
 
     }
@@ -88,16 +91,6 @@ class Fmf100Controller extends BaseAspitSafetyController
             //・変数初期化処理
             $dao = new Fmf100Dao($this);
 
-            //・必須マスタ存在チェック
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
-            }
             // 食の安心機能の使用区分チェック
             if (!($dao->selectExistFDBKubun())) {
                 $this->viewBuilder()->setTemplate('error');
