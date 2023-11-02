@@ -39,20 +39,6 @@ class Fmf100Dao extends BaseAspitFoodDao
     }
 
     //region index等での利用を想定したサンプルメソッド群
-
-    /**
-     * 店舗リストの存在チェック処理。
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistTenpoList(array $criteria): bool
-    {
-        $dao = new SelectboxTenpoDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
-
     /**
      * 食の安心機能使用区分の取得処理。
      *

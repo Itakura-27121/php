@@ -20,6 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
+ * @var array         $requestData
  * @var array         $settingList
  * @var int           $pageLimit
  * @var string        $mainTitle
@@ -40,7 +41,7 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
-<?php if ($isPopup): ?>
+<?php if ($requestData["popup"] === "1"): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
     <?php if ($urlOfBackToMenu): ?>
