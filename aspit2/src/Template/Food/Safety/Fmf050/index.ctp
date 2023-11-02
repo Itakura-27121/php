@@ -708,6 +708,7 @@ use App\Common\Enum\UserType;
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf020Form', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
 <input type="hidden" name="mode">
 <input type="hidden" name="kigyoCode">
 <input type="hidden" name="gyoshaCode">
