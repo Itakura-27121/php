@@ -8,12 +8,17 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Dao\Food\Kintai\KintaiDao;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use DateTimeImmutable;
+use Exception;
 
 /**
  * 「変形労働パターン設定」画面のDAOクラス。
@@ -297,6 +302,57 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         return $stmt->selectExistData();
+    }
+
+    /**
+     * 月度リスト作成処理。
+     *
+     * @return array 年度 × 月度 × (年月,開始日,終了日,範囲,日数)の３次元配列
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
+     * @throws Exception
+     */
+    public function createGetsudoList(): array
+    {
+        $kigyoMaster = new MKigyoDao($this->info);
+        $baseDao = new KintaiDao($this->info);
+
+        //TMP_店舗別勤怠基本の作成
+        $kintaiMasterDao = new KintaiMasterDao($this->info);
+        $tenpoCode = '0';
+        $kintaiMaster = $kintaiMasterDao->selectTmpKintaiMaster($this->getAspitSession()->workComCode(), ['0' => $tenpoCode])[$tenpoCode];
+
+        //前年、当年、翌年のリスト
+        $nendoYearList = [
+            date_create_immutable('previous year')->format('Y'),
+            date_create_immutable('today')->format('Y'),
+            date_create_immutable('next year')->format('Y'),
+        ];
+        //年度ループ
+        foreach ($nendoYearList as $nendoIdx => $nendoYear) {
+            //年度開始月度を取得
+            $nendoStartGetsudo = $baseDao->getNendoGetsudoByNendoForKintai($nendoYear, $kintaiMaster->getByColName('人件費累計開始日'), $kigyoMaster->selectByKigyoCode($this->getAspitSession()->workComCode())['年度ﾌﾗｸﾞ'])['from'];
+
+            //$tempYear = substr($nendoStartGetsudo, 0, 4);
+            //$tempMonth = $kintaiMaster->getByColName('人件費累計開始日');
+            $tempDate = new DateTimeImmutable(substr($nendoStartGetsudo, 0, 4) . '-' . str_pad($kintaiMaster->getByColName('人件費累計開始日'), 2, '0', STR_PAD_LEFT) . '-01');
+            //月度ループ
+            for ($getsudoIdx = 0; $getsudoIdx < 12; $getsudoIdx++) {
+                $tempYear = $tempDate->format('Y');
+                //$tempMonth = str_pad($tempDate->format('m'), 2, '0', STR_PAD_LEFT);
+                $tempMonth = $tempDate->format('m');
+                $tempGetsudo = $tempYear . '/' . $tempMonth;
+                $getsudoList[$nendoIdx][$getsudoIdx]['年月'] = $nendoYear . '/' . $tempMonth;
+                $tempGetsudoDate = $this->getGetsudoDate($tempGetsudo, $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                $getsudoList[$nendoIdx][$getsudoIdx]['開始日'] = $tempGetsudoDate['from'];
+                $getsudoList[$nendoIdx][$getsudoIdx]['終了日'] = $tempGetsudoDate['to'];
+                $getsudoList[$nendoIdx][$getsudoIdx]['範囲'] = $tempGetsudoDate['from'] . ' ～ ' . $tempGetsudoDate['to'];
+                $getsudoList[$nendoIdx][$getsudoIdx]['日数'] = (string)(date_diff(date_create($tempGetsudoDate['to']), date_create($tempGetsudoDate['from']))->days + 1);
+                //次月へ進む
+                $tempDate = $tempDate->modify('+1 month');
+            }
+        }
+        return $getsudoList;
     }
 
     //TODO 所定時間の取得処理
