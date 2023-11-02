@@ -37,14 +37,15 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 <li id="commandLoadDataCopy" class="text-button command-button display-none">複写<br>登録</li>
 <li id="commandLoadHistoryLayer" class="text-button command-button display-none">変更<br>履歴</li>
-<?php /*TODO:仕入先ログイン時、公開設定画面に遷移するコマンドボタンが必要 */ ?>
-
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <li id="commandOpenWindowTmf310" class="text-button command-button display-none">レシピ<br>マスタ</li>
 <li id="commandLoadOutputLayer" class="text-button command-button display-none">規格書<br>出力</li>
+<?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE || $this->getAspitSession()->workUserType() === UserType::MAKER): ?>
+    <li id="commandLoadPublish" class="text-button command-button display-none">公開<br>設定</li>
+<?php endif; ?>
 <li id="commandUpdateConfirm" class="text-button command-button command-important display-none">確認</li>
 <li id="commandDelete" class="text-button command-button display-none">削除</li>
 <li id="commandUpdateTemp" class="text-button command-button command-important display-none">一時保存</li>
