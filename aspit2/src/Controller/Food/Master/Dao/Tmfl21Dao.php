@@ -178,6 +178,8 @@ SQL;
             }
             //[MNT_変形労働設定]を取得（変形労働種別から）
             $settingData = $this->selectChangeWorkSettingFromLimit($changeWorkType);
+            $settingData = $settingData + ['桁数' => '0'];
+            $settingData = $settingData + ['端数処理' => '2'];
             //企業基本設定存在確認
             $existsKigyoBasePattern = $this->selectExistsKigyoBasePattern();
             $settingData = $settingData + ['existsKigyoBasePattern' => $existsKigyoBasePattern];
@@ -226,7 +228,6 @@ SQL;
      */
     private function selectChangeWorkSettingFromMaster(string $kigyoCode, string $patternCode)
     {
-        //TODO 桁数、端数処理の項目追加
         $sql = <<<SQL
 SELECT
   変形労働ﾊﾟﾀｰﾝCD
@@ -239,6 +240,8 @@ SELECT
   , 月換算用労働時間PA
   , 日労働時間留学生
   , 週労働時間留学生
+  , 桁数
+  , 端数処理
 FROM M_変形労働ﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
   企業CD = :kigyoCode
