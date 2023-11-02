@@ -63,6 +63,11 @@ class Fmf100Controller extends BaseAspitSafetyController
             $this->setIsPopup();
         }
 
+        //店舗はポップアップでのみ遷移可（商品データ照会）
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            $this->AspitAuth->disableAuthorizeValidator();
+        }
+
     }
 
     /**
