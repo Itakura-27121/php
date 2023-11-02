@@ -1708,6 +1708,8 @@ function asOnClick_updateRecord() {
 
     isModified_dataForm = false;
 
+    //TODO: 登録ボタンを押したとき、業者食材CD有りの場合ITFコード選択画面を表示？
+
     //更新実行
     as_updateRecord(aspit.getFormData(inputForm, null, null));
 }
