@@ -197,7 +197,9 @@ class Tmfl21Controller extends BaseAspitMasterController
             $patternData = $dao->selectChangeWorkSetting($meisaiFormData);
             if ($patternData['変形労働種別'] = Tmfl21Dao::CHANGE_WORK_TYPE_MONTH) {
                 $getsudoList = $dao->createGetsudoList();
-                $fixedTimeList = $dao->selectFixedTime($meisaiFormData['selectedPatternCode'], $getsudoList);
+                if ($meisaiFormData['execMode'] !== Tmfl21Dao::EXEC_MODE_INSERT) {
+                    $fixedTimeList = $dao->selectFixedTime($meisaiFormData['selectedPatternCode'], $getsudoList);
+                }
             }
         } catch (AspitException $e) {
             $resultMessage = $e->getMessage();
