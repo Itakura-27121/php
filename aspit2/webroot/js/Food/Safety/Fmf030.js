@@ -1,17 +1,19 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_RECORDS: false */
+/*global URL_LOAD_AUTO_RELATION_RESULT: false */
+/*global URL_UPDATE_RELATION_REQUEST: false */
 /*global URL_DELETE_RECORDS: false */
 /*global URL_LOAD_LAYER_SHOHIN_INFO_SELECT: false */
 /*global URL_LOAD_LAYER_SHOHIN_REQUEST: false */
 /*global URL_KICK_EXE_FMP_080: false */
 /*global URL_WAIT_FMP_080: false */
-/*global URL_GET_SHOHIN_INFO: false */
-/*global downloadFileCSVForm: false */
+/*global URL_LOAD_LAYER_SHOHIN_INFO_MEISAI: false */
+/*global URL_DOWNLOAD_PDF: false */
+/*global URL_WAIT_PDF: false */
+/*global URL_DOWNLOAD_FILE_CSV: false */
 /*global layerForm_loadLayerShohinInfoSelect: false */
 
 
@@ -34,10 +36,17 @@
  * @property {Object} pageLimit
  */
 
+/**
+ * 商品情報選択フォームの要素定義
+ *
+ * @property {Object} pageLimit_loadLayerShohinInfoSelect
+ */
+
 //DateObj
-//編集フラグ
-let isModified_meisaiForm;
+let targetDate_loadLayerShohinInfoSelect;
+
 //セレクトボックス用のDeferredインタフェース
+let dfd_kigyo;
 
 //region 共通定義の上書き関数
 
@@ -61,23 +70,26 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandLoadLayerShohinInfoSelect":
-                //レイヤ表示（コマンドリスト）
-                asOnClick_loadLayerShohinInfoSelect();
+            case "commandInsertShohinInfoRequest":
+                //商品情報登録依頼（コマンドリスト）
+                asOnClick_loadLayerShohinRequest();
                 break;
-            case "commandKickExeFmp080":
-                //EXE起動（コマンドリスト）
-                asOnClick_kickExeFmp080();
+            case "commandInsertRequestCsv":
+                //登録依頼CSV（コマンドリスト）
+                downloadFileCSV();
                 break;
-            case "commandOpenWindowTmf210":
-                //ポップアップ（コマンドリスト）
-                asOnClick_openWindowTmf210();
+            case "commandUpdateRelationRequest":
+                //関連付け依頼確認（コマンドリスト）
+                asOnClick_updateRelationRequest();
                 break;
-            case "commandUpdateRecords":
-                //更新（コマンドリスト）
-                asOnClick_updateRecords();
+            case "commandUpdateAutoRelation":
+                //自動関連付け（コマンドリスト）
+                if ($("input[name='selectFlag']:checked").not("#newDataRow *").length === 0) {
+                    alert("1つ以上選択チェックボックスにチェックを入れてください");
+                    break;
+                }
+                asOnClick_UpdateAutoRelation();
                 break;
-
             case "commandDummy":
                 //ダミー（コマンドリスト）
                 alert("コマンド部のダミーです");
@@ -126,7 +138,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_toggleOn":
                 //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+                $(meisaiForm).find("input.select").prop("checked", true);
                 break;
             case "loadMeisai_toggleOff":
                 //ページ内全選択解除（明細部）
@@ -136,7 +148,15 @@ function afOnloadOnce() { // jshint ignore:line
                 //仕入先食材更新
                 targetDate.openCalendar();
                 break;
-
+            case "img_updateDate_loadLayerShohinInfoSelect_calender":
+                //商品情報選択 最終更新日時
+                targetDate_loadLayerShohinInfoSelect.openCalendar();
+                break;
+            case "noDate":
+                $("#updateDate_Y").val("");
+                $("#updateDate_M").val("");
+                $("#updateDate_D").val("");
+                break;
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -145,51 +165,28 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_loadLayerShohinInfoSelect").click(function () {
-        asOnClick_loadLayerShohinInfoSelect();
-    });
-    $(document).on("click", "#actionInsert_loadLayerShohinInfoSelect", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_loadLayerShohinRequest").click(function () {
-        asOnClick_loadLayerShohinRequest();
-    });
-    $(document).on("click", "#actionInsert_loadLayerShohinRequest", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_kickExeFmp080").click(function () {
-        asOnClick_kickExeFmp080();
-    });
-    $("#dummy_getShohinInfo").click(function () {
-        asOnClick_getShohinInfo();
-    });
-    $("#dummy_openWindowTmf210").click(function () {
-        asOnClick_openWindowTmf210();
-    });
-    $("#dummy_openWindowFmf020").click(function () {
-        asOnClick_openWindowFmf020();
-    });
-
-
-    /*--------------------
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
     aspit.setStandardMinYear(1900);
     aspit.setStandardMaxYear(2999);
     targetDate = aspit.getDateObj("updateDate", "年月日", "");
+    targetDate_loadLayerShohinInfoSelect = aspit.getDateObj("updateDate_loadLayerShohinInfoSelect", "年月日", "");
+
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //企業セレクト用
+    const kigyoCriteriaFactory = function () {
+        return {"kigyoCode": 0};
+    };
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "pkey", "name", kigyoCriteriaFactory, "0", false, [{
+        value: "0", text: "選択無し"
+    }]);
     /*--------------------
      * 検索レイヤ表示用
      */
-
+    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyoCode", "pkey", "name", kigyoCriteriaFactory);
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -208,25 +205,172 @@ function afOnloadOnce() { // jshint ignore:line
         this.prevValue = this.value;
     });
 
-    //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", () => {
-        isModified_meisaiForm = true;
+    //明細部フォーム：関連付けor食材登録押下
+    $(document).on("click", ".shohinInfo div", function () {
+        if ($(this).text() === "食材登録") {
+            asOnClick_openWindowTmf210($(this));
+        } else {
+            const titleKey = $(this).closest("tr").find("input[name='titleKey']").val();
+            asOnClick_loadLayerShohinInfoSelect(titleKey);
+        }
+    });
+
+    //明細部フォーム：現関連商品情報
+    $(document).on("click", ".relation span.link-text", function () {
+        const makerCode = $(this).closest("tr").find("input[name='makerCode']").val();
+        const makerPrivateCode = $(this).closest("tr").find("input[name='makerPrivateCode']").val();
+        const janCode = $(this).closest("tr").find("input[name='janCode']").val();
+        const fdbFlg = $(this).closest("tr").find("input[name='fdbFlg']").val();
+        const itfCode = $(this).closest("tr").find("input[name='itfCode']").val();
+
+        const xData = {
+            "makerCode": makerCode,
+            "makerPrivateCode": makerPrivateCode,
+            "commonShohinCode": janCode,
+            "fdbFlg": fdbFlg,
+            "hideQualityFlg": "",
+            "hidePriceFlg": "",
+            "itfCode": itfCode
+        };
+
+        asOnClick_openWindowFmf020(xData);
+    });
+
+    //明細部フォーム：商品関連付け削除
+    $(document).on("click", ".delete div", function () {
+        asOnClick_deleteRecords($(this));
     });
 
     /*--------------------
-     * スクロールイベント割り当て
-     *
-     * ※スマートフォンの場合のみ有効
-     */
-    if (aspit.isSmartphone()) {
-        $(document).scroll(() => {
-            asScroll_loadMeisai();
+ * 商品情報選択レイヤイベント割り当て
+ */
+    $(document).on("click", "#actionInsert_loadLayerShohinInfoSelect", function () {
+        asOnClick_kickExeFmp080();
+    });
+    $(document).on("click", "#actionResetCriteria_loadLayerShohinInfoSelect", function () {
+        if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+            layerForm_loadLayerShohinInfoSelect.reset();
+            //クッキー値の適用
+            $(layerForm_loadLayerShohinInfoSelect.pageLimit_loadLayerShohinInfoSelect).val(aspit.loadCookie("pageLimit_loadLayerShohinInfoSelect", 10));
+        }
+    });
 
+    $(document).on("click", "#noDate_loadLayerShohinInfoSelect", function () {
+        $("#updateDate_loadLayerShohinInfoSelect_Y").val("");
+        $("#updateDate_loadLayerShohinInfoSelect_M").val("");
+        $("#updateDate_loadLayerShohinInfoSelect_D").val("");
+    });
+
+    /*--------------------
+ * 商品情報選択レイヤ明細イベント割り当て
+ */
+    $(document).on("change", "#loadLayerShohinInfoMeisai_page, #loadLayerShohinInfoMeisai_limit", function () {
+        asStartPagination_layerForm_loadLayerShohinInfoSelect(this, this.name);
+    });
+    $(document).on("click", "#loadLayerShohinInfoMeisai_first", function () {
+        asStartPagination_layerForm_loadLayerShohinInfoSelect(this, "first");
+    });
+    $(document).on("click", "#loadLayerShohinInfoMeisai_prev", function () {
+        asStartPagination_layerForm_loadLayerShohinInfoSelect(this, "prev");
+    });
+    $(document).on("click", "#loadLayerShohinInfoMeisai_next", function () {
+        asStartPagination_layerForm_loadLayerShohinInfoSelect(this, "next");
+    });
+    $(document).on("click", "#loadLayerShohinInfoMeisai_last", function () {
+        asStartPagination_layerForm_loadLayerShohinInfoSelect(this, "last");
+    });
+
+    //関連付け処理開始
+    $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai span.link-text", function () {
+        let titleKey = $("#titleKey_loadLayerShohinInfoSelect").val();
+
+        let key = $(this).closest("tr").find("input[name='Key_loadLayerShohinInfoSelect']").val();
+        let makerCode = $("#makerCode_" + key).val();
+        let makerPrivateCode = $("#makerPrivateCode_" + key).val();
+        let janCode = $("#janCode_" + key).val();
+        let fdbFlg = $("#fdbFlg_loadLayerShohinInfoSelect_" + key).val();
+        let itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
+        let itfCodeList = itfCode.split(",");
+        if (itfCodeList.length > 1) {
+            alert("TODO ITFｺｰﾄﾞが複数存在するケースはITFｺｰﾄﾞ選択レイヤーを表示");
+            return;
+        }
+        let targetTr = $("input[name='titleKey']").filter(function () {
+            return $(this).val() === titleKey;
+        }).closest("tr");
+
+        let kigyoCodeArray = [];
+        targetTr.each(function () {
+            if ($(this).find("input[name='selectFlag']").is(":checked")) {
+                let kigyoCode = $(this).find("input[name='kigyoCode']").val();
+                kigyoCodeArray.push(kigyoCode);
+            }
         });
-    }
+        let shiiresakiShokuzaiCode = targetTr.find("input[name='shiiresakiShokuzaiCode']").val();
+
+        let xMergeData = [
+            {"name": "makerCode", "value": makerCode}
+            ,
+            {"name": "makerPrivateCode", "value": makerPrivateCode}
+            ,
+            {"name": "janCode", "value": janCode}
+            ,
+            {"name": "fdbFlg", "value": fdbFlg}
+            ,
+            {"name": "kigyoCode", "value": kigyoCodeArray}
+            ,
+            {"name": "shiiresakiShokuzaiCode", "value": shiiresakiShokuzaiCode}
+            ,
+            {"name": "itfCode", "value": itfCode}
+        ];
+
+        asOnClick_updateRecords(xMergeData);
+    });
+
+    $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai div.input-button", function () {
+        let key = $(this).closest("tr").find("input[name='Key_loadLayerShohinInfoSelect']").val();
+        let makerCode = $("#makerCode_" + key).val();
+        let makerPrivateCode = $("#makerPrivateCode_" + key).val();
+        let janCode = $("#janCode_" + key).val();
+        let hideQualityFlg = $("#hideQualityFlg_" + key).val();
+        let hidePriceFlg = $("#hidePriceFlg_" + key).val();
+        let itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
+        let itfCodeList = itfCode.split(",");
+        if (itfCodeList.length > 1) {
+            alert("TODO ITFｺｰﾄﾞが複数存在するケースはITFｺｰﾄﾞ選択レイヤーを表示");
+            return;
+        }
+
+        let xData = {
+            "makerCode": makerCode,
+            "makerPrivateCode": makerPrivateCode,
+            "commonShohinCode": janCode,
+            "fdbFlg": fdbFlg,
+            "hideQualityFlg": hideQualityFlg,
+            "hidePriceFlg": hidePriceFlg,
+            "itfCode": itfCode
+        };
+
+        asOnClick_openWindowFmf020(xData);
+    });
+
+
+    /*--------------------
+* 自動関連付け結果画面イベント割り当て
+*/
+    $(document).on("click", "#actionSearch_ReSearch", function () {
+        asOnClick_ReSearch();
+    });
 
     return true;
 }
+
+/*--------------------
+* 商品情報登録依頼レイヤイベント割り当て
+*/
+$(document).on("click", "#actionDownloadPdf", function () {
+    downloadPDF();
+});
 
 /**
  * 表示初期処理。
@@ -251,39 +395,14 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadLayerShohinInfoSelect,#commandKickExeFmp080,#commandOpenWindowTmf210,#commandDummy").removeClass("display-none");
+        $("#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
-    aspit.closeLoadingWait();
+    dfd_kigyo()
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
 }
 
 /**
@@ -319,7 +438,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 
 //----- 以下、画面固有関数
 
-//region index用の関数（検索条件画面）
+//region index用の関数（FDB商品業者食材情報 検索条件画面）
 
 /**
  * 検索条件の表示切替処理。
@@ -393,7 +512,7 @@ function asHideMainMessage() {
 
 //endregion
 
-//region loadMeisai用の関数（明細画面）
+//region loadMeisai用の関数（FDB商品業者食材情報 明細画面）
 
 //同時実行抑止のための、明細追加可否フラグ
 let appendable_loadMeisai = false;
@@ -403,7 +522,6 @@ let appendable_loadMeisai = false;
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -411,12 +529,6 @@ function asOnClick_loadMeisai() {
     if (!afValidate_loadMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
@@ -429,9 +541,10 @@ function asOnClick_loadMeisai() {
  * 入力検索条件を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
+ * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
+    //コード：コードチェック(最大13桁)・大小比較チェック
     const shiiresakiShokuzaiCodeMethod = $(searchForm.shiiresakiShokuzaiCodeMethod).filter(":checked").val();
     const $shiiresakiShokuzaiCodeFrom = $(searchForm.shiiresakiShokuzaiCodeFrom);
     const $shiiresakiShokuzaiCodeTo = $(searchForm.shiiresakiShokuzaiCodeTo);
@@ -439,25 +552,25 @@ function afValidate_loadMeisai() {
     switch (shiiresakiShokuzaiCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeFrom, "コード", 8)) {
+            if (!aspit.validateStringCode($shiiresakiShokuzaiCodeFrom, "仕入先食材コード", 13)) {
                 return false;
             }
             break;
         case "3":
             //前方一致
-            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeFrom, "コード", 8)) {
+            if (!aspit.validateStringCode($shiiresakiShokuzaiCodeFrom, "仕入先食材コード", 13)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeFrom, "コード(開始)", 8)) {
+            if (!aspit.validateStringCode($shiiresakiShokuzaiCodeFrom, "仕入先食材コード(開始)", 13)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($shiiresakiShokuzaiCodeTo, "コード(終了)", 8)) {
+            if (!aspit.validateStringCode($shiiresakiShokuzaiCodeTo, "仕入先食材コード(終了)", 13)) {
                 return false;
             }
-            if (!aspit.validateCompareNumeric($shiiresakiShokuzaiCodeFrom, $shiiresakiShokuzaiCodeTo, "コード")) {
+            if (!aspit.validateCompareNumeric($shiiresakiShokuzaiCodeFrom, $shiiresakiShokuzaiCodeTo, "仕入先食材コード")) {
                 return false;
             }
             break;
@@ -471,8 +584,8 @@ function afValidate_loadMeisai() {
             for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
                 const xTempValue = xArray[xIdx].trim();
                 if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
+                    if (!aspit.isValidStringCode(xTempValue)) {
+                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "仕入先食材コード"));
                         aspit.setFocus($shiiresakiShokuzaiCodeList);
                         return false;
                     }
@@ -481,8 +594,8 @@ function afValidate_loadMeisai() {
                         aspit.setFocus($shiiresakiShokuzaiCodeList);
                         return false;
                     }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
+                    if (!aspit.isValidMaxLength(xTempValue, 13)) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角13文字"));
                         aspit.setFocus($shiiresakiShokuzaiCodeList);
                         return false;
                     }
@@ -498,10 +611,10 @@ function afValidate_loadMeisai() {
             $shiiresakiShokuzaiCodeList.val(xArray.join("\n"));
             break;
     }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
+    const $shiiresakiShokuzaiName = $("#shiiresakiShokuzaiName");
+    if ($shiiresakiShokuzaiName.length) {
+        //名称：最大長チェック(最大25桁)
+        if (!aspit.validateMaxLength($shiiresakiShokuzaiName, "仕入先食材名称", 50)) {
             return false;
         }
     }
@@ -529,7 +642,10 @@ function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateRecords").addClass("display-none");
+    $("#commandInsertShohinInfoRequest").addClass("display-none");
+    $("#commandInsertRequestCsv").addClass("display-none");
+    $("#commandUpdateRelationRequest").addClass("display-none");
+    $("#commandUpdateAutoRelation").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -562,7 +678,10 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //コマンドボタンを表示
-            $("#commandUpdateRecords").removeClass("display-none");
+            $("#commandInsertShohinInfoRequest").removeClass("display-none");
+            $("#commandInsertRequestCsv").removeClass("display-none");
+            $("#commandUpdateRelationRequest").removeClass("display-none");
+            $("#commandUpdateAutoRelation").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -602,153 +721,73 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（明細画面）
-
-/**
- * loadMeisai用のスクロール時処理
- */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadMeisai");
-    const $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: () => {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
 //endregion
 
-//endregion
-
-//region updateRecords用の関数（関連付け更新）
+//region updateRelationRequest用の関数（関連付け依頼確認）
 
 /**
  * updateRecordsボタン押下時処理。
  */
-function asOnClick_updateRecords() {
+function asOnClick_updateRelationRequest() {
+    const checked = $("input[name='selectFlag']:checked");
+    if (checked.length === 0) {
+        alert("1つ以上選択チェックボックスにチェックを入れてください");
+        return;
+    } else if (!confirm("チェックされた商品の関連付け依頼を確認済みにしますか？")) {
+        return;
+    }
+
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateRecords()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
-    }
-    isModified_meisaiForm = false;
+    let kigyoCodeArray = [];
+    let shiiresakiShokuzaiCodeArray = [];
+    let shiiresakiShokuzaiNameArray = [];
+    checked.closest("tr").find("input[name='kigyoCode']").each(function () {
+        kigyoCodeArray.push($(this).val());
+    });
+    checked.closest("tr").find("input[name='shiiresakiShokuzaiCode']").each(function () {
+        shiiresakiShokuzaiCodeArray.push($(this).val());
+    });
+    checked.closest("tr").find("input[name='shiiresakiShokuzaiName']").each(function () {
+        shiiresakiShokuzaiNameArray.push($(this).val());
+    });
+    let xMergeData = [
+        {"name": "kigyoCode", "value": kigyoCodeArray}
+        ,
+        {"name": "shiiresakiShokuzaiCode", "value": shiiresakiShokuzaiCodeArray}
+        ,
+        {"name": "shiiresakiShokuzaiName", "value": shiiresakiShokuzaiNameArray}
+        ,
+    ];
 
     //更新実行
-    as_updateRecords(aspit.getFormData(meisaiForm, null, null));
+    as_updateRelationRequest(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateRecords() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-/**
- * 更新実行処理。
+ * 関連付け依頼確認処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_updateRecords(vData) {
+function as_updateRelationRequest(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateRecords").addClass("display-none");
+    $("#commandInsertShohinInfoRequest").addClass("display-none");
+    $("#commandInsertRequestCsv").addClass("display-none");
+    $("#commandUpdateRelationRequest").addClass("display-none");
+    $("#commandUpdateAutoRelation").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
+    //レイヤ非表示化
+    aspit.closeLayer(1);
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_updateRecords"
-        , url: URL_UPDATE_RECORDS
+        name: "as_updateRelationRequest"
+        , url: URL_UPDATE_RELATION_REQUEST
         , data: vData
         , success: json => { // 正常系処理
             /**
@@ -756,6 +795,10 @@ function as_updateRecords(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+            if (json.resultCode === 0 || json.resultCode === 2042) {
+                //再検索
+                $("#actionSearch").trigger("click");
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -777,24 +820,30 @@ function as_updateRecords(vData) {
 /**
  * deleteRecordsボタン押下時処理。
  */
-function asOnClick_deleteRecords() {
+function asOnClick_deleteRecords(obj) {
+    //削除確認
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
+
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_deleteRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deleteRecords()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
-        return;
-    }
-    isModified_meisaiForm = false;
+    let kigyoCode = obj.closest("tr").find("input[name='kigyoCode']").val();
+    let shiiresakiShokuzaiCode = obj.closest("tr").find("input[name='shiiresakiShokuzaiCode']").val();
+    let fdbFlg = obj.closest("tr").find("input[name='fdbFlg']").val();
+    let xMergeData = [
+        {"name": "kigyoCode", "value": kigyoCode}
+        ,
+        {"name": "shiiresakiShokuzaiCode", "value": shiiresakiShokuzaiCode}
+        ,
+        {"name": "fdbFlg", "value": fdbFlg}
+    ];
 
     //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteRecords(aspit.getFormData(searchForm, null, null));
+    as_deleteRecords(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -821,6 +870,7 @@ function as_deleteRecords(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+            $("#actionSearch").trigger("click");
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -837,76 +887,203 @@ function as_deleteRecords(vData) {
 
 //endregion
 
+//region UpdateAutoRelation用の関数(自動関連付け)
+/**
+ * 自動関連付けボタン押下時処理。
+ */
+function asOnClick_UpdateAutoRelation() {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //Exe起動処理要求
+    as_kickExeFmp080_UpdateAutoRelation(aspit.getFormData(null, null, null));
+}
+
+/**
+ * 登録実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_kickExeFmp080_UpdateAutoRelation(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //検索条件入力部非表示化
+    aspit.toggleSearchBlock(false);
+    //コマンドボタンを非表示
+    $("#commandInsertShohinInfoRequest").addClass("display-none");
+    $("#commandInsertRequestCsv").addClass("display-none");
+    $("#commandUpdateRelationRequest").addClass("display-none");
+    $("#commandUpdateAutoRelation").addClass("display-none");
+    //メッセージを非表示
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_kickExeFmp080_UpdateAutoRelation"
+        , url: URL_KICK_EXE_FMP_080
+        , data: vData
+        , success: json => { // 正常系処理
+            // 待ち合わせ（初回5秒）
+            setTimeout(() => {
+                as_waitFmp080_UpdateAutoRelation(json);
+            }, 5000);
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * waitFmp080の処理。
+ *
+ */
+function as_waitFmp080_UpdateAutoRelation(jsonFmp080) {
+    if (jsonFmp080.resultCode === CODE_SUCCESSFUL) {
+        //待ち合わせ
+        let xMergeData = [
+            {"name": "batchId", "value": jsonFmp080.batchId}
+            ,
+            {"name": "shoriId", "value": jsonFmp080.shoriId}
+            ,
+            {"name": "createDateTime", "value": jsonFmp080.createDateTime}
+        ];
+        let xData = aspit.getFormData(null, xMergeData, null);
+        aspit.ajaxJSON({
+            name: "asWaitPdf"
+            , url: URL_WAIT_FMP_080
+            , data: xData
+            , success: json => { // 正常系処理
+                switch (json.resultCode) {
+                    case CODE_SUCCESSFUL:
+                        as_UpdateAutoRelation(xMergeData);
+                        aspit.closeLoadingWait();
+                        break;
+                    case CODE_PROCESSING:
+                        //待ち合わせ続行
+                        window.setTimeout(() => {
+                            as_waitFmp080_UpdateAutoRelation(jsonFmp080);
+                        }, 5000);
+                        break;
+                    default:
+                        //エラー
+                        asShowMainMessage(json.resultMessage);
+                        //処理待ち画像非表示化
+                        aspit.closeLoadingWait();
+                        break;
+                }
+            }
+            , error: () => { // Ajaxエラー時処理
+                //Ajaxエラー
+                asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_COMMAND_ERROR));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        });
+    } else {
+        //エラー
+        asShowMainMessage_loadLayerShohinInfoSelect(jsonFmp080.resultMessage);
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
+    }
+}
+
+/**
+ * 自動関連付け実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_UpdateAutoRelation(vData) {
+    //Ajax呼び出し
+    let checkedArrays = [];
+    $("input[name='selectFlag']:checked").not("#newDataRow *").closest("tr").each(function (index) {
+        let kigyoCode = $(this).find("input[name='kigyoCode']").val();
+        let kigyoName = $(this).find("input[name='kigyoName']").val();
+        let shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
+        let shiiresakiShokuzaiName = $(this).find("input[name='shiiresakiShokuzaiName']").val();
+        let shiiresakiKigyoShokuzaiJanCode = $(this).find("input[name='shiiresakiKigyoShokuzaiJanCode']").val();
+        checkedArrays[index] = [kigyoCode, kigyoName, shiiresakiShokuzaiCode, shiiresakiShokuzaiName, shiiresakiKigyoShokuzaiJanCode];
+    });
+
+    let xMergeData = checkedArrays.map((checkedArray, index) => {
+        return {"name": "resultArray" + index, "value": checkedArray};
+    });
+    xMergeData = [...vData, ...xMergeData];
+
+    let xData = aspit.getFormData(null, xMergeData, null);
+    aspit.load({
+        selector: "#resultContainer"
+        , name: "as_UpdateAutoRelation"
+        , url: URL_LOAD_AUTO_RELATION_RESULT
+        , data: xData
+        , success: () => {
+            const resultCode = +$("#resultCode_loadAutoRelationResult").val();
+            $("#messageText_AutoRelationResult").html(aspit.lfToBr(getAspitMessage(resultCode)));
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 自動関連付け失敗食材再検索ボタン押下時処理。
+ */
+function asOnClick_ReSearch() {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    let xMergeDataArray = [];
+    let xPageLimitData = {"name": "pageLimit", "value": aspit.loadCookie("pageLimit", 10)};
+    xMergeDataArray.push(xPageLimitData);
+    $("#detailArea_noJanCode tbody tr,#detailArea_noShohin tbody tr,#detailArea_multipleShohin tbody tr,#detailArea_multipleItfCode tbody tr").each(function (index) {
+        let kigyoCode = $(this).find("input[name='kigyoCode']").val();
+        let shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
+        let shiiresakiShokuzaiName = $(this).find("input[name='shiiresakiShokuzaiName']").val();
+        let shiiresakiKigyoShokuzaiJanCode = $(this).find("input[name='janCode']").val();
+        let xArray = [kigyoCode, shiiresakiShokuzaiCode, shiiresakiShokuzaiName, shiiresakiKigyoShokuzaiJanCode];
+        let xMergeData = {"name": "resultArray" + index, "value": xArray};
+        xMergeDataArray.push(xMergeData);
+    });
+
+    //検索処理要求
+    as_loadMeisai(aspit.getFormData(null, xMergeDataArray, null));
+}
+
+//endregion
+
 //region loadLayerShohinInfoSelect用の関数（商品情報選択）
 
 /**
  * loadLayerShohinInfoSelectボタン押下時処理。
  */
-function asOnClick_loadLayerShohinInfoSelect() {
-    asHideMainMessage();
+function asOnClick_loadLayerShohinInfoSelect(titleKey) {
+    asHideMainMessage_loadLayerShohinInfoSelect();
+
+    let targetTr = $("input[name='titleKey']").filter(function () {
+        return $(this).val() === titleKey;
+    }).closest("tr");
+
+    if (!targetTr.find("input[name='selectFlag']").is(":checked")) {
+        alert("1つ以上選択チェックボックスにチェックを入れてください");
+        return;
+    }
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
+    const xMergeData = [
+        {"name": "titleKey", "value": titleKey}
+    ];
 
     //レイヤ表示
-    as_loadLayerShohinInfoSelect(aspit.getFormData(null, null, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerShohinInfoSelect() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerShohinInfoSelect");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerShohinInfoSelect");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerShohinInfoSelect");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerShohinInfoSelect");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerShohinInfoSelect");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
+    as_loadLayerShohinInfoSelect(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -924,7 +1101,7 @@ function as_loadLayerShohinInfoSelect(vData) {
     //TODO: 必要ならば、明細Divをクリア・非表示
     //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
+    asHideMainMessage_loadLayerShohinInfoSelect();
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -937,13 +1114,15 @@ function as_loadLayerShohinInfoSelect(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                //クッキー値の適用
+                $(layerForm_loadLayerShohinInfoSelect.pageLimit_loadLayerShohinInfoSelect).val(aspit.loadCookie("pageLimit_loadLayerShohinInfoSelect", 10));
             } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+                asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(resultCode));
             }
         }
         , error: () => {
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => {
             //処理待ち画像非表示化
@@ -952,137 +1131,24 @@ function as_loadLayerShohinInfoSelect(vData) {
     });
 }
 
-//endregion
-
-//region loadLayerShohinRequest用の関数（商品情報登録依頼表）
-
 /**
- * loadLayerShohinRequestボタン押下時処理。
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
  */
-function asOnClick_loadLayerShohinRequest() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
-    //レイヤ表示
-    as_loadLayerShohinRequest(aspit.getFormData(null, null, null));
+function asShowMainMessage_loadLayerShohinInfoSelect(vMessage) {
+    $("#messageText_loadLayerShohinInfoSelect").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerShohinInfoSelect").removeClass("display-none");
 }
 
 /**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
+ * メッセージ表示ブロックを非表示にする。
  */
-function afValidate_loadLayerShohinRequest() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerShohinRequest");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerShohinRequest");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerShohinRequest");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerShohinRequest");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerShohinRequest");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
+function asHideMainMessage_loadLayerShohinInfoSelect() {
+    $("#messageText_loadLayerShohinInfoSelect").empty();
+    $("#messageContainer_loadLayerShohinInfoSelect").addClass("display-none");
 }
 
-/**
- * レイヤ表示処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadLayerShohinRequest(vData) {
-    //TODO: 以下はレイヤレベル１の場合
-    const xLayerLevel = 1;
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
-    //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
-    $("#layerLevel1Container").empty();
-    //Ajax呼び出し
-    aspit.load({
-        selector: "#layerLevel1Container"
-        , name: "as_loadLayerShohinRequest"
-        , url: URL_LOAD_LAYER_SHOHIN_REQUEST
-        , data: vData
-        , success: () => {
-            const resultCode = +$("#resultCode_loadLayerShohinRequest").val();
-            if (resultCode === CODE_SUCCESSFUL) {
-                //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
-            } else {
-                asShowMainMessage(getAspitMessage(resultCode));
-            }
-        }
-        , error: () => {
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region previewFileShohinRequest用の関数（商品情報登録依頼表出力）
-/**
- * previewFileShohinRequestの処理。
- *
- * 帳票のダウンロード or ポップアップ表示処理。
- *
- * @param {object} vObj クリックされた対象のdivオブジェクト
- */
-function previewFileShohinRequest(vObj) {
-    const xShoriId = $(vObj).data("shoriId");
-    aspit.showPdfByPreviewLog(xShoriId, "帳票サンプル");
-}
 
 //endregion
 
@@ -1092,21 +1158,60 @@ function previewFileShohinRequest(vObj) {
  * kickExeFmp080ボタン押下時処理。
  */
 function asOnClick_kickExeFmp080() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_kickExeFmp080() の実行順は設計に合わせて変更してもよい
+    asHideMainMessage_loadLayerShohinInfoSelect();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //TODO: 入力内容を検証する
-    //if (!afValidate_kickExeFmp080()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    if (!afValidate_loadLayerShohinInfoSelect()) {
         return;
     }
+    aspit.saveCookie("pageLimit_loadLayerShohinInfoSelect", $(layerForm_loadLayerShohinInfoSelect.pageLimit_loadLayerShohinInfoSelect).val());
 
     //Exe起動処理要求
-    as_kickExeFmp080(aspit.getFormData(searchForm, null, null));
+    as_kickExeFmp080(aspit.getFormData(layerForm_loadLayerShohinInfoSelect, null, null));
+}
+
+/**
+ * レイヤフォーム入力データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+//TODO kickExeで使う
+function afValidate_loadLayerShohinInfoSelect() {
+    let $obj;
+    //メーカー名：最大長チェック(最大50桁)
+    $obj = $("#makerName");
+    if (!aspit.validateMaxLength($obj, "メーカー名", 100)) {
+        return false;
+    }
+
+    //メーカーコード：コードチェック(最大10桁)
+    $obj = $("#makerCode_loadLayerShohinInfoSelect");
+    if (!aspit.validateNumericCode1($obj, "メーカーコード", 10)) {
+        return false;
+    }
+
+    //メーカープライベートコード：コードチェック(最大13桁)
+    $obj = $("#makerPrivateCode_loadLayerShohinInfoSelect");
+    if (!aspit.validateNumericCode1($obj, "メーカープライベートコード", 13)) {
+        return false;
+    }
+
+    //共通商品コード：コードチェック(最大13桁)
+    $obj = $("#janCode_loadLayerShohinInfoSelect");
+    if (!aspit.validateNumericCode1($obj, "共通商品コード", 13)) {
+        return false;
+    }
+
+    //商品名称：最大長チェック(最大100桁)
+    $obj = $("#shohinName");
+    if (!aspit.validateFileName($obj, "商品名称", 200)) {
+        return false;
+    }
+
+    //チェックOK
+    return true;
 }
 
 /**
@@ -1120,23 +1225,21 @@ function as_kickExeFmp080(vData) {
     //検索条件入力部非表示化
     aspit.toggleSearchBlock(false);
     //メッセージを非表示
-    asHideMainMessage();
+    asHideMainMessage_loadLayerShohinInfoSelect();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_kickExeFmp080"
         , url: URL_KICK_EXE_FMP_080
         , data: vData
         , success: json => { // 正常系処理
-            //履歴レイヤ表示
-            as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
-            // 待ち合わせ（初回は10秒）
+            // 待ち合わせ（初回5秒）
             setTimeout(() => {
-                as_wait_kickExeFmp080(json);
-            }, 10000);
+                as_waitFmp080(json);
+            }, 5000);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_COMMAND_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1163,21 +1266,24 @@ function as_kickExeFmp080(vData) {
 function as_waitFmp080(jsonOfPdf) {
     if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
-        const xMergeData = [
+        let xMergeData = [
             {"name": "batchId", "value": jsonOfPdf.batchId}
             ,
-            {"name": "fileName", "value": jsonOfPdf.fileName}
+            {"name": "shoriId", "value": jsonOfPdf.shoriId}
+            ,
+            {"name": "createDateTime", "value": jsonOfPdf.createDateTime}
+            ,
+            {"name": "pageLimit", "value": jsonOfPdf.pageLimit}
         ];
         const xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
-            name: "asWaitPdf"
+            name: "as_waitFmp080"
             , url: URL_WAIT_FMP_080
             , data: xData
             , success: json => { // 正常系処理
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
-                        aspit.showPdf(jsonOfPdf.fileName, "納品明細書");
-                        aspit.closeLoadingWait();
+                        as_loadLayerShohinInfoMeisai(xData);
                         break;
                     case CODE_PROCESSING:
                         //待ち合わせ続行
@@ -1187,7 +1293,7 @@ function as_waitFmp080(jsonOfPdf) {
                         break;
                     default:
                         //エラー
-                        asShowMainMessage(json.resultMessage);
+                        asShowMainMessage_loadLayerShohinInfoSelect(json.resultMessage);
                         //処理待ち画像非表示化
                         aspit.closeLoadingWait();
                         break;
@@ -1195,14 +1301,14 @@ function as_waitFmp080(jsonOfPdf) {
             }
             , error: () => { // Ajaxエラー時処理
                 //Ajaxエラー
-                asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+                asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_COMMAND_ERROR));
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }
         });
     } else {
         //エラー
-        asShowMainMessage(jsonOfPdf.resultMessage);
+        asShowMainMessage_loadLayerShohinInfoSelect(jsonOfPdf.resultMessage);
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }
@@ -1210,33 +1316,105 @@ function as_waitFmp080(jsonOfPdf) {
 
 //endregion
 
-//region getShohinInfo用の関数（商品情報取得）
-
-/**
- * getShohinInfoボタン押下時処理。
- *
- * ※getはボタン押下をトリガーにすることは殆どなく、onChangeやフォーカス移動などのタイミングで、
- *   最新のDB値等をJS処理用に取得する目的で用いる。
- */
-function asOnClick_getShohinInfo() {
-    //取得実行
-    as_getShohinInfo(aspit.getFormData(null, null, null));
-}
-
+//region loadLayerShohinInfoMeisai用の関数（商品情報取得）
 /**
  * 取得実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_getShohinInfo(vData) {
+function as_loadLayerShohinInfoMeisai(vData) {
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#resultContainer_loadLayerShohinInfoSelect"
+        , name: "as_loadLayerShohinInfoMeisai"
+        , url: URL_LOAD_LAYER_SHOHIN_INFO_MEISAI
+        , data: vData
+        , success: () => {
+            const resultCode = +$("#resultCode_loadMeisai_loadLayerShohinInfoSelect").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //明細Divを表示
+                $("#resultContainer_loadLayerShohinInfoSelect").show();
+            } else if (resultCode === CODE_NO_RECORD) {
+                asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_NO_RECORD));
+            } else {
+                asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(resultCode));
+            }
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+
+/**
+ * loadLayerShohinInfoMeisai用のページネーション開始処理。
+ *
+ * @param vObj           押下ボタン<img> or 選択変更<select>
+ * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
+ */
+function asStartPagination_layerForm_loadLayerShohinInfoSelect(vObj, vPaginatorName) {
+    //検索実行
+    as_loadLayerShohinInfoMeisai(aspit.getFormData(meisaiForm_loadLayerShohinInfoMeisai, null, vPaginatorName));
+}
+
+
+//endregion
+
+//region updateRecords用の関数（関連付け更新）
+
+/**
+ * updateRecordsボタン押下時処理。
+ */
+function asOnClick_updateRecords(vMergeData) {
+    asHideMainMessage();
+    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+
+    //更新実行
+    as_updateRecords(aspit.getFormData(null, vMergeData, null));
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateRecords(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandInsertShohinInfoRequest").addClass("display-none");
+    $("#commandInsertRequestCsv").addClass("display-none");
+    $("#commandUpdateRelationRequest").addClass("display-none");
+    $("#commandUpdateAutoRelation").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //レイヤ非表示化
+    aspit.closeLayer(1);
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_getShohinInfo"
-        , url: URL_GET_SHOHIN_INFO
+        name: "as_updateRecords"
+        , url: URL_UPDATE_RECORDS
         , data: vData
         , success: json => { // 正常系処理
-            alert("getShohinInfoの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getShohinInfo");
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+            $("#actionSearch").trigger("click");
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1261,12 +1439,27 @@ let windowTmf210;
 /**
  * openWindowTmf210ボタン押下時処理。
  */
-function asOnClick_openWindowTmf210() {
+function asOnClick_openWindowTmf210(obj) {
+
+    const shiiresakiShokuzaiCode = obj.closest("tr").find("input[name='shiiresakiShokuzaiCode']").val();
+    const shiiresakiShokuzaiName = obj.closest("tr").find("input[name='shiiresakiShokuzaiName']").val();
+    const kigyoCode = obj.closest("tr").find("input[name='kigyoCode']").val();
+
+    const xData = {
+        "shiiresakiShokuzaiCode": shiiresakiShokuzaiCode,
+        "shiiresakiShokuzaiName": shiiresakiShokuzaiName,
+        "kigyoShokuzaiName": shiiresakiShokuzaiName,
+        "kigyoCode": kigyoCode,
+    };
+
     if (windowTmf210 != null && !windowTmf210.closed) {
         windowTmf210.close();
     }
     windowTmf210 = aspit.openWindow("", "windowTmf210", 1100, 600);
-
+    openWindowFmf020Form.reset();
+    openWindowTmf210Form.defaultShokuzaiCode.value = xData.shiiresakiShokuzaiCode;
+    openWindowTmf210Form.defaultShokuzaiName.value = xData.shiiresakiShokuzaiName;
+    openWindowTmf210Form.selectedKigyoCode.value = xData.kigyoCode;
     openWindowTmf210Form.submit();
 }
 
@@ -1280,13 +1473,154 @@ let windowFmf020;
 /**
  * openWindowFmf020ボタン押下時処理。
  */
-function asOnClick_openWindowFmf020() {
+function asOnClick_openWindowFmf020(vData) {
     if (windowFmf020 != null && !windowFmf020.closed) {
         windowFmf020.close();
     }
     windowFmf020 = aspit.openWindow("", "windowFmf020", 1100, 600);
+    openWindowFmf020Form.reset();
+    //商品リンク遷移
+    openWindowFmf020Form.mode.value = "2"; //Fmf020Define MODE_NORMAL
+    openWindowFmf020Form.makerCode.value = vData.makerCode;
+    openWindowFmf020Form.makerPrivateCode.value = vData.makerPrivateCode;
+    openWindowFmf020Form.commonShohinCode.value = vData.commonShohinCode;
+    openWindowFmf020Form.hideQualityFlg.value = vData.hideQualityFlg;
+    openWindowFmf020Form.hidePriceFlg.value = vData.hidePriceFlg;
 
     openWindowFmf020Form.submit();
+}
+
+//endregion
+
+//region loadLayerShohinRequest用の関数（商品情報登録依頼表）
+
+/**
+ * loadLayerShohinRequestボタン押下時処理。
+ */
+function asOnClick_loadLayerShohinRequest() {
+    if ($("input[name='selectFlag']:checked").length === 0) {
+        alert("1つ以上選択チェックボックスにチェックを入れてください");
+        return;
+    }
+
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    let xMergeData = [{"name": "createDateTime_shohinRequest", "value": $("#createDateTime_shohinRequest").val()}];
+
+    //レイヤ表示
+    as_loadLayerShohinRequest(aspit.getFormData(null, xMergeData, null));
+}
+
+/**
+ * レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerShohinRequest(vData) {
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerShohinRequest"
+        , url: URL_LOAD_LAYER_SHOHIN_REQUEST
+        , data: vData
+        , success: () => {
+            const resultCode = +$("#resultCode_loadLayerShohinRequest").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+                $("#createDateTime_shohinRequest").val($("#createDateTime_loadLayerShohinRequest").val());
+            } else {
+                asShowMainMessage(getAspitMessage(resultCode));
+            }
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * downloadCSVの処理。
+ *
+ * ファイルダウンロード処理。
+ */
+function downloadPDF() {
+    aspit.openLoadingWait();
+    let address = $("#address").val();
+    let comment = $("#comment").val();
+    let sender = $("#sender").val();
+    let createDateTime = $("input[name='createDateTime']").val();
+    let createDateTimeShohinRequest = $("#createDateTime_shohinRequest").val();
+    let xMergeData = [
+        {"name": "address", "value": address}
+        ,
+        {"name": "comment", "value": comment}
+        ,
+        {"name": "sender", "value": sender}
+        ,
+        {"name": "createDateTime", "value": createDateTime}
+        ,
+        {"name": "createDateTimeShohinRequest", "value": createDateTimeShohinRequest}
+        ,
+    ];
+
+    let checkedArrays = [];
+    $("input[name='selectFlag']:checked").closest("tr").each(function (index) {
+        let kigyoCode = $(this).find("input[name='kigyoCode']").val();
+        let shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
+        checkedArrays[index] = [kigyoCode, shiiresakiShokuzaiCode];
+    });
+
+    xMergeData = xMergeData.concat(checkedArrays.map((checkedArray, index) => {
+        return {"name": "resultArray" + index, "value": checkedArray};
+    }));
+
+    let xData = aspit.getFormData(null, xMergeData, null);
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "downloadPDF",
+        url: URL_DOWNLOAD_PDF,
+        data: xData,
+        success: function (jsonOfPdf) { // 正常系処理
+            const xWaitData = aspit.getFormData(null, [{"name": "batchId", "value": jsonOfPdf.batchId}, {
+                "name": "fileName",
+                "value": jsonOfPdf.fileName
+            }, {"name": "shoriId", "value": jsonOfPdf.shoriId}, {"name": "createDateTime", "value": jsonOfPdf.createDateTime}], null);
+            const xParameterMap = {
+                name: "asWaitPreviewPdf", url: URL_WAIT_PDF, interval: 5000, data: xWaitData, success: function (json) {
+                    aspit.showPdfByPreviewLog(json.shoriId, "商品情報登録依頼表", undefined, undefined, undefined, false);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                }, error: function (json) {
+                    asShowMainMessage(json.resultMessage);
+                    aspit.closeLayer(1);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                }
+            };
+            aspit.waitProcessing(xParameterMap);
+        },
+        error: () => {
+            // エラー処理
+            asShowMainMessage(jsonOfPdf.resultMessage);
+            aspit.closeLayer(1);
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 //endregion
@@ -1296,14 +1630,41 @@ function asOnClick_openWindowFmf020() {
  * downloadFileCSVの処理。
  *
  * ファイルダウンロード処理。
- *
- * @param {object} vObj クリックされた対象のspanオブジェクト
  */
-function downloadFileCSV(vObj) {
-    const $this = $(vObj);
-    downloadFileCSVForm.sourceType.value = $this.data("sourceType");
-    downloadFileCSVForm.shoriId.value = $this.data("shoriId");
-    downloadFileCSVForm.submit();
+function downloadFileCSV() {
+
+    let createDateTime = $("input[name='createDateTime']").val();
+    let xMergeData = [{"name": "createDateTime", "value": createDateTime}];
+
+    let checkedArrays = [];
+    $("input[name='selectFlag']:checked").closest("tr").each(function (index) {
+        let kigyoCode = $(this).find("input[name='kigyoCode']").val();
+        let shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
+        checkedArrays[index] = [kigyoCode, shiiresakiShokuzaiCode];
+    });
+
+    xMergeData = xMergeData.concat(checkedArrays.map((checkedArray, index) => {
+        return {"name": "resultArray" + index, "value": checkedArray};
+    }));
+
+    let xData = aspit.getFormData(null, xMergeData, null);
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "downloadFileCSV",
+        url: URL_DOWNLOAD_FILE_CSV,
+        data: xData,
+        success: function (response) {
+            const data = response.csvData;
+            const link = document.createElement("a");
+            link.href = `data:text/csv;charset=utf-8,${encodeURIComponent(data)}`;
+            link.download = "FDB登録依頼.csv";
+            link.click();
+        },
+        error: () => {
+            // エラー処理（詳細は省略）
+        }
+    });
 }
 
 //endregion

@@ -2,7 +2,6 @@
 //インポート
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -21,6 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
+ * @var array         $requestData
  * ・コントローラーで設定したView変数
  * @var array         $settingList
  * @var int           $pageLimit
@@ -32,15 +32,15 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandLoadLayerShohinInfoSelect" class="text-button command-button display-none">レイヤ<br>表示</li>
-<li id="commandKickExeFmp080" class="text-button command-button display-none">EXE起動</li>
-<li id="commandOpenWindowTmf210" class="text-button command-button display-none">ポップ<br>アップ</li>
+<li id="commandInsertShohinInfoRequest" class="text-button command-button display-none">商品情報<br>登録依頼</li>
+<li id="commandInsertRequestCsv" class="text-button command-button display-none">登録依頼CSV</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
+<li id="commandUpdateRelationRequest" class="text-button command-button command-important display-none">関連付<br>依頼確認</li>
+<li id="commandUpdateAutoRelation" class="text-button command-button command-important display-none">自動<br>関連付け</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -105,9 +105,8 @@ use App\View\AspitFoodView;
                 <?php $this->addSearchLayerList('kigyo'); ?>
             </td>
             <td>
-                <select name="kigyoCode" id="kigyoCode" class="width-full">
-                    <option>選択なし</option>
-                </select>
+                <?= $this->AspitFood->select('kigyoCode', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
+
             </td>
         </tr>
         <tr>
@@ -118,12 +117,12 @@ use App\View\AspitFoodView;
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
                     <div id="shiiresakiShokuzaiCodeRangeArea">
-                        <?= $this->AspitFood->text('shiiresakiShokuzaiCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->text('shiiresakiShokuzaiCodeFrom', 13, ['class' => 'alphabet numeric-13']); ?>
                         ～
-                        <?= $this->AspitFood->text('shiiresakiShokuzaiCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->text('shiiresakiShokuzaiCodeTo', 13, ['class' => 'alphabet numeric-13']); ?>
                     </div>
                     <div id="shiiresakiShokuzaiCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('shiiresakiShokuzaiCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->textarea('shiiresakiShokuzaiCodeList', 5, ['class' => 'alphabet numeric-13']); ?>
                     </div>
                     <div id="shiiresakiShokuzaiCodeMethodArea">
                         <?= $this->AspitFood->radio('shiiresakiShokuzaiCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
@@ -131,16 +130,14 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                    <span>仕入先食材名称</span>
-                <td>
-                    <?= $this->AspitFood->text('shiiresakiShokuzaiName', 30); ?>
-                    <?= $this->AspitFood->radio('shiiresakiShokuzaiNameMethod', ["全て含む", "いずれかを含む"], ['val' => "0", "1"]); ?>
-                </td>
-            </tr>
-        <?php endif; ?>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>仕入先食材名称</span>
+            <td>
+                <?= $this->AspitFood->text('shiiresakiShokuzaiName', 30); ?>
+                <?= $this->AspitFood->radio('shiiresakiShokuzaiNameCondition', ["全て含む", "いずれかを含む"], ['val' => "1", "2"]); ?>
+            </td>
+        </tr>
         <tr>
             <td class="criteria-cell-label">
                 <span>仕入先食材更新</span>
@@ -149,7 +146,7 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->nengappi('updateDate', 1900, 2999,
                     '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                 以降
-                <input type="button" id="noDate" value="指定無し">
+                <div id="noDate" class="text-button input-button normal-color-button">指定無し</div>
             </td>
         </tr>
         <tr>
@@ -179,60 +176,10 @@ use App\View\AspitFoodView;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_loadLayerShohinInfoSelect" value="loadLayerShohinInfoSelect">
-    <input type="button" id="dummy_loadLayerShohinRequest" value="loadLayerShohinRequest">
-    <input type="button" id="dummy_kickExeFmp080" value="kickExeFmp080">
-    <input type="button" id="dummy_getShohinInfo" value="getShohinInfo">
-    <input type="button" id="dummy_openWindowTmf210" value="openWindowTmf210">
-    <input type="button" id="dummy_openWindowFmf020" value="openWindowFmf020">
 
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- * エレメント取り込みの場合は省略することもできます。
- * 省略した場合は、最初の押下時にAjaxで読み込みます。
- */
-?>
-<?= $this->element('description_protoCode') ?>
-<div class="layer-description" id="description_protoName">
-    <div class="flexbox-space-between">
-        <div class="title-main">「名称(サンプル用)」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        LIKE検索用の名称を指定します
-    </div>
-</div>
-<div class="layer-description" id="description_amount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create()->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
-    </div>
-</div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
@@ -245,15 +192,24 @@ use App\View\AspitFoodView;
 </div>
 
 <?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'Tmf210', '_base' => false])]); ?>
-<input type="hidden" name="popup" value="1">
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'Tmf210', 'prefix' => 'food/master', '_base' => false])]); ?>
+<input type="hidden" name="defaultShokuzaiCode" value="">
+<input type="hidden" name="defaultShokuzaiName" value="">
+<input type="hidden" name="selectedKigyoCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf020Form', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'Fmf020', '_base' => false])]); ?>
-<input type="hidden" name="popup" value="1">
+<input type="hidden" name="mode" value="">
+<input type="hidden" name="makerCode" value="">
+<input type="hidden" name="makerPrivateCode" value="">
+<input type="hidden" name="commonShohinCode" value="">
+<input type="hidden" name="hideQualityFlg" value="">
+<input type="hidden" name="hidePriceFlg" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileCSVForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFileCSV', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'selectMeisaiForm', 'type' => 'post', 'target' => 'selectMeisaiForm', 'url' => $this->Url->build(['controller' => 'Fmf030', '_base' => false])]); ?>
+<input type="hidden" name="deleteFlag" value="">
+<input type="hidden" name="shiiresakiShokuzaiCode" value="">
+<input type="hidden" name="kigyoCode" value="">
+<input type="hidden" name="fdbFlg" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
