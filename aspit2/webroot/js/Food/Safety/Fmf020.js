@@ -649,7 +649,7 @@ function asOnClick_loadDataNext() {
         case VIEW_TYPE_INPUT: //入力画面
 
             //TODO:１．JSチェック（ワークに登録するための最低限のチェック。桁数とか）
-            //TODO:２．WMワークに登録
+            //TODO:２．WMワークに登録。W_バッチ実行経過、W_バッチ連携抽出条件も要登録
             //TODO:３．入力チェックのバッチ呼び出し
             //TODO:４．３の待ち合わせ
             //TODO:５．４の正常終了後、以下の処理。
