@@ -1759,7 +1759,7 @@ SQL;
 
 
     /**
-     * 公開設定関連テーブルの抽出条件取得処理。
+     * 公開設定テーブルの抽出条件取得処理。
      *
      * @param string $fdbTableType 参照元FDBテーブル区分
      * @param array  $requestData  画面からのリクエストデータ
@@ -1822,7 +1822,7 @@ SQL;
     //region updateメソッドでの利用を想定したメソッド
 
     /**
-     * FDB情報ワークのレコード登録処理。
+     * FDB情報ワークのレコード一括登録処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $makerInfo      メーカー情報
@@ -1843,13 +1843,13 @@ SQL;
         $criteria = $tempCriteria + $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
 
         //・商品情報を登録
-        $this->insertWorkFdbInfo(MasterKeyCode::SHOHIN, $fdbTableType, $criteria, $createDateTime);
+        $this->insertWorkFdbData(MasterKeyCode::SHOHIN, $fdbTableType, $criteria, $createDateTime);
         //・ITF情報を登録
-        $this->insertWorkFdbInfo(MasterKeyCode::ITF, $fdbTableType, $criteria, $createDateTime);
+        $this->insertWorkFdbData(MasterKeyCode::ITF, $fdbTableType, $criteria, $createDateTime);
         //・内訳情報を登録
-        $this->insertWorkFdbInfo(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria, $createDateTime);
+        $this->insertWorkFdbData(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria, $createDateTime);
         //・画像情報を登録
-        $this->insertWorkFdbInfo(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
+        $this->insertWorkFdbData(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
 
         //・公開設定ワークを登録
         if ($requestData['isMaker']) {
@@ -1864,7 +1864,7 @@ SQL;
     }
 
     /**
-     * FDB情報ワーク登録処理。
+     * FDB情報ワークのレコード登録処理。
      *
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param string $fdbTableType   参照元FDBテーブル区分
@@ -1872,7 +1872,7 @@ SQL;
      * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkFdbInfo(string $masterKeyCode, string $fdbTableType, array $criteria, string $createDateTime)
+    private function insertWorkFdbData(string $masterKeyCode, string $fdbTableType, array $criteria, string $createDateTime)
     {
         //・[M_FDBﾏｽﾀ項目名管理]を取得（メーカーコード,メーカープライベートコード,共通商品コード以外）
         if ($masterKeyCode === MasterKeyCode::ITF) {
@@ -2185,7 +2185,7 @@ PARTS;
     }
 
     /**
-     * FDB情報ワークのレコード更新処理。
+     * FDB情報ワークのレコード一括更新処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $makerInfo      メーカー情報
@@ -2312,7 +2312,7 @@ PARTS;
     }
 
     /**
-     * FDBワークのレコード更新処理。
+     * FDB情報ワークのレコード更新処理。
      *
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $inputValues    入力値
@@ -2515,18 +2515,16 @@ PARTS;
     /**
      * FDB情報ワークのレコード削除処理。
      *
-     * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $createDateTime 作成日時
+     * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteWorkRecord(string $masterKeyCode, array $requestData, string $createDateTime)
+    public function deleteWorkRecord(array $requestData)
     {
         $criteria = [
-            'createDateTime' => $requestData['createDateTime'] ?: $createDateTime,
+            'createDateTime' => $requestData['createDateTime'],
             'aspitId'        => $this->getAspitID(),
         ];
-        switch ($masterKeyCode) {
+        switch ($requestData['masterKeyCode']) {
             case MasterKeyCode::ITF:
                 $criteria += [
                     'deleteItfCode' => $requestData['itfCodeList'] ?: '',
@@ -2546,7 +2544,7 @@ PARTS;
                 break;
         }
         //削除
-        $this->deleteWorkFdbData($masterKeyCode, $criteria);
+        $this->deleteWorkFdbData($requestData['masterKeyCode'], $criteria);
     }
 
     /**
@@ -2839,7 +2837,7 @@ SQL;
     }
 
     /**
-     * FDB情報のレコード一括更新処理。
+     * FDB情報マスタのレコード一括更新処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $primaryKeys    主キー（メーカーコード, プライベートコード, 共通商品コード）
@@ -2892,7 +2890,7 @@ SQL;
     }
 
     /**
-     * FDB情報マスタのレコード更新処理。
+     * ワークを元にFDB情報のレコード更新処理。
      *
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param string $fdbTableType   参照元FDBテーブル区分
@@ -3029,7 +3027,7 @@ SQL;
     }
 
     /**
-     * [M_FDB公開商品設定]のレコード更新処理。
+     * ワークを元にFDB公開商品設定のレコード更新処理。
      *
      * @param string $fdbTableType   参照元FDBテーブル区分
      * @param array  $criteria       抽出条件
@@ -3118,7 +3116,7 @@ SQL;
     }
 
     /**
-     * [M_FDBﾒｰｶｰ登録商品_IN]のレコード更新処理。
+     * ワークを元にFDBﾒｰｶｰ登録商品_INのレコード更新処理。
      *
      * @param string $fdbTableType   参照元FDBテーブル区分
      * @param array  $criteria       抽出条件

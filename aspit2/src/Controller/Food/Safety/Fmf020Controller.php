@@ -750,14 +750,12 @@ HTML;
         $itfCodeList = [];
         $uchiwakeCodeList = [];
 
-        $createDateTime = $requestData['createDateTime'];
-
         //・更新処理
         try {
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData) {
                 //・ワーク削除
-                $dao->deleteWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
+                $dao->deleteWorkRecord($requestData);
             }, $dao->getConnectionNo());
 
             //・セレクトボックスのリストを取得しなおす
