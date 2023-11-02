@@ -101,14 +101,14 @@ use App\View\AspitFoodView;
                         </td>
                         <td class="setting-content">
                             <?php if ($searchConditionMeisai[$i]['入力方法'] === '1'): ?>
-                                <?= $this->AspitFood->text('settingContent_' . $itemSuffix . '[]', $searchConditionMeisai[$i]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row[$searchConditionMeisai[$i]['項目名']]]); ?>
+                                <?= $this->AspitFood->text('settingContent_' . $itemSuffix . '[]', $searchConditionMeisai[$i]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row['更新' . $searchConditionMeisai[$i]['項目名']]]); ?>
                             <?php endif; ?>
                             <?php if ($searchConditionMeisai[$i]['入力方法'] === '2'): ?>
-                                <?= $this->AspitFood->select('settingContent_' . $itemSuffix . '[]', $codeItemList[$i], ['id' => 'name_loadSettingMeisai', 'val' => $row[$searchConditionMeisai[$i]['項目名']]]); ?>
+                                <?= $this->AspitFood->select('settingContent_' . $itemSuffix . '[]', $codeItemList[$i], ['id' => 'name_loadSettingMeisai', 'val' => $row['更新' . $searchConditionMeisai[$i]['項目名']]]); ?>
                             <?php endif; ?>
                             <?php if ($searchConditionMeisai[$i]['入力方法'] === '3'): ?>
-                                <?= $this->AspitFood->radio('settingContent_' . $itemSuffix . '[]', $codeItemList[$i], ['val' => $row[$searchConditionMeisai[$i]['項目名']], 'data-suffix' => $itemSuffix]); ?>
-                                <?php if ($row[$searchConditionMeisai[$i]['項目名']] == null): ?>
+                                <?= $this->AspitFood->radio('settingContent_' . $itemSuffix . '[]', $codeItemList[$i], ['val' => $row['更新' . $searchConditionMeisai[$i]['項目名']], 'data-suffix' => $itemSuffix]); ?>
+                                <?php if ($row['更新' . $searchConditionMeisai[$i]['項目名']] == null): ?>
                                     <?= $this->AspitFood->hidden('settingContent_' . $itemSuffix . '[]', ['id' => 'hidSettingContentRadio_' . $itemSuffix, 'val' => '']); ?>
                                 <?php endif; ?>
                             <?php endif; ?>
