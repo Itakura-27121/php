@@ -32,6 +32,7 @@
  * 「変形労働パターン設定」画面用JavaScriptファイル
  *
  * @version Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ * @version  Rev 23.10.30 V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 松本
  */
 
 //DateObj
@@ -123,6 +124,16 @@ function afOnloadOnce() { // jshint ignore:line
                 //入力リセット（変形労働パターン設定）
                 isModified_layerPatternSetting = false;
                 patternForm.reset();
+                break;
+            //TODO case 所定時間計算実行
+            case "loadTabNendo_1":
+                asOnClick_loadTab(1);
+                break;
+            case "loadTabNendo_2":
+                asOnClick_loadTab(2);
+                break;
+            case "loadTabNendo_3":
+                asOnClick_loadTab(3);
                 break;
             case "actionSave":
                 //更新処理
@@ -445,6 +456,55 @@ function asOnClickPatternName(vObj) {
     asOpenPatternSettingLayer(aspit.getFormData(meisaiForm, null, null));
 }
 
+/**
+ * 年度タブ押下時処理。
+ *
+ */
+function asOnClick_loadTab(vMode) {
+    var xLoadTabNendo_1 = $("#loadTabNendo_1");
+    var xLoadTabNendo_2 = $("#loadTabNendo_2");
+    var xLoadTabNendo_3 = $("#loadTabNendo_3");
+    var xCriteriaTabContent_1 = $("#criteriaTabContent_1");
+    var xCriteriaTabContent_2 = $("#criteriaTabContent_2");
+    var xCriteriaTabContent_3 = $("#criteriaTabContent_3");
+    xLoadTabNendo_1.removeClass("tab-on");
+    xLoadTabNendo_2.removeClass("tab-on");
+    xLoadTabNendo_3.removeClass("tab-on");
+    switch (vMode) {
+        case 1:
+            xLoadTabNendo_1.addClass("tab-on");
+            xLoadTabNendo_1.css("color", "black");
+            xLoadTabNendo_2.css("color", "gray");
+            xLoadTabNendo_3.css("color", "gray");
+
+            xCriteriaTabContent_1.removeClass("display-none");
+            xCriteriaTabContent_2.addClass("display-none");
+            xCriteriaTabContent_3.addClass("display-none");
+            break;
+        case 2:
+            xLoadTabNendo_2.addClass("tab-on");
+            xLoadTabNendo_1.css("color", "gray");
+            xLoadTabNendo_2.css("color", "black");
+            xLoadTabNendo_3.css("color", "gray");
+
+            xCriteriaTabContent_1.addClass("display-none");
+            xCriteriaTabContent_2.removeClass("display-none");
+            xCriteriaTabContent_3.addClass("display-none");
+            break;
+        case 3:
+            xLoadTabNendo_3.addClass("tab-on");
+            xLoadTabNendo_1.css("color", "gray");
+            xLoadTabNendo_2.css("color", "gray");
+            xLoadTabNendo_3.css("color", "black");
+
+            xCriteriaTabContent_1.addClass("display-none");
+            xCriteriaTabContent_2.addClass("display-none");
+            xCriteriaTabContent_3.removeClass("display-none");
+            break;
+    }
+}
+
+//TODO 所定時間計算実行処理
 
 /**
  * 更新ボタン押下時処理。
@@ -578,6 +638,9 @@ function afValidateUpdateDate() {
     }
     //※警告回避のため
     return aspit.validateHankaku($weekWorkTime_Foreign, "週／労働時間(留学生)", 2);
+    //TODO 所定時間（社員）、所定時間（PA）のペアチェック
+    //TODO 所定時間（社員）
+    //TODO 所定時間（PA）
 }
 
 /**
@@ -658,6 +721,7 @@ function asOpenPatternSettingLayer(vData) {
         , data: vData
         , success: function () {
             aspit.openLayer(xLayerLevel, 10, 10);
+            asOnClick_loadTab(2);
             var $resultMessagePatternSettingLayer = $("#resultMessage_patternSettingLayer");
             if ($resultMessagePatternSettingLayer.val() !== "") {
                 //入力部・入力リセット非表示化

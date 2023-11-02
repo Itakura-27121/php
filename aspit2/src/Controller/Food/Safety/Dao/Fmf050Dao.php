@@ -660,7 +660,7 @@ SQL;
         }
         //仕入実績期間To
         if ($criteria['dateShiireBaseDateTo'] !== "") {
-            $stmt->bindStrValue('shiireAchievementsTo', $criteria['dateShiireBaseDateTo']);
+            $stmt->bindStrValue('shiireAchievementsTo',  $criteria['shiireAchievementsKbn'] === '1'? $criteria['dateShiireBaseDateTo']:'');
         }
         //最終更新日付From
         $stmt->bindStrValue('lastUpdateDateFrom', $criteria['lastUpdateDateFrom']);
@@ -793,12 +793,21 @@ SQL;
         }
 
         //[WM_FDB商品情報出力条件_店舗]の登録
-        if ($workUserType === UserType::HONBU && !in_array('0', $criteria['tenpo'])) {
+        if (($workUserType === UserType::HONBU && !in_array('0', $criteria['tenpo'])) ||
+            ($workUserType === UserType::TENPO && $criteria['dateShiireBaseDateFrom'] !== "")) {
+            if ($workUserType === UserType::HONBU) {
+                $tenpoList = $criteria['tenpo'];
+            } else {
+                //店舗ログオン時はセッション情報を固定で登録
+                $tenpoList = [
+                    0 => $this->getAspitSession()->workBrcCode()
+                ];
+            }
             //SQL構築
             $sql = "INSERT ";
             $sql .= "INTO [WM_FDB商品情報出力条件_店舗]([作成日時],[AspitID],[店舗CD]) VALUES ";
 
-            foreach ($criteria['tenpo'] as $key => $code) {
+            foreach ($tenpoList as $key => $code) {
                 if ($key !== 0) {
                     $sql .= ",";
                 }
@@ -809,7 +818,7 @@ SQL;
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            foreach ($criteria['tenpo'] as $key => $code) {
+            foreach ($tenpoList as $key => $code) {
                 $stmt->bindStrValue('createDateTime_'.$key, $createDateTime);
                 $stmt->bindStrValue('aspitId_'.$key, $this->getAspitID());
                 $stmt->bindIntValue('tenpoCode_'.$key, $code);
@@ -1102,7 +1111,21 @@ FROM
             , [共通商品コード]
             , ROW_NUMBER() OVER (
                 ORDER BY
-                    [企業登録ﾌﾗｸﾞ]
+                    CASE [企業登録ﾌﾗｸﾞ]
+                        WHEN '1' THEN 1
+                        WHEN '3' THEN 2
+                        ELSE CASE
+                            WHEN [企業登録ﾌﾗｸﾞ] = '0'
+                            AND [FDBFLG] = '0'
+                                THEN 3
+                            ELSE CASE
+                                WHEN [企業登録ﾌﾗｸﾞ] = '2'
+                                AND [FDBFLG] = '1'
+                                    THEN 4
+                                ELSE 5
+                                END
+                            END
+                        END
                     ,[業者CD]
                     ,[業者食材CD]
             ) AS 行番号
@@ -1115,56 +1138,13 @@ FROM
 WHERE
     TMP.[作成日時] = [WM_FDB商品情報].[作成日時]
     AND TMP.[AspitID] = [WM_FDB商品情報].[AspitID]
+    AND TMP.[業者CD] = [WM_FDB商品情報].[業者CD]
     AND TMP.[業者食材CD] = [WM_FDB商品情報].[業者食材CD]
-    AND 1 = 1
+    AND TMP.[商品情報業者CD] = [WM_FDB商品情報].[商品情報業者CD]
+    AND TMP.[メーカーコード] = [WM_FDB商品情報].[メーカーコード]
+    AND TMP.[メーカープライベートコード] = [WM_FDB商品情報].[メーカープライベートコード]
+    AND TMP.[共通商品コード] = [WM_FDB商品情報].[共通商品コード]
 SQL;
-
-        switch ($referenceTarget) {
-            case "1": // 企業食材マスタ登録分
-            case "2": // 自社登録食材マスタ登録分
-                break;
-            case "0": // 全商品情報
-                $search = 'AND 1 = 1';
-                $replace = ' AND TMP.[業者CD] = [WM_FDB商品情報].[業者CD]';
-                $replace .= ' AND TMP.[商品情報業者CD] = [WM_FDB商品情報].[商品情報業者CD]';
-                $replace .= ' AND TMP.[メーカーコード] = [WM_FDB商品情報].[メーカーコード]';
-                $replace .= ' AND TMP.[メーカープライベートコード] = [WM_FDB商品情報].[メーカープライベートコード]';
-                $replace .= ' AND TMP.[共通商品コード] = [WM_FDB商品情報].[共通商品コード]';
-                $sql = str_replace($search, $replace, $sql);
-                break;
-        }
-
-        // ログオン区分によって行番号の振り方を変える
-        switch ($this->getAspitSession()->workUserType()) {
-            case UserType::HONBU:
-            case UserType::TENPO: // 基本は「自社登録商品」→「自社登録商品」→「仕入先登録商品」→「食品標準成分表登録商品」→「メーカー登録商品」の順で表示
-                $search = '[企業登録ﾌﾗｸﾞ]';
-                $replace = 'CASE [企業登録ﾌﾗｸﾞ]';
-                $replace .= " WHEN '1' THEN 1";
-                $replace .= " WHEN '3' THEN 2";
-                $replace .= ' ELSE CASE';
-                $replace .= " WHEN [企業登録ﾌﾗｸﾞ] = '0' AND [FDBFLG] = '0'";
-                $replace .= ' THEN 3';
-                $replace .= ' ELSE CASE';
-                $replace .= " WHEN [企業登録ﾌﾗｸﾞ] = '2' AND [FDBFLG] = '1'";
-                $replace .= ' THEN 4';
-                $replace .= ' ELSE 5';
-                $replace .= ' END';
-                $replace .= ' END';
-                $replace .= ' END';
-                $sql = str_replace($search, $replace, $sql);
-                break;
-            case UserType::SHIIRE: //「確認日付」チェックボックス付きの行を上に表示するように並べる
-                $search = '[企業登録ﾌﾗｸﾞ]';
-                $replace = "CASE WHEN [FDBFLG] = '0' AND [企業登録ﾌﾗｸﾞ] = '0'";
-                $replace .= ' THEN 0';
-                $replace .= ' ELSE 1';
-                $replace .= ' END';
-                $sql = str_replace($search, $replace, $sql);
-                break;
-            default: //メーカーログインの場合はメーカー登録分しか表示されないため考慮不要
-                break;
-        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1832,6 +1812,23 @@ SQL;
     {
         $criteriaList = [];
         $workUserType = $this->getAspitSession()->workUserType();
+
+        $criteria = '';
+        switch ($requestData['downloadPatternCondition']) {
+            case '1':
+                $criteria = '基本パターン';
+                break;
+            case '2':
+                $criteria = '自社登録パターン';
+                break;
+            case '3':
+                $criteria = '共通パターン';
+                break;
+            case '4':
+                $criteria = 'アップロードパターン';
+                break;
+        }
+        $criteriaList[] = ['name' => 'ダウンロードパターン', 'value' => $criteria];
 
         //--ダウンロードパターン名称
         $criteriaList[] = ['name' => 'ダウンロードパターン名称', 'value' => $requestData['patternName']];
@@ -2671,6 +2668,7 @@ INSERT INTO [L_アップロードログF]
 ,[ProgramId]
 ,[実行ユーザID]
 ,[ログオン利用者区分]
+,[作業ユーザ利用者区分]
 ,[作業ユーザ企業CD]
 ,[作業ユーザ店舗CD]
 ,[ファイル名]
@@ -2681,6 +2679,7 @@ VALUES
 ,:programId
 ,:logonUserId
 ,:logonUserType
+,:workUserType
 ,:kigyoCode
 ,:tenpoCode
 ,CONVERT(varchar(200), :targetFileName)
@@ -2693,6 +2692,7 @@ SQL;
         $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
         $stmt->bindStrValue('logonUserType', $aspitSession->logonUserType());
+        $stmt->bindStrValue('workUserType', $aspitSession->workUserType());
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
         $stmt->bindStrValue('targetFileName', $targetFileName);

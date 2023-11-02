@@ -245,7 +245,6 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <?= $this->AspitFood->formEnd(); ?>
-
 </div>
 
 <input type="hidden" id="resultCode_loadMeisaiRequired" value="<?= h($resultCode) ?>"/>

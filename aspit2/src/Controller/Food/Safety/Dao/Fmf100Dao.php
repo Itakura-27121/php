@@ -81,6 +81,7 @@ AND [M_ﾒｰｶｰ].[FDB使用区分] = 1
 MAKER;
                 break;
             case UserType::HONBU:
+            case UserType::TENPO:
                 $sql = <<<HONBU
 SELECT *
 FROM [M_企業修正] WITH(NOLOCK)
@@ -2570,7 +2571,7 @@ FROM
     THEN 1 ELSE 0
    END AS 常時表示ﾌﾗｸﾞ
   ,CASE
-    WHEN ISNULL([M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番], '') = ''
+    WHEN ISNULL([M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番],0) = 0
     THEN 0 ELSE 1
    END AS 選択ﾌﾗｸﾞ
   ,CASE
@@ -2650,11 +2651,12 @@ PART;
             $sql = str_replace("[DL表示順]", "[UL表示順]", $sql);
         }
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addIntValue('patternId_1', $criteria['patternId']);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
 
         //登録処理実行
@@ -2846,7 +2848,7 @@ END AS 表示用項目名
   AND [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitId
- ORDER BY [DL表示順]
+ ORDER BY [表示順]
 SQL;
 
         if ($existWorkFlag === 1) {

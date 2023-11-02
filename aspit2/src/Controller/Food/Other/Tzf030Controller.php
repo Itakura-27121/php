@@ -7,9 +7,12 @@ declare(strict_types=1);
 namespace App\Controller\Food\Other;
 
 //インポート
+use App\Common\Enum\ConnectionNo;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -23,27 +26,6 @@ use Cake\Http\Response;
  * 「内部設定画面」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/other/tzf030/ と対応。
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Tzf030Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
  * @version  Rev 23.10.2  V2A9-505 内部設定画面の作成（s-1230） 新規作成 by 森口
@@ -55,10 +37,10 @@ class Tzf030Controller extends BaseAspitOtherController
     const REVISION = '23.10.2';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** DB接続先区分 勤怠DB */
+    public const DB_CONNECTION_KINTAI = '2';
     //endregion
 
-    /** @var string FCMode。 */
-    private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
@@ -84,7 +66,6 @@ class Tzf030Controller extends BaseAspitOtherController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('内部設定一覧検索条件入力初期表示');
         $this->logger->debug('Tzf030Controller->index：内部設定一覧検索条件入力初期表示');
 
@@ -94,7 +75,7 @@ class Tzf030Controller extends BaseAspitOtherController
             parent::initializeForIndexPage(21001, 0);
 
             //・変数初期化処理
-            $dao = new Tzf030Dao($this);
+            $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             // モジュールセレクトボックス用リスト取得
@@ -110,16 +91,15 @@ class Tzf030Controller extends BaseAspitOtherController
             $moduleList = array_combine($moduleList, $moduleList);
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tzf030', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tzf030', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SETTING_MEISAI', 'tzf030', 'loadLayerSettingMeisai');
             $this->addJsUrlParameter('URL_LOAD_SETTING_MEISAI', 'tzf030', 'loadSettingMeisai');
             $this->addJsUrlParameter('URL_LOAD_SETTING_MEISAI_FOR_APPEND', 'tzf030', 'loadSettingMeisaiForAppend');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_DESCRIPTION', 'tzf030', 'loadLayerDescription');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tzf030', 'updateRecords');
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
             $this->set(compact('moduleList', 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tzf030Controller->index：内部設定一覧検索条件入力初期表示エラー', $e);
@@ -135,13 +115,10 @@ class Tzf030Controller extends BaseAspitOtherController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('内部設定一覧HTML読み込み処理');
         $this->logger->debug('Tzf030Controller->loadMeisai：内部設定一覧HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
@@ -149,7 +126,7 @@ class Tzf030Controller extends BaseAspitOtherController
             'module'         => '',
         ];
 
-        $dao = new Tzf030Dao($this);
+        $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
 
@@ -178,7 +155,6 @@ class Tzf030Controller extends BaseAspitOtherController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
@@ -189,20 +165,27 @@ class Tzf030Controller extends BaseAspitOtherController
      */
     public function loadLayerSettingMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('内部設定明細検索条件入力HTML読み込み処理');
         $this->logger->debug('Tzf030Controller->loadLayerSettingMeisai：内部設定明細検索条件入力HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $dao = new Tzf030Dao($this);
+        $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
         $searchConditionList = [];
         $recodeNo = $requestData["selectRecodeNo"];
 
         try {
             //検索条件の取得
-            $settingList = $dao->selectSearchCondition($recodeNo);
-            $searchConditionList = explode(',', $settingList['検索項目']);
+            $tmpSearchConditionList = $dao->selectSearchCondition($recodeNo);
+            $searchConditionList = array_map(function ($searchCondition) {
+                if (strstr($searchCondition, '.')) {
+                    // 検索項目にテーブル名が設定してある場合を考慮
+                    $ret = mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
+                } else {
+                    $ret = $searchCondition;
+                }
+                return $ret;
+            }, $tmpSearchConditionList);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -211,8 +194,41 @@ class Tzf030Controller extends BaseAspitOtherController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'searchConditionList', 'recodeNo'));
+    }
+
+    /**
+     * 内部設定明細項目説明HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/other/tzf030/loadLayerDescription で呼ばれる。
+     */
+    public function loadLayerDescription()
+    {
+        $this->logger->operation('内部設定明細項目説明HTML読み込み処理');
+        $this->logger->debug('Tzf030Controller->loadLayerDescription：内部設定明細項目説明HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
+        $itemDescription = '';
+
+        try {
+            //項目説明の取得
+            $itemDescription = $dao->selectItemDescription($requestData['recodeNo'], $requestData['itemName']);
+            if (empty($itemDescription['内部設定方法'])) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tzf030Controller->loadLayerDescription：内部設定明細項目説明HTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tzf030Controller->loadLayerDescription：内部設定明細項目説明HTML読み込み処理エラー', $e);
+            $resultCode = CODE_DB_ERROR;
+        }
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'itemDescription'));
     }
 
     /**
@@ -222,21 +238,21 @@ class Tzf030Controller extends BaseAspitOtherController
      */
     public function loadSettingMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('内部設定明細HTML読み込み処理');
         $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定明細HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        //TODO: 検索項目数によってCodeFrom/codeToのループが必要
         $requestData += [
             'createDateTime' => '',
             'codeFrom_'      => '',
             'codeTo_'        => '',
         ];
-        $dao = new Tzf030Dao($this);
+        $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $searchConditionData = [];
+        $searchConditionMeisai = [];
 
         try {
             if ($createDateTime === '') {
@@ -255,80 +271,27 @@ class Tzf030Controller extends BaseAspitOtherController
             //内部設定データの取得
             $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
             $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
-            $pagingData = $dao->selectUpdateItemList($searchConditionData, $requestData, $pagingData);
-            $displayItemList = explode(',', $searchConditionData[0]['表示項目']);
-            $rowCount = count($searchConditionData);
-            $codeItemList = [];
-            foreach ($searchConditionData as $item) {
-                $codeItem = explode(',', $item['登録コード']);
-                $codeContents = explode(',', $item['コード内容']);
-                $codeItemList[] = array_combine($codeItem, $codeContents);
+            $searchConditionMeisai = $dao->selectSettingDataMeisaiList($requestData['recodeNo']);
+            if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
+                //・DB接続（勤怠DB接続）
+                $this->connectDatabase(ConnectionNo::KINTAI);
+                $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
             }
-
-            if ($pagingData->total === 0) {
+            $pagingData = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData);
+            if (count($searchConditionMeisai) === 0) {
+                $resultCode = CODE_DB_ERROR;
+            } elseif ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tzf030Controller->loadSettingMeisai：ワーク操作処理エラー', $e);
+        } catch (AspitDatabaseException|AspitException $e) {
+            $this->logger->error('Tzf030Controller->loadSettingMeisai：データ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->viewBuilder()->setTemplate('load_setting_meisai');
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'displayItemList', 'rowCount', 'searchConditionData', 'codeItemList'));
-    }
-
-    /**
-     * 内部設定明細追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/other/tzf030/loadSettingMeisaiForAppend で呼ばれる。
-     */
-    public function loadSettingMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('内部設定明細追加HTML読み込み処理');
-        $this->logger->debug('Tzf030Controller->loadSettingMeisaiForAppend：内部設定明細追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Tzf030Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tzf030Controller->loadSettingMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tzf030Controller->loadSettingMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'searchConditionData', 'searchConditionMeisai'));
     }
 
     /**
@@ -338,41 +301,49 @@ class Tzf030Controller extends BaseAspitOtherController
      */
     public function updateRecords()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('更新処理');
         $this->logger->debug('Tzf030Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
-        $dao = new Tzf030Dao($this);
-        $createDateTime = $requestData['createDateTime'];
+        $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
+            $searchConditionMeisai = $dao->selectSettingDataMeisaiList($requestData['recodeNo']);
 
-            $rowCount = $this->transaction(function () use ($dao, $searchConditionData, $requestData) {
+            $rowCount = $this->transaction(function () use ($dao, $searchConditionData, $searchConditionMeisai, $requestData) {
                 $result = 0;
-                $searchConditionList = explode(',', $searchConditionData[0]['検索項目']);
+                $searchConditionList = array_map(function ($searchCondition) {
+                    if (strstr($searchCondition, '.')) {
+                        // 検索項目にテーブル名が設定してある場合を考慮
+                        $ret = mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
+                    } else {
+                        $ret = $searchCondition;
+                    }
+                    return $ret;
+                }, explode(',', $searchConditionData['検索項目']));
                 $updateItemList = array_map(function ($data) {
                     return $data['項目名'];
-                }, $searchConditionData);
+                }, $searchConditionMeisai);
 
                 for ($i = 0; $i < $requestData['detailCount']; $i++) {
 
-                    $keyData = array_slice($requestData['displayItem_' . $i], 0, count($searchConditionList));
-
-                    if (array_key_exists('deleteFlag_' . $i, $requestData)) {
+                    $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
+                    $itemSuffix = implode('_', $keyData);
+                    if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
+                        //・DB接続（勤怠DB接続）
+                        $this->connectDatabase(ConnectionNo::KINTAI);
+                        $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
+                    }
+                    if (array_key_exists('deleteFlag_' . $itemSuffix, $requestData)) {
                         // 実テーブル削除処理
                         $result += $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
                     } else {
                         // 実テーブル登録・更新処理
-                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $i]);
+                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $itemSuffix]);
                     }
                 }
                 return $result;
@@ -390,7 +361,7 @@ class Tzf030Controller extends BaseAspitOtherController
         } catch (AspitException $e) {
             $this->logger->error('Tzf030Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
+            $resultMessage = 'データの登録に失敗しました。登録内容をご確認ください。';
         }
 
         //・JSON形式で結果返却
@@ -406,32 +377,11 @@ class Tzf030Controller extends BaseAspitOtherController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
         //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
 
     /**
      * FCModeの返却。
@@ -441,14 +391,7 @@ class Tzf030Controller extends BaseAspitOtherController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-        if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
+        return FcMode::NORMAL;
     }
 
     /**
@@ -459,7 +402,6 @@ class Tzf030Controller extends BaseAspitOtherController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -473,14 +415,6 @@ class Tzf030Controller extends BaseAspitOtherController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }

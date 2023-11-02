@@ -22,18 +22,19 @@ use App\View\AspitFoodView;
  * @var mixed[]       $changeWorkMaster
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
  * @version  Rev 22.2.3  No.298 従業員ごとに変形労働(週・月)を設定したい（s-1137） 新規作成 by 松尾
+ * @version  Rev 23.10.30 V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 松本
  */
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
-    <!--コマンドリスト（左側）-->
-    <li id="commandChangeWorkSetting" class="text-button command-button">変形労働<br>基本設定</li>
-    <li id="commandChangeWorkPatternSetting" class="text-button command-button">変形労働<br>パターン<br>設定</li>
-    <li id="commandChangeWorkPatternSelect" class="text-button command-button">変形労働<br>パターン<br>選択</li>
+<!--コマンドリスト（左側）-->
+<li id="commandChangeWorkSetting" class="text-button command-button">変形労働<br>基本設定</li>
+<li id="commandChangeWorkPatternSetting" class="text-button command-button">変形労働<br>パターン<br>設定</li>
+<li id="commandChangeWorkPatternSelect" class="text-button command-button">変形労働<br>パターン<br>選択</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
-    <!--コマンドリスト（右側）-->
+<!--コマンドリスト（右側）-->
 <?php if (!$resultMessage): ?>
     <li id="commandKintaiMaster" class="text-button command-button">勤怠基本<br>マスタ</li>
     <li id="commandWarningSetting" class="text-button command-button">警告<br>設定</li>
@@ -49,21 +50,40 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
-    <!--タイトルコンテンツ-->
-    <div class="flexbox-space-between">
-        <div>
-            <div class="title-main"><?= h($mainTitle); ?></div>
-            <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
-        </div>
+<!--タイトルコンテンツ-->
+<div class="flexbox-space-between">
+    <div>
+        <div class="title-main"><?= h($mainTitle); ?></div>
+        <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
     </div>
+</div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
-    <div id="messageContainer" class="display-none">
-        <div class="flexbox-center">
-            <span id="messageText" class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
+<div id="messageContainer" class="display-none">
+    <div class="flexbox-center">
+        <span id="messageText" class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
+    </div>
+</div>
+
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+<div class="layer-description" id="description_weekStartDay">
+    <div class="flexbox-space-between">
+        <div class="title-main">「週開始曜日」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
         </div>
     </div>
+    <div class="description-text">
+        企業設定の週開始曜日とは異なる<br>
+        業態・店舗単位での設定をすることも可能です。<br>
+        変形労働パターン設定でパターンを登録後、<br>
+        変形労働パターン選択画面で業態・店舗を指定して下さい。
+    </div>
+</div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php if (!$resultMessage): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'searchForm', 'type' => 'post']); ?>
@@ -100,7 +120,10 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    週開始曜日
+                    <label class="description">
+                        週開始曜日（企業設定）
+                        <input type="hidden" class="id" value="description_weekStartDay">
+                    </label>
                 </td>
                 <td>
                     <?= ($changeWorkMaster['週初曜日'] === '-1') ? '' : DateTimeUtility::WEEKDAYS[$changeWorkMaster['週初曜日']] ?>

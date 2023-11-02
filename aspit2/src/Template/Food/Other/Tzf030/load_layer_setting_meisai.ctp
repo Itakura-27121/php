@@ -61,19 +61,21 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
             <?php foreach ($searchConditionList as $i => $searchCondition): ?>
+                <?php $suffix = str_pad((string)$i, 3, '0', STR_PAD_LEFT); ?>
                 <tr>
                     <td class="criteria-cell-label">
                         <?= h($searchCondition) ?>
+                        <?= $this->AspitFood->hidden('codeName_' . $suffix, ['val' => h($searchCondition)]); ?>
                     </td>
                     <td class="cell-criteria-field">
                         <div class="flexbox-flex-start">
                             <div id="codeRangeArea_<?= $i ?>">
-                                <?= $this->AspitFood->text('codeFrom_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT), 8, ['class' => 'numeric-8', 'data-index' => str_pad((string)$i, 3, '0', STR_PAD_LEFT)]); ?>
+                                <?= $this->AspitFood->text('codeFrom_' . $suffix, 8, ['class' => 'numeric-8', 'data-index' => $suffix]); ?>
                                 ～
-                                <?= $this->AspitFood->text('codeTo_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT), 8, ['class' => 'numeric-8', 'data-index' => str_pad((string)$i, 3, '0', STR_PAD_LEFT)]); ?>
+                                <?= $this->AspitFood->text('codeTo_' . $suffix, 8, ['class' => 'numeric-8', 'data-index' => $suffix]); ?>
                             </div>
                             <div id="codeMethodArea_<?= $i ?>">
-                                <?= $this->AspitFood->radio('codeMethod_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT), CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE, 'data-index' => str_pad((string)$i, 3, '0', STR_PAD_LEFT)]); ?>
+                                <?= $this->AspitFood->radio('codeMethod_' . $suffix, CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE, 'data-index' => $suffix]); ?>
                             </div>
                         </div>
                     </td>
