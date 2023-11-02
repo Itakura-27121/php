@@ -1742,6 +1742,7 @@ function as_updateRecord(vData) {
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
     });
@@ -1793,6 +1794,8 @@ function as_updateConfirm(vData) {
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
         }
     });
 }
@@ -1832,18 +1835,22 @@ function as_updateTemporary(vData) {
         , url: URL_UPDATE_TEMPORARY
         , data: vData
         , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
+            //・登録完了したので作成日時を初期化
+            $(inputForm.createDateTime).val("");
+
             const xMergeData = [
-                {"name": "command", "value": "temporary"}
+                {"name": "command", "value": "temporary"},
+                {"name": "tempLoad_loadType", "value": "temp"}, //一時保存データ読込と同じパラメータを渡す。
+                {"name": "tempLoad_createDateTime", "value": json.createDateTime},
             ];
+            //FDB情報表示
             as_loadData(aspit.getFormData(inputForm, xMergeData, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
         }
     });
 }
@@ -1940,6 +1947,8 @@ function as_updateShonin(vData) {
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
         }
     });
 }

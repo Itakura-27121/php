@@ -280,8 +280,15 @@ class Fmf020Controller extends BaseAspitSafetyController
                         $dao->insertWorkRecords($requestData, $makerInfo, $createDateTime);
                     }, $dao->getConnectionNo());
 
-                    //以降はこの作成日時でWMを参照する
+                    //・以降はこの作成日時でWMを参照する
                     $requestData['createDateTime'] = $createDateTime;
+
+                    //・一時保存データ読込時、一時保存テーブルの作成日時を保持（登録完了時のTMP削除用）
+                    if (array_key_exists('tempLoad_loadType', $requestData)) {
+                        if ($requestData['tempLoad_loadType'] === 'temp') {
+                            $requestData['createDateTime_TMP'] = $requestData['tempLoad_createDateTime'];
+                        }
+                    }
                 }
             }
             //・参照画面／入力画面／確認画面／完了画面の表示
@@ -703,16 +710,14 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
-        $createDateTime = $requestData['createDateTime'];
-
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData) {
                 //・メーカー情報取得
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                 //・ワーク一括更新
-                $dao->updateWorkRecords($requestData, $makerInfo, $createDateTime);
+                $dao->updateWorkRecords($requestData, $makerInfo, $requestData['createDateTime']);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理成功');
@@ -921,11 +926,19 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
+        //・作成日時
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
         //・更新処理
         try {
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・入力画面からの一時保存はワークを更新
+                if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
+                    $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+                    $dao->updateWorkRecords($requestData, $makerInfo, $requestData['createDateTime']);
+                }
+                //・テンポラリ一括更新
                 $dao->updateTemporaryRecords($requestData, $createDateTime);
             }, $dao->getConnectionNo());
 
@@ -938,7 +951,7 @@ HTML;
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'createDateTime'));
     }
 
     /**
