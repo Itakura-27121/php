@@ -76,6 +76,9 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         </td>
                         <?= $this->AspitFood->hidden('kigyoCode', ['val' => 0]); ?>
+                        <?= $this->AspitFood->hidden('makerCode', ['val' => $row['全企業メーカーコード']]); ?>
+                        <?= $this->AspitFood->hidden('makerPrivateCode', ['val' => $row['全企業メーカープライベートコード']]); ?>
+                        <?= $this->AspitFood->hidden('janCode', ['val' => $row['全企業共通商品コード']]); ?>
                         <?= $this->AspitFood->hidden('fdbFlg', ['val' => $row['全企業FDBFLG']]); ?>
                         <?= $this->AspitFood->hidden('itfCode', ['val' => $row['全企業ITFコード']]); ?>
                         <?= $this->AspitFood->hidden('shiiresakiKigyoShokuzaiJanCode', ['val' => $row['業者企業食材JANCD']]); ?>
@@ -116,6 +119,9 @@ use App\View\AspitFoodView;
                         </td>
                         <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode', ['val' => $row['業者食材CD']]); ?>
                         <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', ['val' => $row['業者食材名称']]); ?>
+                        <?= $this->AspitFood->hidden('makerCode', ['val' => $row['メーカーコード']]); ?>
+                        <?= $this->AspitFood->hidden('makerPrivateCode', ['val' => $row['メーカープライベートコード']]); ?>
+                        <?= $this->AspitFood->hidden('janCode', ['val' => $row['共通商品コード']]); ?>
                         <?= $this->AspitFood->hidden('fdbFlg', ['val' => $row['FDBFLG']]); ?>
                         <?= $this->AspitFood->hidden('itfCode', ['val' => $row['企業ITFコード']]); ?>
                         <?= $this->AspitFood->hidden('shiiresakiKigyoShokuzaiJanCode', ['val' => $row['業者企業食材JANCD']]); ?>

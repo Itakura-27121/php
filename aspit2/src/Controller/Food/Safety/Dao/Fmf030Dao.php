@@ -1022,9 +1022,6 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[商品情報登録元_企業]
 ,[商品情報登録元_仕入先]
 ,[商品情報登録元_ﾒｰｶｰ]
-,[仕入実績期間区分]
-,[仕入実績期間From]
-,[仕入実績期間To]
 ,[最終更新日付From]
 ,[最終更新日付To]
 ,[最終確認日付From]
@@ -1061,7 +1058,7 @@ VALUES
 ,:janCode01
 ,:janCode02
 ,:shohinName
-,2
+,1
 ,''
 ,NULL
 ,''
@@ -1084,9 +1081,6 @@ VALUES
 ,NULL
 ,NULL
 ,NULL
-,NULL
-,''
-,''
 ,:lastUpdateDate
 ,''
 ,''
@@ -1340,6 +1334,8 @@ SELECT
  , [WM_FDB商品情報].[FDBFLG]
  , [WM_FDB商品情報].[メーカー名]
  , [WM_FDB商品情報].[商品名]
+ , [WM_FDB商品情報].[品質非公開ﾌﾗｸﾞ]
+ , [WM_FDB商品情報].[価格非公開ﾌﾗｸﾞ]
  ,  ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ','),'0') AS ITFコード
  FROM
  [WM_FDB商品情報] WITH (NOLOCK)
@@ -1360,6 +1356,8 @@ SELECT
  , [WM_FDB商品情報].[FDBFLG]
  , [WM_FDB商品情報].[メーカー名]
  , [WM_FDB商品情報].[商品名]
+ , [WM_FDB商品情報].[品質非公開ﾌﾗｸﾞ]
+ , [WM_FDB商品情報].[価格非公開ﾌﾗｸﾞ]
  ORDER BY
  [行番号];
 SQL;

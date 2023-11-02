@@ -36,17 +36,19 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="makerName">
                         <span class="link-text name-link" id="codeLink<?= h($key) ?>"><?= h($row['メーカー名']) ?></span>
-                        <?= $this->AspitFood->hidden('makerCode_' . $key, ['val' => $row['メーカーコード']]); ?>
                     </td>
                     <td class="shohinName">
                         <span class="link-text name-link" id="codeLink<?= h($key) ?>"><?= h($row['商品名']) ?></span>
-                        <?= $this->AspitFood->hidden('makerPrivateCode_' . $key, ['val' => $row['メーカープライベートコード']]); ?>
-                        <?= $this->AspitFood->hidden('janCode_' . $key, ['val' => $row['共通商品コード']]); ?>
                     </td>
                     <td class="detail">
                         <div class="text-button input-button normal-color-button">詳細</div>
                     </td>
+                    <?= $this->AspitFood->hidden('makerCode_' . $key, ['val' => $row['メーカーコード']]); ?>
+                    <?= $this->AspitFood->hidden('makerPrivateCode_' . $key, ['val' => $row['メーカープライベートコード']]); ?>
+                    <?= $this->AspitFood->hidden('janCode_' . $key, ['val' => $row['共通商品コード']]); ?>
                     <?= $this->AspitFood->hidden('fdbFlg_loadLayerShohinInfoSelect_' . $key, ['val' => $row['FDBFLG']]); ?>
+                    <?= $this->AspitFood->hidden('hideQualityFlg_' . $key, ['val' => $row['品質非公開ﾌﾗｸﾞ']]); ?>
+                    <?= $this->AspitFood->hidden('hidePriceFlg_' . $key, ['val' => $row['価格非公開ﾌﾗｸﾞ']]); ?>
                     <?= $this->AspitFood->hidden('itfCode_loadLayerShohinInfoSelect_' . $key, ['val' => $row['ITFコード']]); ?>
                     <?= $this->AspitFood->hidden('Key_loadLayerShohinInfoSelect', ['val' => $key]); ?>
                 </tr>

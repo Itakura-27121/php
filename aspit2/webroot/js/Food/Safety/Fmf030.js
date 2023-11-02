@@ -205,10 +205,45 @@ function afOnloadOnce() { // jshint ignore:line
         this.prevValue = this.value;
     });
 
-    //明細部フォーム：現関連商品情報
+    //明細部フォーム：関連付けor食材登録押下
     $("body").on("click", ".shohinInfo div", function () {
-        let titleKey = $(this).closest("tr").find("input[name='titleKey']").val();
-        asOnClick_loadLayerShohinInfoSelect(titleKey);
+        if ($(this).text() === "食材登録") {
+            const shiiresakiShokuzaiCode = $(this).closest("tr").find("input[name='shiiresakiShokuzaiCode']").val();
+            const shiiresakiShokuzaiName = $(this).closest("tr").find("input[name='shiiresakiShokuzaiName']").val();
+            const kigyoCode = $(this).closest("tr").find("input[name='kigyoCode']").val();
+
+            const xData = {
+                "shiiresakiShokuzaiCode": shiiresakiShokuzaiCode,
+                "shiiresakiShokuzaiName": shiiresakiShokuzaiName,
+                "kigyoShokuzaiName": shiiresakiShokuzaiName,
+                "kigyoCode": kigyoCode,
+            };
+            asOnClick_openWindowTmf210(xData);
+        } else {
+            const titleKey = $(this).closest("tr").find("input[name='titleKey']").val();
+            asOnClick_loadLayerShohinInfoSelect(titleKey);
+        }
+    });
+
+    //明細部フォーム：現関連商品情報
+    $(document).on("click", ".relation span.link-text", function () {
+        const makerCode = $(this).closest("tr").find("input[name='makerCode']").val();
+        const makerPrivateCode = $(this).closest("tr").find("input[name='makerPrivateCode']").val();
+        const janCode = $(this).closest("tr").find("input[name='janCode']").val();
+        const fdbFlg = $(this).closest("tr").find("input[name='fdbFlg']").val();
+        const itfCode = $(this).closest("tr").find("input[name='itfCode']").val();
+
+        const xData = {
+            "makerCode": makerCode,
+            "makerPrivateCode": makerPrivateCode,
+            "commonShohinCode": janCode,
+            "fdbFlg": fdbFlg,
+            "hideQualityFlg": "",
+            "hidePriceFlg": "",
+            "itfCode": itfCode
+        };
+
+        asOnClick_openWindowFmf020(xData);
     });
 
     //明細部フォーム：商品関連付け削除
@@ -311,6 +346,34 @@ function afOnloadOnce() { // jshint ignore:line
 
         asOnClick_updateRecords(xMergeData);
     });
+
+    $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai div.input-button", function () {
+        let key = $(this).closest("tr").find("input[name='Key_loadLayerShohinInfoSelect']").val();
+        let makerCode = $("#makerCode_" + key).val();
+        let makerPrivateCode = $("#makerPrivateCode_" + key).val();
+        let janCode = $("#janCode_" + key).val();
+        let hideQualityFlg = $("#hideQualityFlg_" + key).val();
+        let hidePriceFlg = $("#hidePriceFlg_" + key).val();
+        let itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
+        let itfCodeList = itfCode.split(",");
+        if (itfCodeList.length > 1) {
+            alert("TODO ITFｺｰﾄﾞが複数存在するケースはITFｺｰﾄﾞ選択レイヤーを表示");
+            return;
+        }
+
+        let xData = {
+            "makerCode": makerCode,
+            "makerPrivateCode": makerPrivateCode,
+            "commonShohinCode": janCode,
+            "fdbFlg": fdbFlg,
+            "hideQualityFlg": hideQualityFlg,
+            "hidePriceFlg": hidePriceFlg,
+            "itfCode": itfCode
+        };
+
+        asOnClick_openWindowFmf020(xData);
+    });
+
 
     /*--------------------
 * 自動関連付け結果画面イベント割り当て
@@ -1383,12 +1446,15 @@ let windowTmf210;
 /**
  * openWindowTmf210ボタン押下時処理。
  */
-function asOnClick_openWindowTmf210() {
+function asOnClick_openWindowTmf210(vData) {
     if (windowTmf210 != null && !windowTmf210.closed) {
         windowTmf210.close();
     }
     windowTmf210 = aspit.openWindow("", "windowTmf210", 1100, 600);
-
+    openWindowFmf020Form.reset();
+    openWindowTmf210Form.defaultShokuzaiCode.value = vData.shiiresakiShokuzaiCode;
+    openWindowTmf210Form.defaultShokuzaiName.value = vData.shiiresakiShokuzaiName;
+    openWindowTmf210Form.selectedKigyoCode.value = vData.kigyoCode;
     openWindowTmf210Form.submit();
 }
 
@@ -1402,11 +1468,19 @@ let windowFmf020;
 /**
  * openWindowFmf020ボタン押下時処理。
  */
-function asOnClick_openWindowFmf020() {
+function asOnClick_openWindowFmf020(vData) {
     if (windowFmf020 != null && !windowFmf020.closed) {
         windowFmf020.close();
     }
     windowFmf020 = aspit.openWindow("", "windowFmf020", 1100, 600);
+    openWindowFmf020Form.reset();
+    //商品リンク遷移
+    openWindowFmf020Form.mode.value = "2"; //Fmf020Define MODE_NORMAL
+    openWindowFmf020Form.makerCode.value = vData.makerCode;
+    openWindowFmf020Form.makerPrivateCode.value = vData.makerPrivateCode;
+    openWindowFmf020Form.commonShohinCode.value = vData.commonShohinCode;
+    openWindowFmf020Form.hideQualityFlg.value = vData.hideQualityFlg;
+    openWindowFmf020Form.hidePriceFlg.value = vData.hidePriceFlg;
 
     openWindowFmf020Form.submit();
 }

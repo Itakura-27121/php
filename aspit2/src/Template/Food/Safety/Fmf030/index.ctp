@@ -195,15 +195,17 @@ use App\View\AspitFoodView;
 
 <?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'Tmf210', 'prefix' => 'food/master', '_base' => false])]); ?>
-<input type="hidden" name="popup" value="1">
+<input type="hidden" name="defaultShokuzaiCode" value="">
+<input type="hidden" name="defaultShokuzaiName" value="">
+<input type="hidden" name="selectedKigyoCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf020Form', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'Fmf020', '_base' => false])]); ?>
-<input type="hidden" name="popup" value="1">
-<?= $this->AspitFood->formEnd(); ?>
-
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileCSVForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFileCSV', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
+<input type="hidden" name="mode" value="">
+<input type="hidden" name="makerCode" value="">
+<input type="hidden" name="makerPrivateCode" value="">
+<input type="hidden" name="commonShohinCode" value="">
+<input type="hidden" name="hideQualityFlg" value="">
+<input type="hidden" name="hidePriceFlg" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'selectMeisaiForm', 'type' => 'post', 'target' => 'selectMeisaiForm', 'url' => $this->Url->build(['controller' => 'Fmf030', '_base' => false])]); ?>
