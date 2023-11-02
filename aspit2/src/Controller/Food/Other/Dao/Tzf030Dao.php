@@ -157,7 +157,7 @@ SQL;
         $updateTable = $searchItem['更新対象テーブル'];
 
         //SQL構築
-        $selectList = array_map(function ($item) use ($searchTable) {
+        $searchList = array_map(function ($item) use ($searchTable) {
             // 表示項目にテーブル名が設定してある場合を考慮
             if (strstr($item, '.')) {
                 return $item;
@@ -166,7 +166,7 @@ SQL;
             }
         }, explode(',', $searchItem['表示項目']));
         $updateItemList = array_map(function ($item) use ($updateTable) {
-            return $updateTable . '.' . $item['項目名'];
+            return $updateTable . '.' . $item['項目名'] . ' AS 更新' . $item['項目名'];
         }, $searchMeisaiItem);
         $searchItemList = array_map(function ($item) use ($searchTable) {
             // 検索項目にテーブル名が設定してある場合を考慮
@@ -176,7 +176,7 @@ SQL;
                 return $searchTable . '.' . $item . ' AS 検索' . $item;
             }
         }, explode(',', $searchItem['検索項目']));
-        $selectList = array_merge($selectList, $updateItemList, $searchItemList);
+        $selectList = array_merge($searchList, $updateItemList, $searchItemList);
 
         $sql = 'SELECT ' . implode(' , ', $selectList);
         $sql .= ' FROM ';
@@ -244,7 +244,7 @@ SQL;
             $sql .= ' WHERE ' . implode(' AND ', $whereConditionList);
         }
 
-        $sql .= ' ORDER BY ' . $searchItem['表示項目'];
+        $sql .= ' ORDER BY ' . implode(',', $searchList);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
