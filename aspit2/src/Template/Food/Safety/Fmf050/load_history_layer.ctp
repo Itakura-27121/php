@@ -175,6 +175,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                         <?php if ($uploadLog['バックアップファイルパス']): ?>
                                             <span class="link-text download-file" data-source-type="upload"
                                                   data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['ファイル名']) ?></span>
+                                            <input type="hidden" class="sourceType" value="upload"/>
+                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
                                         <?php else: ?>
                                             <?= h($uploadLog['ファイル名']) ?>
                                         <?php endif; ?>
@@ -211,6 +213,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                         <?php if ($uploadLog['エラーファイルパス']): ?>
                                             <span class="link-text download-file" data-source-type="uploadError"
                                                   data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
+                                            <input type="hidden" class="sourceType" value="uploadError"/>
+                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
