@@ -126,9 +126,15 @@ function afOnloadOnce() { // jshint ignore:line
                 patternForm.reset();
                 break;
             //TODO case 所定時間計算実行
-            //TODO case 年度タブ（前年）押下時
-            //TODO case 年度タブ（当年）押下時
-            //TODO case 年度タブ（翌年）押下時
+            case "loadTabNendo_1":
+                asOnClick_loadTab(1);
+                break;
+            case "loadTabNendo_2":
+                asOnClick_loadTab(2);
+                break;
+            case "loadTabNendo_3":
+                asOnClick_loadTab(3);
+                break;
             case "actionSave":
                 //更新処理
                 asOnClickUpdateData();
@@ -450,7 +456,53 @@ function asOnClickPatternName(vObj) {
     asOpenPatternSettingLayer(aspit.getFormData(meisaiForm, null, null));
 }
 
-//TODO 年度タブ押下時処理
+/**
+ * 年度タブ押下時処理。
+ *
+ */
+function asOnClick_loadTab(vMode) {
+    var xLoadTabNendo_1 = $("#loadTabNendo_1");
+    var xLoadTabNendo_2 = $("#loadTabNendo_2");
+    var xLoadTabNendo_3 = $("#loadTabNendo_3");
+    var xCriteriaTabContent_1 = $("#criteriaTabContent_1");
+    var xCriteriaTabContent_2 = $("#criteriaTabContent_2");
+    var xCriteriaTabContent_3 = $("#criteriaTabContent_3");
+    xLoadTabNendo_1.removeClass("tab-on");
+    xLoadTabNendo_2.removeClass("tab-on");
+    xLoadTabNendo_3.removeClass("tab-on");
+    switch (vMode) {
+        case 1:
+            xLoadTabNendo_1.addClass("tab-on");
+            xLoadTabNendo_1.css("color", "black");
+            xLoadTabNendo_2.css("color", "gray");
+            xLoadTabNendo_3.css("color", "gray");
+
+            xCriteriaTabContent_1.removeClass("display-none");
+            xCriteriaTabContent_2.addClass("display-none");
+            xCriteriaTabContent_3.addClass("display-none");
+            break;
+        case 2:
+            xLoadTabNendo_2.addClass("tab-on");
+            xLoadTabNendo_1.css("color", "gray");
+            xLoadTabNendo_2.css("color", "black");
+            xLoadTabNendo_3.css("color", "gray");
+
+            xCriteriaTabContent_1.addClass("display-none");
+            xCriteriaTabContent_2.removeClass("display-none");
+            xCriteriaTabContent_3.addClass("display-none");
+            break;
+        case 3:
+            xLoadTabNendo_3.addClass("tab-on");
+            xLoadTabNendo_1.css("color", "gray");
+            xLoadTabNendo_2.css("color", "gray");
+            xLoadTabNendo_3.css("color", "black");
+
+            xCriteriaTabContent_1.addClass("display-none");
+            xCriteriaTabContent_2.addClass("display-none");
+            xCriteriaTabContent_3.removeClass("display-none");
+            break;
+    }
+}
 
 //TODO 所定時間計算実行処理
 
@@ -669,6 +721,7 @@ function asOpenPatternSettingLayer(vData) {
         , data: vData
         , success: function () {
             aspit.openLayer(xLayerLevel, 10, 10);
+            asOnClick_loadTab(2);
             var $resultMessagePatternSettingLayer = $("#resultMessage_patternSettingLayer");
             if ($resultMessagePatternSettingLayer.val() !== "") {
                 //入力部・入力リセット非表示化

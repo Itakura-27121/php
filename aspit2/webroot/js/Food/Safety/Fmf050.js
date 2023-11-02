@@ -2548,10 +2548,14 @@ function as_loadDownloadLayer(vData) {
  * @param obj 新規登録ボタン押下時はNULL、リンク押下時は押下リンクオブジェクト
  */
 function asOnClick_openWindowFmf020(obj) {
+    if (windowFmf100 != null && !windowFmf100.closed) {
+        windowFmf100.close();
+    }
     if (windowFmf020 != null && !windowFmf020.closed) {
         windowFmf020.close();
+    }
+    if (windowFmf051 != null && !windowFmf051.closed) {
         windowFmf051.close();
-        windowFmf100.close();
     }
     windowFmf020 = aspit.openWindow(URL_BLANK, "windowFmf020", 1250, 550);
     openWindowFmf020Form.reset();
@@ -2571,6 +2575,7 @@ function asOnClick_openWindowFmf020(obj) {
         //新規登録：Fmf020Define MODE_NORMAL
         openWindowFmf020Form.mode.value = "1";
     }
+    openWindowFmf020Form.popup.value = "1";
     openWindowFmf020Form.submit();
 }
 
@@ -2583,12 +2588,18 @@ function asOnClick_openWindowFmf020(obj) {
  */
 function asOnClick_openWindowFmf100() {
     if (windowFmf100 != null && !windowFmf100.closed) {
-        windowFmf051.close();
         windowFmf100.close();
+    }
+    if (windowFmf020 != null && !windowFmf020.closed) {
         windowFmf020.close();
     }
-    windowFmf100 = aspit.openWindow("", "windowFmf100", 1100, 600);
-
+    if (windowFmf051 != null && !windowFmf051.closed) {
+        windowFmf051.close();
+    }
+    openWindowFmf100Form.popup.value = "1";
+    //店舗ユーザログオン時用のウィンドウ横幅調整
+    const width = WORK_USER_TYPE !== USER_TYPE_TENPO ? 1250 : 600;
+    windowFmf100 = aspit.openWindow("", "windowFmf100", width, 550);
     openWindowFmf100Form.submit();
 }
 
@@ -2600,13 +2611,16 @@ function asOnClick_openWindowFmf100() {
  * openWindowFmf051ボタン押下時処理。
  */
 function asOnClick_openWindowFmf051() {
-    if (windowFmf051 != null && !windowFmf051.closed) {
-        windowFmf020.close();
-        windowFmf051.close();
+    if (windowFmf100 != null && !windowFmf100.closed) {
         windowFmf100.close();
     }
-    windowFmf051 = aspit.openWindow("", "windowFmf051", 1100, 600);
-
+    if (windowFmf020 != null && !windowFmf020.closed) {
+        windowFmf020.close();
+    }
+    if (windowFmf051 != null && !windowFmf051.closed) {
+        windowFmf051.close();
+    }
+    windowFmf051 = aspit.openWindow("", "windowFmf051", 1250, 550);
     openWindowFmf051Form.submit();
 }
 
