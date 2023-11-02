@@ -2660,13 +2660,38 @@ PARTS;
      */
     private function updateWorkFdbPublishSetting(array $kigyoList, array $criteria, string $updateDateTime)
     {
-        //-- 事前削除
+        //・事前削除
         $this->deleteWorkFdbTable('', 'WM_FDB公開商品設定', $criteria);
 
-        //-- ワーク登録（
-        if ($this->notEmpty($kigyoList)) {
-            //SQL構築
-            $sql = <<<SQL
+        //・チェック無しなので登録なし
+        if (!$this->notEmpty($kigyoList)) {
+            return;
+        }
+
+        //※2100個以上のパラメータを渡すとエラーになるので調整する。
+        $recordList = [];
+        $count = count($kigyoList);
+        for ($idx = 0; $idx < $count; $idx++) {
+            $record = [
+                'kigyoCode' => $kigyoList[$idx],
+            ];
+            $recordList[] = $record;
+        }
+        $record220 = [];
+        $record220List = [];
+        foreach ($recordList as $record) {
+            $record220[] = $record;
+            if (count($record220) === 220) {
+                $record220List[] = $record220;
+                $record220 = [];
+            }
+        }
+        if ($record220) {
+            $record220List[] = $record220;
+        }
+
+        //SQL構築
+        $sql = <<<SQL
 INSERT INTO [WM_FDB公開商品設定] (
  [作成日時]
 ,[AspitID]
@@ -2681,34 +2706,33 @@ INSERT INTO [WM_FDB公開商品設定] (
 ) VALUES
  ('','',0,0,0,'','','','','')
 SQL;
-            //TODO : パラメータ2100までなので要修正 → insert2100Sample
-
+        foreach ($record220List as $record220) {
             $parameterInfoList = new ParameterInfoList();
             $valuesList = [];
-            foreach ($kigyoList as $kigyoCode) {
-                $key = str_pad((string)$kigyoCode, 3, '0', STR_PAD_LEFT);
+            foreach ($record220 as $key => $record) {
+                $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
                 $values = [
-                    ":createDateTime_$key",
-                    ":aspitId_$key",
-                    ":shiiresakiCode_$key",
-                    ":kigyoCode_$key",
+                    ":createDateTime_$suffix",
+                    ":aspitId_$suffix",
+                    ":shiiresakiCode_$suffix",
+                    ":kigyoCode_$suffix",
                     "0",    //業者CD=0固定
-                    ":makerCode_$key",
-                    ":makerPrivateCode_$key",
-                    ":commonShohinCode_$key",
-                    ":userId_$key",
-                    ":updateDateTime_$key",
+                    ":makerCode_$suffix",
+                    ":makerPrivateCode_$suffix",
+                    ":commonShohinCode_$suffix",
+                    ":userId_$suffix",
+                    ":updateDateTime_$suffix",
                 ];
                 $valuesList[] = '(' . implode(',', $values) . ')';
-                $parameterInfoList->addStrValue("createDateTime_$key", $criteria['createDateTime']);
-                $parameterInfoList->addStrValue("aspitId_$key", $criteria['aspitId']);
-                $parameterInfoList->addIntValue("shiiresakiCode_$key", $criteria['shiiresakiCode']);
-                $parameterInfoList->addIntValue("kigyoCode_$key", $kigyoCode);
-                $parameterInfoList->addStrValue("makerCode_$key", $criteria['makerCode']);
-                $parameterInfoList->addStrValue("makerPrivateCode_$key", $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue("commonShohinCode_$key", $criteria['commonShohinCode']);
-                $parameterInfoList->addStrValue("userId_$key", $criteria['userId']);
-                $parameterInfoList->addStrValue("updateDateTime_$key", $updateDateTime);
+                $parameterInfoList->addStrValue("createDateTime_$suffix", $criteria['createDateTime']);
+                $parameterInfoList->addStrValue("aspitId_$suffix", $criteria['aspitId']);
+                $parameterInfoList->addIntValue("shiiresakiCode_$suffix", $criteria['shiiresakiCode']);
+                $parameterInfoList->addIntValue("kigyoCode_$suffix", $record['kigyoCode']);
+                $parameterInfoList->addStrValue("makerCode_$suffix", $criteria['makerCode']);
+                $parameterInfoList->addStrValue("makerPrivateCode_$suffix", $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue("commonShohinCode_$suffix", $criteria['commonShohinCode']);
+                $parameterInfoList->addStrValue("userId_$suffix", $criteria['userId']);
+                $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
             }
             $sql = str_replace("('','',0,0,0,'','','','','')", implode(',', $valuesList), $sql);
 
@@ -2729,13 +2753,38 @@ SQL;
      */
     private function updateWorkFdbMakerEntryIn(array $gyoshaList, array $criteria, string $updateDateTime)
     {
-        //-- 事前削除
+        //・事前削除
         $this->deleteWorkFdbTable('', 'WM_FDBﾒｰｶｰ登録商品_IN', $criteria);
 
-        //-- ワーク登録
-        if ($this->notEmpty($gyoshaList)) {
-            //SQL構築
-            $sql = <<<SQL
+        //・チェック無しなので登録なし
+        if (!$this->notEmpty($gyoshaList)) {
+            return;
+        }
+
+        //※2100個以上のパラメータを渡すとエラーになるので調整する。
+        $recordList = [];
+        $count = count($gyoshaList);
+        for ($idx = 0; $idx < $count; $idx++) {
+            $record = [
+                'gyoshaCode' => $gyoshaList[$idx],
+            ];
+            $recordList[] = $record;
+        }
+        $record220 = [];
+        $record220List = [];
+        foreach ($recordList as $record) {
+            $record220[] = $record;
+            if (count($record220) === 220) {
+                $record220List[] = $record220;
+                $record220 = [];
+            }
+        }
+        if ($record220) {
+            $record220List[] = $record220;
+        }
+
+        //SQL構築
+        $sql = <<<SQL
 INSERT INTO [WM_FDBﾒｰｶｰ登録商品_IN] (
  [作成日時]
 ,[AspitID]
@@ -2751,37 +2800,37 @@ INSERT INTO [WM_FDBﾒｰｶｰ登録商品_IN] (
 ) VALUES
  ('','',0,'','','',0,0,0,'','')
 SQL;
-            //TODO : パラメータ2100までなので要修正 → insert2100Sample
-
+        foreach ($record220List as $record220) {
             $parameterInfoList = new ParameterInfoList();
             $valuesList = [];
-            foreach ($gyoshaList as $gyoshaCode) {
-                $key = str_pad((string)$gyoshaCode, 3, '0', STR_PAD_LEFT);
+            foreach ($record220 as $key => $record) {
+                $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
                 $values = [
-                    ":createDateTime_$key",
-                    ":aspitId_$key",
-                    ":aspitMakerCode_$key",
-                    ":makerCode_$key",
-                    ":makerPrivateCode_$key",
-                    ":commonShohinCode_$key",
-                    ":gyoshaCode_$key",
+                    ":createDateTime_$suffix",
+                    ":aspitId_$suffix",
+                    ":aspitMakerCode_$suffix",
+                    ":makerCode_$suffix",
+                    ":makerPrivateCode_$suffix",
+                    ":commonShohinCode_$suffix",
+                    ":gyoshaCode_$suffix",
                     "0",    //非公開ﾌﾗｸﾞ
                     "0",    //FDB取込ﾌﾗｸﾞ
-                    ":userId_$key",
-                    ":updateDateTime_$key",
+                    ":userId_$suffix",
+                    ":updateDateTime_$suffix",
                 ];
                 $valuesList[] = '(' . implode(',', $values) . ')';
-                $parameterInfoList->addStrValue("createDateTime_$key", $criteria['createDateTime']);
-                $parameterInfoList->addStrValue("aspitId_$key", $criteria['aspitId']);
-                $parameterInfoList->addIntValue("aspitMakerCode_$key", $criteria['aspitMakerCode']);
-                $parameterInfoList->addStrValue("makerCode_$key", $criteria['makerCode']);
-                $parameterInfoList->addStrValue("makerPrivateCode_$key", $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue("commonShohinCode_$key", $criteria['commonShohinCode']);
-                $parameterInfoList->addIntValue("gyoshaCode_$key", $gyoshaCode);
-                $parameterInfoList->addStrValue("userId_$key", $criteria['userId']);
-                $parameterInfoList->addStrValue("updateDateTime_$key", $updateDateTime);
+                $parameterInfoList->addStrValue("createDateTime_$suffix", $criteria['createDateTime']);
+                $parameterInfoList->addStrValue("aspitId_$suffix", $criteria['aspitId']);
+                $parameterInfoList->addIntValue("aspitMakerCode_$suffix", $criteria['aspitMakerCode']);
+                $parameterInfoList->addStrValue("makerCode_$suffix", $criteria['makerCode']);
+                $parameterInfoList->addStrValue("makerPrivateCode_$suffix", $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue("commonShohinCode_$suffix", $criteria['commonShohinCode']);
+                $parameterInfoList->addIntValue("gyoshaCode_$suffix", $record['gyoshaCode']);
+                $parameterInfoList->addStrValue("userId_$suffix", $criteria['userId']);
+                $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
             }
             $sql = str_replace("('','',0,'','','',0,0,0,'','')", implode(',', $valuesList), $sql);
+
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindParameterInfoList($parameterInfoList);
