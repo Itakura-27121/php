@@ -2691,7 +2691,7 @@ PARTS;
         }
 
         //SQL構築
-        $sql = <<<SQL
+        $baseSql = <<<SQL
 INSERT INTO [WM_FDB公開商品設定] (
  [作成日時]
 ,[AspitID]
@@ -2734,7 +2734,7 @@ SQL;
                 $parameterInfoList->addStrValue("userId_$suffix", $criteria['userId']);
                 $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
             }
-            $sql = str_replace("('','',0,0,0,'','','','','')", implode(',', $valuesList), $sql);
+            $sql = str_replace("('','',0,0,0,'','','','','')", implode(',', $valuesList), $baseSql);
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -2784,7 +2784,7 @@ SQL;
         }
 
         //SQL構築
-        $sql = <<<SQL
+        $baseSql = <<<SQL
 INSERT INTO [WM_FDBﾒｰｶｰ登録商品_IN] (
  [作成日時]
 ,[AspitID]
@@ -2829,7 +2829,7 @@ SQL;
                 $parameterInfoList->addStrValue("userId_$suffix", $criteria['userId']);
                 $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
             }
-            $sql = str_replace("('','',0,'','','',0,0,0,'','')", implode(',', $valuesList), $sql);
+            $sql = str_replace("('','',0,'','','',0,0,0,'','')", implode(',', $valuesList), $baseSql);
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
