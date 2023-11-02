@@ -2855,7 +2855,6 @@ SQL;
                 'createDateTime' => $requestData['createDateTime'],
                 'aspitId'        => $this->getAspitID(),
                 'workComCode'    => $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode(),
-                'isKigyo'        => $requestData['kigyoCode'] > '0',
             ];
 
         //TODO: ・存在チェック
@@ -2871,16 +2870,17 @@ SQL;
         //TODO: ・TMP_ 削除 <- WM_FDB一時保存情報 から取得
         //TODO: ・業者食材CDがあるとき、M_FDB商品関連_企業のMERGE
 
-        $count = 0;
+        $fdbTableType = $requestData['kigyoCode'] > '0' ? self::FDB_TABLE_TYPE_KIGYO : self::FDB_TABLE_TYPE_MAIN;
 
+        $count = 0;
         //・商品情報を更新
-        $count += $this->updateFdbDataByWork(MasterKeyCode::SHOHIN, $criteria, $updateDateTime);
+        $count += $this->updateFdbDataByWork(MasterKeyCode::SHOHIN, $fdbTableType, $criteria, $updateDateTime);
         //・ITF情報を更新
-        $count += $this->updateFdbDataByWork(MasterKeyCode::ITF, $criteria, $updateDateTime);
+        $count += $this->updateFdbDataByWork(MasterKeyCode::ITF, $fdbTableType, $criteria, $updateDateTime);
         //・内訳情報を更新
-        $count += $this->updateFdbDataByWork(MasterKeyCode::UCHIWAKE, $criteria, $updateDateTime);
+        $count += $this->updateFdbDataByWork(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria, $updateDateTime);
         //・画像情報を更新
-        $count += $this->updateFdbDataByWork(MasterKeyCode::IMAGE, $criteria, $updateDateTime);
+        $count += $this->updateFdbDataByWork(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $updateDateTime);
 
         //・公開設定を更新
         if ($requestData['isMaker']) {
@@ -2895,14 +2895,15 @@ SQL;
      * FDB情報マスタのレコード更新処理。
      *
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param string $fdbTableType   参照元FDBテーブル区分
      * @param array  $criteria       抽出条件
      * @param string $updateDateTime 更新日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateFdbDataByWork(string $masterKeyCode, array $criteria, string $updateDateTime): int
+    private function updateFdbDataByWork(string $masterKeyCode, string $fdbTableType, array $criteria, string $updateDateTime): int
     {
-        $count = 0;
+        $aspitSession = $this->getAspitSession();
 
         //・[M_FDBﾏｽﾀ項目名管理]を取得（メーカーコード,メーカープライベートコード,共通商品コード以外）
         if ($masterKeyCode === MasterKeyCode::ITF) {
@@ -2915,43 +2916,48 @@ SQL;
             return $item['登録ﾃｰﾌﾞﾙ名'];
         }, $fdbColumnList));
 
+        $count = 0;
         foreach ($tableNameList as $tableName) {
+            $targetTableName = $this->getReplacedTableName($fdbTableType, $tableName);
             $workTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
-            if ($criteria['isKigyo']) {
-                $targetTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_KIGYO, $tableName);
-            } else {
-                $targetTableName = $tableName;
-            }
 
             $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {
                 return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
             });
 
-            //-- マスタテーブル事前削除
-            $sql = 'DELETE FROM' . " [$targetTableName] ";
-            $sql .= " WHERE [業者CD] = :workComCode";
-            $sql .= " AND [メーカーコード] = :makerCode";
-            $sql .= " AND [メーカープライベートコード] = :makerPrivateCode";
-            $sql .= " AND [共通商品コード] = :commonShohinCode";
-            if ($criteria['isKigyo']) {
-                $sql = str_replace('[業者CD]', '[企業CD]', $sql);
+            //・M_xxx, M_xxx_企業 は事前削除
+            if ($fdbTableType !== self::FDB_TABLE_TYPE_TEMP) {
+                //SQL構築
+                $sql = 'DELETE FROM' . " [$targetTableName] ";
+                $sql .= " WHERE [業者CD] = :workComCode";
+                $sql .= " AND [メーカーコード] = :makerCode";
+                $sql .= " AND [メーカープライベートコード] = :makerPrivateCode";
+                $sql .= " AND [共通商品コード] = :commonShohinCode";
+                if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
+                    $sql = str_replace('[業者CD]', '[企業CD]', $sql);
+                }
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('workComCode', $criteria['workComCode']);
+                $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
+                $stmt->executeSql();
             }
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('workComCode', $criteria['workComCode']);
-            $stmt->bindStrValue('makerCode', $criteria['makerCode']);
-            $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-            $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
-            $stmt->executeSql();
 
-            //-- マスタテーブル登録
-            //SELECT句用
+            //・テーブル登録
+            //-- SELECT句用（固定）
             $selectList = array_map(function (array $item) {
                 return "[{$item['項目名']}]";
             }, $columnList);
+            $selectList = array_merge($selectList, [
+                '[メーカーコード]',
+                '[メーカープライベートコード]',
+                '[共通商品コード]',
+                '[ﾕｰｻﾞID]',
+            ]);
 
-            //※※[M_FDBﾏｽﾀ項目名管理]に無く、Mに複写したい項目をここに別記
-            //TODO:関数化？
+            //※※ [M_FDBﾏｽﾀ項目名管理]に無く、Mに複写したい項目をここに別記 ※※
             if ($masterKeyCode === MasterKeyCode::IMAGE) {
                 $selectList = array_merge($selectList, [
                     '[画像ファイル]',
@@ -2959,23 +2965,34 @@ SQL;
                 ]);
             }
 
-            $toSelectList = array_merge($selectList, [
-                $criteria['isKigyo'] ? '[企業CD]' : '[業者CD]',
-                '[メーカーコード]',
-                '[メーカープライベートコード]',
-                '[共通商品コード]',
-                '[ﾕｰｻﾞID]',
-                '[更新日付]',
-            ]);
-            // ↑↓ 項目が一致する事
-            $fromSelectList = array_merge($selectList, [
-                '[業者CD]',
-                '[メーカーコード]',
-                '[メーカープライベートコード]',
-                '[共通商品コード]',
-                '[ﾕｰｻﾞID]',
-                ':updateDateTime',
-            ]);
+            //-- 登録先テーブルにより項目を変更
+            if ($fdbTableType === self::FDB_TABLE_TYPE_TEMP) {
+                //-- TMP_xxx に登録
+                $toSelectList = array_merge($selectList, [
+                    '[作成日時]',
+                    '[業者CD]',
+                    '[企業CD]',
+                    '[更新日付]',
+                ]);
+                // ↑↓ 項目が一致する事
+                $fromSelectList = array_merge($selectList, [
+                    ':createDateTime',
+                    ':gyoshaCode',
+                    ':kigyoCode',
+                    ':updateDateTime',
+                ]);
+            } else {
+                //-- M_xxx, M_xxx_企業 に登録
+                $toSelectList = array_merge($selectList, [
+                    ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO ? '[企業CD]' : '[業者CD]'),
+                    '[更新日付]',
+                ]);
+                // ↑↓ 項目が一致する事
+                $fromSelectList = array_merge($selectList, [
+                    '[業者CD]',
+                    ':updateDateTime',
+                ]);
+            }
 
             //SQL構築
             $sql = 'INSERT INTO' . " [$targetTableName] ";
@@ -2985,6 +3002,23 @@ SQL;
             //プリペアドステートメント
             $stmt = $this->getStmtOfFdbInfoData($sql, self::FDB_TABLE_TYPE_WORK, $criteria);
             $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            if ($fdbTableType === self::FDB_TABLE_TYPE_TEMP) {
+                $stmt->bindStrValue('createDateTime', $updateDateTime);
+                switch ($aspitSession->workUserType()) {
+                    case UserType::HONBU:
+                    case UserType::TENPO:
+                        $stmt->bindIntValue('gyoshaCode', 0);
+                        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+                        break;
+                    case UserType::SHIIRE:
+                        $stmt->bindIntValue('gyoshaCode', $aspitSession->workComCode());
+                        $stmt->bindIntValue('kigyoCode', 0);
+                        break;
+                    default:
+                        $stmt->bindIntValue('gyoshaCode', 0);
+                        $stmt->bindIntValue('kigyoCode', 0);
+                }
+            }
             $count += $stmt->executeSql();
 
             //-- マスタテーブルを登録したのでワークテーブルを削除する
@@ -3223,117 +3257,21 @@ SQL;
             'aspitId'        => $this->getAspitID(),
         ];
 
+        $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
+
         //・商品情報を更新
-        $this->updateTemporaryFdbData(MasterKeyCode::SHOHIN, $criteria, $createDateTime);
+        $this->updateFdbDataByWork(MasterKeyCode::SHOHIN, $fdbTableType, $criteria, $createDateTime);
         //・ITF情報を更新
-        $this->updateTemporaryFdbData(MasterKeyCode::ITF, $criteria, $createDateTime);
+        $this->updateFdbDataByWork(MasterKeyCode::ITF, $fdbTableType, $criteria, $createDateTime);
         //・内訳情報を更新
-        $this->updateTemporaryFdbData(MasterKeyCode::UCHIWAKE, $criteria, $createDateTime);
+        $this->updateFdbDataByWork(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria, $createDateTime);
         //・画像情報を更新
-        $this->updateTemporaryFdbData(MasterKeyCode::IMAGE, $criteria, $createDateTime);
+        $this->updateFdbDataByWork(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
 
         //・公開設定を更新
         if ($requestData['isMaker']) {
-            $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
             $this->updateFdbPublishSettingByWork($fdbTableType, $criteria, $createDateTime);
             $this->updateFdbMakerEntryInByWork($fdbTableType, $criteria, $createDateTime);
-        }
-    }
-
-    /**
-     * FDB情報テンポラリのレコード更新処理。
-     *
-     * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param array  $criteria       抽出条件
-     * @param string $createDateTime 作成日時（テンポラリテーブル用）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateTemporaryFdbData(string $masterKeyCode, array $criteria, string $createDateTime)
-    {
-        $aspitSession = $this->getAspitSession();
-
-        //・[M_FDBﾏｽﾀ項目名管理]を取得（メーカーコード,メーカープライベートコード,共通商品コード以外）
-        if ($masterKeyCode === MasterKeyCode::ITF) {
-            $exclude = [3, 4, 5];
-        } else {
-            $exclude = [2, 3, 4];
-        }
-        $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, $exclude);
-        $tableNameList = array_unique(array_map(function ($item) {
-            return $item['登録ﾃｰﾌﾞﾙ名'];
-        }, $fdbColumnList));
-
-        foreach ($tableNameList as $tableName) {
-            $workTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, $tableName);
-            $tempTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_TEMP, $tableName);
-
-            $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {
-                return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
-            });
-
-            //-- テンポラリテーブル登録
-            //SELECT句用
-            $selectList = array_map(function (array $item) {
-                return "[{$item['項目名']}]";
-            }, $columnList);
-
-            //※※[M_FDBﾏｽﾀ項目名管理]に無く、TMPに複写したい項目をここに別記
-            if ($masterKeyCode === MasterKeyCode::IMAGE) {
-                $selectList = array_merge($selectList, [
-                    '[画像ファイル]',
-                    '[拡張子]',
-                ]);
-            }
-
-            $toSelectList = array_merge($selectList, [
-                '[作成日時]',
-                '[業者CD]',
-                '[企業CD]',
-                '[メーカーコード]',
-                '[メーカープライベートコード]',
-                '[共通商品コード]',
-                '[ﾕｰｻﾞID]',
-                '[更新日付]',
-            ]);
-            // ↑↓ 項目が一致する事
-            $fromSelectList = array_merge($selectList, [
-                ':createDateTime',
-                ':gyoshaCode',
-                ':kigyoCode',
-                '[メーカーコード]',
-                '[メーカープライベートコード]',
-                '[共通商品コード]',
-                '[ﾕｰｻﾞID]',
-                ':updateDateTime',
-            ]);
-
-            //SQL構築
-            $sql = 'INSERT INTO' . " [$tempTableName] ";
-            $sql .= ' ( ' . implode(',', $toSelectList) . ' )';
-            $sql .= $this->getSqlOfFdbInfoData(self::FDB_TABLE_TYPE_WORK, $tableName, $fromSelectList);
-
-            //プリペアドステートメント
-            $stmt = $this->getStmtOfFdbInfoData($sql, self::FDB_TABLE_TYPE_WORK, $criteria);
-            $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('updateDateTime', $createDateTime);
-            switch ($aspitSession->workUserType()) {
-                case UserType::HONBU:
-                case UserType::TENPO:
-                    $stmt->bindIntValue('gyoshaCode', 0);
-                    $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-                    break;
-                case UserType::SHIIRE:
-                    $stmt->bindIntValue('gyoshaCode', $aspitSession->workComCode());
-                    $stmt->bindIntValue('kigyoCode', 0);
-                    break;
-                default:
-                    $stmt->bindIntValue('gyoshaCode', 0);
-                    $stmt->bindIntValue('kigyoCode', 0);
-            }
-            $stmt->executeSql();
-
-            //-- テンポラリテーブルを登録したのでワークテーブルを削除する
-            $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
         }
     }
     //endregion
