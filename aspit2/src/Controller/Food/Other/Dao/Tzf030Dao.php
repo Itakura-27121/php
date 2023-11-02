@@ -187,7 +187,7 @@ SQL;
         // 結合条件の生成
         $searchConditionList = explode(',', $searchItem['検索項目']);
         $onList = array_map(function ($searchCondition) use ($searchTable, $updateTable) {
-            // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+            // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
             if (strstr($searchCondition, '.')) {
                 return $searchCondition . ' = ' . $updateTable . '.' . mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
             } else {
@@ -208,7 +208,7 @@ SQL;
             switch ($requestData[$codeMethod]) {
                 case CodeMethod::VALUE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+                        // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
                         if (strstr($searchCondition, '.')) {
                             $whereConditionList[] = $searchCondition . ' = :' . $codeFrom;
                         } else {
@@ -219,7 +219,7 @@ SQL;
                     break;
                 case CodeMethod::RANGE:
                     if ($this->notEmpty($requestData[$codeFrom])) {
-                        // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+                        // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
                         if (strstr($searchCondition, '.')) {
                             $whereConditionList[] = $searchCondition . ' >= :' . $codeFrom;
                         } else {
@@ -228,7 +228,7 @@ SQL;
                         $parameterInfoList->addIntValue($codeFrom, $requestData[$codeFrom]);
                     }
                     if ($this->notEmpty($requestData[$codeTo])) {
-                        // 検索テーブルにサブクエリが登録され、検索項目にテーブル名が設定してある場合を考慮
+                        // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
                         if (strstr($searchCondition, '.')) {
                             $whereConditionList[] = $searchCondition . ' <= :' . $codeTo;
                         } else {
