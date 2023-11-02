@@ -157,13 +157,25 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 
 <?php //ポップアップ用*/ ?>
 <?php //食材選択（食の安心画面）用*/ ?>
-<?= $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormFmf030', 'type' => 'post', 'target' => 'popupFmf030',
+<?php // TODO:食の安心リニューアルにより削除予定?>
+<?php /* $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormFmf030', 'type' => 'post', 'target' => 'popupFmf030',
                                         'url' => AspitPath::getBaseUrlOfAsp() . '/safetyfood/fm/fmf030/defaultkanren.asp']); ?>
 <?= $this->AspitFood->hidden('hidGyosyaCd', ['id' => 'fmf030ShiiresakiCode', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('hidSelectKigyoCd', ['id' => 'fmf030SelectKigyoCode', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('hidShokuzaiCd', ['id' => 'fmf030ShiiresakiShokuzaiCode', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('hidTransFlg', ['id' => 'fmf030TransFlag', 'value' => '1']) ?>
 <?= $this->AspitFood->hidden('hidShokuzaiNm', ['id' => 'fmf030ShiiresakiShokuzaiName', 'value' => '']) ?>
+<?= $this->AspitFood->formEnd(); */?>
+
+<?php //食材選択（食の安心画面）用*/ ?>
+<?php //TODO:FMF030の製造で必要とのことなので仮で追加*/ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'popupFormFmf030', 'type' => 'post', 'target' => 'popupFmf030', 'url' => $this->Url->build(['controller' => 'fmf030', 'prefix' => 'food/safety', '_base' => false])]); ?>
+    <input type="hidden" name="popup" value="1">
+    <?= $this->AspitFood->hidden('hidGyosyaCd', ['id' => 'fmf030ShiiresakiCode', 'value' => '']) ?>
+    <?= $this->AspitFood->hidden('hidSelectKigyoCd', ['id' => 'fmf030SelectKigyoCode', 'value' => '']) ?>
+    <?= $this->AspitFood->hidden('hidShokuzaiCd', ['id' => 'fmf030ShiiresakiShokuzaiCode', 'value' => '']) ?>
+    <?= $this->AspitFood->hidden('hidTransFlg', ['id' => 'fmf030TransFlag', 'value' => '1']) ?>
+    <?= $this->AspitFood->hidden('hidShokuzaiNm', ['id' => 'fmf030ShiiresakiShokuzaiName', 'value' => '']) ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php //変更履歴用*/ ?>

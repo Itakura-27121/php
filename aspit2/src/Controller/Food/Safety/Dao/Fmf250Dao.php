@@ -318,8 +318,8 @@ SELECT
 ,CASE WHEN 承認段階_2.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_2.[承認ユーザID],']',承認段階_2.所属名称,'（',承認段階_2.[ﾕｰｻﾞ名],'）') ELSE '' END AS [2段階目]
 ,CASE WHEN 承認段階_3.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_3.[承認ユーザID],']',承認段階_3.所属名称,'（',承認段階_3.[ﾕｰｻﾞ名],'）') ELSE '' END AS [3段階目]
 ,CASE WHEN 承認段階_4.[承認ユーザID] <> '' THEN CONCAT('[',承認段階_4.[承認ユーザID],']',承認段階_4.所属名称,'（',承認段階_4.[ﾕｰｻﾞ名],'）') ELSE '' END AS [4段階目]
-,承認依頼先.企業名称 AS 承認依頼先名称
-,CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報
+,'' AS 承認依頼先名称
+,'' AS 承認依頼先ユーザ情報
 FROM [WM_FDB承認ルート] WITH(NOLOCK)
 LEFT JOIN (
   SELECT
@@ -405,6 +405,12 @@ LEFT JOIN (
 ON 承認段階_4.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
 AND 承認段階_4.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
 AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD]
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+  AND ([行番号] BETWEEN :rowNumberFrom AND :rowNumberTo)
+SQL;
+
+        $parts = <<<PARTS
 LEFT JOIN (
   SELECT
     依頼先.[承認依頼先ユーザID]
@@ -418,7 +424,7 @@ LEFT JOIN (
   INNER JOIN [M_ユーザ] AS 依頼先ユーザ
     ON 依頼先ユーザ.[ﾕｰｻﾞID] = 依頼先.[承認依頼先ユーザID]
     AND 依頼先ユーザ.[企業CD] = 依頼先.[承認依頼先ユーザ企業CD]
-    AND 依頼先ユーザ.[利用者区分] = 3
+    AND 依頼先ユーザ.[利用者区分] = :shoninOrderUserType
   INNER JOIN [M_企業] AS 依頼先企業
     ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]
   INNER JOIN [M_店舗] AS 依頼先所属
@@ -428,16 +434,51 @@ LEFT JOIN (
 ON 承認依頼先.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
 AND 承認依頼先.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
 AND 承認依頼先.[承認依頼先ユーザ企業CD] = [WM_FDB承認ルート].[承認依頼先ユーザ企業CD]
-WHERE [作成日時] = :createDateTime
-  AND [AspitID] = :aspitId
-  AND ([行番号] BETWEEN :rowNumberFrom AND :rowNumberTo)
-SQL;
+PARTS;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $parameterInfoList->addIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::SHIIRE:
+                //承認担当
+                $sql = str_replace(",担当所属.[店舗名称] AS 所属名称", ",担当所属.[営業所名称] AS 所属名称", $sql);
+                $sql = str_replace("LEFT JOIN [M_店舗] AS 担当所属", "LEFT JOIN [M_仕入先営業所] AS 担当所属", $sql);
+                $sql = str_replace("ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]", "ON 担当所属.[仕入先CD] = 担当ユーザ.[企業CD]", $sql);
+                $sql = str_replace("AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]", "AND 担当所属.[営業所CD] = 担当ユーザ.[店舗CD]", $sql);
+                //仕入先の承認ルートの場合、承認依頼先は企業
+                $sql = str_replace("AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD]", "AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD] " . $parts, $sql);
+                $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
+                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", ",CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報", $sql);
+                $parameterInfoList->addIntValue('shoninOrderUserType', 3);
+                break;
+            case UserType::MAKER:
+                //承認担当
+                $sql = str_replace(",担当所属.[店舗名称] AS 所属名称", ",'' AS 所属名称", $sql);
+                $sql = str_replace("LEFT JOIN [M_店舗] AS 担当所属", "", $sql);
+                $sql = str_replace("ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]", "", $sql);
+                $sql = str_replace("AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]", "", $sql);
+                //メーカーの承認ルートの場合、承認依頼先は仕入先
+                $sql = str_replace("AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD]", "AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD] " . $parts, $sql);
+                $sql = str_replace("INNER JOIN [M_企業] AS 依頼先企業", "INNER JOIN [M_仕入先] AS 依頼先企業", $sql);
+                $sql = str_replace("ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]", "ON 依頼先企業.[仕入先CD] = 依頼先ユーザ.[企業CD]", $sql);
+                $sql = str_replace("INNER JOIN [M_店舗] AS 依頼先所属", "INNER JOIN [M_仕入先営業所] AS 依頼先所属", $sql);
+                $sql = str_replace("ON 依頼先所属.[企業CD] = 依頼先ユーザ.[企業CD]", "ON 依頼先所属.[仕入先CD] = 依頼先ユーザ.[企業CD]", $sql);
+                $sql = str_replace("AND 依頼先所属.[店舗CD] = 依頼先ユーザ.[店舗CD]", "AND 依頼先所属.[営業所CD] = 依頼先ユーザ.[店舗CD]", $sql);
+                $sql = str_replace("[企業名称]", "[仕入先名称]", $sql);
+                $sql = str_replace("[店舗名称]", "[営業所名称]", $sql);
+
+                $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
+                $sql = str_replace(",'' AS 承認依頼先ユーザ情報", ",CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報", $sql);
+                $parameterInfoList->addIntValue('shoninOrderUserType', 2);
+                break;
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
-        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindParameterInfoList($parameterInfoList);
 
         //複数項目取得
         $data = $stmt->selectArrayData();

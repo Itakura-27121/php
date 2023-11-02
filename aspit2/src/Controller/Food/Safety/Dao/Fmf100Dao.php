@@ -41,19 +41,6 @@ class Fmf100Dao extends BaseAspitFoodDao
     //region index等での利用を想定したサンプルメソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistTenpoList(array $criteria): bool
-    {
-        $dao = new SelectboxTenpoDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
-
-    /**
      * 食の安心機能使用区分の取得処理。
      *
      * @return bool レコード有無
@@ -1379,7 +1366,6 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[原材料原産地]
 ,[原材料原産地条件]
 ,[主原料の遺伝子組換]
-,[最終更新日付]
 ,[必須項目_全て]
 ,[必須項目_一部]
 ,[必須項目_取引先]
@@ -1426,9 +1412,9 @@ SELECT
 ,:commonShohinCodeTo AS [共通商品ｺｰﾄﾞTO]
 ,:pb_nbCode AS [PB/NB分類ｺｰﾄﾞ]
 ,:shohinName AS [商品名称]
-,2 AS [商品名称条件]
+,1 AS [商品名称条件]
 ,'' AS [規格]
-,2 AS [規格条件]
+,1 AS [規格条件]
 ,0 AS [ｱﾚﾙｹﾞﾝ情報]
 ,0 AS [ｱﾚﾙｹﾞﾝｺﾝﾀﾐ]
 ,'0' AS [原産国ｺｰﾄﾞ]
@@ -1437,9 +1423,8 @@ SELECT
 ,'' AS [原材料]
 ,2 AS [原材料条件]
 ,'' AS [原材料原産地]
-,2 AS [原材料原産地条件]
+,1 AS [原材料原産地条件]
 ,0 AS [主原料の遺伝子組換]
-,'' AS [最終更新日付]
 ,0 AS [必須項目_全て]
 ,0 AS [必須項目_一部]
 ,0 AS [必須項目_取引先]
