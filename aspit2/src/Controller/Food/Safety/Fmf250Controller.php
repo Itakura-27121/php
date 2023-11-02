@@ -130,8 +130,7 @@ class Fmf250Controller extends BaseAspitSafetyController
             if ($requestData['createDateTime'] === '') {
                 $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //ワークデータの登録
-                $num = $dao->insertWorkTableList($requestData['createDateTime'], $requestData);
-                print($num);
+                $dao->insertWorkTableList($requestData['createDateTime'], $requestData);
                 //初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;

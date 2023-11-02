@@ -405,6 +405,12 @@ LEFT JOIN (
 ON 承認段階_4.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
 AND 承認段階_4.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
 AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD]
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+  AND ([行番号] BETWEEN :rowNumberFrom AND :rowNumberTo)
+SQL;
+
+$parts = <<<PARTS
 LEFT JOIN (
   SELECT
     依頼先.[承認依頼先ユーザID]
@@ -418,7 +424,7 @@ LEFT JOIN (
   INNER JOIN [M_ユーザ] AS 依頼先ユーザ
     ON 依頼先ユーザ.[ﾕｰｻﾞID] = 依頼先.[承認依頼先ユーザID]
     AND 依頼先ユーザ.[企業CD] = 依頼先.[承認依頼先ユーザ企業CD]
-    AND 依頼先ユーザ.[利用者区分] = 3
+    AND 依頼先ユーザ.[利用者区分] = :shoninOrderUserType
   INNER JOIN [M_企業] AS 依頼先企業
     ON 依頼先企業.[企業CD] = 依頼先ユーザ.[企業CD]
   INNER JOIN [M_店舗] AS 依頼先所属
@@ -428,16 +434,28 @@ LEFT JOIN (
 ON 承認依頼先.[承認ルートCD] = [WM_FDB承認ルート].[承認ルートCD]
 AND 承認依頼先.[利用者区分] = [WM_FDB承認ルート].[利用者区分]
 AND 承認依頼先.[承認依頼先ユーザ企業CD] = [WM_FDB承認ルート].[承認依頼先ユーザ企業CD]
-WHERE [作成日時] = :createDateTime
-  AND [AspitID] = :aspitId
-  AND ([行番号] BETWEEN :rowNumberFrom AND :rowNumberTo)
-SQL;
+PARTS;
+
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::SHIIRE:
+                //仕入先の承認ルートの場合、承認依頼先は企業
+                $sql = str_replace('AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD]', 'AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD] ' . $parts, $sql);
+                $stmt->bindIntValue('shoninOrderUserType', 3);
+                break;
+            case UserType::MAKER:
+                //メーカーの承認ルートの場合、承認依頼先は仕入先
+                $sql = str_replace('AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD]', 'AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD] ' . $parts, $sql);
+                $stmt->bindIntValue('shoninOrderUserType', 2);
+                break;
+        }
 
         //複数項目取得
         $data = $stmt->selectArrayData();
