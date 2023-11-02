@@ -17,6 +17,7 @@ use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmfl21Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
+use Exception;
 
 
 /**
@@ -171,6 +172,7 @@ class Tmfl21Controller extends BaseAspitMasterController
      * 変形労働パターン設定レイヤ表示処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfl21/loadLayerPatternSetting で呼ばれる。
+     * @throws Exception
      */
     public function loadLayerPatternSetting()
     {
@@ -189,12 +191,13 @@ class Tmfl21Controller extends BaseAspitMasterController
         $dao = new Tmfl21Dao($this);
         $patternData = [];
         $getsudoList = [];
+        $fixedTimeList = [];
         $resultMessage = '';
         try {
             $patternData = $dao->selectChangeWorkSetting($meisaiFormData);
             if ($patternData['変形労働種別'] = Tmfl21Dao::CHANGE_WORK_TYPE_MONTH) {
                 $getsudoList = $dao->createGetsudoList();
-                //TODO 所定時間の取得（変形労働種別が月変形の場合のみ）
+                $fixedTimeList = $dao->selectFixedTime($meisaiFormData['selectedPatternCode'], $getsudoList);
             }
         } catch (AspitException $e) {
             $resultMessage = $e->getMessage();
@@ -202,7 +205,7 @@ class Tmfl21Controller extends BaseAspitMasterController
         }
 
         //View変数の初期化
-        $this->set(compact('patternData', 'meisaiFormData', 'getsudoList', 'resultMessage'));
+        $this->set(compact('patternData', 'meisaiFormData', 'getsudoList', 'fixedTimeList', 'resultMessage'));
     }
 
     /**

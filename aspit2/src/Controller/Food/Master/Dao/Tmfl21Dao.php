@@ -355,7 +355,45 @@ SQL;
         return $getsudoList;
     }
 
-    //TODO 所定時間の取得処理
+    /**
+     * [M_変形労働別月別所定時間設定]を取得
+     *
+     *
+     * @throws AspitDatabaseException
+     */
+    public function selectFixedTime(string $patternCode, array $getsudoList): array
+    {
+        $sql = <<<SQL
+SELECT
+  [企業CD]
+  , [変形労働ﾊﾟﾀｰﾝCD]
+  , [年]
+  , [年月]
+  , [月所定時間]
+  , [月所定時間PA]
+FROM [M_変形労働別月別所定時間設定] WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+AND 変形労働ﾊﾟﾀｰﾝCD = :patternCode
+AND [年] BETWEEN :nendoFrom AND :nendoTo
+ORDER BY [年月]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $patternCode);
+        $stmt->bindStrValue('nendoFrom', substr($getsudoList[0][0]['年月'], 0, 4));
+        $stmt->bindStrValue('nendoTo', substr($getsudoList[2][0]['年月'], 0, 4));
+        $tempArray = $stmt->selectArrayData();
+
+        $returnList = [];
+        foreach ($tempArray as $row) {
+            $returnList[$row['年月']]['月所定時間社員'] = $row['月所定時間'];
+            $returnList[$row['年月']]['月所定時間PA'] = $row['月所定時間PA'];
+        }
+
+        return $returnList;
+    }
 
     /**
      * [M_変形労働ﾊﾟﾀｰﾝ]データ更新処理
