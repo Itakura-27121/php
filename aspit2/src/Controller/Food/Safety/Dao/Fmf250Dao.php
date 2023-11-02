@@ -443,6 +443,11 @@ PARTS;
 
         switch ($this->getAspitSession()->workUserType()) {
             case UserType::SHIIRE:
+                //承認担当
+                $sql = str_replace(",担当所属.[店舗名称] AS 所属名称", ",担当所属.[営業所名称] AS 所属名称", $sql);
+                $sql = str_replace("LEFT JOIN [M_店舗] AS 担当所属", "LEFT JOIN [M_仕入先営業所] AS 担当所属", $sql);
+                $sql = str_replace("ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]", "ON 担当所属.[仕入先CD] = 担当ユーザ.[企業CD]", $sql);
+                $sql = str_replace("AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]", "AND 担当所属.[営業所CD] = 担当ユーザ.[店舗CD]", $sql);
                 //仕入先の承認ルートの場合、承認依頼先は企業
                 $sql = str_replace("AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD]", "AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD] " . $parts, $sql);
                 $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
@@ -451,7 +456,10 @@ PARTS;
                 break;
             case UserType::MAKER:
                 //承認担当
-                $sql = str_replace("担当所属.[店舗名称]", "担当所属.[店舗名称]", $sql);
+                $sql = str_replace(",担当所属.[店舗名称] AS 所属名称", ",'' AS 所属名称", $sql);
+                $sql = str_replace("LEFT JOIN [M_店舗] AS 担当所属", "", $sql);
+                $sql = str_replace("ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]", "", $sql);
+                $sql = str_replace("AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]", "", $sql);
                 //メーカーの承認ルートの場合、承認依頼先は仕入先
                 $sql = str_replace("AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD]", "AND 承認段階_4.[企業CD] = [WM_FDB承認ルート].[企業CD] " . $parts, $sql);
                 $sql = str_replace("INNER JOIN [M_企業] AS 依頼先企業", "INNER JOIN [M_仕入先] AS 依頼先企業", $sql);
@@ -464,7 +472,6 @@ PARTS;
 
                 $sql = str_replace(",'' AS 承認依頼先名称", ",承認依頼先.企業名称 AS 承認依頼先名称", $sql);
                 $sql = str_replace(",'' AS 承認依頼先ユーザ情報", ",CASE WHEN 承認依頼先.[承認依頼先ユーザID] <> '' THEN CONCAT('[', 承認依頼先.[承認依頼先ユーザID], ']',承認依頼先.所属名称, '（', 承認依頼先.[ﾕｰｻﾞ名], '）') ELSE '' END AS 承認依頼先ユーザ情報", $sql);
-
                 $parameterInfoList->addIntValue('shoninOrderUserType', 2);
                 break;
         }
