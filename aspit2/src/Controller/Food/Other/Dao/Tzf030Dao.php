@@ -435,7 +435,7 @@ SQL;
         }, $searchConditionList, $targetDataKeyList, range(0, count($searchConditionList) - 1));
         $tmpSelectList = array_map(function ($updateItem, $updateDataKey, $index) use ($parameterInfoList) {
             $parameterInfoList->addStrValue('updateDataKey_' . $index, strval($updateDataKey));
-            return ' :updateDataKey_' . $index . ' AS ' . $updateItem;
+            return ' :updateDataKey_' . $index . ' AS 更新' . $updateItem;
         }, $updateItemList, $updateDataKeyList, range(0, count($updateItemList) - 1));
         $selectList = array_merge($selectList, $tmpSelectList);
 
@@ -451,14 +451,19 @@ SQL;
 
         // 更新項目の生成
         $updateList = array_map(function ($updateItem) use ($updateTable) {
-            return $updateItem . ' =  TMP.' . $updateItem;
+            return $updateItem . ' =  TMP.更新' . $updateItem;
         }, $targetUpdateList);
 
         // 登録項目の生成
-        $insertList = array_merge($searchConditionList, $targetUpdateList);
+        $tmpTargetUpdateList = array_diff($targetUpdateList, $searchConditionList);
+        $insertList = array_merge($searchConditionList, $tmpTargetUpdateList);
         $valuesList = array_map(function ($values) {
             return 'TMP.' . $values;
-        }, $insertList);
+        }, $searchConditionList);
+        $tmpValuesList = array_map(function ($values) {
+            return 'TMP.更新' . $values;
+        }, $tmpTargetUpdateList);
+        $valuesList = array_merge($valuesList, $tmpValuesList);
 
         //SQL構築
         $sql = ' MERGE INTO ' . $updateTable;
