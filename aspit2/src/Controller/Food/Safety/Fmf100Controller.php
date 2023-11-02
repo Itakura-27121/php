@@ -59,6 +59,10 @@ class Fmf100Controller extends BaseAspitSafetyController
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
 
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
+
     }
 
     /**
@@ -70,11 +74,6 @@ class Fmf100Controller extends BaseAspitSafetyController
     {
         $setListData = [];
         $alwaysListData = [];
-
-        $requestData = $this->request->getData();
-        $requestData += [
-            'popup' => '0',
-        ];
 
         $this->logger->operation('検索条件入力画面初期表示');
         $this->logger->debug('Fmf100Controller->index：検索条件入力画面初期表示');
@@ -163,7 +162,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         $userType = $this->getAspitSession()->workUserType();
 
         //・画面固有View変数の初期化
-        $this->set(compact('alwaysListData', 'requestData', 'setListData', 'userType'));
+        $this->set(compact('alwaysListData', 'setListData', 'userType'));
     }
 
     //region 必須項目設定
