@@ -130,16 +130,14 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                    <span>仕入先食材名称</span>
-                <td>
-                    <?= $this->AspitFood->text('shiiresakiShokuzaiName', 30); ?>
-                    <?= $this->AspitFood->radio('shiiresakiShokuzaiNameCondition', ["全て含む", "いずれかを含む"], ['val' => "1", "2"]); ?>
-                </td>
-            </tr>
-        <?php endif; ?>
+        <tr>
+            <td class="criteria-cell-label">
+                <span>仕入先食材名称</span>
+            <td>
+                <?= $this->AspitFood->text('shiiresakiShokuzaiName', 30); ?>
+                <?= $this->AspitFood->radio('shiiresakiShokuzaiNameCondition', ["全て含む", "いずれかを含む"], ['val' => "1", "2"]); ?>
+            </td>
+        </tr>
         <tr>
             <td class="criteria-cell-label">
                 <span>仕入先食材更新</span>
