@@ -2575,6 +2575,7 @@ function asOnClick_openWindowFmf020(obj) {
         //新規登録：Fmf020Define MODE_NORMAL
         openWindowFmf020Form.mode.value = "1";
     }
+    openWindowFmf020Form.popup.value = "1";
     openWindowFmf020Form.submit();
 }
 
@@ -2595,6 +2596,7 @@ function asOnClick_openWindowFmf100() {
     if (windowFmf051 != null && !windowFmf051.closed) {
         windowFmf051.close();
     }
+    openWindowFmf100Form.popup.value = "1";
     //店舗ユーザログオン時用のウィンドウ横幅調整
     const width = WORK_USER_TYPE !== USER_TYPE_TENPO ? 1250 : 600;
     windowFmf100 = aspit.openWindow("", "windowFmf100", width, 550);
