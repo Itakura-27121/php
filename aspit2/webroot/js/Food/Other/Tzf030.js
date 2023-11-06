@@ -10,8 +10,6 @@
 /*global URL_LOAD_SETTING_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「内部設定画面」画面用JavaScriptファイル
  *
@@ -518,14 +516,9 @@ function asOnClick_loadLayerSettingMeisai(vId) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerSettingMeisai(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage_loadLayerSettingMeisai();
     $("#layerLevel1Container").empty();
