@@ -9,7 +9,6 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var mixed[]       $patternData
  * @var mixed[]       $meisaiFormData
- * @var array         $fixedTimeSetting
  * @var array         $getsudoList
  * @var array         $fixedTimeList
  * @var string        $resultMessage
@@ -149,7 +148,7 @@ use App\View\AspitFoodView;
                     桁数
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->select('monthDigit', ['1' => '整数', '2' => '小数点以下1桁', '3' => '小数点以下2桁'], ['val' => $fixedTimeSetting['桁数']]); ?>
+                    <?= $this->AspitFood->select('monthDigit', ['0' => '整数', '1' => '小数点以下1桁', '2' => '小数点以下2桁'], ['val' => $patternData['桁数']]); ?>
                 </td>
             </tr>
             <tr>
@@ -157,7 +156,7 @@ use App\View\AspitFoodView;
                     端数処理
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->select('monthHasuShori', ['1' => '切り上げ', '2' => '四捨五入', '3' => '切り捨て'], ['val' => $fixedTimeSetting['端数処理']]); ?>
+                    <?= $this->AspitFood->select('monthHasuShori', ['2' => '切り上げ', '1' => '四捨五入', '0' => '切り捨て'], ['val' => $patternData['端数処理']]); ?>
                 </td>
             </tr>
         </table>
