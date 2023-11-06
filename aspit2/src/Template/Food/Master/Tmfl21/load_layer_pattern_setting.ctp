@@ -168,12 +168,15 @@ use App\View\AspitFoodView;
             <div class="criteria-tab-area flexbox-space-between nendo-tabs">
                 <div id="loadTabNendo_1" class="reset-criteria-button text-button">
                     <?= h(substr($getsudoList[0][0]['年月'], 0, 4)) ?>年度
+                    <?= $this->AspitFood->hidden('nendo_1', ['val' => h(substr($getsudoList[0][0]['年月'], 0, 4))]) ?>
                 </div>
                 <div id="loadTabNendo_2" class="reset-criteria-button text-button">
                     <?= h(substr($getsudoList[1][0]['年月'], 0, 4)) ?>年度
+                    <?= $this->AspitFood->hidden('nendo_2', ['val' => h(substr($getsudoList[1][0]['年月'], 0, 4))]) ?>
                 </div>
                 <div id="loadTabNendo_3" class="reset-criteria-button text-button">
                     <?= h(substr($getsudoList[2][0]['年月'], 0, 4)) ?>年度
+                    <?= $this->AspitFood->hidden('nendo_3', ['val' => h(substr($getsudoList[2][0]['年月'], 0, 4))]) ?>
                 </div>
             </div>
             <?php for ($idx1 = 0; $idx1 <= 2; $idx1++): ?>

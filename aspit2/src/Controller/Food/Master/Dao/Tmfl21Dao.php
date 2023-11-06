@@ -17,7 +17,6 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use DateTimeImmutable;
 use Exception;
 
 /**
@@ -336,14 +335,11 @@ SQL;
             //年度開始月度を取得
             $nendoStartGetsudo = $baseDao->getNendoGetsudoByNendoForKintai($nendoYear, $kintaiMaster->getByColName('人件費累計開始日'), $kigyoMaster->selectByKigyoCode($this->getAspitSession()->workComCode())['年度ﾌﾗｸﾞ'])['from'];
 
-            $tempDate = new DateTimeImmutable(substr($nendoStartGetsudo, 0, 4) . '-' . str_pad($kintaiMaster->getByColName('人件費累計開始日'), 2, '0', STR_PAD_LEFT) . '-01');
+            $tempDate = date_create_immutable(substr($nendoStartGetsudo, 0, 4) . '-' . str_pad($kintaiMaster->getByColName('人件費累計開始日'), 2, '0', STR_PAD_LEFT) . '-01');
             //月度ループ
             for ($getsudoIdx = 0; $getsudoIdx < 12; $getsudoIdx++) {
-                $tempYear = $tempDate->format('Y');
-                $tempMonth = $tempDate->format('m');
-                $tempGetsudo = $tempYear . '/' . $tempMonth;
-                $getsudoList[$nendoIdx][$getsudoIdx]['年月'] = $nendoYear . '/' . $tempMonth;
-                $tempGetsudoDate = $this->getGetsudoDate($tempGetsudo, $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                $getsudoList[$nendoIdx][$getsudoIdx]['年月'] = $nendoYear . '/' . $tempDate->format('m');
+                $tempGetsudoDate = $this->getGetsudoDate($tempDate->format('Y/m'), $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
                 $getsudoList[$nendoIdx][$getsudoIdx]['開始日'] = $tempGetsudoDate['from'];
                 $getsudoList[$nendoIdx][$getsudoIdx]['終了日'] = $tempGetsudoDate['to'];
                 $getsudoList[$nendoIdx][$getsudoIdx]['範囲'] = $tempGetsudoDate['from'] . ' ～ ' . $tempGetsudoDate['to'];
