@@ -440,7 +440,7 @@ SQL;
         $selectList = array_merge($selectList, $tmpSelectList);
 
         $tmpArray = array_combine($updateItemList, $updateDataKeyList);
-        $targetUpdateList = array_keys(array_filter($tmpArray, function ($updateDataKey, $updateItem) {
+        $targetUpdateList = array_keys(array_filter($tmpArray, function ($updateDataKey) {
             return ($updateDataKey !== "");
         }, ARRAY_FILTER_USE_BOTH));
 
