@@ -155,7 +155,22 @@ class Fmf020FdbData
      */
     public function setDataList(array $list)
     {
-        $this->fdbDataList = $list;
+        $this->fdbDataList = array_map(function ($value) {
+            //小数の0から整数部分が消える事に対応したフォーマット
+            if ($value === '.0000') {
+                return '0.0000';
+            }
+            if ($value === '.000') {
+                return '0.000';
+            }
+            if ($value === '.00') {
+                return '0.00';
+            }
+            if ($value === '.0') {
+                return '0.0';
+            }
+            return $value;
+        }, $list);
     }
     //endregion
 
@@ -347,6 +362,46 @@ class Fmf020FdbData
         return false;
     }
 
+
+    /**
+     * 入力バリデータ
+     *
+     * ・「テキスト + セレクト」は、セレクトボックスの入力チェックを実施
+     *
+     * @return array 入力バリデータ
+     */
+    public function getValidator(): array
+    {
+        return array_reduce($this->fdbFixedList + $this->fdbTabList, function ($carry, $item) {
+            switch ($item['ﾏｽﾀ識別CD']) {
+                case MasterKeyCode::SHOHIN:
+                    $tabKey = 'shohin';
+                    break;
+                case MasterKeyCode::ITF:
+                    $tabKey = 'itf';
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                    $tabKey = 'uchiwake';
+                    break;
+                case MasterKeyCode::IMAGE:
+                    $tabKey = 'image';
+                    break;
+                default:
+                    $tabKey = '';
+                    break;
+            }
+            $carry[$item['numberKey']] = [
+                'tabKey'    => $tabKey,
+                'name'      => $item['項目名'],
+                'required'  => $item['必須項目'] ?: 0,
+                'type'      => $item['要素'] === '0' && $this->isExistCodeList($item) ? '1' : $item['要素'],
+                'model'     => $item['型区分'],
+                'maxLength' => $item['ﾁｪｯｸ用桁数'],
+            ];
+            return $carry;
+        }, []);
+    }
+
     /**
      * FDB情報（表示用）を取得
      *
@@ -505,13 +560,7 @@ class Fmf020FdbData
     public function getFdbDataList(): array
     {
         $data = [];
-        foreach ($this->fdbFixedList as $item) {
-            $data[] = [
-                'key'   => $item['numberKey'],
-                'value' => $this->getData($item['numberKey']),
-            ];
-        }
-        foreach ($this->fdbTabList as $item) {
+        foreach (($this->fdbFixedList + $this->fdbTabList) as $item) {
             $data[] = [
                 'key'   => $item['numberKey'],
                 'value' => $this->getData($item['numberKey']),
@@ -533,13 +582,7 @@ class Fmf020FdbData
     public function getFdbDataLabelList(bool $hideQuality, bool $hidePrice): array
     {
         $data = [];
-        foreach ($this->fdbFixedList as $item) {
-            $data[] = [
-                'key'   => $item['numberKey'],
-                'value' => $this->getDataLabel($item, $hideQuality, $hidePrice),
-            ];
-        }
-        foreach ($this->fdbTabList as $item) {
+        foreach (($this->fdbFixedList + $this->fdbTabList) as $item) {
             $data[] = [
                 'key'   => $item['numberKey'],
                 'value' => $this->getDataLabel($item, $hideQuality, $hidePrice),

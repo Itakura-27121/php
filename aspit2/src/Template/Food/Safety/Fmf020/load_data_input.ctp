@@ -421,9 +421,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
                 <?php foreach ($fdbShohin->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
-                    <?php
-                    $numberKey = $item['numberKey'];
-                    ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
@@ -463,7 +460,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                     $dataList = $fdbShohin->getDataAsTableLayer($item);
                                     ?>
                                     <?php if (count($dataList) > 0): ?>
-                                        <div id="actionLoadLayerTable_<?= h($numberKey) ?>"
+                                        <div id="actionLoadLayerTable_<?= h($item['numberKey']) ?>"
                                              class="input-additional-button text-button base-color-button"
                                              data-title="<?= h($dataList['title']) ?>"
                                              data-name1="<?= h($dataList['name1']) ?>"
@@ -644,9 +641,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 $isExistImage = $fdbImage->isExistCategory($category['ｶﾃｺﾞﾘｰCD']);
                 ?>
                 <?php foreach ($fdbImage->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
-                    <?php
-                    $numberKey = $item['numberKey'];
-                    ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
@@ -685,7 +679,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                     <?php //TODO : 画像は仮 ?>
                                     <?= $this->AspitFood->fdbImage('5', '4901001', '185003F000', '4901001019700', 'G01') ?>
                                     <div>
-                                        <div id="actionLoadLayerImage_<?= h($numberKey) ?>"
+                                        <div id="actionLoadLayerImage_<?= h($item['numberKey']) ?>"
                                              class="input-additional-button text-button base-color-button"
                                              data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
                                             画像登録
@@ -739,5 +733,20 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
 <?php endforeach; ?>
 <?php /* ▲▲▲ 引継ぎパラメータ ▲▲▲ */ ?>
 <?= $this->AspitFood->formEnd(); ?>
+
+<?php /* ▼▼▼ 入力チェック項目 ▼▼▼ */ ?>
+<?php
+$validator = $fdbShohin->getValidator() + $fdbItf->getValidator() + $fdbUchiwake->getValidator() + $fdbImage->getValidator();
+?>
+<?php foreach ($validator as $numberKey => $item): ?>
+    <input type="hidden" class="validator-fdb-input" value="<?= h($numberKey) ?>"
+           data-tab-key="<?= h($item['tabKey']) ?>"
+           data-name="<?= h($item['name']) ?>"
+           data-required="<?= h($item['required']) ?>"
+           data-type="<?= h($item['type']) ?>"
+           data-model="<?= h($item['model']) ?>"
+           data-max-length="<?= h($item['maxLength']) ?>"/>
+<?php endforeach; ?>
+<?php /* ▲▲▲ 入力チェック項目 ▲▲▲ */ ?>
 
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

@@ -655,7 +655,9 @@ function asOnClick_loadDataNext() {
             //TODO:５．４の正常終了後、以下の処理。
             //TODO:５－１．３で不備有り：ポップアップ表示
             //TODO:５－２．３で不備無し：確認画面に遷移
-
+            if (!afValidateFdbInput_loadNext()) {
+                return;
+            }
             //ワーク更新
             as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
             return;
@@ -687,6 +689,207 @@ function asOnClick_loadDataRefer() {
 
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * 入力フォームの入力データを検証する。
+ *
+ * ・タブ切替のあとにフォーカスしたいので、入力チェック部分は共通処理を参考に実装。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidateFdbInput_loadNext() {
+    let $validator;
+    let xId;
+    let $obj;
+    let tabKey;
+    let name;
+    let required;
+    let type;
+    let model;
+    let maxLength;
+    const $validators = $(".validator-fdb-input");
+    let xIdx;
+
+    /**
+     * 指定されたテキスト要素の入力有無判定を行う。
+     *
+     * @param {object} $target 判定対象のテキスト要素。
+     * @param {string} name    判定対象の名称。
+     * @param {string} tabKey  タブの文字列キー。
+     * @returns {boolean} 妥当な場合true
+     */
+    const validateRequired = ($target, name, tabKey) => {
+        const value = aspit.convertByRule($target.val());
+        $target.val(value);
+        if (!aspit.notEmpty(value)) {
+            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, name));
+            asSwitch_loadData_tab(tabKey);
+            aspit.setFocus($target);
+            return false;
+        }
+        //OK
+        return true;
+    };
+
+    /**
+     * 指定されたテキスト要素の数値判定+桁数判定を行う。
+     *
+     * @param {object} $target    判定対象のテキスト要素。
+     * @param {string} name       判定対象の名称。
+     * @param {number} intDigit   整数部桁数。
+     * @param {string} tabKey  タブの文字列キー。
+     * @returns {boolean} 妥当な場合true
+     */
+    const validateNumeric = ($target, name, intDigit, tabKey) => {
+        const value = $target.val();
+        if (value === "") {
+            return true;
+        }
+        if (!aspit.isValidNumeric(value)) {
+            alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, name));
+            asSwitch_loadData_tab(tabKey);
+            aspit.setFocus($target);
+            return false;
+        }
+        const numericData = aspit.getNumericData(value);
+        $target.val(numericData["value"]);
+        if (typeof intDigit === "number" && isFinite(intDigit)) {
+            if (numericData["intDigit"] > intDigit) {
+                //整数部桁数オーバー
+                alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_DIGIT, name, intDigit));
+                asSwitch_loadData_tab(tabKey);
+                aspit.setFocus($target);
+                return false;
+            }
+        }
+        //OK
+        return true;
+    };
+    /**
+     * 指定された日付入力要素の日付判定を行う。
+     *
+     * @param {string}  idPrefix       年・月・日のidの共通プレフィックス。
+     * @param {string}  name           判定対象の名称。
+     * @param {boolean} rejectEmpty  未入力ＮＧの場合true。
+     * @param {string} tabKey  タブの文字列キー。
+     * @returns {boolean} 妥当な場合true
+     */
+    const validateDate = function (idPrefix, name, rejectEmpty, tabKey) {
+        const $year = $("#" + idPrefix + "_Y");
+        const $month = $("#" + idPrefix + "_M");
+        const $day = $("#" + idPrefix + "_D");
+        const year = $year.val();
+        const month = $month.val();
+        const day = $day.val();
+        if (year === "" && month === "" && day === "") {
+            if (rejectEmpty === true) {
+                alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, name));
+                asSwitch_loadData_tab(tabKey);
+                aspit.setFocus($year);
+                return false;
+            }
+        }
+        if (!aspit.isValidDate(year, month, day)) {
+            alert(getAspitMessage(CODE_VALIDATE_NOT_A_DATE, name));
+            asSwitch_loadData_tab(tabKey);
+            aspit.setFocus($year);
+            return false;
+        }
+        //OK
+        return true;
+    };
+
+    /**
+     * 指定されたテキスト要素の最大長チェックを行う。
+     *
+     * @param {object} $target   判定対象のテキスト要素。
+     * @param {string} name      判定対象の名称。
+     * @param {number} maxLength 最大長（※全角文字を2文字で数える）。
+     * @param {string} tabKey  タブの文字列キー。
+     * @returns {boolean} 妥当な場合true
+     */
+    const validateMaxLength = function ($target, name, maxLength, tabKey) {
+        const value = aspit.convertByRule($target.val());
+        $target.val(value);
+        if (value === "") {
+            return true;
+        }
+        if (!aspit.isValidMaxLength(value, maxLength)) {
+            alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, name, "全角" + ~~(maxLength / 2) + "文字"));
+            asSwitch_loadData_tab(tabKey);
+            aspit.setFocus($target);
+            return false;
+        }
+        //OK
+        return true;
+    };
+
+    //・FDB項目を１つずつチェック
+    for (xIdx = 0; xIdx < $validators.length; xIdx++) {
+        $validator = $validators.eq(xIdx);
+        xId = "fdbInput_" + $validator.val();
+        $obj = $("[name='" + xId + "']");
+        tabKey = $validator.data("tabKey");
+        name = $validator.data("name");
+        required = $validator.data("required");
+        type = "" + $validator.data("type");
+        model = "" + $validator.data("model");
+        maxLength = $validator.data("maxLength");
+
+        switch (type) {
+            case "1":  //・セレクトボックス
+                if (required) {
+                    if (!validateRequired($obj, name, tabKey)) {
+                        return false;
+                    }
+                }
+                break;
+            case "2":  //・テキストエリア
+                if (required) {
+                    if (!validateRequired($obj, name, tabKey)) {
+                        return false;
+                    }
+                }
+                if (!validateMaxLength($obj, name, maxLength, tabKey)) {
+                    return false;
+                }
+                break;
+            default:  //・テキスト
+                switch (model) {
+                    case "0":  //・数値
+                        if (required) {
+                            if (!validateRequired($obj, name, tabKey)) {
+                                return false;
+                            }
+                        }
+                        if (!validateNumeric($obj, name, maxLength, tabKey)) {
+                            return false;
+                        }
+                        break;
+                    case "1":  //・文字列
+                        if (required) {
+                            if (!validateRequired($obj, name, tabKey)) {
+                                return false;
+                            }
+                        }
+                        if (!validateMaxLength($obj, name, maxLength, tabKey)) {
+                            return false;
+                        }
+                        break;
+                    case "2":  //・日付
+                        if (!validateDate(xId, name, !!required, tabKey)) {
+                            return false;
+                        }
+                        break;
+                    default:
+                        break;
+                }
+                break;
+        }
+    }
+    //チェックOK
+    return true;
 }
 
 //endregion
@@ -1512,6 +1715,7 @@ function asOnClick_openCalendar(vObj) {
 //endregion
 
 //region updateWorkRecord用の関数（ワーク登録処理）
+
 /**
  * ワーク登録実行処理。
  *
