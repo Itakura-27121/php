@@ -649,8 +649,10 @@ SQL;
                     }
                 }
             }
-            //[M_変形労働別月別所定時間設定]データ登録
-            $this->insertChangWorkMonthFixedTime($data['patternCode'], $dataListByMonth, $updateDate);
+            if (count($dataListByMonth)) {
+                //[M_変形労働別月別所定時間設定]データ登録
+                $this->insertChangWorkMonthFixedTime($data['patternCode'], $dataListByMonth, $updateDate);
+            }
         }
     }
 
