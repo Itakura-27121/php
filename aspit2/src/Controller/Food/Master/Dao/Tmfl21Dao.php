@@ -624,8 +624,114 @@ SQL;
         return $stmt->executeSql();
     }
 
-    //TODO M_変形労働別月別所定時間設定 削除
-    //TODO M_変形労働別月別所定時間設定 登録
+    /**
+     * [M_変形労働別月別所定時間設定]データ更新処理
+     *
+     * @param array  $data       更新データ配列
+     * @param string $updateDate 更新日付
+     * @throws AspitDatabaseException
+     */
+    public function updateChangWorkMonthFixedTime(array $data, string $updateDate)
+    {
+        if ($data['execMode'] !== self::EXEC_MODE_INSERT) {
+            //[M_履歴_変形労働別月別所定時間設定]データ登録
+        }
+        $this->deleteChangWorkMonthFixedTime($data);
+        if ($data['execMode'] === self::EXEC_MODE_INSERT || $data['execMode'] === self::EXEC_MODE_UPDATE) {
+            //所定時間の入力がある月度のみ抽出し二次元配列に変換
+            $dataListByMonth = [];
+            for ($idx1 = 1; $idx1 <= 3; $idx1++) {
+                for ($idx2 = 1; $idx2 <= 12; $idx2++) {
+                    $tempGetsudo = $data['nendo_' . $idx1] . str_pad((string)$idx2, 2, '0', STR_PAD_LEFT);
+                    if ($data['monthFixedTimeShain_' . $tempGetsudo] !== '' && $data['monthFixedTimePA_' . $tempGetsudo] !== '') {
+                        $dataListByMonth[$tempGetsudo]['monthFixedTimeShain'] = $data['monthFixedTimeShain_' . $tempGetsudo];
+                        $dataListByMonth[$tempGetsudo]['monthFixedTimePA'] = $data['monthFixedTimePA_' . $tempGetsudo];
+                    }
+                }
+            }
+            //[M_変形労働別月別所定時間設定]データ登録
+            $this->insertChangWorkMonthFixedTime($data['patternCode'], $dataListByMonth, $updateDate);
+        }
+    }
+
+    /**
+     * [M_変形労働別月別所定時間設定]データ削除
+     *
+     * @param array $dataList 更新値
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteChangWorkMonthFixedTime(array $dataList)
+    {
+        $sql = <<<SQL
+DELETE FROM dbo.M_変形労働別月別所定時間設定
+WHERE dbo.M_変形労働別月別所定時間設定.企業CD = :kigyoCode
+AND dbo.M_変形労働別月別所定時間設定.変形労働ﾊﾟﾀｰﾝCD = :patternCode
+AND dbo.M_変形労働別月別所定時間設定.年 IN(:nendo_1 ,:nendo_2,:nendo_3)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $dataList['patternCode']);
+        $stmt->bindStrValue('nendo_1', $dataList['nendo_1']);
+        $stmt->bindStrValue('nendo_2', $dataList['nendo_2']);
+        $stmt->bindStrValue('nendo_3', $dataList['nendo_3']);
+
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_変形労働別月別所定時間設定]データ登録
+     *
+     * @param string $patternCode 変形労働パターンCD
+     * @param array  $dataList    登録データ（月度×所定時間の２次元配列）
+     * @param string $updateDate  更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertChangWorkMonthFixedTime(string $patternCode, array $dataList, string $updateDate)
+    {
+        $sql = 'INSERT INTO';
+        $sql .= ' M_変形労働別月別所定時間設定 (';
+        $sql .= '  企業CD';
+        $sql .= ', 変形労働ﾊﾟﾀｰﾝCD';
+        $sql .= ', 年';
+        $sql .= ', 年月';
+        $sql .= ', 月所定時間';
+        $sql .= ', 月所定時間PA';
+        $sql .= ', ﾕｰｻﾞID';
+        $sql .= ', 更新日付';
+        $sql .= ')';
+        foreach ($dataList as $getsudo => $data) {
+            if ($getsudo !== array_key_first($dataList)) {
+                $sql .= ' UNION ALL';
+            }
+            $sql .= ' SELECT';
+            $sql .= '  :kigyoCode_' . $getsudo;
+            $sql .= ', :patternCode_' . $getsudo;
+            $sql .= ', :nendo_' . $getsudo;
+            $sql .= ', :nenGetsudo_' . $getsudo;
+            $sql .= ', :monthFixedTimeShain_' . $getsudo;
+            $sql .= ', :monthFixedTimePA_' . $getsudo;
+            $sql .= ', :userId_' . $getsudo;
+            $sql .= ', :updateDate_' . $getsudo;
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        foreach ($dataList as $getsudo => $data) {
+            $getsudo = (string)$getsudo;
+            $stmt->bindIntValue('kigyoCode_' . $getsudo, $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('patternCode_' . $getsudo, $patternCode);
+            $stmt->bindStrValue('nendo_' . $getsudo, substr($getsudo, 0, 4));
+            $stmt->bindStrValue('nenGetsudo_' . $getsudo, $getsudo);
+            $stmt->bindDecValue('monthFixedTimeShain_' . $getsudo, $data['monthFixedTimeShain']);
+            $stmt->bindDecValue('monthFixedTimePA_' . $getsudo, $data['monthFixedTimePA']);
+            $stmt->bindStrValue('userId_' . $getsudo, $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDate_' . $getsudo, $updateDate);
+        }
+        $stmt->executeSql();
+    }
+
     //TODO M_履歴_変形労働別月別所定時間設定 登録
 
 }

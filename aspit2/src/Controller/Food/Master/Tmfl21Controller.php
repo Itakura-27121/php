@@ -228,8 +228,12 @@ class Tmfl21Controller extends BaseAspitMasterController
         try {
             //[M_変形労働ﾊﾟﾀｰﾝ]の更新トランザクション処理
             $resultCode = $this->transaction(function () use ($dao, $requestData) {
-                return $dao->updateChangeWorkPatternData($requestData, date_create_immutable()->format(DateTimeUtility::DATE_TIME));
-                //TODO [M_変形労働別月別所定時間設定]更新処理（変形労働種別が月変形の場合のみ）
+                $updateDate = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $resultCode = $dao->updateChangeWorkPatternData($requestData, date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+                if ($resultCode === 0 && $requestData['changeWorkType'] === Tmfl21Dao::CHANGE_WORK_TYPE_MONTH) {
+                    $dao->updateChangWorkMonthFixedTime($requestData, $updateDate);
+                }
+                return $resultCode;
             }, $dao->getConnectionNo());
             if ($resultCode === 0) {
                 //更新成功
