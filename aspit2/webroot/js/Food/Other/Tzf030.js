@@ -357,9 +357,6 @@ function asShowMainMessage_loadLayerDescription(vMessage) {
 
 //region loadMeisai用の関数（内部設定一覧）
 
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
-
 /**
  * loadMeisaiボタン押下時処理。
  */
@@ -432,8 +429,6 @@ function as_loadMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -458,8 +453,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandUpdateRecords").removeClass("display-none");
             break;
