@@ -410,7 +410,7 @@ SQL;
             }
         } else {
             //[M_履歴_変形労働ﾊﾟﾀｰﾝ]データ登録
-            $this->insertHistoryChangeWorkPatternData($data, $data['patternCode']);
+            $this->insertHistoryChangeWorkPatternData($updateDate, $data['patternCode']);
         }
         //[M_変形労働ﾊﾟﾀｰﾝ]データ削除
         $this->deleteChangeWorkPatternData($data['patternCode']);
@@ -572,12 +572,12 @@ SQL;
     /**
      * [M_履歴_変形労働ﾊﾟﾀｰﾝ]データ登録
      *
-     * @param array  $data        登録データ配列
+     * @param string $updateDate  変更日付
      * @param string $patternCode パターンCD
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertHistoryChangeWorkPatternData(array $data, string $patternCode)
+    private function insertHistoryChangeWorkPatternData(string $updateDate, string $patternCode)
     {
         $sql = <<<SQL
 INSERT INTO [M_履歴_変形労働ﾊﾟﾀｰﾝ] (
@@ -597,7 +597,7 @@ INSERT INTO [M_履歴_変形労働ﾊﾟﾀｰﾝ] (
  ,[更新日付]
  )
  SELECT
-   :createDateTime AS 変更日付
+   :updateDate AS 変更日付
    ,[企業CD]
    ,[変形労働ﾊﾟﾀｰﾝCD]
    ,[変形労働ﾊﾟﾀｰﾝ名称]
@@ -618,7 +618,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $data['createDateTime']);
+        $stmt->bindStrValue('updateDate', $updateDate);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('patternCode', $patternCode);
         return $stmt->executeSql();
