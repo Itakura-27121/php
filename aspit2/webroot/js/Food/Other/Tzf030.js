@@ -557,9 +557,6 @@ function as_loadLayerSettingMeisai(vData) {
 
 //region loadSettingMeisai用の関数（内部設定明細）
 
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadSettingMeisai = false;
-
 /**
  * loadSettingMeisaiボタン押下時処理。
  */
@@ -655,8 +652,6 @@ function as_loadSettingMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#meisaiContainer_loadLayerSettingMeisai").empty().hide();
     asHideMainMessage_loadLayerSettingMeisai();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadSettingMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#meisaiContainer_loadLayerSettingMeisai"
