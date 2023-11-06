@@ -1987,17 +1987,27 @@ function as_kickExeDownload(vData) {
         , url: URL_KICK_EXE_DOWNLOAD
         , data: vData
         , success: json => { // 正常系処理
-            if (json.resultCode === CODE_SUCCESSFUL) {
-                //履歴レイヤを表示
-                as_loadHistoryLayer(aspit.getFormData(null, null, null), "download", true);
-                // 待ち合わせ（初回は10秒）
-                setTimeout(() => {
-                    as_waitDownload(json);
-                }, 10000);
-            } else {
-                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    //履歴レイヤを表示
+                    as_loadHistoryLayer(aspit.getFormData(null, null, null), "download", true);
+                    // 待ち合わせ（初回は10秒）
+                    setTimeout(() => {
+                        as_waitDownload(json);
+                    }, 10000);
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                    aspit.closeLayer(1);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
+                default: //CODE_DB_ERROR
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    aspit.closeLayer(1);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
             }
         }
         , error: () => { // Ajaxエラー時処理
@@ -2015,8 +2025,6 @@ function as_kickExeDownload(vData) {
 
 /**
  * waitDownloadの処理。
- *
- * ※このサンプルはkickExeDownloadが定義されていない場合、呼び出されません。
  *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting

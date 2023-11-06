@@ -11,7 +11,7 @@ use App\View\AspitFoodView;
  */
 ?>
 
-<div id="layerContainer_loadUploadLayer">
+<div id="layerContainer_loadUploadLayer" class="base-color-border">
     <div class="flexbox-space-between">
         <div class="title-main">アップロード</div>
         <div>

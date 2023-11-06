@@ -419,14 +419,13 @@ class Fmf050Controller extends BaseAspitSafetyController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Fmf050Dao($this);
-        $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         try {
             //・ワークデータ更新
             $this->logger->debug('Fmf050Controller->updateRecords：最新確認日付の更新');
-            $dao->updateWorkConfirmDate($createDateTime, $requestData, $pagingData);
+            $dao->updateWorkConfirmDate($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
@@ -445,7 +444,7 @@ class Fmf050Controller extends BaseAspitSafetyController
         } catch (AspitException $e) {
             $this->logger->error('Fmf050Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();
-            $resultMessage = '商品情報の確認に失敗しました。\n再度検索を行ったうえで対象を指定してください。';
+            $resultMessage = "商品情報の確認に失敗しました。\n再度検索を行ったうえで対象を指定してください。";
         }
 
         //・JSON形式で結果返却
