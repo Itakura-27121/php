@@ -635,6 +635,7 @@ SQL;
     {
         if ($data['execMode'] !== self::EXEC_MODE_INSERT) {
             //[M_履歴_変形労働別月別所定時間設定]データ登録
+            $this->insertHistoryChangWorkMonthFixedTime($updateDate, $data);
         }
         $this->deleteChangWorkMonthFixedTime($data);
         if ($data['execMode'] === self::EXEC_MODE_INSERT || $data['execMode'] === self::EXEC_MODE_UPDATE) {
@@ -734,6 +735,52 @@ SQL;
         $stmt->executeSql();
     }
 
-    //TODO M_履歴_変形労働別月別所定時間設定 登録
+    /**
+     * [M_履歴_変形労働別月別所定時間設定]データ登録
+     *
+     * @param string $updateDate 変更日付
+     * @param array  $data       更新データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertHistoryChangWorkMonthFixedTime(string $updateDate, array $data)
+    {
+        $sql = <<<SQL
+INSERT INTO [M_履歴_変形労働別月別所定時間設定] (
+ [変更日付]
+ ,[企業CD]
+ ,[変形労働ﾊﾟﾀｰﾝCD]
+ ,[年]
+ ,[年月]
+ ,[月所定時間]
+ ,[月所定時間PA]
+ ,[ﾕｰｻﾞID]
+ ,[更新日付]
+ )
+ SELECT
+   :updateDate AS 変更日付
+   ,[企業CD]
+   ,[変形労働ﾊﾟﾀｰﾝCD]
+   ,[年]
+   ,[年月]
+   ,[月所定時間]
+   ,[月所定時間PA]
+   ,[ﾕｰｻﾞID]
+   ,[更新日付]
+ FROM [M_変形労働別月別所定時間設定]
+ WHERE [企業CD] = :kigyoCode
+ AND [変形労働ﾊﾟﾀｰﾝCD] = :patternCode
+ AND [年] IN(:nendo_1 ,:nendo_2,:nendo_3)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('updateDate', $updateDate);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $data['patternCode']);
+        $stmt->bindStrValue('nendo_1', $data['nendo_1']);
+        $stmt->bindStrValue('nendo_2', $data['nendo_2']);
+        $stmt->bindStrValue('nendo_3', $data['nendo_3']);
+        $stmt->executeSql();
+    }
 
 }
