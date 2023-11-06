@@ -1105,11 +1105,13 @@ SQL;
         //利用者区分
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             //仕入先CD
-            $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+            //TODO:見直し予定
+            $stmt->bindIntValue('shiiresakiCode', 0);
             $stmt->bindIntValue('kigyoCode', 0);
         } else {
             //企業CD
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            //TODO:見直し予定
+            $stmt->bindIntValue('kigyoCode', 0);
             $stmt->bindIntValue('shiiresakiCode', 0);
         }
 
@@ -2000,6 +2002,7 @@ INSERT INTO [SVM_FDB商品情報登録依頼表]
  AND [WM_FDB商品業者食材情報].[業者食材CD] =:shiiresakiShokuzaiCode
  AND [WM_FDB商品業者食材情報].[企業CD] = :kigyoCode
 SQL;
+        //企業CDが0の場合、カラムを全企業に書き換え、企業CD絞り込みを削除
         if ($kigyoCode === "0") {
             $sql = str_replace('[WM_FDB商品業者食材情報].[メーカーコード]', '[WM_FDB商品業者食材情報].[全企業メーカーコード]', $sql);
             $sql = str_replace('[WM_FDB商品業者食材情報].[メーカープライベートコード]', '[WM_FDB商品業者食材情報].[全企業メーカープライベートコード]', $sql);
@@ -2013,6 +2016,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('shiiresakiShokuzaiCode', $shiiresakiShokuzaiCode);
+        //企業CDが0以外の場合パラメータ設定
         if ($kigyoCode !== "0") {
             $stmt->bindStrValue('kigyoCode', $kigyoCode);
         }
