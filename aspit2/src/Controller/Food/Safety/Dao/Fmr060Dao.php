@@ -1379,11 +1379,15 @@ PARTS;
             case "1":
             case "2":
                 $count = count($requestData['allergenName']);
-                $criteria = $requestData['allergenName'][array_key_first($requestData['allergenName'])];
-                if ($count > 1) {
-                    $criteria .= "　他" .($count - 1) ."件";
+                if ($count > 0) {
+                    $criteria = $requestData['allergenName'][array_key_first($requestData['allergenName'])];
+                    if ($count > 1) {
+                        $criteria .= "　他" .($count - 1) ."件";
+                    }
+                    $criteria .= $requestData['allergenSelect'] === '1' ? ' を含む':' を含まない';
+                } else {
+                    $criteria = '指定無し';
                 }
-                $criteria .= $requestData['allergenSelect'] === '1' ? ' を含む':' を含まない';
                 break;
             case "0":
                 $criteria = "未入力";
