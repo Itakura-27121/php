@@ -288,6 +288,18 @@
 
 /*endregion*/
 
+/*region loadLayerItfCodeSelect用 */
+#layerContainer_loadLayerItfCodeSelect {
+    width: 400px;
+    height: auto;
+}
+
+#actionInsert_loadLayerItfCodeSelect {
+    margin: 15px auto;
+}
+
+/*endregion*/
+
 /*region loadLayerShouhinRequest用 */
 #layerContainer_loadLayerShohinRequest {
     width: 600px;

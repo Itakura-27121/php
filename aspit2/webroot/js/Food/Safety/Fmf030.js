@@ -929,6 +929,9 @@ function as_deleteRecords(vData) {
  * 自動関連付けボタン押下時処理。
  */
 function asOnClick_UpdateAutoRelation() {
+    if (!confirm("自動で関連付けしますか？")) {
+        return;
+    }
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1445,14 +1448,12 @@ function as_loadLayerItfCodeSelect(vData) {
  * updateRecordsボタン押下時処理。
  */
 function asOnClick_updateRecords(vMergeData) {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    if (!confirm("関連付けしますか？")) {
         return;
     }
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
 
     //更新実行
     as_updateRecords(aspit.getFormData(null, vMergeData, null));
@@ -1476,6 +1477,7 @@ function as_updateRecords(vData) {
     asHideMainMessage();
     //レイヤ非表示化
     aspit.closeLayer(1);
+    aspit.closeLayer(2);
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateRecords"
