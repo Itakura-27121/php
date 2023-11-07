@@ -222,8 +222,33 @@ SQL;
         $parameterInfoList = new ParameterInfoList();
         //SQL構築
         $sql = <<<SQL
-INSERT
- INTO [WM_FDB商品業者食材情報]
+INSERT INTO [WM_FDB商品業者食材情報]
+ ([AspitID]
+ , [作成日時]
+ , [業者食材CD]
+ , [業者食材名称]
+ , [業者CD]
+ , [業者名称]
+ , [規格]
+ , [企業CD]
+ , [企業名称]
+ , [メーカーコード]
+ , [メーカープライベートコード]
+ , [共通商品コード]
+ , [FDBFLG]
+ , [FDB商品名称]
+ , [選択ﾌﾗｸﾞ]
+ , [関連依頼]
+ , [全企業メーカーコード]
+ , [全企業メーカープライベートコード]
+ , [全企業共通商品コード]
+ , [全企業FDBFLG]
+ , [全企業選択ﾌﾗｸﾞ]
+ , [新規ﾌﾗｸﾞ]
+ , [KeyCD]
+ , [業者企業食材JANCD]
+ , [行番号]
+ )
  SELECT
  :aspitId01
  , :createDateTime01
@@ -238,9 +263,9 @@ INSERT
  , CASE WHEN [M_FDB商品関連].[業者食材CD] IS NULL THEN '' ELSE [M_FDB商品関連].[メーカープライベートコード] END
  , CASE WHEN [M_FDB商品関連].[業者食材CD] IS NULL THEN '' ELSE [M_FDB商品関連].[共通商品コード] END
  , CASE WHEN [M_FDB商品情報_商品基本他].[業者CD] = 0 THEN 1 ELSE 0 END
- , [M_FDB商品情報_商品基本他].[商品名・長]
- , 0
- , CASE WHEN [FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ] IS NULL THEN 0 ELSE 1 END
+ , [M_FDB商品情報_商品基本他].[商品名・長] AS FDB商品名称
+ , 0 AS 選択ﾌﾗｸﾞ
+ , CASE WHEN [FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ] IS NULL THEN 0 ELSE 1 END AS 関連依頼
  , CASE WHEN [全企業FDB商品関連].[業者食材CD] IS NULL THEN '' ELSE [全企業FDB商品関連].[メーカーコード] END
  , CASE WHEN [全企業FDB商品関連].[業者食材CD] IS NULL THEN '' ELSE [全企業FDB商品関連].[メーカープライベートコード] END
  , CASE WHEN [全企業FDB商品関連].[業者食材CD] IS NULL THEN '' ELSE [全企業FDB商品関連].[共通商品コード] END
@@ -1242,10 +1267,7 @@ SQL;
     /**
      * ワークテーブルの行番号更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_FDB商品情報].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateFmp080WorkRowNumber(string $createDateTime)
@@ -1295,9 +1317,7 @@ SQL;
     /**
      * [WM_FDB商品情報]レコード取得処理（ページネーションあり）。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime [WM_FDB商品情報].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時

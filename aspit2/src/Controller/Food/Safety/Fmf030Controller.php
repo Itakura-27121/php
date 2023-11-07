@@ -341,6 +341,8 @@ class Fmf030Controller extends BaseAspitSafetyController
                     ];
 
                     $rowCount += $this->transaction(function () use ($dao, $resultArray) {
+                        //TODO:自動関連付けのとき、
+                        //既に関連付けのある食材を選択していたら自動関連付けで上書きするか仕様確認が必要
                         $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                         $dao->deleteShohinRelation($resultArray, $resultArray['kigyoCode']);
                         if ($resultArray['kigyoCode'] === '0' or !$dao->selectExistShohinRelation($resultArray)) {

@@ -634,7 +634,7 @@ function afValidate_loadMeisai() {
     }
     const $shiiresakiShokuzaiName = $("#shiiresakiShokuzaiName");
     if ($shiiresakiShokuzaiName.length) {
-        //名称：最大長チェック(最大25桁)
+        //名称：最大長チェック(全角25文字)
         if (!aspit.validateMaxLength($shiiresakiShokuzaiName, "仕入先食材名称", 50)) {
             return false;
         }
@@ -1201,7 +1201,7 @@ function asOnClick_kickExeFmp080() {
 //TODO kickExeで使う
 function afValidate_loadLayerShohinInfoSelect() {
     let $obj;
-    //メーカー名：最大長チェック(最大50桁)
+    //メーカー名：最大長チェック(全角50文字)
     $obj = $("#makerName");
     if (!aspit.validateMaxLength($obj, "メーカー名", 100)) {
         return false;
@@ -1225,7 +1225,7 @@ function afValidate_loadLayerShohinInfoSelect() {
         return false;
     }
 
-    //商品名称：最大長チェック(最大100桁)
+    //商品名称：最大長チェック(全角100文字)
     $obj = $("#shohinName");
     if (!aspit.validateFileName($obj, "商品名称", 200)) {
         return false;
