@@ -28,6 +28,11 @@
     border-radius: 2px;
 }
 
+#textShohinName,
+#textStandard {
+    width: 50%;
+}
+
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
     width: 100px;
