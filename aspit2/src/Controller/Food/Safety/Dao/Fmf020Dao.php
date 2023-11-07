@@ -301,7 +301,7 @@ SQL;
                 'shiiresakiCode'   => $requestData['shiiresakiCode'],
             ];
         }
-        $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode, $criteria));
+        $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode, $criteria, $makerInfo));
 
         //４．FDB情報を取得
         $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
@@ -403,10 +403,11 @@ SQL;
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $criteria      抽出条件（店舗ログイン時に設定）
+     * @param array  $makerInfo     メーカー情報
      * @return array [M_FDBﾏｽﾀ項目名管理]リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbColumnList(string $masterKeyCode, array $criteria = []): array
+    private function selectFdbColumnList(string $masterKeyCode, array $criteria, array $makerInfo): array
     {
         $aspitSession = $this->getAspitSession();
 
@@ -512,10 +513,10 @@ SELECT
 ,CASE WHEN [M_FDBﾏｽﾀ項目名管理].[必須区分] = 1 OR EXISTS (
     SELECT *
     FROM [M_FDB商品情報条件設定_必須項目] WITH(NOLOCK)
-    WHERE [企業区分] = :workUserType_0
-    AND [企業CD] = :workComCode_0
-    AND [ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+    WHERE [ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
     AND [項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+    AND [企業区分] = :workUserType_0
+    AND [企業CD] = :workComCode_0
  ) THEN 1 ELSE 0 END AS 必須項目
 ,[ﾁｪｯｸ用桁数]
 ,[ﾌﾟﾚｰｽﾎﾙﾀﾞ]
@@ -537,19 +538,24 @@ SELECT
       THEN 1 ELSE 0 END AS カテゴリーなし
 ,[品質公開項目]
 ,[価格公開項目]
-,0 AS 非公開項目
+,CASE WHEN EXISTS (
+    SELECT *
+    FROM [M_FDB商品情報条件設定_非公開項目] WITH(NOLOCK)
+    WHERE [企業CD] = :workComCode_1
+    AND [ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+    AND [項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+    AND [FC区分] IN (0, :fcKubun)
+    AND ISNULL([PB/NB分類ｺｰﾄﾞ], '') IN ('', '9', :shohinKubun)
+ ) THEN 1 ELSE 0 END AS 非公開項目
  FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
  WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
  AND [表示区分] = 1
  ORDER BY [ｶﾃｺﾞﾘｰCD]
         , [表示順]
 SQL;
-        if ($criteria) {
-            //[M_FDB商品情報条件設定_非公開項目]を加味する
+        if (!$this->notEmpty($criteria)) {
+            //[M_FDB商品情報条件設定_非公開項目]を加味しない
             $search = <<<PARTS
-,0 AS 非公開項目
-PARTS;
-            $replace = <<<PARTS
 ,CASE WHEN EXISTS (
     SELECT *
     FROM [M_FDB商品情報条件設定_非公開項目] WITH(NOLOCK)
@@ -560,15 +566,24 @@ PARTS;
     AND ISNULL([PB/NB分類ｺｰﾄﾞ], '') IN ('', '9', :shohinKubun)
  ) THEN 1 ELSE 0 END AS 非公開項目
 PARTS;
+            $replace = <<<PARTS
+,0 AS 非公開項目
+PARTS;
             $sql = str_replace($search, $replace, $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
-        //店舗ログインは、本部ログイン扱いにする
-        $stmt->bindIntValue('workUserType_0', $aspitSession->workUserType() === UserType::TENPO ? UserType::HONBU : $aspitSession->workUserType());
-        $stmt->bindIntValue('workComCode_0', $aspitSession->workComCode());
-        if ($criteria) {
+        if ($this->notEmpty($makerInfo)) {
+            //メーカー判定時、ASPITメーカーCDで抽出
+            $stmt->bindIntValue('workUserType_0', UserType::MAKER);
+            $stmt->bindIntValue('workComCode_0', $makerInfo['ASPITﾒｰｶｰCD']);
+        } else {
+            //店舗ログインは、本部ログイン扱いにする
+            $stmt->bindIntValue('workUserType_0', $aspitSession->workUserType() === UserType::TENPO ? UserType::HONBU : $aspitSession->workUserType());
+            $stmt->bindIntValue('workComCode_0', $aspitSession->workComCode());
+        }
+        if ($this->notEmpty($criteria)) {
             $stmt->bindIntValue('workComCode_1', $aspitSession->workComCode());
             $stmt->bindIntValue('fcKubun', $criteria['fcKubun']);
             $stmt->bindIntValue('shohinKubun', $criteria['shohinKubun']);
@@ -2849,8 +2864,6 @@ SQL;
      */
     public function updateRecordsByWork(array $requestData, array $primaryKeys, string $updateDateTime): int
     {
-        $aspitSession = $this->getAspitSession();
-
         $criteria = $primaryKeys + [
                 'createDateTime' => $requestData['createDateTime'],
                 'aspitId'        => $this->getAspitID(),
