@@ -89,8 +89,8 @@ class Fmf051Controller extends BaseAspitSafetyController
                 $handlingDateMinYear = DateTimeUtility::MIN_YEAR;
                 $handlingDateMaxYear = DateTimeUtility::MAX_YEAR;
             } else {
-                $minYear = date_create()->modify('-1 year')->format('Y');
-                $maxYear = date_create()->modify('+1 year')->format('Y');
+                $minYear = date_create()->modify('-2 year')->format('Y');
+                $maxYear = date_create()->format('Y');
                 $handlingDateMinYear = date_create()->modify('-2 year')->format('Y');
                 $handlingDateMaxYear = date_create()->modify('+2 year')->format('Y');
             }

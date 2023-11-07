@@ -525,44 +525,64 @@ PARTS;
                 }
 
                 // 業態コードの絞込
-                if ($criteria['gyotai'][0] !== "0") {
-                    $gyotai = array_values($criteria['gyotai']);
-                    $gyotaiText = implode(',', $gyotai);
-                    $where_shokuzai .= " AND [M_店舗].[業態CD] IN (";
-                    $where_shokuzai .= $gyotaiText;
-                    $where_shokuzai .= " )";
+                if (isset($criteria['gyotai']) && !in_array('0', $criteria['gyotai'])) {
+                    $gyotaiList = $criteria['gyotai'];
+                    if ($gyotaiList) {
+                        $parameterList = [];
+                        for ($idx = 0; $idx < count($gyotaiList); $idx++) {
+                            $parameter = 'gyotai_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                            $parameterList[] = ':' . $parameter;
+                            $parameterInfoList->addIntValue($parameter, $gyotaiList[$idx]);
+                        }
+                        $where_shokuzai .= ' AND [M_店舗].[業態CD] IN (' . implode(',', $parameterList) . ')';
+                    }
                 }
 
                 // 地区コードの絞込
-                if ($criteria['chiku'][0] !== "0") {
-                    $chiku = array_values($criteria['chiku']);
-                    $chikuText = implode(',', $chiku);
-                    $where_shokuzai .= " AND [M_店舗].[地区CD] IN (";
-                    $where_shokuzai .= $chikuText;
-                    $where_shokuzai .= " )";
+                if (isset($criteria['chiku']) && !in_array('0', $criteria['chiku'])) {
+                    $chikuList = $criteria['chiku'];
+                    if ($chikuList) {
+                        $parameterList = [];
+                        for ($idx = 0; $idx < count($chikuList); $idx++) {
+                            $parameter = 'chiku_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                            $parameterList[] = ':' . $parameter;
+                            $parameterInfoList->addIntValue($parameter, $chikuList[$idx]);
+                        }
+                        $where_shokuzai .= ' AND [M_店舗].[地区CD] IN (' . implode(',', $parameterList) . ')';
+                    }
                 }
 
                 // 店舗コードの絞込
-                if ($criteria['tenpo'][0] !== "0") {
-                    $tenpo = array_values($criteria['tenpo']);
-                    $tenpoText = implode(',', $tenpo);
-                    $where_shokuzai .= " AND [M_店舗].[店舗CD] IN (";
-                    $where_shokuzai .= $tenpoText;
-                    $where_shokuzai .= " )";
+                if (isset($criteria['tenpo']) && !in_array('0', $criteria['tenpo'])) {
+                    $tenpoList = $criteria['tenpo'];
+                    if ($tenpoList) {
+                        $parameterList = [];
+                        for ($idx = 0; $idx < count($tenpoList); $idx++) {
+                            $parameter = 'tenpo_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                            $parameterList[] = ':' . $parameter;
+                            $parameterInfoList->addIntValue($parameter, $tenpoList[$idx]);
+                        }
+                        $where_shokuzai .= ' AND [M_店舗].[店舗CD] IN (' . implode(',', $parameterList) . ')';
+                    }
                 }
 
                 // 部門コードの絞込
-                if ($criteria['bumon'][0] !== "0") {
-                    $bumon = array_values($criteria['bumon']);
-                    $bumonText = implode(',', $bumon);
-                    $where_shokuzai .= " AND [M_部門].[部門CD] IN (";
-                    $where_shokuzai .= $bumonText;
-                    $where_shokuzai .= " )";
+                if (isset($criteria['bumon']) && !in_array('0', $criteria['bumon'])) {
+                    $bumonList = $criteria['bumon'];
+                    if ($bumonList) {
+                        $parameterList = [];
+                        for ($idx = 0; $idx < count($bumonList); $idx++) {
+                            $parameter = 'bumon_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                            $parameterList[] = ':' . $parameter;
+                            $parameterInfoList->addStrValue($parameter, $bumonList[$idx]);
+                        }
+                        $where_shokuzai .= " AND Right(('0000' + Convert(Varchar, [M_部門].[部門CD])), 4) + [M_部門].[部門名称] IN (" . implode(',', $parameterList) . ')';
+                    }
                 }
 
                 $where_shokuzai .= " AND [S_仕入伝票HF].[仕入先CD]   = [M_業者企業食材].[業者CD]";
                 $where_shokuzai .= " AND [S_仕入伝票MF].[業者食材CD] = [M_業者企業食材].[業者食材CD]";
-                $where_shokuzai .= " AND [S_仕入伝票MF].[仕入数量] <> 0";
+                $where_shokuzai .= " AND [S_仕入伝票MF].[仕入数量] <> 0 )";
             }
         }
 
@@ -1623,13 +1643,13 @@ WHERE
     [送信ﾌﾗｸﾞ] = '0'
     AND [ﾕｰｻﾞID] = :logonUserId
     AND [企業CD] = :kigyoCode
-    AND [業者CD] = :iraisakiCode
+    AND [業者CD] = :targetCode
     AND [業者食材CD] = :gyoshaShokuzaiCode
     AND [業者食材名称] = :gyoshaShokuzaiName
 SQL;
 
         if ($requestData['mode'] === 'delete_all') {
-            $sql = str_replace("AND [業者CD] = :iraisakiCode", "", $sql);
+            $sql = str_replace("AND [業者CD] = :targetCode", "", $sql);
             $sql = str_replace("AND [業者食材CD] = :gyoshaShokuzaiCode", "", $sql);
             $sql = str_replace("AND [業者食材名称] = :gyoshaShokuzaiName", "", $sql);
         }
@@ -1637,7 +1657,7 @@ SQL;
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             $sql = str_replace("[FD_ﾒｰﾙ送信ﾘｽﾄ]", "[FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先]", $sql);
             $sql = str_replace("[企業CD] = :kigyoCode", "[業者CD] = :kigyoCode", $sql);
-            $sql = str_replace("AND [業者CD] = :iraisakiCode", "AND [ﾒｰｶｰCD] = :iraisakiCode", $sql);
+            $sql = str_replace("AND [業者CD] = :targetCode", "AND [ﾒｰｶｰCD] = :targetCode", $sql);
         }
 
         //プリペアドステートメント
@@ -1646,9 +1666,9 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         if ($requestData['mode'] === 'delete_single') {
             if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
-                $stmt->bindIntValue('iraisakiCode', $requestData['shiiresakiCode']);
+                $stmt->bindIntValue('targetCode', $requestData['targetCode']);
             } else {
-                $stmt->bindIntValue('iraisakiCode', $requestData['makerCode']);
+                $stmt->bindIntValue('targetCode', $requestData['makerCode']);
             }
             $stmt->bindStrValue('gyoshaShokuzaiCode', $requestData['shokuzaiCode']);
             $stmt->bindStrValue('gyoshaShokuzaiName', $requestData['shokuzaiName']);
