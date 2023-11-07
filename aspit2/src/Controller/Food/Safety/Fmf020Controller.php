@@ -750,14 +750,12 @@ HTML;
         $itfCodeList = [];
         $uchiwakeCodeList = [];
 
-        $createDateTime = $requestData['createDateTime'];
-
         //・更新処理
         try {
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData) {
                 //・ワーク削除
-                $dao->deleteWorkRecord($requestData['masterKeyCode'], $requestData, $createDateTime);
+                $dao->deleteWorkRecord($requestData);
             }, $dao->getConnectionNo());
 
             //・セレクトボックスのリストを取得しなおす
@@ -802,13 +800,15 @@ HTML;
             'checkGyosha' => [],
         ];
 
-        $createDateTime = $requestData['createDateTime'];
-
         //・更新処理
         try {
+            //・登録予定の主キー
+            $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
+
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                $dao->updateWorkPublish($requestData, $createDateTime);
+            $this->transaction(function () use ($dao, $requestData, $primaryKeys) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $dao->updateWorkPublish($requestData, $primaryKeys, $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Fmf020Controller->updateWorkPublish：公開設定ワーク更新処理成功');
@@ -841,39 +841,36 @@ HTML;
             'checkGyosha' => [],
         ];
 
-        $createDateTime = $requestData['createDateTime'];
-
         //・更新処理
         try {
-            //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                //・公開設定の更新
-                $dao->updateWorkPublish($requestData, $createDateTime);
+            //・登録予定の主キー
+            $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
 
-                //・TODO:ワークからマスタに登録
-                //TODO:FDB商品情報
-                //TODO:公開設定
+            //・トランザクションテーブルの更新
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $primaryKeys) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                // return $dao->updateRecord($requestData, $updateDateTime);
+                //・公開設定の更新
+                if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
+                    $dao->updateWorkPublish($requestData, $primaryKeys, $updateDateTime);
+                }
+                //・ワークからマスタに登録
+                return $dao->updateRecordsByWork($requestData, $primaryKeys, $updateDateTime);
             }, $dao->getConnectionNo());
 
-//            if ($rowCount > 0) {
-//                $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
-//                $resultCode = CODE_SUCCESSFUL;
-//                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-//            } else {
-//                $this->logger->debug('Fmf020Controller->updateRecord：更新対象データ無し');
-//                $resultCode = CODE_UPDATE_NO_RECORD;
-//                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-//            }
+            if ($rowCount > 0) {
+                $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Fmf020Controller->updateRecord：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateRecord：更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
-        //TODO:ダミー
-        $resultCode = CODE_SUCCESSFUL;
-        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
