@@ -34,6 +34,8 @@
  * @property {Object} commonShohinCodeTo
  * @property {Object} commonShohinCodeList
  * @property {Object} commonShohinCodeMethod
+ * @property {Object} textShohinName
+ * @property {Object} textStandard
  * @property {Object} sequence
  * @property {Object} pageLimit
  */
@@ -327,6 +329,7 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
+    $(searchForm.pageLimit).val([aspit.loadCookie("limit", 10)]);
     $("input[name=notShonin]").val([aspit.loadCookie("notShonin", 1)]);
     $("input[name=shoninStatus]").val([aspit.loadCookie("shoninStatus", 1)]);
     $("input[name=radioShoninUser]").val([aspit.loadCookie("radioShoninUser", 0)]);
@@ -663,6 +666,7 @@ function asOnClick_loadMeisai() {
         isModified_meisaiForm = false;
 
         //クッキー値保存
+        aspit.saveCookie("limit", $(searchForm.pageLimit).val());
         aspit.saveCookie("notShonin", $("[name=notShonin]:checked").val());
         aspit.saveCookie("radioShoninUser", $("[name=radioShoninUser]:checked").val());
         aspit.saveCookie("sequence", $("[name=sequence]:checked").val());
@@ -683,6 +687,7 @@ function asOnClick_loadMeisai() {
         isModified_meisaiForm = false;
 
         //クッキー値保存
+        aspit.saveCookie("limit", $(searchForm.pageLimit).val());
         aspit.saveCookie("shoninStatus", $("[name=shoninStatus]:checked").val());
         aspit.saveCookie("radioShoninUser", $("[name=radioShoninUser]:checked").val());
         aspit.saveCookie("sequence", $("[name=sequence]:checked").val());
@@ -697,8 +702,71 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
+    const makerPrivateCodeMethod = $(searchForm.makerPrivateCodeMethod).filter(":checked").val();
+    const $makerPrivateCodeFrom = $(searchForm.makerPrivateCodeFrom);
+    const $makerPrivateCodeTo = $(searchForm.makerPrivateCodeTo);
+    const commonShohinCodeMethod = $(searchForm.commonShohinCodeMethod).filter(":checked").val();
+    const $commonShohinCodeFrom = $(searchForm.commonShohinCodeFrom);
+    const $commonShohinCodeTo = $(searchForm.commonShohinCodeTo);
+    const $textShohinName = $(searchForm.textShohinName);
+    const $textStandard = $(searchForm.textStandard);
 
+    //最終処理ステータス
     if ($("input[name^=shoninWait_]:checked").size() === 0) {
+        alert("最終処理ステータスを選択してください");
+        return false;
+    }
+    //メーカープライベートコード
+    switch (makerPrivateCodeMethod) {
+        case "1":
+            //値指定
+            if (!aspit.validateNumericCode1($makerPrivateCodeFrom, "メーカープライベートコード", 13)) {
+                return false;
+            }
+            break;
+        case "4":
+            //範囲指定
+            if (!aspit.validateNumericCode1($makerPrivateCodeFrom, "メーカープライベートコード(開始)", 13)) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($makerPrivateCodeTo, "メーカープライベートコード(終了)", 13)) {
+                return false;
+            }
+            if (!aspit.validateCompareNumeric($makerPrivateCodeFrom, $makerPrivateCodeTo, "メーカープライベートコード")) {
+                return false;
+            }
+            break;
+    }
+
+    //共通商品コード
+    switch (commonShohinCodeMethod) {
+        case "1":
+            //値指定
+            if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コード", 13)) {
+                return false;
+            }
+            break;
+        case "4":
+            //範囲指定
+            if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コード(開始)", 13)) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($commonShohinCodeTo, "共通商品コード(終了)", 13)) {
+                return false;
+            }
+            if (!aspit.validateCompareNumeric($commonShohinCodeFrom, $commonShohinCodeTo, "共通商品コード")) {
+                return false;
+            }
+            break;
+    }
+
+    //商品名称
+    if (!aspit.validateMaxLength($textShohinName, "商品名称", 50)) {
+        return false;
+    }
+
+    //規格
+    if (!aspit.validateMaxLength($textShohinName, "規格", 200)) {
         return false;
     }
 

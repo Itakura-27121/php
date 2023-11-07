@@ -100,7 +100,7 @@ class Fmf240Controller extends BaseAspitSafetyController
                 'shoninWait_2'            => 1,
                 'shoninWait_3'            => 1,
                 'shoninWait_4'            => 1,
-                'notShonin'               => 1,
+                'notShonin'               => 0,
                 'radioShoninUser'         => 0,
                 'radioShoninUser_history' => 1,
                 'selectShoninUser'        => 0,
@@ -140,15 +140,17 @@ class Fmf240Controller extends BaseAspitSafetyController
 
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
-
+            
             // 食の安心機能の使用区分チェック
             if (!($dao->selectExistFDBKubun())) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
-            } else if (!($dao->selectExistShoninKubun())) {
+            } else {
                 // 承認機能の使用区分チェック
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
+                if (!($dao->selectExistShoninKubun())) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', '承認機能を使用しない設定となっています。本画面は利用できません。');
+                }
             }
 
             //承認依頼元（企業／仕入先）の指定
