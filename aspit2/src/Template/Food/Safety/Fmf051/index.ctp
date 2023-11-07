@@ -200,7 +200,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <?= $this->AspitFood->radio('relationShohinKbn',
-                    [0 => '有り', 1 => '無し', 2 => '全て'],
+                    [0 => '有', 1 => '無', 2 => '全て'],
                     ['val' => $searchFormData['relationShohinKbn']]); ?>
             </td>
             <td id="handlingBaseDate" class="criteria-cell-label">
@@ -347,7 +347,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td>
-                <?= $this->AspitFood->textarea('massageTextArea', 5, ['class' => 'width-full',
+                <?= $this->AspitFood->textarea('massageTextArea', 4, ['class' => 'width-full',
                 'value' => ''
                 ]); ?>
                 <?php foreach ($searchFormData['phraseTextList'] as $key => $value):?>

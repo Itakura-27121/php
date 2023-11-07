@@ -74,15 +74,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
                 asToggleSearchBlock(true);
@@ -190,13 +181,15 @@ function afOnloadOnce() { // jshint ignore:line
     const $kigyo = $("#kigyo");
     const $gyotai = $("#gyotai");
     const $chiku = $("#chiku");
-    const $tenpo = $("#tenpo");
+    let $tenpo = $("#tenpo");
     const $bumon = $("#bumon");
 
     //仕入先
-    let shiiresakiCriteriaFactory;
-    shiiresakiCriteriaFactory = function () {
-        return {"flagRefineOnlyKigyo": "1"};
+    const shiiresakiCriteriaFactory = function () {
+        return {
+            "flagRefineOnlyKigyo": "1",
+            "showNotTraded": "1"
+        };
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
         value: "0",
@@ -244,13 +237,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //地区セレクト用
     let chikuCriteriaFactory = function () {
-        let kigyoCode = 0;
-        if (WORK_USER_TYPE === USER_TYPE_HONBU) {
-            kigyoCode = WORK_KIGYO_CODE;
-        }
-        return {
-            "kigyoCode": kigyoCode,
-        };
+        return {};
     };
 
     if ($chiku.length) {
@@ -262,9 +249,33 @@ function afOnloadOnce() { // jshint ignore:line
 
     //店舗セレクト用
     let tenpoCriteriaFactory = function () {
+        //選択業態コードを取得
+        let gyotaiList = [];
+        if ($gyotai.val()) {
+            gyotaiList = $gyotai.val();
+        }
+        let gyotaiPKey;
+        if ($("#gyotai option:selected").val() !== "0" && WORK_USER_TYPE === USER_TYPE_HONBU ) {
+            //カンマ区切りの文字列に変換
+            gyotaiPKey = gyotaiList.join(",");
+        } else {
+            gyotaiPKey = "";
+        }
+        //選択地区コードを取得
+        let chikuList = [];
+        if ($chiku.val()) {
+            chikuList = $chiku.val();
+        }
+        let chikuPKey;
+        if ($("#chiku option:selected").val() !== "0" && WORK_USER_TYPE === USER_TYPE_HONBU ) {
+            //カンマ区切りの文字列に変換
+            chikuPKey = chikuList.join(",");
+        } else {
+            chikuPKey = "";
+        }
         return {
-            "gyotaiCode": $("[name='gyotai[]'] option:selected").val(),
-            "chikuCode": $("[name='chiku[]'] option:selected").val()
+            "gyotaiCode": gyotaiPKey,
+            "chikuCode": chikuPKey
         };
     };
     if ($tenpo.length) {
@@ -272,30 +283,55 @@ function afOnloadOnce() { // jshint ignore:line
             value: "0",
             text: "全ての店舗"
         }]);
+    } else {
+        dfd_tenpo = aspit.createDummyDeferred();
     }
 
     //部門セレクト用
     let bumonCriteriaFactory = function () {
-        let kigyoCode = 0;
-        let tenpoCode = 0;
-        switch (WORK_USER_TYPE) {
-            case USER_TYPE_HONBU:
-                tenpoCode = $("[name='tenpo[]'] option:selected").val();
-                break;
-            case USER_TYPE_TENPO:
-                tenpoCode = WORK_TENPO_CODE;
-                break;
+        $tenpo = $("#tenpo");
+        let tenpoList = [];
+        if ($("#tenpo option:selected").val() === "0") {
+            //「全ての店舗」が選択済みになっている場合は。「全ての店舗」以外のoptionが入る
+            $("#tenpo .data").each(function (i) {
+                tenpoList.push($(this).val());
+            });
+        } else {
+            if ($tenpo.val()) {
+                tenpoList = $tenpo.val();
+            }
+        }
+        let tenpoListAddZero = [];
+        tenpoListAddZero = tenpoList.map(function (element) {
+            return ("00000000" + WORK_KIGYO_CODE).slice(-8) + ("0000" + element).slice(-4);
+        });
+        let tenpoPKey;
+        if (WORK_USER_TYPE === USER_TYPE_HONBU) {
+            //カンマ区切りの文字列に変換
+            tenpoPKey = tenpoListAddZero.join(",");
+        } else {
+            tenpoPKey = "";
+        }
+        let tenpoCode;
+        if (tenpoPKey === "" && $("#hidTenpoChangeFlg").val() === "1") {
+            //店舗名で「全ての店舗」のみ表示の場合は、部門名が「全ての部門」のみとなる
+            tenpoCode = 99999;
+        } else {
+            tenpoCode = 0;
         }
         return {
-            "kigyoCode": kigyoCode,
-            "tenpoCode": tenpoCode,
+            "tenpoPKey": tenpoPKey,
+            "tenpoCode": tenpoCode
         };
     };
+
     if ($bumon.length) {
         dfd_bumon = aspit.createSelectboxDeferred("bumon", "#bumon", "codeName", "name", bumonCriteriaFactory, "0", false, [{
             value: "0",
             text: "全ての部門"
         }]);
+    } else {
+        dfd_bumon = aspit.createDummyDeferred();
     }
 
     /*--------------------
@@ -464,7 +500,7 @@ function asInitialize(vResetFlg) {
         case USER_TYPE_HONBU:
             // 本部ユーザログオン
             $("#shiiresaki, #daibunrui, #gyotai, #chiku, #tenpo, #bumon").empty();
-            jQuery.when(dfd_shiiresaki(), dfd_daibunrui(), dfd_tenpo(), dfd_gyotai(), dfd_chiku(), dfd_bumon())
+            jQuery.when(dfd_shiiresaki(), dfd_daibunrui(), dfd_gyotai(), dfd_chiku(), dfd_tenpo(), dfd_bumon())
                 .fail(function () {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 }).always(aspit.closeLoadingWait);
@@ -522,9 +558,11 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 function asSaveCookie() {
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
     aspit.saveCookie("shokuzaiCodeMethod", $("[name=shokuzaiCodeMethod]:checked").val());
+    aspit.saveCookie("shokuzaiNameCondition", $("[name=shokuzaiNameCondition]:checked").val());
     aspit.saveCookie("JANCodeMethod", $("[name=JANCodeMethod]:checked").val());
     aspit.saveCookie("relationShohinKbn", $("[name=relationShohinKbn]:checked").val());
     aspit.saveCookie("shiireAchievementsKbn", $("[name=shiireAchievementsKbn]:checked").val());
+    aspit.saveCookie("mailStatusCondition", $("[name=mailStatusCondition]:checked").val());
 }
 
 /**
@@ -534,9 +572,11 @@ function asSaveCookie() {
 function asLoadCookie() {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     $(searchForm.shokuzaiCodeMethod).val([aspit.loadCookie("shokuzaiCodeMethod", 1)]);
-    $(searchForm.JANCodeMethod).val([aspit.loadCookie("shokuzaiNameCondition", 1)]);
+    $(searchForm.shokuzaiNameCondition).val([aspit.loadCookie("shokuzaiNameCondition", 0)]);
+    $(searchForm.JANCodeMethod).val([aspit.loadCookie("JANCodeMethod", 1)]);
     $(searchForm.relationShohinKbn).val([aspit.loadCookie("relationShohinKbn", 2)]);
     $(searchForm.shiireAchievementsKbn).val([aspit.loadCookie("shiireAchievementsKbn", 1)]);
+    $(searchForm.mailStatusCondition).val([aspit.loadCookie("mailStatusCondition", 0)]);
 }
 
 /**
@@ -1125,8 +1165,16 @@ function asOnClick_sendMail() {
         return false;
     }
 
+    if (!aspit.isValidMaxLength($massageTextArea.val(), 2500)) {
+        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "メッセージの内容", "全角2500文字"));
+        aspit.setFocus($massageTextArea);
+        return false;
+    }
+
+    //改行コード「\n」を「\r\n」に置換
+    const message = $massageTextArea.val().replace(/\n/g, "\r\n");
     const xMergeData = [
-        {"name": "message", "value": $massageTextArea.val()},
+        {"name": "message", "value": message},
     ];
 
     as_insertMailRecords(aspit.getFormData(meisaiForm, xMergeData, null));
@@ -1183,19 +1231,26 @@ function as_loadMeisai_address_success(responseText, textStatus, jqXHR) {
     const $sendMail = $("#commandSendMail");
     switch ($("#resultCode_loadMeisai_address").val() - 0) {
         case CODE_SUCCESSFUL:
-            $sendMail.removeClass("display-none");
+            if ($("#resultCode_mail").val() - 0 === CODE_NO_RECORD) {
+                $sendMail.addClass("display-none");
+            } else {
+                $sendMail.removeClass("display-none");
+            }
             break;
         case CODE_NO_RECORD:
+            $sendMail.addClass("display-none");
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
             break;
         case CODE_SQL_TIMEOUT:
+            $sendMail.addClass("display-none");
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
             break;
         case CODE_INSERT_NO_RECORD:
-            asShowMainMessage("メール送信待ちリストに食材を登録してください。");
             $sendMail.addClass("display-none");
+            asShowMainMessage("メール送信待ちリストに食材を登録してください。");
             break;
         default: //CODE_DB_ERROR
+            $sendMail.addClass("display-none");
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
@@ -1351,7 +1406,7 @@ function as_loadMeisai_mail(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_mail_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadMeisai_mail").val() - 0) {
+    switch ($("#resultCode_mail").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#divLoadMeisai_mail").show();
