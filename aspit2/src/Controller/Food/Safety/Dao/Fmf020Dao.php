@@ -3256,7 +3256,34 @@ SQL;
         //・登録した主キー
         $primaryKeys = $this->selectWMPrimaryKey($createDateTime);
 
-        //・[W_バッチ実行経過]
+        //・事前削除
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [W_バッチ実行経過]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitId] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //DELETE実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [W_バッチ連携抽出条件]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitId] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //DELETE実行
+        $stmt->executeSql();
+
+        //・[W_バッチ実行経過]の登録
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [W_バッチ実行経過] (
@@ -3286,7 +3313,7 @@ SQL;
         //INSERT実行
         $stmt->executeSql();
 
-        //・[W_バッチ連携抽出条件]
+        //・[W_バッチ連携抽出条件]の登録
         $optionCriteria = [
             'GyoshaCode'       => $primaryKeys['gyoshaCode'],
             'MakerCode'        => $primaryKeys['makerCode'],
@@ -3298,7 +3325,9 @@ SQL;
     }
 
     /**
-     * [W_バッチ実行経過].[処理ステータス]の取得処理。
+     * 処理ステータスの取得処理。
+     *
+     * ・[W_バッチ実行経過].[処理ステータス]を元に処理ステータスを導出する。
      *
      * @param string $createDateTime 作成日時
      * @return string [W_バッチ実行経過].[処理ステータス]
@@ -3319,7 +3348,16 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //単一項目取得
         try {
-            return $stmt->selectFirstData();
+            $status = (int)$stmt->selectFirstData();
+            if ($status < 100) {
+                //処理中
+                return LStatusCode::STATUS_1;
+            } else if ($status === 100) {
+                //正常終了
+                return LStatusCode::SUCCESSFUL;
+            } else {
+                return LStatusCode::NG;
+            }
         } catch (AspitNoRecordException $e) {
             //あり得ない
             throw new AspitDatabaseUnexpectedException();

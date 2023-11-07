@@ -780,7 +780,7 @@ HTML;
                     //・処理IDをもとに処理ステータスを取得
                     $status = $dao->selectWBatchProgressStatus($createDateTime);
                     //・正常終了時、WM_FDB商品情報登録ｴﾗｰを存在チェック
-                    if (intval($status) === 100) {
+                    if ($status === LStatusCode::SUCCESSFUL) {
                         $existError = $dao->existWMFdbInfoEntryError($createDateTime);
                     }
                     break;

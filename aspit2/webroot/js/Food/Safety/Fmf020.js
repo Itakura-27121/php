@@ -1839,16 +1839,6 @@ function as_updateWorkRecords(vData) {
 }
 
 /**
- * ワーク更新処理の完了時処理
- */
-function as_updateWorkRecord_complete() {
-    //コマンドリストの初期化
-    asInitialize_commandList();
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
-}
-
-/**
  * 入力チェックの待ち合わせ処理。
  *
  * @param {Object} jsonOfWaiting
@@ -1883,8 +1873,8 @@ function as_waitValidate(jsonOfWaiting) {
                 if (json.existError) {
                     //ポップアップ表示
                     as_openWindowFmf022();
-                    //処理待ち画像非表示化
-                    aspit.closeLoadingWait();
+                    //完了時処理
+                    as_updateWorkRecord_complete();
                 } else {
                     //・確認画面を表示
                     const xMergeData = [
@@ -1894,16 +1884,16 @@ function as_waitValidate(jsonOfWaiting) {
                 }
             } else {
                 //・待ち合わせエラー
-                asShowMainMessage(json.resultMessage);
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                //完了時処理
+                as_updateWorkRecord_complete();
             }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //完了時処理
+            as_updateWorkRecord_complete();
         }
     });
 }
@@ -1948,6 +1938,16 @@ function as_updateWorkPublish(vData) {
             as_updateWorkRecord_complete();
         }
     });
+}
+
+/**
+ * ワーク更新処理の完了時処理
+ */
+function as_updateWorkRecord_complete() {
+    //コマンドリストの初期化
+    asInitialize_commandList();
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion
