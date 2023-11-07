@@ -11,6 +11,7 @@
 /*global URL_KICK_EXE_FMP_080: false */
 /*global URL_WAIT_FMP_080: false */
 /*global URL_LOAD_LAYER_SHOHIN_INFO_MEISAI: false */
+/*global URL_LOAD_LAYER_ITF_CODE_SELECT: false */
 /*global URL_DOWNLOAD_PDF: false */
 /*global URL_WAIT_PDF: false */
 /*global URL_DOWNLOAD_FILE_CSV: false */
@@ -284,19 +285,34 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //関連付け処理開始
-    $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai span.link-text", function () {
+    $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai span.link-text,#actionInsert_loadLayerItfCodeSelect", function () {
         const titleKey = $("#titleKey_loadLayerShohinInfoSelect").val();
 
-        const key = $(this).closest("tr").find("input[name='Key_loadLayerShohinInfoSelect']").val();
-        const shohinName = $("#shohinName_" + key).val();
+        let key;
+        let itfCode;
+        let shohinName;
+        if (event.target.id === "actionInsert_loadLayerItfCodeSelect") {
+            key = $("#key_loadLayerItfCodeSelect").val();
+            itfCode = $("select[name='itfCode_loadLayerItfCodeSelect']").val();
+        } else {
+            key = $(this).closest("tr").find("input[name='key_loadLayerShohinInfoSelect']").val();
+            itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
+            shohinName = $("#shohinName_" + key).val();
+        }
         const makerCode = $("#makerCode_" + key).val();
         const makerPrivateCode = $("#makerPrivateCode_" + key).val();
         const janCode = $("#janCode_" + key).val();
         const fdbFlg = $("#fdbFlg_loadLayerShohinInfoSelect_" + key).val();
-        const itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
         const itfCodeList = itfCode.split(",");
         if (itfCodeList.length > 1) {
-            alert("TODO ITFｺｰﾄﾞが複数存在するケースはITFｺｰﾄﾞ選択レイヤーを表示");
+            const xMergeData = [
+                {"name": "itfCode", "value": itfCode}
+                ,
+                {"name": "itfName", "value": $("#itfName_loadLayerShohinInfoSelect_" + key).val()}
+                ,
+                {"name": "key", "value": key}
+            ];
+            as_loadLayerItfCodeSelect(aspit.getFormData(null, xMergeData, null));
             return;
         }
 
@@ -345,7 +361,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai div.input-button", function () {
-        let key = $(this).closest("tr").find("input[name='Key_loadLayerShohinInfoSelect']").val();
+        let key = $(this).closest("tr").find("input[name='key_loadLayerShohinInfoSelect']").val();
         let makerCode = $("#makerCode_" + key).val();
         let makerPrivateCode = $("#makerPrivateCode_" + key).val();
         let janCode = $("#janCode_" + key).val();
@@ -1388,6 +1404,42 @@ function asStartPagination_layerForm_loadLayerShohinInfoSelect(vObj, vPaginatorN
 //endregion
 
 //region updateRecords用の関数（関連付け更新）
+/**
+ * ITFコード選択レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerItfCodeSelect(vData) {
+    //TODO: 以下はレイヤレベル１の場合
+    const xLayerLevel = 2;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    $("#layerLevel2Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel2Container"
+        , name: "as_loadLayerItfCodeSelect"
+        , url: URL_LOAD_LAYER_ITF_CODE_SELECT
+        , data: vData
+        , success: () => {
+            const resultCode = +$("#resultCode_loadLayerItfCodeSelect").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+            } else {
+                asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(resultCode));
+            }
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
 
 /**
  * updateRecordsボタン押下時処理。

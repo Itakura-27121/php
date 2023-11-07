@@ -140,6 +140,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_KICK_EXE_FMP_080', 'fmf030', 'kickExeFmp080');
             $this->addJsUrlParameter('URL_WAIT_FMP_080', 'fmf030', 'waitFmp080');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHOHIN_INFO_MEISAI', 'fmf030', 'loadLayerShohinInfoMeisai');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_ITF_CODE_SELECT', 'fmf030', 'loadLayerItfCodeSelect');
             $this->addJsUrlParameter('URL_UPDATE_RELATION_REQUEST', 'fmf030', 'updateRelationRequest');
             $this->addJsUrlParameter('URL_LOAD_AUTO_RELATION_RESULT', 'fmf030', 'loadAutoRelationResult');
             $this->addJsUrlParameter('URL_DOWNLOAD_PDF', 'fmf030', 'downloadPDF');
@@ -611,6 +612,27 @@ class Fmf030Controller extends BaseAspitSafetyController
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
+
+    /**
+     * ITFコード選択HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerItfCodeSelect で呼ばれる。
+     */
+    public function loadLayerItfCodeSelect()
+    {
+        $this->logger->operation('ITFコード選択HTML読み込み処理');
+        $this->logger->debug('Fmf030Controller->loadLayerShohinInfoSelect：ITFコード選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $itfCode = explode(',', $requestData['itfCode']);
+        $itfName = explode(',', $requestData['itfName']);
+        $key = $requestData['key'];
+        $resultCode = CODE_SUCCESSFUL;
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'requestData', 'itfCode', 'itfName', 'key'));
+    }
+
 
     /**
      * 関連付け更新。

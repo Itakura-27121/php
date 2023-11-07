@@ -1063,11 +1063,11 @@ INSERT INTO [WM_FDB商品情報出力条件]
 VALUES
 (:aspitId
 ,:createDateTime
-,:kigyoCode
+,0
 ,''
 ,''
 ,''
-,:shiiresakiCode
+,0
 ,NULL
 ,''
 ,''
@@ -1127,26 +1127,12 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
 
-        //利用者区分
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //仕入先CD
-            //TODO:見直し予定
-            $stmt->bindIntValue('shiiresakiCode', 0);
-            $stmt->bindIntValue('kigyoCode', 0);
-        } else {
-            //企業CD
-            //TODO:見直し予定
-            $stmt->bindIntValue('kigyoCode', 0);
-            $stmt->bindIntValue('shiiresakiCode', 0);
-        }
-
         //ﾒｰｶｰ名
         $stmt->bindStrValue('makerName', $criteria['makerName']);
 
         //ﾒｰｶｰｺｰﾄﾞ
         $stmt->bindStrValue('makerCode01', $criteria['makerCode']);
         $stmt->bindStrValue('makerCode02', $criteria['makerCode']);
-
 
         //ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ
         $stmt->bindStrValue('makerPrivateCode01', $criteria['makerPrivateCode']);
@@ -1359,6 +1345,7 @@ SELECT
  , [WM_FDB商品情報].[品質非公開ﾌﾗｸﾞ]
  , [WM_FDB商品情報].[価格非公開ﾌﾗｸﾞ]
  ,  ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ','),'0') AS ITFコード
+ ,  ISNULL(STRING_AGG([M_FDBITF情報].[商品名・長], ','),'') AS ITF_Name
  FROM
  [WM_FDB商品情報] WITH (NOLOCK)
  LEFT JOIN [M_FDBITF情報]
