@@ -500,7 +500,6 @@ SQL;
      */
     private function insertChangeWorkPatternData(array $data, string $updateDate)
     {
-        //TODO 桁数、端数処理の項目追加
         $sql = <<<SQL
 INSERT INTO M_変形労働ﾊﾟﾀｰﾝ (
 企業CD
@@ -514,6 +513,8 @@ INSERT INTO M_変形労働ﾊﾟﾀｰﾝ (
 , 月換算用労働時間PA
 , 日労働時間留学生
 , 週労働時間留学生
+, 桁数
+, 端数処理
 , ﾕｰｻﾞID
 , 更新日付
 ) VALUES (
@@ -528,6 +529,8 @@ INSERT INTO M_変形労働ﾊﾟﾀｰﾝ (
 , :monthWorkTime_PA
 , :dayWorkTime_Foreign
 , :weekWorkTime_Foreign
+, :monthDigit
+, :monthHasuShori
 , :userId
 , :updateDate
 )
@@ -546,6 +549,8 @@ SQL;
         $stmt->bindIntValue('monthWorkTime_PA', $data['monthWorkTime_PA']);
         $stmt->bindIntValue('dayWorkTime_Foreign', $data['dayWorkTime_Foreign']);
         $stmt->bindIntValue('weekWorkTime_Foreign', $data['weekWorkTime_Foreign']);
+        $stmt->bindIntValue('monthDigit', $data['monthDigit']);
+        $stmt->bindIntValue('monthHasuShori', $data['monthHasuShori']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDate', $updateDate);
         return $stmt->executeSql();
