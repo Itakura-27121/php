@@ -49,7 +49,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('shiiresakiShokuzaiCodeForm', 13, ['class' => 'width-full']); ?>
                     </td>
                     <td class="shiiresakiShokuzaiName_mail">
-                        <?= $this->AspitFood->text('shiiresakiShokuzaiNameForm', 13, ['class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('shiiresakiShokuzaiNameForm', 50, ['class' => 'width-full']); ?>
                     </td>
                     <td class="operation_mail">
                         <div id="addNewShokuzai" class="text-button input-button normal-color-button">新規食材追加</div>
