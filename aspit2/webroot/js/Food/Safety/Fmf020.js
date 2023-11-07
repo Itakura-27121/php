@@ -648,18 +648,11 @@ function asOnClick_loadDataNext() {
     //・画面によって挙動を変える
     switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_INPUT: //入力画面
-
-            //TODO:１．JSチェック（ワークに登録するための最低限のチェック。桁数とか）
-            //TODO:２．WMワークに登録。W_バッチ実行経過、W_バッチ連携抽出条件も要登録
-            //TODO:３．入力チェックのバッチ呼び出し
-            //TODO:４．３の待ち合わせ
-            //TODO:５．４の正常終了後、以下の処理。
-            //TODO:５－１．３で不備有り：ポップアップ表示
-            //TODO:５－２．３で不備無し：確認画面に遷移
+            //・入力チェック
             if (!afValidateFdbInput_loadNext()) {
                 return;
             }
-            //ワーク更新
+            //・ワーク更新、入力チェックバッチ呼び出し
             as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
             return;
         case VIEW_TYPE_CONFIRM: //確認画面
