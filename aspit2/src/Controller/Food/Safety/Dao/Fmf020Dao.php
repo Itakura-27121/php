@@ -9,6 +9,7 @@ namespace App\Controller\Food\Safety\Dao;
 //インポート
 use App\Common\Dao\AspitStatement;
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\Safety\MasterKeyCode;
@@ -2189,19 +2190,19 @@ PARTS;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $makerInfo      メーカー情報
-     * @param string $createDateTime 作成日時
+     * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRecords(array $requestData, array $makerInfo, string $createDateTime)
+    public function updateWorkRecords(array $requestData, array $makerInfo, string $updateDateTime)
     {
         //・商品情報を更新
-        $this->updateWorkRecord(MasterKeyCode::SHOHIN, $requestData, $makerInfo, $createDateTime);
+        $this->updateWorkRecord(MasterKeyCode::SHOHIN, $requestData, $makerInfo, $updateDateTime);
         //・ITF情報を更新
-        $this->updateWorkRecord(MasterKeyCode::ITF, $requestData, $makerInfo, $createDateTime);
+        $this->updateWorkRecord(MasterKeyCode::ITF, $requestData, $makerInfo, $updateDateTime);
         //・内訳情報を更新
-        $this->updateWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo, $createDateTime);
+        $this->updateWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo, $updateDateTime);
         //・画像情報を更新
-        $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $makerInfo, $createDateTime);
+        $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $makerInfo, $updateDateTime);
     }
 
     /**
@@ -2210,16 +2211,17 @@ PARTS;
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $makerInfo      メーカー情報
-     * @param string $createDateTime 作成日時
+     * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkRecord(string $masterKeyCode, array $requestData, array $makerInfo, string $createDateTime)
+    public function updateWorkRecord(string $masterKeyCode, array $requestData, array $makerInfo, string $updateDateTime)
     {
+        $aspitSession = $this->getAspitSession();
         $criteria = [
-            'createDateTime' => $requestData['createDateTime'] ?: $createDateTime,
+            'createDateTime' => $requestData['createDateTime'],
             'aspitId'        => $this->getAspitID(),
-            'gyoshaCode'     => $requestData['isMaker'] ? '0' : $this->getAspitSession()->workComCode(),
-            'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
+            'gyoshaCode'     => $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode(),
+            'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
             'isPreDelete'    => !$this->notEmpty($requestData['masterKeyCode']), //次へ押下時は事前削除
         ];
 
@@ -2308,7 +2310,7 @@ PARTS;
         }
 
         //マージ処理
-        $this->updateWorkFdbData($masterKeyCode, $inputValues, $criteria, $createDateTime);
+        $this->updateWorkFdbData($masterKeyCode, $inputValues, $criteria, $updateDateTime);
     }
 
     /**
@@ -2317,10 +2319,10 @@ PARTS;
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $inputValues    入力値
      * @param array  $criteria       抽出条件
-     * @param string $createDateTime 作成日時
+     * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkFdbData(string $masterKeyCode, array $inputValues, array $criteria, string $createDateTime)
+    private function updateWorkFdbData(string $masterKeyCode, array $inputValues, array $criteria, string $updateDateTime)
     {
         //・[M_FDBﾏｽﾀ項目名管理]を取得（主キー以外）
         switch ($masterKeyCode) {
@@ -2394,7 +2396,7 @@ PARTS;
                     '[SUB].[作成日時] = [WM].[作成日時]',
                     '[SUB].[AspitID] = [WM].[AspitID]',
                 ];
-                $parameterInfoList->addStrValue('use_createDateTime', $createDateTime);
+                $parameterInfoList->addStrValue('use_createDateTime', $criteria['createDateTime']);
                 $parameterInfoList->addStrValue('use_aspitId', $criteria['aspitId']);
 
                 //UPDATE句用（追加項目）
@@ -2407,7 +2409,7 @@ PARTS;
                 $parameterInfoList->addStrValue('upd_makerPrivateCode', $criteria['makerPrivateCode']);
                 $parameterInfoList->addStrValue('upd_commonShohinCode', $criteria['commonShohinCode']);
                 $parameterInfoList->addStrValue('upd_userId', $criteria['userId']);
-                $parameterInfoList->addStrValue('upd_updateDateTime', $createDateTime);
+                $parameterInfoList->addStrValue('upd_updateDateTime', $updateDateTime);
 
                 //SELECT句用（主キー、追加項目）
                 $insertList = array_merge($insertList, [
@@ -2432,14 +2434,14 @@ PARTS;
                     ':val_userId',
                     ':val_updateDateTime',
                 ]);
-                $parameterInfoList->addStrValue('val_createDateTime', $createDateTime);
+                $parameterInfoList->addStrValue('val_createDateTime', $criteria['createDateTime']);
                 $parameterInfoList->addStrValue('val_aspitId', $criteria['aspitId']);
                 $parameterInfoList->addIntValue('val_gyoshaCode', $criteria['gyoshaCode']);
                 $parameterInfoList->addStrValue('val_makerCode', $criteria['makerCode']);
                 $parameterInfoList->addStrValue('val_makerPrivateCode', $criteria['makerPrivateCode']);
                 $parameterInfoList->addStrValue('val_commonShohinCode', $criteria['commonShohinCode']);
                 $parameterInfoList->addStrValue('val_userId', $criteria['userId']);
-                $parameterInfoList->addStrValue('val_updateDateTime', $createDateTime);
+                $parameterInfoList->addStrValue('val_updateDateTime', $updateDateTime);
 
                 //・項目名を羅列
                 foreach ($columnList as $item) {
@@ -2852,7 +2854,6 @@ SQL;
         $criteria = $primaryKeys + [
                 'createDateTime' => $requestData['createDateTime'],
                 'aspitId'        => $this->getAspitID(),
-                'workComCode'    => $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode(),
             ];
 
         //TODO: ・存在チェック
@@ -2927,7 +2928,7 @@ SQL;
             if ($fdbTableType !== self::FDB_TABLE_TYPE_TEMP) {
                 //SQL構築
                 $sql = 'DELETE FROM' . " [$targetTableName] ";
-                $sql .= " WHERE [業者CD] = :workComCode";
+                $sql .= " WHERE [業者CD] = :gyoshaCode";
                 $sql .= " AND [メーカーコード] = :makerCode";
                 $sql .= " AND [メーカープライベートコード] = :makerPrivateCode";
                 $sql .= " AND [共通商品コード] = :commonShohinCode";
@@ -2936,7 +2937,7 @@ SQL;
                 }
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('workComCode', $criteria['workComCode']);
+                $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
                 $stmt->bindStrValue('makerCode', $criteria['makerCode']);
                 $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
                 $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
@@ -3217,7 +3218,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [メーカーコード] AS [makerCode]
+ [業者CD] AS [gyoshaCode]
+,[メーカーコード] AS [makerCode]
 ,[メーカープライベートコード] AS [makerPrivateCode]
 ,[共通商品コード] AS [commonShohinCode]
 FROM [WM_FDB商品情報_商品基本他] WITH(NOLOCK)
@@ -3235,6 +3237,148 @@ SQL;
             //あり得ない
             throw new AspitDatabaseUnexpectedException();
         }
+    }
+
+    //endregion
+
+    //region 入力チェックバッチでの利用を想定したメソッド
+
+    /**
+     * W_バッチ実行経過、W_バッチ連携抽出条件の登録処理。
+     *
+     * @param array  $requestData     画面からのリクエストデータ
+     * @param string $kickExeDateTime バッチ起動日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBatchProgressAndCriteria(array $requestData, string $kickExeDateTime)
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //・登録した主キー
+        $primaryKeys = $this->selectWMPrimaryKey($requestData['createDateTime']);
+
+        //・[W_バッチ実行経過]
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [W_バッチ実行経過] (
+ [作成日時]
+,[AspitId]
+,[実行ユーザID]
+,[ログオン利用者区分]
+,[作業ユーザ企業CD]
+,[作業ユーザ店舗CD]
+) VALUES (
+ :createDateTime
+,:aspitId
+,:logonUserId
+,:workUserType
+,:workComCode
+,:workBrcCode
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $kickExeDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('workUserType', $aspitSession->workUserType());
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+        //INSERT実行
+        $stmt->executeSql();
+
+        //・[W_バッチ連携抽出条件]
+        $optionCriteria = [
+            'gyoshaCode'       => $primaryKeys['gyoshaCode'],
+            'makerCode'        => $primaryKeys['makerCode'],
+            'makerPrivateCode' => $primaryKeys['makerPrivateCode'],
+            'commonItemCode'   => $primaryKeys['commonShohinCode'],
+        ];
+        $batchCriteriaDao = new WBatchCriteriaDao($this->info);
+        $batchCriteriaDao->insertCriteria($kickExeDateTime, '', '', $optionCriteria);
+    }
+
+    /**
+     * [W_バッチ実行経過].[処理ステータス]の取得処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @return string [W_バッチ実行経過].[処理ステータス]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectWBatchProgressStatus(string $createDateTime): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [処理ステータス]
+ FROM [W_バッチ実行経過] WITH(NOLOCK)
+ WHERE 作成日時 = :createDateTime
+ AND AspitId = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //単一項目取得
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //あり得ない
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * [W_バッチ実行経過].[処理ステータス]が100未満だった場合に、999(異常終了)に更新する処理。
+     *
+     * 入力チェックバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
+     *
+     * @param string $createDateTime 作成日時
+     */
+    public function updateWBatchProgressStatus_ProcessingToFailed(string $createDateTime)
+    {
+        try {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [W_バッチ実行経過] SET
+ [処理ステータス] = 999
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID] = :aspitId
+   AND [処理ステータス] < 100
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            //DELETE実行
+            $stmt->executeSql();
+        } catch (AspitDatabaseException $e) {
+            //エラーを無視する
+        }
+    }
+
+    /**
+     * [WM_FDB商品情報登録ｴﾗｰ]の存在チェック処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @return bool エラーがある場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function existWMFdbInfoEntryError(string $createDateTime): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+ FROM [WM_FDB商品情報登録ｴﾗｰ] WITH(NOLOCK)
+ WHERE 作成日時 = :createDateTime
+ AND AspitId = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //存在チェック
+        return $stmt->selectExistData();
     }
 
     //endregion

@@ -21,6 +21,7 @@
 /*global URL_GET_FDB_INFO: false */
 /*global URL_UPDATE_WORK_RECORD: false */
 /*global URL_UPDATE_WORK_RECORDS: false */
+/*global URL_WAIT_VALIDATE: false */
 /*global URL_DELETE_WORK_RECORD: false */
 /*global URL_UPDATE_WORK_PUBLISH: false */
 /*global URL_UPDATE_RECORD: false */
@@ -1818,18 +1819,9 @@ function as_updateWorkRecords(vData) {
         , url: URL_UPDATE_WORK_RECORDS
         , data: vData
         , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} createDateTime
-             */
             if (json.resultCode === CODE_SUCCESSFUL) {
-
-                //TODO:ワーク登録完了
-                //TODO:バッチ実行
-                const xMergeData = [
-                    {"name": "command", "value": "next"},
-                ];
-                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+                //・待ち合わせ
+                as_waitValidate(json);
             } else {
                 //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
@@ -1854,6 +1846,67 @@ function as_updateWorkRecord_complete() {
     asInitialize_commandList();
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
+}
+
+/**
+ * 入力チェックの待ち合わせ処理。
+ *
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfWaiting
+ * @property {string} batchId
+ * @property {string} kickExeDateTime
+ */
+function as_waitValidate(jsonOfWaiting) {
+    //待ち合わせ
+    const xMergeData = [
+        {"name": "batchId", "value": jsonOfWaiting.batchId},
+        {"name": "createDateTime", "value": jsonOfWaiting.kickExeDateTime},
+    ];
+    const xData = aspit.getFormData(null, xMergeData, null);
+    aspit.ajaxJSON({
+        name: "as_waitValidate"
+        , url: URL_WAIT_VALIDATE
+        , data: xData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {numeric} status
+             * @property {boolean} existError
+             */
+            const xStatus = json.status - 0;
+            if (xStatus < 100) {
+                //・処理中は再帰呼び出し
+                setTimeout(() => {
+                    as_waitValidate(jsonOfWaiting);
+                }, 1000);
+            } else if (xStatus === 100) {
+                //・正常終了
+                if (json.existError) {
+                    //ポップアップ表示
+                    as_openWindowFmf022();
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                } else {
+                    //・確認画面を表示
+                    const xMergeData = [
+                        {"name": "command", "value": "next"},
+                    ];
+                    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+                }
+            } else {
+                //・待ち合わせエラー
+                asShowMainMessage(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 /**

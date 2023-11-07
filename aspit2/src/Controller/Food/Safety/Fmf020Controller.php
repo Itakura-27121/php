@@ -173,6 +173,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_GET_FDB_INFO', 'fmf020', 'getFdbInfo');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORD', 'fmf020', 'updateWorkRecord');
             $this->addJsUrlParameter('URL_UPDATE_WORK_RECORDS', 'fmf020', 'updateWorkRecords');
+            $this->addJsUrlParameter('URL_WAIT_VALIDATE', 'fmf020', 'waitValidate');
             $this->addJsUrlParameter('URL_DELETE_WORK_RECORD', 'fmf020', 'deleteWorkRecord');
             $this->addJsUrlParameter('URL_UPDATE_WORK_PUBLISH', 'fmf020', 'updateWorkPublish');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
@@ -710,26 +711,95 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
+        $kickExeDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
+        $batchId = '';
+
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData) {
+            $this->transaction(function () use ($dao, $requestData, $kickExeDateTime) {
+
                 //・メーカー情報取得
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
                 //・ワーク一括更新
-                $dao->updateWorkRecords($requestData, $makerInfo, $requestData['createDateTime']);
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $dao->updateWorkRecords($requestData, $makerInfo, $updateDateTime);
+
+                //・バッチ実行テーブルに登録
+                $dao->insertBatchProgressAndCriteria($requestData, $kickExeDateTime);
+
             }, $dao->getConnectionNo());
 
-            $this->logger->debug('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理成功');
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            //・入力チェックバッチを起動： FMP260/FMP260.exe 作成日時 AspitId
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP260' . DS . 'FMP260.exe ' . "'{$requestData['createDateTime']}' '{$this->getAspitSession()->aspitId()}'";
+            $this->logger->debug('Fmf020Controller->updateWorkRecords：バッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            $batchId = $result['batchId'];
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+            } else {
+                $this->logger->debug('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+            }
+            $resultMessage = $this->getMessage($resultCode);
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateWorkRecords：FDB情報ワーク一括更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'kickExeDateTime', 'batchId'));
+    }
+
+    /**
+     * 入力チェック待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/waitValidate で呼ばれる。
+     */
+    public function waitValidate()
+    {
+        $this->logger->operation('入力チェック待ち合わせ処理');
+        $this->logger->debug('Fmf020Controller->waitValidate：入力チェック待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        $createDateTime = $requestData['createDateTime'] ?: '';
+        $existError = false;
+
+        //・バッチ処理の問い合わせ結果を取得
+        $batchStatus = $this->selectBatchStatus($requestData['batchId']);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+
+        try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //・処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectWBatchProgressStatus($createDateTime);
+                    //・正常終了時、WM_FDB商品情報登録ｴﾗｰを存在チェック
+                    if (intval($status) === 100) {
+                        $existError = $dao->existWMFdbInfoEntryError($createDateTime);
+                    }
+                    break;
+                default:
+                    //・バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //・[処理ステータス]を999(異常終了)に更新
+                    $dao->updateWBatchProgressStatus_ProcessingToFailed($createDateTime);
+                    break;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf020Controller->waitValidate：入力チェック待ち合わせ処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'status', 'existError'));
     }
 
     /**
@@ -893,9 +963,7 @@ HTML;
         //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-
+            //TODO: M_FDB商品情報_商品基本他（_企業）の「最新確認日付」をシステム日付に更新（ﾕｰｻﾞIDと更新日付も？
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateConfirm：確認処理エラー', $e);
             $resultCode = $e->getCode();
@@ -933,7 +1001,7 @@ HTML;
                 //・入力画面からの一時保存はワークを更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
                     $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
-                    $dao->updateWorkRecords($requestData, $makerInfo, $requestData['createDateTime']);
+                    $dao->updateWorkRecords($requestData, $makerInfo, $createDateTime);
                 }
                 //・テンポラリ一括更新
                 $dao->updateTemporaryRecords($requestData, $createDateTime);
