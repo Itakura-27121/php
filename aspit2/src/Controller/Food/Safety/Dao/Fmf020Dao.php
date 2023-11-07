@@ -3411,22 +3411,25 @@ SQL;
      * [WM_FDB商品情報登録ｴﾗｰ]の存在チェック処理。
      *
      * @param string $createDateTime 作成日時
+     * @param int    $caution        警告ﾌﾗｸﾞ（0:エラー、1:警告）
      * @return bool エラーがある場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function existWMFdbInfoEntryError(string $createDateTime): bool
+    public function existWMFdbInfoEntryError(string $createDateTime, int $caution): bool
     {
         //SQL構築
         $sql = <<<SQL
 SELECT *
  FROM [WM_FDB商品情報登録ｴﾗｰ] WITH(NOLOCK)
- WHERE 作成日時 = :createDateTime
- AND AspitId = :aspitId
+ WHERE [作成日時] = :createDateTime
+ AND [AspitId] = :aspitId
+ AND [警告ﾌﾗｸﾞ] = :caution
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('caution', $caution);
         //存在チェック
         return $stmt->selectExistData();
     }

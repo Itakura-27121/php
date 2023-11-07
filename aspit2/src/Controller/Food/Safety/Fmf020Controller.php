@@ -767,6 +767,7 @@ HTML;
 
         $createDateTime = $requestData['createDateTime'] ?: '';
         $existError = false;
+        $existWarn = false;
 
         //・バッチ処理の問い合わせ結果を取得
         $batchStatus = $this->selectBatchStatus($requestData['batchId']);
@@ -781,7 +782,8 @@ HTML;
                     $status = $dao->selectWBatchProgressStatus($createDateTime);
                     //・正常終了時、WM_FDB商品情報登録ｴﾗｰを存在チェック
                     if ($status === LStatusCode::SUCCESSFUL) {
-                        $existError = $dao->existWMFdbInfoEntryError($createDateTime);
+                        $existError = $dao->existWMFdbInfoEntryError($createDateTime, 0);
+                        $existWarn = $dao->existWMFdbInfoEntryError($createDateTime, 1);
                     }
                     break;
                 default:
@@ -798,7 +800,7 @@ HTML;
             $status = LStatusCode::NG;
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'status', 'existError'));
+        $this->set(compact('resultCode', 'resultMessage', 'status', 'existError', 'existWarn'));
     }
 
     /**

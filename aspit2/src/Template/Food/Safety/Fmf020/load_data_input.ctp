@@ -740,11 +740,9 @@ $validator = $fdbShohin->getValidator() + $fdbItf->getValidator() + $fdbUchiwake
 ?>
 <?php foreach ($validator as $numberKey => $item): ?>
     <input type="hidden" class="validator-fdb-input" value="<?= h($numberKey) ?>"
-           data-tab-key="<?= h($item['tabKey']) ?>"
+           data-master-key-code="<?= h($item['masterKeyCode']) ?>"
            data-name="<?= h($item['name']) ?>"
-           data-required="<?= h($item['required']) ?>"
            data-type="<?= h($item['type']) ?>"
-           data-model="<?= h($item['model']) ?>"
            data-max-length="<?= h($item['maxLength']) ?>"/>
 <?php endforeach; ?>
 <?php /* ▲▲▲ 入力チェック項目 ▲▲▲ */ ?>

@@ -373,30 +373,44 @@ class Fmf020FdbData
     public function getValidator(): array
     {
         return array_reduce($this->fdbFixedList + $this->fdbTabList, function ($carry, $item) {
-            switch ($item['ﾏｽﾀ識別CD']) {
-                case MasterKeyCode::SHOHIN:
-                    $tabKey = 'shohin';
+            $type = '';
+            $length = '';
+            switch ($item['要素']) {
+                case '1': //セレクトボックス
+                    $type = 'select';
                     break;
-                case MasterKeyCode::ITF:
-                    $tabKey = 'itf';
+                case '2': //テキストエリア
+                    $type = 'text';
+                    $length = $item['ﾁｪｯｸ用桁数'];
                     break;
-                case MasterKeyCode::UCHIWAKE:
-                    $tabKey = 'uchiwake';
-                    break;
-                case MasterKeyCode::IMAGE:
-                    $tabKey = 'image';
-                    break;
-                default:
-                    $tabKey = '';
+                default:  //テキスト
+                    if ($this->isExistCodeList($item)) {
+                        //テキスト + セレクトボックス
+                        $type = 'select';
+                    } else {
+                        switch ($item['型区分']) {
+                            case '0': //数値
+                                $type = 'numeric';
+                                $length = $item['ﾁｪｯｸ用桁数'];
+                                break;
+                            case '1': //文字列
+                                $type = 'text';
+                                $length = $item['ﾁｪｯｸ用桁数'];
+                                break;
+                            case '2': //日付
+                                $type = 'date';
+                                break;
+                            default:  //テキスト
+                                break;
+                        }
+                    }
                     break;
             }
             $carry[$item['numberKey']] = [
-                'tabKey'    => $tabKey,
-                'name'      => $item['項目名'],
-                'required'  => $item['必須項目'] ?: 0,
-                'type'      => $item['要素'] === '0' && $this->isExistCodeList($item) ? '1' : $item['要素'],
-                'model'     => $item['型区分'],
-                'maxLength' => $item['ﾁｪｯｸ用桁数'],
+                'masterKeyCode' => $item['ﾏｽﾀ識別CD'],
+                'name'          => $item['項目名'],
+                'type'          => $type,
+                'maxLength'     => $length,
             ];
             return $carry;
         }, []);
