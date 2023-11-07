@@ -140,7 +140,7 @@ class Fmf240Controller extends BaseAspitSafetyController
 
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
-            
+
             // 食の安心機能の使用区分チェック
             if (!($dao->selectExistFDBKubun())) {
                 $this->viewBuilder()->setTemplate('error');

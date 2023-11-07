@@ -761,14 +761,27 @@ function afValidate_loadMeisai() {
     }
 
     //商品名称
-    if (!aspit.validateMaxLength($textShohinName, "商品名称", 50)) {
+    if (!aspit.validateMaxLength($textShohinName, "商品名称", 50, {
+        "trim": true,
+        "removeQuote": true,
+        "removeComma": true
+    })) {
         return false;
     }
 
     //規格
-    if (!aspit.validateMaxLength($textShohinName, "規格", 200)) {
+    if (!aspit.validateMaxLength($textStandard, "規格", 200, {
+        "trim": true,
+        "removeQuote": true,
+        "removeComma": true
+    })) {
         return false;
     }
+
+    //日付大小チェック
+    if (!aspit.validateCompareDateByPrefix("dateBaseDateFrom", "dateBaseDateTo", "対象期間")) {
+        return false;
+    } // チェックOK
 
     //チェックOK
     return true;
@@ -1047,59 +1060,68 @@ let appendable_loadMeisaiHistory = false;
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisaiHistory() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
+    const makerPrivateCodeMethod = $(searchForm.makerPrivateCodeMethod).filter(":checked").val();
+    const $makerPrivateCodeFrom = $(searchForm.makerPrivateCodeFrom);
+    const $makerPrivateCodeTo = $(searchForm.makerPrivateCodeTo);
+    const $makerPrivateCodeList = $(searchForm.makerPrivateCodeList);
+    const commonShohinCodeMethod = $(searchForm.commonShohinCodeMethod).filter(":checked").val();
+    const $commonShohinCodeFrom = $(searchForm.commonShohinCodeFrom);
+    const $commonShohinCodeTo = $(searchForm.commonShohinCodeTo);
+    const $commonShohinCodeList = $(searchForm.commonShohinCodeList);
+    const $textShohinName = $(searchForm.textShohinName);
+    const $textStandard = $(searchForm.textStandard);
+
+    //最終処理ステータス
+    if ($("input[name^=shoninWait_]:checked").size() === 0) {
+        alert("最終処理ステータスを選択してください");
+        return false;
+    }
+    //メーカープライベートコード
+    switch (makerPrivateCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
+            if (!aspit.validateNumericCode1($makerPrivateCodeFrom, "メーカープライベートコード", 13)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
+            if (!aspit.validateNumericCode1($makerPrivateCodeFrom, "メーカープライベートコード(開始)", 13)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
+            if (!aspit.validateNumericCode1($makerPrivateCodeTo, "メーカープライベートコード(終了)", 13)) {
                 return false;
             }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
+            if (!aspit.validateCompareNumeric($makerPrivateCodeFrom, $makerPrivateCodeTo, "メーカープライベートコード")) {
+                return false;
+            }
+            break;
+        case "3":
+            //前方一致
+            if (!aspit.validateNumericCode1($makerPrivateCodeFrom, "メーカープライベートコード", 13)) {
                 return false;
             }
             break;
         case "2":
             //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, str => (str !== ""));
-            $protoCodeList.val(xArray.join("\n"));
+            let makerPrivateCodeList = aspit.zenkakuToHankaku($makerPrivateCodeList.val());
+            let xArray = makerPrivateCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
+            xArray = _.filter(xArray, function (str) {
+                return (str !== "");
+            });
+            $makerPrivateCodeList.val(xArray.join("\n"));
             //次に配列要素を順番に入力値検証
             for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
+                let xTempValue = aspit.convertByRule(xArray[xIdx]);
                 if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
+                    if (!aspit.isValidStringCode(xTempValue)) {
+                        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "メーカープライベートコード"));
+                        aspit.setFocus($makerPrivateCodeList);
                         return false;
                     }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
+                    if (!aspit.isValidMaxLength(xTempValue, 13)) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角13文字"));
+                        aspit.setFocus($makerPrivateCodeList);
                         return false;
                     }
                 } else {
@@ -1108,19 +1130,97 @@ function afValidate_loadMeisaiHistory() {
             }
             if (xArray.length > 200) {
                 alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
+                aspit.setFocus($makerPrivateCodeList);
                 return false;
             }
-            $protoCodeList.val(xArray.join("\n"));
+            $makerPrivateCodeList.val(xArray.join("\n"));
             break;
     }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
+
+    //共通商品コード
+    switch (commonShohinCodeMethod) {
+        case "1":
+            //値指定
+            if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コード", 13)) {
+                return false;
+            }
+            break;
+        case "4":
+            //範囲指定
+            if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コード(開始)", 13)) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($commonShohinCodeTo, "共通商品コード(終了)", 13)) {
+                return false;
+            }
+            if (!aspit.validateCompareNumeric($commonShohinCodeFrom, $commonShohinCodeTo, "共通商品コード")) {
+                return false;
+            }
+            break;
+        case "3":
+            //前方一致
+            if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コード", 13)) {
+                return false;
+            }
+            break;
+        case "2":
+            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
+            let commonShohinCodeList = aspit.zenkakuToHankaku($commonShohinCodeList.val());
+            let xArray = commonShohinCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
+            xArray = _.filter(xArray, function (str) {
+                return (str !== "");
+            });
+            $commonShohinCodeList.val(xArray.join("\n"));
+            //次に配列要素を順番に入力値検証
+            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
+                let xTempValue = aspit.convertByRule(xArray[xIdx]);
+                if (xTempValue !== "") {
+                    if (!aspit.isValidStringCode(xTempValue)) {
+                        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "共通商品コード"));
+                        aspit.setFocus($commonShohinCodeList);
+                        return false;
+                    }
+                    if (!aspit.isValidMaxLength(xTempValue, 13)) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角13文字"));
+                        aspit.setFocus($commonShohinCodeList);
+                        return false;
+                    }
+                } else {
+                    xArray.splice(xIdx, 1);
+                }
+            }
+            if (xArray.length > 200) {
+                alert("200件まで指定可能です");
+                aspit.setFocus($commonShohinCodeList);
+                return false;
+            }
+            $commonShohinCodeList.val(xArray.join("\n"));
+            break;
     }
+
+    //商品名称
+    if (!aspit.validateMaxLength($textShohinName, "商品名称", 50, {
+        "trim": true,
+        "removeQuote": true,
+        "removeComma": true
+    })) {
+        return false;
+    }
+
+    //規格
+    if (!aspit.validateMaxLength($textStandard, "規格", 200, {
+        "trim": true,
+        "removeQuote": true,
+        "removeComma": true
+    })) {
+        return false;
+    }
+
+    //日付大小チェック
+    if (!aspit.validateCompareDateByPrefix("dateBaseDateFrom", "dateBaseDateTo", "対象期間")) {
+        return false;
+    } // チェックOK
+
     //チェックOK
     return true;
 }
