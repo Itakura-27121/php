@@ -125,7 +125,10 @@ function afOnloadOnce() { // jshint ignore:line
                 isModified_layerPatternSetting = false;
                 patternForm.reset();
                 break;
-            //TODO case 所定時間計算実行
+            case "fixedTimeCalculate":
+                //所定時間計算処理
+                asCalculateFixedTime();
+                break;
             case "loadTabNendo_1":
                 asOnClick_loadTab(1);
                 break;
@@ -504,7 +507,52 @@ function asOnClick_loadTab(vMode) {
     }
 }
 
-//TODO 所定時間計算実行処理
+/**
+ * 所定時間計算処理。
+ *
+ */
+function asCalculateFixedTime() {
+    const $weekWorkTimeShain = $("#weekWorkTime_Shain");
+    const $weekWorkTimePA = $("#weekWorkTime_PA");
+    const xDigit = $("#monthDigit").val() - 0;
+    const xHasuShori = $("#monthHasuShori").val() - 0;
+    //入力チェック
+    if ($weekWorkTimeShain.val() === "") {
+        alert("所定時間の計算に必要な項目が入力されていません。\n換算用の時間を入力してください。");
+        aspit.setFocus($weekWorkTimeShain);
+        return;
+    }
+    if ($weekWorkTimePA.val() === "") {
+        alert("所定時間の計算に必要な項目が入力されていません。\n換算用の時間を入力してください。");
+        aspit.setFocus($weekWorkTimePA);
+        return;
+    }
+    //TODO 数値チェック
+    //表示中の年度
+    const xDisplayedNendo = $("#nendo_" + $(".tab-on").attr("id").slice(-1)).val();
+    //上書き確認
+    for (let xIdx = 1; xIdx <= 12; xIdx++) {
+        const xNenGetsudo = xDisplayedNendo + ("00" + xIdx).slice(-2);
+        if ($("#monthFixedTimeShain_" + xNenGetsudo).val() !== "" || $("#monthFixedTimePA_" + xNenGetsudo).val() !== "") {
+            if (!confirm("入力されている所定時間の値を、自動計算した値へ書き換えます。\nよろしいですか？")) {
+                return;
+            } else {
+                break;
+            }
+        }
+    }
+    //計算
+    for (let xIdx = 1; xIdx <= 12; xIdx++) {
+        const xNenGetsudo = xDisplayedNendo + ("00" + xIdx).slice(-2);
+        const xDayCount = $("#dayCount_" + xNenGetsudo).val();
+        const $monthFixedTimeShain = $("#monthFixedTimeShain_" + xNenGetsudo);
+        const $monthFixedTimePA = $("#monthFixedTimePA_" + xNenGetsudo);
+        const xFixedTimeShain = aspit.calculateHasuByDigit($weekWorkTimeShain.val() * xDayCount / 7, xDigit, xHasuShori);
+        const xFixedTimePA = aspit.calculateHasuByDigit($weekWorkTimePA.val() * xDayCount / 7, xDigit, xHasuShori);
+        $monthFixedTimeShain.val(xFixedTimeShain);
+        $monthFixedTimePA.val(xFixedTimePA);
+    }
+}
 
 /**
  * 更新ボタン押下時処理。
