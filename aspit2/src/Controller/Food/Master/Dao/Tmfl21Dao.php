@@ -726,7 +726,7 @@ SQL;
             $stmt->bindIntValue('kigyoCode_' . $getsudo, $this->getAspitSession()->workComCode());
             $stmt->bindIntValue('patternCode_' . $getsudo, $patternCode);
             $stmt->bindStrValue('nendo_' . $getsudo, substr($getsudo, 0, 4));
-            $stmt->bindStrValue('nenGetsudo_' . $getsudo, $getsudo);
+            $stmt->bindStrValue('nenGetsudo_' . $getsudo, substr($getsudo, 0, 4) . '/' . substr($getsudo, -2));
             $stmt->bindDecValue('monthFixedTimeShain_' . $getsudo, $data['monthFixedTimeShain']);
             $stmt->bindDecValue('monthFixedTimePA_' . $getsudo, $data['monthFixedTimePA']);
             $stmt->bindStrValue('userId_' . $getsudo, $this->getAspitSession()->logonUserId());
