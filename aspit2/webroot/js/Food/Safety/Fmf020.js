@@ -1814,14 +1814,12 @@ function as_waitValidate(jsonOfWaiting) {
              */
             const xStatus = json.status - 0;
             if (xStatus < 100) {
-                //処理中は再帰呼び出し
                 setTimeout(() => {
                     as_waitValidate(jsonOfWaiting);
                 }, 1000);
             } else if (xStatus === 100) {
-                //正常終了
+                //・エラーまたは警告有りの場合、ポップアップ表示
                 if (json.existError || json.existWarn) {
-                    //・エラー有りの場合、ポップアップ表示
                     as_openWindowFmf022();
                 }
                 //・エラー有りの場合、画面遷移しない
@@ -1829,7 +1827,7 @@ function as_waitValidate(jsonOfWaiting) {
                     //完了時処理
                     as_updateWorkRecord_complete();
                 } else {
-                    //・確認画面を表示
+                    //確認画面を表示
                     const xMergeData = [
                         {"name": "command", "value": "next"},
                     ];
