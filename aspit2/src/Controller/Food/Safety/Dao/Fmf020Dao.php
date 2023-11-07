@@ -3246,16 +3246,15 @@ SQL;
     /**
      * W_バッチ実行経過、W_バッチ連携抽出条件の登録処理。
      *
-     * @param array  $requestData     画面からのリクエストデータ
-     * @param string $kickExeDateTime バッチ起動日時
+     * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertBatchProgressAndCriteria(array $requestData, string $kickExeDateTime)
+    public function insertBatchProgressAndCriteria(string $createDateTime)
     {
         $aspitSession = $this->getAspitSession();
 
         //・登録した主キー
-        $primaryKeys = $this->selectWMPrimaryKey($requestData['createDateTime']);
+        $primaryKeys = $this->selectWMPrimaryKey($createDateTime);
 
         //・[W_バッチ実行経過]
         //SQL構築
@@ -3278,7 +3277,7 @@ INSERT INTO [W_バッチ実行経過] (
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $kickExeDateTime);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
         $stmt->bindIntValue('workUserType', $aspitSession->workUserType());
@@ -3289,13 +3288,13 @@ SQL;
 
         //・[W_バッチ連携抽出条件]
         $optionCriteria = [
-            'gyoshaCode'       => $primaryKeys['gyoshaCode'],
-            'makerCode'        => $primaryKeys['makerCode'],
-            'makerPrivateCode' => $primaryKeys['makerPrivateCode'],
-            'commonItemCode'   => $primaryKeys['commonShohinCode'],
+            'GyoshaCode'       => $primaryKeys['gyoshaCode'],
+            'MakerCode'        => $primaryKeys['makerCode'],
+            'MakerPrivateCode' => $primaryKeys['makerPrivateCode'],
+            'CommonItemCode'   => $primaryKeys['commonShohinCode'],
         ];
         $batchCriteriaDao = new WBatchCriteriaDao($this->info);
-        $batchCriteriaDao->insertCriteria($kickExeDateTime, '', '', $optionCriteria);
+        $batchCriteriaDao->insertCriteria($createDateTime, '', '', $optionCriteria);
     }
 
     /**

@@ -1854,13 +1854,12 @@ function as_updateWorkRecord_complete() {
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
  * @property {string} batchId
- * @property {string} kickExeDateTime
  */
 function as_waitValidate(jsonOfWaiting) {
     //待ち合わせ
     const xMergeData = [
         {"name": "batchId", "value": jsonOfWaiting.batchId},
-        {"name": "createDateTime", "value": jsonOfWaiting.kickExeDateTime},
+        {"name": "createDateTime", "value": $(inputForm.createDateTime).val()},
     ];
     const xData = aspit.getFormData(null, xMergeData, null);
     aspit.ajaxJSON({

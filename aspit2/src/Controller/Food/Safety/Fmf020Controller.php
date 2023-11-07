@@ -711,13 +711,12 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
-        $kickExeDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
         $batchId = '';
 
         //・ワーク更新処理
         try {
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData, $kickExeDateTime) {
+            $this->transaction(function () use ($dao, $requestData) {
 
                 //・メーカー情報取得
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
@@ -727,12 +726,12 @@ HTML;
                 $dao->updateWorkRecords($requestData, $makerInfo, $updateDateTime);
 
                 //・バッチ実行テーブルに登録
-                $dao->insertBatchProgressAndCriteria($requestData, $kickExeDateTime);
+                $dao->insertBatchProgressAndCriteria($requestData['createDateTime']);
 
             }, $dao->getConnectionNo());
 
             //・入力チェックバッチを起動： FMP260/FMP260.exe 作成日時 AspitId
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP260' . DS . 'FMP260.exe ' . "'{$requestData['createDateTime']}' '{$this->getAspitSession()->aspitId()}'";
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'FMP260' . DS . 'FMP260.exe ' . "\"{$requestData['createDateTime']}\" \"{$this->getAspitSession()->aspitId()}\"";
             $this->logger->debug('Fmf020Controller->updateWorkRecords：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -749,7 +748,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'kickExeDateTime', 'batchId'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId'));
     }
 
     /**
