@@ -527,7 +527,12 @@ function asCalculateFixedTime() {
         aspit.setFocus($weekWorkTimePA);
         return;
     }
-    //TODO 数値チェック
+    if (!aspit.validateNumeric($weekWorkTimeShain, "週／労働時間(社員)", 2, 0, 0, "")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($weekWorkTimePA, "週／労働時間(ＰＡ)", 2, 0, 0, "")) {
+        return false;
+    }
     //表示中の年度
     const xDisplayedNendo = $("#nendo_" + $(".tab-on").attr("id").slice(-1)).val();
     //上書き確認
