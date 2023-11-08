@@ -1097,21 +1097,24 @@ PARTS;
                     foreach ($menuNameList as $key => $name) {
                         $sql .= $key !== 0 ? ' AND' : '';
                         $sql .= ' [WK_ﾒﾆｭｰ].[ﾒﾆｭｰ名称] LIKE :menuName_'. $key;
-                        $parameterInfoList->addStrValue('menuName_'. $key, '%'. $name. '%');
+                        $name = $this->formatToFuzzySearch($name);
+                        $parameterInfoList->addStrValue('menuName_'. $key, $name);
                     }
                     break;
                 case "1": // いずれかを含む
                     foreach ($menuNameList as $key => $name) {
                         $sql .= $key !== 0 ? ' OR' : '';
                         $sql .= ' [WK_ﾒﾆｭｰ].[ﾒﾆｭｰ名称] LIKE :menuName_'. $key;
-                        $parameterInfoList->addStrValue('menuName_'. $key, '%'. $name. '%');
+                        $name = $this->formatToFuzzySearch($name);
+                        $parameterInfoList->addStrValue('menuName_'. $key, $name);
                     }
                     break;
                 case "2": // 含まない
                     foreach ($menuNameList as $key => $name) {
                         $sql .= $key !== 0 ? ' AND' : '';
                         $sql .= ' [WK_ﾒﾆｭｰ].[ﾒﾆｭｰ名称] NOT LIKE :menuName_'. $key;
-                        $parameterInfoList->addStrValue('menuName_'. $key, '%'. $name. '%');
+                        $name = $this->formatToFuzzySearch($name);
+                        $parameterInfoList->addStrValue('menuName_'. $key, $name);
                     }
                     break;
             }
