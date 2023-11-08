@@ -7,8 +7,8 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var mixed[]       $patternData
- * @var mixed[]       $meisaiFormData
+ * @var array         $patternData
+ * @var array         $meisaiFormData
  * @var array         $getsudoList
  * @var array         $fixedTimeList
  * @var string        $resultMessage
