@@ -18,6 +18,7 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitPDOException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -40,6 +41,7 @@ use App\Controller\Food\Juchu\Item\Tjf060RequestData;
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.5.31  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
+ * @version  Rev 23.11.8  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 鈴木隆士
  */
 class Tjf060Dao extends JuchuDao
 {
@@ -200,7 +202,7 @@ class Tjf060Dao extends JuchuDao
                 '店舗単価適用区分_本部単価連動用' => '',
                 'UP率'                            => '',
                 'UP額'                            => '',
-                'VM単価の使用判断'                 => '',
+                'VM単価の使用判断'                => '',
                 '端数処理区分'                    => '',
                 '端数桁数'                        => '',
                 '伝票明細入力対象区分'            => DenpyoMeisaiInputTargetKubun::NOT_TARGET,
@@ -1250,10 +1252,10 @@ SQL;
         } catch (AspitNoRecordException $e) {
             //デフォルト値を返す
             return [
-                '企業CD'            => '0',
-                'ｿﾌﾒﾘ使用ﾌﾗｸﾞ'      => '0',
-                '使用日利用区分'    => '0',
-                '使用日初期値'      => '',
+                '企業CD'             => '0',
+                'ｿﾌﾒﾘ使用ﾌﾗｸﾞ'       => '0',
+                '使用日利用区分'     => '0',
+                '使用日初期値'       => '',
                 '小分け入力利用区分' => '0',
             ];
         }
@@ -1276,17 +1278,17 @@ SQL;
         if (!($kigyoCode > 0 && $shiiresakiCode > 0)) {
             //選択無しの場合、デフォルト値を返す
             return [
-                '店舗仕入単価設定区分'    => '0',
+                '店舗仕入単価設定区分'     => '0',
                 '科目違い伝票登録否認区分' => '0',
-                'ﾏｽﾀ単価自動反映区分'     => '0',
-                '伝票単価制御区分'        => '0',
-                '締日'                    => '99',
-                '合計端数処理区分'        => '0',
-                '合計端数桁数'            => '1',
-                '消費税端数処理区分'      => '0',
-                '消費税端数桁数'          => '1',
-                '消費税計算方法区分'      => '1',
-                '消費税計算方法切替月度'  => '2019/10',
+                'ﾏｽﾀ単価自動反映区分'      => '0',
+                '伝票単価制御区分'         => '0',
+                '締日'                     => '99',
+                '合計端数処理区分'         => '0',
+                '合計端数桁数'             => '1',
+                '消費税端数処理区分'       => '0',
+                '消費税端数桁数'           => '1',
+                '消費税計算方法区分'       => '1',
+                '消費税計算方法切替月度'   => '2019/10',
             ];
         }
 
@@ -2316,6 +2318,7 @@ SQL;
      *
      * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException PDOエラー発生時
      */
     public function executePWTaxCalculate(string $createDateTime)
     {
@@ -2325,8 +2328,47 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('varCreateDateTime', $createDateTime);
         $stmt->bindStrValue('varAspitId', $this->getAspitID());
-        //ストアドプロシージャの実行
-        $stmt->executeProcedure('PW_消費税計算_伝票単位');
+
+        /*
+        * ストアドプロシージャの実行およびエラー発生時のリトライ処理
+        * {$limitRetryNum} で設定した回数を上限にリトライを行う
+        * ※ストアドプロシージャ内でもリトライ処理があるが、デッドロック発生時のリトライが機能していないためPHP側でリトライを行う
+        */
+
+        // リトライ回数の限度値
+        $limitRetryNum = 2;
+
+        // リトライ回数のカウンター
+        $retryCount = 0;
+
+        // リトライ処理開始
+        while (True) {
+
+            try {
+                //ストアドプロシージャの実行
+                $stmt->executeProcedure('PW_消費税計算_伝票単位');
+
+                // 正常に終了した場合ループを抜ける
+                break;
+            } // PDOエラー発生時
+            catch (AspitPDOException $pdoEx) {
+
+                // リトライ回数が限度値の場合、ログを出力し例外をスローする
+                if ($retryCount == $limitRetryNum) {
+                    $this->logger->error("Tjf060Dao->executePWTaxCalculate：リトライ上限回数に達したため処理を終了します", $pdoEx);
+                    throw new AspitException($pdoEx->getMessage(), $pdoEx->getCode());
+                } // {$pdoEx} のコードがタイムアウトまたはデッドロックの場合、ログを出力しリトライカウンターをインクリメント
+                elseif ($pdoEx->isSystemRetryPossible()) {
+                    $retryCount++;
+                    $this->logger->error("Tjf060Dao->executePWTaxCalculate：タイムアウトまたはデッドロック発生。{$retryCount}回目のリトライを実行", $pdoEx);
+                } // その他の場合はリトライを実行せず、ログを出力し例外をスロー
+                else {
+                    $this->logger->error('Tjf060Dao->executePWTaxCalculate：リトライ不可例外発生', $pdoEx);
+                    throw new AspitException($pdoEx->getMessage(), $pdoEx->getCode());
+                }
+            }
+        }
+
         //計算の結果、店舗伝票合計金額がNULLのレコードが存在すればエラー扱いとする
         if ($this->selectExistsIsNullOutTenpoDenpyoSummaryKingaku($createDateTime)) {
             throw new AspitDatabaseException('店舗伝票合計金額が正しくないため登録できません', CODE_COMMAND_ERROR);
@@ -4927,30 +4969,30 @@ SQL;
     {
         //1：合計行、2：旧税率、3：軽減/標準/非課税
         $tempInfo = [
-            '合計欄_左_ラベル_1'  => '',
-            '合計欄_左_ラベル_2'  => '',
-            '合計欄_左_ラベル_3'  => '',
-            '合計欄_左_ラベル_4'  => '',
-            '合計欄_左_金額_1' => '0',
-            '合計欄_左_金額_2' => '0',
-            '合計欄_左_金額_3' => '0',
-            '合計欄_左_金額_4' => '0',
-            '合計欄_中_ラベル_1'  => '',
-            '合計欄_中_ラベル_2'  => '',
-            '合計欄_中_ラベル_3'  => '',
-            '合計欄_中_ラベル_4'  => '',
-            '合計欄_中_金額_1' => '0',
-            '合計欄_中_金額_2' => '0',
-            '合計欄_中_金額_3' => '0',
-            '合計欄_中_金額_4' => '0',
-            '合計欄_右_ラベル_1'  => '',
-            '合計欄_右_ラベル_2'  => '',
-            '合計欄_右_ラベル_3'  => '',
-            '合計欄_右_ラベル_4'  => '',
-            '合計欄_右_金額_1' => '0',
-            '合計欄_右_金額_2' => '0',
-            '合計欄_右_金額_3' => '0',
-            '合計欄_右_金額_4' => '0',
+            '合計欄_左_ラベル_1' => '',
+            '合計欄_左_ラベル_2' => '',
+            '合計欄_左_ラベル_3' => '',
+            '合計欄_左_ラベル_4' => '',
+            '合計欄_左_金額_1'   => '0',
+            '合計欄_左_金額_2'   => '0',
+            '合計欄_左_金額_3'   => '0',
+            '合計欄_左_金額_4'   => '0',
+            '合計欄_中_ラベル_1' => '',
+            '合計欄_中_ラベル_2' => '',
+            '合計欄_中_ラベル_3' => '',
+            '合計欄_中_ラベル_4' => '',
+            '合計欄_中_金額_1'   => '0',
+            '合計欄_中_金額_2'   => '0',
+            '合計欄_中_金額_3'   => '0',
+            '合計欄_中_金額_4'   => '0',
+            '合計欄_右_ラベル_1' => '',
+            '合計欄_右_ラベル_2' => '',
+            '合計欄_右_ラベル_3' => '',
+            '合計欄_右_ラベル_4' => '',
+            '合計欄_右_金額_1'   => '0',
+            '合計欄_右_金額_2'   => '0',
+            '合計欄_右_金額_3'   => '0',
+            '合計欄_右_金額_4'   => '0',
         ];
 
         $index = 1;
