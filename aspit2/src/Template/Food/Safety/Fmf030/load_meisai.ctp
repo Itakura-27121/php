@@ -20,6 +20,8 @@ use App\View\AspitFoodView;
 ?>
 
 <?php if ($pagingData->total > 0): ?>
+    <p><span class="rectangle">&nbsp;</span>：「企業依頼食材」：業者食材を登録してください。
+    </p>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
