@@ -17,11 +17,13 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
+use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use DateTimeImmutable;
 
 
@@ -52,81 +54,75 @@ class Fmf030Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region indexで利用するメソッド
 
     /**
-     * 店舗リストの存在チェック処理。
+     * 食の安心機能使用区分の取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * @return string 食の安心機能使用区分 1: 使用する 0: 使用しない
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
+     */
+    public
+    function selectFDBKubun(): string
+    {
+        //SQL構築
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::SHIIRE:
+                $sql = <<<SHIIRE
+SELECT [M_仕入先].[FDB使用区分]
+ FROM [M_仕入先] WITH(NOLOCK)
+ WHERE [M_仕入先].[仕入先CD] = :workComCode
+SHIIRE;
+                break;
+            case UserType::HONBU:
+                $sql = <<<HONBU
+SELECT [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分]
+FROM [M_企業修正] WITH(NOLOCK)
+WHERE [M_企業修正].[企業CD] = :workComCode
+HONBU;
+                break;
+            default:
+                //サポート無し
+                throw new AspitUnexpectedException();
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * 企業リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistTenpoList(array $criteria): bool
+    public function selectExistKigyoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
-        $dao = new SelectboxTenpoDao($this->info);
+        $dao = new SelectboxKigyoDao($this->info);
         return $dao->selectExistList($criteria);
     }
 
     /**
-     * 設定リストの取得処理。
+     * 仕入先リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array 設定リスト
-     * @throws AspitDatabaseException DBエラー発生時
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function selectExistShiiresakiList(array $criteria): bool
     {
-        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_仕入先].[FDB使用区分]
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_仕入先] WITH(NOLOCK)
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_仕入先].[仕入先CD] = :kigyoCode
-SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_企業].[決算日]
-,[M_企業].[月度ﾌﾗｸﾞ]
-,[M_企業修正].[終了店舗表示期間]
-,CASE WHEN EXISTS (SELECT * FROM [M_中分類] WITH(NOLOCK) WHERE [M_中分類].[企業CD] = [M_企業].[企業CD])
- THEN 1
- ELSE 0
- END AS 中分類有無
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_企業] WITH(NOLOCK)
- INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [M_企業].[企業CD]
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_企業].[企業CD] = :kigyoCode
-SQL;
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
+        $dao = new SelectboxShiiresakiDao($this->info);
+        return $dao->selectExistList($criteria);
     }
     //endregion
 

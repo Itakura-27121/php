@@ -10,6 +10,7 @@ namespace App\Controller\Food\Safety;
 use App\Common\Dao\Food\WZOperationMonitorHistoryDao;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
@@ -111,15 +112,22 @@ class Fmf030Controller extends BaseAspitSafetyController
             $requestData = $this->request->getData();
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            if (!($dao->selectFDBKubun() === '1')) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+                return;
+            }
+            if ($this->getAspitSession()->workUserType() === UserType::HONBU && !$dao->selectExistShiiresakiList($criteria)) {
+                $resultMessage = "仕入先マスタが登録されていません。";
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $resultMessage);
+                return;
+            } else if ($this->getAspitSession()->workUserType() === UserType::SHIIRE && !$dao->selectExistKigyoList($criteria)) {
+                $resultMessage = "企業マスタが登録されていません。";
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $resultMessage);
+                return;
             }
 
             //・設定リストの取得
@@ -161,7 +169,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/loadMeisai で呼ばれる。
      */
-    public function loadMeisai()
+    public
+    function loadMeisai()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
@@ -239,7 +248,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/updateRelationRequest で呼ばれる。
      */
-    public function updateRelationRequest()
+    public
+    function updateRelationRequest()
     {
         $this->logger->operation('関連付け依頼確認');
         $this->logger->debug('Fmf030Controller->updateRelationRequest：関連付け依頼確認' . var_export($this->request->getData(), TRUE));
@@ -287,7 +297,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/loadAutoRelationResult で呼ばれる。
      */
-    public function loadAutoRelationResult()
+    public
+    function loadAutoRelationResult()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('自動関連付け');
@@ -377,7 +388,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/deleteRecords で呼ばれる。
      */
-    public function deleteRecords()
+    public
+    function deleteRecords()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('削除処理');
@@ -414,7 +426,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerShohinInfoSelect で呼ばれる。
      */
-    public function loadLayerShohinInfoSelect()
+    public
+    function loadLayerShohinInfoSelect()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('商品情報選択HTML読み込み処理');
@@ -446,7 +459,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/kickExeFmp080 で呼ばれる。
      */
-    public function kickExeFmp080()
+    public
+    function kickExeFmp080()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('FMP080起動');
@@ -507,7 +521,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/waitFmp080 で呼ばれる。
      */
-    public function waitFmp080()
+    public
+    function waitFmp080()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('待ち合わせ処理');
@@ -565,7 +580,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerShohinInfoMeisai で呼ばれる。
      */
-    public function loadLayerShohinInfoMeisai()
+    public
+    function loadLayerShohinInfoMeisai()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('商品情報取得');
@@ -618,7 +634,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerItfCodeSelect で呼ばれる。
      */
-    public function loadLayerItfCodeSelect()
+    public
+    function loadLayerItfCodeSelect()
     {
         $this->logger->operation('ITFコード選択HTML読み込み処理');
         $this->logger->debug('Fmf030Controller->loadLayerShohinInfoSelect：ITFコード選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
@@ -639,7 +656,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/updateRecords で呼ばれる。
      */
-    public function updateRecords()
+    public
+    function updateRecords()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('関連付け更新');
@@ -691,7 +709,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerShohinRequest で呼ばれる。
      */
-    public function loadLayerShohinRequest()
+    public
+    function loadLayerShohinRequest()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('商品情報登録依頼表HTML読み込み処理');
@@ -730,7 +749,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * URL:/ASPIT_BASE/food/safety/fmf030/downloadPDF で呼ばれる。
      */
-    public function downloadPDF()
+    public
+    function downloadPDF()
     {
         $this->logger->operation('商品情報登録依頼');
         $this->logger->debug('Fmf030Controller->downloadPDF：商品情報登録依頼' . var_export($this->request->getData(), TRUE));
@@ -789,7 +809,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * ※当画面では履歴レイヤ無しで即時帳票出力
      */
-    public function waitPdf()
+    public
+    function waitPdf()
     {
         $this->logger->operation('帳票待ち合わせ処理');
         $this->logger->debug('FMF030Controller->waitPdf：帳票待ち合わせ処理：' . var_export($this->request->getData(), TRUE));
@@ -824,7 +845,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      *
      * @return Response|null ダウンロードレスポンス
      */
-    public function downloadFileCSV(): ?Response
+    public
+    function downloadFileCSV(): ?Response
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('登録依頼CSV');
@@ -893,7 +915,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event): ?Response
+    public
+    function beforeRender(Event $event): ?Response
     {
         //・テーマを指定 TODO: 不要な場合は削除してください
         //if ($this->isSmartphone()) {
@@ -906,7 +929,7 @@ class Fmf030Controller extends BaseAspitSafetyController
         return parent::beforeRender($event);
     }
 
-    //region 画面の仕様に合わせて実装が必要な３～４メソッド
+//region 画面の仕様に合わせて実装が必要な３～４メソッド
 
 //TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
 //    /**
@@ -928,7 +951,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      * @return string FCMode。
      * @see BaseAspitFoodController
      */
-    public function getFCMode(): string
+    public
+    function getFCMode(): string
     {
         //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         if ($this->fcMode === NULL) {
@@ -946,7 +970,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      * @return string 抽出店舗区分。
      * @see BaseAspitFoodController
      */
-    public function getTenpoKubun(): string
+    public
+    function getTenpoKubun(): string
     {
         //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
@@ -958,7 +983,8 @@ class Fmf030Controller extends BaseAspitSafetyController
      * @return string 閉店基点日。
      * @see BaseAspitFoodController
      */
-    public function getBaseDate(): string
+    public
+    function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
@@ -974,5 +1000,5 @@ class Fmf030Controller extends BaseAspitSafetyController
         return $this->baseDate;
     }
 
-    //endregion
+//endregion
 }
