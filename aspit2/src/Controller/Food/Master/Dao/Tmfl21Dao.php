@@ -804,17 +804,21 @@ INSERT INTO [M_履歴_変形労働別月別所定時間設定] (
  FROM [M_変形労働別月別所定時間設定]
  WHERE [企業CD] = :kigyoCode
  AND [変形労働ﾊﾟﾀｰﾝCD] = :patternCode
- AND [年] IN(:nendo_1 ,:nendo_2,:nendo_3)
 SQL;
+        if ($data['execMode'] === self::EXEC_MODE_UPDATE) {
+            $sql .= ' AND [年] IN(:nendo_1, :nendo_2, :nendo_3)';
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('updateDate', $updateDate);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('patternCode', $data['patternCode']);
-        $stmt->bindStrValue('nendo_1', $data['nendo_1']);
-        $stmt->bindStrValue('nendo_2', $data['nendo_2']);
-        $stmt->bindStrValue('nendo_3', $data['nendo_3']);
+        if ($data['execMode'] === self::EXEC_MODE_UPDATE) {
+            $stmt->bindStrValue('nendo_1', $data['nendo_1']);
+            $stmt->bindStrValue('nendo_2', $data['nendo_2']);
+            $stmt->bindStrValue('nendo_3', $data['nendo_3']);
+        }
         $stmt->executeSql();
     }
 
