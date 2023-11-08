@@ -693,7 +693,7 @@ function afValidateUpdateDate() {
         return false;
     }
     //所定時間（社員）、所定時間（PA）
-    if ($("#monthDigit").val()) { //変形労働種別が月変形でない場合はundefinedなのでfalse
+    if ($("#nendo_1").val()) { //変形労働種別が月変形でない場合はundefinedなのでfalse
         let xIdx1, xIdx2;
         const xSuffixList = [$("#nendo_1").val(), $("#nendo_2").val(), $("#nendo_3").val()];
         for (xIdx1 = 0; xIdx1 <= 2; xIdx1++) {
