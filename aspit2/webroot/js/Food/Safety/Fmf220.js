@@ -1051,7 +1051,7 @@ function openWindowFmf030() {
         windowFmf030.close();
     }
     // 値を渡す
-    $("#fmf030ShiiresakiCode").val(workComCode);
+    $("#fmf030ShiiresakiCode").val($("#workComCode").val());
     $("#fmf030SelectKigyoCode").val("0");
     $("#fmf030ShiiresakiShokuzaiCode").val($("#shokuzaiCode").val());
     $("#fmf030ShiiresakiShokuzaiName").val($("#shokuzaiName").val());
