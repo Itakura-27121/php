@@ -9,7 +9,6 @@ namespace App\Controller\Food\Master\Dao;
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Dao\Food\Kintai\KintaiDao;
-use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\NameMethod;
@@ -318,11 +317,7 @@ SQL;
     {
         $kigyoMaster = new MKigyoDao($this->info);
         $baseDao = new KintaiDao($this->info);
-
-        //TMP_店舗別勤怠基本の作成
-        $kintaiMasterDao = new KintaiMasterDao($this->info);
-        $tenpoCode = '0';
-        $kintaiMaster = $kintaiMasterDao->selectTmpKintaiMaster($this->getAspitSession()->workComCode(), ['0' => $tenpoCode])[$tenpoCode];
+        $kintaiMaster = $this->selectKintaiMaster($this->getAspitSession()->workComCode());
 
         //前年、当年、翌年のリスト
         $nendoYearList = [
@@ -333,13 +328,13 @@ SQL;
         //年度ループ
         foreach ($nendoYearList as $nendoIdx => $nendoYear) {
             //年度開始月度を取得
-            $nendoStartGetsudo = $baseDao->getNendoGetsudoByNendoForKintai($nendoYear, $kintaiMaster->getByColName('人件費累計開始日'), $kigyoMaster->selectByKigyoCode($this->getAspitSession()->workComCode())['年度ﾌﾗｸﾞ'])['from'];
+            $nendoStartGetsudo = $baseDao->getNendoGetsudoByNendoForKintai($nendoYear, $kintaiMaster['人件費累計開始日'], $kigyoMaster->selectByKigyoCode($this->getAspitSession()->workComCode())['年度ﾌﾗｸﾞ'])['from'];
 
-            $tempDate = date_create_immutable(substr($nendoStartGetsudo, 0, 4) . '-' . str_pad($kintaiMaster->getByColName('人件費累計開始日'), 2, '0', STR_PAD_LEFT) . '-01');
+            $tempDate = date_create_immutable(substr($nendoStartGetsudo, 0, 4) . '-' . str_pad($kintaiMaster['人件費累計開始日'], 2, '0', STR_PAD_LEFT) . '-01');
             //月度ループ
             for ($getsudoIdx = 0; $getsudoIdx < 12; $getsudoIdx++) {
                 $getsudoList[$nendoIdx][$getsudoIdx]['年月'] = $nendoYear . '/' . $tempDate->format('m');
-                $tempGetsudoDate = $this->getGetsudoDate($tempDate->format('Y/m'), $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                $tempGetsudoDate = $this->getGetsudoDate($tempDate->format('Y/m'), $kintaiMaster['締日'], $kintaiMaster['月度ﾌﾗｸﾞ']);
                 $getsudoList[$nendoIdx][$getsudoIdx]['開始日'] = $tempGetsudoDate['from'];
                 $getsudoList[$nendoIdx][$getsudoIdx]['終了日'] = $tempGetsudoDate['to'];
                 $getsudoList[$nendoIdx][$getsudoIdx]['範囲'] = $tempGetsudoDate['from'] . ' ～ ' . $tempGetsudoDate['to'];
@@ -349,6 +344,32 @@ SQL;
             }
         }
         return $getsudoList;
+    }
+
+    /**
+     * [M_勤怠基本]を取得
+     *
+     * @param string $kigyoCode 企業CD
+     * @return array
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
+     */
+    private function selectKintaiMaster(string $kigyoCode): array
+    {
+        $sql = <<<SQL
+SELECT
+  人件費累計開始日
+, 締日
+, 月度ﾌﾗｸﾞ
+FROM M_勤怠基本 WITH(NOLOCK)
+WHERE
+  企業CD = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        return $stmt->selectFirstRow();
     }
 
     /**
