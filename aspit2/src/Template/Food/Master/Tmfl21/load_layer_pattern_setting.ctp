@@ -139,99 +139,102 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->text('weekWorkTime_Foreign', 3, ['value' => h($patternData['週労働時間留学生']), 'class' => 'numeric-4']); ?>
                 </td>
             </tr>
-            <tr><?php //TODO 月変形の場合のみ表示 ?>
-                <td rowspan="2" class="criteria-cell-label">
-                    所定時間計算設定<br>
-                    ＊月所定時間＝週／労働時間×月の日数÷７
-                </td>
-                <td class="criteria-cell-label">
-                    桁数
-                </td>
-                <td colspan="3">
-                    <?= $this->AspitFood->select('monthDigit', ['0' => '整数', '1' => '小数点以下1桁', '2' => '小数点以下2桁'], ['val' => $patternData['桁数']]); ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    端数処理
-                </td>
-                <td colspan="3">
-                    <?= $this->AspitFood->select('monthHasuShori', ['2' => '切り上げ', '1' => '四捨五入', '0' => '切り捨て'], ['val' => $patternData['端数処理']]); ?>
-                </td>
-            </tr>
+            <?php if ($patternData['変形労働種別'] === Tmfl21Dao::CHANGE_WORK_TYPE_MONTH): ?>
+                <tr>
+                    <td rowspan="2" class="criteria-cell-label">
+                        所定時間計算設定<br>
+                        ＊月所定時間＝週／労働時間×月の日数÷７
+                    </td>
+                    <td class="criteria-cell-label">
+                        桁数
+                    </td>
+                    <td colspan="3">
+                        <?= $this->AspitFood->select('monthDigit', ['0' => '整数', '1' => '小数点以下1桁', '2' => '小数点以下2桁'], ['val' => $patternData['桁数']]); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        端数処理
+                    </td>
+                    <td colspan="3">
+                        <?= $this->AspitFood->select('monthHasuShori', ['2' => '切り上げ', '1' => '四捨五入', '0' => '切り捨て'], ['val' => $patternData['端数処理']]); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
         </table>
-        <div id="fixedTimeCalculate" class="reset-criteria-button text-button">
-            <?php //TODO 月変形の場合のみ表示 ?>
-            所定時間計算実行
-        </div>
-        <div class="fixed-time-area"><?php //TODO 月変形の場合のみ表示 ?>
-            <div class="criteria-tab-area flexbox-space-between nendo-tabs">
-                <div id="loadTabNendo_1" class="reset-criteria-button text-button">
-                    <?= h(substr($getsudoList[0][0]['年月'], 0, 4)) ?>年度
-                    <?= $this->AspitFood->hidden('nendo_1', ['val' => h(substr($getsudoList[0][0]['年月'], 0, 4))]) ?>
-                </div>
-                <div id="loadTabNendo_2" class="reset-criteria-button text-button">
-                    <?= h(substr($getsudoList[1][0]['年月'], 0, 4)) ?>年度
-                    <?= $this->AspitFood->hidden('nendo_2', ['val' => h(substr($getsudoList[1][0]['年月'], 0, 4))]) ?>
-                </div>
-                <div id="loadTabNendo_3" class="reset-criteria-button text-button">
-                    <?= h(substr($getsudoList[2][0]['年月'], 0, 4)) ?>年度
-                    <?= $this->AspitFood->hidden('nendo_3', ['val' => h(substr($getsudoList[2][0]['年月'], 0, 4))]) ?>
-                </div>
+        <?php if ($patternData['変形労働種別'] === Tmfl21Dao::CHANGE_WORK_TYPE_MONTH): ?>
+            <div id="fixedTimeCalculate" class="reset-criteria-button text-button">
+                所定時間計算実行
             </div>
-            <?php for ($idx1 = 0; $idx1 <= 2; $idx1++): ?>
-                <div class="<?= h($idx1 === 1 ? '' : 'display-none') ?>"
-                     id="criteriaTabContent_<?= h($idx1 + 1) ?>">
-                    <table id="detailTable_fixedTimeSetting_<?= h($idx1 + 1) ?>" class="detail-table">
-                        <thead>
-                        <tr>
-                            <td rowspan="2" class="cell-getsudo">
-                                月度
-                            </td>
-                            <td rowspan="2">
-                                日数
-                            </td>
-                            <td>
-                                社員
-                            </td>
-                            <td>
-                                ＰＡ
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                所定時間
-                            </td>
-                            <td>
-                                所定時間
-                            </td>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <?php for ($idx2 = 0; $idx2 <= 11; $idx2++): ?>
+            <div class="fixed-time-area">
+                <div class="criteria-tab-area flexbox-space-between nendo-tabs">
+                    <div id="loadTabNendo_1" class="reset-criteria-button text-button">
+                        <?= h(substr($getsudoList[0][0]['年月'], 0, 4)) ?>年度
+                        <?= $this->AspitFood->hidden('nendo_1', ['val' => h(substr($getsudoList[0][0]['年月'], 0, 4))]) ?>
+                    </div>
+                    <div id="loadTabNendo_2" class="reset-criteria-button text-button">
+                        <?= h(substr($getsudoList[1][0]['年月'], 0, 4)) ?>年度
+                        <?= $this->AspitFood->hidden('nendo_2', ['val' => h(substr($getsudoList[1][0]['年月'], 0, 4))]) ?>
+                    </div>
+                    <div id="loadTabNendo_3" class="reset-criteria-button text-button">
+                        <?= h(substr($getsudoList[2][0]['年月'], 0, 4)) ?>年度
+                        <?= $this->AspitFood->hidden('nendo_3', ['val' => h(substr($getsudoList[2][0]['年月'], 0, 4))]) ?>
+                    </div>
+                </div>
+                <?php for ($idx1 = 0; $idx1 <= 2; $idx1++): ?>
+                    <div class="<?= h($idx1 === 1 ? '' : 'display-none') ?>"
+                         id="criteriaTabContent_<?= h($idx1 + 1) ?>">
+                        <table id="detailTable_fixedTimeSetting_<?= h($idx1 + 1) ?>" class="detail-table">
+                            <thead>
                             <tr>
+                                <td rowspan="2" class="cell-getsudo">
+                                    月度
+                                </td>
+                                <td rowspan="2">
+                                    日数
+                                </td>
                                 <td>
-                                    <?= h((integer)substr($getsudoList[$idx1][$idx2]['年月'], -2)) ?>
-                                    月度：
-                                    <?= h($getsudoList[$idx1][$idx2]['範囲']) ?>
+                                    社員
                                 </td>
-                                <td class="cell-dayCount">
-                                    <?= h($getsudoList[$idx1][$idx2]['日数']) ?>
-                                    <?= $this->AspitFood->hidden('dayCount_' . h(substr($getsudoList[$idx1][$idx2]['年月'], 0, 4) . substr($getsudoList[$idx1][$idx2]['年月'], -2)), ['val' => $getsudoList[$idx1][$idx2]['日数']]); ?>
-                                </td>
-                                <td class="cell-monthFixedTime">
-                                    <?= $this->AspitFood->text('monthFixedTimeShain_' . h(substr($getsudoList[$idx1][$idx2]['年月'], 0, 4) . substr($getsudoList[$idx1][$idx2]['年月'], -2)), 6, ['class' => ' numeric-7', 'value' => isset($fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間社員']) ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間社員'] + 0 !== 0 ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間社員'] + 0 : '' : '']); ?>
-                                </td>
-                                <td class="cell-monthFixedTime">
-                                    <?= $this->AspitFood->text('monthFixedTimePA_' . h(substr($getsudoList[$idx1][$idx2]['年月'], 0, 4) . substr($getsudoList[$idx1][$idx2]['年月'], -2)), 6, ['class' => ' numeric-7', 'value' => isset($fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間PA']) ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間PA'] + 0 !== 0 ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間PA'] + 0 : '' : '']); ?>
+                                <td>
+                                    ＰＡ
                                 </td>
                             </tr>
-                        <?php endfor; ?>
-                        </tbody>
-                    </table>
-                </div>
-            <?php endfor; ?>
-        </div>
+                            <tr>
+                                <td>
+                                    所定時間
+                                </td>
+                                <td>
+                                    所定時間
+                                </td>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <?php for ($idx2 = 0; $idx2 <= 11; $idx2++): ?>
+                                <tr>
+                                    <td>
+                                        <?= h((integer)substr($getsudoList[$idx1][$idx2]['年月'], -2)) ?>
+                                        月度：
+                                        <?= h($getsudoList[$idx1][$idx2]['範囲']) ?>
+                                    </td>
+                                    <td class="cell-dayCount">
+                                        <?= h($getsudoList[$idx1][$idx2]['日数']) ?>
+                                        <?= $this->AspitFood->hidden('dayCount_' . h(substr($getsudoList[$idx1][$idx2]['年月'], 0, 4) . substr($getsudoList[$idx1][$idx2]['年月'], -2)), ['val' => $getsudoList[$idx1][$idx2]['日数']]); ?>
+                                    </td>
+                                    <td class="cell-monthFixedTime">
+                                        <?= $this->AspitFood->text('monthFixedTimeShain_' . h(substr($getsudoList[$idx1][$idx2]['年月'], 0, 4) . substr($getsudoList[$idx1][$idx2]['年月'], -2)), 6, ['class' => ' numeric-7', 'value' => isset($fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間社員']) ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間社員'] + 0 !== 0 ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間社員'] + 0 : '' : '']); ?>
+                                    </td>
+                                    <td class="cell-monthFixedTime">
+                                        <?= $this->AspitFood->text('monthFixedTimePA_' . h(substr($getsudoList[$idx1][$idx2]['年月'], 0, 4) . substr($getsudoList[$idx1][$idx2]['年月'], -2)), 6, ['class' => ' numeric-7', 'value' => isset($fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間PA']) ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間PA'] + 0 !== 0 ? $fixedTimeList[$getsudoList[$idx1][$idx2]['年月']]['月所定時間PA'] + 0 : '' : '']); ?>
+                                    </td>
+                                </tr>
+                            <?php endfor; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endfor; ?>
+            </div>
+        <?php endif; ?>
         <div class="flexbox-flex-end bottom-action-button">
             <?php if ($meisaiFormData['execMode'] !== Tmfl21Dao::EXEC_MODE_INSERT && $meisaiFormData['selectedPatternCode'] !== '0'): ?>
                 <div id="actionDelete" class="command-button command-important text-button">

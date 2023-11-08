@@ -17,11 +17,13 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
+use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use DateTimeImmutable;
 
 
@@ -52,81 +54,75 @@ class Fmf030Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region indexで利用するメソッド
 
     /**
-     * 店舗リストの存在チェック処理。
+     * 食の安心機能使用区分の取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * @return string 食の安心機能使用区分 1: 使用する 0: 使用しない
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
+     */
+    public
+    function selectFDBKubun(): string
+    {
+        //SQL構築
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::SHIIRE:
+                $sql = <<<SHIIRE
+SELECT [M_仕入先].[FDB使用区分]
+ FROM [M_仕入先] WITH(NOLOCK)
+ WHERE [M_仕入先].[仕入先CD] = :workComCode
+SHIIRE;
+                break;
+            case UserType::HONBU:
+                $sql = <<<HONBU
+SELECT [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分]
+FROM [M_企業修正] WITH(NOLOCK)
+WHERE [M_企業修正].[企業CD] = :workComCode
+HONBU;
+                break;
+            default:
+                //サポート無し
+                throw new AspitUnexpectedException();
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * 企業リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistTenpoList(array $criteria): bool
+    public function selectExistKigyoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
-        $dao = new SelectboxTenpoDao($this->info);
+        $dao = new SelectboxKigyoDao($this->info);
         return $dao->selectExistList($criteria);
     }
 
     /**
-     * 設定リストの取得処理。
+     * 仕入先リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array 設定リスト
-     * @throws AspitDatabaseException DBエラー発生時
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function selectExistShiiresakiList(array $criteria): bool
     {
-        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_仕入先].[FDB使用区分]
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_仕入先] WITH(NOLOCK)
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_仕入先].[仕入先CD] = :kigyoCode
-SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_企業].[決算日]
-,[M_企業].[月度ﾌﾗｸﾞ]
-,[M_企業修正].[終了店舗表示期間]
-,CASE WHEN EXISTS (SELECT * FROM [M_中分類] WITH(NOLOCK) WHERE [M_中分類].[企業CD] = [M_企業].[企業CD])
- THEN 1
- ELSE 0
- END AS 中分類有無
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_企業] WITH(NOLOCK)
- INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [M_企業].[企業CD]
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_企業].[企業CD] = :kigyoCode
-SQL;
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
+        $dao = new SelectboxShiiresakiDao($this->info);
+        return $dao->selectExistList($criteria);
     }
     //endregion
 
@@ -222,8 +218,33 @@ SQL;
         $parameterInfoList = new ParameterInfoList();
         //SQL構築
         $sql = <<<SQL
-INSERT
- INTO [WM_FDB商品業者食材情報]
+INSERT INTO [WM_FDB商品業者食材情報]
+ ([AspitID]
+ , [作成日時]
+ , [業者食材CD]
+ , [業者食材名称]
+ , [業者CD]
+ , [業者名称]
+ , [規格]
+ , [企業CD]
+ , [企業名称]
+ , [メーカーコード]
+ , [メーカープライベートコード]
+ , [共通商品コード]
+ , [FDBFLG]
+ , [FDB商品名称]
+ , [選択ﾌﾗｸﾞ]
+ , [関連依頼]
+ , [全企業メーカーコード]
+ , [全企業メーカープライベートコード]
+ , [全企業共通商品コード]
+ , [全企業FDBFLG]
+ , [全企業選択ﾌﾗｸﾞ]
+ , [新規ﾌﾗｸﾞ]
+ , [KeyCD]
+ , [業者企業食材JANCD]
+ , [行番号]
+ )
  SELECT
  :aspitId01
  , :createDateTime01
@@ -238,9 +259,9 @@ INSERT
  , CASE WHEN [M_FDB商品関連].[業者食材CD] IS NULL THEN '' ELSE [M_FDB商品関連].[メーカープライベートコード] END
  , CASE WHEN [M_FDB商品関連].[業者食材CD] IS NULL THEN '' ELSE [M_FDB商品関連].[共通商品コード] END
  , CASE WHEN [M_FDB商品情報_商品基本他].[業者CD] = 0 THEN 1 ELSE 0 END
- , [M_FDB商品情報_商品基本他].[商品名・長]
- , 0
- , CASE WHEN [FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ] IS NULL THEN 0 ELSE 1 END
+ , [M_FDB商品情報_商品基本他].[商品名・長] AS FDB商品名称
+ , 0 AS 選択ﾌﾗｸﾞ
+ , CASE WHEN [FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ] IS NULL THEN 0 ELSE 1 END AS 関連依頼
  , CASE WHEN [全企業FDB商品関連].[業者食材CD] IS NULL THEN '' ELSE [全企業FDB商品関連].[メーカーコード] END
  , CASE WHEN [全企業FDB商品関連].[業者食材CD] IS NULL THEN '' ELSE [全企業FDB商品関連].[メーカープライベートコード] END
  , CASE WHEN [全企業FDB商品関連].[業者食材CD] IS NULL THEN '' ELSE [全企業FDB商品関連].[共通商品コード] END
@@ -1038,11 +1059,11 @@ INSERT INTO [WM_FDB商品情報出力条件]
 VALUES
 (:aspitId
 ,:createDateTime
-,:kigyoCode
+,0
 ,''
 ,''
 ,''
-,:shiiresakiCode
+,0
 ,NULL
 ,''
 ,''
@@ -1102,24 +1123,12 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
 
-        //利用者区分
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //仕入先CD
-            $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('kigyoCode', 0);
-        } else {
-            //企業CD
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('shiiresakiCode', 0);
-        }
-
         //ﾒｰｶｰ名
         $stmt->bindStrValue('makerName', $criteria['makerName']);
 
         //ﾒｰｶｰｺｰﾄﾞ
         $stmt->bindStrValue('makerCode01', $criteria['makerCode']);
         $stmt->bindStrValue('makerCode02', $criteria['makerCode']);
-
 
         //ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ
         $stmt->bindStrValue('makerPrivateCode01', $criteria['makerPrivateCode']);
@@ -1240,10 +1249,7 @@ SQL;
     /**
      * ワークテーブルの行番号更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_FDB商品情報].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateFmp080WorkRowNumber(string $createDateTime)
@@ -1293,9 +1299,7 @@ SQL;
     /**
      * [WM_FDB商品情報]レコード取得処理（ページネーションあり）。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime [WM_FDB商品情報].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
@@ -1336,7 +1340,8 @@ SELECT
  , [WM_FDB商品情報].[商品名]
  , [WM_FDB商品情報].[品質非公開ﾌﾗｸﾞ]
  , [WM_FDB商品情報].[価格非公開ﾌﾗｸﾞ]
- ,  ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ','),'0') AS ITFコード
+ ,  ISNULL(STRING_AGG([M_FDBITF情報].[ITFコード], ',') WITHIN GROUP (ORDER BY [M_FDBITF情報].[ITFコード]),'0') AS ITFコード
+ ,  ISNULL(STRING_AGG([M_FDBITF情報].[商品名・長], ',') WITHIN GROUP (ORDER BY [M_FDBITF情報].[ITFコード]),'') AS ITF_Name
  FROM
  [WM_FDB商品情報] WITH (NOLOCK)
  LEFT JOIN [M_FDBITF情報]
@@ -2000,6 +2005,7 @@ INSERT INTO [SVM_FDB商品情報登録依頼表]
  AND [WM_FDB商品業者食材情報].[業者食材CD] =:shiiresakiShokuzaiCode
  AND [WM_FDB商品業者食材情報].[企業CD] = :kigyoCode
 SQL;
+        //企業CDが0の場合、カラムを全企業に書き換え、企業CD絞り込みを削除
         if ($kigyoCode === "0") {
             $sql = str_replace('[WM_FDB商品業者食材情報].[メーカーコード]', '[WM_FDB商品業者食材情報].[全企業メーカーコード]', $sql);
             $sql = str_replace('[WM_FDB商品業者食材情報].[メーカープライベートコード]', '[WM_FDB商品業者食材情報].[全企業メーカープライベートコード]', $sql);
@@ -2013,6 +2019,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('shiiresakiShokuzaiCode', $shiiresakiShokuzaiCode);
+        //企業CDが0以外の場合パラメータ設定
         if ($kigyoCode !== "0") {
             $stmt->bindStrValue('kigyoCode', $kigyoCode);
         }

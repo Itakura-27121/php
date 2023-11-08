@@ -248,7 +248,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <div id="shokuzaiNameArea">
-                        <?= $this->AspitFood->text('textShohinName', 80); ?>
+                        <?= $this->AspitFood->text('textShohinName', 50); ?>
                         <?= $this->AspitFood->radio('radioShohinName',
                             [1 => '全て含む', 2 => 'いずれかを含む'],
                             ['val' => $searchFormData['radioShohinName']]); ?>
@@ -261,7 +261,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <div id="shokuzaiNameArea">
-                        <?= $this->AspitFood->text('textStandard', 80); ?>
+                        <?= $this->AspitFood->text('textStandard', 200); ?>
                         <?= $this->AspitFood->radio('radioStandard',
                             [1 => '全て含む', 2 => 'いずれかを含む'],
                             ['val' => $searchFormData['radioStandard']]); ?>

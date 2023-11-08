@@ -1086,10 +1086,39 @@ PARTS;
         //--------------------
         // メニュー名称
         //--------------------
-        if ($this->notEmpty($criteria['menuName'])) {
-            $sql .= ' AND [WK_ﾒﾆｭｰ].[ﾒﾆｭｰ名称] like :menuName';
-            $menuNameLike = $this->formatToFuzzySearch($criteria['menuName']);
-            $parameterInfoList->addStrValue('menuName', $menuNameLike);
+        //改行・全角空白を半角空白に変換後、半角空白で分割
+        $menuNameList = array_filter(explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $criteria['menuName'])))), function ($var) {
+            return $this->notEmpty($var);
+        });
+        if ($menuNameList) {
+            $sql .= ' AND (';
+            switch ($criteria['menuNameCondition']) {
+                case "0": // 全て含む
+                    foreach ($menuNameList as $key => $name) {
+                        $sql .= $key !== 0 ? ' AND' : '';
+                        $sql .= ' [WK_ﾒﾆｭｰ].[ﾒﾆｭｰ名称] LIKE :menuName_'. $key;
+                        $name = $this->formatToFuzzySearch($name);
+                        $parameterInfoList->addStrValue('menuName_'. $key, $name);
+                    }
+                    break;
+                case "1": // いずれかを含む
+                    foreach ($menuNameList as $key => $name) {
+                        $sql .= $key !== 0 ? ' OR' : '';
+                        $sql .= ' [WK_ﾒﾆｭｰ].[ﾒﾆｭｰ名称] LIKE :menuName_'. $key;
+                        $name = $this->formatToFuzzySearch($name);
+                        $parameterInfoList->addStrValue('menuName_'. $key, $name);
+                    }
+                    break;
+                case "2": // 含まない
+                    foreach ($menuNameList as $key => $name) {
+                        $sql .= $key !== 0 ? ' AND' : '';
+                        $sql .= ' [WK_ﾒﾆｭｰ].[ﾒﾆｭｰ名称] NOT LIKE :menuName_'. $key;
+                        $name = $this->formatToFuzzySearch($name);
+                        $parameterInfoList->addStrValue('menuName_'. $key, $name);
+                    }
+                    break;
+            }
+            $sql .= ' )';
         }
 
         //--------------------

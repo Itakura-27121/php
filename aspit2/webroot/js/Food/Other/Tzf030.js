@@ -10,8 +10,6 @@
 /*global URL_LOAD_SETTING_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「内部設定画面」画面用JavaScriptファイル
  *
@@ -22,10 +20,6 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
  */
 
@@ -361,9 +355,6 @@ function asShowMainMessage_loadLayerDescription(vMessage) {
 
 //region loadMeisai用の関数（内部設定一覧）
 
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
-
 /**
  * loadMeisaiボタン押下時処理。
  */
@@ -436,8 +427,6 @@ function as_loadMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -462,8 +451,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandUpdateRecords").removeClass("display-none");
             break;
@@ -529,14 +516,9 @@ function asOnClick_loadLayerSettingMeisai(vId) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerSettingMeisai(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage_loadLayerSettingMeisai();
     $("#layerLevel1Container").empty();
@@ -574,9 +556,6 @@ function as_loadLayerSettingMeisai(vData) {
 //endregion
 
 //region loadSettingMeisai用の関数（内部設定明細）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadSettingMeisai = false;
 
 /**
  * loadSettingMeisaiボタン押下時処理。
@@ -673,8 +652,6 @@ function as_loadSettingMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#meisaiContainer_loadLayerSettingMeisai").empty().hide();
     asHideMainMessage_loadLayerSettingMeisai();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadSettingMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#meisaiContainer_loadLayerSettingMeisai"

@@ -27,11 +27,6 @@ use App\View\AspitFoodView;
             </div>
         </div>
     </div>
-    <div class="criteria-none-tab-area">
-        <div id="actionResetCriteria_loadLayerShohinInfoSelect" class="reset-criteria-button text-button">
-            <?= $this->AspitFood->resetIcon(); ?>入力リセット
-        </div>
-    </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerShohinInfoSelect', 'type' => 'post']); ?>

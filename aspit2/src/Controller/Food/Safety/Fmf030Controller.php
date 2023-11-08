@@ -10,6 +10,7 @@ namespace App\Controller\Food\Safety;
 use App\Common\Dao\Food\WZOperationMonitorHistoryDao;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
@@ -108,22 +109,28 @@ class Fmf030Controller extends BaseAspitSafetyController
             //・変数初期化処理
             $dao = new Fmf030Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
+            $requestData = $this->request->getData();
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            if (!($dao->selectFDBKubun() === '1')) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+                return;
+            }
+            if ($this->getAspitSession()->workUserType() === UserType::HONBU && !$dao->selectExistShiiresakiList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '仕入先マスタが登録されていません');
+                return;
+            } else if ($this->getAspitSession()->workUserType() === UserType::SHIIRE && !$dao->selectExistKigyoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '企業マスタが登録されていません');
+                return;
             }
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            $settingList = ['hidTransFlg' => $requestData['hidTransFlg'] ?? '0'];
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -137,16 +144,12 @@ class Fmf030Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_KICK_EXE_FMP_080', 'fmf030', 'kickExeFmp080');
             $this->addJsUrlParameter('URL_WAIT_FMP_080', 'fmf030', 'waitFmp080');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHOHIN_INFO_MEISAI', 'fmf030', 'loadLayerShohinInfoMeisai');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_ITF_CODE_SELECT', 'fmf030', 'loadLayerItfCodeSelect');
             $this->addJsUrlParameter('URL_UPDATE_RELATION_REQUEST', 'fmf030', 'updateRelationRequest');
             $this->addJsUrlParameter('URL_LOAD_AUTO_RELATION_RESULT', 'fmf030', 'loadAutoRelationResult');
             $this->addJsUrlParameter('URL_DOWNLOAD_PDF', 'fmf030', 'downloadPDF');
             $this->addJsUrlParameter('URL_WAIT_PDF', 'fmf030', 'waitPdf');
             $this->addJsUrlParameter('URL_DOWNLOAD_FILE_CSV', 'fmf030', 'downloadFileCSV');
-
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
             $this->set(compact('settingList', 'pageLimit'));
@@ -343,6 +346,8 @@ class Fmf030Controller extends BaseAspitSafetyController
                     ];
 
                     $rowCount += $this->transaction(function () use ($dao, $resultArray) {
+                        //TODO:自動関連付けのとき、
+                        //既に関連付けのある食材を選択していたら自動関連付けで上書きするか仕様確認が必要
                         $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                         $dao->deleteShohinRelation($resultArray, $resultArray['kigyoCode']);
                         if ($resultArray['kigyoCode'] === '0' or !$dao->selectExistShohinRelation($resultArray)) {
@@ -426,9 +431,6 @@ class Fmf030Controller extends BaseAspitSafetyController
         $settingList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
-
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf030Controller->loadLayerShohinInfoSelect：商品情報選択HTML読み込み処理エラー', $e);
@@ -611,6 +613,27 @@ class Fmf030Controller extends BaseAspitSafetyController
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
+
+    /**
+     * ITFコード選択HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf030/loadLayerItfCodeSelect で呼ばれる。
+     */
+    public function loadLayerItfCodeSelect()
+    {
+        $this->logger->operation('ITFコード選択HTML読み込み処理');
+        $this->logger->debug('Fmf030Controller->loadLayerShohinInfoSelect：ITFコード選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $itfCode = explode(',', $requestData['itfCode']);
+        $itfName = explode(',', $requestData['itfName']);
+        $key = $requestData['key'];
+        $resultCode = CODE_SUCCESSFUL;
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'requestData', 'itfCode', 'itfName', 'key'));
+    }
+
 
     /**
      * 関連付け更新。
@@ -884,7 +907,7 @@ class Fmf030Controller extends BaseAspitSafetyController
         return parent::beforeRender($event);
     }
 
-    //region 画面の仕様に合わせて実装が必要な３～４メソッド
+//region 画面の仕様に合わせて実装が必要な３～４メソッド
 
 //TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
 //    /**
@@ -952,5 +975,5 @@ class Fmf030Controller extends BaseAspitSafetyController
         return $this->baseDate;
     }
 
-    //endregion
+//endregion
 }

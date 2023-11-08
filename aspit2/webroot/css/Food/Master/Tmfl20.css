@@ -1,10 +1,10 @@
 @charset "utf-8";
-/**
- * 「変形労働基本設定」画面用レイアウト調整用スタイルシート
- *
- * @version Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
- * @version Rev 23.10.30 V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 松本
- */
+/************************************************************************
+ *  ファイル名  : Tmfl20.css
+ *  機能概要    : 「変形労働基本設定」画面用レイアウト調整用スタイルシート
+ *  備考        :
+ *  更新履歴    : Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ ************************************************************************/
 
 /***********************************************************************
  結果詳細領域コンテンツ
@@ -51,9 +51,4 @@ table > tbody > tr > td {
     font-family: Roboto, Arial, Helvatica, 'Hiragino Kaku Gothic P roN', 'Hiragino Kaku Gothic P ro', 'Meiryo UI', ' メイリオ', Meiryo, 'Ｍ Ｓ ゴシック', sans-serif;
     font-feature-settings: 'pwid';
     text-rendering: optimizelegibility;
-}
-
-/*「週開始曜日」説明レイヤ*/
-#description_weekStartDay {
-    width: 500px;
 }

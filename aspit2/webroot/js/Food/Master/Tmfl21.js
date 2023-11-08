@@ -125,7 +125,10 @@ function afOnloadOnce() { // jshint ignore:line
                 isModified_layerPatternSetting = false;
                 patternForm.reset();
                 break;
-            //TODO case 所定時間計算実行
+            case "fixedTimeCalculate":
+                //所定時間計算処理
+                asCalculateFixedTime();
+                break;
             case "loadTabNendo_1":
                 asOnClick_loadTab(1);
                 break;
@@ -504,7 +507,57 @@ function asOnClick_loadTab(vMode) {
     }
 }
 
-//TODO 所定時間計算実行処理
+/**
+ * 所定時間計算処理。
+ *
+ */
+function asCalculateFixedTime() {
+    const $weekWorkTimeShain = $("#weekWorkTime_Shain");
+    const $weekWorkTimePA = $("#weekWorkTime_PA");
+    const xDigit = $("#monthDigit").val() - 0;
+    const xHasuShori = $("#monthHasuShori").val() - 0;
+    //入力チェック
+    if ($weekWorkTimeShain.val() === "") {
+        alert("所定時間の計算に必要な項目が入力されていません。\n換算用の時間を入力してください。");
+        aspit.setFocus($weekWorkTimeShain);
+        return;
+    }
+    if ($weekWorkTimePA.val() === "") {
+        alert("所定時間の計算に必要な項目が入力されていません。\n換算用の時間を入力してください。");
+        aspit.setFocus($weekWorkTimePA);
+        return;
+    }
+    if (!aspit.validateNumeric($weekWorkTimeShain, "週／労働時間(社員)", 2, 0, 0, "")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($weekWorkTimePA, "週／労働時間(ＰＡ)", 2, 0, 0, "")) {
+        return false;
+    }
+    //表示中の年度
+    const xDisplayedNendo = $("#nendo_" + $(".tab-on").attr("id").slice(-1)).val();
+    //上書き確認
+    for (let xIdx = 1; xIdx <= 12; xIdx++) {
+        const xNenGetsudo = xDisplayedNendo + ("00" + xIdx).slice(-2);
+        if ($("#monthFixedTimeShain_" + xNenGetsudo).val() !== "" || $("#monthFixedTimePA_" + xNenGetsudo).val() !== "") {
+            if (!confirm("入力されている所定時間の値を、自動計算した値へ書き換えます。\nよろしいですか？")) {
+                return;
+            } else {
+                break;
+            }
+        }
+    }
+    //計算
+    for (let xIdx = 1; xIdx <= 12; xIdx++) {
+        const xNenGetsudo = xDisplayedNendo + ("00" + xIdx).slice(-2);
+        const xDayCount = $("#dayCount_" + xNenGetsudo).val();
+        const $monthFixedTimeShain = $("#monthFixedTimeShain_" + xNenGetsudo);
+        const $monthFixedTimePA = $("#monthFixedTimePA_" + xNenGetsudo);
+        const xFixedTimeShain = aspit.calculateHasuByDigit($weekWorkTimeShain.val() * xDayCount / 7, xDigit, xHasuShori);
+        const xFixedTimePA = aspit.calculateHasuByDigit($weekWorkTimePA.val() * xDayCount / 7, xDigit, xHasuShori);
+        $monthFixedTimeShain.val(xFixedTimeShain);
+        $monthFixedTimePA.val(xFixedTimePA);
+    }
+}
 
 /**
  * 更新ボタン押下時処理。
@@ -636,11 +689,44 @@ function afValidateUpdateDate() {
     if (!aspit.validateNumeric($weekWorkTime_Foreign, "週／労働時間(留学生)", 2, 0, 0, "")) {
         return false;
     }
-    //※警告回避のため
-    return aspit.validateHankaku($weekWorkTime_Foreign, "週／労働時間(留学生)", 2);
-    //TODO 所定時間（社員）、所定時間（PA）のペアチェック
-    //TODO 所定時間（社員）
-    //TODO 所定時間（PA）
+    if (!aspit.validateHankaku($weekWorkTime_Foreign, "週／労働時間(留学生)", 2)) {
+        return false;
+    }
+    //所定時間（社員）、所定時間（PA）
+    if ($("#monthDigit").val()) { //変形労働種別が月変形でない場合はundefinedなのでfalse
+        let xIdx1, xIdx2;
+        const xSuffixList = [$("#nendo_1").val(), $("#nendo_2").val(), $("#nendo_3").val()];
+        for (xIdx1 = 0; xIdx1 <= 2; xIdx1++) {
+            for (xIdx2 = 1; xIdx2 <= 12; xIdx2++) {
+                const xNenGetsudo = xSuffixList[xIdx1] + ("00" + xIdx2).slice(-2);
+                const $monthFixedTimeShain = $("#monthFixedTimeShain_" + xNenGetsudo);
+                const $monthFixedTimePA = $("#monthFixedTimePA_" + xNenGetsudo);
+                //ペアチェック
+                if ($monthFixedTimeShain.val() === "" && $monthFixedTimePA.val() !== "") {
+                    alert("社員の所定時間を入力してください");
+                    asOnClick_loadTab(xIdx1 + 1);
+                    aspit.setFocus($monthFixedTimeShain);
+                    return false;
+                } else if ($monthFixedTimeShain.val() !== "" && $monthFixedTimePA.val() === "") {
+                    alert("PAの所定時間を入力してください");
+                    asOnClick_loadTab(xIdx1 + 1);
+                    aspit.setFocus($monthFixedTimePA);
+                    return false;
+                }
+                if (!aspit.validateNumeric($monthFixedTimeShain, "所定時間", 3, 2, 1)) {
+                    asOnClick_loadTab(xIdx1 + 1);
+                    aspit.setFocus($monthFixedTimeShain);
+                    return false;
+                }
+                if (!aspit.validateNumeric($monthFixedTimePA, "所定時間", 3, 2, 1)) {
+                    asOnClick_loadTab(xIdx1 + 1);
+                    aspit.setFocus($monthFixedTimePA);
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
 }
 
 /**

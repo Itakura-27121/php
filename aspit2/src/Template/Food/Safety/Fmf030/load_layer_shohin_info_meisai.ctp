@@ -43,6 +43,7 @@ use App\View\AspitFoodView;
                     <td class="detail">
                         <div class="text-button input-button normal-color-button">詳細</div>
                     </td>
+                    <?= $this->AspitFood->hidden('shohinName_' . $key, ['val' => $row['商品名']]); ?>
                     <?= $this->AspitFood->hidden('makerCode_' . $key, ['val' => $row['メーカーコード']]); ?>
                     <?= $this->AspitFood->hidden('makerPrivateCode_' . $key, ['val' => $row['メーカープライベートコード']]); ?>
                     <?= $this->AspitFood->hidden('janCode_' . $key, ['val' => $row['共通商品コード']]); ?>
@@ -50,7 +51,8 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('hideQualityFlg_' . $key, ['val' => $row['品質非公開ﾌﾗｸﾞ']]); ?>
                     <?= $this->AspitFood->hidden('hidePriceFlg_' . $key, ['val' => $row['価格非公開ﾌﾗｸﾞ']]); ?>
                     <?= $this->AspitFood->hidden('itfCode_loadLayerShohinInfoSelect_' . $key, ['val' => $row['ITFコード']]); ?>
-                    <?= $this->AspitFood->hidden('Key_loadLayerShohinInfoSelect', ['val' => $key]); ?>
+                    <?= $this->AspitFood->hidden('itfName_loadLayerShohinInfoSelect_' . $key, ['val' => $row['ITF_Name']]); ?>
+                    <?= $this->AspitFood->hidden('key_loadLayerShohinInfoSelect', ['val' => $key]); ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>
