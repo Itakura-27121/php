@@ -189,7 +189,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf020', 'updateRecord');
             $this->addJsUrlParameter('URL_UPDATE_CONFIRM', 'fmf020', 'updateConfirm');
             $this->addJsUrlParameter('URL_UPDATE_TEMPORARY', 'fmf020', 'updateTemporary');
-            $this->addJsUrlParameter('URL_DELETE_RECORD', 'fmf020', 'deleteRecord');
+            $this->addJsUrlParameter('URL_DELETE_RECORDS', 'fmf020', 'deleteRecords');
             $this->addJsUrlParameter('URL_UPDATE_SHONIN', 'fmf020', 'updateShonin');
             $this->addJsUrlParameter('URL_UPDATE_REJECT', 'fmf020', 'updateReject');
             $this->addJsUrlParameter('URL_LOAD_LAYER_IMAGE', 'fmf020', 'loadLayerImage');
@@ -221,6 +221,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->logger->error('Fmf020Controller->index：初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
+            //画面固有：Fmf020.js の afOnloadOnce() での判定用
+            $this->set('resultCode', CODE_DB_ERROR);
         }
     }
 
@@ -1046,33 +1048,31 @@ HTML;
     /**
      * 削除処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/deleteRecord で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/deleteRecords で呼ばれる。
      */
-    public function deleteRecord()
+    public function deleteRecords()
     {
         $this->logger->operation('削除処理');
-        $this->logger->debug('Fmf020Controller->deleteRecord：削除処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf020Controller->deleteRecords：削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-
+            $this->transaction(function () use ($dao, $requestData) {
+                //・一括削除
+                $dao->deleteRecords($requestData);
+            }, $dao->getConnectionNo());
+            $resultCode = CODE_DELETE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Fmf020Controller->deleteRecord：削除処理エラー', $e);
+            $this->logger->error('Fmf020Controller->deleteRecords：削除処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
-        //TODO:ダミー
-        $resultCode = CODE_DELETE_SUCCESSFUL;
-        $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
-
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }

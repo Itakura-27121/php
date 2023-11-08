@@ -156,6 +156,8 @@ class Fmf020FdbData
     public function setDataList(array $list)
     {
         $this->fdbDataList = array_map(function ($value) {
+            // TODO: 小数点第4位まで表示されて、JS入力チェックで桁オーバーが発生している。
+            // TODO: "数値項目"をフォーマットする方法を考える
             //小数の0から整数部分が消える事に対応したフォーマット
             if ($value === '.0000') {
                 return '0.0000';

@@ -27,7 +27,7 @@
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
-/*global URL_DELETE_RECORD: false */
+/*global URL_DELETE_RECORDS: false */
 /*global URL_UPDATE_SHONIN: false */
 /*global URL_UPDATE_REJECT: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
@@ -1171,8 +1171,11 @@ function asOnClick_enableImage(vObj) {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function asOnClick_disableImage(vObj) {
-    const xCategory = $(vObj).data("category");
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
 
+    const xCategory = $(vObj).data("category");
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_IMAGE},
         {"name": "imageKubun", "value": xCategory.split("_")[1]},
@@ -1386,6 +1389,10 @@ function asOnClick_addItf() {
 function asOnClick_deleteItf() {
     asHideMainMessage();
 
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
+
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
     ];
@@ -1433,6 +1440,10 @@ function asOnClick_addUchiwake() {
  */
 function asOnClick_deleteUchiwake() {
     asHideMainMessage();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
 
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
@@ -1939,6 +1950,10 @@ function asOnClick_updateRecord() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+        return;
+    }
+
     isModified_dataForm = false;
 
     //TODO: 登録ボタンを押したとき、業者食材CD有りの場合ITFコード選択画面を表示？
@@ -1994,6 +2009,10 @@ function asOnClick_updateConfirm() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+
     //更新実行
     as_updateConfirm(aspit.getFormData(requestForm, null, null));
 }
@@ -2038,19 +2057,21 @@ function as_updateConfirm(vData) {
 //endregion
 
 //region updateTemporary用の関数（一時保存処理）
-
 /**
  * 一時保存ボタン押下時処理。
  */
 function asOnClick_updateTemporary() {
-    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    if (!confirm("一時保存してよろしいですか？")) {
+        return;
+    }
+
     isModified_dataForm = false;
 
-    //更新実行 TODO:inputForm？
+    //更新実行
     as_updateTemporary(aspit.getFormData(inputForm, null, null));
 }
 
@@ -2097,15 +2118,16 @@ function as_updateTemporary(vData) {
  * 削除ボタン押下時処理。
  */
 function asOnClick_deleteRecord() {
-    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    isModified_dataForm = false;
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
 
-    //更新実行 TODO:inputForm？
-    as_deleteRecord(aspit.getFormData(requestForm, null, null));
+    //更新実行
+    as_deleteRecords(aspit.getFormData(requestForm, null, null));
 }
 
 /**
@@ -2113,7 +2135,7 @@ function asOnClick_deleteRecord() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_deleteRecord(vData) {
+function as_deleteRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタン・FDB情報を非表示
@@ -2121,8 +2143,8 @@ function as_deleteRecord(vData) {
     $("#resultContainer").hide();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_deleteRecord"
-        , url: URL_DELETE_RECORD
+        name: "as_deleteRecords"
+        , url: URL_DELETE_RECORDS
         , data: vData
         , success: json => { // 正常系処理
             /**
