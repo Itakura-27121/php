@@ -208,6 +208,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('VIEW_TYPE_CONFIRM', Fmf020Define::VIEW_TYPE_CONFIRM);
             $this->addJsStringParameter('VIEW_TYPE_PUBLISH', Fmf020Define::VIEW_TYPE_PUBLISH);
             $this->addJsStringParameter('VIEW_TYPE_COMPLETE', Fmf020Define::VIEW_TYPE_COMPLETE);
+            $this->addJsStringParameter('MASTER_KEY_CODE_SHOHIN', MasterKeyCode::SHOHIN);
             $this->addJsStringParameter('MASTER_KEY_CODE_ITF', MasterKeyCode::ITF);
             $this->addJsStringParameter('MASTER_KEY_CODE_UCHIWAKE', MasterKeyCode::UCHIWAKE);
             $this->addJsStringParameter('MASTER_KEY_CODE_IMAGE', MasterKeyCode::IMAGE);

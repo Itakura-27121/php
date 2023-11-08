@@ -72,11 +72,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     //・要素ID
     $fieldName = "fdbInput_$key";
 
-    //・非活性
-    $isDisabled = $fdbData->isDisabled($column, $isUpdate, $isMaker);
-
-    //・非活性の項目はhidden値を追加
     $html = '';
+    //・非活性の項目はhidden値を追加
+    $isDisabled = $fdbData->isDisabled($column, $isUpdate, $isMaker);
     if ($isDisabled) {
         $html .= $this->AspitFood->hidden($fieldName, ['value' => $fdbData->getData($key)]);
     }
@@ -445,36 +443,32 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
+                                <?php
+                                //表入力レイヤに渡すパラメータを取得
+                                $dataList = $fdbShohin->getDataAsTableLayer($item);
+                                ?>
+                                <?php if (count($dataList) > 0): ?>
+                                    <div id="actionLoadLayerTable_<?= h($item['numberKey']) ?>"
+                                         class="input-additional-button text-button base-color-button"
+                                         data-title="<?= h($dataList['title']) ?>"
+                                         data-name1="<?= h($dataList['name1']) ?>"
+                                         data-name2="<?= h($dataList['name2']) ?>"
+                                         data-name3="<?= h($dataList['name3']) ?>"
+                                         data-master-key-code="<?= h($fdbShohin->getMasterKeyCode()) ?>"
+                                         data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>"
+                                         data-number1="<?= h($dataList['number1']) ?>"
+                                         data-number2="<?= h($dataList['number2']) ?>"
+                                         data-number3="<?= h($dataList['number3']) ?>"
+                                         data-is-sum="<?= h($dataList['isSum']) ?>">
+                                        表入力
+                                    </div>
+                                <?php endif; ?>
+                                <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
                                 <?php if ($item['項目連番'] === '13'): ?>
                                     <?php /* ＪＩＣＦＳコード（標準分類） */ ?>
-                                    <div>
-                                        <input type="text" id="jicfsSingleCode" name="<?= h("fdbInput_{$item['numberKey']}") ?>" value="">
-                                    </div>
                                     <div class="image-button" id="jicfsSearchSingle">
                                         <?= $this->AspitFood->loupeIcon(); ?>
                                     </div>
-                                <?php else: ?>
-                                    <?php
-                                    //表入力レイヤに渡すパラメータを取得
-                                    $dataList = $fdbShohin->getDataAsTableLayer($item);
-                                    ?>
-                                    <?php if (count($dataList) > 0): ?>
-                                        <div id="actionLoadLayerTable_<?= h($item['numberKey']) ?>"
-                                             class="input-additional-button text-button base-color-button"
-                                             data-title="<?= h($dataList['title']) ?>"
-                                             data-name1="<?= h($dataList['name1']) ?>"
-                                             data-name2="<?= h($dataList['name2']) ?>"
-                                             data-name3="<?= h($dataList['name3']) ?>"
-                                             data-master-key-code="<?= h($fdbShohin->getMasterKeyCode()) ?>"
-                                             data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>"
-                                             data-number1="<?= h($dataList['number1']) ?>"
-                                             data-number2="<?= h($dataList['number2']) ?>"
-                                             data-number3="<?= h($dataList['number3']) ?>"
-                                             data-is-sum="<?= h($dataList['isSum']) ?>">
-                                            表入力
-                                        </div>
-                                    <?php endif; ?>
-                                    <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
                                 <?php endif; ?>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
@@ -733,18 +727,19 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
 <?php /* ▲▲▲ 引継ぎパラメータ ▲▲▲ */ ?>
 <?= $this->AspitFood->formEnd(); ?>
 
-<?php /* ▼▼▼ 入力チェック項目 ▼▼▼ */ ?>
+<?php /* ▼▼▼ 入力項目の追加パラメータ ▼▼▼ */ ?>
 <?php
-$validator = $fdbShohin->getValidator() + $fdbItf->getValidator() + $fdbUchiwake->getValidator() + $fdbImage->getValidator();
+$params = $fdbShohin->getFdbInputParams() + $fdbItf->getFdbInputParams() + $fdbUchiwake->getFdbInputParams() + $fdbImage->getFdbInputParams();
 ?>
-<?php foreach ($validator as $numberKey => $item): ?>
-    <input type="hidden" class="validator-fdb-input" value="<?= h($numberKey) ?>"
+<?php foreach ($params as $numberKey => $item): ?>
+    <input type="hidden" class="fdb-input-additional-param" value="<?= h($numberKey) ?>"
            data-key="<?= h($item['masterKeyCode']) ?>"
            data-cate="<?= h($item['categoryKey']) ?>"
            data-name="<?= h($item['name']) ?>"
            data-type="<?= h($item['type']) ?>"
-           data-max-len="<?= h($item['maxLength']) ?>"/>
+           data-max-len="<?= h($item['maxLength']) ?>"
+           data-default-val="<?= h($item['defaultValue']) ?>"/>
 <?php endforeach; ?>
-<?php /* ▲▲▲ 入力チェック項目 ▲▲▲ */ ?>
+<?php /* ▲▲▲ 入力項目の追加パラメータ ▲▲▲ */ ?>
 
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

@@ -366,41 +366,48 @@ class Fmf020FdbData
 
 
     /**
-     * 入力バリデータ
+     * 入力項目の追加パラメータ取得
      *
      * ・「テキスト + セレクト」は、セレクトボックスの入力チェックを実施
      *
-     * @return array 入力バリデータ
+     * @return array 入力項目の追加パラメータ
      */
-    public function getValidator(): array
+    public function getFdbInputParams(): array
     {
         return array_reduce($this->fdbFixedList + $this->fdbTabList, function ($carry, $item) {
             $type = '';
             $length = '';
+            $value = '';
             switch ($item['要素']) {
                 case '1': //セレクトボックス
                     $type = 'select';
+                    $value = $this->getDataAsSelect($item);
                     break;
                 case '2': //テキストエリア
                     $type = 'text';
                     $length = $item['ﾁｪｯｸ用桁数'];
+                    $value = $this->getData($item['numberKey']);
                     break;
                 default:  //テキスト
                     if ($this->isExistCodeList($item)) {
                         //テキスト + セレクトボックス
                         $type = 'select';
+                        $value = $this->getDataAsSelect($item);
                     } else {
                         switch ($item['型区分']) {
                             case '0': //数値
                                 $type = 'numeric';
                                 $length = $item['ﾁｪｯｸ用桁数'];
+                                $value = $this->getData($item['numberKey']);
                                 break;
                             case '1': //文字列
                                 $type = 'text';
                                 $length = $item['ﾁｪｯｸ用桁数'];
+                                $value = $this->getData($item['numberKey']);
                                 break;
                             case '2': //日付
                                 $type = 'date';
+                                $value = $this->getDataAsDate($item);
                                 break;
                             default:  //テキスト
                                 break;
@@ -414,6 +421,7 @@ class Fmf020FdbData
                 'name'          => $item['項目名'],
                 'type'          => $type,
                 'maxLength'     => $length,
+                'defaultValue'  => $value,
             ];
             return $carry;
         }, []);

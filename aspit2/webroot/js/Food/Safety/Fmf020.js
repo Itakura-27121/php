@@ -46,6 +46,7 @@
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
 
+/*global MASTER_KEY_CODE_SHOHIN: false */
 /*global MASTER_KEY_CODE_ITF: false */
 /*global MASTER_KEY_CODE_UCHIWAKE: false */
 /*global MASTER_KEY_CODE_IMAGE: false */
@@ -228,13 +229,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //商品情報の関連付けを行う
                 asOnClick_openWindowTmf430();
                 break;
-            case "actionResetCriteria":
-                // TODO: タブ毎の入力リセット？
-                //入力リセット（抽出条件コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize(true);
-                }
-                break;
             case "actionCheckAllFilter":
                 //表示項目の絞り込み：全選択
                 asOnClick_checkAllFilter();
@@ -270,6 +264,22 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionUncheckAllPublish":
                 //公開設定：選択解除
                 asOnClick_uncheckAllPublish();
+                break;
+            case "actionResetCriteria_shohin":
+                //商品情報入力リセット
+                asResetCriteria(MASTER_KEY_CODE_SHOHIN);
+                break;
+            case "actionResetCriteria_itf":
+                //ITF情報入力リセット
+                asResetCriteria(MASTER_KEY_CODE_ITF);
+                break;
+            case "actionResetCriteria_uchiwake":
+                //内訳情報入力リセット
+                asResetCriteria(MASTER_KEY_CODE_UCHIWAKE);
+                break;
+            case "actionResetCriteria_image":
+                //画像情報入力リセット
+                asResetCriteria(MASTER_KEY_CODE_IMAGE);
                 break;
             default:
                 //TODO:classに変更　検討
@@ -313,7 +323,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //ＪＩＣＦＳコード（標準分類）
     $(document).on("click", "#jicfsSearchSingle", () => {
-        aspit.openSfJicfsSingleSearchLayer("jicfsSingleCode", "");
+        aspit.openSfJicfsSingleSearchLayer("fdbInput_0_1_13", "");
     });
     /*--------------------
      * 入力画面、確認画面イベント割り当て
@@ -426,25 +436,11 @@ function afOnloadOnce() { // jshint ignore:line
  * 表示初期処理。
  *
  * 処理の最後に「aspit.closeLoadingWait()」を呼び出す必要がある。
- * ★共通定義の画面上書き★
- *
- * @param vResetFlg リセット時のみtrue
+ * ★共通定義の画面上書きのため、「jshint ignore:line」★
  */
-function asInitialize(vResetFlg) {
-    if (vResetFlg) {
-        //TODO 入力リセット処理はどうなる、、？
-        //処理待ち画像表示
-        aspit.openLoadingWait();
-        //フォームコンポーネントの初期化
-        dataForm.reset();//TODO dataFormは無い
-    }
-
-    if (vResetFlg) {
-        aspit.closeLoadingWait();
-    } else {
-        //初回表示
-        as_loadData(aspit.getFormData(requestForm, null, null));
-    }
+function asInitialize() { // jshint ignore:line
+    //初回表示
+    as_loadData(aspit.getFormData(requestForm, null, null));
 }
 
 /**
@@ -505,6 +501,70 @@ function asHideMainMessage() {
 function asHideCommandList() {
     //コマンドボタンを非表示
     $(".command-button:not(#commandWindowClose, #commandBackToMenu, #commandBackToTop)").addClass("display-none");
+}
+
+/**
+ * 入力リセット処理。
+ *
+ * ・処理が重たいので処理待ち画像を表示する。
+ *
+ * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
+ */
+function asResetCriteria(vMasterKeyCode) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+        return;
+    }
+
+    /**
+     * デフォルト値を設定
+     * @param {string} vName input要素名
+     * @param {string} vValue デフォルト値
+     * @return {function}
+     * @private
+     */
+    const _resetFdbInput = (vName, vValue) => {
+        const d = $.Deferred();
+        setTimeout(() => {
+            //・input -> textarea -> select 要素を取得
+            let $obj = $("input[name='" + vName + "']");
+            if (!$obj.length) {
+                $obj = $("textarea[name='" + vName + "']");
+            }
+            if (!$obj.length) {
+                $obj = $("select[name='" + vName + "']");
+            }
+            //デフォルト値を設定
+            $obj.val(vValue);
+            d.resolve();
+        }, 3);
+        return d.promise();
+    };
+
+    //・FDB項目を１つずつ設定
+    //let xPromise = $.Deferred().resolve().promise();
+    const $params = $(".fdb-input-additional-param");
+    const xList = [];
+    let $param;
+    let xName;
+    for (let xIdx = 0; xIdx < $params.length; xIdx++) {
+        $param = $params.eq(xIdx);
+        xName = "fdbInput_" + $param.val();
+        //・ﾏｽﾀ識別CDが異なる項目はスキップ
+        if (("" + $param.data("key")) !== vMasterKeyCode) {
+            continue;
+        }
+        //・hiddenあり（非活性）の項目はスキップ
+        if ($("input[name='" + xName + "'][type='hidden']").length) {
+            continue;
+        }
+        //・処理対象に追加
+        //xPromise = xPromise.then(_resetFdbInput(xName, $param.data("defaultVal")));
+        xList.push(_resetFdbInput(xName, $param.data("defaultVal")));
+    }
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //全て終了後、処理待ち画像非表示化
+    $.Deferred().resolve().promise().all(xList).then(aspit.closeLoadingWait);
 }
 
 //endregion
@@ -693,7 +753,7 @@ function asOnClick_loadDataRefer() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateFdbInput_loadNext() {
-    const $validators = $(".validator-fdb-input");
+    const $params = $(".fdb-input-additional-param");
     let xIdx;
     let $validator;
     let xMasterKeyCode;
@@ -811,8 +871,8 @@ function afValidateFdbInput_loadNext() {
     asControl_filterColumns();
 
     //・FDB項目を１つずつチェック
-    for (xIdx = 0; xIdx < $validators.length; xIdx++) {
-        $validator = $validators.eq(xIdx);
+    for (xIdx = 0; xIdx < $params.length; xIdx++) {
+        $validator = $params.eq(xIdx);
         xMasterKeyCode = $validator.data("key");
         xCategoryKey = $validator.data("cate");
         xColumnName = $validator.data("name");
