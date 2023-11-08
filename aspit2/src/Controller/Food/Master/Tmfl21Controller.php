@@ -230,7 +230,7 @@ class Tmfl21Controller extends BaseAspitMasterController
             $resultCode = $this->transaction(function () use ($dao, $requestData) {
                 $updateDate = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $resultCode = $dao->updateChangeWorkPatternData($requestData, $updateDate);
-                if ($resultCode === 0 && $requestData['changeWorkType'] === Tmfl21Dao::CHANGE_WORK_TYPE_MONTH) {
+                if ($resultCode === 0 && ($requestData['changeWorkType'] === Tmfl21Dao::CHANGE_WORK_TYPE_MONTH || $requestData['execMode'] === Tmfl21Dao::EXEC_MODE_DELETE)) {
                     $dao->updateChangWorkMonthFixedTime($requestData, $updateDate);
                 }
                 return $resultCode;

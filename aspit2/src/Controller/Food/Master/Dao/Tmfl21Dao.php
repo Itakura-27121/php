@@ -646,8 +646,9 @@ SQL;
             //[M_履歴_変形労働別月別所定時間設定]データ登録
             $this->insertHistoryChangWorkMonthFixedTime($updateDate, $data);
         }
-        $this->deleteChangWorkMonthFixedTime($data);
         if ($data['execMode'] === self::EXEC_MODE_INSERT || $data['execMode'] === self::EXEC_MODE_UPDATE) {
+            //[M_変形労働別月別所定時間設定]データ削除
+            $this->deleteChangWorkMonthFixedTimeByNendo($data);
             //所定時間の入力がある月度のみ抽出し二次元配列に変換
             $dataListByMonth = [];
             for ($idx1 = 1; $idx1 <= 3; $idx1++) {
@@ -663,6 +664,9 @@ SQL;
                 //[M_変形労働別月別所定時間設定]データ登録
                 $this->insertChangWorkMonthFixedTime($data['patternCode'], $dataListByMonth, $updateDate);
             }
+        } else {
+            //[M_変形労働別月別所定時間設定]データ削除
+            $this->deleteChangWorkMonthFixedTime($data);
         }
     }
 
@@ -672,7 +676,7 @@ SQL;
      * @param array $dataList 更新値
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteChangWorkMonthFixedTime(array $dataList)
+    private function deleteChangWorkMonthFixedTimeByNendo(array $dataList)
     {
         $sql = <<<SQL
 DELETE FROM dbo.M_変形労働別月別所定時間設定
@@ -742,6 +746,27 @@ SELECT_SQL;
             $stmt->bindStrValue('userId_' . $getsudo, $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('updateDate_' . $getsudo, $updateDate);
         }
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_変形労働別月別所定時間設定]データ削除
+     *
+     * @param array $dataList 更新値
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteChangWorkMonthFixedTime(array $dataList)
+    {
+        $sql = <<<SQL
+DELETE FROM dbo.M_変形労働別月別所定時間設定
+WHERE dbo.M_変形労働別月別所定時間設定.企業CD = :kigyoCode
+AND dbo.M_変形労働別月別所定時間設定.変形労働ﾊﾟﾀｰﾝCD = :patternCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $dataList['patternCode']);
         $stmt->executeSql();
     }
 
