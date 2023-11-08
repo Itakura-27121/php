@@ -713,20 +713,21 @@ SQL;
         $sql .= ', ﾕｰｻﾞID';
         $sql .= ', 更新日付';
         $sql .= ')';
+        $selectList = [];
         foreach ($dataList as $getsudo => $data) {
-            if ($getsudo !== array_key_first($dataList)) {
-                $sql .= ' UNION ALL';
-            }
-            $sql .= ' SELECT';
-            $sql .= '  :kigyoCode_' . $getsudo;
-            $sql .= ', :patternCode_' . $getsudo;
-            $sql .= ', :nendo_' . $getsudo;
-            $sql .= ', :nenGetsudo_' . $getsudo;
-            $sql .= ', :monthFixedTimeShain_' . $getsudo;
-            $sql .= ', :monthFixedTimePA_' . $getsudo;
-            $sql .= ', :userId_' . $getsudo;
-            $sql .= ', :updateDate_' . $getsudo;
+            $selectList[] = <<<SELECT_SQL
+ SELECT
+  :kigyoCode_{$getsudo}
+, :patternCode_{$getsudo}
+, :nendo_{$getsudo}
+, :nenGetsudo_{$getsudo}
+, :monthFixedTimeShain_{$getsudo}
+, :monthFixedTimePA_{$getsudo}
+, :userId_{$getsudo}
+, :updateDate_{$getsudo}
+SELECT_SQL;
         }
+        $sql .= implode(' UNION ALL ', $selectList);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
