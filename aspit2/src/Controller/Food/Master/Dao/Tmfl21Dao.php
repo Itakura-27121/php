@@ -727,17 +727,20 @@ SQL;
      */
     private function insertChangWorkMonthFixedTime(string $patternCode, array $dataList, string $updateDate)
     {
-        $sql = 'INSERT INTO';
-        $sql .= ' M_変形労働別月別所定時間設定 (';
-        $sql .= '  企業CD';
-        $sql .= ', 変形労働ﾊﾟﾀｰﾝCD';
-        $sql .= ', 年';
-        $sql .= ', 年月';
-        $sql .= ', 月所定時間';
-        $sql .= ', 月所定時間PA';
-        $sql .= ', ﾕｰｻﾞID';
-        $sql .= ', 更新日付';
-        $sql .= ')';
+        $sql = /** @lang text */
+            <<<SQL
+INSERT INTO
+ M_変形労働別月別所定時間設定 (
+  企業CD
+, 変形労働ﾊﾟﾀｰﾝCD
+, 年
+, 年月
+, 月所定時間
+, 月所定時間PA
+, ﾕｰｻﾞID
+, 更新日付
+)
+SQL;
         $selectList = [];
         foreach ($dataList as $getsudo => $data) {
             $selectList[] = <<<SELECT_SQL
