@@ -360,13 +360,17 @@ SELECT
 , [内部設定名]
 , [内部設定内容]
  FROM [MNT_内部設定] WITH(NOLOCK)
- WHERE 1 = 1
 SQL;
+        // 検索条件の生成
+        $whereList = [];
         if ($this->notEmpty($requestData['recordNo'])) {
-            $sql .= ' and [レコード番号] = :recordNo ';
+            $whereList[] = ' [レコード番号] = :recordNo ';
         }
         if ($this->notEmpty($requestData['module'])) {
-            $sql .= ' and [モジュール] = :module ';
+            $whereList[] = ' [モジュール] = :module ';
+        }
+        if (!empty($whereList)) {
+            $sql .= ' WHERE ' . implode(' AND ', $whereList);
         }
 
         $sql .= ' ORDER BY [レコード番号] ';
@@ -440,7 +444,7 @@ SQL;
         $selectList = array_merge($selectList, $tmpSelectList);
 
         $tmpArray = array_combine($updateItemList, $updateDataKeyList);
-        $targetUpdateList = array_keys(array_filter($tmpArray, function ($updateDataKey, $updateItem) {
+        $targetUpdateList = array_keys(array_filter($tmpArray, function ($updateDataKey) {
             return ($updateDataKey !== "");
         }, ARRAY_FILTER_USE_BOTH));
 

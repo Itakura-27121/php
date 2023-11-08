@@ -79,8 +79,6 @@ use App\View\AspitFoodView;
             <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
         <?php endif; ?>
     <?php endforeach; ?>
-    <input type="hidden" name="recodeNo" value="<?= h($requestData['recodeNo']) ?>"/>
-    <input type="hidden" name="nodule" value="<?= h($requestData['nodule']) ?>"/>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <?= $this->AspitFood->hidden('selectRecodeNo', ['val' => 0]); ?>
