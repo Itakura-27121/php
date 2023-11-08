@@ -105,10 +105,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
             } elseif ($fdbData->isExistCodeList($column)) {
                 //・テキスト（非活性固定） + セレクトボックス
                 $html .= $this->AspitFood->text("text_{$column['numberKey']}", $column['ﾁｪｯｸ用桁数'], [
-                    'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
-                    'value'       => $fdbData->getData($key),
-                    'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
-                    'disabled'    => true,
+                    'class'    => "numeric-{$column['ﾁｪｯｸ用桁数']}",
+                    'value'    => $fdbData->getData($key),
+                    'disabled' => true,
                 ]);
                 return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
                         'value'    => $fdbData->getDataAsSelect($column),
@@ -740,10 +739,11 @@ $validator = $fdbShohin->getValidator() + $fdbItf->getValidator() + $fdbUchiwake
 ?>
 <?php foreach ($validator as $numberKey => $item): ?>
     <input type="hidden" class="validator-fdb-input" value="<?= h($numberKey) ?>"
-           data-master-key-code="<?= h($item['masterKeyCode']) ?>"
+           data-key="<?= h($item['masterKeyCode']) ?>"
+           data-cate="<?= h($item['categoryKey']) ?>"
            data-name="<?= h($item['name']) ?>"
            data-type="<?= h($item['type']) ?>"
-           data-max-length="<?= h($item['maxLength']) ?>"/>
+           data-max-len="<?= h($item['maxLength']) ?>"/>
 <?php endforeach; ?>
 <?php /* ▲▲▲ 入力チェック項目 ▲▲▲ */ ?>
 

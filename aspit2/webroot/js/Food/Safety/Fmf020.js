@@ -696,40 +696,42 @@ function afValidateFdbInput_loadNext() {
     const $validators = $(".validator-fdb-input");
     let xIdx;
     let $validator;
-    let masterKeyCode;
-    let name;
-    let type;
-    let maxLength;
-    let xId;
+    let xMasterKeyCode;
+    let xCategoryKey;
+    let xColumnName;
+    let xMaxLength;
+    let xName;
     let $obj;
 
     /**
      * エラー時のアラート表示など
      *
      * @param {object} $target 判定対象の要素
-     * @param {string} massage メッセージ
-     * @param {string} masterKeyCode ﾏｽﾀ識別CD
+     * @param {string} vMsg メッセージ
+     * @param {string} vMasterKey ﾏｽﾀ識別CD
+     * @param {string} vCateKey カテゴリキー
      */
-    const alertError = ($target, massage, masterKeyCode) => {
-        let tabKey;
-        switch (masterKeyCode) {
+    const alertError = ($target, vMsg, vMasterKey, vCateKey) => {
+        let xTabKey;
+        switch (vMasterKey) {
             case MASTER_KEY_CODE_ITF:
-                tabKey = "itf";
+                xTabKey = "itf";
                 break;
             case MASTER_KEY_CODE_UCHIWAKE:
-                tabKey = "uchiwake";
+                xTabKey = "uchiwake";
                 break;
             case MASTER_KEY_CODE_IMAGE:
-                tabKey = "image";
+                xTabKey = "image";
                 break;
             default:
-                tabKey = "shohin";
+                xTabKey = "shohin";
                 break;
         }
-        //・タブ切替
-        asSwitch_loadData_tab(tabKey);
+        //・タブ切替、カテゴリ開閉
+        asSwitch_loadData_tab(xTabKey);
+        asToggle_categoryGroup(vCateKey, true);
         //・アラート、フォーカス
-        alert(massage);
+        alert(vMsg);
         aspit.setFocus($target);
     };
 
@@ -737,36 +739,39 @@ function afValidateFdbInput_loadNext() {
      * 指定されたテキスト要素の数値判定+桁数判定を行う。
      *
      * @param {object} $target 判定対象のテキスト要素
-     * @param {string} name 判定対象の名称
-     * @param {string} masterKeyCode ﾏｽﾀ識別CD
+     * @param {string} vName 判定対象の名称
+     * @param {string} vMasterKey ﾏｽﾀ識別CD
+     * @param {string} vCateKey カテゴリキー
      * @returns {boolean} 妥当な場合true
      */
-    const validateNumeric = ($target, name, masterKeyCode) => {
+    const validateNumeric = ($target, vName, vMasterKey, vCateKey) => {
         const value = $target.val();
         if (value === "") {
             return true;
         }
         if (!aspit.isValidNumeric(value)) {
-            alertError($target, getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, name), masterKeyCode);
+            alertError($target, getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, vName), vMasterKey, vCateKey);
             return false;
         }
         //OK
         return true;
     };
+
     /**
      * 指定された日付入力要素の日付判定を行う。
      *
      * @param {string} idPrefix 年・月・日のidの共通プレフィックス
-     * @param {string} name 判定対象の名称
-     * @param {string} masterKeyCode ﾏｽﾀ識別CD
+     * @param {string} vName 判定対象の名称
+     * @param {string} vMasterKey ﾏｽﾀ識別CD
+     * @param {string} vCateKey カテゴリキー
      * @returns {boolean} 妥当な場合true
      */
-    const validateDate = function (idPrefix, name, masterKeyCode) {
+    const validateDate = function (idPrefix, vName, vMasterKey, vCateKey) {
         const $year = $("#" + idPrefix + "_Y");
         const $month = $("#" + idPrefix + "_M");
         const $day = $("#" + idPrefix + "_D");
         if (!aspit.isValidDate($year.val(), $month.val(), $day.val())) {
-            alertError($year, getAspitMessage(CODE_VALIDATE_NOT_A_DATE, name), masterKeyCode);
+            alertError($year, getAspitMessage(CODE_VALIDATE_NOT_A_DATE, vName), vMasterKey, vCateKey);
             return false;
         }
         //OK
@@ -777,58 +782,74 @@ function afValidateFdbInput_loadNext() {
      * 指定されたテキスト要素の最大長チェックを行う。
      *
      * @param {object} $target 判定対象のテキスト要素。
-     * @param {string} name 判定対象の名称。
-     * @param {number} maxLength 最大長（※全角文字を2文字で数える）
-     * @param {string} masterKeyCode ﾏｽﾀ識別CD
+     * @param {string} vName 判定対象の名称。
+     * @param {number} vMaxLength 最大長（※全角文字を2文字で数える）
+     * @param {string} vMasterKey ﾏｽﾀ識別CD
+     * @param {string} vCateKey カテゴリキー
      * @returns {boolean} 妥当な場合true
      */
-    const validateMaxLength = function ($target, name, maxLength, masterKeyCode) {
+    const validateMaxLength = function ($target, vName, vMaxLength, vMasterKey, vCateKey) {
         const value = aspit.convertByRule($target.val());
         $target.val(value);
         if (value === "") {
             return true;
         }
-        if (!aspit.isValidMaxLength(value, maxLength)) {
-            alertError($target, getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, name, "全角" + ~~(maxLength / 2) + "文字"), masterKeyCode);
+        if (!aspit.isValidMaxLength(value, vMaxLength)) {
+            alertError($target, getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, vName, "全角" + ~~(vMaxLength / 2) + "文字"), vMasterKey, vCateKey);
             return false;
         }
         //OK
         return true;
     };
 
+    //・チェック状態を保持、全てチェックして表示項目の絞り込み
+    const $filters = $("#filterColumnsContent label > input");
+    const xCheckList = $filters.filter(":checked").map(function () {
+        return this.value;
+    }).get();
+    $filters.prop("checked", true);
+    asControl_filterColumns();
+
     //・FDB項目を１つずつチェック
     for (xIdx = 0; xIdx < $validators.length; xIdx++) {
         $validator = $validators.eq(xIdx);
-        masterKeyCode = $validator.data("masterKeyCode");
-        name = $validator.data("name");
-        type = "" + $validator.data("type");
-        maxLength = $validator.data("maxLength");
+        xMasterKeyCode = $validator.data("key");
+        xCategoryKey = $validator.data("cate");
+        xColumnName = $validator.data("name");
+        xMaxLength = $validator.data("maxLen");
 
-        //・入力値
-        xId = "fdbInput_" + $validator.val();
-        $obj = $("[name='" + xId + "']");
-
-        //・非活性の項目はスキップ
-        if ($obj.prop("disabled")) {
+        //・取得name
+        xName = "fdbInput_" + $validator.val();
+        //・hiddenあり（非活性）の項目はスキップ
+        if ($("input[name='" + xName + "'][type='hidden']").length) {
             continue;
         }
 
-        switch (type) {
+        //・input -> textarea -> select 要素を取得
+        $obj = $("input[name='" + xName + "']");
+        if (!$obj.length) {
+            $obj = $("textarea[name='" + xName + "']");
+        }
+        if (!$obj.length) {
+            $obj = $("select[name='" + xName + "']");
+        }
+
+        switch ($validator.data("type")) {
             case "text":    //テキスト
-                if (!validateMaxLength($obj, name, maxLength, masterKeyCode)) {
+                if (!validateMaxLength($obj, xColumnName, xMaxLength, xMasterKeyCode, xCategoryKey)) {
                     return false;
                 }
                 break;
             case "numeric": //数値
-                if (!validateNumeric($obj, name, masterKeyCode)) {
+                if (!validateNumeric($obj, xColumnName, xMasterKeyCode, xCategoryKey)) {
                     return false;
                 }
-                if (!validateMaxLength($obj, name, maxLength, masterKeyCode)) {
+                if (!validateMaxLength($obj, xColumnName, xMaxLength, xMasterKeyCode, xCategoryKey)) {
                     return false;
                 }
                 break;
             case "date":    //日付
-                if (!validateDate(xId, name, masterKeyCode)) {
+                if (!validateDate(xName, xColumnName, xMasterKeyCode, xCategoryKey)) {
                     return false;
                 }
                 break;
@@ -838,6 +859,11 @@ function afValidateFdbInput_loadNext() {
                 break;
         }
     }
+    //・チェック状態を戻す
+    $filters.each((index, elem) => {
+        $(elem).prop("checked", xCheckList.includes(elem.value));
+    });
+
     //チェックOK
     return true;
 }
@@ -1166,7 +1192,7 @@ function asOnClick_disableImage(vObj) {
 /**
  * 画像情報：カテゴリ開閉ボタン表示切替処理。
  *
- * @param {object} vCategory 対象カテゴリ
+ * @param {string} vCategory 対象カテゴリキー
  * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
  */
 function asToggle_categoryToggleIcon(vCategory, vFlg) {
@@ -1198,7 +1224,7 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
 /**
  * カテゴリ開閉処理。
  *
- * @param {object} vCategory 対象カテゴリ
+ * @param {string} vCategory 対象カテゴリキー
  * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
  */
 function asToggle_categoryGroup(vCategory, vFlg) {
@@ -1964,14 +1990,11 @@ function as_updateRecord(vData) {
  * 確認ボタン押下時処理。
  */
 function asOnClick_updateConfirm() {
-    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    isModified_dataForm = false;
-
-    //更新実行 TODO:inputForm？
+    //更新実行
     as_updateConfirm(aspit.getFormData(requestForm, null, null));
 }
 
@@ -1991,20 +2014,23 @@ function as_updateConfirm(vData) {
         , url: URL_UPDATE_CONFIRM
         , data: vData
         , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            const xMergeData = [
-                {"name": "command", "value": "confirm"}
-            ];
-            as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                const xMergeData = [
+                    {"name": "command", "value": "confirm"}
+                ];
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //・確認処理エラー
+                asShowMainMessage(json.resultMessage);
+                //完了時処理
+                as_updateWorkRecord_complete();
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //完了時処理
+            as_updateWorkRecord_complete();
         }
     });
 }
@@ -2147,17 +2173,23 @@ function as_updateShonin(vData) {
         , url: URL_UPDATE_SHONIN
         , data: vData
         , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            as_loadData(aspit.getFormData(inputForm, null, null));
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                const xMergeData = [
+                    {"name": "command", "value": "shonin"}
+                ];
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //・確認処理エラー
+                asShowMainMessage(json.resultMessage);
+                //完了時処理
+                as_updateWorkRecord_complete();
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //完了時処理
+            as_updateWorkRecord_complete();
         }
     });
 }

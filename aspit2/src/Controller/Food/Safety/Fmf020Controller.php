@@ -160,7 +160,17 @@ class Fmf020Controller extends BaseAspitSafetyController
             //TODO ↑テストデータ
 
             //・メーカーログイン判定（なりすましを加味）
-            $requestData['isMaker'] = $dao->selectExistMakerInfo($requestData['makerCode']);
+            switch ($this->getAspitSession()->workUserType()) {
+                case UserType::MAKER:
+                    $requestData['isMaker'] = true;
+                    break;
+                case UserType::SHIIRE:
+                    $requestData['isMaker'] = $dao->selectMakerInfo_shiiresaki($requestData['makerCode'])['関連ﾕｰｻﾞ'] > '';
+                    break;
+                default:
+                    $requestData['isMaker'] = false;
+                    break;
+            }
 
             //・商品情報の存在チェック
             $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
@@ -602,9 +612,15 @@ HTML;
 HTML;
                     }
                 } else {
-                    return <<<HTML
+                    if ($command === 'confirm') {
+                        return <<<HTML
+確認が完了しました。
+HTML;
+                    } else {
+                        return <<<HTML
 登録が完了しました。
 HTML;
+                    }
                 }
         }
         return '';
@@ -961,19 +977,26 @@ HTML;
         $requestData = $this->request->getData();
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
-            //TODO: M_FDB商品情報_商品基本他（_企業）の「最新確認日付」をシステム日付に更新（ﾕｰｻﾞIDと更新日付も？
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                return $dao->updateFdbInfoByConfirm($requestData, $updateDateTime);
+            }, $dao->getConnectionNo());
+            if ($rowCount > 0) {
+                $this->logger->debug('Fmf020Controller->updateConfirm：更新処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Fmf020Controller->updateConfirm：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateConfirm：確認処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
-        //TODO:ダミー
-        $resultCode = CODE_SUCCESSFUL;
-        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }

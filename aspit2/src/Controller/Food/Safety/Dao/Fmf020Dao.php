@@ -18,6 +18,7 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Safety\Item\Fmf020FdbData;
 
 
@@ -62,18 +63,6 @@ class Fmf020Dao extends BaseAspitFoodDao
     }
 
     //region index等での利用を想定したメソッド群
-
-    /**
-     * メーカーログイン判定処理。
-     *
-     * @param string $makerCode メーカーコード
-     * @return bool メーカーの場合true
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectExistMakerInfo(string $makerCode): bool
-    {
-        return $this->notEmpty($this->selectMakerInfo($makerCode));
-    }
 
     /**
      * メーカー情報取得処理。
@@ -135,7 +124,7 @@ SQL;
      * @return array メーカー情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectMakerInfo_shiiresaki(string $makerCode): array
+    public function selectMakerInfo_shiiresaki(string $makerCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -153,7 +142,6 @@ SELECT
  ON [M_ﾕｰｻﾞ関連付け].[関連企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
  WHERE [M_ﾕｰｻﾞ関連付け].[ﾕｰｻﾞID] = :userId
  AND [M_ﾕｰｻﾞ関連付け].[企業CD] = :workComCode
- AND ISNULL([関連ﾕｰｻﾞID], '') > ''
 SQL;
         //引継ぎ値：メーカーコードの指定がある場合絞り込む
         if ($makerCode > '') {
@@ -1153,6 +1141,33 @@ PARTS;
         }
     }
 
+    /**
+     * FDB情報テーブルのカラム名追加処理
+     *
+     * ・[M_FDBﾏｽﾀ項目名管理]に無いが、指定テーブルにはある項目を記載。
+     *
+     * @param string $tableName  指定テーブル名
+     * @param array  $selectList マージ対象のカラム名リスト
+     * @return array マージ後のカラム名リスト
+     */
+    private function getArrayMergeColumnName(string $tableName, array $selectList): array
+    {
+        switch ($tableName) {
+            case 'M_FDB商品情報_商品基本他':
+                return array_merge($selectList, [
+                    '[確認ﾕｰｻﾞID]',
+                    '[最新確認日付]',
+                ]);
+            case 'M_FDB画像情報':
+                return array_merge($selectList, [
+                    '[画像ファイル]',
+                    '[拡張子]',
+                ]);
+            default:
+                return $selectList;
+        }
+    }
+
     //endregion
 
     //region 一時保存データ読込画面での利用を想定したメソッド
@@ -1913,6 +1928,10 @@ SQL;
             $selectList = array_map(function (array $item) {
                 return "[{$item['項目名']}]";
             }, $columnList);
+
+            //-- [M_FDBﾏｽﾀ項目名管理]に無い項目を追加
+            $selectList = $this->getArrayMergeColumnName($tableName, $selectList);
+
             $toSelectList = array_merge($selectList, [
                 '[作成日時]',
                 '[AspitId]',
@@ -2956,13 +2975,8 @@ SQL;
                 '[ﾕｰｻﾞID]',
             ]);
 
-            //※※ [M_FDBﾏｽﾀ項目名管理]に無く、Mに複写したい項目をここに別記 ※※
-            if ($masterKeyCode === MasterKeyCode::IMAGE) {
-                $selectList = array_merge($selectList, [
-                    '[画像ファイル]',
-                    '[拡張子]',
-                ]);
-            }
+            //-- [M_FDBﾏｽﾀ項目名管理]に無い項目を追加
+            $selectList = $this->getArrayMergeColumnName($tableName, $selectList);
 
             //-- 登録先テーブルにより項目を変更
             if ($fdbTableType === self::FDB_TABLE_TYPE_TEMP) {
@@ -3204,6 +3218,51 @@ SQL;
         $this->deleteWorkFdbTable('', 'WM_FDBﾒｰｶｰ登録商品_IN', $criteria);
 
         return $count;
+    }
+
+    /**
+     * 確認処理による[M_FDB商品情報_商品基本他]レコード更新処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日時
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateFdbInfoByConfirm(array $requestData, string $updateDateTime): int
+    {
+        //・メーカー情報取得
+        $makerInfo = $this->selectMakerInfo($requestData['makerCode']);
+        $userId = $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId();
+
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_FDB商品情報_商品基本他] SET
+ [確認ﾕｰｻﾞID] = :userId_00
+,[最新確認日付] = :confirmDate
+,[ﾕｰｻﾞID] = :userId_01
+,[更新日付] = :updateDateTime
+ WHERE [業者CD] = :comCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+        if ($requestData['kigyoCode'] > '0') {
+            $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_KIGYO, 'M_FDB商品情報_商品基本他');
+            $sql = str_replace('M_FDB商品情報_商品基本他', $tableName, $sql);
+            $sql = str_replace('業者CD', '企業CD', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userId_00', $userId);
+        $stmt->bindStrValue('confirmDate', date_create_immutable($updateDateTime)->format(DateTimeUtility::DATE));
+        $stmt->bindStrValue('userId_01', $userId);
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('comCode', $requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //UPDATE実行
+        return $stmt->executeSql();
     }
 
     /**
