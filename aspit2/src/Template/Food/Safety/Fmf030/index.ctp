@@ -197,6 +197,13 @@ use App\View\AspitFoodView;
 <input type="hidden" name="defaultShokuzaiName" value="">
 <input type="hidden" name="selectedKigyoCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'returnTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'Tmf210', 'action' => 'update', 'prefix' => 'food/master', '_base' => false])]); ?>
+<input type="hidden" name="shohinInfo_makerCode" value="">
+<input type="hidden" name="shohinInfo_makerPrivateCode" value="">
+<input type="hidden" name="shohinInfo_commonShohinCode" value="">
+<input type="hidden" name="shohinInfo_ITFCode" value="">
+<input type="hidden" name="shohinInfo_FDBFLG" value="">
+<?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf020Form', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'Fmf020', '_base' => false])]); ?>
 <input type="hidden" name="mode" value="">
 <input type="hidden" name="makerCode" value="">
@@ -212,4 +219,4 @@ use App\View\AspitFoodView;
 <input type="hidden" name="kigyoCode" value="">
 <input type="hidden" name="fdbFlg" value="">
 <?= $this->AspitFood->formEnd(); ?>
-
+<input type="hidden" id="hidTransFlg" value="<?= h($settingList['hidTransFlg']); ?>"/>

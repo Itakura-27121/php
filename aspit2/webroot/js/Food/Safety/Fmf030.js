@@ -11,11 +11,12 @@
 /*global URL_KICK_EXE_FMP_080: false */
 /*global URL_WAIT_FMP_080: false */
 /*global URL_LOAD_LAYER_SHOHIN_INFO_MEISAI: false */
+/*global URL_LOAD_LAYER_ITF_CODE_SELECT: false */
 /*global URL_DOWNLOAD_PDF: false */
 /*global URL_WAIT_PDF: false */
 /*global URL_DOWNLOAD_FILE_CSV: false */
 /*global layerForm_loadLayerShohinInfoSelect: false */
-
+/*global URL_BLANK: false */
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
@@ -62,6 +63,9 @@ function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
         //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
+    }
+    if ($("#hidTransFlg").val() === "1") {
+        asOnClick_loadLayerShohinInfoSelect("");
     }
 
     /*--------------------
@@ -281,54 +285,83 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //関連付け処理開始
-    $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai span.link-text", function () {
-        let titleKey = $("#titleKey_loadLayerShohinInfoSelect").val();
+    $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai span.link-text,#actionInsert_loadLayerItfCodeSelect", function () {
+        const titleKey = $("#titleKey_loadLayerShohinInfoSelect").val();
 
-        let key = $(this).closest("tr").find("input[name='Key_loadLayerShohinInfoSelect']").val();
-        let makerCode = $("#makerCode_" + key).val();
-        let makerPrivateCode = $("#makerPrivateCode_" + key).val();
-        let janCode = $("#janCode_" + key).val();
-        let fdbFlg = $("#fdbFlg_loadLayerShohinInfoSelect_" + key).val();
-        let itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
-        let itfCodeList = itfCode.split(",");
+        let key;
+        let itfCode;
+        let shohinName;
+        if (event.target.id === "actionInsert_loadLayerItfCodeSelect") {
+            key = $("#key_loadLayerItfCodeSelect").val();
+            itfCode = $("select[name='itfCode_loadLayerItfCodeSelect']").val();
+        } else {
+            key = $(this).closest("tr").find("input[name='key_loadLayerShohinInfoSelect']").val();
+            itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
+            shohinName = $("#shohinName_" + key).val();
+        }
+        const makerCode = $("#makerCode_" + key).val();
+        const makerPrivateCode = $("#makerPrivateCode_" + key).val();
+        const janCode = $("#janCode_" + key).val();
+        const fdbFlg = $("#fdbFlg_loadLayerShohinInfoSelect_" + key).val();
+        const itfCodeList = itfCode.split(",");
         if (itfCodeList.length > 1) {
-            alert("TODO ITFｺｰﾄﾞが複数存在するケースはITFｺｰﾄﾞ選択レイヤーを表示");
+            const xMergeData = [
+                {"name": "itfCode", "value": itfCode}
+                ,
+                {"name": "itfName", "value": $("#itfName_loadLayerShohinInfoSelect_" + key).val()}
+                ,
+                {"name": "key", "value": key}
+            ];
+            as_loadLayerItfCodeSelect(aspit.getFormData(null, xMergeData, null));
             return;
         }
-        let targetTr = $("input[name='titleKey']").filter(function () {
-            return $(this).val() === titleKey;
-        }).closest("tr");
 
-        let kigyoCodeArray = [];
-        targetTr.each(function () {
-            if ($(this).find("input[name='selectFlag']").is(":checked")) {
-                let kigyoCode = $(this).find("input[name='kigyoCode']").val();
-                kigyoCodeArray.push(kigyoCode);
-            }
-        });
-        let shiiresakiShokuzaiCode = targetTr.find("input[name='shiiresakiShokuzaiCode']").val();
+        if ($("#hidTransFlg").val() === "1") {
+            const xData = {
+                "shohinName": shohinName,
+                "makerCode": makerCode,
+                "makerPrivateCode": makerPrivateCode,
+                "commonShohinCode": janCode,
+                "itfCode": itfCode,
+                "fdbFlg": fdbFlg,
+            };
+            asOnClick_returnTmf210(xData);
+        } else {
+            const targetTr = $("input[name='titleKey']").filter(function () {
+                return $(this).val() === titleKey;
+            }).closest("tr");
 
-        let xMergeData = [
-            {"name": "makerCode", "value": makerCode}
-            ,
-            {"name": "makerPrivateCode", "value": makerPrivateCode}
-            ,
-            {"name": "janCode", "value": janCode}
-            ,
-            {"name": "fdbFlg", "value": fdbFlg}
-            ,
-            {"name": "kigyoCode", "value": kigyoCodeArray}
-            ,
-            {"name": "shiiresakiShokuzaiCode", "value": shiiresakiShokuzaiCode}
-            ,
-            {"name": "itfCode", "value": itfCode}
-        ];
+            const kigyoCodeArray = [];
+            targetTr.each(function () {
+                if ($(this).find("input[name='selectFlag']").is(":checked")) {
+                    let kigyoCode = $(this).find("input[name='kigyoCode']").val();
+                    kigyoCodeArray.push(kigyoCode);
+                }
+            });
+            const shiiresakiShokuzaiCode = targetTr.find("input[name='shiiresakiShokuzaiCode']").val();
 
-        asOnClick_updateRecords(xMergeData);
+            const xMergeData = [
+                {"name": "makerCode", "value": makerCode}
+                ,
+                {"name": "makerPrivateCode", "value": makerPrivateCode}
+                ,
+                {"name": "janCode", "value": janCode}
+                ,
+                {"name": "fdbFlg", "value": fdbFlg}
+                ,
+                {"name": "kigyoCode", "value": kigyoCodeArray}
+                ,
+                {"name": "shiiresakiShokuzaiCode", "value": shiiresakiShokuzaiCode}
+                ,
+                {"name": "itfCode", "value": itfCode}
+            ];
+
+            asOnClick_updateRecords(xMergeData);
+        }
     });
 
     $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai div.input-button", function () {
-        let key = $(this).closest("tr").find("input[name='Key_loadLayerShohinInfoSelect']").val();
+        let key = $(this).closest("tr").find("input[name='key_loadLayerShohinInfoSelect']").val();
         let makerCode = $("#makerCode_" + key).val();
         let makerPrivateCode = $("#makerPrivateCode_" + key).val();
         let janCode = $("#janCode_" + key).val();
@@ -431,7 +464,11 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    return true;
+    if ($("#hidTransFlg").val() === "1") {
+        return false;
+    } else {
+        return true;
+    }
 }
 
 //endregion
@@ -613,7 +650,7 @@ function afValidate_loadMeisai() {
     }
     const $shiiresakiShokuzaiName = $("#shiiresakiShokuzaiName");
     if ($shiiresakiShokuzaiName.length) {
-        //名称：最大長チェック(最大25桁)
+        //名称：最大長チェック(全角25文字)
         if (!aspit.validateMaxLength($shiiresakiShokuzaiName, "仕入先食材名称", 50)) {
             return false;
         }
@@ -892,6 +929,9 @@ function as_deleteRecords(vData) {
  * 自動関連付けボタン押下時処理。
  */
 function asOnClick_UpdateAutoRelation() {
+    if (!confirm("自動で関連付けしますか？")) {
+        return;
+    }
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1071,7 +1111,7 @@ function asOnClick_loadLayerShohinInfoSelect(titleKey) {
         return $(this).val() === titleKey;
     }).closest("tr");
 
-    if (!targetTr.find("input[name='selectFlag']").is(":checked")) {
+    if (!targetTr.find("input[name='selectFlag']").is(":checked") && $("#hidTransFlg").val() !== "1") {
         alert("1つ以上選択チェックボックスにチェックを入れてください");
         return;
     }
@@ -1180,7 +1220,7 @@ function asOnClick_kickExeFmp080() {
 //TODO kickExeで使う
 function afValidate_loadLayerShohinInfoSelect() {
     let $obj;
-    //メーカー名：最大長チェック(最大50桁)
+    //メーカー名：最大長チェック(全角50文字)
     $obj = $("#makerName");
     if (!aspit.validateMaxLength($obj, "メーカー名", 100)) {
         return false;
@@ -1204,7 +1244,7 @@ function afValidate_loadLayerShohinInfoSelect() {
         return false;
     }
 
-    //商品名称：最大長チェック(最大100桁)
+    //商品名称：最大長チェック(全角100文字)
     $obj = $("#shohinName");
     if (!aspit.validateFileName($obj, "商品名称", 200)) {
         return false;
@@ -1367,19 +1407,53 @@ function asStartPagination_layerForm_loadLayerShohinInfoSelect(vObj, vPaginatorN
 //endregion
 
 //region updateRecords用の関数（関連付け更新）
+/**
+ * ITFコード選択レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerItfCodeSelect(vData) {
+    //TODO: 以下はレイヤレベル１の場合
+    const xLayerLevel = 2;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    $("#layerLevel2Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel2Container"
+        , name: "as_loadLayerItfCodeSelect"
+        , url: URL_LOAD_LAYER_ITF_CODE_SELECT
+        , data: vData
+        , success: () => {
+            const resultCode = +$("#resultCode_loadLayerItfCodeSelect").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+            } else {
+                asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(resultCode));
+            }
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage_loadLayerShohinInfoSelect(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
 
 /**
  * updateRecordsボタン押下時処理。
  */
 function asOnClick_updateRecords(vMergeData) {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    if (!confirm("関連付けしますか？")) {
         return;
     }
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
 
     //更新実行
     as_updateRecords(aspit.getFormData(null, vMergeData, null));
@@ -1403,6 +1477,7 @@ function as_updateRecords(vData) {
     asHideMainMessage();
     //レイヤ非表示化
     aspit.closeLayer(1);
+    aspit.closeLayer(2);
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateRecords"
@@ -1455,12 +1530,29 @@ function asOnClick_openWindowTmf210(obj) {
     if (windowTmf210 != null && !windowTmf210.closed) {
         windowTmf210.close();
     }
-    windowTmf210 = aspit.openWindow("", "windowTmf210", 1100, 600);
-    openWindowFmf020Form.reset();
+    windowTmf210 = aspit.openWindow(URL_BLANK, "windowTmf210", 1100, 600);
+    openWindowTmf210Form.reset();
     openWindowTmf210Form.defaultShokuzaiCode.value = xData.shiiresakiShokuzaiCode;
     openWindowTmf210Form.defaultShokuzaiName.value = xData.shiiresakiShokuzaiName;
     openWindowTmf210Form.selectedKigyoCode.value = xData.kigyoCode;
     openWindowTmf210Form.submit();
+}
+
+/**
+ * 業者企業食材ﾏｽﾀに食材名を返却
+ */
+function asOnClick_returnTmf210(vData) {
+    window.opener.inputForm.txtShohinName.value = vData.shohinName;
+    window.opener.inputForm.hidShohinName.value = vData.shohinName;
+    window.opener.inputForm.hidShohinName.value = vData.makerPrivateCode;
+    window.opener.inputForm.hidMakerCd.value = vData.makerCode;
+    window.opener.inputForm.hidMakerPCd.value = vData.makerPrivateCode;
+    window.opener.inputForm.hidCoShohin.value = vData.commonShohinCode;
+    window.opener.inputForm.hidFDBFLG.value = vData.itfCode;
+    window.opener.inputForm.hidITFCode.value = vData.fdbFlg;
+    window.opener.asSetKigyoShokuzaiName();
+    window.opener.asSetKigyoShokuzaiKanaName();
+    window.close();
 }
 
 //endregion
@@ -1633,13 +1725,13 @@ function downloadPDF() {
  */
 function downloadFileCSV() {
 
-    let createDateTime = $("input[name='createDateTime']").val();
+    const createDateTime = $("input[name='createDateTime']").val();
     let xMergeData = [{"name": "createDateTime", "value": createDateTime}];
 
-    let checkedArrays = [];
+    const checkedArrays = [];
     $("input[name='selectFlag']:checked").closest("tr").each(function (index) {
-        let kigyoCode = $(this).find("input[name='kigyoCode']").val();
-        let shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
+        const kigyoCode = $(this).find("input[name='kigyoCode']").val();
+        const shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
         checkedArrays[index] = [kigyoCode, shiiresakiShokuzaiCode];
     });
 
@@ -1656,8 +1748,10 @@ function downloadFileCSV() {
         data: xData,
         success: function (response) {
             const data = response.csvData;
+            //Excel文字化け対策
+            const bom = new Uint8Array([0xef, 0xbb, 0xbf]);
             const link = document.createElement("a");
-            link.href = `data:text/csv;charset=utf-8,${encodeURIComponent(data)}`;
+            link.href = URL.createObjectURL(new Blob([bom, data], {type: "text/csv"}));
             link.download = "FDB登録依頼.csv";
             link.click();
         },
