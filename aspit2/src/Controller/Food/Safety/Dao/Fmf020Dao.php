@@ -79,7 +79,7 @@ class Fmf020Dao extends BaseAspitFoodDao
             case UserType::SHIIRE:
                 return $this->selectMakerInfo_shiiresaki($makerCode);
             default:
-                return [];
+                return ['isMaker' => false];
         }
     }
 
@@ -110,7 +110,7 @@ SQL;
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
         //１行の全項目取得用
         try {
-            return $stmt->selectFirstRow();
+            return $stmt->selectFirstRow() + ['isMaker' => true];
         } catch (AspitNoRecordException $e) {
             //あり得ない
             throw new AspitDatabaseUnexpectedException();
@@ -157,11 +157,14 @@ SQL;
         }
         //１行の全項目取得用
         try {
-            return $stmt->selectFirstRow();
+            $data = $stmt->selectFirstRow();
+            $isMaker = $data['関連ﾕｰｻﾞID'] > '';
         } catch (AspitNoRecordException $e) {
             //データ無し
-            return [];
+            $data = [];
+            $isMaker = false;
         }
+        return $data + ['isMaker' => $isMaker];
     }
 
     /**
@@ -549,7 +552,7 @@ PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
-        if ($this->notEmpty($makerInfo)) {
+        if ($makerInfo['isMaker']) {
             //メーカー判定時、ASPITメーカーCDで抽出
             $stmt->bindIntValue('workUserType_0', UserType::MAKER);
             $stmt->bindIntValue('workComCode_0', $makerInfo['ASPITﾒｰｶｰCD']);

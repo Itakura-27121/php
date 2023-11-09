@@ -160,17 +160,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //TODO ↑テストデータ
 
             //・メーカーログイン判定（なりすましを加味）
-            switch ($this->getAspitSession()->workUserType()) {
-                case UserType::MAKER:
-                    $requestData['isMaker'] = true;
-                    break;
-                case UserType::SHIIRE:
-                    $requestData['isMaker'] = $dao->selectMakerInfo_shiiresaki($requestData['makerCode'])['関連ﾕｰｻﾞ'] > '';
-                    break;
-                default:
-                    $requestData['isMaker'] = false;
-                    break;
-            }
+            $requestData['isMaker'] = $dao->selectMakerInfo($requestData['makerCode'])['isMaker'];
 
             //・商品情報の存在チェック
             $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
