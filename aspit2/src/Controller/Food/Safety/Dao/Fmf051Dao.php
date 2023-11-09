@@ -260,7 +260,35 @@ FROM
     [M_業者企業食材] WITH (NOLOCK)
     INNER JOIN [M_仕入先] WITH (NOLOCK)
         ON [M_業者企業食材].[業者CD] = [M_仕入先].[仕入先CD]
-    LEFT JOIN [M_FDB商品関連] WITH (NOLOCK)
+    LEFT JOIN (
+        SELECT
+            :wk_ComCD_1 AS [企業CD]
+            , [M_FDB商品関連].[業者CD]
+            , [M_FDB商品関連].[業者食材CD]
+            , CASE
+                WHEN [M_FDB商品関連].[FDBFLG] = 0
+                    THEN [M_FDB商品関連].[業者CD]
+                ELSE 0
+                END AS [商品情報業者CD]
+            , [M_FDB商品関連].[メーカーコード]
+            , [M_FDB商品関連].[メーカープライベートコード]
+            , [M_FDB商品関連].[共通商品コード]
+        FROM
+            [M_FDB商品関連] WITH (NOLOCK)
+        WHERE
+            EXISTS (
+                SELECT
+                    *
+                FROM
+                    [M_FDB商品関連] WK_TBL WITH (NOLOCK)
+                WHERE
+                    [M_FDB商品関連].[業者CD] = WK_TBL.[業者CD]
+                    AND [M_FDB商品関連].[業者食材CD] = WK_TBL.[業者食材CD]
+                    AND (WK_TBL.[企業CD] = :wk_ComCD_2 OR WK_TBL.[企業CD] = 0)
+                HAVING
+                    [M_FDB商品関連].[企業CD] = MAX(WK_TBL.[企業CD])
+            )
+    ) [M_FDB商品関連]
         ON [M_業者企業食材].[企業CD] = [M_FDB商品関連].[企業CD]
         AND [M_業者企業食材].[業者CD] = [M_FDB商品関連].[業者CD]
         AND [M_業者企業食材].[業者食材CD] = [M_FDB商品関連].[業者食材CD]
@@ -321,6 +349,8 @@ SQL;
         //--------------------
         if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
             $where_shokuzai = " [M_業者企業食材].[企業CD] = :kigyoCode_subQuery1";
+            $parameterInfoList->addIntValue('wk_ComCD_1', $this->getAspitSession()->workComCode());
+            $parameterInfoList->addIntValue('wk_ComCD_2', $this->getAspitSession()->workComCode());
         } else {
             $where_shokuzai = " [M_業者企業食材].[業者CD] = :kigyoCode_subQuery1";
             $where_shokuzai .= " AND [M_業者企業食材].[JANCD] <> ''";
@@ -473,6 +503,16 @@ SQL;
                 $where_shokuzai .= ' AND [M_FDB商品関連].[企業CD] IS NULL';
                 break;
             case "2":
+                $where_shokuzai .= <<< PARTS
+            AND (
+                (
+                    [M_業者企業食材].[企業CD] IS NOT NULL
+                    AND [M_業者企業食材].[商品情報管理区分] = 0
+                )
+                OR [M_FDB商品関連].[メーカーコード] IS NULL
+            )
+PARTS;
+
                 break;
         }
 
