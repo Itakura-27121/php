@@ -21,12 +21,13 @@
 /*global URL_GET_FDB_INFO: false */
 /*global URL_UPDATE_WORK_RECORD: false */
 /*global URL_UPDATE_WORK_RECORDS: false */
+/*global URL_WAIT_VALIDATE: false */
 /*global URL_DELETE_WORK_RECORD: false */
 /*global URL_UPDATE_WORK_PUBLISH: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
-/*global URL_DELETE_RECORD: false */
+/*global URL_DELETE_RECORDS: false */
 /*global URL_UPDATE_SHONIN: false */
 /*global URL_UPDATE_REJECT: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
@@ -45,6 +46,7 @@
 /*global VIEW_TYPE_PUBLISH: false */
 /*global VIEW_TYPE_COMPLETE: false */
 
+/*global MASTER_KEY_CODE_SHOHIN: false */
 /*global MASTER_KEY_CODE_ITF: false */
 /*global MASTER_KEY_CODE_UCHIWAKE: false */
 /*global MASTER_KEY_CODE_IMAGE: false */
@@ -227,13 +229,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //商品情報の関連付けを行う
                 asOnClick_openWindowTmf430();
                 break;
-            case "actionResetCriteria":
-                // TODO: タブ毎の入力リセット？
-                //入力リセット（抽出条件コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize(true);
-                }
-                break;
             case "actionCheckAllFilter":
                 //表示項目の絞り込み：全選択
                 asOnClick_checkAllFilter();
@@ -269,6 +264,22 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionUncheckAllPublish":
                 //公開設定：選択解除
                 asOnClick_uncheckAllPublish();
+                break;
+            case "actionResetCriteria_shohin":
+                //商品情報入力リセット
+                asResetCriteria(MASTER_KEY_CODE_SHOHIN);
+                break;
+            case "actionResetCriteria_itf":
+                //ITF情報入力リセット
+                asResetCriteria(MASTER_KEY_CODE_ITF);
+                break;
+            case "actionResetCriteria_uchiwake":
+                //内訳情報入力リセット
+                asResetCriteria(MASTER_KEY_CODE_UCHIWAKE);
+                break;
+            case "actionResetCriteria_image":
+                //画像情報入力リセット
+                asResetCriteria(MASTER_KEY_CODE_IMAGE);
                 break;
             default:
                 //TODO:classに変更　検討
@@ -312,7 +323,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //ＪＩＣＦＳコード（標準分類）
     $(document).on("click", "#jicfsSearchSingle", () => {
-        aspit.openSfJicfsSingleSearchLayer("jicfsSingleCode", "");
+        aspit.openSfJicfsSingleSearchLayer("fdbInput_0_1_13", "");
     });
     /*--------------------
      * 入力画面、確認画面イベント割り当て
@@ -391,6 +402,10 @@ function afOnloadOnce() { // jshint ignore:line
         $("#fdbInput_2_0_4").val(value);
         $("#fdbInput_3_0_4").val(value);
     });
+    //消費税区分
+    $(document).on("change", "#fdbInput_0_11_90", function () {
+        //TODO: 消費税率をセット fdbInput_0_11_91 Mｺﾝﾄﾛｰﾙから取得しておく必要がある
+    });
     /*--------------------
      * レイヤ部イベント割り当て
      */
@@ -425,25 +440,11 @@ function afOnloadOnce() { // jshint ignore:line
  * 表示初期処理。
  *
  * 処理の最後に「aspit.closeLoadingWait()」を呼び出す必要がある。
- * ★共通定義の画面上書き★
- *
- * @param vResetFlg リセット時のみtrue
+ * ★共通定義の画面上書きのため、「jshint ignore:line」★
  */
-function asInitialize(vResetFlg) {
-    if (vResetFlg) {
-        //TODO 入力リセット処理はどうなる、、？
-        //処理待ち画像表示
-        aspit.openLoadingWait();
-        //フォームコンポーネントの初期化
-        dataForm.reset();//TODO dataFormは無い
-    }
-
-    if (vResetFlg) {
-        aspit.closeLoadingWait();
-    } else {
-        //初回表示
-        as_loadData(aspit.getFormData(requestForm, null, null));
-    }
+function asInitialize() { // jshint ignore:line
+    //初回表示
+    as_loadData(aspit.getFormData(requestForm, null, null));
 }
 
 /**
@@ -504,6 +505,72 @@ function asHideMainMessage() {
 function asHideCommandList() {
     //コマンドボタンを非表示
     $(".command-button:not(#commandWindowClose, #commandBackToMenu, #commandBackToTop)").addClass("display-none");
+}
+
+/**
+ * 入力リセット処理。
+ *
+ * ・処理が重たいので処理待ち画像を表示する。
+ *
+ * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
+ */
+function asResetCriteria(vMasterKeyCode) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+        return;
+    }
+
+    /**
+     * デフォルト値を設定
+     * @param {string} vKey input要素キー
+     * @param {string} vType input要素タイプ
+     * @param {string} vValue デフォルト値
+     * @return {function}
+     * @private
+     */
+    const _resetFdbInput = (vKey, vType, vValue) => {
+        return () => {
+            const d = $.Deferred();
+            setTimeout(() => {
+                switch (vType) {
+                    case "date":
+                        as_setFdbInputAsDate(vKey, vValue);
+                        break;
+                    case "select":
+                        as_setFdbInputAsSelect(vKey, vValue);
+                        break;
+                    default:
+                        as_setFdbInput(vKey, vValue);
+                        break;
+                }
+                d.resolve();
+            });
+            return d.promise();
+        };
+    };
+
+    const $params = $(".fdb-input-additional-param");
+    let xPromise = $.Deferred().resolve().promise();
+    let $param;
+
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    //・FDB項目を１つずつ設定
+    for (let xIdx = 0; xIdx < $params.length; xIdx++) {
+        $param = $params.eq(xIdx);
+        //・ﾏｽﾀ識別CDが異なる項目はスキップ
+        if (("" + $param.data("key")) !== vMasterKeyCode) {
+            continue;
+        }
+        //・固定項目はスキップ
+        if (("" + $param.data("cate")) === "0") {
+            continue;
+        }
+        //・処理対象に追加
+        xPromise = xPromise.then(_resetFdbInput($param.val(), $param.data("type"), $param.data("defaultVal")));
+    }
+    //全て終了後、処理待ち画像非表示化
+    xPromise.then(aspit.closeLoadingWait);
 }
 
 //endregion
@@ -647,28 +714,19 @@ function asOnClick_loadDataNext() {
     //・画面によって挙動を変える
     switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_INPUT: //入力画面
-
-            //TODO:１．JSチェック（ワークに登録するための最低限のチェック。桁数とか）
-            //TODO:２．WMワークに登録。W_バッチ実行経過、W_バッチ連携抽出条件も要登録
-            //TODO:３．入力チェックのバッチ呼び出し
-            //TODO:４．３の待ち合わせ
-            //TODO:５．４の正常終了後、以下の処理。
-            //TODO:５－１．３で不備有り：ポップアップ表示
-            //TODO:５－２．３で不備無し：確認画面に遷移
-
-            //ワーク更新
-            as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
+            //・入力チェック
+            dfd_validateFdbInput().then(() => {
+                //・ワーク更新、入力チェックバッチ呼び出し
+                as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
+            });
             return;
         case VIEW_TYPE_CONFIRM: //確認画面
-            if ($(requestForm.isMaker).val()) {
-                const xMergeData = [
-                    {"name": "command", "value": "next"}
-                ];
-                //FDB情報表示
-                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
-                return;
-            }
-            break;
+            const xMergeData = [
+                {"name": "command", "value": "next"}
+            ];
+            //FDB情報表示
+            as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            return;
         default:
             break;
     }
@@ -687,6 +745,230 @@ function asOnClick_loadDataRefer() {
 
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * 入力フォームの入力データを検証する。
+ *
+ * ・エラー時、タブ切替のあとにフォーカスするため入力チェック部分は共通処理を参考に実装。
+ * ・処理が重たいので処理待ち画像を表示する。
+ *
+ * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
+ * @return {Promise}
+ */
+function dfd_validateFdbInput(vMasterKeyCode) {
+
+    /**
+     * エラー時のアラート表示など
+     *
+     * @param {object} $target 判定対象の要素
+     * @param {string} vMsg メッセージ
+     * @param {string} vMasterKey ﾏｽﾀ識別CD
+     * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
+     */
+    const _alertError = ($target, vMsg, vMasterKey, vCateKey) => {
+        const xCategory = vMasterKey + "_" + vCateKey;
+        let xTabKey;
+
+        switch (vMasterKey) {
+            case MASTER_KEY_CODE_SHOHIN:
+                xTabKey = "shohin";
+                break;
+            case MASTER_KEY_CODE_ITF:
+                xTabKey = "itf";
+                break;
+            case MASTER_KEY_CODE_UCHIWAKE:
+                xTabKey = "uchiwake";
+                break;
+            case MASTER_KEY_CODE_IMAGE:
+                xTabKey = "image";
+                break;
+            default:
+                break;
+        }
+        //・タブ切替、対象のヘッダと項目を表示、開いた状態にする、表示項目なしメッセージを削除
+        asSwitch_loadData_tab(xTabKey);
+        if ($target.filter(":hidden")) {
+            $(".category-group-header.category-group-" + xCategory).removeClass("display-none");
+            $("#categoryToggleIcon_" + xCategory + "_on").removeClass("display-none");
+            $("#categoryToggleIcon_" + xCategory + "_off").addClass("display-none");
+            $target.closest("tr").removeClass("filter-column-off").removeClass("display-none");
+            $target.closest("table").prev("div.all-hide-message").remove();
+        }
+        //・アラート、フォーカス
+        alert(vMsg);
+        aspit.setFocus($target);
+    };
+
+    /**
+     * 指定されたテキスト要素の数値判定を行う。
+     *
+     * @param {string} vKey 判定対象のキー
+     * @param {string} vName 判定対象の名称
+     * @param {string} vMasterKey ﾏｽﾀ識別CD
+     * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
+     * @returns {boolean} 妥当な場合true
+     */
+    const _validateNumeric = (vKey, vName, vMasterKey, vCateKey) => {
+        const xDisabled = af_isDisabledFdbInput(vKey);
+        const $target = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
+        let xValue;
+
+        //・非活性項目はOKとする
+        if (xDisabled) {
+            return true;
+        }
+        xValue = $target.val();
+        if (xValue === "") {
+            return true;
+        }
+        if (!aspit.isValidNumeric(xValue)) {
+            _alertError($target, getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, vName), vMasterKey, vCateKey);
+            return false;
+        }
+        //OK
+        return true;
+    };
+
+    /**
+     * 指定された日付入力要素の日付判定を行う。
+     *
+     * @param {string} vKey 判定対象のキー
+     * @param {string} vName 判定対象の名称
+     * @param {string} vMasterKey ﾏｽﾀ識別CD
+     * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
+     * @returns {boolean} 妥当な場合true
+     */
+    const _validateDate = function (vKey, vName, vMasterKey, vCateKey) {
+        const xDisabled = af_isDisabledFdbInput(vKey);
+        const xIdPrefix = af_getIdOfFdbInput(vKey, xDisabled);
+        let $year;
+        let $month;
+        let $day;
+
+        //・非活性項目はOKとする
+        if (xDisabled) {
+            return true;
+        }
+        $year = $("#" + xIdPrefix + "_Y");
+        $month = $("#" + xIdPrefix + "_M");
+        $day = $("#" + xIdPrefix + "_D");
+        if (!aspit.isValidDate($year.val(), $month.val(), $day.val())) {
+            _alertError($year, getAspitMessage(CODE_VALIDATE_NOT_A_DATE, vName), vMasterKey, vCateKey);
+            return false;
+        }
+        //OK
+        return true;
+    };
+
+    /**
+     * 指定されたテキスト要素の最大長チェックを行う。
+     *
+     * @param {string} vKey 判定対象のキー
+     * @param {string} vName 判定対象の名称。
+     * @param {number} vMaxLength 最大長（※全角文字を2文字で数える）
+     * @param {string} vMasterKey ﾏｽﾀ識別CD
+     * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
+     * @returns {boolean} 妥当な場合true
+     */
+    const _validateMaxLength = function (vKey, vName, vMaxLength, vMasterKey, vCateKey) {
+        const xDisabled = af_isDisabledFdbInput(vKey);
+        const $target = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
+        let xValue;
+
+        //・非活性項目はOKとする
+        if (xDisabled) {
+            return true;
+        }
+        xValue = aspit.convertByRule($target.val());
+        $target.val(xValue);
+        if (xValue === "") {
+            return true;
+        }
+        if (!aspit.isValidMaxLength(xValue, vMaxLength)) {
+            _alertError($target, getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, vName, "全角" + ~~(vMaxLength / 2) + "文字"), vMasterKey, vCateKey);
+            return false;
+        }
+        //OK
+        return true;
+    };
+
+    /**
+     * 入力値を検証
+     * @param {Object} $param 追加パラメータ要素
+     * @return {function}
+     * @private
+     */
+    const _validateFdbInput = ($param) => {
+        return () => {
+            const d = $.Deferred();
+            setTimeout(() => {
+                const xMasterKeyCode = "" + $param.data("key");
+                const xCategoryCode = "" + $param.data("cate");
+                const xColumnName = $param.data("name");
+                const xMaxLength = $param.data("maxLen");
+                const xKey = $param.val();
+                //・要素ごとの入力チェック
+                switch ($param.data("type")) {
+                    case "text":    //テキスト
+                        if (!_validateMaxLength(xKey, xColumnName, xMaxLength, xMasterKeyCode, xCategoryCode)) {
+                            d.reject();
+                            return;
+                        }
+                        break;
+                    case "numeric": //数値
+                        if (!_validateNumeric(xKey, xColumnName, xMasterKeyCode, xCategoryCode)) {
+                            d.reject();
+                            return;
+                        }
+                        if (!_validateMaxLength(xKey, xColumnName, xMaxLength, xMasterKeyCode, xCategoryCode)) {
+                            d.reject();
+                            return;
+                        }
+                        break;
+                    case "date":    //日付
+                        if (!_validateDate(xKey, xColumnName, xMasterKeyCode, xCategoryCode)) {
+                            d.reject();
+                            return;
+                        }
+                        break;
+                    default:
+                        break;
+                }
+                d.resolve();
+            });
+            return d.promise();
+        };
+    };
+
+    const xIsAll = vMasterKeyCode === undefined;
+    const $params = $(".fdb-input-additional-param");
+    let xPromise = $.Deferred().resolve().promise();
+    let $param;
+
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    //・FDB項目を１つずつチェック
+    for (let xIdx = 0; xIdx < $params.length; xIdx++) {
+        $param = $params.eq(xIdx);
+        //・ﾏｽﾀ識別CDが異なる項目はスキップ
+        if (!xIsAll && ("" + $param.data("key")) !== vMasterKeyCode) {
+            continue;
+        }
+        //・処理対象に追加
+        xPromise = xPromise.then(_validateFdbInput($param));
+    }
+    //全て終了後、処理待ち画像非表示化
+    xPromise.then(() => {
+        aspit.closeLoadingWait();
+        $.Deferred().resolve().promise();
+    }).fail(() => {
+        aspit.closeLoadingWait();
+        $.Deferred().reject().promise();
+    });
+
+    return xPromise;
 }
 
 //endregion
@@ -918,13 +1200,13 @@ function asInitialize_calender() {
     }
     $years.each((index, elem) => {
         const $elem = $(elem);
-        const xPrefix = $elem.data("prefix");
+        const xIdPrefix = $elem.siblings(".aspit-nengappi").attr("name");
         //カレンダーを使用不可に
         if ($elem.prop("disabled")) {
-            $("#img_" + xPrefix + "_calender").toggleClass("display-none");
-            $("#img_" + xPrefix + "_calender_off").toggleClass("display-none");
+            $("#img_" + xIdPrefix + "_calender").toggleClass("display-none");
+            $("#img_" + xIdPrefix + "_calender_off").toggleClass("display-none");
         }
-        const xDateObj = aspit.getDateObj(xPrefix, $elem.data("name"));
+        const xDateObj = aspit.getDateObj(xIdPrefix, $elem.data("name"));
         xDateObj.setWeekName();
         dateObjList.push(xDateObj);
     });
@@ -992,8 +1274,11 @@ function asOnClick_enableImage(vObj) {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function asOnClick_disableImage(vObj) {
-    const xCategory = $(vObj).data("category");
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
 
+    const xCategory = $(vObj).data("category");
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_IMAGE},
         {"name": "imageKubun", "value": xCategory.split("_")[1]},
@@ -1013,7 +1298,7 @@ function asOnClick_disableImage(vObj) {
 /**
  * 画像情報：カテゴリ開閉ボタン表示切替処理。
  *
- * @param {object} vCategory 対象カテゴリ
+ * @param {string} vCategory 対象カテゴリキー
  * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
  */
 function asToggle_categoryToggleIcon(vCategory, vFlg) {
@@ -1045,7 +1330,7 @@ function asToggle_categoryToggleIcon(vCategory, vFlg) {
 /**
  * カテゴリ開閉処理。
  *
- * @param {object} vCategory 対象カテゴリ
+ * @param {string} vCategory 対象カテゴリキー
  * @param {boolean} vFlg true:開く、false:閉じる。未指定時、トグル処理
  */
 function asToggle_categoryGroup(vCategory, vFlg) {
@@ -1145,6 +1430,17 @@ function asControl_filterColumns() {
             $header.addClass("display-none");
         }
     });
+
+    //・全項目表示されてない場合、文言表示
+    $("#criteriaTabArea_loadData").find("table").each((index, elem) => {
+        const $table = $(elem);
+        const $header = $table.find(".category-group-header:not(.display-none)");
+        $table.prev("div.all-hide-message").remove();
+        if (!$header.length) {
+            const $msgDiv = $("<div class='all-hide-message'>").append($("<div class='flexbox-center'>").append($("<span>表示対象の項目が存在しません。</span>")));
+            $table.before($msgDiv);
+        }
+    });
 }
 
 /**
@@ -1187,18 +1483,19 @@ function asOnClick_uncheckAllPublish() {
 function asOnClick_addItf() {
     asHideMainMessage();
 
-    const xMergeData = [
-        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
-    ];
-    //ワーク更新
-    dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
-        .then((() => {
+    //・入力チェック -> ワーク更新 -> ITFコードセレクト更新
+    dfd_validateFdbInput(MASTER_KEY_CODE_ITF).then(() => {
+        const xMergeData = [
+            {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
+        ];
+        dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null)).then((() => {
             return (vJson) => {
                 const $select = $("#itfCodeList");
                 as_controlSelectbox($select, vJson.itfCodeList);
                 $(inputForm.hidDeleteItfCode).val($select.val());
             };
         })());
+    });
 }
 
 /**
@@ -1206,6 +1503,10 @@ function asOnClick_addItf() {
  */
 function asOnClick_deleteItf() {
     asHideMainMessage();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
 
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
@@ -1235,18 +1536,19 @@ function asOnClick_deleteItf() {
 function asOnClick_addUchiwake() {
     asHideMainMessage();
 
-    const xMergeData = [
-        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
-    ];
-    //ワーク更新
-    dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
-        .then((() => {
+    //・入力チェック -> ワーク更新 -> 内訳商品のメーカープライベートコードセレクト更新
+    dfd_validateFdbInput(MASTER_KEY_CODE_UCHIWAKE).then(() => {
+        const xMergeData = [
+            {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
+        ];
+        dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null)).then((() => {
             return (vJson) => {
                 const $select = $("#uchiwakeCodeList");
                 as_controlSelectbox($select, vJson.uchiwakeCodeList);
                 $(inputForm.hidDeleteUchiwakeCode).val($select.val());
             };
         })());
+    });
 }
 
 /**
@@ -1254,6 +1556,10 @@ function asOnClick_addUchiwake() {
  */
 function asOnClick_deleteUchiwake() {
     asHideMainMessage();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
 
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
@@ -1345,6 +1651,7 @@ function asOnChange_uchiwakeCodeList() {
  * FDB情報取得実行処理。
  *
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @return {Promise}
  */
 function dfd_getFdbInfo(vData) {
     const dfd = new $.Deferred();
@@ -1407,17 +1714,133 @@ function as_changeFdbData(vDataList) {
             break;
         default:
             vDataList.forEach((data) => {
-                //TODO:日付の場合
-                //TODO:セレクトボックスで必須の場合（は要らない？）
-                const $fdbInput = $("#fdbInput_" + data.key);
-                $fdbInput.val(data.value);
-                if ($fdbInput.is("select")) {
-                    if (!$fdbInput.children("option:selected").length) {
-                        $fdbInput.children("option:first").prop("selected", true);
-                    }
+                const $param = $("#fdbInputParam_" + data.key);
+                //・デフォルト値を変更
+                $param.data("defaultVal", data.value);
+                //・要素ごとに処理分岐
+                switch ($param.data("type")) {
+                    case "date":
+                        as_setFdbInputAsDate(data.key, data.value);
+                        break;
+                    case "select":
+                        as_setFdbInputAsSelect(data.key, data.value);
+                        break;
+                    default:
+                        as_setFdbInput(data.key, data.value);
+                        break;
                 }
             });
     }
+}
+
+/**
+ * テキスト要素へのデータ設定処理。
+ *
+ * @param {string} vKey キー
+ * @param {string} vValue 設定値
+ */
+function as_setFdbInput(vKey, vValue) {
+    const xDisabled = af_isDisabledFdbInput(vKey);
+    const $obj = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
+
+    //・非活性項目も更新
+    if (xDisabled) {
+        $("#fdb_" + vKey).val(vValue);
+    }
+    //・活性項目 or 非活性項目のhidden要素を更新
+    $obj.val(vValue);
+}
+
+/**
+ * セレクトボックス要素へのデータ設定処理。
+ *
+ * @param {string} vKey キー
+ * @param {string} vValue 設定値
+ */
+function as_setFdbInputAsSelect(vKey, vValue) {
+    const xDisabled = af_isDisabledFdbInput(vKey);
+    const $obj = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
+
+    //・非活性項目も更新
+    if (xDisabled) {
+        $("#fdb_" + vKey).val(vValue);
+    }
+    //・活性項目 or 非活性項目のhidden要素を更新
+    $obj.val(vValue);
+    //・該当なしの場合、先頭選択
+    if (!$obj.children("option:selected").length) {
+        $obj.children("option:first").prop("selected", true);
+    }
+}
+
+/**
+ * 日付要素へのデータ設定処理。
+ *
+ * @param {string} vKey キー
+ * @param {string} vValue 設定値
+ */
+function as_setFdbInputAsDate(vKey, vValue) {
+    const xDisabled = af_isDisabledFdbInput(vKey);
+    const xIdPrefix = af_getIdOfFdbInput(vKey, xDisabled);
+    let xMoment;
+    let $date_Y;
+    let $date_M;
+    let $date_D;
+    let xCalendar;
+
+    //・非活性項目も更新
+    if (xDisabled) {
+        $("#fdbInput_" + vKey).val(vValue);
+    }
+    xMoment = moment(vValue, "YYYY/MM/DD");
+    $date_Y = $("#" + xIdPrefix + "_Y");
+    $date_M = $("#" + xIdPrefix + "_M");
+    $date_D = $("#" + xIdPrefix + "_D");
+    if (xMoment.isValid()) {
+        $date_Y.val(xMoment.format("YYYY"));
+        $date_M.val(xMoment.format("MM"));
+        $date_D.val(xMoment.format("DD"));
+    } else {
+        $date_Y.val("");
+        $date_M.val("");
+        $date_D.val("");
+    }
+    //・曜日設定
+    xCalendar = dateObjList.find(dateObj => dateObj["idPrefix"] === xIdPrefix);
+    if (xCalendar) {
+        xCalendar.setWeekName();
+    }
+}
+
+/**
+ * FDB項目のid取得処理。
+ *
+ * @param {string} vKey キー
+ * @param {boolean} vDisabled 非活性（未指定時、非活性判定する）
+ * @return {string} FDB項目のid
+ */
+function af_getIdOfFdbInput(vKey, vDisabled) {
+    let xDisabled;
+    if (vDisabled === undefined) {
+        xDisabled = af_isDisabledFdbInput(vKey);
+    } else {
+        xDisabled = vDisabled;
+    }
+    if (xDisabled) {
+        return "fdb_" + vKey;
+    } else {
+        return "fdbInput_" + vKey;
+    }
+}
+
+/**
+ * FDB項目の非活性判定。
+ *
+ * @param {string} vKey キー
+ * @return {bool} 非活性の場合true
+ */
+function af_isDisabledFdbInput(vKey) {
+    return !!$("#fdbInput_" + vKey + "[type='hidden']").length;
 }
 
 //endregion
@@ -1512,10 +1935,12 @@ function asOnClick_openCalendar(vObj) {
 //endregion
 
 //region updateWorkRecord用の関数（ワーク登録処理）
+
 /**
  * ワーク登録実行処理。
  *
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @return {Promise}
  */
 function dfd_updateWorkRecord(vData) {
     const dfd = new $.Deferred();
@@ -1562,6 +1987,7 @@ function dfd_updateWorkRecord(vData) {
  *
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param {Function} vCallback コールバック関数
+ * @return {Promise}
  */
 function dfd_deleteWorkRecord(vData, vCallback) {
     const dfd = new $.Deferred();
@@ -1614,18 +2040,9 @@ function as_updateWorkRecords(vData) {
         , url: URL_UPDATE_WORK_RECORDS
         , data: vData
         , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} createDateTime
-             */
             if (json.resultCode === CODE_SUCCESSFUL) {
-
-                //TODO:ワーク登録完了
-                //TODO:バッチ実行
-                const xMergeData = [
-                    {"name": "command", "value": "next"},
-                ];
-                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+                //・待ち合わせ
+                as_waitValidate(json);
             } else {
                 //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
@@ -1643,13 +2060,65 @@ function as_updateWorkRecords(vData) {
 }
 
 /**
- * ワーク更新処理の完了時処理
+ * 入力チェックの待ち合わせ処理。
+ *
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfWaiting
+ * @property {string} batchId
  */
-function as_updateWorkRecord_complete() {
-    //コマンドリストの初期化
-    asInitialize_commandList();
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
+function as_waitValidate(jsonOfWaiting) {
+    //待ち合わせ
+    const xMergeData = [
+        {"name": "batchId", "value": jsonOfWaiting.batchId},
+        {"name": "createDateTime", "value": $(inputForm.createDateTime).val()},
+    ];
+    const xData = aspit.getFormData(null, xMergeData, null);
+    aspit.ajaxJSON({
+        name: "as_waitValidate"
+        , url: URL_WAIT_VALIDATE
+        , data: xData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {numeric} status
+             * @property {boolean} existError
+             * @property {boolean} existWarn
+             */
+            const xStatus = json.status - 0;
+            if (xStatus < 100) {
+                setTimeout(() => {
+                    as_waitValidate(jsonOfWaiting);
+                }, 1000);
+            } else if (xStatus === 100) {
+                //・エラーまたは警告有りの場合、ポップアップ表示
+                if (json.existError || json.existWarn) {
+                    as_openWindowFmf022();
+                }
+                //・エラー有りの場合、画面遷移しない
+                if (json.existError) {
+                    //完了時処理
+                    as_updateWorkRecord_complete();
+                } else {
+                    //確認画面を表示
+                    const xMergeData = [
+                        {"name": "command", "value": "next"},
+                    ];
+                    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+                }
+            } else {
+                //待ち合わせエラー
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                //完了時処理
+                as_updateWorkRecord_complete();
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //完了時処理
+            as_updateWorkRecord_complete();
+        }
+    });
 }
 
 /**
@@ -1694,6 +2163,16 @@ function as_updateWorkPublish(vData) {
     });
 }
 
+/**
+ * ワーク更新処理の完了時処理
+ */
+function as_updateWorkRecord_complete() {
+    //コマンドリストの初期化
+    asInitialize_commandList();
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
+}
+
 //endregion
 
 //region updateRecord用の関数（登録処理）
@@ -1705,6 +2184,10 @@ function asOnClick_updateRecord() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+        return;
+    }
 
     isModified_dataForm = false;
 
@@ -1757,14 +2240,15 @@ function as_updateRecord(vData) {
  * 確認ボタン押下時処理。
  */
 function asOnClick_updateConfirm() {
-    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    isModified_dataForm = false;
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
 
-    //更新実行 TODO:inputForm？
+    //更新実行
     as_updateConfirm(aspit.getFormData(requestForm, null, null));
 }
 
@@ -1784,20 +2268,23 @@ function as_updateConfirm(vData) {
         , url: URL_UPDATE_CONFIRM
         , data: vData
         , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            const xMergeData = [
-                {"name": "command", "value": "confirm"}
-            ];
-            as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                const xMergeData = [
+                    {"name": "command", "value": "confirm"}
+                ];
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //・確認処理エラー
+                asShowMainMessage(json.resultMessage);
+                //完了時処理
+                as_updateWorkRecord_complete();
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //完了時処理
+            as_updateWorkRecord_complete();
         }
     });
 }
@@ -1805,19 +2292,21 @@ function as_updateConfirm(vData) {
 //endregion
 
 //region updateTemporary用の関数（一時保存処理）
-
 /**
  * 一時保存ボタン押下時処理。
  */
 function asOnClick_updateTemporary() {
-    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    if (!confirm("一時保存してよろしいですか？")) {
+        return;
+    }
+
     isModified_dataForm = false;
 
-    //更新実行 TODO:inputForm？
+    //更新実行
     as_updateTemporary(aspit.getFormData(inputForm, null, null));
 }
 
@@ -1864,15 +2353,16 @@ function as_updateTemporary(vData) {
  * 削除ボタン押下時処理。
  */
 function asOnClick_deleteRecord() {
-    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    isModified_dataForm = false;
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
 
-    //更新実行 TODO:inputForm？
-    as_deleteRecord(aspit.getFormData(requestForm, null, null));
+    //更新実行
+    as_deleteRecords(aspit.getFormData(requestForm, null, null));
 }
 
 /**
@@ -1880,7 +2370,7 @@ function asOnClick_deleteRecord() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_deleteRecord(vData) {
+function as_deleteRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタン・FDB情報を非表示
@@ -1888,8 +2378,8 @@ function as_deleteRecord(vData) {
     $("#resultContainer").hide();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_deleteRecord"
-        , url: URL_DELETE_RECORD
+        name: "as_deleteRecords"
+        , url: URL_DELETE_RECORDS
         , data: vData
         , success: json => { // 正常系処理
             /**
@@ -1940,17 +2430,23 @@ function as_updateShonin(vData) {
         , url: URL_UPDATE_SHONIN
         , data: vData
         , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            as_loadData(aspit.getFormData(inputForm, null, null));
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                const xMergeData = [
+                    {"name": "command", "value": "shonin"}
+                ];
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //・確認処理エラー
+                asShowMainMessage(json.resultMessage);
+                //完了時処理
+                as_updateWorkRecord_complete();
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //完了時処理
+            as_updateWorkRecord_complete();
         }
     });
 }

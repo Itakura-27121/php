@@ -72,13 +72,13 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     //・要素ID
     $fieldName = "fdbInput_$key";
 
-    //・非活性
-    $isDisabled = $fdbData->isDisabled($column, $isUpdate, $isMaker);
-
-    //・非活性の項目はhidden値を追加
     $html = '';
+    //・非活性の項目はhidden値を追加
+    $isDisabled = $fdbData->isDisabled($column, $isUpdate, $isMaker);
     if ($isDisabled) {
         $html .= $this->AspitFood->hidden($fieldName, ['value' => $fdbData->getData($key)]);
+        //hiddenを追加するのでinput要素のIDを変更
+        $fieldName = "fdb_$key";
     }
 
     switch ($column['要素']) {
@@ -100,15 +100,13 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         'prependBlank'  => $column['必須区分'] !== '1',
                         'disabled'      => $isDisabled,
                         'data-name'     => $column['項目名'], //カレンダータイトルに使用
-                        'data-prefix'   => $fieldName, //カレンダー表示用オブジェクト作成時に使用
                     ]);
             } elseif ($fdbData->isExistCodeList($column)) {
                 //・テキスト（非活性固定） + セレクトボックス
                 $html .= $this->AspitFood->text("text_{$column['numberKey']}", $column['ﾁｪｯｸ用桁数'], [
-                    'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
-                    'value'       => $fdbData->getData($key),
-                    'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
-                    'disabled'    => true,
+                    'class'    => "numeric-{$column['ﾁｪｯｸ用桁数']}",
+                    'value'    => $fdbData->getData($key),
+                    'disabled' => true,
                 ]);
                 return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
                         'value'    => $fdbData->getDataAsSelect($column),
@@ -403,15 +401,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
         //TODO: $this->element('名称') で各タブ項目を作成した方がよいか検討
         ?>
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbShohin->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php else: ?>
-                <div id="actionResetCriteria_shohin" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
-            <?php endif; ?>
+            <div id="actionResetCriteria_shohin" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
         </div>
         <table id="criteriaTabTable_shohin" class="criteria-table">
             <?php foreach ($fdbShohin->getCategoryList() as $category): ?>
@@ -421,9 +413,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                 ?>
                 <?php foreach ($fdbShohin->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
-                    <?php
-                    $numberKey = $item['numberKey'];
-                    ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
@@ -449,36 +438,32 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         </td>
                         <td>
                             <div class="input-fdb-column flexbox-flex-start">
+                                <?php
+                                //表入力レイヤに渡すパラメータを取得
+                                $dataList = $fdbShohin->getDataAsTableLayer($item);
+                                ?>
+                                <?php if (count($dataList) > 0): ?>
+                                    <div id="actionLoadLayerTable_<?= h($item['numberKey']) ?>"
+                                         class="input-additional-button text-button base-color-button"
+                                         data-title="<?= h($dataList['title']) ?>"
+                                         data-name1="<?= h($dataList['name1']) ?>"
+                                         data-name2="<?= h($dataList['name2']) ?>"
+                                         data-name3="<?= h($dataList['name3']) ?>"
+                                         data-master-key-code="<?= h($fdbShohin->getMasterKeyCode()) ?>"
+                                         data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>"
+                                         data-number1="<?= h($dataList['number1']) ?>"
+                                         data-number2="<?= h($dataList['number2']) ?>"
+                                         data-number3="<?= h($dataList['number3']) ?>"
+                                         data-is-sum="<?= h($dataList['isSum']) ?>">
+                                        表入力
+                                    </div>
+                                <?php endif; ?>
+                                <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
                                 <?php if ($item['項目連番'] === '13'): ?>
                                     <?php /* ＪＩＣＦＳコード（標準分類） */ ?>
-                                    <div>
-                                        <input type="text" id="jicfsSingleCode" name="<?= h("fdbInput_{$item['numberKey']}") ?>" value="">
-                                    </div>
                                     <div class="image-button" id="jicfsSearchSingle">
                                         <?= $this->AspitFood->loupeIcon(); ?>
                                     </div>
-                                <?php else: ?>
-                                    <?php
-                                    //表入力レイヤに渡すパラメータを取得
-                                    $dataList = $fdbShohin->getDataAsTableLayer($item);
-                                    ?>
-                                    <?php if (count($dataList) > 0): ?>
-                                        <div id="actionLoadLayerTable_<?= h($numberKey) ?>"
-                                             class="input-additional-button text-button base-color-button"
-                                             data-title="<?= h($dataList['title']) ?>"
-                                             data-name1="<?= h($dataList['name1']) ?>"
-                                             data-name2="<?= h($dataList['name2']) ?>"
-                                             data-name3="<?= h($dataList['name3']) ?>"
-                                             data-master-key-code="<?= h($fdbShohin->getMasterKeyCode()) ?>"
-                                             data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>"
-                                             data-number1="<?= h($dataList['number1']) ?>"
-                                             data-number2="<?= h($dataList['number2']) ?>"
-                                             data-number3="<?= h($dataList['number3']) ?>"
-                                             data-is-sum="<?= h($dataList['isSum']) ?>">
-                                            表入力
-                                        </div>
-                                    <?php endif; ?>
-                                    <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
                                 <?php endif; ?>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
@@ -499,15 +484,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     <?php /* ★ITF情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_itf" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbItf->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php else: ?>
-                <div id="actionResetCriteria_itf" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
-            <?php endif; ?>
+            <div id="actionResetCriteria_itf" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
         </div>
         <table id="criteriaTabTable_itf" class="criteria-table">
             <?php foreach ($fdbItf->getCategoryList() as $category): ?>
@@ -562,15 +541,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     <?php /* ★内訳情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_uchiwake" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbUchiwake->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php else: ?>
-                <div id="actionResetCriteria_uchiwake" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
-            <?php endif; ?>
+            <div id="actionResetCriteria_uchiwake" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
         </div>
         <table id="criteriaTabTable_uchiwake" class="criteria-table">
             <?php foreach ($fdbUchiwake->getCategoryList() as $category): ?>
@@ -625,15 +598,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_image" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbImage->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php else: ?>
-                <div id="actionResetCriteria_image" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
-            <?php endif; ?>
+            <div id="actionResetCriteria_image" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
         </div>
         <table id="criteriaTabTable_image" class="criteria-table">
             <?php foreach ($fdbImage->getCategoryList() as $category): ?>
@@ -644,9 +611,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 $isExistImage = $fdbImage->isExistCategory($category['ｶﾃｺﾞﾘｰCD']);
                 ?>
                 <?php foreach ($fdbImage->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
-                    <?php
-                    $numberKey = $item['numberKey'];
-                    ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
                             <td class="criteria-cell-label" colspan="2">
@@ -685,7 +649,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                     <?php //TODO : 画像は仮 ?>
                                     <?= $this->AspitFood->fdbImage('5', '4901001', '185003F000', '4901001019700', 'G01') ?>
                                     <div>
-                                        <div id="actionLoadLayerImage_<?= h($numberKey) ?>"
+                                        <div id="actionLoadLayerImage_<?= h($item['numberKey']) ?>"
                                              class="input-additional-button text-button base-color-button"
                                              data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
                                             画像登録
@@ -739,5 +703,20 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
 <?php endforeach; ?>
 <?php /* ▲▲▲ 引継ぎパラメータ ▲▲▲ */ ?>
 <?= $this->AspitFood->formEnd(); ?>
+
+<?php /* ▼▼▼ 入力項目の追加パラメータ ▼▼▼ */ ?>
+<?php
+$params = $fdbShohin->getFdbInputParams() + $fdbItf->getFdbInputParams() + $fdbUchiwake->getFdbInputParams() + $fdbImage->getFdbInputParams();
+?>
+<?php foreach ($params as $numberKey => $item): ?>
+    <input type="hidden" id="fdbInputParam_<?= h($numberKey) ?>" class="fdb-input-additional-param" value="<?= h($numberKey) ?>"
+           data-key="<?= h($item['masterKeyCode']) ?>"
+           data-cate="<?= h($item['categoryCode']) ?>"
+           data-name="<?= h($item['name']) ?>"
+           data-type="<?= h($item['type']) ?>"
+           data-max-len="<?= h($item['maxLength']) ?>"
+           data-default-val="<?= h($item['defaultValue']) ?>"/>
+<?php endforeach; ?>
+<?php /* ▲▲▲ 入力項目の追加パラメータ ▲▲▲ */ ?>
 
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>

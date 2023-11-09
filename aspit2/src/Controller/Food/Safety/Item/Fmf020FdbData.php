@@ -155,7 +155,24 @@ class Fmf020FdbData
      */
     public function setDataList(array $list)
     {
-        $this->fdbDataList = $list;
+        $this->fdbDataList = array_map(function ($value) {
+            // TODO: 小数点第4位まで表示されて、JS入力チェックで桁オーバーが発生している。
+            // TODO: "数値項目"をフォーマットする方法を考える
+            //小数の0から整数部分が消える事に対応したフォーマット
+            if ($value === '.0000') {
+                return '0.0000';
+            }
+            if ($value === '.000') {
+                return '0.000';
+            }
+            if ($value === '.00') {
+                return '0.00';
+            }
+            if ($value === '.0') {
+                return '0.0';
+            }
+            return $value;
+        }, $list);
     }
     //endregion
 
@@ -347,6 +364,69 @@ class Fmf020FdbData
         return false;
     }
 
+
+    /**
+     * 入力項目の追加パラメータ取得
+     *
+     * ・「テキスト + セレクト」は、セレクトボックスの入力チェックを実施
+     *
+     * @return array 入力項目の追加パラメータ
+     */
+    public function getFdbInputParams(): array
+    {
+        return array_reduce($this->fdbFixedList + $this->fdbTabList, function ($carry, $item) {
+            $type = '';
+            $length = '';
+            $value = '';
+            switch ($item['要素']) {
+                case '1': //セレクトボックス
+                    $type = 'select';
+                    $value = $this->getDataAsSelect($item);
+                    break;
+                case '2': //テキストエリア
+                    $type = 'text';
+                    $length = $item['ﾁｪｯｸ用桁数'];
+                    $value = $this->getData($item['numberKey']);
+                    break;
+                default:  //テキスト
+                    if ($this->isExistCodeList($item)) {
+                        //テキスト + セレクトボックス
+                        $type = 'select';
+                        $value = $this->getDataAsSelect($item);
+                    } else {
+                        switch ($item['型区分']) {
+                            case '0': //数値
+                                $type = 'numeric';
+                                $length = $item['ﾁｪｯｸ用桁数'];
+                                $value = $this->getData($item['numberKey']);
+                                break;
+                            case '1': //文字列
+                                $type = 'text';
+                                $length = $item['ﾁｪｯｸ用桁数'];
+                                $value = $this->getData($item['numberKey']);
+                                break;
+                            case '2': //日付
+                                $type = 'date';
+                                $value = $this->getDataAsDate($item);
+                                break;
+                            default:  //テキスト
+                                break;
+                        }
+                    }
+                    break;
+            }
+            $carry[$item['numberKey']] = [
+                'masterKeyCode' => $item['ﾏｽﾀ識別CD'],
+                'categoryCode'  => $item['ｶﾃｺﾞﾘｰCD'],
+                'name'          => $item['項目名'],
+                'type'          => $type,
+                'maxLength'     => $length,
+                'defaultValue'  => $value,
+            ];
+            return $carry;
+        }, []);
+    }
+
     /**
      * FDB情報（表示用）を取得
      *
@@ -505,13 +585,7 @@ class Fmf020FdbData
     public function getFdbDataList(): array
     {
         $data = [];
-        foreach ($this->fdbFixedList as $item) {
-            $data[] = [
-                'key'   => $item['numberKey'],
-                'value' => $this->getData($item['numberKey']),
-            ];
-        }
-        foreach ($this->fdbTabList as $item) {
+        foreach (($this->fdbFixedList + $this->fdbTabList) as $item) {
             $data[] = [
                 'key'   => $item['numberKey'],
                 'value' => $this->getData($item['numberKey']),
@@ -533,13 +607,7 @@ class Fmf020FdbData
     public function getFdbDataLabelList(bool $hideQuality, bool $hidePrice): array
     {
         $data = [];
-        foreach ($this->fdbFixedList as $item) {
-            $data[] = [
-                'key'   => $item['numberKey'],
-                'value' => $this->getDataLabel($item, $hideQuality, $hidePrice),
-            ];
-        }
-        foreach ($this->fdbTabList as $item) {
+        foreach (($this->fdbFixedList + $this->fdbTabList) as $item) {
             $data[] = [
                 'key'   => $item['numberKey'],
                 'value' => $this->getDataLabel($item, $hideQuality, $hidePrice),
