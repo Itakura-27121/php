@@ -106,6 +106,17 @@ use App\View\AspitFoodView;
                 <?= h($workUserType === UserType::SHIIRE ? '仕入先食材情報' : '企業食材情報'); ?>
             </td>
         </tr>
+        <?php if ($workUserType === UserType::SHIIRE): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    食材区分
+                </td>
+                <td colspan="3">
+                    <?= $this->AspitFood->radio('shokuzaiKubun', [1 => '企業食材マスタ登録分', 2 => '自社登録食材マスタ登録分'],
+                        ['val' => $searchFormData['shokuzaiKubun']]); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <?php if ($workUserType === UserType::HONBU): ?>
             <tr>
                 <td id="shiiresakiLabel" class="criteria-cell-label-search">
@@ -126,7 +137,7 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         <?php else: ?>
-            <tr>
+            <tr id="kigyoNameArea">
                 <td id="kigyoLabel" class="criteria-cell-label-search">
                     <span>企業名称<?= $this->AspitFood->loupeIcon(); ?></span>
                     <?php $this->addSearchLayerList('kigyo'); ?>
@@ -139,7 +150,9 @@ use App\View\AspitFoodView;
         <?php endif;?>
         <tr>
             <td class="criteria-cell-label">
-                <?= h($workUserType === UserType::SHIIRE ? '仕入先食材コード' : '企業食材コード'); ?>
+                <label id="shokuzaiCodeLabel">
+                    <?= h($workUserType === UserType::SHIIRE ? '仕入先食材コード' : '企業食材コード'); ?>
+                </label>
             </td>
             <td colspan="3">
                 <div class="flexbox-flex-start">
@@ -181,7 +194,9 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <?= h($workUserType === UserType::SHIIRE ? '仕入先食材名称' : '企業食材名称'); ?>
+                <label id="shokuzaiNameLabel">
+                    <?= h($workUserType === UserType::SHIIRE ? '仕入先食材名称' : '企業食材名称'); ?>
+                </label>
             </td>
             <td colspan="3">
                 <div id="shokuzaiNameArea">

@@ -32,6 +32,7 @@
  * @property {Object} JANCodeList
  * @property {Object} JANCodeMethod
  * @property {Object} pageLimit
+ * @property {Object} shokuzaiKubun
  */
 
 //DateObj
@@ -413,6 +414,9 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
 
+    //検索項目表示名の変更（食材コード・食材名称）
+    $(document).on("change", "[name=shokuzaiKubun]:checked", asLabelControl);
+
     //仕入実績期間のラジオボタンによる表示制御
     $(document).on("change","[name=shiireAchievementsKbn]:checked",function () {
         asControlShiireLabel();
@@ -489,6 +493,7 @@ function asInitialize(vResetFlg) {
 
     if (WORK_USER_TYPE === USER_TYPE_SHIIRE) {
         $("#hidMakerName").val($("#maker option:selected").text());
+        asLabelControl();
     }
 
     if (!vResetFlg) {
@@ -557,6 +562,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  */
 function asSaveCookie() {
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("shokuzaiKubun", $("[name=shokuzaiKubun]:checked").val());
     aspit.saveCookie("shokuzaiCodeMethod", $("[name=shokuzaiCodeMethod]:checked").val());
     aspit.saveCookie("shokuzaiNameCondition", $("[name=shokuzaiNameCondition]:checked").val());
     aspit.saveCookie("JANCodeMethod", $("[name=JANCodeMethod]:checked").val());
@@ -571,6 +577,7 @@ function asSaveCookie() {
  */
 function asLoadCookie() {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.shokuzaiKubun).val([aspit.loadCookie("shokuzaiKubun", 1)]);
     $(searchForm.shokuzaiCodeMethod).val([aspit.loadCookie("shokuzaiCodeMethod", 1)]);
     $(searchForm.shokuzaiNameCondition).val([aspit.loadCookie("shokuzaiNameCondition", 0)]);
     $(searchForm.JANCodeMethod).val([aspit.loadCookie("JANCodeMethod", 1)]);
@@ -685,6 +692,25 @@ function asClearDateBaseDate(vPrefix, vName) {
     $("#" + vPrefix + "_D").val("");
     const $obj = aspit.getDateObj(vPrefix, vName);
     $obj.setWeekName();
+}
+
+/**
+ * 食材コード・食材名称のラベル表示制御
+ */
+function asLabelControl() {
+    const $shokuzaiCodeLabel = $("#shokuzaiCodeLabel");
+    const $shokuzaiNameLabel = $("#shokuzaiNameLabel");
+    const $kigyoNameArea = $("#kigyoNameArea");
+    const kubun = $("input:radio[name=shokuzaiKubun]:checked").val();
+    if (kubun === "2") {
+        $shokuzaiCodeLabel.text("自社管理食材コード");
+        $shokuzaiNameLabel.text("自社管理食材名称");
+        $kigyoNameArea.addClass("display-none");
+    } else {
+        $shokuzaiCodeLabel.text("仕入先食材コード");
+        $shokuzaiNameLabel.text("仕入先食材名称");
+        $kigyoNameArea.removeClass("display-none");
+    }
 }
 
 /**
