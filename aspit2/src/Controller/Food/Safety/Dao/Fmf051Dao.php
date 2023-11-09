@@ -691,7 +691,7 @@ FROM
         SELECT 0 AS [仕入先名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]
         UNION
         SELECT
-            [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者名称] AS [業者名称]
+            [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者名称] AS [仕入先名称]
             , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD] AS [業者食材CD]
             , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材名称] AS [業者食材名称]
             , MAX([FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ]) AS [送信ﾌﾗｸﾞ]
@@ -724,8 +724,7 @@ FROM
         FROM
             [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
         WHERE
-            [ﾕｰｻﾞID] = :logonUserId
-            AND [送信ﾌﾗｸﾞ] = 0
+            [送信ﾌﾗｸﾞ] = 0
             AND [企業CD] = :kigyoCode_joinTable
     ) AS TMP_送信待ちﾘｽﾄ
         ON TMP_送信待ちﾘｽﾄ.[業者CD] = TMP.[業者CD]
@@ -757,7 +756,6 @@ SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('logonUserId', $this->getAspitSession()->logonUserId());
 
         //--------------------
         // ログオン企業コード
