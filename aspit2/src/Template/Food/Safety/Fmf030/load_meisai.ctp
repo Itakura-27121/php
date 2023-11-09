@@ -14,14 +14,15 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var string        $titleKey
  * @var string        $createDateTime
+ * @var string        $shokuzaiKbn
  * @version  Rev 23.9.26  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
-    <p><span class="rectangle">&nbsp;</span>：「企業依頼食材」：業者食材を登録してください。
-    </p>
+    <?php //自社管理食材検索では企業CDが0でワークにセットされる ?>
+    <?= $shokuzaiKbn === "0" ? '<p><span class="rectangle">&nbsp;</span>：「企業依頼食材」：業者食材を登録してください。</p>' : '' ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
@@ -32,18 +33,22 @@ use App\View\AspitFoodView;
             <tr>
                 <td class="shiiresakiShokuzaiCode">仕入先食材コード</td>
                 <td class="shiiresakiShokuzaiName">仕入先食材名称</td>
-                <td class="kigyoName">企業名称</td>
+                <?php if ($shokuzaiKbn === "0"): ?>
+                    <td class="kigyoName">企業名称</td>
+                <?php endif; ?>
                 <td class="select">選択</td>
                 <td class="shohinInfo">現関連商品情報</td>
                 <td class="relation">関連</td>
-                <td class="request">依頼</td>
+                <?php if ($shokuzaiKbn === "0"): ?>
+                    <td class="request">依頼</td>
+                <?php endif; ?>
                 <td class="delete">削除</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <?php //タイトル行 ?>
                 <?php if ($titleKey !== $row['業者食材CD'] . $row['業者食材名称'] and $row['新規ﾌﾗｸﾞ'] === "0"): ?>
+                    <?php //タイトル行 ?>
                     <?php //タイトルキーをセットする ?>
                     <?php $titleKey = $row['業者食材CD'] . $row['業者食材名称'] ?>
                     <tr id="titleRow">
@@ -52,7 +57,7 @@ use App\View\AspitFoodView;
                             <input type="hidden" name="key" value="<?= h($key) ?>"/>
                             <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode', ['val' => $row['業者食材CD']]); ?>
                         </td>
-                        <td class="shiiresakiShokuzaiName" colspan="2">
+                        <td class="shiiresakiShokuzaiName" <?= $shokuzaiKbn === "0" ? 'colspan="2"' : '' ?>>
                             <span><?= h($row['業者食材名称']) ?></span>
                             <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', ['val' => $row['業者食材名称']]); ?>
                         </td>
@@ -71,7 +76,7 @@ use App\View\AspitFoodView;
                                 <span class="link-text name-link" id="codeLink<?= h($key) ?>">有</span>
                             <?php endif; ?>
                         </td>
-                        <td class="request"></td>
+                        <?= $shokuzaiKbn === "0" ? '<td class="request"></td>' : '' ?>
                         <td class="delete">
                             <?php if ($row['全企業メーカーコード']): ?>
                                 <div class="text-button input-button normal-color-button">削除</div>
@@ -90,7 +95,7 @@ use App\View\AspitFoodView;
                 <?php endif; ?>
 
                 <?php //データ行 ?>
-                <?php if ($row['新規ﾌﾗｸﾞ'] === "0"): ?>
+                <?php if ($row['新規ﾌﾗｸﾞ'] === "0" and $shokuzaiKbn === "0"): ?>
                     <tr>
                         <td colspan="2">
                         </td>
@@ -131,7 +136,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('titleFlg', ['val' => false]); ?>
                         <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>
                     </tr>
-                <?php else: ?>
+                <?php elseif ($row['新規ﾌﾗｸﾞ'] === "1"): ?>
                     <tr id="newDataRow">
                         <td class="shiiresakiShokuzaiCode">
                             <span><?= h($row['業者食材CD']) ?></span>
@@ -182,7 +187,7 @@ use App\View\AspitFoodView;
      * @return bool meisaiFormに含まれる名称の場合true
      */
     $includeFormName = function (string $name) {
-        $nameList = ['shiiresakiShokuzaiCode', 'shiiresakiShokuzaiName', 'kigyoName', 'kigyoCode', 'selectFlag', 'fdbFlg', 'itfCode'];
+        $nameList = ['page', 'limit', 'shiiresakiShokuzaiCode', 'shiiresakiShokuzaiName', 'kigyoName', 'kigyoCode', 'selectFlag', 'fdbFlg', 'itfCode'];
         if (in_array($name, $nameList)) {
             return true;
         }
