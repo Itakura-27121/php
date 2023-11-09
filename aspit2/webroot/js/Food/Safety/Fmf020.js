@@ -1774,7 +1774,7 @@ function as_setFdbInputAsDate(vKey, vValue) {
 
     //・非活性項目も更新
     if (xDisabled) {
-        $("#fdb_" + vKey).val(vValue);
+        $("#fdbInput_" + vKey).val(vValue);
     }
     xMoment = moment(vValue, "YYYY/MM/DD");
     $date_Y = $("#" + xIdPrefix + "_Y");
