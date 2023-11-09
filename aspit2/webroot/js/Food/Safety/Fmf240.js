@@ -449,8 +449,8 @@ function asOnClickTab(obj) {
             $commonShohinCodeObjects.slice(1, 3).removeClass("display-none");
             $sequence.eq(0).removeClass("display-none");
             $searchType.val("1");
-            //表示順のクッキー保存が処理日時の場合
-            if (aspit.loadCookie("sequence") === "1") {
+            //表示順のクッキー保存が処理日時の場合、またはクッキーがない場合
+            if (aspit.loadCookie("sequence") === "1" || aspit.loadCookie("sequence") === "") {
                 $("input:radio[name='sequence']").val(["1"]);
             }
             //承認待ちチェックボックスをすべて表示
