@@ -2353,15 +2353,19 @@ SQL;
             } // PDOエラー発生時
             catch (AspitPDOException $pdoEx) {
 
-                // リトライ回数が限度値の場合、ログを出力し例外をスローする
-                if ($retryCount == $limitRetryNum) {
-                    $this->logger->error("Tjf060Dao->executePWTaxCalculate：リトライ上限回数に達したため処理を終了します", $pdoEx);
-                    throw new AspitException($pdoEx->getMessage(), $pdoEx->getCode());
-                } // {$pdoEx} のコードがタイムアウトまたはデッドロックの場合、ログを出力しリトライカウンターをインクリメント
-                elseif ($pdoEx->isSystemRetryPossible()) {
+                // {$pdoEx} のコードがタイムアウトまたはデッドロックの場合
+                if ($pdoEx->isSystemRetryPossible()) {
+
+                    // リトライ回数が限度値の場合、ログを出力し例外をスローする
+                    if ($retryCount == $limitRetryNum) {
+                        $this->logger->error("Tjf060Dao->executePWTaxCalculate：リトライ上限回数に達したため処理を終了します", $pdoEx);
+                        throw new AspitException($pdoEx->getMessage(), $pdoEx->getCode());
+                    }
+
+                    // リトライカウンターをインクリメントしログを出力
                     $retryCount++;
                     $this->logger->error("Tjf060Dao->executePWTaxCalculate：タイムアウトまたはデッドロック発生。{$retryCount}回目のリトライを実行", $pdoEx);
-                } // その他の場合はリトライを実行せず、ログを出力し例外をスロー
+                } // リトライ不可エラーの場合はリトライを実行せず、ログを出力し例外をスロー
                 else {
                     $this->logger->error('Tjf060Dao->executePWTaxCalculate：リトライ不可例外発生', $pdoEx);
                     throw new AspitException($pdoEx->getMessage(), $pdoEx->getCode());
