@@ -746,12 +746,13 @@ function asOnClick_loadDataRefer() {
 /**
  * 入力フォームの入力データを検証する。
  *
- * ・タブ切替のあとにフォーカスしたいので、入力チェック部分は共通処理を参考に実装。
+ * ・エラー時、タブ切替のあとにフォーカスするため入力チェック部分は共通処理を参考に実装。
  * ・処理が重たいので処理待ち画像を表示する。
  *
+ * @param {string} vMasterKeyCode ﾏｽﾀ識別CD
  * @return {Promise}
  */
-function dfd_validateFdbInput() {
+function dfd_validateFdbInput(vMasterKeyCode) {
 
     /**
      * エラー時のアラート表示など
@@ -913,16 +914,23 @@ function dfd_validateFdbInput() {
         };
     };
 
+    const xIsAll = vMasterKeyCode === undefined;
     const $params = $(".fdb-input-additional-param");
     let xPromise = $.Deferred().resolve().promise();
+    let $param;
 
     //処理待ち画像表示
     aspit.openLoadingWait();
 
     //・FDB項目を１つずつチェック
     for (let xIdx = 0; xIdx < $params.length; xIdx++) {
+        $param = $params.eq(xIdx);
+        //・ﾏｽﾀ識別CDが異なる項目はスキップ
+        if (!xIsAll && ("" + $param.data("key")) !== vMasterKeyCode) {
+            continue;
+        }
         //・処理対象に追加
-        xPromise = xPromise.then(_validateFdbInput($params.eq(xIdx)));
+        xPromise = xPromise.then(_validateFdbInput($param));
     }
     //全て終了後、処理待ち画像非表示化
     xPromise.then(() => {
@@ -1437,18 +1445,19 @@ function asOnClick_uncheckAllPublish() {
 function asOnClick_addItf() {
     asHideMainMessage();
 
-    const xMergeData = [
-        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
-    ];
-    //ワーク更新
-    dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
-        .then((() => {
+    //・入力チェック -> ワーク更新 -> ITFコードセレクト更新
+    dfd_validateFdbInput(MASTER_KEY_CODE_ITF).then(() => {
+        const xMergeData = [
+            {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
+        ];
+        dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null)).then((() => {
             return (vJson) => {
                 const $select = $("#itfCodeList");
                 as_controlSelectbox($select, vJson.itfCodeList);
                 $(inputForm.hidDeleteItfCode).val($select.val());
             };
         })());
+    });
 }
 
 /**
@@ -1489,18 +1498,19 @@ function asOnClick_deleteItf() {
 function asOnClick_addUchiwake() {
     asHideMainMessage();
 
-    const xMergeData = [
-        {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
-    ];
-    //ワーク更新
-    dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
-        .then((() => {
+    //・入力チェック -> ワーク更新 -> 内訳商品のメーカープライベートコードセレクト更新
+    dfd_validateFdbInput(MASTER_KEY_CODE_UCHIWAKE).then(() => {
+        const xMergeData = [
+            {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
+        ];
+        dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null)).then((() => {
             return (vJson) => {
                 const $select = $("#uchiwakeCodeList");
                 as_controlSelectbox($select, vJson.uchiwakeCodeList);
                 $(inputForm.hidDeleteUchiwakeCode).val($select.val());
             };
         })());
+    });
 }
 
 /**
