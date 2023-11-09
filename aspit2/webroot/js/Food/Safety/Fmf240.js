@@ -333,7 +333,7 @@ function asInitialize(vResetFlg) {
     $("input[name=notShonin]").val([aspit.loadCookie("notShonin", 0)]);
     $("input[name=shoninStatus]").val([aspit.loadCookie("shoninStatus", 1)]);
     $("input[name=radioShoninUser]").val([aspit.loadCookie("radioShoninUser", 0)]);
-    $("input[name=sequence]").val([aspit.loadCookie("sequence", 2)]);
+    $("input[name=sequence]").val([aspit.loadCookie("sequence", 1)]);
 
     //表示制御
     asToggleSearchBlock(true);
@@ -449,6 +449,10 @@ function asOnClickTab(obj) {
             $commonShohinCodeObjects.slice(1, 3).removeClass("display-none");
             $sequence.eq(0).removeClass("display-none");
             $searchType.val("1");
+            //表示順のクッキー保存が処理日時の場合
+            if (aspit.loadCookie("sequence") === "1") {
+                $("input:radio[name='sequence']").val(["1"]);
+            }
             //承認待ちチェックボックスをすべて表示
             $shoninWait.removeClass("display-none");
             break;
