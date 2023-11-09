@@ -139,7 +139,7 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <tr>
-            <td class="criteria-cell-label">
+            <td class="criteria-cell-label shokuzai-update">
                 <span>仕入先食材更新</span>
             </td>
             <td colspan="3">

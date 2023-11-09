@@ -60,11 +60,13 @@
 /*region loadMeisai用 */
 
 #paginationArea_loadMeisai {
-    width: 850px;
+    width: 100%;
+    min-width: 850px;
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    width: 100%;
+    min-width: 850px;
     /*table.detail-table 指定*/
 }
 
@@ -73,38 +75,38 @@
 }
 
 #detailTable_loadMeisai tbody tr td.shiiresakiShokuzaiCode {
-    width: 140px;
+    min-width: 140px;
     text-align: left;
 }
 
 #detailTable_loadMeisai tbody tr td.shiiresakiShokuzaiName {
-    width: 220px;
+    min-width: 220px;
     text-align: left;
 }
 
 #detailTable_loadMeisai tbody tr td.kigyoName {
-    width: 220px;
+    min-width: 220px;
     text-align: left;
 }
 
 #detailTable_loadMeisai tbody tr td.select {
-    width: 50px;
+    min-width: 50px;
 }
 
 #detailTable_loadMeisai tbody tr td.shohinInfo {
-    width: 110px;
+    min-width: 120px;
 }
 
 #detailTable_loadMeisai tbody tr td.relation {
-    width: 50px;
+    min-width: 50px;
 }
 
 #detailTable_loadMeisai tbody tr td.request {
-    width: 50px;
+    min-width: 50px;
 }
 
 #detailTable_loadMeisai tbody tr td.delete {
-    width: 50px;
+    min-width: 50px;
 }
 
 #titleRow td {
@@ -129,8 +131,8 @@
 /*endregion*/
 
 /*region AutoRelationResult用*/
-.margin-bottom-20px {
-    margin-bottom: 20px;
+.margin-top-20px {
+    margin-top: 20px;
 }
 
 #actionSearch_ReSearch {
