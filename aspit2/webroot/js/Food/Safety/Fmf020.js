@@ -517,26 +517,26 @@ function asResetCriteria(vMasterKeyCode) {
 
     /**
      * デフォルト値を設定
-     * @param {string} vName input要素名
+     * @param {string} vKey input要素キー
+     * @param {string} vType input要素タイプ
      * @param {string} vValue デフォルト値
      * @return {function}
      * @private
      */
-    const _resetFdbInput = (vName, vValue) => {
+    const _resetFdbInput = (vKey, vType, vValue) => {
         return () => {
             const d = $.Deferred();
             setTimeout(() => {
-                //・活性項目にデフォルト値を設定
-                if ($("input[name='" + vName + "'][type='hidden']").length === 0) {
-                    //・input -> textarea -> select 要素を取得
-                    let $obj = $("input[name='" + vName + "']");
-                    if (!$obj.length) {
-                        $obj = $("textarea[name='" + vName + "']");
-                    }
-                    if (!$obj.length) {
-                        $obj = $("select[name='" + vName + "']");
-                    }
-                    $obj.val(vValue); //TODO 日付の考慮
+                switch (vType) {
+                    case "date":
+                        as_setFdbInputAsDate(vKey, vValue);
+                        break;
+                    case "select":
+                        as_setFdbInputAsSelect(vKey, vValue);
+                        break;
+                    default:
+                        as_setFdbInput(vKey, vValue);
+                        break;
                 }
                 d.resolve();
             });
@@ -563,7 +563,7 @@ function asResetCriteria(vMasterKeyCode) {
             continue;
         }
         //・処理対象に追加
-        xPromise = xPromise.then(_resetFdbInput("fdbInput_" + $param.val(), $param.data("defaultVal")));
+        xPromise = xPromise.then(_resetFdbInput($param.val(), $param.data("type"), $param.data("defaultVal")));
     }
     //全て終了後、処理待ち画像非表示化
     xPromise.then(aspit.closeLoadingWait);
@@ -762,9 +762,6 @@ function dfd_validateFdbInput() {
      * @param {string} vCateKey カテゴリキー
      */
     const _alertError = ($target, vMsg, vMasterKey, vCateKey) => {
-        const xCategoryKey = vMasterKey + "_" + vCateKey;
-        const $header = $(".category-group-header.category-group-" + xCategoryKey);
-        const $groups = $(".category-group-column.category-group-" + xCategoryKey);
         let xTabKey;
         switch (vMasterKey) {
             case MASTER_KEY_CODE_SHOHIN:
@@ -782,10 +779,12 @@ function dfd_validateFdbInput() {
             default:
                 break;
         }
-        //・タブ切替、対象のカテゴリを強制表示
+        //・タブ切替、対象のヘッダと項目を強制表示
         asSwitch_loadData_tab(xTabKey);
-        $header.removeClass("display-none");
-        $groups.removeClass("display-none");
+        if ($target.filter(":hidden")) {
+            $(".category-group-header.category-group-" + (vMasterKey + "_" + vCateKey)).removeClass("display-none");
+            $target.closest("tr").removeClass("filter-column-off").removeClass("display-none");
+        }
         //・アラート、フォーカス
         alert(vMsg);
         aspit.setFocus($target);
@@ -904,8 +903,6 @@ function dfd_validateFdbInput() {
                         if (!_validateDate(xId, xColumnName, xMasterKeyCode, xCategoryCode)) {
                             d.reject();
                         }
-                        break;
-                    case "select":  //セレクト
                         break;
                     default:
                         break;
@@ -1669,16 +1666,108 @@ function as_changeFdbData(vDataList) {
             break;
         default:
             vDataList.forEach((data) => {
-                //TODO:日付の場合
-                //TODO:セレクトボックスで必須の場合（は要らない？）
-                const $fdbInput = $("#fdbInput_" + data.key);
-                $fdbInput.val(data.value);
-                if ($fdbInput.is("select")) {
-                    if (!$fdbInput.children("option:selected").length) {
-                        $fdbInput.children("option:first").prop("selected", true);
-                    }
+                const $param = $("#fdbInputParam_" + data.key);
+                //・デフォルト値を変更
+                $param.data("defaultVal", data.value);
+                //・要素ごとに処理分岐
+                switch ($param.data("type")) {
+                    case "date":
+                        as_setFdbInputAsDate(data.key, data.value);
+                        break;
+                    case "select":
+                        as_setFdbInputAsSelect(data.key, data.value);
+                        break;
+                    default:
+                        as_setFdbInput(data.key, data.value);
+                        break;
                 }
             });
+    }
+}
+
+/**
+ * テキスト要素へのデータ設定処理。
+ *
+ * @param {string} vKey キー
+ * @param {string} vValue 設定値
+ */
+function as_setFdbInput(vKey, vValue) {
+    const $disabledObj = $("#fdb_" + vKey);
+    const $inputObj = $("#fdbInput_" + vKey);
+
+    if ($disabledObj.length) {
+        //非活性項目も更新
+        $disabledObj.val(vValue);
+    }
+    //・活性項目 or 非活性項目のhidden要素を更新
+    $inputObj.val(vValue);
+}
+
+/**
+ * セレクトボックス要素へのデータ設定処理。
+ *
+ * @param {string} vKey キー
+ * @param {string} vValue 設定値
+ */
+function as_setFdbInputAsSelect(vKey, vValue) {
+    const $disabledObj = $("#fdb_" + vKey);
+    const $inputObj = $("#fdbInput_" + vKey);
+    let $obj;
+
+    if ($disabledObj.length) {
+        //非活性項目も更新
+        $disabledObj.val(vValue);
+        $obj = $disabledObj;
+    } else {
+        $obj = $inputObj;
+    }
+    //・活性項目 or 非活性項目のhidden要素を更新
+    $inputObj.val(vValue);
+
+    //・該当なしの場合、先頭選択
+    if (!$obj.children("option:selected").length) {
+        $obj.children("option:first").prop("selected", true);
+    }
+}
+
+/**
+ * 日付要素へのデータ設定処理。
+ *
+ * @param {string} vKey キー
+ * @param {string} vValue 設定値
+ */
+function as_setFdbInputAsDate(vKey, vValue) {
+    const xId = "fdbInput_" + vKey;
+    const $obj = $("#" + xId);
+    let xIdPrefix;
+    let $date_Y;
+    let $date_M;
+    let $date_D;
+    let xCalendar;
+
+    if ($obj.length) {
+        //非活性項目はプレフィックスを取り直す
+        xIdPrefix = $obj.siblings(".aspit-nengappi").attr("name");
+    } else {
+        xIdPrefix = xId;
+    }
+    xMoment = moment(vValue, "YYYY/MM/DD");
+    $date_Y = $("#" + xIdPrefix + "_Y");
+    $date_M = $("#" + xIdPrefix + "_M");
+    $date_D = $("#" + xIdPrefix + "_D");
+    if (xMoment.isValid()) {
+        $date_Y.val(xMoment.format("YYYY"));
+        $date_M.val(xMoment.format("MM"));
+        $date_D.val(xMoment.format("DD"));
+    } else {
+        $date_Y.val("");
+        $date_M.val("");
+        $date_D.val("");
+    }
+    //・曜日設定
+    xCalendar = dateObjList.find(dateObj => dateObj["idPrefix"] === xIdPrefix);
+    if (xCalendar) {
+        xCalendar.setWeekName();
     }
 }
 

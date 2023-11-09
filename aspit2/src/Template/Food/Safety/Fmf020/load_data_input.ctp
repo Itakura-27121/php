@@ -734,7 +734,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
 $params = $fdbShohin->getFdbInputParams() + $fdbItf->getFdbInputParams() + $fdbUchiwake->getFdbInputParams() + $fdbImage->getFdbInputParams();
 ?>
 <?php foreach ($params as $numberKey => $item): ?>
-    <input type="hidden" class="fdb-input-additional-param" value="<?= h($numberKey) ?>"
+    <input type="hidden" id="fdbInputParam_<?= h($numberKey) ?>" class="fdb-input-additional-param" value="<?= h($numberKey) ?>"
            data-key="<?= h($item['masterKeyCode']) ?>"
            data-cate="<?= h($item['categoryCode']) ?>"
            data-name="<?= h($item['name']) ?>"
