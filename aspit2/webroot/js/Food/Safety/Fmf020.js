@@ -767,7 +767,9 @@ function dfd_validateFdbInput(vMasterKeyCode) {
      * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
      */
     const _alertError = ($target, vMsg, vMasterKey, vCateKey) => {
+        const xCategory = vMasterKey + "_" + vCateKey;
         let xTabKey;
+
         switch (vMasterKey) {
             case MASTER_KEY_CODE_SHOHIN:
                 xTabKey = "shohin";
@@ -784,11 +786,14 @@ function dfd_validateFdbInput(vMasterKeyCode) {
             default:
                 break;
         }
-        //・タブ切替、対象のヘッダと項目を強制表示
+        //・タブ切替、対象のヘッダと項目を表示、開いた状態にする、表示項目なしメッセージを削除
         asSwitch_loadData_tab(xTabKey);
         if ($target.filter(":hidden")) {
-            $(".category-group-header.category-group-" + (vMasterKey + "_" + vCateKey)).removeClass("display-none");
+            $(".category-group-header.category-group-" + xCategory).removeClass("display-none");
+            $("#categoryToggleIcon_" + xCategory + "_on").removeClass("display-none");
+            $("#categoryToggleIcon_" + xCategory + "_off").addClass("display-none");
             $target.closest("tr").removeClass("filter-column-off").removeClass("display-none");
+            $target.closest("table").prev("div.all-hide-message").remove();
         }
         //・アラート、フォーカス
         alert(vMsg);
@@ -1423,6 +1428,17 @@ function asControl_filterColumns() {
             $header.removeClass("display-none");
         } else {
             $header.addClass("display-none");
+        }
+    });
+
+    //・全項目表示されてない場合、文言表示
+    $("#criteriaTabArea_loadData").find("table").each((index, elem) => {
+        const $table = $(elem);
+        const $header = $table.find(".category-group-header:not(.display-none)");
+        $table.prev("div.all-hide-message").remove();
+        if (!$header.length) {
+            const $msgDiv = $("<div class='all-hide-message'>").append($("<div class='flexbox-center'>").append($("<span>表示対象の項目が存在しません。</span>")));
+            $table.before($msgDiv);
         }
     });
 }

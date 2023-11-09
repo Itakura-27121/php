@@ -310,13 +310,6 @@ HTML;
 <div id="criteriaTabArea_loadData">
     <?php /* ★商品情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_shohin" class="criteria-tab-content">
-        <div class="criteria-tab-content-header">
-            <?php if (count($fdbShohin->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php endif; ?>
-        </div>
         <table id="criteriaTabTable_shohin" class="criteria-table">
             <?php foreach ($fdbShohin->getCategoryList() as $category): ?>
                 <?php
@@ -366,13 +359,6 @@ HTML;
 
     <?php /* ★ITF情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_itf" class="criteria-tab-content display-none">
-        <div class="criteria-tab-content-header">
-            <?php if (count($fdbItf->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php endif; ?>
-        </div>
         <table id="criteriaTabTable_itf" class="criteria-table">
             <?php foreach ($fdbItf->getCategoryList() as $category): ?>
                 <?php
@@ -422,13 +408,6 @@ HTML;
 
     <?php /* ★内訳情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_uchiwake" class="criteria-tab-content display-none">
-        <div class="criteria-tab-content-header">
-            <?php if (count($fdbUchiwake->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php endif; ?>
-        </div>
         <table id="criteriaTabTable_uchiwake" class="criteria-table">
             <?php foreach ($fdbUchiwake->getCategoryList() as $category): ?>
                 <?php
@@ -478,13 +457,6 @@ HTML;
 
     <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_image" class="criteria-tab-content display-none">
-        <div class="criteria-tab-content-header">
-            <?php if (count($fdbImage->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php endif; ?>
-        </div>
         <table id="criteriaTabTable_image" class="criteria-table">
             <?php foreach ($fdbImage->getCategoryList() as $category): ?>
                 <?php

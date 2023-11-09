@@ -3523,10 +3523,10 @@ SQL;
 
         //・[W_バッチ連携抽出条件]の登録
         $optionCriteria = [
-            'GyoshaCode'       => $primaryKeys['gyoshaCode'],
-            'MakerCode'        => $primaryKeys['makerCode'],
-            'MakerPrivateCode' => $primaryKeys['makerPrivateCode'],
-            'CommonItemCode'   => $primaryKeys['commonShohinCode'],
+            'gyoshaCode'       => $primaryKeys['gyoshaCode'],
+            'makerCode'        => $primaryKeys['makerCode'],
+            'makerPrivateCode' => $primaryKeys['makerPrivateCode'],
+            'commonItemCode'   => $primaryKeys['commonShohinCode'],
         ];
         $batchCriteriaDao = new WBatchCriteriaDao($this->info);
         $batchCriteriaDao->insertCriteria($createDateTime, '', '', $optionCriteria);

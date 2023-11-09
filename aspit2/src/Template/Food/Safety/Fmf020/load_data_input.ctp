@@ -401,15 +401,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
         //TODO: $this->element('名称') で各タブ項目を作成した方がよいか検討
         ?>
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbShohin->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php else: ?>
-                <div id="actionResetCriteria_shohin" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
-            <?php endif; ?>
+            <div id="actionResetCriteria_shohin" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
         </div>
         <table id="criteriaTabTable_shohin" class="criteria-table">
             <?php foreach ($fdbShohin->getCategoryList() as $category): ?>
@@ -490,15 +484,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     <?php /* ★ITF情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_itf" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbItf->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php else: ?>
-                <div id="actionResetCriteria_itf" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
-            <?php endif; ?>
+            <div id="actionResetCriteria_itf" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
         </div>
         <table id="criteriaTabTable_itf" class="criteria-table">
             <?php foreach ($fdbItf->getCategoryList() as $category): ?>
@@ -553,15 +541,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     <?php /* ★内訳情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_uchiwake" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbUchiwake->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php else: ?>
-                <div id="actionResetCriteria_uchiwake" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
-            <?php endif; ?>
+            <div id="actionResetCriteria_uchiwake" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
         </div>
         <table id="criteriaTabTable_uchiwake" class="criteria-table">
             <?php foreach ($fdbUchiwake->getCategoryList() as $category): ?>
@@ -616,15 +598,9 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
     <div id="criteriaTabContent_image" class="criteria-tab-content display-none">
         <div class="criteria-tab-content-header">
-            <?php if (count($fdbImage->getCategoryList()) === 0): ?>
-                <div class="flexbox-center">
-                    <span>表示対象の項目が存在しません。</span>
-                </div>
-            <?php else: ?>
-                <div id="actionResetCriteria_image" class="reset-criteria-button text-button">
-                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
-                </div>
-            <?php endif; ?>
+            <div id="actionResetCriteria_image" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
         </div>
         <table id="criteriaTabTable_image" class="criteria-table">
             <?php foreach ($fdbImage->getCategoryList() as $category): ?>
