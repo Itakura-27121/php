@@ -417,7 +417,7 @@ class Fmf020FdbData
             }
             $carry[$item['numberKey']] = [
                 'masterKeyCode' => $item['ﾏｽﾀ識別CD'],
-                'categoryKey'   => $item['categoryKey'],
+                'categoryCode'  => $item['ｶﾃｺﾞﾘｰCD'],
                 'name'          => $item['項目名'],
                 'type'          => $type,
                 'maxLength'     => $length,

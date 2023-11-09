@@ -734,7 +734,7 @@ $params = $fdbShohin->getFdbInputParams() + $fdbItf->getFdbInputParams() + $fdbU
 <?php foreach ($params as $numberKey => $item): ?>
     <input type="hidden" class="fdb-input-additional-param" value="<?= h($numberKey) ?>"
            data-key="<?= h($item['masterKeyCode']) ?>"
-           data-cate="<?= h($item['categoryKey']) ?>"
+           data-cate="<?= h($item['categoryCode']) ?>"
            data-name="<?= h($item['name']) ?>"
            data-type="<?= h($item['type']) ?>"
            data-max-len="<?= h($item['maxLength']) ?>"

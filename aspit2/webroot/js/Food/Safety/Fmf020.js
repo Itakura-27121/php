@@ -523,48 +523,50 @@ function asResetCriteria(vMasterKeyCode) {
      * @private
      */
     const _resetFdbInput = (vName, vValue) => {
-        const d = $.Deferred();
-        setTimeout(() => {
-            //・input -> textarea -> select 要素を取得
-            let $obj = $("input[name='" + vName + "']");
-            if (!$obj.length) {
-                $obj = $("textarea[name='" + vName + "']");
-            }
-            if (!$obj.length) {
-                $obj = $("select[name='" + vName + "']");
-            }
-            //デフォルト値を設定
-            $obj.val(vValue);
-            d.resolve();
-        }, 3);
-        return d.promise();
+        return () => {
+            const d = $.Deferred();
+            setTimeout(() => {
+                //・活性項目にデフォルト値を設定
+                if ($("input[name='" + vName + "'][type='hidden']").length === 0) {
+                    //・input -> textarea -> select 要素を取得
+                    let $obj = $("input[name='" + vName + "']");
+                    if (!$obj.length) {
+                        $obj = $("textarea[name='" + vName + "']");
+                    }
+                    if (!$obj.length) {
+                        $obj = $("select[name='" + vName + "']");
+                    }
+                    $obj.val(vValue); //TODO 日付の考慮
+                }
+                d.resolve();
+            });
+            return d.promise();
+        };
     };
 
-    //・FDB項目を１つずつ設定
-    //let xPromise = $.Deferred().resolve().promise();
     const $params = $(".fdb-input-additional-param");
-    const xList = [];
+    let xPromise = $.Deferred().resolve().promise();
     let $param;
-    let xName;
+
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    //・FDB項目を１つずつ設定
     for (let xIdx = 0; xIdx < $params.length; xIdx++) {
         $param = $params.eq(xIdx);
-        xName = "fdbInput_" + $param.val();
         //・ﾏｽﾀ識別CDが異なる項目はスキップ
         if (("" + $param.data("key")) !== vMasterKeyCode) {
             continue;
         }
-        //・hiddenあり（非活性）の項目はスキップ
-        if ($("input[name='" + xName + "'][type='hidden']").length) {
+        //・固定項目はスキップ
+        if (("" + $param.data("cate")) === "0") {
             continue;
         }
         //・処理対象に追加
-        //xPromise = xPromise.then(_resetFdbInput(xName, $param.data("defaultVal")));
-        xList.push(_resetFdbInput(xName, $param.data("defaultVal")));
+        xPromise = xPromise.then(_resetFdbInput("fdbInput_" + $param.val(), $param.data("defaultVal")));
     }
-    //処理待ち画像表示
-    aspit.openLoadingWait();
     //全て終了後、処理待ち画像非表示化
-    $.Deferred().resolve().promise().all(xList).then(aspit.closeLoadingWait);
+    xPromise.then(aspit.closeLoadingWait);
 }
 
 //endregion
@@ -757,7 +759,7 @@ function afValidateFdbInput_loadNext() {
     let xIdx;
     let $validator;
     let xMasterKeyCode;
-    let xCategoryKey;
+    let xCategoryCode;
     let xColumnName;
     let xMaxLength;
     let xName;
@@ -789,7 +791,7 @@ function afValidateFdbInput_loadNext() {
         }
         //・タブ切替、カテゴリ開閉
         asSwitch_loadData_tab(xTabKey);
-        asToggle_categoryGroup(vCateKey, true);
+        asToggle_categoryGroup(vMasterKey + "_" + vCateKey, true);
         //・アラート、フォーカス
         alert(vMsg);
         aspit.setFocus($target);
@@ -874,7 +876,7 @@ function afValidateFdbInput_loadNext() {
     for (xIdx = 0; xIdx < $params.length; xIdx++) {
         $validator = $params.eq(xIdx);
         xMasterKeyCode = $validator.data("key");
-        xCategoryKey = $validator.data("cate");
+        xCategoryCode = $validator.data("cate");
         xColumnName = $validator.data("name");
         xMaxLength = $validator.data("maxLen");
 
@@ -896,20 +898,20 @@ function afValidateFdbInput_loadNext() {
 
         switch ($validator.data("type")) {
             case "text":    //テキスト
-                if (!validateMaxLength($obj, xColumnName, xMaxLength, xMasterKeyCode, xCategoryKey)) {
+                if (!validateMaxLength($obj, xColumnName, xMaxLength, xMasterKeyCode, xCategoryCode)) {
                     return false;
                 }
                 break;
             case "numeric": //数値
-                if (!validateNumeric($obj, xColumnName, xMasterKeyCode, xCategoryKey)) {
+                if (!validateNumeric($obj, xColumnName, xMasterKeyCode, xCategoryCode)) {
                     return false;
                 }
-                if (!validateMaxLength($obj, xColumnName, xMaxLength, xMasterKeyCode, xCategoryKey)) {
+                if (!validateMaxLength($obj, xColumnName, xMaxLength, xMasterKeyCode, xCategoryCode)) {
                     return false;
                 }
                 break;
             case "date":    //日付
-                if (!validateDate(xName, xColumnName, xMasterKeyCode, xCategoryKey)) {
+                if (!validateDate(xName, xColumnName, xMasterKeyCode, xCategoryCode)) {
                     return false;
                 }
                 break;
