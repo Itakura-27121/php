@@ -330,7 +330,7 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val([aspit.loadCookie("limit", 10)]);
-    $("input[name=notShonin]").val([aspit.loadCookie("notShonin", 1)]);
+    $("input[name=notShonin]").val([aspit.loadCookie("notShonin", 0)]);
     $("input[name=shoninStatus]").val([aspit.loadCookie("shoninStatus", 1)]);
     $("input[name=radioShoninUser]").val([aspit.loadCookie("radioShoninUser", 0)]);
     $("input[name=sequence]").val([aspit.loadCookie("sequence", 2)]);
@@ -720,19 +720,19 @@ function afValidate_loadMeisai() {
     switch (makerPrivateCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($makerPrivateCodeFrom, "メーカープライベートコード", 13)) {
+            if (!aspit.validateStringCode($makerPrivateCodeFrom, "メーカープライベートコード", 13)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($makerPrivateCodeFrom, "メーカープライベートコード(開始)", 13)) {
+            if (!aspit.validateStringCode($makerPrivateCodeFrom, "メーカープライベートコード(開始)", 13)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($makerPrivateCodeTo, "メーカープライベートコード(終了)", 13)) {
+            if (!aspit.validateStringCode($makerPrivateCodeTo, "メーカープライベートコード(終了)", 13)) {
                 return false;
             }
-            if (!aspit.validateCompareNumeric($makerPrivateCodeFrom, $makerPrivateCodeTo, "メーカープライベートコード")) {
+            if (!aspit.validateCompareString($makerPrivateCodeFrom, $makerPrivateCodeTo, "メーカープライベートコード")) {
                 return false;
             }
             break;
@@ -1080,25 +1080,25 @@ function afValidate_loadMeisaiHistory() {
     switch (makerPrivateCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($makerPrivateCodeFrom, "メーカープライベートコード", 13)) {
+            if (!aspit.validateStringCode($makerPrivateCodeFrom, "メーカープライベートコード", 13)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($makerPrivateCodeFrom, "メーカープライベートコード(開始)", 13)) {
+            if (!aspit.validateStringCode($makerPrivateCodeFrom, "メーカープライベートコード(開始)", 13)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($makerPrivateCodeTo, "メーカープライベートコード(終了)", 13)) {
+            if (!aspit.validateStringCode($makerPrivateCodeTo, "メーカープライベートコード(終了)", 13)) {
                 return false;
             }
-            if (!aspit.validateCompareNumeric($makerPrivateCodeFrom, $makerPrivateCodeTo, "メーカープライベートコード")) {
+            if (!aspit.validateCompareString($makerPrivateCodeFrom, $makerPrivateCodeTo, "メーカープライベートコード")) {
                 return false;
             }
             break;
         case "3":
             //前方一致
-            if (!aspit.validateNumericCode1($makerPrivateCodeFrom, "メーカープライベートコード", 13)) {
+            if (!aspit.validateStringCode($makerPrivateCodeFrom, "メーカープライベートコード", 13)) {
                 return false;
             }
             break;
