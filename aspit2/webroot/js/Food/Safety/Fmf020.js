@@ -402,6 +402,10 @@ function afOnloadOnce() { // jshint ignore:line
         $("#fdbInput_2_0_4").val(value);
         $("#fdbInput_3_0_4").val(value);
     });
+    //消費税区分
+    $(document).on("change", "#fdbInput_0_11_90", function () {
+        //TODO: 消費税率をセット fdbInput_0_11_91 Mｺﾝﾄﾛｰﾙから取得しておく必要がある
+    });
     /*--------------------
      * レイヤ部イベント割り当て
      */
@@ -760,7 +764,7 @@ function dfd_validateFdbInput(vMasterKeyCode) {
      * @param {object} $target 判定対象の要素
      * @param {string} vMsg メッセージ
      * @param {string} vMasterKey ﾏｽﾀ識別CD
-     * @param {string} vCateKey カテゴリキー
+     * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
      */
     const _alertError = ($target, vMsg, vMasterKey, vCateKey) => {
         let xTabKey;
@@ -794,18 +798,26 @@ function dfd_validateFdbInput(vMasterKeyCode) {
     /**
      * 指定されたテキスト要素の数値判定を行う。
      *
-     * @param {Object} $target 判定対象のinput要素
+     * @param {string} vKey 判定対象のキー
      * @param {string} vName 判定対象の名称
      * @param {string} vMasterKey ﾏｽﾀ識別CD
-     * @param {string} vCateKey カテゴリキー
+     * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
      * @returns {boolean} 妥当な場合true
      */
-    const _validateNumeric = ($target, vName, vMasterKey, vCateKey) => {
-        const value = $target.val();
-        if (value === "") {
+    const _validateNumeric = (vKey, vName, vMasterKey, vCateKey) => {
+        const xDisabled = af_isDisabledFdbInput(vKey);
+        const $target = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
+        let xValue;
+
+        //・非活性項目はOKとする
+        if (xDisabled) {
             return true;
         }
-        if (!aspit.isValidNumeric(value)) {
+        xValue = $target.val();
+        if (xValue === "") {
+            return true;
+        }
+        if (!aspit.isValidNumeric(xValue)) {
             _alertError($target, getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, vName), vMasterKey, vCateKey);
             return false;
         }
@@ -816,24 +828,22 @@ function dfd_validateFdbInput(vMasterKeyCode) {
     /**
      * 指定された日付入力要素の日付判定を行う。
      *
-     * @param {string} vIdPrefix 年・月・日のidの共通プレフィックス
+     * @param {string} vKey 判定対象のキー
      * @param {string} vName 判定対象の名称
      * @param {string} vMasterKey ﾏｽﾀ識別CD
-     * @param {string} vCateKey カテゴリキー
+     * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
      * @returns {boolean} 妥当な場合true
      */
-    const _validateDate = function (vIdPrefix, vName, vMasterKey, vCateKey) {
-        const $obj = $("#" + vIdPrefix);
-        let xIdPrefix;
+    const _validateDate = function (vKey, vName, vMasterKey, vCateKey) {
+        const xDisabled = af_isDisabledFdbInput(vKey);
+        const xIdPrefix = af_getIdOfFdbInput(vKey, xDisabled);
         let $year;
         let $month;
         let $day;
 
-        if ($obj.length) {
-            //非活性項目はプレフィックスを取り直す
-            xIdPrefix = $obj.siblings(".aspit-nengappi").attr("name");
-        } else {
-            xIdPrefix = vIdPrefix;
+        //・非活性項目はOKとする
+        if (xDisabled) {
+            return true;
         }
         $year = $("#" + xIdPrefix + "_Y");
         $month = $("#" + xIdPrefix + "_M");
@@ -849,20 +859,28 @@ function dfd_validateFdbInput(vMasterKeyCode) {
     /**
      * 指定されたテキスト要素の最大長チェックを行う。
      *
-     * @param {Object} $target 判定対象のinput要素
+     * @param {string} vKey 判定対象のキー
      * @param {string} vName 判定対象の名称。
      * @param {number} vMaxLength 最大長（※全角文字を2文字で数える）
      * @param {string} vMasterKey ﾏｽﾀ識別CD
-     * @param {string} vCateKey カテゴリキー
+     * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
      * @returns {boolean} 妥当な場合true
      */
-    const _validateMaxLength = function ($target, vName, vMaxLength, vMasterKey, vCateKey) {
-        const value = aspit.convertByRule($target.val());
-        $target.val(value);
-        if (value === "") {
+    const _validateMaxLength = function (vKey, vName, vMaxLength, vMasterKey, vCateKey) {
+        const xDisabled = af_isDisabledFdbInput(vKey);
+        const $target = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
+        let xValue;
+
+        //・非活性項目はOKとする
+        if (xDisabled) {
             return true;
         }
-        if (!aspit.isValidMaxLength(value, vMaxLength)) {
+        xValue = aspit.convertByRule($target.val());
+        $target.val(xValue);
+        if (xValue === "") {
+            return true;
+        }
+        if (!aspit.isValidMaxLength(xValue, vMaxLength)) {
             _alertError($target, getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, vName, "全角" + ~~(vMaxLength / 2) + "文字"), vMasterKey, vCateKey);
             return false;
         }
@@ -884,25 +902,29 @@ function dfd_validateFdbInput(vMasterKeyCode) {
                 const xCategoryCode = "" + $param.data("cate");
                 const xColumnName = $param.data("name");
                 const xMaxLength = $param.data("maxLen");
-                const xId = "fdbInput_" + $param.val();
-                const $obj = $("#" + xId);
+                const xKey = $param.val();
+                //・要素ごとの入力チェック
                 switch ($param.data("type")) {
                     case "text":    //テキスト
-                        if (!_validateMaxLength($obj, xColumnName, xMaxLength, xMasterKeyCode, xCategoryCode)) {
+                        if (!_validateMaxLength(xKey, xColumnName, xMaxLength, xMasterKeyCode, xCategoryCode)) {
                             d.reject();
+                            return;
                         }
                         break;
                     case "numeric": //数値
-                        if (!_validateNumeric($obj, xColumnName, xMasterKeyCode, xCategoryCode)) {
+                        if (!_validateNumeric(xKey, xColumnName, xMasterKeyCode, xCategoryCode)) {
                             d.reject();
+                            return;
                         }
-                        if (!_validateMaxLength($obj, xColumnName, xMaxLength, xMasterKeyCode, xCategoryCode)) {
+                        if (!_validateMaxLength(xKey, xColumnName, xMaxLength, xMasterKeyCode, xCategoryCode)) {
                             d.reject();
+                            return;
                         }
                         break;
                     case "date":    //日付
-                        if (!_validateDate(xId, xColumnName, xMasterKeyCode, xCategoryCode)) {
+                        if (!_validateDate(xKey, xColumnName, xMasterKeyCode, xCategoryCode)) {
                             d.reject();
+                            return;
                         }
                         break;
                     default:
@@ -1173,13 +1195,13 @@ function asInitialize_calender() {
     }
     $years.each((index, elem) => {
         const $elem = $(elem);
-        const xPrefix = $elem.data("prefix");
+        const xIdPrefix = $elem.siblings(".aspit-nengappi").attr("name");
         //カレンダーを使用不可に
         if ($elem.prop("disabled")) {
-            $("#img_" + xPrefix + "_calender").toggleClass("display-none");
-            $("#img_" + xPrefix + "_calender_off").toggleClass("display-none");
+            $("#img_" + xIdPrefix + "_calender").toggleClass("display-none");
+            $("#img_" + xIdPrefix + "_calender_off").toggleClass("display-none");
         }
-        const xDateObj = aspit.getDateObj(xPrefix, $elem.data("name"));
+        const xDateObj = aspit.getDateObj(xIdPrefix, $elem.data("name"));
         xDateObj.setWeekName();
         dateObjList.push(xDateObj);
     });
@@ -1702,15 +1724,15 @@ function as_changeFdbData(vDataList) {
  * @param {string} vValue 設定値
  */
 function as_setFdbInput(vKey, vValue) {
-    const $disabledObj = $("#fdb_" + vKey);
-    const $inputObj = $("#fdbInput_" + vKey);
+    const xDisabled = af_isDisabledFdbInput(vKey);
+    const $obj = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
 
-    if ($disabledObj.length) {
-        //非活性項目も更新
-        $disabledObj.val(vValue);
+    //・非活性項目も更新
+    if (xDisabled) {
+        $("#fdb_" + vKey).val(vValue);
     }
     //・活性項目 or 非活性項目のhidden要素を更新
-    $inputObj.val(vValue);
+    $obj.val(vValue);
 }
 
 /**
@@ -1720,20 +1742,15 @@ function as_setFdbInput(vKey, vValue) {
  * @param {string} vValue 設定値
  */
 function as_setFdbInputAsSelect(vKey, vValue) {
-    const $disabledObj = $("#fdb_" + vKey);
-    const $inputObj = $("#fdbInput_" + vKey);
-    let $obj;
+    const xDisabled = af_isDisabledFdbInput(vKey);
+    const $obj = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
 
-    if ($disabledObj.length) {
-        //非活性項目も更新
-        $disabledObj.val(vValue);
-        $obj = $disabledObj;
-    } else {
-        $obj = $inputObj;
+    //・非活性項目も更新
+    if (xDisabled) {
+        $("#fdb_" + vKey).val(vValue);
     }
     //・活性項目 or 非活性項目のhidden要素を更新
-    $inputObj.val(vValue);
-
+    $obj.val(vValue);
     //・該当なしの場合、先頭選択
     if (!$obj.children("option:selected").length) {
         $obj.children("option:first").prop("selected", true);
@@ -1747,19 +1764,17 @@ function as_setFdbInputAsSelect(vKey, vValue) {
  * @param {string} vValue 設定値
  */
 function as_setFdbInputAsDate(vKey, vValue) {
-    const xId = "fdbInput_" + vKey;
-    const $obj = $("#" + xId);
-    let xIdPrefix;
+    const xDisabled = af_isDisabledFdbInput(vKey);
+    const xIdPrefix = af_getIdOfFdbInput(vKey, xDisabled);
+    let xMoment;
     let $date_Y;
     let $date_M;
     let $date_D;
     let xCalendar;
 
-    if ($obj.length) {
-        //非活性項目はプレフィックスを取り直す
-        xIdPrefix = $obj.siblings(".aspit-nengappi").attr("name");
-    } else {
-        xIdPrefix = xId;
+    //・非活性項目も更新
+    if (xDisabled) {
+        $("#fdb_" + vKey).val(vValue);
     }
     xMoment = moment(vValue, "YYYY/MM/DD");
     $date_Y = $("#" + xIdPrefix + "_Y");
@@ -1779,6 +1794,37 @@ function as_setFdbInputAsDate(vKey, vValue) {
     if (xCalendar) {
         xCalendar.setWeekName();
     }
+}
+
+/**
+ * FDB項目のid取得処理。
+ *
+ * @param {string} vKey キー
+ * @param {boolean} vDisabled 非活性（未指定時、非活性判定する）
+ * @return {string} FDB項目のid
+ */
+function af_getIdOfFdbInput(vKey, vDisabled) {
+    let xDisabled;
+    if (vDisabled === undefined) {
+        xDisabled = af_isDisabledFdbInput(vKey);
+    } else {
+        xDisabled = vDisabled;
+    }
+    if (xDisabled) {
+        return "fdb_" + vKey;
+    } else {
+        return "fdbInput_" + vKey;
+    }
+}
+
+/**
+ * FDB項目の非活性判定。
+ *
+ * @param {string} vKey キー
+ * @return {bool} 非活性の場合true
+ */
+function af_isDisabledFdbInput(vKey) {
+    return !!$("#fdbInput_" + vKey + "[type='hidden']").length;
 }
 
 //endregion

@@ -100,7 +100,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         'prependBlank'  => $column['必須区分'] !== '1',
                         'disabled'      => $isDisabled,
                         'data-name'     => $column['項目名'], //カレンダータイトルに使用
-                        'data-prefix'   => $fieldName, //カレンダー表示用オブジェクト作成時に使用
                     ]);
             } elseif ($fdbData->isExistCodeList($column)) {
                 //・テキスト（非活性固定） + セレクトボックス
