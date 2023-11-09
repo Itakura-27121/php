@@ -77,6 +77,8 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     $isDisabled = $fdbData->isDisabled($column, $isUpdate, $isMaker);
     if ($isDisabled) {
         $html .= $this->AspitFood->hidden($fieldName, ['value' => $fdbData->getData($key)]);
+        //hiddenを追加するのでinput要素のIDを変更
+        $fieldName = "fdb_$key";
     }
 
     switch ($column['要素']) {
