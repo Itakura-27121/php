@@ -297,31 +297,28 @@ SQL;
         //４．FDB情報を取得
         $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
         switch ($masterKeyCode) {
-            case MasterKeyCode::SHOHIN:
-                $dataLst = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria, $makerInfo);
-                break;
             case MasterKeyCode::ITF:
                 //・ITFコード指定の場合、そのデータのみ抽出
                 $criteria += [
                     'itfCode' => $requestData['itfCode'] ?: '',
                 ];
-                $dataLst = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria, $makerInfo);
+                $dataList = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
                 break;
             case MasterKeyCode::UCHIWAKE:
                 //・内訳商品のメーカープライベートコード指定の場合、そのデータのみ抽出
                 $criteria += [
                     'uchiwakeCode' => $requestData['uchiwakeCode'] ?: '',
                 ];
-                $dataLst = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria, $makerInfo);
+                $dataList = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
                 break;
             case MasterKeyCode::IMAGE:
-                $dataLst = $this->selectFdbImageDataList($fdbTableType, $criteria, $makerInfo);
+                $dataList = $this->selectFdbImageDataList($fdbTableType, $criteria);
                 break;
             default:
-                $dataLst = [];
+                $dataList = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
                 break;
         }
-        $fdbData->setDataList($dataLst);
+        $fdbData->setDataList($dataList, $makerInfo);
 
         if ($requestData['isUpdate']) {
             //５．FDB情報_承認前を取得
@@ -603,19 +600,15 @@ SQL;
     }
 
     /**
-     * FDB商品情報リストの取得処理。
-     *
-     * ・商品,ITF,内訳の取得に対応している
-     * ・取得できなかった場合、必須項目をメーカー情報から取得する。
+     * FDB商品情報リストの取得処理。（画像情報以外用）
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param string $fdbTableType  参照元FDBテーブル区分
      * @param array  $criteria      抽出条件
-     * @param array  $makerInfo     メーカー情報
      * @return array FDB商品情報リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbData(string $masterKeyCode, string $fdbTableType, array $criteria, array $makerInfo): array
+    private function selectFdbData(string $masterKeyCode, string $fdbTableType, array $criteria): array
     {
         //・[M_FDBﾏｽﾀ項目名管理]を取得（全て）
         $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
@@ -675,35 +668,10 @@ SQL;
             }
             try {
                 //１行の全項目取得
-                $data = $stmt->selectFirstRow();
+                $list += $stmt->selectFirstRow();
             } catch (AspitNoRecordException $e) {
-                //・登録無しの場合に初期値を設定する項目
-                switch ($masterKeyCode) {
-                    case MasterKeyCode::SHOHIN:
-                        $data = [
-                            "{$masterKeyCode}_0_1"  => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                            "{$masterKeyCode}_0_2"  => $makerInfo['ﾒｰｶｰCD'],
-                            "{$masterKeyCode}_0_73" => $makerInfo['ﾒｰｶｰ名称'],
-                            "{$masterKeyCode}_1_74" => $makerInfo['ﾒｰｶｰｶﾅ名称'],
-                        ];
-                        break;
-                    case MasterKeyCode::ITF:
-                        $data = [
-                            "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                            "{$masterKeyCode}_0_3" => $makerInfo['ﾒｰｶｰCD'],
-                        ];
-                        break;
-                    case MasterKeyCode::UCHIWAKE:
-                        $data = [
-                            "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                            "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
-                        ];
-                        break;
-                    default:
-                        $data = [];
-                }
+                //追加処理無し
             }
-            $list += $data;
         }
         return $list;
     }
@@ -713,11 +681,10 @@ SQL;
      *
      * @param string $fdbTableType 参照元FDBテーブル区分
      * @param array  $criteria     抽出条件
-     * @param array  $makerInfo    メーカー情報
      * @return array [M_FDB画像情報]リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbImageDataList(string $fdbTableType, array $criteria, array $makerInfo): array
+    private function selectFdbImageDataList(string $fdbTableType, array $criteria): array
     {
         $masterKeyCode = MasterKeyCode::IMAGE;
 
@@ -746,15 +713,10 @@ SQL;
             $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
             try {
                 //１行の全項目取得
-                $data = $stmt->selectFirstRow();
+                $list += $stmt->selectFirstRow();
             } catch (AspitNoRecordException $e) {
-                //・登録無しの場合に初期値を設定する項目
-                $data = [
-                    "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                    "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
-                ];
+                //追加処理無し
             }
-            $list = array_merge($list, $data);
 
             //・タブ項目の取得
             $tabColumnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
@@ -781,12 +743,10 @@ SQL;
                 $stmt->bindStrValue('category', $category);
                 try {
                     //１行の全項目取得
-                    $data = $stmt->selectFirstRow();
+                    $list += $stmt->selectFirstRow();
                 } catch (AspitNoRecordException $e) {
-                    //登録無しの場合
-                    $data = [];
+                    //追加処理無し
                 }
-                $list = array_merge($list, $data);
             }
         }
         return $list;
@@ -1868,8 +1828,7 @@ SQL;
         $this->insertWorkFdbData(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
 
         //・基本テーブルを登録（直前の登録処理で参照元が存在しない場合の対応）
-        $criteria = $tempCriteria + ['makerCode' => $makerInfo['ﾒｰｶｰCD'] ?: ''];
-        $this->insertWorkDefaultFdbData($criteria, $createDateTime);
+        $this->insertWorkDefaultFdbData($tempCriteria, $makerInfo, $createDateTime);
 
         //・公開設定ワークを登録
         if ($requestData['isMaker']) {
@@ -1976,10 +1935,11 @@ SQL;
      * FDB情報ワーク（M_FDB商品情報_商品基本他）のレコード登録処理。
      *
      * @param array  $criteria       抽出条件
+     * @param array  $makerInfo      メーカー情報
      * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkDefaultFdbData(array $criteria, string $createDateTime)
+    private function insertWorkDefaultFdbData(array $criteria, array $makerInfo, string $createDateTime)
     {
         $aspitSession = $this->getAspitSession();
 
@@ -1997,19 +1957,25 @@ MERGE INTO [WM_FDB商品情報_商品基本他] AS WM USING (
  INSERT (
  [作成日時]
 ,[AspitID]
+,[メーカーコード区分]
 ,[業者CD]
 ,[メーカーコード]
 ,[メーカープライベートコード]
 ,[共通商品コード]
+,[メーカー名（正式メーカー名）]
+,[メーカー名（正式メーカーカナ名）]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 ) VALUES (
  :createDateTime_01
 ,:aspitId_01
+,:makerCodeKubun
 ,:gyoshaCode
 ,:makerCode
 ,''
 ,''
+,:makerName
+,:makerKanaName
 ,:userId
 ,:updateDateTime
 );
@@ -2020,8 +1986,11 @@ SQL;
         $stmt->bindStrValue('aspitId_00', $this->getAspitID());
         $stmt->bindStrValue('createDateTime_01', $createDateTime);
         $stmt->bindStrValue('aspitId_01', $this->getAspitID());
+        $stmt->bindStrValue('makerCodeKubun', $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分']);
         $stmt->bindIntValue('gyoshaCode', $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode());
-        $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+        $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
+        $stmt->bindStrValue('makerName', $makerInfo['ﾒｰｶｰ名称']);
+        $stmt->bindStrValue('makerKanaName', $makerInfo['ﾒｰｶｰｶﾅ名称']);
         $stmt->bindStrValue('userId', $criteria['userId']);
         $stmt->bindStrValue('updateDateTime', $createDateTime);
         //INSERT実行

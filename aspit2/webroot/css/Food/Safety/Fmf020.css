@@ -121,6 +121,10 @@
     margin-right: 8px;
 }
 
+.input-fdb-column textarea {
+    width: 280px;
+}
+
 /* 入力補助ボタン */
 .input-additional-button {
     border: 1px solid #cacaca;

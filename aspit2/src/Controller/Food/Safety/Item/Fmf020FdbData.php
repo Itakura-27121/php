@@ -28,6 +28,8 @@ class Fmf020FdbData
     private $fdbTabList = [];
     /** @var array FDB情報リスト */
     private $fdbDataList = [];
+    /** @var array FDB情報リスト存在フラグ */
+    private $existFdbData = false;
     //endregion
 
     //region コンストラクタ
@@ -151,10 +153,28 @@ class Fmf020FdbData
     /**
      * FDB情報リストを設定
      *
-     * @param array $list FDB情報リスト
+     * @param array $list      FDB情報リスト
+     * @param array $makerInfo メーカー情報
      */
-    public function setDataList(array $list)
+    public function setDataList(array $list, array $makerInfo)
     {
+        //非活性の項目を設定する（取得済みでない場合）
+        if (!$list) {
+            if ($this->masterKeyCode === MasterKeyCode::ITF) {
+                $list += [
+                    "{$this->masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                    "{$this->masterKeyCode}_0_3" => $makerInfo['ﾒｰｶｰCD'],
+                ];
+            } else {
+                $list += [
+                    "{$this->masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                    "{$this->masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
+                ];
+            }
+        } else {
+            //存在する
+            $this->existFdbData = true;
+        }
         $this->fdbDataList = array_map(function ($value) {
             // TODO: 小数点第4位まで表示されて、JS入力チェックで桁オーバーが発生している。
             // TODO: "数値項目"をフォーマットする方法を考える
@@ -185,6 +205,16 @@ class Fmf020FdbData
     public function getMasterKeyCode(): string
     {
         return $this->masterKeyCode;
+    }
+
+    /**
+     * FDB情報の存在チェック
+     *
+     * @return bool FDB情報が登録済み
+     */
+    public function getExistFdbData(): bool
+    {
+        return $this->existFdbData;
     }
 
     /**
@@ -363,7 +393,6 @@ class Fmf020FdbData
 
         return false;
     }
-
 
     /**
      * 入力項目の追加パラメータ取得
