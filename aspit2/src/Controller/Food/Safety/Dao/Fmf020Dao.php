@@ -1107,18 +1107,13 @@ PARTS;
             }
         }
 
-        if ($requestData['isUpdate']) {
-            if ($isFdbKigyo && $requestData['kigyoCode'] > '0') {
-                //・M_xxx_企業参照
-                return self::FDB_TABLE_TYPE_KIGYO;
-            } else {
-                //・M参照
-                return self::FDB_TABLE_TYPE_MAIN;
-            }
+        //・M_xxx_企業参照
+        if ($isFdbKigyo && $requestData['kigyoCode'] > '0') {
+            return self::FDB_TABLE_TYPE_KIGYO;
         }
 
-        //・参照元無し（新規登録）
-        return '';
+        //・M参照
+        return self::FDB_TABLE_TYPE_MAIN;
     }
 
     /**
@@ -1872,6 +1867,10 @@ SQL;
         //・画像情報を登録
         $this->insertWorkFdbData(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
 
+        //・基本テーブルを登録（直前の登録処理で参照元が存在しない場合の対応）
+        $criteria = $tempCriteria + ['makerCode' => $makerInfo['ﾒｰｶｰCD'] ?: ''];
+        $this->insertWorkDefaultFdbData($criteria, $createDateTime);
+
         //・公開設定ワークを登録
         if ($requestData['isMaker']) {
             //・参照元テーブルの取得
@@ -1919,10 +1918,6 @@ SQL;
             }
 
             //-- ワークテーブル登録
-            if (!$this->notEmpty($fdbTableType)) {
-                //新規登録は参照元が無いので登録無し
-                continue;
-            }
             $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {
                 return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
             });
@@ -1975,6 +1970,62 @@ SQL;
                 $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
             }
         }
+    }
+
+    /**
+     * FDB情報ワーク（M_FDB商品情報_商品基本他）のレコード登録処理。
+     *
+     * @param array  $criteria       抽出条件
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWorkDefaultFdbData(array $criteria, string $createDateTime)
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //SQL構築
+        $sql = <<<SQL
+MERGE INTO [WM_FDB商品情報_商品基本他] AS WM USING (
+ SELECT
+ :createDateTime_00 AS [作成日時]
+,:aspitId_00 AS [AspitId]
+ ) AS SUB ON (
+ SUB.[作成日時] = WM.[作成日時]
+ AND SUB.[AspitId] = WM.[AspitId]
+ )
+ WHEN NOT MATCHED THEN
+ INSERT (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ :createDateTime_01
+,:aspitId_01
+,:gyoshaCode
+,:makerCode
+,''
+,''
+,:userId
+,:updateDateTime
+);
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_00', $createDateTime);
+        $stmt->bindStrValue('aspitId_00', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_01', $createDateTime);
+        $stmt->bindStrValue('aspitId_01', $this->getAspitID());
+        $stmt->bindIntValue('gyoshaCode', $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode());
+        $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+        $stmt->bindStrValue('userId', $criteria['userId']);
+        $stmt->bindStrValue('updateDateTime', $createDateTime);
+        //INSERT実行
+        $stmt->executeSql();
     }
 
     /**
@@ -2333,6 +2384,8 @@ PARTS;
                 break;
         }
 
+        //TODO: ITFコード、内訳コード登録後にキー項目を変えると重複になるので、キー項目の更新が別途要る
+
         //マージ処理
         $this->updateWorkFdbData($masterKeyCode, $inputValues, $criteria, $updateDateTime);
     }
@@ -2354,10 +2407,11 @@ PARTS;
                 $exclude = [1, 3, 4, 5];
                 break;
             case MasterKeyCode::UCHIWAKE:
+            case MasterKeyCode::IMAGE:
                 $exclude = [2, 3, 4, 5];
                 break;
             default:
-                //商品,画像
+                //商品
                 $exclude = [2, 3, 4];
                 break;
         }
@@ -2471,8 +2525,10 @@ PARTS;
                 foreach ($columnList as $item) {
                     $key = str_pad((string)$item['項目連番'], 4, '0', STR_PAD_LEFT);
                     $value = $tempValues[$item['項目連番']];
-                    //未入力は null で登録
-                    if ($this->notEmpty($value)) {
+                    //未入力は null で登録、null で 更新
+                    if (!$this->notEmpty($value)) {
+                        $updateList[] = "[{$item['項目名']}] = null";
+                    } else {
                         $updateList[] = "[{$item['項目名']}] = :upd_$key";
                         $insertList[] = "[{$item['項目名']}]";
                         $valuesList[] = ":val_$key";
@@ -2869,7 +2925,13 @@ SQL;
                 'aspitId'        => $this->getAspitID(),
             ];
 
-        //TODO: ・存在チェック
+        //・新規登録時、存在チェック
+        if (!$requestData['isUpdate']) {
+            $tempData = $primaryKeys + ['kigyoCode' => $requestData['kigyoCode']];
+            if ($this->selectExistFdbInfo($tempData)) {
+                throw new AspitDatabaseException('入力されたキー項目は既に存在するため登録ができません。</br>登録を行う場合はキー項目を変更してください。', CODE_COMMAND_ERROR);
+            }
+        }
 
         //TODO: ・UPDATE WM_FDB商品情報_商品基本他 SET 同一JAN存在数 = 1
         //TODO: ・UPDATE WM_FDB商品情報_商品基本他 SET 内訳商品数 = COUNT(WM_FDB内訳情報)

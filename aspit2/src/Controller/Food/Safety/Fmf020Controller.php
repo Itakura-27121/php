@@ -921,6 +921,8 @@ HTML;
             'checkGyosha' => [],
         ];
 
+        $primaryKeys = [];
+
         //・更新処理
         try {
             //・登録予定の主キー
@@ -952,7 +954,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'primaryKeys'));
     }
 
     /**
