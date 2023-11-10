@@ -77,7 +77,7 @@ class Tmfl21Controller extends BaseAspitMasterController
      * @return Response|null
      * @throws AspitException DBエラー発生時
      */
-    public function beforeFilter(Event $event)
+    public function beforeFilter(Event $event): ?Response
     {
         //・DB接続（勤怠DB接続）
         $this->connectDatabase(ConnectionNo::KINTAI);
@@ -144,7 +144,7 @@ class Tmfl21Controller extends BaseAspitMasterController
         $pagingData = new PagingItem();
         try {
             if ($meisaiFormData['createDateTime'] === '') {
-                $meisaiFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $meisaiFormData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //初回は１ページ目を表示
                 $pagingData->limit = (int)$meisaiFormData['pageLimit'];
                 $pagingData->page = 1;
@@ -203,7 +203,7 @@ class Tmfl21Controller extends BaseAspitMasterController
             }
         } catch (AspitException $e) {
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmfl21Controller->loadLayerPatternSetting：dao->selectChangeWorkSetting失敗：' . strval($e));
+            $this->logger->error('Tmfl21Controller->loadLayerPatternSetting：dao->selectChangeWorkSetting失敗：' . $e);
         }
 
         //View変数の初期化
@@ -250,7 +250,7 @@ class Tmfl21Controller extends BaseAspitMasterController
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmfl21Controller->update：dao->updateByWork失敗：' . strval($e));
+            $this->logger->error('Tmfl21Controller->update：dao->updateByWork失敗：' . $e);
         }
 
         //返却形式をJSON指定
