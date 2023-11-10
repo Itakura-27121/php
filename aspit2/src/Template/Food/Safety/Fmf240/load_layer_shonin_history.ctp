@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Controller\Food\Safety\Fmf240Controller;
 use App\View\AspitFoodView;
@@ -19,6 +20,22 @@ use App\View\AspitFoodView;
  * @var array         $openTimestamp
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  */
+
+/**
+ * 渡された処理ステータスから処理ステータスのCSSのclassを返す
+ *
+ * @param string|null $shoriStatus 処理ステータス
+ * @return string 処理ステータスの色クラス名
+ */
+$getStatusColorClass = function (?string $shoriStatus) {
+    if ($shoriStatus < LStatusCode::SUCCESSFUL) {
+        return "status-processing";
+    } elseif ($shoriStatus === LStatusCode::SUCCESSFUL) {
+        return "";
+    } else {
+        return "status-processing-error";
+    }
+};
 ?>
 
 <div id="layerContainer_loadLayerShoninHistory" class="base-color-border">
@@ -57,6 +74,10 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <?php foreach ($shoninLogList as $shoninLog): ?>
+                    <?php
+                    $statusColorClass = $getStatusColorClass($shoninLog["処理ｽﾃｰﾀｽ"]);
+                    $statusName = LStatusCode::getDisplayName($shoninLog['処理ｽﾃｰﾀｽ'], 5);
+                    ?>
                     <tr>
                         <td class="td-create-time table-cell-center">
                             <?= h(substr($shoninLog['実行日時'], 0, 19)) ?>

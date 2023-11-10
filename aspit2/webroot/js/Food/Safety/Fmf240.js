@@ -329,11 +329,11 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
-    $(searchForm.pageLimit).val([aspit.loadCookie("limit", 10)]);
-    $("input[name=notShonin]").val([aspit.loadCookie("notShonin", 0)]);
-    $("input[name=shoninStatus]").val([aspit.loadCookie("shoninStatus", 1)]);
-    $("input[name=radioShoninUser]").val([aspit.loadCookie("radioShoninUser", 0)]);
-    $("input[name=sequence]").val([aspit.loadCookie("sequence", 2)]);
+    $(searchForm.pageLimit).val([aspit.loadCookie("limit_shonin", 10)]);
+    $(searchForm.notShonin).val([aspit.loadCookie("notShonin", 0)]);
+    $(searchForm.shoninStatus).val([aspit.loadCookie("shoninStatus", 1)]);
+    $(searchForm.radioShoninUser).val([aspit.loadCookie("radioShoninUser_shonin", 0)]);
+    $(searchForm.sequence).val([aspit.loadCookie("sequence_shonin", 1)]);
 
     //表示制御
     asToggleSearchBlock(true);
@@ -417,7 +417,7 @@ function asOnClickTab(obj) {
     let $historyObjects = $(".title-history, .itemHistory");
     let $makerPrivateCodeObjects = $("#makerPrivateCodeMethodArea > label");
     let $commonShohinCodeObjects = $("#commonShohinCodeMethodArea > label");
-    let $sequence = $("#sequenceMethodArea > label");
+    let $sequenceMethod = $("#sequenceMethodArea > label");
     let $criteriaArea = $(".criteria-tab-area");
     let $searchType = $("#searchType");
     let $shoninWait = $("#shoninWaitArea > label");
@@ -432,12 +432,18 @@ function asOnClickTab(obj) {
             //メーカープライベートコード、共通商品コードはタブで表示内容が変化するため
             $makerPrivateCodeObjects.slice(1, 3).addClass("display-none");
             $commonShohinCodeObjects.slice(1, 3).addClass("display-none");
-            $sequence.eq(0).addClass("display-none");
+            $sequenceMethod.eq(0).addClass("display-none");
             $searchType.val("0");
+
+            $(searchForm.pageLimit).val([aspit.loadCookie("limit_shonin", 10)]);
+            $(searchForm.radioShoninUser).val([aspit.loadCookie("radioShoninUser_shonin", 0)]);
             //表示順が処理日時（承認履歴タブにのみ存在）の場合、メーカープライベートを選択
-            if ($("input:radio[name='sequence']:checked").val() === "1") {
-                $("input:radio[name='sequence']").val(["2"]);
+            if ($("input:radio[name='sequence']:checked").val() === "1" && aspit.loadCookie("sequence_shonin") === "") {
+                $(searchForm.sequence).val(["2"]);
+            } else {
+                $(searchForm.sequence).val([aspit.loadCookie("sequence_shonin", 1)]);
             }
+
             //承認ルートの選択値によって承認待ちチェックボックスを非表示
             asChangeSelectShoninRoute();
             break;
@@ -447,8 +453,12 @@ function asOnClickTab(obj) {
             //メーカープライベートコード、共通商品コードはタブで表示内容が変化するため
             $makerPrivateCodeObjects.slice(1, 3).removeClass("display-none");
             $commonShohinCodeObjects.slice(1, 3).removeClass("display-none");
-            $sequence.eq(0).removeClass("display-none");
+            $sequenceMethod.eq(0).removeClass("display-none");
             $searchType.val("1");
+
+            $(searchForm.pageLimit).val([aspit.loadCookie("limit_history", 10)]);
+            $(searchForm.radioShoninUser).val([aspit.loadCookie("radioShoninUser_history", 0)]);
+            $(searchForm.sequence).val([aspit.loadCookie("sequence_history", 1)]);
             //承認待ちチェックボックスをすべて表示
             $shoninWait.removeClass("display-none");
             break;
@@ -666,10 +676,10 @@ function asOnClick_loadMeisai() {
         isModified_meisaiForm = false;
 
         //クッキー値保存
-        aspit.saveCookie("limit", $(searchForm.pageLimit).val());
+        aspit.saveCookie("limit_shonin", $(searchForm.pageLimit).val());
         aspit.saveCookie("notShonin", $("[name=notShonin]:checked").val());
-        aspit.saveCookie("radioShoninUser", $("[name=radioShoninUser]:checked").val());
-        aspit.saveCookie("sequence", $("[name=sequence]:checked").val());
+        aspit.saveCookie("radioShoninUser_shonin", $("[name=radioShoninUser]:checked").val());
+        aspit.saveCookie("sequence_shonin", $("[name=sequence]:checked").val());
 
         as_loadMeisaiShonin(aspit.getFormData(searchForm, null, null));
     } else {
@@ -687,10 +697,10 @@ function asOnClick_loadMeisai() {
         isModified_meisaiForm = false;
 
         //クッキー値保存
-        aspit.saveCookie("limit", $(searchForm.pageLimit).val());
+        aspit.saveCookie("limit_history", $(searchForm.pageLimit).val());
         aspit.saveCookie("shoninStatus", $("[name=shoninStatus]:checked").val());
-        aspit.saveCookie("radioShoninUser", $("[name=radioShoninUser]:checked").val());
-        aspit.saveCookie("sequence", $("[name=sequence]:checked").val());
+        aspit.saveCookie("radioShoninUser_history", $("[name=radioShoninUser]:checked").val());
+        aspit.saveCookie("sequence_history", $("[name=sequence]:checked").val());
 
         as_loadMeisaiHistory(aspit.getFormData(searchForm, null, null));
     }
@@ -956,6 +966,9 @@ function updateCheckbox(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         },
         complete: function () { // 共通後処理
+            //明細再表示
+            as_loadMeisaiShonin(aspit.getFormData(searchForm, null, null));
+
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1070,6 +1083,7 @@ function afValidate_loadMeisaiHistory() {
     const $commonShohinCodeList = $(searchForm.commonShohinCodeList);
     const $textShohinName = $(searchForm.textShohinName);
     const $textStandard = $(searchForm.textStandard);
+    let xArray;
 
     //最終処理ステータス
     if ($("input[name^=shoninWait_]:checked").size() === 0) {
@@ -1105,7 +1119,7 @@ function afValidate_loadMeisaiHistory() {
         case "2":
             //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
             let makerPrivateCodeList = aspit.zenkakuToHankaku($makerPrivateCodeList.val());
-            let xArray = makerPrivateCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
+            xArray = makerPrivateCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
             xArray = _.filter(xArray, function (str) {
                 return (str !== "");
             });
@@ -1166,7 +1180,7 @@ function afValidate_loadMeisaiHistory() {
         case "2":
             //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
             let commonShohinCodeList = aspit.zenkakuToHankaku($commonShohinCodeList.val());
-            let xArray = commonShohinCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
+            xArray = commonShohinCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
             xArray = _.filter(xArray, function (str) {
                 return (str !== "");
             });

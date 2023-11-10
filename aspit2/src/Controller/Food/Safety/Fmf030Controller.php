@@ -130,7 +130,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = ['hidTransFlg' => $requestData['hidTransFlg'] ?? '0'];
+            $settingList = ['fromTransName' => $requestData['fromTransName'] ?? '0'];
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -185,10 +185,12 @@ class Fmf030Controller extends BaseAspitSafetyController
             'shohinUmu'                       => '0',
             'shohinRequest'                   => '0',
             'createDateTime'                  => '',
+            'shokuzaiKbn'                     => '0',
         ];
         $dao = new Fmf030Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $shokuzaiKbn = $requestData['shokuzaiKbn'];
         $reSearchList = [];
         foreach ($requestData as $key => $value) {
             if (strpos($key, 'resultArray') === 0) {
@@ -235,7 +237,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'shokuzaiKbn'));
     }
 
     /**
@@ -300,7 +302,6 @@ class Fmf030Controller extends BaseAspitSafetyController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
-        $batchId = $requestData['batchId'];
         $createDateTime = $requestData['createDateTime'];
         $resultArrayData = array_slice($requestData, 3);
         $dao = new Fmf030Dao($this);
@@ -313,14 +314,18 @@ class Fmf030Controller extends BaseAspitSafetyController
             $noShohinData = [];
             $multipleShohinData = [];
             $multipleItfCodeData = [];
+            $shokuzaiKbn = "";
 
             $rowCount = 0;
             foreach ($resultArrayData as $value) {
                 $resultArray = array();
-                $names = array('kigyoCode', 'kigyoName', 'shiiresakiShokuzaiCode', 'shiiresakiShokuzaiName', 'janCode');
+                $names = array('shokuzaiKbn', 'kigyoCode', 'kigyoName', 'shiiresakiShokuzaiCode', 'shiiresakiShokuzaiName', 'janCode');
                 $result = explode(",", $value);
                 for ($i = 0; $i < count($result); $i++) {
                     $resultArray[$names[$i]] = $result[$i];
+                }
+                if ($shokuzaiKbn === "") {
+                    $shokuzaiKbn = $resultArray['shokuzaiKbn'];
                 }
                 if ($resultArray['janCode'] === "") {
                     $noJanCodeData[] = $resultArray;
@@ -373,7 +378,8 @@ class Fmf030Controller extends BaseAspitSafetyController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'noJanCodeData', 'noShohinData', 'multipleShohinData', 'multipleItfCodeData'));
+        $this->set(compact('resultCode',
+            'resultMessage', 'noJanCodeData', 'noShohinData', 'multipleShohinData', 'multipleItfCodeData', 'shokuzaiKbn'));
     }
 
     /**

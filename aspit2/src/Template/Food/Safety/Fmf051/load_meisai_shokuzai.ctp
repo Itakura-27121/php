@@ -18,18 +18,19 @@ use App\Common\Enum\UserType;
  */
 ?>
 
-<?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm_shokuzai', 'type' => 'post']); ?>
-
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm_shokuzai', 'type' => 'post']); ?>
 <div id="detailArea_tableContent" class="flexbox-space-between">
-    <div id="divLoadMeisai_shokuzai">
+    <div id="divLoadMeisai_shokuzai" class="<?= ($pagingData->total === 0) ? 'margin-top' : '' ?>">
         <div id="paginationArea_loadMeisai" class="flexbox-space-between">
             <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
         </div>
         <div id="addMailList_Area" class="flexbox-space-between">
             <label class="cell_field">食材一覧</label>
-            <div id="addMailList_all" class="text-button input-button normal-color-button">全て追加</div>
+            <?php if ($pagingData->total > 0): ?>
+                <div id="addMailList_all" class="text-button input-button normal-color-button">全て追加</div>
+            <?php endif; ?>
         </div>
+        <?php if ($pagingData->total > 0): ?>
         <table id="shokuzaiTable" class="detail-table">
             <thead>
                 <tr>
@@ -90,22 +91,22 @@ use App\Common\Enum\UserType;
             <input type="hidden" id="hidLastRowNumber" value="<?= h($rowNumber) ?>">
             </tbody>
         </table>
+        <?php else: ?>
+            <div id="divNonShokuzai" class="notice-message">
+                検索結果は0件となっています。<br>検索条件を見直して再度検索を行ってください。
+            </div>
+        <?php endif; ?>
     </div>
 </div>
     <?php foreach ($requestData as $name => $value): ?>
         <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
-    <?= $this->AspitFood->formEnd(); ?>
+<?= $this->AspitFood->formEnd(); ?>
 
     <div id="paginationArea_loadMeisai_footer" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiUnder_'); ?>
     </div>
 
-<?php else: ?>
-<div class="divNonTable">
-    検索結果は0件となっています。<br>検索条件を見直して再度検索を行ってください。
-</div>
-<?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 

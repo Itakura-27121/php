@@ -3,6 +3,7 @@
 /*global inputForm: false */
 /*global URL_LOAD_SHOKUZAI: false */
 /*global openTmf210Form: false */
+/*global openFmf030Form: false */
 
 /**
  * 「仕入先自社管理食材マスタ」画面用JavaScriptファイル
@@ -59,6 +60,7 @@ let handlingDateEnd;
 
 // ポップアップウィンドウ
 let windowTmf210;
+let windowFmf030;
 
 //endregion
 
@@ -190,7 +192,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "shokuzai_button":
                 // 「食材選択」ボタン
-                // TODO: 商品関連付けマスタ(FMF030)の製造後にポップアップ処理を追加予定。
+                openWindowFmf030();
                 break;
             case "handlingDateStart_Y":
             case "handlingDateStart_M":
@@ -926,11 +928,11 @@ function asChangeItemInfoKanriKubun(){
 
     // TODO: 商品情報管理区分の区分値が0=対象？ごちゃごちゃしているので、最終的には既存食材マスタの区分値に揃えること。
     switch (xItemInfoKanriKubun) {
-        case "0": // 対象外
+        case "1": // 対象外
             $shokuzai_button.addClass("display-none");
             $delete_relation_button.addClass("display-none");
             break;
-        case "1": // 対象
+        case "0": // 対象
             $shokuzai_button.removeClass("display-none");
             $delete_relation_button.removeClass("display-none");
     }
@@ -1037,4 +1039,22 @@ function openWindowTmf210() {
     openTmf210Form.attachmentFileName3.value = $("#attachmentFileName3").val();
 
     openTmf210Form.submit();
+}
+
+/**
+ * 商品関連付けマスタ(FMF030)ポップアップ処理。
+ */
+function openWindowFmf030() {
+    //関連商品情報＞食材選択ポップアップ
+    // ポップアップ表示
+    if (windowFmf030 && !windowFmf030.closed) {
+        windowFmf030.close();
+    }
+    // 値を渡す
+    $("#fmf030ShiiresakiCode").val($("#workComCode").val());
+    $("#fmf030SelectKigyoCode").val("0");
+    $("#fmf030ShiiresakiShokuzaiCode").val($("#shokuzaiCode").val());
+    $("#fmf030ShiiresakiShokuzaiName").val($("#shokuzaiName").val());
+    windowPopupFmf030 = aspit.openWindow(URL_BLANK, "windowFmf030", 1250, 550);
+    openFmf030Form.submit();
 }

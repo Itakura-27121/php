@@ -196,6 +196,17 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=shiiresakiShokuzaiCodeMethod]", asChangeShiiresakiShokuzaiCodeMethod);
+    $(document).on("change", "input[type=radio][name='shokuzaiKbn']", function () {
+        if (this.value === "0") {
+            $("#kigyoCode").prop("disabled", false);
+            $("input[type=radio][name='shohinRequest']").prop("disabled", false);
+            $(".shokuzai-update span").text("仕入先食材更新");
+        } else if (this.value === "1") {
+            $("#kigyoCode").prop("disabled", true);
+            $("input[type=radio][name='shohinRequest']").prop("disabled", true);
+            $(".shokuzai-update span").text("自社管理食材更新");
+        }
+    });
 
     /*--------------------
      * 明細部イベント割り当て
@@ -287,6 +298,7 @@ function afOnloadOnce() { // jshint ignore:line
     //関連付け処理開始
     $(document).on("click", "#detailTable_loadLayerShohinInfoMeisai span.link-text,#actionInsert_loadLayerItfCodeSelect", function () {
         const titleKey = $("#titleKey_loadLayerShohinInfoSelect").val();
+        const shokuzaiKbn = $("input[type=hidden][name='shokuzaiKbn']").val();
 
         let key;
         let itfCode;
@@ -316,7 +328,7 @@ function afOnloadOnce() { // jshint ignore:line
             return;
         }
 
-        if ($("#hidTransFlg").val() === "1") {
+        if ($("#fromTransName").val() !== "0") {
             const xData = {
                 "shohinName": shohinName,
                 "makerCode": makerCode,
@@ -325,7 +337,7 @@ function afOnloadOnce() { // jshint ignore:line
                 "itfCode": itfCode,
                 "fdbFlg": fdbFlg,
             };
-            asOnClick_returnTmf210(xData);
+            asOnClick_returnTrans(xData);
         } else {
             const targetTr = $("input[name='titleKey']").filter(function () {
                 return $(this).val() === titleKey;
@@ -354,6 +366,8 @@ function afOnloadOnce() { // jshint ignore:line
                 {"name": "shiiresakiShokuzaiCode", "value": shiiresakiShokuzaiCode}
                 ,
                 {"name": "itfCode", "value": itfCode}
+                ,
+                {"name": "shokuzaiKbn", "value": shokuzaiKbn}
             ];
 
             asOnClick_updateRecords(xMergeData);
@@ -715,9 +729,11 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             //スマートフォン用の明細追加可否フラグを立てる
             appendable_loadMeisai = true;
             //コマンドボタンを表示
-            $("#commandInsertShohinInfoRequest").removeClass("display-none");
+            if ($("input[type=hidden][name='shokuzaiKbn']").val() === "0") {
+                $("#commandInsertShohinInfoRequest").removeClass("display-none");
+                $("#commandUpdateRelationRequest").removeClass("display-none");
+            }
             $("#commandInsertRequestCsv").removeClass("display-none");
-            $("#commandUpdateRelationRequest").removeClass("display-none");
             $("#commandUpdateAutoRelation").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
@@ -844,8 +860,6 @@ function as_updateRelationRequest(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -868,15 +882,18 @@ function asOnClick_deleteRecords(obj) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    let kigyoCode = obj.closest("tr").find("input[name='kigyoCode']").val();
-    let shiiresakiShokuzaiCode = obj.closest("tr").find("input[name='shiiresakiShokuzaiCode']").val();
-    let fdbFlg = obj.closest("tr").find("input[name='fdbFlg']").val();
-    let xMergeData = [
+    const shokuzaiKbn = $("input[type=hidden][name='shokuzaiKbn']").val();
+    const kigyoCode = obj.closest("tr").find("input[name='kigyoCode']").val();
+    const shiiresakiShokuzaiCode = obj.closest("tr").find("input[name='shiiresakiShokuzaiCode']").val();
+    const fdbFlg = obj.closest("tr").find("input[name='fdbFlg']").val();
+    const xMergeData = [
         {"name": "kigyoCode", "value": kigyoCode}
         ,
         {"name": "shiiresakiShokuzaiCode", "value": shiiresakiShokuzaiCode}
         ,
         {"name": "fdbFlg", "value": fdbFlg}
+        ,
+        {"name": "shokuzaiKbn", "value": shokuzaiKbn}
     ];
 
     //削除実行
@@ -916,8 +933,6 @@ function as_deleteRecords(vData) {
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -999,7 +1014,6 @@ function as_waitFmp080_UpdateAutoRelation(jsonFmp080) {
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
                         as_UpdateAutoRelation(xMergeData);
-                        aspit.closeLoadingWait();
                         break;
                     case CODE_PROCESSING:
                         //待ち合わせ続行
@@ -1037,14 +1051,15 @@ function as_waitFmp080_UpdateAutoRelation(jsonFmp080) {
  */
 function as_UpdateAutoRelation(vData) {
     //Ajax呼び出し
-    let checkedArrays = [];
+    const checkedArrays = [];
     $("input[name='selectFlag']:checked").not("#newDataRow *").closest("tr").each(function (index) {
-        let kigyoCode = $(this).find("input[name='kigyoCode']").val();
-        let kigyoName = $(this).find("input[name='kigyoName']").val();
-        let shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
-        let shiiresakiShokuzaiName = $(this).find("input[name='shiiresakiShokuzaiName']").val();
-        let shiiresakiKigyoShokuzaiJanCode = $(this).find("input[name='shiiresakiKigyoShokuzaiJanCode']").val();
-        checkedArrays[index] = [kigyoCode, kigyoName, shiiresakiShokuzaiCode, shiiresakiShokuzaiName, shiiresakiKigyoShokuzaiJanCode];
+        const shokuzaiKbn = $("input[type=hidden][name='shokuzaiKbn']").val();
+        const kigyoCode = $(this).find("input[name='kigyoCode']").val();
+        const kigyoName = $(this).find("input[name='kigyoName']").val();
+        const shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
+        const shiiresakiShokuzaiName = $(this).find("input[name='shiiresakiShokuzaiName']").val();
+        const shiiresakiKigyoShokuzaiJanCode = $(this).find("input[name='shiiresakiKigyoShokuzaiJanCode']").val();
+        checkedArrays[index] = [shokuzaiKbn, kigyoCode, kigyoName, shiiresakiShokuzaiCode, shiiresakiShokuzaiName, shiiresakiKigyoShokuzaiJanCode];
     });
 
     let xMergeData = checkedArrays.map((checkedArray, index) => {
@@ -1052,7 +1067,7 @@ function as_UpdateAutoRelation(vData) {
     });
     xMergeData = [...vData, ...xMergeData];
 
-    let xData = aspit.getFormData(null, xMergeData, null);
+    const xData = aspit.getFormData(null, xMergeData, null);
     aspit.load({
         selector: "#resultContainer"
         , name: "as_UpdateAutoRelation"
@@ -1079,17 +1094,17 @@ function as_UpdateAutoRelation(vData) {
 function asOnClick_ReSearch() {
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    let xMergeDataArray = [];
-    let xPageLimitData = {"name": "pageLimit", "value": aspit.loadCookie("pageLimit", 10)};
+    const shokuzaiKbn = $("input[type=hidden][name='shokuzaiKbn']").val();
+    const xMergeDataArray = [{"name": "shokuzaiKbn", "value": shokuzaiKbn}];
+    const xPageLimitData = {"name": "pageLimit", "value": aspit.loadCookie("pageLimit", 10)};
     xMergeDataArray.push(xPageLimitData);
     $("#detailArea_noJanCode tbody tr,#detailArea_noShohin tbody tr,#detailArea_multipleShohin tbody tr,#detailArea_multipleItfCode tbody tr").each(function (index) {
-        let kigyoCode = $(this).find("input[name='kigyoCode']").val();
-        let shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
-        let shiiresakiShokuzaiName = $(this).find("input[name='shiiresakiShokuzaiName']").val();
-        let shiiresakiKigyoShokuzaiJanCode = $(this).find("input[name='janCode']").val();
-        let xArray = [kigyoCode, shiiresakiShokuzaiCode, shiiresakiShokuzaiName, shiiresakiKigyoShokuzaiJanCode];
-        let xMergeData = {"name": "resultArray" + index, "value": xArray};
+        const kigyoCode = $(this).find("input[name='kigyoCode']").val();
+        const shiiresakiShokuzaiCode = $(this).find("input[name='shiiresakiShokuzaiCode']").val();
+        const shiiresakiShokuzaiName = $(this).find("input[name='shiiresakiShokuzaiName']").val();
+        const shiiresakiKigyoShokuzaiJanCode = $(this).find("input[name='janCode']").val();
+        const xArray = [kigyoCode, shiiresakiShokuzaiCode, shiiresakiShokuzaiName, shiiresakiKigyoShokuzaiJanCode];
+        const xMergeData = {"name": "resultArray" + index, "value": xArray};
         xMergeDataArray.push(xMergeData);
     });
 
@@ -1498,8 +1513,6 @@ function as_updateRecords(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -1539,9 +1552,9 @@ function asOnClick_openWindowTmf210(obj) {
 }
 
 /**
- * 業者企業食材ﾏｽﾀに食材名を返却
+ * 遷移元画面に食材名を返却
  */
-function asOnClick_returnTmf210(vData) {
+function asOnClick_returnTrans(vData) {
     window.opener.inputForm.txtShohinName.value = vData.shohinName;
     window.opener.inputForm.hidShohinName.value = vData.shohinName;
     window.opener.inputForm.hidShohinName.value = vData.makerPrivateCode;
@@ -1550,8 +1563,10 @@ function asOnClick_returnTmf210(vData) {
     window.opener.inputForm.hidCoShohin.value = vData.commonShohinCode;
     window.opener.inputForm.hidFDBFLG.value = vData.itfCode;
     window.opener.inputForm.hidITFCode.value = vData.fdbFlg;
-    window.opener.asSetKigyoShokuzaiName();
-    window.opener.asSetKigyoShokuzaiKanaName();
+    if ($("#fromTransName").val() === "tmf210") {
+        window.opener.asSetKigyoShokuzaiName();
+        window.opener.asSetKigyoShokuzaiKanaName();
+    }
     window.close();
 }
 

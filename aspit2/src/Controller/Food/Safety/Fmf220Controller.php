@@ -198,7 +198,7 @@ class Fmf220Controller extends BaseAspitSafetyController
 
         //食材データの初期値をセット（新規登録時の初期画面用）
         if ($requestData['shoriMode'] === self::INSERT_SHOKUZAI && $requestData['shoriPhase'] === self::SHORI_PHASE_INPUT && $requestData['commandId'] === '') {
-            $defaultShokuzaiData = self::getDefaultShokuzaiData($this->getBaseDate());
+            $defaultShokuzaiData = self::getDefaultShokuzaiData();
             $requestData = array_merge($requestData, $defaultShokuzaiData);
         }
 
@@ -212,20 +212,11 @@ class Fmf220Controller extends BaseAspitSafetyController
                     $resultCode = CODE_NO_RECORD;
                 }
                 // 関連商品情報のレコード取得
-                if ($requestData['itemInfoKanriKubun'] === '1') {
-                    $FDBItemRelationData = $dao->selectFDBItemRelationData($requestData);
-                    if (empty($FDBItemRelationData)) {
-                        $FDBItemRelationData = self::getDefaultFDBItemRelationData();
-                    }
-                } else {
-                    $FDBItemRelationData = self::getDefaultFDBItemRelationData();
-                }
-                $requestData = array_merge($requestData, $FDBItemRelationData);
+                $FDBItemRelationData = $dao->selectFDBItemRelationData($requestData);
                 if ($requestData['commandId'] === '') {
                     //更新時、配列キーとDB項目名を揃えて初期値から上書きを行う
-                    $shokuzaiMasterData = self::getShokuzaiDataByRecordData($shokuzaiMasterData);
+                    $shokuzaiMasterData = self::getShokuzaiDataByRecordData($shokuzaiMasterData + $FDBItemRelationData);
                     $requestData = array_merge($requestData, $shokuzaiMasterData);
-                    $requestData = array_merge($requestData, $FDBItemRelationData);
                 }
             } else {
                 $resultCode = CODE_SUCCESSFUL;
@@ -313,8 +304,10 @@ class Fmf220Controller extends BaseAspitSafetyController
                             // 食材のデータ更新
                             $count += $dao->updateShokuzaiRecord($requestData, $updateDateTime);
                         }
-                        // FDB関連情報の更新
-                        $count += $dao->deleteInsertFDBItemRelationData($requestData, $updateDateTime);
+                        // 商品関連情報の選択が変更されている場合はFDB関連情報を更新する
+                        if (self::checkRelationDataExecuteUpdate($requestData)) {
+                            $count += $dao->deleteInsertFDBItemRelationData($requestData, $updateDateTime);
+                        }
                         return $count;
                     }, $dao->getConnectionNo());
                     if ($rowCount > 0) {
@@ -412,11 +405,10 @@ class Fmf220Controller extends BaseAspitSafetyController
     /**
      * 食材データの初期値取得処理
      *
-     * @param string  $baseDate  システム日付
      * @return array 食材データの初期値の配列
      */
     private
-    static function getDefaultShokuzaiData(string $baseDate): array
+    static function getDefaultShokuzaiData(): array
     {
         return [
             'shokuzaiCode'              => '',
@@ -424,7 +416,7 @@ class Fmf220Controller extends BaseAspitSafetyController
             'shokuzaiKana'              => '',
             'kikaku'                    => '',
             'kikakuKana'                => '',
-            'handlingDateStart'         => $baseDate,
+            'handlingDateStart'         => date_create_immutable('today')->format(DateTimeUtility::DATE),
             'handlingDateEnd'           => '',
             'temperatureZone'           => 0 ,
             'itemInfoKanriKubun'        => 0 ,
@@ -435,32 +427,20 @@ class Fmf220Controller extends BaseAspitSafetyController
             'attachmentFileId1'         => 0 ,
             'attachmentFileId2'         => 0 ,
             'attachmentFileId3'         => 0 ,
-        ];
-    }
-
-    /**
-     * FDB商品関連情報の初期値取得処理
-     *
-     * @return array FDB商品関連情報データの初期値の配列
-     */
-    private
-    static function getDefaultFDBItemRelationData(): array
-    {
-        return [
+            'shohinInfo_shohinName'         => '',
             'shohinInfo_makerCode'          => '',
             'shohinInfo_makerPrivateCode'   => '',
             'shohinInfo_commonShohinCode'   => '',
             'shohinInfo_ITFCode'            => '',
-            'shohinInfo_FDBFLG'             => 0 ,
-            'shohinInfo_shohinName'         => '',
+            'shohinInfo_FDBFLG'             => '',
         ];
     }
 
     /**
      * 画面項目とDBレコード項目名の紐付け処理。
      *
-     * @param array $recordData [M_仕入先自社管理食材]のレコードデータ
-     * @return array レコードデータ
+     * @param array $recordData DBから取得したレコードデータ
+     * @return array キーを置き換えたレコードデータ
      */
     private
     static function getShokuzaiDataByRecordData(array $recordData): array
@@ -483,11 +463,11 @@ class Fmf220Controller extends BaseAspitSafetyController
             'attachmentFileName2'       => $recordData['添付ﾌｧｲﾙ名称2'],
             'attachmentFileName3'       => $recordData['添付ﾌｧｲﾙ名称3'],
 
-            'shohinInfo_shohinName'         => $recordData['FDB商品名'],
-            'shohinInfo_makerCode'          => $recordData['ﾒｰｶｰCD'],
-            'shohinInfo_makerPrivateCode'   => $recordData['ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄCD'],
-            'shohinInfo_commonShohinCode'   => $recordData['共通商品CD'],
-            'shohinInfo_ITFCode'            => $recordData['ITFCD'],
+            'shohinInfo_shohinName'         => $recordData['商品名称'],
+            'shohinInfo_makerCode'          => $recordData['メーカーコード'],
+            'shohinInfo_makerPrivateCode'   => $recordData['メーカープライベートコード'],
+            'shohinInfo_commonShohinCode'   => $recordData['共通商品コード'],
+            'shohinInfo_ITFCode'            => $recordData['ITFコード'],
             'shohinInfo_FDBFLG'             => $recordData['FDBFLG'],
         ];
     }
@@ -534,9 +514,36 @@ class Fmf220Controller extends BaseAspitSafetyController
     private static function getItemInfoKanriKubunList(): array
     {
         return [
-            0 => "対象外",
-            1 => "対象",
+            1 => "対象外",
+            0 => "対象",
         ];
+    }
+
+    /**
+     * 関連商品情報に変更が行われているかのチェック処理。
+     *
+     * @param array $requestData 画面情報
+     * @return bool true:変更有り false:変更無し
+     */
+    private
+    static function checkRelationDataExecuteUpdate(array $requestData): bool
+    {
+        if ($requestData['hidMakerCd'] !== $requestData['shohinInfo_makerCodeOriginal']) {
+            return true;
+        }
+        if ($requestData['hidMakerPCd'] !== $requestData['shohinInfo_makerPrivateCodeOriginal']) {
+            return true;
+        }
+        if ($requestData['hidCoShohin'] !== $requestData['shohinInfo_commonShohinCodeOriginal']) {
+            return true;
+        }
+        if ($requestData['hidFDBFLG'] !== $requestData['shohinInfo_FDBFLGOriginal']) {
+            return true;
+        }
+        if ($requestData['hidITFCode'] !== $requestData['shohinInfo_ITFCodeOriginal']) {
+            return true;
+        }
+        return false;
     }
 
     //endregion

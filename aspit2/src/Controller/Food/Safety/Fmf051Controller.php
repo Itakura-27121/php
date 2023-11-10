@@ -159,6 +159,7 @@ class Fmf051Controller extends BaseAspitSafetyController
             $searchFormData = [
                 'pageLimit'                     => self::PAGE_LIMIT_DEFAULT,
                 'baseDate'                      => date_create_immutable('today')->format(DateTimeUtility::DATE),
+                'shokuzaiKubun'                 => 1,
                 'shokuzaiCodeMethod'            => CodeMethod::VALUE,
                 'JANCodeMethod'                 => CodeMethod::VALUE,
                 'shokuzaiNameCondition'         => 1,
@@ -241,7 +242,9 @@ class Fmf051Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'updateFlg'      => "0",
+            'updateFlg'      => '0',
+            'kigyo'          => '0',
+            'shokuzaiKubun'  => '1',
         ];
         $createDateTime = $requestData['createDateTime'];
 

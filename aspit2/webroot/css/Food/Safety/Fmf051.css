@@ -98,6 +98,14 @@
     width: 700px;
 }
 
+.margin-top {
+    margin-top: 40px;
+}
+
+#divNonShokuzai {
+    margin-top: 50px;
+}
+
 #shokuzaiTable td:nth-of-type(1){
     width: 30%;
 }

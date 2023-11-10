@@ -9,7 +9,6 @@ namespace App\Controller\Food\Master\Dao;
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Dao\Food\Kintai\KintaiDao;
-use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\NameMethod;
@@ -318,11 +317,7 @@ SQL;
     {
         $kigyoMaster = new MKigyoDao($this->info);
         $baseDao = new KintaiDao($this->info);
-
-        //TMP_店舗別勤怠基本の作成
-        $kintaiMasterDao = new KintaiMasterDao($this->info);
-        $tenpoCode = '0';
-        $kintaiMaster = $kintaiMasterDao->selectTmpKintaiMaster($this->getAspitSession()->workComCode(), ['0' => $tenpoCode])[$tenpoCode];
+        $kintaiMaster = $this->selectKintaiMaster($this->getAspitSession()->workComCode());
 
         //前年、当年、翌年のリスト
         $nendoYearList = [
@@ -333,13 +328,13 @@ SQL;
         //年度ループ
         foreach ($nendoYearList as $nendoIdx => $nendoYear) {
             //年度開始月度を取得
-            $nendoStartGetsudo = $baseDao->getNendoGetsudoByNendoForKintai($nendoYear, $kintaiMaster->getByColName('人件費累計開始日'), $kigyoMaster->selectByKigyoCode($this->getAspitSession()->workComCode())['年度ﾌﾗｸﾞ'])['from'];
+            $nendoStartGetsudo = $baseDao->getNendoGetsudoByNendoForKintai($nendoYear, $kintaiMaster['人件費累計開始日'], $kigyoMaster->selectByKigyoCode($this->getAspitSession()->workComCode())['年度ﾌﾗｸﾞ'])['from'];
 
-            $tempDate = date_create_immutable(substr($nendoStartGetsudo, 0, 4) . '-' . str_pad($kintaiMaster->getByColName('人件費累計開始日'), 2, '0', STR_PAD_LEFT) . '-01');
+            $tempDate = date_create_immutable(substr($nendoStartGetsudo, 0, 4) . '-' . str_pad($kintaiMaster['人件費累計開始日'], 2, '0', STR_PAD_LEFT) . '-01');
             //月度ループ
             for ($getsudoIdx = 0; $getsudoIdx < 12; $getsudoIdx++) {
                 $getsudoList[$nendoIdx][$getsudoIdx]['年月'] = $nendoYear . '/' . $tempDate->format('m');
-                $tempGetsudoDate = $this->getGetsudoDate($tempDate->format('Y/m'), $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                $tempGetsudoDate = $this->getGetsudoDate($tempDate->format('Y/m'), $kintaiMaster['締日'], $kintaiMaster['月度ﾌﾗｸﾞ']);
                 $getsudoList[$nendoIdx][$getsudoIdx]['開始日'] = $tempGetsudoDate['from'];
                 $getsudoList[$nendoIdx][$getsudoIdx]['終了日'] = $tempGetsudoDate['to'];
                 $getsudoList[$nendoIdx][$getsudoIdx]['範囲'] = $tempGetsudoDate['from'] . ' ～ ' . $tempGetsudoDate['to'];
@@ -349,6 +344,32 @@ SQL;
             }
         }
         return $getsudoList;
+    }
+
+    /**
+     * [M_勤怠基本]を取得
+     *
+     * @param string $kigyoCode 企業CD
+     * @return array
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
+     */
+    private function selectKintaiMaster(string $kigyoCode): array
+    {
+        $sql = <<<SQL
+SELECT
+  人件費累計開始日
+, 締日
+, 月度ﾌﾗｸﾞ
+FROM M_勤怠基本 WITH(NOLOCK)
+WHERE
+  企業CD = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        return $stmt->selectFirstRow();
     }
 
     /**
@@ -549,8 +570,8 @@ SQL;
         $stmt->bindIntValue('monthWorkTime_PA', $data['monthWorkTime_PA']);
         $stmt->bindIntValue('dayWorkTime_Foreign', $data['dayWorkTime_Foreign']);
         $stmt->bindIntValue('weekWorkTime_Foreign', $data['weekWorkTime_Foreign']);
-        $stmt->bindIntValue('monthDigit', $data['monthDigit']);
-        $stmt->bindIntValue('monthHasuShori', $data['monthHasuShori']);
+        $stmt->bindIntValue('monthDigit', $data['changeWorkType'] === self::CHANGE_WORK_TYPE_MONTH || $data['execMode'] === self::EXEC_MODE_UPDATE ? $data['monthDigit'] : '0');
+        $stmt->bindIntValue('monthHasuShori', $data['changeWorkType'] === self::CHANGE_WORK_TYPE_MONTH || $data['execMode'] === self::EXEC_MODE_UPDATE ? $data['monthHasuShori'] : '2');
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDate', $updateDate);
         return $stmt->executeSql();
@@ -646,8 +667,9 @@ SQL;
             //[M_履歴_変形労働別月別所定時間設定]データ登録
             $this->insertHistoryChangWorkMonthFixedTime($updateDate, $data);
         }
-        $this->deleteChangWorkMonthFixedTime($data);
         if ($data['execMode'] === self::EXEC_MODE_INSERT || $data['execMode'] === self::EXEC_MODE_UPDATE) {
+            //[M_変形労働別月別所定時間設定]データ削除
+            $this->deleteChangWorkMonthFixedTimeByNendo($data);
             //所定時間の入力がある月度のみ抽出し二次元配列に変換
             $dataListByMonth = [];
             for ($idx1 = 1; $idx1 <= 3; $idx1++) {
@@ -663,6 +685,9 @@ SQL;
                 //[M_変形労働別月別所定時間設定]データ登録
                 $this->insertChangWorkMonthFixedTime($data['patternCode'], $dataListByMonth, $updateDate);
             }
+        } else {
+            //[M_変形労働別月別所定時間設定]データ削除
+            $this->deleteChangWorkMonthFixedTime($data);
         }
     }
 
@@ -672,7 +697,7 @@ SQL;
      * @param array $dataList 更新値
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteChangWorkMonthFixedTime(array $dataList)
+    private function deleteChangWorkMonthFixedTimeByNendo(array $dataList)
     {
         $sql = <<<SQL
 DELETE FROM dbo.M_変形労働別月別所定時間設定
@@ -702,31 +727,35 @@ SQL;
      */
     private function insertChangWorkMonthFixedTime(string $patternCode, array $dataList, string $updateDate)
     {
-        $sql = 'INSERT INTO';
-        $sql .= ' M_変形労働別月別所定時間設定 (';
-        $sql .= '  企業CD';
-        $sql .= ', 変形労働ﾊﾟﾀｰﾝCD';
-        $sql .= ', 年';
-        $sql .= ', 年月';
-        $sql .= ', 月所定時間';
-        $sql .= ', 月所定時間PA';
-        $sql .= ', ﾕｰｻﾞID';
-        $sql .= ', 更新日付';
-        $sql .= ')';
+        $sql = /** @lang text */
+            <<<SQL
+INSERT INTO
+ M_変形労働別月別所定時間設定 (
+  企業CD
+, 変形労働ﾊﾟﾀｰﾝCD
+, 年
+, 年月
+, 月所定時間
+, 月所定時間PA
+, ﾕｰｻﾞID
+, 更新日付
+)
+SQL;
+        $selectList = [];
         foreach ($dataList as $getsudo => $data) {
-            if ($getsudo !== array_key_first($dataList)) {
-                $sql .= ' UNION ALL';
-            }
-            $sql .= ' SELECT';
-            $sql .= '  :kigyoCode_' . $getsudo;
-            $sql .= ', :patternCode_' . $getsudo;
-            $sql .= ', :nendo_' . $getsudo;
-            $sql .= ', :nenGetsudo_' . $getsudo;
-            $sql .= ', :monthFixedTimeShain_' . $getsudo;
-            $sql .= ', :monthFixedTimePA_' . $getsudo;
-            $sql .= ', :userId_' . $getsudo;
-            $sql .= ', :updateDate_' . $getsudo;
+            $selectList[] = <<<SELECT_SQL
+ SELECT
+  :kigyoCode_{$getsudo}
+, :patternCode_{$getsudo}
+, :nendo_{$getsudo}
+, :nenGetsudo_{$getsudo}
+, :monthFixedTimeShain_{$getsudo}
+, :monthFixedTimePA_{$getsudo}
+, :userId_{$getsudo}
+, :updateDate_{$getsudo}
+SELECT_SQL;
         }
+        $sql .= implode(' UNION ALL ', $selectList);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -741,6 +770,27 @@ SQL;
             $stmt->bindStrValue('userId_' . $getsudo, $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('updateDate_' . $getsudo, $updateDate);
         }
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_変形労働別月別所定時間設定]データ削除
+     *
+     * @param array $dataList 更新値
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteChangWorkMonthFixedTime(array $dataList)
+    {
+        $sql = <<<SQL
+DELETE FROM dbo.M_変形労働別月別所定時間設定
+WHERE dbo.M_変形労働別月別所定時間設定.企業CD = :kigyoCode
+AND dbo.M_変形労働別月別所定時間設定.変形労働ﾊﾟﾀｰﾝCD = :patternCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $dataList['patternCode']);
         $stmt->executeSql();
     }
 
@@ -778,17 +828,21 @@ INSERT INTO [M_履歴_変形労働別月別所定時間設定] (
  FROM [M_変形労働別月別所定時間設定]
  WHERE [企業CD] = :kigyoCode
  AND [変形労働ﾊﾟﾀｰﾝCD] = :patternCode
- AND [年] IN(:nendo_1 ,:nendo_2,:nendo_3)
 SQL;
+        if ($data['execMode'] === self::EXEC_MODE_UPDATE) {
+            $sql .= ' AND [年] IN(:nendo_1, :nendo_2, :nendo_3)';
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('updateDate', $updateDate);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('patternCode', $data['patternCode']);
-        $stmt->bindStrValue('nendo_1', $data['nendo_1']);
-        $stmt->bindStrValue('nendo_2', $data['nendo_2']);
-        $stmt->bindStrValue('nendo_3', $data['nendo_3']);
+        if ($data['execMode'] === self::EXEC_MODE_UPDATE) {
+            $stmt->bindStrValue('nendo_1', $data['nendo_1']);
+            $stmt->bindStrValue('nendo_2', $data['nendo_2']);
+            $stmt->bindStrValue('nendo_3', $data['nendo_3']);
+        }
         $stmt->executeSql();
     }
 

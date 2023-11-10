@@ -194,20 +194,19 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('errorCount', ['value' => '0']); ?>
 
 <?php // 食の安心情報（FDB企業CDは画面表示時の情報を引き継ぐ） ?>
-<?= $this->AspitFood->hidden('hidShohinName', ['value' => '']); ?>
-<?= $this->AspitFood->hidden('hidMakerCd', ['value' => '']); ?>
-<?= $this->AspitFood->hidden('hidMakerPCd', ['value' => '']); ?>
-<?= $this->AspitFood->hidden('hidCoShohin', ['value' => '']); ?>
-<?= $this->AspitFood->hidden('hidFDBFLG', ['value' => '']); ?>
-<?= $this->AspitFood->hidden('hidITFCode', ['value' => '']); ?>
+<?= $this->AspitFood->hidden('hidShohinName', ['value' => $requestData['shohinInfo_shohinName']]); ?>
+<?= $this->AspitFood->hidden('hidMakerCd', ['value' => $requestData['shohinInfo_makerCode']]); ?>
+<?= $this->AspitFood->hidden('hidMakerPCd', ['value' => $requestData['shohinInfo_makerPrivateCode']]); ?>
+<?= $this->AspitFood->hidden('hidCoShohin', ['value' => $requestData['shohinInfo_commonShohinCode']]); ?>
+<?= $this->AspitFood->hidden('hidFDBFLG', ['value' => $requestData['shohinInfo_FDBFLG']]); ?>
+<?= $this->AspitFood->hidden('hidITFCode', ['value' => $requestData['shohinInfo_ITFCode']]); ?>
 
 <?php // 食の安心情報 （画面初期表示時情報・更新時に変更があったか否かの判断に利用）?>
-    <?php //TODO:後ほど実装する際に必要 ?>
-<?= $this->AspitFood->hidden('shohinInfo_makerCodeOriginal', ['value' => '']); ?>
-<?= $this->AspitFood->hidden('shohinInfo_makerPrivateCodeOriginal', ['value' => '']); ?>
-<?= $this->AspitFood->hidden('shohinInfo_commonShohinCodeOriginal', ['value' => '']); ?>
-<?= $this->AspitFood->hidden('shohinInfo_FDBFLGOriginal', ['value' => '']); ?>
-<?= $this->AspitFood->hidden('shohinInfo_ITFCodeOriginal', ['value' => '']); ?>
+<?= $this->AspitFood->hidden('shohinInfo_makerCodeOriginal', ['value' => $requestData['shohinInfo_makerCodeOriginal']]); ?>
+<?= $this->AspitFood->hidden('shohinInfo_makerPrivateCodeOriginal', ['value' => $requestData['shohinInfo_makerPrivateCodeOriginal']]); ?>
+<?= $this->AspitFood->hidden('shohinInfo_commonShohinCodeOriginal', ['value' => $requestData['shohinInfo_commonShohinCodeOriginal']]); ?>
+<?= $this->AspitFood->hidden('shohinInfo_FDBFLGOriginal', ['value' => $requestData['shohinInfo_FDBFLGOriginal']]); ?>
+<?= $this->AspitFood->hidden('shohinInfo_ITFCodeOriginal', ['value' => $requestData['shohinInfo_ITFCodeOriginal']]); ?>
 
 <?php // 添付ファイル情報(入力リセット用情報も含む） ?>
 <?= $this->AspitFood->hidden('attachmentFileId1', ['value' => $requestData['attachmentFileId1']]) ?>

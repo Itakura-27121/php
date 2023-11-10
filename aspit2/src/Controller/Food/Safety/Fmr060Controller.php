@@ -191,8 +191,8 @@ class Fmr060Controller extends BaseAspitSafetyController
                 'geneticRecombination'          => 0,
                 'allergenSelect'                => 9,
                 'recipeDeployment'              => 2,
-                'gyotaiCode'                    => $gyotaiName['業態CD'],
-                'gyotaiName'                    => $gyotaiName['業態名称']
+                'gyotaiCode'                    => $gyotaiName['業態CD'] ?? 0,
+                'gyotaiName'                    => $gyotaiName['業態名称'] ?? ''
             ];
 
             //・画面JavaScriptの変数初期化用配列への追加

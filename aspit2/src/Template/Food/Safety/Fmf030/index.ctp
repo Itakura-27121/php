@@ -139,7 +139,7 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <tr>
-            <td class="criteria-cell-label">
+            <td class="criteria-cell-label shokuzai-update">
                 <span>仕入先食材更新</span>
             </td>
             <td colspan="3">
@@ -219,4 +219,4 @@ use App\View\AspitFoodView;
 <input type="hidden" name="kigyoCode" value="">
 <input type="hidden" name="fdbFlg" value="">
 <?= $this->AspitFood->formEnd(); ?>
-<input type="hidden" id="hidTransFlg" value="<?= h($settingList['hidTransFlg']); ?>"/>
+<input type="hidden" id="fromTransName" value="<?= h($settingList['fromTransName']); ?>"/>

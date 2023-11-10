@@ -160,6 +160,9 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->select('monthHasuShori', ['2' => '切り上げ', '1' => '四捨五入', '0' => '切り捨て'], ['val' => $patternData['端数処理']]); ?>
                     </td>
                 </tr>
+            <?php else: ?>
+                <?= $this->AspitFood->hidden('monthDigit', ['val' => $patternData['桁数']]) ?>
+                <?= $this->AspitFood->hidden('monthHasuShori', ['val' => $patternData['端数処理']]) ?>
             <?php endif; ?>
         </table>
         <?php if ($patternData['変形労働種別'] === Tmfl21Dao::CHANGE_WORK_TYPE_MONTH): ?>
