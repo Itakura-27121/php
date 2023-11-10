@@ -102,11 +102,11 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         'data-name'     => $column['項目名'], //カレンダータイトルに使用
                     ]);
             } elseif ($fdbData->isExistCodeList($column)) {
-                //・テキスト + セレクトボックス（活性固定）
+                //・テキスト（非活性） + セレクトボックス（活性）
                 $html .= $this->AspitFood->text("text_{$column['numberKey']}", $column['ﾁｪｯｸ用桁数'], [
                     'class'    => "numeric-{$column['ﾁｪｯｸ用桁数']}",
                     'value'    => $fdbData->getData($key),
-                    'disabled' => $isDisabled,
+                    'disabled' => true,
                 ]);
                 return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
                         'value' => $fdbData->getDataAsSelect($column),

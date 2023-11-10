@@ -322,13 +322,6 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
     /*--------------------
-     * 検索レイヤ表示用
-     */
-    //ＪＩＣＦＳコード（標準分類）
-    $(document).on("click", "#jicfsSearchSingle", () => {
-        aspit.openSfJicfsSingleSearchLayer("fdbInput_0_1_13", "");
-    });
-    /*--------------------
      * 入力画面、確認画面イベント割り当て
      */
     //項目説明レイヤ
@@ -369,6 +362,10 @@ function afOnloadOnce() { // jshint ignore:line
      * ・id="fdbInput_{ﾏｽﾀ識別CD}_{ｶﾃｺﾞﾘｰCD}_{項目連番}" の形式
      * ・画像情報のｶﾃｺﾞﾘｰCDは 0 と 画像区分(G01,G02,...）からなる。
      */
+    //ＪＩＣＦＳコード（標準分類）
+    $(document).on("click", "#jicfsSearchSingle", () => {
+        aspit.openSfJicfsSingleSearchLayer("fdbInput_0_1_13", "");
+    });
     //メーカーコード区分
     $(document).on("change", "#fdbInput_0_0_1, #fdbInput_1_0_2, #fdbInput_2_0_1, #fdbInput_3_0_1", function () {
         //同じ項目は同じ入力値にする
@@ -405,9 +402,38 @@ function afOnloadOnce() { // jshint ignore:line
         $("#fdbInput_2_0_4").val(value);
         $("#fdbInput_3_0_4").val(value);
     });
+    //販売対象国コード
+    $(document).on("change", "#fdbInput_0_1_61", function () {
+        $("#text_0_1_61").val($(this).val());
+    });
+    //原産国コード
+    $(document).on("change", "#fdbInput_0_3_313", function () {
+        $("#text_0_3_313").val($(this).val());
+        $("#fdbInput_0_3_314").val($(this).children(":selected").text());
+    });
     //消費税区分
     $(document).on("change", "#fdbInput_0_11_90", function () {
-        //TODO: 消費税率をセット fdbInput_0_11_91 Mｺﾝﾄﾛｰﾙから取得しておく必要がある
+        const $input = $("#fdbInput_0_11_91").parent().find("input");
+        let xTaxRate;
+
+        switch ($(this).val()) {
+            case "2": //非課税
+                xTaxRate = "0";
+                break;
+            case "3": //標準税率
+                xTaxRate = $("#setting_taxRate").val();
+                break;
+            case "5": //軽減税率
+                xTaxRate = $("#setting_reducedTaxRate").val();
+                break;
+            default:
+                xTaxRate = "";
+        }
+        $input.each(((vTaxRate) => {
+            return (index, elem) => {
+                $(elem).val(vTaxRate);
+            };
+        })(xTaxRate));
     });
     /*--------------------
      * レイヤ部イベント割り当て

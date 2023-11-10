@@ -9,6 +9,7 @@ namespace App\Controller\Food\Safety\Dao;
 //インポート
 use App\Common\Dao\AspitStatement;
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\MControlDao;
 use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\LStatusCode;
@@ -211,6 +212,28 @@ SQL;
         $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
         // 存在チェック
         return $stmt->selectExistData();
+    }
+
+    /**
+     * 設定リスト取得処理。
+     * - [M_ｺﾝﾄﾛｰﾙ] を取得
+     * - index.ctp に「setting_{キー}」で埋め込み
+     *
+     * @return array 設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSettingList(): array
+    {
+        $now = date_create_immutable()->format(DateTimeUtility::DATE);
+        $list = [];
+
+        //・M_ｺﾝﾄﾛｰﾙ
+        $dao = new MControlDao($this->info);
+        $data = $dao->selectData();
+        $list['taxRate'] = $data['新消費税開始日'] <= $now ? $data['新消費税率'] : $data['旧消費税率'];
+        $list['reducedTaxRate'] = $data['新消費税開始日'] <= $now ? $data['新軽減税率'] : $data['旧軽減税率'];
+
+        return $list;
     }
     //endregion
 

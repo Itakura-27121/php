@@ -159,14 +159,17 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
             //TODO ↑テストデータ
 
+            //・必須マスタ存在チェック
+            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+
             //・メーカーログイン判定（なりすましを加味）
             $requestData['isMaker'] = $dao->selectMakerInfo($requestData['makerCode'])['isMaker'];
 
             //・商品情報の存在チェック
             $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+            //・設定リストの取得
+            $settingList = $dao->selectSettingList();
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_DATA', 'fmf020', 'loadData');
@@ -207,7 +210,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
 
             //・画面固有View変数の初期化
-            $this->set(compact('requestData'));
+            $this->set(compact('requestData', 'settingList'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->index：初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -325,6 +328,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 //個別のセレクト
                 $itfCodeList = $dao->selectItfCodeList($requestData);
                 $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
+
             }
 
             //・一時保存データ読込画面の表示
