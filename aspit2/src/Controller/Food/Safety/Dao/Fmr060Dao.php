@@ -552,7 +552,8 @@ SQL;
             13  => 'geneticRecombination', // 「主原料の遺伝子組換」セレクトボックス
             14  => 'recipeDeployment', // 「レシピ展開」ラジオボタン
             15  => 'allergenIncluded', // 「アレルゲンコンタミ注意喚起を含む」チェックボックス
-            16  => '' // 非公開項目 画面情報ではなくDBから取得（店舗ログオン時のみ登録）
+            16  => '', // 非公開項目 画面情報ではなくDBから取得（店舗ログオン時のみ登録）
+            17  => 'shohinNameCondition' // 「商品名称」のラジオボタン
         ];
 
         foreach ($conditionName as $kensakuKubun => $name) {
@@ -600,6 +601,7 @@ SQL;
                 case 13:    // 「主原料の遺伝子組換」セレクトボックス
                 case 14:    // 「レシピ展開」ラジオボタン
                 case 15:    // 「アレルゲンコンタミ注意喚起を含む」チェックボックス
+                case 17:    // 「商品名称」ラジオボタン
                     $stmt = $this->prepare($sql);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
