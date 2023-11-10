@@ -130,7 +130,7 @@ class Fmf030Controller extends BaseAspitSafetyController
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = ['hidTransFlg' => $requestData['hidTransFlg'] ?? '0'];
+            $settingList = ['fromTransName' => $requestData['fromTransName'] ?? '0'];
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて

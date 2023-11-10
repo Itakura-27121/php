@@ -219,4 +219,4 @@ use App\View\AspitFoodView;
 <input type="hidden" name="kigyoCode" value="">
 <input type="hidden" name="fdbFlg" value="">
 <?= $this->AspitFood->formEnd(); ?>
-<input type="hidden" id="hidTransFlg" value="<?= h($settingList['hidTransFlg']); ?>"/>
+<input type="hidden" id="fromTransName" value="<?= h($settingList['fromTransName']); ?>"/>
