@@ -27,7 +27,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#detailTable span.link-text", (event) => {
         const $target = $(event.target);
         if (window.opener && window.opener.hasOwnProperty("asFocusColumn")) {
-            window.opener.asFocusColumn($target.data("masterKubun"), $target.data("columnNumber"));
+            window.opener.asFocusColumn($target.data("masterKeyCode"), $target.data("columnNumber"), $target.data("categoryCode"));
         }
     });
 

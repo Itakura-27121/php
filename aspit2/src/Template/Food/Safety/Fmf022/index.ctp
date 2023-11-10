@@ -70,8 +70,9 @@ use App\View\AspitFoodView;
                 <td class="master-kubun"><?= h($errorData['マスタ区分名']) ?></td>
                 <td class="category-name"><?= h($errorData['カテゴリー名称']) ?></td>
                 <td class="column-name">
-                    <span class="link-text" data-master-kubun="<?= h($errorData['マスタ区分']) ?>"
-                          data-column-number="<?= h($errorData['項目連番']) ?>"><?= h($errorData['項目名']) ?></span>
+                    <span class="link-text" data-master-key-code="<?= h($errorData['マスタ区分']) ?>"
+                          data-column-number="<?= h($errorData['項目連番']) ?>"
+                          data-category-code="<?= h($errorData['ｶﾃｺﾞﾘｰCD']) ?>"><?= h($errorData['項目名']) ?></span>
                 </td>
                 <td class="content"><?= h($errorData['エラー内容']) ?></td>
             </tr>
