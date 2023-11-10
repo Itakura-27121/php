@@ -149,10 +149,10 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?php //「食材選択」ボタン用*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openFmf030Form', 'type' => 'post', 'target' => 'windowFmf030', 'url' => $this->Url->build(['controller' => 'fmf030', 'prefix' => 'food/safety', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
+<input type="hidden" name="fromTransName" value="fmf220">
 <?= $this->AspitFood->hidden('hidGyosyaCd', ['id' => 'fmf030ShiiresakiCode', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('hidSelectKigyoCd', ['id' => 'fmf030SelectKigyoCode', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('hidShokuzaiCd', ['id' => 'fmf030ShiiresakiShokuzaiCode', 'value' => '']) ?>
-<?= $this->AspitFood->hidden('hidTransFlg', ['id' => 'fmf030TransFlag', 'value' => '1']) ?>
 <?= $this->AspitFood->hidden('hidShokuzaiNm', ['id' => 'fmf030ShiiresakiShokuzaiName', 'value' => '']) ?>
 <?= $this->AspitFood->formEnd(); ?>
 
