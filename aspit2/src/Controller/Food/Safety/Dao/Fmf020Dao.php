@@ -2278,6 +2278,9 @@ PARTS;
         $this->updateWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo, $updateDateTime);
         //・画像情報を更新
         $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $makerInfo, $updateDateTime);
+
+        //・登録済みの他レコードのキー項目を更新する
+        $this->updateWorkRecordsForKeyMatch($requestData);
     }
 
     /**
@@ -2384,14 +2387,12 @@ PARTS;
                 break;
         }
 
-        //TODO: ITFコード、内訳コード登録後にキー項目を変えると重複になるので、キー項目の更新が別途要る
-
-        //マージ処理
-        $this->updateWorkFdbData($masterKeyCode, $inputValues, $criteria, $updateDateTime);
+        //・FDB情報ワークのマージ処理
+        $this->mergeWorkFdbData($masterKeyCode, $inputValues, $criteria, $updateDateTime);
     }
 
     /**
-     * FDB情報ワークのレコード更新処理。
+     * FDB情報ワークのレコードマージ処理。
      *
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $inputValues    入力値
@@ -2399,7 +2400,7 @@ PARTS;
      * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkFdbData(string $masterKeyCode, array $inputValues, array $criteria, string $updateDateTime)
+    private function mergeWorkFdbData(string $masterKeyCode, array $inputValues, array $criteria, string $updateDateTime)
     {
         //・[M_FDBﾏｽﾀ項目名管理]を取得（主キー以外）
         switch ($masterKeyCode) {
@@ -2469,7 +2470,6 @@ PARTS;
                     ':use_aspitId AS [AspitID]',
                 ];
                 // ↑↓ 項目が一致する事
-                //USING-ON句用
                 $onList = [
                     '[SUB].[作成日時] = [WM].[作成日時]',
                     '[SUB].[AspitID] = [WM].[AspitID]',
@@ -2592,6 +2592,53 @@ PARTS;
                 $stmt->executeSql();
             }
         }
+    }
+
+    /**
+     * FDB情報ワークのレコード更新処理。（キー項目の統一）
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkRecordsForKeyMatch(array $requestData)
+    {
+        $primaryKeys = $this->selectWMPrimaryKey($requestData['createDateTime']);
+
+        $sql = <<<SQL
+UPDATE [WM_FDBITF情報] SET
+ [メーカーコード] = :makerCode
+,[メーカープライベートコード] = :makerPrivateCode
+,[共通商品コード] = :commonShohinCode
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        $sql = <<<SQL
+UPDATE [WM_FDB内訳情報] SET
+ [メーカーコード] = :makerCode
+,[メーカープライベートコード] = :makerPrivateCode
+,[共通商品コード] = :commonShohinCode
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
     }
 
     /**

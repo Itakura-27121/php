@@ -1043,16 +1043,21 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
  * loadData後の要素表示切替
  */
 function asInitialize_loadData() {
-    //コマンドリストの初期化
+    //・コマンドリストの初期化
     asInitialize_commandList();
-    //ステップ領域の初期化
+    //・ステップ領域の初期化
     asInitialize_stepContainer();
-    //タブの指定：商品情報
+    //・タブの指定：商品情報
     asSwitch_loadData_tab("shohin");
-    //カテゴリ折り畳みの初期化
+    //・カテゴリ折り畳みの初期化
     asInitialize_categoryGroup();
-    //カレンダーオブジェクトの初期化
+    //・カレンダーオブジェクトの初期化
     asInitialize_calender();
+    //・キー項目を自動設定
+    $("#fdbInput_0_0_1").change();
+    $("#fdbInput_0_0_2").change();
+    $("#fdbInput_0_0_3").change();
+    $("#fdbInput_0_0_4").change();
 }
 
 /**

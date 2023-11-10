@@ -584,12 +584,20 @@ class Fmf020FdbData
      */
     public function getFdbDataList(): array
     {
+        //・メーカーコード,メーカープライベートコード,共通商品コード以外を取得
+        if ($this->masterKeyCode === MasterKeyCode::ITF) {
+            $exclude = [3, 4, 5];
+        } else {
+            $exclude = [2, 3, 4];
+        }
         $data = [];
         foreach (($this->fdbFixedList + $this->fdbTabList) as $item) {
-            $data[] = [
-                'key'   => $item['numberKey'],
-                'value' => $this->getData($item['numberKey']),
-            ];
+            if (!in_array($item['項目連番'], $exclude)) {
+                $data[] = [
+                    'key'   => $item['numberKey'],
+                    'value' => $this->getData($item['numberKey']),
+                ];
+            }
         }
         return $data;
     }
