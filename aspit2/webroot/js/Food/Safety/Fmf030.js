@@ -328,7 +328,7 @@ function afOnloadOnce() { // jshint ignore:line
             return;
         }
 
-        if ($("#hidTransFlg").val() === "1") {
+        if ($("#fromTransName").val() !== "0") {
             const xData = {
                 "shohinName": shohinName,
                 "makerCode": makerCode,
@@ -337,7 +337,7 @@ function afOnloadOnce() { // jshint ignore:line
                 "itfCode": itfCode,
                 "fdbFlg": fdbFlg,
             };
-            asOnClick_returnTmf210(xData);
+            asOnClick_returnTrans(xData);
         } else {
             const targetTr = $("input[name='titleKey']").filter(function () {
                 return $(this).val() === titleKey;
@@ -1554,7 +1554,7 @@ function asOnClick_openWindowTmf210(obj) {
 /**
  * 業者企業食材ﾏｽﾀに食材名を返却
  */
-function asOnClick_returnTmf210(vData) {
+function asOnClick_returnTrans(vData) {
     window.opener.inputForm.txtShohinName.value = vData.shohinName;
     window.opener.inputForm.hidShohinName.value = vData.shohinName;
     window.opener.inputForm.hidShohinName.value = vData.makerPrivateCode;
@@ -1563,8 +1563,10 @@ function asOnClick_returnTmf210(vData) {
     window.opener.inputForm.hidCoShohin.value = vData.commonShohinCode;
     window.opener.inputForm.hidFDBFLG.value = vData.itfCode;
     window.opener.inputForm.hidITFCode.value = vData.fdbFlg;
-    window.opener.asSetKigyoShokuzaiName();
-    window.opener.asSetKigyoShokuzaiKanaName();
+    if ($("#fromTransName").val() === "tmf210") {
+        window.opener.asSetKigyoShokuzaiName();
+        window.opener.asSetKigyoShokuzaiKanaName();
+    }
     window.close();
 }
 
