@@ -935,6 +935,11 @@ HTML;
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData, $primaryKeys) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //・FDB情報ワークを更新
+                if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
+                    $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+                    $dao->updateWorkRecords($requestData, $makerInfo, $updateDateTime);
+                }
                 //・公開設定の更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
                     $dao->updateWorkPublish($requestData, $primaryKeys, $updateDateTime);
