@@ -1552,7 +1552,7 @@ function asOnClick_openWindowTmf210(obj) {
 }
 
 /**
- * 業者企業食材ﾏｽﾀに食材名を返却
+ * 遷移元画面に食材名を返却
  */
 function asOnClick_returnTrans(vData) {
     window.opener.inputForm.txtShohinName.value = vData.shohinName;
