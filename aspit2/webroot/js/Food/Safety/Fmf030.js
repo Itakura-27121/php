@@ -64,7 +64,7 @@ function afOnloadOnce() { // jshint ignore:line
         //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
-    if ($("#hidTransFlg").val() === "1") {
+    if ($("#fromTransName").val() !== "0") {
         asOnClick_loadLayerShohinInfoSelect("");
     }
 
@@ -478,7 +478,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    if ($("#hidTransFlg").val() === "1") {
+    if ($("#fromTransName").val() !== "0") {
         return false;
     } else {
         return true;
@@ -1126,7 +1126,7 @@ function asOnClick_loadLayerShohinInfoSelect(titleKey) {
         return $(this).val() === titleKey;
     }).closest("tr");
 
-    if (!targetTr.find("input[name='selectFlag']").is(":checked") && $("#hidTransFlg").val() !== "1") {
+    if (!targetTr.find("input[name='selectFlag']").is(":checked") && $("#fromTransName").val() === "0") {
         alert("1つ以上選択チェックボックスにチェックを入れてください");
         return;
     }
