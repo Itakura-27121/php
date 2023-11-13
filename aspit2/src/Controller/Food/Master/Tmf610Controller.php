@@ -710,61 +710,15 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf610Controller->insertDownload：登録実行処理(ダウンロード)：' . var_export($this->request->getData(), TRUE));
         $this->logger->access('従業員マスタ(ダウンロード)');
 
-        //TODO:V2A9-371処理追加（START）
-        //・変数初期化処理
-        $fixedHeaderItemName = [];
-        $fixedDate = [];
-        $dao = new Tmf610Dao($this);
-        //昨年度の取得（YYYY）
-        $fixedYear = (int)date_create_immutable(date_create_immutable('today')->format(DateTimeUtility::DATE))->modify('-1 year')->format('Y');
-        //人件費累計開始日を取得
-        //TODO:★★以下TODO未実装★★
-        //TODO:店舗別で考慮する必要あり（FCの場合、FC企業の人件費累計開始日を採用していることがあるため）
-        //TODO:DL対象が「すべて」の場合、勤怠基本のFC設定がチェックされているか確認（チェックされていた場合：ジー企業の人件費累計開始日とザー企業の人件費累計開始日で差異があったときに考慮が必要）
-        //TODO:DL対象が従業員選択の場合、勤怠基本のFC設定がチェックされているか＆所属店舗がFC企業に準拠しているか確認（FC準拠＆チェックされていた場合：ジー企業の人件費累計開始日とザー企業の人件費累計開始日で差異があったときに考慮が必要）
-        $fixedMonth = (int)$dao->selectTotalCostStartDate($this->getWorkComCode());
-        //所定時間、所定日数に関するヘッダー名のセット
-        //TODO:グレーアウトのものは対象外になるのでループ条件の見直し必須。とりあえず、３年度分（36か月分）全て対象とするロジックを作成。
-        for ($fixedYearAdd = 0; $fixedYearAdd < 3; $fixedYearAdd++) {
-            for ($fixedMonthAdd = 0; $fixedMonthAdd < 12; $fixedMonthAdd++) {
-                //13月度以降は年度+1の1月度に変換
-                if ($fixedMonth + $fixedMonthAdd > 12) {
-                    for ($fixedMonthResetAdd = 0; $fixedMonthResetAdd < ($fixedMonth - 1); $fixedMonthResetAdd++) {
-                        //YYYY年度MM月度_所定時間
-                        $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . (1 + $fixedMonthResetAdd) . '月度_所定時間';
-                        $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . (1 + $fixedMonthResetAdd) . '月度_所定時間';
-                        //YYYY年度MM月度_所定日数
-                        $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . (1 + $fixedMonthResetAdd) . '月度_所定日数';
-                        $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . (1 + $fixedMonthResetAdd) . '月度_所定日数';
-                        //年月「YYYY/MM」
-                        $fixedDate[] = ($fixedYear + $fixedYearAdd) . '/' . (1 + $fixedMonthResetAdd);
-                    }
-                    break;
-                } else {
-                    //YYYY年度MM月度_所定時間
-                    $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonth + $fixedMonthAdd) . '月度_所定時間';
-                    $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonth + $fixedMonthAdd) . '月度_所定時間';
-                    //YYYY年度MM月度_所定日数
-                    $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonth + $fixedMonthAdd) . '月度_所定日数';
-                    $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonth + $fixedMonthAdd) . '月度_所定日数';
-                    //年月「YYYY/MM」
-                    $fixedDate[] = ($fixedYear + $fixedYearAdd) . '/' . ($fixedMonth + $fixedMonthAdd);
-                }
-            }
-        }
-        //TODO:V2A9-371処理追加（END）
-
         //・変数初期化処理
         $searchFormData = $this->request->getData() + [
                 'createDateTime'  => '',
-                'headerItem'      => implode(',', $this->employeeMasterItemList),
-                //TODO:V2A9-371（SQLで加工するために独立した所定時間関連のヘッダーアイテムの変数を用意。年月の変数も用意）
-                'fixedHeaderItem' => implode(',', $fixedHeaderItemName),
-                'fixedDateItem'   => implode(',', $fixedDate),
+                'headerItem'      => '',
+                'fixedHeaderItem' => '',
+                'fixedDateItem'   => '',
 
             ];
         $searchFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-        //TODO:V2A9-371（以下処理は不要になる？）
         $dao = new Tmf610Dao($this);
 
         try {
@@ -783,6 +737,74 @@ class Tmf610Controller extends BaseAspitMasterController
                 $employeeSql = $dao->createSqlTargetEmployeeInfo($searchFormData);
                 $dao->insertTargetEmployee($searchFormData, $employeeSql);
 
+                //[MNT_従業員マスタ所定時間DL企業]の存在チェックを行う
+                $existFixedDownloadKigyo = $dao->selectExistFixedDownloadKigyo($searchFormData);
+                if ($existFixedDownloadKigyo) {
+                    //・変数初期化処理
+                    $fixedHeaderItemName = [];
+                    $fixedDate = [];
+                    //昨年度の取得（YYYY）
+                    $fixedYear = (int)date_create_immutable(date_create_immutable('today')->format(DateTimeUtility::DATE))->modify('-1 year')->format('Y');
+
+                    //ダウンロード対象店舗取得
+                    $downloadTenpoArray = $dao->selectTenpoCode($searchFormData, $employeeSql);
+                    $downloadTenpoCode = implode(',', $downloadTenpoArray);
+
+                    //人件費累計開始日を取得
+                    $fixedMonth = $dao->selectTotalCostStartDate($searchFormData, $downloadTenpoCode);
+
+                    //FC企業とザー企業の人件費累計開始日同一チェック
+                    if (count($fixedMonth) == 1) {
+                        //YYYY年度MM月度所定時間、YYYY年度MM月度所定日数の項目追加処理
+                        $fixedMonthNum = (int)$fixedMonth[0];
+                        //システム年の前後含めた3年度分の項目をセット
+                        for ($fixedYearAdd = 0; $fixedYearAdd < 3; $fixedYearAdd++) {
+                            //１年度につき12か月分の項目をセット（開始月は人件費累計開始日による）
+                            for ($fixedMonthAdd = 0; $fixedMonthAdd < 12; $fixedMonthAdd++) {
+                                //13月度以降は、+1年度の1月度に変換
+                                if ($fixedMonthNum + $fixedMonthAdd > 12) {
+                                    for ($fixedMonthResetAdd = 0; $fixedMonthResetAdd < ($fixedMonthNum - 1); $fixedMonthResetAdd++) {
+                                        //「YYYY年度MM月度_所定時間」
+                                        //CSVファイルのヘッダー項目に追加
+                                        $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定時間';
+                                        //SQL用に文字列を配列にする
+                                        $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定時間';
+
+                                        //「YYYY年度MM月度_所定日数」
+                                        //CSVファイルのヘッダー項目に追加
+                                        $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定日数';
+                                        //SQL用に文字列を配列にする
+                                        $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定日数';
+
+                                        //年月「YYYY/MM」
+                                        //SQL用に文字列を配列にする
+                                        $fixedDate[] = ($fixedYear + $fixedYearAdd) . '/' . sprintf('%02d', ($fixedMonthResetAdd + 1));
+                                    }
+                                    break;
+                                } else {
+                                    //「YYYY年度MM月度_所定時間」
+                                    //CSVファイルのヘッダー項目に追加
+                                    $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定時間';
+                                    //SQL用に文字列を配列にする
+                                    $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定時間';
+
+                                    //「YYYY年度MM月度_所定日数」
+                                    //CSVファイルのヘッダー項目に追加
+                                    $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定日数';
+                                    //SQL用に文字列を配列にする
+                                    $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定日数';
+
+                                    //年月「YYYY/MM」
+                                    //SQL用に文字列を配列にする
+                                    $fixedDate[] = ($fixedYear + $fixedYearAdd) . '/' . sprintf('%02d', ($fixedMonthNum + $fixedMonthAdd));
+                                }
+                            }
+                        }
+                    }
+                    $searchFormData['headerItem'] = implode(',', $this->employeeMasterItemList);
+                    $searchFormData['fixedHeaderItem'] = implode(',', $fixedHeaderItemName);
+                    $searchFormData['fixedDateItem'] = implode(',', $fixedDate);
+                }
                 return $dao->insertDataForCsvDownload($searchFormData);
             }, $dao->getConnectionNo());
 
