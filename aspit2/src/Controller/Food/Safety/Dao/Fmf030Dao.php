@@ -746,12 +746,12 @@ INSERT INTO [WM_FDB商品業者食材情報]
  , [M_仕入先自社管理食材].[JANCD]
  , NULL
  FROM
- [M_仕入先自社管理食材]
+ [M_仕入先自社管理食材] WITH(NOLOCK)
 
- LEFT JOIN [M_FDB商品関連_仕入先自社管理食材]
+ LEFT JOIN [M_FDB商品関連_仕入先自社管理食材] WITH(NOLOCK)
  ON [M_仕入先自社管理食材].[仕入先CD] = [M_FDB商品関連_仕入先自社管理食材].[仕入先CD]
  AND [M_仕入先自社管理食材].[自社管理食材CD] = [M_FDB商品関連_仕入先自社管理食材].[自社管理食材CD]
- LEFT JOIN [M_FDB商品情報_商品基本他]
+ LEFT JOIN [M_FDB商品情報_商品基本他] WITH(NOLOCK)
  ON [M_FDB商品情報_商品基本他].[業者CD] = (
  CASE
  WHEN [M_FDB商品関連_仕入先自社管理食材].[FDBFLG] = 1
