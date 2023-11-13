@@ -93,6 +93,7 @@ SELECT DISTINCT
  WHEN 3 THEN '画像情報'
  END AS マスタ区分名
 ,エラー.[項目名]
+,エラー.[SubKey]
 ,エラー.[エラー内容]
 ,[M_FDBﾏｽﾀ項目名管理].[項目連番]
 ,[M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
