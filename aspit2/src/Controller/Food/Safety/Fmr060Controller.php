@@ -152,7 +152,7 @@ class Fmr060Controller extends BaseAspitSafetyController
             // 主原料の遺伝子組換区分の取得
             $geneticRecombinationList = ['' => '全て'];
             $geneticRecombinationList += $dao->selectGeneticRecombinationList();
-            $geneticRecombinationList += ['Null' => '未入力'];
+            $geneticRecombinationList += ['NULL' => '未入力'];
             // アレルギー物質区分の取得
             $allergenKubunList = ['' => '全て'];
             $allergenKubunList += $dao->selectAllergenKubunList();
