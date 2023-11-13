@@ -2603,6 +2603,7 @@ PARTS;
      */
     public function updateWorkRecordsPostUpdateWork(bool $isUpdate, string $createDateTime, string $updateDateTime)
     {
+        $updateDate = date_create_immutable($updateDateTime)->format(DateTimeUtility::DATE);
         $primaryKeys = $this->selectWMPrimaryKey($createDateTime);
 
         //・WM_FDBITF情報
@@ -2649,9 +2650,9 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [WM_FDB商品情報_商品基本他] SET
- [基本情報の更新日] = :updateDateTime_01
-,[新規登録日付] = :updateDateTime_02
-,[最新変更日付] = :updateDateTime_03
+ [基本情報の更新日] = :updateDate_01
+,[新規登録日付] = :updateDate_02
+,[最新変更日付] = :updateDate_03
 ,[同一JAN存在数] = 1
 ,[単品（個装）入数] = CASE WHEN [単品（個装）・集合包装識別区分] IN (1,4) THEN 1 ELSE [単品（個装）入数] END
 ,[内訳商品数] = (
@@ -2664,15 +2665,15 @@ UPDATE [WM_FDB商品情報_商品基本他] SET
  AND [AspitID] = :aspitId
 SQL;
         if (!$isUpdate) {
-            $sql = str_replace(',[新規登録日付] = :updateDateTime_02', '', $sql);
+            $sql = str_replace(',[新規登録日付] = :updateDate_02', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('updateDateTime_01', $updateDateTime);
-        if (!$isUpdate) {
-            $stmt->bindStrValue('updateDateTime_02', $updateDateTime);
+        $stmt->bindStrValue('updateDate_01', $updateDate);
+        if ($isUpdate) {
+            $stmt->bindStrValue('updateDate_02', $updateDate);
         }
-        $stmt->bindStrValue('updateDateTime_03', $updateDateTime);
+        $stmt->bindStrValue('updateDate_03', $updateDate);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
@@ -2682,7 +2683,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [WM_FDB商品情報_価格他] SET
- [納価・条件情報の更新日] = :updateDateTime
+ [納価・条件情報の更新日] = :updateDate
 ,[メーカー希望小売価格区分] = CASE
     WHEN [メーカー希望小売価格] IS NULL THEN ''
     WHEN [メーカー希望小売価格] = 0 THEN '00'
@@ -2706,7 +2707,7 @@ UPDATE [WM_FDB商品情報_価格他] SET
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('updateDate', $updateDate);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
@@ -2716,13 +2717,13 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [WM_FDB商品情報_品質詳細] SET
- [品質系・栄養情報の更新日] = :updateDateTime
+ [品質系・栄養情報の更新日] = :updateDate
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('updateDate', $updateDate);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
@@ -2773,15 +2774,15 @@ SQL;
             //１行の全項目取得
             $data = $stmt->selectFirstRow();
             $sum = count($data);
-            $on = count(array_filter($data, function ($item) {
-                return !!$item;
+            $non = count(array_filter($data, function ($item) {
+                return $item === '0';
             }));
-            if ($sum === $on) {
-                $kubun = '1'; //全ON
-            } else if ($on > 0) {
-                $kubun = '2'; //1つ以上ON
+            if ($sum === $non) {
+                $kubun = '9'; //全て未入力
+            } else if ($non > 0) {
+                $kubun = '2'; //1つ以上未入力
             } else {
-                $kubun = '9'; //全OFF
+                $kubun = '1';
             }
 
             //SQL構築
