@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
  * @var Fmf020FdbData $fdbImage
  * @var array         $itfCodeList
  * @var array         $uchiwakeCodeList
- * @var array         $shoninRouteList
+ * @var array         $shoninRouteCodeList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
@@ -293,7 +293,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->select('shoninRoute', $shoninRouteList); ?>
+                        <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList); ?>
                     </div>
                 </td>
             </tr>

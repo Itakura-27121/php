@@ -259,7 +259,7 @@ class Fmf020Controller extends BaseAspitSafetyController
         $uchiwakeCodeList = [];
 
         //承認ルート
-        $shoninRouteList = [];
+        $shoninRouteCodeList = [];
 
         //一時保存、公開設定リスト
         $tempList = [];
@@ -340,7 +340,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
 
                 //・承認ルートを取得
-                $shoninRouteList = $dao->selectFdbShoninRoute();
+                $shoninRouteCodeList = $dao->selectShoninRouteList();
             }
 
             //・一時保存データ読込画面の表示
@@ -395,7 +395,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             'publishList',
             'itfCodeList',
             'uchiwakeCodeList',
-            'shoninRouteList'
+            'shoninRouteCodeList'
         ));
     }
 
@@ -921,7 +921,7 @@ HTML;
     }
 
     /**
-     * 更新処理。
+     * FDB情報更新処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/updateRecord で呼ばれる。
      */
@@ -948,12 +948,21 @@ HTML;
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData, $primaryKeys) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+                //・新規登録時、存在チェック
+                if (!$requestData['isUpdate']) {
+                    $tempData = $primaryKeys + ['kigyoCode' => $requestData['kigyoCode']];
+                    if ($dao->selectExistFdbInfo($tempData)) {
+                        throw new AspitDatabaseException('入力されたキー項目は既に存在するため登録ができません。</br>登録を行う場合はキー項目を変更してください。', CODE_COMMAND_ERROR);
+                    }
+                }
+
                 //・FDB情報ワークを更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
                     $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                     $dao->updateWorkRecords($requestData, $makerInfo, $updateDateTime);
                 }
-                //・公開設定の更新
+                //・公開設定ワークの更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
                     $dao->updateWorkPublish($requestData, $primaryKeys, $updateDateTime);
                 }
@@ -1107,12 +1116,14 @@ HTML;
         $requestData = $this->request->getData();
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //・承認処理
+                //TODO $dao->update($requestData, $primaryKeys, $updateDateTime);
+                return 1;
+            }, $dao->getConnectionNo());
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateShonin：承認処理エラー', $e);
             $resultCode = $e->getCode();
