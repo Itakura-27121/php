@@ -45,11 +45,11 @@ use App\View\AspitFoodView;
     <?php if ($errorKubun === 0): ?>
         <div class="flexbox-flex-start">
             以下の箇所の入力に不備がありました。<br>
-            修正を行って再度「登録実行」ボタンを押してください。
+            修正を行って再度「次へ」ボタンを押してください。
         </div>
     <?php elseif ($errorKubun === 1): ?>
         <div class="flexbox-flex-start">
-            登録は成功しましたが、以下の警告があります。<br>
+            このまま登録が可能ですが、以下の警告があります。<br>
             ご確認ください。
         </div>
     <?php endif; ?>
@@ -72,6 +72,7 @@ use App\View\AspitFoodView;
                 <td class="column-name">
                     <span class="link-text" data-master-key-code="<?= h($errorData['マスタ区分']) ?>"
                           data-column-number="<?= h($errorData['項目連番']) ?>"
+                          data-sub-key="<?= h($errorData['SubKey']) ?>"
                           data-category-code="<?= h($errorData['ｶﾃｺﾞﾘｰCD']) ?>"><?= h($errorData['項目名']) ?></span>
                 </td>
                 <td class="content"><?= h($errorData['エラー内容']) ?></td>
