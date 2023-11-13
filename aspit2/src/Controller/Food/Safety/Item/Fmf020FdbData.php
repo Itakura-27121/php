@@ -279,7 +279,8 @@ class Fmf020FdbData
      */
     public function getData(string $key): string
     {
-        return $this->fdbDataList[$key] ?: '';
+        $value = $this->fdbDataList[$key];
+        return $value !== null ? $value : '';
     }
 
     /**

@@ -217,8 +217,8 @@ HTML;
     <?php endif; ?>
     <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 
-    <table id="criteriaFixedTable" class="criteria-table">
-        <?php if ($requestData['mode'] === Fmf020Define::MODE_SHONIN): ?>
+    <?php if ($requestData['isShonin']): ?>
+        <table id="shoninRouteTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label table-cell-center" colspan="2">
                     承認情報
@@ -232,7 +232,10 @@ HTML;
                     <span><?= h($requestData['shoninRoute']) ?></span>
                 </td>
             </tr>
-        <?php endif; ?>
+        </table>
+    <?php endif; ?>
+
+    <table id="filterColumnsTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label table-cell-center" colspan="2">
                 表示項目の絞り込み

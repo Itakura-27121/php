@@ -64,6 +64,7 @@
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
+ * @property {Object} isShonin
  */
 
 /**
@@ -747,6 +748,10 @@ function asOnClick_loadDataNext() {
     switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_INPUT: //入力画面
             //・入力チェック
+            if (!afValidate_loadData()) {
+                return;
+            }
+            //・FDB情報入力チェック
             dfd_validateFdbInput().then(() => {
                 //・ワーク更新、入力チェックバッチ呼び出し
                 as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
@@ -780,6 +785,25 @@ function asOnClick_loadDataRefer() {
 
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * 入力値を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_loadData() {
+    //・承認ルート
+    if ($(requestForm.isShonin).val()) {
+        //必須チェック
+        if ($("#shoninRoute").val() === "") {
+            alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "承認ルート"));
+            return false;
+        }
+    }
+
+    //OK
+    return true;
 }
 
 /**

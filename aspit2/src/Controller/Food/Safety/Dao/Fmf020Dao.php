@@ -125,7 +125,7 @@ SQL;
      * @return array メーカー情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMakerInfo_shiiresaki(string $makerCode): array
+    private function selectMakerInfo_shiiresaki(string $makerCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -211,6 +211,30 @@ SQL;
         // プリペアドステートメント
         $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
         // 存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_FDB商品情報基本].[承認機能利用フラグ]=1の存在チェック処理。
+     *
+     * @return bool 存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistShoninUseFlg(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_FDB商品情報基本] WITH(NOLOCK)
+WHERE [M_FDB商品情報基本].[利用者区分] = :workUserType
+AND [M_FDB商品情報基本].[企業CD] = :workComCode
+AND [M_FDB商品情報基本].[承認機能利用フラグ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        //存在チェック
         return $stmt->selectExistData();
     }
 
@@ -1816,6 +1840,36 @@ SQL;
         return $criteria;
     }
 
+    //endregion
+
+    //region 承認機能での利用を想定したメソッド
+    /**
+     * [M_FDB承認ルート]の取得処理。
+     *
+     * @return array M_FDB承認ルート
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFdbShoninRoute(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [承認ルートCD]
+,[承認ルート名称]
+ FROM [M_FDB承認ルート] WITH(NOLOCK)
+ WHERE [利用者区分] = :workUserType
+ AND [企業CD] = :workComCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        //key-value取得
+        return [
+                ''  => '選択してください',
+                '0' => '承認機能を使用しない',
+            ] + $stmt->selectKeyValueData();
+    }
     //endregion
 
     //region updateメソッドでの利用を想定したメソッド

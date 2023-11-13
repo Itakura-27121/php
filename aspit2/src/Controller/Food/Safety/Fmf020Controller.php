@@ -168,6 +168,13 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・商品情報の存在チェック
             $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
 
+            //・承認機能表示判定
+            if ($requestData === Fmf020Define::MODE_SHONIN) {
+                $requestData['isShonin'] = true;
+            } else {
+                $requestData['isShonin'] = $dao->selectExistShoninUseFlg();
+            }
+
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
 
@@ -251,6 +258,9 @@ class Fmf020Controller extends BaseAspitSafetyController
         $itfCodeList = [];
         $uchiwakeCodeList = [];
 
+        //承認ルート
+        $shoninRouteList = [];
+
         //一時保存、公開設定リスト
         $tempList = [];
         $workList = [];
@@ -298,6 +308,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     }
                 }
             }
+
             //・参照画面／入力画面／確認画面／完了画面の表示
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ||
@@ -324,11 +335,12 @@ class Fmf020Controller extends BaseAspitSafetyController
 
                 //・FDB情報アイテムクラスを取得
                 [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoItemList($requestData, $makerInfo);
-
-                //個別のセレクト
+                //・ITFコードリスト、内訳商品のメーカープライベートコードリスト
                 $itfCodeList = $dao->selectItfCodeList($requestData);
                 $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
 
+                //・承認ルートを取得
+                $shoninRouteList = $dao->selectFdbShoninRoute();
             }
 
             //・一時保存データ読込画面の表示
@@ -382,7 +394,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             'workList',
             'publishList',
             'itfCodeList',
-            'uchiwakeCodeList'
+            'uchiwakeCodeList',
+            'shoninRouteList'
         ));
     }
 
