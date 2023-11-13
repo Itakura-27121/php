@@ -744,14 +744,13 @@ class Tmf610Controller extends BaseAspitMasterController
                     $fixedHeaderItemName = [];
                     $fixedDate = [];
                     //昨年度の取得（YYYY）
-                    $fixedYear = (int)date_create_immutable(date_create_immutable('today')->format(DateTimeUtility::DATE))->modify('-1 year')->format('Y');
+                    $fixedYear = (int)date_create_immutable('today -1 year')->format('Y');
 
                     //ダウンロード対象店舗取得
                     $downloadTenpoArray = $dao->selectTenpoCode($searchFormData, $employeeSql);
-                    $downloadTenpoCode = implode(',', $downloadTenpoArray);
 
                     //人件費累計開始日を取得
-                    $fixedMonth = $dao->selectTotalCostStartDate($searchFormData, $downloadTenpoCode);
+                    $fixedMonth = $dao->selectTotalCostStartDate($searchFormData, $downloadTenpoArray);
 
                     //FC企業とザー企業の人件費累計開始日同一チェック
                     if (count($fixedMonth) == 1) {
@@ -767,17 +766,14 @@ class Tmf610Controller extends BaseAspitMasterController
                                         //「YYYY年度MM月度_所定時間」
                                         //CSVファイルのヘッダー項目に追加
                                         $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定時間';
-                                        //SQL用に文字列を配列にする
                                         $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定時間';
 
                                         //「YYYY年度MM月度_所定日数」
                                         //CSVファイルのヘッダー項目に追加
                                         $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定日数';
-                                        //SQL用に文字列を配列にする
                                         $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定日数';
 
                                         //年月「YYYY/MM」
-                                        //SQL用に文字列を配列にする
                                         $fixedDate[] = ($fixedYear + $fixedYearAdd) . '/' . sprintf('%02d', ($fixedMonthResetAdd + 1));
                                     }
                                     break;
@@ -785,17 +781,14 @@ class Tmf610Controller extends BaseAspitMasterController
                                     //「YYYY年度MM月度_所定時間」
                                     //CSVファイルのヘッダー項目に追加
                                     $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定時間';
-                                    //SQL用に文字列を配列にする
                                     $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定時間';
 
                                     //「YYYY年度MM月度_所定日数」
                                     //CSVファイルのヘッダー項目に追加
                                     $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定日数';
-                                    //SQL用に文字列を配列にする
                                     $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定日数';
 
                                     //年月「YYYY/MM」
-                                    //SQL用に文字列を配列にする
                                     $fixedDate[] = ($fixedYear + $fixedYearAdd) . '/' . sprintf('%02d', ($fixedMonthNum + $fixedMonthAdd));
                                 }
                             }
