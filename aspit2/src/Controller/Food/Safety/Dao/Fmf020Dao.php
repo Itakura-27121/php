@@ -2005,6 +2005,41 @@ SQL;
     }
 
     /**
+     * 承認処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日時
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateRecordsByShonin(array $requestData, string $updateDateTime): int
+    {
+        $approvedRequestId = $requestData['approvedRequestId'];
+        $shoninRouteCode = $requestData['shoninRouteCode'];
+
+        //・M_FDB商品情報_承認依頼を更新
+        $this->updateFdbShoninRequest($approvedRequestId, $shoninRouteCode);
+
+        //・M_FDB商品情報_承認履歴を更新
+        $this->updateFdbShoninHistory($approvedRequestId, $updateDateTime);
+
+        //・M_FDB商品情報_承認履歴を登録
+        $rowCount = $this->insertFdbShoninHistory($approvedRequestId);
+
+        if ($rowCount > 0) {
+            //・次の承認依頼がある場合は承認前を登録
+            //TODO 承認時（
+            //TODO    承認前 の登録
+        } else {
+            //・最終承認の場合はマスタに転写
+            //TODO 最終承認時（
+            //TODO    承認前 -> マスタ
+            //TODO    承認前 の 削除
+        }
+        return 0;
+    }
+
+    /**
      * [M_FDB商品情報_承認依頼]の登録処理。
      *
      * @param array  $primaryKeys     主キー（メーカーコード, プライベートコード, 共通商品コード）
@@ -2012,7 +2047,7 @@ SQL;
      * @return int 承認依頼ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertFdbShoninHistory(array $primaryKeys, string $shoninRouteCode): int
+    public function insertFdbShoninRequest(array $primaryKeys, string $shoninRouteCode): int
     {
         $aspitSession = $this->getAspitSession();
 
@@ -2076,14 +2111,14 @@ SQL;
      * @param string $shoninRouteCode   承認ルートCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateFdbShoninHistory(string $approvedRequestId, string $shoninRouteCode)
+    public function updateFdbShoninRequest(string $approvedRequestId, string $shoninRouteCode)
     {
         //SQL構築
         $sql = <<<SQL
 UPDATE [M_FDB商品情報_承認依頼] SET
  [メーカーCD] = :comCode
 ,[メーカー承認ルートCD] = :shoninRouteCode
-WHERE [承認依頼ID] = :approvedRequestId
+ WHERE [承認依頼ID] = :approvedRequestId
 SQL;
         switch ($this->getAspitSession()->workUserType()) {
             case UserType::SHIIRE:
@@ -2107,19 +2142,140 @@ SQL;
     }
 
     /**
-     * 承認処理。
+     * [M_FDB商品情報_承認履歴]の登録処理。
      *
-     * @param array  $primaryKeys     主キー（メーカーコード, プライベートコード, 共通商品コード）
-     * @param string $shoninRouteCode 承認ルートCD
-     * @param string $updateDateTime  更新日時
-     * @return int 承認依頼ID
+     * @param string $approvedRequestId 承認依頼ID
+     * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordsByShonin(array $primaryKeys, string $shoninRouteCode, string $updateDateTime): int
+    public function insertFdbShoninHistory(string $approvedRequestId): int
     {
-        //TODO 最終承認時（
-        //TODO    承認前 -> マスタ
-        return 0;
+        $aspitSession = $this->getAspitSession();
+
+        //・次の承認依頼先が存在するかどうか判定する
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ CASE WHEN ISNULL([M_FDB承認ルート].[承認依頼先ユーザID], '') > ''
+        OR ISNULL([M_FDB承認ルート詳細].[企業CD], '') > '' THEN 1 ELSE 0 END
+ FROM [M_FDB承認ルート] WITH(NOLOCK)
+ INNER JOIN (
+    SELECT TOP 1
+     CASE
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先CD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業CD]
+     ELSE NULL END AS [企業CD]
+    ,CASE
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業承認ルートCD]
+     ELSE NULL END AS [承認ルートCD]
+    ,[M_FDB商品情報_承認履歴].[承認担当利用者区分] AS [利用者区分]
+    ,[M_FDB商品情報_承認履歴].[承認段階] + 1 AS [次承認段階]
+     FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+     INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+     WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
+     ORDER BY
+         CASE [M_FDB商品情報_承認履歴].[承認担当利用者区分] WHEN '6' THEN 1 WHEN '2' THEN 2 WHEN '3' THEN 3 ELSE NULL END DESC
+        ,[M_FDB商品情報_承認履歴].[承認段階] DESC
+ ) AS [承認担当]
+ ON [承認担当].[企業CD] = [M_FDB承認ルート].[企業CD]
+ AND [承認担当].[利用者区分] = [M_FDB承認ルート].[利用者区分]
+ AND [承認担当].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+ LEFT JOIN [M_FDB承認ルート詳細] WITH(NOLOCK)
+ ON [M_FDB承認ルート詳細].[企業CD] = [M_FDB承認ルート].[企業CD]
+ AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
+ AND [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+ AND [M_FDB承認ルート詳細].[承認段階] = [承認担当].[次承認段階]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        //単一項目取得
+        try {
+            if ($stmt->selectFirstData() === '0') {
+                //次の承認が無いので登録しない
+                return 0;
+            }
+        } catch (AspitNoRecordException $e) {
+            //次の承認が無いので登録しない
+            return 0;
+        }
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_FDB商品情報_承認履歴] (
+ [承認依頼ID]
+,[承認担当利用者区分]
+,[承認段階]
+,[ステータス]
+,[承認ステータス]
+,[承認担当企業CD]
+) SELECT TOP 1
+ [承認依頼ID]
+,CASE WHEN [承認担当利用者区分] = :workUserType_1 THEN [承認担当利用者区分] ELSE :approvedUserType END
+,CASE WHEN [承認担当利用者区分] = :workUserType_2 THEN ([承認段階] + 1) ELSE 1 END
+,[ステータス]
+,0
+,:workComCode
+ FROM [M_FDB商品情報_承認履歴]
+ WHERE [承認依頼ID] = :approvedRequestId
+ ORDER BY
+     CASE [承認担当利用者区分] WHEN '6' THEN 1 WHEN '2' THEN 2 WHEN '3' THEN 3 ELSE NULL END DESC
+    ,.[承認段階] DESC
+SQL;
+        //・承認担当利用者区分に登録する値
+        //-- 承認ユーザがメーカー → 仕入先
+        //-- 承認ユーザが仕入先 → 企業
+        //-- 企業の場合、次の承認担当利用者区分は必ず企業なので考慮しない
+        if ($aspitSession->workUserType() === UserType::MAKER) {
+            $workUserType = UserType::SHIIRE;
+        } else {
+            $workUserType = UserType::HONBU;
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workUserType_1', $aspitSession->workUserType());
+        $stmt->bindIntValue('workUserType_2', $aspitSession->workUserType());
+        $stmt->bindIntValue('approvedUserType', $workUserType);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        //INSERT実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_FDB商品情報_承認履歴]の更新処理。
+     *
+     * @param string $approvedRequestId 承認依頼ID
+     * @param string $updateDateTime    更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateFdbShoninHistory(string $approvedRequestId, string $updateDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_FDB商品情報_承認履歴] SET
+ [承認ステータス] = 1
+,[処理日時] = :dateTime
+,[処理ユーザID] = :logonUserId
+,[処理ユーザ企業CD] = :workComCode
+ WHERE [承認依頼ID] = :approvedRequestId
+ AND [承認担当利用者区分] = :workUserType
+ AND [承認ステータス] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dateTime', $updateDateTime);
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        //UPDATE実行
+        $stmt->executeSql();
     }
     //endregion
 

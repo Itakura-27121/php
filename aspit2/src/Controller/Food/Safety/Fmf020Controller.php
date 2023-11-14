@@ -1120,8 +1120,7 @@ HTML;
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //・承認処理
-                //TODO $dao->update($requestData, $primaryKeys, $updateDateTime);
-                return 1;
+                return $dao->updateRecordsByShonin($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateShonin：承認処理エラー', $e);
