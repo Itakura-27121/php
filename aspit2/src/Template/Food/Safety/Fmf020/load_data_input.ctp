@@ -279,12 +279,10 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     </table>
     <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 
-    <?php if ($requestData['isShonin']): ?>
+    <?php if ($requestData['existShoninUseFlg']): ?>
         <table id="shoninRouteTable" class="criteria-table">
             <tr>
-                <td class="criteria-cell-label table-cell-center" colspan="2">
-                    承認情報
-                </td>
+                <td class="criteria-cell-label table-cell-center" colspan="2">承認情報</td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
@@ -293,7 +291,12 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList); ?>
+                        <?php if (count($shoninRouteCodeList) > 1): ?>
+                            <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList); ?>
+                        <?php else: ?>
+                            <?= h(array_values($shoninRouteCodeList)[0]) ?>
+                            <?= $this->AspitFood->hidden('shoninRouteCode', ['value' => array_keys($shoninRouteCodeList)[0]]); ?>
+                        <?php endif; ?>
                     </div>
                 </td>
             </tr>

@@ -64,7 +64,7 @@
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
- * @property {Object} isShonin
+ * @property {Object} existShoninUseFlg
  */
 
 /**
@@ -794,9 +794,9 @@ function asOnClick_loadDataRefer() {
  */
 function afValidate_loadData() {
     //・承認ルート
-    if ($(requestForm.isShonin).val()) {
+    if ($(requestForm.mode).val() === MODE_SHONIN || $(requestForm.existShoninUseFlg).val()) {
         //必須チェック
-        if ($("#shoninRoute").val() === "") {
+        if ($("#shoninRouteCode").val() === "") {
             alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "承認ルート"));
             return false;
         }

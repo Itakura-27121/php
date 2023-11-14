@@ -20,6 +20,7 @@ use App\View\AspitFoodView;
  * @var Fmf020FdbData $fdbImage
  * @var array         $itfCodeList
  * @var array         $uchiwakeCodeList
+ * @var array         $shoninRouteCodeList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
@@ -217,19 +218,24 @@ HTML;
     <?php endif; ?>
     <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 
-    <?php if ($requestData['isShonin']): ?>
+    <?php if ($requestData['mode'] === Fmf020Define::MODE_SHONIN || $requestData['existShoninUseFlg']): ?>
         <table id="shoninRouteTable" class="criteria-table">
             <tr>
-                <td class="criteria-cell-label table-cell-center" colspan="2">
-                    承認情報
-                </td>
+                <td class="criteria-cell-label table-cell-center" colspan="2">承認情報</td>
             </tr>
             <tr>
-                <td class="criteria-cell-label">
-                    承認ルート
-                </td>
+                <td class="criteria-cell-label">承認ルート</td>
                 <td>
-                    <span><?= h($requestData['shoninRoute']) ?></span>
+                    <?php if ($requestData['shoninRouteCode'] > ''): ?>
+                        <?= h($shoninRouteCodeList[$requestData['shoninRouteCode']]) ?>
+                    <?php else: ?>
+                        <?php if (count($shoninRouteCodeList) > 1): ?>
+                            <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList); ?>
+                        <?php else: ?>
+                            <?= h(array_values($shoninRouteCodeList)[0]) ?>
+                            <?= $this->AspitFood->hidden('shoninRouteCode', ['value' => array_keys($shoninRouteCodeList)[0]]); ?>
+                        <?php endif; ?>
+                    <?php endif; ?>
                 </td>
             </tr>
         </table>

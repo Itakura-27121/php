@@ -131,6 +131,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 'shiiresakiShokuzaiCode' => '',
                 'hideQualityFlg'         => '0',
                 'hidePriceFlg'           => '0',
+                'approvedRequestId'      => '0',
             ];
 
             //TODO ↓テストデータ
@@ -168,12 +169,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・商品情報の存在チェック
             $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
 
-            //・承認機能表示判定
-            if ($requestData === Fmf020Define::MODE_SHONIN) {
-                $requestData['isShonin'] = true;
-            } else {
-                $requestData['isShonin'] = $dao->selectExistShoninUseFlg();
-            }
+            //・承認機能利用フラグ
+            $requestData['existShoninUseFlg'] = $dao->selectExistShoninUseFlg();
 
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
@@ -340,7 +337,9 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
 
                 //・承認ルートを取得
-                $shoninRouteCodeList = $dao->selectShoninRouteList();
+                if ($requestData['mode'] === Fmf020Define::MODE_SHONIN || $requestData['existShoninUseFlg']) {
+                    $shoninRouteCodeList = $dao->selectShoninRouteList($requestData['approvedRequestId']);
+                }
             }
 
             //・一時保存データ読込画面の表示
