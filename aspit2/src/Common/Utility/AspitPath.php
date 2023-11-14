@@ -22,6 +22,7 @@ use Cake\Routing\Router;
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 22.6.7   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 getBaseUrlOfFileServer()を追加 by 吉村
  * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） getPathOfBatchSeikyu()を追加 by 吉村
+ * @version  Rev 23.11.14 V2A9-98 食の安心情報サービス　リニューアル（s-1162）getPathOfBatchFdb()を追加 by 吉村
  */
 class AspitPath
 {
@@ -160,6 +161,16 @@ class AspitPath
     public static function getPathOfBatchSeikyu(): string
     {
         return Configure::read('Aspit.path.batch.seikyu');
+    }
+
+    /**
+     * バッチEXE配置フォルダ（FDB用）パスの取得処理。
+     *
+     * @return string バッチEXE配置フォルダ（FDB用）パス
+     */
+    public static function getPathOfBatchFdb(): string
+    {
+        return Configure::read('Aspit.path.batch.fdb');
     }
 
     /**
