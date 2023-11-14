@@ -108,5 +108,5 @@ use App\Common\Enum\UserType;
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiUnder_'); ?>
     </div>
 
-<input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultCode_shokuzai" value="<?= h($resultCode) ?>"/>
 
