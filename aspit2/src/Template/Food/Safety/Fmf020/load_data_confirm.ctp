@@ -106,113 +106,119 @@ HTML;
     <?php /* ★商品情報の領域・ココマデ */ ?>
 
     <?php /* ★ITF情報の領域・ココカラ */ ?>
-    <table id="criteriaFixedTable_itf" class="criteria-table display-none">
-        <tr class="category-group-header">
-            <td class="criteria-cell-label table-cell-center" colspan="2">
-                <?= h($fdbItf->getFixedHeaderTitle()) ?>
-            </td>
-        </tr>
-        <?php foreach ($fdbItf->getFixedColumnList() as $item): ?>
-            <tr class="category-group-column">
-                <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                    <?= h($item['項目名']); ?>
-                    <input type="hidden" class="id" value="description_category">
-                    <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
-                    <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                    <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
-                </td>
-                <td>
-                    <?php if ($item['項目連番'] === '1'): //ITFコード ?>
-                        <?php if (count($itfCodeList) > 1): ?>
-                            <?php /* ITFコード：セレクト表示 */ ?>
-                            <div>
-                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
-                                    'id' => 'itfCodeList',
-                                ]); ?>
-                            </div>
-                        <?php else: ?>
-                            <?php /* ITFコード：単一ラベル表示 */ ?>
-                            <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
-                        <?php endif; ?>
-                    <?php else: ?>
-                        <?php /* 通常：単一ラベル表示 */ ?>
-                        <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
-                    <?php endif; ?>
+    <?php if ($fdbItf->getExistFdbData()): ?>
+        <table id="criteriaFixedTable_itf" class="criteria-table display-none">
+            <tr class="category-group-header">
+                <td class="criteria-cell-label table-cell-center" colspan="2">
+                    <?= h($fdbItf->getFixedHeaderTitle()) ?>
                 </td>
             </tr>
-        <?php endforeach; ?>
-    </table>
+            <?php foreach ($fdbItf->getFixedColumnList() as $item): ?>
+                <tr class="category-group-column">
+                    <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                        <?= h($item['項目名']); ?>
+                        <input type="hidden" class="id" value="description_category">
+                        <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                        <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                        <?php //表示項目絞り込み用のhidden ?>
+                        <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
+                    </td>
+                    <td>
+                        <?php if ($item['項目連番'] === '1'): //ITFコード ?>
+                            <?php if (count($itfCodeList) > 1): ?>
+                                <?php /* ITFコード：セレクト表示 */ ?>
+                                <div>
+                                    <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
+                                        'id' => 'itfCodeList',
+                                    ]); ?>
+                                </div>
+                            <?php else: ?>
+                                <?php /* ITFコード：単一ラベル表示 */ ?>
+                                <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
+    <?php endif; ?>
     <?php /* ★ITF情報の領域・ココマデ */ ?>
 
     <?php /* ★内訳情報の領域・ココカラ */ ?>
-    <table id="criteriaFixedTable_uchiwake" class="criteria-table display-none">
-        <tr class="category-group-header">
-            <td class="criteria-cell-label table-cell-center" colspan="2">
-                <?= h($fdbUchiwake->getFixedHeaderTitle()) ?>
-            </td>
-        </tr>
-        <?php foreach ($fdbUchiwake->getFixedColumnList() as $item): ?>
-            <tr class="category-group-column">
-                <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                    <?= h($item['項目名']); ?>
-                    <input type="hidden" class="id" value="description_category">
-                    <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
-                    <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                    <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
-                </td>
-                <td>
-                    <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
-                        <?php if (count($uchiwakeCodeList) > 1): ?>
-                            <?php /* 内訳商品のメーカープライベートコード：セレクト表示 */ ?>
-                            <div>
-                                <?= $this->AspitFood->select("select_{$item['numberKey']}", $uchiwakeCodeList, [
-                                    'id' => 'uchiwakeCodeList',
-                                ]); ?>
-                            </div>
-                        <?php else: ?>
-                            <?php /* 内訳商品のメーカープライベートコード：単一ラベル表示 */ ?>
-                            <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
-                        <?php endif; ?>
-                    <?php else: ?>
-                        <?php /* 通常：単一ラベル表示 */ ?>
-                        <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
-                    <?php endif; ?>
+    <?php if ($fdbUchiwake->getExistFdbData()): ?>
+        <table id="criteriaFixedTable_uchiwake" class="criteria-table display-none">
+            <tr class="category-group-header">
+                <td class="criteria-cell-label table-cell-center" colspan="2">
+                    <?= h($fdbUchiwake->getFixedHeaderTitle()) ?>
                 </td>
             </tr>
-        <?php endforeach; ?>
-    </table>
+            <?php foreach ($fdbUchiwake->getFixedColumnList() as $item): ?>
+                <tr class="category-group-column">
+                    <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                        <?= h($item['項目名']); ?>
+                        <input type="hidden" class="id" value="description_category">
+                        <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                        <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                        <?php //表示項目絞り込み用のhidden ?>
+                        <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
+                    </td>
+                    <td>
+                        <?php if ($item['項目連番'] === '5'): //内訳商品のメーカープライベートコード ?>
+                            <?php if (count($uchiwakeCodeList) > 1): ?>
+                                <?php /* 内訳商品のメーカープライベートコード：セレクト表示 */ ?>
+                                <div>
+                                    <?= $this->AspitFood->select("select_{$item['numberKey']}", $uchiwakeCodeList, [
+                                        'id' => 'uchiwakeCodeList',
+                                    ]); ?>
+                                </div>
+                            <?php else: ?>
+                                <?php /* 内訳商品のメーカープライベートコード：単一ラベル表示 */ ?>
+                                <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <?php /* 通常：単一ラベル表示 */ ?>
+                            <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
+    <?php endif; ?>
     <?php /* ★内訳情報の領域・ココマデ */ ?>
 
     <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
-    <table id="criteriaFixedTable_image" class="criteria-table display-none">
-        <tr class="category-group-header">
-            <td class="criteria-cell-label table-cell-center" colspan="2">
-                <?= h($fdbImage->getFixedHeaderTitle()) ?>
-            </td>
-        </tr>
-        <?php foreach ($fdbImage->getFixedColumnList() as $item): ?>
-            <tr class="category-group-column">
-                <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                    <?= h($item['項目名']); ?>
-                    <input type="hidden" class="id" value="description_category">
-                    <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
-                    <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                    <?php //表示項目絞り込み用のhidden ?>
-                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
-                </td>
-                <td>
-                    <?php /* 通常：単一ラベル表示 */ ?>
-                    <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
+    <?php if ($fdbImage->getExistFdbData()): ?>
+        <table id="criteriaFixedTable_image" class="criteria-table display-none">
+            <tr class="category-group-header">
+                <td class="criteria-cell-label table-cell-center" colspan="2">
+                    <?= h($fdbImage->getFixedHeaderTitle()) ?>
                 </td>
             </tr>
-        <?php endforeach; ?>
-    </table>
+            <?php foreach ($fdbImage->getFixedColumnList() as $item): ?>
+                <tr class="category-group-column">
+                    <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                        <?= h($item['項目名']); ?>
+                        <input type="hidden" class="id" value="description_category">
+                        <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                        <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                        <?php //表示項目絞り込み用のhidden ?>
+                        <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
+                    </td>
+                    <td>
+                        <?php /* 通常：単一ラベル表示 */ ?>
+                        <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
+    <?php endif; ?>
     <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 
-    <table id="criteriaFixedTable" class="criteria-table">
-        <?php if ($requestData['mode'] === Fmf020Define::MODE_SHONIN): ?>
+    <?php if ($requestData['isShonin']): ?>
+        <table id="shoninRouteTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label table-cell-center" colspan="2">
                     承認情報
@@ -226,7 +232,10 @@ HTML;
                     <span><?= h($requestData['shoninRoute']) ?></span>
                 </td>
             </tr>
-        <?php endif; ?>
+        </table>
+    <?php endif; ?>
+
+    <table id="filterColumnsTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label table-cell-center" colspan="2">
                 表示項目の絞り込み
@@ -296,15 +305,21 @@ HTML;
     <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-off" data-tab-type="shohin">
         <?= h($fdbShohin->getFixedHeaderTitle()) ?>
     </div>
-    <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off" data-tab-type="itf">
-        <?= h($fdbItf->getFixedHeaderTitle()) ?>
-    </div>
-    <div id="criteriaTab_uchiwake" class="criteria-tab-item criteria-tab-item-off" data-tab-type="uchiwake">
-        <?= h($fdbUchiwake->getFixedHeaderTitle()) ?>
-    </div>
-    <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off" data-tab-type="image">
-        <?= h($fdbImage->getFixedHeaderTitle()) ?>
-    </div>
+    <?php if ($fdbItf->getExistFdbData()): ?>
+        <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off" data-tab-type="itf">
+            <?= h($fdbItf->getFixedHeaderTitle()) ?>
+        </div>
+    <?php endif; ?>
+    <?php if ($fdbUchiwake->getExistFdbData()): ?>
+        <div id="criteriaTab_uchiwake" class="criteria-tab-item criteria-tab-item-off" data-tab-type="uchiwake">
+            <?= h($fdbUchiwake->getFixedHeaderTitle()) ?>
+        </div>
+    <?php endif; ?>
+    <?php if ($fdbImage->getExistFdbData()): ?>
+        <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off" data-tab-type="image">
+            <?= h($fdbImage->getFixedHeaderTitle()) ?>
+        </div>
+    <?php endif; ?>
     <div class="criteria-tab-after"></div>
 </div>
 <div id="criteriaTabArea_loadData">
@@ -358,166 +373,174 @@ HTML;
     <?php /* ★商品情報の領域・ココマデ */ ?>
 
     <?php /* ★ITF情報の領域・ココカラ */ ?>
-    <div id="criteriaTabContent_itf" class="criteria-tab-content display-none">
-        <table id="criteriaTabTable_itf" class="criteria-table">
-            <?php foreach ($fdbItf->getCategoryList() as $category): ?>
-                <?php
-                $categoryKey = $category['categoryKey'];
-                // グループヘッダタイトル
-                $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
-                ?>
-                <?php foreach ($fdbItf->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
-                    <?php if ($groupContents > ''): ?>
-                        <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
-                            <td class="criteria-cell-label" colspan="2">
-                                <div class="flexbox-space-between">
-                                    <span><?= h($groupContents) ?></span>
-                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
-                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
-                                    </div>
-                                </div>
-                                <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
-                            </td>
-                        </tr>
-                    <?php endif; ?>
-                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
-                        <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                            <?= h($item['項目名']); ?>
-                            <input type="hidden" class="id" value="description_category">
-                            <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
-                            <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                            <?php //表示項目絞り込み用のhidden ?>
-                            <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
-                        </td>
-                        <td>
-                            <?php /* 通常：単一ラベル表示 */ ?>
-                            <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
-                        </td>
-                    </tr>
+    <?php if ($fdbItf->getExistFdbData()): ?>
+        <div id="criteriaTabContent_itf" class="criteria-tab-content display-none">
+            <table id="criteriaTabTable_itf" class="criteria-table">
+                <?php foreach ($fdbItf->getCategoryList() as $category): ?>
                     <?php
-                    $groupContents = '';
+                    $categoryKey = $category['categoryKey'];
+                    // グループヘッダタイトル
+                    $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
                     ?>
-                <?php endforeach; ?>
-                <?php
-                $groupContents = '';
-                ?>
-            <?php endforeach; ?>
-        </table>
-    </div>
-    <?php /* ★ITF情報の領域・ココマデ */ ?>
-
-    <?php /* ★内訳情報の領域・ココカラ */ ?>
-    <div id="criteriaTabContent_uchiwake" class="criteria-tab-content display-none">
-        <table id="criteriaTabTable_uchiwake" class="criteria-table">
-            <?php foreach ($fdbUchiwake->getCategoryList() as $category): ?>
-                <?php
-                $categoryKey = $category['categoryKey'];
-                // グループヘッダタイトル
-                $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
-                ?>
-                <?php foreach ($fdbUchiwake->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
-                    <?php if ($groupContents > ''): ?>
-                        <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
-                            <td class="criteria-cell-label" colspan="2">
-                                <div class="flexbox-space-between">
-                                    <span><?= h($groupContents) ?></span>
-                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
-                                        <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
-                                    </div>
-                                </div>
-                                <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
-                            </td>
-                        </tr>
-                    <?php endif; ?>
-                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
-                        <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                            <?= h($item['項目名']); ?>
-                            <input type="hidden" class="id" value="description_category">
-                            <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
-                            <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                            <?php //表示項目絞り込み用のhidden ?>
-                            <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
-                        </td>
-                        <td>
-                            <?php /* 通常：単一ラベル表示 */ ?>
-                            <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
-                        </td>
-                    </tr>
-                    <?php
-                    $groupContents = '';
-                    ?>
-                <?php endforeach; ?>
-                <?php
-                $groupContents = '';
-                ?>
-            <?php endforeach; ?>
-        </table>
-    </div>
-    <?php /* ★内訳情報の領域・ココマデ */ ?>
-
-    <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
-    <div id="criteriaTabContent_image" class="criteria-tab-content display-none">
-        <table id="criteriaTabTable_image" class="criteria-table">
-            <?php foreach ($fdbImage->getCategoryList() as $category): ?>
-                <?php
-                $categoryKey = $category['categoryKey'];
-                // グループヘッダタイトル
-                $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
-                $isExistImage = $fdbImage->isExistCategory($category['ｶﾃｺﾞﾘｰCD']);
-                ?>
-                <?php foreach ($fdbImage->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
-                    <?php if ($groupContents > ''): ?>
-                        <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
-                            <td class="criteria-cell-label" colspan="2">
-                                <div class="flexbox-space-between">
-                                    <span><?= h($groupContents) ?></span>
-                                    <div class="flexbox-flex-end">
-                                        <div id="actionToggleCategory_<?= h($categoryKey) ?>"
-                                             class="image-button <?= h($isExistImage ? '' : 'display-none') ?>"
+                    <?php foreach ($fdbItf->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
+                        <?php if ($groupContents > ''): ?>
+                            <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
+                                <td class="criteria-cell-label" colspan="2">
+                                    <div class="flexbox-space-between">
+                                        <span><?= h($groupContents) ?></span>
+                                        <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button"
                                              data-category="<?= h($categoryKey) ?>">
                                             <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                         </div>
                                     </div>
-                                </div>
-                                <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
-                            </td>
-                        </tr>
+                                    <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
+                                </td>
+                            </tr>
+                        <?php endif; ?>
                         <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
-                            <td class="criteria-cell-label">
-                                画像ファイル
+                            <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                                <?= h($item['項目名']); ?>
+                                <input type="hidden" class="id" value="description_category">
+                                <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                                <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
                                 <?php //表示項目絞り込み用のhidden ?>
-                                <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
+                                <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                             </td>
                             <td>
-                                <?php //TODO : 画像は仮 ?>
-                                <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
+                                <?php /* 通常：単一ラベル表示 */ ?>
+                                <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
                             </td>
                         </tr>
-                    <?php endif; ?>
-                    <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
-                        <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
-                            <?= h($item['項目名']); ?>
-                            <input type="hidden" class="id" value="description_category">
-                            <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
-                            <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                            <?php //表示項目絞り込み用のhidden ?>
-                            <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
-                        </td>
-                        <td>
-                            <?php /* 通常：単一ラベル表示 */ ?>
-                            <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
-                        </td>
-                    </tr>
+                        <?php
+                        $groupContents = '';
+                        ?>
+                    <?php endforeach; ?>
                     <?php
                     $groupContents = '';
                     ?>
                 <?php endforeach; ?>
-                <?php
-                $groupContents = '';
-                ?>
-            <?php endforeach; ?>
-        </table>
-    </div>
+            </table>
+        </div>
+    <?php endif; ?>
+    <?php /* ★ITF情報の領域・ココマデ */ ?>
+
+    <?php /* ★内訳情報の領域・ココカラ */ ?>
+    <?php if ($fdbUchiwake->getExistFdbData()): ?>
+        <div id="criteriaTabContent_uchiwake" class="criteria-tab-content display-none">
+            <table id="criteriaTabTable_uchiwake" class="criteria-table">
+                <?php foreach ($fdbUchiwake->getCategoryList() as $category): ?>
+                    <?php
+                    $categoryKey = $category['categoryKey'];
+                    // グループヘッダタイトル
+                    $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
+                    ?>
+                    <?php foreach ($fdbUchiwake->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
+                        <?php if ($groupContents > ''): ?>
+                            <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
+                                <td class="criteria-cell-label" colspan="2">
+                                    <div class="flexbox-space-between">
+                                        <span><?= h($groupContents) ?></span>
+                                        <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button"
+                                             data-category="<?= h($categoryKey) ?>">
+                                            <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+                        <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
+                            <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                                <?= h($item['項目名']); ?>
+                                <input type="hidden" class="id" value="description_category">
+                                <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                                <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                <?php //表示項目絞り込み用のhidden ?>
+                                <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
+                            </td>
+                            <td>
+                                <?php /* 通常：単一ラベル表示 */ ?>
+                                <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
+                            </td>
+                        </tr>
+                        <?php
+                        $groupContents = '';
+                        ?>
+                    <?php endforeach; ?>
+                    <?php
+                    $groupContents = '';
+                    ?>
+                <?php endforeach; ?>
+            </table>
+        </div>
+    <?php endif; ?>
+    <?php /* ★内訳情報の領域・ココマデ */ ?>
+
+    <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
+    <?php if ($fdbImage->getExistFdbData()): ?>
+        <div id="criteriaTabContent_image" class="criteria-tab-content display-none">
+            <table id="criteriaTabTable_image" class="criteria-table">
+                <?php foreach ($fdbImage->getCategoryList() as $category): ?>
+                    <?php
+                    $categoryKey = $category['categoryKey'];
+                    // グループヘッダタイトル
+                    $groupContents = $category['ｶﾃｺﾞﾘｰ名称'] ?: '';
+                    $isExistImage = $fdbImage->isExistCategory($category['ｶﾃｺﾞﾘｰCD']);
+                    ?>
+                    <?php foreach ($fdbImage->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
+                        <?php if ($groupContents > ''): ?>
+                            <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
+                                <td class="criteria-cell-label" colspan="2">
+                                    <div class="flexbox-space-between">
+                                        <span><?= h($groupContents) ?></span>
+                                        <div class="flexbox-flex-end">
+                                            <div id="actionToggleCategory_<?= h($categoryKey) ?>"
+                                                 class="image-button <?= h($isExistImage ? '' : 'display-none') ?>"
+                                                 data-category="<?= h($categoryKey) ?>">
+                                                <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" class="category-unique-key" value="<?= h($categoryKey) ?>">
+                                </td>
+                            </tr>
+                            <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
+                                <td class="criteria-cell-label">
+                                    画像ファイル
+                                    <?php //表示項目絞り込み用のhidden ?>
+                                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
+                                </td>
+                                <td>
+                                    <?php //TODO : 画像は仮 ?>
+                                    <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+                        <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
+                            <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
+                                <?= h($item['項目名']); ?>
+                                <input type="hidden" class="id" value="description_category">
+                                <input type="hidden" class="title" value="<?= h($item['項目名']) ?>">
+                                <input type="hidden" class="text" value="<?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
+                                <?php //表示項目絞り込み用のhidden ?>
+                                <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
+                            </td>
+                            <td>
+                                <?php /* 通常：単一ラベル表示 */ ?>
+                                <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
+                            </td>
+                        </tr>
+                        <?php
+                        $groupContents = '';
+                        ?>
+                    <?php endforeach; ?>
+                    <?php
+                    $groupContents = '';
+                    ?>
+                <?php endforeach; ?>
+            </table>
+        </div>
+    <?php endif; ?>
     <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 </div>
 <?php /* ▲▲▲ タブ項目 ▲▲▲ */ ?>

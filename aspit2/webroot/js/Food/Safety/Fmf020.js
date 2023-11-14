@@ -64,6 +64,7 @@
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
+ * @property {Object} isShonin
  */
 
 /**
@@ -77,6 +78,9 @@
  * @property {Object} hidDeleteItfCode
  * @property {Object} hidDeleteUchiwakeCode
  * @property {Object} createDateTime
+ * @property {Object} makerCode
+ * @property {Object} makerPrivateCode
+ * @property {Object} commonShohinCode
  */
 
 /**
@@ -319,13 +323,6 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
     /*--------------------
-     * 検索レイヤ表示用
-     */
-    //ＪＩＣＦＳコード（標準分類）
-    $(document).on("click", "#jicfsSearchSingle", () => {
-        aspit.openSfJicfsSingleSearchLayer("fdbInput_0_1_13", "");
-    });
-    /*--------------------
      * 入力画面、確認画面イベント割り当て
      */
     //項目説明レイヤ
@@ -366,6 +363,10 @@ function afOnloadOnce() { // jshint ignore:line
      * ・id="fdbInput_{ﾏｽﾀ識別CD}_{ｶﾃｺﾞﾘｰCD}_{項目連番}" の形式
      * ・画像情報のｶﾃｺﾞﾘｰCDは 0 と 画像区分(G01,G02,...）からなる。
      */
+    //ＪＩＣＦＳコード（標準分類）
+    $(document).on("click", "#jicfsSearchSingle", () => {
+        aspit.openSfJicfsSingleSearchLayer("fdbInput_0_1_13", "");
+    });
     //メーカーコード区分
     $(document).on("change", "#fdbInput_0_0_1, #fdbInput_1_0_2, #fdbInput_2_0_1, #fdbInput_3_0_1", function () {
         //同じ項目は同じ入力値にする
@@ -402,9 +403,38 @@ function afOnloadOnce() { // jshint ignore:line
         $("#fdbInput_2_0_4").val(value);
         $("#fdbInput_3_0_4").val(value);
     });
+    //販売対象国コード
+    $(document).on("change", "#fdbInput_0_1_61", function () {
+        $("#text_0_1_61").val($(this).val());
+    });
+    //原産国コード
+    $(document).on("change", "#fdbInput_0_3_313", function () {
+        $("#text_0_3_313").val($(this).val());
+        $("#fdbInput_0_3_314").val($(this).children(":selected").text());
+    });
     //消費税区分
     $(document).on("change", "#fdbInput_0_11_90", function () {
-        //TODO: 消費税率をセット fdbInput_0_11_91 Mｺﾝﾄﾛｰﾙから取得しておく必要がある
+        const $input = $("#fdbInput_0_11_91").parent().find("input");
+        let xTaxRate;
+
+        switch ($(this).val()) {
+            case "2": //非課税
+                xTaxRate = "0";
+                break;
+            case "3": //標準税率
+                xTaxRate = $("#setting_taxRate").val();
+                break;
+            case "5": //軽減税率
+                xTaxRate = $("#setting_reducedTaxRate").val();
+                break;
+            default:
+                xTaxRate = "";
+        }
+        $input.each(((vTaxRate) => {
+            return (index, elem) => {
+                $(elem).val(vTaxRate);
+            };
+        })(xTaxRate));
     });
     /*--------------------
      * レイヤ部イベント割り当て
@@ -650,6 +680,9 @@ function asOnClick_loadDataCopy() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    //・新規登録で開く
+    $(inputForm.isUpdate).val("");
+
     const xMergeData = [
         {"name": "command", "value": "copy"}
     ];
@@ -715,6 +748,10 @@ function asOnClick_loadDataNext() {
     switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_INPUT: //入力画面
             //・入力チェック
+            if (!afValidate_loadData()) {
+                return;
+            }
+            //・FDB情報入力チェック
             dfd_validateFdbInput().then(() => {
                 //・ワーク更新、入力チェックバッチ呼び出し
                 as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
@@ -743,8 +780,30 @@ function asOnClick_loadDataRefer() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    //TODO 更新完了したので requestForm を登録データで更新？
+    //$(inputForm.isUpdate).value("1");
+
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * 入力値を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_loadData() {
+    //・承認ルート
+    if ($(requestForm.isShonin).val()) {
+        //必須チェック
+        if ($("#shoninRoute").val() === "") {
+            alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "承認ルート"));
+            return false;
+        }
+    }
+
+    //OK
+    return true;
 }
 
 /**
@@ -1034,16 +1093,21 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
  * loadData後の要素表示切替
  */
 function asInitialize_loadData() {
-    //コマンドリストの初期化
+    //・コマンドリストの初期化
     asInitialize_commandList();
-    //ステップ領域の初期化
+    //・ステップ領域の初期化
     asInitialize_stepContainer();
-    //タブの指定：商品情報
+    //・タブの指定：商品情報
     asSwitch_loadData_tab("shohin");
-    //カテゴリ折り畳みの初期化
+    //・カテゴリ折り畳みの初期化
     asInitialize_categoryGroup();
-    //カレンダーオブジェクトの初期化
+    //・カレンダーオブジェクトの初期化
     asInitialize_calender();
+    //・キー項目を自動設定
+    $("#fdbInput_0_0_1").change();
+    $("#fdbInput_0_0_2").change();
+    $("#fdbInput_0_0_3").change();
+    $("#fdbInput_0_0_4").change();
 }
 
 /**
@@ -1106,7 +1170,7 @@ function asInitialize_stepContainer() {
     const $step4 = $("#step4");
     const xMode = $(requestForm.mode).val();
     const xIsMaker = $(requestForm.isMaker).val();
-    const xIsUpdate = $(requestForm.isUpdate).val();
+    const xIsUpdate = $(inputForm.isUpdate).val();
     const xViewType = $(inputForm.viewType).val();
     const xCurrentStep = $(inputForm.currentStep).val();
 
@@ -1134,7 +1198,7 @@ function asInitialize_stepContainer() {
     $("#step" + xCurrentStep).addClass("setting-step-current");
 
     //・ステップの文言変更（１回目のみ）
-    if (xCurrentStep === "1") {
+    if (xCurrentStep - 0 === 1) {
         switch (xViewType) {
             case VIEW_TYPE_INPUT: //入力画面
                 const str = xIsUpdate ? "更新" : "登録";
@@ -1290,7 +1354,7 @@ function asOnClick_disableImage(vObj) {
                 asToggle_categoryToggleIcon(vCategory);
                 asToggle_categoryGroup(vCategory, false);
                 //完了時処理
-                as_updateWorkRecord_complete();
+                as_updateRecord_complete();
             };
         })(xCategory));
 }
@@ -1524,7 +1588,7 @@ function asOnClick_deleteItf() {
                 } else {
                     $(inputForm.hidDeleteItfCode).val("");
                     //完了時処理
-                    as_updateWorkRecord_complete();
+                    as_updateRecord_complete();
                 }
             };
         })());
@@ -1577,7 +1641,7 @@ function asOnClick_deleteUchiwake() {
                 } else {
                     $(inputForm.hidDeleteUchiwakeCode).val("");
                     //完了時処理
-                    as_updateWorkRecord_complete();
+                    as_updateRecord_complete();
                 }
             };
         })());
@@ -1975,7 +2039,7 @@ function dfd_updateWorkRecord(vData) {
         }
         , complete: () => {
             //完了時処理
-            as_updateWorkRecord_complete();
+            as_updateRecord_complete();
         }
     });
 
@@ -2008,7 +2072,7 @@ function dfd_deleteWorkRecord(vData, vCallback) {
                 //ワーク削除エラー
                 asShowMainMessage(json.resultMessage);
                 //完了時処理
-                as_updateWorkRecord_complete();
+                as_updateRecord_complete();
                 dfd.reject();
             }
         }
@@ -2016,7 +2080,7 @@ function dfd_deleteWorkRecord(vData, vCallback) {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             //完了時処理
-            as_updateWorkRecord_complete();
+            as_updateRecord_complete();
             dfd.reject();
         }
     });
@@ -2047,14 +2111,14 @@ function as_updateWorkRecords(vData) {
                 //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
                 //完了時処理
-                as_updateWorkRecord_complete();
+                as_updateRecord_complete();
             }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             //完了時処理
-            as_updateWorkRecord_complete();
+            as_updateRecord_complete();
         }
     });
 }
@@ -2097,7 +2161,7 @@ function as_waitValidate(jsonOfWaiting) {
                 //・エラー有りの場合、画面遷移しない
                 if (json.existError) {
                     //完了時処理
-                    as_updateWorkRecord_complete();
+                    as_updateRecord_complete();
                 } else {
                     //確認画面を表示
                     const xMergeData = [
@@ -2109,14 +2173,14 @@ function as_waitValidate(jsonOfWaiting) {
                 //待ち合わせエラー
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 //完了時処理
-                as_updateWorkRecord_complete();
+                as_updateRecord_complete();
             }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
             //完了時処理
-            as_updateWorkRecord_complete();
+            as_updateRecord_complete();
         }
     });
 }
@@ -2151,22 +2215,22 @@ function as_updateWorkPublish(vData) {
                 //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
                 //完了時処理
-                as_updateWorkRecord_complete();
+                as_updateRecord_complete();
             }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             //完了時処理
-            as_updateWorkRecord_complete();
+            as_updateRecord_complete();
         }
     });
 }
 
 /**
- * ワーク更新処理の完了時処理
+ * Ajax更新処理の完了時処理
  */
-function as_updateWorkRecord_complete() {
+function as_updateRecord_complete() {
     //コマンドリストの初期化
     asInitialize_commandList();
     //処理待ち画像非表示化
@@ -2215,20 +2279,33 @@ function as_updateRecord(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {string} resultMessage
+             * @property {Object} primaryKeys
              */
-                //TODO 更新完了したので requestForm を登録データで更新？
-                //$(requestForm.isUpdate).value("");
-            const xMergeData = [
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //・次回の取得データを登録したキーにする
+                $(inputForm.makerCode).val(json.primaryKeys["makerCode"]);
+                $(inputForm.makerPrivateCode).val(json.primaryKeys["makerPrivateCode"]);
+                $(inputForm.commonShohinCode).val(json.primaryKeys["commonShohinCode"]);
+
+                //・登録完了したので作成日時を初期化
+                $(inputForm.createDateTime).val("");
+
+                const xMergeData = [
                     {"name": "command", "value": "complete"},
                 ];
-            as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //更新エラー
+                asShowMainMessage(json.resultMessage);
+                //完了時処理
+                as_updateRecord_complete();
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //完了時処理
+            as_updateRecord_complete();
         }
     });
 }
@@ -2277,14 +2354,14 @@ function as_updateConfirm(vData) {
                 //・確認処理エラー
                 asShowMainMessage(json.resultMessage);
                 //完了時処理
-                as_updateWorkRecord_complete();
+                as_updateRecord_complete();
             }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             //完了時処理
-            as_updateWorkRecord_complete();
+            as_updateRecord_complete();
         }
     });
 }
@@ -2439,14 +2516,14 @@ function as_updateShonin(vData) {
                 //・確認処理エラー
                 asShowMainMessage(json.resultMessage);
                 //完了時処理
-                as_updateWorkRecord_complete();
+                as_updateRecord_complete();
             }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             //完了時処理
-            as_updateWorkRecord_complete();
+            as_updateRecord_complete();
         }
     });
 }

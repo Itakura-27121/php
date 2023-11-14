@@ -20,27 +20,12 @@ use App\View\AspitFoodView;
  * @var Fmf020FdbData $fdbImage
  * @var array         $itfCodeList
  * @var array         $uchiwakeCodeList
+ * @var array         $shoninRouteCodeList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
 $isUpdate = boolval($requestData['isUpdate']);
 $isMaker = boolval($requestData['isMaker']);
-
-//TODO: とりあえずベタ書き M_FDB承認ルートから取得？
-//承認ルートセレクトの<option>
-$shoninList = [];
-for ($i = 1000; $i < 1010; $i++) {
-    $shoninList[] = [
-        'code' => $i,
-        'name' => "承認ルート_$i"
-    ];
-}
-$shoninOptions = [];
-$shoninOptions[0] = '選択してください';
-$shoninOptions[99999] = '承認機能を使用しない';
-foreach ($shoninList as $item) {
-    $shoninOptions[$item['code']] = $item['name'];
-}
 
 /**
  * [M_FDBﾏｽﾀ項目名管理].[必須項目]を元に必須アイコンを返却する
@@ -102,15 +87,14 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         'data-name'     => $column['項目名'], //カレンダータイトルに使用
                     ]);
             } elseif ($fdbData->isExistCodeList($column)) {
-                //・テキスト（非活性固定） + セレクトボックス
+                //・テキスト（非活性） + セレクトボックス（活性）
                 $html .= $this->AspitFood->text("text_{$column['numberKey']}", $column['ﾁｪｯｸ用桁数'], [
                     'class'    => "numeric-{$column['ﾁｪｯｸ用桁数']}",
                     'value'    => $fdbData->getData($key),
                     'disabled' => true,
                 ]);
                 return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                        'value'    => $fdbData->getDataAsSelect($column),
-                        'disabled' => $isDisabled,
+                        'value' => $fdbData->getDataAsSelect($column),
                     ]);
             } else {
                 //・テキスト
@@ -295,8 +279,8 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     </table>
     <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 
-    <table id="criteriaFixedTable" class="criteria-table">
-        <?php if ($requestData['mode'] === Fmf020Define::MODE_SHONIN): ?>
+    <?php if ($requestData['isShonin']): ?>
+        <table id="shoninRouteTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label table-cell-center" colspan="2">
                     承認情報
@@ -309,11 +293,14 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->select('shonin-route', $shoninOptions); ?>
+                        <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList); ?>
                     </div>
                 </td>
             </tr>
-        <?php endif; ?>
+        </table>
+    <?php endif; ?>
+
+    <table id="filterColumnsTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label table-cell-center" colspan="2">
                 表示項目の絞り込み
