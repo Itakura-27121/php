@@ -5,6 +5,7 @@
 /*global URL_LOAD_MEISAI_ADDRESS: false */
 /*global URL_LOAD_MEISAI_SHOKUZAI: false */
 /*global URL_LOAD_MEISAI_MAIL: false */
+/*global URL_INSERT_MAIL: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global WORK_USER_TYPE: false */
 /*global MIN_YEAR: false */
@@ -148,9 +149,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnclickUpdateRecords($(this));
                 break;
             case "commandSendMail":
-                if (confirm("送信待ちリストの内容でメール送信を行いますがよろしいですか？")) {
-                    asOnClick_sendMail();
-                }
+                asOnClick_sendMail();
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -779,38 +778,6 @@ function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
 }
-
-/**
- * DBエラーが発生した場合に明細部を非表示にする。
- */
-function asControlMessage() {
-    const shokuzai = $("#resultCode_loadMeisai_shokuzai").val();
-    const mail = $("#resultCode_loadMeisai_mail").val();
-    const address = $("#resultCode_loadMeisai_address").val();
-
-    const $messageText = $("#messageText");
-    const $messageContainer = $("#messageContainer");
-    const $detailArea_messageContent = $("#detailArea_messageContent");
-    const $detailArea_addressMeisai = $("#detailArea_addressMeisai");
-    const $detailArea_tableContent = $("#detailArea_tableContent");
-
-    if (shokuzai === CODE_DB_ERROR || mail === CODE_DB_ERROR || address === CODE_DB_ERROR) {
-        // 明細の領域3種類のどこかでDBエラーが発生している場合はDBエラーのメッセージを表示
-        $messageText.html(aspit.lfToBr(getAspitMessage(CODE_DB_ERROR)));
-        $messageContainer.removeClass("display-none");
-        $detailArea_messageContent.addClass("display-none");
-        $detailArea_addressMeisai.addClass("display-none");
-        $detailArea_tableContent.addClass("display-none");
-    } else if (shokuzai === CODE_SQL_TIMEOUT || mail === CODE_SQL_TIMEOUT || address === CODE_SQL_TIMEOUT) {
-        // 明細の領域3種類のどこかでDBタイムアウトが発生している場合はタイムアウトのメッセージを表示
-        $messageText.html(aspit.lfToBr(getAspitMessage(CODE_SQL_TIMEOUT)));
-        $messageContainer.removeClass("display-none");
-        $detailArea_messageContent.addClass("display-none");
-        $detailArea_addressMeisai.addClass("display-none");
-        $detailArea_tableContent.addClass("display-none");
-    }
-}
-
 //endregion
 
 //region loadMeisai用の関数（明細画面）
@@ -1163,17 +1130,14 @@ function afValidate_inputShokuzai() {
     if (!aspit.validateNotEmpty($shokuzaiCode, "仕入先食材コード")) {
         return false;
     }
-
     //仕入先食材名称：全角文字数チェック(50)
     if (!aspit.validateMaxLength($shokuzaiName, "仕入先食材名称", 50)) {
         return false;
     }
-
     //仕入先食材名称：入力済みチェック
     if (!aspit.validateNotEmpty($shokuzaiName, "仕入先食材名称")) {
         return false;
     }
-
     //チェックOK
     return true;
 }
@@ -1183,14 +1147,12 @@ function afValidate_inputShokuzai() {
  *
  */
 function asOnClick_sendMail() {
-
     const $massageTextArea = $("#massageTextArea");
 
     //メッセージ内容入力済みチェック
     if (!aspit.validateNotEmpty($massageTextArea, "メッセージの内容")) {
         return false;
     }
-
     if (!aspit.isValidMaxLength($massageTextArea.val(), 2500)) {
         alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "メッセージの内容", "全角2500文字"));
         aspit.setFocus($massageTextArea);
@@ -1203,7 +1165,57 @@ function asOnClick_sendMail() {
         {"name": "message", "value": message},
     ];
 
-    as_insertMailRecords(aspit.getFormData(meisaiForm, xMergeData, null));
+    if (confirm("送信待ちリストの内容でメール送信を行いますがよろしいですか？")) {
+        as_insertMailRecords(aspit.getFormData(meisaiForm, xMergeData, null));
+    }
+}
+
+/**
+ * 検索実行処理(食材一覧取得処理)。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadMeisai_shokuzai(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    $("#detailArea_tableContent").addClass("display-none");
+    $("#detailArea_messageContent").addClass("display-none");
+    asHideMainMessage();
+
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#divLoadMeisai_shokuzai"
+        , name: "as_loadMeisai_shokuzai"
+        , url: URL_LOAD_MEISAI_SHOKUZAI
+        , data: vData
+        , success: () => { // 正常系処理
+            switch ($("#resultCode_shokuzai").val() - 0) {
+                case CODE_SUCCESSFUL:
+                    //明細Divを表示
+                    $("#divLoadMeisai_shokuzai").show();
+                    const xMergeData = [
+                        {"name": "makerCode", "value": $("[name=maker] option:selected").val()}
+                    ];
+                    as_loadMeisai_mail(aspit.getFormData(null, xMergeData, null));
+                    break;
+                case CODE_NO_RECORD:
+                    asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                    break;
+                default: //CODE_DB_ERROR
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    break;
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+    });
 }
 
 /**
@@ -1219,191 +1231,12 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
         {"name": "page", "value": $("#loadMeisai_page option:selected").val()},
         {"name": "updateFlg", "value": "0"},
     ];
-
     //検索実行
     as_loadMeisai_shokuzai(aspit.getFormData(meisaiForm_shokuzai, xMergeData, vPaginatorName));
 }
 
 /**
- * 検索実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_address(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadMeisai_address"
-        , url: URL_LOAD_MEISAI_ADDRESS
-        , data: vData
-        , success: as_loadMeisai_address_success
-        , error: as_loadMeisai_address_error
-        , complete: as_loadMeisai_address_complete
-    });
-}
-
-/**
- * as_loadMeisai_addressの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_address_success(responseText, textStatus, jqXHR) {
-    const $sendMail = $("#commandSendMail");
-    switch ($("#resultCode_loadMeisai_address").val() - 0) {
-        case CODE_SUCCESSFUL:
-            if ($("#resultCode_mail").val() - 0 === CODE_NO_RECORD) {
-                $sendMail.addClass("display-none");
-            } else {
-                $sendMail.removeClass("display-none");
-            }
-            break;
-        case CODE_NO_RECORD:
-            $sendMail.addClass("display-none");
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case CODE_SQL_TIMEOUT:
-            $sendMail.addClass("display-none");
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-            break;
-        case CODE_INSERT_NO_RECORD:
-            $sendMail.addClass("display-none");
-            asShowMainMessage("メール送信待ちリストに食材を登録してください。");
-            break;
-        default: //CODE_DB_ERROR
-            $sendMail.addClass("display-none");
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            break;
-    }
-}
-
-/**
- * as_loadMeisai_addressのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_address_error(responseText, textStatus, jqXHR) {
-    //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-}
-
-/**
- * as_loadMeisai_addressの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_address_complete(responseText, textStatus, jqXHR) {
-    //検索条件入力部非表示化
-    asToggleSearchBlock(false);
-
-    $("#resultContainer").show();
-
-    $("#detailArea_tableContent").removeClass("display-none");
-    $("#detailArea_messageContent").removeClass("display-none");
-
-    // メールアドレス表示制御
-    $(".mailSelect").each(function(i, element){
-        asControlMailAddress($(element));
-    });
-
-    asControlMessage();
-
-    //検索条件入力部非表示化
-    asToggleSearchBlock(false);
-
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
-}
-
-
-/**
- * 検索実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_shokuzai(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    $("#detailArea_tableContent").addClass("display-none");
-    $("#detailArea_messageContent").addClass("display-none");
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.load({
-        selector: "#divLoadMeisai_shokuzai"
-        , name: "as_loadMeisai_shokuzai"
-        , url: URL_LOAD_MEISAI_SHOKUZAI
-        , data: vData
-        , success: as_loadMeisai_shokuzai_success
-        , error: as_loadMeisai_shokuzai_error
-        , complete: as_loadMeisai_shokuzai_complete
-    });
-}
-
-/**
- * as_loadMeisai_shokuzaiの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_shokuzai_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadMeisai_shokuzai").val() - 0) {
-        case CODE_SUCCESSFUL:
-            //明細Divを表示
-            $("#divLoadMeisai_shokuzai").show();
-            break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-            break;
-        default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            break;
-    }
-}
-
-/**
- * as_loadMeisaiのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_shokuzai_error(responseText, textStatus, jqXHR) {
-    //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-}
-
-/**
- * as_loadMeisai_shokuzaiの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_shokuzai_complete(responseText, textStatus, jqXHR) {
-    const xMergeData = [
-        {"name": "makerCode", "value": $("[name=maker] option:selected").val()}
-    ];
-    as_loadMeisai_mail(aspit.getFormData(null, xMergeData, null));
-}
-
-/**
- * 検索実行処理。
+ * 検索実行処理（メール送信待ちリスト取得処理）。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1418,61 +1251,88 @@ function as_loadMeisai_mail(vData) {
         , name: "as_loadMeisai_mail"
         , url: URL_LOAD_MEISAI_MAIL
         , data: vData
-        , success: as_loadMeisai_mail_success
-        , error: as_loadMeisai_mail_error
-        , complete: as_loadMeisai_mail_complete
+        , success: () => { // 正常系処理
+            switch ($("#resultCode_mail").val() - 0) {
+                case CODE_SUCCESSFUL:
+                case CODE_NO_RECORD:
+                    //明細Divを表示
+                    $("#divLoadMeisai_mail").show();
+                    //取引先連絡先表示処理
+                    const xMergeData = [
+                        {"name": "makerCode", "value": $("[name=maker] option:selected").val()}
+                    ];
+                    as_loadMeisai_address(aspit.getFormData(null, xMergeData, null));
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                    break;
+                default: //CODE_DB_ERROR
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    break;
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR))
+        }
     });
 }
 
 /**
- * as_loadMeisai_mailの成功時処理。
+ * 検索実行処理（取引先連絡先取得処理）。
  *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_loadMeisai_mail_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_mail").val() - 0) {
-        case CODE_SUCCESSFUL:
-            //明細Divを表示
-            $("#divLoadMeisai_mail").show();
-            break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-            break;
-        default: //CODE_DB_ERROR
+function as_loadMeisai_address(vData) {
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#resultContainer"
+        , name: "as_loadMeisai_address"
+        , url: URL_LOAD_MEISAI_ADDRESS
+        , data: vData
+        , success: () => { // 正常系処理
+            const $sendMail = $("#commandSendMail");
+            switch ($("#resultCode_address").val() - 0) {
+                case CODE_SUCCESSFUL:
+                case CODE_INSERT_NO_RECORD:
+                    if ($("#resultCode_mail").val() - 0 === CODE_NO_RECORD) {
+                        $sendMail.addClass("display-none");
+                        asShowMainMessage("メール送信待ちリストに食材を登録してください。");
+                    } else {
+                        $sendMail.removeClass("display-none");
+                    }
+                    $("#resultContainer").show();
+                    $("#detailArea_tableContent").removeClass("display-none");
+                    $("#detailArea_messageContent").removeClass("display-none");
+                    // メールアドレス表示制御
+                    $(".mailSelect").each(function(i, element){
+                        asControlMailAddress($(element));
+                    });
+                    break;
+                case CODE_NO_RECORD:
+                    $sendMail.addClass("display-none");
+                    asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    $sendMail.addClass("display-none");
+                    asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                    break;
+                default: //CODE_DB_ERROR
+                    $sendMail.addClass("display-none");
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    break;
+            }
+        }
+        , error: () => { // Ajaxエラー時処理
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            break;
-    }
-}
-
-/**
- * as_loadMeisai_mailのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_mail_error(responseText, textStatus, jqXHR) {
-    //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-}
-
-/**
- * as_loadMeisai_mailの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_mail_complete(responseText, textStatus, jqXHR) {
-    const xMergeData = [
-        {"name": "makerCode", "value": $("[name=maker] option:selected").val()}
-    ];
-    as_loadMeisai_address(aspit.getFormData(null, xMergeData, null));
+        }
+        , complete: () => { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 /**
@@ -1496,15 +1356,21 @@ function as_updateRecords(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-
-            const xMergeData = [
-                    {"name": "createDateTime", "value": $("[name=createDateTime]").val()},
-                    {"name": "limit", "value": $("#loadMeisai_limit option:selected").val()},
-                    {"name": "page", "value": $("#loadMeisai_page option:selected").val()},
-                    {"name": "updateFlg", "value": "1"},
-                ];
-            as_loadMeisai_shokuzai(aspit.getFormData(null, xMergeData, null));
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_NO_RECORD:
+                    const xMergeData = [
+                        {"name": "createDateTime", "value": $("[name=createDateTime]").val()},
+                        {"name": "limit", "value": $("#loadMeisai_limit option:selected").val()},
+                        {"name": "page", "value": $("#loadMeisai_page option:selected").val()},
+                        {"name": "updateFlg", "value": "1"},
+                    ];
+                    as_loadMeisai_shokuzai(aspit.getFormData(null, xMergeData, null));
+                    break;
+                default:
+                    asShowMainMessage(json.resultMessage);
+                    break;
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1513,8 +1379,6 @@ function as_updateRecords(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -1541,15 +1405,10 @@ function as_insertMailRecords(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-
             $("#detailArea_messageContent").addClass("display-none");
             $("#resultContainer").empty();
             $("#divLoadMeisai_shokuzai").empty();
             $("#divLoadMeisai_mail").empty();
-
-            // 明細編集時の読込かどうかのﾌﾗｸﾞ
-            $("#updateFlg").val("1");
-
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1558,6 +1417,7 @@ function as_insertMailRecords(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
+            $("#commandSendMail").addClass("display-none");
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
