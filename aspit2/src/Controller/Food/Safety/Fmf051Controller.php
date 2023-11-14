@@ -112,16 +112,19 @@ class Fmf051Controller extends BaseAspitSafetyController
             if (!($workUserType === UserType::HONBU || $workUserType === UserType::SHIIRE)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '本画面は利用できません。');
+                $this->logger->operation('画面利用不可エラー');
             } else {
                 // 取引先連絡先の存在チェック
                 if (!$dao->selectExistTorihikisakiMaster()) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', '取引先連絡先マスタの設定が無いため本画面は利用できません。');
+                    $this->logger->operation('取引先連絡先マスタ未設定エラー');
                 }
                 // 食の安心機能の使用区分チェック
                 if ($dao->selectFDBKubun() !== '1') {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', '食の安心機能を使用しない設定となっています。本画面は利用できません。');
+                    $this->logger->operation('食の安心機能利用不可エラー');
                 }
             }
 

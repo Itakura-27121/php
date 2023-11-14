@@ -389,6 +389,4 @@ use App\View\AspitFoodView;
     <div id="divLoadMeisai_mail"></div>
 </div>
 
-<input type="hidden" id="updateFlg" value="0">
-
 
