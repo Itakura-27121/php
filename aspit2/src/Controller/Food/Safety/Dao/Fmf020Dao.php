@@ -1987,32 +1987,35 @@ SQL;
     /**
      * [M_FDB商品情報_承認依頼]の更新処理。
      *
-     * @param string $shoninId 承認依頼ID
+     * @param string $shoninId        承認依頼ID
+     * @param string $shoninRouteCode 承認ルートCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateFdbShoninHistory(string $shoninId)
+    public function updateFdbShoninHistory(string $shoninId, string $shoninRouteCode)
     {
         //SQL構築
         $sql = <<<SQL
 UPDATE [M_FDB商品情報_承認依頼] SET
- [メーカーCD]
-,[メーカー承認ルートCD]
+ [メーカーCD] = :comCode
+,[メーカー承認ルートCD] = :shoninRouteCode
 WHERE [承認依頼ID] = :shoninId
 SQL;
         switch ($this->getAspitSession()->workUserType()) {
             case UserType::SHIIRE:
-                $sql = str_replace('[メーカーCD]', '[仕入先CD]', $sql);
-                $sql = str_replace('[メーカー承認ルートCD]', '[仕入先承認ルートCD]', $sql);
+                $sql = str_replace('メーカーCD', '仕入先CD', $sql);
+                $sql = str_replace('メーカー承認ルートCD', '仕入先承認ルートCD', $sql);
                 break;
             case UserType::MAKER:
                 break;
             default:
-                $sql = str_replace('[メーカーCD]', '[企業CD]', $sql);
-                $sql = str_replace('[メーカー承認ルートCD]', '[企業承認ルートCD]', $sql);
+                $sql = str_replace('メーカーCD', '企業CD', $sql);
+                $sql = str_replace('メーカー承認ルートCD', '企業承認ルートCD', $sql);
                 break;
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('comCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shoninRouteCode', $shoninRouteCode);
         $stmt->bindIntValue('shoninId', $shoninId);
         //UPDATE実行
         $stmt->executeSql();
