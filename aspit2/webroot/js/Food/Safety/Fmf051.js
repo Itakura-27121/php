@@ -778,6 +778,17 @@ function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
 }
+
+/**
+ * エラー発生時に明細部を非表示にする。
+ */
+function asHideContainer() {
+    $("#detailArea_messageContent").addClass("display-none");
+    $("#resultContainer").empty();
+    $("#divLoadMeisai_shokuzai").empty();
+    $("#divLoadMeisai_mail").empty();
+}
+
 //endregion
 
 //region loadMeisai用の関数（明細画面）
@@ -1215,6 +1226,21 @@ function as_loadMeisai_shokuzai(vData) {
         , error: () => { // Ajaxエラー時処理
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
+        , complete: () => { // 共通後処理
+            switch ($("#resultCode_shokuzai").val() - 0) {
+                case CODE_SUCCESSFUL:
+                case CODE_NO_RECORD:
+                    break;
+                default:
+                    //検索条件入力部非表示化
+                    asToggleSearchBlock(false);
+                    //明細部を非表示化
+                    asHideContainer();
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
+            }
+        }
     });
 }
 
@@ -1274,6 +1300,21 @@ function as_loadMeisai_mail(vData) {
         , error: () => { // Ajaxエラー時処理
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR))
         }
+        , complete: () => { // 共通後処理
+            switch ($("#resultCode_mail").val() - 0) {
+                case CODE_SUCCESSFUL:
+                case CODE_NO_RECORD:
+                    break;
+                default:
+                    //検索条件入力部非表示化
+                    asToggleSearchBlock(false);
+                    //明細部を非表示化
+                    asHideContainer();
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
+            }
+        }
     });
 }
 
@@ -1327,6 +1368,15 @@ function as_loadMeisai_address(vData) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
+            switch ($("#resultCode_address").val() - 0) {
+                case CODE_SUCCESSFUL:
+                case CODE_NO_RECORD:
+                    break;
+                default:
+                    //明細部を非表示化
+                    asHideContainer();
+                    break;
+            }
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化
@@ -1369,6 +1419,10 @@ function as_updateRecords(vData) {
                     break;
                 default:
                     asShowMainMessage(json.resultMessage);
+                    //明細部を非表示化
+                    asHideContainer();
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
                     break;
             }
         }
@@ -1405,10 +1459,8 @@ function as_insertMailRecords(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-            $("#detailArea_messageContent").addClass("display-none");
-            $("#resultContainer").empty();
-            $("#divLoadMeisai_shokuzai").empty();
-            $("#divLoadMeisai_mail").empty();
+            //明細部を非表示化
+            asHideContainer();
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
