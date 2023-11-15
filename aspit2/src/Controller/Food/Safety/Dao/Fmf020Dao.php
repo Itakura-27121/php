@@ -20,6 +20,7 @@ use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\Controller\Food\Safety\Item\Fmf020FdbData;
 
 
@@ -286,47 +287,6 @@ SQL;
 
     //region FDB情報の取得処理
     /**
-     * FDB関連情報アイテムクラスリストの取得処理。
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @param array $makerInfo   メーカー情報
-     * @return array FDB関連情報アイテムクラスリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectFdbInfoItemList(array $requestData, array $makerInfo): array
-    {
-        //・参照元テーブル
-        $fdbTableType = $this->getFdbTableType($requestData);
-
-        //・商品情報用アイテムクラスを取得
-        $fdbShohin = $this->selectFdbInfo(MasterKeyCode::SHOHIN, $fdbTableType, $requestData, $makerInfo);
-        //・ITF情報用アイテムクラスを取得
-        $fdbItf = $this->selectFdbInfo(MasterKeyCode::ITF, $fdbTableType, $requestData, $makerInfo);
-        //・内訳情報用アイテムクラスを取得
-        $fdbUchiwake = $this->selectFdbInfo(MasterKeyCode::UCHIWAKE, $fdbTableType, $requestData, $makerInfo);
-        //・画像情報用アイテムクラスを取得
-        $fdbImage = $this->selectFdbInfo(MasterKeyCode::IMAGE, $fdbTableType, $requestData, $makerInfo);
-
-        return [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage];
-    }
-
-    /**
-     * FDB関連情報アイテムクラスリストの取得処理。
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @param array $makerInfo   メーカー情報
-     * @return Fmf020FdbData FDB関連情報アイテムクラス
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectFdbInfoItem(array $requestData, array $makerInfo): Fmf020FdbData
-    {
-        //・参照元テーブル
-        $fdbTableType = $this->getFdbTableType($requestData);
-
-        return $this->selectFdbInfo($requestData['masterKeyCode'], $fdbTableType, $requestData, $makerInfo);
-    }
-
-    /**
      * FDB情報アイテムクラスの取得処理。
      *
      * - M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理
@@ -336,13 +296,12 @@ SQL;
      * - FDM情報_承認前
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param string $fdbTableType  参照元FDBテーブル区分
      * @param array  $requestData   画面からのリクエストデータ
      * @param array  $makerInfo     メーカー情報
      * @return Fmf020FdbData FDB関連情報アイテムクラス
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbInfo(string $masterKeyCode, string $fdbTableType, array $requestData, array $makerInfo): Fmf020FdbData
+    public function selectFdbInfoItem(string $masterKeyCode, array $requestData, array $makerInfo): Fmf020FdbData
     {
         //・FDB情報テーブルを取得
         $fdbData = new Fmf020FdbData($masterKeyCode);
@@ -364,7 +323,37 @@ SQL;
         }
         $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode, $criteria, $makerInfo));
 
-        //４．FDB情報を取得
+        //４．FDB情報を取得（左側）
+        $fdbTableType = $this->getFdbTableType($requestData);
+        $leftDataList = $this->selectFdbDataList($masterKeyCode, $fdbTableType, $requestData);
+
+        //４´．FDB情報を取得（右側）
+        $rightDataList = [];
+        //更新時かつ承認前が存在する場合に取得
+        if ($requestData['isUpdate'] || $requestData['mode'] === Fmf020Define::MODE_SHONIN) {
+            $requestId = $this->selectApprovedRequestId($requestData);
+            if ($requestId > '0') {
+                //M_ or _企業から参照
+                $fdbTableType = $this->getFdbTableTypeAsApprovedRequest((int)$requestId);
+                $rightDataList = $this->selectFdbDataList($masterKeyCode, $fdbTableType, $requestData);
+            }
+        }
+        $fdbData->setDataList($leftDataList, $rightDataList, $makerInfo);
+
+        return $fdbData;
+    }
+
+    /**
+     * FDB情報アイテムクラス用のFDB情報リスト取得処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param string $fdbTableType  参照元FDBテーブル区分
+     * @param array  $requestData   画面からのリクエストデータ
+     * @return array FDB情報リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFdbDataList(string $masterKeyCode, string $fdbTableType, array $requestData): array
+    {
         $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
         switch ($masterKeyCode) {
             case MasterKeyCode::ITF:
@@ -372,33 +361,20 @@ SQL;
                 $criteria += [
                     'itfCode' => $requestData['itfCode'] ?: '',
                 ];
-                $dataList = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
-                break;
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
             case MasterKeyCode::UCHIWAKE:
                 //・内訳商品のメーカープライベートコード指定の場合、そのデータのみ抽出
                 $criteria += [
                     'uchiwakeCode' => $requestData['uchiwakeCode'] ?: '',
                 ];
-                $dataList = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
-                break;
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
             case MasterKeyCode::IMAGE:
-                $dataList = $this->selectFdbImageDataList($fdbTableType, $criteria);
-                break;
+                //画像情報
+                return $this->selectFdbImageDataList($fdbTableType, $criteria);
             default:
-                $dataList = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
-                break;
+                //商品情報
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
         }
-        $fdbData->setDataList($dataList, $makerInfo);
-
-        if ($requestData['isUpdate']) {
-            //５．FDB情報_承認前を取得
-            //TODO:承認前データを取得する必要がある
-            $dataList = []; //$this->selectFdbDataList(MasterKeyCode::SHOHIN, self::FDB_TABLE_TYPE_SHONIN, $requestData));
-            if ($this->notEmpty($dataList)) {
-                //$fdbData->setDataList_diff($dataList);
-            }
-        }
-        return $fdbData;
     }
 
     /**
@@ -1134,32 +1110,38 @@ PARTS;
      * - 更新時はマスタから参照する。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @param bool  $isFdbKigyo  FDB情報_企業を考慮する
+     * @param bool  $isOnlyMain  ワーク参照以外は、M_の参照のみ
      * @return string 参照元FDBテーブル区分
      */
-    private function getFdbTableType(array $requestData, bool $isFdbKigyo = true): string
+    private function getFdbTableType(array $requestData, bool $isOnlyMain = true): string
     {
         if ($this->notEmpty($requestData['createDateTime'])) {
-            //・WM参照
+            //・WM_ 参照
             return self::FDB_TABLE_TYPE_WORK;
         }
 
+        //-- 一時保存データ読込画面から遷移
         if (array_key_exists('tempLoad_loadType', $requestData)) {
             if ($requestData['tempLoad_loadType'] === 'temp') {
-                //・TMP参照
+                //・TMP_ 参照
                 return self::FDB_TABLE_TYPE_TEMP;
             } else if ($requestData['tempLoad_loadType'] === 'work') {
-                //・WM参照
+                //・WM_ 参照
                 return self::FDB_TABLE_TYPE_WORK;
             }
         }
 
-        //・M_xxx_企業参照
-        if ($isFdbKigyo && $requestData['kigyoCode'] > '0') {
+        //・M_xxx_承認前 参照
+        if ($isOnlyMain && $requestData['approvedRequestId'] > '0') {
+            return self::FDB_TABLE_TYPE_SHONIN;
+        }
+
+        //・M_xxx_企業 参照
+        if ($isOnlyMain && $requestData['kigyoCode'] > '0') {
             return self::FDB_TABLE_TYPE_KIGYO;
         }
 
-        //・M参照
+        //・M_ 参照
         return self::FDB_TABLE_TYPE_MAIN;
     }
 
@@ -1295,6 +1277,10 @@ SELECT
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
+ ORDER BY [作成日時] DESC
+    ,[メーカーコード]
+    ,[メーカープライベートコード]
+    ,[共通商品コード]
 SQL;
         $parameterInfoList = new ParameterInfoList();
         //・TMPテーブルの業者CD・企業CDは、作業ユーザ企業CDが設定されている（メーカーログインはどちらも0）
@@ -1423,6 +1409,10 @@ SELECT
      AND MASTER.[メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
      AND MASTER.[共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
  )
+ ORDER BY [作成日時] DESC
+    ,[メーカーコード]
+    ,[メーカープライベートコード]
+    ,[共通商品コード]
 SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('userId', $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId());
@@ -1882,34 +1872,35 @@ SQL;
     //region 承認機能での利用を想定したメソッド
 
     /**
-     * [M_FDB商品情報_承認依頼].[承認依頼ID]の取得処理。
+     * 承認依頼IDの取得処理。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return int 承認依頼ID
+     * @return string 承認依頼ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectApprovedRequestId(array $requestData): int
+    public function selectApprovedRequestId(array $requestData): string
     {
         //SQL構築
         $sql = <<<SQL
 SELECT MAX([承認依頼ID])
-FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+FROM [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
 WHERE [業者CD] = :gyoshaCode
 AND [メーカーコード] = :makerCode
 AND [メーカープライベートコード] = :makerPrivateCode
-AND [共通商品コード] = :commonShoninCode
+AND [共通商品コード] = :commonShohinCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
-        $stmt->bindStrValue('commonShoninCode', $requestData['commonShoninCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
         //数値型単一項目取得
         try {
-            return $stmt->selectCaluculateFirst();
+            return $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
+            //承認依頼中なし
+            return '0';
         }
     }
 
@@ -2086,8 +2077,8 @@ SQL;
             return 0;
         } else {
             //・最終承認の場合はマスタに転写する
-            //-- ０次承認担当が企業かどうか判定する
-            $fdbTableType = $this->selectApprovedUserType($approvedRequestId) === UserType::HONBU ? self::FDB_TABLE_TYPE_KIGYO : self::FDB_TABLE_TYPE_MAIN;
+            //-- ０次承認が企業or業者・メーカー
+            $fdbTableType = $this->getFdbTableTypeAsApprovedRequest($approvedRequestId);
             //-- 登録元と登録先の抽出条件
             $mainCriteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
             $unapprovedCriteria = $this->getCriteriaOfFdbInfoData(self::FDB_TABLE_TYPE_SHONIN, $requestData);
@@ -2099,13 +2090,13 @@ SQL;
     }
 
     /**
-     * 承認担当利用者区分の取得処理。
+     * 承認依頼の参照元FDBテーブル区分の取得処理。
      *
      * @param int $approvedRequestId 承認依頼ID
-     * @return string 承認担当利用者区分
+     * @return string 参照元FDBテーブル区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectApprovedUserType(int $approvedRequestId): string
+    private function getFdbTableTypeAsApprovedRequest(int $approvedRequestId): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -2118,7 +2109,11 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
         try {
-            return $stmt->selectFirstData();
+            if ($stmt->selectFirstData() === UserType::HONBU) {
+                return self::FDB_TABLE_TYPE_KIGYO;
+            } else {
+                return self::FDB_TABLE_TYPE_MAIN;
+            }
         } catch (AspitNoRecordException $e) {
             //想定外
             throw new AspitDatabaseUnexpectedException();
@@ -2130,10 +2125,10 @@ SQL;
      *
      * @param array  $primaryKeys     主キー（メーカーコード, プライベートコード, 共通商品コード）
      * @param string $shoninRouteCode 承認ルートCD
-     * @return int 承認依頼ID
+     * @return string 承認依頼ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertFdbShoninRequest(array $primaryKeys, string $shoninRouteCode): int
+    public function insertFdbShoninRequest(array $primaryKeys, string $shoninRouteCode): string
     {
         $aspitSession = $this->getAspitSession();
 
@@ -2181,7 +2176,7 @@ SQL;
             //処理IDの取得
             $approvedRequestId = $this->conn->lastInsertId();
             if (is_numeric($approvedRequestId)) {
-                return (int)$approvedRequestId;
+                return $approvedRequestId;
             } else {
                 throw new AspitDatabaseUnexpectedException();
             }
@@ -2556,6 +2551,11 @@ SQL;
      */
     public function insertWorkRecords(array $requestData, array $makerInfo, string $createDateTime)
     {
+        //・更新時、承認前を参照する
+        if ($requestData['isUpdate']) {
+            $requestData['approvedRequestId'] = $this->selectApprovedRequestId($requestData);
+        }
+
         //・参照元テーブルの取得
         $fdbTableType = $this->getFdbTableType($requestData);
 
@@ -3844,40 +3844,41 @@ SQL;
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $primaryKeys    主キー（メーカーコード, プライベートコード, 共通商品コード）
      * @param string $updateDateTime 更新日時
-     * @return int
+     * @return array [登録件数, 承認依頼ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordsByWork(array $requestData, array $primaryKeys, string $updateDateTime): int
+    public function updateRecordsByWork(array $requestData, array $primaryKeys, string $updateDateTime): array
     {
         $createDateTime = $requestData['createDateTime'];
 
         //・承認依頼の登録（承認ルートを選択した場合）
-        $approvedRequestId = 0;
-        if ($this->notEmpty($requestData['shoninRouteCode'])) {
+        $approvedRequestId = '0';
+        if ($requestData['shoninRouteCode'] > '0') {
 
             //・商品の更新時、既に承認依頼されている分を却下する
             if ($requestData['isUpdate']) {
                 //・最新の承認依頼IDを取得
                 $latestId = $this->selectApprovedRequestId($requestData);
-                //・M_FDB商品情報_承認履歴を却下
-                $this->updateFdbShoninHistory($latestId, 9, $updateDateTime);
-                //・承認前を削除
                 $requestData['approvedRequestId'] = $latestId;
-                $criteria = $this->getCriteriaOfFdbInfoData(self::FDB_TABLE_TYPE_SHONIN, $requestData);
-                $this->deleteFdbData(MasterKeyCode::SHOHIN, self::FDB_TABLE_TYPE_SHONIN, $criteria);
-                $this->deleteFdbData(MasterKeyCode::ITF, self::FDB_TABLE_TYPE_SHONIN, $criteria);
-                $this->deleteFdbData(MasterKeyCode::UCHIWAKE, self::FDB_TABLE_TYPE_SHONIN, $criteria);
-                $this->deleteFdbData(MasterKeyCode::IMAGE, self::FDB_TABLE_TYPE_SHONIN, $criteria);
+                //・M_FDB商品情報_承認履歴を却下
+                $this->updateFdbShoninHistory((int)$latestId, 9, $updateDateTime);
+
+                //・承認前を削除
+                $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
+                $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
+                $this->deleteFdbData(MasterKeyCode::SHOHIN, $fdbTableType, $criteria);
+                $this->deleteFdbData(MasterKeyCode::ITF, $fdbTableType, $criteria);
+                $this->deleteFdbData(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria);
+                $this->deleteFdbData(MasterKeyCode::IMAGE, $fdbTableType, $criteria);
             }
 
             //・M_FDB商品情報_承認依頼の登録
             $approvedRequestId = $this->insertFdbShoninRequest($primaryKeys, $requestData['shoninRouteCode']);
-            //・M_FDB商品情報_承認履歴の登録（０次承認）
-            $this->insertFdbShoninHistoryAsZeroApproved($approvedRequestId, boolval($requestData['isUpdate']), $updateDateTime);
-            //・M_FDB商品情報_承認履歴の登録（１次承認）
-            $this->insertFdbShoninHistory($approvedRequestId);
-            //-- 承認前テーブル登録に使用
             $requestData['approvedRequestId'] = $approvedRequestId;
+            //・M_FDB商品情報_承認履歴の登録（０次承認）
+            $this->insertFdbShoninHistoryAsZeroApproved((int)$approvedRequestId, boolval($requestData['isUpdate']), $updateDateTime);
+            //・M_FDB商品情報_承認履歴の登録（１次承認）
+            $this->insertFdbShoninHistory((int)$approvedRequestId);
         }
 
         //TODO: ・なにかしらデータ更新(削除)されたら履歴テーブルに登録する。M更新前に M → 履歴
@@ -3887,7 +3888,7 @@ SQL;
         //TODO: ・TMP_ 削除 <- WM_FDB一時保存情報 から取得
         //TODO: ・業者食材CDがあるとき、M_FDB商品関連_企業のMERGE
 
-        if ($approvedRequestId > 0) {
+        if ($approvedRequestId > '0') {
             $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
         } else if ($requestData['kigyoCode'] > '0') {
             $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
@@ -3917,7 +3918,7 @@ SQL;
             $count += $this->updateFdbPublishSettingByWork($fdbTableType, $criteria, $createDateTime, $updateDateTime);
             $count += $this->updateFdbMakerEntryInByWork($fdbTableType, $criteria, $createDateTime, $updateDateTime);
         }
-        return $count;
+        return [$count, $approvedRequestId];
     }
 
     /**

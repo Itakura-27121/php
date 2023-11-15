@@ -81,6 +81,7 @@
  * @property {Object} makerCode
  * @property {Object} makerPrivateCode
  * @property {Object} commonShohinCode
+ * @property {Object} approvedRequestId
  */
 
 /**
@@ -2280,12 +2281,14 @@ function as_updateRecord(vData) {
             /**
              * @typedef {Object} json
              * @property {Object} primaryKeys
+             * @property {number} approvedRequestId
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //・次回の取得データを登録したキーにする
                 $(inputForm.makerCode).val(json.primaryKeys["makerCode"]);
                 $(inputForm.makerPrivateCode).val(json.primaryKeys["makerPrivateCode"]);
                 $(inputForm.commonShohinCode).val(json.primaryKeys["commonShohinCode"]);
+                $(inputForm.approvedRequestId).val(json.approvedRequestId);
 
                 //・登録完了したので作成日時を初期化
                 $(inputForm.createDateTime).val("");
@@ -3522,7 +3525,8 @@ function as_openWindowFmf022() {
     }
     windowFmf022 = aspit.openWindow("", "windowFmf022", 1100, 600);
 
-    //TODO:引継ぎ値設定
+    //引継ぎ値設定
+    openWindowFmf022Form.createDateTime.value = $(inputForm.createDateTime).val();
 
     openWindowFmf022Form.submit();
 }

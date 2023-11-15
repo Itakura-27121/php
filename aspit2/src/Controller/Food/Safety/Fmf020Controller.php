@@ -136,6 +136,12 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //TODO ↓テストデータ
             if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+                //・承認確認
+                $requestData['mode'] = Fmf020Define::MODE_SHONIN;
+                $requestData['approvedRequestId'] = '1377';
+                $requestData['makerCode'] = '5252611';
+                $requestData['makerPrivateCode'] = '111297900';
+                $requestData['commonShohinCode'] = '0000000000000';
                 //・ITF確認
                 //$requestData['makerCode'] = '4901004';
                 //$requestData['makerPrivateCode'] = 'H2208';
@@ -338,8 +344,15 @@ class Fmf020Controller extends BaseAspitSafetyController
                     ];
                 }
 
-                //・FDB情報アイテムクラスを取得
-                [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage] = $dao->selectFdbInfoItemList($requestData, $makerInfo);
+                //・商品情報用アイテムクラスを取得
+                $fdbShohin = $dao->selectFdbInfoItem(MasterKeyCode::SHOHIN, $requestData, $makerInfo);
+                //・ITF情報用アイテムクラスを取得
+                $fdbItf = $dao->selectFdbInfoItem(MasterKeyCode::ITF, $requestData, $makerInfo);
+                //・内訳情報用アイテムクラスを取得
+                $fdbUchiwake = $dao->selectFdbInfoItem(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo);
+                //・画像情報用アイテムクラスを取得
+                $fdbImage = $dao->selectFdbInfoItem(MasterKeyCode::IMAGE, $requestData, $makerInfo);
+
                 //・ITFコードリスト、内訳商品のメーカープライベートコードリスト
                 $itfCodeList = $dao->selectItfCodeList($requestData);
                 $uchiwakeCodeList = $dao->selectUchiwakeCodeList($requestData);
@@ -427,7 +440,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
 
             //・FDB情報を取得
-            $fdbData = $dao->selectFdbInfoItem($requestData, $makerInfo);
+            $fdbData = $dao->selectFdbInfoItem($requestData['masterKeyCode'], $requestData, $makerInfo);
 
             if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
@@ -928,7 +941,7 @@ HTML;
     }
 
     /**
-     * FDB情報更新処理。
+     * 更新処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/updateRecord で呼ばれる。
      */
@@ -941,11 +954,13 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
         $requestData += [
-            'checkKigyo'  => [],
-            'checkGyosha' => [],
+            'checkKigyo'      => [],
+            'checkGyosha'     => [],
+            'shoninRouteCode' => '0',
         ];
 
         $primaryKeys = [];
+        $approvedRequestId = 0;
 
         //・更新処理
         try {
@@ -953,7 +968,7 @@ HTML;
             $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
 
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $primaryKeys) {
+            [$rowCount, $approvedRequestId] = $this->transaction(function () use ($dao, $requestData, $primaryKeys) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                 //・新規登録時、存在チェック
@@ -969,6 +984,7 @@ HTML;
                     $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                     $dao->updateWorkRecords($requestData, $makerInfo, $updateDateTime);
                 }
+
                 //・公開設定ワークの更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
                     $dao->updateWorkPublish($requestData, $primaryKeys, $updateDateTime);
@@ -992,7 +1008,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'primaryKeys'));
+        $this->set(compact('resultCode', 'resultMessage', 'primaryKeys', 'approvedRequestId'));
     }
 
     /**

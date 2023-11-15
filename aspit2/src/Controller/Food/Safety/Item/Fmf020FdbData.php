@@ -28,6 +28,10 @@ class Fmf020FdbData
     private $fdbTabList = [];
     /** @var array FDB情報リスト */
     private $fdbDataList = [];
+    /** @var array FDB情報リスト（マスタ） */
+    private $fdbDataListOfMaster = [];
+    /** @var array FDB情報の差異リスト */
+    private $fdbDataDiffList = [];
     /** @var array FDB情報リスト存在フラグ */
     private $existFdbData = false;
     //endregion
@@ -76,7 +80,7 @@ class Fmf020FdbData
                     'categoryKey' => "{$this->masterKeyCode}_$category",
                     'ﾏｽﾀ識別CD'   => $this->masterKeyCode,
                     'ｶﾃｺﾞﾘｰCD'    => $category,
-                    'ｶﾃｺﾞﾘｰ名称'  => "{$category}　$name",
+                    'ｶﾃｺﾞﾘｰ名称'  => "$name",
                 ];
             }
         } else {
@@ -153,28 +157,34 @@ class Fmf020FdbData
     /**
      * FDB情報リストを設定
      *
-     * @param array $list      FDB情報リスト
+     * @param array $leftList  FDB情報リスト（左側）
+     * @param array $rightList FDB情報リスト（右側）
      * @param array $makerInfo メーカー情報
      */
-    public function setDataList(array $list, array $makerInfo)
+    public function setDataList(array $leftList, array $rightList, array $makerInfo)
     {
-        //非活性の項目を設定する（取得済みでない場合）
-        if (!$list) {
+        //・新規登録の初回表示はデフォルト値を設定
+        if (!$leftList) {
             if ($this->masterKeyCode === MasterKeyCode::ITF) {
-                $list += [
+                $this->fdbDataList = [
                     "{$this->masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
                     "{$this->masterKeyCode}_0_3" => $makerInfo['ﾒｰｶｰCD'],
                 ];
             } else {
-                $list += [
+                $this->fdbDataList = [
                     "{$this->masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
                     "{$this->masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
                 ];
             }
-        } else {
-            //存在する
-            $this->existFdbData = true;
+            return;
         }
+
+        //・差異有りの場合フラグを保持
+        foreach (array_keys($leftList) as $key) {
+            $this->fdbDataDiffList[$key] = $leftList[$key] !== $rightList[$key] ? 1 : 0;
+        }
+
+        //・左側データ設定
         $this->fdbDataList = array_map(function ($value) {
             // TODO: 小数点第4位まで表示されて、JS入力チェックで桁オーバーが発生している。
             // TODO: "数値項目"をフォーマットする方法を考える
@@ -192,7 +202,13 @@ class Fmf020FdbData
                 return '0.0';
             }
             return $value;
-        }, $list);
+        }, $leftList);
+
+        //・右側データ設定
+        $this->fdbDataListOfMaster = $rightList;
+
+        //・存在判定
+        $this->existFdbData = true;
     }
     //endregion
 
@@ -326,6 +342,17 @@ class Fmf020FdbData
             }
         }
         return date_create_immutable($data)->format(DateTimeUtility::DATE);
+    }
+
+    /**
+     * 差異あり判定処理
+     *
+     * @param array $column   [M_FDBﾏｽﾀ項目名管理]
+     * @return bool true:活性／false:非活性
+     */
+    public function isDiff(array $column): bool
+    {
+        return !!$this->fdbDataDiffList[$column['numberKey']];
     }
 
     /**
@@ -664,20 +691,20 @@ class Fmf020FdbData
     public static function getCategoryInImage(): array
     {
         return [
-            'G01' => '外観情報',
-            'G02' => '棚割画像(正面)',
-            'G03' => '棚割画像(上面)',
-            'G04' => '棚割画像(右側面)',
-            'G05' => '棚割画像(左側面)',
-            'G06' => '棚割画像(裏面)',
-            'G07' => '棚割画像(底面)',
-            'G08' => '高精細画像',
-            'G09' => '製造工程図',
-            'G10' => '品質規格と管理基準',
-            'G11' => 'ケース外観画像',
-            'G12' => '調理済み外観画像',
-            'G13' => '原型バラ画像',
-            'G99' => 'その他添付',
+            'G01' => 'G01　外観情報',
+            'G02' => 'G02　棚割画像(正面)',
+            'G03' => 'G03　棚割画像(上面)',
+            'G04' => 'G04　棚割画像(右側面)',
+            'G05' => 'G05　棚割画像(左側面)',
+            'G06' => 'G06　棚割画像(裏面)',
+            'G07' => 'G07　棚割画像(底面)',
+            'G08' => 'G08　高精細画像',
+            'G09' => 'G09　製造工程図',
+            'G10' => 'G10　品質規格と管理基準',
+            'G11' => 'G11　ケース外観画像',
+            'G12' => 'G12　調理済み外観画像',
+            'G13' => 'G13　原型バラ画像',
+            'G99' => 'その他添付ファイル',
         ];
     }
 
