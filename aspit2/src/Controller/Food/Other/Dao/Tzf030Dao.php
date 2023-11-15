@@ -387,7 +387,58 @@ SQL;
     }
     //endregion
 
-    //region updateメソッドでの利用を想定したサンプルメソッド
+    //region ワークテーブル処理のメソッド
+    /**
+     * ワークテーブル登録処理。
+     *
+     * @param array  $targetDataList 登録対象データ
+     * @param string $itemSuffix     接尾文字列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkTable(array $targetDataList, string $itemSuffix)
+    {
+        for ($i = 0; $i < count($targetDataList['settingContent_' . $itemSuffix]); $i++) {
+            //SQL構築
+            $sql = <<<SQL
+INSERT INTO [W_内部設定画面] (
+  セッションID
+, レコード番号
+, 主キー
+, 主キーの値
+, 削除区分
+, 更新する項目
+, 更新する値
+) VALUES (
+  :sessionId
+, :recodeNo
+, :primaryKey
+, :primaryKeyData
+, :deleteKubun
+, :updateKey
+, :updateKeyData
+)
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('sessionId', substr($this->getAspitID(), 0, 20));
+            $stmt->bindStrValue('recodeNo', $targetDataList['recodeNo']);
+            $stmt->bindStrValue('primaryKey', $targetDataList['searchCondition']);
+            $stmt->bindStrValue('primaryKeyData', implode(',', $targetDataList['searchItem_' . $itemSuffix]));
+            if (array_key_exists('deleteFlag_' . $itemSuffix, $targetDataList)) {
+                $stmt->bindIntValue('deleteKubun', $targetDataList['deleteFlag_' . $itemSuffix]);
+            } else {
+                $stmt->bindIntValue('deleteKubun', 0);
+            }
+            $stmt->bindStrValue('updateKey', $targetDataList['itemName_' . $i]);
+            $stmt->bindStrValue('updateKeyData', $targetDataList['settingContent_' . $itemSuffix][$i]);
+            //INSERT実行
+            $stmt->executeSql();
+        }
+    }
+
+    //endregion
+
+    //region updateメソッドでの利用を想定したメソッド
 
     /**
      * レコード登録・更新処理

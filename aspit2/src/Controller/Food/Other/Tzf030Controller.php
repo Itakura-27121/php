@@ -263,6 +263,13 @@ class Tzf030Controller extends BaseAspitOtherController
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
+                // ワークテーブルの登録
+                for ($i = 0; $i < $requestData['detailCount']; $i++) {
+                    $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
+                    $itemSuffix = implode('_', $keyData);
+                    $dao->insertWorkTable($requestData, $itemSuffix);
+                }
+
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
