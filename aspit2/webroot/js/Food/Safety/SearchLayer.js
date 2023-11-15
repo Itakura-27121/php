@@ -127,7 +127,7 @@ Aspit.prototype.initializeSfMakerSearchLayer = function (targetId, nameName) {
     $meisaiContainer.on("click", "#searchSfMaker_paginationArea .pagination-button", (event) => {
         xLockButtons();
         let xName = "";
-        switch (event.target.id) {
+        switch (event.currentTarget.id) {
             case "searchSfMaker_meisai_first":
                 xName = "first";
                 break;
@@ -144,10 +144,15 @@ Aspit.prototype.initializeSfMakerSearchLayer = function (targetId, nameName) {
         xSearchMeisai(aspit.getFormData(searchSfMaker_meisaiForm, null, xName));
         xUnlockButtons();
     });
+    $meisaiContainer.on("change", "#searchSfMaker_meisai_page", (event) => {
+        xLockButtons();
+        xSearchMeisai(aspit.getFormData(searchSfMaker_meisaiForm, null, "page"));
+        xUnlockButtons();
+    });
     //チェックボックス押下時処理
     $meisaiContainer.on("click", "input.checkbox", (event) => {
-        const xName = $(event.target).data("name");
-        if (event.target.checked) {
+        const xName = $(event.currentTarget).data("name");
+        if (event.currentTarget.checked) {
             const $row = $("<div>").attr("data-name", xName);
             $row.append($("<div>").addClass("name").text(xName));
             $row.append($("<div>").addClass("delete").text("削除"));
@@ -242,10 +247,10 @@ Aspit.prototype.initializeSfJicfsSearchLayer = function (targetId, codeName, nam
         const xData = {
             "_csrfToken": formJicfsSearchLayer._csrfToken.value,
             "single": 0,
-            "level": $(event.target).data("level"),
-            "code1": $(event.target).data("code1"),
-            "code2": $(event.target).data("code2"),
-            "code3": $(event.target).data("code3")
+            "level": $(event.currentTarget).data("level"),
+            "code1": $(event.currentTarget).data("code1"),
+            "code2": $(event.currentTarget).data("code2"),
+            "code3": $(event.currentTarget).data("code3")
         };
         aspit.openSfJicfsSearchLayerAjax(xData, "onClickDivExtract", targetId, codeName, nameName);
         xUnlockButtons();
@@ -256,19 +261,19 @@ Aspit.prototype.initializeSfJicfsSearchLayer = function (targetId, codeName, nam
         const xData = {
             "_csrfToken": formJicfsSearchLayer._csrfToken.value,
             "single": 0,
-            "level": $(event.target).data("level"),
-            "code1": $(event.target).data("code1"),
-            "code2": $(event.target).data("code2"),
-            "code3": $(event.target).data("code3")
+            "level": $(event.currentTarget).data("level"),
+            "code1": $(event.currentTarget).data("code1"),
+            "code2": $(event.currentTarget).data("code2"),
+            "code3": $(event.currentTarget).data("code3")
         };
         aspit.openSfJicfsSearchLayerAjax(xData, "onClickSpanLinkText", targetId, codeName, nameName);
         xUnlockButtons();
     });
     //チェックボックス押下時処理
     $detailTable.on("click", "input.checkbox", (event) => {
-        const xCode = $(event.target).data("code");
-        const xName = $(event.target).data("name");
-        if (event.target.checked) {
+        const xCode = $(event.currentTarget).data("code");
+        const xName = $(event.currentTarget).data("name");
+        if (event.currentTarget.checked) {
             const $row = $("<div>").attr("data-name", xName);
             $row.append($("<div>").addClass("name").text(xName));
             $row.append($("<div>").addClass("delete").text("削除"));
@@ -368,10 +373,10 @@ Aspit.prototype.initializeSfJicfsSingleSearchLayer = function (codeId, nameId) {
         const xData = {
             "_csrfToken": formJicfsSearchLayer._csrfToken.value,
             "single": 1,
-            "level": $(event.target).data("level"),
-            "code1": $(event.target).data("code1"),
-            "code2": $(event.target).data("code2"),
-            "code3": $(event.target).data("code3")
+            "level": $(event.currentTarget).data("level"),
+            "code1": $(event.currentTarget).data("code1"),
+            "code2": $(event.currentTarget).data("code2"),
+            "code3": $(event.currentTarget).data("code3")
         };
         aspit.openSfJicfsSingleSearchLayerAjax(xData, "onClickDivExtract", codeId, nameId);
         xUnlockButtons();
@@ -382,18 +387,18 @@ Aspit.prototype.initializeSfJicfsSingleSearchLayer = function (codeId, nameId) {
         const xData = {
             "_csrfToken": formJicfsSearchLayer._csrfToken.value,
             "single": 1,
-            "level": $(event.target).data("level"),
-            "code1": $(event.target).data("code1"),
-            "code2": $(event.target).data("code2"),
-            "code3": $(event.target).data("code3")
+            "level": $(event.currentTarget).data("level"),
+            "code1": $(event.currentTarget).data("code1"),
+            "code2": $(event.currentTarget).data("code2"),
+            "code3": $(event.currentTarget).data("code3")
         };
         aspit.openSfJicfsSingleSearchLayerAjax(xData, "onClickSpanLinkText", codeId, nameId);
         xUnlockButtons();
     });
     //選択ボタン押下時処理
     $detailTable.on("click", "span.link-text", (event) => {
-        $code.val($(event.target).data("code")).change();
-        $name.val($(event.target).data("name")).change();
+        $code.val($(event.currentTarget).data("code")).change();
+        $name.val($(event.currentTarget).data("name")).change();
         aspit.closeLayer(SEARCH_LAYER_LEVEL);
     });
     /*-
