@@ -160,8 +160,16 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
             //TODO ↑テストデータ
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+            //・承認モード時、未承認であるか判定
+            if ($requestData['mode'] === Fmf020Define::MODE_SHONIN) {
+                if (!$dao->selectExistUnapproved($requestData)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', 'ご指定の商品は承認済みです。');
+                    //画面固有：Fmf020.js の afOnloadOnce() での判定用
+                    $this->set('resultCode', CODE_DB_ERROR);
+                    return;
+                }
+            }
 
             //・メーカーログイン判定（なりすましを加味）
             $requestData['isMaker'] = $dao->selectMakerInfo($requestData['makerCode'])['isMaker'];
