@@ -711,30 +711,28 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->logger->access('従業員マスタ(ダウンロード)');
 
         //・変数初期化処理
-        $searchFormData = $this->request->getData() + [
-                'createDateTime' => '',
-                'headerItem'     => implode(',', $this->employeeMasterItemList),
-            ];
-        $searchFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $requestData = $this->request->getData();
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $headerItemList = $this->employeeMasterItemList;
         $dao = new Tmf610Dao($this);
 
         try {
             //CSVダウンロードに必要なワークおよびログテーブルを登録
             $this->logger->debug('Tmf610Controller->insertDownload：CSVダウンロードに必要なワークおよびログテーブルを登録');
-            $shoriId = $this->transaction(function () use ($dao, $searchFormData) {
+            $shoriId = $this->transaction(function () use ($dao, $requestData,$createDateTime,$headerItemList) {
 
                 //SQL用に文字列を配列にする
-                if (!is_array($searchFormData['busho'])) {
-                    $searchFormData['busho'] = explode(',', $searchFormData['busho']);
+                if (!is_array($requestData['busho'])) {
+                    $requestData['busho'] = explode(',', $requestData['busho']);
                 }
-                if (!is_array($searchFormData['kanriKubun'])) {
-                    $searchFormData['kanriKubun'] = explode(',', $searchFormData['kanriKubun']);
+                if (!is_array($requestData['kanriKubun'])) {
+                    $requestData['kanriKubun'] = explode(',', $requestData['kanriKubun']);
                 }
 
-                $employeeSql = $dao->createSqlTargetEmployeeInfo($searchFormData);
-                $dao->insertTargetEmployee($searchFormData, $employeeSql);
+                $employeeSql = $dao->createSqlTargetEmployeeInfo($requestData);
+                $dao->insertTargetEmployee($requestData, $employeeSql);
 
-                return $dao->insertDataForCsvDownload($searchFormData);
+                return $dao->insertDataForCsvDownload($requestData, $createDateTime, $headerItemList);
             }, $dao->getConnectionNo());
 
             //バッチ起動
