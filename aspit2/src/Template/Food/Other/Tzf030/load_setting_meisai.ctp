@@ -48,7 +48,7 @@ use App\View\AspitFoodView;
     ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'loadSettingMeisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadSettingMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->createMini($pagingData, 'loadSettingMeisai_'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadSettingMeisai_'); ?>
     </div>
     <div id="detailArea_loadSettingMeisai">
         <table id="detailTable_loadSettingMeisai" class="search-layer-detail-table">
