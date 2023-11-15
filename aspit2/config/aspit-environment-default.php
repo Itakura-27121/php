@@ -10,6 +10,7 @@ return [
      * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） 請求用接続を追加 by 吉村
      * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 制限ログオンキーのリストに'termOfServiceId'を追加 by 吉村
      * @version  Rev 23.9.20  V2A9-397 ASPITシステム　次期システムへの移行（s-1177） サーバー移行(2012→2019)に伴う改修 by 川上
+     * @version  Rev 23.11.14 V2A9-98 食の安心情報サービス　リニューアル（s-1162）「Aspit.path.batch.fdb」を追加 by 吉村
      */
     'Aspit' => [
         /**
@@ -137,6 +138,7 @@ return [
             'batch'       => [
                 'dotNet' => 'C:\SRC\BATCH',
                 'seikyu' => 'C:\SRC\BATCH_SEIKYU',
+                'fdb'    => 'C:\SRC\FDB\BatchFdb',
                 'old'    => 'C:\SRC',
             ],
 

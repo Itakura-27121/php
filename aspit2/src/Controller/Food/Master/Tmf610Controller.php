@@ -711,94 +711,28 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->logger->access('従業員マスタ(ダウンロード)');
 
         //・変数初期化処理
-        $searchFormData = $this->request->getData() + [
-                'createDateTime'  => '',
-                'headerItem'      => '',
-                'fixedHeaderItem' => '',
-                'fixedDateItem'   => '',
-
-            ];
-        $searchFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $requestData = $this->request->getData();
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $headerItemList = $this->employeeMasterItemList;
         $dao = new Tmf610Dao($this);
 
         try {
             //CSVダウンロードに必要なワークおよびログテーブルを登録
             $this->logger->debug('Tmf610Controller->insertDownload：CSVダウンロードに必要なワークおよびログテーブルを登録');
-            $shoriId = $this->transaction(function () use ($dao, $searchFormData) {
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime, $headerItemList) {
 
                 //SQL用に文字列を配列にする
-                if (!is_array($searchFormData['busho'])) {
-                    $searchFormData['busho'] = explode(',', $searchFormData['busho']);
+                if (!is_array($requestData['busho'])) {
+                    $requestData['busho'] = explode(',', $requestData['busho']);
                 }
-                if (!is_array($searchFormData['kanriKubun'])) {
-                    $searchFormData['kanriKubun'] = explode(',', $searchFormData['kanriKubun']);
+                if (!is_array($requestData['kanriKubun'])) {
+                    $requestData['kanriKubun'] = explode(',', $requestData['kanriKubun']);
                 }
 
-                $employeeSql = $dao->createSqlTargetEmployeeInfo($searchFormData);
-                $dao->insertTargetEmployee($searchFormData, $employeeSql);
+                $employeeSql = $dao->createSqlTargetEmployeeInfo($requestData);
+                $dao->insertTargetEmployee($requestData, $employeeSql);
 
-                //[MNT_従業員マスタ所定時間DL企業]の存在チェックを行う
-                $existFixedDownloadKigyo = $dao->selectExistFixedDownloadKigyo($searchFormData);
-                if ($existFixedDownloadKigyo) {
-                    //・変数初期化処理
-                    $fixedHeaderItemName = [];
-                    $fixedDate = [];
-                    //昨年度の取得（YYYY）
-                    $fixedYear = (int)date_create_immutable('today -1 year')->format('Y');
-
-                    //ダウンロード対象店舗取得
-                    $downloadTenpoArray = $dao->selectTenpoCode($searchFormData, $employeeSql);
-
-                    //人件費累計開始日を取得
-                    $fixedMonth = $dao->selectTotalCostStartDate($searchFormData, $downloadTenpoArray);
-
-                    //FC企業とザー企業の人件費累計開始日同一チェック
-                    if (count($fixedMonth) == 1) {
-                        //YYYY年度MM月度所定時間、YYYY年度MM月度所定日数の項目追加処理
-                        $fixedMonthNum = (int)$fixedMonth[0];
-                        //システム年の前後含めた3年度分の項目をセット
-                        for ($fixedYearAdd = 0; $fixedYearAdd < 3; $fixedYearAdd++) {
-                            //１年度につき12か月分の項目をセット（開始月は人件費累計開始日による）
-                            for ($fixedMonthAdd = 0; $fixedMonthAdd < 12; $fixedMonthAdd++) {
-                                //13月度以降は、+1年度の1月度に変換
-                                if ($fixedMonthNum + $fixedMonthAdd > 12) {
-                                    for ($fixedMonthResetAdd = 0; $fixedMonthResetAdd < ($fixedMonthNum - 1); $fixedMonthResetAdd++) {
-                                        //「YYYY年度MM月度_所定時間」
-                                        //CSVファイルのヘッダー項目に追加
-                                        $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定時間';
-                                        $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定時間';
-
-                                        //「YYYY年度MM月度_所定日数」
-                                        //CSVファイルのヘッダー項目に追加
-                                        $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定日数';
-                                        $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthResetAdd + 1) . '月度_所定日数';
-
-                                        //年月「YYYY/MM」
-                                        $fixedDate[] = ($fixedYear + $fixedYearAdd) . '/' . sprintf('%02d', ($fixedMonthResetAdd + 1));
-                                    }
-                                    break;
-                                } else {
-                                    //「YYYY年度MM月度_所定時間」
-                                    //CSVファイルのヘッダー項目に追加
-                                    $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定時間';
-                                    $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定時間';
-
-                                    //「YYYY年度MM月度_所定日数」
-                                    //CSVファイルのヘッダー項目に追加
-                                    $this->employeeMasterItemList[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定日数';
-                                    $fixedHeaderItemName[] = ($fixedYear + $fixedYearAdd) . '年度' . ($fixedMonthNum + $fixedMonthAdd) . '月度_所定日数';
-
-                                    //年月「YYYY/MM」
-                                    $fixedDate[] = ($fixedYear + $fixedYearAdd) . '/' . sprintf('%02d', ($fixedMonthNum + $fixedMonthAdd));
-                                }
-                            }
-                        }
-                    }
-                    $searchFormData['headerItem'] = implode(',', $this->employeeMasterItemList);
-                    $searchFormData['fixedHeaderItem'] = implode(',', $fixedHeaderItemName);
-                    $searchFormData['fixedDateItem'] = implode(',', $fixedDate);
-                }
-                return $dao->insertDataForCsvDownload($searchFormData);
+                return $dao->insertDataForCsvDownload($requestData, $createDateTime, $headerItemList);
             }, $dao->getConnectionNo());
 
             //バッチ起動

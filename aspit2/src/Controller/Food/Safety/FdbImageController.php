@@ -13,9 +13,15 @@ use App\Controller\Food\Safety\Dao\FdbImageDao;
 use Cake\Http\Response;
 
 /**
- * [M_FDB画像情報].[画像ファイル]または、[M_FDB画像情報_企業].[画像ファイル]または、[M_FDB画像情報_承認前].[画像ファイル]の表示処理用コントローラー。
+ * 以下のいずれかの[画像ファイル]の表示処理用コントローラー。
  *
- * AspitFoodHelperのfdbImage()、fdbImageKigyo()、fdbImageUnapproved()で使われている。
+ * ・[M_FDB画像情報].[画像ファイル]
+ * ・[M_FDB画像情報_企業].[画像ファイル]
+ * ・[M_FDB画像情報_承認前].[画像ファイル]
+ * ・[WM_FDB画像情報].[画像ファイル]
+ * ・[TMP_FDB画像情報].[画像ファイル]
+ *
+ * AspitFoodHelperのfdbImage()、fdbImageKigyo()、fdbImageUnapproved()、fdbImageWork()、fdbImageTemp()で使われている。
  *
  * URL:/ASPIT_BASE/food/safety/fdb-image/ と対応。
  *
@@ -96,6 +102,57 @@ class FdbImageController extends BaseAspitController
             $imageString = $dao->selectFdbImageUnapproved($requestData);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('FdbImageController->showUnapproved：画像表示処理：', $e);
+            $imageString = '';
+        }
+        //レスポンス返却
+        return $this->response->withStringBody($imageString)->withType('image/jpg');
+    }
+
+    /**
+     * [WM_FDB画像情報].[画像ファイル]の表示処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fdb-image/show-work で呼ばれる。
+     *
+     * 引数込みのURLの例は
+     * http://hostName/aspit2/food/safety/fdb-image/show-work?createDate=2023/11/13%2017:48:25&gyoshaCode=1005&makerCode=4901001&makerPrivateCode=3006348000&commonItemCode=4901001004423&imageKubun=
+     */
+    public function showWork(): Response
+    {
+        $this->logger->debug('FdbImageController->showWork：画像表示処理' . var_export($this->request->getQuery(), TRUE));
+        $this->request->allowMethod(['get']);
+
+        //・変数初期化処理
+        $requestData = $this->request->getQuery() + ['createDate' => '', 'gyoshaCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'imageKubun' => ''];
+        $dao = new FdbImageDao($this);
+        try {
+            $imageString = $dao->selectFdbImageWork($requestData);
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('FdbImageController->showWork：画像表示処理：', $e);
+            $imageString = '';
+        }
+        //レスポンス返却
+        return $this->response->withStringBody($imageString)->withType('image/jpg');
+    }
+
+    /**
+     * [TMP_FDB画像情報].[画像ファイル]の表示処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fdb-image/show-temp で呼ばれる。
+     *
+     * 引数込みのURLの例は
+     * http://hostName/aspit2/food/safety/fdb-image/show-temp?createDate=2023/11/02%2011:53:44&gyoshaCode=0&kigyoCode=0&makerCode=5252611&makerPrivateCode=111297899&commonItemCode=0000000000000&imageKubun=G01
+     */
+    public function showTemp(): Response
+    {
+        $this->logger->debug('FdbImageController->showTemp：画像表示処理' . var_export($this->request->getQuery(), TRUE));
+        $this->request->allowMethod(['get']);
+        //・変数初期化処理
+        $requestData = $this->request->getQuery() + ['createDate' => '', 'gyoshaCode' => '', 'kigyoCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'imageKubun' => ''];
+        $dao = new FdbImageDao($this);
+        try {
+            $imageString = $dao->selectFdbImageTemp($requestData);
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('FdbImageController->showTemp：画像表示処理：', $e);
             $imageString = '';
         }
         //レスポンス返却
