@@ -758,7 +758,7 @@ SELECT
     :createDateTime
     ,:aspitID
     ,:kigyoCode
-    ,:workUserType
+    ,:workUserType_1
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼ID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[ステータス]
@@ -857,13 +857,15 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
 
 WHERE [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] = 0
   AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_企業CD] = :selfKigyoCode
+  AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[利用者区分] = :workUserType_2
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('aspitID', $this->getAspitID());
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $parameterInfoList->addIntValue('workUserType_1', $this->getAspitSession()->workUserType());
+        $parameterInfoList->addIntValue('workUserType_2', $this->getAspitSession()->workUserType());
         $parameterInfoList->addIntValue('selfKigyoCode', $this->getAspitSession()->workComCode());
 
         //承認依頼元(メーカーログイン時は非表示)
@@ -1077,7 +1079,7 @@ SELECT
     :createDateTime
     ,:aspitID
     ,:kigyoCode
-    ,:workUserType
+    ,:workUserType_1
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼ID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理ユーザID]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[ステータス]
@@ -1259,13 +1261,15 @@ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
 ) AS [WK_商品情報承認一覧ﾃﾞｰﾀ取得]
 
 WHERE [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_企業CD] = :selfKigyoCode
+AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[利用者区分] = :workUserType_2
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('aspitID', $this->getAspitID());
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $parameterInfoList->addIntValue('workUserType_1', $this->getAspitSession()->workUserType());
+        $parameterInfoList->addIntValue('workUserType_2', $this->getAspitSession()->workUserType());
         $parameterInfoList->addIntValue('selfKigyoCode', $this->getAspitSession()->workComCode());
 
         //ステータス（履歴）：承認履歴タブのみ
