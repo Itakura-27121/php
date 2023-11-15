@@ -1122,15 +1122,19 @@ HTML;
                 //・承認処理
                 return $dao->updateRecordsByShonin($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
+
+            //TODO マスタに登録されたときなにかする？
+            $resultCode = CODE_SUCCESSFUL;
+            if ($rowCount > 0) {
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateShonin：承認処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
-        //TODO:ダミー
-        $resultCode = CODE_SUCCESSFUL;
-        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }

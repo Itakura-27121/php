@@ -2009,7 +2009,7 @@ SQL;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime 更新日時
-     * @return int
+     * @return int マスタ登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateRecordsByShonin(array $requestData, string $updateDateTime): int
@@ -2027,16 +2027,45 @@ SQL;
         $rowCount = $this->insertFdbShoninHistory($approvedRequestId);
 
         if ($rowCount > 0) {
-            //・次の承認依頼がある場合は承認前を登録
-            //TODO 承認時（
-            //TODO    承認前 の登録
+            //・次の承認あり
+            return 0;
         } else {
-            //・最終承認の場合はマスタに転写
-            //TODO 最終承認時（
-            //TODO    承認前 -> マスタ
-            //TODO    承認前 の 削除
+            //・最終承認の場合はマスタに転写する
+            //-- ０次承認担当が企業かどうか判定する
+            $fdbTableType = $this->selectApprovedUserType($approvedRequestId) === UserType::HONBU ? self::FDB_TABLE_TYPE_KIGYO : self::FDB_TABLE_TYPE_MAIN;
+            //-- 登録元と登録先の抽出条件
+            $mainCriteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
+            $unapprovedCriteria = $this->getCriteriaOfFdbInfoData(self::FDB_TABLE_TYPE_SHONIN, $requestData);
+            //-- FDB情報マスタ更新
+            return $this->updateFdbDataByUnapproved($fdbTableType, $mainCriteria, $unapprovedCriteria, $updateDateTime);
         }
-        return 0;
+    }
+
+    /**
+     * 承認担当利用者区分の取得処理。
+     *
+     * @param string $approvedRequestId 承認依頼ID
+     * @return string 承認担当利用者区分
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectApprovedUserType(string $approvedRequestId): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [承認担当利用者区分]
+ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+ WHERE [承認依頼ID] = :approvedRequestId
+ AND [承認段階] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //想定外
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     /**
@@ -2224,7 +2253,7 @@ INSERT INTO [M_FDB商品情報_承認履歴] (
  WHERE [承認依頼ID] = :approvedRequestId
  ORDER BY
      CASE [承認担当利用者区分] WHEN '6' THEN 1 WHEN '2' THEN 2 WHEN '3' THEN 3 ELSE NULL END DESC
-    ,.[承認段階] DESC
+    ,[承認段階] DESC
 SQL;
         //・承認担当利用者区分に登録する値
         //-- 承認ユーザがメーカー → 仕入先
@@ -2276,6 +2305,80 @@ SQL;
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         //UPDATE実行
         $stmt->executeSql();
+    }
+
+    /**
+     * 承認前を元にFDB情報マスタテーブルのレコード更新処理。
+     *
+     * @param array  $mainCriteria       マスタテーブル抽出条件
+     * @param array  $unapprovedCriteria 承認前テーブル抽出条件
+     * @param string $updateDateTime     更新日時
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateFdbDataByUnapproved(string $fdbTableType, array $mainCriteria, array $unapprovedCriteria, string $updateDateTime): int
+    {
+        //・[M_FDBﾏｽﾀ項目名管理]を取得
+        $fdbColumnList = $this->selectFdbColumnListAsTableName(MasterKeyCode::SHOHIN, [])
+            + $this->selectFdbColumnListAsTableName(MasterKeyCode::ITF, [])
+            + $this->selectFdbColumnListAsTableName(MasterKeyCode::UCHIWAKE, [])
+            + $this->selectFdbColumnListAsTableName(MasterKeyCode::IMAGE, []);
+        $tableNameList = array_unique(array_map(function ($item) {
+            return $item['登録ﾃｰﾌﾞﾙ名'];
+        }, $fdbColumnList));
+
+        $count = 0;
+        foreach ($tableNameList as $tableName) {
+            $targetTableName = $this->getReplacedTableName($fdbTableType, $tableName);
+
+            $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {
+                return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
+            });
+
+            //・事前削除
+            $this->deleteFdbTable($fdbTableType, $tableName, $mainCriteria);
+
+            //・テーブル登録
+            //-- SELECT句用（固定）
+            $selectList = array_map(function (array $item) {
+                return "[{$item['項目名']}]";
+            }, $columnList);
+            $selectList = array_merge($selectList, [
+                '[メーカーコード]',
+                '[メーカープライベートコード]',
+                '[共通商品コード]',
+                '[ﾕｰｻﾞID]',
+            ]);
+
+            //-- [M_FDBﾏｽﾀ項目名管理]に無い項目を追加
+            $selectList = $this->getArrayMergeColumnName($tableName, $selectList);
+
+            //-- 登録先テーブルにより項目を変更
+            $toSelectList = array_merge($selectList, [
+                $fdbTableType === self::FDB_TABLE_TYPE_KIGYO ? '[企業CD]' : '[業者CD]',
+                '[更新日付]',
+            ]);
+            // ↑↓ 項目が一致する事
+            $fromSelectList = array_merge($selectList, [
+                '[業者CD]',
+                ':updateDateTime',
+            ]);
+
+            //SQL構築
+            $sql = 'INSERT INTO' . " [$targetTableName] ";
+            $sql .= ' ( ' . implode(',', $toSelectList) . ' )';
+            $sql .= $this->getSqlOfFdbInfoData(self::FDB_TABLE_TYPE_SHONIN, $tableName, $fromSelectList);
+
+            //プリペアドステートメント
+            $stmt = $this->getStmtOfFdbInfoData($sql, self::FDB_TABLE_TYPE_SHONIN, $unapprovedCriteria);
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            $count += $stmt->executeSql();
+
+            //-- マスタテーブルを登録したので承認前テーブルを削除する
+            $this->deleteFdbTable(self::FDB_TABLE_TYPE_SHONIN, $tableName, $unapprovedCriteria);
+        }
+
+        return $count;
     }
     //endregion
 
