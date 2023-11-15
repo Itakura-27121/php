@@ -336,6 +336,13 @@ class Tzf030Controller extends BaseAspitOtherController
                     return $data['項目名'];
                 }, $searchConditionMeisai);
 
+                // ワークテーブルの登録
+                for ($i = 0; $i < $requestData['detailCount']; $i++) {
+                    $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
+                    $itemSuffix = implode('_', $keyData);
+                    $dao->insertWorkTable($requestData, $itemSuffix);
+                }
+
                 for ($i = 0; $i < $requestData['detailCount']; $i++) {
 
                     $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
