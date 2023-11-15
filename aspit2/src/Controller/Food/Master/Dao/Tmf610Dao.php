@@ -1456,11 +1456,13 @@ SQL;
     /**
      * CSVダウンロードに必要なワークおよびログテーブルを登録する。
      *
-     * @param array $insertData 登録データ
+     * @param array  $insertData     登録データ
+     * @param string $createDateTime 作成日時
+     * @param array  $headerItemList CSVヘッダー項目名
      * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertDataForCsvDownload(array $insertData): string
+    public function insertDataForCsvDownload(array $insertData, string $createDateTime, array $headerItemList): string
     {
         //[Z_バッチ実行SQL][Z_バッチ実行SQLパラメータ]登録
         $this->logger->debug('Tmf610Dao->insertBatchSql：[Z_バッチ実行SQL][Z_バッチ実行SQLパラメータ]登録');
@@ -1491,29 +1493,26 @@ SQL;
                     for ($diffM = 0; $diffM < 12; $diffM++) {
                         if ($diffY == 0) {
                             //月度の月の取得
-                            $getsudoMonthList[] = intval(substr($tmpDate->modify("+ $diffM month")->format('y/m'), -2));
+                            $getsudoMonthList[] = $tmpDate->modify("+ $diffM month")->format('n');
                         }
                         //項目名をセット
-                        $insertData['headerItem'] = $insertData['headerItem'] . ', ' . $nendoList[$diffY] . '年度' . $getsudoMonthList[$diffM] . '月度_所定時間';
-                        $insertData['headerItem'] = $insertData['headerItem'] . ', ' . $nendoList[$diffY] . '年度' . $getsudoMonthList[$diffM] . '月度_所定日数';
-                        //SQL用に文字列を配列にする
+                        $headerItemList[] = $nendoList[$diffY] . '年度' . $getsudoMonthList[$diffM] . '月度_所定時間';
+                        $headerItemList[] = $nendoList[$diffY] . '年度' . $getsudoMonthList[$diffM] . '月度_所定日数';
+                        //SQL用に所定時間・日数の項目名を配列にする
                         $fixedHeaderItemNameList[] = $nendoList[$diffY] . '年度' . $getsudoMonthList[$diffM] . '月度_所定時間';
                         $fixedHeaderItemNameList[] = $nendoList[$diffY] . '年度' . $getsudoMonthList[$diffM] . '月度_所定日数';
                     }
                 }
             }
         }
-        $insertData['nendo'] = implode(',', $nendoList);
-        $insertData['getsudoMonth'] = implode(',', $getsudoMonthList);
-        $insertData['fixedHeaderItemName'] = implode(',', $fixedHeaderItemNameList);
 
-        $stmt = $this->getStmt_insertWorkByCriteria($insertData['headerItem'], $insertData);
+        $stmt = $this->getStmt_insertWorkByCriteria($headerItemList, $insertData, $createDateTime, $fixedHeaderItemNameList, $nendoList, $getsudoMonthList);
         $zBatchSqlDao = new ZBatchSqlDao($this->info);
         $shoriId = $zBatchSqlDao->insertBatchSql($this->programId, $stmt);
 
         //[L_CSVダウンロード管理F]登録
         $this->logger->debug('Tmf610Dao->insertCsvDownloadManagement：[L_CSVダウンロード管理F]登録');
-        $this->insertCsvDownloadManagement($shoriId, $insertData['headerItem'], $insertData['createDateTime']);
+        $this->insertCsvDownloadManagement($shoriId, $headerItemList, $createDateTime);
 
         return $shoriId;
     }
@@ -1522,12 +1521,12 @@ SQL;
      * [L_CSVダウンロード管理F]の登録処理。
      *
      * @param string $shoriId        処理ID
-     * @param string $headerItem     ヘッダ項目
+     * @param array  $headerItem     ヘッダ項目
      * @param string $createDateTime 作成日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertCsvDownloadManagement(string $shoriId, string $headerItem, string $createDateTime): int
+    private function insertCsvDownloadManagement(string $shoriId, array $headerItem, string $createDateTime): int
     {
         /** @noinspection SpellCheckingInspection 「jugyoin」の警告回避 */
         //SQL構築
@@ -1563,7 +1562,9 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('programId', Tmf610Controller::PROGRAM_ID);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('headerItem', $headerItem);
+        //SQL用に配列を文字列にする
+        $headerItemList = implode(',', $headerItem);
+        $stmt->bindStrValue('headerItem', $headerItemList);
         $stmt->bindStrValue('createDateTime', $createDateTime);
 
         //INSERT実行
@@ -1602,16 +1603,18 @@ SQL;
     /**
      * insertWorkByCriteria()用のステートメントを返却する。
      *
-     * @param string $itemList 取得項目
-     * @param array  $criteria 検索条件
+     * @param string $itemList               取得項目
+     * @param array  $criteria               検索条件
+     * @param string $createDateTime         作成日時
+     * @param array  $fixedHeaderItemArray   所定時間・日数の項目名
+     * @param array  $fixedNendoArray        年度
+     * @param array  $fixedGetsudoMonthArray 月度の月
      * @return AspitStatementForBatch ステートメント
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getStmt_insertWorkByCriteria(string $itemList, array $criteria): AspitStatementForBatch
+    private function getStmt_insertWorkByCriteria(array $itemList, array $criteria, string $createDateTime, array $fixedHeaderItemArray, array $fixedNendoArray, array $fixedGetsudoMonthArray): AspitStatementForBatch
     {
-        //SQL用に文字列を配列にする
-        //YYYY年度MM月度所定時間、YYYY年度MM月度所定日数の項目名
-        $fixedHeaderItemArray = explode(',', $criteria['fixedHeaderItemName']);
+        //YYYY年度MM月度所定時間、YYYY年度MM月度所定日数の配列
         $fixedTimeAndDaysList = [];
         $tmpMax = count($fixedHeaderItemArray) / 2;
         for ($tmpIdx = 0; $tmpIdx < $tmpMax; $tmpIdx++) {
@@ -1622,15 +1625,13 @@ SQL;
                 'days' => $fixedHeaderItemArray[$tmpIdx * 2 + 1],
             ];
         }
-        //年度
-        $fixedNendoArray = explode(',', $criteria['nendo']);
-        //月度の月
-        $fixedGetsudoMonthArray = explode(',', $criteria['getsudoMonth']);
+        //SQL用に配列を文字列にする
+        $headerItemList = implode(',', $itemList);
 
         //SQL構築
         $sql = '';
         $sql .= ' SELECT ';
-        $sql .= str_replace('社員CD', '表示用社員CD AS 社員CD', $itemList);
+        $sql .= str_replace('社員CD', '表示用社員CD AS 社員CD', $headerItemList);
         if ($criteria['fcmode'] <> FcMode::FC_SEE) {
             $sql = str_replace('企業CD', 'M_社員.企業CD', $sql);
             $sql = str_replace('勤怠申請店舗承認フラグ', 'ISNULL( CONVERT( INT, 店舗承認フラグ), 0) AS 勤怠申請店舗承認フラグ', $sql);
@@ -1708,7 +1709,7 @@ SQL;
         //プリペアドステートメント
 
         $stmt = $this->prepareForBatch($sql);
-        $stmt->bindStrValue('createDataTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('createDataTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         if ($fixedHeaderItemArray[0] <> "") {
             //「年度/月度」
