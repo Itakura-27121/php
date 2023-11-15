@@ -3,7 +3,7 @@
 /**
  * メッセージ定義JavaScriptファイル。
  *
- * @version 22.4.15.152113
+ * @version 23.11.15.094522
  */
 
 var CODE_SUCCESSFUL = 0;
@@ -105,6 +105,7 @@ var CODE_FOOD_FIXED_ITEM_CAN_NOT_RELEASE = 4021;
 var CODE_FOOD_VALIDATE_SELECTION_REQUIRED_DELETE_SHOKUZAI = 4022;
 var CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED = 4023;
 var CODE_FOOD_DISABLED_TO_APPROVE_NOT_SHAIN = 4024;
+var CODE_FOOD_DISABLED_TO_APPROVE_CALCLATING = 4025;
 var CODE_APP_AUTHENTICATION_ERROR = 5001;
 var CODE_APP_UNDER_MAINTENANCE = 5002;
 var CODE_APP_INVALID_PASSWORD = 5003;
@@ -421,6 +422,9 @@ function getAspitMessage(code)
         break;
     case 4024:
         message = "従業員が入社前、または退社後の実績のため承認できません。";
+        break;
+    case 4025:
+        message = "人件費計算処理中のため承認できません。\nしばらく経ってから再度承認してください。";
         break;
     case 5001:
         message = "認証エラーです。";
