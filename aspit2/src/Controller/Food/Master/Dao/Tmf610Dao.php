@@ -1456,9 +1456,9 @@ SQL;
     /**
      * CSVダウンロードに必要なワークおよびログテーブルを登録する。
      *
-     * @param array $insertData 登録データ
-     * @param string $insertData 作成日時
-     * @param array $headerItemList CSVヘッダー項目名
+     * @param array  $insertData     登録データ
+     * @param string $createDateTime 作成日時
+     * @param array  $headerItemList CSVヘッダー項目名
      * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -1512,7 +1512,7 @@ SQL;
 
         //[L_CSVダウンロード管理F]登録
         $this->logger->debug('Tmf610Dao->insertCsvDownloadManagement：[L_CSVダウンロード管理F]登録');
-        $this->insertCsvDownloadManagement($shoriId,$headerItemList, $createDateTime);
+        $this->insertCsvDownloadManagement($shoriId, $headerItemList, $createDateTime);
 
         return $shoriId;
     }
@@ -1521,7 +1521,7 @@ SQL;
      * [L_CSVダウンロード管理F]の登録処理。
      *
      * @param string $shoriId        処理ID
-     * @param array $headerItem     ヘッダ項目
+     * @param array  $headerItem     ヘッダ項目
      * @param string $createDateTime 作成日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
@@ -1603,11 +1603,11 @@ SQL;
     /**
      * insertWorkByCriteria()用のステートメントを返却する。
      *
-     * @param string $itemList 取得項目
-     * @param array  $criteria 検索条件
-     * @param string  $createDateTime 作成日時
-     * @param array  $fixedHeaderItemArray 所定時間・日数の項目名
-     * @param array  $fixedNendoArray 年度
+     * @param string $itemList               取得項目
+     * @param array  $criteria               検索条件
+     * @param string $createDateTime         作成日時
+     * @param array  $fixedHeaderItemArray   所定時間・日数の項目名
+     * @param array  $fixedNendoArray        年度
      * @param array  $fixedGetsudoMonthArray 月度の月
      * @return AspitStatementForBatch ステートメント
      * @throws AspitDatabaseException DBエラー発生時

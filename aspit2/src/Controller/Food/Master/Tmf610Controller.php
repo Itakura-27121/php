@@ -719,7 +719,7 @@ class Tmf610Controller extends BaseAspitMasterController
         try {
             //CSVダウンロードに必要なワークおよびログテーブルを登録
             $this->logger->debug('Tmf610Controller->insertDownload：CSVダウンロードに必要なワークおよびログテーブルを登録');
-            $shoriId = $this->transaction(function () use ($dao, $requestData,$createDateTime,$headerItemList) {
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime, $headerItemList) {
 
                 //SQL用に文字列を配列にする
                 if (!is_array($requestData['busho'])) {
