@@ -259,6 +259,9 @@ class Tzf030Controller extends BaseAspitOtherController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
+                // ワークテーブル事前削除
+                $dao->deleteWorkTable();
+
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;

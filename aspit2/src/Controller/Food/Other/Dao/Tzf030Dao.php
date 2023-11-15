@@ -388,6 +388,27 @@ SQL;
     //endregion
 
     //region ワークテーブル処理のメソッド
+
+    /**
+     * ワークテーブル削除処理。
+     *
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteWorkTable()
+    {
+//SQL構築
+        $sql = <<<SQL
+DELETE FROM [W_内部設定画面]
+ WHERE [セッションID] = :sessionId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('sessionId', substr($this->getAspitID(), 0, 20));
+        //SQL実行
+        $stmt->executeSql();
+    }
+
     /**
      * ワークテーブル登録処理。
      *
