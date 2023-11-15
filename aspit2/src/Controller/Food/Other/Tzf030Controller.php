@@ -363,6 +363,9 @@ class Tzf030Controller extends BaseAspitOtherController
                         $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $itemSuffix]);
                     }
                 }
+
+                // ワークテーブル事後削除
+                $dao->deleteWorkTable();
                 return $result;
             }, $dao->getConnectionNo());
 
