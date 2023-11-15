@@ -21,6 +21,22 @@ use Cake\Http\Response;
  * ・[WM_FDB画像情報].[画像ファイル]
  * ・[TMP_FDB画像情報].[画像ファイル]
  *
+ * ただし、[画像区分]が'G09'、'G10'、'G99'の場合は別のテーブルから画像を取得する
+ * ○[画像区分]='G09'の場合
+ * ・[M_FDB商品情報_品質詳細].[製造工程図]
+ * ・[M_FDB商品情報_品質詳細_企業].[製造工程図]
+ * ・[M_FDB商品情報_品質詳細_承認前].[製造工程図]
+ * ・[WM_FDB商品情報_品質詳細].[製造工程図]
+ * ・[TMP_FDB商品情報_品質詳細].[製造工程図]
+ * ○[画像区分]='G10'の場合
+ * ・[M_FDB商品情報_品質詳細].[品質規格と管理基準]
+ * ・[M_FDB商品情報_品質詳細_企業].[品質規格と管理基準]
+ * ・[M_FDB商品情報_品質詳細_承認前].[品質規格と管理基準]
+ * ・[WM_FDB商品情報_品質詳細].[品質規格と管理基準]
+ * ・[TMP_FDB商品情報_品質詳細].[品質規格と管理基準]
+ * ○[画像区分]='G99'の場合
+ * ・[M_FDBASPIT添付ファイル].[添付ファイル]
+ *
  * AspitFoodHelperのfdbImage()、fdbImageKigyo()、fdbImageUnapproved()、fdbImageWork()、fdbImageTemp()で使われている。
  *
  * URL:/ASPIT_BASE/food/safety/fdb-image/ と対応。
@@ -33,10 +49,18 @@ class FdbImageController extends BaseAspitController
     /**
      * [M_FDB画像情報].[画像ファイル]の表示処理。
      *
+     * ただし、[画像区分]が'G09'、'G10'、'G99'の場合は別のテーブルから画像を取得する
+     * ○[画像区分]='G09'の場合
+     * ・[M_FDB商品情報_品質詳細].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[M_FDB商品情報_品質詳細].[品質規格と管理基準]
+     * ○[画像区分]='G99'の場合
+     * ・[M_FDBASPIT添付ファイル].[添付ファイル]
+     *
      * URL:/ASPIT_BASE/food/safety/fdb-image/show で呼ばれる。
      *
      * 引数込みのURLの例は
-     * http://hostName/aspit2/food/safety/fdb-image/show?gyoshaCode=5&makerCode=4901001&makerPrivateCode=185003F000&commonItemCode=4901001019700&imageKubun=G01
+     * http://hostName/aspit2/food/safety/fdb-image/show?gyoshaCode=5&makerCode=4901001&makerPrivateCode=185003F000&commonItemCode=4901001019700&imageKubun=G01&fileCode=
      */
     public function show(): Response
     {
@@ -44,7 +68,7 @@ class FdbImageController extends BaseAspitController
         $this->request->allowMethod(['get']);
 
         //・変数初期化処理
-        $requestData = $this->request->getQuery() + ['gyoshaCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'imageKubun' => ''];
+        $requestData = $this->request->getQuery() + ['gyoshaCode' => '', 'makerCode' => '', 'makerPrivateCode' => '', 'commonItemCode' => '', 'imageKubun' => '', 'fileCode' => ''];
         $dao = new FdbImageDao($this);
         try {
             $imageString = $dao->selectFdbImage($requestData);
@@ -58,6 +82,12 @@ class FdbImageController extends BaseAspitController
 
     /**
      * [M_FDB画像情報_企業].[画像ファイル]の表示処理。
+     *
+     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ○[画像区分]='G09'の場合
+     * ・[M_FDB商品情報_品質詳細_企業].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[M_FDB商品情報_品質詳細_企業].[品質規格と管理基準]
      *
      * URL:/ASPIT_BASE/food/safety/fdb-image/show-kigyo で呼ばれる。
      *
@@ -85,6 +115,12 @@ class FdbImageController extends BaseAspitController
     /**
      * [M_FDB画像情報_承認前].[画像ファイル]の表示処理。
      *
+     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ○[画像区分]='G09'の場合
+     * ・[M_FDB商品情報_品質詳細_承認前].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[M_FDB商品情報_品質詳細_承認前].[品質規格と管理基準]
+     *
      * URL:/ASPIT_BASE/food/safety/fdb-image/show-unapproved で呼ばれる。
      *
      * 引数込みのURLの例は
@@ -111,6 +147,12 @@ class FdbImageController extends BaseAspitController
     /**
      * [WM_FDB画像情報].[画像ファイル]の表示処理。
      *
+     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ○[画像区分]='G09'の場合
+     * ・[WM_FDB商品情報_品質詳細].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[WM_FDB商品情報_品質詳細].[品質規格と管理基準]
+     *
      * URL:/ASPIT_BASE/food/safety/fdb-image/show-work で呼ばれる。
      *
      * 引数込みのURLの例は
@@ -136,6 +178,12 @@ class FdbImageController extends BaseAspitController
 
     /**
      * [TMP_FDB画像情報].[画像ファイル]の表示処理。
+     *
+     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ○[画像区分]='G09'の場合
+     * ・[TMP_FDB商品情報_品質詳細].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[TMP_FDB商品情報_品質詳細].[品質規格と管理基準]
      *
      * URL:/ASPIT_BASE/food/safety/fdb-image/show-temp で呼ばれる。
      *

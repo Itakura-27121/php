@@ -768,6 +768,14 @@ HTML;
     /**
      * [M_FDB画像情報].[画像ファイル]の表示処理
      *
+     * ただし、[画像区分]が'G09'、'G10'、'G99'の場合は別のテーブルから画像を取得する
+     * ○[画像区分]='G09'の場合
+     * ・[M_FDB商品情報_品質詳細].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[M_FDB商品情報_品質詳細].[品質規格と管理基準]
+     * ○[画像区分]='G99'の場合
+     * ・[M_FDBASPIT添付ファイル].[添付ファイル]
+     *
      * FdbImageControllerのshow()を呼ぶ。
      *
      * @param string $gyoshaCode       業者CD
@@ -775,18 +783,25 @@ HTML;
      * @param string $makerPrivateCode メーカープライベートコード
      * @param string $commonItemCode   共通商品コード
      * @param string $imageKubun       画像区分
+     * @param string $fileCode         添付ファイルCD（※[画像区分]='G99'の場合に指定が必要）
      * @param array  $options          <img>タグ指定用のオプション
      * @return string HTML文字列。
      */
-    public function fdbImage(string $gyoshaCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, array $options = []): string
+    public function fdbImage(string $gyoshaCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, string $fileCode = '', array $options = []): string
     {
         $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show', 'prefix' => 'food/safety', '_base' => false])
-            . "?gyoshaCode=$gyoshaCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun";
+            . "?gyoshaCode=$gyoshaCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun&fileCode=$fileCode";
         return $this->Html->image($url, $options);
     }
 
     /**
      * [M_FDB画像情報_企業].[画像ファイル]の表示処理
+     *
+     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ○[画像区分]='G09'の場合
+     * ・[M_FDB商品情報_品質詳細_企業].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[M_FDB商品情報_品質詳細_企業].[品質規格と管理基準]
      *
      *  FdbImageControllerのshowKigyo()を呼ぶ。
      *
@@ -807,6 +822,12 @@ HTML;
 
     /**
      * [M_FDB画像情報_承認前].[画像ファイル]の表示処理
+     *
+     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ○[画像区分]='G09'の場合
+     * ・[M_FDB商品情報_品質詳細_承認前].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[M_FDB商品情報_品質詳細_承認前].[品質規格と管理基準]
      *
      *  FdbImageControllerのshowUnapproved()を呼ぶ。
      *
@@ -829,6 +850,12 @@ HTML;
     /**
      * [WM_FDB画像情報].[画像ファイル]の表示処理
      *
+     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ○[画像区分]='G09'の場合
+     * ・[WM_FDB商品情報_品質詳細].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[WM_FDB商品情報_品質詳細].[品質規格と管理基準]
+     *
      *  FdbImageControllerのshowWork()を呼ぶ。
      *
      * @param string $createDate       作成日時
@@ -849,6 +876,12 @@ HTML;
 
     /**
      * [TMP_FDB画像情報].[画像ファイル]の表示処理
+     *
+     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ○[画像区分]='G09'の場合
+     * ・[TMP_FDB商品情報_品質詳細].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[TMP_FDB商品情報_品質詳細].[品質規格と管理基準]
      *
      *  FdbImageControllerのshowTemp()を呼ぶ。
      *
