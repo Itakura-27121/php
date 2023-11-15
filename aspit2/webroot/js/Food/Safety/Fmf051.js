@@ -1298,7 +1298,7 @@ function as_loadMeisai_mail(vData) {
             }
         }
         , error: () => { // Ajaxエラー時処理
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR))
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
             switch ($("#resultCode_mail").val() - 0) {
@@ -1335,7 +1335,7 @@ function as_loadMeisai_address(vData) {
             const $sendMail = $("#commandSendMail");
             switch ($("#resultCode_address").val() - 0) {
                 case CODE_SUCCESSFUL:
-                case CODE_INSERT_NO_RECORD:
+                case CODE_NO_RECORD:
                     if ($("#resultCode_mail").val() - 0 === CODE_NO_RECORD) {
                         $sendMail.addClass("display-none");
                         asShowMainMessage("メール送信待ちリストに食材を登録してください。");
@@ -1349,10 +1349,6 @@ function as_loadMeisai_address(vData) {
                     $(".mailSelect").each(function(i, element){
                         asControlMailAddress($(element));
                     });
-                    break;
-                case CODE_NO_RECORD:
-                    $sendMail.addClass("display-none");
-                    asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
                     break;
                 case CODE_SQL_TIMEOUT:
                     $sendMail.addClass("display-none");
