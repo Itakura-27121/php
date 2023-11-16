@@ -142,6 +142,67 @@ SQL;
     }
 
     /**
+     * 内部設定明細ワークデータ取得処理。
+     *
+     * @param string $recodeNo レコード番号
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectWorkTable(string $recodeNo): array
+    {
+//SQL構築
+        $sql = <<<SQL
+SELECT [主キー]
+     , [主キーの値]
+     , [削除区分]
+     , [更新する項目]
+     , [更新する値]
+  FROM [W_内部設定画面] WITH(NOLOCK)
+ WHERE [セッションID] = :sessionId
+   AND [レコード番号] = :recordNo
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('sessionId', substr($this->getAspitID(), 0, 20));
+        $stmt->bindStrValue('recordNo', $recodeNo);
+        //全項目取得
+        $workDataList = $stmt->selectArrayData();
+
+        $tmpWorkData = array_map(function ($work) {
+            return array_merge(array('primaryKey' => $work['主キーの値']), array_combine(explode(',', $work['主キー']), explode(',', $work['主キーの値'])), array('削除区分' => $work['削除区分']), array($work['更新する項目'] => $work['更新する値']));
+        }, $workDataList);
+
+        $primaryKey = '';
+        $deleteKubun = '';
+        $tmpWorkDataList = [];
+        $tmpUpdateItemList = [];
+        $tmpUpdateDataList = [];
+        $targetWorkData = [];
+        foreach ($workDataList as $workData) {
+            if ($workData['主キーの値'] != $primaryKey) {
+                if ($primaryKey != '') {
+                    $tmpWorkDataList['primaryKey'] = $primaryKey;
+                    $tmpWorkDataList['削除区分'] = $deleteKubun;
+                    $tmpWorkDataList['updateData'] = array_combine($tmpUpdateItemList, $tmpUpdateDataList);
+                    $targetWorkData[] = $tmpWorkDataList;
+                }
+                $tmpUpdateItemList = [];
+                $tmpUpdateDataList = [];
+            }
+            $tmpUpdateItemList[] = $workData['更新する項目'];
+            $tmpUpdateDataList[] = $workData['更新する値'];
+            $primaryKey = $workData['主キーの値'];
+            $deleteKubun = $workData['削除区分'];
+        }
+        $tmpWorkDataList['primaryKey'] = $primaryKey;
+        $tmpWorkDataList['削除区分'] = $deleteKubun;
+        $tmpWorkDataList['updateData'] = array_combine($tmpUpdateItemList, $tmpUpdateDataList);
+        $targetWorkData[] = $tmpWorkDataList;
+
+        return $targetWorkData;
+
+    }
+
+    /**
      * 更新対象項目の取得処理（ページネーションあり）
      *
      * @param array      $searchItem       検索条件

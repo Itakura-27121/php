@@ -346,24 +346,31 @@ class Tzf030Controller extends BaseAspitOtherController
                     $dao->insertWorkTable($requestData, $itemSuffix);
                 }
 
-                for ($i = 0; $i < $requestData['detailCount']; $i++) {
+                // 内部設定明細ワークデータ取得
+                $searchConditionMeisaiWorkList = $dao->selectWorkTable($requestData['recodeNo']);
 
-                    $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
-                    $itemSuffix = implode('_', $keyData);
+                foreach ($searchConditionMeisaiWorkList as $searchConditionMeisaiWork) {
+
+                    $keyData = explode(',', $searchConditionMeisaiWork['primaryKey']);
                     if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
                         //・DB接続（勤怠DB接続）
                         $this->connectDatabase(ConnectionNo::KINTAI);
                         $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
                     }
-                    if (array_key_exists('deleteFlag_' . $itemSuffix, $requestData)) {
+                    if ($searchConditionMeisaiWork['削除区分'] == 1) {
                         // 実テーブル削除処理
                         $result += $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
                     } else {
                         // 実テーブル登録・更新処理
-                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $itemSuffix]);
+                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $searchConditionMeisaiWork['updateData']);
                     }
                 }
 
+                if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
+                    //・DB接続（通常DB接続）
+                    $this->connectDatabase(ConnectionNo::STANDARD);
+                    $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
+                }
                 // ワークテーブル事後削除
                 $dao->deleteWorkTable();
                 return $result;
