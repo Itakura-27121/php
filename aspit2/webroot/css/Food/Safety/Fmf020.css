@@ -159,10 +159,6 @@ td img.required-icon {
 
 /*endregion*/
 
-/*region load_data_publish用 */
-
-/*endregion*/
-
 /* region load_layer_table用*/
 /* テーブル用 */
 #detailTable_loadTableLayer tbody tr td.td-key {
@@ -226,4 +222,17 @@ td img.required-icon {
     background-color: red;
 }
 
+/*endregion*/
+
+/*region color */
+
+/* マスタ情報 */
+.fdb-cell-master {
+    background-color: #ffcc66;
+}
+
+/* 差異情報 */
+.fdb-cell-different {
+    background-color: #ccffff;
+}
 /*endregion*/

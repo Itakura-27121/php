@@ -26,6 +26,8 @@ use App\View\AspitFoodView;
 
 $isUpdate = boolval($requestData['isUpdate']);
 $isMaker = boolval($requestData['isMaker']);
+$hideQuality = boolval($requestData['hideQualityFlg']);
+$hidePrice = boolval($requestData['hidePriceFlg']);
 
 /**
  * [M_FDBﾏｽﾀ項目名管理].[必須項目]を元に必須アイコンを返却する
@@ -110,6 +112,27 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     }
 };
 
+/**
+ * [M_FDBﾏｽﾀ項目名管理].[要素]を元にspan要素を返却する
+ *
+ * @param Fmf020FdbData $fdbData     FDB情報アイテムクラス
+ * @param array         $column      [M_FDBﾏｽﾀ項目名管理]
+ * @param bool          $hideQuality 更新フラグ
+ * @param bool          $hidePrice   メーカーログイン判定
+ * @return string span要素(HTML)
+ */
+$getSpanOfMaster = function (Fmf020FdbData $fdbData, array $column, bool $hideQuality, bool $hidePrice): string {
+
+    //・要素ID
+    $fieldName = "fdbSpanMaster_{$column['numberKey']}";
+
+    $label = lfToBr(h($fdbData->getDataLabel($column, $hideQuality, $hidePrice, true)));
+
+    return <<<HTML
+<span id="$fieldName">$label</span>
+HTML;
+};
+
 ?>
 
 <div id="messageContainer_loadData">
@@ -126,7 +149,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     <?php /* ★商品情報の領域・ココカラ */ ?>
     <table id="criteriaFixedTable_shohin" class="criteria-table display-none">
         <tr class="category-group-header">
-            <td class="criteria-cell-label table-cell-center" colspan="2">
+            <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbShohin->getColspanOfCategory()) ?>">
                 <?= h($fdbShohin->getFixedHeaderTitle()) ?>
             </td>
         </tr>
@@ -141,12 +164,17 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                     <?php //表示項目絞り込み用のhidden ?>
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
-                <td>
+                <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?>">
                     <div class="input-fdb-column flexbox-flex-start">
                         <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
+                <?php if ($fdbShohin->isExistMaster()): ?>
+                    <td class="fdb-cell-master">
+                        <div><?= $getSpanOfMaster($fdbShohin, $item, $hideQuality, $hidePrice); ?></div>
+                    </td>
+                <?php endif; ?>
             </tr>
         <?php endforeach; ?>
     </table>
@@ -155,7 +183,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     <?php /* ★ITF情報の領域・ココカラ */ ?>
     <table id="criteriaFixedTable_itf" class="criteria-table display-none">
         <tr class="category-group-header">
-            <td class="criteria-cell-label table-cell-center" colspan="2">
+            <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbItf->getColspanOfCategory()) ?>">
                 <?= h($fdbItf->getFixedHeaderTitle()) ?>
             </td>
         </tr>
@@ -170,7 +198,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                     <?php //表示項目絞り込み用のhidden ?>
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
-                <td>
+                <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
                     <div class="input-fdb-column flexbox-flex-start">
                         <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
                         <?php if ($item['項目連番'] === '1'): ?>
@@ -196,6 +224,11 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
+                <?php if ($fdbItf->isExistMaster()): ?>
+                    <td class="fdb-cell-master">
+                        <div><?= $getSpanOfMaster($fdbItf, $item, $hideQuality, $hidePrice); ?></div>
+                    </td>
+                <?php endif; ?>
             </tr>
         <?php endforeach; ?>
     </table>
@@ -204,7 +237,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     <?php /* ★内訳情報の領域・ココカラ */ ?>
     <table id="criteriaFixedTable_uchiwake" class="criteria-table display-none">
         <tr class="category-group-header">
-            <td class="criteria-cell-label table-cell-center" colspan="2">
+            <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbUchiwake->getColspanOfCategory()) ?>">
                 <?= h($fdbUchiwake->getFixedHeaderTitle()) ?>
             </td>
         </tr>
@@ -219,7 +252,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                     <?php //表示項目絞り込み用のhidden ?>
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
-                <td>
+                <td class="<?= h($fdbUchiwake->getClassForDiffData($item)) ?>">
                     <div class="input-fdb-column flexbox-flex-start">
                         <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
                         <?php if ($item['項目連番'] === '5'): ?>
@@ -240,11 +273,16 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                      class="input-additional-button text-button base-color-button">表示内訳削除
                                 </div>
                             </div>
-                            <?= $this->AspitFood->hidden("hidDeleteUchiwakeCode", ['value' => $fdbItf->getData($item['numberKey'])]) ?>
+                            <?= $this->AspitFood->hidden("hidDeleteUchiwakeCode", ['value' => $fdbUchiwake->getData($item['numberKey'])]) ?>
                         <?php endif; ?>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
+                <?php if ($fdbUchiwake->isExistMaster()): ?>
+                    <td class="fdb-cell-master">
+                        <div><?= $getSpanOfMaster($fdbUchiwake, $item, $hideQuality, $hidePrice); ?></div>
+                    </td>
+                <?php endif; ?>
             </tr>
         <?php endforeach; ?>
     </table>
@@ -253,7 +291,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
     <?php /* ★画像・添付ファイル情報の領域・ココカラ */ ?>
     <table id="criteriaFixedTable_image" class="criteria-table display-none">
         <tr class="category-group-header">
-            <td class="criteria-cell-label table-cell-center" colspan="2">
+            <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbImage->getColspanOfCategory()) ?>">
                 <?= h($fdbImage->getFixedHeaderTitle()) ?>
             </td>
         </tr>
@@ -268,23 +306,26 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                     <?php //表示項目絞り込み用のhidden ?>
                     <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                 </td>
-                <td>
+                <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
                     <div class="input-fdb-column flexbox-flex-start">
                         <div><?= $getInput($fdbImage, $item, $isUpdate, $isMaker); ?></div>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
+                <?php if ($fdbImage->isExistMaster()): ?>
+                    <td class="fdb-cell-master">
+                        <div><?= $getSpanOfMaster($fdbImage, $item, $hideQuality, $hidePrice); ?></div>
+                    </td>
+                <?php endif; ?>
             </tr>
         <?php endforeach; ?>
     </table>
     <?php /* ★画像・添付ファイル情報の領域・ココマデ */ ?>
 
-    <?php if ($requestData['isShonin']): ?>
+    <?php if ($requestData['existShoninUseFlg']): ?>
         <table id="shoninRouteTable" class="criteria-table">
             <tr>
-                <td class="criteria-cell-label table-cell-center" colspan="2">
-                    承認情報
-                </td>
+                <td class="criteria-cell-label table-cell-center" colspan="2">承認情報</td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
@@ -293,7 +334,12 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList); ?>
+                        <?php if (count($shoninRouteCodeList) > 1): ?>
+                            <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList, ['value' => $requestData['shoninRouteCode']]); ?>
+                        <?php else: ?>
+                            <?= h(array_values($shoninRouteCodeList)[0]) ?>
+                            <?= $this->AspitFood->hidden('shoninRouteCode', ['value' => array_keys($shoninRouteCodeList)[0]]); ?>
+                        <?php endif; ?>
                     </div>
                 </td>
             </tr>
@@ -402,7 +448,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 <?php foreach ($fdbShohin->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
-                            <td class="criteria-cell-label" colspan="2">
+                            <td class="criteria-cell-label" colspan="<?= h($fdbShohin->getColspanOfCategory()) ?>">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
                                     <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
@@ -423,7 +469,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                             <?php //表示項目絞り込み用のhidden ?>
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
-                        <td>
+                        <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?>">
                             <div class="input-fdb-column flexbox-flex-start">
                                 <?php
                                 //表入力レイヤに渡すパラメータを取得
@@ -455,6 +501,11 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
+                        <?php if ($fdbShohin->isExistMaster()): ?>
+                            <td class="fdb-cell-master">
+                                <div><?= $getSpanOfMaster($fdbShohin, $item, $hideQuality, $hidePrice); ?></div>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                     <?php
                     $groupContents = '';
@@ -485,7 +536,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 <?php foreach ($fdbItf->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
-                            <td class="criteria-cell-label" colspan="2">
+                            <td class="criteria-cell-label" colspan="<?= h($fdbItf->getColspanOfCategory()) ?>">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
                                     <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
@@ -506,12 +557,17 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                             <?php //表示項目絞り込み用のhidden ?>
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
-                        <td>
+                        <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
                             <div class="input-fdb-column flexbox-flex-start">
                                 <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
+                        <?php if ($fdbItf->isExistMaster()): ?>
+                            <td class="fdb-cell-master">
+                                <div><?= $getSpanOfMaster($fdbItf, $item, $hideQuality, $hidePrice); ?></div>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                     <?php
                     $groupContents = '';
@@ -542,7 +598,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 <?php foreach ($fdbUchiwake->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
-                            <td class="criteria-cell-label" colspan="2">
+                            <td class="criteria-cell-label" colspan="<?= h($fdbUchiwake->getColspanOfCategory()) ?>">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
                                     <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
@@ -563,12 +619,17 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                             <?php //表示項目絞り込み用のhidden ?>
                             <?= Fmf020Define::getHiddenAsFilterColumns($item); ?>
                         </td>
-                        <td>
+                        <td class="<?= h($fdbUchiwake->getClassForDiffData($item)) ?>">
                             <div class="input-fdb-column flexbox-flex-start">
                                 <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
+                        <?php if ($fdbUchiwake->isExistMaster()): ?>
+                            <td class="fdb-cell-master">
+                                <div><?= $getSpanOfMaster($fdbUchiwake, $item, $hideQuality, $hidePrice); ?></div>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                     <?php
                     $groupContents = '';
@@ -600,7 +661,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                 <?php foreach ($fdbImage->getTabColumnListByCategory($category['ｶﾃｺﾞﾘｰCD']) as $item): ?>
                     <?php if ($groupContents > ''): ?>
                         <tr class="category-group-header category-group-<?= h($categoryKey) ?>">
-                            <td class="criteria-cell-label" colspan="2">
+                            <td class="criteria-cell-label" colspan="<?= h($fdbImage->getColspanOfCategory()) ?>">
                                 <div class="flexbox-space-between">
                                     <span><?= h($groupContents) ?></span>
                                     <div class="flexbox-flex-end">
@@ -649,6 +710,11 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                                 //TODO : JPG/PNG/GIF/EPS/TXT/DOC/XLS/PPT/PDF/LZH/ZIP
                                 ?>
                             </td>
+                            <?php if ($fdbImage->isExistMaster()): ?>
+                                <td class="fdb-cell-master">
+                                    <?php //TODO : マスタに登録されている画像 ?>
+                                </td>
+                            <?php endif; ?>
                         </tr>
                     <?php endif; ?>
                     <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
@@ -661,12 +727,17 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
                             <?php //表示項目絞り込み用のhidden ?>
                             <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
-                        <td>
+                        <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
                             <div class="input-fdb-column flexbox-flex-start">
                                 <div><?= $getInput($fdbImage, $item, $isUpdate, $isMaker); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
+                        <?php if ($fdbImage->isExistMaster()): ?>
+                            <td class="fdb-cell-master">
+                                <div><?= $getSpanOfMaster($fdbImage, $item, $hideQuality, $hidePrice); ?></div>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                     <?php
                     $groupContents = '';

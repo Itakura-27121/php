@@ -162,7 +162,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf022Form', 'type' => 'post', 'target' => 'windowFmf022', 'url' => $this->Url->build(['controller' => 'fmf022', '_base' => false])]); ?>
-<input type="hidden" name="popup" value="1">
+<input type="hidden" name="createDateTime" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 進捗率は[W_処理状況]から取得するので作成日時が必要 */ ?>

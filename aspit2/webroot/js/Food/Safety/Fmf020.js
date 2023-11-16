@@ -64,7 +64,7 @@
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
- * @property {Object} isShonin
+ * @property {Object} existShoninUseFlg
  */
 
 /**
@@ -81,6 +81,7 @@
  * @property {Object} makerCode
  * @property {Object} makerPrivateCode
  * @property {Object} commonShohinCode
+ * @property {Object} approvedRequestId
  */
 
 /**
@@ -794,9 +795,9 @@ function asOnClick_loadDataRefer() {
  */
 function afValidate_loadData() {
     //・承認ルート
-    if ($(requestForm.isShonin).val()) {
+    if ($(requestForm.mode).val() === MODE_SHONIN || $(requestForm.existShoninUseFlg).val()) {
         //必須チェック
-        if ($("#shoninRoute").val() === "") {
+        if ($("#shoninRouteCode").val() === "") {
             alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "承認ルート"));
             return false;
         }
@@ -826,37 +827,10 @@ function dfd_validateFdbInput(vMasterKeyCode) {
      * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
      */
     const _alertError = ($target, vMsg, vMasterKey, vCateKey) => {
-        const xCategory = vMasterKey + "_" + vCateKey;
-        let xTabKey;
-
-        switch (vMasterKey) {
-            case MASTER_KEY_CODE_SHOHIN:
-                xTabKey = "shohin";
-                break;
-            case MASTER_KEY_CODE_ITF:
-                xTabKey = "itf";
-                break;
-            case MASTER_KEY_CODE_UCHIWAKE:
-                xTabKey = "uchiwake";
-                break;
-            case MASTER_KEY_CODE_IMAGE:
-                xTabKey = "image";
-                break;
-            default:
-                break;
-        }
-        //・タブ切替、対象のヘッダと項目を表示、開いた状態にする、表示項目なしメッセージを削除
-        asSwitch_loadData_tab(xTabKey);
-        if ($target.filter(":hidden")) {
-            $(".category-group-header.category-group-" + xCategory).removeClass("display-none");
-            $("#categoryToggleIcon_" + xCategory + "_on").removeClass("display-none");
-            $("#categoryToggleIcon_" + xCategory + "_off").addClass("display-none");
-            $target.closest("tr").removeClass("filter-column-off").removeClass("display-none");
-            $target.closest("table").prev("div.all-hide-message").remove();
-        }
-        //・アラート、フォーカス
+        //・フォーカス
+        asFocusErrorColumn($target, vMasterKey, vCateKey);
+        //・アラート
         alert(vMsg);
-        aspit.setFocus($target);
     };
 
     /**
@@ -1028,6 +1002,45 @@ function dfd_validateFdbInput(vMasterKeyCode) {
     });
 
     return xPromise;
+}
+
+/**
+ * エラー項目の強制表示
+ *
+ * @param {object} $target 判定対象の要素
+ * @param {string} vMasterKey ﾏｽﾀ識別CD
+ * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
+ */
+function asFocusErrorColumn($target, vMasterKey, vCateKey) {
+    const xCategory = vMasterKey + "_" + vCateKey;
+    let xTabKey;
+
+    switch (vMasterKey) {
+        case MASTER_KEY_CODE_SHOHIN:
+            xTabKey = "shohin";
+            break;
+        case MASTER_KEY_CODE_ITF:
+            xTabKey = "itf";
+            break;
+        case MASTER_KEY_CODE_UCHIWAKE:
+            xTabKey = "uchiwake";
+            break;
+        case MASTER_KEY_CODE_IMAGE:
+            xTabKey = "image";
+            break;
+        default:
+            break;
+    }
+    //・タブ切替、対象のヘッダと項目を表示、開いた状態にする、表示項目なしメッセージを削除
+    asSwitch_loadData_tab(xTabKey);
+    if ($target.filter(":hidden")) {
+        $(".category-group-header.category-group-" + xCategory).removeClass("display-none");
+        $("#categoryToggleIcon_" + xCategory + "_on").removeClass("display-none");
+        $("#categoryToggleIcon_" + xCategory + "_off").addClass("display-none");
+        $target.closest("tr").removeClass("filter-column-off").removeClass("display-none");
+        $target.closest("table").prev("div.all-hide-message").remove();
+    }
+    aspit.setFocus($target);
 }
 
 //endregion
@@ -2280,12 +2293,14 @@ function as_updateRecord(vData) {
             /**
              * @typedef {Object} json
              * @property {Object} primaryKeys
+             * @property {number} approvedRequestId
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //・次回の取得データを登録したキーにする
                 $(inputForm.makerCode).val(json.primaryKeys["makerCode"]);
                 $(inputForm.makerPrivateCode).val(json.primaryKeys["makerPrivateCode"]);
                 $(inputForm.commonShohinCode).val(json.primaryKeys["commonShohinCode"]);
+                $(inputForm.approvedRequestId).val(json.approvedRequestId);
 
                 //・登録完了したので作成日時を初期化
                 $(inputForm.createDateTime).val("");
@@ -2480,15 +2495,39 @@ function as_deleteRecords(vData) {
  * 承認ボタン押下時処理。
  */
 function asOnClick_updateShonin() {
-    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
+
+    if (!afValidate_updateShonin()) {
+        return;
+    }
+
+    if (!confirm("承認してよろしいですか？")) {
+        return;
+    }
 
     isModified_dataForm = false;
 
     //更新実行 TODO:inputForm？
     as_updateShonin(aspit.getFormData(requestForm, null, null));
+}
+
+/**
+ * 入力値を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_updateShonin() {
+    //・承認ルート
+    //必須チェック
+    if ($("#shoninRouteCode").val() === "") {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "承認ルート"));
+        return false;
+    }
+
+    //OK
+    return true;
 }
 
 /**
@@ -3522,9 +3561,49 @@ function as_openWindowFmf022() {
     }
     windowFmf022 = aspit.openWindow("", "windowFmf022", 1100, 600);
 
-    //TODO:引継ぎ値設定
+    //引継ぎ値設定
+    openWindowFmf022Form.createDateTime.value = $(inputForm.createDateTime).val();
 
     openWindowFmf022Form.submit();
+}
+
+/**
+ * 入力エラー項目の項目表示変更処理。
+ *
+ * ★FMF022から呼ばれる関数のため、「jshint ignore:line」★
+ *
+ * @param {number} vMasterKeyCode [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+ * @param {number} vColumnNumber [M_FDBﾏｽﾀ項目名管理].[項目連番]
+ * @param {number} vCategoryCode [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
+ * @param {string} vSubKey [WM_FDB商品情報登録ｴﾗｰ].[SubKey]
+ */
+function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { // jshint ignore:line
+    const xMasterKeyCode = "" + vMasterKeyCode;
+    let $obj;
+
+    if (xMasterKeyCode === MASTER_KEY_CODE_IMAGE) {
+        $obj = $("#" + af_getIdOfFdbInput(vMasterKeyCode + "_" + vSubKey + "_" + vColumnNumber));
+    } else {
+        $obj = $("#" + af_getIdOfFdbInput(vMasterKeyCode + "_" + vCategoryCode + "_" + vColumnNumber));
+    }
+    switch (xMasterKeyCode) {
+        case MASTER_KEY_CODE_ITF:
+            //データ取得
+            $("#itfCodeList").val(vSubKey);
+            asOnChange_itfCodeList();
+            break;
+        case MASTER_KEY_CODE_UCHIWAKE:
+            //データ取得
+            $("#uchiwakeCodeList").val(vSubKey);
+            asOnChange_uchiwakeCodeList();
+            break;
+        default:
+            break;
+    }
+    //・フォーカス
+    asFocusErrorColumn($obj, xMasterKeyCode, vCategoryCode);
+
+    //TODO: 指定された項目のセルの背景色を変更
 }
 
 //endregion
