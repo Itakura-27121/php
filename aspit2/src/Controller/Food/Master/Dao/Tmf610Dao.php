@@ -1503,7 +1503,7 @@ SQL;
                         $fixedHeaderItemNameList[] = $nendoList[$diffY] . '年度' . $getsudoMonthList[$diffM] . '月度_所定日数';
                     }
                 }
-            }else{
+            } else {
                 //FC企業とザー企業の人件費累計開始日が異なる場合
                 $shoriId = 'fixedError';
                 return $shoriId;

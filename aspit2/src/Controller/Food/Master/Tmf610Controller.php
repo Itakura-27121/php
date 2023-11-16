@@ -745,7 +745,7 @@ class Tmf610Controller extends BaseAspitMasterController
                 $resultMessage = '';
             } else {
                 //FC企業とザー企業の人件費累計開始日が異なる場合
-                $resultMessage = '所定時間の出力範囲が異なる従業員がいます。<br>検索実行からやり直してください。';
+                $resultMessage = "所定時間の出力範囲が異なる従業員がいます。\n検索実行からやり直してください。";
             }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
