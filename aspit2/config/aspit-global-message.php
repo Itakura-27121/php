@@ -6,7 +6,7 @@ if (!function_exists('getAspitMessage')) {
      * @param int   $code       メッセージのコード。
      * @param mixed $parameters 置換用のパラメータ。
      * @return string 取得メッセージ。
-     * @version 22.4.15.152113
+     * @version 23.11.15.094522
      */
     function getAspitMessage(int $code, ...$parameters): string
     {
@@ -308,6 +308,9 @@ if (!function_exists('getAspitMessage')) {
                 break;
             case 4024:
                 $message = "従業員が入社前、または退社後の実績のため承認できません。";
+                break;
+            case 4025:
+                $message = "人件費計算処理中のため承認できません。\nしばらく経ってから再度承認してください。";
                 break;
             case 5001:
                 $message = "認証エラーです。";

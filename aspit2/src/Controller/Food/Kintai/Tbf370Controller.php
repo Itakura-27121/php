@@ -33,12 +33,13 @@ use App\Controller\Food\Kintai\Dao\Tbf370StandardDao;
  *
  * @category Controller
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 23.11.15 V2A9-512 時間外計算機能の機能向上（s-1216）・help-9399 勤怠承認が反映しない件 の対応 by 吉村
  */
 class Tbf370Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '22.3.30';
+    const REVISION = '23.11.15';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -365,6 +366,10 @@ class Tbf370Controller extends BaseAspitKintaiController
                     //・申請後に応援情報が更新されている場合ＮＧ
                     $resultCode = CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED;
                     $resultMessage = getAspitMessage(CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED);
+                } elseif ($dao->selectExistCalculating($summary)) {
+                    //・人件費計算処理中の場合ＮＧ（※しばらく待っての再実行可）
+                    $resultCode = CODE_FOOD_DISABLED_TO_APPROVE_CALCLATING;
+                    $resultMessage = getAspitMessage(CODE_FOOD_DISABLED_TO_APPROVE_CALCLATING);
                 }
                 if ($resultCode === CODE_SUCCESSFUL) {
                     //・[B_勤怠実績F]および、[B_応援実績F]のレコードを[WTB_勤怠実績_勤怠申請承認時履歴]および[WTB_応援実績_勤怠申請承認時履歴]に登録
