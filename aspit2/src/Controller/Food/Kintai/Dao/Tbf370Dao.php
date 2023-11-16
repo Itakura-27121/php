@@ -31,6 +31,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @category DataAccessObject
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 23.9.29  V2A9-854 自店交通費の仕様改修（s-1216） by 吉村
+ * @version  Rev 23.11.15 V2A9-512 時間外計算機能の機能向上（s-1216）・help-9399 勤怠承認が反映しない件 の対応 by 吉村
  */
 class Tbf370Dao extends BaseKintaiDao
 {
@@ -1254,6 +1255,24 @@ SQL;
         $stmt->bindStrValue('applyDateTime', $summary['申請日時']);
         //１件でも紐づかないものがあればfalseなの反転
         return !$stmt->selectExistData();
+    }
+
+    /**
+     * [B_勤怠実績計算処理管理]の処理中レコード存在チェック処理。
+     *
+     * @param array $summary 申請の概要情報
+     * @return bool [B_勤怠実績計算処理管理]の処理中レコードが存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistCalculating(array $summary): bool
+    {
+        //SQL構築
+        $sql = "SELECT * FROM [B_勤怠実績計算処理管理] WHERE [企業CD] = :kigyoCode AND [処理開始日時] > ''";
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $summary['企業CD']);
+        //存在チェック
+        return $stmt->selectExistData();
     }
 
     /**
