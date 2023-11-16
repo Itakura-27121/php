@@ -140,7 +140,6 @@ SQL;
         SELECT
          1 as 個別設定
         ,M_FDB商品情報通知設定.通知方法_メール通知
-        ,M_FDB商品情報通知設定.通知方法_ポップアップ通知
         ,M_FDB商品情報通知設定.通知方法_登録依頼に追加
         ,M_FDB商品情報通知設定.未確認商品通知期間
         ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
@@ -165,7 +164,6 @@ SQL;
             return [
                 '個別設定'                  => 0,
                 '通知方法_メール通知'         => 0,
-                '通知方法_ポップアップ通知'    => 0,
                 '通知方法_登録依頼に追加'      => 0,
                 '未確認商品通知期間'          => 0,
                 'メニュー関連付け商品変更通知'  => 0,
@@ -299,7 +297,6 @@ SQL;
         ,企業CD
         ,設定区分
         ,通知方法_メール通知
-        ,通知方法_ポップアップ通知
         ,通知方法_登録依頼に追加
         ,未確認商品通知期間
         ,メニュー関連付け商品変更通知
@@ -311,7 +308,6 @@ SQL;
          ,:kigyoCode
          ,:settingCategory
          ,:emailNotification
-         ,:popupNotification
          ,:addToRegistrationRequest
          ,:unconfirmedShohinNotificationPeriod
          ,:shohinChangeNotification
@@ -326,7 +322,6 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindStrValue('settingCategory', $settingCategory);
         $stmt->bindStrValue('emailNotification', $updateInfo['emailNotification' . $tagName]);
-        $stmt->bindStrValue('popupNotification', $updateInfo['popupNotification' . $tagName]);
         $stmt->bindStrValue('addToRegistrationRequest', $updateInfo['addToRegistrationRequest' . $tagName]);
         $stmt->bindStrValue('unconfirmedShohinNotificationPeriod', $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName]);
         $stmt->bindStrValue('shohinChangeNotification', $updateInfo['shohinChangeNotification' . $tagName]);

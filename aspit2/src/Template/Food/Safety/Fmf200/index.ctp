@@ -197,10 +197,6 @@ use App\View\AspitFoodView;
                         メール通知
                     </label>
                     <label>
-                        <?= $this->AspitFood->checkbox('popupNotificationAllShohinInfo', [ 'checked' => $shohinInfoMasterTabAllShohinInfo['通知方法_ポップアップ通知']]) ?>
-                        ポップアップ通知
-                    </label>
-                    <label>
                         <?= $this->AspitFood->checkbox('addToRegistrationRequestAllShohinInfo', [ 'checked' => $shohinInfoMasterTabAllShohinInfo['通知方法_登録依頼に追加']]) ?>
                         仕入先への登録依頼に追加
                     </label>
@@ -266,10 +262,6 @@ use App\View\AspitFoodView;
                         メール通知
                     </label>
                     <label>
-                        <?= $this->AspitFood->checkbox('popupNotificationMakerRegistrationShohinInfo', ['class' => 'individual-setting',  'checked' => $shohinInfoMasterTabMakerRegistrationShohinInfo['通知方法_ポップアップ通知']]) ?>
-                        ポップアップ通知
-                    </label>
-                    <label>
                         <?= $this->AspitFood->checkbox('addToRegistrationRequestMakerRegistrationShohinInfo', ['class' => 'individual-setting',  'checked' => $shohinInfoMasterTabMakerRegistrationShohinInfo['通知方法_登録依頼に追加']]) ?>
                         仕入先への登録依頼に追加
                     </label>
@@ -329,10 +321,6 @@ use App\View\AspitFoodView;
                             メール通知
                         </label>
                         <label>
-                            <?= $this->AspitFood->checkbox('popupNotificationSupplierRegisteredShohinInfo', ['class' => 'individual-setting','checked' => $shohinInfoMasterTabSupplierRegisteredShohinInfo['通知方法_ポップアップ通知']]) ?>
-                            ポップアップ通知
-                        </label>
-                        <label>
                             <?= $this->AspitFood->checkbox('addToRegistrationRequestSupplierRegisteredShohinInfo', ['class' => 'individual-setting','checked' => $shohinInfoMasterTabSupplierRegisteredShohinInfo['通知方法_登録依頼に追加']]) ?>
                             仕入先への登録依頼に追加
                         </label>
@@ -390,10 +378,6 @@ use App\View\AspitFoodView;
                     <label>
                         <?= $this->AspitFood->checkbox('emailNotificationCompanyRegisteredShohinInfo', ['class' => 'individual-setting','checked' => $shohinInfoMasterTabCompanyRegisteredShohinInfo['通知方法_メール通知']]) ?>
                         メール通知
-                    </label>
-                    <label>
-                        <?= $this->AspitFood->checkbox('popupNotificationCompanyRegisteredShohinInfo', ['class' => 'individual-setting','checked' => $shohinInfoMasterTabCompanyRegisteredShohinInfo['通知方法_ポップアップ通知']]) ?>
-                        ポップアップ通知
                     </label>
                     <label>
                         <?= $this->AspitFood->checkbox('addToRegistrationRequestCompanyRegisteredShohinInfo', ['class' => 'individual-setting','checked' => $shohinInfoMasterTabCompanyRegisteredShohinInfo['通知方法_登録依頼に追加']]) ?>

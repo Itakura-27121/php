@@ -121,28 +121,24 @@ class Fmf200Controller extends BaseAspitSafetyController
             'lastTimeCheckDateTime'   => '',
 
             'emailNotificationAllShohinInfo'                    => '0',
-            'popupNotificationAllShohinInfo'                    => '0',
             'addToRegistrationRequestAllShohinInfo'             => '0',
             'unconfirmedShohinNotificationPeriodAllShohinInfo' => '0',
             'shohinChangeNotificationAllShohinInfo'            => '0',
             'unregisteredShohinNotificationAllShohinInfo'      => '0',
 
             'emailNotificationMakerRegistrationShohinInfo'                    => '0',
-            'popupNotificationMakerRegistrationShohinInfo'                    => '0',
             'addToRegistrationRequestMakerRegistrationShohinInfo'             => '0',
             'unconfirmedShohinNotificationPeriodMakerRegistrationShohinInfo' => '0',
             'shohinChangeNotificationMakerRegistrationShohinInfo'            => '0',
             'unregisteredShohinNotificationMakerRegistrationShohinInfo'      => '0',
 
             'emailNotificationSupplierRegisteredShohinInfo'                    => '0',
-            'popupNotificationSupplierRegisteredShohinInfo'                    => '0',
             'addToRegistrationRequestSupplierRegisteredShohinInfo'             => '0',
             'unconfirmedShohinNotificationPeriodSupplierRegisteredShohinInfo' => '0',
             'shohinChangeNotificationSupplierRegisteredShohinInfo'            => '0',
             'unregisteredShohinNotificationSupplierRegisteredShohinInfo'      => '0',
 
             'emailNotificationCompanyRegisteredShohinInfo'                    => '0',
-            'popupNotificationCompanyRegisteredShohinInfo'                    => '0',
             'addToRegistrationRequestCompanyRegisteredShohinInfo'             => '0',
             'unconfirmedShohinNotificationPeriodCompanyRegisteredShohinInfo' => '0',
             'shohinChangeNotificationCompanyRegisteredShohinInfo'            => '0',

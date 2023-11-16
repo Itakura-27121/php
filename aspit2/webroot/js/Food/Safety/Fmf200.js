@@ -122,9 +122,6 @@ function asInitialize(vResetFlg) {
         dataForm.reset();
     }
     //表示制御
-    //onChangeIndividualSettingsMakerRegistrationShohinInfo();
-    //onChangeIndividualSettingsSupplierRegisteredShohinInfo();
-    //onChangeIndividualSettingsCompanyRegisteredShohinInfo();
     onChangeIndividualSettings("MakerRegistrationShohinInfo");
     onChangeIndividualSettings("SupplierRegisteredShohinInfo");
     onChangeIndividualSettings("CompanyRegisteredShohinInfo");
@@ -168,7 +165,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 
 //----- 以下、画面固有関数
 
-//region index用の関数（サンプル画面）
+//region index用の関数
 
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。
@@ -195,7 +192,7 @@ function asHideMainMessage() {
  * @version {History}
  */
 function asOnClickTab(vObj) {
-    var $criteriaArea = $("#criteriaArea");
+    const $criteriaArea = $("#criteriaArea");
     $criteriaArea.find(".criteria-tab-content").addClass("display-none");
     $criteriaArea.find(".criteria-tab-item-on").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
     $(vObj).addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
@@ -232,13 +229,10 @@ function asOnClickCheckboxOff() {
 function onChangeIndividualSettings(vStr) {
     const tabName = "#criteriaTabContent" + vStr;
     const Name = " input[name='individualSetting" + vStr + "']:checked";
-    //const val = $("#criteriaTabContentCompanyRegisteredShohinInfo input[name='individualSettingCompanyRegisteredShohinInfo']:checked").val();
     const val = $("" + tabName + Name + "").val();
     if (val === "1") {
-        //$("#criteriaTabContentCompanyRegisteredShohinInfo .individual-setting").prop("disabled", false);
         $(tabName +　" .individual-setting").prop("disabled", false);
     } else {
-        //$("#criteriaTabContentCompanyRegisteredShohinInfo .individual-setting").prop("disabled", true);
         $(tabName +　" .individual-setting").prop("disabled", true);
     }
 }
