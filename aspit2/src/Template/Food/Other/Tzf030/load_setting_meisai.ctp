@@ -79,7 +79,7 @@ use App\View\AspitFoodView;
                         <?php if ($i === 0): ?>
                             <?php if ($searchConditionData['削除有無'] === "1"): ?>
                                 <td class="delete table-cell-center" rowspan=<?= $rowCount ?>>
-                                    <?= $this->AspitFood->checkbox('deleteFlag_' . $itemSuffix, ['class' => 'delete']); ?>
+                                    <?= $this->AspitFood->checkbox('deleteFlag_' . $itemSuffix, ['class' => 'delete', 'val' => $row['削除区分']]); ?>
                                 </td>
                             <?php endif; ?>
                             <?php foreach ($displayItemList as $displayItem): ?>

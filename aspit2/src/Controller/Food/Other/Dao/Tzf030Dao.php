@@ -156,7 +156,7 @@ SELECT [主キー]
      , [削除区分]
      , [更新する項目]
      , [更新する値]
-  FROM [W_内部設定画面] WITH(NOLOCK)
+  FROM [WTM_内部設定画面] WITH(NOLOCK)
  WHERE [AspitID] = :aspitId
    AND [レコード番号] = :recordNo
 SQL;
@@ -205,14 +205,15 @@ SQL;
     /**
      * 更新対象項目の取得処理（ページネーションあり）
      *
-     * @param array      $searchItem       検索条件
-     * @param array      $searchMeisaiItem 検索明細条件
-     * @param array      $requestData      検索条件（画面項目）
-     * @param PagingItem $pagingData       ページネーション用
+     * @param array      $searchItem            検索条件
+     * @param array      $searchMeisaiItem      検索明細条件
+     * @param array      $requestData           検索条件（画面項目）
+     * @param PagingItem $pagingData            ページネーション用
+     * @param array      $settingMeisaiWorkList ワークデータ
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUpdateItemList(array $searchItem, array $searchMeisaiItem, array $requestData, PagingItem $pagingData): PagingItem
+    public function selectUpdateItemList(array $searchItem, array $searchMeisaiItem, array $requestData, PagingItem $pagingData, $settingMeisaiWorkList): PagingItem
     {
         $searchTable = $searchItem['検索テーブル'];
         $updateTable = $searchItem['更新対象テーブル'];
@@ -239,7 +240,7 @@ SQL;
         }, explode(',', $searchItem['検索項目']));
         $selectList = array_merge($searchList, $updateItemList, $searchItemList);
 
-        $sql = 'SELECT ' . implode(' , ', $selectList);
+        $sql = 'SELECT 0 AS 削除区分, ' . implode(' , ', $selectList);
         $sql .= ' FROM ';
         $sql .= $searchTable;
         $sql .= ' LEFT OUTER JOIN ';
@@ -310,7 +311,27 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
-        return $stmt->selectPageData($pagingData);
+
+        $tmpPagingDataList = $stmt->selectPageData($pagingData)->data;
+        // ワークデータがある場合はワークデータの値に更新する
+        $pagingData->data = array_map(function ($tmpPagingData) use ($settingMeisaiWorkList, $searchConditionList, $searchMeisaiItem) {
+            $primaryKey = [];
+            foreach ($searchConditionList as $searchCondition) {
+                $primaryKey[] = $tmpPagingData[$searchCondition];
+            }
+            foreach ($settingMeisaiWorkList as $settingMeisaiWork) {
+                if (implode(',', $primaryKey) == $settingMeisaiWork['primaryKey']) {
+                    // 主キー（検索項目キー）が一致する場合はワークデータに更新
+                    foreach ($searchMeisaiItem as $item) {
+                        $tmpPagingData['更新' . $item['項目名']] = $settingMeisaiWork['updateData'][$item['項目名']];
+                    }
+                    $tmpPagingData['削除区分'] = $settingMeisaiWork['削除区分'];
+                    return $tmpPagingData;
+                }
+            }
+            return $tmpPagingData;
+        }, $tmpPagingDataList);
+        return $pagingData;
     }
 
     /**
@@ -459,7 +480,7 @@ SQL;
     {
 //SQL構築
         $sql = <<<SQL
-DELETE FROM [W_内部設定画面]
+DELETE FROM [WTM_内部設定画面]
  WHERE [AspitID] = :aspitId
 SQL;
 
@@ -482,7 +503,7 @@ SQL;
         for ($i = 0; $i < count($targetDataList['settingContent_' . $itemSuffix]); $i++) {
             //SQL構築
             $sql = <<<SQL
-MERGE INTO [W_内部設定画面]
+MERGE INTO [WTM_内部設定画面]
  USING (SELECT :createDate AS 作成日時
              , :aspitId AS AspitID
              , :recodeNo AS レコード番号
@@ -492,11 +513,11 @@ MERGE INTO [W_内部設定画面]
              , :updateKey AS 更新する項目
              , :updateKeyData AS 更新する値
  ) AS TMP
-  ON TMP.AspitID = [W_内部設定画面].AspitID
- AND TMP.レコード番号 = [W_内部設定画面].レコード番号
- AND TMP.主キー = [W_内部設定画面].主キー
- AND TMP.主キーの値 = [W_内部設定画面].主キーの値
- AND TMP.更新する項目 = [W_内部設定画面].更新する項目
+  ON TMP.AspitID = [WTM_内部設定画面].AspitID
+ AND TMP.レコード番号 = [WTM_内部設定画面].レコード番号
+ AND TMP.主キー = [WTM_内部設定画面].主キー
+ AND TMP.主キーの値 = [WTM_内部設定画面].主キーの値
+ AND TMP.更新する項目 = [WTM_内部設定画面].更新する項目
  WHEN MATCHED THEN
  UPDATE SET 更新する値 = TMP.更新する値
           , 削除区分 = TMP.削除区分

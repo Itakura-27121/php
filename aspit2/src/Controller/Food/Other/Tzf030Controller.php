@@ -282,12 +282,14 @@ class Tzf030Controller extends BaseAspitOtherController
             $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
             $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
             $searchConditionMeisai = $dao->selectSettingDataMeisaiList($requestData['recodeNo']);
+            // 内部設定明細ワークデータ取得
+            $settingMeisaiWorkList = $dao->selectWorkTable($requestData['recodeNo']);
             if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
                 //・DB接続（勤怠DB接続）
                 $this->connectDatabase(ConnectionNo::KINTAI);
                 $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
             }
-            $pagingData = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData);
+            $pagingData = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData, $settingMeisaiWorkList);
             if (count($searchConditionMeisai) === 0) {
                 $resultCode = CODE_DB_ERROR;
             } elseif ($pagingData->total === 0) {
