@@ -482,7 +482,26 @@ SQL;
         for ($i = 0; $i < count($targetDataList['settingContent_' . $itemSuffix]); $i++) {
             //SQL構築
             $sql = <<<SQL
-INSERT INTO [W_内部設定画面] (
+MERGE INTO [W_内部設定画面]
+ USING (SELECT :sessionId AS セッションID
+             , :recodeNo AS レコード番号
+             , :primaryKey AS 主キー
+             , :primaryKeyData AS 主キーの値
+             , :deleteKubun AS 削除区分
+             , :updateKey AS 更新する項目
+             , :updateKeyData AS 更新する値
+ ) AS TMP
+  ON TMP.セッションID = [W_内部設定画面].セッションID
+ AND TMP.レコード番号 = [W_内部設定画面].レコード番号
+ AND TMP.主キー = [W_内部設定画面].主キー
+ AND TMP.主キーの値 = [W_内部設定画面].主キーの値
+ AND TMP.更新する項目 = [W_内部設定画面].更新する項目
+ WHEN MATCHED THEN
+ UPDATE SET 更新する値 = TMP.更新する値
+          , 削除区分 = TMP.削除区分
+ WHEN NOT MATCHED THEN
+ INSERT
+ (
   セッションID
 , レコード番号
 , 主キー
@@ -491,14 +510,14 @@ INSERT INTO [W_内部設定画面] (
 , 更新する項目
 , 更新する値
 ) VALUES (
-  :sessionId
-, :recodeNo
-, :primaryKey
-, :primaryKeyData
-, :deleteKubun
-, :updateKey
-, :updateKeyData
-)
+  TMP.セッションID
+, TMP.レコード番号
+, TMP.主キー
+, TMP.主キーの値
+, TMP.削除区分
+, TMP.更新する項目
+, TMP.更新する値
+);
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
