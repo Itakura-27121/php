@@ -797,11 +797,13 @@ HTML;
     /**
      * [M_FDB画像情報_企業].[画像ファイル]の表示処理
      *
-     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ただし、[画像区分]が'G09'、'G10'、'G99'の場合は別のテーブルから画像を取得する
      * ○[画像区分]='G09'の場合
      * ・[M_FDB商品情報_品質詳細_企業].[製造工程図]
      * ○[画像区分]='G10'の場合
      * ・[M_FDB商品情報_品質詳細_企業].[品質規格と管理基準]
+     * ○[画像区分]='G99'の場合
+     * ・[M_FDBASPIT添付ファイル_企業].[添付ファイル]
      *
      *  FdbImageControllerのshowKigyo()を呼ぶ。
      *
@@ -813,21 +815,23 @@ HTML;
      * @param array  $options          <img>タグ指定用のオプション
      * @return string HTML文字列。
      */
-    public function fdbImageKigyo(string $kigyoCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, array $options = []): string
+    public function fdbImageKigyo(string $kigyoCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, string $fileCode = '', array $options = []): string
     {
         $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show-kigyo', 'prefix' => 'food/safety', '_base' => false])
-            . "?kigyoCode=$kigyoCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun";
+            . "?kigyoCode=$kigyoCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun&fileCode=$fileCode";
         return $this->Html->image($url, $options);
     }
 
     /**
      * [M_FDB画像情報_承認前].[画像ファイル]の表示処理
      *
-     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ただし、[画像区分]が'G09'、'G10'、'G99'の場合は別のテーブルから画像を取得する
      * ○[画像区分]='G09'の場合
      * ・[M_FDB商品情報_品質詳細_承認前].[製造工程図]
      * ○[画像区分]='G10'の場合
      * ・[M_FDB商品情報_品質詳細_承認前].[品質規格と管理基準]
+     * ○[画像区分]='G99'の場合
+     * ・[M_FDBASPIT添付ファイル_承認前].[添付ファイル]
      *
      *  FdbImageControllerのshowUnapproved()を呼ぶ。
      *
@@ -840,21 +844,23 @@ HTML;
      * @param array  $options          <img>タグ指定用のオプション
      * @return string HTML文字列。
      */
-    public function fdbImageUnapproved(string $requestId, string $gyoshaCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, array $options = []): string
+    public function fdbImageUnapproved(string $requestId, string $gyoshaCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, string $fileCode = '', array $options = []): string
     {
         $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show-unapproved', 'prefix' => 'food/safety', '_base' => false])
-            . "?requestId=$requestId&gyoshaCode=$gyoshaCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun";
+            . "?requestId=$requestId&gyoshaCode=$gyoshaCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun&fileCode=$fileCode";
         return $this->Html->image($url, $options);
     }
 
     /**
      * [WM_FDB画像情報].[画像ファイル]の表示処理
      *
-     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ただし、[画像区分]が'G09'、'G10'、'G99'の場合は別のテーブルから画像を取得する
      * ○[画像区分]='G09'の場合
      * ・[WM_FDB商品情報_品質詳細].[製造工程図]
      * ○[画像区分]='G10'の場合
      * ・[WM_FDB商品情報_品質詳細].[品質規格と管理基準]
+     * ○[画像区分]='G99'の場合
+     * ・[WM_FDBASPIT添付ファイル].[添付ファイル]
      *
      *  FdbImageControllerのshowWork()を呼ぶ。
      *
@@ -867,21 +873,23 @@ HTML;
      * @param array  $options          <img>タグ指定用のオプション
      * @return string HTML文字列。
      */
-    public function fdbImageWork(string $createDate, string $gyoshaCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, array $options = []): string
+    public function fdbImageWork(string $createDate, string $gyoshaCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, string $fileCode = '', array $options = []): string
     {
         $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show-work', 'prefix' => 'food/safety', '_base' => false])
-            . "?createDate=$createDate&gyoshaCode=$gyoshaCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun";
+            . "?createDate=$createDate&gyoshaCode=$gyoshaCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun&fileCode=$fileCode";
         return $this->Html->image($url, $options);
     }
 
     /**
      * [TMP_FDB画像情報].[画像ファイル]の表示処理
      *
-     * ただし、[画像区分]が'G09'、'G10'の場合は別のテーブルから画像を取得する
+     * ただし、[画像区分]が'G09'、'G10'、'G99'の場合は別のテーブルから画像を取得する
      * ○[画像区分]='G09'の場合
      * ・[TMP_FDB商品情報_品質詳細].[製造工程図]
      * ○[画像区分]='G10'の場合
      * ・[TMP_FDB商品情報_品質詳細].[品質規格と管理基準]
+     * ○[画像区分]='G99'の場合
+     * ・[TMP_FDBASPIT添付ファイル].[添付ファイル]
      *
      *  FdbImageControllerのshowTemp()を呼ぶ。
      *
@@ -895,10 +903,10 @@ HTML;
      * @param array  $options          <img>タグ指定用のオプション
      * @return string HTML文字列。
      */
-    public function fdbImageTemp(string $createDate, string $gyoshaCode, string $kigyoCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, array $options = []): string
+    public function fdbImageTemp(string $createDate, string $gyoshaCode, string $kigyoCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, string $fileCode = '', array $options = []): string
     {
         $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show-unapproved', 'prefix' => 'food/safety', '_base' => false])
-            . "?createDate=$createDate&gyoshaCode=$gyoshaCode&kigyoCode=$kigyoCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun";
+            . "?createDate=$createDate&gyoshaCode=$gyoshaCode&kigyoCode=$kigyoCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun&fileCode=$fileCode";
         return $this->Html->image($url, $options);
     }
     //endregion
