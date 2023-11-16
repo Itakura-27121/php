@@ -317,8 +317,8 @@ use App\View\AspitFoodView;
 
 </div>
 <div class="buttonArea flexbox-space-between">
-    <div class="normal-button text-button">戻る</div>
-    <div class="normal-button text-button">パターン内容設定</div>
+    <div id="loadMeisaiPattern_bottom" class="normal-button text-button">戻る</div>
+    <div id="loadMeisaiSetPattern_bottom" class="normal-button text-button">パターン内容設定</div>
 </div>
 <input type="hidden" id="resultCode_loadMeisaiSelectItem" value="<?= h($resultCode) ?>"/>
 

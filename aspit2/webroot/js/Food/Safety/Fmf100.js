@@ -128,6 +128,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asStartPagination_loadMeisaiPrivateShohin(this, "last");
                 break;
             case "loadMeisaiPattern":
+            case "loadMeisaiPattern_bottom":
                 //DL/ULパターン設定画面「戻る」ボタン
                 if (pageType === "DL") {
                     asStart_loadMeisaiDlPattern();
@@ -136,6 +137,7 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 break;
             case "loadMeisaiSetPattern":
+            case "loadMeisaiSetPattern_bottom":
                 //DL/ULパターン設定画面「パターン内容設定」ボタン
                 if (pageType === "DL") {
                     asStart_loadMeisaiSetDl();
