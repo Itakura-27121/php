@@ -222,9 +222,14 @@ function asReset_loadLayerSettingMeisai() {
     searchMeisaiForm.reset();
 
     //クッキー値の適用
-    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchMeisaiForm.pageLimit).val(aspit.loadCookie("pageLimit_layer", 10));
     //表示制御
     asToggleSearchBlock_loadLayerSettingMeisai(true);
+    //ラジオボタン制御
+    let $codeMethod = $("input[name^=codeMethod]");
+    $.each($codeMethod, function (index, value) {
+        asChangeCodeMethod(value);
+    });
 
     aspit.closeLoadingWait();
 }
@@ -578,7 +583,7 @@ function asOnClick_loadSettingMeisai() {
     }
 
     //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchMeisaiForm.pageLimit).val());
+    aspit.saveCookie("pageLimit_layer", $(searchMeisaiForm.pageLimit).val());
 
     //検索実行
     as_loadSettingMeisai(aspit.getFormData(searchMeisaiForm, null, null));
