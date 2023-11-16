@@ -216,7 +216,7 @@ class Fmf051Controller extends BaseAspitSafetyController
                 if ($this->notEmpty($addressList)) {
                     $resultCode = CODE_SUCCESSFUL;
                 } else {
-                    $resultCode = CODE_INSERT_NO_RECORD;
+                    $resultCode = CODE_NO_RECORD;
                 }
             } else {
                 $resultCode = CODE_SUCCESSFUL;
