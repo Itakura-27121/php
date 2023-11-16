@@ -363,6 +363,10 @@ function asOnClick_loadMeisai() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    if (!afValidateMeisai_loadMeisai()) {
+        return;
+    }
+
     if (isModified_meisaiForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
             return;
@@ -407,6 +411,9 @@ function afValidateMeisai_loadMeisai() {
     //レコード番号：最大長チェック(最大30桁)
     $obj = $("#recordNo");
     if (!aspit.validateMaxLength($obj, "レコード番号", 8)) {
+        return false;
+    }
+    if (!aspit.validateNumeric($obj, "レコード番号", 8)) {
         return false;
     }
 
