@@ -157,12 +157,12 @@ SELECT [主キー]
      , [更新する項目]
      , [更新する値]
   FROM [W_内部設定画面] WITH(NOLOCK)
- WHERE [セッションID] = :sessionId
+ WHERE [AspitID] = :aspitId
    AND [レコード番号] = :recordNo
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('sessionId', substr($this->getAspitID(), 0, 20));
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('recordNo', $recodeNo);
         //全項目取得
         $workDataList = $stmt->selectArrayData();
@@ -460,12 +460,12 @@ SQL;
 //SQL構築
         $sql = <<<SQL
 DELETE FROM [W_内部設定画面]
- WHERE [セッションID] = :sessionId
+ WHERE [AspitID] = :aspitId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('sessionId', substr($this->getAspitID(), 0, 20));
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
         $stmt->executeSql();
     }
@@ -483,7 +483,8 @@ SQL;
             //SQL構築
             $sql = <<<SQL
 MERGE INTO [W_内部設定画面]
- USING (SELECT :sessionId AS セッションID
+ USING (SELECT :createDate AS 作成日時
+             , :aspitId AS AspitID
              , :recodeNo AS レコード番号
              , :primaryKey AS 主キー
              , :primaryKeyData AS 主キーの値
@@ -491,7 +492,7 @@ MERGE INTO [W_内部設定画面]
              , :updateKey AS 更新する項目
              , :updateKeyData AS 更新する値
  ) AS TMP
-  ON TMP.セッションID = [W_内部設定画面].セッションID
+  ON TMP.AspitID = [W_内部設定画面].AspitID
  AND TMP.レコード番号 = [W_内部設定画面].レコード番号
  AND TMP.主キー = [W_内部設定画面].主キー
  AND TMP.主キーの値 = [W_内部設定画面].主キーの値
@@ -502,7 +503,8 @@ MERGE INTO [W_内部設定画面]
  WHEN NOT MATCHED THEN
  INSERT
  (
-  セッションID
+  作成日時
+, AspitID
 , レコード番号
 , 主キー
 , 主キーの値
@@ -510,7 +512,8 @@ MERGE INTO [W_内部設定画面]
 , 更新する項目
 , 更新する値
 ) VALUES (
-  TMP.セッションID
+  TMP.作成日時
+, TMP.AspitID
 , TMP.レコード番号
 , TMP.主キー
 , TMP.主キーの値
@@ -521,7 +524,8 @@ MERGE INTO [W_内部設定画面]
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('sessionId', substr($this->getAspitID(), 0, 20));
+            $stmt->bindStrValue('createDate', $targetDataList['createDateTime']);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
             $stmt->bindStrValue('recodeNo', $targetDataList['recodeNo']);
             $stmt->bindStrValue('primaryKey', $targetDataList['searchCondition']);
             $stmt->bindStrValue('primaryKeyData', implode(',', $targetDataList['searchItem_' . $itemSuffix]));
