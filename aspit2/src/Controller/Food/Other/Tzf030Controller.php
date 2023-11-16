@@ -84,7 +84,7 @@ class Tzf030Controller extends BaseAspitOtherController
             // マスタ設定がない場合
             if (empty($moduleList)) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '内部設定'));
+                $this->set('resultMessage', '内部設定を使用する場合は、内部設定マスタに対象データを設定してください。');
                 return;
             }
             array_unshift($moduleList, '');
