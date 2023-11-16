@@ -180,8 +180,10 @@ class Fmf020FdbData
         }
 
         //・差異有りの場合フラグを保持
-        foreach (array_keys($leftList) as $key) {
-            $this->fdbDataDiffList[$key] = $leftList[$key] !== $rightList[$key] ? 1 : 0;
+        if (!empty($rightList)) {
+            foreach (array_keys($leftList) as $key) {
+                $this->fdbDataDiffList[$key] = $leftList[$key] !== $rightList[$key] ? 1 : 0;
+            }
         }
 
         //・左側データ設定
@@ -208,7 +210,7 @@ class Fmf020FdbData
         $this->fdbDataListOfMaster = $rightList;
 
         //・存在判定
-        $this->existFdbData = true;
+        $this->existFdbData = !empty($leftList) || !empty($rightList);
     }
     //endregion
 
@@ -224,16 +226,6 @@ class Fmf020FdbData
     }
 
     /**
-     * FDB情報の存在チェック
-     *
-     * @return bool FDB情報が登録済み
-     */
-    public function getExistFdbData(): bool
-    {
-        return $this->existFdbData;
-    }
-
-    /**
      * 固定項目のヘッダタイトルを取得
      *
      * @return string 固定項目のヘッダタイトル
@@ -241,6 +233,16 @@ class Fmf020FdbData
     public function getFixedHeaderTitle(): string
     {
         return $this->fixedHeaderLabel;
+    }
+
+    /**
+     * FDB情報の表示判定
+     *
+     * @return bool FDB情報が登録済み
+     */
+    public function isShowFdbData(): bool
+    {
+        return $this->existFdbData;
     }
 
     /**
@@ -288,14 +290,61 @@ class Fmf020FdbData
     }
 
     /**
+     * FDB情報（右側）の存在チェック
+     *
+     * @return bool 存在する場合true
+     */
+    public function isExistMaster(): bool
+    {
+        return !empty($this->fdbDataListOfMaster);
+    }
+
+    /**
+     * カテゴリヘッダの colspan の取得処理
+     *
+     * @return int 存在する場合true
+     */
+    public function getColspanOfCategory(): int
+    {
+        return $this->isExistMaster() ? 3 : 2;
+    }
+
+    /**
+     * 差異あり判定処理
+     *
+     * @param string $key 'numberKey'
+     * @return bool true:活性／false:非活性
+     */
+    public function isDiff(string $key): bool
+    {
+        return $this->fdbDataDiffList[$key] ?: false;
+    }
+
+    /**
+     * 差異があるセルの class の取得処理
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return string 差異有り class
+     */
+    public function getClassForDiffData(array $column): string
+    {
+        return $this->isDiff($column['numberKey']) ? 'fdb-cell-different' : '';
+    }
+
+    /**
      * FDB情報（通常）を取得
      *
-     * @param string $key key名
+     * @param string $key      'numberKey'
+     * @param bool   $isMaster マスタデータを取得
      * @return string 項目名のFDB情報
      */
-    public function getData(string $key): string
+    public function getData(string $key, bool $isMaster = false): string
     {
-        $value = $this->fdbDataList[$key];
+        if ($isMaster) {
+            $value = $this->fdbDataListOfMaster[$key];
+        } else {
+            $value = $this->fdbDataList[$key];
+        }
         return $value !== null ? $value : '';
     }
 
@@ -342,17 +391,6 @@ class Fmf020FdbData
             }
         }
         return date_create_immutable($data)->format(DateTimeUtility::DATE);
-    }
-
-    /**
-     * 差異あり判定処理
-     *
-     * @param array $column   [M_FDBﾏｽﾀ項目名管理]
-     * @return bool true:活性／false:非活性
-     */
-    public function isDiff(array $column): bool
-    {
-        return !!$this->fdbDataDiffList[$column['numberKey']];
     }
 
     /**
@@ -490,9 +528,10 @@ class Fmf020FdbData
      * @param array $column      [M_FDBﾏｽﾀ項目名管理]
      * @param bool  $hideQuality 品質非公開ﾌﾗｸﾞ
      * @param bool  $hidePrice   価格非公開ﾌﾗｸﾞ
+     * @param bool  $isMaster    マスタデータを取得
      * @return string 項目名のFDB情報
      */
-    public function getDataLabel(array $column, bool $hideQuality, bool $hidePrice): string
+    public function getDataLabel(array $column, bool $hideQuality, bool $hidePrice, bool $isMaster = false): string
     {
         //・非公開フラグによる表示
         if ($hideQuality && $column['品質公開項目'] === '1' || $hidePrice && $column['価格公開項目'] === '1') {
@@ -503,7 +542,7 @@ class Fmf020FdbData
             }
         }
         //・データ取得
-        $data = $this->getData($column['numberKey']);
+        $data = $this->getData($column['numberKey'], $isMaster);
         if ($data === '') {
             return '';
         }

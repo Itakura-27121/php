@@ -137,11 +137,11 @@ class Fmf020Controller extends BaseAspitSafetyController
             //TODO ↓テストデータ
             if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
                 //・承認確認
-                $requestData['mode'] = Fmf020Define::MODE_SHONIN;
-                $requestData['approvedRequestId'] = '1377';
-                $requestData['makerCode'] = '5252611';
-                $requestData['makerPrivateCode'] = '111297900';
-                $requestData['commonShohinCode'] = '0000000000000';
+                //$requestData['mode'] = Fmf020Define::MODE_SHONIN;
+                //$requestData['approvedRequestId'] = '1377';
+                //$requestData['makerCode'] = '5252611';
+                //$requestData['makerPrivateCode'] = '111297900';
+                //$requestData['commonShohinCode'] = '0000000000000';
                 //・ITF確認
                 //$requestData['makerCode'] = '4901004';
                 //$requestData['makerPrivateCode'] = 'H2208';

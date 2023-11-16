@@ -329,8 +329,10 @@ SQL;
 
         //４´．FDB情報を取得（右側）
         $rightDataList = [];
-        //更新時かつ承認前が存在する場合に取得
-        if ($requestData['isUpdate'] || $requestData['mode'] === Fmf020Define::MODE_SHONIN) {
+        //①承認モードかつ確認画面のとき取得
+        //②更新時かつ入力画面のとき取得
+        if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
+            $requestData['isUpdate'] && $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
             $requestId = $this->selectApprovedRequestId($requestData);
             if ($requestId > '0') {
                 //M_ or _企業から参照

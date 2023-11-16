@@ -3531,4 +3531,42 @@ function as_openWindowFmf022() {
     openWindowFmf022Form.submit();
 }
 
+/**
+ * 入力エラー項目の項目表示変更処理。
+ *
+ * ★FMF022から呼ばれる関数のため、「jshint ignore:line」★
+ *
+ * @param {number} vMasterKeyCode [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+ * @param {number} vColumnNumber [M_FDBﾏｽﾀ項目名管理].[項目連番]
+ * @param {number} vCategoryCode [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
+ * @param {string} vSubKey [WM_FDB商品情報登録ｴﾗｰ].[SubKey]
+ */
+function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { // jshint ignore:line
+    const xMasterKeyCode = "" + vMasterKeyCode;
+    let $obj;
+
+    if (xMasterKeyCode === MASTER_KEY_CODE_IMAGE) {
+        $obj = $("#" + af_getIdOfFdbInput(vMasterKeyCode + "_" + vSubKey + "_" + vColumnNumber));
+    } else {
+        $obj = $("#" + af_getIdOfFdbInput(vMasterKeyCode + "_" + vCategoryCode + "_" + vColumnNumber));
+    }
+    switch (xMasterKeyCode) {
+        case MASTER_KEY_CODE_ITF:
+            //データ取得
+            $("#itfCodeList").val(vSubKey);
+            asOnChange_itfCodeList();
+            break;
+        case MASTER_KEY_CODE_UCHIWAKE:
+            //データ取得
+            $("#uchiwakeCodeList").val(vSubKey);
+            asOnChange_uchiwakeCodeList();
+            break;
+        default:
+            break;
+    }
+    aspit.setFocus($obj);
+
+    //TODO: 指定された項目のセルの背景色を変更
+}
+
 //endregion
