@@ -303,8 +303,8 @@ SQL;
      */
     public function selectFdbInfoItem(string $masterKeyCode, array $requestData, array $makerInfo): Fmf020FdbData
     {
-        //・FDB情報テーブルを取得
-        $fdbData = new Fmf020FdbData($masterKeyCode);
+        //・FDB情報テーブルを取得（入力画面のときデフォルト値を設定）
+        $fdbData = new Fmf020FdbData($masterKeyCode, ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ? $makerInfo : []));
         //１．M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理の取得
         $fdbData->setCategoryList($this->selectFdbCategoryList($masterKeyCode));
         //２．M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄの取得
@@ -340,7 +340,7 @@ SQL;
                 $rightDataList = $this->selectFdbDataList($masterKeyCode, $fdbTableType, $requestData);
             }
         }
-        $fdbData->setDataList($leftDataList, $rightDataList, $makerInfo);
+        $fdbData->setDataList($leftDataList, $rightDataList);
 
         return $fdbData;
     }
@@ -1907,10 +1907,10 @@ SQL;
     }
 
     /**
-     * [M_FDB承認ルート]の取得処理。
+     * 承認ルートリストの取得処理。
      *
      * @param string $approvedRequestId 承認依頼ID
-     * @return array M_FDB承認ルート
+     * @return array 承認ルートリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectShoninRouteList(string $approvedRequestId): array
@@ -2011,8 +2011,12 @@ SQL;
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
             //key-value取得
-            return ['' => '選択してください'] + $stmt->selectKeyValueData();
-
+            $data = $stmt->selectKeyValueData();
+            if ($this->notEmpty($data)) {
+                return ['' => '選択してください'] + $data;
+            } else {
+                return ['' => '承認ルートを登録してください'];
+            }
         } else {
             //・２次承認以降の承認ルートを取得
             //SQL構築
@@ -2063,10 +2067,11 @@ SQL;
     public function updateRecordsByShonin(array $requestData, string $updateDateTime): int
     {
         $approvedRequestId = (int)$requestData['approvedRequestId'];
-        $shoninRouteCode = $requestData['shoninRouteCode'];
 
-        //・M_FDB商品情報_承認依頼を更新
-        $this->updateFdbShoninRequest($approvedRequestId, $shoninRouteCode);
+        //・承認ルートCD指定時、M_FDB商品情報_承認依頼を更新
+        if ($this->notEmpty($requestData['shoninRouteCode'])) {
+            $this->updateFdbShoninRequest($approvedRequestId, $requestData['shoninRouteCode']);
+        }
 
         //・M_FDB商品情報_承認履歴を更新
         $this->updateFdbShoninHistory($approvedRequestId, 1, $updateDateTime);
@@ -2285,12 +2290,13 @@ SQL;
     {
         $aspitSession = $this->getAspitSession();
 
-        //・次の承認依頼先が存在するかどうか判定する
+        //・次の承認依頼先を取得する
         //SQL構築
         $sql = <<<SQL
 SELECT
- CASE WHEN ISNULL([M_FDB承認ルート].[承認依頼先ユーザID], '') > ''
-        OR ISNULL([M_FDB承認ルート詳細].[企業CD], '') > '' THEN 1 ELSE 0 END
+ ISNULL([M_FDB承認ルート詳細].[承認段階], 0) AS [次承認段階]
+,ISNULL([M_FDB承認ルート].[承認依頼先ユーザ企業CD], 0) AS [承認依頼先ユーザ企業CD]
+,ISNULL([M_FDB承認ルート].[承認依頼先ユーザID], '') AS [承認依頼先ユーザID]
  FROM [M_FDB承認ルート] WITH(NOLOCK)
  INNER JOIN (
     SELECT TOP 1
@@ -2326,9 +2332,10 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
-        //単一項目取得
+        //１行の全項目取得
         try {
-            if ($stmt->selectFirstData() === '0') {
+            $data = $stmt->selectFirstRow();
+            if ($data['次承認段階'] === '0' && $data['承認依頼先ユーザID'] === '') {
                 //次の承認が無いので登録しない
                 return 0;
             }
@@ -2346,53 +2353,35 @@ INSERT INTO [M_FDB商品情報_承認履歴] (
 ,[ステータス]
 ,[承認ステータス]
 ,[承認担当企業CD]
-) SELECT
- [承認担当].[承認依頼ID]
-,CASE
- WHEN [承認担当].[利用者区分] = :workUserType_1 THEN [承認担当].[利用者区分]
- WHEN [承認担当].[利用者区分] = 6 THEN 2
- WHEN [承認担当].[利用者区分] = 2 THEN 3
- ELSE 3 END
-,CASE WHEN [承認担当].[利用者区分] = :workUserType_2 THEN [承認担当].[次承認段階] ELSE 1 END
-,[承認担当].[ステータス]
+) SELECT TOP 1
+ [M_FDB商品情報_承認依頼].[承認依頼ID]
+,[M_FDB商品情報_承認履歴].[承認担当利用者区分] AS [承認担当利用者区分]
+,[M_FDB商品情報_承認履歴].[承認段階] + 1 AS [承認段階]
+,[M_FDB商品情報_承認履歴].[ステータス]
 ,0
-,CASE WHEN [承認担当].[利用者区分] = :workUserType_3 THEN [承認担当].[承認担当企業CD] ELSE [M_FDB承認ルート].[承認依頼先ユーザ企業CD] END
- FROM (
-    SELECT TOP 1
-     [M_FDB商品情報_承認履歴].[承認依頼ID]
-    ,CASE
-     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD]
-     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先CD]
-     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業CD]
-     ELSE NULL END AS [企業CD]
-    ,CASE
-     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
-     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
-     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業承認ルートCD]
-     ELSE NULL END AS [承認ルートCD]
-    ,[M_FDB商品情報_承認履歴].[承認担当利用者区分] AS [利用者区分]
-    ,[M_FDB商品情報_承認履歴].[承認担当企業CD]
-    ,[M_FDB商品情報_承認履歴].[承認段階] + 1 AS [次承認段階]
-    ,[M_FDB商品情報_承認履歴].[ステータス]
-     FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
-     INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
-     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
-     WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
-     ORDER BY
-         CASE [M_FDB商品情報_承認履歴].[承認担当利用者区分] WHEN '6' THEN 1 WHEN '2' THEN 2 WHEN '3' THEN 3 ELSE NULL END DESC
-        ,[M_FDB商品情報_承認履歴].[承認段階] DESC
- ) AS [承認担当]
- INNER JOIN [M_FDB承認ルート]
- ON [M_FDB承認ルート].[企業CD] = [承認担当].[企業CD]
- AND [M_FDB承認ルート].[利用者区分] = [承認担当].[利用者区分]
- AND [M_FDB承認ルート].[承認ルートCD] = [承認担当].[承認ルートCD]
+,[M_FDB商品情報_承認履歴].[承認担当企業CD] AS [承認担当企業CD]
+ FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+ INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+ ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+ WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
+ ORDER BY
+     CASE [M_FDB商品情報_承認履歴].[承認担当利用者区分] WHEN '6' THEN 1 WHEN '2' THEN 2 WHEN '3' THEN 3 ELSE NULL END DESC
+    ,[M_FDB商品情報_承認履歴].[承認段階] DESC
 SQL;
+        //・次の承認段階がない場合、[承認段階]=1で登録
+        if ($data['次承認段階'] === '0') {
+            $sql = str_replace('[M_FDB商品情報_承認履歴].[承認担当利用者区分] AS [承認担当利用者区分]', ':approvedUserType', $sql);
+            $sql = str_replace('[M_FDB商品情報_承認履歴].[承認段階] + 1 AS [承認段階]', ':approvedStep', $sql);
+            $sql = str_replace('[M_FDB商品情報_承認履歴].[承認担当企業CD] AS [承認担当企業CD]', ':approvedComCode', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workUserType_1', $aspitSession->workUserType());
-        $stmt->bindIntValue('workUserType_2', $aspitSession->workUserType());
-        $stmt->bindIntValue('workUserType_3', $aspitSession->workUserType());
         $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        if ($data['次承認段階'] === '0') {
+            $stmt->bindIntValue('approvedUserType', $aspitSession->workUserType() === UserType::MAKER ? UserType::SHIIRE : UserType::HONBU);
+            $stmt->bindIntValue('approvedStep', 1);
+            $stmt->bindIntValue('approvedComCode', $data['承認依頼先ユーザ企業CD']);
+        }
         //INSERT実行
         return $stmt->executeSql();
     }

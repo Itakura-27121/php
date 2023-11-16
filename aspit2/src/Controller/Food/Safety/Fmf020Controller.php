@@ -253,10 +253,11 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $requestData = $this->request->getData();
         $requestData += [
-            'viewType'       => '',
-            'currentStep'    => 0,
-            'command'        => '',
-            'createDateTime' => '',
+            'viewType'        => '',
+            'currentStep'     => 0,
+            'command'         => '',
+            'createDateTime'  => '',
+            'shoninRouteCode' => '',
         ];
 
         //FDB情報アイテムクラス

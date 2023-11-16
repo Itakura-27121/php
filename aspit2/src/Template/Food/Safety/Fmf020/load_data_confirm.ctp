@@ -100,6 +100,7 @@ HTML;
     <?php endif; ?>
 </div>
 
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <?php /* ▼▼▼ 固定項目 ▼▼▼ */ ?>
 <div id="criteriaFixedArea_loadData">
     <?php /* ★商品情報の領域・ココカラ */ ?>
@@ -170,7 +171,7 @@ HTML;
                     </td>
                     <?php if ($fdbItf->isExistMaster()): ?>
                         <td class="fdb-cell-master">
-                            <div><?= $getSpanOfMaster($fdbShohin, $item, $hideQuality, $hidePrice); ?></div>
+                            <div><?= $getSpanOfMaster($fdbItf, $item, $hideQuality, $hidePrice); ?></div>
                         </td>
                     <?php endif; ?>
                 </tr>
@@ -269,12 +270,13 @@ HTML;
                 <td>
                     <?php if ($requestData['shoninRouteCode'] > ''): ?>
                         <?= h($shoninRouteCodeList[$requestData['shoninRouteCode']]) ?>
+                        <?= $this->AspitFood->hidden('shoninRouteCode', ['value' => $requestData['shoninRouteCode']]) ?>
                     <?php else: ?>
                         <?php if (count($shoninRouteCodeList) > 1): ?>
                             <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList); ?>
                         <?php else: ?>
                             <?= h(array_values($shoninRouteCodeList)[0]) ?>
-                            <?= $this->AspitFood->hidden('shoninRouteCode', ['value' => array_keys($shoninRouteCodeList)[0]]); ?>
+                            <?= $this->AspitFood->hidden('shoninRouteCode', ['value' => array_keys($shoninRouteCodeList)[0]]) ?>
                         <?php endif; ?>
                     <?php endif; ?>
                 </td>
@@ -616,7 +618,6 @@ HTML;
 </div>
 <?php /* ▲▲▲ タブ項目 ▲▲▲ */ ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <?php /* ▼▼▼ 引継ぎパラメータ ▼▼▼ */ ?>
 <?php foreach ($requestData as $name => $value): ?>
     <?php if (!Fmf020Define::includeFormNameAsRequestData($name)): ?>

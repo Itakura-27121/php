@@ -90,6 +90,16 @@ use App\View\AspitFoodView;
         <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
     <?php endif; ?>
 <?php endforeach; ?>
+<?php /* 画面に存在しないがFormに追加したいパラメータを特記 */ ?>
+<input type="hidden" name="shoninRouteCode" value="<?= h($requestData['shoninRouteCode']) ?>">
+<input type="hidden" name="checkFilter_gyomuBase" value="<?= h($requestData['checkFilter_gyomuBase']) ?>">
+<input type="hidden" name="checkFilter_gyomuQuality" value="<?= h($requestData['checkFilter_gyomuQuality']) ?>">
+<input type="hidden" name="checkFilter_homeBase" value="<?= h($requestData['checkFilter_homeBase']) ?>">
+<input type="hidden" name="checkFilter_homeQuality" value="<?= h($requestData['checkFilter_homeQuality']) ?>">
+<input type="hidden" name="checkFilter_liquorBase" value="<?= h($requestData['checkFilter_liquorBase']) ?>">
+<input type="hidden" name="checkFilter_required" value="<?= h($requestData['checkFilter_required']) ?>">
+<input type="hidden" name="checkFilter_none" value="<?= h($requestData['checkFilter_none']) ?>">
+<input type="hidden" name="checkFilter_pits" value="<?= h($requestData['checkFilter_pits']) ?>">
 <?php /* ▲▲▲ 引継ぎパラメータ ▲▲▲ */ ?>
 <?= $this->AspitFood->formEnd(); ?>
 

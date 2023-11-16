@@ -827,37 +827,10 @@ function dfd_validateFdbInput(vMasterKeyCode) {
      * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
      */
     const _alertError = ($target, vMsg, vMasterKey, vCateKey) => {
-        const xCategory = vMasterKey + "_" + vCateKey;
-        let xTabKey;
-
-        switch (vMasterKey) {
-            case MASTER_KEY_CODE_SHOHIN:
-                xTabKey = "shohin";
-                break;
-            case MASTER_KEY_CODE_ITF:
-                xTabKey = "itf";
-                break;
-            case MASTER_KEY_CODE_UCHIWAKE:
-                xTabKey = "uchiwake";
-                break;
-            case MASTER_KEY_CODE_IMAGE:
-                xTabKey = "image";
-                break;
-            default:
-                break;
-        }
-        //・タブ切替、対象のヘッダと項目を表示、開いた状態にする、表示項目なしメッセージを削除
-        asSwitch_loadData_tab(xTabKey);
-        if ($target.filter(":hidden")) {
-            $(".category-group-header.category-group-" + xCategory).removeClass("display-none");
-            $("#categoryToggleIcon_" + xCategory + "_on").removeClass("display-none");
-            $("#categoryToggleIcon_" + xCategory + "_off").addClass("display-none");
-            $target.closest("tr").removeClass("filter-column-off").removeClass("display-none");
-            $target.closest("table").prev("div.all-hide-message").remove();
-        }
-        //・アラート、フォーカス
+        //・フォーカス
+        asFocusErrorColumn($target, vMasterKey, vCateKey);
+        //・アラート
         alert(vMsg);
-        aspit.setFocus($target);
     };
 
     /**
@@ -1029,6 +1002,45 @@ function dfd_validateFdbInput(vMasterKeyCode) {
     });
 
     return xPromise;
+}
+
+/**
+ * エラー項目の強制表示
+ *
+ * @param {object} $target 判定対象の要素
+ * @param {string} vMasterKey ﾏｽﾀ識別CD
+ * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
+ */
+function asFocusErrorColumn($target, vMasterKey, vCateKey) {
+    const xCategory = vMasterKey + "_" + vCateKey;
+    let xTabKey;
+
+    switch (vMasterKey) {
+        case MASTER_KEY_CODE_SHOHIN:
+            xTabKey = "shohin";
+            break;
+        case MASTER_KEY_CODE_ITF:
+            xTabKey = "itf";
+            break;
+        case MASTER_KEY_CODE_UCHIWAKE:
+            xTabKey = "uchiwake";
+            break;
+        case MASTER_KEY_CODE_IMAGE:
+            xTabKey = "image";
+            break;
+        default:
+            break;
+    }
+    //・タブ切替、対象のヘッダと項目を表示、開いた状態にする、表示項目なしメッセージを削除
+    asSwitch_loadData_tab(xTabKey);
+    if ($target.filter(":hidden")) {
+        $(".category-group-header.category-group-" + xCategory).removeClass("display-none");
+        $("#categoryToggleIcon_" + xCategory + "_on").removeClass("display-none");
+        $("#categoryToggleIcon_" + xCategory + "_off").addClass("display-none");
+        $target.closest("tr").removeClass("filter-column-off").removeClass("display-none");
+        $target.closest("table").prev("div.all-hide-message").remove();
+    }
+    aspit.setFocus($target);
 }
 
 //endregion
@@ -2483,15 +2495,39 @@ function as_deleteRecords(vData) {
  * 承認ボタン押下時処理。
  */
 function asOnClick_updateShonin() {
-    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
+
+    if (!afValidate_updateShonin()) {
+        return;
+    }
+
+    if (!confirm("承認してよろしいですか？")) {
+        return;
+    }
 
     isModified_dataForm = false;
 
     //更新実行 TODO:inputForm？
     as_updateShonin(aspit.getFormData(requestForm, null, null));
+}
+
+/**
+ * 入力値を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_updateShonin() {
+    //・承認ルート
+    //必須チェック
+    if ($("#shoninRouteCode").val() === "") {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "承認ルート"));
+        return false;
+    }
+
+    //OK
+    return true;
 }
 
 /**
@@ -3564,7 +3600,8 @@ function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { 
         default:
             break;
     }
-    aspit.setFocus($obj);
+    //・フォーカス
+    asFocusErrorColumn($obj, xMasterKeyCode, vCategoryCode);
 
     //TODO: 指定された項目のセルの背景色を変更
 }

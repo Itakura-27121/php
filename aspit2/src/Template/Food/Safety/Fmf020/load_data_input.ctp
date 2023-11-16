@@ -335,7 +335,7 @@ HTML;
                 <td>
                     <div class="flexbox-flex-start">
                         <?php if (count($shoninRouteCodeList) > 1): ?>
-                            <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList); ?>
+                            <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList, ['value' => $requestData['shoninRouteCode']]); ?>
                         <?php else: ?>
                             <?= h(array_values($shoninRouteCodeList)[0]) ?>
                             <?= $this->AspitFood->hidden('shoninRouteCode', ['value' => array_keys($shoninRouteCodeList)[0]]); ?>

@@ -41,8 +41,9 @@ class Fmf020FdbData
      * コンストラクタ。
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD
+     * @param array  $makerInfo     メーカー情報
      */
-    public function __construct(string $masterKeyCode)
+    public function __construct(string $masterKeyCode, array $makerInfo)
     {
         $this->masterKeyCode = $masterKeyCode;
         switch ($masterKeyCode) {
@@ -60,6 +61,21 @@ class Fmf020FdbData
                 break;
             default:
                 $this->fixedHeaderLabel = '';
+        }
+
+        //・デフォルト値を設定
+        if (!empty($makerInfo)) {
+            if ($masterKeyCode === MasterKeyCode::ITF) {
+                $this->fdbDataList = [
+                    "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                    "{$masterKeyCode}_0_3" => $makerInfo['ﾒｰｶｰCD'],
+                ];
+            } else {
+                $this->fdbDataList = [
+                    "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                    "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
+                ];
+            }
         }
     }
     //endregion
@@ -159,34 +175,13 @@ class Fmf020FdbData
      *
      * @param array $leftList  FDB情報リスト（左側）
      * @param array $rightList FDB情報リスト（右側）
-     * @param array $makerInfo メーカー情報
      */
-    public function setDataList(array $leftList, array $rightList, array $makerInfo)
+    public function setDataList(array $leftList, array $rightList)
     {
-        //・新規登録の初回表示はデフォルト値を設定
-        if (!$leftList) {
-            if ($this->masterKeyCode === MasterKeyCode::ITF) {
-                $this->fdbDataList = [
-                    "{$this->masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                    "{$this->masterKeyCode}_0_3" => $makerInfo['ﾒｰｶｰCD'],
-                ];
-            } else {
-                $this->fdbDataList = [
-                    "{$this->masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                    "{$this->masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
-                ];
-            }
-            return;
-        }
+        //・存在判定
+        $this->existFdbData = !empty($leftList) || !empty($rightList);
 
-        //・差異有りの場合フラグを保持
-        if (!empty($rightList)) {
-            foreach (array_keys($leftList) as $key) {
-                $this->fdbDataDiffList[$key] = $leftList[$key] !== $rightList[$key] ? 1 : 0;
-            }
-        }
-
-        //・左側データ設定
+        //・左側データ設定（デフォルト値とマージ）
         $this->fdbDataList = array_map(function ($value) {
             // TODO: 小数点第4位まで表示されて、JS入力チェックで桁オーバーが発生している。
             // TODO: "数値項目"をフォーマットする方法を考える
@@ -204,13 +199,17 @@ class Fmf020FdbData
                 return '0.0';
             }
             return $value;
-        }, $leftList);
+        }, array_merge($this->fdbDataList, $leftList));
 
         //・右側データ設定
         $this->fdbDataListOfMaster = $rightList;
 
-        //・存在判定
-        $this->existFdbData = !empty($leftList) || !empty($rightList);
+        //・差異有りの場合フラグを保持
+        if (!empty($leftList) && !empty($rightList)) {
+            foreach (array_merge(array_keys($leftList), array_keys($rightList)) as $key) {
+                $this->fdbDataDiffList[$key] = $leftList[$key] !== $rightList[$key] ? 1 : 0;
+            }
+        }
     }
     //endregion
 
