@@ -167,17 +167,8 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・承認モードは事前チェックを実施
             if ($requestData['mode'] === Fmf020Define::MODE_SHONIN) {
-                //ユーザチェック
-                if (!$dao->selectExistApprovedRequestByUser($requestData)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '現在のログインユーザでは承認が出来ません。');
-                    //画面固有：Fmf020.js の afOnloadOnce() での判定用
-                    $this->set('resultCode', CODE_DB_ERROR);
-                    return;
-                }
-
-                //未却下チェック
-                if (!$dao->selectExistNotRejected($requestData)) {
+                //却下チェック
+                if ($dao->selectExistRejected($requestData)) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', 'ご指定の商品は却下済みです。');
                     //画面固有：Fmf020.js の afOnloadOnce() での判定用
@@ -189,6 +180,15 @@ class Fmf020Controller extends BaseAspitSafetyController
                 if (!$dao->selectExistUnapproved($requestData)) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', 'ご指定の商品は承認済みです。');
+                    //画面固有：Fmf020.js の afOnloadOnce() での判定用
+                    $this->set('resultCode', CODE_DB_ERROR);
+                    return;
+                }
+
+                //ユーザチェック
+                if (!$dao->selectExistApprovedRequestByUser($requestData)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', '現在のログインユーザでは承認が出来ません。');
                     //画面固有：Fmf020.js の afOnloadOnce() での判定用
                     $this->set('resultCode', CODE_DB_ERROR);
                     return;

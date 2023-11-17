@@ -240,68 +240,13 @@ SQL;
     }
 
     /**
-     * ログオンユーザに紐づく承認依頼の存在チェック処理。
+     * 却下チェック処理。
      *
      * @param array $requestData 画面からのリクエストデータ
      * @return bool 存在する場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistApprovedRequestByUser(array $requestData): bool
-    {
-        $aspitSession = $this->getAspitSession();
-
-        //SQL構築
-        $sql = <<<SQL
-SELECT *
- FROM [M_FDB承認ルート詳細] WITH(NOLOCK)
- INNER JOIN (
-     SELECT TOP 1
-      CASE
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD]
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先CD]
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業CD]
-      ELSE NULL END AS [企業CD]
-     ,CASE
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
-      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業承認ルートCD]
-      ELSE NULL END AS [承認ルートCD]
-     ,[M_FDB商品情報_承認履歴].[承認担当利用者区分]
-     ,[M_FDB商品情報_承認履歴].[承認段階]
-     FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
-     INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
-     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
-     WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
-     ORDER BY
-         CASE [M_FDB商品情報_承認履歴].[承認担当利用者区分] WHEN 3 THEN 1 WHEN 2 THEN 2 WHEN 6 THEN 3 ELSE NULL END
-        ,[M_FDB商品情報_承認履歴].[承認段階] DESC
- ) AS [承認担当]
- ON [承認担当].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
- AND [承認担当].[承認担当利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
- AND [承認担当].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]
- AND [承認担当].[承認段階] = [M_FDB承認ルート詳細].[承認段階]
- WHERE [承認担当].[企業CD] = :workComCode
- AND [承認担当].[承認担当利用者区分] = :workUserType
- AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('approvedRequestId', $requestData['approvedRequestId']);
-        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('workUserType', $aspitSession->workUserType());
-        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
-        //存在チェック
-        return $stmt->selectExistData();
-    }
-
-    /**
-     * 未却下チェック処理。
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @return bool 存在する場合true
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectExistNotRejected(array $requestData): bool
+    public function selectExistRejected(array $requestData): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -314,7 +259,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('approvedRequestId', $requestData['approvedRequestId']);
         //存在チェック
-        return !$stmt->selectExistData();
+        return $stmt->selectExistData();
     }
 
     /**
@@ -336,6 +281,59 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('approvedRequestId', $requestData['approvedRequestId']);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * ログオンユーザに紐づく承認依頼の存在チェック処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool 存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistApprovedRequestByUser(array $requestData): bool
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+ FROM [M_FDB承認ルート詳細] WITH(NOLOCK)
+ INNER JOIN (
+     SELECT
+      CASE
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD]
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先CD]
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業CD]
+      ELSE NULL END AS [企業CD]
+     ,CASE
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業承認ルートCD]
+      ELSE NULL END AS [承認ルートCD]
+     ,[M_FDB商品情報_承認履歴].[承認担当利用者区分]
+     ,[M_FDB商品情報_承認履歴].[承認段階]
+     FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+     INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+     WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
+     AND [M_FDB商品情報_承認履歴].[承認ステータス] = 0
+ ) AS [承認担当]
+ ON [承認担当].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
+ AND [承認担当].[承認担当利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
+ AND [承認担当].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]
+ AND [承認担当].[承認段階] = [M_FDB承認ルート詳細].[承認段階]
+ WHERE [承認担当].[企業CD] = :workComCode
+ AND [承認担当].[承認担当利用者区分] = :workUserType
+ AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedRequestId', $requestData['approvedRequestId']);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workUserType', $aspitSession->workUserType());
+        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
         //存在チェック
         return $stmt->selectExistData();
     }
