@@ -812,6 +812,7 @@ HTML;
      * @param string $makerPrivateCode メーカープライベートコード
      * @param string $commonItemCode   共通商品コード
      * @param string $imageKubun       画像区分
+     * @param string $fileCode         添付ファイルCD（※[画像区分]='G99'の場合に指定が必要）
      * @param array  $options          <img>タグ指定用のオプション
      * @return string HTML文字列。
      */
@@ -841,6 +842,7 @@ HTML;
      * @param string $makerPrivateCode メーカープライベートコード
      * @param string $commonItemCode   共通商品コード
      * @param string $imageKubun       画像区分
+     * @param string $fileCode         添付ファイルCD（※[画像区分]='G99'の場合に指定が必要）
      * @param array  $options          <img>タグ指定用のオプション
      * @return string HTML文字列。
      */
@@ -870,6 +872,7 @@ HTML;
      * @param string $makerPrivateCode メーカープライベートコード
      * @param string $commonItemCode   共通商品コード
      * @param string $imageKubun       画像区分
+     * @param string $fileCode         添付ファイルCD（※[画像区分]='G99'の場合に指定が必要）
      * @param array  $options          <img>タグ指定用のオプション
      * @return string HTML文字列。
      */
@@ -900,6 +903,7 @@ HTML;
      * @param string $makerPrivateCode メーカープライベートコード
      * @param string $commonItemCode   共通商品コード
      * @param string $imageKubun       画像区分
+     * @param string $fileCode         添付ファイルCD（※[画像区分]='G99'の場合に指定が必要）
      * @param array  $options          <img>タグ指定用のオプション
      * @return string HTML文字列。
      */
