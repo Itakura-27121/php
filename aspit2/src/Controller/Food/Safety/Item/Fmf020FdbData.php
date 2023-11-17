@@ -22,16 +22,20 @@ class Fmf020FdbData
     private $categoryList = [];
     /** @var array [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]リスト */
     private $codeList = [];
-    /** @var array 固定項目リスト */
+    /** @var array [M_FDBﾏｽﾀ項目名管理]リスト（固定項目） */
     private $fdbFixedList = [];
-    /** @var array タブ項目リスト */
+    /** @var array [M_FDBﾏｽﾀ項目名管理]リスト（タブ項目） */
     private $fdbTabList = [];
     /** @var array FDB情報リスト */
     private $fdbDataList = [];
     /** @var array FDB情報リスト（マスタ） */
-    private $fdbDataListOfMaster = [];
-    /** @var array FDB情報の差異リスト */
-    private $fdbDataDiffList = [];
+    private $fdbMasterDataList = [];
+    /** @var array 差異フラグリスト */
+    private $diffFlgList = [];
+    /** @var array 画像リスト */
+    private $imageList = [];
+    /** @var array 画像リスト（マスタ） */
+    private $fdbMasterImageList = [];
     /** @var array FDB情報リスト存在フラグ */
     private $existFdbData = false;
     //endregion
@@ -153,18 +157,43 @@ class Fmf020FdbData
                     return in_array($column['項目連番'], [1, 2, 3, 4]);
                 });
                 //・画像情報のカテゴリCDは getCategoryInImage() 参照。
-                //・カテゴリCD × 項目連番(1~5以外) となるので以下の通りとする。
                 $tempList = array_filter($newList, function ($column) {
                     return !in_array($column['項目連番'], [1, 2, 3, 4, 5]);
                 });
-                foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
-                    foreach ($tempList as $item) {
-                        //SQLより取得済みデータを上書き
-                        $this->fdbTabList[] = array_merge($item, [
-                            'numberKey'   => "{$item['ﾏｽﾀ識別CD']}_{$category}_{$item['項目連番']}",
-                            'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_$category",
-                            'ｶﾃｺﾞﾘｰCD'    => $category
-                        ]);
+
+                //・G09：画像ファイルのみ
+                //・G10：画像ファイルのみ
+                //・G99：添付ファイル１～３のみ
+                //・上記以外：画像ファイル + FDB画像情報の登録値
+                foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
+                    if ($category === 'G99') {
+                        for ($idx = 1; $idx <= 3; $idx++) {
+                            $this->fdbTabList[] = [
+                                'numberKey'   => "{$this->masterKeyCode}_{$category}_$idx",
+                                'categoryKey' => "{$this->masterKeyCode}_$category",
+                                '項目連番'    => "$idx",
+                                'ｶﾃｺﾞﾘｰCD'    => $category,
+                                '項目名'      => '添付ファイル' . mb_convert_kana($idx, 'N'),
+                            ];
+                        }
+                    } else {
+                        $this->fdbTabList[] = [
+                            'numberKey'   => "{$this->masterKeyCode}_{$category}_1",
+                            'categoryKey' => "{$this->masterKeyCode}_$category",
+                            '項目連番'    => '1',
+                            'ｶﾃｺﾞﾘｰCD'    => $category,
+                            '項目名'      => '画像ファイル',
+                        ];
+                        if ($category !== 'G09' && $category !== 'G10') {
+                            foreach ($tempList as $item) {
+                                //ｶﾃｺﾞﾘｰCDを画像区分で上書きする
+                                $this->fdbTabList[] = array_merge($item, [
+                                    'numberKey'   => "{$this->masterKeyCode}_{$category}_{$item['項目連番']}",
+                                    'categoryKey' => "{$this->masterKeyCode}_$category",
+                                    'ｶﾃｺﾞﾘｰCD'    => $category
+                                ]);
+                            }
+                        }
                     }
                 }
         }
@@ -202,14 +231,26 @@ class Fmf020FdbData
         }, array_merge($this->fdbDataList, $leftList));
 
         //・右側データ設定
-        $this->fdbDataListOfMaster = $rightList;
+        $this->fdbMasterDataList = $rightList;
 
         //・差異有りの場合フラグを保持
         if (!empty($leftList) && !empty($rightList)) {
             foreach (array_merge(array_keys($leftList), array_keys($rightList)) as $key) {
-                $this->fdbDataDiffList[$key] = $leftList[$key] !== $rightList[$key] ? 1 : 0;
+                $this->diffFlgList[$key] = $leftList[$key] !== $rightList[$key] ? 1 : 0;
             }
         }
+    }
+
+    /**
+     * FDB画像リストを設定
+     *
+     * @param array $leftList  FDB画像リスト（左側）
+     * @param array $rightList FDB画像リスト（右側）
+     */
+    public function setImageList(array $leftList, array $rightList)
+    {
+        $this->imageList = $leftList;
+        $this->fdbMasterImageList = $rightList;
     }
     //endregion
 
@@ -295,7 +336,7 @@ class Fmf020FdbData
      */
     public function isExistMaster(): bool
     {
-        return !empty($this->fdbDataListOfMaster);
+        return !empty($this->fdbMasterDataList);
     }
 
     /**
@@ -316,7 +357,7 @@ class Fmf020FdbData
      */
     public function isDiff(string $key): bool
     {
-        return $this->fdbDataDiffList[$key] ?: false;
+        return $this->diffFlgList[$key] ?: false;
     }
 
     /**
@@ -340,7 +381,7 @@ class Fmf020FdbData
     public function getData(string $key, bool $isMaster = false): string
     {
         if ($isMaster) {
-            $value = $this->fdbDataListOfMaster[$key];
+            $value = $this->fdbMasterDataList[$key];
         } else {
             $value = $this->fdbDataList[$key];
         }
@@ -556,6 +597,22 @@ class Fmf020FdbData
     }
 
     /**
+     * FDB情報（画像）を取得
+     *
+     * @param string $key      'numberKey'
+     * @param bool   $isMaster マスタデータを取得
+     * @return array 画像のキー項目
+     */
+    public function getDataAsImageKeys(string $key, bool $isMaster = false): array
+    {
+        if ($isMaster) {
+            return $this->fdbMasterImageList[$key];
+        } else {
+            return $this->imageList[$key];
+        }
+    }
+
+    /**
      * カテゴリの存在チェック
      *
      * @param string $category 指定カテゴリCD
@@ -743,20 +800,6 @@ class Fmf020FdbData
             'G12' => 'G12　調理済み外観画像',
             'G13' => 'G13　原型バラ画像',
             'G99' => 'その他添付ファイル',
-        ];
-    }
-
-    /**
-     * 画像以外の拡張子が登録できるカテゴリの取得処理
-     *
-     * @return array 画像情報カテゴリCDリスト
-     */
-    public static function getImageCategoryToOtherExtension(): array
-    {
-        return [
-            'G09',
-            'G10',
-            'G99',
         ];
     }
     //endregion

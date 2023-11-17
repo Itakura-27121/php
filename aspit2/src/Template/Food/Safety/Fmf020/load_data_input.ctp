@@ -686,36 +686,6 @@ HTML;
                                 <?= $this->AspitFood->hidden("hidExistImage_$categoryKey", ['value' => $isExistImage ? '1' : '0']) ?>
                             </td>
                         </tr>
-                        <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
-                            <td class="criteria-cell-label">
-                                画像ファイル
-                                <?php //表示項目絞り込み用のhidden ?>
-                                <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
-                            </td>
-                            <td>
-                                <div class="flexbox-flex-start">
-                                    <?php //TODO : 画像は仮 ?>
-                                    <?= $this->AspitFood->fdbImage('5', '4901001', '185003F000', '4901001019700', 'G01') ?>
-                                    <div>
-                                        <div id="actionLoadLayerImage_<?= h($item['numberKey']) ?>"
-                                             class="input-additional-button text-button base-color-button"
-                                             data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
-                                            画像登録
-                                        </div>
-                                    </div>
-                                </div>
-                                <?php
-                                //TODO : G09、G10、G99 の場合、登録できる拡張子が違う。
-                                //TODO : 画像登録レイヤは使えない？
-                                //TODO : JPG/PNG/GIF/EPS/TXT/DOC/XLS/PPT/PDF/LZH/ZIP
-                                ?>
-                            </td>
-                            <?php if ($fdbImage->isExistMaster()): ?>
-                                <td class="fdb-cell-master">
-                                    <?php //TODO : マスタに登録されている画像 ?>
-                                </td>
-                            <?php endif; ?>
-                        </tr>
                     <?php endif; ?>
                     <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
                         <td class="criteria-cell-label <?= h($item['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'] > '' ? 'description' : '') ?>">
@@ -727,16 +697,53 @@ HTML;
                             <?php //表示項目絞り込み用のhidden ?>
                             <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
-                        <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
-                            <div class="input-fdb-column flexbox-flex-start">
-                                <div><?= $getInput($fdbImage, $item, $isUpdate, $isMaker); ?></div>
-                                <span><?= h($item['注釈']); ?></span>
-                            </div>
-                        </td>
-                        <?php if ($fdbImage->isExistMaster()): ?>
-                            <td class="fdb-cell-master">
-                                <div><?= $getSpanOfMaster($fdbImage, $item, $hideQuality, $hidePrice); ?></div>
+
+                        <?php if ($category['ｶﾃｺﾞﾘｰCD'] === 'G99' || $item['項目連番'] === '1'): ?>
+                            <?php /* ファイルの表示 */ ?>
+                            <?php
+                            $keys = $fdbImage->getDataAsImageKeys($item['numberKey']);
+                            ?>
+                            <td>
+                                <div class="flexbox-flex-start">
+                                    <div>
+                                        <?= $this->AspitFood->fdbImageWork($keys['createDateTime'], $keys['gyoshaCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                    </div>
+                                    <div>
+                                        <div id="actionLoadLayerImage_<?= h($item['numberKey']) ?>"
+                                             class="input-additional-button text-button base-color-button"
+                                             data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
+                                            画像登録
+                                        </div>
+                                    </div>
+                                </div>
                             </td>
+                            <?php if ($fdbImage->isExistMaster()): ?>
+                                <?php
+                                $keys = $fdbImage->getDataAsImageKeys($item['numberKey'], true);
+                                ?>
+                                <td class="fdb-cell-master">
+                                    <div>
+                                        <?php if ($keys['type'] === 'kigyo'): ?>
+                                            <?= $this->AspitFood->fdbImageKigyo($keys['kigyoCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                        <?php else: ?>
+                                            <?= $this->AspitFood->fdbImage($keys['gyoshaCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <?php /* FDB画像情報の表示 */ ?>
+                            <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
+                                <div class="input-fdb-column flexbox-flex-start">
+                                    <div><?= $getInput($fdbImage, $item, $isUpdate, $isMaker); ?></div>
+                                    <span><?= h($item['注釈']); ?></span>
+                                </div>
+                            </td>
+                            <?php if ($fdbImage->isExistMaster()): ?>
+                                <td class="fdb-cell-master">
+                                    <div><?= $getSpanOfMaster($fdbImage, $item, $hideQuality, $hidePrice); ?></div>
+                                </td>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </tr>
                     <?php

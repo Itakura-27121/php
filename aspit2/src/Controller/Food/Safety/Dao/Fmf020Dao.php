@@ -402,11 +402,12 @@ SQL;
         $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode, $criteria, $makerInfo));
 
         //４．FDB情報を取得（左側）
-        $fdbTableType = $this->getFdbTableType($requestData);
-        $leftDataList = $this->selectFdbDataList($masterKeyCode, $fdbTableType, $requestData);
+        $typeLeft = $this->getFdbTableType($requestData);
+        $dataLeft = $this->selectFdbDataList($masterKeyCode, $typeLeft, $requestData);
 
         //４´．FDB情報を取得（右側）
-        $rightDataList = [];
+        $typeRight = '';
+        $dataRight = [];
         //①承認モードかつ確認画面のとき取得
         //②更新時かつ入力画面のとき取得
         if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
@@ -414,47 +415,23 @@ SQL;
             $requestId = $this->selectApprovedRequestId($requestData);
             if ($requestId > '0') {
                 //M_ or _企業から参照
-                $fdbTableType = $this->getFdbTableTypeAsApprovedRequest((int)$requestId);
-                $rightDataList = $this->selectFdbDataList($masterKeyCode, $fdbTableType, $requestData);
+                $typeRight = $this->getFdbTableTypeAsApprovedRequest((int)$requestId);
+                $dataRight = $this->selectFdbDataList($masterKeyCode, $typeRight, $requestData);
             }
         }
-        $fdbData->setDataList($leftDataList, $rightDataList);
+        $fdbData->setDataList($dataLeft, $dataRight);
+
+        //５．画像のキー項目を取得
+        if ($masterKeyCode === MasterKeyCode::IMAGE) {
+            $imageLeft = $this->getFdbImageKeys($typeLeft, $requestData);
+            $imageRight = [];
+            if ($this->notEmpty($dataRight)) {
+                $imageRight = $this->getFdbImageKeys($typeRight, $requestData);
+            }
+            $fdbData->setImageList($imageLeft, $imageRight);
+        }
 
         return $fdbData;
-    }
-
-    /**
-     * FDB情報アイテムクラス用のFDB情報リスト取得処理。
-     *
-     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param string $fdbTableType  参照元FDBテーブル区分
-     * @param array  $requestData   画面からのリクエストデータ
-     * @return array FDB情報リスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectFdbDataList(string $masterKeyCode, string $fdbTableType, array $requestData): array
-    {
-        $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
-        switch ($masterKeyCode) {
-            case MasterKeyCode::ITF:
-                //・ITFコード指定の場合、そのデータのみ抽出
-                $criteria += [
-                    'itfCode' => $requestData['itfCode'] ?: '',
-                ];
-                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
-            case MasterKeyCode::UCHIWAKE:
-                //・内訳商品のメーカープライベートコード指定の場合、そのデータのみ抽出
-                $criteria += [
-                    'uchiwakeCode' => $requestData['uchiwakeCode'] ?: '',
-                ];
-                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
-            case MasterKeyCode::IMAGE:
-                //画像情報
-                return $this->selectFdbImageDataList($fdbTableType, $criteria);
-            default:
-                //商品情報
-                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
-        }
     }
 
     /**
@@ -726,6 +703,40 @@ SQL;
     }
 
     /**
+     * FDB情報アイテムクラス用のFDB情報リスト取得処理。
+     *
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param string $fdbTableType  参照元FDBテーブル区分
+     * @param array  $requestData   画面からのリクエストデータ
+     * @return array FDB情報リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFdbDataList(string $masterKeyCode, string $fdbTableType, array $requestData): array
+    {
+        $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
+        switch ($masterKeyCode) {
+            case MasterKeyCode::ITF:
+                //・ITFコード指定の場合、そのデータのみ抽出
+                $criteria += [
+                    'itfCode' => $requestData['itfCode'] ?: '',
+                ];
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
+            case MasterKeyCode::UCHIWAKE:
+                //・内訳商品のメーカープライベートコード指定の場合、そのデータのみ抽出
+                $criteria += [
+                    'uchiwakeCode' => $requestData['uchiwakeCode'] ?: '',
+                ];
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
+            case MasterKeyCode::IMAGE:
+                //画像情報
+                return $this->selectFdbImageData($fdbTableType, $criteria);
+            default:
+                //商品情報
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
+        }
+    }
+
+    /**
      * FDB商品情報リストの取得処理。（画像情報以外用）
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
@@ -810,7 +821,7 @@ SQL;
      * @return array [M_FDB画像情報]リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbImageDataList(string $fdbTableType, array $criteria): array
+    private function selectFdbImageData(string $fdbTableType, array $criteria): array
     {
         $masterKeyCode = MasterKeyCode::IMAGE;
 
@@ -873,6 +884,67 @@ SQL;
                 } catch (AspitNoRecordException $e) {
                     //追加処理無し
                 }
+            }
+        }
+        return $list;
+    }
+
+    /**
+     * [M_FDB画像情報]の画像キー項目リストの取得処理。
+     *
+     * ・ASPIT業務共通部品ヘルパーのFDB画像部品に渡すためのキー情報を返却する。
+     * ・'type'は、呼び出すFDB画像部品を分岐させるために用いる。
+     *
+     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param array  $requestData  画面からのリクエストデータ
+     * @return array 画像キー項目リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function getFdbImageKeys(string $fdbTableType, array $requestData): array
+    {
+        //・添付ファイルCD取得
+        $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
+        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBASPIT添付ファイル', ['[添付ファイルCD]']);
+        $sql .= ' ORDER BY [添付ファイルCD] ';
+        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+        //１項目の全行取得
+        $fileCodeList = $stmt->selectFirstCol();
+
+        //・呼び出す共通部品の制御用
+        switch ($fdbTableType) {
+            case self::FDB_TABLE_TYPE_WORK:
+                $criteria['type'] = 'work';
+                break;
+            case self::FDB_TABLE_TYPE_TEMP:
+                $criteria['type'] = 'temp';
+                break;
+            case self::FDB_TABLE_TYPE_SHONIN:
+                $criteria['type'] = 'unapproved';
+                break;
+            case self::FDB_TABLE_TYPE_KIGYO:
+                $criteria['type'] = 'kigyo';
+                break;
+            default:
+                $criteria['type'] = '';
+                break;
+        }
+
+        $list = [];
+        foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
+            if ($category === 'G99') {
+                for ($idx = 1; $idx <= 3; $idx++) {
+                    $key = MasterKeyCode::IMAGE . '_' . $category . '_' . $idx;
+                    $list[$key] = $criteria + [
+                            'imageKubun' => $category,
+                            'fileCode'   => $fileCodeList[$idx] ?: '',
+                        ];
+                }
+            } else {
+                $key = MasterKeyCode::IMAGE . '_' . $category . '_' . '1';
+                $list[$key] = $criteria + [
+                        'imageKubun' => $category,
+                        'fileCode'   => '',
+                    ];
             }
         }
         return $list;
@@ -3230,9 +3302,15 @@ PARTS;
 
                 //・画像情報はさらに持ち替え
                 if ($masterKeyCode === MasterKeyCode::IMAGE) {
-                    $criteria['imageKubun'] = $criteria['imageKubunList'][$index];   //画像区分を抽出条件に
-                    $tempValues = $inputValues[$criteria['imageKubunList'][$index]]; //画像区分に紐づく入力値を取得
-                    $tempValues += $inputValues[0]; //固定項目も必要
+                    $imageKubun = $criteria['imageKubunList'][$index];
+                    //-- G09, G10, G99 のワーク登録無し
+                    if (in_array($imageKubun, ['G09', 'G10', 'G99'])) {
+                        continue;
+                    }
+                    //-- 抽出条件 -> 画像区分を追加
+                    $criteria['imageKubun'] = $imageKubun;
+                    //-- 入力値 -> 固定項目 + 画像区分に紐づく入力値
+                    $tempValues = $inputValues[0] + $inputValues[$imageKubun];
                 } else {
                     $tempValues = $inputValues;
                 }

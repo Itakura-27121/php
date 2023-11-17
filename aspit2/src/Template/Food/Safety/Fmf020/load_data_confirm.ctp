@@ -569,19 +569,6 @@ HTML;
                                 </td>
                             </tr>
                             <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
-                                <td class="criteria-cell-label">
-                                    画像ファイル
-                                    <?php //表示項目絞り込み用のhidden ?>
-                                    <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
-                                </td>
-                                <td>
-                                    <?php //TODO : 画像は仮 ?>
-                                    <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
-                                </td>
-                                <td>
-                                    <?php //TODO : マスタの画像は仮 ?>
-                                    <img src="../../img/Portal/common/透過ASPITロゴ.gif" alt="<?= h($groupContents) ?>">
-                                </td>
                             </tr>
                         <?php endif; ?>
                         <tr class="category-group-column category-group-<?= h($categoryKey) ?>">
@@ -593,14 +580,50 @@ HTML;
                                 <?php //表示項目絞り込み用のhidden ?>
                                 <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                             </td>
-                            <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
-                                <?php /* 通常：単一ラベル表示 */ ?>
-                                <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
-                            </td>
-                            <?php if ($fdbImage->isExistMaster()): ?>
-                                <td class="fdb-cell-master">
-                                    <div><?= $getSpanOfMaster($fdbImage, $item, $hideQuality, $hidePrice); ?></div>
+
+                            <?php if ($category['ｶﾃｺﾞﾘｰCD'] === 'G99' || $item['項目連番'] === '1'): ?>
+                                <?php /* ファイルの表示 */ ?>
+                                <?php
+                                $keys = $fdbImage->getDataAsImageKeys($item['numberKey']);
+                                ?>
+                                <td>
+                                    <div>
+                                        <?php if ($keys['type'] === 'work'): ?>
+                                            <?= $this->AspitFood->fdbImageWork($keys['createDateTime'], $keys['gyoshaCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                        <?php elseif ($keys['type'] === 'temp'): ?>
+                                            <?= $this->AspitFood->fdbImageTemp($keys['createDateTime'], $keys['gyoshaCode'], $keys['kigyoCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                        <?php elseif ($keys['type'] === 'unapproved'): ?>
+                                            <?= $this->AspitFood->fdbImageUnapproved($keys['approvedRequestId'], $keys['gyoshaCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                        <?php elseif ($keys['type'] === 'kigyo'): ?>
+                                            <?= $this->AspitFood->fdbImageKigyo($keys['kigyoCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                        <?php else: ?>
+                                            <?= $this->AspitFood->fdbImage($keys['gyoshaCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
+                                <?php if ($fdbImage->isExistMaster()): ?>
+                                    <?php
+                                    $keys = $fdbImage->getDataAsImageKeys($item['numberKey'], true);
+                                    ?>
+                                    <td>
+                                        <?php if ($keys['type'] === 'kigyo'): ?>
+                                            <?= $this->AspitFood->fdbImageKigyo($keys['kigyoCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                        <?php else: ?>
+                                            <?= $this->AspitFood->fdbImage($keys['gyoshaCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                        <?php endif; ?>
+                                    </td>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <?php /* FDB画像情報の表示 */ ?>
+                                <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
+                                    <?php /* 通常：単一ラベル表示 */ ?>
+                                    <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
+                                </td>
+                                <?php if ($fdbImage->isExistMaster()): ?>
+                                    <td class="fdb-cell-master">
+                                        <div><?= $getSpanOfMaster($fdbImage, $item, $hideQuality, $hidePrice); ?></div>
+                                    </td>
+                                <?php endif; ?>
                             <?php endif; ?>
                         </tr>
                         <?php

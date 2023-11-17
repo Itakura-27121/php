@@ -1373,7 +1373,7 @@ HTML;
 
         $limitSizeMB = self::LIMIT_SIZE_MB;
         //・許可する拡張子を変更
-        if (in_array($requestData['imageKubun'], Fmf020FdbData::getImageCategoryToOtherExtension())) {
+        if (in_array($requestData['imageKubun'], ['G09','G10','G99'])) {
             $accept = implode(',', self::EXTENSION_LIST_OTHER);
         } else {
             $accept = implode(',', self::EXTENSION_LIST);
@@ -1548,7 +1548,7 @@ HTML;
 
         //$result = $this->requestBatchCommand($command); //TODO:コメントアウト外す
 
-        //TODO: ダミー）強制敵に正常終了とする
+        //TODO: ダミー）強制的に正常終了とする
         $result['resultCode'] = CODE_SUCCESSFUL;
 
         $resultCode = $result['resultCode'];
@@ -1579,7 +1579,7 @@ HTML;
 
         // バッチ
         //$batchStatus = $this->selectBatchStatus($batchId);
-        //TODO: 正常終了とする
+        //TODO: 正常終了とする↓削除
         $batchStatus = ['resultCode' => CODE_SUCCESSFUL, 'resultMessage' => 'ダウンロード待ち合わせテストダミー'];
 
         $resultCode = $batchStatus['resultCode'];
@@ -1601,7 +1601,7 @@ HTML;
                     break;
             }
 
-            //TODO: 正常終了とする
+            //TODO: 正常終了とする↓削除
             $status = LStatusCode::SUCCESSFUL;
 
         } catch (AspitException $e) {
