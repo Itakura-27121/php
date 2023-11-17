@@ -4025,6 +4025,7 @@ SQL;
 
             //・M_FDB商品情報_承認依頼の登録
             $approvedRequestId = $this->insertFdbShoninRequest($primaryKeys, $requestData['shoninRouteCode']);
+            $requestData['approvedRequestId'] = $approvedRequestId;
             //・M_FDB商品情報_承認履歴の登録（０段階）
             $this->insertFdbShoninHistoryAsNew((int)$approvedRequestId, boolval($requestData['isUpdate']), $updateDateTime);
             //・M_FDB商品情報_承認履歴の登録（１次承認）

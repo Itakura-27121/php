@@ -170,7 +170,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 //ユーザチェック
                 if (!$dao->selectExistApprovedRequestByUser($requestData)) {
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '現在のログインユーザでは承認が出来ません。');
+                    $this->set('resultMessage', '承認ルートに設定している承認ユーザとログインユーザが異なります。');
                     //画面固有：Fmf020.js の afOnloadOnce() での判定用
                     $this->set('resultCode', CODE_DB_ERROR);
                     return;
