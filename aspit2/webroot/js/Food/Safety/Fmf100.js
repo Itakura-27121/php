@@ -2117,9 +2117,11 @@ function asOnChange_allergy() {
 
     switch (allergy) {
         case "1":
+            console.log("a");
             $allergyPatternTable.find("input").attr("disabled", true);
             break;
         case "2":
+            console.log("b");
             $allergyPatternTable.find("input").attr("disabled", false);
             break;
     }

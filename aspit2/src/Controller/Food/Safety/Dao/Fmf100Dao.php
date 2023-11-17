@@ -12,12 +12,10 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
-use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 
 /**
@@ -1718,6 +1716,7 @@ SELECT
      ,LEFT([出力時刻],2) AS 出力時刻_時
      ,RIGHT([出力時刻],2) AS 出力時刻_分
      ,[出力形式]
+     ,[圧縮形式]
      ,REPLACE([商品情報ﾌｧｲﾙ名],RIGHT([商品情報ﾌｧｲﾙ名],4),'') AS 商品情報ﾌｧｲﾙ名
      ,REPLACE([ITF情報ﾌｧｲﾙ名],RIGHT([ITF情報ﾌｧｲﾙ名],4),'') AS ITF情報ﾌｧｲﾙ名
      ,REPLACE([内訳情報ﾌｧｲﾙ名],RIGHT([内訳情報ﾌｧｲﾙ名],4),'') AS 内訳情報ﾌｧｲﾙ名
@@ -2041,6 +2040,7 @@ INSERT INTO [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]
 ,[ﾊﾟﾀｰﾝ名]
 ,[ﾌｧｲﾙ形式]
 ,[出力形式]
+,[圧縮形式]
 ,[出力時刻]
 ,[商品情報ﾌｧｲﾙ名]
 ,[ITF情報ﾌｧｲﾙ名]
@@ -2063,6 +2063,7 @@ SELECT
 ,:patternName AS ﾊﾟﾀｰﾝ名
 ,:fileType AS ﾌｧｲﾙ形式
 ,:outputType AS 出力形式
+,:archiveType AS 圧縮形式
 ,:outputTime AS 出力時刻
 ,:shohin AS 商品情報ﾌｧｲﾙ名
 ,:itf AS ITF情報ﾌｧｲﾙ名
@@ -2091,6 +2092,7 @@ SQL;
         $stmt->bindStrValue('patternName', $criteria['patternName']);
         $stmt->bindIntValue('fileType', $criteria['fileType']);
         $stmt->bindIntValue('outputType', $criteria['outputType']);
+        $stmt->bindIntValue('archiveType', $criteria['archiveType']);
         $stmt->bindStrValue('outputTime', $criteria['outputTime']);
         $stmt->bindStrValue('shohin', $criteria['shohin']);
         $stmt->bindStrValue('itf', $criteria['itf']);
@@ -2159,6 +2161,7 @@ SET
 ,[ﾊﾟﾀｰﾝ名] = :patternName
 ,[ﾌｧｲﾙ形式] = :fileType
 ,[出力形式] = :outputType
+,[圧縮形式] = :archiveType
 ,[出力時刻] = :outputTime
 ,[商品情報ﾌｧｲﾙ名] = :shohin
 ,[ITF情報ﾌｧｲﾙ名] = :itf
@@ -2188,6 +2191,7 @@ SQL;
         $stmt->bindStrValue('patternName', $criteria['patternName']);
         $stmt->bindIntValue('fileType', $criteria['fileType']);
         $stmt->bindIntValue('outputType', $criteria['outputType']);
+        $stmt->bindIntValue('archiveType', $criteria['archiveType']);
         $stmt->bindStrValue('outputTime', $criteria['outputTime']);
         $stmt->bindStrValue('shohin', $criteria['shohin']);
         $stmt->bindStrValue('itf', $criteria['itf']);

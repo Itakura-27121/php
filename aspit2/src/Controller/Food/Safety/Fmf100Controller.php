@@ -916,6 +916,15 @@ class Fmf100Controller extends BaseAspitSafetyController
                 //登録済みのパターンを取得
                 $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：DLパターン設定取得');
                 $patternData = $dao->selectDLPatternSettingData($requestData["patternId"]);
+            } else {
+                //新規登録時
+                $patternData = [
+                    'ﾌｧｲﾙ形式'                => '0',
+                    '出力形式'                => '0',
+                    '圧縮形式'                => '1',
+                    '画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ'     => '0',
+                    'ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分' => '1',
+                ];
             }
 
             //企業ログオンの場合のみ公開設定の取得
@@ -969,7 +978,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         $requestData["attached"] = $requestData["attached"] . $fileType;
         //項目名出力ﾌﾗｸﾞ
         $requestData["itemName"] = ($requestData["itemName"]) ? 1 : 0;
-        //食材情報ﾌｧｲﾙ名が入力いる場合
+        //食材情報ﾌｧｲﾙ名が入力されている場合
         if ($requestData["shokuzai"] !== "") {
             $requestData["shokuzai"] = $requestData["shokuzai"] . $fileType;
         }
