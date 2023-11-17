@@ -264,7 +264,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
         $this->addJsBoolParameter('isAspit', $this->isAspit());
         $this->addJsBoolParameter('isTenpo', $this->isTenpo());
         $this->addJsBoolParameter('isDebug', Configure::read('debug'));
-        $this->addJsNumberParameter('isChoai', $this->isChoai());
+        $this->addJsBoolParameter('isChoai', $this->isChoai());
 
         //・AspitFoodViewとaspit_foodレイアウトを指定
         $this->viewBuilder()->setClassName('AspitFood');
