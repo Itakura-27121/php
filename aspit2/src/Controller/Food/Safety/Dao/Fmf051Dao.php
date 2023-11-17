@@ -1387,7 +1387,7 @@ SELECT
  FROM [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
  AND [送信ﾌﾗｸﾞ] = '0'
- AND ( [ﾕｰｻﾞID] = :logonUserId OR [ﾕｰｻﾞID] LIKE 'FMP%' )
+ AND ( [ﾕｰｻﾞID] = :logonUserId OR [ﾕｰｻﾞID] = 'FMP160' )
 SQL;
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             $sql = str_replace("[企業CD]","[業者CD]",$sql);
@@ -1426,7 +1426,7 @@ SELECT
  FROM [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
  AND [送信ﾌﾗｸﾞ] = '0'
- AND ( [ﾕｰｻﾞID] = :logonUserId OR [ﾕｰｻﾞID] LIKE 'FMP%' )
+ AND ( [ﾕｰｻﾞID] = :logonUserId OR [ﾕｰｻﾞID] = 'FMP160' )
 SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
@@ -1922,7 +1922,7 @@ SELECT
  WHERE [企業CD] = :kigyoCode
  AND [業者CD] = :targetCode
  AND [送信ﾌﾗｸﾞ] = '0'
- AND ( [ﾕｰｻﾞID] = :logonUserId OR [ﾕｰｻﾞID] LIKE 'FMP%' )
+ AND ( [ﾕｰｻﾞID] = :logonUserId OR [ﾕｰｻﾞID] = 'FMP160' )
 SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
