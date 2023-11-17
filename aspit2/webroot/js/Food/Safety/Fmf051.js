@@ -1171,9 +1171,11 @@ function asOnClick_sendMail() {
     }
 
     //改行コード「\n」を「\r\n」に置換
-    const message = $massageTextArea.val().replace(/\n/g, "\r\n");
+    let xMessage = $massageTextArea.val().replace(/\r\n/g, "\n");
+    xMessage = xMessage.replace(/\n/g, "\r\n");
+
     const xMergeData = [
-        {"name": "message", "value": message},
+        {"name": "message", "value": xMessage},
     ];
 
     if (confirm("送信待ちリストの内容でメール送信を行いますがよろしいですか？")) {
