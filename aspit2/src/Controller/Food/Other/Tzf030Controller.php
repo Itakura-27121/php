@@ -84,7 +84,7 @@ class Tzf030Controller extends BaseAspitOtherController
             // マスタ設定がない場合
             if (empty($moduleList)) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '内部設定'));
+                $this->set('resultMessage', '内部設定を使用する場合は、内部設定マスタに対象データを設定してください。');
                 return;
             }
             array_unshift($moduleList, '');
@@ -259,10 +259,20 @@ class Tzf030Controller extends BaseAspitOtherController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
+                // ワークテーブル事前削除
+                $dao->deleteWorkTable();
+
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
+                // ワークテーブルの登録
+                for ($i = 0; $i < $requestData['detailCount']; $i++) {
+                    $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
+                    $itemSuffix = implode('_', $keyData);
+                    $dao->insertWorkTable($requestData, $itemSuffix);
+                }
+
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
@@ -272,12 +282,14 @@ class Tzf030Controller extends BaseAspitOtherController
             $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
             $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
             $searchConditionMeisai = $dao->selectSettingDataMeisaiList($requestData['recodeNo']);
+            // 内部設定明細ワークデータ取得
+            $settingMeisaiWorkList = $dao->selectWorkTable($requestData['recodeNo']);
             if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
                 //・DB接続（勤怠DB接続）
                 $this->connectDatabase(ConnectionNo::KINTAI);
                 $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
             }
-            $pagingData = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData);
+            $pagingData = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData, $settingMeisaiWorkList);
             if (count($searchConditionMeisai) === 0) {
                 $resultCode = CODE_DB_ERROR;
             } elseif ($pagingData->total === 0) {
@@ -329,23 +341,40 @@ class Tzf030Controller extends BaseAspitOtherController
                     return $data['項目名'];
                 }, $searchConditionMeisai);
 
+                // ワークテーブルの登録
                 for ($i = 0; $i < $requestData['detailCount']; $i++) {
-
                     $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
                     $itemSuffix = implode('_', $keyData);
+                    $dao->insertWorkTable($requestData, $itemSuffix);
+                }
+
+                // 内部設定明細ワークデータ取得
+                $searchConditionMeisaiWorkList = $dao->selectWorkTable($requestData['recodeNo']);
+
+                foreach ($searchConditionMeisaiWorkList as $searchConditionMeisaiWork) {
+
+                    $keyData = explode(',', $searchConditionMeisaiWork['primaryKey']);
                     if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
                         //・DB接続（勤怠DB接続）
                         $this->connectDatabase(ConnectionNo::KINTAI);
                         $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
                     }
-                    if (array_key_exists('deleteFlag_' . $itemSuffix, $requestData)) {
+                    if ($searchConditionMeisaiWork['削除区分'] == 1) {
                         // 実テーブル削除処理
                         $result += $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
                     } else {
                         // 実テーブル登録・更新処理
-                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $itemSuffix]);
+                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $searchConditionMeisaiWork['updateData']);
                     }
                 }
+
+                if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
+                    //・DB接続（通常DB接続）
+                    $this->connectDatabase(ConnectionNo::STANDARD);
+                    $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
+                }
+                // ワークテーブル事後削除
+                $dao->deleteWorkTable();
                 return $result;
             }, $dao->getConnectionNo());
 
