@@ -909,7 +909,7 @@ HTML;
      */
     public function fdbImageTemp(string $createDate, string $gyoshaCode, string $kigyoCode, string $makerCode, string $makerPrivateCode, string $commonItemCode, string $imageKubun, string $fileCode = '', array $options = []): string
     {
-        $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show-unapproved', 'prefix' => 'food/safety', '_base' => false])
+        $url = $this->Url->build(['controller' => 'fdb-image', 'action' => 'show-temp', 'prefix' => 'food/safety', '_base' => false])
             . "?createDate=$createDate&gyoshaCode=$gyoshaCode&kigyoCode=$kigyoCode&makerCode=$makerCode&makerPrivateCode=$makerPrivateCode&commonItemCode=$commonItemCode&imageKubun=$imageKubun&fileCode=$fileCode";
         return $this->Html->image($url, $options);
     }
