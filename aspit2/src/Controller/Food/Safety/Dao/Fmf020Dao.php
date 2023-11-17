@@ -4098,10 +4098,6 @@ SQL;
             return $item['登録ﾃｰﾌﾞﾙ名'];
         }, $fdbColumnList));
 
-        //・ワーク抽出条件
-        $workCriteria = $criteria;
-        $workCriteria['createDateTime'] = $createDateTime;
-        $workCriteria['aspitId'] = $this->getAspitID();
 
         $count = 0;
         foreach ($tableNameList as $tableName) {
@@ -4191,7 +4187,10 @@ SQL;
             $sql .= $this->getSqlOfFdbInfoData(self::FDB_TABLE_TYPE_WORK, $tableName, $fromSelectList);
 
             //プリペアドステートメント
-            $stmt = $this->getStmtOfFdbInfoData($sql, self::FDB_TABLE_TYPE_WORK, $workCriteria);
+            $stmt = $this->getStmtOfFdbInfoData($sql, self::FDB_TABLE_TYPE_WORK, array_merge($criteria, [
+                'createDateTime' => $createDateTime,
+                'aspitId'        => $this->getAspitID(),
+            ]));
             $stmt->bindStrValue('updateDateTime', $criteria['createDateTime']);
             if ($fdbTableType === self::FDB_TABLE_TYPE_TEMP) {
                 $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
@@ -4204,7 +4203,10 @@ SQL;
             $count += $stmt->executeSql();
 
             //-- マスタテーブルを登録したのでワークテーブルを削除する
-            $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $workCriteria);
+            $this->deleteWorkFdbTable($masterKeyCode, $workTableName, [
+                'createDateTime' => $createDateTime,
+                'aspitId'        => $this->getAspitID(),
+            ]);
         }
 
         return $count;
