@@ -648,6 +648,11 @@ function asOnClick_loadDataTemp(vObj) {
     const xMergeData = [
         {"name": "tempLoad_loadType", "value": "temp"}, //サーバ側で取得先制御用 TMP or WM
         {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
+        {"name": "tempLoad_gyoshaCode", "value": $obj.data("gyoshaCode")},
+        {"name": "tempLoad_kigyoCode", "value": $obj.data("kigyoCode")},
+        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
+        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
+        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -668,6 +673,10 @@ function asOnClick_loadDataWork(vObj) {
         {"name": "tempLoad_loadType", "value": "work"}, //サーバ側で取得先制御用 TMP or WM
         {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
         {"name": "tempLoad_aspitId", "value": $obj.data("aspitId")},
+        {"name": "tempLoad_gyoshaCode", "value": $obj.data("gyoshaCode")},
+        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
+        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
+        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -2418,22 +2427,34 @@ function as_updateTemporary(vData) {
         , url: URL_UPDATE_TEMPORARY
         , data: vData
         , success: json => { // 正常系処理
-            //・登録完了したので作成日時を初期化
-            $(inputForm.createDateTime).val("");
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //・登録完了したので作成日時を初期化
+                $(inputForm.createDateTime).val("");
 
-            const xMergeData = [
-                {"name": "command", "value": "temporary"},
-                {"name": "tempLoad_loadType", "value": "temp"}, //一時保存データ読込と同じパラメータを渡す。
-                {"name": "tempLoad_createDateTime", "value": json.createDateTime},
-            ];
-            //FDB情報表示
-            as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+                const xMergeData = [
+                    {"name": "command", "value": "temporary"},
+                    {"name": "tempLoad_loadType", "value": "temp"}, //一時保存データ読込と同じパラメータを渡す。
+                    {"name": "tempLoad_createDateTime", "value": json.createDateTime},
+                    {"name": "tempLoad_gyoshaCode", "value": json.primaryKeys["gyoshaCode"]},
+                    {"name": "tempLoad_kigyoCode", "value": json.primaryKeys["kigyoCode"]},
+                    {"name": "tempLoad_makerCode", "value": json.primaryKeys["makerCode"]},
+                    {"name": "tempLoad_makerPrivateCode", "value": json.primaryKeys["makerPrivateCode"]},
+                    {"name": "tempLoad_commonShohinCode", "value": json.primaryKeys["commonShohinCode"]},
+                ];
+                //FDB情報表示
+                as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            } else {
+                //・一時保存処理エラー
+                asShowMainMessage(json.resultMessage);
+                //完了時処理
+                as_updateRecord_complete();
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
+            //完了時処理
+            as_updateRecord_complete();
         }
     });
 }

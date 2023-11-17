@@ -23,7 +23,6 @@ use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitSafetyController;
 use App\Controller\Food\Safety\Dao\Fmf020Dao;
 use App\Controller\Food\Safety\Item\Fmf020Define;
-use App\Controller\Food\Safety\Item\Fmf020FdbData;
 use Cake\Event\Event;
 use Cake\Filesystem\File;
 use Cake\Http\Response;
@@ -1091,24 +1090,50 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
+        $primaryKeys = [];
+
         //・作成日時
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         //・更新処理
         try {
+            //・登録予定の主キーをTMPテーブル用に持ち替える。
+            $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
+            switch ($this->getAspitSession()->workUserType()) {
+                case UserType::MAKER:
+                    $primaryKeys['gyoshaCode'] = '0';
+                    $primaryKeys['kigyoCode'] = '0';
+                    break;
+                case UserType::SHIIRE:
+                    //$primaryKeys['gyoshaCode'] は、そのまま。
+                    $primaryKeys['kigyoCode'] = '0';
+                    break;
+                default:
+                    $primaryKeys['gyoshaCode'] = '0';
+                    $primaryKeys['kigyoCode'] = $primaryKeys['gyoshaCode'];
+                    break;
+            }
+
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $primaryKeys, $createDateTime) {
                 //・入力画面からの一時保存はワークを更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
                     $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                     $dao->updateWorkRecords($requestData, $makerInfo, $createDateTime);
                 }
                 //・テンポラリ一括更新
-                $dao->updateTemporaryRecords($requestData, $createDateTime);
+                return $dao->updateTemporaryRecords($requestData, $primaryKeys, $createDateTime);
             }, $dao->getConnectionNo());
 
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            if ($rowCount > 0) {
+                $this->logger->debug('Fmf020Controller->updateTemporary：更新処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Fmf020Controller->updateTemporary：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateTemporary：一時保存処理エラー', $e);
             $resultCode = $e->getCode();
@@ -1116,7 +1141,7 @@ HTML;
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'createDateTime'));
+        $this->set(compact('resultCode', 'resultMessage', 'createDateTime', 'primaryKeys'));
     }
 
     /**
@@ -1373,7 +1398,7 @@ HTML;
 
         $limitSizeMB = self::LIMIT_SIZE_MB;
         //・許可する拡張子を変更
-        if (in_array($requestData['imageKubun'], ['G09','G10','G99'])) {
+        if (in_array($requestData['imageKubun'], ['G09', 'G10', 'G99'])) {
             $accept = implode(',', self::EXTENSION_LIST_OTHER);
         } else {
             $accept = implode(',', self::EXTENSION_LIST);
