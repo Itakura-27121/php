@@ -18,6 +18,7 @@ use App\View\AspitFoodView;
  * @var string        $fcmode
  * @var string        $tenpoKubun
  * @var string        $baseDate
+ * @var bool          $isChoai
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
