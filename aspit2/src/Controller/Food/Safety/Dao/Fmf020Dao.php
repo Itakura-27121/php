@@ -4097,8 +4097,7 @@ SQL;
         $tableNameList = array_unique(array_map(function ($item) {
             return $item['登録ﾃｰﾌﾞﾙ名'];
         }, $fdbColumnList));
-
-
+        
         $count = 0;
         foreach ($tableNameList as $tableName) {
             $targetTableName = $this->getReplacedTableName($fdbTableType, $tableName);
