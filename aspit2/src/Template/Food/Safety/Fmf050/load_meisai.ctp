@@ -117,14 +117,14 @@ use App\View\AspitFoodView;
                                         <?php switch ($bgColor):
                                             case 'jishaRegistered': //自社登録商品かつ商品関連情報有り
                                             case 'nonRelationShokuzai': //自社登録商品かつ商品関連情報無し ?>
-                                                <?= $this->AspitFood->fdbImageKigyo($row['商品情報業者CD'], $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', ['class' => 'imageContent'])?>
+                                                <?= $this->AspitFood->fdbImageKigyo($row['商品情報業者CD'], $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01','', ['class' => 'imageContent'])?>
                                                 <?php break;?>
                                             <?php case 'shiiresakiRegistered'://仕入先登録商品 ?>
-                                                <?= $this->AspitFood->fdbImage($row['商品情報業者CD'], $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', ['class' => 'imageContent'])?>
+                                                <?= $this->AspitFood->fdbImage($row['商品情報業者CD'], $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01','', ['class' => 'imageContent'])?>
                                                 <?php break;?>
                                             <?php case 'standardIngredients'://食品標準成分表登録商品 ?>
                                             <?php case 'makerRegistered'://メーカー登録商品?>
-                                                <?= $this->AspitFood->fdbImage('0', $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', ['class' => 'imageContent'])?>
+                                                <?= $this->AspitFood->fdbImage('0', $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01','', ['class' => 'imageContent'])?>
                                                 <?php break;?>
                                         <?php endswitch;?>
                                         <?php break;?>
@@ -132,12 +132,12 @@ use App\View\AspitFoodView;
                                     <?php case UserType::SHIIRE:?>
                                         <?php /* ▼▼▼ 仕入先ログオン時の画像読込ココから ▼▼▼ */?>
                                         <?= $this->AspitFood->fdbImage(($bgColor === 'jishaRegistered') ? $row['商品情報業者CD'] : '0'
-                                        , $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', ['class' => 'imageContent'])?>
+                                        , $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', '', ['class' => 'imageContent'])?>
                                         <?php break;?>
                                         <?php /* ▲▲▲ 仕入先ログオン時の画像読込ココまで ▲▲▲ */?>
                                     <?php case UserType::MAKER:?>
                                         <?php /* ▼▼▼ メーカーログオン時の画像読込ココから ▼▼▼ */?>
-                                        <?= $this->AspitFood->fdbImage('0', $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01', ['class' => 'imageContent'])?>
+                                        <?= $this->AspitFood->fdbImage('0', $row['メーカーコード'], $row['メーカープライベートコード'], $row['共通商品コード'], 'G01','', ['class' => 'imageContent'])?>
                                         <?php break;?>
                                         <?php /* ▲▲▲ メーカーログオン時の画像読込ココまで ▲▲▲ */?>
                                 <?php endswitch;?>
