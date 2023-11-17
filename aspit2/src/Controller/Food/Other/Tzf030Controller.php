@@ -253,14 +253,28 @@ class Tzf030Controller extends BaseAspitOtherController
         $createDateTime = $requestData['createDateTime'];
         $searchConditionData = [];
         $searchConditionMeisai = [];
+        $workDao = new Tzf030Dao($this, ConnectionNo::STANDARD);
 
         try {
+            //内部設定データの取得
+            $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
+            $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
+            $searchConditionMeisai = $dao->selectSettingDataMeisaiList($requestData['recodeNo']);
+            if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
+                //・DB接続（勤怠DB接続）
+                $this->connectDatabase(ConnectionNo::KINTAI);
+                $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
+            }
+            // 更新対象データ取得
+            $updateDataList = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData);
+
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                // ワークテーブル事前削除
-                $dao->deleteWorkTable();
+                // ワークテーブル登録
+                $this->logger->debug('Spl020Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $workDao->insertWorkTable($createDateTime, $updateDataList, $requestData['recodeNo'], $searchConditionData, $searchConditionMeisai);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
@@ -278,18 +292,6 @@ class Tzf030Controller extends BaseAspitOtherController
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //内部設定データの取得
-            $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
-            $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
-            $searchConditionMeisai = $dao->selectSettingDataMeisaiList($requestData['recodeNo']);
-            // 内部設定明細ワークデータ取得
-            $settingMeisaiWorkList = $dao->selectWorkTable($requestData['recodeNo']);
-            if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
-                //・DB接続（勤怠DB接続）
-                $this->connectDatabase(ConnectionNo::KINTAI);
-                $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
-            }
-            $pagingData = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData, $settingMeisaiWorkList);
             if (count($searchConditionMeisai) === 0) {
                 $resultCode = CODE_DB_ERROR;
             } elseif ($pagingData->total === 0) {
