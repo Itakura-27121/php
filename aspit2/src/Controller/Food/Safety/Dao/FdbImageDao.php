@@ -392,7 +392,7 @@ SELECT [製造工程図] FROM [WM_FDB商品情報_品質詳細] WITH(NOLOCK)
 SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('aspitId', '');
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
                 $stmt->bindStrValue('createDate', $requestData['createDate']);
                 $stmt->bindIntValue('requestId', $requestData['requestId']);
                 $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
@@ -414,7 +414,7 @@ SELECT [品質規格と管理基準] FROM [WM_FDB商品情報_品質詳細] WITH
 SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('aspitId', '');
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
                 $stmt->bindStrValue('createDate', $requestData['createDate']);
                 $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
                 $stmt->bindStrValue('makerCode', $requestData['makerCode']);
@@ -436,7 +436,7 @@ SELECT [添付ファイル] FROM [WM_FDBASPIT添付ファイル] WITH(NOLOCK)
 SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('aspitId', '');
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
                 $stmt->bindStrValue('createDate', $requestData['createDate']);
                 $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
                 $stmt->bindStrValue('makerCode', $requestData['makerCode']);
@@ -459,7 +459,7 @@ SELECT [画像ファイル] FROM [WM_FDB画像情報] WITH(NOLOCK)
 SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('aspitId', '');
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
                 $stmt->bindStrValue('createDate', $requestData['createDate']);
                 $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
                 $stmt->bindStrValue('makerCode', $requestData['makerCode']);
