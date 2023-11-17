@@ -500,6 +500,7 @@ SQL;
 SELECT [製造工程図] FROM [TMP_FDB商品情報_品質詳細] WITH(NOLOCK)
  WHERE [作成日時] = :createDate
    AND [業者CD] = :gyoshaCode
+   AND [企業CD] = :kigyoCode
    AND [メーカーコード] = :makerCode
    AND [メーカープライベートコード] = :makerPrivateCode
    AND [共通商品コード] = :commonItemCode
@@ -509,6 +510,7 @@ SQL;
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDate', $requestData['createDate']);
                 $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+                $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
                 $stmt->bindStrValue('makerCode', $requestData['makerCode']);
                 $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
                 $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
@@ -519,6 +521,7 @@ SQL;
 SELECT [品質規格と管理基準] FROM [TMP_FDB商品情報_品質詳細] WITH(NOLOCK)
  WHERE [作成日時] = :createDate
    AND [業者CD] = :gyoshaCode
+   AND [企業CD] = :kigyoCode
    AND [メーカーコード] = :makerCode
    AND [メーカープライベートコード] = :makerPrivateCode
    AND [共通商品コード] = :commonItemCode
@@ -528,6 +531,7 @@ SQL;
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDate', $requestData['createDate']);
                 $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+                $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
                 $stmt->bindStrValue('makerCode', $requestData['makerCode']);
                 $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
                 $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
@@ -538,6 +542,7 @@ SQL;
 SELECT [添付ファイル] FROM [TMP_FDBASPIT添付ファイル] WITH(NOLOCK)
  WHERE [作成日時] = :createDate
    AND [業者CD] = :gyoshaCode
+   AND [企業CD] = :kigyoCode
    AND [メーカーコード] = :makerCode
    AND [メーカープライベートコード] = :makerPrivateCode
    AND [共通商品コード] = :commonItemCode
@@ -548,6 +553,7 @@ SQL;
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDate', $requestData['createDate']);
                 $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+                $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
                 $stmt->bindStrValue('makerCode', $requestData['makerCode']);
                 $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
                 $stmt->bindStrValue('commonItemCode', $requestData['commonItemCode']);
