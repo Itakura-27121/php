@@ -134,7 +134,7 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">
                 <span>仕入先食材名称</span>
             <td>
-                <?= $this->AspitFood->text('shiiresakiShokuzaiName', 30); ?>
+                <?= $this->AspitFood->text('shiiresakiShokuzaiName', 50); ?>
                 <?= $this->AspitFood->radio('shiiresakiShokuzaiNameCondition', ["全て含む", "いずれかを含む"], ['val' => "1", "2"]); ?>
             </td>
         </tr>

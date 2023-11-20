@@ -45,7 +45,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">メーカー名</td>
                     <td>
-                        ＊ <?= $this->AspitFood->text('makerName', 50, ['class' => 'search-layer-criteria-name']); ?> ＊
+                        ＊ <?= $this->AspitFood->text('makerName', 25, ['class' => 'search-layer-criteria-name']); ?> ＊
                     </td>
                 </tr>
                 <tr>
@@ -69,7 +69,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">商品名称</td>
                     <td>
-                        ＊ <?= $this->AspitFood->text('shohinName', 100, ['class' => 'search-layer-criteria-name']); ?> ＊
+                        ＊ <?= $this->AspitFood->text('shohinName', 50, ['class' => 'search-layer-criteria-name']); ?> ＊
                     </td>
                 </tr>
                 <tr>
