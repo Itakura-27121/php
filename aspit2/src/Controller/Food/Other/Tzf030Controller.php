@@ -286,7 +286,7 @@ class Tzf030Controller extends BaseAspitOtherController
                 for ($i = 0; $i < $requestData['detailCount']; $i++) {
                     $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
                     $itemSuffix = implode('_', $keyData);
-                    $dao->insertWorkTable($requestData, $itemSuffix);
+                    $dao->updateWorkByMeisaiData($createDateTime, $requestData);
                 }
 
                 //・指定ページへのページネーション

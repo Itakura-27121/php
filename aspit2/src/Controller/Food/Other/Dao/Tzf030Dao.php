@@ -10,6 +10,7 @@ namespace App\Controller\Food\Other\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
@@ -422,9 +423,10 @@ SQL;
             $return = array_merge($data, array_combine($primaryKeyList, $primaryKeyDataList));
             foreach ($displayItemList as $displayItem) {
                 if ($displayItem['行番号'] == $data['行番号']) {
-                    return array_merge($return, $displayItem);
+                    return array_merge($displayItem, $return);
                 }
             }
+            return $return;
         }, $workDataList->data);
 
 
@@ -768,6 +770,95 @@ SQL;
             $stmt->bindStrValue('updateKeyData', $targetData['更新' . $updateKey]);
         }
         $stmt->executeSql();
+    }
+
+    /**
+     * 明細データによるワークテーブル更新処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $requestData    明細データ
+     * @throws AspitDatabaseArgumentException | AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkByMeisaiData(string $createDateTime, array $requestData)
+    {
+        for ($i = 0; $i < $requestData['detailCount']; $i++) {
+            // 行番号
+            $rowNumber = $requestData['rowNumber_' . $i];
+            // 接尾文字
+            $itemSuffix = $requestData['itemSuffix_' . $i];
+
+            // [WTM_内部設定画面]更新処理
+            $this->updateWorkMain($createDateTime, $requestData, $rowNumber, $itemSuffix);
+
+            // [WTM_内部設定画面_サブ]更新処理
+            $this->updateWorkSub($createDateTime, $requestData, $rowNumber, $itemSuffix);
+        }
+    }
+
+    /**
+     * [WTM_内部設定画面]更新処理。
+     *
+     * @param string $createDateTime [WTM_内部設定画面].[作成日時]
+     * @param array  $requestData    明細データ
+     * @param string $rowNumber      行番号
+     * @param string $itemSuffix     接尾文字
+     * @throws AspitDatabaseArgumentException | AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkMain(string $createDateTime, array $requestData, string $rowNumber, string $itemSuffix)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WTM_内部設定画面] SET
+ [削除区分] = :deleteKubun
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitID
+ AND [行番号] = :rowNumber
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        if (array_key_exists('deleteFlag_' . $itemSuffix, $requestData)) {
+            $stmt->bindIntValue('deleteKubun', $requestData['deleteFlag_' . $itemSuffix]);
+        } else {
+            $stmt->bindIntValue('deleteKubun', 0);
+        }
+        $stmt->bindIntValue('rowNumber', $rowNumber);
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WTM_内部設定画面_サブ]更新処理。
+     *
+     * @param string $createDateTime [WTM_内部設定画面_サブ].[作成日時]
+     * @param array  $requestData    明細データ
+     * @param string $rowNumber      行番号
+     * @param string $itemSuffix     接尾文字
+     * @throws AspitDatabaseArgumentException | AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkSub(string $createDateTime, array $requestData, string $rowNumber, string $itemSuffix)
+    {
+        for ($i = 0; $i < $requestData['rowCount']; $i++) {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [WTM_内部設定画面_サブ] SET
+ [更新する値] = :updateKeyData
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitID
+ AND [行番号] = :rowNumber
+ AND [更新する項目] = :updateKey
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitID', $this->getAspitID());
+            $stmt->bindIntValue('rowNumber', $rowNumber);
+            $stmt->bindStrValue('updateKey', $requestData['settingItem_' . $itemSuffix][$i]);
+            $stmt->bindStrValue('updateKeyData', $requestData['settingContent_' . $itemSuffix][$i]);
+            //UPDATE実行
+            $stmt->executeSql();
+        }
     }
     //endregion
 
