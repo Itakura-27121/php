@@ -747,7 +747,7 @@ function asOnClick_updateRecords() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_settingMeisaiForm = false;
 
     //更新実行
     as_updateRecords(aspit.getFormData(loadSettingMeisaiForm, null, null));
