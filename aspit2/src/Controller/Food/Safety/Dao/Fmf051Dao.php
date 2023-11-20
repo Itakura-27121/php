@@ -380,7 +380,7 @@ SQL;
         // 大分類名称
         //--------------------
         if ($this->getAspitSession()->workUserType() === UserType::HONBU && $criteria['daibunrui'] !== '0') {
-            $where_shokuzai .= ' AND [M_業者企業食材].[大分類CD] = :daibunruiCode';
+            $where_shokuzai .= ' AND [M_企業食材].[大分類CD] = :daibunruiCode';
             $parameterInfoList->addIntValue('daibunruiCode', $criteria['daibunrui']);
         }
 
@@ -520,19 +520,9 @@ SQL;
                 $where_shokuzai .= ' AND [M_業者企業食材].[商品情報管理区分] = 0';
                 break;
             case "1":
-                $where_shokuzai .= ' AND [M_FDB商品関連].[メーカーコード] IS NULL';
+                $where_shokuzai .= ' AND [M_FDB商品関連].[企業CD] IS NULL';
                 break;
             case "2":
-                $where_shokuzai .= <<< PARTS
-            AND (
-                (
-                    [M_業者企業食材].[企業CD] IS NOT NULL
-                    AND [M_業者企業食材].[商品情報管理区分] = 0
-                )
-                OR [M_FDB商品関連].[メーカーコード] IS NULL
-            )
-PARTS;
-
                 break;
         }
 
@@ -709,32 +699,7 @@ SELECT
 FROM
     (
         SELECT 0 AS [仕入先名称],0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [企業CD],0 AS [食材区分]
-        UNION
-        SELECT
-            [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者名称] AS [仕入先名称]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD] AS [業者食材CD]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材名称] AS [業者食材名称]
-            , MAX([FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ]) AS [送信ﾌﾗｸﾞ]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] AS [業者CD]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ].[企業CD] AS [企業CD]
-            , 0 AS [食材区分]
-        FROM
-            [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
-            INNER JOIN [M_仕入先] WITH (NOLOCK)
-                ON [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = [M_仕入先].[仕入先CD]
-        WHERE
-            [FD_ﾒｰﾙ送信ﾘｽﾄ].[新規ﾌﾗｸﾞ] = 1
-            AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD] <> ''
-            AND [企業CD] = :kigyoCode_subQuery2
-        GROUP BY
-            [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材名称]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者名称]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ].[新規ﾌﾗｸﾞ]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ].[企業CD]
-        HAVING
-            MAX([FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ]) <> 0
+        UNION SELECT 1 AS [仕入先名称],1 AS [業者食材CD],1 AS [業者食材名称],1 AS [送信ﾌﾗｸﾞ],1 AS [業者CD],1 AS [企業CD],1 AS [食材区分]
     ) AS TMP
     LEFT JOIN (
         SELECT
@@ -744,7 +709,7 @@ FROM
         FROM
             [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
         WHERE
-            [ﾕｰｻﾞID] = :logonUserId
+            [ﾕｰｻﾞID] = :logonUserId_tmp
             AND [送信ﾌﾗｸﾞ] = 0
             AND [企業CD] = :kigyoCode_joinTable
     ) AS TMP_送信待ちﾘｽﾄ
@@ -777,14 +742,63 @@ SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('logonUserId',$this->getAspitSession()->logonUserId());
+        $parameterInfoList->addStrValue('logonUserId_tmp',$this->getAspitSession()->logonUserId());
 
         //--------------------
         // ログオン企業コード
         //--------------------
-        $parameterInfoList->addIntValue('kigyoCode_subQuery2', $this->getAspitSession()->workComCode());
         $parameterInfoList->addIntValue('kigyoCode_joinTable', $this->getAspitSession()->workComCode());
 
+        //--------------------
+        // FD_ﾒｰﾙ送信ﾘｽﾄ
+        //--------------------
+        $search = 'UNION SELECT 1 AS [仕入先名称],1 AS [業者食材CD],1 AS [業者食材名称],1 AS [送信ﾌﾗｸﾞ],1 AS [業者CD],1 AS [企業CD],1 AS [食材区分]';
+        if ($criteria['relationShohinKbn'] !== '0') {
+            $subQueryMailList = <<<SQL
+SELECT
+    [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者名称] AS [仕入先名称]
+    , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD] AS [業者食材CD]
+    , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材名称] AS [業者食材名称]
+    , MAX([FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ]) AS [送信ﾌﾗｸﾞ]
+    , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] AS [業者CD]
+    , [FD_ﾒｰﾙ送信ﾘｽﾄ].[企業CD] AS [企業CD]
+    , 0 AS [食材区分]
+FROM
+    [FD_ﾒｰﾙ送信ﾘｽﾄ] WITH (NOLOCK)
+    INNER JOIN [M_仕入先] WITH (NOLOCK)
+        ON [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = [M_仕入先].[仕入先CD]
+WHERE
+    [FD_ﾒｰﾙ送信ﾘｽﾄ].[新規ﾌﾗｸﾞ] = 1
+    AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] IN (
+        SELECT
+            [仕入先CD]
+        FROM
+            [M_企業仕入先] WITH (NOLOCK)
+        WHERE
+            [企業CD] = :kigyoCode_mailList
+            AND [仕入先CD] IS NOT NULL
+    )
+    AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = :shiiresakiCode_mailList
+GROUP BY
+    [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD]
+    , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材名称]
+    , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者名称]
+    , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD]
+    , [FD_ﾒｰﾙ送信ﾘｽﾄ].[新規ﾌﾗｸﾞ]
+    , [FD_ﾒｰﾙ送信ﾘｽﾄ].[企業CD]
+HAVING
+    MAX([FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ]) <> 0
+SQL;
+            $parameterInfoList->addIntValue('kigyoCode_mailList', $this->getAspitSession()->workComCode());
+            if ($criteria['shiiresaki'] !== '0') {
+                $parameterInfoList->addIntValue('shiiresakiCode_mailList', $criteria['shiiresaki']);
+            } else {
+                $subQueryMailList = str_replace('AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = :shiiresakiCode_mailList', '', $subQueryMailList);
+            }
+            $sql = str_replace($search, ' UNION '. $subQueryMailList, $sql);
+        } else {
+            $sql = str_replace($search, '', $sql);
+        }
 
         //--------------------
         // TMPテーブルへの絞込
@@ -1078,29 +1092,7 @@ SELECT
     , TMP.[食材区分]
 FROM
     (
-        SELECT
-            [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者食材CD] AS [業者食材CD]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者食材名称] AS [業者食材名称]
-            , MAX([FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[送信ﾌﾗｸﾞ]) AS [送信ﾌﾗｸﾞ]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者CD] AS [業者CD]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[JANCD] AS [JANCD]
-            , 0 AS [食材区分]
-        FROM
-            [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先] WITH (NOLOCK)
-        WHERE
-            [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[ﾒｰｶｰCD] = :makerCode_mail
-            AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[新規ﾌﾗｸﾞ] = '1'
-            AND [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者食材CD] <> ''
-        GROUP BY
-            [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者食材CD]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者食材名称]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[業者CD]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[新規ﾌﾗｸﾞ]
-            , [FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[JANCD]
-        HAVING
-            MAX([FD_ﾒｰﾙ送信ﾘｽﾄ_仕入先].[送信ﾌﾗｸﾞ]) <> '0'
-        UNION
-        SELECT 0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [JANCD],0 AS [食材区分]
+    SELECT 0 AS [業者食材CD],0 AS [業者食材名称],0 AS [送信ﾌﾗｸﾞ],0 AS [業者CD],0 AS [JANCD],0 AS [食材区分]
     ) AS TMP
     LEFT JOIN (
         SELECT
@@ -1129,7 +1121,6 @@ SQL;
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addIntValue('makerCode_select', $criteria['maker']);
-        $parameterInfoList->addIntValue('makerCode_mail', $criteria['maker']);
         $parameterInfoList->addIntValue('makerCode_list', $criteria['maker']);
         $parameterInfoList->addStrValue('hidMakerName', $criteria['hidMakerName']);
 
