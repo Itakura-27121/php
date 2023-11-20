@@ -597,6 +597,7 @@ function asOnClick_loadSettingMeisai() {
             return;
         }
     }
+    isModified_settingMeisaiForm = false;
 
     //クッキー値保存
     aspit.saveCookie("pageLimit_layer", $(searchMeisaiForm.pageLimit).val());
