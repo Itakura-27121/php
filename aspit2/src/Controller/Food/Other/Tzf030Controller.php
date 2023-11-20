@@ -266,7 +266,9 @@ class Tzf030Controller extends BaseAspitOtherController
                 $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
             }
             // 更新対象データ取得
-            $updateDataList = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData);
+            $updateDataList = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData);
+            // 表示項目取得
+            $displayItemList = $dao->selectDisplayItemList($searchConditionData, $requestData);
 
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
@@ -280,7 +282,7 @@ class Tzf030Controller extends BaseAspitOtherController
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                // ワークテーブルの登録
+                // ワークテーブル更新
                 for ($i = 0; $i < $requestData['detailCount']; $i++) {
                     $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
                     $itemSuffix = implode('_', $keyData);
@@ -291,6 +293,9 @@ class Tzf030Controller extends BaseAspitOtherController
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
+
+            // 画面表示ﾃﾞｰﾀの取得
+            $workDao->selectSearchSettingMeisai($requestData['createDateTime'], $pagingData, $displayItemList);
 
             if (count($searchConditionMeisai) === 0) {
                 $resultCode = CODE_DB_ERROR;

@@ -199,7 +199,7 @@ SQL;
     }
 
     /**
-     * 更新対象項目の取得処理（ページネーションあり）
+     * ワーク登録用データの取得処理
      *
      * @param array $searchItem       検索条件
      * @param array $searchMeisaiItem 検索明細条件
@@ -307,12 +307,203 @@ SQL;
     }
 
     /**
+     * 内部設定明細レイヤ表示項目の取得処理
+     *
+     * @param array $searchItem  検索条件
+     * @param array $requestData 検索条件（画面項目）
+     * @return array 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDisplayItemList(array $searchItem, array $requestData): array
+    {
+        $searchTable = $searchItem['検索テーブル'];
+        $updateTable = $searchItem['更新対象テーブル'];
+
+        //SQL構築
+        $searchList = array_map(function ($item) use ($searchTable) {
+            // 表示項目にテーブル名が設定してある場合を考慮
+            if (strstr($item, '.')) {
+                return $item;
+            } else {
+                return $searchTable . '.' . $item;
+            }
+        }, explode(',', $searchItem['表示項目']));
+
+        // 結合条件の生成
+        $searchConditionList = explode(',', $searchItem['検索項目']);
+        $onList = array_map(function ($searchCondition) use ($searchTable, $updateTable) {
+            // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
+            if (strstr($searchCondition, '.')) {
+                return $searchCondition . ' = ' . $updateTable . '.' . mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
+            } else {
+                return $searchTable . '.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
+            }
+        }, $searchConditionList);
+
+        // 検索条件の生成
+        $whereConditionList = [];
+        $parameterInfoList = new ParameterInfoList();
+        $i = 0;
+        foreach ($searchConditionList as $searchCondition) {
+            $codeFrom = 'codeFrom_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT);
+            $codeTo = 'codeTo_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT);
+            $codeMethod = 'codeMethod_' . str_pad((string)$i, 3, '0', STR_PAD_LEFT);
+
+            switch ($requestData[$codeMethod]) {
+                case CodeMethod::VALUE:
+                    if ($this->notEmpty($requestData[$codeFrom])) {
+                        // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
+                        if (strstr($searchCondition, '.')) {
+                            $whereConditionList[] = $searchCondition . ' = :' . $codeFrom;
+                        } else {
+                            $whereConditionList[] = $searchTable . '.' . $searchCondition . ' = :' . $codeFrom;
+                        }
+                        $parameterInfoList->addIntValue($codeFrom, $requestData[$codeFrom]);
+                    }
+                    break;
+                case CodeMethod::RANGE:
+                    if ($this->notEmpty($requestData[$codeFrom])) {
+                        // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
+                        if (strstr($searchCondition, '.')) {
+                            $whereConditionList[] = $searchCondition . ' >= :' . $codeFrom;
+                        } else {
+                            $whereConditionList[] = $searchTable . '.' . $searchCondition . ' >= :' . $codeFrom;
+                        }
+                        $parameterInfoList->addIntValue($codeFrom, $requestData[$codeFrom]);
+                    }
+                    if ($this->notEmpty($requestData[$codeTo])) {
+                        // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
+                        if (strstr($searchCondition, '.')) {
+                            $whereConditionList[] = $searchCondition . ' <= :' . $codeTo;
+                        } else {
+                            $whereConditionList[] = $searchTable . '.' . $searchCondition . ' <= :' . $codeTo;
+                        }
+                        $parameterInfoList->addIntValue($codeTo, $requestData[$codeTo]);
+                    }
+                    break;
+            }
+            $i++;
+        }
+
+        $sql = 'SELECT ROW_NUMBER() OVER(ORDER BY ' . implode(',', $searchList) . ') AS 行番号, ' . implode(' , ', $searchList);
+        $sql .= ' FROM ' . $searchTable;
+        $sql .= ' LEFT OUTER JOIN ' . $updateTable;
+        $sql .= ' ON ' . implode(' AND ', $onList);
+        if ($this->notEmpty($whereConditionList)) {
+            $sql .= ' WHERE ' . implode(' AND ', $whereConditionList);
+        }
+        $sql .= ' ORDER BY ' . implode(',', $searchList);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //全項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 内部設定明細レイヤ表示データ取得処理。
+     *
+     * @param string     $createDateTime  作成日時
+     * @param PagingItem $pagingData      ページネーション用
+     * @param array      $displayItemList 表示項目データ
+     * @return PagingItem 検索結果
+     * @throws AspitDatabaseException
+     */
+    public function selectSearchSettingMeisai(string $createDateTime, PagingItem $pagingData, array $displayItemList): PagingItem
+    {
+        // WTM_内部設定画面の取得
+        $workDataList = $this->selectWork($createDateTime, $pagingData);
+        $workDataList->data = array_map(function ($data) use ($displayItemList) {
+            $primaryKeyList = array_map(function ($primaryKey) {
+                return '検索' . $primaryKey;
+            }, explode(',', $data['主キー']));
+            $primaryKeyDataList = explode(',', $data['主キーの値']);
+            $return = array_merge($data, array_combine($primaryKeyList, $primaryKeyDataList));
+            foreach ($displayItemList as $displayItem) {
+                if ($displayItem['行番号'] == $data['行番号']) {
+                    return array_merge($return, $displayItem);
+                }
+            }
+        }, $workDataList->data);
+
+
+        // WTM_内部設定画面_サブの取得
+        $pagingData->data = array_map(function ($workData) use ($createDateTime) {
+            $workMeisaiDataList = $this->selectWorkSub($createDateTime, $workData);
+            foreach ($workMeisaiDataList as $workMeisaiData) {
+                $workData['更新' . $workMeisaiData['更新する項目']] = $workMeisaiData['更新する値'];
+            }
+            return $workData;
+        }, $workDataList->data);
+        return $pagingData;
+    }
+
+    /**
+     * [WTM_内部設定画面]の取得処理。
+     *
+     * @param string     $createDateTime 作成日時
+     * @param PagingItem $pagingData     ページネーション用
+     * @return PagingItem WTM_内部設定画面
+     * @throws AspitDatabaseException
+     */
+    public function selectWork(string $createDateTime, PagingItem $pagingData): PagingItem
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [行番号]
+     , [レコード番号]
+     , [主キー]
+     , [主キーの値]
+     , [削除区分]
+  FROM [WTM_内部設定画面] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //全項目取得
+        return $stmt->selectPageData($pagingData);
+    }
+
+    /**
+     * [WTM_内部設定画面_サブ]の取得処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $workData       ページネーション用ワークデータ
+     * @return array WTM_内部設定画面_サブ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectWorkSub(string $createDateTime, array $workData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [行番号]
+     , [更新する項目]
+     , [更新する値]
+  FROM [WTM_内部設定画面_サブ] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID] = :aspitId
+   AND [行番号] = :rowNumber
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumber', $workData['行番号']);
+        //全項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
      * 更新対象テーブルレコード存在チェック
      *
      * @param array  $searchConditionList 検索項目リスト
      * @param string $updateTable         更新対象テーブル
      * @param array  $requestData         検索条件
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectExistsUpdateTable(array $searchConditionList, string $updateTable, array $requestData): bool
     {
@@ -492,7 +683,7 @@ SQL;
     }
 
     /**
-     * ワークテーブル登録処理。
+     * [WTM_内部設定画面]登録処理。
      *
      * @param string $createDateTime      [WTM_内部設定画面].[作成日時]
      * @param array  $targetData          登録対象データ
@@ -539,7 +730,7 @@ SQL;
     }
 
     /**
-     * サブワークテーブル登録処理。
+     * [WTM_内部設定画面_サブ]登録処理。
      *
      * @param string $createDateTime [WTM_内部設定画面_サブ].[作成日時]
      * @param array  $targetData     登録対象データ
