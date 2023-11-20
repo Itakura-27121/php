@@ -96,10 +96,12 @@ use App\View\AspitFoodView;
                                 <?php foreach ($searchItemList as $searchItem): ?>
                                     <?= $this->AspitFood->hidden('searchItem_' . $itemSuffix . '[]', ['val' => $row['検索' . $searchItem]]); ?>
                                 <?php endforeach; ?>
+                                <?= $this->AspitFood->hidden('rowNumber_' . $itemSuffix, ['val' => $row['行番号']]); ?>
                                 <?= $this->AspitFood->hidden('itemSuffix_' . $key, ['val' => $itemSuffix]); ?>
                             <?php endif; ?>
                         </td>
                         <td class="setting-content">
+                            <?= $this->AspitFood->hidden('settingItem_' . $itemSuffix . '[]', ['val' => $searchConditionMeisai[$i]['項目名']]); ?>
                             <?php if ($searchConditionMeisai[$i]['入力方法'] === '1'): ?>
                                 <?= $this->AspitFood->text('settingContent_' . $itemSuffix . '[]', $searchConditionMeisai[$i]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row['更新' . $searchConditionMeisai[$i]['項目名']]]); ?>
                             <?php endif; ?>
@@ -158,6 +160,7 @@ use App\View\AspitFoodView;
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->hidden('rowCount', ['val' => $rowCount]); ?>
     <?= $this->AspitFood->hidden('updateTable', ['val' => $searchConditionData['更新対象テーブル']]); ?>
     <?= $this->AspitFood->hidden('searchCondition', ['val' => $searchConditionData['検索項目']]); ?>
     <?= $this->AspitFood->formEnd(); ?>

@@ -732,7 +732,29 @@ class Tmf610Controller extends BaseAspitMasterController
                 $employeeSql = $dao->createSqlTargetEmployeeInfo($requestData);
                 $dao->insertTargetEmployee($requestData, $employeeSql);
 
-                return $dao->insertDataForCsvDownload($requestData, $createDateTime, $headerItemList);
+                $nendoAndGetsudoMonthList = [];
+                //[MNT_従業員マスタ所定時間DL企業]の存在チェック
+                if ($dao->selectExistFixedDownloadKigyo($requestData)) {
+                    //昨年度の取得（YYYY）
+                    $fixedYear = (int)date_create_immutable('today -1 year')->format('Y');
+                    //人件費累計開始日を取得
+                    $fixedMonth = $dao->selectTotalCostStartDate($requestData);
+                    //FC企業とザー企業の人件費累計開始日同一チェック
+                    if (count($fixedMonth) == 1) {
+                        $tmpDate = date_create_immutable($fixedYear . '/' . $fixedMonth[0] . '/01');
+                        for ($diffY = 0; $diffY < 3; $diffY++) {
+                            $nendo = $fixedYear + $diffY;
+                            for ($diffM = 0; $diffM < 12; $diffM++) {
+                                //年度、月度の月を取得
+                                $nendoAndGetsudoMonthList[] = ['nendo' => $nendo, 'month' => $tmpDate->modify("+ $diffM month")->format('n')];
+                            }
+                        }
+                    } else {
+                        //FC企業とザー企業の人件費累計開始日が異なる場合
+                        return 'fixedError';
+                    }
+                }
+                return $dao->insertDataForCsvDownload($requestData, $createDateTime, $headerItemList, $nendoAndGetsudoMonthList);
             }, $dao->getConnectionNo());
 
             if ($shoriId <> 'fixedError') {
