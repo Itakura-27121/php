@@ -3706,9 +3706,11 @@ SQL;
                     'imageKubun' => $requestData['imageKubun'] ?: '',
                 ];
 
-                //TODO 画像区分＝G09,G10,G99は削除対象が違う
-                //TODO G09,G10 -> WM_FDB商品情報_品質詳細 の 画像情報のみ
-                //TODO G99 -> レコード全部
+                //・画像区分によっては削除対象が「WM_FDB画像情報」ではない。
+                $count = $this->deleteWorkFdbImage($requestData['imageKubun'], $requestData['createDateTime']);
+                if ($count > 0) {
+                    return;
+                }
                 break;
             default:
                 break;
@@ -3778,6 +3780,66 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         $stmt->executeSql();
+    }
+
+    /**
+     * FDB情報ワークの画像情報の削除処理。
+     *
+     * @param string $imageKubun     画像区分
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkFdbImage(string $imageKubun, string $createDateTime): int
+    {
+        //SQL構築
+        switch ($imageKubun) {
+            case 'G09':
+                //SQL構築
+                $sql = <<<SQL
+UPDATE [WM_FDB商品情報_品質詳細] SET
+ [製造工程図] = NULL
+,[製造工程図_拡張子] = NULL
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                //削除実行
+                return $stmt->executeSql();
+            case 'G10':
+                //SQL構築
+                $sql = <<<SQL
+UPDATE [WM_FDB商品情報_品質詳細] SET
+ [品質規格と管理基準] = NULL
+,[品質規格と管理基準_拡張子] = NULL
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                //削除実行
+                return $stmt->executeSql();
+            case 'G99':
+                //SQL構築
+                $sql = <<<SQL
+DELETE FROM [WM_FDBASPIT添付ファイル]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                //削除実行
+                return $stmt->executeSql();
+            default:
+                //それ以外の画像区分は共用の削除処理を実施
+                return 0;
+        }
     }
 
     /**
