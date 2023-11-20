@@ -606,9 +606,9 @@ class Fmf020FdbData
     public function getDataAsImageKeys(string $key, bool $isMaster = false): array
     {
         if ($isMaster) {
-            return $this->fdbMasterImageList[$key];
+            return $this->fdbMasterImageList[$key] ?: [];
         } else {
-            return $this->imageList[$key];
+            return $this->imageList[$key] ?: [];
         }
     }
 

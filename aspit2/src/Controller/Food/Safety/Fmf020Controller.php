@@ -1383,6 +1383,8 @@ HTML;
      * 画像登録レイヤHTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerImage で呼ばれる。
+     *
+     * @throws AspitException DBエラー発生時
      */
     public function loadLayerImage()
     {
@@ -1391,10 +1393,13 @@ HTML;
 
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
-        $requestData = $this->request->getData() + [
-                'createDateTime' => '',
-                'imageKubun'     => '',
-            ];
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'numberKey'      => '',
+            'imageKubun'     => '',
+            'fileCode'       => '',
+        ];
 
         $limitSizeMB = self::LIMIT_SIZE_MB;
         //・許可する拡張子を変更
@@ -1404,10 +1409,11 @@ HTML;
             $accept = implode(',', self::EXTENSION_LIST);
         }
 
-        //TODO:画像表示するcontrollerURL？ 画像取得してbase64エンコード？
+        //・画像ファイル情報の取得
+        $fileInfo = $dao->selectFdbFileInfo($requestData);
 
         //・View変数の初期化
-        $this->set(compact('requestData', 'accept', 'limitSizeMB'));
+        $this->set(compact('requestData', 'accept', 'limitSizeMB', 'fileInfo'));
     }
 
     /**
@@ -1423,25 +1429,24 @@ HTML;
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
-
-        $fileInfo = $requestData['file'];
+        $requestData += [
+            'createDateTime' => '',
+            'numberKey'      => '',
+            'imageKubun'     => '',
+            'fileCode'       => '',
+        ];
 
         try {
-            //・ファイル情報を取得
-            $fdbInfo = [
-                'fileContent'    => file_get_contents($fileInfo['tmp_name']),
-                'extension'      => substr($fileInfo['name'], strrpos($fileInfo['name'], '.') + 1),
-                'createDateTime' => $requestData['createDateTime'],
-                'imageKubun'     => $requestData['imageKubun'],
-            ];
             //・サーバ接続情報を取得
             [$serverName, $connectionInfo] = $this->getServerConnectionInfo();
+
             //・ワーク更新
-            $dao->updateFdbFile($serverName, $connectionInfo, $fdbInfo);
+            $dao->updateFdbFile($serverName, $connectionInfo, $requestData);
 
             $resultData = [
                 'resultCode' => CODE_SUCCESSFUL,
             ];
+            $this->logger->error('Fmf020Controller->uploadFiles：ファイルアップロード成功');
         } catch (AspitException $e) {
             $resultData = [
                 'resultCode' => $e->getCode(),
@@ -1660,7 +1665,7 @@ HTML;
 
         try {
             //・ファイル名・保存先ファイルパスを取得
-            //TODO:ASPからコピペ
+            //TODO: ASPからコピペ
             //  '変数に値をセット
             //	ReadDirectory         = Trim(CStr(Request("hidOutPutPath")))
             //	FileNmExcel           = Trim(CStr(Request("hidOutPutFile")))

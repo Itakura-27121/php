@@ -667,12 +667,14 @@ HTML;
                                     <div class="flexbox-flex-end">
                                         <div id="actionEnableImage_<?= h($categoryKey) ?>"
                                              class="category-additional-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
-                                             data-category="<?= h($categoryKey) ?>">
+                                             data-category="<?= h($categoryKey) ?>"
+                                             data-image-kubun="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
                                             登録
                                         </div>
                                         <div id="actionDisableImage_<?= h($categoryKey) ?>"
                                              class="category-additional-button text-button <?= h($isExistImage ? '' : 'display-none') ?>"
-                                             data-category="<?= h($categoryKey) ?>">
+                                             data-category="<?= h($categoryKey) ?>"
+                                             data-image-kubun="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
                                             削除
                                         </div>
                                         <div id="actionToggleCategory_<?= h($categoryKey) ?>"
@@ -698,20 +700,26 @@ HTML;
                             <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                         </td>
 
-                        <?php if ($category['ｶﾃｺﾞﾘｰCD'] === 'G99' || $item['項目連番'] === '1'): ?>
+                        <?php
+                        //画像取得用キー
+                        $imageKeys = $fdbImage->getDataAsImageKeys($item['numberKey']);
+                        ?>
+                        <?php if (!empty($imageKeys)): ?>
                             <?php /* ファイルの表示 */ ?>
-                            <?php
-                            $keys = $fdbImage->getDataAsImageKeys($item['numberKey']);
-                            ?>
                             <td>
                                 <div class="flexbox-flex-start">
                                     <div>
-                                        <?= $this->AspitFood->fdbImageWork($keys['createDateTime'], $keys['gyoshaCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                        <span class="link-text download-file">ダウンロード</span>
+                                        <?= $this->AspitFood->fdbImageWork($imageKeys['createDateTime'], $imageKeys['gyoshaCode'], $imageKeys['makerCode'], $imageKeys['makerPrivateCode'], $imageKeys['commonShohinCode'], $imageKeys['imageKubun'], $imageKeys['fileCode'], [
+                                            'id' => 'fdbImage_' . $item['numberKey']
+                                        ]) ?>
                                     </div>
                                     <div>
                                         <div id="actionLoadLayerImage_<?= h($item['numberKey']) ?>"
                                              class="input-additional-button text-button base-color-button"
-                                             data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
+                                             data-number-key="<?= h($item['numberKey']) ?>"
+                                             data-image-kubun="<?= h($imageKeys['imageKubun']) ?>"
+                                             data-file-code="<?= h($imageKeys['fileCode']) ?>">
                                             画像登録
                                         </div>
                                     </div>
@@ -719,14 +727,15 @@ HTML;
                             </td>
                             <?php if ($fdbImage->isExistMaster()): ?>
                                 <?php
-                                $keys = $fdbImage->getDataAsImageKeys($item['numberKey'], true);
+                                //画像取得用キー（マスタ）
+                                $imageKeys = $fdbImage->getDataAsImageKeys($item['numberKey'], true);
                                 ?>
                                 <td class="fdb-cell-master">
                                     <div>
-                                        <?php if ($keys['type'] === 'kigyo'): ?>
-                                            <?= $this->AspitFood->fdbImageKigyo($keys['kigyoCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                        <?php if ($imageKeys['type'] === 'kigyo'): ?>
+                                            <?= $this->AspitFood->fdbImageKigyo($imageKeys['kigyoCode'], $imageKeys['makerCode'], $imageKeys['makerPrivateCode'], $imageKeys['commonShohinCode'], $imageKeys['imageKubun'], $imageKeys['fileCode']) ?>
                                         <?php else: ?>
-                                            <?= $this->AspitFood->fdbImage($keys['gyoshaCode'], $keys['makerCode'], $keys['makerPrivateCode'], $keys['commonShohinCode'], $keys['imageKubun'], $keys['fileCode']) ?>
+                                            <?= $this->AspitFood->fdbImage($imageKeys['gyoshaCode'], $imageKeys['makerCode'], $imageKeys['makerPrivateCode'], $imageKeys['commonShohinCode'], $imageKeys['imageKubun'], $imageKeys['fileCode']) ?>
                                         <?php endif; ?>
                                     </div>
                                 </td>

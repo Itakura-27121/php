@@ -1338,11 +1338,9 @@ function asOnClick_toggleCategory(vObj) {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function asOnClick_enableImage(vObj) {
-    const xCategory = $(vObj).data("category");
-
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_IMAGE},
-        {"name": "imageKubun", "value": xCategory.split("_")[1]},
+        {"name": "imageKubun", "value": $(vObj).data("imageKubun")},
     ];
     //ワーク更新
     dfd_updateWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
@@ -1351,7 +1349,7 @@ function asOnClick_enableImage(vObj) {
                 asToggle_categoryToggleIcon(vCategory);
                 asToggle_categoryGroup(vCategory, false);
             };
-        })(xCategory));
+        })($(vObj).data("category")));
 }
 
 /**
@@ -1364,10 +1362,9 @@ function asOnClick_disableImage(vObj) {
         return;
     }
 
-    const xCategory = $(vObj).data("category");
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_IMAGE},
-        {"name": "imageKubun", "value": xCategory.split("_")[1]},
+        {"name": "imageKubun", "value": $(vObj).data("imageKubun")},
     ];
     //ワーク削除
     dfd_deleteWorkRecord(aspit.getFormData(inputForm, xMergeData, null))
@@ -1378,7 +1375,7 @@ function asOnClick_disableImage(vObj) {
                 //完了時処理
                 as_updateRecord_complete();
             };
-        })(xCategory));
+        })($(vObj).data("category")));
 }
 
 /**
@@ -2601,7 +2598,9 @@ function asOnClick_loadImageLayer(vObj) {
 
     const xMergeData = [
         {"name": "createDateTime", "value": $(inputForm.createDateTime).val()},
-        {"name": "imageKubun", "value": $(vObj).data("category")},
+        {"name": "numberKey", "value": $(vObj).data("numberKey")},
+        {"name": "imageKubun", "value": $(vObj).data("imageKubun")},
+        {"name": "fileCode", "value": $(vObj).data("fileCode")},
     ];
     //レイヤ表示
     as_loadImageLayer(aspit.getFormData(null, xMergeData, null));
@@ -2644,8 +2643,6 @@ function as_loadImageLayer(vData) {
  * ・ShokuzaiFileUpload.js をほぼコピー。（単一画像用に改修）
  * ・そのため、 load_image_layer.ctp の内容も ShokuzaiFileUpload/load_layer.ctp に合わせている。
  * ・upload時の処理を独自実装するため個別対応
- *
- * TODO: 不要な処理、など無いか後で精査
  */
 function asInitialize_loadImageLayer() {
     const xLayerLevel = 1;
@@ -2658,10 +2655,7 @@ function asInitialize_loadImageLayer() {
     const xExtensionList = $file.attr("accept").replace(/\./g, "").split(",");
     const LIMIT_SIZE_MB = $("#LIMIT_SIZE_MB").val();
 
-    //TODO: 役割不明
-    const $file_Id = $("#shokuzaiFileUpload_file_Id");
-    const $file_Name = $("#shokuzaiFileUpload_file_Name");
-    const xFileId = $("#shokuzaiFileUpload_fileId").val();
+    const xNumberKey = $("#shokuzaiFileUpload_numberKey").val();
 
     let xSelectedFile = null;
     let xModifyFlag = false;
@@ -2698,8 +2692,6 @@ function asInitialize_loadImageLayer() {
         }
         xModifyFlag = true;
         xSelectedFile = vFile;
-        $file_Id.val("");
-        $file_Name.val("");
         _setFileName(vFile.name);
     };
     /**
@@ -2729,8 +2721,6 @@ function asInitialize_loadImageLayer() {
         //ファイルのクリア、画像のクリア、ファイル名＝vMessage、選択ボタン表示、キャンセルボタン非表示
         xModifyFlag = true;
         xSelectedFile = null;
-        $file_Id.val("");
-        $file_Name.val("");
         $file.val("");
         $fileImage.attr("src", "");
         $fileName.text(vMessage);
@@ -2820,8 +2810,10 @@ function asInitialize_loadImageLayer() {
             , success: function (json) {
                 aspit.log(json, "_uploadFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
-
-                    //TODO: 画像・添付ファイル情報の画像の更新
+                    //・画像を更新
+                    const $image = $("#fdbImage_" + xNumberKey);
+                    const xUrl = $image.attr("src");
+                    $image.removeAttr("src").attr("src", xUrl);
 
                     xModifyFlag = false;
                     aspit.closeLayer(xLayerLevel);
@@ -2892,24 +2884,23 @@ function asInitialize_loadImageLayer() {
         event.stopPropagation();
         event.preventDefault();
         $(this).addClass("dragover");
-    }).on("drop", (function (selectFile, confirm, vFileId) {
+    }).on("drop", (function (selectFile, confirm, vFileUrl) {
         return function (event) {
             event.stopPropagation();
             event.preventDefault();
             const xData = event.originalEvent.dataTransfer;
             const xFiles = xData.files;
             if (xFiles) {
-                if (vFileId > 0) {
+                if (vFileUrl !== "") {
                     if (!confirm("ファイルの選択を上書きしてよろしいですか？")) {
                         return;
                     }
-                    vFileId = 0;
                 }
                 //ファイル選択処理呼び出し
                 selectFile(xFiles[0]);
             }
         };
-    })(_selectFile, confirm, xFileId));
+    })(_selectFile, confirm, xFileUrl));
 
     //・ファイル選択ボタン押下時=>隠しフォームの<input type="file">の押下時処理を起動する=>ファイル選択処理へ
     $fileSelect.on("click", (function ($file) {
@@ -2919,18 +2910,17 @@ function asInitialize_loadImageLayer() {
     })($file));
 
     //・ファイルキャンセルボタン押下時=>選択したファイルを取り消す
-    $fileCancel.on("click", (function (confirm, clearFileName, vFileId) {
+    $fileCancel.on("click", (function (confirm, clearFileName, vFileUrl) {
         return function () {
-            if (vFileId > 0) {
+            if (vFileUrl !== "") {
                 if (!confirm("ファイルの選択を取り消してよろしいですか？")) {
                     return;
                 }
-                vFileId = 0;
             }
             //ファイルのクリア、画像のクリア、ファイル名＝「選択されていません」、選択ボタン表示、キャンセルボタン非表示
             clearFileName("選択されていません");
         };
-    })(confirm, _clearFileName, xFileId));
+    })(confirm, _clearFileName, xFileUrl));
 
     //・隠しフォームの<input type="file">の変更時=>ファイル選択処理を起動する
     $file.on("change", (function (selectFile, $file) {
