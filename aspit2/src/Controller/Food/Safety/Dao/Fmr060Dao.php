@@ -453,7 +453,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->workBrcCode());
         try {
-            return $stmt->selectArrayData();
+            return $stmt->selectFirstCol();
         } catch (AspitNoRecordException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
