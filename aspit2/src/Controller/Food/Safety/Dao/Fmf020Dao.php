@@ -5045,7 +5045,7 @@ SQL;
         }
         try {
             //・主キーを取得
-            $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
+            $primaryKeys = $this->selectWMPrimaryKey($requestData['createDateTime']);
 
             //・ファイル情報を取得
             $fileInfo = $requestData['file'];
