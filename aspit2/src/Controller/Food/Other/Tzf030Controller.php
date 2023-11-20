@@ -349,30 +349,30 @@ class Tzf030Controller extends BaseAspitOtherController
                 $this->logger->debug('Tzf030Controller->updateRecords：[WTM_内部設定画面][WTM_内部設定画面_サブ]ワークデータ更新');
                 $dao->updateWorkByMeisaiData($requestData['createDateTime'], $requestData);
 
-                // 内部設定明細ワークデータ取得
-                $searchConditionMeisaiWorkList = $dao->selectWorkTable($requestData['recodeNo']);
+                // 更新用[WTM_内部設定画面]取得
+                $workMainList = $dao->selectWorkMainForUpdate($requestData['createDateTime']);
 
-                foreach ($searchConditionMeisaiWorkList as $searchConditionMeisaiWork) {
-
-                    $keyData = explode(',', $searchConditionMeisaiWork['primaryKey']);
-                    if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
-                        //・DB接続（勤怠DB接続）
-                        $this->connectDatabase(ConnectionNo::KINTAI);
-                        $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
-                    }
-                    if ($searchConditionMeisaiWork['削除区分'] == 1) {
-                        // 実テーブル削除処理
-                        $result += $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
-                    } else {
-                        // 実テーブル登録・更新処理
-                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $searchConditionMeisaiWork['updateData']);
-                    }
+                // DB接続先確認
+                $workDao = new Tzf030Dao($this, ConnectionNo::STANDARD);
+                if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
+                    //・DB接続（勤怠DB接続）
+                    $this->connectDatabase(ConnectionNo::KINTAI);
+                    $workDao = new Tzf030Dao($this, ConnectionNo::KINTAI);
                 }
 
-                if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
-                    //・DB接続（通常DB接続）
-                    $this->connectDatabase(ConnectionNo::STANDARD);
-                    $dao = new Tzf030Dao($this, ConnectionNo::STANDARD);
+                foreach ($workMainList as $workMain) {
+                    $keyItemList = explode(',', $workMain['主キー']);
+                    $keyDataList = explode(',', $workMain['主キーの値']);
+
+                    if ($workMain['削除区分'] == 1) {
+                        // 実テーブル削除処理
+                        $result += $workDao->deleteTable($requestData['updateTable'], $keyItemList, $keyDataList);
+                    } else {
+                        // 更新用[WTM_内部設定画面_サブ]取得
+                        $workSubList = $dao->selectWorkSubForUpdate($requestData['createDateTime'], $workMain['行番号']);
+                        // 実テーブル登録・更新処理
+                        $result += $workDao->updateRecords($requestData['updateTable'], $keyItemList, $keyDataList, $workSubList);
+                    }
                 }
                 // ワークテーブル事後削除
                 $dao->deleteWorkTable();

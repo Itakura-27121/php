@@ -143,60 +143,58 @@ SQL;
     }
 
     /**
-     * 内部設定明細ワークデータ取得処理。
+     * 更新用[WTM_内部設定画面]取得処理。
      *
-     * @param string $recodeNo レコード番号
+     * @param string $createDateTime [WTM_内部設定画面].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectWorkTable(string $recodeNo): array
+    public function selectWorkMainForUpdate(string $createDateTime): array
     {
 //SQL構築
         $sql = <<<SQL
-SELECT [主キー]
+SELECT [行番号]
+     , [レコード番号]
+     , [主キー]
      , [主キーの値]
      , [削除区分]
-     , [更新する項目]
-     , [更新する値]
   FROM [WTM_内部設定画面] WITH(NOLOCK)
- WHERE [AspitID] = :aspitId
-   AND [レコード番号] = :recordNo
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID] = :aspitId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('recordNo', $recodeNo);
         //全項目取得
-        $workDataList = $stmt->selectArrayData();
+        return $stmt->selectArrayData();
+    }
 
-        $primaryKey = '';
-        $deleteKubun = '';
-        $tmpWorkDataList = [];
-        $tmpUpdateItemList = [];
-        $tmpUpdateDataList = [];
-        $targetWorkData = [];
-        foreach ($workDataList as $workData) {
-            if ($workData['主キーの値'] != $primaryKey) {
-                if ($primaryKey != '') {
-                    $tmpWorkDataList['primaryKey'] = $primaryKey;
-                    $tmpWorkDataList['削除区分'] = $deleteKubun;
-                    $tmpWorkDataList['updateData'] = array_combine($tmpUpdateItemList, $tmpUpdateDataList);
-                    $targetWorkData[] = $tmpWorkDataList;
-                }
-                $tmpUpdateItemList = [];
-                $tmpUpdateDataList = [];
-            }
-            $tmpUpdateItemList[] = $workData['更新する項目'];
-            $tmpUpdateDataList[] = $workData['更新する値'];
-            $primaryKey = $workData['主キーの値'];
-            $deleteKubun = $workData['削除区分'];
-        }
-        $tmpWorkDataList['primaryKey'] = $primaryKey;
-        $tmpWorkDataList['削除区分'] = $deleteKubun;
-        $tmpWorkDataList['updateData'] = array_combine($tmpUpdateItemList, $tmpUpdateDataList);
-        $targetWorkData[] = $tmpWorkDataList;
-
-        return $targetWorkData;
-
+    /**
+     * 更新用[WTM_内部設定画面_サブ]取得処理。
+     *
+     * @param string $createDateTime [WTM_内部設定画面_サブ].[作成日時]
+     * @param string $rowNumber      [WTM_内部設定画面_サブ].[行番号]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectWorkSubForUpdate(string $createDateTime, string $rowNumber): array
+    {
+//SQL構築
+        $sql = <<<SQL
+SELECT [行番号]
+    , [更新する項目]
+    , [更新する値]
+  FROM [WTM_内部設定画面_サブ] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID] = :aspitId
+   AND [行番号] = :rowNumber
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumber', $rowNumber);
+        //全項目取得
+        return $stmt->selectArrayData();
     }
 
     /**
@@ -504,10 +502,10 @@ SQL;
      *
      * @param array  $searchConditionList 検索項目リスト
      * @param string $updateTable         更新対象テーブル
-     * @param array  $requestData         検索条件
+     * @param array  $keyDataList         検索条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectExistsUpdateTable(array $searchConditionList, string $updateTable, array $requestData): bool
+    private function selectExistsUpdateTable(array $searchConditionList, string $updateTable, array $keyDataList): bool
     {
         //SQL生成
         $sql = 'SELECT *';
@@ -520,7 +518,7 @@ SQL;
             $index = str_pad((string)$index, 3, '0', STR_PAD_LEFT);
             $parameterInfoList->addIntValue('code_' . $index, $targetData);
             return $searchCondition . ' = :code_' . $index;
-        }, $searchConditionList, $requestData, range(0, count($searchConditionList) - 1));
+        }, $searchConditionList, $keyDataList, range(0, count($searchConditionList) - 1));
         $sql .= implode(' AND ', $whereList);
 
         //プリペアドステートメント
@@ -900,27 +898,26 @@ SQL;
     /**
      * レコード登録・更新処理
      *
-     * @param string $updateTable         更新対象テーブル
-     * @param array  $searchConditionList 検索条件項目リスト
-     * @param array  $updateItemList      更新対象項目リスト
-     * @param array  $targetDataKeyList   更新対象キーリスト
-     * @param array  $updateDataKeyList   更新内容リスト
+     * @param string $updateTable          更新対象テーブル
+     * @param array  $keyItemList          検索条件項目リスト
+     * @param array  $keyDataList          検索対象キーリスト
+     * @param array  $targetUpdateDataList 更新対象データリスト
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $updateTable, array $searchConditionList, array $updateItemList, array $targetDataKeyList, array $updateDataKeyList): int
+    public function updateRecords(string $updateTable, array $keyItemList, array $keyDataList, array $targetUpdateDataList): int
     {
-        $existsRecode = $this->selectExistsUpdateTable($searchConditionList, $updateTable, $targetDataKeyList);
+        $existsRecode = $this->selectExistsUpdateTable($keyItemList, $updateTable, $keyDataList);
 
         if ($existsRecode) {
             // 実テーブル更新処理
-            return $this->mergeRecord($updateTable, $searchConditionList, $updateItemList, $targetDataKeyList, $updateDataKeyList);
+            return $this->mergeRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList);
         } else {
-            if (count(array_filter($updateDataKeyList, function ($updateDataKey) {
-                    return ($updateDataKey !== "");
+            if (count(array_filter($targetUpdateDataList, function ($updateDataKey) {
+                    return ($updateDataKey['更新する値'] !== "");
                 })) != 0) {
                 // 実テーブル登録処理
-                return $this->mergeRecord($updateTable, $searchConditionList, $updateItemList, $targetDataKeyList, $updateDataKeyList);
+                return $this->mergeRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList);
             }
         }
         return 0;
@@ -931,13 +928,12 @@ SQL;
      *
      * @param string $updateTable         更新対象テーブル
      * @param array  $searchConditionList 検索条件項目リスト
-     * @param array  $updateItemList      更新対象項目リスト
      * @param array  $targetDataKeyList   更新対象キーリスト
      * @param array  $updateDataKeyList   更新内容リスト
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function mergeRecord(string $updateTable, array $searchConditionList, array $updateItemList, array $targetDataKeyList, array $updateDataKeyList): int
+    private function mergeRecord(string $updateTable, array $searchConditionList, array $targetDataKeyList, array $updateDataKeyList): int
     {
         // selectの生成
         $parameterInfoList = new ParameterInfoList();
@@ -945,15 +941,16 @@ SQL;
             $parameterInfoList->addIntValue('targetDataKey_' . $index, $targetDataKey);
             return ' :targetDataKey_' . $index . ' AS ' . $searchCondition;
         }, $searchConditionList, $targetDataKeyList, range(0, count($searchConditionList) - 1));
-        $tmpSelectList = array_map(function ($updateItem, $updateDataKey, $index) use ($parameterInfoList) {
-            $parameterInfoList->addStrValue('updateDataKey_' . $index, strval($updateDataKey));
-            return ' :updateDataKey_' . $index . ' AS 更新' . $updateItem;
-        }, $updateItemList, $updateDataKeyList, range(0, count($updateItemList) - 1));
+        $tmpSelectList = array_map(function ($updateItem, $index) use ($parameterInfoList) {
+            $parameterInfoList->addStrValue('updateDataKey_' . $index, strval($updateItem['更新する値']));
+            return ' :updateDataKey_' . $index . ' AS 更新' . $updateItem['更新する項目'];
+        }, $updateDataKeyList, range(0, count($updateDataKeyList) - 1));
         $selectList = array_merge($selectList, $tmpSelectList);
 
-        $tmpArray = array_combine($updateItemList, $updateDataKeyList);
-        $targetUpdateList = array_keys(array_filter($tmpArray, function ($updateDataKey) {
-            return ($updateDataKey !== "");
+        $targetUpdateList = array_map(function ($targetUpdate) {
+            return $targetUpdate['更新する項目'];
+        }, array_filter($updateDataKeyList, function ($updateDataKey) {
+            return ($updateDataKey['更新する値'] !== "");
         }, ARRAY_FILTER_USE_BOTH));
 
         // 検索条件の生成
