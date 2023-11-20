@@ -643,9 +643,42 @@ SQL;
      */
     public function deleteWorkTable()
     {
-//SQL構築
+        // [WTM_内部設定画面]削除処理
+        $this->deleteWorkMain();
+        // [WTM_内部設定画面_サブ]削除処理
+        $this->deleteWorkSub();
+    }
+
+    /**
+     * [WTM_内部設定画面]削除処理。
+     *
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkMain()
+    {
+        //SQL構築
         $sql = <<<SQL
 DELETE FROM [WTM_内部設定画面]
+ WHERE [AspitID] = :aspitId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WTM_内部設定画面_サブ]削除処理。
+     *
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkSub()
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [WTM_内部設定画面_サブ]
  WHERE [AspitID] = :aspitId
 SQL;
 
