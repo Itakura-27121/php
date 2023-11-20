@@ -275,7 +275,7 @@ class Tzf030Controller extends BaseAspitOtherController
                 $requestData['createDateTime'] = $createDateTime;
 
                 // ワークテーブル登録
-                $this->logger->debug('Spl020Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Tzf030Controller->loadSettingMeisai：[WTM_内部設定画面][WTM_内部設定画面_サブ]ワークデータ登録');
                 $workDao->insertWorkTable($createDateTime, $updateDataList, $requestData['recodeNo'], $searchConditionData, $searchConditionMeisai);
 
                 //・初回は１ページ目を表示
@@ -283,6 +283,7 @@ class Tzf030Controller extends BaseAspitOtherController
                 $pagingData->page = 1;
             } else {
                 // ワークテーブル更新
+                $this->logger->debug('Tzf030Controller->loadSettingMeisai：[WTM_内部設定画面][WTM_内部設定画面_サブ]ワークデータ更新');
                 $dao->updateWorkByMeisaiData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
@@ -344,12 +345,9 @@ class Tzf030Controller extends BaseAspitOtherController
                     return $data['項目名'];
                 }, $searchConditionMeisai);
 
-                // ワークテーブルの登録
-                for ($i = 0; $i < $requestData['detailCount']; $i++) {
-                    $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
-                    $itemSuffix = implode('_', $keyData);
-                    $dao->insertWorkTable($requestData, $itemSuffix);
-                }
+                // ワークテーブル更新
+                $this->logger->debug('Tzf030Controller->updateRecords：[WTM_内部設定画面][WTM_内部設定画面_サブ]ワークデータ更新');
+                $dao->updateWorkByMeisaiData($requestData['createDateTime'], $requestData);
 
                 // 内部設定明細ワークデータ取得
                 $searchConditionMeisaiWorkList = $dao->selectWorkTable($requestData['recodeNo']);
