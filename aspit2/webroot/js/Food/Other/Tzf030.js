@@ -26,6 +26,7 @@
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
+let isModified_settingMeisaiForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -180,6 +181,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
     });
+    //明細部フォーム：編集フラグの有効可
+    $(document).on("change", "#loadSettingMeisaiForm input", () => {
+        isModified_settingMeisaiForm = true;
+    });
 
     return true;
 }
@@ -260,6 +265,11 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (isModified_settingMeisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "内部設定"))) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -580,6 +590,12 @@ function asOnClick_loadSettingMeisai() {
     //入力検索条件を検証する
     if (!afValidate_loadSettingMeisai()) {
         return;
+    }
+
+    if (isModified_settingMeisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+            return;
+        }
     }
 
     //クッキー値保存
