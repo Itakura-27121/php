@@ -283,11 +283,7 @@ class Tzf030Controller extends BaseAspitOtherController
                 $pagingData->page = 1;
             } else {
                 // ワークテーブル更新
-                for ($i = 0; $i < $requestData['detailCount']; $i++) {
-                    $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
-                    $itemSuffix = implode('_', $keyData);
-                    $dao->updateWorkByMeisaiData($createDateTime, $requestData);
-                }
+                $dao->updateWorkByMeisaiData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];

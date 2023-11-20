@@ -782,10 +782,10 @@ SQL;
     public function updateWorkByMeisaiData(string $createDateTime, array $requestData)
     {
         for ($i = 0; $i < $requestData['detailCount']; $i++) {
-            // 行番号
-            $rowNumber = $requestData['rowNumber_' . $i];
             // 接尾文字
             $itemSuffix = $requestData['itemSuffix_' . $i];
+            // 行番号
+            $rowNumber = $requestData['rowNumber_' . $itemSuffix];
 
             // [WTM_内部設定画面]更新処理
             $this->updateWorkMain($createDateTime, $requestData, $rowNumber, $itemSuffix);

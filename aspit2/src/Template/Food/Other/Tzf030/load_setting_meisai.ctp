@@ -96,7 +96,7 @@ use App\View\AspitFoodView;
                                 <?php foreach ($searchItemList as $searchItem): ?>
                                     <?= $this->AspitFood->hidden('searchItem_' . $itemSuffix . '[]', ['val' => $row['検索' . $searchItem]]); ?>
                                 <?php endforeach; ?>
-                                <?= $this->AspitFood->hidden('rowNumber_' . $key, ['val' => $row['行番号']]); ?>
+                                <?= $this->AspitFood->hidden('rowNumber_' . $itemSuffix, ['val' => $row['行番号']]); ?>
                                 <?= $this->AspitFood->hidden('itemSuffix_' . $key, ['val' => $itemSuffix]); ?>
                             <?php endif; ?>
                         </td>
