@@ -480,17 +480,19 @@ function asInitialize(vResetFlg) {
         $("#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    dfd_kigyo()
-        .fail(function () {
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait);
-
-    dfd_shiiresaki()
-        .fail(function () {
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait);
+    if ($("table[data-role]").data("role") === "shiire") {
+        dfd_kigyo()
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    } else {
+        dfd_shiiresaki()
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    }
 }
 
 /**

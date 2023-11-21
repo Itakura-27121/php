@@ -83,7 +83,8 @@ use App\View\AspitFoodView;
 </div>
 <div class="criteria-none-tab">
     <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
-    <table id="criteriaTable" class="criteria-table">
+    <table id="criteriaTable" class="criteria-table"
+           data-role="<?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? 'shiire' : 'kigyo' ?>">
         <tr>
             <td class="criteria-cell-label">
                 表示件数
@@ -93,14 +94,14 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span>食材区分</span>
-            <td>
-                <?= $this->AspitFood->radio('shokuzaiKbn', ["ASPIT取引食材", "自社管理食材"], ['val' => "0", "1"]); ?>
-            </td>
-        </tr>
         <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    <span>食材区分</span>
+                <td>
+                    <?= $this->AspitFood->radio('shokuzaiKbn', ["ASPIT取引食材", "自社管理食材"], ['val' => "0", "1"]); ?>
+                </td>
+            </tr>
             <tr>
                 <td class="criteria-cell-label-search" id="idKigyoSearch">
                     <label for="kigyoCode">企業名称</label><?= $this->AspitFood->loupeIcon(); ?>
@@ -123,7 +124,7 @@ use App\View\AspitFoodView;
         <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
-                <span>仕入先食材コード</span>
+                <span><?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '仕入先' : '企業' ?>食材コード</span>
             </td>
             <td>
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
@@ -144,7 +145,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <span>仕入先食材名称</span>
+                <span><?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '仕入先' : '企業' ?>食材名称</span>
             <td>
                 <?= $this->AspitFood->text('shokuzaiName', 50); ?>
                 <?= $this->AspitFood->radio('shokuzaiNameCondition', ["全て含む", "いずれかを含む"], ['val' => "1", "2"]); ?>
@@ -152,7 +153,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label shokuzai-update">
-                <span>仕入先食材更新</span>
+                <span><?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '仕入先' : '' ?>食材更新</span>
             </td>
             <td colspan="3">
                 <?= $this->AspitFood->nengappi('updateDate', 1900, 2999,
@@ -168,13 +169,15 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->radio('shohinUmu', ["全て", "無", "有"], ['val' => "0", "1", "2"]); ?>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span>商品関連付け依頼</span>
-            <td>
-                <?= $this->AspitFood->radio('shohinRequest', ["全て", "無", "有"], ['val' => "0", "1", "2"]); ?>
-            </td>
-        </tr>
+        <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    <span>商品関連付け依頼</span>
+                <td>
+                    <?= $this->AspitFood->radio('shohinRequest', ["全て", "無", "有"], ['val' => "0", "1", "2"]); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
