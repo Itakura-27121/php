@@ -394,7 +394,6 @@ SQL;
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
                 $stmt->bindStrValue('createDate', $requestData['createDate']);
-                $stmt->bindIntValue('requestId', $requestData['requestId']);
                 $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
                 $stmt->bindStrValue('makerCode', $requestData['makerCode']);
                 $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
