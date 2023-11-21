@@ -1125,11 +1125,8 @@ function asInitialize_loadData() {
     asInitialize_categoryGroup();
     //・カレンダーオブジェクトの初期化
     asInitialize_calender();
-    //・キー項目を自動設定
-    $("#fdbInput_0_0_1").change();
-    $("#fdbInput_0_0_2").change();
-    $("#fdbInput_0_0_3").change();
-    $("#fdbInput_0_0_4").change();
+    //・キー項目の初期化
+    asInitialize_commonColumns();
 }
 
 /**
@@ -1296,6 +1293,37 @@ function asInitialize_calender() {
         xDateObj.setWeekName();
         dateObjList.push(xDateObj);
     });
+}
+
+/**
+ * キー項目の初期化処理。
+ */
+function asInitialize_commonColumns() {
+    let xValue;
+
+    //メーカーコード区分
+    xValue = $("#" + af_getIdOfFdbInput("0_0_1", false)).val();
+    as_setFdbInput("1_0_2", xValue);
+    as_setFdbInput("2_0_1", xValue);
+    as_setFdbInput("3_0_1", xValue);
+
+    //メーカーコード
+    xValue = $("#" + af_getIdOfFdbInput("0_0_2", false)).val();
+    as_setFdbInput("1_0_3", xValue);
+    as_setFdbInput("2_0_2", xValue);
+    as_setFdbInput("3_0_2", xValue);
+
+    //メーカープライベートコード
+    xValue = $("#" + af_getIdOfFdbInput("0_0_3", false)).val();
+    as_setFdbInput("1_0_4", xValue);
+    as_setFdbInput("2_0_3", xValue);
+    as_setFdbInput("3_0_3", xValue);
+
+    //共通商品コード
+    xValue = $("#" + af_getIdOfFdbInput("0_0_4", false)).val();
+    as_setFdbInput("1_0_5", xValue);
+    as_setFdbInput("2_0_4", xValue);
+    as_setFdbInput("3_0_4", xValue);
 }
 
 /**

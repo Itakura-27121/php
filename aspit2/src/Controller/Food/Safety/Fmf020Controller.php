@@ -378,12 +378,11 @@ class Fmf020Controller extends BaseAspitSafetyController
 
                 //・承認ルートを取得
                 if ($requestData['existShoninUseFlg']) {
-                    if ($requestData['mode'] === Fmf020Define::MODE_SHONIN ||
-                        $requestData['isUpdate']) {
-                        //承認モード or 更新時 -> 承認履歴を元に取得
+                    if ($requestData['mode'] === Fmf020Define::MODE_SHONIN) {
+                        //承認モード時は、承認履歴を元に取得
                         $shoninRouteCodeList = $dao->selectShoninRouteList($requestData['approvedRequestId']);
                     } else {
-                        //それ以外（新規登録） -> M_FDB承認ルートを元に取得
+                        //商品情報更新時は、M_FDB承認ルートを元に取得
                         $shoninRouteCodeList = $dao->selectShoninRouteListAsNew();
                     }
                 }
@@ -1521,7 +1520,8 @@ HTML;
 
         //TODO: 何か必要なデータが有るか？ $dao->select???()
 
-        $command = 'BatchFdb\\batchfdbkikaku.bat'; //TODO: AspitPath::getPathOfBatchFcmBat() のようにする？
+        /** @noinspection SpellCheckingInspection 既存ファイル名のため */
+        $command = AspitPath::getPathOfBatchFdb() . DS . 'batchfdbkikaku.bat';
         $command .= $this->getAspitSession()->aspitId();
         $command .= $createDateTime;
         $command .= AspitPath::getBaseUrlOfFileServerPdf() . 'ShokuzaiFileUpload' . DS . $fileName;
