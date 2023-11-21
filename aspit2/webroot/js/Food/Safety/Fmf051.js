@@ -1205,17 +1205,19 @@ function as_loadMeisai_shokuzai(vData) {
         , url: URL_LOAD_MEISAI_SHOKUZAI
         , data: vData
         , success: () => { // 正常系処理
-            switch ($("#resultCode_shokuzai").val() - 0) {
+            const xResultCode = $("#resultCode_shokuzai").val() - 0;
+            switch (xResultCode) {
                 case CODE_SUCCESSFUL:
+                case CODE_NO_RECORD:
+                    if (xResultCode === CODE_NO_RECORD) {
+                        asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+                    }
                     //明細Divを表示
                     $("#divLoadMeisai_shokuzai").show();
                     const xMergeData = [
                         {"name": "makerCode", "value": $("[name=maker] option:selected").val()}
                     ];
                     as_loadMeisai_mail(aspit.getFormData(null, xMergeData, null));
-                    break;
-                case CODE_NO_RECORD:
-                    asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
                     break;
                 case CODE_SQL_TIMEOUT:
                     asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
