@@ -297,21 +297,46 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [WM_FDB商品情報承認一覧] SET
-   [処理対象ﾌﾗｸﾞ] = :check
-   , [選択承認ルート] = :selectShoninRoute
- WHERE [作成日時] = :createDateTime
-  AND [AspitID] = :aspitID
-  AND [企業CD] = :kigyoCode
-  AND [利用者区分] = :workUserType
-  AND [行番号] = :rowNumber
+   [WM_FDB商品情報承認一覧].[処理対象ﾌﾗｸﾞ] = :check
+WHERE [WM_FDB商品情報承認一覧].[作成日時] = :createDateTime
+  AND [WM_FDB商品情報承認一覧].[AspitID] = :aspitID
+  AND [WM_FDB商品情報承認一覧].[企業CD] = :kigyoCode
+  AND [WM_FDB商品情報承認一覧].[利用者区分] = :workUserType
+  AND [WM_FDB商品情報承認一覧].[行番号] = :rowNumber
 SQL;
+
+        //SQL構築(承認ルートセレクトボックス有)
+        $sql_route = <<<SQL_ROUTE
+UPDATE [WM_FDB商品情報承認一覧] SET
+   [WM_FDB商品情報承認一覧].[処理対象ﾌﾗｸﾞ] = :check
+   ,[WM_FDB商品情報承認一覧].[選択承認ルート] = :selectShoninRoute_1
+   ,[WM_FDB商品情報承認一覧].[承認ユーザID] = [M_FDB承認ルート詳細].[承認ユーザID]
+FROM [WM_FDB商品情報承認一覧] AS 商品情報承認一覧
+LEFT JOIN [M_FDB承認ルート詳細]
+  ON [M_FDB承認ルート詳細].[利用者区分] = 商品情報承認一覧.[利用者区分]
+  AND [M_FDB承認ルート詳細].[企業CD] = 商品情報承認一覧.[企業CD]
+  AND [M_FDB承認ルート詳細].[承認ルートCD] = :selectShoninRoute_2
+  AND [M_FDB承認ルート詳細].[承認段階] = 1
+WHERE 商品情報承認一覧.[作成日時] = :createDateTime
+  AND 商品情報承認一覧.[AspitID] = :aspitID
+  AND 商品情報承認一覧.[企業CD] = :kigyoCode
+  AND 商品情報承認一覧.[利用者区分] = :workUserType
+  AND 商品情報承認一覧.[行番号] = :rowNumber
+SQL_ROUTE;
         $count = 0;
         foreach ($rowData as $item) {
             //プリペアドステートメント
-            $stmt = $this->prepare($sql);
+            if ($item['selectShoninRoute'] === "0") {
+                //承認ルートセレクトボックスが無い場合、承認チェックボックスの更新
+                $stmt = $this->prepare($sql);
+            } else {
+                //承認ルートセレクトボックスがある場合、承認チェックボックス、選択承認ルート、承認担当ユーザIDの更新
+                $stmt = $this->prepare($sql_route);
+                $stmt->bindIntValue('selectShoninRoute_1', $item['selectShoninRoute']);
+                $stmt->bindIntValue('selectShoninRoute_2', $item['selectShoninRoute']);
+            }
             $stmt->bindIntValue('check', $item['check']);
             $stmt->bindIntValue('rowNumber', $item['rowNumber']);
-            $stmt->bindIntValue('selectShoninRoute', $item['selectShoninRoute']);
             $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
             $stmt->bindStrValue('aspitID', $this->getAspitID());
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
