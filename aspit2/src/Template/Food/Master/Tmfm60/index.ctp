@@ -1,10 +1,9 @@
 <?php
 //インポート
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
-use App\View\AspitFoodView;
 use App\Common\Enum\Food\NameMethod;
+use App\Common\Enum\PageLimit;
+use App\View\AspitFoodView;
 
 /**
  * 「仕入先ユーザ登録」の検索条件画面のCTPファイル。
@@ -91,7 +90,7 @@ use App\Common\Enum\Food\NameMethod;
                 件
             </td>
             <td class="criteria-cell-label">
-                    表示順
+                表示順
             </td>
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->radio('displayOrder', ['1' => '会員様コード', '2' => 'ユーザ名', '3' => '営業所CD'], ['val' => 1]); ?>
@@ -99,7 +98,7 @@ use App\Common\Enum\Food\NameMethod;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <label>会員様コード</label>
+                会員様コード
             </td>
             <td colspan="3">
                 <div class="flexbox-flex-start">
