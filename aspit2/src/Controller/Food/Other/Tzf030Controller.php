@@ -284,7 +284,7 @@ class Tzf030Controller extends BaseAspitOtherController
             } else {
                 // ワークテーブル更新
                 $this->logger->debug('Tzf030Controller->loadSettingMeisai：[WTM_内部設定画面][WTM_内部設定画面_サブ]ワークデータ更新');
-                $dao->updateWorkByMeisaiData($createDateTime, $requestData);
+                $workDao->updateWorkByMeisaiData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
