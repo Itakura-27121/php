@@ -4,6 +4,7 @@ use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
 use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
+use App\Common\Enum\Food\NameMethod;
 
 /**
  * 「仕入先ユーザ登録」の検索条件画面のCTPファイル。
@@ -33,13 +34,12 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandLoadLayerInsert" class="text-button command-button display-none">レイヤ<br>表示</li>
+<li id="commandInsert" class="text-button command-button display-none">新規登録</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateRecords" class="text-button command-button command-important display-none">更新</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -84,49 +84,51 @@ use App\View\AspitFoodView;
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-            </td>
-            <td>
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
-                </td>
-            </tr>
-        <?php endif; ?>
-        <tr>
-            <td class="criteria-cell-label">
                 表示件数
             </td>
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                 件
+            </td>
+            <td class="criteria-cell-label">
+                    表示順
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->radio('displayOrder', ['1' => '会員様コード', '2' => 'ユーザ名', '3' => '営業所CD'], ['val' => 1]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <label>会員様コード</label>
+            </td>
+            <td colspan="3">
+                <div class="flexbox-flex-start">
+                    <div>
+                        <?= $this->AspitFood->text('UserCodeFrom', 8, ['class' => 'numeric-8']); ?>
+                        ～
+                        <?= $this->AspitFood->text('UserCodeTo', 8, ['class' => 'numeric-8']); ?>
+                    </div>
+                    <div>
+                        <?= $this->AspitFood->radio('UserCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                名称
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->text('UserName', 20, ['class' => 'employee-name']) ?>
+                <?= $this->AspitFood->radio('UserNameMethod', NameMethod::getList(), ['val' => NameMethod::FUZZY_SEARCH]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                表示対象
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->radio('searchUser_filterType', ['0' => '利用可能ユーザ', '1' => '利用停止中ユーザ', '2' => '全て'], ['val' => 0]); ?>
             </td>
         </tr>
     </table>
@@ -151,48 +153,6 @@ use App\View\AspitFoodView;
 
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
-
-<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- * エレメント取り込みの場合は省略することもできます。
- * 省略した場合は、最初の押下時にAjaxで読み込みます。
- */
-?>
-<?= $this->element('description_protoCode') ?>
-<div class="layer-description" id="description_protoName">
-    <div class="flexbox-space-between">
-        <div class="title-main">「名称(サンプル用)」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        LIKE検索用の名称を指定します
-    </div>
-</div>
-<div class="layer-description" id="description_amount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create()->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
-    </div>
-</div>
-<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">
