@@ -637,31 +637,35 @@ SQL;
     /**
      * ワークテーブル削除処理。
      *
+     * @param $createDateTime [WTM_内部設定画面].[作成日時]/[WTM_内部設定画面_サブ].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteWorkTable()
+    public function deleteWorkTable($createDateTime)
     {
         // [WTM_内部設定画面]削除処理
-        $this->deleteWorkMain();
+        $this->deleteWorkMain($createDateTime);
         // [WTM_内部設定画面_サブ]削除処理
-        $this->deleteWorkSub();
+        $this->deleteWorkSub($createDateTime);
     }
 
     /**
      * [WTM_内部設定画面]削除処理。
      *
+     * @param $createDateTime [WTM_内部設定画面].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWorkMain()
+    private function deleteWorkMain(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [WTM_内部設定画面]
- WHERE [AspitID] = :aspitId
+ WHERE [作成日時] <= :createDateTime
+   AND [AspitID] = :aspitId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
         $stmt->executeSql();
@@ -670,18 +674,21 @@ SQL;
     /**
      * [WTM_内部設定画面_サブ]削除処理。
      *
+     * @param $createDateTime [WTM_内部設定画面_サブ].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWorkSub()
+    private function deleteWorkSub($createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [WTM_内部設定画面_サブ]
- WHERE [AspitID] = :aspitId
+ WHERE [作成日時] <= :createDateTime
+   AND [AspitID] = :aspitId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
         $stmt->executeSql();
@@ -700,7 +707,7 @@ SQL;
     public function insertWorkTable(string $createDateTime, array $targetDataList, string $recodeNo, array $searchConditionData, array $searchConditionMeisai)
     {
         //事前削除
-        $this->deleteWorkTable();
+        $this->deleteWorkTable($createDateTime);
 
         foreach ($targetDataList as $targetData) {
             //INSERT実行
@@ -914,7 +921,7 @@ SQL;
             return $this->updateRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList);
         } else {
             if (count(array_filter($targetUpdateDataList, function ($updateDataKey) {
-                    return ($updateDataKey['更新する値'] !== "");
+                    return ($updateDataKey['更新する値'] !== "") && (!is_null($updateDataKey['更新する値']));
                 })) != 0) {
                 // 実テーブル登録処理
                 return $this->insertRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList);

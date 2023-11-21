@@ -375,7 +375,7 @@ class Tzf030Controller extends BaseAspitOtherController
                     }
                 }
                 // ワークテーブル事後削除
-                $dao->deleteWorkTable();
+                $dao->deleteWorkTable($requestData['createDateTime']);
                 return $result;
             }, $dao->getConnectionNo());
 
