@@ -185,7 +185,7 @@ function afOnloadOnce() { // jshint ignore:line
         return {"kigyoCode": 0};
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "pkey", "name", kigyoCriteriaFactory, "0", false, [{
-        value: "0", text: "選択無し"
+        value: "0", text: "全ての企業"
     }]);
     /*--------------------
      * 検索レイヤ表示用
@@ -207,6 +207,8 @@ function afOnloadOnce() { // jshint ignore:line
             $(".shokuzai-update span").text("自社管理食材更新");
         }
     });
+    //検索フォーム：仕入先食材更新
+    $(document).on("change", "#updateDate_Y, #updateDate_M, #updateDate_D", targetDate.setWeekName);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -269,6 +271,9 @@ function afOnloadOnce() { // jshint ignore:line
             $(layerForm_loadLayerShohinInfoSelect.pageLimit_loadLayerShohinInfoSelect).val(aspit.loadCookie("pageLimit_loadLayerShohinInfoSelect", 10));
         }
     });
+
+    //検索フォーム：最終更新日付
+    $(document).on("change", "#updateDate_loadLayerShohinInfoSelect_Y, #updateDate_loadLayerShohinInfoSelect_M, #updateDate_loadLayerShohinInfoSelect_D", targetDate_loadLayerShohinInfoSelect.setWeekName);
 
     $(document).on("click", "#noDate_loadLayerShohinInfoSelect", function () {
         $("#updateDate_loadLayerShohinInfoSelect_Y").val("");
@@ -416,6 +421,7 @@ function afOnloadOnce() { // jshint ignore:line
 * 商品情報登録依頼レイヤイベント割り当て
 */
 $(document).on("click", "#actionDownloadPdf", function () {
+
     downloadPDF();
 });
 
@@ -436,6 +442,12 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.shokuzaiKbn).val([aspit.loadCookie("shokuzaiKbn", 0)]);
+    $(searchForm.shiiresakiShokuzaiCodeMethod).val([aspit.loadCookie("shiiresakiShokuzaiCodeMethod", 1)]);
+    $(searchForm.shiiresakiShokuzaiNameCondition).val([aspit.loadCookie("shiiresakiShokuzaiNameCondition", 0)]);
+    $(searchForm.shohinUmu).val([aspit.loadCookie("shohinUmu", 0)]);
+    $(searchForm.shohinRequest).val([aspit.loadCookie("shohinRequest", 0)]);
+
     //表示制御
     asToggleSearchBlock(true);
     asChangeShiiresakiShokuzaiCodeMethod();
@@ -460,11 +472,6 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "商品関連付けマスタ"))) {
-            return false;
-        }
-    }
     return true;
 }
 
@@ -497,15 +504,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
 }
 
 /**
@@ -540,6 +539,12 @@ function asChangeShiiresakiShokuzaiCodeMethod() {
             $shiiresakiShokuzaiCodeListArea.hide();
             $shiiresakiShokuzaiCodeRangeArea.show();
             break;
+    }
+
+    if ($("input[type=radio][name='shokuzaiKbn']").filter(":checked").val() === "1") {
+        $("#kigyoCode").prop("disabled", true);
+        $("input[type=radio][name='shohinRequest']").prop("disabled", true);
+        $(".shokuzai-update span").text("自社管理食材更新");
     }
 }
 
@@ -583,6 +588,11 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("shokuzaiKbn", $(searchForm.shokuzaiKbn).filter(":checked").val());
+    aspit.saveCookie("shiiresakiShokuzaiCodeMethod", $(searchForm.shiiresakiShokuzaiCodeMethod).filter(":checked").val());
+    aspit.saveCookie("shiiresakiShokuzaiNameCondition", $(searchForm.shiiresakiShokuzaiNameCondition).filter(":checked").val());
+    aspit.saveCookie("shohinUmu", $(searchForm.shohinUmu).filter(":checked").val());
+    aspit.saveCookie("shohinRequest", $(searchForm.shohinRequest).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -640,8 +650,8 @@ function afValidate_loadMeisai() {
                         aspit.setFocus($shiiresakiShokuzaiCodeList);
                         return false;
                     }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
+                    if (xTempValue - 0 < 0) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, "仕入先食材コード", 0));
                         aspit.setFocus($shiiresakiShokuzaiCodeList);
                         return false;
                     }
@@ -664,10 +674,14 @@ function afValidate_loadMeisai() {
     }
     const $shiiresakiShokuzaiName = $("#shiiresakiShokuzaiName");
     if ($shiiresakiShokuzaiName.length) {
-        //名称：最大長チェック(全角25文字)
-        if (!aspit.validateMaxLength($shiiresakiShokuzaiName, "仕入先食材名称", 50)) {
+        //名称：最大長チェック(全角50文字)
+        if (!aspit.validateMaxLength($shiiresakiShokuzaiName, "仕入先食材名称", 100)) {
             return false;
         }
+    }
+    // 日付妥当性チェック
+    if (!aspit.validateDateByPrefix("updateDate", "仕入先食材更新", false, false)) {
+        return false;
     }
     //チェックOK
     return true;
@@ -1235,33 +1249,37 @@ function asOnClick_kickExeFmp080() {
 //TODO kickExeで使う
 function afValidate_loadLayerShohinInfoSelect() {
     let $obj;
-    //メーカー名：最大長チェック(全角50文字)
+    //メーカー名：最大長チェック(全角25文字)
     $obj = $("#makerName");
-    if (!aspit.validateMaxLength($obj, "メーカー名", 100)) {
+    if (!aspit.validateMaxLength($obj, "メーカー名", 50)) {
         return false;
     }
 
     //メーカーコード：コードチェック(最大10桁)
     $obj = $("#makerCode_loadLayerShohinInfoSelect");
-    if (!aspit.validateNumericCode1($obj, "メーカーコード", 10)) {
+    if (!aspit.validateStringCode($obj, "メーカーコード", 10)) {
         return false;
     }
 
     //メーカープライベートコード：コードチェック(最大13桁)
     $obj = $("#makerPrivateCode_loadLayerShohinInfoSelect");
-    if (!aspit.validateNumericCode1($obj, "メーカープライベートコード", 13)) {
+    if (!aspit.validateStringCode($obj, "メーカープライベートコード", 13)) {
         return false;
     }
 
     //共通商品コード：コードチェック(最大13桁)
     $obj = $("#janCode_loadLayerShohinInfoSelect");
-    if (!aspit.validateNumericCode1($obj, "共通商品コード", 13)) {
+    if (!aspit.validateStringCode($obj, "共通商品コード", 13)) {
         return false;
     }
 
     //商品名称：最大長チェック(全角100文字)
     $obj = $("#shohinName");
     if (!aspit.validateFileName($obj, "商品名称", 200)) {
+        return false;
+    }
+    // 日付妥当性チェック
+    if (!aspit.validateDateByPrefix("updateDate_loadLayerShohinInfoSelect", "最終更新日付", false, false)) {
         return false;
     }
 
@@ -1660,11 +1678,43 @@ function as_loadLayerShohinRequest(vData) {
 }
 
 /**
- * downloadCSVの処理。
+ * 入力検索条件を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_downloadPDF() {
+    if ($("#address").length) {
+        //送信先：最大長チェック(全角125文字)
+        if (!aspit.validateMaxLength($("#address"), "送信先", 250)) {
+            return false;
+        }
+    }
+    if ($("#comment").length) {
+        //コメント：最大長チェック(全角125文字)
+        if (!aspit.validateMaxLength($("#comment"), "コメント", 250)) {
+            return false;
+        }
+    }
+    if ($("#sender").length) {
+        //発信元	：最大長チェック(全角100文字)
+        if (!aspit.validateMaxLength($("#sender"), "発信元", 200)) {
+            return false;
+        }
+    }
+    //チェックOK
+    return true;
+}
+
+/**
+ * downloadPDFの処理。
  *
  * ファイルダウンロード処理。
  */
 function downloadPDF() {
+    if (!afValidate_downloadPDF()) {
+        return;
+    }
     aspit.openLoadingWait();
     let address = $("#address").val();
     let comment = $("#comment").val();
