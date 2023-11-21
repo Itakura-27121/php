@@ -3357,19 +3357,23 @@ PARTS;
 
                 break;
             case MasterKeyCode::IMAGE:
-                if ($this->notEmpty($requestData['imageKubun'])) {
-                    //画像情報の登録ボタンを押下したカテゴリのみ対象
-                    $imageKubunList = [$requestData['imageKubun']];
-                }
                 $criteria += [
                     'makerCode'        => $inputValues[0][2],
                     'makerPrivateCode' => $inputValues[0][3],
                     'commonShohinCode' => $inputValues[0][4],
-                    'imageKubunList'   => $imageKubunList,
                 ];
+                if ($this->notEmpty($requestData['imageKubun'])) {
+                    //・画像区分によってはマージ対象が「WM_FDB画像情報」ではない。
+                    $this->mergeWorkFdbFile($requestData['imageKubun'], $criteria, $updateDateTime);
+
+                    //画像情報の登録ボタンを押下したカテゴリのみ対象
+                    $imageKubunList = [$requestData['imageKubun']];
+                }
+                //マージ処理から除外
+                $criteria['imageKubunList'] = array_diff($imageKubunList, ['G09', 'G10', 'G99']);
                 break;
             default:
-                break;
+                return;
         }
 
         //・FDB情報ワークのマージ処理
@@ -3423,10 +3427,6 @@ PARTS;
                 //・画像情報はさらに持ち替え
                 if ($masterKeyCode === MasterKeyCode::IMAGE) {
                     $imageKubun = $criteria['imageKubunList'][$index];
-                    //-- G09, G10, G99 のワーク登録無し
-                    if (in_array($imageKubun, ['G09', 'G10', 'G99'])) {
-                        continue;
-                    }
                     //-- 抽出条件 -> 画像区分を追加
                     $criteria['imageKubun'] = $imageKubun;
                     //-- 入力値 -> 固定項目 + 画像区分に紐づく入力値
@@ -3582,6 +3582,230 @@ PARTS;
                 $stmt->bindParameterInfoList($parameterInfoList);
                 $stmt->executeSql();
             }
+        }
+    }
+
+    /**
+     * 画像ファイルのレコードマージ処理。
+     *
+     * @param string $imageKubun     画像区分
+     * @param array  $criteria       ワーク抽出条件
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function mergeWorkFdbFile(string $imageKubun, array $criteria, string $updateDateTime)
+    {
+        //SQL構築
+        switch ($imageKubun) {
+            case 'G09':
+                //SQL構築
+                $sql = <<<SQL
+MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
+ SELECT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,:gyoshaCode AS [業者CD]
+,:makerCode AS [メーカーコード]
+,:makerPrivateCode AS [メーカープライベートコード]
+,:commonShohinCode AS [共通商品コード]
+ ) AS [SUB] ON (
+     [SUB].[作成日時] = [WM].[作成日時]
+ AND [SUB].[AspitID] = [WM].[AspitID]
+ AND [SUB].[業者CD] = [WM].[業者CD]
+ AND [SUB].[メーカーコード] = [WM].[メーカーコード]
+ AND [SUB].[メーカープライベートコード] = [WM].[メーカープライベートコード]
+ AND [SUB].[共通商品コード] = [WM].[共通商品コード]
+ )
+ WHEN MATCHED THEN
+ UPDATE SET
+ [製造工程図] = ''
+,[製造工程図_拡張子] = ''
+,[ﾕｰｻﾞID] = :userId_1
+,[更新日付] = :updateDateTime_1
+ WHEN NOT MATCHED THEN
+ INSERT (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[製造工程図]
+,[製造工程図_拡張子]
+,[ﾕｰｻﾞID]
+,[更新日付]
+ ) VALUES (
+ [SUB].[作成日時]
+,[SUB].[AspitID]
+,[SUB].[業者CD]
+,[SUB].[メーカーコード]
+,[SUB].[メーカープライベートコード]
+,[SUB].[共通商品コード]
+,''
+,''
+,:userId_2
+,:updateDateTime_2
+ )
+;
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+                $stmt->bindStrValue('aspitId', $criteria['aspitId']);
+                $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
+                $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
+                $stmt->bindStrValue('userId_1', $criteria['userId']);
+                $stmt->bindStrValue('updateDateTime_1', $updateDateTime);
+                $stmt->bindStrValue('userId_2', $criteria['userId']);
+                $stmt->bindStrValue('updateDateTime_2', $updateDateTime);
+                //更新実行
+                $stmt->executeSql();
+                break;
+            case 'G10':
+                //SQL構築
+                $sql = <<<SQL
+MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
+ SELECT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,:gyoshaCode AS [業者CD]
+,:makerCode AS [メーカーコード]
+,:makerPrivateCode AS [メーカープライベートコード]
+,:commonShohinCode AS [共通商品コード]
+ ) AS [SUB] ON (
+     [SUB].[作成日時] = [WM].[作成日時]
+ AND [SUB].[AspitID] = [WM].[AspitID]
+ AND [SUB].[業者CD] = [WM].[業者CD]
+ AND [SUB].[メーカーコード] = [WM].[メーカーコード]
+ AND [SUB].[メーカープライベートコード] = [WM].[メーカープライベートコード]
+ AND [SUB].[共通商品コード] = [WM].[共通商品コード]
+ )
+ WHEN MATCHED THEN
+ UPDATE SET
+ [品質規格と管理基準] = ''
+,[品質規格と管理基準_拡張子] = ''
+,[ﾕｰｻﾞID] = :userId_1
+,[更新日付] = :updateDateTime_1
+ WHEN NOT MATCHED THEN
+ INSERT (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[品質規格と管理基準]
+,[品質規格と管理基準_拡張子]
+,[ﾕｰｻﾞID]
+,[更新日付]
+ ) VALUES (
+ [SUB].[作成日時]
+,[SUB].[AspitID]
+,[SUB].[業者CD]
+,[SUB].[メーカーコード]
+,[SUB].[メーカープライベートコード]
+,[SUB].[共通商品コード]
+,''
+,''
+,:userId_2
+,:updateDateTime_2
+ )
+;
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+                $stmt->bindStrValue('aspitId', $criteria['aspitId']);
+                $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
+                $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
+                $stmt->bindStrValue('userId_1', $criteria['userId']);
+                $stmt->bindStrValue('updateDateTime_1', $updateDateTime);
+                $stmt->bindStrValue('userId_2', $criteria['userId']);
+                $stmt->bindStrValue('updateDateTime_2', $updateDateTime);
+                //更新実行
+                $stmt->executeSql();
+                break;
+            case 'G99':
+                //SQL構築
+                $sql = <<<SQL
+MERGE INTO [WM_FDBASPIT添付ファイル] AS [WM] USING (
+ SELECT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,:gyoshaCode AS [業者CD]
+,:makerCode AS [メーカーコード]
+,:makerPrivateCode AS [メーカープライベートコード]
+,:commonShohinCode AS [共通商品コード]
+,:fileCode AS [添付ファイルCD]
+ ) AS [SUB] ON (
+     [SUB].[作成日時] = [WM].[作成日時]
+ AND [SUB].[AspitID] = [WM].[AspitID]
+ AND [SUB].[業者CD] = [WM].[業者CD]
+ AND [SUB].[メーカーコード] = [WM].[メーカーコード]
+ AND [SUB].[メーカープライベートコード] = [WM].[メーカープライベートコード]
+ AND [SUB].[共通商品コード] = [WM].[共通商品コード]
+ AND [SUB].[添付ファイルCD] = [WM].[添付ファイルCD]
+ )
+ WHEN MATCHED THEN
+ UPDATE SET
+ [添付ファイル] = ''
+,[添付ファイル_拡張子] = ''
+,[ﾕｰｻﾞID] = :userId_1
+,[更新日付] = :updateDateTime_1
+ WHEN NOT MATCHED THEN
+ INSERT (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[添付ファイルCD]
+,[添付ファイル備考]
+,[添付ファイル]
+,[添付ファイル_拡張子]
+,[ﾕｰｻﾞID]
+,[更新日付]
+ ) VALUES (
+ [SUB].[作成日時]
+,[SUB].[AspitID]
+,[SUB].[業者CD]
+,[SUB].[メーカーコード]
+,[SUB].[メーカープライベートコード]
+,[SUB].[共通商品コード]
+,[SUB].[添付ファイルCD]
+,''
+,''
+,''
+,:userId_2
+,:updateDateTime_2
+ )
+;
+SQL;
+                for ($idx = 1; $idx <= 3; $idx++) {
+                    //プリペアドステートメント
+                    $stmt = $this->prepare($sql);
+                    $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+                    $stmt->bindStrValue('aspitId', $criteria['aspitId']);
+                    $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
+                    $stmt->bindStrValue('makerCode', $criteria['makerCode']);
+                    $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
+                    $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
+                    $stmt->bindIntValue('fileCode', $idx);
+                    $stmt->bindStrValue('userId_1', $criteria['userId']);
+                    $stmt->bindStrValue('updateDateTime_1', $updateDateTime);
+                    $stmt->bindStrValue('userId_2', $criteria['userId']);
+                    $stmt->bindStrValue('updateDateTime_2', $updateDateTime);
+                    //更新実行
+                    $stmt->executeSql();
+                }
+                break;
+            default:
+                break;
         }
     }
 
@@ -5368,173 +5592,67 @@ SQL;
             //SQL構築
             switch ($requestData['imageKubun']) {
                 case 'G09':
-                    //SQL構築
                     $sql = <<<SQL
-MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
- SELECT
- ? AS [作成日時]
-,? AS [AspitID]
-,? AS [業者CD]
-,? AS [メーカーコード]
-,? AS [メーカープライベートコード]
-,? AS [共通商品コード]
- ) AS [SUB] ON (
-     [SUB].[作成日時] = [WM].[作成日時]
- AND [SUB].[AspitID] = [WM].[AspitID]
- AND [SUB].[業者CD] = [WM].[業者CD]
- AND [SUB].[メーカーコード] = [WM].[メーカーコード]
- AND [SUB].[メーカープライベートコード] = [WM].[メーカープライベートコード]
- AND [SUB].[共通商品コード] = [WM].[共通商品コード]
- )
- WHEN MATCHED THEN
- UPDATE SET
+ UPDATE [WM_FDB商品情報_品質詳細] SET
  [製造工程図] = CONVERT(VARBINARY(MAX), ?)
 ,[製造工程図_拡張子] = ?
- WHEN NOT MATCHED THEN
- INSERT (
- [作成日時]
-,[AspitID]
-,[業者CD]
-,[メーカーコード]
-,[メーカープライベートコード]
-,[共通商品コード]
-,[製造工程図]
-,[製造工程図_拡張子]
- ) VALUES (
- [SUB].[作成日時]
-,[SUB].[AspitID]
-,[SUB].[業者CD]
-,[SUB].[メーカーコード]
-,[SUB].[メーカープライベートコード]
-,[SUB].[共通商品コード]
-,CONVERT(VARBINARY(MAX), ?)
-,?
- )
-;
+ WHERE [作成日時] = ?
+ AND [AspitID] = ?
+ AND [業者CD] = ?
+ AND [メーカーコード] = ?
+ AND [メーカープライベートコード] = ?
+ AND [共通商品コード] = ?
 SQL;
                     $params = [
+                        $file,
+                        $extension,
                         $requestData['createDateTime'],
                         $this->getAspitID(),
                         $primaryKeys['gyoshaCode'],
                         $primaryKeys['makerCode'],
                         $primaryKeys['makerPrivateCode'],
                         $primaryKeys['commonShohinCode'],
-                        $file,
-                        $extension,
-                        $file,
-                        $extension,
                     ];
                     break;
                 case 'G10':
-                    //SQL構築
                     $sql = <<<SQL
-MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
- SELECT
- ? AS [作成日時]
-,? AS [AspitID]
-,? AS [業者CD]
-,? AS [メーカーコード]
-,? AS [メーカープライベートコード]
-,? AS [共通商品コード]
- ) AS [SUB] ON (
-     [SUB].[作成日時] = [WM].[作成日時]
- AND [SUB].[AspitID] = [WM].[AspitID]
- AND [SUB].[業者CD] = [WM].[業者CD]
- AND [SUB].[メーカーコード] = [WM].[メーカーコード]
- AND [SUB].[メーカープライベートコード] = [WM].[メーカープライベートコード]
- AND [SUB].[共通商品コード] = [WM].[共通商品コード]
- )
- WHEN MATCHED THEN
- UPDATE SET
+ UPDATE [WM_FDB商品情報_品質詳細] SET
  [品質規格と管理基準] = CONVERT(VARBINARY(MAX), ?)
 ,[品質規格と管理基準_拡張子] = ?
- WHEN NOT MATCHED THEN
- INSERT (
- [作成日時]
-,[AspitID]
-,[業者CD]
-,[メーカーコード]
-,[メーカープライベートコード]
-,[共通商品コード]
-,[品質規格と管理基準]
-,[品質規格と管理基準_拡張子]
- ) VALUES (
- [SUB].[作成日時]
-,[SUB].[AspitID]
-,[SUB].[業者CD]
-,[SUB].[メーカーコード]
-,[SUB].[メーカープライベートコード]
-,[SUB].[共通商品コード]
-,CONVERT(VARBINARY(MAX), ?)
-,?
- )
-;
+ WHERE [作成日時] = ?
+ AND [AspitID] = ?
+ AND [業者CD] = ?
+ AND [メーカーコード] = ?
+ AND [メーカープライベートコード] = ?
+ AND [共通商品コード] = ?
 SQL;
                     $params = [
+                        $file,
+                        $extension,
                         $requestData['createDateTime'],
                         $this->getAspitID(),
                         $primaryKeys['gyoshaCode'],
                         $primaryKeys['makerCode'],
                         $primaryKeys['makerPrivateCode'],
                         $primaryKeys['commonShohinCode'],
-                        $file,
-                        $extension,
-                        $file,
-                        $extension,
                     ];
                     break;
                 case 'G99':
-                    //SQL構築
                     $sql = <<<SQL
-MERGE INTO [WM_FDBASPIT添付ファイル] AS [WM] USING (
- SELECT
- ? AS [作成日時]
-,? AS [AspitID]
-,? AS [業者CD]
-,? AS [メーカーコード]
-,? AS [メーカープライベートコード]
-,? AS [共通商品コード]
-,? AS [添付ファイルCD]
- ) AS [SUB] ON (
-     [SUB].[作成日時] = [WM].[作成日時]
- AND [SUB].[AspitID] = [WM].[AspitID]
- AND [SUB].[業者CD] = [WM].[業者CD]
- AND [SUB].[メーカーコード] = [WM].[メーカーコード]
- AND [SUB].[メーカープライベートコード] = [WM].[メーカープライベートコード]
- AND [SUB].[共通商品コード] = [WM].[共通商品コード]
- AND [SUB].[添付ファイルCD] = [WM].[添付ファイルCD]
- )
- WHEN MATCHED THEN
- UPDATE SET
+ UPDATE [WM_FDBASPIT添付ファイル] SET
  [添付ファイル] = CONVERT(VARBINARY(MAX), ?)
 ,[添付ファイル_拡張子] = ?
- WHEN NOT MATCHED THEN
- INSERT (
- [作成日時]
-,[AspitID]
-,[業者CD]
-,[メーカーコード]
-,[メーカープライベートコード]
-,[共通商品コード]
-,[添付ファイルCD]
-,[添付ファイル備考]
-,[添付ファイル]
-,[添付ファイル_拡張子]
- ) VALUES (
- [SUB].[作成日時]
-,[SUB].[AspitID]
-,[SUB].[業者CD]
-,[SUB].[メーカーコード]
-,[SUB].[メーカープライベートコード]
-,[SUB].[共通商品コード]
-,[SUB].[添付ファイルCD]
-,''
-,CONVERT(VARBINARY(MAX), ?)
-,?
- )
-;
+ WHERE [作成日時] = ?
+ AND [AspitID] = ?
+ AND [業者CD] = ?
+ AND [メーカーコード] = ?
+ AND [メーカープライベートコード] = ?
+ AND [共通商品コード] = ?
+ AND [添付ファイルCD] = ?
 SQL;
                     $params = [
+                        $file,
+                        $extension,
                         $requestData['createDateTime'],
                         $this->getAspitID(),
                         $primaryKeys['gyoshaCode'],
@@ -5542,10 +5660,6 @@ SQL;
                         $primaryKeys['makerPrivateCode'],
                         $primaryKeys['commonShohinCode'],
                         $requestData['fileCode'],
-                        $file,
-                        $extension,
-                        $file,
-                        $extension,
                     ];
                     break;
                 default:
