@@ -406,27 +406,27 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・固定文言を取得
             $resultMessage = $this->getResultMessage($requestData);
-
-            //・テンプレートの切替
-            switch ($requestData['viewType']) {
-                case Fmf020Define::VIEW_TYPE_INPUT:
-                    $this->viewBuilder()->setTemplate('load_data_input');
-                    break;
-                case Fmf020Define::VIEW_TYPE_PUBLISH:
-                    $this->viewBuilder()->setTemplate('load_data_publish');
-                    break;
-                case Fmf020Define::VIEW_TYPE_TEMP:
-                    $this->viewBuilder()->setTemplate('load_data_temp');
-                    break;
-                default:
-                    $this->viewBuilder()->setTemplate('load_data_confirm');
-            }
         } catch (AspitException $e) {
-            //TODO:例外時の処理見直す
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
         }
+
+        //・テンプレートの切替
+        switch ($requestData['viewType']) {
+            case Fmf020Define::VIEW_TYPE_INPUT:
+                $this->viewBuilder()->setTemplate('load_data_input');
+                break;
+            case Fmf020Define::VIEW_TYPE_PUBLISH:
+                $this->viewBuilder()->setTemplate('load_data_publish');
+                break;
+            case Fmf020Define::VIEW_TYPE_TEMP:
+                $this->viewBuilder()->setTemplate('load_data_temp');
+                break;
+            default:
+                $this->viewBuilder()->setTemplate('load_data_confirm');
+        }
+
         //・画面固有View変数の初期化
         $this->set(compact(
             'resultCode',
