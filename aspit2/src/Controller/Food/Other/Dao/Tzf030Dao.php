@@ -885,7 +885,7 @@ SQL;
             $stmt->bindStrValue('createDateTime', $createDateTime);
             $stmt->bindStrValue('aspitID', $this->getAspitID());
             $stmt->bindIntValue('rowNumber', $rowNumber);
-            $stmt->bindStrValue('updateKey', $requestData['settingItem_' . $itemSuffix][$i]);
+            $stmt->bindStrValue('updateKey', $requestData['itemName_' . $i]);
             $stmt->bindStrValue('updateKeyData', $requestData['settingContent_' . $itemSuffix][$i]);
             //UPDATE実行
             $stmt->executeSql();

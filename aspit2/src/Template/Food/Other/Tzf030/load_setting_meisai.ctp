@@ -101,7 +101,6 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         </td>
                         <td class="setting-content">
-                            <?= $this->AspitFood->hidden('settingItem_' . $itemSuffix . '[]', ['val' => $searchConditionMeisai[$i]['項目名']]); ?>
                             <?php if ($searchConditionMeisai[$i]['入力方法'] === '1'): ?>
                                 <?= $this->AspitFood->text('settingContent_' . $itemSuffix . '[]', $searchConditionMeisai[$i]['桁数'], ['id' => 'name_loadSettingMeisai', 'class' => 'width-full', 'val' => $row['更新' . $searchConditionMeisai[$i]['項目名']]]); ?>
                             <?php endif; ?>
