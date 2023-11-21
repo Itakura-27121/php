@@ -827,63 +827,87 @@ SQL;
 
         //・[M_FDBﾏｽﾀ項目名管理]を取得（全て）
         $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
-        $tableNameList = array_unique(array_map(function ($item) {
-            return $item['登録ﾃｰﾌﾞﾙ名'];
-        }, $fdbColumnList));
 
         $list = [];
-        foreach ($tableNameList as $baseTableName) {
-            //・固定項目の取得
-            $fixedColumnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
-                return $item['登録ﾃｰﾌﾞﾙ名'] === $baseTableName && in_array($item['項目連番'], [1, 2, 3, 4]);
-            });
 
-            //SELECT句用
-            $selectList = array_map(function ($item) use ($masterKeyCode) {
-                return "[{$item['項目名']}] AS [{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}]";
-            }, $fixedColumnList);
+        //・固定項目の取得
+        $fixedColumnList = array_filter($fdbColumnList, function (array $item) {
+            return in_array($item['項目連番'], [1, 2, 3, 4]);
+        });
 
-            //SQL構築
-            $sql = $this->getSqlOfFdbInfoData($fdbTableType, $baseTableName, $selectList);
+        //SELECT句用
+        $selectList = array_map(function ($item) use ($masterKeyCode) {
+            return "[{$item['項目名']}] AS [{$masterKeyCode}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}]";
+        }, $fixedColumnList);
 
-            //プリペアドステートメント
-            $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-            try {
-                //１行の全項目取得
-                $list += $stmt->selectFirstRow();
-            } catch (AspitNoRecordException $e) {
-                //追加処理無し
-            }
+        //SQL構築
+        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB画像情報', $selectList);
 
-            //・タブ項目の取得
-            $tabColumnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
-                return $item['登録ﾃｰﾌﾞﾙ名'] === $baseTableName && !in_array($item['項目連番'], [1, 2, 3, 4, 5]);
-            });
-            foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
-                //SELECT句用
-                $selectList = array_map(function ($item) use ($masterKeyCode, $category) {
-                    return "[{$item['項目名']}] AS [{$masterKeyCode}_{$category}_{$item['項目連番']}]";
-                }, $tabColumnList);
-                $selectList = array_merge($selectList, [
-                    '[画像区分]',
-                ]);
+        //プリペアドステートメント
+        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+        try {
+            //１行の全項目取得
+            $list += $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //追加処理無し
+        }
 
-                //SQL構築
-                $sql = 'SELECT * ';
-                $sql .= ' FROM ( ';
-                $sql .= $this->getSqlOfFdbInfoData($fdbTableType, $baseTableName, $selectList);
-                $sql .= ' ) AS [SUB] ';
-                $sql .= ' WHERE [SUB].[画像区分] = :category ';
+        //・タブ項目の取得
+        $tabColumnList = array_filter($fdbColumnList, function (array $item) {
+            return !in_array($item['項目連番'], [1, 2, 3, 4, 5]);
+        });
+        foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
 
-                //プリペアドステートメント
-                $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-                $stmt->bindStrValue('category', $category);
-                try {
-                    //１行の全項目取得
-                    $list += $stmt->selectFirstRow();
-                } catch (AspitNoRecordException $e) {
-                    //追加処理無し
-                }
+            switch ($category) {
+                case 'G09':
+                    //・存在チェック
+                    $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細');
+                    $sql .= ' AND [製造工程図] IS NOT NULL ';
+                    $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                    if ($stmt->selectExistData()) {
+                        //カテゴリに紐づくデータが存在しているとみなす。
+                        $list += ["{$masterKeyCode}_{$category}_0" => '1'];
+                    }
+                    break;
+                case 'G10':
+                    //・存在チェック
+                    $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細');
+                    $sql .= ' AND [品質規格と管理基準] IS NOT NULL ';
+                    $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                    if ($stmt->selectExistData()) {
+                        //カテゴリに紐づくデータが存在しているとみなす。
+                        $list += ["{$masterKeyCode}_{$category}_0" => '1'];
+                    }
+                    break;
+                case 'G99':
+                    //・存在チェック
+                    $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBASPIT添付ファイル');
+                    $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                    if ($stmt->selectExistData()) {
+                        //カテゴリに紐づくデータが存在しているとみなす。
+                        $list += ["{$masterKeyCode}_{$category}_0" => '1'];
+                    }
+                    break;
+                default:
+                    //SELECT句用
+                    $selectList = array_map(function ($item) use ($masterKeyCode, $category) {
+                        return "[{$item['項目名']}] AS [{$masterKeyCode}_{$category}_{$item['項目連番']}]";
+                    }, $tabColumnList);
+
+                    //SQL構築
+                    $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB画像情報', $selectList);
+                    $sql .= ' AND [画像区分] = :category ';
+
+                    //プリペアドステートメント
+                    $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                    $stmt->bindStrValue('category', $category);
+                    try {
+                        //１行の全項目取得
+                        $list += $stmt->selectFirstRow();
+                    } catch (AspitNoRecordException $e) {
+                        //追加処理無し
+                    }
+                    break;
             }
         }
         return $list;
@@ -2711,6 +2735,9 @@ SQL;
         //・画像情報を更新
         $count += $this->updateFdbDataByWork(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
 
+        //・添付ファイルを更新
+        $count += $this->updateFdbFileByWork($fdbTableType, $criteria, $createDateTime);
+
         if ($requestData['isMaker']) {
             //・公開設定を更新
             $count += $this->updateFdbPublishSettingByWork($fdbTableType, $criteria, $createDateTime);
@@ -2756,6 +2783,9 @@ SQL;
         $this->insertWorkFdbData(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria, $createDateTime);
         //・画像情報を登録
         $this->insertWorkFdbData(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
+
+        //・添付ファイルを登録
+        $this->insertWorkFdbFile($fdbTableType, $criteria, $createDateTime);
 
         //・基本テーブルを登録（直前の登録処理で参照元が存在しない場合の対応）
         $this->insertWorkDefaultFdbData($tempCriteria, $makerInfo, $createDateTime);
@@ -2833,7 +2863,7 @@ SQL;
             $fromSelectList = array_merge($selectList, [
                 ':createDateTime',
                 ':aspitId',
-                $criteria['kigyoCode'] > '0' ? '[企業CD]' : '[業者CD]',
+                $fdbTableType === self::FDB_TABLE_TYPE_KIGYO ? '[企業CD]' : '[業者CD]',
                 '[メーカーコード]',
                 '[メーカープライベートコード]',
                 '[共通商品コード]',
@@ -2858,6 +2888,74 @@ SQL;
             if ($fdbTableType === self::FDB_TABLE_TYPE_WORK) {
                 $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
             }
+        }
+    }
+
+    /**
+     * [WM_FDBASPIT添付ファイル]のレコード登録処理。
+     *
+     * @param string $fdbTableType   参照元FDBテーブル区分
+     * @param array  $criteria       抽出条件
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWorkFdbFile(string $fdbTableType, array $criteria, string $createDateTime)
+    {
+        $workTableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, 'M_FDBASPIT添付ファイル');
+
+        //-- 事前削除（ワーク参照時は登録後に削除）
+        if ($fdbTableType !== self::FDB_TABLE_TYPE_WORK) {
+            $deleteCriteria = array_merge($criteria, [
+                'createDateTime' => $createDateTime,
+                'aspitId'        => $this->getAspitID(),
+            ]);
+            $this->deleteWorkFdbTable('', $workTableName, $deleteCriteria);
+        }
+
+        //-- ワークテーブル登録
+        //SELECT句用
+        $selectList = [
+            '[メーカーコード]',
+            '[メーカープライベートコード]',
+            '[共通商品コード]',
+            '[添付ファイルCD]',
+            '[添付ファイル備考]',
+            '[添付ファイル]',
+            '[添付ファイル_拡張子]',
+        ];
+
+        $toSelectList = array_merge($selectList, [
+            '[作成日時]',
+            '[AspitId]',
+            '[業者CD]',
+            '[ﾕｰｻﾞID]',
+            '[更新日付]',
+        ]);
+        // ↑↓ 項目が一致する事
+        $fromSelectList = array_merge($selectList, [
+            ':createDateTime',
+            ':aspitId',
+            $fdbTableType === self::FDB_TABLE_TYPE_KIGYO ? '[企業CD]' : '[業者CD]',
+            ':userId',
+            ':updateDateTime',
+        ]);
+
+        //SQL構築
+        $sql = 'INSERT INTO' . " [$workTableName] ";
+        $sql .= ' ( ' . implode(',', $toSelectList) . ' )';
+        $sql .= $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBASPIT添付ファイル', $fromSelectList);
+
+        //プリペアドステートメント
+        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('userId', $criteria['userId']);
+        $stmt->bindStrValue('updateDateTime', $createDateTime);
+        $stmt->executeSql();
+
+        //-- 未更新データの読込時は、前回のワークを今回のワークに複写したいため登録した後に削除する
+        if ($fdbTableType === self::FDB_TABLE_TYPE_WORK) {
+            $this->deleteWorkFdbTable('', $workTableName, $criteria);
         }
     }
 
@@ -4160,6 +4258,9 @@ SQL;
         //・画像情報を更新
         $count += $this->updateFdbDataByWork(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
 
+        //・添付ファイルを更新
+        $count += $this->updateFdbFileByWork($fdbTableType, $criteria, $createDateTime);
+
         //・公開設定を更新
         if ($requestData['isMaker']) {
             $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
@@ -4306,6 +4407,125 @@ SQL;
                 'aspitId'        => $this->getAspitID(),
             ]);
         }
+
+        return $count;
+    }
+
+    /**
+     * ワークを元にFDB添付ファイルのレコード更新処理。
+     * 以下のテーブルのいずれかに登録する。
+     * ・TMP_FDBASPIT添付ファイル
+     * ・M_FDBASPIT添付ファイル_承認前
+     * ・M_FDBASPIT添付ファイル_企業
+     * ・M_FDBASPIT添付ファイル
+     *
+     * @param string $fdbTableType   参照元FDBテーブル区分
+     * @param array  $criteria       登録先抽出条件
+     * @param string $createDateTime ワーク作成日時
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateFdbFileByWork(string $fdbTableType, array $criteria, string $createDateTime): int
+    {
+        //・事前削除
+        $this->deleteFdbTable($fdbTableType, 'M_FDBASPIT添付ファイル', $criteria);
+
+        //・テーブル登録
+        //-- SELECT句用
+        $selectList = [
+            '[メーカーコード]',
+            '[メーカープライベートコード]',
+            '[共通商品コード]',
+            '[添付ファイルCD]',
+            '[添付ファイル備考]',
+            '[添付ファイル]',
+            '[添付ファイル_拡張子]',
+            '[ﾕｰｻﾞID]',
+        ];
+
+        //-- 共通項目
+        $toSelectList = array_merge($selectList, [
+            '[更新日付]',
+        ]);
+        // ↑↓ 項目が一致する事
+        $fromSelectList = array_merge($selectList, [
+            ':updateDateTime',
+        ]);
+
+        //-- 登録先テーブルにより項目を変更
+        switch ($fdbTableType) {
+            case self::FDB_TABLE_TYPE_TEMP: //TMP_xxx に登録
+                $toSelectList = array_merge($toSelectList, [
+                    '[作成日時]',
+                    '[業者CD]',
+                    '[企業CD]',
+                ]);
+                // ↑↓ 項目が一致する事
+                $fromSelectList = array_merge($fromSelectList, [
+                    ':createDateTime',
+                    ':gyoshaCode',
+                    ':kigyoCode',
+                ]);
+                break;
+            case self::FDB_TABLE_TYPE_SHONIN: //M_xxx_承認前 に登録
+                $toSelectList = array_merge($toSelectList, [
+                    '[承認依頼ID]',
+                    '[業者CD]',
+                ]);
+                // ↑↓ 項目が一致する事
+                $fromSelectList = array_merge($fromSelectList, [
+                    ':approvedRequestId',
+                    ':gyoshaCode',
+                ]);
+                break;
+            case self::FDB_TABLE_TYPE_KIGYO: //M_xxx_企業 に登録
+                $toSelectList = array_merge($toSelectList, [
+                    '[企業CD]',
+                ]);
+                // ↑↓ 項目が一致する事
+                $fromSelectList = array_merge($fromSelectList, [
+                    '[業者CD]',
+                ]);
+                break;
+            default: //M_xxx に登録
+                $toSelectList = array_merge($toSelectList, [
+                    '[業者CD]',
+                ]);
+                // ↑↓ 項目が一致する事
+                $fromSelectList = array_merge($fromSelectList, [
+                    '[業者CD]',
+                ]);
+                break;
+        }
+
+        //SQL構築
+        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDBASPIT添付ファイル');
+        $sql = 'INSERT INTO' . " [$tableName] ";
+        $sql .= ' ( ' . implode(',', $toSelectList) . ' )';
+        $sql .= $this->getSqlOfFdbInfoData(self::FDB_TABLE_TYPE_WORK, 'M_FDBASPIT添付ファイル', $fromSelectList);
+
+        //プリペアドステートメント
+        $stmt = $this->getStmtOfFdbInfoData($sql, self::FDB_TABLE_TYPE_WORK, array_merge($criteria, [
+            'createDateTime' => $createDateTime,
+            'aspitId'        => $this->getAspitID(),
+        ]));
+        $stmt->bindStrValue('updateDateTime', $criteria['createDateTime']);
+        if ($fdbTableType === self::FDB_TABLE_TYPE_TEMP) {
+            $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+            $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
+            $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+        } else if ($fdbTableType === self::FDB_TABLE_TYPE_SHONIN) {
+            $stmt->bindIntValue('approvedRequestId', $criteria['approvedRequestId']);
+            $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
+        }
+        $count = $stmt->executeSql();
+
+        //-- マスタテーブルを登録したのでワークテーブルを削除する
+        $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_WORK, 'M_FDBASPIT添付ファイル');
+        $this->deleteWorkFdbTable('', $tableName, [
+            'createDateTime' => $createDateTime,
+            'aspitId'        => $this->getAspitID(),
+        ]);
 
         return $count;
     }
