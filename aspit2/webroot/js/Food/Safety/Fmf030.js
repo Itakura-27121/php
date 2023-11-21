@@ -48,6 +48,7 @@ let targetDate_loadLayerShohinInfoSelect;
 
 //セレクトボックス用のDeferredインタフェース
 let dfd_kigyo;
+let dfd_shiiresaki;
 
 //region 共通定義の上書き関数
 
@@ -184,13 +185,35 @@ function afOnloadOnce() { // jshint ignore:line
     const kigyoCriteriaFactory = function () {
         return {"kigyoCode": 0};
     };
-    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "pkey", "name", kigyoCriteriaFactory, "0", false, [{
-        value: "0", text: "全ての企業"
-    }]);
+    dfd_kigyo = aspit.createSelectboxDeferred(
+        "kigyo",
+        "#kigyoCode",
+        "pkey",
+        "name",
+        kigyoCriteriaFactory,
+        "0",
+        false,
+        [{value: "0", text: "全ての企業"}]
+    );
+    //仕入先セレクト用
+    const shiiresakiCriteriaFactory = function () {
+        return {"shiiresakiCode": 0};
+    };
+    dfd_shiiresaki = aspit.createSelectboxDeferred(
+        "shiiresaki",
+        "#shiiresakiCode",
+        "pkey",
+        "name",
+        shiiresakiCriteriaFactory,
+        "0",
+        false,
+        [{value: "0", text: "全ての仕入先"}]
+    );
     /*--------------------
      * 検索レイヤ表示用
      */
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyoCode", "pkey", "name", kigyoCriteriaFactory);
+    aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresakiCode", "pkey", "name", shiiresakiCriteriaFactory);
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -458,6 +481,12 @@ function asInitialize(vResetFlg) {
     }
     //セレクトボックス初期化処理
     dfd_kigyo()
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
+
+    dfd_shiiresaki()
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })

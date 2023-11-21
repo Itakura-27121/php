@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -99,16 +100,27 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->radio('shokuzaiKbn', ["ASPIT取引食材", "自社管理食材"], ['val' => "0", "1"]); ?>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label-search" id="idKigyoSearch">
-                <label for="kigyoCode">企業名称</label><?= $this->AspitFood->loupeIcon(); ?>
-                <?php $this->addSearchLayerList('kigyo'); ?>
-            </td>
-            <td>
-                <?= $this->AspitFood->select('kigyoCode', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
-
-            </td>
-        </tr>
+        <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idKigyoSearch">
+                    <label for="kigyoCode">企業名称</label><?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('kigyo'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('kigyoCode', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
+                </td>
+            </tr>
+        <?php else: ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idShiiresakiSearch">
+                    <label for="shiiresakiCode">仕入先名称</label><?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('shiiresaki'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('shiiresakiCode', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
                 <span>仕入先食材コード</span>
