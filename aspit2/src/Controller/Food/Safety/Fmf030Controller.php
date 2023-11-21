@@ -177,10 +177,10 @@ class Fmf030Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
         $requestData += [
             'kigyoCode'                       => ['0'],
-            'shiiresakiShokuzaiCodeFrom'      => '',
-            'shiiresakiShokuzaiCodeMethod'    => '1',
-            'shiiresakiShokuzaiName'          => '',
-            'shiiresakiShokuzaiNameCondition' => '',
+            'shokuzaiCodeFrom'      => '',
+            'shokuzaiCodeMethod'    => '1',
+            'shokuzaiName'          => '',
+            'shokuzaiNameCondition' => '',
             'updateDate'                      => '',
             'shohinUmu'                       => '0',
             'shohinRequest'                   => '0',
@@ -197,8 +197,8 @@ class Fmf030Controller extends BaseAspitSafetyController
                 $valueArray = explode(',', $value);
                 $xArray = [
                     'kigyoCode'              => $valueArray[0],
-                    'shiiresakiShokuzaiCode' => $valueArray[1],
-                    'shiiresakiShokuzaiName' => $valueArray[2]
+                    'shokuzaiCode' => $valueArray[1],
+                    'shokuzaiName' => $valueArray[2]
                 ];
                 $reSearchList[] = $xArray;
             }
@@ -260,11 +260,11 @@ class Fmf030Controller extends BaseAspitSafetyController
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $kigyoCode = explode(',', $requestData['kigyoCode']);
-                $shiiresakiShokuzaiCode = explode(',', $requestData['shiiresakiShokuzaiCode']);
-                $shiiresakiShokuzaiName = explode(',', $requestData['shiiresakiShokuzaiName']);
+                $shokuzaiCode = explode(',', $requestData['shokuzaiCode']);
+                $shokuzaiName = explode(',', $requestData['shokuzaiName']);
                 $count = 0;
                 for ($i = 0; $i < count($kigyoCode); $i++) {
-                    $count += $dao->updateMailList($kigyoCode[$i], $shiiresakiShokuzaiCode[$i], $shiiresakiShokuzaiName[$i], $updateDateTime);
+                    $count += $dao->updateMailList($kigyoCode[$i], $shokuzaiCode[$i], $shokuzaiName[$i], $updateDateTime);
                 }
                 return $count;
             }, $dao->getConnectionNo());
@@ -319,7 +319,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             $rowCount = 0;
             foreach ($resultArrayData as $value) {
                 $resultArray = array();
-                $names = array('shokuzaiKbn', 'kigyoCode', 'kigyoName', 'shiiresakiShokuzaiCode', 'shiiresakiShokuzaiName', 'janCode');
+                $names = array('shokuzaiKbn', 'kigyoCode', 'kigyoName', 'shokuzaiCode', 'shokuzaiName', 'janCode');
                 $result = explode(",", $value);
                 for ($i = 0; $i < count($result); $i++) {
                     $resultArray[$names[$i]] = $result[$i];
@@ -757,12 +757,12 @@ class Fmf030Controller extends BaseAspitSafetyController
                 //・ワークデータを登録
                 foreach ($resultArrayData as $value) {
                     $resultArray = array();
-                    $names = array('kigyoCode', 'shiiresakiShokuzaiCode');
+                    $names = array('kigyoCode', 'shokuzaiCode');
                     $result = explode(",", $value);
                     for ($i = 0; $i < count($result); $i++) {
                         $resultArray[$names[$i]] = $result[$i];
                     }
-                    $dao->insertWorkForPdf($resultArray["kigyoCode"], $resultArray["shiiresakiShokuzaiCode"], $createDateTimePDF, $createDateTimeShohinRequest, $createDateTime);
+                    $dao->insertWorkForPdf($resultArray["kigyoCode"], $resultArray["shokuzaiCode"], $createDateTimePDF, $createDateTimeShohinRequest, $createDateTime);
                 }
             }, $dao->getConnectionNo());
             //・ワーク抽出ＳＱＬ構築と存在チェック
@@ -853,12 +853,12 @@ class Fmf030Controller extends BaseAspitSafetyController
             $dataRowCount = 0;
             foreach ($resultArrayData as $value) {
                 $resultArray = array();
-                $names = array('kigyoCode', 'shiiresakiShokuzaiCode');
+                $names = array('kigyoCode', 'shokuzaiCode');
                 $result = explode(",", $value);
                 for ($i = 0; $i < count($result); $i++) {
                     $resultArray[$names[$i]] = $result[$i];
                 }
-                $record = $dao->selectDownloadFileInfo($resultArray["kigyoCode"], $resultArray["shiiresakiShokuzaiCode"], $createDateTime);
+                $record = $dao->selectDownloadFileInfo($resultArray["kigyoCode"], $resultArray["shokuzaiCode"], $createDateTime);
                 $csvRow = [
                     '"' . $record['メーカーコード'] . '"',
                     '"' . $record['メーカープライベートコード'] . '"',

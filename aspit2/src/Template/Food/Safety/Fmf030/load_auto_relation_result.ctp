@@ -38,22 +38,22 @@ use App\View\AspitFoodView;
             <table id="detailArea_noJanCode" class="detail-table">
                 <thead>
                 <tr>
-                    <td class="shiiresakiShokuzaiCode">仕入先食材コード</td>
-                    <td class="shiiresakiShokuzaiName">仕入先食材名称</td>
+                    <td class="shokuzaiCode">仕入先食材コード</td>
+                    <td class="shokuzaiName">仕入先食材名称</td>
                     <td class="kigyoName">企業名称</td>
                 </tr>
                 </thead>
                 <tbody>
                 <?php foreach ($noJanCodeData as $key => $row): ?>
                     <tr <?php echo ($row['kigyoCode'] == 0) ? 'id="titleRow"' : ''; ?>>
-                        <?php if ($titleKey !== $row['shiiresakiShokuzaiCode'] . $row['shiiresakiShokuzaiName']): ?>
-                            <?php $titleKey = $row['shiiresakiShokuzaiCode'] . $row['shiiresakiShokuzaiName'] ?>
-                            <td class="shiiresakiShokuzaiCode">
-                                <span><?= h($row['shiiresakiShokuzaiCode']) ?></span>
+                        <?php if ($titleKey !== $row['shokuzaiCode'] . $row['shokuzaiName']): ?>
+                            <?php $titleKey = $row['shokuzaiCode'] . $row['shokuzaiName'] ?>
+                            <td class="shokuzaiCode">
+                                <span><?= h($row['shokuzaiCode']) ?></span>
                                 <input type="hidden" name="key" value="<?= h($key) ?>"/>
                             </td>
-                            <td class="shiiresakiShokuzaiName">
-                                <span><?= h($row['shiiresakiShokuzaiName']) ?></span>
+                            <td class="shokuzaiName">
+                                <span><?= h($row['shokuzaiName']) ?></span>
                             </td>
                         <?php else: ?>
                             <td colspan="2">
@@ -62,8 +62,8 @@ use App\View\AspitFoodView;
                         <td class="kigyoName">
                             <span><?= h($row['kigyoName']) ?></span>
                         </td>
-                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode', ['val' => $row['shiiresakiShokuzaiCode']]); ?>
-                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', ['val' => $row['shiiresakiShokuzaiName']]); ?>
+                        <?= $this->AspitFood->hidden('shokuzaiCode', ['val' => $row['shokuzaiCode']]); ?>
+                        <?= $this->AspitFood->hidden('shokuzaiName', ['val' => $row['shokuzaiName']]); ?>
                         <?= $this->AspitFood->hidden('kigyoCode', ['val' => $row['kigyoCode']]); ?>
                         <?= $this->AspitFood->hidden('janCode', ['val' => $row['janCode']]); ?>
                         <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>
@@ -84,22 +84,22 @@ use App\View\AspitFoodView;
             <table id="detailArea_noShohin" class="detail-table">
                 <thead>
                 <tr>
-                    <td class="shiiresakiShokuzaiCode">仕入先食材コード</td>
-                    <td class="shiiresakiShokuzaiName">仕入先食材名称</td>
+                    <td class="shokuzaiCode">仕入先食材コード</td>
+                    <td class="shokuzaiName">仕入先食材名称</td>
                     <td class="kigyoName">企業名称</td>
                 </tr>
                 </thead>
                 <tbody>
                 <?php foreach ($noShohinData as $key => $row): ?>
                     <tr <?php echo ($row['kigyoCode'] == 0) ? 'id="titleRow"' : ''; ?>>
-                        <?php if ($titleKey !== $row['shiiresakiShokuzaiCode'] . $row['shiiresakiShokuzaiName']): ?>
-                            <?php $titleKey = $row['shiiresakiShokuzaiCode'] . $row['shiiresakiShokuzaiName'] ?>
-                            <td class="shiiresakiShokuzaiCode">
-                                <span><?= h($row['shiiresakiShokuzaiCode']) ?></span>
+                        <?php if ($titleKey !== $row['shokuzaiCode'] . $row['shokuzaiName']): ?>
+                            <?php $titleKey = $row['shokuzaiCode'] . $row['shokuzaiName'] ?>
+                            <td class="shokuzaiCode">
+                                <span><?= h($row['shokuzaiCode']) ?></span>
                                 <input type="hidden" name="key" value="<?= h($key) ?>"/>
                             </td>
-                            <td class="shiiresakiShokuzaiName">
-                                <span><?= h($row['shiiresakiShokuzaiName']) ?></span>
+                            <td class="shokuzaiName">
+                                <span><?= h($row['shokuzaiName']) ?></span>
                             </td>
                         <?php else: ?>
                             <td colspan="2">
@@ -108,8 +108,8 @@ use App\View\AspitFoodView;
                         <td class="kigyoName">
                             <span><?= h($row['kigyoName']) ?></span>
                         </td>
-                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode', ['val' => $row['shiiresakiShokuzaiCode']]); ?>
-                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', ['val' => $row['shiiresakiShokuzaiName']]); ?>
+                        <?= $this->AspitFood->hidden('shokuzaiCode', ['val' => $row['shokuzaiCode']]); ?>
+                        <?= $this->AspitFood->hidden('shokuzaiName', ['val' => $row['shokuzaiName']]); ?>
                         <?= $this->AspitFood->hidden('kigyoCode', ['val' => $row['kigyoCode']]); ?>
                         <?= $this->AspitFood->hidden('janCode', ['val' => $row['janCode']]); ?>
                         <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>
@@ -130,22 +130,22 @@ use App\View\AspitFoodView;
             <table id="detailArea_multipleShohin" class="detail-table">
                 <thead>
                 <tr>
-                    <td class="shiiresakiShokuzaiCode">仕入先食材コード</td>
-                    <td class="shiiresakiShokuzaiName">仕入先食材名称</td>
+                    <td class="shokuzaiCode">仕入先食材コード</td>
+                    <td class="shokuzaiName">仕入先食材名称</td>
                     <td class="kigyoName">企業名称</td>
                 </tr>
                 </thead>
                 <tbody>
                 <?php foreach ($multipleShohinData as $key => $row): ?>
                     <tr <?php echo ($row['kigyoCode'] == 0) ? 'id="titleRow"' : ''; ?>>
-                        <?php if ($titleKey !== $row['shiiresakiShokuzaiCode'] . $row['shiiresakiShokuzaiName']): ?>
-                            <?php $titleKey = $row['shiiresakiShokuzaiCode'] . $row['shiiresakiShokuzaiName'] ?>
-                            <td class="shiiresakiShokuzaiCode">
-                                <span><?= h($row['shiiresakiShokuzaiCode']) ?></span>
+                        <?php if ($titleKey !== $row['shokuzaiCode'] . $row['shokuzaiName']): ?>
+                            <?php $titleKey = $row['shokuzaiCode'] . $row['shokuzaiName'] ?>
+                            <td class="shokuzaiCode">
+                                <span><?= h($row['shokuzaiCode']) ?></span>
                                 <input type="hidden" name="key" value="<?= h($key) ?>"/>
                             </td>
-                            <td class="shiiresakiShokuzaiName">
-                                <span><?= h($row['shiiresakiShokuzaiName']) ?></span>
+                            <td class="shokuzaiName">
+                                <span><?= h($row['shokuzaiName']) ?></span>
                             </td>
                         <?php else: ?>
                             <td colspan="2">
@@ -154,8 +154,8 @@ use App\View\AspitFoodView;
                         <td class="kigyoName">
                             <span><?= h($row['kigyoName']) ?></span>
                         </td>
-                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode', ['val' => $row['shiiresakiShokuzaiCode']]); ?>
-                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', ['val' => $row['shiiresakiShokuzaiName']]); ?>
+                        <?= $this->AspitFood->hidden('shokuzaiCode', ['val' => $row['shokuzaiCode']]); ?>
+                        <?= $this->AspitFood->hidden('shokuzaiName', ['val' => $row['shokuzaiName']]); ?>
                         <?= $this->AspitFood->hidden('kigyoCode', ['val' => $row['kigyoCode']]); ?>
                         <?= $this->AspitFood->hidden('janCode', ['val' => $row['janCode']]); ?>
                         <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>
@@ -176,22 +176,22 @@ use App\View\AspitFoodView;
             <table id="detailArea_multipleItfCode" class="detail-table">
                 <thead>
                 <tr>
-                    <td class="shiiresakiShokuzaiCode">仕入先食材コード</td>
-                    <td class="shiiresakiShokuzaiName">仕入先食材名称</td>
+                    <td class="shokuzaiCode">仕入先食材コード</td>
+                    <td class="shokuzaiName">仕入先食材名称</td>
                     <td class="kigyoName">企業名称</td>
                 </tr>
                 </thead>
                 <tbody>
                 <?php foreach ($multipleItfCodeData as $key => $row): ?>
                     <tr <?php echo ($row['kigyoCode'] == 0) ? 'id="titleRow"' : ''; ?>>
-                        <?php if ($titleKey !== $row['shiiresakiShokuzaiCode'] . $row['shiiresakiShokuzaiName']): ?>
-                            <?php $titleKey = $row['shiiresakiShokuzaiCode'] . $row['shiiresakiShokuzaiName'] ?>
-                            <td class="shiiresakiShokuzaiCode">
-                                <span><?= h($row['shiiresakiShokuzaiCode']) ?></span>
+                        <?php if ($titleKey !== $row['shokuzaiCode'] . $row['shokuzaiName']): ?>
+                            <?php $titleKey = $row['shokuzaiCode'] . $row['shokuzaiName'] ?>
+                            <td class="shokuzaiCode">
+                                <span><?= h($row['shokuzaiCode']) ?></span>
                                 <input type="hidden" name="key" value="<?= h($key) ?>"/>
                             </td>
-                            <td class="shiiresakiShokuzaiName">
-                                <span><?= h($row['shiiresakiShokuzaiName']) ?></span>
+                            <td class="shokuzaiName">
+                                <span><?= h($row['shokuzaiName']) ?></span>
                             </td>
                         <?php else: ?>
                             <td colspan="2">
@@ -200,8 +200,8 @@ use App\View\AspitFoodView;
                         <td class="kigyoName">
                             <span><?= h($row['kigyoName']) ?></span>
                         </td>
-                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode', ['val' => $row['shiiresakiShokuzaiCode']]); ?>
-                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', ['val' => $row['shiiresakiShokuzaiName']]); ?>
+                        <?= $this->AspitFood->hidden('shokuzaiCode', ['val' => $row['shokuzaiCode']]); ?>
+                        <?= $this->AspitFood->hidden('shokuzaiName', ['val' => $row['shokuzaiName']]); ?>
                         <?= $this->AspitFood->hidden('kigyoCode', ['val' => $row['kigyoCode']]); ?>
                         <?= $this->AspitFood->hidden('janCode', ['val' => $row['janCode']]); ?>
                         <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>

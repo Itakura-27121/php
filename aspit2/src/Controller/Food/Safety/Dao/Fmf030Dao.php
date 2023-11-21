@@ -407,8 +407,8 @@ SQL;
         if (count($reSearchList) > 0) {
             foreach ($reSearchList as $i => $value) {
                 $number = str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT);
-                $shokuzaiCodeParameterList[] = ":reSearchShiiresakiShokuzaiCode_" . $number;
-                $parameterInfoList->addStrValue('reSearchShiiresakiShokuzaiCode_' . $number, $value['shiiresakiShokuzaiCode']);
+                $shokuzaiCodeParameterList[] = ":reSearchshokuzaiCode_" . $number;
+                $parameterInfoList->addStrValue('reSearchshokuzaiCode_' . $number, $value['shokuzaiCode']);
                 if ($value['kigyoCode'] !== '0') {
                     $kigyoCodeParameterList[] = ":reSearchKigyoCode_" . $number;
                     $parameterInfoList->addStrValue('reSearchKigyoCode_' . $number, $value['kigyoCode']);
@@ -448,44 +448,44 @@ SQL;
         //--------------------
         // 業者食材CD
         //--------------------
-        $shiiresakiShokuzaiCodeList = [];
-        switch ($criteria['shiiresakiShokuzaiCodeMethod']) {
+        $shokuzaiCodeList = [];
+        switch ($criteria['shokuzaiCodeMethod']) {
             case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeFrom'])) {
-                    $sql .= ' AND [M_業者企業食材].[業者食材CD] = :shiiresakiShokuzaiCodeFrom';
-                    $parameterInfoList->addStrValue('shiiresakiShokuzaiCodeFrom', $criteria['shiiresakiShokuzaiCodeFrom']);
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    $sql .= ' AND [M_業者企業食材].[業者食材CD] = :shokuzaiCodeFrom';
+                    $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
                 }
                 break;
             case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeList'])) {
-                    $shiiresakiShokuzaiCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['shiiresakiShokuzaiCodeList']));
+                if ($this->notEmpty($criteria['shokuzaiCodeList'])) {
+                    $shokuzaiCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['shokuzaiCodeList']));
                 }
-                if ($shiiresakiShokuzaiCodeList) {
+                if ($shokuzaiCodeList) {
                     $parameterList = [];
-                    for ($idx = 0; $idx < count($shiiresakiShokuzaiCodeList); $idx++) {
-                        $parameter = 'shiiresakiShokuzaiCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    for ($idx = 0; $idx < count($shokuzaiCodeList); $idx++) {
+                        $parameter = 'shokuzaiCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
                         $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addStrValue($parameter, $shiiresakiShokuzaiCodeList[$idx]);
+                        $parameterInfoList->addStrValue($parameter, $shokuzaiCodeList[$idx]);
                     }
                     $sql .= ' AND [M_業者企業食材].[業者食材CD] IN (' . implode(',', $parameterList) . ')';
                 }
                 break;
             case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeFrom'])) {
-                    $sql .= ' AND [M_業者企業食材].[業者食材CD] LIKE :shiiresakiShokuzaiCodeLike';
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    $sql .= ' AND [M_業者企業食材].[業者食材CD] LIKE :shokuzaiCodeLike';
                     //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $shiiresakiShokuzaiCodeLike = $this->formatToForwardMatch($criteria['shiiresakiShokuzaiCodeFrom']);
-                    $parameterInfoList->addStrValue('shiiresakiShokuzaiCodeLike', $shiiresakiShokuzaiCodeLike);
+                    $shokuzaiCodeLike = $this->formatToForwardMatch($criteria['shokuzaiCodeFrom']);
+                    $parameterInfoList->addStrValue('shokuzaiCodeLike', $shokuzaiCodeLike);
                 }
                 break;
             case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeFrom'])) {
-                    $sql .= ' AND [M_業者企業食材].[業者食材CD] >= :shiiresakiShokuzaiCodeFrom';
-                    $parameterInfoList->addStrValue('shiiresakiShokuzaiCodeFrom', $criteria['shiiresakiShokuzaiCodeFrom']);
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    $sql .= ' AND [M_業者企業食材].[業者食材CD] >= :shokuzaiCodeFrom';
+                    $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
                 }
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeTo'])) {
-                    $sql .= ' AND [M_業者企業食材].[業者食材CD] <= :shiiresakiShokuzaiCodeTo';
-                    $parameterInfoList->addStrValue('shiiresakiShokuzaiCodeTo', $criteria['shiiresakiShokuzaiCodeTo']);
+                if ($this->notEmpty($criteria['shokuzaiCodeTo'])) {
+                    $sql .= ' AND [M_業者企業食材].[業者食材CD] <= :shokuzaiCodeTo';
+                    $parameterInfoList->addStrValue('shokuzaiCodeTo', $criteria['shokuzaiCodeTo']);
                 }
                 break;
         }
@@ -493,20 +493,20 @@ SQL;
         //--------------------
         // 業者食材名称
         //--------------------
-        if ($this->notEmpty($criteria['shiiresakiShokuzaiName'])) {
+        if ($this->notEmpty($criteria['shokuzaiName'])) {
             //改行・全角空白を半角空白に変換後、半角空白で分割
-            $shiiresakiShokuzaiNameList = explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $criteria['shiiresakiShokuzaiName']))));
+            $shokuzaiNameList = explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $criteria['shokuzaiName']))));
             $tmpList = [];
-            foreach ($shiiresakiShokuzaiNameList as $i => $value) {
+            foreach ($shokuzaiNameList as $i => $value) {
                 if ($this->notEmpty($value)) {
                     $suffix = str_pad((string)$i, 3, '0', STR_PAD_LEFT);
-                    $tmpList[] = "([M_業者企業食材].[企業食材名称] like :shiiresakiShokuzaiName_$suffix)";
-                    $shiiresakiShokuzaiNameLike = $this->formatToFuzzySearch($value);
-                    $parameterInfoList->addStrValue('shiiresakiShokuzaiName_' . $suffix, $shiiresakiShokuzaiNameLike);
+                    $tmpList[] = "([M_業者企業食材].[企業食材名称] like :shokuzaiName_$suffix)";
+                    $shokuzaiNameLike = $this->formatToFuzzySearch($value);
+                    $parameterInfoList->addStrValue('shokuzaiName_' . $suffix, $shokuzaiNameLike);
                 }
             }
             if ($tmpList) {
-                if ($criteria['shiiresakiShokuzaiNameCondition'] === '2') {
+                if ($criteria['shokuzaiNameCondition'] === '2') {
                     // いずれかを含む
                     $sql .= ' AND (' . implode(' OR ', $tmpList) . ')';
                 } else {
@@ -772,8 +772,8 @@ SQL;
         if (count($reSearchList) > 0) {
             foreach ($reSearchList as $i => $value) {
                 $number = str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT);
-                $shokuzaiCodeParameterList[] = ":reSearchShiiresakiShokuzaiCode_" . $number;
-                $parameterInfoList->addStrValue('reSearchShiiresakiShokuzaiCode_' . $number, $value['shiiresakiShokuzaiCode']);
+                $shokuzaiCodeParameterList[] = ":reSearchshokuzaiCode_" . $number;
+                $parameterInfoList->addStrValue('reSearchshokuzaiCode_' . $number, $value['shokuzaiCode']);
             }
             $sql .= " AND [M_仕入先自社管理食材].[自社管理食材CD] IN (" . implode(",", $shokuzaiCodeParameterList) . ")";
         }
@@ -781,43 +781,43 @@ SQL;
         //--------------------
         // 自社管理食材CD
         //--------------------
-        $shiiresakiShokuzaiCodeList = [];
-        switch ($criteria['shiiresakiShokuzaiCodeMethod']) {
+        $shokuzaiCodeList = [];
+        switch ($criteria['shokuzaiCodeMethod']) {
             case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeFrom'])) {
-                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] = :shiiresakiShokuzaiCodeFrom';
-                    $parameterInfoList->addStrValue('shiiresakiShokuzaiCodeFrom', $criteria['shiiresakiShokuzaiCodeFrom']);
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] = :shokuzaiCodeFrom';
+                    $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
                 }
                 break;
             case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeList'])) {
-                    $shiiresakiShokuzaiCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['shiiresakiShokuzaiCodeList']));
+                if ($this->notEmpty($criteria['shokuzaiCodeList'])) {
+                    $shokuzaiCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['shokuzaiCodeList']));
                 }
-                if ($shiiresakiShokuzaiCodeList) {
+                if ($shokuzaiCodeList) {
                     $parameterList = [];
-                    for ($idx = 0; $idx < count($shiiresakiShokuzaiCodeList); $idx++) {
-                        $parameter = 'shiiresakiShokuzaiCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                    for ($idx = 0; $idx < count($shokuzaiCodeList); $idx++) {
+                        $parameter = 'shokuzaiCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
                         $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addStrValue($parameter, $shiiresakiShokuzaiCodeList[$idx]);
+                        $parameterInfoList->addStrValue($parameter, $shokuzaiCodeList[$idx]);
                     }
                     $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] IN (' . implode(',', $parameterList) . ')';
                 }
                 break;
             case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeFrom'])) {
-                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] LIKE :shiiresakiShokuzaiCodeLike';
-                    $shiiresakiShokuzaiCodeLike = $this->formatToForwardMatch($criteria['shiiresakiShokuzaiCodeFrom']);
-                    $parameterInfoList->addStrValue('shiiresakiShokuzaiCodeLike', $shiiresakiShokuzaiCodeLike);
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] LIKE :shokuzaiCodeLike';
+                    $shokuzaiCodeLike = $this->formatToForwardMatch($criteria['shokuzaiCodeFrom']);
+                    $parameterInfoList->addStrValue('shokuzaiCodeLike', $shokuzaiCodeLike);
                 }
                 break;
             case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeFrom'])) {
-                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] >= :shiiresakiShokuzaiCodeFrom';
-                    $parameterInfoList->addStrValue('shiiresakiShokuzaiCodeFrom', $criteria['shiiresakiShokuzaiCodeFrom']);
+                if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
+                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] >= :shokuzaiCodeFrom';
+                    $parameterInfoList->addStrValue('shokuzaiCodeFrom', $criteria['shokuzaiCodeFrom']);
                 }
-                if ($this->notEmpty($criteria['shiiresakiShokuzaiCodeTo'])) {
-                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] <= :shiiresakiShokuzaiCodeTo';
-                    $parameterInfoList->addStrValue('shiiresakiShokuzaiCodeTo', $criteria['shiiresakiShokuzaiCodeTo']);
+                if ($this->notEmpty($criteria['shokuzaiCodeTo'])) {
+                    $sql .= ' AND [M_仕入先自社管理食材].[自社管理食材CD] <= :shokuzaiCodeTo';
+                    $parameterInfoList->addStrValue('shokuzaiCodeTo', $criteria['shokuzaiCodeTo']);
                 }
                 break;
         }
@@ -825,20 +825,20 @@ SQL;
         //--------------------
         // 食材名称
         //--------------------
-        if ($this->notEmpty($criteria['shiiresakiShokuzaiName'])) {
+        if ($this->notEmpty($criteria['shokuzaiName'])) {
             //改行・全角空白を半角空白に変換後、半角空白で分割
-            $shiiresakiShokuzaiNameList = explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $criteria['shiiresakiShokuzaiName']))));
+            $shokuzaiNameList = explode(" ", str_replace("　", " ", str_replace("\n", " ", str_replace("\r\n", "\n", $criteria['shokuzaiName']))));
             $tmpList = [];
-            foreach ($shiiresakiShokuzaiNameList as $i => $value) {
+            foreach ($shokuzaiNameList as $i => $value) {
                 if ($this->notEmpty($value)) {
                     $suffix = str_pad((string)$i, 3, '0', STR_PAD_LEFT);
-                    $tmpList[] = "([M_仕入先自社管理食材].[食材名称] like :shiiresakiShokuzaiName_$suffix)";
-                    $shiiresakiShokuzaiNameLike = $this->formatToFuzzySearch($value);
-                    $parameterInfoList->addStrValue('shiiresakiShokuzaiName_' . $suffix, $shiiresakiShokuzaiNameLike);
+                    $tmpList[] = "([M_仕入先自社管理食材].[食材名称] like :shokuzaiName_$suffix)";
+                    $shokuzaiNameLike = $this->formatToFuzzySearch($value);
+                    $parameterInfoList->addStrValue('shokuzaiName_' . $suffix, $shokuzaiNameLike);
                 }
             }
             if ($tmpList) {
-                if ($criteria['shiiresakiShokuzaiNameCondition'] === '2') {
+                if ($criteria['shokuzaiNameCondition'] === '2') {
                     // いずれかを含む
                     $sql .= ' AND (' . implode(' OR ', $tmpList) . ')';
                 } else {
@@ -1027,12 +1027,12 @@ SQL;
      * [FD_ﾒｰﾙ送信ﾘｽﾄ].[送信ﾌﾗｸﾞ]の更新
      *
      * @param string $kigyoCode              企業CD
-     * @param string $shiiresakiShokuzaiCode 仕入先食材CD
-     * @param string $shiiresakiShokuzaiName 仕入先食材名称
+     * @param string $shokuzaiCode 仕入先食材CD
+     * @param string $shokuzaiName 仕入先食材名称
      * @param string $updateDateTime         更新日付
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateMailList(string $kigyoCode, string $shiiresakiShokuzaiCode, string $shiiresakiShokuzaiName, string $updateDateTime)
+    public function updateMailList(string $kigyoCode, string $shokuzaiCode, string $shokuzaiName, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1041,8 +1041,8 @@ UPDATE [FD_ﾒｰﾙ送信ﾘｽﾄ] SET
 ,[新規ﾌﾗｸﾞ] = 0
 ,[確認ﾕｰｻﾞID] = :logonUserName
 ,[確認日時] = :updateDateTime
- WHERE [業者食材CD] = :shiiresakiShokuzaiCode
- AND [業者食材名称] = :shiiresakiShokuzaiName
+ WHERE [業者食材CD] = :shokuzaiCode
+ AND [業者食材名称] = :shokuzaiName
  AND [業者CD] = :shiiresakiCode
  AND [企業CD] = :kigyoCode
  AND [送信ﾌﾗｸﾞ] = 1
@@ -1051,8 +1051,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('logonUserName', $this->getAspitSession()->logonUserName());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('shiiresakiShokuzaiCode', $shiiresakiShokuzaiCode);
-        $stmt->bindStrValue('shiiresakiShokuzaiName', $shiiresakiShokuzaiName);
+        $stmt->bindStrValue('shokuzaiCode', $shokuzaiCode);
+        $stmt->bindStrValue('shokuzaiName', $shokuzaiName);
         $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('kigyoCode', $kigyoCode);
         //SQL実行
@@ -1125,7 +1125,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [M_FDB商品関連]
- WHERE [業者食材CD] = :shiiresakiShokuzaiCode
+ WHERE [業者食材CD] = :shokuzaiCode
  AND [業者CD] = :gyoshaCode
  AND [企業CD] = :kigyoCode
  AND [FDBFLG] = :fdbFlg
@@ -1138,7 +1138,7 @@ SQL;
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+        $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
         $stmt->bindStrValue('gyoshaCode', $this->getAspitSession()->workComCode());
         if ($requestData['shokuzaiKbn'] === "0") {
             $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
@@ -1607,7 +1607,7 @@ SELECT
  FROM [M_FDB商品関連] WITH(NOLOCK)
  WHERE [業者CD] = :shiiresakiCode
  AND [企業CD] = 0
- AND [業者食材CD] = :shiiresakiShokuzaiCode
+ AND [業者食材CD] = :shokuzaiCode
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :janCode
@@ -1622,7 +1622,7 @@ SQL;
         }
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+        $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('janCode', $requestData['janCode']);
@@ -1646,7 +1646,7 @@ SQL;
 DELETE FROM [M_FDB商品関連]
  WHERE [業者CD] = :shiiresakiCode
  AND [企業CD] = :kigyoCode
- AND [業者食材CD] = :shiiresakiShokuzaiCode
+ AND [業者食材CD] = :shokuzaiCode
 SQL;
         if ($requestData['shokuzaiKbn'] === "1") {
             $sql = str_replace('[M_FDB商品関連]', '[M_FDB商品関連_仕入先自社管理食材]', $sql);
@@ -1663,7 +1663,7 @@ SQL;
         if ($requestData['shokuzaiKbn'] === "0") {
             $stmt->bindStrValue('kigyoCode', $kigyoCode);
         }
-        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+        $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
 
         //削除処理
         return $stmt->executeSql();
@@ -1697,7 +1697,7 @@ INSERT INTO [M_FDB商品関連]
  VALUES
 (:shiiresakiCode
 ,:kigyoCode
-,:shiiresakiShokuzaiCode
+,:shokuzaiCode
 ,:makerCode
 ,:makerPrivateCode
 ,:janCode
@@ -1723,7 +1723,7 @@ SQL;
         if ($requestData['shokuzaiKbn'] === "0") {
             $stmt->bindStrValue('kigyoCode', $kigyoCode);
         }
-        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+        $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('janCode', $requestData['janCode']);
@@ -1743,11 +1743,11 @@ SQL;
      *
      * @param string $createDateTime         ワーク作成日時
      * @param string $kigyoCode              企業CD
-     * @param string $shiiresakiShokuzaiCode 仕入先食材CD
+     * @param string $shokuzaiCode 仕入先食材CD
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadFileInfo(string $kigyoCode, string $shiiresakiShokuzaiCode, string $createDateTime): array
+    public function selectDownloadFileInfo(string $kigyoCode, string $shokuzaiCode, string $createDateTime): array
     {
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
@@ -1762,7 +1762,7 @@ SELECT
  FROM [WM_FDB商品業者食材情報] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [業者食材CD] =:shiiresakiShokuzaiCode
+ AND [業者食材CD] =:shokuzaiCode
  AND [企業CD] = :kigyoCode
 SQL;
         if ($kigyoCode === "0") {
@@ -1775,7 +1775,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('shiiresakiShokuzaiCode', $shiiresakiShokuzaiCode);
+        $stmt->bindStrValue('shokuzaiCode', $shokuzaiCode);
         if ($kigyoCode !== "0") {
             $stmt->bindStrValue('kigyoCode', $kigyoCode);
         }
@@ -2187,14 +2187,14 @@ SQL;
      * [SVM_FDB商品情報登録依頼表]作成処理。
      *
      * @param string $kigyoCode                   企業CD
-     * @param string $shiiresakiShokuzaiCode      業者食材CD
+     * @param string $shokuzaiCode      業者食材CD
      * @param string $createDateTimePDF           [SVM_FDB商品情報登録依頼表].[作成日時]
      * @param string $createDateTime              [WM_FDB商品業者食材情報].[作成日時]
      * @param string $createDateTimeShohinRequest [WM_FDB商品登録依頼情報].[作成日時]
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkForPdf(string $kigyoCode, string $shiiresakiShokuzaiCode, string $createDateTimePDF, string $createDateTimeShohinRequest, string $createDateTime): int
+    public function insertWorkForPdf(string $kigyoCode, string $shokuzaiCode, string $createDateTimePDF, string $createDateTimeShohinRequest, string $createDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -2232,7 +2232,7 @@ INSERT INTO [SVM_FDB商品情報登録依頼表]
  WHERE
  [WM_FDB商品業者食材情報].[作成日時] = :createDateTime
  AND [WM_FDB商品業者食材情報].[AspitID] = :aspitId
- AND [WM_FDB商品業者食材情報].[業者食材CD] =:shiiresakiShokuzaiCode
+ AND [WM_FDB商品業者食材情報].[業者食材CD] =:shokuzaiCode
  AND [WM_FDB商品業者食材情報].[企業CD] = :kigyoCode
 SQL;
         //企業CDが0の場合、カラムを全企業に書き換え、企業CD絞り込みを削除
@@ -2248,7 +2248,7 @@ SQL;
         $stmt->bindStrValue('createDateTimeShohinRequest', $createDateTimeShohinRequest);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('shiiresakiShokuzaiCode', $shiiresakiShokuzaiCode);
+        $stmt->bindStrValue('shokuzaiCode', $shokuzaiCode);
         //企業CDが0以外の場合パラメータ設定
         if ($kigyoCode !== "0") {
             $stmt->bindStrValue('kigyoCode', $kigyoCode);

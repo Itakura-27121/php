@@ -67,19 +67,19 @@
 #detailTable_loadMeisai {
     width: 100%;
     min-width: 850px;
-    /*table.detail-table 指定*/
+
 }
 
 #detailTable_loadMeisai tbody td {
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.shiiresakiShokuzaiCode {
+#detailTable_loadMeisai tbody tr td.shokuzaiCode {
     min-width: 140px;
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.shiiresakiShokuzaiName {
+#detailTable_loadMeisai tbody tr td.shokuzaiName {
     min-width: 220px;
     text-align: left;
 }
@@ -149,19 +149,18 @@
 
 #detailArea_noJanCode {
     width: 850px;
-    /*table.detail-table 指定*/
 }
 
 #detailArea_noJanCode tbody td {
     text-align: center;
 }
 
-#detailArea_noJanCode tbody tr td.shiiresakiShokuzaiCode {
+#detailArea_noJanCode tbody tr td.shokuzaiCode {
     width: 250px;
     text-align: left;
 }
 
-#detailArea_noJanCode tbody tr td.shiiresakiShokuzaiName {
+#detailArea_noJanCode tbody tr td.shokuzaiName {
     width: 300px;
     text-align: left;
 }
@@ -179,19 +178,18 @@
 
 #detailArea_noShohin {
     width: 850px;
-    /*table.detail-table 指定*/
 }
 
 #detailArea_noShohin tbody td {
     text-align: center;
 }
 
-#detailArea_noShohin tbody tr td.shiiresakiShokuzaiCode {
+#detailArea_noShohin tbody tr td.shokuzaiCode {
     width: 250px;
     text-align: left;
 }
 
-#detailArea_noShohin tbody tr td.shiiresakiShokuzaiName {
+#detailArea_noShohin tbody tr td.shokuzaiName {
     width: 300px;
     text-align: left;
 }
@@ -209,19 +207,18 @@
 
 #detailArea_multipleShohin {
     width: 850px;
-    /*table.detail-table 指定*/
 }
 
 #detailArea_multipleShohin tbody td {
     text-align: center;
 }
 
-#detailArea_multipleShohin tbody tr td.shiiresakiShokuzaiCode {
+#detailArea_multipleShohin tbody tr td.shokuzaiCode {
     width: 250px;
     text-align: left;
 }
 
-#detailArea_multipleShohin tbody tr td.shiiresakiShokuzaiName {
+#detailArea_multipleShohin tbody tr td.shokuzaiName {
     width: 300px;
     text-align: left;
 }
@@ -239,19 +236,18 @@
 
 #detailArea_multipleItfCode {
     width: 850px;
-    /*table.detail-table 指定*/
 }
 
 #detailArea_multipleItfCode tbody td {
     text-align: center;
 }
 
-#detailArea_multipleItfCode tbody tr td.shiiresakiShokuzaiCode {
+#detailArea_multipleItfCode tbody tr td.shokuzaiCode {
     width: 250px;
     text-align: left;
 }
 
-#detailArea_multipleItfCode tbody tr td.shiiresakiShokuzaiName {
+#detailArea_multipleItfCode tbody tr td.shokuzaiName {
     width: 300px;
     text-align: left;
 }

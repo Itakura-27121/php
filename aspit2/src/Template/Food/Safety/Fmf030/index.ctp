@@ -128,16 +128,16 @@ use App\View\AspitFoodView;
             <td>
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
-                    <div id="shiiresakiShokuzaiCodeRangeArea">
-                        <?= $this->AspitFood->text('shiiresakiShokuzaiCodeFrom', 13, ['class' => 'alphabet numeric-13']); ?>
+                    <div id="shokuzaiCodeRangeArea">
+                        <?= $this->AspitFood->text('shokuzaiCodeFrom', 13, ['class' => 'alphabet numeric-13']); ?>
                         ～
-                        <?= $this->AspitFood->text('shiiresakiShokuzaiCodeTo', 13, ['class' => 'alphabet numeric-13']); ?>
+                        <?= $this->AspitFood->text('shokuzaiCodeTo', 13, ['class' => 'alphabet numeric-13']); ?>
                     </div>
-                    <div id="shiiresakiShokuzaiCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('shiiresakiShokuzaiCodeList', 5, ['class' => 'alphabet numeric-13']); ?>
+                    <div id="shokuzaiCodeListArea" class="display-none">
+                        <?= $this->AspitFood->textarea('shokuzaiCodeList', 5, ['class' => 'alphabet numeric-13']); ?>
                     </div>
-                    <div id="shiiresakiShokuzaiCodeMethodArea">
-                        <?= $this->AspitFood->radio('shiiresakiShokuzaiCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
+                    <div id="shokuzaiCodeMethodArea">
+                        <?= $this->AspitFood->radio('shokuzaiCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
             </td>
@@ -146,8 +146,8 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">
                 <span>仕入先食材名称</span>
             <td>
-                <?= $this->AspitFood->text('shiiresakiShokuzaiName', 50); ?>
-                <?= $this->AspitFood->radio('shiiresakiShokuzaiNameCondition', ["全て含む", "いずれかを含む"], ['val' => "1", "2"]); ?>
+                <?= $this->AspitFood->text('shokuzaiName', 50); ?>
+                <?= $this->AspitFood->radio('shokuzaiNameCondition', ["全て含む", "いずれかを含む"], ['val' => "1", "2"]); ?>
             </td>
         </tr>
         <tr>
@@ -227,7 +227,7 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'selectMeisaiForm', 'type' => 'post', 'target' => 'selectMeisaiForm', 'url' => $this->Url->build(['controller' => 'Fmf030', '_base' => false])]); ?>
 <input type="hidden" name="deleteFlag" value="">
-<input type="hidden" name="shiiresakiShokuzaiCode" value="">
+<input type="hidden" name="shokuzaiCode" value="">
 <input type="hidden" name="kigyoCode" value="">
 <input type="hidden" name="fdbFlg" value="">
 <?= $this->AspitFood->formEnd(); ?>
