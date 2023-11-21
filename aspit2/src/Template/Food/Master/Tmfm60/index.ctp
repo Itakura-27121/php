@@ -34,7 +34,7 @@ use App\Common\Enum\Food\NameMethod;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandInsert" class="text-button command-button display-none">新規登録</li>
+<li id="commandLoadLayerInsert" class="text-button command-button display-none">新規登録</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
