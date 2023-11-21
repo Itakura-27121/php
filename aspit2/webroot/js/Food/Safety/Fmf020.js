@@ -1400,6 +1400,10 @@ function asOnClick_disableImage(vObj) {
             return (vJson) => {
                 asToggle_categoryToggleIcon(vCategory);
                 asToggle_categoryGroup(vCategory, false);
+                //・画像を更新
+                as_showFdbImage((vCategory + "_1"));
+                as_showFdbImage((vCategory + "_2"));
+                as_showFdbImage((vCategory + "_3"));
                 //完了時処理
                 as_updateRecord_complete();
             };
@@ -2839,9 +2843,7 @@ function asInitialize_loadImageLayer() {
                 aspit.log(json, "_uploadFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     //・画像を更新
-                    const $image = $("#fdbImage_" + xNumberKey);
-                    const xUrl = $image.attr("src");
-                    $image.removeAttr("src").attr("src", xUrl);
+                    as_showFdbImage(xNumberKey);
 
                     xModifyFlag = false;
                     aspit.closeLayer(xLayerLevel);
@@ -2983,6 +2985,19 @@ function asInitialize_loadImageLayer() {
 
     //・レイヤを表示
     aspit.openLayer(xLayerLevel);
+}
+
+/**
+ * 画像描画処理。
+ *
+ * @param {string} vNumberKey ﾏｽﾀ識別CD_ｶﾃｺﾞﾘｰCD_項目連番
+ */
+function as_showFdbImage(vNumberKey) {
+    const $image = $("#fdbImage_" + vNumberKey);
+    const xUrl = $image.attr("src");
+    $image.removeAttr("src").attr("src", xUrl);
+
+    //TODO ダウンロードリンクも表示制御
 }
 
 //endregion

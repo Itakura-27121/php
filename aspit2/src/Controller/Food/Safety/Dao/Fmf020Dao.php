@@ -824,11 +824,10 @@ SQL;
     private function selectFdbImageData(string $fdbTableType, array $criteria): array
     {
         $masterKeyCode = MasterKeyCode::IMAGE;
+        $list = [];
 
         //・[M_FDBﾏｽﾀ項目名管理]を取得（全て）
         $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
-
-        $list = [];
 
         //・固定項目の取得
         $fixedColumnList = array_filter($fdbColumnList, function (array $item) {
@@ -860,29 +859,35 @@ SQL;
 
             switch ($category) {
                 case 'G09':
-                    //・存在チェック
+                    //SQL構築
                     $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細');
-                    $sql .= ' AND [製造工程図] IS NOT NULL ';
+                    $sql .= ' AND [製造工程図_拡張子] IS NOT NULL ';
+                    //プリペアドステートメント
                     $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                    //存在チェック
                     if ($stmt->selectExistData()) {
                         //カテゴリに紐づくデータが存在しているとみなす。
                         $list += ["{$masterKeyCode}_{$category}_0" => '1'];
                     }
                     break;
                 case 'G10':
-                    //・存在チェック
+                    //SQL構築
                     $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細');
-                    $sql .= ' AND [品質規格と管理基準] IS NOT NULL ';
+                    $sql .= ' AND [品質規格と管理基準_拡張子] IS NOT NULL ';
+                    //プリペアドステートメント
                     $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                    //存在チェック
                     if ($stmt->selectExistData()) {
                         //カテゴリに紐づくデータが存在しているとみなす。
                         $list += ["{$masterKeyCode}_{$category}_0" => '1'];
                     }
                     break;
                 case 'G99':
-                    //・存在チェック
+                    //SQL構築
                     $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBASPIT添付ファイル');
+                    //プリペアドステートメント
                     $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                    //存在チェック
                     if ($stmt->selectExistData()) {
                         //カテゴリに紐づくデータが存在しているとみなす。
                         $list += ["{$masterKeyCode}_{$category}_0" => '1'];
@@ -952,12 +957,14 @@ SQL;
         foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
             if ($category === 'G99') {
                 for ($idx = 1; $idx <= 3; $idx++) {
-                    //・存在チェック
+                    //SQL構築
                     $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBASPIT添付ファイル');
                     $sql .= " AND [添付ファイルCD] = :fileCode ";
-                    $sql .= " AND NULLIF([添付ファイル], '') IS NOT NULL ";
+                    $sql .= " AND ISNULL([添付ファイル_拡張子], '') > '' ";
+                    //プリペアドステートメント
                     $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
                     $stmt->bindIntValue('fileCode', $idx);
+                    //存在チェック
                     $exist = $stmt->selectExistData();
 
                     //・項目連番=1~3を添付ファイルとする。
@@ -970,30 +977,36 @@ SQL;
                         ];
                 }
             } else {
-                //・存在チェック
                 switch ($category) {
                     case 'G09':
+                        //SQL構築
                         $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細');
-                        $sql .= " AND NULLIF([製造工程図], '') IS NOT NULL ";
+                        $sql .= " AND ISNULL([製造工程図_拡張子], '') > '' ";
+                        //プリペアドステートメント
                         $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
                         break;
                     case 'G10':
+                        //SQL構築
                         $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細');
-                        $sql .= " AND NULLIF([品質規格と管理基準], '') IS NOT NULL ";
+                        $sql .= " AND ISNULL([品質規格と管理基準_拡張子], '') > '' ";
+                        //プリペアドステートメント
                         $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
                         break;
                     default:
+                        //SQL構築
                         $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB画像情報');
                         $sql .= " AND [画像区分] = :imageKubun ";
-                        $sql .= " AND NULLIF([画像ファイル], '') IS NOT NULL ";
+                        $sql .= " AND ISNULL([拡張子], '') > '' ";
+                        //プリペアドステートメント
                         $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
                         $stmt->bindStrValue('imageKubun', $category);
                         break;
                 }
+                //存在チェック
                 $exist = $stmt->selectExistData();
 
                 //・項目連番=1を画像ファイルとする。
-                $key = MasterKeyCode::IMAGE . '_' . $category . '_' . '1';
+                $key = MasterKeyCode::IMAGE . '_' . $category . '_1';
                 $list[$key] = $criteria + [
                         'type'       => $type,
                         'imageKubun' => $category,
@@ -1380,6 +1393,13 @@ PARTS;
                 return array_merge($selectList, [
                     '[確認ﾕｰｻﾞID]',
                     '[最新確認日付]',
+                ]);
+            case 'M_FDB商品情報_品質詳細':
+                return array_merge($selectList, [
+                    '[製造工程図]',
+                    '[製造工程図_拡張子]',
+                    '[品質規格と管理基準]',
+                    '[品質規格と管理基準_拡張子]',
                 ]);
             case 'M_FDB画像情報':
                 return array_merge($selectList, [
@@ -3618,7 +3638,7 @@ MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
  )
  WHEN MATCHED THEN
  UPDATE SET
- [製造工程図] = ''
+ [製造工程図] = NULL
 ,[製造工程図_拡張子] = ''
 ,[ﾕｰｻﾞID] = :userId_1
 ,[更新日付] = :updateDateTime_1
@@ -3630,7 +3650,6 @@ MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
 ,[メーカーコード]
 ,[メーカープライベートコード]
 ,[共通商品コード]
-,[製造工程図]
 ,[製造工程図_拡張子]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
@@ -3641,7 +3660,6 @@ MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
 ,[SUB].[メーカーコード]
 ,[SUB].[メーカープライベートコード]
 ,[SUB].[共通商品コード]
-,''
 ,''
 ,:userId_2
 ,:updateDateTime_2
@@ -3684,7 +3702,7 @@ MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
  )
  WHEN MATCHED THEN
  UPDATE SET
- [品質規格と管理基準] = ''
+ [品質規格と管理基準] = NULL
 ,[品質規格と管理基準_拡張子] = ''
 ,[ﾕｰｻﾞID] = :userId_1
 ,[更新日付] = :updateDateTime_1
@@ -3696,7 +3714,6 @@ MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
 ,[メーカーコード]
 ,[メーカープライベートコード]
 ,[共通商品コード]
-,[品質規格と管理基準]
 ,[品質規格と管理基準_拡張子]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
@@ -3707,7 +3724,6 @@ MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
 ,[SUB].[メーカーコード]
 ,[SUB].[メーカープライベートコード]
 ,[SUB].[共通商品コード]
-,''
 ,''
 ,:userId_2
 ,:updateDateTime_2
@@ -3752,7 +3768,7 @@ MERGE INTO [WM_FDBASPIT添付ファイル] AS [WM] USING (
  )
  WHEN MATCHED THEN
  UPDATE SET
- [添付ファイル] = ''
+ [添付ファイル] = NULL
 ,[添付ファイル_拡張子] = ''
 ,[ﾕｰｻﾞID] = :userId_1
 ,[更新日付] = :updateDateTime_1
@@ -3765,8 +3781,6 @@ MERGE INTO [WM_FDBASPIT添付ファイル] AS [WM] USING (
 ,[メーカープライベートコード]
 ,[共通商品コード]
 ,[添付ファイルCD]
-,[添付ファイル備考]
-,[添付ファイル]
 ,[添付ファイル_拡張子]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
@@ -3778,8 +3792,6 @@ MERGE INTO [WM_FDBASPIT添付ファイル] AS [WM] USING (
 ,[SUB].[メーカープライベートコード]
 ,[SUB].[共通商品コード]
 ,[SUB].[添付ファイルCD]
-,''
-,''
 ,''
 ,:userId_2
 ,:updateDateTime_2
@@ -5439,7 +5451,7 @@ SELECT [製造工程図_拡張子]
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
- AND NULLIF([製造工程図], '') IS NOT NULL
+ AND ISNULL([製造工程図_拡張子], '') > ''
 SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
@@ -5461,7 +5473,7 @@ SELECT [品質規格と管理基準_拡張子]
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
- AND NULLIF([品質規格と管理基準], '') IS NOT NULL
+ AND ISNULL([品質規格と管理基準_拡張子], '') > ''
 SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
@@ -5484,7 +5496,7 @@ SELECT [添付ファイル_拡張子]
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
  AND [添付ファイルCD] = :fileCode
- AND NULLIF([添付ファイル], '') IS NOT NULL
+ AND ISNULL([添付ファイル_拡張子], '') > ''
 SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
@@ -5507,7 +5519,7 @@ SELECT [拡張子]
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
  AND [画像区分] = :imageKubun
- AND NULLIF([画像ファイル], '') IS NOT NULL
+ AND ISNULL([拡張子], '') > ''
 SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
