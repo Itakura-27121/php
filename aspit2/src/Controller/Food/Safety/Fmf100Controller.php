@@ -234,6 +234,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                     $alwaysListData[] = [
                         "ﾏｽﾀ識別CD"    => $value['ﾏｽﾀ識別CD'],
                         "項目連番"     => $value['項目連番'],
+                        "項目名"       => $value['項目名'],
                         "表示用項目名" => $value['表示用項目名']
                     ];
                 }
@@ -806,6 +807,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                     $alwaysListData[] = [
                         "ﾏｽﾀ識別CD"    => $value['ﾏｽﾀ識別CD'],
                         "項目連番"     => $value['項目連番'],
+                        "項目名"       => $value['項目名'],
                         "表示用項目名" => $value['表示用項目名'] ?: $value['項目名'],
                         "表示順_設定"  => $value['表示順_設定']
                     ];
