@@ -556,6 +556,8 @@ function as_loadLayerSettingMeisai(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                //クッキー値の適用
+                $(searchMeisaiForm.pageLimit).val(aspit.loadCookie("pageLimit_layer", 10));
                 $codeMethod = $("input[name^=codeMethod]");
                 $.each($codeMethod, function (index, value) {
                     asChangeCodeMethod(value);
