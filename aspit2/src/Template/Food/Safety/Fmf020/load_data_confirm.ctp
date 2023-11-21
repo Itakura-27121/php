@@ -582,7 +582,7 @@ HTML;
                                 <?php if ($category['ｶﾃｺﾞﾘｰCD'] === 'G99' || $item['項目連番'] === '1'): ?>
                                     <?php /* ファイルの表示 */ ?>
                                     <?php
-                                    $keys = $fdbImage->getDataAsImageKeys($item['numberKey']);
+                                    $keys = $fdbImage->getDataAsImageInfo($item['numberKey']);
                                     ?>
                                     <td>
                                         <div>
@@ -601,7 +601,7 @@ HTML;
                                     </td>
                                     <?php if ($fdbImage->isExistMaster()): ?>
                                         <?php
-                                        $keys = $fdbImage->getDataAsImageKeys($item['numberKey'], true);
+                                        $keys = $fdbImage->getDataAsImageInfo($item['numberKey'], true);
                                         ?>
                                         <td>
                                             <?php if ($keys['type'] === 'kigyo'): ?>

@@ -608,7 +608,7 @@ class Fmf020FdbData
      * @param bool   $isMaster マスタデータを取得
      * @return array 画像のキー項目
      */
-    public function getDataAsImageKeys(string $key, bool $isMaster = false): array
+    public function getDataAsImageInfo(string $key, bool $isMaster = false): array
     {
         if ($isMaster) {
             return $this->fdbMasterImageList[$key] ?: [];

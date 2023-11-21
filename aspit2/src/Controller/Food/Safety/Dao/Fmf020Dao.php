@@ -423,10 +423,10 @@ SQL;
 
         //５．画像のキー項目を取得
         if ($masterKeyCode === MasterKeyCode::IMAGE) {
-            $imageLeft = $this->getFdbImageKeys($typeLeft, $requestData);
+            $imageLeft = $this->selectFdbImageInfo($typeLeft, $requestData);
             $imageRight = [];
             if ($this->notEmpty($dataRight)) {
-                $imageRight = $this->getFdbImageKeys($typeRight, $requestData);
+                $imageRight = $this->selectFdbImageInfo($typeRight, $requestData);
             }
             $fdbData->setImageList($imageLeft, $imageRight);
         }
@@ -900,50 +900,81 @@ SQL;
      * @return array 画像キー項目リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getFdbImageKeys(string $fdbTableType, array $requestData): array
+    private function selectFdbImageInfo(string $fdbTableType, array $requestData): array
     {
-        //・添付ファイルCD取得
-        $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
-        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBASPIT添付ファイル', ['[添付ファイルCD]']);
-        $sql .= ' ORDER BY [添付ファイルCD] ';
-        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-        //１項目の全行取得
-        $fileCodeList = $stmt->selectFirstCol();
-
         //・呼び出す共通部品の制御用
         switch ($fdbTableType) {
             case self::FDB_TABLE_TYPE_WORK:
-                $criteria['type'] = 'work';
+                $type = 'work';
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
-                $criteria['type'] = 'temp';
+                $type = 'temp';
                 break;
             case self::FDB_TABLE_TYPE_SHONIN:
-                $criteria['type'] = 'unapproved';
+                $type = 'unapproved';
                 break;
             case self::FDB_TABLE_TYPE_KIGYO:
-                $criteria['type'] = 'kigyo';
+                $type = 'kigyo';
                 break;
             default:
-                $criteria['type'] = '';
+                $type = '';
                 break;
         }
+
+        //・抽出条件
+        $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
 
         $list = [];
         foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
             if ($category === 'G99') {
-                for ($idx = 0; $idx < 3; $idx++) {
-                    $key = MasterKeyCode::IMAGE . '_' . $category . '_' . ($idx + 1);
+                for ($idx = 1; $idx <= 3; $idx++) {
+                    //・存在チェック
+                    $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBASPIT添付ファイル');
+                    $sql .= " AND [添付ファイルCD] = :fileCode ";
+                    $sql .= " AND NULLIF([添付ファイル], '') IS NOT NULL ";
+                    $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                    $stmt->bindIntValue('fileCode', $idx);
+                    $exist = $stmt->selectExistData();
+
+                    //・項目連番=1~3を添付ファイルとする。
+                    $key = MasterKeyCode::IMAGE . '_' . $category . '_' . $idx;
                     $list[$key] = $criteria + [
+                            'type'       => $type,
                             'imageKubun' => $category,
-                            'fileCode'   => $fileCodeList[$idx] ?: ($idx + 1),
+                            'fileCode'   => $idx,
+                            'exist'      => $exist,
                         ];
                 }
             } else {
+                //・存在チェック
+                switch ($category) {
+                    case 'G09':
+                        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細');
+                        $sql .= " AND NULLIF([製造工程図], '') IS NOT NULL ";
+                        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                        break;
+                    case 'G10':
+                        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細');
+                        $sql .= " AND NULLIF([品質規格と管理基準], '') IS NOT NULL ";
+                        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                        break;
+                    default:
+                        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB画像情報');
+                        $sql .= " AND [画像区分] = :imageKubun ";
+                        $sql .= " AND NULLIF([画像ファイル], '') IS NOT NULL ";
+                        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                        $stmt->bindStrValue('imageKubun', $category);
+                        break;
+                }
+                $exist = $stmt->selectExistData();
+
+                //・項目連番=1を画像ファイルとする。
                 $key = MasterKeyCode::IMAGE . '_' . $category . '_' . '1';
                 $list[$key] = $criteria + [
+                        'type'       => $type,
                         'imageKubun' => $category,
                         'fileCode'   => '',
+                        'exist'      => $exist,
                     ];
             }
         }
