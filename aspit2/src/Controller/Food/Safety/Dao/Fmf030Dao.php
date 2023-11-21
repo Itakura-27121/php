@@ -2215,9 +2215,9 @@ INSERT INTO [SVM_FDB商品情報登録依頼表]
  SELECT DISTINCT
  [WM_FDB商品業者食材情報].[AspitID]
 ,:createDateTimePDF
-,[WM_FDB商品業者食材情報].[メーカーコード]
-,[WM_FDB商品業者食材情報].[メーカープライベートコード]
-,[WM_FDB商品業者食材情報].[共通商品コード]
+,ISNULL([WM_FDB商品業者食材情報].[メーカーコード], '') AS [メーカーコード]
+,ISNULL([WM_FDB商品業者食材情報].[メーカープライベートコード], '') AS [メーカープライベートコード]
+,ISNULL([WM_FDB商品業者食材情報].[共通商品コード], '') AS [共通商品コード]
 ,[WM_FDB商品業者食材情報].[FDB商品名称]
 ,[WM_FDB商品業者食材情報].[業者食材CD]
 ,[WM_FDB商品業者食材情報].[業者食材名称]

@@ -637,31 +637,35 @@ SQL;
     /**
      * ワークテーブル削除処理。
      *
+     * @param $createDateTime [WTM_内部設定画面].[作成日時]/[WTM_内部設定画面_サブ].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteWorkTable()
+    public function deleteWorkTable($createDateTime)
     {
         // [WTM_内部設定画面]削除処理
-        $this->deleteWorkMain();
+        $this->deleteWorkMain($createDateTime);
         // [WTM_内部設定画面_サブ]削除処理
-        $this->deleteWorkSub();
+        $this->deleteWorkSub($createDateTime);
     }
 
     /**
      * [WTM_内部設定画面]削除処理。
      *
+     * @param $createDateTime [WTM_内部設定画面].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWorkMain()
+    private function deleteWorkMain(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [WTM_内部設定画面]
- WHERE [AspitID] = :aspitId
+ WHERE [作成日時] <= :createDateTime
+   AND [AspitID] = :aspitId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
         $stmt->executeSql();
@@ -670,18 +674,21 @@ SQL;
     /**
      * [WTM_内部設定画面_サブ]削除処理。
      *
+     * @param $createDateTime [WTM_内部設定画面_サブ].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWorkSub()
+    private function deleteWorkSub($createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [WTM_内部設定画面_サブ]
- WHERE [AspitID] = :aspitId
+ WHERE [作成日時] <= :createDateTime
+   AND [AspitID] = :aspitId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
         $stmt->executeSql();
@@ -700,7 +707,7 @@ SQL;
     public function insertWorkTable(string $createDateTime, array $targetDataList, string $recodeNo, array $searchConditionData, array $searchConditionMeisai)
     {
         //事前削除
-        $this->deleteWorkTable();
+        $this->deleteWorkTable($createDateTime);
 
         foreach ($targetDataList as $targetData) {
             //INSERT実行
@@ -885,7 +892,7 @@ SQL;
             $stmt->bindStrValue('createDateTime', $createDateTime);
             $stmt->bindStrValue('aspitID', $this->getAspitID());
             $stmt->bindIntValue('rowNumber', $rowNumber);
-            $stmt->bindStrValue('updateKey', $requestData['settingItem_' . $itemSuffix][$i]);
+            $stmt->bindStrValue('updateKey', $requestData['itemName_' . $i]);
             $stmt->bindStrValue('updateKeyData', $requestData['settingContent_' . $itemSuffix][$i]);
             //UPDATE実行
             $stmt->executeSql();
@@ -911,20 +918,20 @@ SQL;
 
         if ($existsRecode) {
             // 実テーブル更新処理
-            return $this->mergeRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList);
+            return $this->updateRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList);
         } else {
             if (count(array_filter($targetUpdateDataList, function ($updateDataKey) {
-                    return ($updateDataKey['更新する値'] !== "");
+                    return ($updateDataKey['更新する値'] !== "") && (!is_null($updateDataKey['更新する値']));
                 })) != 0) {
                 // 実テーブル登録処理
-                return $this->mergeRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList);
+                return $this->insertRecord($updateTable, $keyItemList, $keyDataList, $targetUpdateDataList);
             }
         }
         return 0;
     }
 
     /**
-     * 更新対象テーブルのレコード登録・更新処理。
+     * 更新対象テーブルのレコード更新処理。
      *
      * @param string $updateTable         更新対象テーブル
      * @param array  $searchConditionList 検索条件項目リスト
@@ -933,58 +940,69 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function mergeRecord(string $updateTable, array $searchConditionList, array $targetDataKeyList, array $updateDataKeyList): int
+    private function updateRecord(string $updateTable, array $searchConditionList, array $targetDataKeyList, array $updateDataKeyList): int
+    {
+        $parameterInfoList = new ParameterInfoList();
+
+        // UPDATE生成
+        $updateList = array_map(function ($updateDataKey, $index) use ($parameterInfoList) {
+            $parameterInfoList->addIntValue('updateDataKey_' . $index, $updateDataKey['更新する値']);
+            return $updateDataKey['更新する項目'] . ' = :updateDataKey_' . $index;
+        }, $updateDataKeyList, range(0, count($updateDataKeyList) - 1));
+
+        // WHERE生成
+        $whereList = array_map(function ($searchCondition, $targetDataKey, $index) use ($parameterInfoList) {
+            $parameterInfoList->addIntValue('targetDataKey_' . $index, $targetDataKey);
+            return $searchCondition . ' = :targetDataKey_' . $index;
+        }, $searchConditionList, $targetDataKeyList, range(0, count($searchConditionList) - 1));
+
+        //SQL構築
+        $sql = ' UPDATE ' . $updateTable;
+        $sql .= ' SET ' . implode(' , ', $updateList);
+        $sql .= ' WHERE ' . implode(' AND ', $whereList);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //更新処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * 更新対象テーブルのレコード登録処理。
+     *
+     * @param string $updateTable         更新対象テーブル
+     * @param array  $searchConditionList 検索条件項目リスト
+     * @param array  $targetDataKeyList   更新対象キーリスト
+     * @param array  $updateDataKeyList   更新内容リスト
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertRecord(string $updateTable, array $searchConditionList, array $targetDataKeyList, array $updateDataKeyList): int
     {
         // selectの生成
         $parameterInfoList = new ParameterInfoList();
-        $selectList = array_map(function ($searchCondition, $targetDataKey, $index) use ($parameterInfoList) {
-            $parameterInfoList->addIntValue('targetDataKey_' . $index, $targetDataKey);
-            return ' :targetDataKey_' . $index . ' AS ' . $searchCondition;
-        }, $searchConditionList, $targetDataKeyList, range(0, count($searchConditionList) - 1));
-        $tmpSelectList = array_map(function ($updateItem, $index) use ($parameterInfoList) {
-            $parameterInfoList->addStrValue('updateDataKey_' . $index, strval($updateItem['更新する値']));
-            return ' :updateDataKey_' . $index . ' AS 更新' . $updateItem['更新する項目'];
-        }, $updateDataKeyList, range(0, count($updateDataKeyList) - 1));
-        $selectList = array_merge($selectList, $tmpSelectList);
 
-        $targetUpdateList = array_map(function ($targetUpdate) {
-            return $targetUpdate['更新する項目'];
-        }, array_filter($updateDataKeyList, function ($updateDataKey) {
+        $targetUpdateList = array_filter($updateDataKeyList, function ($updateDataKey) {
             return ($updateDataKey['更新する値'] !== "");
-        }, ARRAY_FILTER_USE_BOTH));
-
-        // 検索条件の生成
-        $whereList = array_map(function ($searchCondition) use ($updateTable) {
-            return ' TMP.' . $searchCondition . ' = ' . $updateTable . '.' . $searchCondition;
-        }, $searchConditionList);
-
-        // 更新項目の生成
-        $updateList = array_map(function ($updateItem) use ($updateTable) {
-            return $updateItem . ' =  TMP.更新' . $updateItem;
-        }, $targetUpdateList);
+        }, ARRAY_FILTER_USE_BOTH);
+        $targetUpdateList = array_filter($targetUpdateList, function ($targetUpdate) use ($searchConditionList) {
+            return !in_array($targetUpdate['更新する項目'], $searchConditionList);
+        }, ARRAY_FILTER_USE_BOTH);
 
         // 登録項目の生成
-        $tmpTargetUpdateList = array_diff($targetUpdateList, $searchConditionList);
-        $insertList = array_merge($searchConditionList, $tmpTargetUpdateList);
-        $valuesList = array_map(function ($values) {
-            return 'TMP.' . $values;
-        }, $searchConditionList);
-        $tmpValuesList = array_map(function ($values) {
-            return 'TMP.更新' . $values;
-        }, $tmpTargetUpdateList);
-        $valuesList = array_merge($valuesList, $tmpValuesList);
+        $insertList = array_merge($searchConditionList, array_map(function ($targetUpdate) {
+            return $targetUpdate['更新する項目'];
+        }, $targetUpdateList));
+        $valuesList = array_merge($targetDataKeyList, array_map(function ($targetUpdate) {
+            return $targetUpdate['更新する値'];
+        }, $targetUpdateList));
 
         //SQL構築
-        $sql = ' MERGE INTO ' . $updateTable;
-        $sql .= ' USING (SELECT ' . implode(' , ', $selectList);
-        $sql .= ' ) AS TMP ';
-        $sql .= ' ON ' . implode(' AND ', $whereList);
-        $sql .= ' WHEN MATCHED THEN ';
-        $sql .= ' UPDATE SET ' . implode(' , ', $updateList);
-        $sql .= ' WHEN NOT MATCHED THEN ';
-        $sql .= ' INSERT ( ' . implode(' , ', $insertList);
-        $sql .= ' ) VALUES ( ' . implode(' , ', $valuesList);
-        $sql .= ' ); ';
+        $sql = ' INSERT INTO ' . $updateTable;
+        $sql .= ' ( ' . implode(', ', $insertList);
+        $sql .= ') VALUES( ' . implode(', ', $valuesList);
+        $sql .= ') ';
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

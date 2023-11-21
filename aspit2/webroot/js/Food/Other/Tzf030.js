@@ -269,6 +269,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "内部設定"))) {
             return false;
         }
+        isModified_settingMeisaiForm = false;
     }
     return true;
 }
@@ -556,6 +557,8 @@ function as_loadLayerSettingMeisai(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                //クッキー値の適用
+                $(searchMeisaiForm.pageLimit).val(aspit.loadCookie("pageLimit_layer", 10));
                 $codeMethod = $("input[name^=codeMethod]");
                 $.each($codeMethod, function (index, value) {
                     asChangeCodeMethod(value);
