@@ -269,6 +269,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "内部設定"))) {
             return false;
         }
+        isModified_settingMeisaiForm = false;
     }
     return true;
 }
