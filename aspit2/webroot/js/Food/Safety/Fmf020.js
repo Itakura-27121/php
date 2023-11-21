@@ -9,6 +9,7 @@
 /*global openWindowFmf022Form: false */
 
 /*global downloadFileForm: false */
+/*global downloadPdfForm: false */
 
 /*global shokuzaiFileUpload_criteriaForm: false */
 
@@ -86,9 +87,17 @@
 
 /**
  * ファイルダウンロードフォームの要素定義
- * ・[W_処理状況]から進捗率を取得するので特殊。
  *
  * @typedef {Object} downloadFileForm
+ * @property {Object} imageKubun
+ * @property {Object} fileCode
+ * @property {Object} isMaster
+ */
+
+/**
+ * 規格書ダウンロードフォームの要素定義
+ *
+ * @typedef {Object} downloadPdfForm
  * @property {Object} createDateTime
  * @property {Object} fileName
  */
@@ -354,6 +363,10 @@ function afOnloadOnce() { // jshint ignore:line
     //内訳商品のメーカープライベートコードセレクト
     $(document).on("change", "#uchiwakeCodeList", function () {
         asOnChange_uchiwakeCodeList();
+    });
+    //画像情報のファイルダウンロード
+    $(document).on("click", ".download-fdb-file", function () {
+        as_downloadFdbFile(this);
     });
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
@@ -1401,9 +1414,9 @@ function asOnClick_disableImage(vObj) {
                 asToggle_categoryToggleIcon(vCategory);
                 asToggle_categoryGroup(vCategory, false);
                 //・画像を更新
-                as_showFdbImage((vCategory + "_1"));
-                as_showFdbImage((vCategory + "_2"));
-                as_showFdbImage((vCategory + "_3"));
+                as_showFdbImage((vCategory + "_1"), false);
+                as_showFdbImage((vCategory + "_2"), false);
+                as_showFdbImage((vCategory + "_3"), false);
                 //完了時処理
                 as_updateRecord_complete();
             };
@@ -2619,6 +2632,22 @@ function as_updateShonin(vData) {
 
 //endregion
 
+//region ダウンロード処理
+/**
+ * ダウンロードファイルを取得する。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function as_downloadFdbFile(vObj) {
+    downloadFileForm.createDateTime.value = $(inputForm.createDateTime).val();
+    downloadFileForm.imageKubun.value = $(vObj).data("imageKubun");
+    downloadFileForm.fileCode.value = $(vObj).data("fileCode");
+    downloadFileForm.isMaster.value = $(vObj).data("isMaster");
+    downloadFileForm.submit();
+}
+
+//endregion
+
 //region loadUpload用の関数（画像登録レイヤ）
 /**
  * loadImageLayerボタン押下時処理。
@@ -2843,7 +2872,7 @@ function asInitialize_loadImageLayer() {
                 aspit.log(json, "_uploadFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     //・画像を更新
-                    as_showFdbImage(xNumberKey);
+                    as_showFdbImage(xNumberKey, true);
 
                     xModifyFlag = false;
                     aspit.closeLayer(xLayerLevel);
@@ -2991,13 +3020,19 @@ function asInitialize_loadImageLayer() {
  * 画像描画処理。
  *
  * @param {string} vNumberKey ﾏｽﾀ識別CD_ｶﾃｺﾞﾘｰCD_項目連番
+ * @param {boolean} vShow 表示判定
  */
-function as_showFdbImage(vNumberKey) {
+function as_showFdbImage(vNumberKey, vShow) {
     const $image = $("#fdbImage_" + vNumberKey);
     const xUrl = $image.attr("src");
     $image.removeAttr("src").attr("src", xUrl);
 
-    //TODO ダウンロードリンクも表示制御
+    const $content = $("#fdbImageContent_" + vNumberKey);
+    if (vShow) {
+        $content.removeClass("display-none");
+    } else {
+        $content.addClass("display-none");
+    }
 }
 
 //endregion
@@ -3487,9 +3522,9 @@ function as_waitDownload(jsonOfWaiting) {
  * @param {string} vFileName ファイル名
  */
 function as_downloadFile(vCreateDateTime, vFileName) {
-    downloadFileForm.createDateTime.value = vCreateDateTime;
-    downloadFileForm.fileName.value = vFileName;
-    downloadFileForm.submit();
+    downloadPdfForm.createDateTime.value = vCreateDateTime;
+    downloadPdfForm.fileName.value = vFileName;
+    downloadPdfForm.submit();
 }
 
 //endregion

@@ -5417,6 +5417,87 @@ SQL;
 
     //endregion
 
+    //region downloadFileメソッドでの利用を想定したメソッド
+    /**
+     * 画像ファイル情報の取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array [画像ファイルデータ, 拡張子, ファイル名]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFdbFile(array $requestData): array
+    {
+        //・参照元テーブルの取得
+        if ($requestData['isMaster']) {
+            if ($requestData['kigyoCode'] > '0') {
+                $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
+            } else {
+                $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+            }
+        } else {
+            $fdbTableType = $this->getFdbTableType($requestData);
+        }
+        //・抽出条件
+        $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
+
+        switch ($requestData['imageKubun']) {
+            case 'G09':
+                //SQL構築
+                $selectList = [
+                    '[製造工程図] AS [ファイル]',
+                    '[製造工程図_拡張子] AS [拡張子]',
+                ];
+                $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細', $selectList);
+                //プリペアドステートメント
+                $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                break;
+            case 'G10':
+                //SQL構築
+                $selectList = [
+                    '[品質規格と管理基準] AS [ファイル]',
+                    '[品質規格と管理基準_拡張子] AS [拡張子]',
+                ];
+                $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_品質詳細', $selectList);
+                //プリペアドステートメント
+                $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                break;
+            case 'G99':
+                //SQL構築
+                $selectList = [
+                    '[添付ファイル] AS [ファイル]',
+                    '[添付ファイル_拡張子] AS [拡張子]',
+                ];
+                $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBASPIT添付ファイル', $selectList);
+                $sql .= ' AND [添付ファイルCD] = :fileCode';
+                //プリペアドステートメント
+                $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                $stmt->bindIntValue('fileCode', $requestData['fileCode']);
+                break;
+            default:
+                //SQL構築
+                $selectList = [
+                    '[画像ファイル] AS [ファイル]',
+                    '[拡張子]',
+                ];
+                $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB画像情報', $selectList);
+                $sql .= ' AND [画像区分] = :imageKubun';
+                //プリペアドステートメント
+                $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+                $stmt->bindStrValue('imageKubun', $requestData['imageKubun']);
+                break;
+        }
+        try {
+            //１行の全項目取得
+            $data = $stmt->selectFirstRow();
+            $fileName = "{$criteria['makerCode']}{$criteria['makerPrivateCode']}{$criteria['commonShohinCode']}{$requestData['imageKubun']}.{$data['拡張子']}";
+            return [$data['ファイル'], $data['拡張子'], $fileName];
+        } catch (AspitNoRecordException $e) {
+            //あり得ない
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
     //region loadLayerImageメソッドでの利用を想定したメソッド
     /**
      * [WM_FDB画像情報].[画像ファイル]の取得処理。

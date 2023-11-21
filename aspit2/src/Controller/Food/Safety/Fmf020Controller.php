@@ -363,6 +363,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     ];
                 }
 
+                //TODO ↓どのテーブルから取得したか、$requestDataに含めたい 左側右側
                 //・商品情報用アイテムクラスを取得
                 $fdbShohin = $dao->selectFdbInfoItem(MasterKeyCode::SHOHIN, $requestData, $makerInfo);
                 //・ITF情報用アイテムクラスを取得
@@ -1647,16 +1648,57 @@ HTML;
     }
 
     /**
-     * 指定ファイルのダウンロード。
+     * 画像ファイルのダウンロード。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf020/downloadFile で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf020/download-file で呼ばれる。
      *
      * @return Response|null ダウンロードレスポンス
      */
     public function downloadFile(): ?Response
     {
-        $this->logger->operation('指定ファイルのダウンロード');
-        $this->logger->debug('Fmf020Controller->downloadFile：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('画像ファイルのダウンロード');
+        $this->logger->debug('Fmf020Controller->downloadFile：画像ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+        $requestData += [
+            'isMaker'           => '',
+            'gyoshaCode'        => '0',
+            'kigyoCode'         => '0',
+            'makerCode'         => '',
+            'makerPrivateCode'  => '',
+            'commonShohinCode'  => '',
+            'approvedRequestId' => '0',
+            'createDateTime'    => '',
+            'imageKubun'        => '',
+            'fileCode'          => '0',
+            'isMaster'          => '',
+        ];
+
+        try {
+            [$imageString, $extension, $fileName] = $dao->selectFdbFile($requestData);
+            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
+            return $this->getDownloadResponseByString($imageString, $fileName, $extension);
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf020Controller->downloadFile：画像ファイルのダウンロードエラー', new AspitException($e->getMessage()));
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        }
+    }
+
+    /**
+     * 規格書のダウンロード。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/download-pdf で呼ばれる。
+     *
+     * @return Response|null ダウンロードレスポンス
+     */
+    public function downloadPdf(): ?Response
+    {
+        $this->logger->operation('規格書のダウンロード');
+        $this->logger->debug('Fmf020Controller->downloadPdf：規格書のダウンロード' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
