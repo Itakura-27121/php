@@ -89,19 +89,12 @@ class Tmfm60Controller extends BaseAspitMasterController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '仕入先ユーザ登録';
+            parent::initializeForIndexPage(13077, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmfm60Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
-            } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            }
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -121,7 +114,6 @@ class Tmfm60Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
-            $this->addJsUrlParameter('URL_GET_DATABASE_TIME', 'tmfm60', 'getDatabaseTime');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfm60', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmfm60', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tmfm60', 'updateRecords');
@@ -141,33 +133,6 @@ class Tmfm60Controller extends BaseAspitMasterController
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
-    }
-
-    /**
-     * 現在日時取得処理。
-     *
-     * URL:/ASPIT_BASE/food/master/tmfm60/getDatabaseTime で呼ばれる。
-     */
-    public function getDatabaseTime()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('現在日時取得処理');
-        $this->logger->debug('Tmfm60Controller->getDatabaseTime：現在日時取得処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tmfm60Dao($this);
-
-        try {
-            //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfm60Controller->getDatabaseTime：現在日時取得処理エラー', $e);
-            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
     }
 
     /**

@@ -146,7 +146,6 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_getDatabaseTime" value="getDatabaseTime">
     <input type="button" id="dummy_loadMeisai" value="loadMeisai">
     <input type="button" id="dummy_loadLayerInsert" value="loadLayerInsert">
 

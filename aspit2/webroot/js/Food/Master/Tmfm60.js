@@ -107,9 +107,6 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * TODO: 動作確認のためのダミーボタン用・後で消してください
      */
-    $("#dummy_getDatabaseTime").click(function () {
-        asOnClick_getDatabaseTime();
-    });
     $("#dummy_loadMeisai").click(function () {
         asOnClick_loadMeisai();
     });
@@ -215,49 +212,6 @@ function asShowMainMessage(vMessage) {
 function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
-}
-
-//endregion
-
-//region getDatabaseTime用の関数（現在日時取得処理）
-
-/**
- * getDatabaseTimeボタン押下時処理。
- *
- * ※getはボタン押下をトリガーにすることは殆どなく、onChangeやフォーカス移動などのタイミングで、
- *   最新のDB値等をJS処理用に取得する目的で用いる。
- */
-function asOnClick_getDatabaseTime() {
-    //取得実行
-    as_getDatabaseTime(aspit.getFormData(null, null, null));
-}
-
-/**
- * 取得実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_getDatabaseTime(vData) {
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_getDatabaseTime"
-        , url: URL_GET_DATABASE_TIME
-        , data: vData
-        , success: json => { // 正常系処理
-            alert("getDatabaseTimeの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getDatabaseTime");
-        }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
 }
 
 //endregion
