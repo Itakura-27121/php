@@ -120,7 +120,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
                 //・承認確認
                 //$requestData['mode'] = Fmf020Define::MODE_SHONIN;
-                //$requestData['approvedRequestId'] = '1377';
+                //$requestData['approvedRequestId'] = '1448';
                 //$requestData['makerCode'] = '5252611';
                 //$requestData['makerPrivateCode'] = '111297900';
                 //$requestData['commonShohinCode'] = '0000000000000';
@@ -338,8 +338,8 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $requestData['tableTypeL'] = $dao->getFdbTableTypeOfLeft($requestData);
                 //・参照元テーブル区分を取得（右側）
                 //-- 承認モードかつ確認画面, 更新時かつ入力画面
-                if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM ||
-                    $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
+                if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
+                    || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
                     $requestData['tableTypeR'] = $dao->getFdbTableTypeOfRight($requestData);
                 }
 
@@ -358,7 +358,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
                 //・承認ルートを取得
                 if ($requestData['existShoninUseFlg']) {
-                    if ($requestData['mode'] === Fmf020Define::MODE_SHONIN) {
+                    if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM) {
                         //承認モード時は、承認履歴を元に取得
                         $shoninRouteCodeList = $dao->selectShoninRouteList($requestData['approvedRequestId']);
                     } else {
@@ -641,15 +641,9 @@ HTML;
 HTML;
             case Fmf020Define::VIEW_TYPE_COMPLETE:
                 if ($mode === Fmf020Define::MODE_SHONIN) {
-                    if ($command === 'reject') {
-                        return <<<HTML
-承認を却下しました。
-HTML;
-                    } else {
-                        return <<<HTML
+                    return <<<HTML
 承認が完了しました。
 HTML;
-                    }
                 } else {
                     if ($command === 'confirm') {
                         return <<<HTML
@@ -1216,21 +1210,25 @@ HTML;
         ];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //・却下処理
+                return $dao->updateRecordsByReject($requestData, $updateDateTime);
+            }, $dao->getConnectionNo());
 
+            $resultCode = CODE_SUCCESSFUL;
+            if ($rowCount > 0) {
+                $resultMessage = '承認依頼を却下しました。';
+            } else {
+                $resultMessage = '却下処理に失敗しました。';
+            }
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateReject：却下処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
-        //TODO:ダミー
-        $resultCode = CODE_SUCCESSFUL;
-        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }

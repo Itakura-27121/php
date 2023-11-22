@@ -2324,7 +2324,7 @@ SQL;
         }
 
         //・M_FDB商品情報_承認履歴を更新
-        $this->updateFdbShoninHistory($approvedRequestId, 1, $updateDateTime);
+        $this->updateFdbShoninHistory($approvedRequestId, $updateDateTime, 1);
 
         //・M_FDB商品情報_承認履歴を登録
         $count = $this->insertFdbShoninHistory($approvedRequestId);
@@ -2523,7 +2523,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
         $stmt->bindIntValue('workUserType', $aspitSession->workUserType());
-        $stmt->bindIntValue('status', $isUpdate ? 1 : 0);
+        $stmt->bindIntValue('status', $isUpdate ? 2 : 1);
         $stmt->bindIntValue('approvedComCode', $aspitSession->workComCode());
         $stmt->bindStrValue('dateTime', $updateDateTime);
         $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
@@ -2642,32 +2642,41 @@ SQL;
     /**
      * [M_FDB商品情報_承認履歴]の更新処理。
      *
-     * @param int    $approvedRequestId 承認依頼ID
-     * @param int    $approvedStatus    承認ステータス
-     * @param string $updateDateTime    更新日時
+     * @param int    $requestId      承認依頼ID
+     * @param string $updateDateTime 更新日時
+     * @param int    $status         承認ステータス
+     * @param string $message        却下理由
+     * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateFdbShoninHistory(int $approvedRequestId, int $approvedStatus, string $updateDateTime)
+    public function updateFdbShoninHistory(int $requestId, string $updateDateTime, int $status, string $message = ''): int
     {
         //SQL構築
         $sql = <<<SQL
 UPDATE [M_FDB商品情報_承認履歴] SET
- [承認ステータス] = :approvedStatus
+ [承認ステータス] = :status
 ,[処理日時] = :dateTime
 ,[処理ユーザID] = :logonUserId
 ,[処理ユーザ企業CD] = :workComCode
- WHERE [承認依頼ID] = :approvedRequestId
+,[却下理由] = :message
+ WHERE [承認依頼ID] = :requestId
  AND [承認ステータス] = 0
 SQL;
+        if ($message === '') {
+            $sql = str_replace(',[却下理由] = :message', '', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('approvedStatus', $approvedStatus);
+        $stmt->bindIntValue('status', $status);
         $stmt->bindStrValue('dateTime', $updateDateTime);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        if ($message !== '') {
+            $stmt->bindStrValue('message', $message);
+        }
+        $stmt->bindIntValue('requestId', $requestId);
         //UPDATE実行
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     /**
@@ -2742,6 +2751,55 @@ SQL;
             $this->deleteFdbTable(self::FDB_TABLE_TYPE_SHONIN, $tableName, $unapprovedCriteria);
         }
 
+        return $count;
+    }
+
+    /**
+     * 却下処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateRecordsByReject(array $requestData, string $updateDateTime): int
+    {
+        $criteria = [
+            'gyoshaCode'       => $requestData['gyoshaCode'],
+            'makerCode'        => $requestData['makerCode'],
+            'makerPrivateCode' => $requestData['makerPrivateCode'],
+            'commonShohinCode' => $requestData['commonShohinCode'],
+        ];
+        //・却下処理
+        return $this->updateFdbShohinHistoryByReject($requestData['approvedRequestId'], $criteria, $updateDateTime, $requestData['rejectReason']);
+    }
+
+    /**
+     * [M_FDB商品情報_承認履歴]の却下処理。
+     *
+     * ・承認前テーブルを削除する
+     *
+     * @param string $requestId      承認依頼ID
+     * @param array  $criteria       抽出条件
+     * @param string $updateDateTime 更新日時
+     * @param string $message        却下理由
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateFdbShohinHistoryByReject(string $requestId, array $criteria, string $updateDateTime, string $message): int
+    {
+        //・M_FDB商品情報_承認履歴を却下
+        $count = $this->updateFdbShoninHistory((int)$requestId, $updateDateTime, 9, $message);
+
+        if ($count > 0) {
+            //・承認前を削除
+            $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
+            $criteria += ['approvedRequestId' => $requestId];
+            $this->deleteFdbData(MasterKeyCode::SHOHIN, $fdbTableType, $criteria);
+            $this->deleteFdbData(MasterKeyCode::ITF, $fdbTableType, $criteria);
+            $this->deleteFdbData(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria);
+            $this->deleteFdbData(MasterKeyCode::IMAGE, $fdbTableType, $criteria);
+        }
         return $count;
     }
     //endregion
@@ -4463,16 +4521,8 @@ SQL;
             if ($requestData['isUpdate']) {
                 //・最新の承認依頼IDを取得
                 $latestId = $this->selectApprovedRequestId($requestData);
-                //・M_FDB商品情報_承認履歴を却下
-                $this->updateFdbShoninHistory((int)$latestId, 9, $updateDateTime);
-
-                //・承認前を削除
-                $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
-                $criteria = $primaryKeys + ['approvedRequestId' => $latestId];
-                $this->deleteFdbData(MasterKeyCode::SHOHIN, $fdbTableType, $criteria);
-                $this->deleteFdbData(MasterKeyCode::ITF, $fdbTableType, $criteria);
-                $this->deleteFdbData(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria);
-                $this->deleteFdbData(MasterKeyCode::IMAGE, $fdbTableType, $criteria);
+                //・却下処理
+                $this->updateFdbShohinHistoryByReject($latestId, $primaryKeys, $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
             }
 
             //・M_FDB商品情報_承認依頼の登録

@@ -268,13 +268,11 @@ HTML;
                         <?php if ($requestData['shoninRouteCode'] > ''): ?>
                             <?= h($shoninRouteCodeList[$requestData['shoninRouteCode']]) ?>
                             <?= $this->AspitFood->hidden('shoninRouteCode', ['value' => $requestData['shoninRouteCode']]) ?>
+                        <?php elseif (count($shoninRouteCodeList) > 1): ?>
+                            <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList); ?>
                         <?php else: ?>
-                            <?php if (count($shoninRouteCodeList) > 1): ?>
-                                <?= $this->AspitFood->select('shoninRouteCode', $shoninRouteCodeList); ?>
-                            <?php else: ?>
-                                <?= h(array_values($shoninRouteCodeList)[0]) ?>
-                                <?= $this->AspitFood->hidden('shoninRouteCode', ['value' => array_keys($shoninRouteCodeList)[0]]) ?>
-                            <?php endif; ?>
+                            <?= h(array_values($shoninRouteCodeList)[0]) ?>
+                            <?= $this->AspitFood->hidden('shoninRouteCode', ['value' => array_keys($shoninRouteCodeList)[0]]) ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -619,22 +617,24 @@ HTML;
                                         $imageInfo = $fdbImage->getDataAsImageInfo($item['numberKey'], true);
                                         ?>
                                         <td>
-                                            <div>
-                                                <span class="link-text download-fdb-file"
-                                                      data-gyosha-code="<?= h($imageInfo['gyoshaCode']) ?>"
-                                                      data-kigyo-code="<?= h($imageInfo['kigyoCode']) ?>"
-                                                      data-maker-code="<?= h($imageInfo['makerCode']) ?>"
-                                                      data-maker-private-code="<?= h($imageInfo['makerPrivateCode']) ?>"
-                                                      data-common-shohin-code="<?= h($imageInfo['commonShohinCode']) ?>"
-                                                      data-image-kubun="<?= h($imageInfo['imageKubun']) ?>"
-                                                      data-file-code="<?= h($imageInfo['fileCode']) ?>"
-                                                      data-table-type="<?= h($imageInfo['tableType']) ?>">ダウンロード</span>
-                                                <?php if ($imageInfo['tableType'] === '2'): ?>
-                                                    <?= $this->AspitFood->fdbImageKigyo($imageInfo['kigyoCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
-                                                <?php else: ?>
-                                                    <?= $this->AspitFood->fdbImage($imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
-                                                <?php endif; ?>
-                                            </div>
+                                            <?php if ($imageInfo['exist']): ?>
+                                                <div>
+                                                    <span class="link-text download-fdb-file"
+                                                          data-gyosha-code="<?= h($imageInfo['gyoshaCode']) ?>"
+                                                          data-kigyo-code="<?= h($imageInfo['kigyoCode']) ?>"
+                                                          data-maker-code="<?= h($imageInfo['makerCode']) ?>"
+                                                          data-maker-private-code="<?= h($imageInfo['makerPrivateCode']) ?>"
+                                                          data-common-shohin-code="<?= h($imageInfo['commonShohinCode']) ?>"
+                                                          data-image-kubun="<?= h($imageInfo['imageKubun']) ?>"
+                                                          data-file-code="<?= h($imageInfo['fileCode']) ?>"
+                                                          data-table-type="<?= h($imageInfo['tableType']) ?>">ダウンロード</span>
+                                                    <?php if ($imageInfo['tableType'] === '2'): ?>
+                                                        <?= $this->AspitFood->fdbImageKigyo($imageInfo['kigyoCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
+                                                    <?php else: ?>
+                                                        <?= $this->AspitFood->fdbImage($imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
+                                                    <?php endif; ?>
+                                                </div>
+                                            <?php endif; ?>
                                         </td>
                                     <?php endif; ?>
                                 <?php else: ?>

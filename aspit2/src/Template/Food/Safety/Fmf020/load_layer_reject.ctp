@@ -30,8 +30,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td>
-                    <?php //TODO 最大文字数 ?>
-                    <?= $this->AspitFood->text('rejectReason', 255,
+                    <?= $this->AspitFood->text('rejectReason', 300,
                         ['id' => 'rejectReason_loadRejectLayer', 'class' => 'width-full']); ?>
                 </td>
             </tr>

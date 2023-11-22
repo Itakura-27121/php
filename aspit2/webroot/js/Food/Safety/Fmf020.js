@@ -64,7 +64,6 @@
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
- * @property {Object} existShoninUseFlg
  */
 
 /**
@@ -777,7 +776,7 @@ function asOnClick_loadDataNext() {
     switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_INPUT: //入力画面
             //・入力チェック
-            if (!afValidate_loadData()) {
+            if (!afValidate_updateWork()) {
                 return;
             }
             //・FDB情報入力チェック
@@ -821,12 +820,12 @@ function asOnClick_loadDataRefer() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadData() {
+function afValidate_updateWork() {
     //・承認ルート
-    if ($(requestForm.mode).val() === MODE_SHONIN || $(requestForm.existShoninUseFlg).val()) {
+    const $obj = $("#shoninRouteCode");
+    if ($obj.length) {
         //必須チェック
-        if ($("#shoninRouteCode").val() === "") {
-            alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "承認ルート"));
+        if (!aspit.validateSelected($obj, "承認ルート", [""])) {
             return false;
         }
     }
@@ -2545,11 +2544,9 @@ function as_deleteRecords(vData) {
         , url: URL_DELETE_RECORDS
         , data: vData
         , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
+            //・メッセージを表示して終了
             asShowMainMessage(json.resultMessage);
+
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -2570,6 +2567,7 @@ function asOnClick_updateShonin() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    //入力チェック
     if (!afValidate_updateShonin()) {
         return;
     }
@@ -2591,10 +2589,17 @@ function asOnClick_updateShonin() {
  */
 function afValidate_updateShonin() {
     //・承認ルート
+    const $obj = $("#shoninRouteCode");
     //必須チェック
-    if ($("#shoninRouteCode").val() === "") {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "承認ルート"));
-        return false;
+    if ($obj.is("select")) {
+        if (!aspit.validateSelected($obj, "承認ルート", [""])) {
+            return false;
+        }
+    } else {
+        if ($obj.val() === "") {
+            alert("承認ルートの登録が必要です。");
+            return false;
+        }
     }
 
     //OK
@@ -3349,8 +3354,14 @@ function as_loadLayerReject(vData) {
 function asOnClick_rejectInRejectLayer() {
     const xLayerLevel = 1; //却下レイヤ表示時と合わせる
 
-    //TODO:編集フラグ？ 確認アラート？ 見直す
-    isModified_dataForm = false;
+    //入力チェック
+    if (!afValidate_updateReject()) {
+        return;
+    }
+
+    if (!confirm("却下してよろしいですか？")) {
+        return;
+    }
 
     const xMergeData = [
         {"name": "rejectReason", "value": $("#rejectReason_loadRejectLayer").val()},
@@ -3363,6 +3374,27 @@ function asOnClick_rejectInRejectLayer() {
 }
 
 /**
+ * 入力値を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_updateReject() {
+    //・却下理由
+    const $reason = $("#rejectReason_loadRejectLayer");
+    //必須チェック
+    if (!aspit.validateNotEmpty($reason, "却下理由")) {
+        return false;
+    }
+    //桁数チェック
+    if (!aspit.validateMaxLength($reason, "却下理由", 300)) {
+        return false;
+    }
+
+    //OK
+    return true;
+}
+
+/**
  * 却下実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -3370,27 +3402,26 @@ function asOnClick_rejectInRejectLayer() {
 function as_updateReject(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
+    //コマンドボタン・FDB情報を非表示
     asHideCommandList();
+    $("#resultContainer").hide();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateReject"
         , url: URL_UPDATE_REJECT
         , data: vData
         , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            const xMergeData = [
-                {"name": "command", "value": "reject"}
-            ];
-            as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            //ステップ領域のみ表示制御
+            $("#stepContainer").find(".setting-step").removeClass("setting-step-current");
+            $("#step2").addClass("setting-step-current");
+            //・メッセージを表示して終了
+            asShowMainMessage(json.resultMessage);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
     });
 }
 
