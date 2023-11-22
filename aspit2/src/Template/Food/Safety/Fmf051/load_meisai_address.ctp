@@ -31,7 +31,7 @@ use App\View\AspitFoodView;
                     <?= h($workUserType === UserType::HONBU ? '仕入先コード' : 'メーカーコード'); ?>
                 </td>
                 <td class="<?= h($workUserType === UserType::HONBU ? 'shiiresakiName' : 'makerName'); ?>">
-                    <?= h($workUserType === UserType::HONBU ? '取引先名称' : 'メーカー名称'); ?>
+                    <?= h($workUserType === UserType::HONBU ? '仕入先名称' : 'メーカー名称'); ?>
                 </td>
                 <td class="contactInformation">連絡先</td>
                 <td class="mail-address">メールアドレス</td>
@@ -73,4 +73,4 @@ use App\View\AspitFoodView;
     <?php endif;?>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
-<input type="hidden" id="resultCode_loadMeisai_address" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultCode_address" value="<?= h($resultCode) ?>"/>

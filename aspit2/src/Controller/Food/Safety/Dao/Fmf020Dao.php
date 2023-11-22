@@ -9,6 +9,7 @@ namespace App\Controller\Food\Safety\Dao;
 //インポート
 use App\Common\Dao\AspitStatement;
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\MControlDao;
 use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\LStatusCode;
@@ -18,7 +19,10 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Safety\Fmf020Controller;
+use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\Controller\Food\Safety\Item\Fmf020FdbData;
 
 
@@ -124,7 +128,7 @@ SQL;
      * @return array メーカー情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMakerInfo_shiiresaki(string $makerCode): array
+    private function selectMakerInfo_shiiresaki(string $makerCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -212,50 +216,154 @@ SQL;
         // 存在チェック
         return $stmt->selectExistData();
     }
+
+    /**
+     * [M_FDB商品情報基本].[承認機能利用フラグ]=1の存在チェック処理。
+     *
+     * @return bool 存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistShoninUseFlg(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_FDB商品情報基本] WITH(NOLOCK)
+WHERE [M_FDB商品情報基本].[利用者区分] = :workUserType
+AND [M_FDB商品情報基本].[企業CD] = :workComCode
+AND [M_FDB商品情報基本].[承認機能利用フラグ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 却下チェック処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool 存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistRejected(array $requestData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+WHERE [承認依頼ID] = :approvedRequestId
+AND [承認ステータス] = 9
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedRequestId', $requestData['approvedRequestId']);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 未承認チェック処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool 存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistUnapproved(array $requestData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+WHERE [承認依頼ID] = :approvedRequestId
+AND [承認ステータス] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedRequestId', $requestData['approvedRequestId']);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * ログオンユーザに紐づく承認依頼の存在チェック処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool 存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistApprovedRequestByUser(array $requestData): bool
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+ FROM [M_FDB承認ルート詳細] WITH(NOLOCK)
+ INNER JOIN (
+     SELECT
+      CASE
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD]
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先CD]
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業CD]
+      ELSE NULL END AS [企業CD]
+     ,CASE
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
+      WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業承認ルートCD]
+      ELSE NULL END AS [承認ルートCD]
+     ,[M_FDB商品情報_承認履歴].[承認担当利用者区分]
+     ,[M_FDB商品情報_承認履歴].[承認段階]
+     FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+     INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+     WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
+     AND [M_FDB商品情報_承認履歴].[承認ステータス] = 0
+ ) AS [承認担当]
+ ON [承認担当].[企業CD] = [M_FDB承認ルート詳細].[企業CD]
+ AND [承認担当].[承認担当利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
+ AND [承認担当].[承認ルートCD] = [M_FDB承認ルート詳細].[承認ルートCD]
+ AND [承認担当].[承認段階] = [M_FDB承認ルート詳細].[承認段階]
+ WHERE [承認担当].[企業CD] = :workComCode
+ AND [承認担当].[承認担当利用者区分] = :workUserType
+ AND [M_FDB承認ルート詳細].[承認ユーザID] = :logonUserId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedRequestId', $requestData['approvedRequestId']);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workUserType', $aspitSession->workUserType());
+        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 設定リスト取得処理。
+     * - [M_ｺﾝﾄﾛｰﾙ] を取得
+     * - index.ctp に「setting_{キー}」で埋め込み
+     *
+     * @return array 設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSettingList(): array
+    {
+        $now = date_create_immutable()->format(DateTimeUtility::DATE);
+        $list = [];
+
+        //・M_ｺﾝﾄﾛｰﾙ
+        $dao = new MControlDao($this->info);
+        $data = $dao->selectData();
+        $list['taxRate'] = $data['新消費税開始日'] <= $now ? $data['新消費税率'] : $data['旧消費税率'];
+        $list['reducedTaxRate'] = $data['新消費税開始日'] <= $now ? $data['新軽減税率'] : $data['旧軽減税率'];
+
+        return $list;
+    }
     //endregion
 
     //region FDB情報の取得処理
-    /**
-     * FDB関連情報アイテムクラスリストの取得処理。
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @param array $makerInfo   メーカー情報
-     * @return array FDB関連情報アイテムクラスリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectFdbInfoItemList(array $requestData, array $makerInfo): array
-    {
-        //・参照元テーブル
-        $fdbTableType = $this->getFdbTableType($requestData);
-
-        //・商品情報用アイテムクラスを取得
-        $fdbShohin = $this->selectFdbInfo(MasterKeyCode::SHOHIN, $fdbTableType, $requestData, $makerInfo);
-        //・ITF情報用アイテムクラスを取得
-        $fdbItf = $this->selectFdbInfo(MasterKeyCode::ITF, $fdbTableType, $requestData, $makerInfo);
-        //・内訳情報用アイテムクラスを取得
-        $fdbUchiwake = $this->selectFdbInfo(MasterKeyCode::UCHIWAKE, $fdbTableType, $requestData, $makerInfo);
-        //・画像情報用アイテムクラスを取得
-        $fdbImage = $this->selectFdbInfo(MasterKeyCode::IMAGE, $fdbTableType, $requestData, $makerInfo);
-
-        return [$fdbShohin, $fdbItf, $fdbUchiwake, $fdbImage];
-    }
-
-    /**
-     * FDB関連情報アイテムクラスリストの取得処理。
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @param array $makerInfo   メーカー情報
-     * @return Fmf020FdbData FDB関連情報アイテムクラス
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectFdbInfoItem(array $requestData, array $makerInfo): Fmf020FdbData
-    {
-        //・参照元テーブル
-        $fdbTableType = $this->getFdbTableType($requestData);
-
-        return $this->selectFdbInfo($requestData['masterKeyCode'], $fdbTableType, $requestData, $makerInfo);
-    }
-
     /**
      * FDB情報アイテムクラスの取得処理。
      *
@@ -266,16 +374,15 @@ SQL;
      * - FDM情報_承認前
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param string $fdbTableType  参照元FDBテーブル区分
      * @param array  $requestData   画面からのリクエストデータ
      * @param array  $makerInfo     メーカー情報
      * @return Fmf020FdbData FDB関連情報アイテムクラス
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbInfo(string $masterKeyCode, string $fdbTableType, array $requestData, array $makerInfo): Fmf020FdbData
+    public function selectFdbInfoItem(string $masterKeyCode, array $requestData, array $makerInfo): Fmf020FdbData
     {
-        //・FDB情報テーブルを取得
-        $fdbData = new Fmf020FdbData($masterKeyCode);
+        //・FDB情報テーブルを取得（入力画面のときデフォルト値を設定）
+        $fdbData = new Fmf020FdbData($masterKeyCode, ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ? $makerInfo : []));
         //１．M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理の取得
         $fdbData->setCategoryList($this->selectFdbCategoryList($masterKeyCode));
         //２．M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄの取得
@@ -294,43 +401,36 @@ SQL;
         }
         $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode, $criteria, $makerInfo));
 
-        //４．FDB情報を取得
-        $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
-        switch ($masterKeyCode) {
-            case MasterKeyCode::SHOHIN:
-                $dataLst = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria, $makerInfo);
-                break;
-            case MasterKeyCode::ITF:
-                //・ITFコード指定の場合、そのデータのみ抽出
-                $criteria += [
-                    'itfCode' => $requestData['itfCode'] ?: '',
-                ];
-                $dataLst = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria, $makerInfo);
-                break;
-            case MasterKeyCode::UCHIWAKE:
-                //・内訳商品のメーカープライベートコード指定の場合、そのデータのみ抽出
-                $criteria += [
-                    'uchiwakeCode' => $requestData['uchiwakeCode'] ?: '',
-                ];
-                $dataLst = $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria, $makerInfo);
-                break;
-            case MasterKeyCode::IMAGE:
-                $dataLst = $this->selectFdbImageDataList($fdbTableType, $criteria, $makerInfo);
-                break;
-            default:
-                $dataLst = [];
-                break;
-        }
-        $fdbData->setDataList($dataLst);
+        //４．FDB情報を取得（左側）
+        $typeLeft = $this->getFdbTableType($requestData);
+        $dataLeft = $this->selectFdbDataList($masterKeyCode, $typeLeft, $requestData);
 
-        if ($requestData['isUpdate']) {
-            //５．FDB情報_承認前を取得
-            //TODO:承認前データを取得する必要がある
-            $dataList = []; //$this->selectFdbDataList(MasterKeyCode::SHOHIN, self::FDB_TABLE_TYPE_SHONIN, $requestData));
-            if ($this->notEmpty($dataList)) {
-                //$fdbData->setDataList_diff($dataList);
+        //４´．FDB情報を取得（右側）
+        $typeRight = '';
+        $dataRight = [];
+        //①承認モードかつ確認画面のとき取得
+        //②更新時かつ入力画面のとき取得
+        if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
+            $requestData['isUpdate'] && $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
+            $requestId = $this->selectApprovedRequestId($requestData);
+            if ($requestId > '0') {
+                //M_ or _企業から参照
+                $typeRight = $this->getFdbTableTypeAsApprovedRequest((int)$requestId);
+                $dataRight = $this->selectFdbDataList($masterKeyCode, $typeRight, $requestData);
             }
         }
+        $fdbData->setDataList($dataLeft, $dataRight);
+
+        //５．画像のキー項目を取得
+        if ($masterKeyCode === MasterKeyCode::IMAGE) {
+            $imageLeft = $this->getFdbImageKeys($typeLeft, $requestData);
+            $imageRight = [];
+            if ($this->notEmpty($dataRight)) {
+                $imageRight = $this->getFdbImageKeys($typeRight, $requestData);
+            }
+            $fdbData->setImageList($imageLeft, $imageRight);
+        }
+
         return $fdbData;
     }
 
@@ -603,19 +703,49 @@ SQL;
     }
 
     /**
-     * FDB商品情報リストの取得処理。
+     * FDB情報アイテムクラス用のFDB情報リスト取得処理。
      *
-     * ・商品,ITF,内訳の取得に対応している
-     * ・取得できなかった場合、必須項目をメーカー情報から取得する。
+     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param string $fdbTableType  参照元FDBテーブル区分
+     * @param array  $requestData   画面からのリクエストデータ
+     * @return array FDB情報リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFdbDataList(string $masterKeyCode, string $fdbTableType, array $requestData): array
+    {
+        $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
+        switch ($masterKeyCode) {
+            case MasterKeyCode::ITF:
+                //・ITFコード指定の場合、そのデータのみ抽出
+                $criteria += [
+                    'itfCode' => $requestData['itfCode'] ?: '',
+                ];
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
+            case MasterKeyCode::UCHIWAKE:
+                //・内訳商品のメーカープライベートコード指定の場合、そのデータのみ抽出
+                $criteria += [
+                    'uchiwakeCode' => $requestData['uchiwakeCode'] ?: '',
+                ];
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
+            case MasterKeyCode::IMAGE:
+                //画像情報
+                return $this->selectFdbImageData($fdbTableType, $criteria);
+            default:
+                //商品情報
+                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
+        }
+    }
+
+    /**
+     * FDB商品情報リストの取得処理。（画像情報以外用）
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param string $fdbTableType  参照元FDBテーブル区分
      * @param array  $criteria      抽出条件
-     * @param array  $makerInfo     メーカー情報
      * @return array FDB商品情報リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbData(string $masterKeyCode, string $fdbTableType, array $criteria, array $makerInfo): array
+    private function selectFdbData(string $masterKeyCode, string $fdbTableType, array $criteria): array
     {
         //・[M_FDBﾏｽﾀ項目名管理]を取得（全て）
         $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
@@ -675,35 +805,10 @@ SQL;
             }
             try {
                 //１行の全項目取得
-                $data = $stmt->selectFirstRow();
+                $list += $stmt->selectFirstRow();
             } catch (AspitNoRecordException $e) {
-                //・登録無しの場合に初期値を設定する項目
-                switch ($masterKeyCode) {
-                    case MasterKeyCode::SHOHIN:
-                        $data = [
-                            "{$masterKeyCode}_0_1"  => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                            "{$masterKeyCode}_0_2"  => $makerInfo['ﾒｰｶｰCD'],
-                            "{$masterKeyCode}_0_73" => $makerInfo['ﾒｰｶｰ名称'],
-                            "{$masterKeyCode}_1_74" => $makerInfo['ﾒｰｶｰｶﾅ名称'],
-                        ];
-                        break;
-                    case MasterKeyCode::ITF:
-                        $data = [
-                            "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                            "{$masterKeyCode}_0_3" => $makerInfo['ﾒｰｶｰCD'],
-                        ];
-                        break;
-                    case MasterKeyCode::UCHIWAKE:
-                        $data = [
-                            "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                            "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
-                        ];
-                        break;
-                    default:
-                        $data = [];
-                }
+                //追加処理無し
             }
-            $list += $data;
         }
         return $list;
     }
@@ -713,11 +818,10 @@ SQL;
      *
      * @param string $fdbTableType 参照元FDBテーブル区分
      * @param array  $criteria     抽出条件
-     * @param array  $makerInfo    メーカー情報
      * @return array [M_FDB画像情報]リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbImageDataList(string $fdbTableType, array $criteria, array $makerInfo): array
+    private function selectFdbImageData(string $fdbTableType, array $criteria): array
     {
         $masterKeyCode = MasterKeyCode::IMAGE;
 
@@ -746,15 +850,10 @@ SQL;
             $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
             try {
                 //１行の全項目取得
-                $data = $stmt->selectFirstRow();
+                $list += $stmt->selectFirstRow();
             } catch (AspitNoRecordException $e) {
-                //・登録無しの場合に初期値を設定する項目
-                $data = [
-                    "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                    "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
-                ];
+                //追加処理無し
             }
-            $list = array_merge($list, $data);
 
             //・タブ項目の取得
             $tabColumnList = array_filter($fdbColumnList, function (array $item) use ($baseTableName) {
@@ -781,12 +880,71 @@ SQL;
                 $stmt->bindStrValue('category', $category);
                 try {
                     //１行の全項目取得
-                    $data = $stmt->selectFirstRow();
+                    $list += $stmt->selectFirstRow();
                 } catch (AspitNoRecordException $e) {
-                    //登録無しの場合
-                    $data = [];
+                    //追加処理無し
                 }
-                $list = array_merge($list, $data);
+            }
+        }
+        return $list;
+    }
+
+    /**
+     * [M_FDB画像情報]の画像キー項目リストの取得処理。
+     *
+     * ・ASPIT業務共通部品ヘルパーのFDB画像部品に渡すためのキー情報を返却する。
+     * ・'type'は、呼び出すFDB画像部品を分岐させるために用いる。
+     *
+     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param array  $requestData  画面からのリクエストデータ
+     * @return array 画像キー項目リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function getFdbImageKeys(string $fdbTableType, array $requestData): array
+    {
+        //・添付ファイルCD取得
+        $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
+        $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDBASPIT添付ファイル', ['[添付ファイルCD]']);
+        $sql .= ' ORDER BY [添付ファイルCD] ';
+        $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
+        //１項目の全行取得
+        $fileCodeList = $stmt->selectFirstCol();
+
+        //・呼び出す共通部品の制御用
+        switch ($fdbTableType) {
+            case self::FDB_TABLE_TYPE_WORK:
+                $criteria['type'] = 'work';
+                break;
+            case self::FDB_TABLE_TYPE_TEMP:
+                $criteria['type'] = 'temp';
+                break;
+            case self::FDB_TABLE_TYPE_SHONIN:
+                $criteria['type'] = 'unapproved';
+                break;
+            case self::FDB_TABLE_TYPE_KIGYO:
+                $criteria['type'] = 'kigyo';
+                break;
+            default:
+                $criteria['type'] = '';
+                break;
+        }
+
+        $list = [];
+        foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
+            if ($category === 'G99') {
+                for ($idx = 0; $idx < 3; $idx++) {
+                    $key = MasterKeyCode::IMAGE . '_' . $category . '_' . ($idx + 1);
+                    $list[$key] = $criteria + [
+                            'imageKubun' => $category,
+                            'fileCode'   => $fileCodeList[$idx] ?: ($idx + 1),
+                        ];
+                }
+            } else {
+                $key = MasterKeyCode::IMAGE . '_' . $category . '_' . '1';
+                $list[$key] = $criteria + [
+                        'imageKubun' => $category,
+                        'fileCode'   => '',
+                    ];
             }
         }
         return $list;
@@ -904,35 +1062,56 @@ SQL;
      * @param string $fdbTableType 参照元FDBテーブル区分
      * @param array  $requestData  画面からのリクエストデータ
      * @return array 抽出条件
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function getCriteriaOfFdbInfoData(string $fdbTableType, array $requestData): array
     {
         $aspitSession = $this->getAspitSession();
+
         //・絞り込み条件の設定
         $criteria = [
-            'createDateTime'   => '',
-            'aspitId'          => '',
-            'gyoshaCode'       => '0',
-            'kigyoCode'        => '0',
-            'makerCode'        => '',
-            'makerPrivateCode' => '',
-            'commonShohinCode' => '',
+            'createDateTime'    => '',
+            'aspitId'           => '',
+            'gyoshaCode'        => '0',
+            'kigyoCode'         => '0',
+            'makerCode'         => '',
+            'makerPrivateCode'  => '',
+            'commonShohinCode'  => '',
+            'approvedRequestId' => '0',
         ];
-        //TODO: 最終承認すると、「_承認前」の業者CDは「_企業」の企業CDに登録される
-        //TODO: 最終承認時、「_承認前」から実テーブルに反映するときに考慮が必要
         switch ($fdbTableType) {
-            case self::FDB_TABLE_TYPE_MAIN:
-                $criteria['gyoshaCode'] = $requestData['isMaker'] ? '0' : $requestData['gyoshaCode'];
-                $criteria['makerCode'] = $requestData['makerCode'];
-                $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
-                $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
+            case self::FDB_TABLE_TYPE_WORK:
+                if ($this->notEmpty($requestData['createDateTime'])) {
+                    //-- ワーク登録後は、作成日時で取得
+                    $criteria['createDateTime'] = $requestData['createDateTime'];
+                    $criteria['aspitId'] = $this->getAspitID();
+                    $primaryKeys = $this->selectWMPrimaryKey($requestData['createDateTime']);
+                    $criteria = array_merge($criteria, $primaryKeys);
+                } else {
+                    //-- 一時保存データ読込画面からは、ワークテーブルから取得
+                    $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
+                    $criteria['aspitId'] = $requestData['tempLoad_aspitId'];
+                    $criteria['gyoshaCode'] = $requestData['tempLoad_gyoshaCode'];
+                    $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
+                    $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
+                    $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
+                }
+                break;
+            case self::FDB_TABLE_TYPE_TEMP:
+                $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
+                $criteria['gyoshaCode'] = $requestData['tempLoad_gyoshaCode'];
+                $criteria['kigyoCode'] = $requestData['tempLoad_kigyoCode'];
+                $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
+                $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
+                $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
                 break;
             case self::FDB_TABLE_TYPE_SHONIN:
                 //・承認前テーブルの業者CDには作業ユーザ企業CDが設定されている（企業CDも入る）
-                $criteria['gyoshaCode'] = $aspitSession->workComCode();
+                $criteria['gyoshaCode'] = $requestData['isMaker'] ? '0' : $aspitSession->workComCode();
                 $criteria['makerCode'] = $requestData['makerCode'];
                 $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
+                $criteria['approvedRequestId'] = $requestData['approvedRequestId'];
                 break;
             case self::FDB_TABLE_TYPE_KIGYO:
                 $criteria['kigyoCode'] = $requestData['kigyoCode'];
@@ -940,34 +1119,11 @@ SQL;
                 $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
                 $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 break;
-            case self::FDB_TABLE_TYPE_WORK:
-                if ($this->notEmpty($requestData['createDateTime'])) {
-                    //-- ワーク登録後は、作成日時で取得
-                    $criteria['createDateTime'] = $requestData['createDateTime'];
-                    $criteria['aspitId'] = $this->getAspitID();
-                } else {
-                    //-- 一時保存データ読込画面からは、ワークテーブルの 作成日時, AspitId で取得
-                    $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
-                    $criteria['aspitId'] = $requestData['tempLoad_aspitId'];
-                }
-                break;
-            case self::FDB_TABLE_TYPE_TEMP:
-                $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
-                //・TMPテーブルの業者CD・企業CDには作業ユーザ企業CDが設定されている（メーカーログインはどちらも0）
-                switch ($aspitSession->workUserType()) {
-                    case UserType::HONBU:
-                    case UserType::TENPO:
-                        $criteria['gyoshaCode'] = '0';
-                        $criteria['kigyoCode'] = $aspitSession->workComCode();
-                        break;
-                    case UserType::SHIIRE:
-                        $criteria['gyoshaCode'] = $aspitSession->workComCode();
-                        $criteria['kigyoCode'] = '0';
-                        break;
-                    default:
-                        $criteria['gyoshaCode'] = '0';
-                        $criteria['kigyoCode'] = '0';
-                }
+            case self::FDB_TABLE_TYPE_MAIN:
+                $criteria['gyoshaCode'] = $requestData['isMaker'] ? '0' : $requestData['gyoshaCode'];
+                $criteria['makerCode'] = $requestData['makerCode'];
+                $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
+                $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 break;
             default:
                 break;
@@ -993,20 +1149,12 @@ SQL;
 
         //・参照テーブル毎の絞り込み条件
         switch ($fdbTableType) {
-            case self::FDB_TABLE_TYPE_KIGYO:
-                //M_FDBxxx_企業
-                $sql .= <<<PARTS
- WHERE [企業CD] = :__kigyoCode__
- AND [メーカーコード] = :__makerCode__
- AND [メーカープライベートコード] = :__makerPrivateCode__
- AND [共通商品コード] = :__commonShohinCode__
-PARTS;
-                break;
             case self::FDB_TABLE_TYPE_WORK:
                 //WM_FDBxxx
                 $sql .= <<<PARTS
  WHERE [作成日時] = :__createDateTime__
  AND [AspitID] = :__aspitId__
+ AND [業者CD] = :__gyoshaCode__
 PARTS;
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
@@ -1017,16 +1165,30 @@ PARTS;
  AND [企業CD] = :__kigyoCode__
 PARTS;
                 break;
-            default:
-                //M_FDBxxx
+            case self::FDB_TABLE_TYPE_SHONIN:
                 //M_FDBxxx_承認前
                 $sql .= <<<PARTS
+ WHERE [承認依頼ID] = :__approvedRequestId__
+ AND [業者CD] = :__gyoshaCode__
+PARTS;
+                break;
+            case self::FDB_TABLE_TYPE_KIGYO:
+                //M_FDBxxx_企業
+                $sql .= <<<PARTS
+ WHERE [企業CD] = :__kigyoCode__
+PARTS;
+                break;
+            default:
+                //M_FDBxxx
+                $sql .= <<<PARTS
  WHERE [業者CD] = :__gyoshaCode__
+PARTS;
+        }
+        $sql .= <<<PARTS
  AND [メーカーコード] = :__makerCode__
  AND [メーカープライベートコード] = :__makerPrivateCode__
  AND [共通商品コード] = :__commonShohinCode__
 PARTS;
-        }
 
         return $sql;
     }
@@ -1047,17 +1209,11 @@ PARTS;
         //・参照テーブル毎の絞り込み条件
         $parameterInfoList = new ParameterInfoList();
         switch ($fdbTableType) {
-            case self::FDB_TABLE_TYPE_KIGYO:
-                //M_FDBxxx_企業
-                $parameterInfoList->addIntValue('__kigyoCode__', $criteria['kigyoCode']);
-                $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
-                $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
-                break;
             case self::FDB_TABLE_TYPE_WORK:
                 //WM_FDBxxx
                 $parameterInfoList->addStrValue('__createDateTime__', $criteria['createDateTime']);
                 $parameterInfoList->addStrValue('__aspitId__', $criteria['aspitId']);
+                $parameterInfoList->addIntValue('__gyoshaCode__', $criteria['gyoshaCode']);
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
                 //TMP_FDBxxx
@@ -1065,14 +1221,22 @@ PARTS;
                 $parameterInfoList->addIntValue('__gyoshaCode__', $criteria['gyoshaCode']);
                 $parameterInfoList->addIntValue('__kigyoCode__', $criteria['kigyoCode']);
                 break;
+            case self::FDB_TABLE_TYPE_SHONIN:
+                //M_FDBxxx_承認前
+                $parameterInfoList->addIntValue('__approvedRequestId__', $criteria['approvedRequestId']);
+                $parameterInfoList->addIntValue('__gyoshaCode__', $criteria['gyoshaCode']);
+                break;
+            case self::FDB_TABLE_TYPE_KIGYO:
+                //M_FDBxxx_企業
+                $parameterInfoList->addIntValue('__kigyoCode__', $criteria['kigyoCode']);
+                break;
             default:
                 //M_FDBxxx
-                //M_FDBxxx_承認前
                 $parameterInfoList->addIntValue('__gyoshaCode__', $criteria['gyoshaCode']);
-                $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
-                $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
         }
+        $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
+        $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
+        $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
@@ -1087,38 +1251,39 @@ PARTS;
      * - 更新時はマスタから参照する。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @param bool  $isFdbKigyo  企業のFDB情報を考慮する
+     * @param bool  $isOnlyMain  ワーク参照以外は、M_の参照のみ
      * @return string 参照元FDBテーブル区分
      */
-    private function getFdbTableType(array $requestData, bool $isFdbKigyo = true): string
+    private function getFdbTableType(array $requestData, bool $isOnlyMain = true): string
     {
         if ($this->notEmpty($requestData['createDateTime'])) {
-            //・WM参照
+            //・WM_ 参照
             return self::FDB_TABLE_TYPE_WORK;
         }
 
+        //-- 一時保存データ読込画面から遷移
         if (array_key_exists('tempLoad_loadType', $requestData)) {
             if ($requestData['tempLoad_loadType'] === 'temp') {
-                //・TMP参照
+                //・TMP_ 参照
                 return self::FDB_TABLE_TYPE_TEMP;
             } else if ($requestData['tempLoad_loadType'] === 'work') {
-                //・WM参照
+                //・WM_ 参照
                 return self::FDB_TABLE_TYPE_WORK;
             }
         }
 
-        if ($requestData['isUpdate']) {
-            if ($isFdbKigyo && $requestData['kigyoCode'] > '0') {
-                //・M_xxx_企業参照
-                return self::FDB_TABLE_TYPE_KIGYO;
-            } else {
-                //・M参照
-                return self::FDB_TABLE_TYPE_MAIN;
-            }
+        //・M_xxx_承認前 参照
+        if ($isOnlyMain && $requestData['approvedRequestId'] > '0') {
+            return self::FDB_TABLE_TYPE_SHONIN;
         }
 
-        //・参照元無し（新規登録）
-        return '';
+        //・M_xxx_企業 参照
+        if ($isOnlyMain && $requestData['kigyoCode'] > '0') {
+            return self::FDB_TABLE_TYPE_KIGYO;
+        }
+
+        //・M_ 参照
+        return self::FDB_TABLE_TYPE_MAIN;
     }
 
     /**
@@ -1132,13 +1297,13 @@ PARTS;
     {
         switch ($fdbTableType) {
             case self::FDB_TABLE_TYPE_WORK:
-                return 'WM' . substr($tableName, 1);
+                return str_replace('M_', 'WM_', $tableName);
             case self::FDB_TABLE_TYPE_TEMP:
-                return 'TMP' . substr($tableName, 1);
-            case self::FDB_TABLE_TYPE_KIGYO:
-                return $tableName . '_企業';
+                return str_replace('M_', 'TMP_', $tableName);
             case self::FDB_TABLE_TYPE_SHONIN:
                 return $tableName . '_承認前';
+            case self::FDB_TABLE_TYPE_KIGYO:
+                return $tableName . '_企業';
             default:
                 return $tableName;
         }
@@ -1170,7 +1335,6 @@ PARTS;
                 return $selectList;
         }
     }
-
     //endregion
 
     //region 一時保存データ読込画面での利用を想定したメソッド
@@ -1213,6 +1377,8 @@ PARTS;
         $sql = <<<SQL
 SELECT
  [作成日時]
+,[業者CD]
+,[企業CD]
 ,[メーカーコード]
 ,[メーカープライベートコード]
 ,[共通商品コード]
@@ -1254,6 +1420,10 @@ SELECT
  AND [メーカーコード] = :makerCode
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
+ ORDER BY [作成日時] DESC
+    ,[メーカーコード]
+    ,[メーカープライベートコード]
+    ,[共通商品コード]
 SQL;
         $parameterInfoList = new ParameterInfoList();
         //・TMPテーブルの業者CD・企業CDは、作業ユーザ企業CDが設定されている（メーカーログインはどちらも0）
@@ -1328,6 +1498,7 @@ PARTS;
 SELECT
  [作成日時]
 ,[AspitID]
+,[業者CD]
 ,[メーカーコード]
 ,[メーカープライベートコード]
 ,[共通商品コード]
@@ -1382,6 +1553,10 @@ SELECT
      AND MASTER.[メーカープライベートコード] = [WM_FDB商品情報_商品基本他].[メーカープライベートコード]
      AND MASTER.[共通商品コード] = [WM_FDB商品情報_商品基本他].[共通商品コード]
  )
+ ORDER BY [作成日時] DESC
+    ,[メーカーコード]
+    ,[メーカープライベートコード]
+    ,[共通商品コード]
 SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('userId', $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId());
@@ -1445,7 +1620,7 @@ PARTS;
                 $sql = str_replace($search, '', $sql);
             }
             //メーカーログイン：0、それ以外：作業ユーザ企業CD
-            $workComCode = $aspitSession->workUserType() === UserType::MAKER ? 0 : $aspitSession->workComCode();
+            $workComCode = $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode();
             $parameterInfoList->addIntValue('workComCode', $workComCode);
         }
 
@@ -1491,8 +1666,10 @@ PARTS;
      */
     private function selectFdbPublishList_kigyo(string $fdbTableType, array $criteria): array
     {
+        $aspitSession = $this->getAspitSession();
+
         $isWorkTable = $fdbTableType === self::FDB_TABLE_TYPE_WORK;
-        $isShiireLogin = $this->getAspitSession()->workUserType() === UserType::SHIIRE;
+        $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
 
         //SQL構築
         $sql = <<<SQL
@@ -1548,14 +1725,14 @@ PARTS;
 
         //・仕入先ログインの場合、[M_企業]を取得する
         //・メーカーログインの場合、'全企業'のみ
-        if ($isShiireLogin) {
+        if (!$isMakerLogin) {
             $sql = str_replace('SELECT 0 AS 企業CD', $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []), $sql);
         } else {
             $search = <<<PARTS
     UNION
     SELECT
      [企業CD]
-    ,[企業名称]
+    ,[企業略称]
      FROM [M_企業] WITH(NOLOCK)
      WHERE EXISTS (
          SELECT *
@@ -1575,8 +1752,8 @@ PARTS;
             $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
             $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
         }
-        if ($isShiireLogin) {
-            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $this->getAspitSession()->workComCode(), $this->getAspitSession()->workBrcCode());
+        if (!$isMakerLogin) {
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $aspitSession->workBrcCode());
         }
         //複数項目取得
         return $stmt->selectArrayData();
@@ -1595,7 +1772,7 @@ PARTS;
         $aspitSession = $this->getAspitSession();
 
         $isWorkTable = $fdbTableType === self::FDB_TABLE_TYPE_WORK;
-        $isShiireLogin = $aspitSession->workUserType() === UserType::SHIIRE;
+        $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
 
         //・メーカー情報取得
         $markerInfo = $this->selectMakerInfo($criteria['makerCode']);
@@ -1634,7 +1811,7 @@ SQL;
         $sql = str_replace('M_FDBﾒｰｶｰ登録商品_IN', $replace, $sql);
 
         //・仕入先ログインの場合、自身の仕入先は非活性かつチェック
-        if (!$isShiireLogin) {
+        if ($isMakerLogin) {
             $sql = str_replace('CASE WHEN [仕入先CD] = :workComCode_1 THEN 1 ELSE 0 END', '0', $sql);
             $sql = str_replace('[仕入先CD] = :workComCode_2 OR', '', $sql);
         }
@@ -1672,7 +1849,7 @@ PARTS;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        if ($isShiireLogin) {
+        if (!$isMakerLogin) {
             $stmt->bindIntValue('workComCode_1', $aspitSession->workComCode());
             $stmt->bindIntValue('workComCode_2', $aspitSession->workComCode());
         }
@@ -1684,7 +1861,7 @@ PARTS;
                 $stmt->bindStrValue('userId', $markerInfo['関連ﾕｰｻﾞID']);
                 $stmt->bindIntValue('workUserType', UserType::MAKER);
             } else {
-                $stmt->bindStrValue('aspitMakerCode', $isShiireLogin ? '0' : $aspitSession->workComCode());
+                $stmt->bindStrValue('aspitMakerCode', $isMakerLogin ? $aspitSession->workComCode() : '0');
             }
             $stmt->bindStrValue('makerCode', $criteria['makerCode']);
             $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
@@ -1778,58 +1955,55 @@ SQL;
         return $stmt->selectArrayData();
     }
 
-
     /**
      * 公開設定テーブルの抽出条件取得処理。
      *
      * @param string $fdbTableType 参照元FDBテーブル区分
      * @param array  $requestData  画面からのリクエストデータ
      * @return array 抽出条件
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function getCriteriaOfFdbPublish(string $fdbTableType, array $requestData): array
     {
-        $aspitSession = $this->getAspitSession();
-        $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
-
         //・絞り込み条件の設定
         $criteria = [
             'createDateTime'   => '',
             'aspitId'          => '',
-            'aspitMakerCode'   => '0',
-            'shiiresakiCode'   => '0',
             'gyoshaCode'       => '0',
             'makerCode'        => '',
             'makerPrivateCode' => '',
             'commonShohinCode' => '',
         ];
         switch ($fdbTableType) {
-            case self::FDB_TABLE_TYPE_MAIN:
-                $criteria['aspitMakerCode'] = $isMakerLogin ? $aspitSession->workComCode() : '0';
-                $criteria['shiiresakiCode'] = $isMakerLogin ? '0' : $aspitSession->workComCode();
-                $criteria['gyoshaCode'] = $requestData['gyoshaCode'];
-                $criteria['makerCode'] = $requestData['makerCode'];
-                $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
-                $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
-                break;
-            case self::FDB_TABLE_TYPE_TEMP:
-                $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
-                $criteria['aspitMakerCode'] = $isMakerLogin ? $aspitSession->workComCode() : '0';
-                $criteria['shiiresakiCode'] = $isMakerLogin ? '0' : $aspitSession->workComCode();
-                $criteria['gyoshaCode'] = $requestData['gyoshaCode'];
-                $criteria['makerCode'] = $requestData['makerCode'];
-                $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
-                $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
-                break;
             case self::FDB_TABLE_TYPE_WORK:
                 if ($this->notEmpty($requestData['createDateTime'])) {
                     //-- ワーク登録後は、作成日時で取得
                     $criteria['createDateTime'] = $requestData['createDateTime'];
                     $criteria['aspitId'] = $this->getAspitID();
+                    $primaryKeys = $this->selectWMPrimaryKey($requestData['createDateTime']);
+                    $criteria = array_merge($criteria, $primaryKeys);
                 } else {
-                    //-- 一時保存データ読込画面からは、ワークテーブルの 作成日時, AspitId で取得
+                    //-- 一時保存データ読込画面からは、ワークテーブルから取得
                     $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
                     $criteria['aspitId'] = $requestData['tempLoad_aspitId'];
+                    $criteria['gyoshaCode'] = $requestData['tempLoad_gyoshaCode'];
+                    $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
+                    $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
+                    $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
                 }
+                break;
+            case self::FDB_TABLE_TYPE_TEMP:
+                $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
+                $criteria['gyoshaCode'] = $requestData['tempLoad_gyoshaCode'];
+                $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
+                $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
+                $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
+                break;
+            case self::FDB_TABLE_TYPE_MAIN:
+                $criteria['gyoshaCode'] = $requestData['gyoshaCode'];
+                $criteria['makerCode'] = $requestData['makerCode'];
+                $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
+                $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 break;
             default:
                 break;
@@ -1837,11 +2011,686 @@ SQL;
 
         return $criteria;
     }
+    //endregion
 
+    //region 承認機能での利用を想定したメソッド
+
+    /**
+     * 承認依頼IDの取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return string 承認依頼ID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectApprovedRequestId(array $requestData): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT MAX([承認依頼ID])
+FROM [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
+WHERE [業者CD] = :gyoshaCode
+AND [メーカーコード] = :makerCode
+AND [メーカープライベートコード] = :makerPrivateCode
+AND [共通商品コード] = :commonShohinCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('gyoshaCode', $requestData['gyoshaCode']);
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //数値型単一項目取得
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //承認依頼中なし
+            return '0';
+        }
+    }
+
+    /**
+     * 承認ルートリスト（新規登録用）の取得処理。
+     *
+     * @return array 承認ルートリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShoninRouteListAsNew(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [承認ルートCD]
+,[承認ルート名称]
+ FROM [M_FDB承認ルート] WITH(NOLOCK)
+ WHERE [利用者区分] = :workUserType
+ AND [企業CD] = :workComCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        //key-value取得
+        return [
+                ''  => '選択してください',
+                '0' => '承認機能を使用しない',
+            ] + $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 承認ルートリストの取得処理。
+     *
+     * @param string $approvedRequestId 承認依頼ID
+     * @return array 承認ルートリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShoninRouteList(string $approvedRequestId): array
+    {
+        //・１次承認かどうか判定する
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ CASE
+ WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 AND [M_FDB商品情報_承認依頼].[メーカーCD] IS NULL THEN 1
+ WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 AND [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN 1
+ WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 AND [M_FDB商品情報_承認依頼].[企業CD] IS NULL THEN 1
+ ELSE 0 END
+ FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+ INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+ ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+ WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
+ AND [M_FDB商品情報_承認履歴].[承認ステータス] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        //単一項目取得
+        try {
+            $isFirst = $stmt->selectFirstData() === '1';
+        } catch (AspitNoRecordException $e) {
+            //想定外
+            throw new AspitDatabaseUnexpectedException();
+        }
+
+        //・１次承認で選択できる承認ルートリストの取得か、ラベル表示用の取得
+        if ($isFirst) {
+            //・１次承認で選択可能な承認ルートを取得
+            //SQL構築
+            $sql = <<<SQL
+SELECT
+ [M_FDB承認ルート].[承認ルートCD] AS [code]
+,[M_FDB承認ルート].[承認ルート名称] AS [name]
+ FROM [M_FDB承認ルート] WITH(NOLOCK)
+ INNER JOIN [M_FDB承認ルート詳細] WITH(NOLOCK)
+ ON [M_FDB承認ルート詳細].[企業CD] = [M_FDB承認ルート].[企業CD]
+ AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
+ AND [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+ INNER JOIN (
+    SELECT
+     [承認依頼先ユーザID]
+    ,[承認依頼先ユーザ企業CD]
+    ,[承認依頼].[承認担当利用者区分]
+    FROM [M_FDB承認ルート] WITH(NOLOCK)
+    INNER JOIN (
+        SELECT
+         CASE
+         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[メーカーCD]
+         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[仕入先CD]
+         ELSE NULL END AS [承認依頼企業CD]
+        ,CASE
+         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN 6
+         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN 2
+         ELSE NULL END AS [承認依頼利用者区分]
+        ,CASE
+         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
+         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
+         ELSE NULL END AS [承認依頼承認ルートCD]
+        ,[承認担当利用者区分]
+         FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+         INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+         ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+         WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
+         AND [M_FDB商品情報_承認履歴].[承認ステータス] = 0
+     ) AS [承認依頼]
+     ON [承認依頼].[承認依頼企業CD] = [M_FDB承認ルート].[企業CD]
+     AND [承認依頼].[承認依頼利用者区分] = [M_FDB承認ルート].[利用者区分]
+     AND [承認依頼].[承認依頼承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+ ) AS [承認ルート_承認依頼先]
+ ON [承認ルート_承認依頼先].[承認依頼先ユーザ企業CD] = [M_FDB承認ルート詳細].[企業CD]
+ AND [承認ルート_承認依頼先].[承認担当利用者区分] = [M_FDB承認ルート詳細].[利用者区分]
+ AND [承認ルート_承認依頼先].[承認依頼先ユーザID] = [M_FDB承認ルート詳細].[承認ユーザID]
+ WHERE [M_FDB承認ルート詳細].[承認段階] = 1
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+            //key-value取得
+            $data = $stmt->selectKeyValueData();
+            if ($this->notEmpty($data)) {
+                return ['' => '選択してください'] + $data;
+            } else {
+                return ['' => '承認ルートを登録してください'];
+            }
+        } else {
+            //・２次承認以降の承認ルートを取得
+            //SQL構築
+            $sql = <<<SQL
+SELECT
+ [M_FDB承認ルート].[承認ルートCD] AS [code]
+,[M_FDB承認ルート].[承認ルート名称] AS [name]
+ FROM [M_FDB承認ルート] WITH(NOLOCK)
+ INNER JOIN (
+    SELECT
+     CASE
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先CD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業CD]
+     ELSE NULL END AS [承認担当企業CD]
+    ,CASE
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業承認ルートCD]
+     ELSE NULL END AS [承認担当承認ルートCD]
+    ,[M_FDB商品情報_承認履歴].[承認担当利用者区分]
+     FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+     INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+     WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
+     AND [M_FDB商品情報_承認履歴].[承認ステータス] = 0
+ ) AS [承認担当]
+ ON [承認担当].[承認担当企業CD] = [M_FDB承認ルート].[企業CD]
+ AND [承認担当].[承認担当利用者区分] = [M_FDB承認ルート].[利用者区分]
+ AND [承認担当].[承認担当承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+            //key-value取得
+            return $stmt->selectKeyValueData();
+        }
+    }
+
+    /**
+     * 承認処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日時
+     * @return int マスタ登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateRecordsByShonin(array $requestData, string $updateDateTime): int
+    {
+        $approvedRequestId = (int)$requestData['approvedRequestId'];
+
+        //・承認ルートCD指定時、M_FDB商品情報_承認依頼を更新
+        if ($this->notEmpty($requestData['shoninRouteCode'])) {
+            $this->updateFdbShoninRequest($approvedRequestId, $requestData['shoninRouteCode']);
+        }
+
+        //・M_FDB商品情報_承認履歴を更新
+        $this->updateFdbShoninHistory($approvedRequestId, 1, $updateDateTime);
+
+        //・M_FDB商品情報_承認履歴を登録
+        $count = $this->insertFdbShoninHistory($approvedRequestId);
+
+        if ($count > 0) {
+            //・次の承認あり
+            return 0;
+        } else {
+            //・最終承認の場合はマスタに転写する
+            //-- 初回承認を実施した利用者区分により参照元を変更
+            $fdbTableType = $this->getFdbTableTypeAsApprovedRequest($approvedRequestId);
+            //-- 登録元と登録先の抽出条件
+            $mainCriteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
+            $unapprovedCriteria = $this->getCriteriaOfFdbInfoData(self::FDB_TABLE_TYPE_SHONIN, $requestData);
+            //-- FDB情報マスタ更新
+            $count = $this->updateFdbDataByUnapproved($fdbTableType, $mainCriteria, $unapprovedCriteria, $updateDateTime);
+            //TODO 公開設定の承認前登録は不要？
+            return $count;
+        }
+    }
+
+    /**
+     * 承認依頼の参照元FDBテーブル区分の取得処理。
+     *
+     * @param int $approvedRequestId 承認依頼ID
+     * @return string 参照元FDBテーブル区分
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function getFdbTableTypeAsApprovedRequest(int $approvedRequestId): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [承認担当利用者区分]
+ FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+ WHERE [承認依頼ID] = :approvedRequestId
+ AND [承認段階] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        try {
+            if ($stmt->selectFirstData() === UserType::HONBU) {
+                return self::FDB_TABLE_TYPE_KIGYO;
+            } else {
+                return self::FDB_TABLE_TYPE_MAIN;
+            }
+        } catch (AspitNoRecordException $e) {
+            //想定外
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * [M_FDB商品情報_承認依頼]の登録処理。
+     *
+     * @param array  $primaryKeys     主キー（業者CD, メーカーコード, プライベートコード, 共通商品コード）
+     * @param string $shoninRouteCode 承認ルートCD
+     * @return string 承認依頼ID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertFdbShoninRequest(array $primaryKeys, string $shoninRouteCode): string
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_FDB商品情報_承認依頼] (
+ [メーカーCD]
+,[メーカー承認ルートCD]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+) VALUES (
+ :workComCode
+,:shoninRouteCode
+,:gyoshaCode
+,:makerCode
+,:makerPrivateCode
+,:commonShohinCode
+)
+SQL;
+        switch ($aspitSession->workUserType()) {
+            case UserType::SHIIRE:
+                $sql = str_replace('メーカーCD', '仕入先CD', $sql);
+                $sql = str_replace('メーカー承認ルートCD', '仕入先承認ルートCD', $sql);
+                break;
+            case UserType::MAKER:
+                break;
+            default:
+                $sql = str_replace('メーカーCD', '企業CD', $sql);
+                $sql = str_replace('メーカー承認ルートCD', '企業承認ルートCD', $sql);
+                break;
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('shoninRouteCode', $shoninRouteCode);
+        $stmt->bindIntValue('gyoshaCode', $primaryKeys['gyoshaCode']);
+        $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+        //INSERT実行
+        $rowCount = $stmt->executeSql();
+        if ($rowCount > 0) {
+            //処理IDの取得
+            $approvedRequestId = $this->conn->lastInsertId();
+            if (is_numeric($approvedRequestId)) {
+                return $approvedRequestId;
+            } else {
+                throw new AspitDatabaseUnexpectedException();
+            }
+        } else {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * [M_FDB商品情報_承認依頼]の更新処理。
+     *
+     * @param int    $approvedRequestId 承認依頼ID
+     * @param string $shoninRouteCode   承認ルートCD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateFdbShoninRequest(int $approvedRequestId, string $shoninRouteCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_FDB商品情報_承認依頼] SET
+ [メーカーCD] = :comCode
+,[メーカー承認ルートCD] = :shoninRouteCode
+ WHERE [承認依頼ID] = :approvedRequestId
+SQL;
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::SHIIRE:
+                $sql = str_replace('メーカーCD', '仕入先CD', $sql);
+                $sql = str_replace('メーカー承認ルートCD', '仕入先承認ルートCD', $sql);
+                break;
+            case UserType::MAKER:
+                break;
+            default:
+                $sql = str_replace('メーカーCD', '企業CD', $sql);
+                $sql = str_replace('メーカー承認ルートCD', '企業承認ルートCD', $sql);
+                break;
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('comCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shoninRouteCode', $shoninRouteCode);
+        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_FDB商品情報_承認履歴]の登録処理。
+     *
+     * ・商品を登録したユーザと処理日時を保持しておくためのレコードを登録する
+     * ・承認段階＝0、承認ステータス＝1（承認済）を固定で登録する。
+     *
+     * @param int    $approvedRequestId 承認依頼ID
+     * @param bool   $isUpdate          商品の更新判定
+     * @param string $updateDateTime    更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertFdbShoninHistoryAsNew(int $approvedRequestId, bool $isUpdate, string $updateDateTime): int
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_FDB商品情報_承認履歴] (
+ [承認依頼ID]
+,[承認担当利用者区分]
+,[承認段階]
+,[ステータス]
+,[承認ステータス]
+,[承認担当企業CD]
+,[処理日時]
+,[処理ユーザID]
+,[処理ユーザ企業CD]
+) VALUES (
+ :approvedRequestId
+,:workUserType
+,0
+,:status
+,1
+,:approvedComCode
+,:dateTime
+,:logonUserId
+,:workComCode
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        $stmt->bindIntValue('workUserType', $aspitSession->workUserType());
+        $stmt->bindIntValue('status', $isUpdate ? 1 : 0);
+        $stmt->bindIntValue('approvedComCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('dateTime', $updateDateTime);
+        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        //INSERT実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_FDB商品情報_承認履歴]の登録処理。
+     *
+     * @param int $approvedRequestId 承認依頼ID
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertFdbShoninHistory(int $approvedRequestId): int
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //・次の承認依頼先を取得する
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ISNULL([M_FDB承認ルート詳細].[承認段階], 0) AS [次承認段階]
+,ISNULL([M_FDB承認ルート].[承認依頼先ユーザ企業CD], 0) AS [承認依頼先ユーザ企業CD]
+,ISNULL([M_FDB承認ルート].[承認依頼先ユーザID], '') AS [承認依頼先ユーザID]
+ FROM [M_FDB承認ルート] WITH(NOLOCK)
+ INNER JOIN (
+    SELECT TOP 1
+     CASE
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカーCD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先CD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業CD]
+     ELSE NULL END AS [企業CD]
+    ,CASE
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 6 THEN [M_FDB商品情報_承認依頼].[メーカー承認ルートCD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_FDB商品情報_承認依頼].[仕入先承認ルートCD]
+     WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_FDB商品情報_承認依頼].[企業承認ルートCD]
+     ELSE NULL END AS [承認ルートCD]
+    ,[M_FDB商品情報_承認履歴].[承認担当利用者区分] AS [利用者区分]
+    ,[M_FDB商品情報_承認履歴].[承認段階] + 1 AS [次承認段階]
+     FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+     INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+     WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
+     ORDER BY
+         CASE [M_FDB商品情報_承認履歴].[承認担当利用者区分] WHEN 3 THEN 1 WHEN 2 THEN 2 WHEN 6 THEN 3 ELSE NULL END
+        ,[M_FDB商品情報_承認履歴].[承認段階] DESC
+ ) AS [承認担当]
+ ON [承認担当].[企業CD] = [M_FDB承認ルート].[企業CD]
+ AND [承認担当].[利用者区分] = [M_FDB承認ルート].[利用者区分]
+ AND [承認担当].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+ LEFT JOIN [M_FDB承認ルート詳細] WITH(NOLOCK)
+ ON [M_FDB承認ルート詳細].[企業CD] = [M_FDB承認ルート].[企業CD]
+ AND [M_FDB承認ルート詳細].[利用者区分] = [M_FDB承認ルート].[利用者区分]
+ AND [M_FDB承認ルート詳細].[承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+ AND [M_FDB承認ルート詳細].[承認段階] = [承認担当].[次承認段階]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        //１行の全項目取得
+        try {
+            $data = $stmt->selectFirstRow();
+            if ($data['次承認段階'] === '0' && $data['承認依頼先ユーザID'] === '') {
+                //次の承認が無いので登録しない
+                return 0;
+            }
+        } catch (AspitNoRecordException $e) {
+            //次の承認が無いので登録しない
+            return 0;
+        }
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_FDB商品情報_承認履歴] (
+ [承認依頼ID]
+,[承認担当利用者区分]
+,[承認段階]
+,[ステータス]
+,[承認ステータス]
+,[承認担当企業CD]
+) SELECT TOP 1
+ [M_FDB商品情報_承認依頼].[承認依頼ID]
+,[M_FDB商品情報_承認履歴].[承認担当利用者区分] AS [承認担当利用者区分]
+,[M_FDB商品情報_承認履歴].[承認段階] + 1 AS [承認段階]
+,[M_FDB商品情報_承認履歴].[ステータス]
+,0
+,[M_FDB商品情報_承認履歴].[承認担当企業CD] AS [承認担当企業CD]
+ FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
+ INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+ ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+ WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
+ ORDER BY
+    CASE [M_FDB商品情報_承認履歴].[承認担当利用者区分] WHEN 3 THEN 1 WHEN 2 THEN 2 WHEN 6 THEN 3 ELSE NULL END
+    ,[M_FDB商品情報_承認履歴].[承認段階] DESC
+SQL;
+        //・次の承認段階がない場合、[承認段階]=1で登録
+        if ($data['次承認段階'] === '0') {
+            $sql = str_replace('[M_FDB商品情報_承認履歴].[承認担当利用者区分] AS [承認担当利用者区分]', ':approvedUserType', $sql);
+            $sql = str_replace('[M_FDB商品情報_承認履歴].[承認段階] + 1 AS [承認段階]', ':approvedStep', $sql);
+            $sql = str_replace('[M_FDB商品情報_承認履歴].[承認担当企業CD] AS [承認担当企業CD]', ':approvedComCode', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        if ($data['次承認段階'] === '0') {
+            $stmt->bindIntValue('approvedUserType', $aspitSession->workUserType() === UserType::MAKER ? UserType::SHIIRE : UserType::HONBU);
+            $stmt->bindIntValue('approvedStep', 1);
+            $stmt->bindIntValue('approvedComCode', $data['承認依頼先ユーザ企業CD']);
+        }
+        //INSERT実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_FDB商品情報_承認履歴]の更新処理。
+     *
+     * @param int    $approvedRequestId 承認依頼ID
+     * @param int    $approvedStatus    承認ステータス
+     * @param string $updateDateTime    更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateFdbShoninHistory(int $approvedRequestId, int $approvedStatus, string $updateDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_FDB商品情報_承認履歴] SET
+ [承認ステータス] = :approvedStatus
+,[処理日時] = :dateTime
+,[処理ユーザID] = :logonUserId
+,[処理ユーザ企業CD] = :workComCode
+ WHERE [承認依頼ID] = :approvedRequestId
+ AND [承認ステータス] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('approvedStatus', $approvedStatus);
+        $stmt->bindStrValue('dateTime', $updateDateTime);
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 承認前を元にFDB情報マスタテーブルのレコード更新処理。
+     *
+     * @param string $fdbTableType       参照元FDBテーブル区分
+     * @param array  $mainCriteria       マスタテーブル抽出条件
+     * @param array  $unapprovedCriteria 承認前テーブル抽出条件
+     * @param string $updateDateTime     更新日時
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateFdbDataByUnapproved(string $fdbTableType, array $mainCriteria, array $unapprovedCriteria, string $updateDateTime): int
+    {
+        //・[M_FDBﾏｽﾀ項目名管理]を取得
+        $fdbColumnList = $this->selectFdbColumnListAsTableName(MasterKeyCode::SHOHIN, [])
+            + $this->selectFdbColumnListAsTableName(MasterKeyCode::ITF, [])
+            + $this->selectFdbColumnListAsTableName(MasterKeyCode::UCHIWAKE, [])
+            + $this->selectFdbColumnListAsTableName(MasterKeyCode::IMAGE, []);
+        $tableNameList = array_unique(array_map(function ($item) {
+            return $item['登録ﾃｰﾌﾞﾙ名'];
+        }, $fdbColumnList));
+
+        $count = 0;
+        foreach ($tableNameList as $tableName) {
+            $targetTableName = $this->getReplacedTableName($fdbTableType, $tableName);
+
+            $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {
+                return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
+            });
+
+            //・事前削除
+            $this->deleteFdbTable($fdbTableType, $tableName, $mainCriteria);
+
+            //・テーブル登録
+            //-- SELECT句用（固定）
+            $selectList = array_map(function (array $item) {
+                return "[{$item['項目名']}]";
+            }, $columnList);
+            $selectList = array_merge($selectList, [
+                '[メーカーコード]',
+                '[メーカープライベートコード]',
+                '[共通商品コード]',
+                '[ﾕｰｻﾞID]',
+            ]);
+
+            //-- [M_FDBﾏｽﾀ項目名管理]に無い項目を追加
+            $selectList = $this->getArrayMergeColumnName($tableName, $selectList);
+
+            //-- 登録先テーブルにより項目を変更
+            $toSelectList = array_merge($selectList, [
+                $fdbTableType === self::FDB_TABLE_TYPE_KIGYO ? '[企業CD]' : '[業者CD]',
+                '[更新日付]',
+            ]);
+            // ↑↓ 項目が一致する事
+            $fromSelectList = array_merge($selectList, [
+                '[業者CD]',
+                ':updateDateTime',
+            ]);
+
+            //SQL構築
+            $sql = 'INSERT INTO' . " [$targetTableName] ";
+            $sql .= ' ( ' . implode(',', $toSelectList) . ' )';
+            $sql .= $this->getSqlOfFdbInfoData(self::FDB_TABLE_TYPE_SHONIN, $tableName, $fromSelectList);
+
+            //プリペアドステートメント
+            $stmt = $this->getStmtOfFdbInfoData($sql, self::FDB_TABLE_TYPE_SHONIN, $unapprovedCriteria);
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            $count += $stmt->executeSql();
+
+            //-- マスタテーブルを登録したので承認前テーブルを削除する
+            $this->deleteFdbTable(self::FDB_TABLE_TYPE_SHONIN, $tableName, $unapprovedCriteria);
+        }
+
+        return $count;
+    }
+    //endregion
+
+    //region 一時保存での利用を想定したメソッド
+    /**
+     * FDB情報テンポラリのレコード一括更新処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $primaryKeys    主キー（業者CD, 企業CD, メーカーコード, プライベートコード, 共通商品コード）
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateTemporaryRecords(array $requestData, array $primaryKeys, string $updateDateTime): int
+    {
+        $createDateTime = $requestData['createDateTime'];
+
+        $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
+
+        //・登録先の主キーを設定
+        $criteria = $primaryKeys + [
+                'createDateTime' => $updateDateTime,
+            ];
+
+        $count = 0;
+        //・商品情報を更新
+        $count += $this->updateFdbDataByWork(MasterKeyCode::SHOHIN, $fdbTableType, $criteria, $createDateTime);
+        //・ITF情報を更新
+        $count += $this->updateFdbDataByWork(MasterKeyCode::ITF, $fdbTableType, $criteria, $createDateTime);
+        //・内訳情報を更新
+        $count += $this->updateFdbDataByWork(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria, $createDateTime);
+        //・画像情報を更新
+        $count += $this->updateFdbDataByWork(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
+
+        if ($requestData['isMaker']) {
+            //・公開設定を更新
+            $count += $this->updateFdbPublishSettingByWork($fdbTableType, $criteria, $createDateTime);
+            $count += $this->updateFdbMakerEntryInByWork($fdbTableType, $criteria, $createDateTime);
+        }
+
+        return $count;
+    }
     //endregion
 
     //region updateメソッドでの利用を想定したメソッド
-
     /**
      * FDB情報ワークのレコード一括登録処理。
      *
@@ -1852,6 +2701,11 @@ SQL;
      */
     public function insertWorkRecords(array $requestData, array $makerInfo, string $createDateTime)
     {
+        //・更新時、承認前を参照する
+        if ($requestData['isUpdate']) {
+            $requestData['approvedRequestId'] = $this->selectApprovedRequestId($requestData);
+        }
+
         //・参照元テーブルの取得
         $fdbTableType = $this->getFdbTableType($requestData);
 
@@ -1871,6 +2725,9 @@ SQL;
         $this->insertWorkFdbData(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria, $createDateTime);
         //・画像情報を登録
         $this->insertWorkFdbData(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
+
+        //・基本テーブルを登録（直前の登録処理で参照元が存在しない場合の対応）
+        $this->insertWorkDefaultFdbData($tempCriteria, $makerInfo, $createDateTime);
 
         //・公開設定ワークを登録
         if ($requestData['isMaker']) {
@@ -1919,10 +2776,6 @@ SQL;
             }
 
             //-- ワークテーブル登録
-            if (!$this->notEmpty($fdbTableType)) {
-                //新規登録は参照元が無いので登録無し
-                continue;
-            }
             $columnList = array_filter($fdbColumnList, function (array $item) use ($tableName) {
                 return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
             });
@@ -1978,6 +2831,72 @@ SQL;
     }
 
     /**
+     * FDB情報ワーク（M_FDB商品情報_商品基本他）のレコード登録処理。
+     *
+     * @param array  $criteria       抽出条件
+     * @param array  $makerInfo      メーカー情報
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWorkDefaultFdbData(array $criteria, array $makerInfo, string $createDateTime)
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //SQL構築
+        $sql = <<<SQL
+MERGE INTO [WM_FDB商品情報_商品基本他] AS WM USING (
+ SELECT
+ :createDateTime_00 AS [作成日時]
+,:aspitId_00 AS [AspitId]
+ ) AS SUB ON (
+ SUB.[作成日時] = WM.[作成日時]
+ AND SUB.[AspitId] = WM.[AspitId]
+ )
+ WHEN NOT MATCHED THEN
+ INSERT (
+ [作成日時]
+,[AspitID]
+,[メーカーコード区分]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[メーカー名（正式メーカー名）]
+,[メーカー名（正式メーカーカナ名）]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ :createDateTime_01
+,:aspitId_01
+,:makerCodeKubun
+,:gyoshaCode
+,:makerCode
+,''
+,''
+,:makerName
+,:makerKanaName
+,:userId
+,:updateDateTime
+);
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_00', $createDateTime);
+        $stmt->bindStrValue('aspitId_00', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_01', $createDateTime);
+        $stmt->bindStrValue('aspitId_01', $this->getAspitID());
+        $stmt->bindStrValue('makerCodeKubun', $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分']);
+        $stmt->bindIntValue('gyoshaCode', $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode());
+        $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
+        $stmt->bindStrValue('makerName', $makerInfo['ﾒｰｶｰ名称']);
+        $stmt->bindStrValue('makerKanaName', $makerInfo['ﾒｰｶｰｶﾅ名称']);
+        $stmt->bindStrValue('userId', $criteria['userId']);
+        $stmt->bindStrValue('updateDateTime', $createDateTime);
+        //INSERT実行
+        $stmt->executeSql();
+    }
+
+    /**
      * [WM_FDB公開商品設定]のレコード登録処理。
      *
      * @param string $fdbTableType   参照元FDBテーブル区分
@@ -1987,6 +2906,9 @@ SQL;
      */
     private function insertWorkFdbPublishSetting(string $fdbTableType, array $criteria, string $createDateTime)
     {
+        $aspitSession = $this->getAspitSession();
+        $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
+
         //・事前削除（ワーク参照時は登録後に削除）
         if ($fdbTableType !== self::FDB_TABLE_TYPE_WORK) {
             $deleteCriteria = [
@@ -1997,10 +2919,6 @@ SQL;
         }
 
         //・ワークテーブル登録
-        if (!$this->notEmpty($fdbTableType)) {
-            //新規登録は参照元が無いので登録無し
-            return;
-        }
         $sql = <<<SQL
 INSERT INTO [WM_FDB公開商品設定] (
  [作成日時]
@@ -2045,43 +2963,37 @@ SQL;
         switch ($fdbTableType) {
             case self::FDB_TABLE_TYPE_WORK:
                 $sql .= <<<PARTS
- WHERE [作成日時] = :createDateTime_work
- AND [AspitID] = :aspitId_work
+ WHERE [作成日時] = :__createDateTime__
+ AND [AspitID] = :__aspitId__
 PARTS;
-                $parameterInfoList->addStrValue('createDateTime_work', $criteria['createDateTime']);
-                $parameterInfoList->addStrValue('aspitId_work', $criteria['aspitId']);
+                $parameterInfoList->addStrValue('__createDateTime__', $criteria['createDateTime']);
+                $parameterInfoList->addStrValue('__aspitId__', $criteria['aspitId']);
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
                 $sql .= <<<PARTS
- WHERE [作成日時] = :createDateTime_temp
- AND [仕入先CD] = :shiiresakiCode
- AND [業者CD] = :gyoshaCode
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
+ WHERE [作成日時] = :__createDateTime__
+ AND [仕入先CD] = :__shiiresakiCode__
 PARTS;
-                $parameterInfoList->addStrValue('createDateTime_temp', $criteria['createDateTime']);
-                $parameterInfoList->addIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
-                $parameterInfoList->addIntValue('gyoshaCode', $criteria['gyoshaCode']);
-                $parameterInfoList->addStrValue('makerCode', $criteria['makerCode']);
-                $parameterInfoList->addStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue('commonShohinCode', $criteria['commonShohinCode']);
+                $parameterInfoList->addStrValue('__createDateTime__', $criteria['createDateTime']);
+                $parameterInfoList->addIntValue('__shiiresakiCode__', $isMakerLogin ? '0' : $aspitSession->workComCode());
                 break;
             default:
                 $sql .= <<<PARTS
- WHERE [仕入先CD] = :shiiresakiCode
- AND [業者CD] = :gyoshaCode
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
+ WHERE [仕入先CD] = :__shiiresakiCode__
 PARTS;
-                $parameterInfoList->addIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
-                $parameterInfoList->addIntValue('gyoshaCode', $criteria['gyoshaCode']);
-                $parameterInfoList->addStrValue('makerCode', $criteria['makerCode']);
-                $parameterInfoList->addStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue('commonShohinCode', $criteria['commonShohinCode']);
+                $parameterInfoList->addIntValue('__shiiresakiCode__', $isMakerLogin ? '0' : $aspitSession->workComCode());
                 break;
         }
+        $sql .= <<<PARTS
+ AND [業者CD] = :__gyoshaCode__
+ AND [メーカーコード] = :__makerCode__
+ AND [メーカープライベートコード] = :__makerPrivateCode__
+ AND [共通商品コード] = :__commonShohinCode__
+PARTS;
+        $parameterInfoList->addIntValue('__gyoshaCode__', $criteria['gyoshaCode']);
+        $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
+        $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
+        $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2104,6 +3016,9 @@ PARTS;
      */
     private function insertWorkFdbMakerEntryIn(string $fdbTableType, array $criteria, string $createDateTime)
     {
+        $aspitSession = $this->getAspitSession();
+        $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
+
         //・事前削除（ワーク参照時は登録後に削除）
         if ($fdbTableType !== self::FDB_TABLE_TYPE_WORK) {
             $deleteCriteria = [
@@ -2114,10 +3029,6 @@ PARTS;
         }
 
         //・ワークテーブル登録
-        if (!$this->notEmpty($fdbTableType)) {
-            //新規登録は参照元が無いので登録無し
-            return;
-        }
         $sql = <<<SQL
 INSERT INTO [WM_FDBﾒｰｶｰ登録商品_IN] (
  [作成日時]
@@ -2164,39 +3075,35 @@ SQL;
         switch ($fdbTableType) {
             case self::FDB_TABLE_TYPE_WORK:
                 $sql .= <<<PARTS
- WHERE [作成日時] = :createDateTime_work
- AND [AspitID] = :aspitId_work
+ WHERE [作成日時] = :__createDateTime__
+ AND [AspitID] = :__aspitId__
+ AND [ASPITﾒｰｶｰCD] = :__aspitMakerCode__
 PARTS;
-                $parameterInfoList->addStrValue('createDateTime_work', $criteria['createDateTime']);
-                $parameterInfoList->addStrValue('aspitId_work', $criteria['aspitId']);
+                $parameterInfoList->addStrValue('__createDateTime__', $criteria['createDateTime']);
+                $parameterInfoList->addStrValue('__aspitId__', $criteria['aspitId']);
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
                 $sql .= <<<PARTS
- WHERE [作成日時] = :createDateTime_temp
- AND [ASPITﾒｰｶｰCD] = :aspitMakerCode
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
+ WHERE [作成日時] = :__createDateTime__
+ AND [ASPITﾒｰｶｰCD] = :__aspitMakerCode__
 PARTS;
-                $parameterInfoList->addStrValue('createDateTime_temp', $criteria['createDateTime']);
-                $parameterInfoList->addIntValue('aspitMakerCode', $criteria['aspitMakerCode']);
-                $parameterInfoList->addStrValue('makerCode', $criteria['makerCode']);
-                $parameterInfoList->addStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue('commonShohinCode', $criteria['commonShohinCode']);
+                $parameterInfoList->addStrValue('__createDateTime__', $criteria['createDateTime']);
                 break;
             default:
                 $sql .= <<<PARTS
- WHERE [ASPITﾒｰｶｰCD] = :aspitMakerCode
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
+ WHERE [ASPITﾒｰｶｰCD] = :__aspitMakerCode__
 PARTS;
-                $parameterInfoList->addIntValue('aspitMakerCode', $criteria['aspitMakerCode']);
-                $parameterInfoList->addStrValue('makerCode', $criteria['makerCode']);
-                $parameterInfoList->addStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue('commonShohinCode', $criteria['commonShohinCode']);
                 break;
         }
+        $sql .= <<<PARTS
+ AND [メーカーコード] = :__makerCode__
+ AND [メーカープライベートコード] = :__makerPrivateCode__
+ AND [共通商品コード] = :__commonShohinCode__
+PARTS;
+        $parameterInfoList->addIntValue('__aspitMakerCode__', $isMakerLogin ? $aspitSession->workComCode() : '0');
+        $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
+        $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
+        $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2227,6 +3134,9 @@ PARTS;
         $this->updateWorkRecord(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo, $updateDateTime);
         //・画像情報を更新
         $this->updateWorkRecord(MasterKeyCode::IMAGE, $requestData, $makerInfo, $updateDateTime);
+
+        //・非活性項目を更新する
+        $this->updateWorkRecordsPostUpdateWork(boolval($requestData['isUpdate']), $requestData['createDateTime'], $updateDateTime);
     }
 
     /**
@@ -2333,12 +3243,12 @@ PARTS;
                 break;
         }
 
-        //マージ処理
-        $this->updateWorkFdbData($masterKeyCode, $inputValues, $criteria, $updateDateTime);
+        //・FDB情報ワークのマージ処理
+        $this->mergeWorkFdbData($masterKeyCode, $inputValues, $criteria, $updateDateTime);
     }
 
     /**
-     * FDB情報ワークのレコード更新処理。
+     * FDB情報ワークのレコードマージ処理。
      *
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param array  $inputValues    入力値
@@ -2346,7 +3256,7 @@ PARTS;
      * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkFdbData(string $masterKeyCode, array $inputValues, array $criteria, string $updateDateTime)
+    private function mergeWorkFdbData(string $masterKeyCode, array $inputValues, array $criteria, string $updateDateTime)
     {
         //・[M_FDBﾏｽﾀ項目名管理]を取得（主キー以外）
         switch ($masterKeyCode) {
@@ -2354,10 +3264,11 @@ PARTS;
                 $exclude = [1, 3, 4, 5];
                 break;
             case MasterKeyCode::UCHIWAKE:
+            case MasterKeyCode::IMAGE:
                 $exclude = [2, 3, 4, 5];
                 break;
             default:
-                //商品,画像
+                //商品
                 $exclude = [2, 3, 4];
                 break;
         }
@@ -2382,9 +3293,15 @@ PARTS;
 
                 //・画像情報はさらに持ち替え
                 if ($masterKeyCode === MasterKeyCode::IMAGE) {
-                    $criteria['imageKubun'] = $criteria['imageKubunList'][$index];   //画像区分を抽出条件に
-                    $tempValues = $inputValues[$criteria['imageKubunList'][$index]]; //画像区分に紐づく入力値を取得
-                    $tempValues += $inputValues[0]; //固定項目も必要
+                    $imageKubun = $criteria['imageKubunList'][$index];
+                    //-- G09, G10, G99 のワーク登録無し
+                    if (in_array($imageKubun, ['G09', 'G10', 'G99'])) {
+                        continue;
+                    }
+                    //-- 抽出条件 -> 画像区分を追加
+                    $criteria['imageKubun'] = $imageKubun;
+                    //-- 入力値 -> 固定項目 + 画像区分に紐づく入力値
+                    $tempValues = $inputValues[0] + $inputValues[$imageKubun];
                 } else {
                     $tempValues = $inputValues;
                 }
@@ -2415,7 +3332,6 @@ PARTS;
                     ':use_aspitId AS [AspitID]',
                 ];
                 // ↑↓ 項目が一致する事
-                //USING-ON句用
                 $onList = [
                     '[SUB].[作成日時] = [WM].[作成日時]',
                     '[SUB].[AspitID] = [WM].[AspitID]',
@@ -2471,8 +3387,10 @@ PARTS;
                 foreach ($columnList as $item) {
                     $key = str_pad((string)$item['項目連番'], 4, '0', STR_PAD_LEFT);
                     $value = $tempValues[$item['項目連番']];
-                    //未入力は null で登録
-                    if ($this->notEmpty($value)) {
+                    //未入力は null で登録、null で 更新
+                    if (!$this->notEmpty($value)) {
+                        $updateList[] = "[{$item['項目名']}] = null";
+                    } else {
                         $updateList[] = "[{$item['項目名']}] = :upd_$key";
                         $insertList[] = "[{$item['項目名']}]";
                         $valuesList[] = ":val_$key";
@@ -2539,6 +3457,225 @@ PARTS;
     }
 
     /**
+     * FDB情報ワークの後続レコード更新処理。
+     *
+     * - [WM_FDBITF情報]: メーカーコード, メーカープライベートコード, 共通商品コード
+     * - [WM_FDB内訳情報]: メーカーコード, メーカープライベートコード, 共通商品コード
+     * - [WM_FDB商品情報_商品基本他]: 基本情報の更新日, 新規登録日付, 最新変更日付, 同一JAN存在数, 単品（個装）入数, 内訳商品数
+     * - [WM_FDB商品情報_価格他]: 納価・条件情報の更新日, メーカー希望小売価格区分, 調理方法有無区分
+     * - [WM_FDB商品情報_品質詳細]: 品質系・栄養情報の更新日
+     * - [WM_FDB商品情報_アレルゲン他]: 推奨以下のアレルギー物質確認実施（1:全て、2:1~全て未満、9:なし）
+     *
+     * @param bool   $isUpdate       更新判定
+     * @param string $createDateTime ワーク作成日時
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkRecordsPostUpdateWork(bool $isUpdate, string $createDateTime, string $updateDateTime)
+    {
+        $updateDate = date_create_immutable($updateDateTime)->format(DateTimeUtility::DATE);
+        $primaryKeys = $this->selectWMPrimaryKey($createDateTime);
+
+        //・WM_FDBITF情報
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDBITF情報] SET
+ [メーカーコード] = :makerCode
+,[メーカープライベートコード] = :makerPrivateCode
+,[共通商品コード] = :commonShohinCode
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・WM_FDB内訳情報
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB内訳情報] SET
+ [メーカーコード] = :makerCode
+,[メーカープライベートコード] = :makerPrivateCode
+,[共通商品コード] = :commonShohinCode
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・WM_FDB商品情報_商品基本他
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB商品情報_商品基本他] SET
+ [基本情報の更新日] = :updateDate_01
+,[新規登録日付] = :updateDate_02
+,[最新変更日付] = :updateDate_03
+,[同一JAN存在数] = 1
+,[単品（個装）入数] = CASE WHEN [単品（個装）・集合包装識別区分] IN (1,4) THEN 1 ELSE [単品（個装）入数] END
+,[内訳商品数] = (
+    SELECT COUNT(*)
+    FROM [WM_FDB内訳情報]
+    WHERE [WM_FDB内訳情報].[作成日時] = [WM_FDB商品情報_商品基本他].[作成日時]
+    AND [WM_FDB内訳情報].[AspitID] = [WM_FDB商品情報_商品基本他].[AspitID]
+ )
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        if (!$isUpdate) {
+            $sql = str_replace(',[新規登録日付] = :updateDate_02', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('updateDate_01', $updateDate);
+        if ($isUpdate) {
+            $stmt->bindStrValue('updateDate_02', $updateDate);
+        }
+        $stmt->bindStrValue('updateDate_03', $updateDate);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・WM_FDB商品情報_価格他
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB商品情報_価格他] SET
+ [納価・条件情報の更新日] = :updateDate
+,[メーカー希望小売価格区分] = CASE
+    WHEN [メーカー希望小売価格] IS NULL THEN ''
+    WHEN [メーカー希望小売価格] = 0 THEN '00'
+    ELSE '01' END
+,[調理方法有無区分] = CASE
+    WHEN [揚げる] = 1 THEN 1
+    WHEN [電子レンジ] = 1 THEN 1
+    WHEN [フライパン] = 1 THEN 1
+    WHEN [コンベクションオーブン] = 1 THEN 1
+    WHEN [湯煎] = 1 THEN 1
+    WHEN [蒸す] = 1 THEN 1
+    WHEN [煮る] = 1 THEN 1
+    WHEN [オーブントースター] = 1 THEN 1
+    WHEN [自然解凍] = 1 THEN 1
+    WHEN [流水解凍] = 1 THEN 1
+    WHEN [冷蔵庫解凍] = 1 THEN 1
+    WHEN [希釈] = 1 THEN 1
+    ELSE 0 END
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('updateDate', $updateDate);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・WM_FDB商品情報_品質詳細
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_FDB商品情報_品質詳細] SET
+ [品質系・栄養情報の更新日] = :updateDate
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('updateDate', $updateDate);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //・WM_FDB商品情報_アレルゲン他
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [アレルギー物質：小麦]
+,[アレルギー物質：そば]
+,[アレルギー物質：卵]
+,[アレルギー物質：乳]
+,[アレルギー物質：落花生]
+,[アレルギー物質：あわび]
+,[アレルギー物質：いか]
+,[アレルギー物質：いくら]
+,[アレルギー物質：えび]
+,[アレルギー物質：オレンジ]
+,[アレルギー物質：かに]
+,[アレルギー物質：キウイフルーツ]
+,[アレルギー物質：牛肉]
+,[アレルギー物質：くるみ]
+,[アレルギー物質：さけ]
+,[アレルギー物質：さば]
+,[アレルギー物質：大豆]
+,[アレルギー物質：鶏肉]
+,[アレルギー物質：豚肉]
+,[アレルギー物質：まつたけ]
+,[アレルギー物質：もも]
+,[アレルギー物質：やまいも]
+,[アレルギー物質：りんご]
+,[アレルギー物質：ゼラチン]
+,[アレルギー物質：バナナ]
+,[アレルギー物質：魚介類]
+,[アレルギー物質：カシューナッツ]
+,[アレルギー物質：ごま]
+,[アレルギー物質：アーモンド]
+ FROM [WM_FDB商品情報_ｱﾚﾙｹﾞﾝ他] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        try {
+            //１行の全項目取得
+            $data = $stmt->selectFirstRow();
+            $sum = count($data);
+            $non = count(array_filter($data, function ($item) {
+                return $item === '0';
+            }));
+            if ($sum === $non) {
+                $kubun = '9'; //全て未入力
+            } else if ($non > 0) {
+                $kubun = '2'; //1つ以上未入力
+            } else {
+                $kubun = '1';
+            }
+
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [WM_FDB商品情報_ｱﾚﾙｹﾞﾝ他] SET
+ [推奨以下のアレルギー物質確認実施] = :kubun
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('kubun', $kubun);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            //UPDATE実行
+            $stmt->executeSql();
+        } catch (AspitNoRecordException $e) {
+            //追加処理無し
+        }
+
+    }
+
+    /**
      * FDB情報ワークのレコード削除処理。
      *
      * @param array $requestData 画面からのリクエストデータ
@@ -2568,6 +3705,12 @@ PARTS;
                 $criteria += [
                     'imageKubun' => $requestData['imageKubun'] ?: '',
                 ];
+
+                //・画像区分によっては削除対象が「WM_FDB画像情報」ではない。
+                $count = $this->deleteWorkFdbImage($requestData['imageKubun'], $requestData['createDateTime']);
+                if ($count > 0) {
+                    return;
+                }
                 break;
             default:
                 break;
@@ -2640,10 +3783,70 @@ PARTS;
     }
 
     /**
+     * FDB情報ワークの画像情報の削除処理。
+     *
+     * @param string $imageKubun     画像区分
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkFdbImage(string $imageKubun, string $createDateTime): int
+    {
+        //SQL構築
+        switch ($imageKubun) {
+            case 'G09':
+                //SQL構築
+                $sql = <<<SQL
+UPDATE [WM_FDB商品情報_品質詳細] SET
+ [製造工程図] = NULL
+,[製造工程図_拡張子] = NULL
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                //削除実行
+                return $stmt->executeSql();
+            case 'G10':
+                //SQL構築
+                $sql = <<<SQL
+UPDATE [WM_FDB商品情報_品質詳細] SET
+ [品質規格と管理基準] = NULL
+,[品質規格と管理基準_拡張子] = NULL
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                //削除実行
+                return $stmt->executeSql();
+            case 'G99':
+                //SQL構築
+                $sql = <<<SQL
+DELETE FROM [WM_FDBASPIT添付ファイル]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                //削除実行
+                return $stmt->executeSql();
+            default:
+                //それ以外の画像区分は共用の削除処理を実施
+                return 0;
+        }
+    }
+
+    /**
      * 公開設定ワークのレコード更新処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $primaryKeys    主キー（メーカーコード, プライベートコード, 共通商品コード）
+     * @param array  $primaryKeys    主キー（業者CD, メーカーコード, プライベートコード, 共通商品コード）
      * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -2857,24 +4060,43 @@ SQL;
      * FDB情報マスタのレコード一括更新処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $primaryKeys    主キー（メーカーコード, プライベートコード, 共通商品コード）
+     * @param array  $primaryKeys    主キー（業者CD, メーカーコード, プライベートコード, 共通商品コード）
      * @param string $updateDateTime 更新日時
-     * @return int
+     * @return array [登録件数, 承認依頼ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordsByWork(array $requestData, array $primaryKeys, string $updateDateTime): int
+    public function updateRecordsByWork(array $requestData, array $primaryKeys, string $updateDateTime): array
     {
-        $criteria = $primaryKeys + [
-                'createDateTime' => $requestData['createDateTime'],
-                'aspitId'        => $this->getAspitID(),
-            ];
+        $createDateTime = $requestData['createDateTime'];
 
-        //TODO: ・存在チェック
+        //・承認依頼の登録（承認ルートを選択した場合）
+        $approvedRequestId = '0';
+        if ($requestData['shoninRouteCode'] > '0') {
 
-        //TODO: ・UPDATE WM_FDB商品情報_商品基本他 SET 同一JAN存在数 = 1
-        //TODO: ・UPDATE WM_FDB商品情報_商品基本他 SET 内訳商品数 = COUNT(WM_FDB内訳情報)
-        //TODO: ・基本情報の更新日/納価･条件情報の更新日/品質系情報･栄養情報の更新日をUpdate
-        //TODO:    afUpdKosinbi
+            //・商品の更新時、既に承認依頼されている分を却下する
+            if ($requestData['isUpdate']) {
+                //・最新の承認依頼IDを取得
+                $latestId = $this->selectApprovedRequestId($requestData);
+                //・M_FDB商品情報_承認履歴を却下
+                $this->updateFdbShoninHistory((int)$latestId, 9, $updateDateTime);
+
+                //・承認前を削除
+                $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
+                $criteria = $primaryKeys + ['approvedRequestId' => $latestId];
+                $this->deleteFdbData(MasterKeyCode::SHOHIN, $fdbTableType, $criteria);
+                $this->deleteFdbData(MasterKeyCode::ITF, $fdbTableType, $criteria);
+                $this->deleteFdbData(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria);
+                $this->deleteFdbData(MasterKeyCode::IMAGE, $fdbTableType, $criteria);
+            }
+
+            //・M_FDB商品情報_承認依頼の登録
+            $approvedRequestId = $this->insertFdbShoninRequest($primaryKeys, $requestData['shoninRouteCode']);
+            //・M_FDB商品情報_承認履歴の登録（０段階）
+            $this->insertFdbShoninHistoryAsNew((int)$approvedRequestId, boolval($requestData['isUpdate']), $updateDateTime);
+            //・M_FDB商品情報_承認履歴の登録（１次承認）
+            $this->insertFdbShoninHistory((int)$approvedRequestId);
+        }
+
         //TODO: ・なにかしらデータ更新(削除)されたら履歴テーブルに登録する。M更新前に M → 履歴
         //TODO:    afInsertRireki, afInsertRireki_Must
         //TODO: ・保持件数を超えたら履歴テーブル削除
@@ -2882,44 +4104,57 @@ SQL;
         //TODO: ・TMP_ 削除 <- WM_FDB一時保存情報 から取得
         //TODO: ・業者食材CDがあるとき、M_FDB商品関連_企業のMERGE
 
-        $fdbTableType = $requestData['kigyoCode'] > '0' ? self::FDB_TABLE_TYPE_KIGYO : self::FDB_TABLE_TYPE_MAIN;
+        if ($approvedRequestId > '0') {
+            $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
+        } else if ($requestData['kigyoCode'] > '0') {
+            $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
+        } else {
+            $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+        }
+
+        //・登録先の主キーを設定
+        $criteria = $primaryKeys + [
+                'kigyoCode'         => $primaryKeys['gyoshaCode'],
+                'approvedRequestId' => $approvedRequestId,
+                'createDateTime'    => $updateDateTime,
+            ];
 
         $count = 0;
         //・商品情報を更新
-        $count += $this->updateFdbDataByWork(MasterKeyCode::SHOHIN, $fdbTableType, $criteria, $updateDateTime);
+        $count += $this->updateFdbDataByWork(MasterKeyCode::SHOHIN, $fdbTableType, $criteria, $createDateTime);
         //・ITF情報を更新
-        $count += $this->updateFdbDataByWork(MasterKeyCode::ITF, $fdbTableType, $criteria, $updateDateTime);
+        $count += $this->updateFdbDataByWork(MasterKeyCode::ITF, $fdbTableType, $criteria, $createDateTime);
         //・内訳情報を更新
-        $count += $this->updateFdbDataByWork(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria, $updateDateTime);
+        $count += $this->updateFdbDataByWork(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria, $createDateTime);
         //・画像情報を更新
-        $count += $this->updateFdbDataByWork(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $updateDateTime);
+        $count += $this->updateFdbDataByWork(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
 
         //・公開設定を更新
         if ($requestData['isMaker']) {
             $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
-            //抽出条件
-            $criteria = $this->getCriteriaOfFdbPublish($fdbTableType, $requestData);
-            //公開設定を更新
-            $count += $this->updateFdbPublishSettingByWork($fdbTableType, $criteria, $updateDateTime);
-            $count += $this->updateFdbMakerEntryInByWork($fdbTableType, $criteria, $updateDateTime);
+            $count += $this->updateFdbPublishSettingByWork($fdbTableType, $criteria, $createDateTime);
+            $count += $this->updateFdbMakerEntryInByWork($fdbTableType, $criteria, $createDateTime);
         }
-        return $count;
+        return [$count, $approvedRequestId];
     }
 
     /**
      * ワークを元にFDB情報のレコード更新処理。
+     * 以下のテーブルのいずれかに登録する。
+     * ・TMP_FDBxxx
+     * ・M_FDBxxx_承認前
+     * ・M_FDBxxx_企業
+     * ・M_FDBxxx
      *
      * @param string $masterKeyCode  ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
      * @param string $fdbTableType   参照元FDBテーブル区分
-     * @param array  $criteria       抽出条件
-     * @param string $updateDateTime 更新日時
+     * @param array  $criteria       登録先抽出条件
+     * @param string $createDateTime ワーク作成日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateFdbDataByWork(string $masterKeyCode, string $fdbTableType, array $criteria, string $updateDateTime): int
+    private function updateFdbDataByWork(string $masterKeyCode, string $fdbTableType, array $criteria, string $createDateTime): int
     {
-        $aspitSession = $this->getAspitSession();
-
         //・[M_FDBﾏｽﾀ項目名管理]を取得（メーカーコード,メーカープライベートコード,共通商品コード以外）
         if ($masterKeyCode === MasterKeyCode::ITF) {
             $exclude = [3, 4, 5];
@@ -2940,25 +4175,8 @@ SQL;
                 return $item['登録ﾃｰﾌﾞﾙ名'] === $tableName;
             });
 
-            //・M_xxx, M_xxx_企業 は事前削除
-            if ($fdbTableType !== self::FDB_TABLE_TYPE_TEMP) {
-                //SQL構築
-                $sql = 'DELETE FROM' . " [$targetTableName] ";
-                $sql .= " WHERE [業者CD] = :gyoshaCode";
-                $sql .= " AND [メーカーコード] = :makerCode";
-                $sql .= " AND [メーカープライベートコード] = :makerPrivateCode";
-                $sql .= " AND [共通商品コード] = :commonShohinCode";
-                if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
-                    $sql = str_replace('[業者CD]', '[企業CD]', $sql);
-                }
-                //プリペアドステートメント
-                $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
-                $stmt->bindStrValue('makerCode', $criteria['makerCode']);
-                $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-                $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
-                $stmt->executeSql();
-            }
+            //・事前削除
+            $this->deleteFdbTable($fdbTableType, $tableName, $criteria);
 
             //・テーブル登録
             //-- SELECT句用（固定）
@@ -2975,33 +4193,59 @@ SQL;
             //-- [M_FDBﾏｽﾀ項目名管理]に無い項目を追加
             $selectList = $this->getArrayMergeColumnName($tableName, $selectList);
 
+            //-- 共通項目
+            $toSelectList = array_merge($selectList, [
+                '[更新日付]',
+            ]);
+            // ↑↓ 項目が一致する事
+            $fromSelectList = array_merge($selectList, [
+                ':updateDateTime',
+            ]);
+
             //-- 登録先テーブルにより項目を変更
-            if ($fdbTableType === self::FDB_TABLE_TYPE_TEMP) {
-                //-- TMP_xxx に登録
-                $toSelectList = array_merge($selectList, [
-                    '[作成日時]',
-                    '[業者CD]',
-                    '[企業CD]',
-                    '[更新日付]',
-                ]);
-                // ↑↓ 項目が一致する事
-                $fromSelectList = array_merge($selectList, [
-                    ':createDateTime',
-                    ':gyoshaCode',
-                    ':kigyoCode',
-                    ':updateDateTime',
-                ]);
-            } else {
-                //-- M_xxx, M_xxx_企業 に登録
-                $toSelectList = array_merge($selectList, [
-                    ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO ? '[企業CD]' : '[業者CD]'),
-                    '[更新日付]',
-                ]);
-                // ↑↓ 項目が一致する事
-                $fromSelectList = array_merge($selectList, [
-                    '[業者CD]',
-                    ':updateDateTime',
-                ]);
+            switch ($fdbTableType) {
+                case self::FDB_TABLE_TYPE_TEMP: //TMP_xxx に登録
+                    $toSelectList = array_merge($toSelectList, [
+                        '[作成日時]',
+                        '[業者CD]',
+                        '[企業CD]',
+                    ]);
+                    // ↑↓ 項目が一致する事
+                    $fromSelectList = array_merge($fromSelectList, [
+                        ':createDateTime',
+                        ':gyoshaCode',
+                        ':kigyoCode',
+                    ]);
+                    break;
+                case self::FDB_TABLE_TYPE_SHONIN: //M_xxx_承認前 に登録
+                    $toSelectList = array_merge($toSelectList, [
+                        '[承認依頼ID]',
+                        '[業者CD]',
+                    ]);
+                    // ↑↓ 項目が一致する事
+                    $fromSelectList = array_merge($fromSelectList, [
+                        ':approvedRequestId',
+                        ':gyoshaCode',
+                    ]);
+                    break;
+                case self::FDB_TABLE_TYPE_KIGYO: //M_xxx_企業 に登録
+                    $toSelectList = array_merge($toSelectList, [
+                        '[企業CD]',
+                    ]);
+                    // ↑↓ 項目が一致する事
+                    $fromSelectList = array_merge($fromSelectList, [
+                        '[業者CD]',
+                    ]);
+                    break;
+                default: //M_xxx に登録
+                    $toSelectList = array_merge($toSelectList, [
+                        '[業者CD]',
+                    ]);
+                    // ↑↓ 項目が一致する事
+                    $fromSelectList = array_merge($fromSelectList, [
+                        '[業者CD]',
+                    ]);
+                    break;
             }
 
             //SQL構築
@@ -3010,29 +4254,26 @@ SQL;
             $sql .= $this->getSqlOfFdbInfoData(self::FDB_TABLE_TYPE_WORK, $tableName, $fromSelectList);
 
             //プリペアドステートメント
-            $stmt = $this->getStmtOfFdbInfoData($sql, self::FDB_TABLE_TYPE_WORK, $criteria);
-            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            $stmt = $this->getStmtOfFdbInfoData($sql, self::FDB_TABLE_TYPE_WORK, array_merge($criteria, [
+                'createDateTime' => $createDateTime,
+                'aspitId'        => $this->getAspitID(),
+            ]));
+            $stmt->bindStrValue('updateDateTime', $criteria['createDateTime']);
             if ($fdbTableType === self::FDB_TABLE_TYPE_TEMP) {
-                $stmt->bindStrValue('createDateTime', $updateDateTime);
-                switch ($aspitSession->workUserType()) {
-                    case UserType::HONBU:
-                    case UserType::TENPO:
-                        $stmt->bindIntValue('gyoshaCode', 0);
-                        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-                        break;
-                    case UserType::SHIIRE:
-                        $stmt->bindIntValue('gyoshaCode', $aspitSession->workComCode());
-                        $stmt->bindIntValue('kigyoCode', 0);
-                        break;
-                    default:
-                        $stmt->bindIntValue('gyoshaCode', 0);
-                        $stmt->bindIntValue('kigyoCode', 0);
-                }
+                $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+                $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
+                $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+            } else if ($fdbTableType === self::FDB_TABLE_TYPE_SHONIN) {
+                $stmt->bindIntValue('approvedRequestId', $criteria['approvedRequestId']);
+                $stmt->bindIntValue('gyoshaCode', $criteria['gyoshaCode']);
             }
             $count += $stmt->executeSql();
 
             //-- マスタテーブルを登録したのでワークテーブルを削除する
-            $this->deleteWorkFdbTable($masterKeyCode, $workTableName, $criteria);
+            $this->deleteWorkFdbTable($masterKeyCode, $workTableName, [
+                'createDateTime' => $createDateTime,
+                'aspitId'        => $this->getAspitID(),
+            ]);
         }
 
         return $count;
@@ -3040,19 +4281,20 @@ SQL;
 
     /**
      * ワークを元にFDB公開商品設定のレコード更新処理。
+     * 以下のテーブルのいずれかに登録する。
+     * ・TMP_FDBxxx
+     * ・M_FDBxxx
      *
      * @param string $fdbTableType   参照元FDBテーブル区分
-     * @param array  $criteria       抽出条件
-     * @param string $updateDateTime 更新日時
+     * @param array  $criteria       登録先抽出条件
+     * @param string $createDateTime ワーク作成日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateFdbPublishSettingByWork(string $fdbTableType, array $criteria, string $updateDateTime): int
+    private function updateFdbPublishSettingByWork(string $fdbTableType, array $criteria, string $createDateTime): int
     {
-        //・マスタテーブルに登録時は事前削除
-        if ($fdbTableType === self::FDB_TABLE_TYPE_MAIN) {
-            $this->deleteFdbPublishSetting($fdbTableType, $criteria);
-        }
+        //・事前削除
+        $this->deleteFdbPublishSetting($fdbTableType, $criteria);
 
         //SQL構築
         $sql = <<<SQL
@@ -3079,11 +4321,11 @@ SELECT
 ,[品質非公開ﾌﾗｸﾞ]
 ,[価格非公開ﾌﾗｸﾞ]
 ,[ﾕｰｻﾞID]
-,:updateDateTime_00
-,:createDateTime_00
+,:updateDateTime_2
+,:createDateTime_2
  FROM [WM_FDB公開商品設定]
- WHERE [作成日時] = :createDateTime_01
- AND [AspitID] = :aspitId_01
+ WHERE [作成日時] = :createDateTime_1
+ AND [AspitID] = :aspitId_1
 SQL;
         $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB公開商品設定');
         $sql = str_replace('[TMP_FDB公開商品設定]', '[' . $tableName . ']', $sql);
@@ -3096,35 +4338,39 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('updateDateTime_00', $updateDateTime);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('updateDateTime_2', $criteria['createDateTime']);
         if ($fdbTableType !== self::FDB_TABLE_TYPE_MAIN) {
-            $stmt->bindStrValue('createDateTime_00', $updateDateTime);
+            $stmt->bindStrValue('createDateTime_2', $criteria['createDateTime']);
         }
-        $stmt->bindStrValue('createDateTime_01', $criteria['createDateTime']);
-        $stmt->bindStrValue('aspitId_01', $criteria['aspitId']);
         $count = $stmt->executeSql();
 
         //-- マスタテーブルを登録したのでワークテーブルを削除する
-        $this->deleteWorkFdbTable('', 'WM_FDB公開商品設定', $criteria);
+        $this->deleteWorkFdbTable('', 'WM_FDB公開商品設定', [
+            'createDateTime' => $createDateTime,
+            'aspitId'        => $this->getAspitID(),
+        ]);
 
         return $count;
     }
 
     /**
      * ワークを元にFDBﾒｰｶｰ登録商品_INのレコード更新処理。
+     * 以下のテーブルのいずれかに登録する。
+     * ・TMP_FDBxxx
+     * ・M_FDBxxx
      *
      * @param string $fdbTableType   参照元FDBテーブル区分
-     * @param array  $criteria       抽出条件
-     * @param string $updateDateTime 更新日時
+     * @param array  $criteria       登録先抽出条件
+     * @param string $createDateTime ワーク作成日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateFdbMakerEntryInByWork(string $fdbTableType, array $criteria, string $updateDateTime): int
+    private function updateFdbMakerEntryInByWork(string $fdbTableType, array $criteria, string $createDateTime): int
     {
-        //・マスタテーブルに登録時は事前削除
-        if ($fdbTableType === self::FDB_TABLE_TYPE_MAIN) {
-            $this->deleteFdbMakerEntryIn($fdbTableType, $criteria);
-        }
+        //・事前削除
+        $this->deleteFdbMakerEntryIn($fdbTableType, $criteria);
 
         //SQL構築
         $sql = <<<SQL
@@ -3153,11 +4399,11 @@ SELECT
 ,[品質非公開ﾌﾗｸﾞ]
 ,[価格非公開ﾌﾗｸﾞ]
 ,[ﾕｰｻﾞID]
-,:updateDateTime_00
-,:createDateTime_00
+,:updateDateTime_2
+,:createDateTime_2
  FROM [WM_FDBﾒｰｶｰ登録商品_IN]
- WHERE [作成日時] = :createDateTime_01
- AND [AspitID] = :aspitId_01
+ WHERE [作成日時] = :createDateTime_1
+ AND [AspitID] = :aspitId_1
 SQL;
         $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDBﾒｰｶｰ登録商品_IN');
         $sql = str_replace('[TMP_FDBﾒｰｶｰ登録商品_IN]', '[' . $tableName . ']', $sql);
@@ -3170,16 +4416,19 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('updateDateTime_00', $updateDateTime);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('updateDateTime_2', $criteria['createDateTime']);
         if ($fdbTableType !== self::FDB_TABLE_TYPE_MAIN) {
-            $stmt->bindStrValue('createDateTime_00', $updateDateTime);
+            $stmt->bindStrValue('createDateTime_2', $criteria['createDateTime']);
         }
-        $stmt->bindStrValue('createDateTime_01', $criteria['createDateTime']);
-        $stmt->bindStrValue('aspitId_01', $criteria['aspitId']);
         $count = $stmt->executeSql();
 
         //-- マスタテーブルを登録したのでワークテーブルを削除する
-        $this->deleteWorkFdbTable('', 'WM_FDBﾒｰｶｰ登録商品_IN', $criteria);
+        $this->deleteWorkFdbTable('', 'WM_FDBﾒｰｶｰ登録商品_IN', [
+            'createDateTime' => $createDateTime,
+            'aspitId'        => $this->getAspitID(),
+        ]);
 
         return $count;
     }
@@ -3241,18 +4490,19 @@ SQL;
         $fdbTableType = $this->getFdbTableType($requestData);
         //・抽出条件
         $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
-
-        //・削除処理
+        //・FDB情報の削除
         $this->deleteFdbData(MasterKeyCode::SHOHIN, $fdbTableType, $criteria);
         $this->deleteFdbData(MasterKeyCode::ITF, $fdbTableType, $criteria);
         $this->deleteFdbData(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria);
         $this->deleteFdbData(MasterKeyCode::IMAGE, $fdbTableType, $criteria);
 
+        //・公開設定の削除
         if ($requestData['isMaker']) {
+            //・参照元テーブルの取得
             $fdbTableType = $this->getFdbTableType($requestData, false);
-            //抽出条件
+            //・抽出条件
             $criteria = $this->getCriteriaOfFdbPublish($fdbTableType, $requestData);
-            //削除
+            //・削除処理
             $this->deleteFdbPublishSetting($fdbTableType, $criteria);
             $this->deleteFdbMakerEntryIn($fdbTableType, $criteria);
         }
@@ -3266,7 +4516,7 @@ SQL;
      * @param array  $criteria      抽出条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteFdbData(string $masterKeyCode, string $fdbTableType, array $criteria)
+    private function deleteFdbData(string $masterKeyCode, string $fdbTableType, array $criteria)
     {
         $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
         $tableNameList = array_unique(array_map(function ($item) {
@@ -3280,7 +4530,7 @@ SQL;
     }
 
     /**
-     * FDB情報ワークのレコード削除処理。
+     * FDB情報のレコード削除処理。
      *
      * @param string $fdbTableType  参照元FDBテーブル区分
      * @param string $baseTableName 基準のテーブル名
@@ -3292,19 +4542,10 @@ SQL;
         $tableName = $this->getReplacedTableName($fdbTableType, $baseTableName);
 
         //SQL構築
-        $sql = 'DELETE FROM ' . $tableName;
+        $sql = 'DELETE FROM' . " [$tableName] ";
 
         //・参照テーブル毎の絞り込み条件
         switch ($fdbTableType) {
-            case self::FDB_TABLE_TYPE_KIGYO:
-                //M_FDBxxx_企業
-                $sql .= <<<PARTS
- WHERE [企業CD] = :__kigyoCode__
- AND [メーカーコード] = :__makerCode__
- AND [メーカープライベートコード] = :__makerPrivateCode__
- AND [共通商品コード] = :__commonShohinCode__
-PARTS;
-                break;
             case self::FDB_TABLE_TYPE_TEMP:
                 //TMP_FDBxxx
                 $sql .= <<<PARTS
@@ -3313,38 +4554,55 @@ PARTS;
  AND [企業CD] = :__kigyoCode__
 PARTS;
                 break;
+            case self::FDB_TABLE_TYPE_SHONIN:
+                //M_FDBxxx_承認前
+                $sql .= <<<PARTS
+ WHERE [承認依頼ID] = :__approvedRequestId__
+ AND [業者CD] = :__gyoshaCode__
+PARTS;
+                break;
+            case self::FDB_TABLE_TYPE_KIGYO:
+                //M_FDBxxx_企業
+                $sql .= <<<PARTS
+ WHERE [企業CD] = :__kigyoCode__
+PARTS;
+                break;
             default:
                 //M_FDBxxx
                 $sql .= <<<PARTS
  WHERE [業者CD] = :__gyoshaCode__
+PARTS;
+        }
+        $sql .= <<<PARTS
  AND [メーカーコード] = :__makerCode__
  AND [メーカープライベートコード] = :__makerPrivateCode__
  AND [共通商品コード] = :__commonShohinCode__
 PARTS;
-        }
 
         $parameterInfoList = new ParameterInfoList();
         switch ($fdbTableType) {
-            case self::FDB_TABLE_TYPE_KIGYO:
-                //M_FDBxxx_企業
-                $parameterInfoList->addIntValue('__kigyoCode__', $criteria['kigyoCode']);
-                $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
-                $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
-                break;
             case self::FDB_TABLE_TYPE_TEMP:
                 //TMP_FDBxxx
                 $parameterInfoList->addStrValue('__createDateTime__', $criteria['createDateTime']);
                 $parameterInfoList->addIntValue('__gyoshaCode__', $criteria['gyoshaCode']);
                 $parameterInfoList->addIntValue('__kigyoCode__', $criteria['kigyoCode']);
                 break;
+            case self::FDB_TABLE_TYPE_SHONIN:
+                //M_FDBxxx_承認前
+                $parameterInfoList->addIntValue('__approvedRequestId__', $criteria['approvedRequestId']);
+                $parameterInfoList->addIntValue('__gyoshaCode__', $criteria['gyoshaCode']);
+                break;
+            case self::FDB_TABLE_TYPE_KIGYO:
+                //M_FDBxxx_企業
+                $parameterInfoList->addIntValue('__kigyoCode__', $criteria['kigyoCode']);
+                break;
             default:
                 //M_FDBxxx
                 $parameterInfoList->addIntValue('__gyoshaCode__', $criteria['gyoshaCode']);
-                $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
-                $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
         }
+        $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
+        $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
+        $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -3361,27 +4619,46 @@ PARTS;
      */
     private function deleteFdbPublishSetting(string $fdbTableType, array $criteria)
     {
-        //SQL構築
-        $sql = <<<SQL
-DELETE FROM [M_FDB公開商品設定]
- WHERE [業者CD] = 0
- AND [企業CD] = 0
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
-SQL;
         //テーブル名置換
         $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB公開商品設定');
-        $sql = str_replace('M_FDB公開商品設定', $tableName, $sql);
 
-        if ($this->getAspitSession()->workUserType() !== UserType::MAKER) {
-            $sql = str_replace('AND [企業CD] = 0', '', $sql);
+        //SQL構築
+        $sql = 'DELETE FROM' . " [$tableName] ";
+
+        //・参照テーブル毎の絞り込み条件
+        if ($fdbTableType === self::FDB_TABLE_TYPE_TEMP) {
+            //TMP_FDBxxx
+            $sql .= <<<PARTS
+ WHERE [作成日時] = :__createDateTime__
+ AND [業者CD] = 0
+PARTS;
+        } else {
+            //M_FDBxxx
+            $sql .= <<<PARTS
+ WHERE [業者CD] = 0
+PARTS;
         }
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            $sql .= ' AND [企業CD] = 0 ';
+        }
+        $sql .= <<<PARTS
+ AND [メーカーコード] = :__makerCode__
+ AND [メーカープライベートコード] = :__makerPrivateCode__
+ AND [共通商品コード] = :__commonShohinCode__
+PARTS;
+
+        $parameterInfoList = new ParameterInfoList();
+        if ($fdbTableType === self::FDB_TABLE_TYPE_TEMP) {
+            //TMP_FDBxxx
+            $parameterInfoList->addStrValue('__createDateTime__', $criteria['createDateTime']);
+        }
+        $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
+        $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
+        $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('makerCode', $criteria['makerCode']);
-        $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-        $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
+        $stmt->bindParameterInfoList($parameterInfoList);
         $stmt->executeSql();
     }
 
@@ -3394,23 +4671,46 @@ SQL;
      */
     private function deleteFdbMakerEntryIn(string $fdbTableType, array $criteria)
     {
-        //SQL構築
-        $sql = <<<SQL
-DELETE FROM [M_FDBﾒｰｶｰ登録商品_IN]
- WHERE [ASPITﾒｰｶｰCD] = :aspitMakerCode
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
-SQL;
+        $aspitSession = $this->getAspitSession();
+
         //テーブル名置換
         $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDBﾒｰｶｰ登録商品_IN');
-        $sql = str_replace('M_FDBﾒｰｶｰ登録商品_IN', $tableName, $sql);
+
+        //SQL構築
+        $sql = 'DELETE FROM' . " [$tableName] ";
+
+        //・参照テーブル毎の絞り込み条件
+        if ($fdbTableType === self::FDB_TABLE_TYPE_TEMP) {
+            //TMP_FDBxxx
+            $sql .= <<<PARTS
+ WHERE [作成日時] = :__createDateTime__
+ AND [ASPITﾒｰｶｰCD] = :__aspitMakerCode__
+PARTS;
+        } else {
+            //M_FDBxxx
+            $sql .= <<<PARTS
+ WHERE [ASPITﾒｰｶｰCD] = :__aspitMakerCode__
+PARTS;
+        }
+        $sql .= <<<PARTS
+ AND [メーカーコード] = :__makerCode__
+ AND [メーカープライベートコード] = :__makerPrivateCode__
+ AND [共通商品コード] = :__commonShohinCode__
+PARTS;
+
+        $parameterInfoList = new ParameterInfoList();
+        if ($fdbTableType === self::FDB_TABLE_TYPE_TEMP) {
+            //TMP_FDBxxx
+            $parameterInfoList->addStrValue('__createDateTime__', $criteria['createDateTime']);
+        }
+        $parameterInfoList->addIntValue('__aspitMakerCode__', $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0');
+        $parameterInfoList->addStrValue('__makerCode__', $criteria['makerCode']);
+        $parameterInfoList->addStrValue('__makerPrivateCode__', $criteria['makerPrivateCode']);
+        $parameterInfoList->addStrValue('__commonShohinCode__', $criteria['commonShohinCode']);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('aspitMakerCode', $criteria['aspitMakerCode']);
-        $stmt->bindStrValue('makerCode', $criteria['makerCode']);
-        $stmt->bindStrValue('makerPrivateCode', $criteria['makerPrivateCode']);
-        $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
+        $stmt->bindParameterInfoList($parameterInfoList);
         $stmt->executeSql();
     }
 
@@ -3446,7 +4746,6 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
-
     //endregion
 
     //region 入力チェックバッチでの利用を想定したメソッド
@@ -3631,44 +4930,161 @@ SQL;
 
     //endregion
 
-    //region 一時保存での利用を想定したメソッド
-
-    /**
-     * FDB情報テンポラリのレコード一括更新処理。
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $createDateTime 作成日時（テンポラリテーブル用）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateTemporaryRecords(array $requestData, string $createDateTime)
-    {
-        $criteria = [
-            'createDateTime' => $requestData['createDateTime'],
-            'aspitId'        => $this->getAspitID(),
-        ];
-
-        $fdbTableType = self::FDB_TABLE_TYPE_TEMP;
-
-        //・商品情報を更新
-        $this->updateFdbDataByWork(MasterKeyCode::SHOHIN, $fdbTableType, $criteria, $createDateTime);
-        //・ITF情報を更新
-        $this->updateFdbDataByWork(MasterKeyCode::ITF, $fdbTableType, $criteria, $createDateTime);
-        //・内訳情報を更新
-        $this->updateFdbDataByWork(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria, $createDateTime);
-        //・画像情報を更新
-        $this->updateFdbDataByWork(MasterKeyCode::IMAGE, $fdbTableType, $criteria, $createDateTime);
-
-        //・公開設定を更新
-        if ($requestData['isMaker']) {
-            $this->updateFdbPublishSettingByWork($fdbTableType, $criteria, $createDateTime);
-            $this->updateFdbMakerEntryInByWork($fdbTableType, $criteria, $createDateTime);
-        }
-    }
-    //endregion
-
     //region loadLayerImageメソッドでの利用を想定したメソッド
     /**
-     * アップロードファイルの登録処理。
+     * [WM_FDB画像情報].[画像ファイル]の取得処理。
+     *
+     * ただし、[画像区分]が'G09'、'G10'、'G99'の場合は別のテーブルの画像を取得する
+     * ○[画像区分]='G09'の場合
+     * ・[WM_FDB商品情報_品質詳細].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[WM_FDB商品情報_品質詳細].[品質規格と管理基準]
+     * ○[画像区分]='G99'の場合
+     * ・[WM_FDBASPIT添付ファイル].[添付ファイル]
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array ファイル情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFdbFileInfo(array $requestData): array
+    {
+        //・主キーを取得
+        $primaryKeys = $this->selectWMPrimaryKey($requestData['createDateTime']);
+
+        //SQL構築
+        switch ($requestData['imageKubun']) {
+            case 'G09':
+                //SQL構築
+                $sql = <<<SQL
+SELECT [製造工程図_拡張子]
+ FROM [WM_FDB商品情報_品質詳細] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [業者CD] = :gyoshaCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+ AND NULLIF([製造工程図], '') IS NOT NULL
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('gyoshaCode', $primaryKeys['gyoshaCode']);
+                $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+                break;
+            case 'G10':
+                //SQL構築
+                $sql = <<<SQL
+SELECT [品質規格と管理基準_拡張子]
+ FROM [WM_FDB商品情報_品質詳細] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [業者CD] = :gyoshaCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+ AND NULLIF([品質規格と管理基準], '') IS NOT NULL
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('gyoshaCode', $primaryKeys['gyoshaCode']);
+                $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+                break;
+            case 'G99':
+                //SQL構築
+                $sql = <<<SQL
+SELECT [添付ファイル_拡張子]
+ FROM [WM_FDBASPIT添付ファイル] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [業者CD] = :gyoshaCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+ AND [添付ファイルCD] = :fileCode
+ AND NULLIF([添付ファイル], '') IS NOT NULL
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('gyoshaCode', $primaryKeys['gyoshaCode']);
+                $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+                $stmt->bindIntValue('fileCode', $requestData['fileCode']);
+                break;
+            default:
+                $sql = <<<SQL
+SELECT [拡張子]
+ FROM [WM_FDB画像情報] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [業者CD] = :gyoshaCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+ AND [画像区分] = :imageKubun
+ AND NULLIF([画像ファイル], '') IS NOT NULL
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('gyoshaCode', $primaryKeys['gyoshaCode']);
+                $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+                $stmt->bindStrValue('imageKubun', $requestData['imageKubun']);
+                break;
+        }
+        //単一項目取得用
+        try {
+            $extension = $stmt->selectFirstData();
+            $isImage = in_array($extension, Fmf020Controller::IMAGE_TYPE_LIST) ? 1 : 0;
+            $name = Fmf020FdbData::getCategoryInImage()[$requestData['imageKubun']] . ".$extension";
+            //・URLを作成
+            $url = AspitPath::getBaseUrlOfPhp() . '/food/safety/fdb-image/show-work';
+            $url .= "?createDate={$requestData['createDateTime']}";
+            $url .= "&gyoshaCode={$primaryKeys['gyoshaCode']}";
+            $url .= "&makerCode={$primaryKeys['makerCode']}";
+            $url .= "&makerPrivateCode={$primaryKeys['makerPrivateCode']}";
+            $url .= "&commonItemCode={$primaryKeys['commonShohinCode']}";
+            $url .= "&imageKubun={$requestData['imageKubun']}";
+            $url .= "&fileCode={$requestData['fileCode']}";
+            return [
+                "fileIdUrl"   => $url,
+                "fileIdName"  => $name,
+                "fileIdImage" => $isImage,
+            ];
+        } catch (AspitNoRecordException $e) {
+            //レコード無し時はデフォルト値
+        }
+        //デフォルト値返却
+        return [
+            "fileIdUrl"   => '',
+            "fileIdName"  => '',
+            "fileIdImage" => 0,
+        ];
+    }
+
+    /**
+     * [WM_FDB画像情報].[画像ファイル]の登録処理。
+     *
+     * ただし、[画像区分]が'G09'、'G10'、'G99'の場合は別のテーブルに画像を登録する
+     * ○[画像区分]='G09'の場合
+     * ・[WM_FDB商品情報_品質詳細].[製造工程図]
+     * ○[画像区分]='G10'の場合
+     * ・[WM_FDB商品情報_品質詳細].[品質規格と管理基準]
+     * ○[画像区分]='G99'の場合
+     * ・[WM_FDBASPIT添付ファイル].[添付ファイル]
      *
      * ※PDOでは取得できないため、SQLSrvドライバーを使用する
      *
@@ -3679,44 +5095,235 @@ SQL;
      *                               'UID'     =>DBユーザ,
      *                               'PWD'     =>DBパスワード,
      *                               ]
-     * @param array  $fdbInfo        FDB情報
-     *                               [
-     *                               'fileContent'    =>画像ファイル,
-     *                               'createDateTime' =>作成日時,
-     *                               'imageKubun'     =>画像区分,
-     *                               ]
+     * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateFdbFile(string $serverName, array $connectionInfo, array $fdbInfo)
+    public function updateFdbFile(string $serverName, array $connectionInfo, array $requestData)
     {
-        //TODO:画像区分ごとに登録先が変わる。予めワークを作成しておく必要がある。→ merge
-        //TODO:画像区分=G09：WM_FDB商品情報_品質詳細 SET [製造工程図],[製造工程図_拡張子]
-        //TODO:画像区分=G10：WM_FDB商品情報_品質詳細 SET [品質規格と管理基準],[品質規格と管理基準_拡張子]
-        //TODO:画像区分=G99：WM_FDBASPIT使用期間 SET [添付ファイル],[添付ファイル_拡張子]
-        //TODO:画像区分=それ以外：WM_FDB画像情報 SET [画像ファイル],[拡張子],[画像登録更新日]
         //SQLSrvドライバーでのDB接続
         $conn = sqlsrv_connect($serverName, $connectionInfo);
         if ($conn === false) {
             throw new AspitDatabaseException('DB接続エラー');
         }
         try {
+            //・主キーを取得
+            $primaryKeys = $this->selectWMPrimaryKey($requestData['createDateTime']);
+
+            //・ファイル情報を取得
+            $fileInfo = $requestData['file'];
+            $file = file_get_contents($fileInfo['tmp_name']);
+            $extension = substr($fileInfo['name'], strrpos($fileInfo['name'], '.') + 1);
+
             //SQL構築
-            $sql = <<<SQL
+            switch ($requestData['imageKubun']) {
+                case 'G09':
+                    //SQL構築
+                    $sql = <<<SQL
+MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
+ SELECT
+ ? AS [作成日時]
+,? AS [AspitID]
+,? AS [業者CD]
+,? AS [メーカーコード]
+,? AS [メーカープライベートコード]
+,? AS [共通商品コード]
+ ) AS [SUB] ON (
+     [SUB].[作成日時] = [WM].[作成日時]
+ AND [SUB].[AspitID] = [WM].[AspitID]
+ AND [SUB].[業者CD] = [WM].[業者CD]
+ AND [SUB].[メーカーコード] = [WM].[メーカーコード]
+ AND [SUB].[メーカープライベートコード] = [WM].[メーカープライベートコード]
+ AND [SUB].[共通商品コード] = [WM].[共通商品コード]
+ )
+ WHEN MATCHED THEN
+ UPDATE SET
+ [製造工程図] = CONVERT(VARBINARY(MAX), ?)
+,[製造工程図_拡張子] = ?
+ WHEN NOT MATCHED THEN
+ INSERT (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[製造工程図]
+,[製造工程図_拡張子]
+ ) VALUES (
+ [SUB].[作成日時]
+,[SUB].[AspitID]
+,[SUB].[業者CD]
+,[SUB].[メーカーコード]
+,[SUB].[メーカープライベートコード]
+,[SUB].[共通商品コード]
+,CONVERT(VARBINARY(MAX), ?)
+,?
+ )
+;
+SQL;
+                    $params = [
+                        $requestData['createDateTime'],
+                        $this->getAspitID(),
+                        $primaryKeys['gyoshaCode'],
+                        $primaryKeys['makerCode'],
+                        $primaryKeys['makerPrivateCode'],
+                        $primaryKeys['commonShohinCode'],
+                        $file,
+                        $extension,
+                        $file,
+                        $extension,
+                    ];
+                    break;
+                case 'G10':
+                    //SQL構築
+                    $sql = <<<SQL
+MERGE INTO [WM_FDB商品情報_品質詳細] AS [WM] USING (
+ SELECT
+ ? AS [作成日時]
+,? AS [AspitID]
+,? AS [業者CD]
+,? AS [メーカーコード]
+,? AS [メーカープライベートコード]
+,? AS [共通商品コード]
+ ) AS [SUB] ON (
+     [SUB].[作成日時] = [WM].[作成日時]
+ AND [SUB].[AspitID] = [WM].[AspitID]
+ AND [SUB].[業者CD] = [WM].[業者CD]
+ AND [SUB].[メーカーコード] = [WM].[メーカーコード]
+ AND [SUB].[メーカープライベートコード] = [WM].[メーカープライベートコード]
+ AND [SUB].[共通商品コード] = [WM].[共通商品コード]
+ )
+ WHEN MATCHED THEN
+ UPDATE SET
+ [品質規格と管理基準] = CONVERT(VARBINARY(MAX), ?)
+,[品質規格と管理基準_拡張子] = ?
+ WHEN NOT MATCHED THEN
+ INSERT (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[品質規格と管理基準]
+,[品質規格と管理基準_拡張子]
+ ) VALUES (
+ [SUB].[作成日時]
+,[SUB].[AspitID]
+,[SUB].[業者CD]
+,[SUB].[メーカーコード]
+,[SUB].[メーカープライベートコード]
+,[SUB].[共通商品コード]
+,CONVERT(VARBINARY(MAX), ?)
+,?
+ )
+;
+SQL;
+                    $params = [
+                        $requestData['createDateTime'],
+                        $this->getAspitID(),
+                        $primaryKeys['gyoshaCode'],
+                        $primaryKeys['makerCode'],
+                        $primaryKeys['makerPrivateCode'],
+                        $primaryKeys['commonShohinCode'],
+                        $file,
+                        $extension,
+                        $file,
+                        $extension,
+                    ];
+                    break;
+                case 'G99':
+                    //SQL構築
+                    $sql = <<<SQL
+MERGE INTO [WM_FDBASPIT添付ファイル] AS [WM] USING (
+ SELECT
+ ? AS [作成日時]
+,? AS [AspitID]
+,? AS [業者CD]
+,? AS [メーカーコード]
+,? AS [メーカープライベートコード]
+,? AS [共通商品コード]
+,? AS [添付ファイルCD]
+ ) AS [SUB] ON (
+     [SUB].[作成日時] = [WM].[作成日時]
+ AND [SUB].[AspitID] = [WM].[AspitID]
+ AND [SUB].[業者CD] = [WM].[業者CD]
+ AND [SUB].[メーカーコード] = [WM].[メーカーコード]
+ AND [SUB].[メーカープライベートコード] = [WM].[メーカープライベートコード]
+ AND [SUB].[共通商品コード] = [WM].[共通商品コード]
+ AND [SUB].[添付ファイルCD] = [WM].[添付ファイルCD]
+ )
+ WHEN MATCHED THEN
+ UPDATE SET
+ [添付ファイル] = CONVERT(VARBINARY(MAX), ?)
+,[添付ファイル_拡張子] = ?
+ WHEN NOT MATCHED THEN
+ INSERT (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[添付ファイルCD]
+,[添付ファイル備考]
+,[添付ファイル]
+,[添付ファイル_拡張子]
+ ) VALUES (
+ [SUB].[作成日時]
+,[SUB].[AspitID]
+,[SUB].[業者CD]
+,[SUB].[メーカーコード]
+,[SUB].[メーカープライベートコード]
+,[SUB].[共通商品コード]
+,[SUB].[添付ファイルCD]
+,''
+,CONVERT(VARBINARY(MAX), ?)
+,?
+ )
+;
+SQL;
+                    $params = [
+                        $requestData['createDateTime'],
+                        $this->getAspitID(),
+                        $primaryKeys['gyoshaCode'],
+                        $primaryKeys['makerCode'],
+                        $primaryKeys['makerPrivateCode'],
+                        $primaryKeys['commonShohinCode'],
+                        $requestData['fileCode'],
+                        $file,
+                        $extension,
+                        $file,
+                        $extension,
+                    ];
+                    break;
+                default:
+                    $sql = <<<SQL
 UPDATE [WM_FDB画像情報] SET
  [画像ファイル] = CONVERT(VARBINARY(MAX), ?)
 ,[拡張子] = ?
 ,[画像登録更新日] = CONVERT(VARCHAR, GETDATE(), 111)
  WHERE [作成日時] = ?
  AND [AspitID] = ?
+ AND [業者CD] = ?
+ AND [メーカーコード] = ?
+ AND [メーカープライベートコード] = ?
+ AND [共通商品コード] = ?
  AND [画像区分] = ?
 SQL;
-            $params = [
-                $fdbInfo['fileContent'],
-                $fdbInfo['extension'],
-                $fdbInfo['createDateTime'],
-                $this->getAspitID(),
-                $fdbInfo['imageKubun'],
-            ];
+                    $params = [
+                        $file,
+                        $extension,
+                        $requestData['createDateTime'],
+                        $this->getAspitID(),
+                        $primaryKeys['gyoshaCode'],
+                        $primaryKeys['makerCode'],
+                        $primaryKeys['makerPrivateCode'],
+                        $primaryKeys['commonShohinCode'],
+                        $requestData['imageKubun'],
+                    ];
+                    break;
+            }
             //実行
             $stmt = sqlsrv_query($conn, mb_convert_encoding($sql, 'SJIS'), $params);
             try {

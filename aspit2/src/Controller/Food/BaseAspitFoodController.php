@@ -55,6 +55,7 @@ use Cake\Network\Exception\BadRequestException;
  * @version  Rev 20.8.19  【保守】No.179 勤怠エラーについて socket_writeの戻り値について調査用ログ追加 by 松尾
  * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） requestPdf()について、請求用接続の追加に対応 by 吉村
  * @version  Rev 22.10.13 V2A9-81 請求システム開発支援（s-1115） requestPdfMulti()を追加 by 吉村
+ * @version  Rev 23.11.17 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） isChoai()を追加 by 吉村
  */
 abstract class BaseAspitFoodController extends BaseAspitController
 {
@@ -263,6 +264,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
         $this->addJsBoolParameter('isAspit', $this->isAspit());
         $this->addJsBoolParameter('isTenpo', $this->isTenpo());
         $this->addJsBoolParameter('isDebug', Configure::read('debug'));
+        $this->addJsBoolParameter('isChoai', $this->isChoai());
 
         //・AspitFoodViewとaspit_foodレイアウトを指定
         $this->viewBuilder()->setClassName('AspitFood');
@@ -303,6 +305,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
             'fcmode'       => $this->getFCMode(),
             'tenpoKubun'   => $this->getTenpoKubun(),
             'baseDate'     => $this->getBaseDate(),
+            'isChoai'      => $this->isChoai(),
             'jsParameters' => $this->jsParameters,
         ]);
     }
@@ -420,6 +423,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
                 'fcmode'          => $this->getFCMode(),
                 'tenpoKubun'      => $this->getTenpoKubun(),
                 'baseDate'        => $this->getBaseDate(),
+                'isChoai'         => $this->isChoai(),
                 'isAspit'         => $this->isAspit(),
                 'isTenpo'         => $this->isTenpo(),
                 'jsParameters'    => $this->jsParameters,
@@ -461,6 +465,25 @@ abstract class BaseAspitFoodController extends BaseAspitController
             $fcmode = FcMode::NORMAL;
         }
         return $fcmode;
+    }
+
+    /**
+     * 帳合仕入先かどうかの判定処理。
+     *
+     * リクエストから判定する。
+     *
+     * @return bool 帳合仕入先の場合true、そうでない場合false。
+     */
+    protected function isChoai(): bool
+    {
+        $isChoai = false;
+        if ($this->request->is('get')) {
+            $isChoai = boolval($this->request->getQuery('isChoai', false));
+        }
+        if ($this->request->is('post')) {
+            $isChoai = boolval($this->request->getData('isChoai', false));
+        }
+        return $isChoai;
     }
 
     /**

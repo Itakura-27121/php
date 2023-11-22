@@ -23,6 +23,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $requestData
+ * @var array         $settingList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 ?>
@@ -98,6 +99,9 @@ use App\View\AspitFoodView;
     <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
+<?php foreach ($settingList as $name => $value): ?>
+    <input type="hidden" id="setting_<?= h($name) ?>" value="<?= h($value) ?>"/>
+<?php endforeach; ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
@@ -158,7 +162,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf022Form', 'type' => 'post', 'target' => 'windowFmf022', 'url' => $this->Url->build(['controller' => 'fmf022', '_base' => false])]); ?>
-<input type="hidden" name="popup" value="1">
+<input type="hidden" name="createDateTime" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 進捗率は[W_処理状況]から取得するので作成日時が必要 */ ?>

@@ -84,7 +84,7 @@ class Tzf030Controller extends BaseAspitOtherController
             // マスタ設定がない場合
             if (empty($moduleList)) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '内部設定'));
+                $this->set('resultMessage', '内部設定を使用する場合は、内部設定マスタに対象データを設定してください。');
                 return;
             }
             array_unshift($moduleList, '');
@@ -253,21 +253,9 @@ class Tzf030Controller extends BaseAspitOtherController
         $createDateTime = $requestData['createDateTime'];
         $searchConditionData = [];
         $searchConditionMeisai = [];
+        $workDao = new Tzf030Dao($this, ConnectionNo::STANDARD);
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-
             //内部設定データの取得
             $this->logger->debug('Tzf030Controller->loadSettingMeisai：内部設定データのレコードを取得');
             $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
@@ -277,7 +265,35 @@ class Tzf030Controller extends BaseAspitOtherController
                 $this->connectDatabase(ConnectionNo::KINTAI);
                 $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
             }
-            $pagingData = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData, $pagingData);
+            // 更新対象データ取得
+            $updateDataList = $dao->selectUpdateItemList($searchConditionData, $searchConditionMeisai, $requestData);
+            // 表示項目取得
+            $displayItemList = $dao->selectDisplayItemList($searchConditionData, $requestData);
+
+            if ($createDateTime === '') {
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $requestData['createDateTime'] = $createDateTime;
+
+                // ワークテーブル登録
+                $this->logger->debug('Tzf030Controller->loadSettingMeisai：[WTM_内部設定画面][WTM_内部設定画面_サブ]ワークデータ登録');
+                $workDao->insertWorkTable($createDateTime, $updateDataList, $requestData['recodeNo'], $searchConditionData, $searchConditionMeisai);
+
+                //・初回は１ページ目を表示
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
+            } else {
+                // ワークテーブル更新
+                $this->logger->debug('Tzf030Controller->loadSettingMeisai：[WTM_内部設定画面][WTM_内部設定画面_サブ]ワークデータ更新');
+                $workDao->updateWorkByMeisaiData($createDateTime, $requestData);
+
+                //・指定ページへのページネーション
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
+            }
+
+            // 画面表示ﾃﾞｰﾀの取得
+            $workDao->selectSearchSettingMeisai($requestData['createDateTime'], $pagingData, $displayItemList);
+
             if (count($searchConditionMeisai) === 0) {
                 $resultCode = CODE_DB_ERROR;
             } elseif ($pagingData->total === 0) {
@@ -316,36 +332,44 @@ class Tzf030Controller extends BaseAspitOtherController
 
             $rowCount = $this->transaction(function () use ($dao, $searchConditionData, $searchConditionMeisai, $requestData) {
                 $result = 0;
-                $searchConditionList = array_map(function ($searchCondition) {
-                    if (strstr($searchCondition, '.')) {
-                        // 検索項目にテーブル名が設定してある場合を考慮
-                        $ret = mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
-                    } else {
-                        $ret = $searchCondition;
-                    }
-                    return $ret;
-                }, explode(',', $searchConditionData['検索項目']));
-                $updateItemList = array_map(function ($data) {
-                    return $data['項目名'];
-                }, $searchConditionMeisai);
 
-                for ($i = 0; $i < $requestData['detailCount']; $i++) {
+                // ワークテーブル更新
+                $this->logger->debug('Tzf030Controller->updateRecords：[WTM_内部設定画面][WTM_内部設定画面_サブ]ワークデータ更新');
+                $dao->updateWorkByMeisaiData($requestData['createDateTime'], $requestData);
 
-                    $keyData = $requestData['searchItem_' . $requestData['itemSuffix_' . $i]];
-                    $itemSuffix = implode('_', $keyData);
-                    if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
-                        //・DB接続（勤怠DB接続）
-                        $this->connectDatabase(ConnectionNo::KINTAI);
-                        $dao = new Tzf030Dao($this, ConnectionNo::KINTAI);
-                    }
-                    if (array_key_exists('deleteFlag_' . $itemSuffix, $requestData)) {
+                // 更新用[WTM_内部設定画面]取得
+                $workMainList = $dao->selectWorkMainForUpdate($requestData['createDateTime']);
+
+                // DB接続先確認
+                $workDao = new Tzf030Dao($this, ConnectionNo::STANDARD);
+                if ($searchConditionData['DB接続先区分'] == self::DB_CONNECTION_KINTAI) {
+                    //・DB接続（勤怠DB接続）
+                    $this->connectDatabase(ConnectionNo::KINTAI);
+                    $workDao = new Tzf030Dao($this, ConnectionNo::KINTAI);
+                }
+
+                foreach ($workMainList as $workMain) {
+                    $keyItemList = array_map(function ($keyItem) {
+                        if (strstr($keyItem, '.')) {
+                            // 検索項目にテーブル名が設定してある場合を考慮
+                            $keyItem = mb_substr($keyItem, mb_strrpos($keyItem, '.') + 1, mb_strlen($keyItem));
+                        }
+                        return $keyItem;
+                    }, explode(',', $workMain['主キー']));
+                    $keyDataList = explode(',', $workMain['主キーの値']);
+
+                    if ($workMain['削除区分'] == 1) {
                         // 実テーブル削除処理
-                        $result += $dao->deleteTable($requestData['updateTable'], $searchConditionList, $keyData);
+                        $result += $workDao->deleteTable($requestData['updateTable'], $keyItemList, $keyDataList);
                     } else {
+                        // 更新用[WTM_内部設定画面_サブ]取得
+                        $workSubList = $dao->selectWorkSubForUpdate($requestData['createDateTime'], $workMain['行番号']);
                         // 実テーブル登録・更新処理
-                        $result += $dao->updateRecords($requestData['updateTable'], $searchConditionList, $updateItemList, $keyData, $requestData['settingContent_' . $itemSuffix]);
+                        $result += $workDao->updateRecords($requestData['updateTable'], $keyItemList, $keyDataList, $workSubList);
                     }
                 }
+                // ワークテーブル事後削除
+                $dao->deleteWorkTable($requestData['createDateTime']);
                 return $result;
             }, $dao->getConnectionNo());
 

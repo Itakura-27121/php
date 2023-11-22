@@ -26,6 +26,7 @@
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
+let isModified_settingMeisaiForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -180,6 +181,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
     });
+    //明細部フォーム：編集フラグの有効可
+    $(document).on("change", "#loadSettingMeisaiForm input", () => {
+        isModified_settingMeisaiForm = true;
+    });
 
     return true;
 }
@@ -222,9 +227,14 @@ function asReset_loadLayerSettingMeisai() {
     searchMeisaiForm.reset();
 
     //クッキー値の適用
-    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchMeisaiForm.pageLimit).val(aspit.loadCookie("pageLimit_layer", 10));
     //表示制御
     asToggleSearchBlock_loadLayerSettingMeisai(true);
+    //ラジオボタン制御
+    let $codeMethod = $("input[name^=codeMethod]");
+    $.each($codeMethod, function (index, value) {
+        asChangeCodeMethod(value);
+    });
 
     aspit.closeLoadingWait();
 }
@@ -255,6 +265,12 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (isModified_settingMeisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "内部設定"))) {
+            return false;
+        }
+        isModified_settingMeisaiForm = false;
+    }
     return true;
 }
 
@@ -363,6 +379,10 @@ function asOnClick_loadMeisai() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    if (!afValidateMeisai_loadMeisai()) {
+        return;
+    }
+
     if (isModified_meisaiForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
             return;
@@ -407,6 +427,9 @@ function afValidateMeisai_loadMeisai() {
     //レコード番号：最大長チェック(最大30桁)
     $obj = $("#recordNo");
     if (!aspit.validateMaxLength($obj, "レコード番号", 8)) {
+        return false;
+    }
+    if (!aspit.validateNumeric($obj, "レコード番号", 8)) {
         return false;
     }
 
@@ -534,6 +557,8 @@ function as_loadLayerSettingMeisai(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                //クッキー値の適用
+                $(searchMeisaiForm.pageLimit).val(aspit.loadCookie("pageLimit_layer", 10));
                 $codeMethod = $("input[name^=codeMethod]");
                 $.each($codeMethod, function (index, value) {
                     asChangeCodeMethod(value);
@@ -570,8 +595,15 @@ function asOnClick_loadSettingMeisai() {
         return;
     }
 
+    if (isModified_settingMeisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+            return;
+        }
+    }
+    isModified_settingMeisaiForm = false;
+
     //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchMeisaiForm.pageLimit).val());
+    aspit.saveCookie("pageLimit_layer", $(searchMeisaiForm.pageLimit).val());
 
     //検索実行
     as_loadSettingMeisai(aspit.getFormData(searchMeisaiForm, null, null));
@@ -718,7 +750,7 @@ function asOnClick_updateRecords() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_settingMeisaiForm = false;
 
     //更新実行
     as_updateRecords(aspit.getFormData(loadSettingMeisaiForm, null, null));

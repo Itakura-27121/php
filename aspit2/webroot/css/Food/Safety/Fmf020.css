@@ -121,6 +121,10 @@
     margin-right: 8px;
 }
 
+.input-fdb-column textarea {
+    width: 280px;
+}
+
 /* 入力補助ボタン */
 .input-additional-button {
     border: 1px solid #cacaca;
@@ -152,10 +156,6 @@ td img.required-icon {
     right: 8px;
     top: 4px;
 }
-
-/*endregion*/
-
-/*region load_data_publish用 */
 
 /*endregion*/
 
@@ -222,4 +222,17 @@ td img.required-icon {
     background-color: red;
 }
 
+/*endregion*/
+
+/*region color */
+
+/* マスタ情報 */
+.fdb-cell-master {
+    background-color: #ffcc66;
+}
+
+/* 差異情報 */
+.fdb-cell-different {
+    background-color: #ccffff;
+}
 /*endregion*/

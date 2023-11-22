@@ -22,12 +22,22 @@ class Fmf020FdbData
     private $categoryList = [];
     /** @var array [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ]リスト */
     private $codeList = [];
-    /** @var array 固定項目リスト */
+    /** @var array [M_FDBﾏｽﾀ項目名管理]リスト（固定項目） */
     private $fdbFixedList = [];
-    /** @var array タブ項目リスト */
+    /** @var array [M_FDBﾏｽﾀ項目名管理]リスト（タブ項目） */
     private $fdbTabList = [];
     /** @var array FDB情報リスト */
     private $fdbDataList = [];
+    /** @var array FDB情報リスト（マスタ） */
+    private $fdbMasterDataList = [];
+    /** @var array 差異フラグリスト */
+    private $diffFlgList = [];
+    /** @var array 画像リスト */
+    private $imageList = [];
+    /** @var array 画像リスト（マスタ） */
+    private $fdbMasterImageList = [];
+    /** @var array FDB情報リスト存在フラグ */
+    private $existFdbData = false;
     //endregion
 
     //region コンストラクタ
@@ -35,8 +45,9 @@ class Fmf020FdbData
      * コンストラクタ。
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD
+     * @param array  $makerInfo     メーカー情報
      */
-    public function __construct(string $masterKeyCode)
+    public function __construct(string $masterKeyCode, array $makerInfo)
     {
         $this->masterKeyCode = $masterKeyCode;
         switch ($masterKeyCode) {
@@ -54,6 +65,21 @@ class Fmf020FdbData
                 break;
             default:
                 $this->fixedHeaderLabel = '';
+        }
+
+        //・デフォルト値を設定
+        if (!empty($makerInfo)) {
+            if ($masterKeyCode === MasterKeyCode::ITF) {
+                $this->fdbDataList = [
+                    "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                    "{$masterKeyCode}_0_3" => $makerInfo['ﾒｰｶｰCD'],
+                ];
+            } else {
+                $this->fdbDataList = [
+                    "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                    "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
+                ];
+            }
         }
     }
     //endregion
@@ -74,7 +100,7 @@ class Fmf020FdbData
                     'categoryKey' => "{$this->masterKeyCode}_$category",
                     'ﾏｽﾀ識別CD'   => $this->masterKeyCode,
                     'ｶﾃｺﾞﾘｰCD'    => $category,
-                    'ｶﾃｺﾞﾘｰ名称'  => "{$category}　$name",
+                    'ｶﾃｺﾞﾘｰ名称'  => "$name",
                 ];
             }
         } else {
@@ -131,18 +157,43 @@ class Fmf020FdbData
                     return in_array($column['項目連番'], [1, 2, 3, 4]);
                 });
                 //・画像情報のカテゴリCDは getCategoryInImage() 参照。
-                //・カテゴリCD × 項目連番(1~5以外) となるので以下の通りとする。
                 $tempList = array_filter($newList, function ($column) {
                     return !in_array($column['項目連番'], [1, 2, 3, 4, 5]);
                 });
-                foreach (Fmf020FdbData::getCategoryInImage() as $category => $name) {
-                    foreach ($tempList as $item) {
-                        //SQLより取得済みデータを上書き
-                        $this->fdbTabList[] = array_merge($item, [
-                            'numberKey'   => "{$item['ﾏｽﾀ識別CD']}_{$category}_{$item['項目連番']}",
-                            'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_$category",
-                            'ｶﾃｺﾞﾘｰCD'    => $category
-                        ]);
+
+                //・G09：画像ファイルのみ
+                //・G10：画像ファイルのみ
+                //・G99：添付ファイル１～３のみ
+                //・上記以外：画像ファイル + FDB画像情報の登録値
+                foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
+                    if ($category === 'G99') {
+                        for ($idx = 1; $idx <= 3; $idx++) {
+                            $this->fdbTabList[] = [
+                                'numberKey'   => "{$this->masterKeyCode}_{$category}_$idx",
+                                'categoryKey' => "{$this->masterKeyCode}_$category",
+                                '項目連番'    => "$idx",
+                                'ｶﾃｺﾞﾘｰCD'    => $category,
+                                '項目名'      => '添付ファイル' . mb_convert_kana($idx, 'N'),
+                            ];
+                        }
+                    } else {
+                        $this->fdbTabList[] = [
+                            'numberKey'   => "{$this->masterKeyCode}_{$category}_1",
+                            'categoryKey' => "{$this->masterKeyCode}_$category",
+                            '項目連番'    => '1',
+                            'ｶﾃｺﾞﾘｰCD'    => $category,
+                            '項目名'      => '画像ファイル',
+                        ];
+                        if ($category !== 'G09' && $category !== 'G10') {
+                            foreach ($tempList as $item) {
+                                //ｶﾃｺﾞﾘｰCDを画像区分で上書きする
+                                $this->fdbTabList[] = array_merge($item, [
+                                    'numberKey'   => "{$this->masterKeyCode}_{$category}_{$item['項目連番']}",
+                                    'categoryKey' => "{$this->masterKeyCode}_$category",
+                                    'ｶﾃｺﾞﾘｰCD'    => $category
+                                ]);
+                            }
+                        }
                     }
                 }
         }
@@ -151,10 +202,15 @@ class Fmf020FdbData
     /**
      * FDB情報リストを設定
      *
-     * @param array $list FDB情報リスト
+     * @param array $leftList  FDB情報リスト（左側）
+     * @param array $rightList FDB情報リスト（右側）
      */
-    public function setDataList(array $list)
+    public function setDataList(array $leftList, array $rightList)
     {
+        //・存在判定
+        $this->existFdbData = !empty($leftList) || !empty($rightList);
+
+        //・左側データ設定（デフォルト値とマージ）
         $this->fdbDataList = array_map(function ($value) {
             // TODO: 小数点第4位まで表示されて、JS入力チェックで桁オーバーが発生している。
             // TODO: "数値項目"をフォーマットする方法を考える
@@ -172,7 +228,29 @@ class Fmf020FdbData
                 return '0.0';
             }
             return $value;
-        }, $list);
+        }, array_merge($this->fdbDataList, $leftList));
+
+        //・右側データ設定
+        $this->fdbMasterDataList = $rightList;
+
+        //・差異有りの場合フラグを保持
+        if (!empty($leftList) && !empty($rightList)) {
+            foreach (array_merge(array_keys($leftList), array_keys($rightList)) as $key) {
+                $this->diffFlgList[$key] = $leftList[$key] !== $rightList[$key] ? 1 : 0;
+            }
+        }
+    }
+
+    /**
+     * FDB画像リストを設定
+     *
+     * @param array $leftList  FDB画像リスト（左側）
+     * @param array $rightList FDB画像リスト（右側）
+     */
+    public function setImageList(array $leftList, array $rightList)
+    {
+        $this->imageList = $leftList;
+        $this->fdbMasterImageList = $rightList;
     }
     //endregion
 
@@ -195,6 +273,16 @@ class Fmf020FdbData
     public function getFixedHeaderTitle(): string
     {
         return $this->fixedHeaderLabel;
+    }
+
+    /**
+     * FDB情報の表示判定
+     *
+     * @return bool FDB情報が登録済み
+     */
+    public function isShowFdbData(): bool
+    {
+        return $this->existFdbData;
     }
 
     /**
@@ -242,14 +330,62 @@ class Fmf020FdbData
     }
 
     /**
+     * FDB情報（右側）の存在チェック
+     *
+     * @return bool 存在する場合true
+     */
+    public function isExistMaster(): bool
+    {
+        return !empty($this->fdbMasterDataList);
+    }
+
+    /**
+     * カテゴリヘッダの colspan の取得処理
+     *
+     * @return int 存在する場合true
+     */
+    public function getColspanOfCategory(): int
+    {
+        return $this->isExistMaster() ? 3 : 2;
+    }
+
+    /**
+     * 差異あり判定処理
+     *
+     * @param string $key 'numberKey'
+     * @return bool true:活性／false:非活性
+     */
+    public function isDiff(string $key): bool
+    {
+        return $this->diffFlgList[$key] ?: false;
+    }
+
+    /**
+     * 差異があるセルの class の取得処理
+     *
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
+     * @return string 差異有り class
+     */
+    public function getClassForDiffData(array $column): string
+    {
+        return $this->isDiff($column['numberKey']) ? 'fdb-cell-different' : '';
+    }
+
+    /**
      * FDB情報（通常）を取得
      *
-     * @param string $key key名
+     * @param string $key      'numberKey'
+     * @param bool   $isMaster マスタデータを取得
      * @return string 項目名のFDB情報
      */
-    public function getData(string $key): string
+    public function getData(string $key, bool $isMaster = false): string
     {
-        return $this->fdbDataList[$key] ?: '';
+        if ($isMaster) {
+            $value = $this->fdbMasterDataList[$key];
+        } else {
+            $value = $this->fdbDataList[$key];
+        }
+        return $value !== null ? $value : '';
     }
 
     /**
@@ -313,7 +449,7 @@ class Fmf020FdbData
         //・必ず非活性になる項目
         switch ($this->masterKeyCode) {
             case MasterKeyCode::SHOHIN:
-                $disabled = in_array($number, [15, 54, 61, 66, 69, 70, 91, 92, 93, 109, 133, 313, 340, 354]);
+                $disabled = in_array($number, [15, 54, 66, 69, 70, 91, 92, 93, 109, 133, 340, 354]);
                 break;
             case MasterKeyCode::ITF:
                 $disabled = in_array($number, [8, 86, 87, 92]);
@@ -363,7 +499,6 @@ class Fmf020FdbData
 
         return false;
     }
-
 
     /**
      * 入力項目の追加パラメータ取得
@@ -433,9 +568,10 @@ class Fmf020FdbData
      * @param array $column      [M_FDBﾏｽﾀ項目名管理]
      * @param bool  $hideQuality 品質非公開ﾌﾗｸﾞ
      * @param bool  $hidePrice   価格非公開ﾌﾗｸﾞ
+     * @param bool  $isMaster    マスタデータを取得
      * @return string 項目名のFDB情報
      */
-    public function getDataLabel(array $column, bool $hideQuality, bool $hidePrice): string
+    public function getDataLabel(array $column, bool $hideQuality, bool $hidePrice, bool $isMaster = false): string
     {
         //・非公開フラグによる表示
         if ($hideQuality && $column['品質公開項目'] === '1' || $hidePrice && $column['価格公開項目'] === '1') {
@@ -446,7 +582,7 @@ class Fmf020FdbData
             }
         }
         //・データ取得
-        $data = $this->getData($column['numberKey']);
+        $data = $this->getData($column['numberKey'], $isMaster);
         if ($data === '') {
             return '';
         }
@@ -458,6 +594,22 @@ class Fmf020FdbData
             }
         }
         return $data;
+    }
+
+    /**
+     * FDB情報（画像）を取得
+     *
+     * @param string $key      'numberKey'
+     * @param bool   $isMaster マスタデータを取得
+     * @return array 画像のキー項目
+     */
+    public function getDataAsImageKeys(string $key, bool $isMaster = false): array
+    {
+        if ($isMaster) {
+            return $this->fdbMasterImageList[$key] ?: [];
+        } else {
+            return $this->imageList[$key] ?: [];
+        }
     }
 
     /**
@@ -584,12 +736,20 @@ class Fmf020FdbData
      */
     public function getFdbDataList(): array
     {
+        //・メーカーコード,メーカープライベートコード,共通商品コード以外を取得
+        if ($this->masterKeyCode === MasterKeyCode::ITF) {
+            $exclude = [3, 4, 5];
+        } else {
+            $exclude = [2, 3, 4];
+        }
         $data = [];
         foreach (($this->fdbFixedList + $this->fdbTabList) as $item) {
-            $data[] = [
-                'key'   => $item['numberKey'],
-                'value' => $this->getData($item['numberKey']),
-            ];
+            if (!in_array($item['項目連番'], $exclude)) {
+                $data[] = [
+                    'key'   => $item['numberKey'],
+                    'value' => $this->getData($item['numberKey']),
+                ];
+            }
         }
         return $data;
     }
@@ -626,34 +786,20 @@ class Fmf020FdbData
     public static function getCategoryInImage(): array
     {
         return [
-            'G01' => '外観情報',
-            'G02' => '棚割画像(正面)',
-            'G03' => '棚割画像(上面)',
-            'G04' => '棚割画像(右側面)',
-            'G05' => '棚割画像(左側面)',
-            'G06' => '棚割画像(裏面)',
-            'G07' => '棚割画像(底面)',
-            'G08' => '高精細画像',
-            'G09' => '製造工程図',
-            'G10' => '品質規格と管理基準',
-            'G11' => 'ケース外観画像',
-            'G12' => '調理済み外観画像',
-            'G13' => '原型バラ画像',
-            'G99' => 'その他添付',
-        ];
-    }
-
-    /**
-     * 画像以外の拡張子が登録できるカテゴリの取得処理
-     *
-     * @return array 画像情報カテゴリCDリスト
-     */
-    public static function getImageCategoryToOtherExtension(): array
-    {
-        return [
-            'G09',
-            'G10',
-            'G99',
+            'G01' => 'G01　外観情報',
+            'G02' => 'G02　棚割画像(正面)',
+            'G03' => 'G03　棚割画像(上面)',
+            'G04' => 'G04　棚割画像(右側面)',
+            'G05' => 'G05　棚割画像(左側面)',
+            'G06' => 'G06　棚割画像(裏面)',
+            'G07' => 'G07　棚割画像(底面)',
+            'G08' => 'G08　高精細画像',
+            'G09' => 'G09　製造工程図',
+            'G10' => 'G10　品質規格と管理基準',
+            'G11' => 'G11　ケース外観画像',
+            'G12' => 'G12　調理済み外観画像',
+            'G13' => 'G13　原型バラ画像',
+            'G99' => 'その他添付ファイル',
         ];
     }
     //endregion
