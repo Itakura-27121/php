@@ -1427,6 +1427,7 @@ function as_waitFmp080(jsonOfPdf) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerShohinInfoMeisai(vData) {
+    aspit.openLoadingWait();
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer_loadLayerShohinInfoSelect"

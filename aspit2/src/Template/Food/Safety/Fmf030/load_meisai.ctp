@@ -210,8 +210,8 @@ use App\View\AspitFoodView;
                     <tr>
                         <td class="shiiresakiName">
                             <span><?= h($row['業者名称']) ?></span>
-                            <?= $this->AspitFood->hidden('kigyoName', ['val' => $row['企業名称']]); ?>
-                            <?= $this->AspitFood->hidden('kigyoCode', ['val' => $row['企業CD']]); ?>
+                            <?= $this->AspitFood->hidden('kigyoName', ['val' => $row['業者名称']]); ?>
+                            <?= $this->AspitFood->hidden('kigyoCode', ['val' => $row['業者CD']]); ?>
                         </td>
                         <td class="shokuzaiCode">
                             <span><?= h($row['業者食材CD']) ?></span>
@@ -237,16 +237,11 @@ use App\View\AspitFoodView;
                                 <div class="text-button input-button normal-color-button">削除</div>
                             <?php endif; ?>
                         </td>
-                        <?= $this->AspitFood->hidden('shokuzaiCode', ['val' => $row['業者食材CD']]); ?>
-                        <?= $this->AspitFood->hidden('shokuzaiName', ['val' => $row['業者食材名称']]); ?>
                         <?= $this->AspitFood->hidden('makerCode', ['val' => $row['メーカーコード']]); ?>
                         <?= $this->AspitFood->hidden('makerPrivateCode', ['val' => $row['メーカープライベートコード']]); ?>
                         <?= $this->AspitFood->hidden('janCode', ['val' => $row['共通商品コード']]); ?>
                         <?= $this->AspitFood->hidden('fdbFlg', ['val' => $row['FDBFLG']]); ?>
-                        <?= $this->AspitFood->hidden('itfCode', ['val' => $row['企業ITFコード']]); ?>
-                        <?= $this->AspitFood->hidden('shiiresakiKigyoShokuzaiJanCode', ['val' => $row['業者企業食材JANCD']]); ?>
                         <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>
-                        <?= $this->AspitFood->hidden('titleFlg', ['val' => false]); ?>
                         <?= $this->AspitFood->hidden('titleKey', ['val' => $titleKey]); ?>
                     </tr>
                 <?php endforeach; ?>

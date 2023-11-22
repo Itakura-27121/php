@@ -1641,12 +1641,28 @@ SQL;
             $sql = str_replace('[業者食材CD]', '[自社管理食材CD]', $sql);
             $sql = str_replace('AND [企業CD] = :kigyoCode', '', $sql);
         }
+        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            $sql = str_replace('[M_FDB商品関連]', '[M_FDB商品関連_企業]', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
-        $stmt->bindStrValue('gyoshaCode', $this->getAspitSession()->workComCode());
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            //仕入先ログイン
+            $stmt->bindStrValue('gyoshaCode', $this->getAspitSession()->workComCode());
+        } else {
+            //企業ログイン
+            $stmt->bindStrValue('gyoshaCode', $requestData['kigyoCode']);
+        }
+
         if ($requestData['shokuzaiKbn'] === "0") {
-            $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
+            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                //仕入先ログイン
+                $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
+            } else {
+                //企業ログイン
+                $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+            }
         }
         $stmt->bindStrValue('fdbFlg', $requestData['fdbFlg']);
         //SQL実行
@@ -1776,7 +1792,7 @@ VALUES
 ,''
 ,''
 ,0
-,NULL
+,0
 ,''
 ,''
 ,''
@@ -2159,14 +2175,30 @@ SQL;
             $sql = str_replace('[業者食材CD]', '[自社管理食材CD]', $sql);
             $sql = str_replace('AND [企業CD] = :kigyoCode', '', $sql);
         }
+        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            $sql = str_replace('[M_FDB商品関連]', '[M_FDB商品関連_企業]', $sql);
+        }
 
         $aspitSession = $this->getAspitSession();
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('shiiresakiCode', $aspitSession->workComCode());
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            //仕入先ログイン
+            $stmt->bindStrValue('shiiresakiCode', $aspitSession->workComCode());
+        } else {
+            //企業ログイン
+            $stmt->bindStrValue('shiiresakiCode', $kigyoCode);
+        }
+
         if ($requestData['shokuzaiKbn'] === "0") {
-            $stmt->bindStrValue('kigyoCode', $kigyoCode);
+            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                //仕入先ログイン
+                $stmt->bindStrValue('kigyoCode', $kigyoCode);
+            } else {
+                //企業ログイン
+                $stmt->bindStrValue('kigyoCode', $aspitSession->workComCode());
+            }
         }
         $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
 
@@ -2219,14 +2251,32 @@ SQL;
             $sql = str_replace('[業者食材CD]', '[自社管理食材CD]', $sql);
             $sql = str_replace(',:kigyoCode', '', $sql);
         }
+        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            $sql = str_replace('[M_FDB商品関連]', '[M_FDB商品関連_企業]', $sql);
+            $sql = str_replace(',[更新日付]', ',[更新日付] ,[TBLFLG]', $sql);
+            $sql = str_replace(',:updateDateTime', ',:updateDateTime ,0', $sql);
+        }
 
         $aspitSession = $this->getAspitSession();
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('shiiresakiCode', $aspitSession->workComCode());
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            //仕入先ログイン
+            $stmt->bindStrValue('shiiresakiCode', $aspitSession->workComCode());
+        } else {
+            //企業ログイン
+            $stmt->bindStrValue('shiiresakiCode', $kigyoCode);
+        }
+
         if ($requestData['shokuzaiKbn'] === "0") {
-            $stmt->bindStrValue('kigyoCode', $kigyoCode);
+            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                //仕入先ログイン
+                $stmt->bindStrValue('kigyoCode', $kigyoCode);
+            } else {
+                //企業ログイン
+                $stmt->bindStrValue('kigyoCode', $aspitSession->workComCode());
+            }
         }
         $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);

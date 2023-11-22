@@ -680,7 +680,7 @@ class Fmf030Controller extends BaseAspitSafetyController
                 $count = 0;
                 for ($i = 0; $i < count($kigyoCode); $i++) {
                     $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
-                    if ($kigyoCode[$i] === '0' or !$dao->selectExistShohinRelation($requestData)) {
+                    if ($kigyoCode[$i] === '0' or !$dao->selectExistShohinRelation($requestData) or $this->getAspitSession()->workUserType() === UserType::HONBU) {
                         $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $updateDateTime);
                     }
                 }
