@@ -176,16 +176,16 @@ class Fmf030Controller extends BaseAspitSafetyController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'kigyoCode'                       => ['0'],
+            'kigyoCode'             => ['0'],
             'shokuzaiCodeFrom'      => '',
             'shokuzaiCodeMethod'    => '1',
             'shokuzaiName'          => '',
             'shokuzaiNameCondition' => '',
-            'updateDate'                      => '',
-            'shohinUmu'                       => '0',
-            'shohinRequest'                   => '0',
-            'createDateTime'                  => '',
-            'shokuzaiKbn'                     => '0',
+            'updateDate'            => '',
+            'shohinUmu'             => '0',
+            'shohinRequest'         => '0',
+            'createDateTime'        => '',
+            'shokuzaiKbn'           => '0',
         ];
         $dao = new Fmf030Dao($this);
         $pagingData = new PagingItem();
@@ -196,7 +196,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             if (strpos($key, 'resultArray') === 0) {
                 $valueArray = explode(',', $value);
                 $xArray = [
-                    'kigyoCode'              => $valueArray[0],
+                    'kigyoCode'    => $valueArray[0],
                     'shokuzaiCode' => $valueArray[1],
                     'shokuzaiName' => $valueArray[2]
                 ];
@@ -210,8 +210,13 @@ class Fmf030Controller extends BaseAspitSafetyController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData, $reSearchList);
+                if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                    $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータ登録');
+                    $dao->insertWorkTable($createDateTime, $requestData, $reSearchList);
+                } else {
+                    $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品企業食材情報]ワークデータ登録');
+                    $dao->insertKigyoWorkTable($createDateTime, $requestData);
+                }
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
@@ -223,8 +228,14 @@ class Fmf030Controller extends BaseAspitSafetyController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータのレコードを取得');
+                $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            } else {
+                $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品企業食材情報]ワークデータのレコードを取得');
+                $pagingData = $dao->selectSearchKigyoMeisai($createDateTime, $pagingData);
+            }
+
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -543,6 +554,8 @@ class Fmf030Controller extends BaseAspitSafetyController
                     $status = $dao->selectSearchStatus($createDateTime);
                     if ($status === LStatusCode::SUCCESSFUL) {
                         $dao->updateFmp080WorkRowNumber($createDateTime);
+                    } elseif ($status === LStatusCode::NG) {
+                        throw new AspitDatabaseException();
                     }
                     break;
                 case CODE_PROCESSING:
