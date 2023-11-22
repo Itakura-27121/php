@@ -34,23 +34,6 @@ use Cake\Network\Exception\NotFoundException;
  *
  * URL:/ASPIT_BASE/food/safety/fmf020/ と対応。
  *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
- *
  * @category Controller
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
@@ -73,7 +56,7 @@ class Fmf020Controller extends BaseAspitSafetyController
     /** 許可拡張子のリスト */
     const EXTENSION_LIST = ['.jpg'];
     /** 画像扱い拡張子のリスト。 */
-    const IMAGE_TYPE_LIST = ['jpg', 'png', 'gif']; //TODO 使うタイミングがあるか不明 -> Daoで利用？
+    const IMAGE_TYPE_LIST = ['jpg', 'png', 'gif'];
     /** アップロードファイル上限サイズ(MByte)。 */
     const LIMIT_SIZE_MB = 3;
 
@@ -242,9 +225,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('MASTER_KEY_CODE_UCHIWAKE', MasterKeyCode::UCHIWAKE);
             $this->addJsStringParameter('MASTER_KEY_CODE_IMAGE', MasterKeyCode::IMAGE);
 
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-
             //・画面固有View変数の初期化
             $this->set(compact('requestData', 'settingList'));
         } catch (AspitException $e) {
@@ -302,14 +282,12 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・次のVIEWタイプとステップを取得する
             [$nextViewType, $nextStep] = $this->getNextViewType($requestData);
-            $requestData['viewType'] = $nextViewType;
-            $requestData['currentStep'] = $nextStep;
 
             //・メーカー情報取得
             $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
 
             //・一時保存データ読込画面の表示
-            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_TEMP) {
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_TEMP) {
                 //-- 一時保存データの取得
                 $tempList = $dao->selectTMPFdbInfo($requestData);
                 //-- 未更新データの取得
@@ -317,7 +295,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・ワークの登録
-            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
                 $createDateTime = $requestData['createDateTime'];
                 if ($createDateTime === '') {
                     $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
@@ -340,10 +318,10 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・参照画面／入力画面／確認画面／完了画面の表示
-            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
-                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ||
-                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
-                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_REFER ||
+                $nextViewType === Fmf020Define::VIEW_TYPE_INPUT ||
+                $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM ||
+                $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
 
                 //・表示項目絞り込み
                 $checkList = array_filter(array_keys($requestData), function ($key) {
@@ -390,7 +368,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・一時保存データ読込画面の表示
-            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
+            if ($nextViewType === Fmf020Define::VIEW_TYPE_PUBLISH) {
                 $criteria = [
                     'tenpoKubun' => $this->getTenpoKubun(),
                     'baseDate'   => $this->getBaseDate(),
@@ -404,16 +382,20 @@ class Fmf020Controller extends BaseAspitSafetyController
                 }
             }
 
+            //・表示するレイアウトを確定
+            $requestData['viewType'] = $nextViewType;
+            $requestData['currentStep'] = $nextStep;
             //・固定文言を取得
             $resultMessage = $this->getResultMessage($requestData);
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->loadData：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
+            $nextViewType = '';
         }
 
         //・テンプレートの切替
-        switch ($requestData['viewType']) {
+        switch ($nextViewType) {
             case Fmf020Define::VIEW_TYPE_INPUT:
                 $this->viewBuilder()->setTemplate('load_data_input');
                 break;
