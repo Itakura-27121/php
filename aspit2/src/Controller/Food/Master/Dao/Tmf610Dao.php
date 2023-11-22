@@ -1436,9 +1436,10 @@ SQL;
     /**
      * CSVダウンロードに必要なワークおよびログテーブルを登録する。
      *
-     * @param array  $insertData     登録データ
-     * @param string $createDateTime 作成日時
-     * @param array  $headerItemList CSVヘッダー項目名
+     * @param array  $requestData              登録データ
+     * @param string $createDateTime           作成日時
+     * @param array  $headerItemList           CSVヘッダー項目名
+     * @param array  $nendoAndGetsudoMonthList 年度、月度の月
      * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -1456,7 +1457,7 @@ SQL;
             $headerItemList[] = "${nendo}年度${month}月度_所定日数";
         }
 
-        $stmt = $this->getStmt_insertWorkByCriteria($headerItemList, $requestData, $createDateTime, $nendoAndGetsudoMonthList);
+        $stmt = $this->getStmt_insertWorkByCriteria($headerItemList, $requestData, $nendoAndGetsudoMonthList);
         $zBatchSqlDao = new ZBatchSqlDao($this->info);
         $shoriId = $zBatchSqlDao->insertBatchSql($this->programId, $stmt);
 
@@ -1553,17 +1554,13 @@ SQL;
     /**
      * insertWorkByCriteria()用のステートメントを返却する。
      *
-     * @param string $itemList               取得項目
-     * @param array  $criteria               検索条件
-     * @param string $createDateTime         作成日時
-     * @param array  $fixedHeaderItemArray   所定時間・日数の項目名
-     * @param array  $fixedNendoArray        年度
-     * @param array  $fixedGetsudoMonthArray 月度の月
+     * @param array $itemList                 取得項目
+     * @param array $criteria                 検索条件
+     * @param array $nendoAndGetsudoMonthList 年度、月度の月
      * @return AspitStatementForBatch ステートメント
      * @throws AspitDatabaseException DBエラー発生時
      */
-    //private function getStmt_insertWorkByCriteria(array $itemList, array $criteria, string $createDateTime, array $fixedHeaderItemArray, array $fixedNendoArray, array $fixedGetsudoMonthArray): AspitStatementForBatch
-    private function getStmt_insertWorkByCriteria(array $itemList, array $criteria, string $createDateTime, array $nendoAndGetsudoMonthList): AspitStatementForBatch
+    private function getStmt_insertWorkByCriteria(array $itemList, array $criteria, array $nendoAndGetsudoMonthList): AspitStatementForBatch
     {
         //YYYY年度MM月度所定時間、YYYY年度MM月度所定日数の配列
         $fixedTimeAndDaysList = [];
@@ -1581,7 +1578,7 @@ SQL;
         }
 
         $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('createDateTime', $criteria['createDateTime']);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
 
         //SQL構築
