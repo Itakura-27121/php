@@ -103,12 +103,12 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <div class="flexbox-flex-start">
                     <div>
-                        <?= $this->AspitFood->text('UserCodeFrom', 8, ['class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->text('userCodeFrom', 8, ['class' => 'numeric-8']); ?>
                         ～
-                        <?= $this->AspitFood->text('UserCodeTo', 8, ['class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->text('userCodeTo', 8, ['class' => 'numeric-8']); ?>
                     </div>
                     <div>
-                        <?= $this->AspitFood->radio('UserCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
+                        <?= $this->AspitFood->radio('userCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
             </td>
@@ -118,8 +118,8 @@ use App\View\AspitFoodView;
                 名称
             </td>
             <td class="cell-criteria-field" colspan="3">
-                <?= $this->AspitFood->text('UserName', 20, ['class' => 'employee-name']) ?>
-                <?= $this->AspitFood->radio('UserNameMethod', NameMethod::getList(), ['val' => NameMethod::FUZZY_SEARCH]); ?>
+                <?= $this->AspitFood->text('userName', 20, ['class' => 'user-name']) ?>
+                <?= $this->AspitFood->radio('userNameMethod', NameMethod::getList(), ['val' => NameMethod::FUZZY_SEARCH]); ?>
             </td>
         </tr>
         <tr>
