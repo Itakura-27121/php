@@ -139,6 +139,7 @@ class Fmf020FdbData
                     'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}",
                 ];
         }
+
         switch ($this->masterKeyCode) {
             case MasterKeyCode::SHOHIN:
             case MasterKeyCode::ITF:
@@ -161,10 +162,11 @@ class Fmf020FdbData
                     return !in_array($column['項目連番'], [1, 2, 3, 4, 5]);
                 });
 
-                //・G09：画像ファイルのみ
-                //・G10：画像ファイルのみ
-                //・G99：添付ファイル１～３のみ
-                //・上記以外：画像ファイル + FDB画像情報の登録値
+                //・画面に表示する画像情報の項目は以下の通り。
+                //-- G09：画像ファイルのみ
+                //-- G10：画像ファイルのみ
+                //-- G99：添付ファイル１～３のみ
+                //-- 上記以外：画像ファイル + FDB画像情報の登録値
                 foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
                     if ($category === 'G99') {
                         for ($idx = 1; $idx <= 3; $idx++) {
@@ -196,6 +198,9 @@ class Fmf020FdbData
                         }
                     }
                 }
+                break;
+            default:
+                break;
         }
     }
 
@@ -603,7 +608,7 @@ class Fmf020FdbData
      * @param bool   $isMaster マスタデータを取得
      * @return array 画像のキー項目
      */
-    public function getDataAsImageKeys(string $key, bool $isMaster = false): array
+    public function getDataAsImageInfo(string $key, bool $isMaster = false): array
     {
         if ($isMaster) {
             return $this->fdbMasterImageList[$key] ?: [];

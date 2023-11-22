@@ -9,6 +9,7 @@
 /*global openWindowFmf022Form: false */
 
 /*global downloadFileForm: false */
+/*global downloadPdfForm: false */
 
 /*global shokuzaiFileUpload_criteriaForm: false */
 
@@ -86,9 +87,17 @@
 
 /**
  * ファイルダウンロードフォームの要素定義
- * ・[W_処理状況]から進捗率を取得するので特殊。
  *
  * @typedef {Object} downloadFileForm
+ * @property {Object} imageKubun
+ * @property {Object} fileCode
+ * @property {Object} isMaster
+ */
+
+/**
+ * 規格書ダウンロードフォームの要素定義
+ *
+ * @typedef {Object} downloadPdfForm
  * @property {Object} createDateTime
  * @property {Object} fileName
  */
@@ -354,6 +363,10 @@ function afOnloadOnce() { // jshint ignore:line
     //内訳商品のメーカープライベートコードセレクト
     $(document).on("change", "#uchiwakeCodeList", function () {
         asOnChange_uchiwakeCodeList();
+    });
+    //画像情報のファイルダウンロード
+    $(document).on("click", ".download-fdb-file", function () {
+        as_downloadFdbFile(this);
     });
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
@@ -1125,11 +1138,8 @@ function asInitialize_loadData() {
     asInitialize_categoryGroup();
     //・カレンダーオブジェクトの初期化
     asInitialize_calender();
-    //・キー項目を自動設定
-    $("#fdbInput_0_0_1").change();
-    $("#fdbInput_0_0_2").change();
-    $("#fdbInput_0_0_3").change();
-    $("#fdbInput_0_0_4").change();
+    //・キー項目の初期化
+    asInitialize_commonColumns();
 }
 
 /**
@@ -1299,6 +1309,37 @@ function asInitialize_calender() {
 }
 
 /**
+ * キー項目の初期化処理。
+ */
+function asInitialize_commonColumns() {
+    let xValue;
+
+    //メーカーコード区分
+    xValue = $("#" + af_getIdOfFdbInput("0_0_1", false)).val();
+    as_setFdbInput("1_0_2", xValue);
+    as_setFdbInput("2_0_1", xValue);
+    as_setFdbInput("3_0_1", xValue);
+
+    //メーカーコード
+    xValue = $("#" + af_getIdOfFdbInput("0_0_2", false)).val();
+    as_setFdbInput("1_0_3", xValue);
+    as_setFdbInput("2_0_2", xValue);
+    as_setFdbInput("3_0_2", xValue);
+
+    //メーカープライベートコード
+    xValue = $("#" + af_getIdOfFdbInput("0_0_3", false)).val();
+    as_setFdbInput("1_0_4", xValue);
+    as_setFdbInput("2_0_3", xValue);
+    as_setFdbInput("3_0_3", xValue);
+
+    //共通商品コード
+    xValue = $("#" + af_getIdOfFdbInput("0_0_4", false)).val();
+    as_setFdbInput("1_0_5", xValue);
+    as_setFdbInput("2_0_4", xValue);
+    as_setFdbInput("3_0_4", xValue);
+}
+
+/**
  * カテゴリを全て取得する
  *
  * ・ﾏｽﾀ識別CD_カテゴリCD の形式
@@ -1372,6 +1413,10 @@ function asOnClick_disableImage(vObj) {
             return (vJson) => {
                 asToggle_categoryToggleIcon(vCategory);
                 asToggle_categoryGroup(vCategory, false);
+                //・画像を更新
+                as_showFdbImage((vCategory + "_1"), false);
+                as_showFdbImage((vCategory + "_2"), false);
+                as_showFdbImage((vCategory + "_3"), false);
                 //完了時処理
                 as_updateRecord_complete();
             };
@@ -2587,6 +2632,22 @@ function as_updateShonin(vData) {
 
 //endregion
 
+//region ダウンロード処理
+/**
+ * ダウンロードファイルを取得する。
+ *
+ * @param {object} vObj 押下されたボタンのオブジェクト
+ */
+function as_downloadFdbFile(vObj) {
+    downloadFileForm.createDateTime.value = $(inputForm.createDateTime).val();
+    downloadFileForm.imageKubun.value = $(vObj).data("imageKubun");
+    downloadFileForm.fileCode.value = $(vObj).data("fileCode");
+    downloadFileForm.isMaster.value = $(vObj).data("isMaster");
+    downloadFileForm.submit();
+}
+
+//endregion
+
 //region loadUpload用の関数（画像登録レイヤ）
 /**
  * loadImageLayerボタン押下時処理。
@@ -2811,9 +2872,7 @@ function asInitialize_loadImageLayer() {
                 aspit.log(json, "_uploadFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     //・画像を更新
-                    const $image = $("#fdbImage_" + xNumberKey);
-                    const xUrl = $image.attr("src");
-                    $image.removeAttr("src").attr("src", xUrl);
+                    as_showFdbImage(xNumberKey, true);
 
                     xModifyFlag = false;
                     aspit.closeLayer(xLayerLevel);
@@ -2955,6 +3014,25 @@ function asInitialize_loadImageLayer() {
 
     //・レイヤを表示
     aspit.openLayer(xLayerLevel);
+}
+
+/**
+ * 画像描画処理。
+ *
+ * @param {string} vNumberKey ﾏｽﾀ識別CD_ｶﾃｺﾞﾘｰCD_項目連番
+ * @param {boolean} vShow 表示判定
+ */
+function as_showFdbImage(vNumberKey, vShow) {
+    const $image = $("#fdbImage_" + vNumberKey);
+    const xUrl = $image.attr("src");
+    $image.removeAttr("src").attr("src", xUrl);
+
+    const $content = $("#fdbImageContent_" + vNumberKey);
+    if (vShow) {
+        $content.removeClass("display-none");
+    } else {
+        $content.addClass("display-none");
+    }
 }
 
 //endregion
@@ -3444,9 +3522,9 @@ function as_waitDownload(jsonOfWaiting) {
  * @param {string} vFileName ファイル名
  */
 function as_downloadFile(vCreateDateTime, vFileName) {
-    downloadFileForm.createDateTime.value = vCreateDateTime;
-    downloadFileForm.fileName.value = vFileName;
-    downloadFileForm.submit();
+    downloadPdfForm.createDateTime.value = vCreateDateTime;
+    downloadPdfForm.fileName.value = vFileName;
+    downloadPdfForm.submit();
 }
 
 //endregion

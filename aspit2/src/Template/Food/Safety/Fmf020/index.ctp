@@ -118,7 +118,7 @@ use App\View\AspitFoodView;
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
-<?php /* メーカー検索レイヤ、JICFSカテゴリ選択レイヤの追加 */ ?>
+<?php /* JICFSカテゴリ選択レイヤの追加 */ ?>
 <?php $this->addModuleJsList('Safety', 'SearchLayer'); ?>
 <?= $this->Form->create(null, ['id' => 'formJicfsSearchLayer', 'url' => '/food/api/sf-jicfs-search-layer/index', 'type' => 'post']); ?>
 <?= $this->Form->end(); ?>
@@ -138,13 +138,15 @@ use App\View\AspitFoodView;
 <input type="hidden" name="shoriMode" value="<?= h(ShokuzaiMasterShoriMode::INSERT_WITH_FDB) ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
+<?php /* レシピマスタ遷移Form */ ?>
 <?php //TODO:TMF310 引継ぎ値 要精査  ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf310Form', 'type' => 'post', 'target' => 'windowTmf310', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm/tmf310/default.asp']); ?>
 <input type="hidden" name="hidMenuPhase" value="0">
 <?= $this->AspitFood->formEnd(); ?>
 
+<?php /* 企業食材マスタ遷移Form */ ?>
 <?php //TODO:TMF430 引継ぎ値 要精査  ?>
-<?php //TODO:kyotuShohinCode はASP基準なので特例。 commonShohinCodeに変更する？ ?>
+<?php //TODO:kyotuShohinCode はASP基準なので特例。 commonItemCodeに変更する？ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf430Form', 'type' => 'post', 'target' => 'windowTmf430', 'url' => $this->Url->build(['controller' => 'tmf430', 'prefix' => 'food/master', '_base' => false])]); ?>
 <input type="hidden" name="makerCode" value="">
 <input type="hidden" name="makerPrivateCode" value="">
@@ -157,16 +159,39 @@ use App\View\AspitFoodView;
 <input type="hidden" name="shoriMode" value="<?= h(ShokuzaiMasterShoriMode::INSERT_WITH_FDB) ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
+<?php /* 商品情報変更履歴（商品情報登録）遷移Form */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf021Form', 'type' => 'post', 'target' => 'windowFmf021', 'url' => $this->Url->build(['controller' => 'fmf021', '_base' => false])]); ?>
-<input type="hidden" name="popup" value="1">
+<input type="hidden" name="dataType" value="<?= h($requestData['kigyoCode'] > '0' ? UserType::HONBU : UserType::SHIIRE) ?>">
+<input type="hidden" name="comCode" value="<?= h($requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']) ?>">
+<input type="hidden" name="makerCode" value="<?= h($requestData['makerCode']) ?>">
+<input type="hidden" name="makerPrivateCode" value="<?= h($requestData['makerPrivateCode']) ?>">
+<input type="hidden" name="commonItemCode" value="<?= h($requestData['commonShohinCode']) ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
+<?php /* 入力不備一覧（商品情報登録）遷移Form */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf022Form', 'type' => 'post', 'target' => 'windowFmf022', 'url' => $this->Url->build(['controller' => 'fmf022', '_base' => false])]); ?>
 <input type="hidden" name="createDateTime" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
-<?php /* 進捗率は[W_処理状況]から取得するので作成日時が必要 */ ?>
+<?php /* 画像ファイルダウンロードForm */ ?>
+<?php /* TODO:一時保存から参照する場合が考慮されてない */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
+<input type="hidden" name="isMaker" value="<?= h($requestData['isMaker']) ?>">
+<input type="hidden" name="gyoshaCode" value="<?= h($requestData['gyoshaCode']) ?>">
+<input type="hidden" name="kigyoCode" value="<?= h($requestData['kigyoCode']) ?>">
+<input type="hidden" name="makerCode" value="<?= h($requestData['makerCode']) ?>">
+<input type="hidden" name="makerPrivateCode" value="<?= h($requestData['makerPrivateCode']) ?>">
+<input type="hidden" name="commonShohinCode" value="<?= h($requestData['commonShohinCode']) ?>">
+<input type="hidden" name="approvedRequestId" value="<?= h($requestData['approvedRequestId']) ?>">
+<input type="hidden" name="createDateTime" value="">
+<input type="hidden" name="imageKubun" value="">
+<input type="hidden" name="fileCode" value="">
+<input type="hidden" name="isMaster" value="">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php /* 規格書ダウンロードForm */ ?>
+<?php //TODO:引継ぎ値 要精査  ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadPdfForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadPdf', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('createDateTime', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('fileName', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
