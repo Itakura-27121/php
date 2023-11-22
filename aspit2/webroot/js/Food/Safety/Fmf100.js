@@ -934,12 +934,6 @@ function asStart_loadMeisaiRequired(pageStatus) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-
     //値の保持
     $("#pageStatus").val(pageStatus);
     let xMergeData = [
@@ -1035,10 +1029,10 @@ function as_loadMeisaiRequired_complete(responseText, textStatus, jqXHR) {
         //項目選択テーブルのボタンを非表示、ラベルを表示
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
     });
-
+    //編集フラグ
+    isModified_meisaiForm = true;
     //値の保持
     $("#pageType").val("required");
-
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1054,13 +1048,6 @@ function asStart_loadMeisaiPrivate() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //検索実行
     as_loadMeisaiPrivate(aspit.getFormData(searchForm, null, null));
@@ -1169,10 +1156,10 @@ function as_loadMeisaiPrivate_complete(responseText, textStatus, jqXHR) {
     //選択、設定コンテナの非表示
     $("#privateSelectContainer").addClass("display-none");
     $("#privateSetContainer").addClass("display-none");
-
+    //編集フラグ
+    isModified_meisaiForm = true;
     //値の保持
     $("#pageType").val("privateShohin");
-
     //処理待ち画像非表示化
     jQuery.when(dfd_com()).always(aspit.closeLoadingWait);
 }
@@ -1182,7 +1169,102 @@ function as_loadMeisaiPrivate_complete(responseText, textStatus, jqXHR) {
  *
  */
 function asOnClick_actionPrivateSearch() {
+
+    //入力検索条件を検証する
+    if (!afValidate_privateSearch()) {
+        return;
+    }
+
     as_kickExeLoadMeisai(aspit.getFormData(privateSearchForm, null, null));
+}
+
+/**
+ * 入力検索条件を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_privateSearch() {
+    let $makerCodeFrom = $("#makerCodeFrom");
+    let $makerCodeTo = $("#makerCodeTo");
+    let $makerPrivateCodeFrom = $("#makerPrivateCodeFrom");
+    let $makerPrivateCodeTo = $("#makerPrivateCodeTo");
+    let $commonShohinCodeFrom = $("#commonShohinCodeFrom");
+    let $commonShohinCodeTo = $("#commonShohinCodeTo");
+    let $makerName = $("#makerName");
+    let $shohinName = $("#shohinName");
+    let $kigyoShokuzaiCodeFrom = $("#kigyoShokuzaiCodeFrom");
+    let $kigyoShokuzaiCodeTo = $("#kigyoShokuzaiCodeTo");
+    let $kigyoShokuzaiName = $("#kigyoShokuzaiName");
+
+    //メーカーコード
+    if (!aspit.validateNumericCode1($makerCodeFrom, "メーカーコードFROM", 10)) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($makerCodeTo, "メーカーコードTO", 10)) {
+        return false;
+    }
+    if (!aspit.validateCompareNumeric($makerCodeFrom, $makerCodeTo, "メーカーコード")) {
+        return false;
+    }
+
+    //メーカープライベートコード
+    if (!aspit.isValidStringCode($makerPrivateCodeFrom.val())) {
+        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "メーカープライベートコードFROM"));
+        aspit.setFocus($obj);
+        return false;
+    }
+    if (!aspit.isValidStringCode($makerPrivateCodeTo.val())) {
+        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "メーカープライベートコードTO"));
+        aspit.setFocus($obj);
+        return false;
+    }
+    if (!aspit.validateCompareNumeric($makerPrivateCodeFrom, $makerPrivateCodeTo, "メーカープライベートコード")) {
+        return false;
+    }
+
+    //共通商品コード
+    if (!aspit.validateNumericCode1($commonShohinCodeFrom, "共通商品コードFROM", 13)) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($commonShohinCodeTo, "共通商品コードTO", 13)) {
+        return false;
+    }
+    if (!aspit.validateCompareNumeric($commonShohinCodeFrom, $commonShohinCodeTo, "共通商品コード")) {
+        return false;
+    }
+
+    //メーカー名
+    if (!aspit.validateMaxLength($makerName, "メーカー名", 50)) {
+        return false;
+    }
+
+    //商品名
+    if (!aspit.validateMaxLength($shohinName, "商品名", 100)) {
+        return false;
+    }
+
+    //企業食材コード
+    if (!aspit.isValidStringCode($kigyoShokuzaiCodeFrom.val())) {
+        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "企業食材コードFROM"));
+        aspit.setFocus($obj);
+        return false;
+    }
+    if (!aspit.isValidStringCode($kigyoShokuzaiCodeTo.val())) {
+        alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_CHARACTER, "企業食材コードTO"));
+        aspit.setFocus($obj);
+        return false;
+    }
+    if (!aspit.validateCompareNumeric($kigyoShokuzaiCodeFrom, $kigyoShokuzaiCodeTo, "企業食材コード")) {
+        return false;
+    }
+
+    //企業食材名称
+    if (!aspit.validateMaxLength($kigyoShokuzaiName, "企業食材名称", 50)) {
+        return false;
+    }
+
+    //チェックOK
+    return true;
 }
 
 /**
@@ -1352,7 +1434,8 @@ function as_loadMeisaiPrivateShohin_complete(responseText, textStatus, jqXHR) {
         //項目選択テーブルのボタンを非表示、ラベルを表示
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
     });
-
+    //編集フラグ
+    isModified_meisaiForm = true;
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1425,13 +1508,6 @@ function asStart_loadMeisaiDlPattern() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //検索実行
     as_loadMeisaiDlPattern(aspit.getFormData(searchForm, null, null));
@@ -1513,6 +1589,8 @@ function as_loadMeisaiDlPattern_complete(responseText, textStatus, jqXHR) {
     //コマンドボタン表示
     $("#commandUpdate").addClass("display-none");
     $("#commandInsert").removeClass("display-none");
+    //編集フラグ
+    isModified_meisaiForm = false;
     //パターンステップの表示、ステップ１
     asShow_patternStep(true, 1);
     //処理待ち画像非表示化
@@ -1622,13 +1700,6 @@ function asStart_loadMeisaiUlPattern() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
-
     //検索実行
     as_loadMeisaiUlPattern(aspit.getFormData(searchForm, null, null));
 }
@@ -1709,6 +1780,8 @@ function as_loadMeisaiUlPattern_complete(responseText, textStatus, jqXHR) {
     //コマンドボタン表示
     $("#commandUpdate").addClass("display-none");
     $("#commandInsert").addClass("display-none");
+    //編集フラグ
+    isModified_meisaiForm = false;
     //パターンステップの表示、ステップ１
     asShow_patternStep(true, 1);
     //処理待ち画像非表示化
@@ -1855,7 +1928,8 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
 
     //項目順の並び替え
     asOnChange_order();
-
+    //編集フラグ
+    isModified_meisaiForm = true;
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1934,6 +2008,10 @@ function afValidate_loadMeisaiSetPattern(page) {
     let errCount = 0;
     let numArray = [];
     $("#setTable input[name='order[]'").each(function () {
+        //必須チェック
+        if (!aspit.validateNotEmpty($(this), "項目順")) {
+            errCount++;
+        }
         //数値チェック
         if (!aspit.validateNumericCode1($(this), "項目順", 3)) {
             errCount++;
@@ -2040,6 +2118,8 @@ function as_loadMeisaiSetDl_error(responseText, textStatus, jqXHR) {
 function as_loadMeisaiSetDl_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
+    //編集フラグ
+    isModified_meisaiForm = true;
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -2117,11 +2197,9 @@ function asOnChange_allergy() {
 
     switch (allergy) {
         case "1":
-            console.log("a");
             $allergyPatternTable.find("input").attr("disabled", true);
             break;
         case "2":
-            console.log("b");
             $allergyPatternTable.find("input").attr("disabled", false);
             break;
     }
@@ -2332,6 +2410,8 @@ function as_loadMeisaiSetUl_error(responseText, textStatus, jqXHR) {
 function as_loadMeisaiSetUl_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
+    //編集フラグ
+    isModified_meisaiForm = true;
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }

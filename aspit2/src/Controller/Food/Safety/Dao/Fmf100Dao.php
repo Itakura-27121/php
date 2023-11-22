@@ -1399,7 +1399,7 @@ SELECT
 ,:makerPrivateCodeTo AS [ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞTO]
 ,:commonShohinCodeFrom AS [共通商品ｺｰﾄﾞFROM]
 ,:commonShohinCodeTo AS [共通商品ｺｰﾄﾞTO]
-,:pb_nbCode AS [PB/NB分類ｺｰﾄﾞ]
+,:pb_nbCode AS [PB/NB分類コード]
 ,:shohinName AS [商品名称]
 ,1 AS [商品名称条件]
 ,'' AS [規格]
@@ -1437,8 +1437,8 @@ SELECT
 ,''AS [自社管理食材CDTO]
 SQL;
         if ($criteria['pb_nbCode'] === "0") {
-            $sql = str_replace(",[PB/NB分類ｺｰﾄﾞ]", "", $sql);
-            $sql = str_replace(",:pb_nbCode AS [PB/NB分類ｺｰﾄﾞ]", "", $sql);
+            $sql = str_replace(",[PB/NB分類コード]", "", $sql);
+            $sql = str_replace(",:pb_nbCode AS [PB/NB分類コード]", "", $sql);
         }
 
         //プリペアドステートメント
