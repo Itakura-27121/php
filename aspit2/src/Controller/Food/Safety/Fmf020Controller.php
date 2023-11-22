@@ -1093,13 +1093,14 @@ HTML;
 
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData, $primaryKeys, $createDateTime) {
+                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
                 //・入力画面からの一時保存はワークを更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
-                    $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                     $dao->updateWorkRecords($requestData, $makerInfo, $createDateTime);
                 }
                 //・テンポラリ一括更新
-                return $dao->updateTemporaryRecords($requestData, $primaryKeys, $createDateTime);
+                return $dao->updateRecordsByTemporary($requestData, $primaryKeys, $makerInfo, $createDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -1172,8 +1173,16 @@ HTML;
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
                 //・承認処理
-                return $dao->updateRecordsByShonin($requestData, $updateDateTime);
+                $count = $dao->updateRecordsByShonin($requestData, $updateDateTime);
+                if ($count > 0) {
+                    return 0;
+                }
+
+                //・最終承認後のマスタ登録
+                return $dao->updateRecordsByLastApproved($requestData, $makerInfo, $updateDateTime);
             }, $dao->getConnectionNo());
 
             //TODO マスタに登録されたときなにかする？
