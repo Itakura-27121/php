@@ -332,18 +332,6 @@ class Tzf030Controller extends BaseAspitOtherController
 
             $rowCount = $this->transaction(function () use ($dao, $searchConditionData, $searchConditionMeisai, $requestData) {
                 $result = 0;
-                $searchConditionList = array_map(function ($searchCondition) {
-                    if (strstr($searchCondition, '.')) {
-                        // 検索項目にテーブル名が設定してある場合を考慮
-                        $ret = mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
-                    } else {
-                        $ret = $searchCondition;
-                    }
-                    return $ret;
-                }, explode(',', $searchConditionData['検索項目']));
-                $updateItemList = array_map(function ($data) {
-                    return $data['項目名'];
-                }, $searchConditionMeisai);
 
                 // ワークテーブル更新
                 $this->logger->debug('Tzf030Controller->updateRecords：[WTM_内部設定画面][WTM_内部設定画面_サブ]ワークデータ更新');
@@ -361,7 +349,13 @@ class Tzf030Controller extends BaseAspitOtherController
                 }
 
                 foreach ($workMainList as $workMain) {
-                    $keyItemList = explode(',', $workMain['主キー']);
+                    $keyItemList = array_map(function ($keyItem) {
+                        if (strstr($keyItem, '.')) {
+                            // 検索項目にテーブル名が設定してある場合を考慮
+                            $keyItem = mb_substr($keyItem, mb_strrpos($keyItem, '.') + 1, mb_strlen($keyItem));
+                        }
+                        return $keyItem;
+                    }, explode(',', $workMain['主キー']));
                     $keyDataList = explode(',', $workMain['主キーの値']);
 
                     if ($workMain['削除区分'] == 1) {

@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -32,14 +33,18 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandInsertShohinInfoRequest" class="text-button command-button display-none">商品情報<br>登録依頼</li>
-<li id="commandInsertRequestCsv" class="text-button command-button display-none">登録依頼CSV</li>
+<?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+    <li id="commandInsertShohinInfoRequest" class="text-button command-button display-none">商品情報<br>登録依頼</li>
+    <li id="commandInsertRequestCsv" class="text-button command-button display-none">登録依頼CSV</li>
+<?php endif; ?>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateRelationRequest" class="text-button command-button command-important display-none">関連付<br>依頼確認</li>
+<?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+    <li id="commandUpdateRelationRequest" class="text-button command-button command-important display-none">関連付<br>依頼確認</li>
+<?php endif; ?>
 <li id="commandUpdateAutoRelation" class="text-button command-button command-important display-none">自動<br>関連付け</li>
 
 <?php if ($isPopup): ?>
@@ -82,7 +87,8 @@ use App\View\AspitFoodView;
 </div>
 <div class="criteria-none-tab">
     <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
-    <table id="criteriaTable" class="criteria-table">
+    <table id="criteriaTable" class="criteria-table"
+           data-role="<?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? 'shiire' : 'kigyo' ?>">
         <tr>
             <td class="criteria-cell-label">
                 表示件数
@@ -92,55 +98,66 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
+        <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    <span>食材区分</span>
+                <td>
+                    <?= $this->AspitFood->radio('shokuzaiKbn', ["ASPIT取引食材", "自社管理食材"], ['val' => "0", "1"]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label-search" id="idKigyoSearch">
+                    <label for="kigyoCode">企業名称</label><?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('kigyo'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('kigyoCode', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
+                </td>
+            </tr>
+        <?php else: ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idShiiresakiSearch">
+                    <label for="shiiresakiCode">仕入先名称</label><?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('shiiresaki'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('shiiresakiCode', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
-                <span>食材区分</span>
-            <td>
-                <?= $this->AspitFood->radio('shokuzaiKbn', ["ASPIT取引食材", "自社管理食材"], ['val' => "0", "1"]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label-search" id="idKigyoSearch">
-                <label for="kigyoCode">企業名称</label><?= $this->AspitFood->loupeIcon(); ?>
-                <?php $this->addSearchLayerList('kigyo'); ?>
-            </td>
-            <td>
-                <?= $this->AspitFood->select('kigyoCode', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
-
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span>仕入先食材コード</span>
+                <span><?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '仕入先' : '企業' ?>食材コード</span>
             </td>
             <td>
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
-                    <div id="shiiresakiShokuzaiCodeRangeArea">
-                        <?= $this->AspitFood->text('shiiresakiShokuzaiCodeFrom', 13, ['class' => 'alphabet numeric-13']); ?>
+                    <div id="shokuzaiCodeRangeArea">
+                        <?= $this->AspitFood->text('shokuzaiCodeFrom', 13, ['class' => 'alphabet numeric-13']); ?>
                         ～
-                        <?= $this->AspitFood->text('shiiresakiShokuzaiCodeTo', 13, ['class' => 'alphabet numeric-13']); ?>
+                        <?= $this->AspitFood->text('shokuzaiCodeTo', 13, ['class' => 'alphabet numeric-13']); ?>
                     </div>
-                    <div id="shiiresakiShokuzaiCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('shiiresakiShokuzaiCodeList', 5, ['class' => 'alphabet numeric-13']); ?>
+                    <div id="shokuzaiCodeListArea" class="display-none">
+                        <?= $this->AspitFood->textarea('shokuzaiCodeList', 5, ['class' => 'alphabet numeric-13']); ?>
                     </div>
-                    <div id="shiiresakiShokuzaiCodeMethodArea">
-                        <?= $this->AspitFood->radio('shiiresakiShokuzaiCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
+                    <div id="shokuzaiCodeMethodArea">
+                        <?= $this->AspitFood->radio('shokuzaiCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <span>仕入先食材名称</span>
+                <span><?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '仕入先' : '企業' ?>食材名称</span>
             <td>
-                <?= $this->AspitFood->text('shiiresakiShokuzaiName', 50); ?>
-                <?= $this->AspitFood->radio('shiiresakiShokuzaiNameCondition', ["全て含む", "いずれかを含む"], ['val' => "1", "2"]); ?>
+                <?= $this->AspitFood->text('shokuzaiName', 50); ?>
+                <?= $this->AspitFood->radio('shokuzaiNameCondition', ["全て含む", "いずれかを含む"], ['val' => "1", "2"]); ?>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label shokuzai-update">
-                <span>仕入先食材更新</span>
+                <span><?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '仕入先' : '' ?>食材更新</span>
             </td>
             <td colspan="3">
                 <?= $this->AspitFood->nengappi('updateDate', 1900, 2999,
@@ -156,13 +173,15 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->radio('shohinUmu', ["全て", "無", "有"], ['val' => "0", "1", "2"]); ?>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span>商品関連付け依頼</span>
-            <td>
-                <?= $this->AspitFood->radio('shohinRequest', ["全て", "無", "有"], ['val' => "0", "1", "2"]); ?>
-            </td>
-        </tr>
+        <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    <span>商品関連付け依頼</span>
+                <td>
+                    <?= $this->AspitFood->radio('shohinRequest', ["全て", "無", "有"], ['val' => "0", "1", "2"]); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
@@ -215,7 +234,7 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'selectMeisaiForm', 'type' => 'post', 'target' => 'selectMeisaiForm', 'url' => $this->Url->build(['controller' => 'Fmf030', '_base' => false])]); ?>
 <input type="hidden" name="deleteFlag" value="">
-<input type="hidden" name="shiiresakiShokuzaiCode" value="">
+<input type="hidden" name="shokuzaiCode" value="">
 <input type="hidden" name="kigyoCode" value="">
 <input type="hidden" name="fdbFlg" value="">
 <?= $this->AspitFood->formEnd(); ?>

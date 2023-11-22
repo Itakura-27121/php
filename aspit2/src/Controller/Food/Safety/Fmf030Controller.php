@@ -176,16 +176,16 @@ class Fmf030Controller extends BaseAspitSafetyController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'kigyoCode'                       => ['0'],
-            'shiiresakiShokuzaiCodeFrom'      => '',
-            'shiiresakiShokuzaiCodeMethod'    => '1',
-            'shiiresakiShokuzaiName'          => '',
-            'shiiresakiShokuzaiNameCondition' => '',
-            'updateDate'                      => '',
-            'shohinUmu'                       => '0',
-            'shohinRequest'                   => '0',
-            'createDateTime'                  => '',
-            'shokuzaiKbn'                     => '0',
+            'kigyoCode'             => ['0'],
+            'shokuzaiCodeFrom'      => '',
+            'shokuzaiCodeMethod'    => '1',
+            'shokuzaiName'          => '',
+            'shokuzaiNameCondition' => '',
+            'updateDate'            => '',
+            'shohinUmu'             => '0',
+            'shohinRequest'         => '0',
+            'createDateTime'        => '',
+            'shokuzaiKbn'           => '0',
         ];
         $dao = new Fmf030Dao($this);
         $pagingData = new PagingItem();
@@ -196,9 +196,9 @@ class Fmf030Controller extends BaseAspitSafetyController
             if (strpos($key, 'resultArray') === 0) {
                 $valueArray = explode(',', $value);
                 $xArray = [
-                    'kigyoCode'              => $valueArray[0],
-                    'shiiresakiShokuzaiCode' => $valueArray[1],
-                    'shiiresakiShokuzaiName' => $valueArray[2]
+                    'kigyoCode'    => $valueArray[0],
+                    'shokuzaiCode' => $valueArray[1],
+                    'shokuzaiName' => $valueArray[2]
                 ];
                 $reSearchList[] = $xArray;
             }
@@ -210,8 +210,13 @@ class Fmf030Controller extends BaseAspitSafetyController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData, $reSearchList);
+                if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                    $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータ登録');
+                    $dao->insertWorkTable($createDateTime, $requestData, $reSearchList);
+                } else {
+                    $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品企業食材情報]ワークデータ登録');
+                    $dao->insertKigyoWorkTable($createDateTime, $requestData, $reSearchList);
+                }
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
@@ -223,8 +228,14 @@ class Fmf030Controller extends BaseAspitSafetyController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品業者食材情報]ワークデータのレコードを取得');
+                $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            } else {
+                $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品企業食材情報]ワークデータのレコードを取得');
+                $pagingData = $dao->selectSearchKigyoMeisai($createDateTime, $pagingData);
+            }
+
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -260,11 +271,11 @@ class Fmf030Controller extends BaseAspitSafetyController
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $kigyoCode = explode(',', $requestData['kigyoCode']);
-                $shiiresakiShokuzaiCode = explode(',', $requestData['shiiresakiShokuzaiCode']);
-                $shiiresakiShokuzaiName = explode(',', $requestData['shiiresakiShokuzaiName']);
+                $shokuzaiCode = explode(',', $requestData['shokuzaiCode']);
+                $shokuzaiName = explode(',', $requestData['shokuzaiName']);
                 $count = 0;
                 for ($i = 0; $i < count($kigyoCode); $i++) {
-                    $count += $dao->updateMailList($kigyoCode[$i], $shiiresakiShokuzaiCode[$i], $shiiresakiShokuzaiName[$i], $updateDateTime);
+                    $count += $dao->updateMailList($kigyoCode[$i], $shokuzaiCode[$i], $shokuzaiName[$i], $updateDateTime);
                 }
                 return $count;
             }, $dao->getConnectionNo());
@@ -319,7 +330,7 @@ class Fmf030Controller extends BaseAspitSafetyController
             $rowCount = 0;
             foreach ($resultArrayData as $value) {
                 $resultArray = array();
-                $names = array('shokuzaiKbn', 'kigyoCode', 'kigyoName', 'shiiresakiShokuzaiCode', 'shiiresakiShokuzaiName', 'janCode');
+                $names = array('shokuzaiKbn', 'kigyoCode', 'kigyoName', 'shokuzaiCode', 'shokuzaiName', 'janCode');
                 $result = explode(",", $value);
                 for ($i = 0; $i < count($result); $i++) {
                     $resultArray[$names[$i]] = $result[$i];
@@ -355,7 +366,9 @@ class Fmf030Controller extends BaseAspitSafetyController
                         //既に関連付けのある食材を選択していたら自動関連付けで上書きするか仕様確認が必要
                         $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                         $dao->deleteShohinRelation($resultArray, $resultArray['kigyoCode']);
-                        if ($resultArray['kigyoCode'] === '0' or !$dao->selectExistShohinRelation($resultArray)) {
+                        if ($resultArray['kigyoCode'] === '0'
+                            or !$dao->selectExistShohinRelation($resultArray)
+                            or $this->getAspitSession()->workUserType() === UserType::HONBU) {
                             return $dao->insertShohinRelation($resultArray, $resultArray['kigyoCode'], $updateDateTime);
                         }
                     }, $dao->getConnectionNo());
@@ -543,6 +556,8 @@ class Fmf030Controller extends BaseAspitSafetyController
                     $status = $dao->selectSearchStatus($createDateTime);
                     if ($status === LStatusCode::SUCCESSFUL) {
                         $dao->updateFmp080WorkRowNumber($createDateTime);
+                    } elseif ($status === LStatusCode::NG) {
+                        throw new AspitDatabaseException();
                     }
                     break;
                 case CODE_PROCESSING:
@@ -667,7 +682,9 @@ class Fmf030Controller extends BaseAspitSafetyController
                 $count = 0;
                 for ($i = 0; $i < count($kigyoCode); $i++) {
                     $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
-                    if ($kigyoCode[$i] === '0' or !$dao->selectExistShohinRelation($requestData)) {
+                    if ($kigyoCode[$i] === '0'
+                        or !$dao->selectExistShohinRelation($requestData)
+                        or $this->getAspitSession()->workUserType() === UserType::HONBU) {
                         $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $updateDateTime);
                     }
                 }
@@ -757,12 +774,12 @@ class Fmf030Controller extends BaseAspitSafetyController
                 //・ワークデータを登録
                 foreach ($resultArrayData as $value) {
                     $resultArray = array();
-                    $names = array('kigyoCode', 'shiiresakiShokuzaiCode');
+                    $names = array('kigyoCode', 'shokuzaiCode');
                     $result = explode(",", $value);
                     for ($i = 0; $i < count($result); $i++) {
                         $resultArray[$names[$i]] = $result[$i];
                     }
-                    $dao->insertWorkForPdf($resultArray["kigyoCode"], $resultArray["shiiresakiShokuzaiCode"], $createDateTimePDF, $createDateTimeShohinRequest, $createDateTime);
+                    $dao->insertWorkForPdf($resultArray["kigyoCode"], $resultArray["shokuzaiCode"], $createDateTimePDF, $createDateTimeShohinRequest, $createDateTime);
                 }
             }, $dao->getConnectionNo());
             //・ワーク抽出ＳＱＬ構築と存在チェック
@@ -853,12 +870,12 @@ class Fmf030Controller extends BaseAspitSafetyController
             $dataRowCount = 0;
             foreach ($resultArrayData as $value) {
                 $resultArray = array();
-                $names = array('kigyoCode', 'shiiresakiShokuzaiCode');
+                $names = array('kigyoCode', 'shokuzaiCode');
                 $result = explode(",", $value);
                 for ($i = 0; $i < count($result); $i++) {
                     $resultArray[$names[$i]] = $result[$i];
                 }
-                $record = $dao->selectDownloadFileInfo($resultArray["kigyoCode"], $resultArray["shiiresakiShokuzaiCode"], $createDateTime);
+                $record = $dao->selectDownloadFileInfo($resultArray["kigyoCode"], $resultArray["shokuzaiCode"], $createDateTime);
                 $csvRow = [
                     '"' . $record['メーカーコード'] . '"',
                     '"' . $record['メーカープライベートコード'] . '"',
