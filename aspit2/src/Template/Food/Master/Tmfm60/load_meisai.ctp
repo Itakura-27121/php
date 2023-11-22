@@ -5,7 +5,7 @@ use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
- * 「仕入先ユーザ登録」のサンプル明細画面のCTPファイル。
+ * 「仕入先ユーザ登録」のユーザ明細画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

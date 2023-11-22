@@ -216,7 +216,7 @@ function asHideMainMessage() {
 
 //endregion
 
-//region loadMeisai用の関数（サンプル明細画面）
+//region loadMeisai用の関数（ユーザ明細画面）
 
 //同時実行抑止のための、明細追加可否フラグ
 let appendable_loadMeisai = false;
@@ -423,7 +423,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（サンプル明細画面）
+//region スマートフォンの場合のみ有効な関数（ユーザ明細画面）
 
 /**
  * loadMeisai用のスクロール時処理
@@ -516,7 +516,7 @@ function as_loadMeisai_forAppend_error(code) {
 
 //endregion
 
-//region updateRecords用の関数（更新処理）
+//region updateRecords用の関数（ユーザの利用可否切り替え更新処理）
 
 /**
  * updateRecordsボタン押下時処理。
@@ -698,7 +698,7 @@ function as_loadLayerInsert(vData) {
 
 //endregion
 
-//region insertRecord用の関数（登録処理）
+//region insertRecord用の関数（ユーザの登録/更新処理）
 
 /**
  * insertRecordボタン押下時処理。

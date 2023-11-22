@@ -136,15 +136,15 @@ class Tmfm60Controller extends BaseAspitMasterController
     }
 
     /**
-     * サンプル明細画面HTML読み込み処理。
+     * ユーザ明細画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm60/loadMeisai で呼ばれる。
      */
     public function loadMeisai()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('サンプル明細画面HTML読み込み処理');
-        $this->logger->debug('Tmfm60Controller->loadMeisai：サンプル明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ユーザ明細画面HTML読み込み処理');
+        $this->logger->debug('Tmfm60Controller->loadMeisai：ユーザ明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -199,7 +199,7 @@ class Tmfm60Controller extends BaseAspitMasterController
     }
 
     /**
-     * サンプル明細画面追加HTML読み込み処理（スマートフォン用）。
+     * ユーザ明細画面追加HTML読み込み処理（スマートフォン用）。
      *
      * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
      * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
@@ -209,8 +209,8 @@ class Tmfm60Controller extends BaseAspitMasterController
     public function loadMeisaiForAppend()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('サンプル明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tmfm60Controller->loadMeisaiForAppend：サンプル明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ユーザ明細画面追加HTML読み込み処理');
+        $this->logger->debug('Tmfm60Controller->loadMeisaiForAppend：ユーザ明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -249,15 +249,15 @@ class Tmfm60Controller extends BaseAspitMasterController
     }
 
     /**
-     * 更新処理。
+     * ユーザの利用可否切り替え更新処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm60/updateRecords で呼ばれる。
      */
     public function updateRecords()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('更新処理');
-        $this->logger->debug('Tmfm60Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ユーザの利用可否切り替え更新処理');
+        $this->logger->debug('Tmfm60Controller->updateRecords：ユーザの利用可否切り替え更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -265,7 +265,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         $dao = new Tmfm60Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
-        //・更新処理
+        //・ユーザの利用可否切り替え更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
@@ -281,7 +281,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
-                $this->logger->debug('Tmfm60Controller->updateRecords：更新処理成功');
+                $this->logger->debug('Tmfm60Controller->updateRecords：ユーザの利用可否切り替え更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             } else {
@@ -290,7 +290,7 @@ class Tmfm60Controller extends BaseAspitMasterController
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tmfm60Controller->updateRecords：更新処理エラー', $e);
+            $this->logger->error('Tmfm60Controller->updateRecords：ユーザの利用可否切り替え更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -331,22 +331,22 @@ class Tmfm60Controller extends BaseAspitMasterController
     }
 
     /**
-     * 登録処理。
+     * ユーザの登録/更新処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm60/insertRecord で呼ばれる。
      */
     public function insertRecord()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('登録処理');
-        $this->logger->debug('Tmfm60Controller->insertRecord：登録処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ユーザの登録/更新処理');
+        $this->logger->debug('Tmfm60Controller->insertRecord：ユーザの登録/更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfm60Dao($this);
 
-        //・登録処理
+        //・ユーザの登録/更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルへの登録
@@ -357,11 +357,11 @@ class Tmfm60Controller extends BaseAspitMasterController
                 return $dao->insertRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            $this->logger->debug('Tmfm60Controller->insertRecord：登録処理成功');
+            $this->logger->debug('Tmfm60Controller->insertRecord：ユーザの登録/更新処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Tmfm60Controller->insertRecord：登録処理エラー', $e);
+            $this->logger->error('Tmfm60Controller->insertRecord：ユーザの登録/更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
