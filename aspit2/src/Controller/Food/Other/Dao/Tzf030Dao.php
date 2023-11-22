@@ -415,6 +415,9 @@ SQL;
         $workDataList = $this->selectWork($createDateTime, $pagingData);
         $workDataList->data = array_map(function ($data) use ($displayItemList) {
             $primaryKeyList = array_map(function ($primaryKey) {
+                if (strstr($primaryKey, '.')) {
+                    $primaryKey = mb_substr($primaryKey, mb_strrpos($primaryKey, '.') + 1, mb_strlen($primaryKey));
+                }
                 return '検索' . $primaryKey;
             }, explode(',', $data['主キー']));
             $primaryKeyDataList = explode(',', $data['主キーの値']);
@@ -762,6 +765,9 @@ SQL;
         $stmt->bindIntValue('recodeNo', $recodeNo);
         $stmt->bindStrValue('primaryKey', $searchConditionData['検索項目']);
         $primaryKeyData = array_map(function ($searchCondition) use ($targetData) {
+            if (strstr($searchCondition, '.')) {
+                $searchCondition = mb_substr($searchCondition, mb_strrpos($searchCondition, '.') + 1, mb_strlen($searchCondition));
+            }
             return $targetData[$searchCondition];
         }, explode(',', $searchConditionData['検索項目']));
         $stmt->bindStrValue('primaryKeyData', implode(',', $primaryKeyData));
