@@ -196,7 +196,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・メーカーログイン判定（なりすましを加味）
-            $requestData['isMaker'] = $dao->selectMakerInfo($requestData['makerCode'])['isMaker'];
+            $requestData['isMaker'] = $dao->selectMakerInfo($requestData['makerCode'])['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'];
 
             //・商品情報の存在チェック
             $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);

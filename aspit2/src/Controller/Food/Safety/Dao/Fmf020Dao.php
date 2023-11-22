@@ -77,14 +77,27 @@ class Fmf020Dao extends BaseAspitFoodDao
      */
     public function selectMakerInfo(string $makerCode): array
     {
+        $info = [];
         switch ($this->getAspitSession()->workUserType()) {
             case UserType::MAKER:
-                return $this->selectMakerInfo_maker();
+                $info += $this->selectMakerInfo_maker();
+                break;
             case UserType::SHIIRE:
-                return $this->selectMakerInfo_shiiresaki($makerCode);
+                $info += $this->selectMakerInfo_shiiresaki($makerCode);
+                break;
             default:
-                return ['isMaker' => false];
+                break;
         }
+        return $info + [
+                'ﾒｰｶｰCD'         => '',
+                'ﾒｰｶｰｺｰﾄﾞ区分'   => '',
+                'ﾒｰｶｰ名称'       => '',
+                'ﾒｰｶｰｶﾅ名称'     => '',
+                'ﾒｰｶｰ略称'       => '',
+                'ﾒｰｶｰ略称ｶﾅ名称' => '',
+                '関連ﾕｰｻﾞID'     => '',
+                'ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'  => '0',
+            ];
     }
 
     /**
@@ -104,8 +117,9 @@ SELECT
 ,[ﾒｰｶｰｶﾅ名称]
 ,[ﾒｰｶｰ略称]
 ,[ﾒｰｶｰ略称ｶﾅ名称]
-,'' AS 関連ﾕｰｻﾞID
+,'' AS [関連ﾕｰｻﾞID]
 ,[ASPITﾒｰｶｰCD]
+,1 AS [ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ]
  FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
  WHERE [ASPITﾒｰｶｰCD] = :workComCode
 SQL;
@@ -114,7 +128,7 @@ SQL;
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
         //１行の全項目取得用
         try {
-            return $stmt->selectFirstRow() + ['isMaker' => true];
+            return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             //あり得ない
             throw new AspitDatabaseUnexpectedException();
@@ -139,8 +153,9 @@ SELECT
 ,[ﾒｰｶｰｶﾅ名称]
 ,[ﾒｰｶｰ略称]
 ,[ﾒｰｶｰ略称ｶﾅ名称]
-,ISNULL([関連ﾕｰｻﾞID], '') AS 関連ﾕｰｻﾞID
+,ISNULL([関連ﾕｰｻﾞID], '') AS [関連ﾕｰｻﾞID]
 ,[ASPITﾒｰｶｰCD]
+,CASE WHEN ISNULL([関連ﾕｰｻﾞID], '') > '' THEN 1 ELSE 0 END AS [ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ]
  FROM [M_ﾕｰｻﾞ関連付け] WITH(NOLOCK)
  INNER JOIN [M_ﾒｰｶｰ] WITH(NOLOCK)
  ON [M_ﾕｰｻﾞ関連付け].[関連企業CD] = [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
@@ -161,14 +176,11 @@ SQL;
         }
         //１行の全項目取得用
         try {
-            $data = $stmt->selectFirstRow();
-            $isMaker = $data['関連ﾕｰｻﾞID'] > '';
+            return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             //データ無し
-            $data = [];
-            $isMaker = false;
+            return [];
         }
-        return $data + ['isMaker' => $isMaker];
     }
 
     /**
