@@ -1,15 +1,14 @@
 /*以下、グローバル変数定義 */
 /*global requestForm: false */
 /*global inputForm: false */
+/*global downloadFileForm: false */
+/*global downloadPdfForm: false */
 
 /*global openWindowTmf210Form: false */
 /*global openWindowTmf310Form: false */
 /*global openWindowTmf430Form: false */
 /*global openWindowFmf021Form: false */
 /*global openWindowFmf022Form: false */
-
-/*global downloadFileForm: false */
-/*global downloadPdfForm: false */
 
 /*global shokuzaiFileUpload_criteriaForm: false */
 
@@ -89,9 +88,16 @@
  * ファイルダウンロードフォームの要素定義
  *
  * @typedef {Object} downloadFileForm
+ * @property {Object} createDateTime
+ * @property {Object} approvedRequestId
+ * @property {Object} gyoshaCode
+ * @property {Object} kigyoCode
+ * @property {Object} makerCode
+ * @property {Object} makerPrivateCode
+ * @property {Object} commonShohinCode
  * @property {Object} imageKubun
  * @property {Object} fileCode
- * @property {Object} isMaster
+ * @property {Object} tableType
  */
 
 /**
@@ -660,12 +666,12 @@ function asOnClick_loadDataTemp(vObj) {
     const $obj = $(vObj);
     const xMergeData = [
         {"name": "tempLoad_loadType", "value": "temp"}, //サーバ側で取得先制御用 TMP or WM
-        {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
-        {"name": "tempLoad_gyoshaCode", "value": $obj.data("gyoshaCode")},
-        {"name": "tempLoad_kigyoCode", "value": $obj.data("kigyoCode")},
-        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
-        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
+        {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
+        {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
+        {"name": "kigyoCode", "value": $obj.data("kigyoCode")},
+        {"name": "makerCode", "value": $obj.data("makerCode")},
+        {"name": "makerPrivateCode", "value": $obj.data("makerPrivateCode")},
+        {"name": "commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -684,12 +690,12 @@ function asOnClick_loadDataWork(vObj) {
     const $obj = $(vObj);
     const xMergeData = [
         {"name": "tempLoad_loadType", "value": "work"}, //サーバ側で取得先制御用 TMP or WM
-        {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
-        {"name": "tempLoad_aspitId", "value": $obj.data("aspitId")},
-        {"name": "tempLoad_gyoshaCode", "value": $obj.data("gyoshaCode")},
-        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
-        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
+        {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
+        {"name": "aspitId", "value": $obj.data("aspitId")},
+        {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
+        {"name": "makerCode", "value": $obj.data("makerCode")},
+        {"name": "makerPrivateCode", "value": $obj.data("makerPrivateCode")},
+        {"name": "commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -803,8 +809,8 @@ function asOnClick_loadDataRefer() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO 更新完了したので requestForm を登録データで更新？
-    //$(inputForm.isUpdate).value("1");
+    //・参照画面を表示した時の状態にする
+    $(inputForm.isUpdate).val("1");
 
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, null, null));
@@ -2169,8 +2175,10 @@ function as_updateWorkRecords(vData) {
         , data: vData
         , success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                //・待ち合わせ
-                as_waitValidate(json);
+                //・待ち合わせ（初回は5秒）
+                setTimeout(() => {
+                    as_waitValidate(json);
+                }, 5000);
             } else {
                 //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
@@ -2476,12 +2484,12 @@ function as_updateTemporary(vData) {
                 const xMergeData = [
                     {"name": "command", "value": "temporary"},
                     {"name": "tempLoad_loadType", "value": "temp"}, //一時保存データ読込と同じパラメータを渡す。
-                    {"name": "tempLoad_createDateTime", "value": json.createDateTime},
-                    {"name": "tempLoad_gyoshaCode", "value": json.primaryKeys["gyoshaCode"]},
-                    {"name": "tempLoad_kigyoCode", "value": json.primaryKeys["kigyoCode"]},
-                    {"name": "tempLoad_makerCode", "value": json.primaryKeys["makerCode"]},
-                    {"name": "tempLoad_makerPrivateCode", "value": json.primaryKeys["makerPrivateCode"]},
-                    {"name": "tempLoad_commonShohinCode", "value": json.primaryKeys["commonShohinCode"]},
+                    {"name": "createDateTime_TMP", "value": json.createDateTime},
+                    {"name": "gyoshaCode", "value": json.primaryKeys["gyoshaCode"]},
+                    {"name": "kigyoCode", "value": json.primaryKeys["kigyoCode"]},
+                    {"name": "makerCode", "value": json.primaryKeys["makerCode"]},
+                    {"name": "makerPrivateCode", "value": json.primaryKeys["makerPrivateCode"]},
+                    {"name": "commonShohinCode", "value": json.primaryKeys["commonShohinCode"]},
                 ];
                 //FDB情報表示
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -2639,10 +2647,17 @@ function as_updateShonin(vData) {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function as_downloadFdbFile(vObj) {
-    downloadFileForm.createDateTime.value = $(inputForm.createDateTime).val();
-    downloadFileForm.imageKubun.value = $(vObj).data("imageKubun");
-    downloadFileForm.fileCode.value = $(vObj).data("fileCode");
-    downloadFileForm.isMaster.value = $(vObj).data("isMaster");
+    const $obj = $(vObj);
+    downloadFileForm.createDateTime.value = $obj.data("createDateTime");
+    downloadFileForm.approvedRequestId.value = $obj.data("approvedRequestId");
+    downloadFileForm.gyoshaCode.value = $obj.data("gyoshaCode");
+    downloadFileForm.kigyoCode.value = $obj.data("kigyoCode");
+    downloadFileForm.makerCode.value = $obj.data("makerCode");
+    downloadFileForm.makerPrivateCode.value = $obj.data("makerPrivateCode");
+    downloadFileForm.commonShohinCode.value = $obj.data("commonShohinCode");
+    downloadFileForm.imageKubun.value = $obj.data("imageKubun");
+    downloadFileForm.fileCode.value = $obj.data("fileCode");
+    downloadFileForm.tableType.value = $obj.data("tableType");
     downloadFileForm.submit();
 }
 

@@ -307,13 +307,6 @@ class Fmf020Controller extends BaseAspitSafetyController
 
                     //・以降はこの作成日時でWMを参照する
                     $requestData['createDateTime'] = $createDateTime;
-
-                    //・一時保存データ読込時、一時保存テーブルの作成日時を保持（登録完了時のTMP削除用）
-                    if (array_key_exists('tempLoad_loadType', $requestData)) {
-                        if ($requestData['tempLoad_loadType'] === 'temp') {
-                            $requestData['createDateTime_TMP'] = $requestData['tempLoad_createDateTime'];
-                        }
-                    }
                 }
             }
 
@@ -341,7 +334,15 @@ class Fmf020Controller extends BaseAspitSafetyController
                     ];
                 }
 
-                //TODO ↓どのテーブルから取得したか、$requestDataに含めたい 左側右側
+                //・参照元テーブル区分を取得（左側）
+                $requestData['tableTypeL'] = $dao->getFdbTableTypeOfLeft($requestData);
+                //・参照元テーブル区分を取得（右側）
+                //-- 承認モードかつ確認画面, 更新時かつ入力画面
+                if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM ||
+                    $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
+                    $requestData['tableTypeR'] = $dao->getFdbTableTypeOfRight($requestData);
+                }
+
                 //・商品情報用アイテムクラスを取得
                 $fdbShohin = $dao->selectFdbInfoItem(MasterKeyCode::SHOHIN, $requestData, $makerInfo);
                 //・ITF情報用アイテムクラスを取得
@@ -1645,17 +1646,16 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
         $requestData += [
-            'isMaker'           => '',
+            'createDateTime'    => '',
+            'approvedRequestId' => '0',
             'gyoshaCode'        => '0',
             'kigyoCode'         => '0',
             'makerCode'         => '',
             'makerPrivateCode'  => '',
             'commonShohinCode'  => '',
-            'approvedRequestId' => '0',
-            'createDateTime'    => '',
             'imageKubun'        => '',
             'fileCode'          => '0',
-            'isMaster'          => '',
+            'tableType'         => '',
         ];
 
         try {

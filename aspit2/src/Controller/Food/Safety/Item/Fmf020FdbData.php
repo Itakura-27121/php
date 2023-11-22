@@ -26,16 +26,18 @@ class Fmf020FdbData
     private $fdbFixedList = [];
     /** @var array [M_FDBﾏｽﾀ項目名管理]リスト（タブ項目） */
     private $fdbTabList = [];
+
     /** @var array FDB情報リスト */
     private $fdbDataList = [];
     /** @var array FDB情報リスト（マスタ） */
     private $fdbMasterDataList = [];
-    /** @var array 差異フラグリスト */
-    private $diffFlgList = [];
     /** @var array 画像リスト */
     private $imageList = [];
     /** @var array 画像リスト（マスタ） */
     private $fdbMasterImageList = [];
+
+    /** @var array 差異フラグリスト */
+    private $diffFlgList = [];
     /** @var array FDB情報リスト存在フラグ */
     private $existFdbData = false;
     //endregion

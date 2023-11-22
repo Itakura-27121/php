@@ -174,19 +174,17 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 画像ファイルダウンロードForm */ ?>
-<?php /* TODO:一時保存から参照する場合が考慮されてない */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
-<input type="hidden" name="isMaker" value="<?= h($requestData['isMaker']) ?>">
+<input type="hidden" name="createDateTime" value="">
+<input type="hidden" name="approvedRequestId" value="<?= h($requestData['approvedRequestId']) ?>">
 <input type="hidden" name="gyoshaCode" value="<?= h($requestData['gyoshaCode']) ?>">
 <input type="hidden" name="kigyoCode" value="<?= h($requestData['kigyoCode']) ?>">
 <input type="hidden" name="makerCode" value="<?= h($requestData['makerCode']) ?>">
 <input type="hidden" name="makerPrivateCode" value="<?= h($requestData['makerPrivateCode']) ?>">
 <input type="hidden" name="commonShohinCode" value="<?= h($requestData['commonShohinCode']) ?>">
-<input type="hidden" name="approvedRequestId" value="<?= h($requestData['approvedRequestId']) ?>">
-<input type="hidden" name="createDateTime" value="">
 <input type="hidden" name="imageKubun" value="">
 <input type="hidden" name="fileCode" value="">
-<input type="hidden" name="isMaster" value="">
+<input type="hidden" name="tableType" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 規格書ダウンロードForm */ ?>

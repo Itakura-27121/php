@@ -377,6 +377,41 @@ SQL;
 
     //region FDB情報の取得処理
     /**
+     * 参照元テーブル区分（左側）の取得処理。
+     *
+     * ・返却値は、ワーク登録時やFDB情報テーブル取得時に参照元テーブルを判断する際に利用する。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return string 参照元FDBテーブル区分
+     */
+    public function getFdbTableTypeOfLeft(array $requestData): string
+    {
+        return $this->getFdbTableType($requestData);
+    }
+
+    /**
+     * 参照元テーブル区分（右側）の取得処理。
+     *
+     * ・返却値は、ワーク登録時やFDB情報テーブル取得時に参照元テーブルを判断する際に利用する。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return string 参照元FDBテーブル区分
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function getFdbTableTypeOfRight(array $requestData): string
+    {
+        //・承認前の承認依頼IDを取得
+        $requestId = $this->selectApprovedRequestId($requestData);
+        if ($requestId > '0') {
+            //M_ or _企業から参照
+            return $this->getFdbTableTypeAsApprovedRequest((int)$requestId);
+        } else {
+            //・取得しない
+            return '';
+        }
+    }
+
+    /**
      * FDB情報アイテムクラスの取得処理。
      *
      * - M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理
@@ -414,33 +449,27 @@ SQL;
         $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode, $criteria, $makerInfo));
 
         //４．FDB情報を取得（左側）
-        $typeLeft = $this->getFdbTableType($requestData);
-        $dataLeft = $this->selectFdbDataList($masterKeyCode, $typeLeft, $requestData);
+        $tableTypeL = $requestData['tableTypeL'];
+        $dataListL = $this->selectFdbDataList($masterKeyCode, $tableTypeL, $requestData);
 
         //４´．FDB情報を取得（右側）
-        $typeRight = '';
-        $dataRight = [];
-        //①承認モードかつ確認画面のとき取得
-        //②更新時かつ入力画面のとき取得
-        if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
-            $requestData['isUpdate'] && $requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
-            $requestId = $this->selectApprovedRequestId($requestData);
-            if ($requestId > '0') {
-                //M_ or _企業から参照
-                $typeRight = $this->getFdbTableTypeAsApprovedRequest((int)$requestId);
-                $dataRight = $this->selectFdbDataList($masterKeyCode, $typeRight, $requestData);
-            }
+        $tableTypeR = $requestData['tableTypeR'];
+        $dataListR = [];
+        if ($tableTypeR > '') {
+            //参照元の指定がある
+            $dataListR = $this->selectFdbDataList($masterKeyCode, $tableTypeR, $requestData);
         }
-        $fdbData->setDataList($dataLeft, $dataRight);
+        $fdbData->setDataList($dataListL, $dataListR);
 
-        //５．画像のキー項目を取得
+        //５．画像情報を取得
         if ($masterKeyCode === MasterKeyCode::IMAGE) {
-            $imageLeft = $this->selectFdbImageInfo($typeLeft, $requestData);
-            $imageRight = [];
-            if ($this->notEmpty($dataRight)) {
-                $imageRight = $this->selectFdbImageInfo($typeRight, $requestData);
+            $imageInfoL = $this->selectFdbImageInfo($tableTypeL, $requestData);
+            $imageInfoR = [];
+            //右側取得ありの場合、画像情報も取得
+            if ($this->notEmpty($dataListR)) {
+                $imageInfoR = $this->selectFdbImageInfo($tableTypeR, $requestData);
             }
-            $fdbData->setImageList($imageLeft, $imageRight);
+            $fdbData->setImageList($imageInfoL, $imageInfoR);
         }
 
         return $fdbData;
@@ -934,7 +963,7 @@ SQL;
      * [M_FDB画像情報]の画像キー項目リストの取得処理。
      *
      * ・ASPIT業務共通部品ヘルパーのFDB画像部品に渡すためのキー情報を返却する。
-     * ・'type'は、呼び出すFDB画像部品を分岐させるために用いる。
+     * ・'tableType'は、呼び出すFDB画像部品を分岐させるために用いる。
      *
      * @param string $fdbTableType 参照元FDBテーブル区分
      * @param array  $requestData  画面からのリクエストデータ
@@ -943,25 +972,6 @@ SQL;
      */
     private function selectFdbImageInfo(string $fdbTableType, array $requestData): array
     {
-        //・呼び出す共通部品の制御用
-        switch ($fdbTableType) {
-            case self::FDB_TABLE_TYPE_WORK:
-                $type = 'work';
-                break;
-            case self::FDB_TABLE_TYPE_TEMP:
-                $type = 'temp';
-                break;
-            case self::FDB_TABLE_TYPE_SHONIN:
-                $type = 'unapproved';
-                break;
-            case self::FDB_TABLE_TYPE_KIGYO:
-                $type = 'kigyo';
-                break;
-            default:
-                $type = '';
-                break;
-        }
-
         //・抽出条件
         $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
 
@@ -982,7 +992,7 @@ SQL;
                     //・項目連番=1~3を添付ファイルとする。
                     $key = MasterKeyCode::IMAGE . '_' . $category . '_' . $idx;
                     $list[$key] = $criteria + [
-                            'type'       => $type,
+                            'tableType'  => $fdbTableType,
                             'imageKubun' => $category,
                             'fileCode'   => $idx,
                             'exist'      => $exist,
@@ -1020,7 +1030,7 @@ SQL;
                 //・項目連番=1を画像ファイルとする。
                 $key = MasterKeyCode::IMAGE . '_' . $category . '_1';
                 $list[$key] = $criteria + [
-                        'type'       => $type,
+                        'tableType'  => $fdbTableType,
                         'imageKubun' => $category,
                         'fileCode'   => '',
                         'exist'      => $exist,
@@ -1039,7 +1049,7 @@ SQL;
      */
     public function selectItfCodeList(array $requestData): array
     {
-        $fdbTableType = $this->getFdbTableType($requestData);
+        $fdbTableType = $requestData['tableTypeL'];
         //・抽出条件の取得
         $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
         $criteria += [
@@ -1058,7 +1068,7 @@ SQL;
      */
     public function selectUchiwakeCodeList(array $requestData): array
     {
-        $fdbTableType = $this->getFdbTableType($requestData);
+        $fdbTableType = $requestData['tableTypeL'];
         //・抽出条件の取得
         $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
         $criteria += [
@@ -1169,21 +1179,21 @@ SQL;
                     $criteria = array_merge($criteria, $primaryKeys);
                 } else {
                     //-- 一時保存データ読込画面からは、ワークテーブルから取得
-                    $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
-                    $criteria['aspitId'] = $requestData['tempLoad_aspitId'];
-                    $criteria['gyoshaCode'] = $requestData['tempLoad_gyoshaCode'];
-                    $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
-                    $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
-                    $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
+                    $criteria['createDateTime'] = $requestData['createDateTime_TMP'] ?: $requestData['createDateTime'];
+                    $criteria['aspitId'] = $requestData['aspitId'];
+                    $criteria['gyoshaCode'] = $requestData['gyoshaCode'];
+                    $criteria['makerCode'] = $requestData['makerCode'];
+                    $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
+                    $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 }
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
-                $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
-                $criteria['gyoshaCode'] = $requestData['tempLoad_gyoshaCode'];
-                $criteria['kigyoCode'] = $requestData['tempLoad_kigyoCode'];
-                $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
-                $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
-                $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
+                $criteria['createDateTime'] = $requestData['createDateTime_TMP'] ?: $requestData['createDateTime'];
+                $criteria['gyoshaCode'] = $requestData['gyoshaCode'];
+                $criteria['kigyoCode'] = $requestData['kigyoCode'];
+                $criteria['makerCode'] = $requestData['makerCode'];
+                $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
+                $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 break;
             case self::FDB_TABLE_TYPE_SHONIN:
                 //・承認前テーブルの業者CDには作業ユーザ企業CDが設定されている（企業CDも入る）
@@ -2071,20 +2081,20 @@ SQL;
                     $criteria = array_merge($criteria, $primaryKeys);
                 } else {
                     //-- 一時保存データ読込画面からは、ワークテーブルから取得
-                    $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
-                    $criteria['aspitId'] = $requestData['tempLoad_aspitId'];
-                    $criteria['gyoshaCode'] = $requestData['tempLoad_gyoshaCode'];
-                    $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
-                    $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
-                    $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
+                    $criteria['createDateTime'] = $requestData['createDateTime_TMP'] ?: $requestData['createDateTime'];
+                    $criteria['aspitId'] = $requestData['aspitId'];
+                    $criteria['gyoshaCode'] = $requestData['gyoshaCode'];
+                    $criteria['makerCode'] = $requestData['makerCode'];
+                    $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
+                    $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 }
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
-                $criteria['createDateTime'] = $requestData['tempLoad_createDateTime'];
-                $criteria['gyoshaCode'] = $requestData['tempLoad_gyoshaCode'];
-                $criteria['makerCode'] = $requestData['tempLoad_makerCode'];
-                $criteria['makerPrivateCode'] = $requestData['tempLoad_makerPrivateCode'];
-                $criteria['commonShohinCode'] = $requestData['tempLoad_commonShohinCode'];
+                $criteria['createDateTime'] = $requestData['createDateTime_TMP'] ?: $requestData['createDateTime'];
+                $criteria['gyoshaCode'] = $requestData['gyoshaCode'];
+                $criteria['makerCode'] = $requestData['makerCode'];
+                $criteria['makerPrivateCode'] = $requestData['makerPrivateCode'];
+                $criteria['commonShohinCode'] = $requestData['commonShohinCode'];
                 break;
             case self::FDB_TABLE_TYPE_MAIN:
                 $criteria['gyoshaCode'] = $requestData['gyoshaCode'];
@@ -2791,12 +2801,11 @@ SQL;
      */
     public function insertWorkRecords(array $requestData, array $makerInfo, string $createDateTime)
     {
-        //・更新時、承認前を参照する
+        //・参照元テーブルの取得
+        //-- 更新時、承認前を参照
         if ($requestData['isUpdate']) {
             $requestData['approvedRequestId'] = $this->selectApprovedRequestId($requestData);
         }
-
-        //・参照元テーブルの取得
         $fdbTableType = $this->getFdbTableType($requestData);
 
         //・固定登録値
@@ -5440,15 +5449,8 @@ SQL;
     public function selectFdbFile(array $requestData): array
     {
         //・参照元テーブルの取得
-        if ($requestData['isMaster']) {
-            if ($requestData['kigyoCode'] > '0') {
-                $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
-            } else {
-                $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
-            }
-        } else {
-            $fdbTableType = $this->getFdbTableType($requestData);
-        }
+        $fdbTableType = $requestData['tableType'];
+
         //・抽出条件
         $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
 
