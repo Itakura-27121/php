@@ -44,8 +44,8 @@ use App\View\AspitFoodView;
 <!--コマンドリスト（右側）-->
 <?php if ($this->getAspitSession()->workUserType() === UserType::SHIIRE): ?>
     <li id="commandUpdateRelationRequest" class="text-button command-button command-important display-none">関連付<br>依頼確認</li>
-    <li id="commandUpdateAutoRelation" class="text-button command-button command-important display-none">自動<br>関連付け</li>
 <?php endif; ?>
+<li id="commandUpdateAutoRelation" class="text-button command-button command-important display-none">自動<br>関連付け</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>

@@ -215,7 +215,7 @@ class Fmf030Controller extends BaseAspitSafetyController
                     $dao->insertWorkTable($createDateTime, $requestData, $reSearchList);
                 } else {
                     $this->logger->debug('Fmf030Controller->loadMeisai：[WM_FDB商品企業食材情報]ワークデータ登録');
-                    $dao->insertKigyoWorkTable($createDateTime, $requestData);
+                    $dao->insertKigyoWorkTable($createDateTime, $requestData, $reSearchList);
                 }
 
                 //・初回は１ページ目を表示
@@ -366,7 +366,9 @@ class Fmf030Controller extends BaseAspitSafetyController
                         //既に関連付けのある食材を選択していたら自動関連付けで上書きするか仕様確認が必要
                         $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                         $dao->deleteShohinRelation($resultArray, $resultArray['kigyoCode']);
-                        if ($resultArray['kigyoCode'] === '0' or !$dao->selectExistShohinRelation($resultArray)) {
+                        if ($resultArray['kigyoCode'] === '0'
+                            or !$dao->selectExistShohinRelation($resultArray)
+                            or $this->getAspitSession()->workUserType() === UserType::HONBU) {
                             return $dao->insertShohinRelation($resultArray, $resultArray['kigyoCode'], $updateDateTime);
                         }
                     }, $dao->getConnectionNo());
@@ -680,7 +682,9 @@ class Fmf030Controller extends BaseAspitSafetyController
                 $count = 0;
                 for ($i = 0; $i < count($kigyoCode); $i++) {
                     $dao->deleteShohinRelation($requestData, $kigyoCode[$i]);
-                    if ($kigyoCode[$i] === '0' or !$dao->selectExistShohinRelation($requestData) or $this->getAspitSession()->workUserType() === UserType::HONBU) {
+                    if ($kigyoCode[$i] === '0'
+                        or !$dao->selectExistShohinRelation($requestData)
+                        or $this->getAspitSession()->workUserType() === UserType::HONBU) {
                         $count += $dao->insertShohinRelation($requestData, $kigyoCode[$i], $updateDateTime);
                     }
                 }

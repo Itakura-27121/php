@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -38,9 +39,9 @@ use App\View\AspitFoodView;
             <table id="detailArea_noJanCode" class="detail-table">
                 <thead>
                 <tr>
-                    <td class="shokuzaiCode">仕入先食材コード</td>
-                    <td class="shokuzaiName">仕入先食材名称</td>
-                    <td class="kigyoName">企業名称</td>
+                    <td class="shokuzaiCode"><?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '仕入先' : '業者' ?>食材コード</td>
+                    <td class="shokuzaiName"><?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '仕入先' : '業者' ?>食材名称</td>
+                    <td class="kigyoName"><?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? '企業' : '仕入先' ?>名称</td>
                 </tr>
                 </thead>
                 <tbody>

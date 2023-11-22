@@ -268,7 +268,7 @@ INSERT INTO [WM_FDB商品業者食材情報]
  , CASE WHEN [同一業者食材CD].[業者食材CD] IS NULL THEN '0' ELSE '9' END
  , 0 AS 新規ﾌﾗｸﾞ
  , 0 AS KeyCD
- , [M_業者企業食材].[業者JANCD]
+ , [M_業者企業食材].[JANCD]
  , NULL
  FROM
  [M_業者企業食材]
@@ -1019,15 +1019,16 @@ SQL;
      *
      * @param string $createDateTime [WM_FDB商品企業食材情報].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param array  $reSearchList   再検索リスト
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertKigyoWorkTable(string $createDateTime, array $criteria): int
+    public function insertKigyoWorkTable(string $createDateTime, array $criteria, array $reSearchList): int
     {
         //事前削除
         $this->deleteKigyoWorkTable($createDateTime);
         //INSERT実行
-        $rowCount = $this->insertKigyoWorkByCriteria($createDateTime, $criteria);
+        $rowCount = $this->insertKigyoWorkByCriteria($createDateTime, $criteria, $reSearchList);
         //行番号の更新
         $this->updateKigyoWorkRowNumber($createDateTime);
         return $rowCount;
@@ -1060,10 +1061,11 @@ SQL;
      *
      * @param string $createDateTime [WM_FDB商品企業食材情報].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param array  $reSearchList   再検索リスト
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertKigyoWorkByCriteria(string $createDateTime, array $criteria): int
+    private function insertKigyoWorkByCriteria(string $createDateTime, array $criteria, array $reSearchList): int
     {
         $parameterInfoList = new ParameterInfoList();
         //SQL構築
@@ -1088,6 +1090,7 @@ SQL;
  , [FDB商品名称]
  , [選択ﾌﾗｸﾞ]
  , [企業関連ﾌﾗｸﾞ]
+ , [業者企業食材JANCD]
  , [行番号]
  )
  SELECT
@@ -1109,6 +1112,7 @@ SQL;
  , ISNULL([M_関連].[商品名・長], '') AS FDB商品名称
  , 0 AS 選択ﾌﾗｸﾞ
  , ISNULL(M_関連.企業関連ﾌﾗｸﾞ, 0) AS 企業関連ﾌﾗｸﾞ
+ , [M_業者企業食材].[JANCD]
  , NULL
  FROM
  [M_業者企業食材]
@@ -1279,6 +1283,25 @@ SQL;
  AND [M_業者企業食材].[企業反映日付] IS NOT NULL
 
 SQL;
+        //--------------------
+        // 自動関連付け失敗食材 再検索リスト
+        //--------------------
+        $shokuzaiCodeParameterList = [];
+        $kigyoCodeParameterList = [];
+        if (count($reSearchList) > 0) {
+            foreach ($reSearchList as $i => $value) {
+                $number = str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT);
+                $shokuzaiCodeParameterList[] = ":reSearchShokuzaiCode_" . $number;
+                $parameterInfoList->addStrValue('reSearchShokuzaiCode_' . $number, $value['shokuzaiCode']);
+                $kigyoCodeParameterList[] = ":reSearchKigyoCode_" . $number;
+                $parameterInfoList->addStrValue('reSearchKigyoCode_' . $number, $value['kigyoCode']);
+            }
+            $sql .= " AND [M_業者企業食材].[業者食材CD] IN (" . implode(",", $shokuzaiCodeParameterList) . ")";
+            if (count($kigyoCodeParameterList) > 0) {
+                $sql .= " AND [M_業者企業食材].[業者CD] IN (" . implode(",", $kigyoCodeParameterList) . ")";
+            }
+        }
+
         //--------------------
         // 選択仕入先CD
         //--------------------
