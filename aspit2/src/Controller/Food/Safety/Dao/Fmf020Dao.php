@@ -199,11 +199,15 @@ SQL;
             return false;
         }
 
-        //・参照テーブルの変更
+        //１．承認前の存在チェック
+        if ($requestData['approvedRequestId'] > '0') {
+            return true;
+        }
+
+        //２．マスタ（企業 or 通常）の存在チェック
         if ($requestData['kigyoCode'] > '0') {
             //企業CDの指定有りの場合、FDB商品情報_企業
             $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
-            //・絞り込み条件
             $criteria = [
                 'kigyoCode'        => $requestData['kigyoCode'],
                 'makerCode'        => $requestData['makerCode'],
@@ -212,7 +216,6 @@ SQL;
             ];
         } else {
             $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
-            //・絞り込み条件
             $criteria = [
                 'gyoshaCode'       => $requestData['gyoshaCode'],
                 'makerCode'        => $requestData['makerCode'],
@@ -223,9 +226,9 @@ SQL;
 
         //SQL構築
         $sql = $this->getSqlOfFdbInfoData($fdbTableType, 'M_FDB商品情報_商品基本他');
-        // プリペアドステートメント
+        //プリペアドステートメント
         $stmt = $this->getStmtOfFdbInfoData($sql, $fdbTableType, $criteria);
-        // 存在チェック
+        //存在チェック
         return $stmt->selectExistData();
     }
 
@@ -377,25 +380,12 @@ SQL;
 
     //region FDB情報の取得処理
     /**
-     * 参照元テーブル区分（左側）の取得処理。
-     *
-     * ・返却値は、ワーク登録時やFDB情報テーブル取得時に参照元テーブルを判断する際に利用する。
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @return string 参照元FDBテーブル区分
-     */
-    public function getFdbTableTypeOfLeft(array $requestData): string
-    {
-        return $this->getFdbTableType($requestData);
-    }
-
-    /**
      * 参照元テーブル区分（右側）の取得処理。
      *
      * ・返却値は、ワーク登録時やFDB情報テーブル取得時に参照元テーブルを判断する際に利用する。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return string 参照元FDBテーブル区分
+     * @return string テーブル区分
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function getFdbTableTypeOfRight(array $requestData): string
@@ -420,13 +410,14 @@ SQL;
      * - FDM情報（M or WM or TMP or _企業）
      * - FDM情報_承認前
      *
-     * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param array  $requestData   画面からのリクエストデータ
-     * @param array  $makerInfo     メーカー情報
+     * @param string $masterKeyCode    ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
+     * @param array  $requestData      画面からのリクエストデータ
+     * @param array  $makerInfo        メーカー情報
+     * @param string $tableTypeOfRight 参照元テーブル区分（画面右側のFDB情報）
      * @return Fmf020FdbData FDB関連情報アイテムクラス
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFdbInfoItem(string $masterKeyCode, array $requestData, array $makerInfo): Fmf020FdbData
+    public function selectFdbInfoItem(string $masterKeyCode, array $requestData, array $makerInfo, string $tableTypeOfRight = ''): Fmf020FdbData
     {
         //・FDB情報テーブルを取得（入力画面のときデフォルト値を設定）
         $fdbData = new Fmf020FdbData($masterKeyCode, ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ? $makerInfo : []));
@@ -449,11 +440,11 @@ SQL;
         $fdbData->setColumnList($this->selectFdbColumnList($masterKeyCode, $criteria, $makerInfo));
 
         //４．FDB情報を取得（左側）
-        $tableTypeL = $requestData['tableTypeL'];
+        $tableTypeL = $this->getFdbTableType($requestData);
         $dataListL = $this->selectFdbDataList($masterKeyCode, $tableTypeL, $requestData);
 
         //４´．FDB情報を取得（右側）
-        $tableTypeR = $requestData['tableTypeR'];
+        $tableTypeR = $tableTypeOfRight;
         $dataListR = [];
         if ($tableTypeR > '') {
             //参照元の指定がある
@@ -1049,7 +1040,7 @@ SQL;
      */
     public function selectItfCodeList(array $requestData): array
     {
-        $fdbTableType = $requestData['tableTypeL'];
+        $fdbTableType = $this->getFdbTableType($requestData);
         //・抽出条件の取得
         $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
         $criteria += [
@@ -1068,7 +1059,7 @@ SQL;
      */
     public function selectUchiwakeCodeList(array $requestData): array
     {
-        $fdbTableType = $requestData['tableTypeL'];
+        $fdbTableType = $this->getFdbTableType($requestData);
         //・抽出条件の取得
         $criteria = $this->getCriteriaOfFdbInfoData($fdbTableType, $requestData);
         $criteria += [
@@ -2805,10 +2796,6 @@ SQL;
         $userId = $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId();
 
         //・参照元
-        if ($requestData['isUpdate']) {
-            //更新時、承認前を参照するために承認依頼IDを取得
-            $requestData['approvedRequestId'] = $this->selectApprovedRequestId($requestData);
-        }
         $fromTableType = $this->getFdbTableType($requestData);
         $fromCriteria = $this->getCriteriaOfFdbInfoData($fromTableType, $requestData);
         //・登録先

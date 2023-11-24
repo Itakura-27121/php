@@ -122,7 +122,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 //$requestData['mode'] = Fmf020Define::MODE_SHONIN;
                 //$requestData['approvedRequestId'] = '1448';
                 //$requestData['makerCode'] = '5252611';
-                //$requestData['makerPrivateCode'] = '111297900';
+                //$requestData['makerPrivateCode'] = '111297901';
                 //$requestData['commonShohinCode'] = '0000000000000';
                 //・ITF確認
                 //$requestData['makerCode'] = '4901004';
@@ -176,6 +176,9 @@ class Fmf020Controller extends BaseAspitSafetyController
                     $this->set('resultCode', CODE_DB_ERROR);
                     return;
                 }
+            } else {
+                //・承認前の承認依頼IDの取得
+                $requestData['approvedRequestId'] = $dao->selectApprovedRequestId($requestData);
             }
 
             //・メーカーログイン判定（なりすましを加味）
@@ -334,23 +337,24 @@ class Fmf020Controller extends BaseAspitSafetyController
                     ];
                 }
 
-                //・参照元テーブル区分を取得（左側）
-                $requestData['tableTypeL'] = $dao->getFdbTableTypeOfLeft($requestData);
                 //・参照元テーブル区分を取得（右側）
                 //-- 承認モードかつ確認画面, 更新時かつ入力画面
                 if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
                     || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
-                    $requestData['tableTypeR'] = $dao->getFdbTableTypeOfRight($requestData);
+                    $tableTypeOfRight = $dao->getFdbTableTypeOfRight($requestData);
+                } else {
+                    //参照無し
+                    $tableTypeOfRight = '';
                 }
 
                 //・商品情報用アイテムクラスを取得
-                $fdbShohin = $dao->selectFdbInfoItem(MasterKeyCode::SHOHIN, $requestData, $makerInfo);
+                $fdbShohin = $dao->selectFdbInfoItem(MasterKeyCode::SHOHIN, $requestData, $makerInfo, $tableTypeOfRight);
                 //・ITF情報用アイテムクラスを取得
-                $fdbItf = $dao->selectFdbInfoItem(MasterKeyCode::ITF, $requestData, $makerInfo);
+                $fdbItf = $dao->selectFdbInfoItem(MasterKeyCode::ITF, $requestData, $makerInfo, $tableTypeOfRight);
                 //・内訳情報用アイテムクラスを取得
-                $fdbUchiwake = $dao->selectFdbInfoItem(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo);
+                $fdbUchiwake = $dao->selectFdbInfoItem(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo, $tableTypeOfRight);
                 //・画像情報用アイテムクラスを取得
-                $fdbImage = $dao->selectFdbInfoItem(MasterKeyCode::IMAGE, $requestData, $makerInfo);
+                $fdbImage = $dao->selectFdbInfoItem(MasterKeyCode::IMAGE, $requestData, $makerInfo, $tableTypeOfRight);
 
                 //・ITFコードリスト、内訳商品のメーカープライベートコードリスト
                 $itfCodeList = $dao->selectItfCodeList($requestData);
