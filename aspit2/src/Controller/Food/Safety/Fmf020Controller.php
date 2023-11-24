@@ -1508,6 +1508,8 @@ HTML;
      * 規格書出力バッチ実行処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/kickExeDownload で呼ばれる。
+     *
+     * @throws AspitException DBエラー発生時
      */
     public function kickExeDownload()
     {
@@ -1515,78 +1517,62 @@ HTML;
         $this->logger->debug('Fmf020Controller->kickExeDownload：規格書出力バッチ実行処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $aspitSession = $this->getAspitSession();
+        $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
+        $requestData += [
+            'gyoshaCode'       => '0',
+            'kigyoCode'        => '0',
+            'makerCode'        => '',
+            'makerPrivateCode' => '',
+            'commonShohinCode' => '',
+            'hideQualityFlg'   => '0',
+            'hidePriceFlg'     => '0',
+            'templateId'       => '',
+            'fileName'         => '',
+        ];
 
-        //TODO ざっくり
+        //・ITFコードの取得。"*****"で区切る
+        $itfCodeList = $dao->selectItfCodeList($requestData);
+        $itfCode = implode('*****', array_keys($itfCodeList));
+
         $date = date_create_immutable();
+        //・作成日時とファイル名はダウンロード処理でも使う。
         $createDateTime = $date->format(DateTimeUtility::DATE_TIME_MS);
-        $fileName = 'result' . $this->getAspitSession()->aspitId() . $date->format(DateTimeUtility::TIME_STRING_FORMAT);
-        $templateId = $requestData['templateId'];
+        $fileName = $requestData['fileName'];
+        $tempFileName = 'result'
+            . str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT)
+            . str_pad($aspitSession->workBrcCode(), 4, '0', STR_PAD_LEFT)
+            . $date->format(DateTimeUtility::TIME_STRING_FORMAT) . '.xls';
 
-        //TODO: 何か必要なデータが有るか？ $dao->select???()
-
-        /** @noinspection SpellCheckingInspection 既存ファイル名のため */
-        $command = AspitPath::getPathOfBatchFdb() . DS . 'batchfdbkikaku.bat';
-        $command .= $this->getAspitSession()->aspitId();
-        $command .= $createDateTime;
-        $command .= AspitPath::getBaseUrlOfFileServerPdf() . 'ShokuzaiFileUpload' . DS . $fileName;
-        //TODO ASPコピペ
         //  '-----------------------------------------------
         //	' Javaプログラムの起動コマンドラインを作成
         //	'-----------------------------------------------
-        //	xExe = Replace(SERVER_EXEPATH_FDB, "\", "\\") & "BatchFdb\\batchfdbkikaku.bat"
-        //	xExe = xExe & " " & apstrSessionID
-        //	xExe = xExe & " " & Replace(apstrDateTime, " ", "-")
-        //	xExe = xExe & " " & apstrOutPutPath & apstrOutPutFile
-        //        //FDB商品のときは0,それ以外のときは登録業者CDをTraderCdに渡す
-        //        if (xFdbFlg=='1'){  ← WM_FDB商品情報.FDBFLG  ← 業者CD=0で登録されている場合 1
-        //            xTraderCd = 0;
-        //        }else{
-        //            xTraderCd = xGyosyaCd; ← 企業自社=M_FDB商品情報_商品基本他.企業CD, それ以外=M_FDB商品情報_商品基本他.業者CD
-        //        }
-        //	If Trim(apstrKigyoRegistFlg) <> "1" Then  ← 企業・店舗ログイン時 M_FDB商品情報_商品基本他_企業から取得=1 M_FDB公開商品から取得=0
-        //	                                          ← 仕入先・メーカー 0
-        //		xExe = xExe & " " & Trim(xTraderCd)
-        //	Else
-        //		xExe = xExe & " " & Trim(apstrKigyoCd) ← apstrKigyoCd 中身不明
-        //	End If              メーカーログオン時は 0 それ以外は　workComCode
-        //	xExe = xExe & " " & Trim(apstrMakerCd) ← 参照画面から参照
-        //	xExe = xExe & " " & Trim(apstrMakerPrivateCd) ← 参照画面から参照
-        //	xExe = xExe & " " & Trim(apstrCommonItemCd) ← 参照画面から参照
-        //	xExe = xExe & " " & Trim(apstrItfCd) ← 中身不明 複数ある場合、"*****" で区切る
-        //	xExe = xExe & " " & Trim(apstrKigyoRegistFlg) ← 企業・店舗ログイン時 M_FDB商品情報_商品基本他_企業から取得=1 M_FDB公開商品から取得=0
-        //        	                                      ← 仕入先・メーカー 0
-        //	xExe = xExe & " " & Trim(apstrSecretFlg) ← 店舗ログインなら 1 それ以外 0
-        //	xExe = xExe & " " & Trim(apstrSecretQualityFlg) ← M_FDB商品情報_商品基本他.品質非公開ﾌﾗｸﾞ    企業・店舗ログイン時は 品質非公開ﾌﾗｸﾞ=0 固定
-        //	xExe = xExe & " " & Trim(apstrSecretValueFlg) ← M_FDB商品情報_商品基本他.価格非公開ﾌﾗｸﾞ    企業・店舗ログイン時は 価格非公開ﾌﾗｸﾞ=0 固定
-        //	xExe = xExe & " " & Trim(Session("wk_ComCd")) ← セッション
-        //	xExe = xExe & " " & Trim(Session("wk_BrcCd")) ← セッション
-        //	xExe = xExe & " " & テンプレートID  ← セレクトボックス選択
-        //	xExe = xExe & " " & 利用者区分 ← セッション
-        // ★参考★ java側引数メモ
-        //    SESSIONID
-        //    作成日時
-        //    出力ﾌｧｲﾙﾊﾟｽ
-        //    業者CD
-        //    メーカーCD
-        //    メーカーPVCD
-        //    共通商品CD
-        //    ITFコード
-        //    企業登録FLG
-        //    非公開FLG
-        //    品質非公開FLG
-        //    価格非公開FLG
-        //    企業CD
-        //    店舗CD
-        //    FileTemplateID
-        //    利用者区分
+        /** @noinspection SpellCheckingInspection 既存ファイル名のため */
+        $command = AspitPath::getPathOfBatchFdb() . DS . 'batchfdbkikaku.bat';
+        $command .= ' ' . $aspitSession->aspitId();
+        $command .= ' ' . str_replace(' ', '-', $createDateTime);
+        $command .= ' ' . AspitPath::getPathOfFileServerPdf() . DS . $tempFileName;
+        $command .= ' ' . ($requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
+        $command .= ' ' . $requestData['makerCode'];
+        $command .= ' ' . $requestData['makerPrivateCode'];
+        $command .= ' ' . $requestData['commonShohinCode'];
+        $command .= ' ' . ($this->notEmpty($itfCode) ? $itfCode : '0');
+        $command .= ' ' . ($requestData['kigyoCode'] > '0' ? '1' : '0');
+        $command .= ' ' . ($aspitSession->workUserType() === UserType::TENPO ? '1' : '0');
+        $command .= ' ' . ($requestData['hideQualityFlg'] ? '1' : '0');
+        $command .= ' ' . ($requestData['hidePriceFlg'] ? '1' : '0');
+        $command .= ' ' . $aspitSession->workComCode();
+        $command .= ' ' . $aspitSession->workBrcCode();
+        $command .= ' ' . $requestData['templateId'];
+        $command .= ' ' . $aspitSession->workUserType();
 
-        //$result = $this->requestBatchCommand($command); //TODO:コメントアウト外す
-
-        //TODO: ダミー）強制的に正常終了とする
-        $result['resultCode'] = CODE_SUCCESSFUL;
+        //[Z_バッチ起動サービス管理]にレコード登録＆処理ID取得
+        $result = $this->requestBatchCommand($command);
+        $this->logger->debug('Fmf020Controller->kickExeDownload：規格書出力バッチ起動：' . $command);
 
         $resultCode = $result['resultCode'];
+        $batchId = $result['batchId'];
         if ($resultCode === CODE_SUCCESSFUL) {
             $this->logger->debug('Fmf020Controller->kickExeDownload：BatchFdb実行：' . $command);
         } else {
@@ -1594,7 +1580,7 @@ HTML;
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'createDateTime', 'fileName'));
+        $this->set(compact('resultCode', 'batchId', 'createDateTime', 'tempFileName', 'fileName'));
     }
 
     /**
@@ -1612,10 +1598,8 @@ HTML;
         $batchId = $requestData['batchId'];
         $createDateTime = $requestData['createDateTime'];
 
-        // バッチ
-        //$batchStatus = $this->selectBatchStatus($batchId);
-        //TODO: 正常終了とする↓削除
-        $batchStatus = ['resultCode' => CODE_SUCCESSFUL, 'resultMessage' => 'ダウンロード待ち合わせテストダミー'];
+        //・バッチ処理の問い合わせ結果を取得
+        $batchStatus = $this->selectBatchStatus($batchId);
 
         $resultCode = $batchStatus['resultCode'];
         $resultMessage = $batchStatus['resultMessage'];
@@ -1635,10 +1619,6 @@ HTML;
                     $dao->updateProcessingStatus_ProcessingToFailed($createDateTime);
                     break;
             }
-
-            //TODO: 正常終了とする↓削除
-            $status = LStatusCode::SUCCESSFUL;
-
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->waitDownload：ダウンロード待ち合わせ処理要求失敗', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -1705,58 +1685,17 @@ HTML;
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $createDateTime = $requestData['createDateTime'];
-        $fileName = $requestData['fileName'];
+        $requestData += [
+            'tempFileName' => '',
+            'fileName'     => '',
+        ];
+        $tempFileName = $requestData['tempFileName'];
+        $fileName = $requestData['fileName'] . '.xls';
 
         try {
             //・ファイル名・保存先ファイルパスを取得
-            //TODO: ASPからコピペ
-            //  '変数に値をセット
-            //	ReadDirectory         = Trim(CStr(Request("hidOutPutPath")))
-            //	FileNmExcel           = Trim(CStr(Request("hidOutPutFile")))
-            //	FileNmOpenOfice       = Replace(FileNmExcel, ".xls", ".ods")
-            //	IsExistExcelFile      = False
-            //	IsExistOpenOfficeFile = False
-            //	Set FSO = CreateObject("Scripting.FileSystemObject")
-            //	'エクセルファイルの存在チェック
-            //	If FSO.FileExists(ReadDirectory & FileNmExcel) Then
-            //		IsExistExcelFile = True
-            //	End If
-            //            'オープンオフィスファイルの存在チェック
-            //	If FSO.FileExists(ReadDirectory & FileNmOpenOfice) Then
-            //		IsExistOpenOfficeFile = True
-            //	End If
-            //	'ファイルが存在しない場合エラーメッセージを表示
-            //	If (IsExistExcelFile = False) And (IsExistOpenOfficeFile = False) Then
-            //		afCSVDL = False
-            //		Call asErrorHTML(3)
-            //		Exit Function
-            //            End If
-            // 'ファイルのダウンロードを実行
-            //	Set objBASP = Server.CreateObject("BASP21")
-            //	If IsExistExcelFile Then
-            //		Buffer = objBASP.BinaryRead(ReadDirectory & FileNmExcel)
-            //	Else
-            //		Buffer = objBASP.BinaryRead(ReadDirectory & FileNmOpenOfice)
-            //	End If
-            //	If InStr(Request.ServerVariables("HTTP_USER_AGENT"), " MSIE 5.5;") > 0 Then
-            //	'IE 5.5 の場合の回避策
-            //		Response.ContentType = "application/octet-stream-dummy"
-            //	Else
-            //	'その他のブラウザ
-            //		Response.ContentType = "application/octet-stream"
-            //	End If
-            //	If IsExistExcelFile Then
-            //		'Response.ContentType = "application/vnd.ms-excel"
-            //		'Response.AddHeader "content-disposition", "inline;filename=商品規格書.xls"
-            //		Response.AddHeader "Content-Disposition", "attachment;filename=商品規格書.xls"
-            //	Else
-            //		'Response.AddHeader "content-disposition", "inline;filename=商品規格書.ods"
-            //		Response.AddHeader "Content-Disposition", "attachment;filename=商品規格書.ods"
-            //	End If
+            $filePath = AspitPath::getPathOfFileServerPdf() . DS . $tempFileName;
 
-            //TODO:ダミー
-            $filePath = AspitPath::getBaseUrlOfFileServerPdf() . DS . $fileName;
             $file = new File($filePath);
             if (!$file->exists()) {
                 $this->logger->error('Fmf020Controller->waitDownload：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);

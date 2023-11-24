@@ -185,10 +185,9 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 規格書ダウンロードForm */ ?>
-<?php //TODO:引継ぎ値 要精査  ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadPdfForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadPdf', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('createDateTime', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('fileName', ['val' => '']); ?>
+<input type="hidden" name="tempFileName" value="">
+<input type="hidden" name="fileName" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 

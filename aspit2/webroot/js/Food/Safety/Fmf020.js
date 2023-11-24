@@ -103,7 +103,7 @@
  * 規格書ダウンロードフォームの要素定義
  *
  * @typedef {Object} downloadPdfForm
- * @property {Object} createDateTime
+ * @property {Object} tempFileName
  * @property {Object} fileName
  */
 
@@ -3478,11 +3478,19 @@ function as_loadLayerOutput(vData) {
  * 規格書出力レイヤ：帳票出力ボタン押下時処理。
  */
 function asOnClick_outputInOutputLayer() {
-    //TODO xMergeData 精査
-    const xMergeData = [{}];
+    const xLayerLevel = 1; //規格書出力レイヤ表示時と合わせる
+
+    const $templateId = $("#templateId");
+    const xMergeData = [
+        {"name": "templateId", "value": $templateId.val()},
+        {"name": "fileName", "value": $templateId.children(":selected").text()},
+    ];
 
     //ダウンロード用Exe起動処理要求
     as_kickExeDownload(aspit.getFormData(requestForm, xMergeData, null));
+
+    //レイヤを閉じる
+    aspit.closeLayer(xLayerLevel);
 }
 
 /**
@@ -3525,9 +3533,9 @@ function as_kickExeDownload(vData) {
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
- * @property {string} resultMessage
  * @property {string} batchId
  * @property {string} createDateTime
+ * @property {string} tempFileName
  * @property {string} fileName
  */
 function as_waitDownload(jsonOfWaiting) {
@@ -3549,7 +3557,7 @@ function as_waitDownload(jsonOfWaiting) {
                     as_waitDownload(jsonOfWaiting);
                 }, 1000);
             } else if (xStatus === 100) {
-                as_downloadFile(jsonOfWaiting.createDateTime, jsonOfWaiting.fileName);
+                as_downloadFile(jsonOfWaiting.tempFileName, jsonOfWaiting.fileName);
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             } else {
@@ -3568,13 +3576,13 @@ function as_waitDownload(jsonOfWaiting) {
 }
 
 /**
- * ファイルダウンロード処理
+ * 規格書ダウンロード処理
  *
- * @param {string} vCreateDateTime 作成日時
- * @param {string} vFileName ファイル名
+ * @param {string} vTempFileName 一時ファイル名
+ * @param {string} vFileName ダウンロードファイル名
  */
-function as_downloadFile(vCreateDateTime, vFileName) {
-    downloadPdfForm.createDateTime.value = vCreateDateTime;
+function as_downloadFile(vTempFileName, vFileName) {
+    downloadPdfForm.tempFileName.value = vTempFileName;
     downloadPdfForm.fileName.value = vFileName;
     downloadPdfForm.submit();
 }
