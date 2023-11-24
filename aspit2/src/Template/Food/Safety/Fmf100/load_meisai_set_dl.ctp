@@ -40,7 +40,13 @@ use App\View\AspitFoodView;
     <tr>
         <td class="criteria-cell-label">出力形式</td>
         <td>
-            <?= $this->AspitFood->radio('outputType', ['0' => '手動', '1' => '自動（バッチ）', '2' => '定期（バッチ）'], ['value' => h($patternData['出力形式'])]) ?>
+            <?= $this->AspitFood->radio('archiveType', ['0' => '手動', '1' => '自動（バッチ）', '2' => '定期（バッチ）'], ['value' => h($patternData['出力形式'])]) ?>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">圧縮形式</td>
+        <td>
+            <?= $this->AspitFood->radio('outputType', ['1' => 'ZIP', '2' => 'LZH'], ['value' => h($patternData['圧縮形式'])]) ?>
         </td>
     </tr>
     <tr>
@@ -87,7 +93,7 @@ use App\View\AspitFoodView;
     </tr>
     <tr>
         <td class="criteria-cell-label">画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ</td>
-        <td><?= h($patternData['画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ']) ?>
+        <td>
             <?= $this->AspitFood->radio('imageOutputPattern', ['0' => 'コード', '1' => 'コード+商品名', '9' => '出力しない'], ['value' => h($patternData['画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ'])]) ?>
         </td>
     </tr>
@@ -166,7 +172,7 @@ use App\View\AspitFoodView;
         <?php foreach ($releaseData as $key => $row): ?>
             <tr>
                 <td>
-                    <div><?= $this->AspitFood->checkbox('gyosha[]', ['value' => h($row['仕入先CD']), 'checked' => (h($row['業者選択ﾌﾗｸﾞ']) === '1' ? 'checked': ''), 'disabled' => (h($row['業者選択非活性ﾌﾗｸﾞ']=== '1') ? 'true':'false')]); ?>
+                    <div><?= $this->AspitFood->checkbox('gyosha[]', ['value' => h($row['仕入先CD']), 'checked' => (h($row['業者選択ﾌﾗｸﾞ']) === '1' ? 'checked' : ''), 'disabled' => (h($row['業者選択非活性ﾌﾗｸﾞ'] === '1') ? 'true' : 'false')]); ?>
                         <span><?= h($row['仕入先略称']) ?></span>
                     </div>
                 </td>

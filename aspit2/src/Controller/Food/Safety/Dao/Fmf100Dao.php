@@ -12,12 +12,10 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
-use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 
 /**
@@ -167,11 +165,11 @@ SQL;
     /**
      * 表示情報(商品)の取得処理。
      **
-     * @param array $excludeData 除外条件
+     * @param array $alwaysListData 常時表示項目
      * @return array 表示情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShohinListData(array $excludeData): array
+    public function selectShohinListData(array $alwaysListData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -194,25 +192,16 @@ SELECT
   WHERE [M_FDBﾏｽﾀ項目名管理].[項目連番] <> 0
   ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD], [M_FDBﾏｽﾀ項目名管理].[項目連番]
 SQL;
-        $parameterInfoList = new ParameterInfoList();
-
-        $replace = "";
-        foreach ($excludeData as $key => $value) {
-            if ($key === 0) {
-                $replace .= " WHERE ";
-            } else {
-                $replace .= " AND ";
-            }
-            $replace .= " NOT ([M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = :masterCode_" . $key;
-            $replace .= " AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = :num_" . $key . ") ";
-            $parameterInfoList->addIntValue('masterCode_' . $key, $value["ﾏｽﾀ識別CD"]);
-            $parameterInfoList->addIntValue('num_' . $key, $value["項目連番"]);
+        $excludeData = [];
+        foreach ($alwaysListData as $value) {
+            $excludeData[] = $value["項目名"];
         }
+        $exclude_str = implode(",", preg_replace("/^(.*?)$/", "'$1'", $excludeData));
 
-        $sql = str_replace('WHERE [M_FDBﾏｽﾀ項目名管理].[項目連番] <> 0', $replace, $sql);
+        $replace = " WHERE [M_FDBﾏｽﾀ項目名管理].[項目名] NOT IN (" . $exclude_str . ")";
+        $sql = str_replace(' WHERE [M_FDBﾏｽﾀ項目名管理].[項目連番] <> 0', $replace, $sql);
 
         $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
 
         //複数項目取得
         return $stmt->selectArrayData();
@@ -221,11 +210,11 @@ SQL;
     /**
      * 表示情報(食材)の取得処理。
      **
-     * @param array $excludeData 除外条件
+     * @param array $alwaysListData 常時表示項目
      * @return array 表示情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShokuzaiListData(array $excludeData): array
+    public function selectShokuzaiListData(array $alwaysListData): array
     {
 
         //SQL構築
@@ -244,14 +233,14 @@ ORDER BY [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番]
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
-        $replace = "";
-        foreach ($excludeData as $key => $value) {
-            $replace .= " AND NOT ([M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[ﾏｽﾀ識別CD] = :masterCode_" . $key;
-            $replace .= " AND [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = :num_" . $key . ") ";
-            $parameterInfoList->addIntValue('masterCode_' . $key, $value["ﾏｽﾀ識別CD"]);
-            $parameterInfoList->addIntValue('num_' . $key, $value["項目連番"]);
 
+        $excludeData = [];
+        foreach ($alwaysListData as $value) {
+            $excludeData[] = $value["項目名"];
         }
+        $exclude_str = implode(",", preg_replace("/^(.*?)$/", "'$1'", $excludeData));
+
+        $replace = "AND [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目名] NOT IN (" . $exclude_str . ")";
         $sql = str_replace('AND [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] <> 0', $replace, $sql);
 
         $stmt = $this->prepare($sql);
@@ -1410,7 +1399,7 @@ SELECT
 ,:makerPrivateCodeTo AS [ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞTO]
 ,:commonShohinCodeFrom AS [共通商品ｺｰﾄﾞFROM]
 ,:commonShohinCodeTo AS [共通商品ｺｰﾄﾞTO]
-,:pb_nbCode AS [PB/NB分類ｺｰﾄﾞ]
+,:pb_nbCode AS [PB/NB分類コード]
 ,:shohinName AS [商品名称]
 ,1 AS [商品名称条件]
 ,'' AS [規格]
@@ -1448,8 +1437,8 @@ SELECT
 ,''AS [自社管理食材CDTO]
 SQL;
         if ($criteria['pb_nbCode'] === "0") {
-            $sql = str_replace(",[PB/NB分類ｺｰﾄﾞ]", "", $sql);
-            $sql = str_replace(",:pb_nbCode AS [PB/NB分類ｺｰﾄﾞ]", "", $sql);
+            $sql = str_replace(",[PB/NB分類コード]", "", $sql);
+            $sql = str_replace(",:pb_nbCode AS [PB/NB分類コード]", "", $sql);
         }
 
         //プリペアドステートメント
@@ -1718,6 +1707,7 @@ SELECT
      ,LEFT([出力時刻],2) AS 出力時刻_時
      ,RIGHT([出力時刻],2) AS 出力時刻_分
      ,[出力形式]
+     ,[圧縮形式]
      ,REPLACE([商品情報ﾌｧｲﾙ名],RIGHT([商品情報ﾌｧｲﾙ名],4),'') AS 商品情報ﾌｧｲﾙ名
      ,REPLACE([ITF情報ﾌｧｲﾙ名],RIGHT([ITF情報ﾌｧｲﾙ名],4),'') AS ITF情報ﾌｧｲﾙ名
      ,REPLACE([内訳情報ﾌｧｲﾙ名],RIGHT([内訳情報ﾌｧｲﾙ名],4),'') AS 内訳情報ﾌｧｲﾙ名
@@ -2041,6 +2031,7 @@ INSERT INTO [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]
 ,[ﾊﾟﾀｰﾝ名]
 ,[ﾌｧｲﾙ形式]
 ,[出力形式]
+,[圧縮形式]
 ,[出力時刻]
 ,[商品情報ﾌｧｲﾙ名]
 ,[ITF情報ﾌｧｲﾙ名]
@@ -2063,6 +2054,7 @@ SELECT
 ,:patternName AS ﾊﾟﾀｰﾝ名
 ,:fileType AS ﾌｧｲﾙ形式
 ,:outputType AS 出力形式
+,:archiveType AS 圧縮形式
 ,:outputTime AS 出力時刻
 ,:shohin AS 商品情報ﾌｧｲﾙ名
 ,:itf AS ITF情報ﾌｧｲﾙ名
@@ -2091,6 +2083,7 @@ SQL;
         $stmt->bindStrValue('patternName', $criteria['patternName']);
         $stmt->bindIntValue('fileType', $criteria['fileType']);
         $stmt->bindIntValue('outputType', $criteria['outputType']);
+        $stmt->bindIntValue('archiveType', $criteria['archiveType']);
         $stmt->bindStrValue('outputTime', $criteria['outputTime']);
         $stmt->bindStrValue('shohin', $criteria['shohin']);
         $stmt->bindStrValue('itf', $criteria['itf']);
@@ -2159,6 +2152,7 @@ SET
 ,[ﾊﾟﾀｰﾝ名] = :patternName
 ,[ﾌｧｲﾙ形式] = :fileType
 ,[出力形式] = :outputType
+,[圧縮形式] = :archiveType
 ,[出力時刻] = :outputTime
 ,[商品情報ﾌｧｲﾙ名] = :shohin
 ,[ITF情報ﾌｧｲﾙ名] = :itf
@@ -2188,6 +2182,7 @@ SQL;
         $stmt->bindStrValue('patternName', $criteria['patternName']);
         $stmt->bindIntValue('fileType', $criteria['fileType']);
         $stmt->bindIntValue('outputType', $criteria['outputType']);
+        $stmt->bindIntValue('archiveType', $criteria['archiveType']);
         $stmt->bindStrValue('outputTime', $criteria['outputTime']);
         $stmt->bindStrValue('shohin', $criteria['shohin']);
         $stmt->bindStrValue('itf', $criteria['itf']);
