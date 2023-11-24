@@ -693,8 +693,6 @@ function as_loadSettingMeisai(vData) {
         , success: function () {
             //縦位置調整
             aspit.adjustLayerVerticalPosition($("#layerLevel1Container"));
-            // 検索条件を非表示
-            asToggleSearchBlock_loadLayerSettingMeisai(false);
             const resultCode = +$("#resultCode_loadSettingMeisai").val();
             switch (resultCode) {
                 case CODE_SUCCESSFUL:
@@ -716,8 +714,8 @@ function as_loadSettingMeisai(vData) {
             $("body").empty().append(responseText);
         }
         , complete: function () {
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+            // 検索条件を非表示
+            asToggleSearchBlock_loadLayerSettingMeisai(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
