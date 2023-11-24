@@ -124,8 +124,6 @@ use App\View\AspitFoodView;
 <?= $this->Form->end(); ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
-<?php //TODO:TMF210 引継ぎ値 要精査   ?>
-<?php //TODO:kyotuShohinCode はASP基準なので特例。 commonShohinCodeに変更する？ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'tmf210', 'prefix' => 'food/master', '_base' => false])]); ?>
 <input type="hidden" name="makerCode" value="">
 <input type="hidden" name="makerPrivateCode" value="">
@@ -133,8 +131,8 @@ use App\View\AspitFoodView;
 <input type="hidden" name="defaultShokuzaiName" value="">
 <input type="hidden" name="shohinNameLong" value="">
 <input type="hidden" name="shohinNameKana" value="">
-<input type="hidden" name="FDBFLG" value="">
-<input type="hidden" name="TBLFLG" value="">
+<input type="hidden" name="FDBFLG" value="<?= h($requestData['isMaker'] ? '1' : '0') ?>">
+<input type="hidden" name="TBLFLG" value="<?= h($requestData['kigyoCode'] > '0' ? '1' : '0') ?>">
 <input type="hidden" name="shoriMode" value="<?= h(ShokuzaiMasterShoriMode::INSERT_WITH_FDB) ?>">
 <?= $this->AspitFood->formEnd(); ?>
 

@@ -117,8 +117,6 @@
  * @property {Object} defaultShokuzaiName
  * @property {Object} shohinNameLong
  * @property {Object} shohinNameKana
- * @property {Object} FDBFLG
- * @property {Object} TBLFLG
  */
 
 /**
@@ -1842,7 +1840,7 @@ function as_changeFdbData(vDataList) {
         case VIEW_TYPE_COMPLETE:
             //ラベルを設定
             vDataList.forEach((data) => {
-                $("#fdbSpan_" + data.key).text(data.value);
+                $("#" + af_getIdOfFdbSpan(data.key)).text(data.value);
             });
             break;
         default:
@@ -1946,11 +1944,21 @@ function as_setFdbInputAsDate(vKey, vValue) {
 }
 
 /**
- * FDB項目のid取得処理。
+ * FDB項目のspan要素ID取得処理。
  *
- * @param {string} vKey キー
+ * @param {string} vKey ﾏｽﾀ識別CD_ｶﾃｺﾞﾘｰCD_項目連番
+ * @return {string} spanId
+ */
+function af_getIdOfFdbSpan(vKey) {
+    return "fdbSpan_" + vKey;
+}
+
+/**
+ * FDB項目のinput要素ID取得処理。
+ *
+ * @param {string} vKey ﾏｽﾀ識別CD_ｶﾃｺﾞﾘｰCD_項目連番
  * @param {boolean} vDisabled 非活性（未指定時、非活性判定する）
- * @return {string} FDB項目のid
+ * @return {string} inputId
  */
 function af_getIdOfFdbInput(vKey, vDisabled) {
     let xDisabled;
@@ -3589,15 +3597,16 @@ function asOnClick_openWindowTmf210() {
     }
     windowTmf210 = aspit.openWindow("", "windowTmf210", 1100, 600);
 
-    //TODO:引継ぎ値設定
-    openWindowTmf210Form.makerCode.value = "";
-    openWindowTmf210Form.makerPrivateCode.value = "";
-    openWindowTmf210Form.kyotuShohinCode.value = ""; //TODO:リネーム？
-    openWindowTmf210Form.defaultShokuzaiName.value = "";
-    openWindowTmf210Form.shohinNameLong.value = "";
-    openWindowTmf210Form.shohinNameKana.value = "";
-    openWindowTmf210Form.FDBFLG.value = "";
-    openWindowTmf210Form.TBLFLG.value = "";
+    const xLongName = $("#" + af_getIdOfFdbSpan("0_0_80")).text();
+    openWindowTmf210Form.makerCode.value = $("#" + af_getIdOfFdbSpan("0_0_2")).text();
+    openWindowTmf210Form.makerPrivateCode.value = $("#" + af_getIdOfFdbSpan("0_0_3")).text();
+    openWindowTmf210Form.kyotuShohinCode.value = $("#" + af_getIdOfFdbSpan("0_0_4")).text();
+    //メーカー名（正式メーカー名） + 商品名・長
+    openWindowTmf210Form.defaultShokuzaiName.value = ($("#" + af_getIdOfFdbSpan("0_0_73")).text() + xLongName).substring(0, 25);
+    //商品名・長
+    openWindowTmf210Form.shohinNameLong.value = xLongName;
+    //メーカー正式商品名（カナ）
+    openWindowTmf210Form.shohinNameKana.value = $("#" + af_getIdOfFdbSpan("0_0_78")).text().substring(0, 30);
 
     openWindowTmf210Form.submit();
 }

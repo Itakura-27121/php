@@ -142,7 +142,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 //$requestData['commonShohinCode'] = '4901001019700';
             } else {
                 //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
-                //$requestData['makerCode'] = '1234567';
+                //$requestData['makerCode'] = '8232001';
                 //$requestData['makerPrivateCode'] = '0000000000000';
                 //$requestData['commonShohinCode'] = '0000000000000';
             }

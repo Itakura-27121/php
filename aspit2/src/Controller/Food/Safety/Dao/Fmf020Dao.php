@@ -2754,7 +2754,7 @@ SQL;
 
         //参照元：WM
         $fromTableType = self::FDB_TABLE_TYPE_WORK;
-        $fromCriteria = [
+        $fromCriteria = $primaryKeys + [
             'createDateTime' => $createDateTime,
             'aspitId'        => $this->getAspitID(),
         ];
@@ -3337,13 +3337,15 @@ PARTS;
                 $parameterInfoList->addStrValue('use_createDateTime', $criteria['createDateTime']);
                 $parameterInfoList->addStrValue('use_aspitId', $criteria['aspitId']);
 
-                //UPDATE句用（追加項目）
+                //UPDATE句用（主キー、追加項目）
                 $updateList = array_merge($updateList, [
+                    '[メーカーコード] = :upd_makerCode',
                     '[メーカープライベートコード] = :upd_makerPrivateCode',
                     '[共通商品コード] = :upd_commonShohinCode',
                     '[ﾕｰｻﾞID] = :upd_userId',
                     '[更新日付] = :upd_updateDateTime',
                 ]);
+                $parameterInfoList->addStrValue('upd_makerCode', $criteria['makerCode']);
                 $parameterInfoList->addStrValue('upd_makerPrivateCode', $criteria['makerPrivateCode']);
                 $parameterInfoList->addStrValue('upd_commonShohinCode', $criteria['commonShohinCode']);
                 $parameterInfoList->addStrValue('upd_userId', $criteria['userId']);
