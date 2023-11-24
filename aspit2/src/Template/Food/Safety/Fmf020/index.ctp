@@ -124,6 +124,8 @@ use App\View\AspitFoodView;
 <?= $this->Form->end(); ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
+<?php /* 業者食材マスタ遷移Form */ ?>
+<?php /* 「kyotuShohinCode」： タイポ対応する場合、受取側も修正すること */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'tmf210', 'prefix' => 'food/master', '_base' => false])]); ?>
 <input type="hidden" name="makerCode" value="">
 <input type="hidden" name="makerPrivateCode" value="">
@@ -137,9 +139,9 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* レシピマスタ遷移Form */ ?>
-<?php //TODO:TMF310 引継ぎ値 要精査  ?>
+<?php /* 「seniSyokuzaiCodeFrom」：ASP基準なので特例。*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf310Form', 'type' => 'post', 'target' => 'windowTmf310', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm/tmf310/default.asp']); ?>
-<input type="hidden" name="hidMenuPhase" value="0">
+<input type="hidden" name="seniSyokuzaiCodeFrom" value="<?= h($requestData['shiiresakiShokuzaiCode']) ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 企業食材マスタ遷移Form */ ?>

@@ -117,34 +117,40 @@ class Fmf020Controller extends BaseAspitSafetyController
             ];
 
             //TODO ↓テストデータ
-            if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
-                //・承認確認
-                //$requestData['mode'] = Fmf020Define::MODE_SHONIN;
-                //$requestData['approvedRequestId'] = '1448';
-                //$requestData['makerCode'] = '5252611';
-                //$requestData['makerPrivateCode'] = '111297901';
-                //$requestData['commonShohinCode'] = '0000000000000';
-                //・ITF確認
-                //$requestData['makerCode'] = '4901004';
-                //$requestData['makerPrivateCode'] = 'H2208';
-                //$requestData['commonShohinCode'] = '4904230025559';
-                //・内訳確認
-                //$requestData['makerCode'] = '4901411';
-                //$requestData['makerPrivateCode'] = '018245';
-                //$requestData['commonShohinCode'] = '4901411099361';
-                //・画像確認
-                //$requestData['makerCode'] = '4901001';
-                //$requestData['makerPrivateCode'] = '185003F000';
-                //$requestData['commonShohinCode'] = '4901001019700';
-                //・公開設定確認
-                //$requestData['makerCode'] = '5252611';
-                //$requestData['makerPrivateCode'] = '185003F000';
-                //$requestData['commonShohinCode'] = '4901001019700';
-            } else {
-                //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
-                //$requestData['makerCode'] = '8232001';
-                //$requestData['makerPrivateCode'] = '0000000000000';
-                //$requestData['commonShohinCode'] = '0000000000000';
+            switch ($this->getAspitSession()->workUserType()) {
+                case UserType::MAKER:
+                    //・承認確認
+                    //$requestData['mode'] = Fmf020Define::MODE_SHONIN;
+                    //$requestData['approvedRequestId'] = '1448';
+                    //$requestData['makerCode'] = '5252611';
+                    //$requestData['makerPrivateCode'] = '111297901';
+                    //$requestData['commonShohinCode'] = '0000000000000';
+                    //・ITF確認
+                    //$requestData['makerCode'] = '4901004';
+                    //$requestData['makerPrivateCode'] = 'H2208';
+                    //$requestData['commonShohinCode'] = '4904230025559';
+                    //・内訳確認
+                    //$requestData['makerCode'] = '4901411';
+                    //$requestData['makerPrivateCode'] = '018245';
+                    //$requestData['commonShohinCode'] = '4901411099361';
+                    //・画像確認
+                    //$requestData['makerCode'] = '4901001';
+                    //$requestData['makerPrivateCode'] = '185003F000';
+                    //$requestData['commonShohinCode'] = '4901001019700';
+                    //・公開設定確認
+                    //$requestData['makerCode'] = '5252611';
+                    //$requestData['makerPrivateCode'] = '185003F000';
+                    //$requestData['commonShohinCode'] = '4901001019700';
+                    break;
+                case UserType::SHIIRE:
+                    //$requestData['gyoshaCode'] = $this->getAspitSession()->workComCode();
+                    //$requestData['makerCode'] = '8232001';
+                    //$requestData['makerPrivateCode'] = '0000000000000';
+                    //$requestData['commonShohinCode'] = '0000000000000';
+                    break;
+                default:
+                    //$requestData['shiiresakiCode'] = '52526';
+                    //$requestData['shiiresakiShokuzaiCode'] = '0002-1';
             }
             //TODO ↑テストデータ
 
@@ -179,6 +185,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             } else {
                 //・承認前の承認依頼IDの取得
                 $requestData['approvedRequestId'] = $dao->selectApprovedRequestId($requestData);
+
+                //・業者食材CDから最新の商品情報を取得
+                $requestData = array_merge($requestData, $dao->selectFdbInfoByShokuzaiCode($requestData));
             }
 
             //・メーカーログイン判定（なりすましを加味）
