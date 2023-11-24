@@ -234,6 +234,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                     $alwaysListData[] = [
                         "ﾏｽﾀ識別CD"    => $value['ﾏｽﾀ識別CD'],
                         "項目連番"     => $value['項目連番'],
+                        "項目名"       => $value['項目名'],
                         "表示用項目名" => $value['表示用項目名']
                     ];
                 }
@@ -806,6 +807,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                     $alwaysListData[] = [
                         "ﾏｽﾀ識別CD"    => $value['ﾏｽﾀ識別CD'],
                         "項目連番"     => $value['項目連番'],
+                        "項目名"       => $value['項目名'],
                         "表示用項目名" => $value['表示用項目名'] ?: $value['項目名'],
                         "表示順_設定"  => $value['表示順_設定']
                     ];
@@ -917,6 +919,14 @@ class Fmf100Controller extends BaseAspitSafetyController
                 $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：DLパターン設定取得');
                 $patternData = $dao->selectDLPatternSettingData($requestData["patternId"]);
             }
+            //初期値の設定
+            $patternData += [
+                'ﾌｧｲﾙ形式'                => '0',
+                '出力形式'                => '0',
+                '圧縮形式'                => '1',
+                '画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ'     => '0',
+                'ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分' => '1',
+            ];
 
             //企業ログオンの場合のみ公開設定の取得
             if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
@@ -957,19 +967,25 @@ class Fmf100Controller extends BaseAspitSafetyController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
+        $requestData += [
+            'allergy_include'    => '',
+            'allergy_notInclude' => '',
+            'allergy_notEntered' => '',
+            'allergy_later'      => '',
+        ];
 
         $dao = new Fmf100Dao($this);
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         //ファイル名の成形
-        $fileType = ($requestData["fileType"] === 0) ? ".CSV" : ".DAT";
+        $fileType = ($requestData["fileType"] === "0") ? ".CSV" : ".DAT";
         $requestData["shohin"] = $requestData["shohin"] . $fileType;
         $requestData["itf"] = $requestData["itf"] . $fileType;
         $requestData["breakdown"] = $requestData["breakdown"] . $fileType;
         $requestData["attached"] = $requestData["attached"] . $fileType;
         //項目名出力ﾌﾗｸﾞ
         $requestData["itemName"] = ($requestData["itemName"]) ? 1 : 0;
-        //食材情報ﾌｧｲﾙ名が入力いる場合
+        //食材情報ﾌｧｲﾙ名が入力されている場合
         if ($requestData["shokuzai"] !== "") {
             $requestData["shokuzai"] = $requestData["shokuzai"] . $fileType;
         }
@@ -983,7 +999,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         try {
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
 
-                if ($requestData["outputType"] === 2) {
+                if ($requestData["outputType"] === "2") {
                     //更新対象以外の定期パッチの件数をカウント(新規登録の場合 $requestData["patternId"] = "")
                     $this->logger->debug('Fmf100Controller->updateDlPattern：定期バッチ数カウント');
                     $count = $dao->countRegularBatch($requestData["patternId"]);
@@ -999,7 +1015,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                 //企業ログイン時のみ（M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定）
                 if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
                     $deleteFlag = 0;
-                    if ($requestData["outputType"] !== "0") {
+                    if ($requestData["outputType"] !== "0" && $requestData["patternId"] !== "") {
                         //バッチ選択時
                         $deleteFlag = 2;
                     } else if ($requestData["patternId"] !== "") {

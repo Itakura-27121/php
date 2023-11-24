@@ -103,7 +103,7 @@ use App\View\AspitFoodView;
                             <label>内訳情報</label>
                         </div>
                         <div id="breakdownGroup">
-                            <div><?= $this->AspitFood->checkbox('breakdown', ['class' => 'master_2 category_0']); ?><span>内訳情報</span></div>
+                            <div><?= $this->AspitFood->checkbox('breakdown', ['class' => 'master_2 category_1']); ?><span>内訳情報</span></div>
                         </div>
 
                         <div id="attached_header" class="bg_color_3 criteria-group-header image-button" data-target="attachedGroup">
@@ -111,7 +111,7 @@ use App\View\AspitFoodView;
                             <label>画像添付ファイル情報</label>
                         </div>
                         <div id="attachedGroup">
-                            <div><?= $this->AspitFood->checkbox('attached', ['class' => 'master_3 category_0']); ?><span>画像添付ファイル情報</span>
+                            <div><?= $this->AspitFood->checkbox('attached', ['class' => 'master_3 category_1']); ?><span>画像添付ファイル情報</span>
                             </div>
                         </div>
                     </td>
@@ -317,8 +317,8 @@ use App\View\AspitFoodView;
 
 </div>
 <div class="buttonArea flexbox-space-between">
-    <div class="normal-button text-button">戻る</div>
-    <div class="normal-button text-button">パターン内容設定</div>
+    <div id="loadMeisaiPattern_bottom" class="normal-button text-button">戻る</div>
+    <div id="loadMeisaiSetPattern_bottom" class="normal-button text-button">パターン内容設定</div>
 </div>
 <input type="hidden" id="resultCode_loadMeisaiSelectItem" value="<?= h($resultCode) ?>"/>
 

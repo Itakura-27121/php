@@ -32,9 +32,9 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td>
-                        <?= $this->AspitFood->text('makerCodeFrom', 13, ['class' => 'input-short']); ?>
+                        <?= $this->AspitFood->text('makerCodeFrom', 10, ['class' => 'input-short']); ?>
                         ～
-                        <?= $this->AspitFood->text('makerCodeTo', 13, ['class' => 'input-short']); ?>
+                        <?= $this->AspitFood->text('makerCodeTo', 10, ['class' => 'input-short']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -61,13 +61,13 @@ use App\View\AspitFoodView;
                     <td class="bg_color_2">メーカー名</td>
                 </tr>
                 <tr>
-                    <td>＊<?= $this->AspitFood->text('makerName', 80, ['class' => 'input-search-text']); ?>＊</td>
+                    <td>＊<?= $this->AspitFood->text('makerName', 50, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
                     <td class="bg_color_2">商品名</td>
                 </tr>
                 <tr>
-                    <td>＊<?= $this->AspitFood->text('shohinName', 80, ['class' => 'input-search-text']); ?>＊</td>
+                    <td>＊<?= $this->AspitFood->text('shohinName', 100, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
                     <td class="bg_color_2">企業食材コード</td>
@@ -83,7 +83,7 @@ use App\View\AspitFoodView;
                     <td class="bg_color_2">企業食材名称</td>
                 </tr>
                 <tr>
-                    <td>＊<?= $this->AspitFood->text('kigyoShokuzaiName', 20, ['class' => 'input-search-text']); ?>＊</td>
+                    <td>＊<?= $this->AspitFood->text('kigyoShokuzaiName', 50, ['class' => 'input-search-text']); ?>＊</td>
                 </tr>
                 <tr>
                     <td id="comSearch" class="bg_skin criteria-cell-label-search">
