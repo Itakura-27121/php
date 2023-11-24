@@ -129,8 +129,6 @@
  * @property {Object} defaultShokuzaiName
  * @property {Object} shohinNameLong
  * @property {Object} shohinNameKana
- * @property {Object} FDBFLG
- * @property {Object} TBLFLG
  */
 
 //DateObj
@@ -3597,16 +3595,18 @@ function asOnClick_openWindowTmf210() {
     }
     windowTmf210 = aspit.openWindow("", "windowTmf210", 1100, 600);
 
+    //0_0_73：メーカー名（正式メーカー名）
+    //0_0_78：メーカー正式商品名（カナ）
+    //0_0_80：商品名・長
+    const xMakerName = $("#" + af_getIdOfFdbSpan("0_0_73")).text();
+    const xMakerNameKana = $("#" + af_getIdOfFdbSpan("0_0_78")).text();
     const xLongName = $("#" + af_getIdOfFdbSpan("0_0_80")).text();
     openWindowTmf210Form.makerCode.value = $("#" + af_getIdOfFdbSpan("0_0_2")).text();
     openWindowTmf210Form.makerPrivateCode.value = $("#" + af_getIdOfFdbSpan("0_0_3")).text();
     openWindowTmf210Form.kyotuShohinCode.value = $("#" + af_getIdOfFdbSpan("0_0_4")).text();
-    //メーカー名（正式メーカー名） + 商品名・長
-    openWindowTmf210Form.defaultShokuzaiName.value = ($("#" + af_getIdOfFdbSpan("0_0_73")).text() + xLongName).substring(0, 25);
-    //商品名・長
+    openWindowTmf210Form.defaultShokuzaiName.value = (xMakerName + xLongName).substring(0, 25);
     openWindowTmf210Form.shohinNameLong.value = xLongName;
-    //メーカー正式商品名（カナ）
-    openWindowTmf210Form.shohinNameKana.value = $("#" + af_getIdOfFdbSpan("0_0_78")).text().substring(0, 30);
+    openWindowTmf210Form.shohinNameKana.value = xMakerNameKana.substring(0, 30);
 
     openWindowTmf210Form.submit();
 }
@@ -3627,8 +3627,6 @@ function asOnClick_openWindowTmf310() {
     }
     windowTmf310 = aspit.openWindow("", "windowTmf310", 1100, 600);
 
-    //TODO:引継ぎ値設定
-
     openWindowTmf310Form.submit();
 }
 
@@ -3648,15 +3646,18 @@ function asOnClick_openWindowTmf430() {
     }
     windowTmf430 = aspit.openWindow("", "windowTmf430", 1100, 600);
 
-    //TODO:引継ぎ値設定
-    openWindowTmf430Form.makerCode.value = "";
-    openWindowTmf430Form.makerPrivateCode.value = "";
-    openWindowTmf430Form.kyotuShohinCode.value = ""; //TODO:リネーム？
-    openWindowTmf430Form.defaultShokuzaiName.value = "";
-    openWindowTmf430Form.shohinNameLong.value = "";
-    openWindowTmf430Form.shohinNameKana.value = "";
-    openWindowTmf430Form.FDBFLG.value = "";
-    openWindowTmf430Form.TBLFLG.value = "";
+    //0_0_73：メーカー名（正式メーカー名）
+    //0_0_78：メーカー正式商品名（カナ）
+    //0_0_80：商品名・長
+    const xMakerName = $("#" + af_getIdOfFdbSpan("0_0_73")).text();
+    const xMakerNameKana = $("#" + af_getIdOfFdbSpan("0_0_78")).text();
+    const xLongName = $("#" + af_getIdOfFdbSpan("0_0_80")).text();
+    openWindowTmf430Form.makerCode.value = $("#" + af_getIdOfFdbSpan("0_0_2")).text();
+    openWindowTmf430Form.makerPrivateCode.value = $("#" + af_getIdOfFdbSpan("0_0_3")).text();
+    openWindowTmf430Form.kyotuShohinCode.value = $("#" + af_getIdOfFdbSpan("0_0_4")).text();
+    openWindowTmf430Form.defaultShokuzaiName.value = (xMakerName + xLongName).substring(0, 25);
+    openWindowTmf430Form.shohinNameLong.value = xLongName;
+    openWindowTmf430Form.shohinNameKana.value = xMakerNameKana.substring(0, 30);
 
     openWindowTmf430Form.submit();
 }
@@ -3683,8 +3684,6 @@ function as_openWindowFmf021() {
         windowFmf021.close();
     }
     windowFmf021 = aspit.openWindow("", "windowFmf021", 1100, 600);
-
-    //TODO:引継ぎ値設定
 
     openWindowFmf021Form.submit();
 }
