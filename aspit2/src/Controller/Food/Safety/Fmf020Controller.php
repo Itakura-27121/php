@@ -974,6 +974,8 @@ HTML;
             [$rowCount, $approvedRequestId] = $this->transaction(function () use ($dao, $requestData, $primaryKeys) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
+                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
                 //・新規登録時、存在チェック
                 if (!$requestData['isUpdate']) {
                     $tempData = $primaryKeys + ['kigyoCode' => $requestData['kigyoCode']];
@@ -984,7 +986,6 @@ HTML;
 
                 //・FDB情報ワークを更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
-                    $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
                     $dao->updateWorkRecords($requestData, $makerInfo, $updateDateTime);
                 }
 
@@ -993,7 +994,7 @@ HTML;
                     $dao->updateWorkPublish($requestData, $primaryKeys, $updateDateTime);
                 }
                 //・ワークからマスタに登録
-                return $dao->updateRecordsByWork($requestData, $primaryKeys, $updateDateTime);
+                return $dao->updateRecordsByWork($requestData, $primaryKeys, $makerInfo, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {

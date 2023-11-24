@@ -4272,11 +4272,12 @@ SQL;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $primaryKeys    主キー（業者CD, メーカーコード, プライベートコード, 共通商品コード）
+     * @param array  $makerInfo      メーカー情報
      * @param string $updateDateTime 更新日時
      * @return array [登録件数, 承認依頼ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordsByWork(array $requestData, array $primaryKeys, string $updateDateTime): array
+    public function updateRecordsByWork(array $requestData, array $primaryKeys, array $makerInfo, string $updateDateTime): array
     {
         $createDateTime = $requestData['createDateTime'];
 
@@ -4309,10 +4310,10 @@ SQL;
 
         //参照元：WM
         $fromTableType = self::FDB_TABLE_TYPE_WORK;
-        $fromCriteria = [
-            'createDateTime' => $createDateTime,
-            'aspitId'        => $this->getAspitID(),
-        ];
+        $fromCriteria = $primaryKeys + [
+                'createDateTime' => $createDateTime,
+                'aspitId'        => $this->getAspitID(),
+            ];
         //登録先：承認前 or 企業 or 通常
         if ($approvedRequestId > '0') {
             $toTableType = self::FDB_TABLE_TYPE_SHONIN;
@@ -4322,8 +4323,9 @@ SQL;
             $toTableType = self::FDB_TABLE_TYPE_MAIN;
         }
         $toCriteria = $primaryKeys + [
-                'kigyoCode'         => $primaryKeys['gyoshaCode'],
                 'approvedRequestId' => $approvedRequestId,
+                'kigyoCode'         => $primaryKeys['gyoshaCode'],
+                'userId'            => $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
                 'createDateTime'    => $updateDateTime,
             ];
 
@@ -4400,13 +4402,14 @@ SQL;
     private function updateFdbTableAsCopy(string $tableName, array $selectList, string $fromTableType, array $fromCriteria, string $toTableType, array $toCriteria): int
     {
         //・事前削除
-        //参照元がWMの場合、登録後に削除する。
-        if ($fromTableType !== self::FDB_TABLE_TYPE_WORK) {
-            if ($toTableType === self::FDB_TABLE_TYPE_WORK) {
+        //参照先がWMの場合、WMを削除する。
+        //登録元がWMの場合、WMの削除はしない。（事前削除してしまうと参照元が無くなるため）
+        if ($toTableType === self::FDB_TABLE_TYPE_WORK) {
+            if ($fromTableType !== self::FDB_TABLE_TYPE_WORK) {
                 $this->deleteWorkFdbTable($tableName, $toCriteria);
-            } else {
-                $this->deleteFdbTable($toTableType, $tableName, $toCriteria);
             }
+        } else {
+            $this->deleteFdbTable($tableName, $toTableType, $toCriteria);
         }
 
         //・テーブル登録
@@ -4526,8 +4529,10 @@ SQL;
         //登録先がWMの場合、参照元(WM以外)の削除はしない。
         if ($fromTableType === self::FDB_TABLE_TYPE_WORK) {
             $this->deleteWorkFdbTable($tableName, $fromCriteria);
-        } else if ($toTableType !== self::FDB_TABLE_TYPE_WORK) {
-            $this->deleteFdbTable($fromTableType, $tableName, $fromCriteria);
+        } else {
+            if ($toTableType !== self::FDB_TABLE_TYPE_WORK) {
+                $this->deleteFdbTable($tableName, $fromTableType, $fromCriteria);
+            }
         }
 
         return $count;
@@ -4786,31 +4791,31 @@ SQL;
     /**
      * FDB情報の一括レコード削除処理。
      *
-     * @param string $fdbTableType 参照元テーブル区分
-     * @param array  $criteria     抽出条件
+     * @param string $tableType テーブル区分
+     * @param array  $criteria  抽出条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteFdbInfo(string $fdbTableType, array $criteria)
+    private function deleteFdbInfo(string $tableType, array $criteria)
     {
         //・[M_FDBﾏｽﾀ項目名管理]に存在するテーブル
-        $this->deleteFdbData(MasterKeyCode::SHOHIN, $fdbTableType, $criteria);
-        $this->deleteFdbData(MasterKeyCode::ITF, $fdbTableType, $criteria);
-        $this->deleteFdbData(MasterKeyCode::UCHIWAKE, $fdbTableType, $criteria);
-        $this->deleteFdbData(MasterKeyCode::IMAGE, $fdbTableType, $criteria);
+        $this->deleteFdbData(MasterKeyCode::SHOHIN, $tableType, $criteria);
+        $this->deleteFdbData(MasterKeyCode::ITF, $tableType, $criteria);
+        $this->deleteFdbData(MasterKeyCode::UCHIWAKE, $tableType, $criteria);
+        $this->deleteFdbData(MasterKeyCode::IMAGE, $tableType, $criteria);
 
         //・以下個別
-        $this->deleteFdbTable($fdbTableType, 'M_FDBASPIT添付ファイル', $criteria);
+        $this->deleteFdbTable('M_FDBASPIT添付ファイル', $tableType, $criteria);
     }
 
     /**
      * FDB情報のレコード削除処理。
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param string $fdbTableType  参照元テーブル区分
+     * @param string $tableType     テーブル区分
      * @param array  $criteria      抽出条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteFdbData(string $masterKeyCode, string $fdbTableType, array $criteria)
+    private function deleteFdbData(string $masterKeyCode, string $tableType, array $criteria)
     {
         $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
         $tableNameList = array_unique(array_map(function ($item) {
@@ -4819,27 +4824,27 @@ SQL;
 
         foreach ($tableNameList as $tableName) {
             //・テーブル削除
-            $this->deleteFdbTable($fdbTableType, $tableName, $criteria);
+            $this->deleteFdbTable($tableName, $tableType, $criteria);
         }
     }
 
     /**
      * FDB情報のレコード削除処理。
      *
-     * @param string $fdbTableType  参照元テーブル区分
      * @param string $baseTableName 基準のテーブル名
+     * @param string $tableType     テーブル区分
      * @param array  $criteria      抽出条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteFdbTable(string $fdbTableType, string $baseTableName, array $criteria)
+    private function deleteFdbTable(string $baseTableName, string $tableType, array $criteria)
     {
-        $tableName = $this->getReplacedTableName($fdbTableType, $baseTableName);
+        $tableName = $this->getReplacedTableName($tableType, $baseTableName);
 
         //SQL構築
         $sql = 'DELETE FROM' . " [$tableName] ";
 
         //・参照テーブル毎の絞り込み条件
-        switch ($fdbTableType) {
+        switch ($tableType) {
             case self::FDB_TABLE_TYPE_TEMP:
                 //TMP_FDBxxx
                 $sql .= <<<PARTS
@@ -4874,7 +4879,7 @@ PARTS;
 PARTS;
 
         $parameterInfoList = new ParameterInfoList();
-        switch ($fdbTableType) {
+        switch ($tableType) {
             case self::FDB_TABLE_TYPE_TEMP:
                 //TMP_FDBxxx
                 $parameterInfoList->addStrValue('__createDateTime__', $criteria['createDateTime']);
