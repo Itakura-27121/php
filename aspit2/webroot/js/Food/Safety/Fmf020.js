@@ -1,15 +1,14 @@
 /*以下、グローバル変数定義 */
 /*global requestForm: false */
 /*global inputForm: false */
+/*global downloadFileForm: false */
+/*global downloadPdfForm: false */
 
 /*global openWindowTmf210Form: false */
 /*global openWindowTmf310Form: false */
 /*global openWindowTmf430Form: false */
 /*global openWindowFmf021Form: false */
 /*global openWindowFmf022Form: false */
-
-/*global downloadFileForm: false */
-/*global downloadPdfForm: false */
 
 /*global shokuzaiFileUpload_criteriaForm: false */
 
@@ -65,7 +64,6 @@
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
- * @property {Object} existShoninUseFlg
  */
 
 /**
@@ -89,9 +87,16 @@
  * ファイルダウンロードフォームの要素定義
  *
  * @typedef {Object} downloadFileForm
+ * @property {Object} createDateTime
+ * @property {Object} approvedRequestId
+ * @property {Object} gyoshaCode
+ * @property {Object} kigyoCode
+ * @property {Object} makerCode
+ * @property {Object} makerPrivateCode
+ * @property {Object} commonShohinCode
  * @property {Object} imageKubun
  * @property {Object} fileCode
- * @property {Object} isMaster
+ * @property {Object} tableType
  */
 
 /**
@@ -660,12 +665,12 @@ function asOnClick_loadDataTemp(vObj) {
     const $obj = $(vObj);
     const xMergeData = [
         {"name": "tempLoad_loadType", "value": "temp"}, //サーバ側で取得先制御用 TMP or WM
-        {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
-        {"name": "tempLoad_gyoshaCode", "value": $obj.data("gyoshaCode")},
-        {"name": "tempLoad_kigyoCode", "value": $obj.data("kigyoCode")},
-        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
-        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
+        {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
+        {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
+        {"name": "kigyoCode", "value": $obj.data("kigyoCode")},
+        {"name": "makerCode", "value": $obj.data("makerCode")},
+        {"name": "makerPrivateCode", "value": $obj.data("makerPrivateCode")},
+        {"name": "commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -684,12 +689,12 @@ function asOnClick_loadDataWork(vObj) {
     const $obj = $(vObj);
     const xMergeData = [
         {"name": "tempLoad_loadType", "value": "work"}, //サーバ側で取得先制御用 TMP or WM
-        {"name": "tempLoad_createDateTime", "value": $obj.data("createDateTime")},
-        {"name": "tempLoad_aspitId", "value": $obj.data("aspitId")},
-        {"name": "tempLoad_gyoshaCode", "value": $obj.data("gyoshaCode")},
-        {"name": "tempLoad_makerCode", "value": $obj.data("makerCode")},
-        {"name": "tempLoad_makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "tempLoad_commonShohinCode", "value": $obj.data("commonShohinCode")},
+        {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
+        {"name": "aspitId", "value": $obj.data("aspitId")},
+        {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
+        {"name": "makerCode", "value": $obj.data("makerCode")},
+        {"name": "makerPrivateCode", "value": $obj.data("makerPrivateCode")},
+        {"name": "commonShohinCode", "value": $obj.data("commonShohinCode")},
     ];
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -771,7 +776,7 @@ function asOnClick_loadDataNext() {
     switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_INPUT: //入力画面
             //・入力チェック
-            if (!afValidate_loadData()) {
+            if (!afValidate_updateWork()) {
                 return;
             }
             //・FDB情報入力チェック
@@ -803,8 +808,8 @@ function asOnClick_loadDataRefer() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO 更新完了したので requestForm を登録データで更新？
-    //$(inputForm.isUpdate).value("1");
+    //・参照画面を表示した時の状態にする
+    $(inputForm.isUpdate).val("1");
 
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, null, null));
@@ -815,12 +820,12 @@ function asOnClick_loadDataRefer() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadData() {
+function afValidate_updateWork() {
     //・承認ルート
-    if ($(requestForm.mode).val() === MODE_SHONIN || $(requestForm.existShoninUseFlg).val()) {
+    const $obj = $("#shoninRouteCode");
+    if ($obj.length) {
         //必須チェック
-        if ($("#shoninRouteCode").val() === "") {
-            alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "承認ルート"));
+        if (!aspit.validateSelected($obj, "承認ルート", [""])) {
             return false;
         }
     }
@@ -2169,8 +2174,10 @@ function as_updateWorkRecords(vData) {
         , data: vData
         , success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                //・待ち合わせ
-                as_waitValidate(json);
+                //・待ち合わせ（初回は5秒）
+                setTimeout(() => {
+                    as_waitValidate(json);
+                }, 5000);
             } else {
                 //ワーク登録エラー
                 asShowMainMessage(json.resultMessage);
@@ -2476,12 +2483,12 @@ function as_updateTemporary(vData) {
                 const xMergeData = [
                     {"name": "command", "value": "temporary"},
                     {"name": "tempLoad_loadType", "value": "temp"}, //一時保存データ読込と同じパラメータを渡す。
-                    {"name": "tempLoad_createDateTime", "value": json.createDateTime},
-                    {"name": "tempLoad_gyoshaCode", "value": json.primaryKeys["gyoshaCode"]},
-                    {"name": "tempLoad_kigyoCode", "value": json.primaryKeys["kigyoCode"]},
-                    {"name": "tempLoad_makerCode", "value": json.primaryKeys["makerCode"]},
-                    {"name": "tempLoad_makerPrivateCode", "value": json.primaryKeys["makerPrivateCode"]},
-                    {"name": "tempLoad_commonShohinCode", "value": json.primaryKeys["commonShohinCode"]},
+                    {"name": "createDateTime_TMP", "value": json.createDateTime},
+                    {"name": "gyoshaCode", "value": json.primaryKeys["gyoshaCode"]},
+                    {"name": "kigyoCode", "value": json.primaryKeys["kigyoCode"]},
+                    {"name": "makerCode", "value": json.primaryKeys["makerCode"]},
+                    {"name": "makerPrivateCode", "value": json.primaryKeys["makerPrivateCode"]},
+                    {"name": "commonShohinCode", "value": json.primaryKeys["commonShohinCode"]},
                 ];
                 //FDB情報表示
                 as_loadData(aspit.getFormData(inputForm, xMergeData, null));
@@ -2537,11 +2544,9 @@ function as_deleteRecords(vData) {
         , url: URL_DELETE_RECORDS
         , data: vData
         , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
+            //・メッセージを表示して終了
             asShowMainMessage(json.resultMessage);
+
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -2562,6 +2567,7 @@ function asOnClick_updateShonin() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    //入力チェック
     if (!afValidate_updateShonin()) {
         return;
     }
@@ -2583,10 +2589,17 @@ function asOnClick_updateShonin() {
  */
 function afValidate_updateShonin() {
     //・承認ルート
+    const $obj = $("#shoninRouteCode");
     //必須チェック
-    if ($("#shoninRouteCode").val() === "") {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "承認ルート"));
-        return false;
+    if ($obj.is("select")) {
+        if (!aspit.validateSelected($obj, "承認ルート", [""])) {
+            return false;
+        }
+    } else {
+        if ($obj.val() === "") {
+            alert("承認ルートの登録が必要です。");
+            return false;
+        }
     }
 
     //OK
@@ -2639,10 +2652,17 @@ function as_updateShonin(vData) {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function as_downloadFdbFile(vObj) {
-    downloadFileForm.createDateTime.value = $(inputForm.createDateTime).val();
-    downloadFileForm.imageKubun.value = $(vObj).data("imageKubun");
-    downloadFileForm.fileCode.value = $(vObj).data("fileCode");
-    downloadFileForm.isMaster.value = $(vObj).data("isMaster");
+    const $obj = $(vObj);
+    downloadFileForm.createDateTime.value = $obj.data("createDateTime");
+    downloadFileForm.approvedRequestId.value = $obj.data("approvedRequestId");
+    downloadFileForm.gyoshaCode.value = $obj.data("gyoshaCode");
+    downloadFileForm.kigyoCode.value = $obj.data("kigyoCode");
+    downloadFileForm.makerCode.value = $obj.data("makerCode");
+    downloadFileForm.makerPrivateCode.value = $obj.data("makerPrivateCode");
+    downloadFileForm.commonShohinCode.value = $obj.data("commonShohinCode");
+    downloadFileForm.imageKubun.value = $obj.data("imageKubun");
+    downloadFileForm.fileCode.value = $obj.data("fileCode");
+    downloadFileForm.tableType.value = $obj.data("tableType");
     downloadFileForm.submit();
 }
 
@@ -3334,8 +3354,14 @@ function as_loadLayerReject(vData) {
 function asOnClick_rejectInRejectLayer() {
     const xLayerLevel = 1; //却下レイヤ表示時と合わせる
 
-    //TODO:編集フラグ？ 確認アラート？ 見直す
-    isModified_dataForm = false;
+    //入力チェック
+    if (!afValidate_updateReject()) {
+        return;
+    }
+
+    if (!confirm("却下してよろしいですか？")) {
+        return;
+    }
 
     const xMergeData = [
         {"name": "rejectReason", "value": $("#rejectReason_loadRejectLayer").val()},
@@ -3348,6 +3374,27 @@ function asOnClick_rejectInRejectLayer() {
 }
 
 /**
+ * 入力値を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_updateReject() {
+    //・却下理由
+    const $reason = $("#rejectReason_loadRejectLayer");
+    //必須チェック
+    if (!aspit.validateNotEmpty($reason, "却下理由")) {
+        return false;
+    }
+    //桁数チェック
+    if (!aspit.validateMaxLength($reason, "却下理由", 300)) {
+        return false;
+    }
+
+    //OK
+    return true;
+}
+
+/**
  * 却下実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -3355,27 +3402,26 @@ function asOnClick_rejectInRejectLayer() {
 function as_updateReject(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
+    //コマンドボタン・FDB情報を非表示
     asHideCommandList();
+    $("#resultContainer").hide();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateReject"
         , url: URL_UPDATE_REJECT
         , data: vData
         , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            const xMergeData = [
-                {"name": "command", "value": "reject"}
-            ];
-            as_loadData(aspit.getFormData(inputForm, xMergeData, null));
+            //ステップ領域のみ表示制御
+            $("#stepContainer").find(".setting-step").removeClass("setting-step-current");
+            $("#step2").addClass("setting-step-current");
+            //・メッセージを表示して終了
+            asShowMainMessage(json.resultMessage);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
     });
 }
 

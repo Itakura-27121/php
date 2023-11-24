@@ -117,7 +117,7 @@ HTML;
         //・fdb_          ：入力画面のhidden要素
         //・tempLoad_     ：一時保存データ読込画面で読込ボタン押下時のパラメータ
         //・hidExistImage_：登録済みの画像区分を更新対象に含める
-        $prefixList = ['checkFilter_', 'fdbInput_','fdb_', 'tempLoad_', 'hidExistImage_'];
+        $prefixList = ['checkFilter_', 'fdbInput_', 'fdb_', 'tempLoad_', 'hidExistImage_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
