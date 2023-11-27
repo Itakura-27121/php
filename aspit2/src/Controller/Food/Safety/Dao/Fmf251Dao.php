@@ -10,7 +10,6 @@ namespace App\Controller\Food\Safety\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
-use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 
 
@@ -71,11 +70,11 @@ LEFT JOIN (
     ,担当ユーザ.[ﾕｰｻﾞ名]
     ,担当所属.[店舗名称] AS 所属名称
   FROM [M_FDB承認ルート詳細] AS 担当
-  INNER JOIN [M_ユーザ] AS 担当ユーザ
+  LEFT JOIN [M_ユーザ] AS 担当ユーザ
     ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
     AND 担当ユーザ.[企業CD] = 担当.[企業CD]
     AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
-  INNER JOIN [M_店舗] AS 担当所属
+  LEFT JOIN [M_店舗] AS 担当所属
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
 ) AS 承認担当
@@ -114,7 +113,7 @@ SQL;
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
             //仕入先ログインの場合、所属は営業所
             $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', ',担当所属.[営業所名称] AS 所属名称', $sql);
-            $sql = str_replace('INNER JOIN [M_店舗] AS 担当所属', 'INNER JOIN [M_仕入先営業所] AS 担当所属', $sql);
+            $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', 'LEFT JOIN [M_仕入先営業所] AS 担当所属', $sql);
             $sql = str_replace('担当所属.[企業CD]', '担当所属.[仕入先CD]', $sql);
             $sql = str_replace('担当所属.[店舗CD]', '担当所属.[営業所CD]', $sql);
             //承認依頼先は企業本部
@@ -125,7 +124,7 @@ SQL;
             //メーカーログインの場合、所属なし
             $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', '', $sql);
             $sql = str_replace(',承認担当.所属名称', '', $sql);
-            $sql = str_replace('INNER JOIN [M_店舗] AS 担当所属', '', $sql);
+            $sql = str_replace('LEFT JOIN [M_店舗] AS 担当所属', '', $sql);
             $sql = str_replace('ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]', '', $sql);
             $sql = str_replace('AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]', '', $sql);
 
