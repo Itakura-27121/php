@@ -5,7 +5,7 @@ use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
- * 「仕入先ユーザ登録」のユーザ明細画面のCTPファイル。
+ * 「仕入先ユーザ情報」のユーザ明細画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -19,48 +19,66 @@ use App\View\AspitFoodView;
 ?>
 
 <?php if ($pagingData->total > 0): ?>
+    <div id="loadMeisaiHeaderArea_3" class="flexbox-flex-start">
+        <div id="colorSampleArea_top" class="meisai-description flexbox-flex-start">
+            <div>
+                <div class="color-sample user-color"></div>
+                <span class="color-description">：利用可能</span>
+            </div>
+            <div>
+                <div class="color-sample user-stop-color"></div>
+                <span class="color-description">：利用停止</span>
+            </div>
+        </div>
+    </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', ''); ?>
+        <div id="modifyRiyoArea" class="flexbox-flex-start" >
+            <div>
+                <div id="actionRiyoOk_page" class="text-button action-button">
+                    利用開始
+                </div>
+            </div>
+            <div>
+                <div id="actionRiyoNg_all" class="text-button action-button">
+                    利用停止
+                </div>
+            </div>
+        </div>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="check">選択</td>
+                <td class="usercoad">会員様コード</td>
+                <td class="username">ユーザ名</td>
+                <td class="e_mail">メールアドレス</td>
+                <td class="eigyosho-coad">営業所CD</td>
+                <td class="eigyosho-name">営業所名</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                    <td class="check">
+                        <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択フラグ']]); ?>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                    <td class="usercoad">
+                        <span id="<?= h($row['ﾕｰｻﾞCD']); ?>" class="link-text">ﾕｰｻﾞCD</span>
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                    <td class="username">
+                        <span id="<?= h($row['ﾕｰｻﾞ名']); ?>" class="link-text"><?= h($row['ﾕｰｻﾞ名']); ?></span>
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="e_mail">
+                        <?= h($row['ﾒｰﾙｱﾄﾞﾚｽ']); ?>
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
+                    <td class="eigyosho-coad">
+                        <?= h($row['営業所CD']); ?>
                     </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="eigyosho-name">
+                        <?= h($row['営業所名']); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -81,7 +99,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['check_', 'usercoad_', 'username_', 'e_mail_', 'eigyosho-coad_', 'eigyosho-name_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
@@ -96,6 +114,24 @@ use App\View\AspitFoodView;
         <?php endif; ?>
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
+
+    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->formEnd(); ?>
+    <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_', ''); ?>
+    </div>
+    <div id="loadMeisaiFooterArea_2" class="flexbox-flex-start">
+        <div id="colorSampleArea_bottom" class="meisai-description flexbox-flex-start">
+            <div>
+                <div class="color-sample user-color"></div>
+                <span class="color-description">：利用可能</span>
+            </div>
+            <div>
+                <div class="color-sample user-stop-color"></div>
+                <span class="color-description">：利用停止</span>
+            </div>
+        </div>
+    </div>
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>

@@ -6,7 +6,7 @@ use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
 /**
- * 「仕入先ユーザ登録」の検索条件画面のCTPファイル。
+ * 「仕入先ユーザ情報」の検索条件画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

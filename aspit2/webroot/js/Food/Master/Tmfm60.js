@@ -93,10 +93,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
-            case "commandUpdateRecords":
-                //更新（コマンドリスト）
-                asOnClick_updateRecords();
-                break;
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -115,16 +111,24 @@ function afOnloadOnce() { // jshint ignore:line
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
         asOnClick_insertRecord();
+        //リンクを押下で登録時
+        //asOnClick_updateRecords();
     });
     /*--------------------
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=userCodeMethod]", asChangeUserCodeMethod);
+    //検索フォーム：コード・指定方法
+    $(document).on("change", "#layerForm_loadLayerInsert input[name=pass-dayMethod]", asChangepassdayMethod);
 
     /*--------------------
      * 明細部イベント割り当て
      */
+    //明細部：会員様コード・ユーザ名押下時
+    $(document).on("click", ".link-text", function () {
+        asOnClick_loadLayerInsert(this.id);
+    });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
         asStartPagination_loadMeisai(this, this.name);
@@ -213,7 +217,7 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 会員様コード・指定方法の変更時処理。
  */
 function asChangeUserCodeMethod() {
     const $codeMethod = $("input[name='userCodeMethod']:checked");
@@ -229,6 +233,20 @@ function asChangeUserCodeMethod() {
             break;
     }
     aspit.toggleSearchBlock(vFlg);
+}
+
+/**
+ * パスワード日数・指定方法の変更時処理。
+ */
+function asChangepassdayMethod() {
+    const $passdayMethod = $("input[name='passdayMethod']:checked");
+    const $passday = $("input[name='pass-day");
+    switch ($passdayMethod.val()) {
+        case "1":
+            //無期限
+            $passday.prop("disabled", true);
+            break;
+    }
 }
 
 /**
@@ -321,61 +339,12 @@ function afValidate_loadMeisai() {
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
+    if (vObj.tagName.toLowerCase() === "select") {
+        vObj.value = xPrevValue;
+        vObj.prevValue = xPrevValue;
     }
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -581,7 +550,22 @@ function asOnClick_updateRecords() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateRecords() {
-    if (!afValidateMeisai_loadMeisai()) {
+
+    //ユーザ名：コードチェック(最大225桁)
+    $obj = $("#username_loadLayerInsert");
+    if (!aspit.validateNotEmpty($obj, "ユーザ名")) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($obj, "ユーザ名", 225)) {
+        return false;
+    }
+
+    //E_mail：コードチェック
+    $obj = $("#e_mail_loadLayerInsert");
+    if (!aspit.validateNotEmpty($obj, "E_mail")) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($obj, "E_mail", 50)) {
         return false;
     }
     //チェックOK
@@ -649,42 +633,48 @@ function asOnClick_loadLayerInsert() {
  */
 function afValidate_loadLayerInsert() {
     let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
+    //会員様コード：コードチェック(最大8桁)
+    $obj = $("#userCD_loadLayerInsert");
+    if (!aspit.validateNotEmpty($obj, "会員様コード")) {
         return false;
     }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerInsert");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
+    if (!aspit.validateNumericCode1($obj, "会員様コード", 8)) {
         return false;
     }
 
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
+    //ユーザ名：コードチェック(最大225桁)
+    $obj = $("#username_loadLayerInsert");
+    if (!aspit.validateNotEmpty($obj, "ユーザ名")) {
         return false;
     }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
+    if (!aspit.validateNumericCode1($obj, "ユーザ名", 225)) {
         return false;
     }
 
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerInsert");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
+    //パスワード：最小最大長チェック(6~8桁)
+    $obj = $("#password_loadLayerInsert");
+    if (!aspit.validateNotEmpty($obj, "パスワード")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($obj, "パスワード", 8,0,6,8)) {
+        return false;
+    }
+
+    //パスワード日数：最大長チェック(最大3桁)
+    $obj = $("#pass-day_loadLayerInsert");
+    if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($obj, "パスワード日数", 3)) {
+        return false;
+    }
+
+    //E_mail：コードチェック
+    $obj = $("#e_mail_loadLayerInsert");
+    if (!aspit.validateNotEmpty($obj, "E_mail")) {
+        return false;
+    }
+    if (!aspit.validateNumericCode1($obj, "E_mail", 50)) {
         return false;
     }
 
@@ -780,10 +770,6 @@ function as_insertRecord(vData) {
     var xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
