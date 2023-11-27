@@ -2321,7 +2321,6 @@ function as_updateRecord_complete() {
  * 登録ボタン押下時処理。
  */
 function asOnClick_updateRecord() {
-    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -2584,8 +2583,8 @@ function asOnClick_updateShonin() {
 
     isModified_dataForm = false;
 
-    //更新実行 TODO:inputForm？
-    as_updateShonin(aspit.getFormData(requestForm, null, null));
+    //更新実行
+    as_updateShonin(aspit.getFormData(inputForm, null, null));
 }
 
 /**
