@@ -1552,7 +1552,7 @@ HTML;
         $command = AspitPath::getPathOfBatchFdb() . DS . 'batchfdbkikaku.bat';
         $command .= ' ' . $aspitSession->aspitId();
         $command .= ' ' . str_replace(' ', '-', $createDateTime);
-        $command .= ' ' . AspitPath::getPathOfFileServerPdf() . DS . $tempFileName;
+        $command .= ' ' . AspitPath::getPathOfPdf() . DS . $tempFileName;
         $command .= ' ' . ($requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
         $command .= ' ' . $requestData['makerCode'];
         $command .= ' ' . $requestData['makerPrivateCode'];
@@ -1694,7 +1694,7 @@ HTML;
 
         try {
             //・ファイル名・保存先ファイルパスを取得
-            $filePath = AspitPath::getPathOfFileServerPdf() . DS . $tempFileName;
+            $filePath = AspitPath::getPathOfPdf() . DS . $tempFileName;
 
             $file = new File($filePath);
             if (!$file->exists()) {
