@@ -116,7 +116,23 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
         asOnClick_insertRecord();
     });
+    /*--------------------
+     * 検索フォームイベント割り当て
+     */
+    //検索フォーム：コード・指定方法
+    $(document).on("change", "#searchForm input[name=userCodeMethod]", asChangeUserCodeMethod);
 
+    /*--------------------
+     * 明細部イベント割り当て
+     */
+    //明細部：ページ指定・表示件数変更<select>の変更イベント
+    $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
+        asStartPagination_loadMeisai(this, this.name);
+    });
+    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
+        this.prevValue = this.value;
+    });
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
@@ -193,6 +209,25 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
+    aspit.toggleSearchBlock(vFlg);
+}
+
+/**
+ * コード・指定方法の変更時処理。
+ */
+function asChangeUserCodeMethod() {
+    const $codeMethod = $("input[name='userCodeMethod']:checked");
+    const $codeTo = $("input[name='userCodeTo");
+    switch ($codeMethod.val()) {
+        case "1":
+            //値指定
+            $codeTo.prop("disabled", true);
+            break;
+        case "4":
+            //範囲指定
+            $codeTo.prop("disabled", false);
+            break;
+    }
     aspit.toggleSearchBlock(vFlg);
 }
 
