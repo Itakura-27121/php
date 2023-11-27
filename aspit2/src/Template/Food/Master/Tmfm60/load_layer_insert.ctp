@@ -4,7 +4,7 @@ use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
- * 「仕入先ユーザ登録」の登録用レイヤのCTPファイル。
+ * 「仕入先ユーザ情報」の登録用レイヤのCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerInsert">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerInsert）</div>
+        <div class="title-main">仕入先ユーザ情報の登録・更新</div>
         <div>
             <div id="actionCloseLayer_loadLayerInsert" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -38,41 +38,47 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
+                    <td class="criteria-cell-label">仕入先名</td>
                     <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerInsert', 'class' => 'numeric-8']); ?>
+                        <?= h(['仕入先名']); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
-                    <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerInsert', 'class' => 'width-full']); ?>
+                    <td class="criteria-cell-label">営業所名</td>
+                    <td class="cell-criteria-field">
+                        <?= $this->AspitFood->select('eigyo-name', [], ['class' => 'width-full']); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
+                    <td class="criteria-cell-label">会員様コード</td>
                     <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                        <?= $this->AspitFood->text('userCD', 8, ['id' => 'userCD_loadLayerInsert', 'class' => 'numeric-8']); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
+                    <td class="criteria-cell-label">ユーザ名</td>
                     <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerInsert', 'class' => 'numeric-8', 'val' => '0']); ?>
+                        <?= $this->AspitFood->text('username', 8, ['id' => 'username_loadLayerInsert', 'class' => 'numeric-8']); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">倍率</td>
+                    <td class="criteria-cell-label">パスワード</td>
                     <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerInsert', 'class' => 'numeric-8', 'val' => '1.000']); ?>
+                        <?= $this->AspitFood->text('password', 8, ['id' => 'password_loadLayerInsert', 'class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->radio('pass-dayMethod',  ['1' => '無期限', '2' => '有効期限設定'],['val' => '1']); ?>
+                        <?= $this->AspitFood->text('pass-day', 8, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8']); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
+                    <td class="criteria-cell-label">E_mail</td>
                     <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerInsert', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('e_mail', 100, ['id' => 'e_mail_loadLayerInsert', 'class' => 'width-full']); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">利用可否</td>
+                    <td>
+                        <?= $this->AspitFood->radio('availabilityMethod',  ['val' => '利用可能','利用停止']); ?>
                     </td>
                 </tr>
                 </tbody>
