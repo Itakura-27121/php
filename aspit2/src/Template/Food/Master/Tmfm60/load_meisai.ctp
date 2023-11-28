@@ -36,12 +36,12 @@ use App\View\AspitFoodView;
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', ''); ?>
         <div id="modifyRiyoArea" class="flexbox-flex-start" >
             <div>
-                <div id="actionRiyoOk_page" class="text-button action-button">
+                <div id="actionRiyoOk" class="text-button action-button">
                     利用開始
                 </div>
             </div>
             <div>
-                <div id="actionRiyoNg_all" class="text-button action-button">
+                <div id="actionRiyoNg" class="text-button action-button">
                     利用停止
                 </div>
             </div>
@@ -99,7 +99,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['check', 'user-code', 'user-name', 'mail-address', 'eigyosho-code', 'eigyosho-name'];
+        $prefixList = ['checkFlag_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

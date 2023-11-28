@@ -111,9 +111,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
         asOnClick_insertRecord();
     });
-    $(document).on("click", "#actionUpdate_loadLayerUpdate", function () {
-        asOnClick_updateRecords();
-    });
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -128,6 +125,10 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：会員様コード・ユーザ名押下時
     $(document).on("click", ".link-text", function () {
         asOnClick_loadLayerInsert_2(this.id);
+    });
+    //明細部：利用開始・利用停止押下時
+    $(document).on("click", ".text-button", function () {
+        asOnClick_updateRecords(this.id);
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
@@ -489,21 +490,19 @@ function as_loadMeisai_forAppend_error(code) {
 
 //endregion
 
-//endregion
-
 //region updateRecords用の関数（ユーザの利用可否切り替え更新処理）
 
 /**
  * updateRecordsボタン押下時処理。
  */
-function asOnClick_updateRecords() {
+function asOnClick_updateRecords(vId) {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //入力内容を検証する
-    if (!afValidate_updateRecords()) {
+    if (!afValidate_updateRecords(vId)) {
         return;
     }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
@@ -520,27 +519,23 @@ function asOnClick_updateRecords() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_updateRecords() {
+function afValidate_updateRecords(vId) {
 
     //ユーザ名：コードチェック(最大225桁)
-    $obj = $("#user-name_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "ユーザ名")) {
+    $obj = $("#checkFlag_loadMeisai");
+    if ($obj != checked) {
+        alert("ユーザが選択されていません。");
         return false;
     }
-    if (!aspit.validateNumericCode1($obj, "ユーザ名", 225)) {
-        return false;
+    if (vId == "actionRiyoOk") {
+        alert("選択ユーザがあります。利用停止処理を行いますか。");
+        //チェックOK
+        return true;
+    }else {
+        alert("選択ユーザがあります。利用開始処理を行いますか。");
+        //チェックOK
+        return true;
     }
-
-    //E_mail：コードチェック
-    $obj = $("#mail-address_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "E_mail")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "E_mail", 50)) {
-        return false;
-    }
-    //チェックOK
-    return true;
 }
 
 /**
@@ -583,7 +578,7 @@ function as_updateRecords(vData) {
 
 //endregion
 
-//region loadLayerInsert用の関数（登録用レイヤ）
+//region loadLayerInsert_1用の関数（登録用レイヤ）
 
 /**
  * loadLayerInsert_1ボタン押下時処理(新規登録コマンド押下)。
@@ -597,7 +592,9 @@ function asOnClick_loadLayerInsert_1() {
     as_loadLayerInsert(aspit.getFormData(null, null, null));
 }
 
-//region loadLayerInsert用の関数（登録用レイヤ）
+//endregion
+
+//region loadLayerInsert_2用の関数（登録用レイヤ）
 
 /**
  * loadLayerInsert_2ボタン押下時処理(リンクを押下)。
@@ -610,6 +607,8 @@ function asOnClick_loadLayerInsert_2(vId) {
     //レイヤ表示
     as_loadLayerInsert(aspit.getFormData(meisaiForm, null, null));
 }
+
+//endregion
 
 /**
  * レイヤフォーム入力データを検証する。
