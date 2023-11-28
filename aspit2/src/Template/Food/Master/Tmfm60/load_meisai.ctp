@@ -115,7 +115,6 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
-    <?= $this->AspitFood->hidden('user-code', ['val' => 0]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between">

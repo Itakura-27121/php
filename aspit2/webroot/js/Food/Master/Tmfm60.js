@@ -426,34 +426,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（ユーザ明細画面）
-
-/**
- * loadMeisai用のスクロール時処理
- */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
 /**
  * loadMeisai用の明細データの追加処理。
  *
@@ -614,7 +586,7 @@ function as_updateRecords(vData) {
 //region loadLayerInsert用の関数（登録用レイヤ）
 
 /**
- * loadLayerInsertボタン押下時処理(新規登録コマンド押下)。
+ * loadLayerInsert_1ボタン押下時処理(新規登録コマンド押下)。
  */
 function asOnClick_loadLayerInsert_1() {
     asHideMainMessage();
@@ -628,14 +600,12 @@ function asOnClick_loadLayerInsert_1() {
 //region loadLayerInsert用の関数（登録用レイヤ）
 
 /**
- * loadLayerInsertボタン押下時処理(リンクを押下)。
+ * loadLayerInsert_2ボタン押下時処理(リンクを押下)。
  */
 function asOnClick_loadLayerInsert_2(vId) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    $("#user-code").val(vId);
 
     //レイヤ表示
     as_loadLayerInsert(aspit.getFormData(meisaiForm, null, null));

@@ -45,7 +45,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">営業所名</td>
-                    <?php if($settingList != ""): ?>
+                    <?php if($settingList -> name -> userName != ""): ?>
                         <td>
                             営業所名<?= h(['営業所名']); ?>
                         </td>
@@ -57,7 +57,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">会員様コード</td>
-                    <?php if($settingList != ""): ?>
+                    <?php if($settingList -> name -> userName != ""): ?>
                         <td>
                             会員様コード<?= h(['会員様コード']); ?>
                         </td>
@@ -75,7 +75,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">パスワード</td>
-                    <?php if($settingList != ""): ?>
+                    <?php if($settingList -> name -> userName != ""): ?>
                         <td>
                             パスワード<?= h(['パスワード']); ?>
                         </td>
@@ -102,7 +102,7 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
-                <?php if($settingList != ""): ?>
+                <?php if($settingList -> name -> userName != ""): ?>
                     <div class="text-button command-important command-button" id="actionUpdate_loadLayerUpdate">
                         登録
                     </div>
