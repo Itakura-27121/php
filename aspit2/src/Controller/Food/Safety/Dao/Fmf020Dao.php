@@ -2746,16 +2746,6 @@ SQL;
         $fromTableType = self::FDB_TABLE_TYPE_SHONIN;
         $fromCriteria = $this->getCriteriaOfFdbInfoData($fromTableType, $requestData);
 
-        //・履歴テーブルを登録する
-        if ($requestData['kigyoCode'] > '0') {
-            $mainTableType = self::FDB_TABLE_TYPE_KIGYO;
-        } else {
-            $mainTableType = self::FDB_TABLE_TYPE_MAIN;
-        }
-        $mainCriteria = $this->getCriteriaOfFdbInfoData($mainTableType, $requestData);
-        //履歴テーブル登録
-        $this->insertFdbInfoHistory(boolval($requestData['isMaker']), $fromTableType, $fromCriteria, $mainTableType, $mainCriteria, $updateDateTime);
-
         //登録先：企業 or 通常
         $toTableType = $this->getFdbTableTypeAsApprovedRequest((int)$requestData['approvedRequestId']);
         $toCriteria = $this->getCriteriaOfFdbInfoData($toTableType, $requestData) + [
@@ -2763,12 +2753,15 @@ SQL;
                 'createDateTime' => $updateDateTime,
             ];
 
+        //履歴テーブル登録
+        $this->insertFdbDataHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
+
         $count = 0;
         //・FDB情報を複写
         $count += $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
 
-        //TODO 公開設定の承認前登録は不要？
-        //TODO 履歴テーブルの登録
+        //TODO 公開設定の登録
+        //TODO 公開設定の履歴登録
 
         return $count;
     }
@@ -4372,29 +4365,16 @@ SQL;
             $this->insertFdbShoninHistory((int)$approvedRequestId);
         }
 
+        //TODO: ・業者食材CDがあるとき、M_FDB商品関連_企業のMERGE
+
+        //TODO: afUpdKosinbi() 変更がある場合に実行する処理
+
         //参照元：WM
         $fromTableType = self::FDB_TABLE_TYPE_WORK;
         $fromCriteria = $primaryKeys + [
                 'createDateTime' => $createDateTime,
                 'aspitId'        => $this->getAspitID(),
             ];
-
-        //・更新時かつ登録先が承認前でない場合に、履歴テーブルを登録する
-        if ($requestData['isUpdate'] && $approvedRequestId === '0') {
-            if ($requestData['kigyoCode'] > '0') {
-                $mainTableType = self::FDB_TABLE_TYPE_KIGYO;
-            } else {
-                $mainTableType = self::FDB_TABLE_TYPE_MAIN;
-            }
-            $mainCriteria = $this->getCriteriaOfFdbInfoData($mainTableType, $requestData);
-            //履歴テーブル登録
-            $this->insertFdbInfoHistory(boolval($requestData['isMaker']), $fromTableType, $fromCriteria, $mainTableType, $mainCriteria, $updateDateTime);
-        }
-
-        //TODO: ・業者食材CDがあるとき、M_FDB商品関連_企業のMERGE
-
-        //TODO: afUpdKosinbi() 変更がある場合に実行する処理
-
 
         //登録先：承認前 or 企業 or 通常
         if ($approvedRequestId > '0') {
@@ -4411,6 +4391,12 @@ SQL;
                 'createDateTime'    => $updateDateTime,
             ];
 
+        //・マスタに登録する前に履歴を登録する
+        if ($toTableType === self::FDB_TABLE_TYPE_MAIN || $toTableType === self::FDB_TABLE_TYPE_KIGYO) {
+            //履歴テーブル登録
+            $this->insertFdbDataHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
+        }
+
         $count = 0;
         //・FDB情報を複写
         $count += $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
@@ -4420,9 +4406,15 @@ SQL;
 
         //・公開設定を更新
         if ($requestData['isMaker']) {
-            $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
-            $count += $this->updateFdbPublishSettingByWork($fdbTableType, $toCriteria, $createDateTime);
-            $count += $this->updateFdbMakerEntryInByWork($fdbTableType, $toCriteria, $createDateTime);
+            if ($toTableType === self::FDB_TABLE_TYPE_KIGYO) {
+                $toTableType = self::FDB_TABLE_TYPE_MAIN;
+            }
+
+            //TODO 公開設定の履歴
+
+            //・公開設定を複写
+            $count += $this->updateFdbPublishSettingByWork($toTableType, $toCriteria, $createDateTime);
+            $count += $this->updateFdbMakerEntryInByWork($toTableType, $toCriteria, $createDateTime);
         }
 
         return [$count, $approvedRequestId];
@@ -5208,9 +5200,8 @@ SQL;
     }
 
     /**
-     * 履歴テーブルの登録
+     * FDB情報の履歴テーブル登録処理。
      *
-     * @param bool   $isMaker        メーカー判定
      * @param string $fromTableType  参照元テーブル区分
      * @param array  $fromCriteria   参照元抽出条件
      * @param string $mainTableType  マスタテーブル区分
@@ -5218,10 +5209,8 @@ SQL;
      * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertFdbInfoHistory(bool $isMaker, string $fromTableType, array $fromCriteria, string $mainTableType, array $mainCriteria, string $updateDateTime)
+    private function insertFdbDataHistory(string $fromTableType, array $fromCriteria, string $mainTableType, array $mainCriteria, string $updateDateTime)
     {
-        $aspitSession = $this->getAspitSession();
-
         //・履歴保持件数を取得
         //SQL構築
         $sql = <<<SQL
@@ -5258,7 +5247,7 @@ DELETE FROM [$tableName]
  AND [共通商品コード] = :commonShohinCode_1
  AND [変更日付] NOT IN (
   SELECT DISTINCT TOP (:keepCount) [変更日付]
-  FROM [$tableName]
+  FROM [M_履歴_FDB商品情報_商品基本他]
   WHERE [業者CD] = :comCode_2
   AND [メーカーコード] = :makerCode_2
   AND [メーカープライベートコード] = :makerPrivateCode_2
@@ -5267,6 +5256,7 @@ DELETE FROM [$tableName]
  )
 SQL;
             if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
+                $sql = str_replace('[M_履歴_FDB商品情報_商品基本他]', '[M_履歴_FDB商品情報_商品基本他_企業]', $sql);
                 $sql = str_replace('[業者CD]', '[企業CD]', $sql);
             }
             //プリペアドステートメント
@@ -5516,37 +5506,67 @@ SQL;
                 $deleteHistory($toTableName);
             }
         }
+    }
 
+    /**
+     * 公開設定の履歴テーブル登録処理。
+     *
+     * TODO 承認前からの登録に対応してない
+     *
+     * @param string $fromTableType  参照元テーブル区分
+     * @param array  $fromCriteria   参照元抽出条件
+     * @param string $mainTableType  マスタテーブル区分
+     * @param array  $mainCriteria   マスタ抽出条件
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertFdbPublishHistory(string $fromTableType, array $fromCriteria, string $mainTableType, array $mainCriteria, string $updateDateTime)
+    {
+        $aspitSession = $this->getAspitSession();
 
-        //・公開設定の履歴を登録
-        if ($isMaker) {
-            // '---------------------------------------------------------------------------
-            // ' 履歴登録： M_履歴_FDBﾒｰｶｰ登録商品
-            // '---------------------------------------------------------------------------
-            //・参照元とマスタの指定業者CDの件数を比較
-            $sql = <<<SQL
+        //・履歴保持件数を取得
+        //SQL構築
+        $sql = <<<SQL
+SELECT [履歴件数]
+FROM [M_FDBｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
+WHERE [Rec_Key] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //単一項目取得
+        try {
+            $keepCount = (int)$stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //あり得ない
+            throw new AspitDatabaseUnexpectedException();
+        }
+
+        // '---------------------------------------------------------------------------
+        // ' 履歴登録： M_履歴_FDBﾒｰｶｰ登録商品
+        // '---------------------------------------------------------------------------
+        //・参照元とマスタの指定業者CDの件数を比較
+        $sql = <<<SQL
 SELECT COUNT(*)
  FROM [WM_FDBﾒｰｶｰ登録商品_IN] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+ WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId
  GROUP BY
   [ASPITﾒｰｶｰCD]
  ,[メーカーコード]
  ,[メーカープライベートコード]
  ,[共通商品コード]
 SQL;
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('createDateTime', $fromCriteria['createDateTime']);
-            $stmt->bindStrValue('aspitId', $fromCriteria['aspitId']);
-            //１行の全項目取得
-            try {
-                $workCount = $stmt->selectCaluculateFirst();
-            } catch (AspitNoRecordException $e) {
-                $workCount = 0;
-            }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $fromCriteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $fromCriteria['aspitId']);
+        //１行の全項目取得
+        try {
+            $workCount = $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            $workCount = 0;
+        }
 
-            $sql = <<<SQL
+        $sql = <<<SQL
 SELECT COUNT(*)
  FROM [M_FDBﾒｰｶｰ登録商品_IN] WITH(NOLOCK)
  WHERE [ASPITﾒｰｶｰCD] = :aspitMakerCode
@@ -5559,22 +5579,22 @@ SELECT COUNT(*)
  ,[メーカープライベートコード]
  ,[共通商品コード]
 SQL;
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('aspitMakerCode', $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0');
-            $stmt->bindStrValue('makerCode', $mainCriteria['makerCode']);
-            $stmt->bindStrValue('makerPrivateCode', $mainCriteria['makerPrivateCode']);
-            $stmt->bindStrValue('commonShohinCode', $mainCriteria['commonShohinCode']);
-            //数値型単一項目取得
-            try {
-                $isDiff = $workCount <> $stmt->selectCaluculateFirst();
-            } catch (AspitNoRecordException $e) {
-                $isDiff = $workCount <> 0;
-            }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('aspitMakerCode', $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0');
+        $stmt->bindStrValue('makerCode', $mainCriteria['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $mainCriteria['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $mainCriteria['commonShohinCode']);
+        //数値型単一項目取得
+        try {
+            $isDiff = $workCount <> $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            $isDiff = $workCount <> 0;
+        }
 
-            if (!$isDiff) {
-                //・指定業者CDの差異チェック
-                $sql = <<<SQL
+        if (!$isDiff) {
+            //・指定業者CDの差異チェック
+            $sql = <<<SQL
 SELECT *
  FROM [WM_FDBﾒｰｶｰ登録商品_IN] AS [参照元] WITH(NOLOCK)
  LEFT JOIN [M_FDBﾒｰｶｰ登録商品_IN] AS [マスタ] WITH(NOLOCK)
@@ -5587,17 +5607,17 @@ SELECT *
  AND [AspitID] = :aspitId
  AND ISNULL([マスタ].[ASPITﾒｰｶｰCD], 0) > 0
 SQL;
-                //プリペアドステートメント
-                $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('createDateTime', $fromCriteria['createDateTime']);
-                $stmt->bindStrValue('aspitId', $fromCriteria['aspitId']);
-                //存在チェック
-                $isDiff = $stmt->selectExistData();
-            }
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $fromCriteria['createDateTime']);
+            $stmt->bindStrValue('aspitId', $fromCriteria['aspitId']);
+            //存在チェック
+            $isDiff = $stmt->selectExistData();
+        }
 
-            if ($isDiff) {
-                //・履歴登録
-                $sql = <<<SQL
+        if ($isDiff) {
+            //・履歴登録
+            $sql = <<<SQL
 INSERT INTO [M_履歴_FDBﾒｰｶｰ登録商品] (
  [変更日付]
 ,[ASPITﾒｰｶｰCD]
@@ -5631,65 +5651,60 @@ SELECT
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
 SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            $stmt->bindIntValue('aspitMakerCode', $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0');
+            $stmt->bindStrValue('makerCode', $mainCriteria['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode', $mainCriteria['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode', $mainCriteria['commonShohinCode']);
+            //INSERT実行
+            $count = $stmt->executeSql();
+
+            //・履歴の保持件数を超えた分を削除
+            if ($count > 0) {
+                $sql = <<<SQL
+DELETE FROM [M_履歴_FDBﾒｰｶｰ登録商品]
+ WHERE [ASPITﾒｰｶｰCD] = :aspitMakerCode_1
+ AND [メーカーコード] = :makerCode_1
+ AND [メーカープライベートコード] = :makerPrivateCode_1
+ AND [共通商品コード] = :commonShohinCode_1
+ AND [変更日付] NOT IN (
+  SELECT DISTINCT TOP (:keepCount) [変更日付]
+  FROM [M_履歴_FDB商品情報_商品基本他]
+  WHERE [業者CD] = :comCode_2
+  AND [メーカーコード] = :makerCode_2
+  AND [メーカープライベートコード] = :makerPrivateCode_2
+  AND [共通商品コード] = :commonShohinCode_2
+  ORDER BY [変更日付] DESC
+ )
+SQL;
+                if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
+                    $sql = str_replace('[M_履歴_FDB商品情報_商品基本他]', '[M_履歴_FDB商品情報_商品基本他_企業]', $sql);
+                    $sql = str_replace('[業者CD]', '[企業CD]', $sql);
+                }
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('updateDateTime', $updateDateTime);
-                $stmt->bindIntValue('aspitMakerCode', $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0');
-                $stmt->bindStrValue('makerCode', $mainCriteria['makerCode']);
-                $stmt->bindStrValue('makerPrivateCode', $mainCriteria['makerPrivateCode']);
-                $stmt->bindStrValue('commonShohinCode', $mainCriteria['commonShohinCode']);
-                //INSERT実行
-                $count = $stmt->executeSql();
-
-                //・履歴の保持件数を超えた分を削除
-                if ($count > 0) {
-
-                    $sql = 'DELETE FROM [M_履歴_FDBﾒｰｶｰ登録商品]';
-                    $sql .= ' WHERE [ASPITﾒｰｶｰCD] = :aspitMakerCode_1';
-                    $sql .= ' AND [メーカーコード] = :makerCode_1';
-                    $sql .= ' AND [メーカープライベートコード] = :makerPrivateCode_1';
-                    $sql .= ' AND [共通商品コード] = :commonShohinCode_1';
-                    $sql .= ' AND [変更日付] NOT IN (';
-                    $sql .= '  SELECT DISTINCT TOP (:keepCount) [変更日付]';
-                    if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
-                        $sql .= ' FROM [M_履歴_FDB商品情報_商品基本他_企業]';
-                        $sql .= ' WHERE [企業CD] = :kigyoCode_2';
-                    } else {
-                        $sql .= ' FROM [M_履歴_FDB商品情報_商品基本他]';
-                        $sql .= ' WHERE [業者CD] = :gyoshaCode_2';
-                    }
-                    $sql .= '  AND [メーカーコード] = :makerCode_2';
-                    $sql .= '  AND [メーカープライベートコード] = :makerPrivateCode_2';
-                    $sql .= '  AND [共通商品コード] = :commonShohinCode_2';
-                    $sql .= '  ORDER BY [変更日付] DESC';
-                    $sql .= ' )';
-
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindIntValue('aspitMakerCode_1', $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0');
-                    $stmt->bindStrValue('makerCode_1', $mainCriteria['makerCode']);
-                    $stmt->bindStrValue('makerPrivateCode_1', $mainCriteria['makerPrivateCode']);
-                    $stmt->bindStrValue('commonShohinCode_1', $mainCriteria['commonShohinCode']);
-                    if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
-                        $stmt->bindIntValue('kigyoCode_2', $mainCriteria['kigyoCode']);
-                    } else {
-                        $stmt->bindIntValue('gyoshaCode_2', $mainCriteria['gyoshaCode']);
-                    }
-                    $stmt->bindStrValue('makerCode_2', $mainCriteria['makerCode']);
-                    $stmt->bindStrValue('makerPrivateCode_2', $mainCriteria['makerPrivateCode']);
-                    $stmt->bindStrValue('commonShohinCode_2', $mainCriteria['commonShohinCode']);
-                    $stmt->bindIntValue('keepCount', $keepCount);
-                    //DELETE実行
-                    $stmt->executeSql();
-                }
+                $stmt->bindIntValue('keepCount', $keepCount);
+                $stmt->bindIntValue('aspitMakerCode_1', $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0');
+                $stmt->bindStrValue('makerCode_1', $mainCriteria['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode_1', $mainCriteria['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode_1', $mainCriteria['commonShohinCode']);
+                $stmt->bindIntValue('comCode_2', $mainTableType === self::FDB_TABLE_TYPE_KIGYO ? $mainCriteria['kigyoCode'] : $mainCriteria['gyoshaCode']);
+                $stmt->bindStrValue('makerCode_2', $mainCriteria['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode_2', $mainCriteria['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode_2', $mainCriteria['commonShohinCode']);
+                //DELETE実行
+                $stmt->executeSql();
             }
+        }
 
 
-            // '---------------------------------------------------------------------------
-            // ' 履歴登録： M_履歴_FDB公開商品設定
-            // '---------------------------------------------------------------------------
-            //・ワークとマスタの企業CDの件数を比較
-            $sql = <<<SQL
+        // '---------------------------------------------------------------------------
+        // ' 履歴登録： M_履歴_FDB公開商品設定
+        // '---------------------------------------------------------------------------
+        //・ワークとマスタの企業CDの件数を比較
+        $sql = <<<SQL
 SELECT COUNT(*)
  FROM [WM_FDB公開商品設定] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
@@ -5702,21 +5717,21 @@ SELECT COUNT(*)
  ,[メーカープライベートコード]
  ,[共通商品コード]
 SQL;
-            if ($aspitSession->workUserType() !== UserType::MAKER) {
-                $sql = str_replace(',[企業CD]', '', $sql);
-            }
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('createDateTime', $fromCriteria['createDateTime']);
-            $stmt->bindStrValue('aspitId', $fromCriteria['aspitId']);
-            //１行の全項目取得
-            try {
-                $workCount = $stmt->selectCaluculateFirst();
-            } catch (AspitNoRecordException $e) {
-                $workCount = 0;
-            }
+        if ($aspitSession->workUserType() !== UserType::MAKER) {
+            $sql = str_replace(',[企業CD]', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $fromCriteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $fromCriteria['aspitId']);
+        //１行の全項目取得
+        try {
+            $workCount = $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            $workCount = 0;
+        }
 
-            $sql = <<<SQL
+        $sql = <<<SQL
 SELECT COUNT(*)
  FROM [M_FDB公開商品設定] WITH(NOLOCK)
  WHERE [仕入先CD] = :shiiresakiCode
@@ -5733,26 +5748,26 @@ SELECT COUNT(*)
  ,[メーカープライベートコード]
  ,[共通商品コード]
 SQL;
-            if ($aspitSession->workUserType() !== UserType::MAKER) {
-                $sql = str_replace('AND [企業CD] = 0', '', $sql);
-                $sql = str_replace(',[企業CD]', '', $sql);
-            }
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('shiiresakiCode', $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode());
-            $stmt->bindStrValue('makerCode', $mainCriteria['makerCode']);
-            $stmt->bindStrValue('makerPrivateCode', $mainCriteria['makerPrivateCode']);
-            $stmt->bindStrValue('commonShohinCode', $mainCriteria['commonShohinCode']);
-            //数値型単一項目取得
-            try {
-                $isDiff = $workCount <> $stmt->selectCaluculateFirst();
-            } catch (AspitNoRecordException $e) {
-                $isDiff = $workCount <> 0;
-            }
+        if ($aspitSession->workUserType() !== UserType::MAKER) {
+            $sql = str_replace('AND [企業CD] = 0', '', $sql);
+            $sql = str_replace(',[企業CD]', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode());
+        $stmt->bindStrValue('makerCode', $mainCriteria['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $mainCriteria['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $mainCriteria['commonShohinCode']);
+        //数値型単一項目取得
+        try {
+            $isDiff = $workCount <> $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            $isDiff = $workCount <> 0;
+        }
 
-            if (!$isDiff) {
-                //・指定業者CDの差異チェック
-                $sql = <<<SQL
+        if (!$isDiff) {
+            //・指定業者CDの差異チェック
+            $sql = <<<SQL
 SELECT *
  FROM [WM_FDB公開商品設定] AS [参照元] WITH(NOLOCK)
  LEFT JOIN [M_FDB公開商品設定] AS [マスタ] WITH(NOLOCK)
@@ -5766,17 +5781,17 @@ SELECT *
  AND [AspitID] = :aspitId
  AND ISNULL([マスタ].[仕入先CD], 0) > 0
 SQL;
-                //プリペアドステートメント
-                $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('createDateTime', $fromCriteria['createDateTime']);
-                $stmt->bindStrValue('aspitId', $fromCriteria['aspitId']);
-                //存在チェック
-                $isDiff = $stmt->selectExistData();
-            }
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $fromCriteria['createDateTime']);
+            $stmt->bindStrValue('aspitId', $fromCriteria['aspitId']);
+            //存在チェック
+            $isDiff = $stmt->selectExistData();
+        }
 
-            if ($isDiff) {
-                //・履歴登録
-                $sql = <<<SQL
+        if ($isDiff) {
+            //・履歴登録
+            $sql = <<<SQL
 INSERT INTO [M_履歴_FDB公開商品設定] (
  [変更日付]
 ,[仕入先CD]
@@ -5810,65 +5825,59 @@ SELECT
  AND [メーカープライベートコード] = :makerPrivateCode
  AND [共通商品コード] = :commonShohinCode
 SQL;
+            if ($aspitSession->workUserType() !== UserType::MAKER) {
+                $sql = str_replace('AND [企業CD] = 0', '', $sql);
+            }
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            $stmt->bindIntValue('shiiresakiCode', $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode());
+            $stmt->bindStrValue('makerCode', $mainCriteria['makerCode']);
+            $stmt->bindStrValue('makerPrivateCode', $mainCriteria['makerPrivateCode']);
+            $stmt->bindStrValue('commonShohinCode', $mainCriteria['commonShohinCode']);
+            //INSERT実行
+            $count = $stmt->executeSql();
+
+            //・履歴の保持件数を超えた分を削除
+            if ($count > 0) {
+                $sql = <<<SQL
+DELETE FROM [M_履歴_FDB公開商品設定]
+ WHERE [仕入先CD] = :shiiresakiCode_1
+ AND [企業CD] = 0
+ AND [業者CD] = 0
+ AND [メーカーコード] = :makerCode_1
+ AND [メーカープライベートコード] = :makerPrivateCode_1
+ AND [共通商品コード] = :commonShohinCode_1
+ AND [変更日付] NOT IN (
+  SELECT DISTINCT TOP (:keepCount) [変更日付]
+  FROM [M_履歴_FDB商品情報_商品基本他]
+  WHERE [業者CD] = :comCode_2
+  AND [メーカーコード] = :makerCode_2
+  AND [メーカープライベートコード] = :makerPrivateCode_2
+  AND [共通商品コード] = :commonShohinCode_2
+  ORDER BY [変更日付] DESC
+ )
+SQL;
                 if ($aspitSession->workUserType() !== UserType::MAKER) {
                     $sql = str_replace('AND [企業CD] = 0', '', $sql);
                 }
+                if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
+                    $sql = str_replace('[M_履歴_FDB商品情報_商品基本他]', '[M_履歴_FDB商品情報_商品基本他_企業]', $sql);
+                    $sql = str_replace('[業者CD]', '[企業CD]', $sql);
+                }
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('updateDateTime', $updateDateTime);
-                $stmt->bindIntValue('shiiresakiCode', $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode());
-                $stmt->bindStrValue('makerCode', $mainCriteria['makerCode']);
-                $stmt->bindStrValue('makerPrivateCode', $mainCriteria['makerPrivateCode']);
-                $stmt->bindStrValue('commonShohinCode', $mainCriteria['commonShohinCode']);
-                //INSERT実行
-                $count = $stmt->executeSql();
-
-                //・履歴の保持件数を超えた分を削除
-                if ($count > 0) {
-                    $sql = 'DELETE FROM [M_履歴_FDB公開商品設定]';
-                    $sql .= ' WHERE [仕入先CD] = :shiiresakiCode_1';
-                    $sql .= ' AND [企業CD] = 0';
-                    $sql .= ' AND [業者CD] = 0';
-                    $sql .= ' AND [メーカーコード] = :makerCode_1';
-                    $sql .= ' AND [メーカープライベートコード] = :makerPrivateCode_1';
-                    $sql .= ' AND [共通商品コード] = :commonShohinCode_1';
-                    $sql .= ' AND [変更日付] NOT IN (';
-                    $sql .= '  SELECT DISTINCT TOP (:keepCount) [変更日付]';
-                    if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
-                        $sql .= ' FROM [M_履歴_FDB商品情報_商品基本他_企業]';
-                        $sql .= ' WHERE [企業CD] = :kigyoCode_2';
-                    } else {
-                        $sql .= ' FROM [M_履歴_FDB商品情報_商品基本他]';
-                        $sql .= ' WHERE [業者CD] = :gyoshaCode_2';
-                    }
-                    $sql .= '  AND [メーカーコード] = :makerCode_2';
-                    $sql .= '  AND [メーカープライベートコード] = :makerPrivateCode_2';
-                    $sql .= '  AND [共通商品コード] = :commonShohinCode_2';
-                    $sql .= '  ORDER BY [変更日付] DESC';
-                    $sql .= ' )';
-
-                    if ($aspitSession->workUserType() !== UserType::MAKER) {
-                        $sql = str_replace('AND [企業CD] = 0', '', $sql);
-                    }
-
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindIntValue('shiiresakiCode_1', $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode());
-                    $stmt->bindStrValue('makerCode_1', $mainCriteria['makerCode']);
-                    $stmt->bindStrValue('makerPrivateCode_1', $mainCriteria['makerPrivateCode']);
-                    $stmt->bindStrValue('commonShohinCode_1', $mainCriteria['commonShohinCode']);
-                    if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
-                        $stmt->bindIntValue('kigyoCode_2', $mainCriteria['kigyoCode']);
-                    } else {
-                        $stmt->bindIntValue('gyoshaCode_2', $mainCriteria['gyoshaCode']);
-                    }
-                    $stmt->bindStrValue('makerCode_2', $mainCriteria['makerCode']);
-                    $stmt->bindStrValue('makerPrivateCode_2', $mainCriteria['makerPrivateCode']);
-                    $stmt->bindStrValue('commonShohinCode_2', $mainCriteria['commonShohinCode']);
-                    $stmt->bindIntValue('keepCount', $keepCount);
-                    //DELETE実行
-                    $stmt->executeSql();
-                }
+                $stmt->bindIntValue('keepCount', $keepCount);
+                $stmt->bindIntValue('shiiresakiCode_1', $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode());
+                $stmt->bindStrValue('makerCode_1', $mainCriteria['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode_1', $mainCriteria['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode_1', $mainCriteria['commonShohinCode']);
+                $stmt->bindIntValue('comCode_2', $mainTableType === self::FDB_TABLE_TYPE_KIGYO ? $mainCriteria['kigyoCode'] : $mainCriteria['gyoshaCode']);
+                $stmt->bindStrValue('makerCode_2', $mainCriteria['makerCode']);
+                $stmt->bindStrValue('makerPrivateCode_2', $mainCriteria['makerPrivateCode']);
+                $stmt->bindStrValue('commonShohinCode_2', $mainCriteria['commonShohinCode']);
+                //DELETE実行
+                $stmt->executeSql();
             }
         }
     }
