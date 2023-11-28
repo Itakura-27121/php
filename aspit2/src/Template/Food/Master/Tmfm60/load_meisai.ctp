@@ -65,16 +65,16 @@ use App\View\AspitFoodView;
                     <td class="check">
                         <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択フラグ']]); ?>
                     </td>
-                    <td class="usercoad">
-                        <span id="<?= h($row['ﾕｰｻﾞCD']); ?>" class="link-text">ﾕｰｻﾞCD</span>
+                    <td class="user-code">
+                        <span id="1<?= h($row['ﾕｰｻﾞCD']); ?>" class="link-text">ﾕｰｻﾞCD</span>
                     </td>
-                    <td class="username">
+                    <td class="user-name">
                         <span id="<?= h($row['ﾕｰｻﾞ名']); ?>" class="link-text"><?= h($row['ﾕｰｻﾞ名']); ?></span>
                     </td>
-                    <td class="e_mail">
+                    <td class="mail-address">
                         <?= h($row['ﾒｰﾙｱﾄﾞﾚｽ']); ?>
                     </td>
-                    <td class="eigyosho-coad">
+                    <td class="eigyosho-code">
                         <?= h($row['営業所CD']); ?>
                     </td>
                     <td class="eigyosho-name">
@@ -99,7 +99,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['check_', 'usercoad_', 'username_', 'e_mail_', 'eigyosho-coad_', 'eigyosho-name_'];
+        $prefixList = ['check', 'user-code', 'user-name', 'mail-address', 'eigyosho-code', 'eigyosho-name'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
@@ -115,6 +115,7 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
+    <?= $this->AspitFood->hidden('user-code', ['val' => 0]); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between">
