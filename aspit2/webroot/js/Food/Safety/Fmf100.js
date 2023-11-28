@@ -1175,6 +1175,9 @@ function asOnClick_actionPrivateSearch() {
         return;
     }
 
+    //ページネーション用のdetailCountを初期化
+    $("#detailCount").val("");
+
     as_kickExeLoadMeisai(aspit.getFormData(privateSearchForm, null, null));
 }
 
