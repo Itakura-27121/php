@@ -153,12 +153,11 @@ use App\View\AspitFoodView;
     <?php endif; ?>
 </div>
 
-<div class="buttonArea">
-    <div id="gyosha_toggleOn" class="normal-button text-button">全選択</div>
-    <div id="gyosha_toggleOff" class="normal-button text-button">全解除</div>
-</div>
-
 <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
+    <div class="buttonArea">
+        <div id="gyosha_toggleOn" class="normal-button text-button">全選択</div>
+        <div id="gyosha_toggleOff" class="normal-button text-button">全解除</div>
+    </div>
     <table id="selectGyoshaTable" class="detail-table">
         <thead>
         <tr>

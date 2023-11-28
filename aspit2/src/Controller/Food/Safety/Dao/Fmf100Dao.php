@@ -1138,6 +1138,46 @@ SQL;
     }
 
     /**
+     * ワークテーブルの重複項目削除
+     *
+     * @param string $createDateTime [WM_FDB商品情報].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteWorkDuplicate_privateShohin(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [WM_FDB商品情報]
+WHERE ([商品情報業者CD], [メーカーコード], [メーカープライベートコード], [共通商品コード]) NOT IN (
+  SELECT
+    TMP.[商品情報業者CD] as TMP_商品情報業者CD,
+    TMP.[メーカーコード] as TMP_メーカーコード,
+    TMP.[メーカープライベートコード] as TMP_メーカープライベートコード,
+    TMP.[共通商品コード] as TMP_共通商品コード
+  FROM (
+      SELECT
+        [商品情報業者CD],
+        [メーカーコード],
+        [メーカープライベートコード],
+        [共通商品コード]
+      FROM [WM_FDB商品情報]
+      GROUP BY [商品情報業者CD], [メーカーコード], [メーカープライベートコード], [共通商品コード]
+  ) AS TMP
+)
+AND [WM_FDB商品情報].[作成日時] = :createDateTime
+AND [WM_FDB商品情報].[AspitID] = :aspitId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+
+    }
+
+    /**
      * ワークテーブルの行番号更新処理。
      *
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
