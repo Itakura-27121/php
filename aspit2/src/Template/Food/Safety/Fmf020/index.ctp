@@ -124,8 +124,7 @@ use App\View\AspitFoodView;
 <?= $this->Form->end(); ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
-<?php //TODO:TMF210 引継ぎ値 要精査   ?>
-<?php //TODO:kyotuShohinCode はASP基準なので特例。 commonShohinCodeに変更する？ ?>
+<?php /* 業者食材マスタ遷移Form */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'tmf210', 'prefix' => 'food/master', '_base' => false])]); ?>
 <input type="hidden" name="makerCode" value="">
 <input type="hidden" name="makerPrivateCode" value="">
@@ -133,20 +132,18 @@ use App\View\AspitFoodView;
 <input type="hidden" name="defaultShokuzaiName" value="">
 <input type="hidden" name="shohinNameLong" value="">
 <input type="hidden" name="shohinNameKana" value="">
-<input type="hidden" name="FDBFLG" value="">
-<input type="hidden" name="TBLFLG" value="">
+<input type="hidden" name="FDBFLG" value="<?= h($requestData['isMaker'] ? '1' : '0') ?>">
+<input type="hidden" name="TBLFLG" value="<?= h($requestData['kigyoCode'] > '0' ? '1' : '0') ?>">
 <input type="hidden" name="shoriMode" value="<?= h(ShokuzaiMasterShoriMode::INSERT_WITH_FDB) ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* レシピマスタ遷移Form */ ?>
-<?php //TODO:TMF310 引継ぎ値 要精査  ?>
+<?php /* 「seniSyokuzaiCodeFrom」：ASP基準なので特例。*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf310Form', 'type' => 'post', 'target' => 'windowTmf310', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/tm/tmf310/default.asp']); ?>
-<input type="hidden" name="hidMenuPhase" value="0">
+<input type="hidden" name="seniSyokuzaiCodeFrom" value="<?= h($requestData['shiiresakiShokuzaiCode']) ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 企業食材マスタ遷移Form */ ?>
-<?php //TODO:TMF430 引継ぎ値 要精査  ?>
-<?php //TODO:kyotuShohinCode はASP基準なので特例。 commonItemCodeに変更する？ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf430Form', 'type' => 'post', 'target' => 'windowTmf430', 'url' => $this->Url->build(['controller' => 'tmf430', 'prefix' => 'food/master', '_base' => false])]); ?>
 <input type="hidden" name="makerCode" value="">
 <input type="hidden" name="makerPrivateCode" value="">
@@ -154,8 +151,8 @@ use App\View\AspitFoodView;
 <input type="hidden" name="defaultShokuzaiName" value="">
 <input type="hidden" name="shohinNameLong" value="">
 <input type="hidden" name="shohinNameKana" value="">
-<input type="hidden" name="FDBFLG" value="">
-<input type="hidden" name="TBLFLG" value="">
+<input type="hidden" name="FDBFLG" value="<?= h($requestData['isMaker'] ? '1' : '0') ?>">
+<input type="hidden" name="TBLFLG" value="<?= h($requestData['kigyoCode'] > '0' ? '1' : '0') ?>">
 <input type="hidden" name="shoriMode" value="<?= h(ShokuzaiMasterShoriMode::INSERT_WITH_FDB) ?>">
 <?= $this->AspitFood->formEnd(); ?>
 
@@ -176,22 +173,21 @@ use App\View\AspitFoodView;
 <?php /* 画像ファイルダウンロードForm */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <input type="hidden" name="createDateTime" value="">
-<input type="hidden" name="approvedRequestId" value="<?= h($requestData['approvedRequestId']) ?>">
-<input type="hidden" name="gyoshaCode" value="<?= h($requestData['gyoshaCode']) ?>">
-<input type="hidden" name="kigyoCode" value="<?= h($requestData['kigyoCode']) ?>">
-<input type="hidden" name="makerCode" value="<?= h($requestData['makerCode']) ?>">
-<input type="hidden" name="makerPrivateCode" value="<?= h($requestData['makerPrivateCode']) ?>">
-<input type="hidden" name="commonShohinCode" value="<?= h($requestData['commonShohinCode']) ?>">
+<input type="hidden" name="approvedRequestId" value="">
+<input type="hidden" name="gyoshaCode" value="">
+<input type="hidden" name="kigyoCode" value="">
+<input type="hidden" name="makerCode" value="">
+<input type="hidden" name="makerPrivateCode" value="">
+<input type="hidden" name="commonShohinCode" value="">
 <input type="hidden" name="imageKubun" value="">
 <input type="hidden" name="fileCode" value="">
 <input type="hidden" name="tableType" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 規格書ダウンロードForm */ ?>
-<?php //TODO:引継ぎ値 要精査  ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadPdfForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadPdf', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('createDateTime', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('fileName', ['val' => '']); ?>
+<input type="hidden" name="tempFileName" value="">
+<input type="hidden" name="fileName" value="">
 <?= $this->AspitFood->formEnd(); ?>
 
 

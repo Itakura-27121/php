@@ -103,7 +103,7 @@
  * 規格書ダウンロードフォームの要素定義
  *
  * @typedef {Object} downloadPdfForm
- * @property {Object} createDateTime
+ * @property {Object} tempFileName
  * @property {Object} fileName
  */
 
@@ -117,8 +117,6 @@
  * @property {Object} defaultShokuzaiName
  * @property {Object} shohinNameLong
  * @property {Object} shohinNameKana
- * @property {Object} FDBFLG
- * @property {Object} TBLFLG
  */
 
 /**
@@ -131,8 +129,6 @@
  * @property {Object} defaultShokuzaiName
  * @property {Object} shohinNameLong
  * @property {Object} shohinNameKana
- * @property {Object} FDBFLG
- * @property {Object} TBLFLG
  */
 
 //DateObj
@@ -1842,7 +1838,7 @@ function as_changeFdbData(vDataList) {
         case VIEW_TYPE_COMPLETE:
             //ラベルを設定
             vDataList.forEach((data) => {
-                $("#fdbSpan_" + data.key).text(data.value);
+                $("#" + af_getIdOfFdbSpan(data.key)).text(data.value);
             });
             break;
         default:
@@ -1946,11 +1942,21 @@ function as_setFdbInputAsDate(vKey, vValue) {
 }
 
 /**
- * FDB項目のid取得処理。
+ * FDB項目のspan要素ID取得処理。
  *
- * @param {string} vKey キー
+ * @param {string} vKey ﾏｽﾀ識別CD_ｶﾃｺﾞﾘｰCD_項目連番
+ * @return {string} spanId
+ */
+function af_getIdOfFdbSpan(vKey) {
+    return "fdbSpan_" + vKey;
+}
+
+/**
+ * FDB項目のinput要素ID取得処理。
+ *
+ * @param {string} vKey ﾏｽﾀ識別CD_ｶﾃｺﾞﾘｰCD_項目連番
  * @param {boolean} vDisabled 非活性（未指定時、非活性判定する）
- * @return {string} FDB項目のid
+ * @return {string} inputId
  */
 function af_getIdOfFdbInput(vKey, vDisabled) {
     let xDisabled;
@@ -2315,7 +2321,6 @@ function as_updateRecord_complete() {
  * 登録ボタン押下時処理。
  */
 function asOnClick_updateRecord() {
-    //TODO:メッセージ非表示？ TOPスクロール？ 編集フラグ？ 確認アラート？ 見直す
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -2578,8 +2583,8 @@ function asOnClick_updateShonin() {
 
     isModified_dataForm = false;
 
-    //更新実行 TODO:inputForm？
-    as_updateShonin(aspit.getFormData(requestForm, null, null));
+    //更新実行
+    as_updateShonin(aspit.getFormData(inputForm, null, null));
 }
 
 /**
@@ -3472,11 +3477,19 @@ function as_loadLayerOutput(vData) {
  * 規格書出力レイヤ：帳票出力ボタン押下時処理。
  */
 function asOnClick_outputInOutputLayer() {
-    //TODO xMergeData 精査
-    const xMergeData = [{}];
+    const xLayerLevel = 1; //規格書出力レイヤ表示時と合わせる
+
+    const $templateId = $("#templateId");
+    const xMergeData = [
+        {"name": "templateId", "value": $templateId.val()},
+        {"name": "fileName", "value": $templateId.children(":selected").text()},
+    ];
 
     //ダウンロード用Exe起動処理要求
     as_kickExeDownload(aspit.getFormData(requestForm, xMergeData, null));
+
+    //レイヤを閉じる
+    aspit.closeLayer(xLayerLevel);
 }
 
 /**
@@ -3519,9 +3532,9 @@ function as_kickExeDownload(vData) {
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
- * @property {string} resultMessage
  * @property {string} batchId
  * @property {string} createDateTime
+ * @property {string} tempFileName
  * @property {string} fileName
  */
 function as_waitDownload(jsonOfWaiting) {
@@ -3543,7 +3556,7 @@ function as_waitDownload(jsonOfWaiting) {
                     as_waitDownload(jsonOfWaiting);
                 }, 1000);
             } else if (xStatus === 100) {
-                as_downloadFile(jsonOfWaiting.createDateTime, jsonOfWaiting.fileName);
+                as_downloadFile(jsonOfWaiting.tempFileName, jsonOfWaiting.fileName);
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             } else {
@@ -3562,13 +3575,13 @@ function as_waitDownload(jsonOfWaiting) {
 }
 
 /**
- * ファイルダウンロード処理
+ * 規格書ダウンロード処理
  *
- * @param {string} vCreateDateTime 作成日時
- * @param {string} vFileName ファイル名
+ * @param {string} vTempFileName 一時ファイル名
+ * @param {string} vFileName ダウンロードファイル名
  */
-function as_downloadFile(vCreateDateTime, vFileName) {
-    downloadPdfForm.createDateTime.value = vCreateDateTime;
+function as_downloadFile(vTempFileName, vFileName) {
+    downloadPdfForm.tempFileName.value = vTempFileName;
     downloadPdfForm.fileName.value = vFileName;
     downloadPdfForm.submit();
 }
@@ -3589,15 +3602,18 @@ function asOnClick_openWindowTmf210() {
     }
     windowTmf210 = aspit.openWindow("", "windowTmf210", 1100, 600);
 
-    //TODO:引継ぎ値設定
-    openWindowTmf210Form.makerCode.value = "";
-    openWindowTmf210Form.makerPrivateCode.value = "";
-    openWindowTmf210Form.kyotuShohinCode.value = ""; //TODO:リネーム？
-    openWindowTmf210Form.defaultShokuzaiName.value = "";
-    openWindowTmf210Form.shohinNameLong.value = "";
-    openWindowTmf210Form.shohinNameKana.value = "";
-    openWindowTmf210Form.FDBFLG.value = "";
-    openWindowTmf210Form.TBLFLG.value = "";
+    //0_0_73：メーカー名（正式メーカー名）
+    //0_0_78：メーカー正式商品名（カナ）
+    //0_0_80：商品名・長
+    const xMakerName = $("#" + af_getIdOfFdbSpan("0_0_73")).text();
+    const xMakerNameKana = $("#" + af_getIdOfFdbSpan("0_0_78")).text();
+    const xLongName = $("#" + af_getIdOfFdbSpan("0_0_80")).text();
+    openWindowTmf210Form.makerCode.value = $("#" + af_getIdOfFdbSpan("0_0_2")).text();
+    openWindowTmf210Form.makerPrivateCode.value = $("#" + af_getIdOfFdbSpan("0_0_3")).text();
+    openWindowTmf210Form.kyotuShohinCode.value = $("#" + af_getIdOfFdbSpan("0_0_4")).text();
+    openWindowTmf210Form.defaultShokuzaiName.value = (xMakerName + xLongName).substring(0, 25);
+    openWindowTmf210Form.shohinNameLong.value = xLongName;
+    openWindowTmf210Form.shohinNameKana.value = xMakerNameKana.substring(0, 30);
 
     openWindowTmf210Form.submit();
 }
@@ -3618,8 +3634,6 @@ function asOnClick_openWindowTmf310() {
     }
     windowTmf310 = aspit.openWindow("", "windowTmf310", 1100, 600);
 
-    //TODO:引継ぎ値設定
-
     openWindowTmf310Form.submit();
 }
 
@@ -3639,15 +3653,18 @@ function asOnClick_openWindowTmf430() {
     }
     windowTmf430 = aspit.openWindow("", "windowTmf430", 1100, 600);
 
-    //TODO:引継ぎ値設定
-    openWindowTmf430Form.makerCode.value = "";
-    openWindowTmf430Form.makerPrivateCode.value = "";
-    openWindowTmf430Form.kyotuShohinCode.value = ""; //TODO:リネーム？
-    openWindowTmf430Form.defaultShokuzaiName.value = "";
-    openWindowTmf430Form.shohinNameLong.value = "";
-    openWindowTmf430Form.shohinNameKana.value = "";
-    openWindowTmf430Form.FDBFLG.value = "";
-    openWindowTmf430Form.TBLFLG.value = "";
+    //0_0_73：メーカー名（正式メーカー名）
+    //0_0_78：メーカー正式商品名（カナ）
+    //0_0_80：商品名・長
+    const xMakerName = $("#" + af_getIdOfFdbSpan("0_0_73")).text();
+    const xMakerNameKana = $("#" + af_getIdOfFdbSpan("0_0_78")).text();
+    const xLongName = $("#" + af_getIdOfFdbSpan("0_0_80")).text();
+    openWindowTmf430Form.makerCode.value = $("#" + af_getIdOfFdbSpan("0_0_2")).text();
+    openWindowTmf430Form.makerPrivateCode.value = $("#" + af_getIdOfFdbSpan("0_0_3")).text();
+    openWindowTmf430Form.kyotuShohinCode.value = $("#" + af_getIdOfFdbSpan("0_0_4")).text();
+    openWindowTmf430Form.defaultShokuzaiName.value = (xMakerName + xLongName).substring(0, 25);
+    openWindowTmf430Form.shohinNameLong.value = xLongName;
+    openWindowTmf430Form.shohinNameKana.value = xMakerNameKana.substring(0, 30);
 
     openWindowTmf430Form.submit();
 }
@@ -3674,8 +3691,6 @@ function as_openWindowFmf021() {
         windowFmf021.close();
     }
     windowFmf021 = aspit.openWindow("", "windowFmf021", 1100, 600);
-
-    //TODO:引継ぎ値設定
 
     openWindowFmf021Form.submit();
 }
