@@ -29,7 +29,6 @@ use Exception;
  *
  * URL:/ASPIT_BASE/food/master/tmfm60/ と対応。
  *
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
  * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
  * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
  * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
@@ -90,19 +89,12 @@ class Tmfm60Controller extends BaseAspitMasterController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '仕入先ユーザ登録';
+            parent::initializeForIndexPage(13077, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmfm60Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
-            } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            }
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -122,7 +114,6 @@ class Tmfm60Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
-            $this->addJsUrlParameter('URL_GET_DATABASE_TIME', 'tmfm60', 'getDatabaseTime');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfm60', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmfm60', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tmfm60', 'updateRecords');
@@ -145,42 +136,15 @@ class Tmfm60Controller extends BaseAspitMasterController
     }
 
     /**
-     * 現在日時取得処理。
-     *
-     * URL:/ASPIT_BASE/food/master/tmfm60/getDatabaseTime で呼ばれる。
-     */
-    public function getDatabaseTime()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('現在日時取得処理');
-        $this->logger->debug('Tmfm60Controller->getDatabaseTime：現在日時取得処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tmfm60Dao($this);
-
-        try {
-            //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfm60Controller->getDatabaseTime：現在日時取得処理エラー', $e);
-            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
-    }
-
-    /**
-     * サンプル明細画面HTML読み込み処理。
+     * ユーザ明細画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm60/loadMeisai で呼ばれる。
      */
     public function loadMeisai()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('サンプル明細画面HTML読み込み処理');
-        $this->logger->debug('Tmfm60Controller->loadMeisai：サンプル明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ユーザ明細画面HTML読み込み処理');
+        $this->logger->debug('Tmfm60Controller->loadMeisai：ユーザ明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -235,7 +199,7 @@ class Tmfm60Controller extends BaseAspitMasterController
     }
 
     /**
-     * サンプル明細画面追加HTML読み込み処理（スマートフォン用）。
+     * ユーザ明細画面追加HTML読み込み処理（スマートフォン用）。
      *
      * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
      * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
@@ -245,8 +209,8 @@ class Tmfm60Controller extends BaseAspitMasterController
     public function loadMeisaiForAppend()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('サンプル明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tmfm60Controller->loadMeisaiForAppend：サンプル明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ユーザ明細画面追加HTML読み込み処理');
+        $this->logger->debug('Tmfm60Controller->loadMeisaiForAppend：ユーザ明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -285,15 +249,15 @@ class Tmfm60Controller extends BaseAspitMasterController
     }
 
     /**
-     * 更新処理。
+     * ユーザの利用可否切り替え更新処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm60/updateRecords で呼ばれる。
      */
     public function updateRecords()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('更新処理');
-        $this->logger->debug('Tmfm60Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ユーザの利用可否切り替え更新処理');
+        $this->logger->debug('Tmfm60Controller->updateRecords：ユーザの利用可否切り替え更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -301,7 +265,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         $dao = new Tmfm60Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
-        //・更新処理
+        //・ユーザの利用可否切り替え更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
@@ -317,7 +281,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
-                $this->logger->debug('Tmfm60Controller->updateRecords：更新処理成功');
+                $this->logger->debug('Tmfm60Controller->updateRecords：ユーザの利用可否切り替え更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             } else {
@@ -326,7 +290,7 @@ class Tmfm60Controller extends BaseAspitMasterController
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tmfm60Controller->updateRecords：更新処理エラー', $e);
+            $this->logger->error('Tmfm60Controller->updateRecords：ユーザの利用可否切り替え更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -367,22 +331,22 @@ class Tmfm60Controller extends BaseAspitMasterController
     }
 
     /**
-     * 登録処理。
+     * ユーザの登録/更新処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm60/insertRecord で呼ばれる。
      */
     public function insertRecord()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('登録処理');
-        $this->logger->debug('Tmfm60Controller->insertRecord：登録処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ユーザの登録/更新処理');
+        $this->logger->debug('Tmfm60Controller->insertRecord：ユーザの登録/更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfm60Dao($this);
 
-        //・登録処理
+        //・ユーザの登録/更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルへの登録
@@ -393,11 +357,11 @@ class Tmfm60Controller extends BaseAspitMasterController
                 return $dao->insertRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            $this->logger->debug('Tmfm60Controller->insertRecord：登録処理成功');
+            $this->logger->debug('Tmfm60Controller->insertRecord：ユーザの登録/更新処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Tmfm60Controller->insertRecord：登録処理エラー', $e);
+            $this->logger->error('Tmfm60Controller->insertRecord：ユーザの登録/更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }

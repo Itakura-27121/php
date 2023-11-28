@@ -1436,10 +1436,6 @@ SELECT
 ,'' AS [自社管理食材CDFROM]
 ,''AS [自社管理食材CDTO]
 SQL;
-        if ($criteria['pb_nbCode'] === "0") {
-            $sql = str_replace(",[PB/NB分類コード]", "", $sql);
-            $sql = str_replace(",:pb_nbCode AS [PB/NB分類コード]", "", $sql);
-        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1469,8 +1465,10 @@ SQL;
         $stmt->bindStrValue('commonShohinCodeFrom', $criteria['commonShohinCodeFrom']);
         $stmt->bindStrValue('commonShohinCodeTo', $criteria['commonShohinCodeTo']);
         //PB/NBコード
-        if ($criteria['pb_nbCode'] !== "0") {
-            $stmt->bindIntValue('pb_nbCode', $criteria['pb_nbCode']);
+        if ($criteria['pb_nbCode'] === "0") {
+            $stmt->bindStrValue('pb_nbCode', '');
+        } else {
+            $stmt->bindStrValue('pb_nbCode', $criteria['pb_nbCode']);
         }
         //商品名
         $stmt->bindStrValue('shohinName', $criteria['shohinName']);

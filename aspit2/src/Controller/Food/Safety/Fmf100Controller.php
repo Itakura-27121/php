@@ -1012,25 +1012,15 @@ class Fmf100Controller extends BaseAspitSafetyController
                     }
                 }
 
-                //企業ログイン時のみ（M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定）
+                //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定]の削除フラグ設定
+                $deleteFlag = 0;
                 if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
-                    $deleteFlag = 0;
                     if ($requestData["outputType"] !== "0" && $requestData["patternId"] !== "") {
                         //バッチ選択時
                         $deleteFlag = 2;
                     } else if ($requestData["patternId"] !== "") {
                         //更新時
                         $deleteFlag = 1;
-                    }
-                    if ($deleteFlag === 1 || $deleteFlag === 2) {
-                        //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の削除
-                        $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の削除');
-                        $dao->deleteDlPatternSettingRelease($requestData);
-                    }
-                    if ($deleteFlag === 0 || $deleteFlag === 1) {
-                        //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の登録
-                        $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の登録');
-                        $dao->insertDlPatternSettingRelease($requestData, $createDateTime);
                     }
                 }
 
@@ -1050,6 +1040,20 @@ class Fmf100Controller extends BaseAspitSafetyController
                 }
                 //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] の登録(ワークより取得)
                 $dao->insertDlPatternSettingMeisai($requestData);
+
+                //企業ログイン時のみ（M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定）
+                if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+                    if ($deleteFlag === 1 || $deleteFlag === 2) {
+                        //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の削除
+                        $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の削除');
+                        $dao->deleteDlPatternSettingRelease($requestData);
+                    }
+                    if ($deleteFlag === 0 || $deleteFlag === 1) {
+                        //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の登録
+                        $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の登録');
+                        $dao->insertDlPatternSettingRelease($requestData, $createDateTime);
+                    }
+                }
 
             }, $dao->getConnectionNo());
 

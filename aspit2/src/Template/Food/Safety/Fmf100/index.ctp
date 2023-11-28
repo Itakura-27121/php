@@ -133,7 +133,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div class="flexbox-flex-start">
-                    <?= $this->AspitFood->radio('shohinType', ['0' => '全商品', '1' => 'PB商品', '2' => 'NB商品'], ['value' => 0]) ?>
+                    <?= $this->AspitFood->radio('shohinType', ['0' => '全商品', '2' => 'PB商品', '1' => 'NB商品'], ['value' => '0']) ?>
                 </div>
             </td>
         </tr>

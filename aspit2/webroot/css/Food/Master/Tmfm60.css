@@ -115,4 +115,36 @@
     margin: 15px;
 }
 
+#colorSampleArea_top,
+#colorSampleArea_bottom {
+    width: 450px;
+    min-width: 450px;
+}
+
+div.color-sample {
+    display: inline-block;
+    width: 26px;
+    height: 14px;
+    border: 1px solid #cacaca;
+}
+
+span.color-description {
+    display: inline-block;
+    vertical-align: top;
+    /*line-height: 23px;*/
+}
+
+/*endregion*/
+
+/*region 明細テーブルの背景色関連 */
+
+div.color-sample.user-color,
+table.detail-table tbody tr.user-color td {
+    background-color: white;
+}
+
+div.color-sample.user-stop-color,
+table.detail-table tbody tr.user-stop-color td {
+    background-color: #bbbbbb;
+}
 /*endregion*/

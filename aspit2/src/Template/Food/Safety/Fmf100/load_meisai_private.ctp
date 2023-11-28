@@ -100,7 +100,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td>
-                        <?= $this->AspitFood->radio('pb_nbCode', ['0' => '全商品', '1' => 'PB商品', '2' => 'NB商品'], ['value' => 0]) ?>
+                        <?= $this->AspitFood->radio('pb_nbCode', ['0' => '全商品', '2' => 'PB商品', '1' => 'NB商品'], ['value' => '0']) ?>
                         <div id="narrowButtonArea" class="flexbox-center">
                             <div id="actionPrivateSearch" class="reset-criteria-button text-button">
                                 検索
