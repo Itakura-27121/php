@@ -262,7 +262,7 @@ SQL;
                         } else {
                             $whereConditionList[] = $searchTable . '.' . $searchCondition . ' = :' . $codeFrom;
                         }
-                        $parameterInfoList->addIntValue($codeFrom, $requestData[$codeFrom]);
+                        $parameterInfoList->addStrValue($codeFrom, $requestData[$codeFrom]);
                     }
                     break;
                 case CodeMethod::RANGE:
@@ -273,7 +273,7 @@ SQL;
                         } else {
                             $whereConditionList[] = $searchTable . '.' . $searchCondition . ' >= :' . $codeFrom;
                         }
-                        $parameterInfoList->addIntValue($codeFrom, $requestData[$codeFrom]);
+                        $parameterInfoList->addStrValue($codeFrom, $requestData[$codeFrom]);
                     }
                     if ($this->notEmpty($requestData[$codeTo])) {
                         // 検索テーブルにテーブル結合が登録され、検索項目にテーブル名が設定してある場合を考慮
@@ -282,7 +282,7 @@ SQL;
                         } else {
                             $whereConditionList[] = $searchTable . '.' . $searchCondition . ' <= :' . $codeTo;
                         }
-                        $parameterInfoList->addIntValue($codeTo, $requestData[$codeTo]);
+                        $parameterInfoList->addStrValue($codeTo, $requestData[$codeTo]);
                     }
                     break;
             }

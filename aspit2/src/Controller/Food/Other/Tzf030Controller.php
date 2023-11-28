@@ -328,9 +328,8 @@ class Tzf030Controller extends BaseAspitOtherController
         try {
             //・トランザクションテーブルの更新
             $searchConditionData = $dao->selectSettingDataList($requestData['recodeNo']);
-            $searchConditionMeisai = $dao->selectSettingDataMeisaiList($requestData['recodeNo']);
 
-            $rowCount = $this->transaction(function () use ($dao, $searchConditionData, $searchConditionMeisai, $requestData) {
+            $rowCount = $this->transaction(function () use ($dao, $searchConditionData, $requestData) {
                 $result = 0;
 
                 // ワークテーブル更新
