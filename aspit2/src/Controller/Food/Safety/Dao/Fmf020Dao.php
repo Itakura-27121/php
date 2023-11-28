@@ -34,7 +34,7 @@ use App\Controller\Food\Safety\Item\Fmf020FdbData;
  */
 class Fmf020Dao extends BaseAspitFoodDao
 {
-    //region 参照元FDBテーブル区分定数
+    //region 参照元テーブル区分定数
     /** 通常（M_） */
     const FDB_TABLE_TYPE_MAIN = '1';
     /** 企業（_企業） */
@@ -805,33 +805,33 @@ SQL;
      * FDB情報アイテムクラス用のFDB情報リスト取得処理。
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param string $fdbTableType  参照元FDBテーブル区分
+     * @param string $tableType  参照元テーブル区分
      * @param array  $requestData   画面からのリクエストデータ
      * @return array FDB情報リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbDataList(string $masterKeyCode, string $fdbTableType, array $requestData): array
+    private function selectFdbDataList(string $masterKeyCode, string $tableType, array $requestData): array
     {
-        $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData);
+        $criteria = $this->getFdbDataCriteria($tableType, $requestData);
         switch ($masterKeyCode) {
             case MasterKeyCode::ITF:
                 //・ITFコード指定の場合、そのデータのみ抽出
                 $criteria += [
                     'itfCode' => $requestData['itfCode'] ?: '',
                 ];
-                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
+                return $this->selectFdbData($masterKeyCode, $tableType, $criteria);
             case MasterKeyCode::UCHIWAKE:
                 //・内訳商品のメーカープライベートコード指定の場合、そのデータのみ抽出
                 $criteria += [
                     'uchiwakeCode' => $requestData['uchiwakeCode'] ?: '',
                 ];
-                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
+                return $this->selectFdbData($masterKeyCode, $tableType, $criteria);
             case MasterKeyCode::IMAGE:
                 //画像情報
-                return $this->selectFdbDataForImage($fdbTableType, $criteria);
+                return $this->selectFdbDataForImage($tableType, $criteria);
             default:
                 //商品情報
-                return $this->selectFdbData($masterKeyCode, $fdbTableType, $criteria);
+                return $this->selectFdbData($masterKeyCode, $tableType, $criteria);
         }
     }
 
@@ -839,12 +839,12 @@ SQL;
      * FDB商品情報リストの取得処理。（画像情報以外用）
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD（0:商品情報、1:ITF、2:内訳、3:画像）
-     * @param string $fdbTableType  参照元FDBテーブル区分
+     * @param string $tableType  参照元テーブル区分
      * @param array  $criteria      抽出条件
      * @return array FDB商品情報リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbData(string $masterKeyCode, string $fdbTableType, array $criteria): array
+    private function selectFdbData(string $masterKeyCode, string $tableType, array $criteria): array
     {
         //・[M_FDBﾏｽﾀ項目名管理]を取得（全て）
         $fdbColumnList = $this->selectFdbColumnListAsTableName($masterKeyCode, []);
@@ -864,7 +864,7 @@ SQL;
             }, $columnList);
 
             //SQL構築
-            $sql = $this->getFdbDataSubQuery('', $fdbTableType, $baseTableName, $selectList);
+            $sql = $this->getFdbDataSubQuery('', $tableType, $baseTableName, $selectList);
             switch ($masterKeyCode) {
                 case MasterKeyCode::ITF:
                     //・指定ITFコードを先頭にする
@@ -888,7 +888,7 @@ SQL;
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
+            $this->bindFdbDataValue($stmt, '', $tableType, $criteria);
             switch ($masterKeyCode) {
                 case MasterKeyCode::ITF:
                     if ($criteria['itfCode'] > '') {
@@ -916,12 +916,12 @@ SQL;
     /**
      * [M_FDB画像情報]リストの取得処理。
      *
-     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param string $tableType 参照元テーブル区分
      * @param array  $criteria     抽出条件
      * @return array [M_FDB画像情報]リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbDataForImage(string $fdbTableType, array $criteria): array
+    private function selectFdbDataForImage(string $tableType, array $criteria): array
     {
         $masterKeyCode = MasterKeyCode::IMAGE;
         $list = [];
@@ -940,11 +940,11 @@ SQL;
         }, $fixedColumnList);
 
         //SQL構築
-        $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDB画像情報', $selectList);
+        $sql = $this->getFdbDataSubQuery('', $tableType, 'M_FDB画像情報', $selectList);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
+        $this->bindFdbDataValue($stmt, '', $tableType, $criteria);
         try {
             //１行の全項目取得
             $list += $stmt->selectFirstRow();
@@ -961,11 +961,11 @@ SQL;
             switch ($category) {
                 case 'G09':
                     //SQL構築
-                    $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDB商品情報_品質詳細');
+                    $sql = $this->getFdbDataSubQuery('', $tableType, 'M_FDB商品情報_品質詳細');
                     $sql .= ' AND [製造工程図_拡張子] IS NOT NULL ';
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-                    $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
+                    $this->bindFdbDataValue($stmt, '', $tableType, $criteria);
                     //存在チェック
                     if ($stmt->selectExistData()) {
                         //カテゴリに紐づくデータが存在しているとみなす。
@@ -974,11 +974,11 @@ SQL;
                     break;
                 case 'G10':
                     //SQL構築
-                    $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDB商品情報_品質詳細');
+                    $sql = $this->getFdbDataSubQuery('', $tableType, 'M_FDB商品情報_品質詳細');
                     $sql .= ' AND [品質規格と管理基準_拡張子] IS NOT NULL ';
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-                    $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
+                    $this->bindFdbDataValue($stmt, '', $tableType, $criteria);
                     //存在チェック
                     if ($stmt->selectExistData()) {
                         //カテゴリに紐づくデータが存在しているとみなす。
@@ -987,10 +987,10 @@ SQL;
                     break;
                 case 'G99':
                     //SQL構築
-                    $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDBASPIT添付ファイル');
+                    $sql = $this->getFdbDataSubQuery('', $tableType, 'M_FDBASPIT添付ファイル');
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-                    $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
+                    $this->bindFdbDataValue($stmt, '', $tableType, $criteria);
                     //存在チェック
                     if ($stmt->selectExistData()) {
                         //カテゴリに紐づくデータが存在しているとみなす。
@@ -1004,12 +1004,12 @@ SQL;
                     }, $tabColumnList);
 
                     //SQL構築
-                    $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDB画像情報', $selectList);
+                    $sql = $this->getFdbDataSubQuery('', $tableType, 'M_FDB画像情報', $selectList);
                     $sql .= ' AND [画像区分] = :category ';
 
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-                    $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
+                    $this->bindFdbDataValue($stmt, '', $tableType, $criteria);
                     $stmt->bindStrValue('category', $category);
                     try {
                         //１行の全項目取得
@@ -1029,27 +1029,27 @@ SQL;
      * ・ASPIT業務共通部品ヘルパーのFDB画像部品に渡すためのキー情報を返却する。
      * ・'tableType'は、呼び出すFDB画像部品を分岐させるために用いる。
      *
-     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param string $tableType 参照元テーブル区分
      * @param array  $requestData  画面からのリクエストデータ
      * @return array 画像キー項目リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbFileList(string $fdbTableType, array $requestData): array
+    private function selectFdbFileList(string $tableType, array $requestData): array
     {
         //・抽出条件
-        $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData);
+        $criteria = $this->getFdbDataCriteria($tableType, $requestData);
 
         $list = [];
         foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
             if ($category === 'G99') {
                 for ($idx = 1; $idx <= 3; $idx++) {
                     //SQL構築
-                    $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDBASPIT添付ファイル');
+                    $sql = $this->getFdbDataSubQuery('', $tableType, 'M_FDBASPIT添付ファイル');
                     $sql .= " AND [添付ファイルCD] = :fileCode ";
                     $sql .= " AND ISNULL([添付ファイル_拡張子], '') > '' ";
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-                    $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
+                    $this->bindFdbDataValue($stmt, '', $tableType, $criteria);
                     $stmt->bindIntValue('fileCode', $idx);
                     //存在チェック
                     $exist = $stmt->selectExistData();
@@ -1057,7 +1057,7 @@ SQL;
                     //・項目連番=1~3を添付ファイルとする。
                     $key = MasterKeyCode::IMAGE . '_' . $category . '_' . $idx;
                     $list[$key] = $criteria + [
-                            'tableType'  => $fdbTableType,
+                            'tableType'  => $tableType,
                             'imageKubun' => $category,
                             'fileCode'   => $idx,
                             'exist'      => $exist,
@@ -1067,21 +1067,21 @@ SQL;
                 switch ($category) {
                     case 'G09':
                         //SQL構築
-                        $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDB商品情報_品質詳細');
+                        $sql = $this->getFdbDataSubQuery('', $tableType, 'M_FDB商品情報_品質詳細');
                         $sql .= " AND ISNULL([製造工程図_拡張子], '') > '' ";
                         //プリペアドステートメント
                         $stmt = $this->prepare($sql);
                         break;
                     case 'G10':
                         //SQL構築
-                        $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDB商品情報_品質詳細');
+                        $sql = $this->getFdbDataSubQuery('', $tableType, 'M_FDB商品情報_品質詳細');
                         $sql .= " AND ISNULL([品質規格と管理基準_拡張子], '') > '' ";
                         //プリペアドステートメント
                         $stmt = $this->prepare($sql);
                         break;
                     default:
                         //SQL構築
-                        $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDB画像情報');
+                        $sql = $this->getFdbDataSubQuery('', $tableType, 'M_FDB画像情報');
                         $sql .= " AND [画像区分] = :imageKubun ";
                         $sql .= " AND ISNULL([拡張子], '') > '' ";
                         //プリペアドステートメント
@@ -1089,14 +1089,14 @@ SQL;
                         $stmt->bindStrValue('imageKubun', $category);
                         break;
                 }
-                $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
+                $this->bindFdbDataValue($stmt, '', $tableType, $criteria);
                 //存在チェック
                 $exist = $stmt->selectExistData();
 
                 //・項目連番=1を画像ファイルとする。
                 $key = MasterKeyCode::IMAGE . '_' . $category . '_1';
                 $list[$key] = $criteria + [
-                        'tableType'  => $fdbTableType,
+                        'tableType'  => $tableType,
                         'imageKubun' => $category,
                         'fileCode'   => '',
                         'exist'      => $exist,
@@ -1132,12 +1132,12 @@ SQL;
     /**
      * ITFコードリスト（key-value）の取得処理。
      *
-     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param string $tableType 参照元テーブル区分
      * @param array  $criteria     抽出条件
      * @return array ITFコードリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectKeyValueItfCodeList(string $fdbTableType, array $criteria): array
+    private function selectKeyValueItfCodeList(string $tableType, array $criteria): array
     {
         $selectList = [
             '[ITFコード] AS [key]',
@@ -1145,7 +1145,7 @@ SQL;
         ];
 
         //SQL構築
-        $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDBITF情報', $selectList);
+        $sql = $this->getFdbDataSubQuery('', $tableType, 'M_FDBITF情報', $selectList);
         //・並び替え：指定ITFコードを先頭にする
         if ($criteria['itfCode'] > '') {
             $sql .= ' ORDER BY CASE WHEN [ITFコード] = :itfCode THEN 0 ELSE 1 END, [ITFコード] ';
@@ -1155,7 +1155,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
+        $this->bindFdbDataValue($stmt, '', $tableType, $criteria);
         if ($criteria['itfCode'] > '') {
             $stmt->bindStrValue('itfCode', $criteria['itfCode']);
         }
@@ -1185,12 +1185,12 @@ SQL;
     /**
      * 内訳商品のメーカープライベートコードリスト（key-value）の取得処理。
      *
-     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param string $tableType 参照元テーブル区分
      * @param array  $criteria     抽出条件
      * @return array 内訳商品のメーカープライベートコードリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectKeyValueUchiwakeCodeList(string $fdbTableType, array $criteria): array
+    private function selectKeyValueUchiwakeCodeList(string $tableType, array $criteria): array
     {
         $selectList = [
             '[内訳商品のメーカープライベートコード] AS [key]',
@@ -1198,7 +1198,7 @@ SQL;
         ];
 
         //SQL構築
-        $sql = $this->getFdbDataSubQuery('', $fdbTableType, 'M_FDB内訳情報', $selectList);
+        $sql = $this->getFdbDataSubQuery('', $tableType, 'M_FDB内訳情報', $selectList);
         //・並び替え：指定内訳商品のメーカープライベートコードを先頭にする
         if ($criteria['uchiwakeCode'] > '') {
             $sql .= ' ORDER BY CASE WHEN [内訳商品のメーカープライベートコード] = :uchiwakeCode THEN 0 ELSE 1 END, [内訳商品のメーカープライベートコード] ';
@@ -1208,7 +1208,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $this->bindFdbDataValue($stmt, '', $fdbTableType, $criteria);
+        $this->bindFdbDataValue($stmt, '', $tableType, $criteria);
         if ($criteria['uchiwakeCode'] > '') {
             $stmt->bindStrValue('uchiwakeCode', $criteria['uchiwakeCode']);
         }
@@ -1392,7 +1392,7 @@ SQL;
      * - 更新時はマスタから参照する。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return string 参照元FDBテーブル区分
+     * @return string 参照元テーブル区分
      */
     private function getFdbTableType(array $requestData): string
     {
@@ -1432,7 +1432,7 @@ SQL;
      * ・返却値は、ワーク登録時やFDB情報テーブル取得時に参照元テーブルを判断する際に利用する。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return string テーブル区分
+     * @return string 参照元テーブル区分
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function getFdbTableTypeOfRight(array $requestData): string
@@ -2062,16 +2062,16 @@ PARTS;
     /**
      * 公開設定リスト（企業）の取得処理。
      *
-     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param string $tableType 参照元テーブル区分
      * @param array  $criteria     検索条件
      * @return array 公開設定リスト（企業）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbPublishList_kigyo(string $fdbTableType, array $criteria): array
+    private function selectFdbPublishList_kigyo(string $tableType, array $criteria): array
     {
         $aspitSession = $this->getAspitSession();
 
-        $isWorkTable = $fdbTableType === self::FDB_TABLE_TYPE_WORK;
+        $isWorkTable = $tableType === self::FDB_TABLE_TYPE_WORK;
         $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
 
         //SQL構築
@@ -2108,7 +2108,7 @@ SELECT
  ORDER BY [企業CD]
 SQL;
         //・FROMを置換
-        $replace = $this->getReplacedTableName($fdbTableType, 'M_FDB公開商品設定');
+        $replace = $this->getReplacedTableName($tableType, 'M_FDB公開商品設定');
         $sql = str_replace('M_FDB公開商品設定', $replace, $sql);
 
         //・参照元テーブルによって絞り込みを変更
@@ -2166,17 +2166,17 @@ PARTS;
     /**
      * 公開設定リスト（業者）の取得処理。
      *
-     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param string $tableType 参照元テーブル区分
      * @param array  $criteria     検索条件
      * @param array  $makerInfo    メーカー情報
      * @return array 公開設定リスト（業者）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFdbPublishList_gyosha(string $fdbTableType, array $criteria, array $makerInfo): array
+    private function selectFdbPublishList_gyosha(string $tableType, array $criteria, array $makerInfo): array
     {
         $aspitSession = $this->getAspitSession();
 
-        $isWorkTable = $fdbTableType === self::FDB_TABLE_TYPE_WORK;
+        $isWorkTable = $tableType === self::FDB_TABLE_TYPE_WORK;
         $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
 
         //SQL構築
@@ -2209,7 +2209,7 @@ SELECT
  ORDER BY [仕入先CD]
 SQL;
         //・FROMを置換
-        $replace = $this->getReplacedTableName($fdbTableType, 'M_FDBﾒｰｶｰ登録商品_IN');
+        $replace = $this->getReplacedTableName($tableType, 'M_FDBﾒｰｶｰ登録商品_IN');
         $sql = str_replace('M_FDBﾒｰｶｰ登録商品_IN', $replace, $sql);
 
         //・仕入先ログインの場合、自身の仕入先は非活性かつチェック
@@ -5129,23 +5129,23 @@ PARTS;
     /**
      * FDB公開商品設定のレコード削除処理。
      *
-     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param string $tableType 参照元テーブル区分
      * @param array  $criteria     抽出条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteFdbPublishSetting(string $fdbTableType, array $criteria)
+    private function deleteFdbPublishSetting(string $tableType, array $criteria)
     {
         $aspitSession = $this->getAspitSession();
 
         //テーブル名置換
-        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDB公開商品設定');
+        $tableName = $this->getReplacedTableName($tableType, 'M_FDB公開商品設定');
 
         //SQL構築
         $sql = 'DELETE FROM' . " [$tableName] ";
 
         //・参照テーブル毎の絞り込み条件
         $parameterInfoList = new ParameterInfoList();
-        switch ($fdbTableType) {
+        switch ($tableType) {
             case self::FDB_TABLE_TYPE_TEMP:
                 $sql .= ' WHERE [作成日時] = :__createDateTime__';
                 $sql .= ' AND [仕入先CD] = :__shiiresakiCode__';
@@ -5191,23 +5191,23 @@ PARTS;
     /**
      * FDBﾒｰｶｰ登録商品_INのレコード削除処理。
      *
-     * @param string $fdbTableType 参照元FDBテーブル区分
+     * @param string $tableType 参照元テーブル区分
      * @param array  $criteria     抽出条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteFdbMakerEntryIn(string $fdbTableType, array $criteria)
+    private function deleteFdbMakerEntryIn(string $tableType, array $criteria)
     {
         $aspitSession = $this->getAspitSession();
 
         //テーブル名置換
-        $tableName = $this->getReplacedTableName($fdbTableType, 'M_FDBﾒｰｶｰ登録商品_IN');
+        $tableName = $this->getReplacedTableName($tableType, 'M_FDBﾒｰｶｰ登録商品_IN');
 
         //SQL構築
         $sql = 'DELETE FROM' . " [$tableName] ";
 
         //・参照テーブル毎の絞り込み条件
         $parameterInfoList = new ParameterInfoList();
-        switch ($fdbTableType) {
+        switch ($tableType) {
             case self::FDB_TABLE_TYPE_TEMP:
                 $sql .= ' WHERE [作成日時] = :__createDateTime__';
                 $sql .= ' AND [ASPITﾒｰｶｰCD] = :__aspitMakerCode__';
