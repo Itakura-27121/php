@@ -123,7 +123,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     //$requestData['mode'] = Fmf020Define::MODE_SHONIN;
                     //$requestData['approvedRequestId'] = '1448';
                     //$requestData['makerCode'] = '5252611';
-                    //$requestData['makerPrivateCode'] = '111297901';
+                    //$requestData['makerPrivateCode'] = '111297899';
                     //$requestData['commonShohinCode'] = '0000000000000';
                     //・ITF確認
                     //$requestData['makerCode'] = '4901004';
@@ -292,18 +292,18 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・エラー時に結果コードを上書きする
             $resultCode = CODE_SUCCESSFUL;
 
-            //・次のVIEWタイプとステップを取得する
-            [$nextViewType, $nextStep] = $this->getNextViewType($requestData);
-
             //・メーカー情報取得
             $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
+            //・次のVIEWタイプとステップを取得する
+            [$nextViewType, $nextStep] = $this->getNextViewType($requestData, $makerInfo);
 
             //・一時保存データ読込画面の表示
             if ($nextViewType === Fmf020Define::VIEW_TYPE_TEMP) {
                 //-- 一時保存データの取得
-                $tempList = $dao->selectTMPFdbInfo($requestData);
+                $tempList = $dao->selectTMPFdbInfo($requestData, $makerInfo);
                 //-- 未更新データの取得
-                $workList = $dao->selectWMFdbInfo($requestData);
+                $workList = $dao->selectWMFdbInfo($requestData, $makerInfo);
             }
 
             //・ワークの登録
@@ -390,9 +390,9 @@ class Fmf020Controller extends BaseAspitSafetyController
                 ];
                 if (!$requestData['isMaker']) {
                     //メーカー判定でない場合（コマンドボタンからの遷移）、企業選択のみ可能
-                    $publishList = $dao->selectPublishListForShiiresaki($criteria, $requestData);
+                    $publishList = $dao->selectFdbPublishListForShiiresaki($requestData, $criteria);
                 } else {
-                    $publishList = $dao->selectPublishList($criteria, $requestData);
+                    $publishList = $dao->selectFdbPublishList($requestData, $criteria, $makerInfo);
                 }
             }
 
@@ -493,10 +493,11 @@ class Fmf020Controller extends BaseAspitSafetyController
      * 次のVIEWタイプ取得処理。
      *
      * @param array $requestData 画面からの引継ぎパラメータ
+     * @param array $makerInfo   メーカー情報
      * @return array [VIEWタイプ定数, ステップ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getNextViewType(array $requestData): array
+    private function getNextViewType(array $requestData, array $makerInfo): array
     {
         $mode = $requestData['mode'];
         $command = $requestData['command'];
@@ -515,7 +516,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     case 'edit':
                         //-- 内容を修正する
                         //・一時保存データ存在時
-                        if ($dao->selectExistWorkFdbInfo($requestData)) {
+                        if ($dao->selectExistWorkFdbInfo($requestData, $makerInfo)) {
                             return [Fmf020Define::VIEW_TYPE_TEMP];
                         } else {
                             return [Fmf020Define::VIEW_TYPE_INPUT, 1];
@@ -592,7 +593,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                             return [Fmf020Define::VIEW_TYPE_REFER];
                         } else {
                             //・一時保存データ存在時
-                            if ($dao->selectExistWorkFdbInfo($requestData)) {
+                            if ($dao->selectExistWorkFdbInfo($requestData, $makerInfo)) {
                                 return [Fmf020Define::VIEW_TYPE_TEMP];
                             } else {
                                 return [Fmf020Define::VIEW_TYPE_INPUT, 1];
@@ -1047,7 +1048,7 @@ HTML;
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateFdbInfoByConfirm($requestData, $updateDateTime);
+                return $dao->updateRecordsByConfirm($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
             if ($rowCount > 0) {
                 $this->logger->debug('Fmf020Controller->updateConfirm：更新処理成功');
@@ -1660,7 +1661,7 @@ HTML;
         ];
 
         try {
-            [$imageString, $extension, $fileName] = $dao->selectFdbFile($requestData);
+            [$imageString, $extension, $fileName] = $dao->selectFdbFileInfoForDownload($requestData);
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $this->getDownloadResponseByString($imageString, $fileName, $extension);
         } catch (AspitDatabaseException $e) {

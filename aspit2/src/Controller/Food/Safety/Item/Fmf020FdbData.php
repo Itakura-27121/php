@@ -31,10 +31,10 @@ class Fmf020FdbData
     private $fdbDataList = [];
     /** @var array FDB情報リスト（マスタ） */
     private $fdbMasterDataList = [];
-    /** @var array 画像リスト */
-    private $imageList = [];
-    /** @var array 画像リスト（マスタ） */
-    private $fdbMasterImageList = [];
+    /** @var array 添付ファイルリスト */
+    private $fileList = [];
+    /** @var array 添付ファイルリスト（マスタ） */
+    private $fdbMasterFileList = [];
 
     /** @var array 差異フラグリスト */
     private $diffFlgList = [];
@@ -254,10 +254,10 @@ class Fmf020FdbData
      * @param array $leftList  FDB画像リスト（左側）
      * @param array $rightList FDB画像リスト（右側）
      */
-    public function setImageList(array $leftList, array $rightList)
+    public function setFileList(array $leftList, array $rightList)
     {
-        $this->imageList = $leftList;
-        $this->fdbMasterImageList = $rightList;
+        $this->fileList = $leftList;
+        $this->fdbMasterFileList = $rightList;
     }
     //endregion
 
@@ -613,9 +613,9 @@ class Fmf020FdbData
     public function getDataAsImageInfo(string $key, bool $isMaster = false): array
     {
         if ($isMaster) {
-            return $this->fdbMasterImageList[$key] ?: [];
+            return $this->fdbMasterFileList[$key] ?: [];
         } else {
-            return $this->imageList[$key] ?: [];
+            return $this->fileList[$key] ?: [];
         }
     }
 
