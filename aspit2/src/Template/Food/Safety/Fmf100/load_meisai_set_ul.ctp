@@ -34,7 +34,7 @@ use App\View\AspitFoodView;
     </tr>
 </table>
 <div class="buttonArea">
-    <div class="normal-button text-button">戻る</div>
+    <div id="backToSelectPattern_bottom" class="normal-button text-button">戻る</div>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 

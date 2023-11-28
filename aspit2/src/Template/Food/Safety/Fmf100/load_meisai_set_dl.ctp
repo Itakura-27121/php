@@ -40,13 +40,13 @@ use App\View\AspitFoodView;
     <tr>
         <td class="criteria-cell-label">出力形式</td>
         <td>
-            <?= $this->AspitFood->radio('archiveType', ['0' => '手動', '1' => '自動（バッチ）', '2' => '定期（バッチ）'], ['value' => h($patternData['出力形式'])]) ?>
+            <?= $this->AspitFood->radio('outputType', ['0' => '手動', '1' => '自動（バッチ）', '2' => '定期（バッチ）'], ['value' => h($patternData['出力形式'])]) ?>
         </td>
     </tr>
     <tr>
         <td class="criteria-cell-label">圧縮形式</td>
         <td>
-            <?= $this->AspitFood->radio('outputType', ['1' => 'ZIP', '2' => 'LZH'], ['value' => h($patternData['圧縮形式'])]) ?>
+            <?= $this->AspitFood->radio('archiveType', ['1' => 'ZIP', '2' => 'LZH'], ['value' => (h($patternData['圧縮形式']) === '0') ? '1' : h($patternData['圧縮形式'])]) ?>
         </td>
     </tr>
     <tr>
@@ -182,7 +182,7 @@ use App\View\AspitFoodView;
     </table>
 <?php endif; ?>
 <div class="buttonArea">
-    <div class="normal-button text-button">戻る</div>
+    <div id="backToSelectPattern_bottom" class="normal-button text-button">戻る</div>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 

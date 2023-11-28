@@ -234,6 +234,10 @@ table td.order input {
 /*endregion*/
 
 /*region loadMeisaiDlPattern用 */
+#detailArea_loadMeisaiDlPattern {
+    padding-bottom: 30px;
+}
+
 #detailTable_loadMeisaiDlPattern td.control {
     text-align: center;
     width: 220px;
@@ -297,6 +301,9 @@ table td.order input {
 /*endregion*/
 
 /*region loadMeisaiUlPattern用 */
+#detailArea_loadMeisaiUlPattern {
+    padding-bottom: 30px;
+}
 
 #detailTable_loadMeisaiUlPattern td.control {
     text-align: center;

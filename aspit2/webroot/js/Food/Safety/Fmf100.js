@@ -249,7 +249,7 @@ function afOnloadOnce() { // jshint ignore:line
         asOnChange_checkAllGyosha();
     });
     //戻るボタン
-    $(document).on("click", "#backToSelectPattern", function () {
+    $(document).on("click", "#backToSelectPattern, #backToSelectPattern_bottom", function () {
         asOnClick_backToSelectPattern();
     });
 
