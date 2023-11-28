@@ -5299,24 +5299,26 @@ SQL;
                 return "[{$item['項目名']}]";
             }, $columnList);
 
-            //-- [M_FDBﾏｽﾀ項目名管理]に無い項目を追加
-            $selectList = array_merge($tempSelectList, $this->getColumnNameListNotInTable($tableName, false));
-            $selectList = array_merge($selectList, [
+            $selectList = array_merge($tempSelectList, [
                 $mainTableType === self::FDB_TABLE_TYPE_KIGYO ? '[企業CD]' : '[業者CD]',
                 '[メーカーコード]',
                 '[メーカープライベートコード]',
                 '[共通商品コード]',
             ]);
 
+            //-- 比較用に利用するため取得項目追加
+            $addList = $this->getColumnNameListNotInTable($tableName, true);
+            $mainSelectList = array_merge($selectList, $addList);
+
             //比較用
-            $diffColumnList = array_merge($tempSelectList, $this->getColumnNameListNotInTable($tableName, true));
+            $diffColumnList = array_merge($tempSelectList, $addList);
             $diffList = array_map(function (string $column) {
                 return "[参照元].$column <> [マスタ].$column";
             }, $diffColumnList);
 
             //SQL構築
             $sql = 'SELECT *';
-            $sql .= ' FROM (' . $this->getFdbDataSubQuery('main', $mainTableType, $tableName, $selectList) . ') AS [マスタ]';
+            $sql .= ' FROM (' . $this->getFdbDataSubQuery('main', $mainTableType, $tableName, $mainSelectList) . ') AS [マスタ]';
             $sql .= ' WHERE EXISTS (';
             $sql .= '  SELECT *';
             $sql .= '  FROM (' . $this->getFdbDataSubQuery('from', $fromTableType, $tableName) . ') AS [参照元]';
