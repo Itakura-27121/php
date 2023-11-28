@@ -105,7 +105,7 @@ use App\View\AspitFoodView;
                     <div>
                         <?= $this->AspitFood->text('userCodeFrom', 8, ['class' => 'numeric-8']); ?>
                         ～
-                        <?= $this->AspitFood->text('userCodeTo', 8, ['class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->text('userCodeTo', 8, ['class' => 'numeric-8', 'disabled' => true]); ?>
                     </div>
                     <div>
                         <?= $this->AspitFood->radio('userCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
