@@ -88,12 +88,14 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('mail-address', 100, ['id' => 'mail-address_loadLayerInsert', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
-                <tr>
-                    <td class="criteria-cell-label">利用可否</td>
-                    <td>
-                        <?= $this->AspitFood->radio('availabilityMethod',  ['1' => '利用可能', '2' => '利用停止'],['val' => '1']); ?>
-                    </td>
-                </tr>
+                <?php if ($userData): ?>
+                    <tr>
+                        <td class="criteria-cell-label">利用可否</td>
+                        <td>
+                            <?= $this->AspitFood->radio('availabilityMethod',  ['1' => '利用可能', '2' => '利用停止'],['val' => '1']); ?>
+                        </td>
+                    </tr>
+               <?php endif; ?>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">

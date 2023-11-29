@@ -66,7 +66,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択フラグ']]); ?>
                     </td>
                     <td class="user-code">
-                        <span id="1<?= h($row['ﾕｰｻﾞCD']); ?>" class="link-text">ﾕｰｻﾞCD</span>
+                        <span id="<?= h($row['プロトタイプCD']); ?>" class="link-text">ﾕｰｻﾞCD</span>
                     </td>
                     <td class="user-name">
                         <span id="<?= h($row['ﾕｰｻﾞ名']); ?>" class="link-text"><?= h($row['ﾕｰｻﾞ名']); ?></span>
@@ -115,6 +115,7 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
+    <?= $this->AspitFood->hidden('selectRecodeUserCode', ['val' => '']); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between">

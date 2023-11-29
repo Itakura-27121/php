@@ -148,6 +148,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'selectRecodeUserCode' => '',
         ];
         $dao = new Tmfm60Dao($this);
         $pagingData = new PagingItem();
@@ -213,10 +214,6 @@ class Tmfm60Controller extends BaseAspitMasterController
         //・ユーザの利用可否切り替え更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmfm60Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
@@ -245,7 +242,7 @@ class Tmfm60Controller extends BaseAspitMasterController
     }
 
     /**
-     * 登録用レイヤHTML読み込み処理。
+     * 登録/更新用レイヤHTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm60/loadLayerInsert で呼ばれる。
      */
@@ -257,12 +254,21 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tmfm60Dao($this);
+        $createDateTime = $requestData['createDateTime'];
+        $selectorUserCode = $requestData["selectRecodeUserCode"];
         $settingList = [];
+        $userData = [];
 
         try {
             //TODO: 画面表示に必要な情報の取得
             $settingList = $dao->selectSettingList();
+            if ($selectorUserCode <> ""){
+                //・ワークデータのレコードを取得
+                $userData = $dao->selectSettingList();
+                //$userData = $dao->selectSearchMeisai($createDateTime,$selectorUserCode);
+            }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -272,7 +278,7 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'settingList','userData'));
     }
 
     /**

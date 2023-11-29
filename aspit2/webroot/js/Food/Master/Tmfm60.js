@@ -139,7 +139,16 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //明細部：会員様コード・ユーザ名押下時
     $(document).on("click", ".link-text", function () {
-        asOnClick_loadLayerInsert_2(this.id);
+        //switch (this.id) {
+        //    case "":
+                //会員様コード押下
+                asOnClick_loadLayerInsert_2(this.id);
+        //        break;
+            //case "user-name":
+                //ユーザ名押下
+            //    asOnClick_loadLayerInsert_2($("#").val());
+            //    break;
+        //}
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
@@ -531,10 +540,10 @@ function afValidate_updateRecords(vIsStart) {
     let $obj;
     //ユーザ名：コードチェック(最大225桁)
     $obj = $("#checkFlag_loadMeisai");
-    if ($obj.prop("checked",false)) {
-        alert("ユーザが選択されていません。");
-        return false;
-    }
+    //if ($obj.prop("checked",false)) {
+    //    alert("ユーザが選択されていません。");
+    //    return false;
+    //}
     if (!vIsStart) {
         alert("選択ユーザがあります。利用停止処理を行いますか。");
         //チェックOK
@@ -611,6 +620,8 @@ function asOnClick_loadLayerInsert_2(vId) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
+
+    $("#selectRecodeUserCode").val(vId);
 
     //レイヤ表示
     as_loadLayerInsert(aspit.getFormData(meisaiForm, null, null));
