@@ -565,6 +565,9 @@ class Fmf100Controller extends BaseAspitSafetyController
                 //・初回は１ページ目を表示
                 $pagingData->page = 1;
 
+                //重複した項目の削除
+                $dao->deleteWorkDuplicate_privateShohin($createDateTime);
+
                 //行番号の更新
                 $dao->updateWorkRowNumber_privateShohin($createDateTime);
             } else {
