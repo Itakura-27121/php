@@ -1763,6 +1763,7 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[共通商品ｺｰﾄﾞ検索区分]
 ,[自社管理食材CDFROM]
 ,[自社管理食材CDTO]
+,[ASPIT使用期間考慮有無フラグ]
 )
 VALUES
 (:aspitId
@@ -1822,6 +1823,7 @@ VALUES
 ,1
 ,''
 ,''
+,0
 )
 
 SQL;
