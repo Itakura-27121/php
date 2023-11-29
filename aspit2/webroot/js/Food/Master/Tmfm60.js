@@ -28,6 +28,13 @@
  * @property {Object} userCodeMethod
  */
 
+
+/**
+ * （関数概要説明）
+ *
+ * @param    isStart {boolean} true：利用開始の場合、false：利用停止の場合
+ */
+
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
@@ -92,6 +99,16 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
+            case "actionUseStart":
+                //利用開始（明細部）
+                asOnClick_updateRecords(true);
+                asOnClick_loadMeisai();
+                break;
+            case "actionUseStop":
+                //利用停止（明細部）
+                asOnClick_updateRecords(false);
+                asOnClick_loadMeisai();
+                break;
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -124,11 +141,16 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //明細部：会員様コード・ユーザ名押下時
     $(document).on("click", ".link-text", function () {
-        asOnClick_loadLayerInsert_2(this.id);
-    });
-    //明細部：利用開始・利用停止押下時
-    $(document).on("click", ".text-button", function () {
-        asOnClick_updateRecords(this.id);
+        //switch (this.id) {
+        //    case "":
+                //会員様コード押下
+                asOnClick_loadLayerInsert_2(this.id);
+        //        break;
+            //case "user-name":
+                //ユーザ名押下
+            //    asOnClick_loadLayerInsert_2($("#").val());
+            //    break;
+        //}
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
@@ -495,17 +517,14 @@ function as_loadMeisai_forAppend_error(code) {
 /**
  * updateRecordsボタン押下時処理。
  */
-function asOnClick_updateRecords(vId) {
+function asOnClick_updateRecords(vIsStart) {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //入力内容を検証する
-    if (!afValidate_updateRecords(vId)) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    if (!afValidate_updateRecords(vIsStart)) {
         return;
     }
     isModified_meisaiForm = false;
@@ -519,15 +538,15 @@ function asOnClick_updateRecords(vId) {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_updateRecords(vId) {
-
+function afValidate_updateRecords(vIsStart) {
+    let $obj;
     //ユーザ名：コードチェック(最大225桁)
     $obj = $("#checkFlag_loadMeisai");
-    if ($obj != checked) {
-        alert("ユーザが選択されていません。");
-        return false;
-    }
-    if (vId == "actionRiyoOk") {
+    //if ($obj.prop("checked",false)) {
+    //    alert("ユーザが選択されていません。");
+    //    return false;
+    //}
+    if (!vIsStart) {
         alert("選択ユーザがあります。利用停止処理を行いますか。");
         //チェックOK
         return true;
@@ -603,6 +622,8 @@ function asOnClick_loadLayerInsert_2(vId) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
+
+    $("#selectRecodeUserCode").val(vId);
 
     //レイヤ表示
     as_loadLayerInsert(aspit.getFormData(meisaiForm, null, null));

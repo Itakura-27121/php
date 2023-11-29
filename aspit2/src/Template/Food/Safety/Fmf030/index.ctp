@@ -27,8 +27,6 @@ use App\View\AspitFoodView;
  * @var int           $pageLimit
  * @version  Rev 23.9.26  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -86,7 +84,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table"
            data-role="<?= $this->getAspitSession()->workUserType() === UserType::SHIIRE ? 'shiire' : 'kigyo' ?>">
         <tr>
@@ -161,7 +158,7 @@ use App\View\AspitFoodView;
             </td>
             <td colspan="3">
                 <?= $this->AspitFood->nengappi('updateDate', 1900, 2999,
-                    '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                    '', ['prependBlank' => true, 'unlimitedYear' => false]); ?>
                 以降
                 <div id="noDate" class="text-button input-button normal-color-button">指定無し</div>
             </td>
@@ -210,7 +207,6 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmf210Form', 'type' => 'post', 'target' => 'windowTmf210', 'url' => $this->Url->build(['controller' => 'Tmf210', 'prefix' => 'food/master', '_base' => false])]); ?>
 <input type="hidden" name="defaultShokuzaiCode" value="">
 <input type="hidden" name="defaultShokuzaiName" value="">

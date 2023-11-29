@@ -190,7 +190,7 @@ SELECT
 ,[M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ]
   FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
   WHERE [M_FDBﾏｽﾀ項目名管理].[項目連番] <> 0
-  ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD], [M_FDBﾏｽﾀ項目名管理].[項目連番]
+  ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD], [M_FDBﾏｽﾀ項目名管理].[表示順]
 SQL;
         $excludeData = [];
         foreach ($alwaysListData as $value) {
@@ -1138,6 +1138,40 @@ SQL;
     }
 
     /**
+     * ワークテーブルの重複項目削除
+     *
+     * @param string $createDateTime [WM_FDB商品情報].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteWorkDuplicate_privateShohin(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+WITH WORK AS (
+  SELECT
+    ROW_NUMBER() OVER (
+     PARTITION BY [企業登録ﾌﾗｸﾞ], [商品名], [商品情報業者CD],  [メーカーコード], [メーカープライベートコード], [共通商品コード]
+      ORDER BY [メーカーコード], [メーカープライベートコード], [共通商品コード]
+     ) AS RN
+  FROM [WM_FDB商品情報]
+  WHERE [WM_FDB商品情報].[AspitID] = :aspitId
+    AND [WM_FDB商品情報].[作成日時] = :createDateTime
+)
+DELETE
+FROM WORK
+WHERE RN > 1
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        //更新処理
+        $stmt->executeSql();
+
+    }
+
+    /**
      * ワークテーブルの行番号更新処理。
      *
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
@@ -1164,9 +1198,9 @@ FROM
             , [共通商品コード]
             , ROW_NUMBER() OVER (
                 ORDER BY
-                    [企業登録ﾌﾗｸﾞ]
-                    , [業者CD]
-                    , [業者食材CD]
+                    [メーカーコード]
+                    , [メーカープライベートコード]
+                    , [共通商品コード]
             ) AS 行番号
         FROM
             [WM_FDB商品情報]
@@ -2728,7 +2762,7 @@ PART;
             //DL表示順
             $replace =
                 ",CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '業者食材CD', '業者食材名称')"
-                . " AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[項目連番]) + 1 ELSE"
+                . " AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD],[M_FDBﾏｽﾀ項目名管理].[表示順]) + 1 ELSE"
                 . " 0 END AS [DL表示順]";
             $sql = str_replace(',0 AS [DL表示順]', $replace, $sql);
             //常時表示ﾌﾗｸﾞ
@@ -2747,7 +2781,7 @@ PART;
             //DL表示順
             $replace =
                 ",CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '企業食材CD', '企業食材名称')"
-                . " AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[項目連番]) + 1 ELSE"
+                . " AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD],[M_FDBﾏｽﾀ項目名管理].[表示順]) + 1 ELSE"
                 . " 0 END AS [DL表示順]";
 
             $sql = str_replace(',0 AS [DL表示順]', $replace, $sql);

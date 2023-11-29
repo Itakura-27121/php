@@ -62,7 +62,7 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">項目名出力</td>
         <td>
             <div class="padding-checkbox"><?= $this->AspitFood->checkbox('itemName',
-                    ['value' => h($patternData['項目名出力ﾌﾗｸﾞ']), 'checked' => ($patternData['項目名出力ﾌﾗｸﾞ'] === "1") ? "checked" : ""]); ?>
+                    ['value' => "1", 'checked' => ($patternData['項目名出力ﾌﾗｸﾞ'] === "1") ? "checked" : ""]); ?>
                 <span>項目名を出力する</span></div>
         </td>
     </tr>
@@ -153,12 +153,11 @@ use App\View\AspitFoodView;
     <?php endif; ?>
 </div>
 
-<div class="buttonArea">
-    <div id="gyosha_toggleOn" class="normal-button text-button">全選択</div>
-    <div id="gyosha_toggleOff" class="normal-button text-button">全解除</div>
-</div>
-
 <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
+    <div class="buttonArea">
+        <div id="gyosha_toggleOn" class="normal-button text-button">全選択</div>
+        <div id="gyosha_toggleOff" class="normal-button text-button">全解除</div>
+    </div>
     <table id="selectGyoshaTable" class="detail-table">
         <thead>
         <tr>

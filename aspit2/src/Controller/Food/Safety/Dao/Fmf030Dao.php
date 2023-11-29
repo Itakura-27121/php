@@ -8,7 +8,6 @@ namespace App\Controller\Food\Safety\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
@@ -21,23 +20,12 @@ use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
-use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
-use DateTimeImmutable;
 
 
 /**
  * 「商品関連付けマスタ」画面のDAOクラス。
- *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
  *
  * @category DataAccessObject
  * @version  Rev 23.9.26  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
@@ -123,35 +111,6 @@ HONBU;
     {
         $dao = new SelectboxShiiresakiDao($this->info);
         return $dao->selectExistList($criteria);
-    }
-    //endregion
-
-    //region getメソッドでの利用を想定したサンプルメソッド
-    /**
-     * DBシステム日時の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
     }
     //endregion
 
@@ -469,7 +428,6 @@ SQL;
             case CodeMethod::FORWARD_MATCH:
                 if ($this->notEmpty($criteria['shokuzaiCodeFrom'])) {
                     $sql .= ' AND [M_業者企業食材].[業者食材CD] LIKE :shokuzaiCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
                     $shokuzaiCodeLike = $this->formatToForwardMatch($criteria['shokuzaiCodeFrom']);
                     $parameterInfoList->addStrValue('shokuzaiCodeLike', $shokuzaiCodeLike);
                 }
@@ -502,7 +460,7 @@ SQL;
                 }
             }
             if ($tmpList) {
-                if ($criteria['shokuzaiNameCondition'] === '2') {
+                if ($criteria['shokuzaiNameCondition'] === '1') {
                     // いずれかを含む
                     $sql .= ' AND (' . implode(' OR ', $tmpList) . ')';
                 } else {
@@ -834,7 +792,7 @@ SQL;
                 }
             }
             if ($tmpList) {
-                if ($criteria['shokuzaiNameCondition'] === '2') {
+                if ($criteria['shokuzaiNameCondition'] === '1') {
                     // いずれかを含む
                     $sql .= ' AND (' . implode(' OR ', $tmpList) . ')';
                 } else {
@@ -1387,7 +1345,7 @@ SQL;
                 }
             }
             if ($tmpList) {
-                if ($criteria['shokuzaiNameCondition'] === '2') {
+                if ($criteria['shokuzaiNameCondition'] === '1') {
                     // いずれかを含む
                     $sql .= ' AND (' . implode(' OR ', $tmpList) . ')';
                 } else {
@@ -1558,9 +1516,10 @@ SQL;
      * @param string $shokuzaiCode   仕入先食材CD
      * @param string $shokuzaiName   仕入先食材名称
      * @param string $updateDateTime 更新日付
+     * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateMailList(string $kigyoCode, string $shokuzaiCode, string $shokuzaiName, string $updateDateTime)
+    public function updateMailList(string $kigyoCode, string $shokuzaiCode, string $shokuzaiName, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1584,15 +1543,13 @@ SQL;
         $stmt->bindStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('kigyoCode', $kigyoCode);
         //SQL実行
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
     //endregion
 
     //region 自動関連付けのメソッド
     /**
      * [WM_FDB商品情報]レコード取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $createDateTime [WM_FDB商品情報].[作成日時]
      * @param string $janCode        JANCODE
@@ -1806,6 +1763,7 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[共通商品ｺｰﾄﾞ検索区分]
 ,[自社管理食材CDFROM]
 ,[自社管理食材CDTO]
+,[ASPIT使用期間考慮有無フラグ]
 )
 VALUES
 (:aspitId
@@ -1865,6 +1823,7 @@ VALUES
 ,1
 ,''
 ,''
+,0
 )
 
 SQL;
@@ -2363,294 +2322,6 @@ SQL;
         } catch (AspitNoRecordException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
-    }
-    //endregion
-
-    //region previewメソッドでの利用を想定したサンプルメソッド
-    //endregion
-
-    //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $settingList    設定リスト
-     * @param string $programId      プログラムID
-     * @return string [L_プレビューログF].[処理ID]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertPreviewLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
-    {
-        $criteriaList = [];
-        $criteria = '';
-
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
-                    } else {
-                        $criteria = '指定無し';
-                    }
-                }
-                break;
-        }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
-
-        if ($settingList['名称検索可否']) {
-            if ($this->notEmpty($requestData['protoName'])) {
-                $criteria = $requestData['protoName'];
-            } else {
-                $criteria = '指定無し';
-            }
-            $criteriaList[] = ['name' => '名称', 'value' => $criteria];
-        }
-
-
-        $dao = new LPreviewLogDao($this->info);
-        $shoriId = $dao->insertPreviewLog($createDateTime, $programId, '');
-        $dao->insertPreviewCriteria($shoriId, $createDateTime, $criteriaList);
-        return $shoriId;
-    }
-
-    /**
-     * [L_プレビューログF]と[L_プレビュー検索条件F] の削除処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * プレビュー用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
-     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
-     *
-     * @param string $shoriId [L_プレビューログF].[処理ID]
-     * @return int 削除行数
-     */
-    public function deletePreviewLogTables(string $shoriId): int
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->deletePreviewLogAndCriteria($shoriId);
-    }
-
-    /**
-     * [M_ユーザ別画面別帳票表示設定]のレコード取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array [出力形式(ページ番号), 出力形式(出力日付), 出力形式(出力時間)]
-     * @throws AspitDatabaseException
-     */
-    public function selectConfigurePdfData(): array
-    {
-        $dao = new ConfigurePdfDao($this->info);
-        $result = $dao->selectData($this->getAspitSession()->workComCode(), $this->getAspitSession()->logonUserId(), $this->programId);
-        return [$result['formatPage'], $result['formatDate'], $result['formatTime']];
-    }
-    //endregion
-
-    //region waitPreviewメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [L_プレビューログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId 処理ID
-     * @return string [L_プレビューログF].[処理ｽﾃｰﾀｽ]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPreviewStatus(string $shoriId): string
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectPreviewStatus($shoriId);
-    }
-
-    /**
-     * [L_プレビューログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * プレビュー用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
-     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
-     *
-     * @param string $shoriId [L_プレビューログF].[処理ID]
-     * @return int 更新行数
-     */
-    public function updatePreviewLogStatus_ProcessingToFailed(string $shoriId): int
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
-    }
-    //endregion
-
-    //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $settingList    設定リスト
-     * @param string $programId      プログラムID
-     * @return string [L_ダウンロードログF].[処理ID]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
-    {
-        $criteriaList = [];
-        $criteria = '';
-
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
-                    } else {
-                        $criteria = '指定無し';
-                    }
-                }
-                break;
-        }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
-
-        if ($settingList['名称検索可否']) {
-            if ($this->notEmpty($requestData['protoName'])) {
-                $criteria = $requestData['protoName'];
-            } else {
-                $criteria = '指定無し';
-            }
-            $criteriaList[] = ['name' => '名称', 'value' => $criteria];
-        }
-
-
-        $dao = new LDownloadLogDao($this->info);
-        $shoriId = $dao->insertDownloadLog($createDateTime, $programId, '');
-        $dao->insertDownloadCriteria($shoriId, $createDateTime, $criteriaList);
-        return $shoriId;
-    }
-
-    /**
-     * [L_ダウンロードログF]と[L_ダウンロード検索条件F] の削除処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * ダウンロード用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
-     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
-     *
-     * @param string $shoriId [L_ダウンロードログF].[処理ID]
-     * @return int 削除行数
-     */
-    public function deleteDownloadLogTables(string $shoriId): int
-    {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->deleteDownloadLogAndCriteria($shoriId);
-    }
-    //endregion
-
-    //region waitDownloadメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId 処理ID
-     * @return string [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDownloadStatus(string $shoriId): string
-    {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectDownloadStatus($shoriId);
-    }
-
-    /**
-     * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * ダウンロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
-     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
-     *
-     * @param string $shoriId [L_ダウンロードログF].[処理ID]
-     * @return int 更新行数
-     */
-    public function updateDownloadLogStatus_ProcessingToFailed(string $shoriId): int
-    {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
     }
     //endregion
 

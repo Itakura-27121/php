@@ -565,6 +565,9 @@ class Fmf100Controller extends BaseAspitSafetyController
                 //・初回は１ページ目を表示
                 $pagingData->page = 1;
 
+                //重複した項目の削除
+                $dao->deleteWorkDuplicate_privateShohin($createDateTime);
+
                 //行番号の更新
                 $dao->updateWorkRowNumber_privateShohin($createDateTime);
             } else {
@@ -984,7 +987,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         $requestData["breakdown"] = $requestData["breakdown"] . $fileType;
         $requestData["attached"] = $requestData["attached"] . $fileType;
         //項目名出力ﾌﾗｸﾞ
-        $requestData["itemName"] = ($requestData["itemName"]) ? 1 : 0;
+        $requestData["itemName"] = ($requestData["itemName"]) ? "1" : "0";
         //食材情報ﾌｧｲﾙ名が入力されている場合
         if ($requestData["shokuzai"] !== "") {
             $requestData["shokuzai"] = $requestData["shokuzai"] . $fileType;
