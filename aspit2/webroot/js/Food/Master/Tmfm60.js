@@ -26,6 +26,12 @@
  * @property {Object} userCodeFrom
  * @property {Object} userCodeTo
  * @property {Object} userCodeMethod
+ *
+ *
+ * 〇明細フォームの要素定義
+ * @typedef {Object} meisaiForm
+ * @property {Object} existCheckFlag
+ *
  */
 
 //DateObj
@@ -517,7 +523,8 @@ function asOnClick_updateRecords(vIsStart) {
     isModified_meisaiForm = false;
 
     //更新実行
-    as_updateRecords(aspit.getFormData(meisaiForm, null, null));
+    const xMergeData = [{"name": "isStart", "value": vIsStart}];
+    as_updateRecords(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**
@@ -527,19 +534,23 @@ function asOnClick_updateRecords(vIsStart) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateRecords(vIsStart) {
-    let $obj;
-    //ユーザ名：コードチェック(最大225桁)
-    $obj = $("#checkFlag_loadMeisai");
-    //if ($obj.prop("checked",false)) {
+    //let xCheckExist = $(meisaiForm).find("input.check:checked").length > 0;
+    //let xHideExist = !!$(meisaiForm.existCheckFlag).val();
+    //if (!(xHideExist || xCheckExist)){
     //    alert("ユーザが選択されていません。");
     //    return false;
     //}
+    //ユーザ名：コードチェック(最大225桁)
     if (!vIsStart) {
-        alert("選択ユーザがあります。利用停止処理を行いますか。");
+        if (!confirm("選択ユーザがあります。利用停止処理を行いますか。")) {
+            return false;
+        }
         //チェックOK
         return true;
     }else {
-        alert("選択ユーザがあります。利用開始処理を行いますか。");
+        if (!confirm("選択ユーザがあります。利用開始処理を行いますか。")) {
+            return false;
+        }
         //チェックOK
         return true;
     }

@@ -181,6 +181,10 @@ class Tmfm60Controller extends BaseAspitMasterController
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
+                //選択チェックの対象件数を取得
+                $this->logger->debug('Tjf050Controller->loadMeisai：[WTM_仕入先ユーザ情報画面]選択チェック取得');
+                //$requestData['existCheckFlag'] = $dao->selectExistWorkTableCheckFlag($createDateTime, $pagingData);
+
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
