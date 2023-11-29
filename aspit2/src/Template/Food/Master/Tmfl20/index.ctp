@@ -149,7 +149,7 @@ use App\View\AspitFoodView;
                     </label>
                 </td>
                 <td>
-                    <?= $this->AspitFood->radio('MonthlyLimitTimeSettingKubun', [1 => '企業設定、および従業員設定を適用する', 2 => '企業設定のみ適用する'], ['val' => h($changeWorkMaster['月所定時間設定区分'])]); ?>
+                    <?= $this->AspitFood->radio('MonthlyLimitTimeSettingKubun', [1 => '全単位設定を適用', 2 => '従業員単位設定を使用しない'], ['val' => h($changeWorkMaster['月所定時間設定区分'])]); ?>
                 </td>
             </tr>
             <tr>
