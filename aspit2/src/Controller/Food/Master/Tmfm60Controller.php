@@ -29,8 +29,6 @@ use Exception;
  *
  * URL:/ASPIT_BASE/food/master/tmfm60/ と対応。
  *
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
  * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
  * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
  * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
@@ -148,7 +146,6 @@ class Tmfm60Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'selectRecodeUserCode' => '',
         ];
         $dao = new Tmfm60Dao($this);
         $pagingData = new PagingItem();
@@ -182,6 +179,10 @@ class Tmfm60Controller extends BaseAspitMasterController
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
+                //選択チェックの対象件数を取得
+                $this->logger->debug('Tjf050Controller->loadMeisai：[WTM_仕入先ユーザ情報画面]選択チェック取得');
+                //$requestData['existCheckFlag'] = $dao->selectExistWorkTableCheckFlag($createDateTime, $pagingData);
+
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
@@ -254,10 +255,10 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['createDateTime' => '','userCode' => ''];
         $dao = new Tmfm60Dao($this);
         $createDateTime = $requestData['createDateTime'];
-        $selectorUserCode = $requestData["selectRecodeUserCode"];
+        $selectorUserCode = $requestData["userCode"];
         $settingList = [];
         $userData = [];
 
@@ -305,6 +306,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //M_ユーザまたはM_利用停止ユーザに登録更新
                 return $dao->insertRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
