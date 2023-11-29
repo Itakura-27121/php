@@ -62,7 +62,7 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">項目名出力</td>
         <td>
             <div class="padding-checkbox"><?= $this->AspitFood->checkbox('itemName',
-                    ['value' => h($patternData['項目名出力ﾌﾗｸﾞ']), 'checked' => ($patternData['項目名出力ﾌﾗｸﾞ'] === "1") ? "checked" : ""]); ?>
+                    ['value' => "1", 'checked' => ($patternData['項目名出力ﾌﾗｸﾞ'] === "1") ? "checked" : ""]); ?>
                 <span>項目名を出力する</span></div>
         </td>
     </tr>
