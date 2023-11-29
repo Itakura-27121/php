@@ -15,7 +15,6 @@ use App\View\AspitFoodView;
  * @var int           $pageLimit
  * @version  Rev 23.9.26  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerShohinInfoSelect">
@@ -78,7 +77,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td colspan="3">
                         <?= $this->AspitFood->nengappi('updateDate_loadLayerShohinInfoSelect', 1900, 2999,
-                            '', ['prependBlank' => true, 'unlimitedYear' => true]); ?>
+                            '', ['prependBlank' => true, 'unlimitedYear' => false]); ?>
                         <div id="noDate_loadLayerShohinInfoSelect" class="text-button input-button normal-color-button">指定無し</div>
                     </td>
                 </tr>
