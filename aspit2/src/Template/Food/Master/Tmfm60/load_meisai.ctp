@@ -36,12 +36,12 @@ use App\View\AspitFoodView;
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', ''); ?>
         <div id="modifyRiyoArea" class="flexbox-flex-start" >
             <div>
-                <div id="actionRiyoOk" class="text-button action-button">
+                <div id="actionUseStart" class="text-button action-button">
                     利用開始
                 </div>
             </div>
             <div>
-                <div id="actionRiyoNg" class="text-button action-button">
+                <div id="actionUseStop" class="text-button action-button">
                     利用停止
                 </div>
             </div>

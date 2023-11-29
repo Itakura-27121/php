@@ -242,7 +242,6 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
-        $this->loadMeisai();
     }
 
     /**
