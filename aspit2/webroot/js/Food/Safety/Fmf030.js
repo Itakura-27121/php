@@ -174,7 +174,10 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //企業セレクト用
     const kigyoCriteriaFactory = function () {
-        return {"kigyoCode": 0};
+        return {
+            "baseDate": "",
+            "useSafety": "1"
+        };
     };
     dfd_kigyo = aspit.createSelectboxDeferred(
         "kigyo",
@@ -188,7 +191,10 @@ function afOnloadOnce() { // jshint ignore:line
     );
     //仕入先セレクト用
     const shiiresakiCriteriaFactory = function () {
-        return {"kigyoCode": 0};
+        return {
+            "flagRefineOnlyKigyo": 0,
+            "showNotTraded": "1"
+        };
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred(
         "shiiresaki",
