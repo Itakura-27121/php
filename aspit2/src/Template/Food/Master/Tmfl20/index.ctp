@@ -22,6 +22,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $changeWorkMaster
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
  * @version  Rev 22.2.3  No.298 従業員ごとに変形労働(週・月)を設定したい（s-1137） 新規作成 by 松尾
+ * @version  Rev 23.10.30 V2A9-371 勤怠管理 変形労働設定の追加改修（s-1165） by 松本
  */
 ?>
 
@@ -65,6 +66,56 @@ use App\View\AspitFoodView;
     </div>
 </div>
 
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+<div class="layer-description" id="description_monthlyLimitTimeSetting">
+    <div class="flexbox-space-between">
+        <div class="title-main">「月変形における月所定時間設定」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        月変形における月所定時間は以下の単位で設定が可能です。<br>
+        <br>
+        【企業単位】<br>
+        企業を対象にした設定。「勤怠基本マスタ」画面の『所定時間・所定日数』にて設定。<br>
+        【従業員区分単位】<br>
+        社員、PA毎を対象にした設定。「変形労働マスタ」画面の『変形労働パターン設定』で設定、『変形労働パターン選択』にて適用する業態もしくは店舗を選択。<br>
+        【従業員単位】<br>
+        従業員毎を対象にした設定。「従業員マスタ」画面の『所定時間・日数』にて設定。<br>
+        <br>
+        ■全単位設定を適用<br>
+        【企業単位】【従業員区分単位】【従業員単位】の全単位設定が有効化されます。<br>
+        設定の有効順は以下のとおりです。<br>
+        <br>
+        ①従業員マスタの月所定時間を確認<br>
+        　⇒①がある場合は従業員マスタの月所定時間を適用（但し対象月が空白の場合は②へ）<br>
+        　　⇒①がない場合は②へ<br>
+        ②従業員マスタの研修・警告タブにある『変形労働ﾊﾟﾀｰﾝ登録』項目にて登録の有無を確認<br>
+        　⇒②がある場合は変形労働マスタの対象の変形労働パターン設定の内容を適用(但し対象月が空白の場合は④へ）<br>
+        　　⇒②がない場合は③へ<br>
+        ③変形労働マスタの変形労働パターン選択を確認<br>
+        　⇒③がある場合は変形労働パターン設定＆変形労働パターン選択の内容を適用（但し対象月が空白の場合は④へ）<br>
+        　　⇒③がない場合は④へ<br>
+        ④勤怠基本マスタの月所定時間を適用<br>
+        <br>
+        ■従業員単位設定を使用しない<br>
+        【従業員単位】の設定が適用されません。<br>
+        設定の有効順は以下のとおりです。<br>
+        <br>
+        ①従業員マスタの研修・警告タブにある『変形労働ﾊﾟﾀｰﾝ登録』項目にて登録の有無を確認<br>
+        　⇒①がある場合は変形労働マスタの対象の変形労働パターン設定の内容を適用（但し対象月が空白の場合は③へ）<br>
+        　　⇒①がない場合は以下<br>
+        ②変形労働マスタの変形労働パターン選択を確認<br>
+        　⇒②がある場合は変形労働パターン設定＆変形労働パターン選択の内容を適用（但し対象月が空白の場合は③へ）<br>
+        　　⇒②がない場合は③へ<br>
+        ③勤怠基本マスタの月所定時間を適用<br>
+    </div>
+</div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
+
 <?php if (!$resultMessage): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'searchForm', 'type' => 'post']); ?>
     <div id="resultContainer">
@@ -92,7 +143,10 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    月変形における月所定時間設定
+                    <label class="description">
+                        月変形における月所定時間設定
+                        <input type="hidden" class="id" value="description_monthlyLimitTimeSetting">
+                    </label>
                 </td>
                 <td>
                     <?= $this->AspitFood->radio('MonthlyLimitTimeSettingKubun', [1 => '企業設定、および従業員設定を適用する', 2 => '企業設定のみ適用する'], ['val' => h($changeWorkMaster['月所定時間設定区分'])]); ?>
