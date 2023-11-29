@@ -108,6 +108,7 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.addTextSearchLayer("user", "#actionStepModify_2, #actionStepAdd_2", 1, "#shonintantoUserId_2", "#shonintantoUserInfo_2", userCriteriaFactory);
     aspit.addTextSearchLayer("user", "#actionStepModify_3, #actionStepAdd_3", 1, "#shonintantoUserId_3", "#shonintantoUserInfo_3", userCriteriaFactory);
     aspit.addTextSearchLayer("user", "#actionStepModify_4, #actionStepAdd_4", 1, "#shonintantoUserId_4", "#shonintantoUserInfo_4", userCriteriaFactory);
+    aspit.addTextSearchLayer("user", "#actionStepModify_5, #actionStepAdd_5", 1, "#shonintantoUserId_5", "#shonintantoUserInfo_5", userCriteriaFactory);
 
     /*--------------------
      * 検索レイヤ表示用:固有版(承認依頼先ユーザ情報)
@@ -285,8 +286,8 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
                 $(this).find(".shonin-delete-button").addClass("display-none");
             }
 
-            //最終行変更／追加、3行以下の場合の場合、新規行を追加
-            if (index + 1 === num && num < 4) {
+            //最終行変更／追加、4行以下の場合の場合、新規行を追加
+            if (index + 1 === num && num < 5) {
                 //新規行の追加
                 $targetArea = $shoninStepArea.eq(-1);
                 $targetArea.clone(true).insertBefore($targetArea);

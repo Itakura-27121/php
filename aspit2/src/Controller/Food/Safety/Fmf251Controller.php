@@ -118,9 +118,9 @@ class Fmf251Controller extends BaseAspitSafetyController
                     ];
                 }
 
-                //承認段階の登録が4未満の場合、追加ボタン表示用の行を追加
+                //承認段階の登録が5未満の場合、追加ボタン表示用の行を追加
                 $rowCount = count($shoninRouteArray);
-                if ($rowCount < 4) {
+                if ($rowCount < 5) {
                     $shoninStepData[] = [
                         "承認段階"        => $rowCount + 1,
                         "承認担当ユーザ情報" => "",
