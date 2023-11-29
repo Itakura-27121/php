@@ -188,7 +188,7 @@ function afOnloadOnce() { // jshint ignore:line
     );
     //仕入先セレクト用
     const shiiresakiCriteriaFactory = function () {
-        return {"shiiresakiCode": 0};
+        return {"kigyoCode": 0};
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred(
         "shiiresaki",
@@ -210,6 +210,8 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=shokuzaiCodeMethod]", asChangeShiiresakiShokuzaiCodeMethod);
+
+    //検索フォーム：食材区分
     $(document).on("change", "input[type=radio][name='shokuzaiKbn']", function () {
         if (this.value === "0") {
             $("#kigyoCode").prop("disabled", false);
@@ -485,6 +487,17 @@ function asInitialize(vResetFlg) {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             })
             .always(aspit.closeLoadingWait);
+    }
+
+    //食材区分による表示初期化
+    if (searchForm.shokuzaiKbn.value === "0") {
+        $("#kigyoCode").prop("disabled", false);
+        $("input[type=radio][name='shohinRequest']").prop("disabled", false);
+        $(".shokuzai-update span").text("仕入先食材更新");
+    } else if (this.value === "1") {
+        $("#kigyoCode").prop("disabled", true);
+        $("input[type=radio][name='shohinRequest']").prop("disabled", true);
+        $(".shokuzai-update span").text("自社管理食材更新");
     }
 }
 
@@ -1580,8 +1593,8 @@ function asOnClick_returnTrans(vData) {
     window.opener.inputForm.hidMakerCd.value = vData.makerCode;
     window.opener.inputForm.hidMakerPCd.value = vData.makerPrivateCode;
     window.opener.inputForm.hidCoShohin.value = vData.commonShohinCode;
-    window.opener.inputForm.hidFDBFLG.value = vData.itfCode;
-    window.opener.inputForm.hidITFCode.value = vData.fdbFlg;
+    window.opener.inputForm.hidFDBFLG.value = vData.fdbFlg;
+    window.opener.inputForm.hidITFCode.value = vData.itfCode;
     if ($("#fromTransName").val() === "tmf210") {
         window.opener.asSetKigyoShokuzaiName();
         window.opener.asSetKigyoShokuzaiKanaName();

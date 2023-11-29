@@ -460,7 +460,7 @@ SQL;
                 }
             }
             if ($tmpList) {
-                if ($criteria['shokuzaiNameCondition'] === '2') {
+                if ($criteria['shokuzaiNameCondition'] === '1') {
                     // いずれかを含む
                     $sql .= ' AND (' . implode(' OR ', $tmpList) . ')';
                 } else {
@@ -792,7 +792,7 @@ SQL;
                 }
             }
             if ($tmpList) {
-                if ($criteria['shokuzaiNameCondition'] === '2') {
+                if ($criteria['shokuzaiNameCondition'] === '1') {
                     // いずれかを含む
                     $sql .= ' AND (' . implode(' OR ', $tmpList) . ')';
                 } else {
@@ -1345,7 +1345,7 @@ SQL;
                 }
             }
             if ($tmpList) {
-                if ($criteria['shokuzaiNameCondition'] === '2') {
+                if ($criteria['shokuzaiNameCondition'] === '1') {
                     // いずれかを含む
                     $sql .= ' AND (' . implode(' OR ', $tmpList) . ')';
                 } else {
