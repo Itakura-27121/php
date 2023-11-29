@@ -102,10 +102,12 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionUseStart":
                 //利用開始（明細部）
                 asOnClick_updateRecords(true);
+                asOnClick_loadMeisai();
                 break;
             case "actionUseStop":
                 //利用停止（明細部）
                 asOnClick_updateRecords(false);
+                asOnClick_loadMeisai();
                 break;
         }
         window.setTimeout(() => {
