@@ -49,56 +49,53 @@ $getInput = function (Fmf020FdbData $fdbData, array $column): string {
     //・キー
     $key = $column['numberKey'];
 
-    //・要素ID
-    $fieldName = "fdbInput_$key";
+    //・要素ID：input要素 or hidden要素
+    $inputName = "fdbInput_$key";
+    //・要素ID：span要素
+    $spanName = "fdbSpan_$key";
 
-    $html = '';
-    //・非活性の項目はhidden値を追加
-    $isDisabled = $fdbData->isDisabled($column);
-    if ($isDisabled) {
-        $html .= $this->AspitFood->hidden($fieldName, ['value' => $fdbData->getData($key)]);
-        //hiddenを追加するのでinput要素のIDを変更
-        $fieldName = "fdb_$key";
+    //・非活性の項目： span + hidden
+    if ($fdbData->isDisabled($column)) {
+        $label = lfToBr(h($fdbData->getDataLabel($column)));
+        $html = "<span id='$spanName'>$label</span>";
+        $html .= $this->AspitFood->hidden($inputName, ['value' => $fdbData->getData($key)]);
+        return $html;
     }
 
     switch ($column['要素']) {
         case '1': //・セレクトボックス
-            return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
-                    'value'    => $fdbData->getDataAsSelect($column),
-                    'disabled' => $isDisabled,
-                ]);
+            return $this->AspitFood->select($inputName, $fdbData->getCodeList($column), [
+                'value' => $fdbData->getDataAsSelect($column),
+            ]);
         case '2': //・テキストエリア
-            return $html . $this->AspitFood->textarea($fieldName, 2, [
-                    'value'    => $fdbData->getData($key),
-                    'disabled' => $isDisabled,
-                ]);
+            return $this->AspitFood->textarea($inputName, 2, [
+                'value' => $fdbData->getData($key),
+            ]);
         case '0':
             if ($column['型区分'] === '2') {
                 //・年月日
-                return $html . $this->AspitFood->nengappi($fieldName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $fdbData->getDataAsDate($column), [
-                        'unlimitedYear' => true,
-                        'prependBlank'  => $column['必須区分'] !== '1',
-                        'disabled'      => $isDisabled,
-                        'data-name'     => $column['項目名'], //カレンダータイトルに使用
-                    ]);
+                return $this->AspitFood->nengappi($inputName, DateTimeUtility::MIN_YEAR, DateTimeUtility::MAX_YEAR, $fdbData->getDataAsDate($column), [
+                    'unlimitedYear' => true,
+                    'prependBlank'  => $column['必須区分'] !== '1',
+                    'data-name'     => $column['項目名'], //カレンダータイトルに使用
+                ]);
             } elseif ($fdbData->isExistCodeList($column)) {
                 //・テキスト（非活性） + セレクトボックス（活性）
-                $html .= $this->AspitFood->text("text_{$column['numberKey']}", $column['ﾁｪｯｸ用桁数'], [
+                $html = $this->AspitFood->text("text_{$column['numberKey']}", $column['ﾁｪｯｸ用桁数'], [
                     'class'    => "numeric-{$column['ﾁｪｯｸ用桁数']}",
                     'value'    => $fdbData->getData($key),
                     'disabled' => true,
                 ]);
-                return $html . $this->AspitFood->select($fieldName, $fdbData->getCodeList($column), [
+                return $html . $this->AspitFood->select($inputName, $fdbData->getCodeList($column), [
                         'value' => $fdbData->getDataAsSelect($column),
                     ]);
             } else {
                 //・テキスト
-                return $html . $this->AspitFood->text($fieldName, $column['ﾁｪｯｸ用桁数'], [
-                        'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
-                        'value'       => $fdbData->getData($key),
-                        'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
-                        'disabled'    => $isDisabled,
-                    ]);
+                return $this->AspitFood->text($inputName, $column['ﾁｪｯｸ用桁数'], [
+                    'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
+                    'value'       => $fdbData->getData($key),
+                    'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
+                ]);
             }
         default:
             return '';

@@ -745,7 +745,7 @@ class Fmf020FdbData
      *
      * @return array
      */
-    public function getFdbDataList(): array
+    public function getFdbDataKeyValueList(): array
     {
         //・メーカーコード,メーカープライベートコード,共通商品コード以外を取得
         if ($this->masterKeyCode === MasterKeyCode::ITF) {
@@ -759,31 +759,13 @@ class Fmf020FdbData
                 $data[] = [
                     'key'   => $item['numberKey'],
                     'value' => $this->getData($item['numberKey']),
+                    'text'  => $this->getDataLabel($item),
                 ];
             }
         }
         return $data;
     }
 
-    /**
-     * FDB情報リスト（ラベル）の取得処理
-     *
-     * - key   :{ﾏｽﾀ識別CD}_{ｶﾃｺﾞﾘｰCD}_{項目連番}
-     * - value :登録値（ラベル）
-     *
-     * @return array
-     */
-    public function getFdbDataLabelList(): array
-    {
-        $data = [];
-        foreach (($this->fdbFixedList + $this->fdbTabList) as $item) {
-            $data[] = [
-                'key'   => $item['numberKey'],
-                'value' => $this->getDataLabel($item),
-            ];
-        }
-        return $data;
-    }
     //endregion
 
     //region staticメソッド

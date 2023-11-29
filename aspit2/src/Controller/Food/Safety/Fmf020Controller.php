@@ -123,7 +123,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     //$requestData['mode'] = Fmf020Define::MODE_SHONIN;
                     //$requestData['approvedRequestId'] = '1448';
                     //$requestData['makerCode'] = '5252611';
-                    //$requestData['makerPrivateCode'] = '111297899';
+                    //$requestData['makerPrivateCode'] = '111297900';
                     //$requestData['commonShohinCode'] = '0000000000000';
                     //・ITF確認
                     //$requestData['makerCode'] = '4901004';
@@ -235,7 +235,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
             $this->addJsStringParameter('VIEW_TYPE_CONFIRM', Fmf020Define::VIEW_TYPE_CONFIRM);
             $this->addJsStringParameter('VIEW_TYPE_PUBLISH', Fmf020Define::VIEW_TYPE_PUBLISH);
-            $this->addJsStringParameter('VIEW_TYPE_COMPLETE', Fmf020Define::VIEW_TYPE_COMPLETE);
             $this->addJsStringParameter('MASTER_KEY_CODE_SHOHIN', MasterKeyCode::SHOHIN);
             $this->addJsStringParameter('MASTER_KEY_CODE_ITF', MasterKeyCode::ITF);
             $this->addJsStringParameter('MASTER_KEY_CODE_UCHIWAKE', MasterKeyCode::UCHIWAKE);
@@ -470,15 +469,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・FDB情報を取得
             $fdbData = $dao->selectFdbInfoItem($requestData['masterKeyCode'], $requestData, $makerInfo);
 
-            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
-                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
-                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
-                //ラベル表示する場合
-                $dataList = $fdbData->getFdbDataLabelList();
-            } else {
-                //input要素にセットする場合
-                $dataList = $fdbData->getFdbDataList();
-            }
+            //・Jsに渡す登録値リスト
+            $dataList = $fdbData->getFdbDataKeyValueList();
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage($resultCode);

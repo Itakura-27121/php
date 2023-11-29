@@ -76,12 +76,7 @@ class Fmf020Dao extends BaseAspitFoodDao
             return false;
         }
 
-        //１．承認前の存在チェック
-        if ($requestData['approvedRequestId'] > '0') {
-            return true;
-        }
-
-        //２．マスタ（企業 or 通常）の存在チェック
+        //・マスタ（企業 or 通常）の存在チェック
         if ($requestData['kigyoCode'] > '0') {
             //企業CDの指定有りの場合、FDB商品情報_企業
             $fdbTableType = self::FDB_TABLE_TYPE_KIGYO;
@@ -1592,27 +1587,35 @@ SQL;
             case self::FDB_TABLE_TYPE_WORK: //WM_FDBxxx
                 $sql .= " WHERE [作成日時] = :__{$prefix}createDateTime__";
                 $sql .= " AND [AspitID] = :__{$prefix}aspitId__";
-                $sql .= " AND [業者CD] = :__{$prefix}gyoshaCode__";
                 break;
             case self::FDB_TABLE_TYPE_TEMP: //TMP_FDBxxx
                 $sql .= " WHERE [作成日時] = :__{$prefix}createDateTime__";
                 $sql .= " AND [業者CD] = :__{$prefix}gyoshaCode__";
                 $sql .= " AND [企業CD] = :__{$prefix}kigyoCode__";
+                $sql .= " AND [メーカーコード] = :__{$prefix}makerCode__";
+                $sql .= " AND [メーカープライベートコード] = :__{$prefix}makerPrivateCode__";
+                $sql .= " AND [共通商品コード] = :__{$prefix}commonShohinCode__";
                 break;
             case self::FDB_TABLE_TYPE_SHONIN: //M_FDBxxx_承認前
                 $sql .= " WHERE [承認依頼ID] = :__{$prefix}approvedRequestId__";
                 $sql .= " AND [業者CD] = :__{$prefix}gyoshaCode__";
+                $sql .= " AND [メーカーコード] = :__{$prefix}makerCode__";
+                $sql .= " AND [メーカープライベートコード] = :__{$prefix}makerPrivateCode__";
+                $sql .= " AND [共通商品コード] = :__{$prefix}commonShohinCode__";
                 break;
             case self::FDB_TABLE_TYPE_KIGYO: //M_FDBxxx_企業
                 $sql .= " WHERE [企業CD] = :__{$prefix}kigyoCode__";
+                $sql .= " AND [メーカーコード] = :__{$prefix}makerCode__";
+                $sql .= " AND [メーカープライベートコード] = :__{$prefix}makerPrivateCode__";
+                $sql .= " AND [共通商品コード] = :__{$prefix}commonShohinCode__";
                 break;
             default: //M_FDBxxx
                 $sql .= " WHERE [業者CD] = :__{$prefix}gyoshaCode__";
+                $sql .= " AND [メーカーコード] = :__{$prefix}makerCode__";
+                $sql .= " AND [メーカープライベートコード] = :__{$prefix}makerPrivateCode__";
+                $sql .= " AND [共通商品コード] = :__{$prefix}commonShohinCode__";
                 break;
         }
-        $sql .= " AND [メーカーコード] = :__{$prefix}makerCode__";
-        $sql .= " AND [メーカープライベートコード] = :__{$prefix}makerPrivateCode__";
-        $sql .= " AND [共通商品コード] = :__{$prefix}commonShohinCode__";
 
         return $sql;
     }
@@ -1637,30 +1640,38 @@ SQL;
                 //WM_FDBxxx
                 $parameterInfoList->addStrValue("__{$prefix}createDateTime__", $criteria['createDateTime']);
                 $parameterInfoList->addStrValue("__{$prefix}aspitId__", $criteria['aspitId']);
-                $parameterInfoList->addIntValue("__{$prefix}gyoshaCode__", $criteria['gyoshaCode']);
                 break;
             case self::FDB_TABLE_TYPE_TEMP:
                 //TMP_FDBxxx
                 $parameterInfoList->addStrValue("__{$prefix}createDateTime__", $criteria['createDateTime']);
                 $parameterInfoList->addIntValue("__{$prefix}gyoshaCode__", $criteria['gyoshaCode']);
                 $parameterInfoList->addIntValue("__{$prefix}kigyoCode__", $criteria['kigyoCode']);
+                $parameterInfoList->addStrValue("__{$prefix}makerCode__", $criteria['makerCode']);
+                $parameterInfoList->addStrValue("__{$prefix}makerPrivateCode__", $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue("__{$prefix}commonShohinCode__", $criteria['commonShohinCode']);
                 break;
             case self::FDB_TABLE_TYPE_SHONIN:
                 //M_FDBxxx_承認前
                 $parameterInfoList->addIntValue("__{$prefix}approvedRequestId__", $criteria['approvedRequestId']);
                 $parameterInfoList->addIntValue("__{$prefix}gyoshaCode__", $criteria['gyoshaCode']);
+                $parameterInfoList->addStrValue("__{$prefix}makerCode__", $criteria['makerCode']);
+                $parameterInfoList->addStrValue("__{$prefix}makerPrivateCode__", $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue("__{$prefix}commonShohinCode__", $criteria['commonShohinCode']);
                 break;
             case self::FDB_TABLE_TYPE_KIGYO:
                 //M_FDBxxx_企業
                 $parameterInfoList->addIntValue("__{$prefix}kigyoCode__", $criteria['kigyoCode']);
+                $parameterInfoList->addStrValue("__{$prefix}makerCode__", $criteria['makerCode']);
+                $parameterInfoList->addStrValue("__{$prefix}makerPrivateCode__", $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue("__{$prefix}commonShohinCode__", $criteria['commonShohinCode']);
                 break;
             default:
                 //M_FDBxxx
                 $parameterInfoList->addIntValue("__{$prefix}gyoshaCode__", $criteria['gyoshaCode']);
+                $parameterInfoList->addStrValue("__{$prefix}makerCode__", $criteria['makerCode']);
+                $parameterInfoList->addStrValue("__{$prefix}makerPrivateCode__", $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue("__{$prefix}commonShohinCode__", $criteria['commonShohinCode']);
         }
-        $parameterInfoList->addStrValue("__{$prefix}makerCode__", $criteria['makerCode']);
-        $parameterInfoList->addStrValue("__{$prefix}makerPrivateCode__", $criteria['makerPrivateCode']);
-        $parameterInfoList->addStrValue("__{$prefix}commonShohinCode__", $criteria['commonShohinCode']);
         $stmt->bindParameterInfoList($parameterInfoList);
     }
 
