@@ -24,24 +24,19 @@ use App\View\AspitFoodView;
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
-$hideQuality = boolval($requestData['hideQualityFlg']);
-$hidePrice = boolval($requestData['hidePriceFlg']);
-
 /**
  * [M_FDBﾏｽﾀ項目名管理].[要素]を元にspan要素を返却する
  *
- * @param Fmf020FdbData $fdbData     FDB情報アイテムクラス
- * @param array         $column      [M_FDBﾏｽﾀ項目名管理]
- * @param bool          $hideQuality 更新フラグ
- * @param bool          $hidePrice   メーカーログイン判定
+ * @param Fmf020FdbData $fdbData FDB情報アイテムクラス
+ * @param array         $column  [M_FDBﾏｽﾀ項目名管理]
  * @return string span要素(HTML)
  */
-$getSpan = function (Fmf020FdbData $fdbData, array $column, bool $hideQuality, bool $hidePrice): string {
+$getSpan = function (Fmf020FdbData $fdbData, array $column): string {
 
     //・要素ID
     $fieldName = "fdbSpan_{$column['numberKey']}";
 
-    $label = lfToBr(h($fdbData->getDataLabel($column, $hideQuality, $hidePrice)));
+    $label = lfToBr(h($fdbData->getDataLabel($column)));
 
     return <<<HTML
 <span id="$fieldName">$label</span>
@@ -51,18 +46,16 @@ HTML;
 /**
  * [M_FDBﾏｽﾀ項目名管理].[要素]を元にspan要素を返却する
  *
- * @param Fmf020FdbData $fdbData     FDB情報アイテムクラス
- * @param array         $column      [M_FDBﾏｽﾀ項目名管理]
- * @param bool          $hideQuality 更新フラグ
- * @param bool          $hidePrice   メーカーログイン判定
+ * @param Fmf020FdbData $fdbData FDB情報アイテムクラス
+ * @param array         $column  [M_FDBﾏｽﾀ項目名管理]
  * @return string span要素(HTML)
  */
-$getSpanOfMaster = function (Fmf020FdbData $fdbData, array $column, bool $hideQuality, bool $hidePrice): string {
+$getSpanOfMaster = function (Fmf020FdbData $fdbData, array $column): string {
 
     //・要素ID
     $fieldName = "fdbSpanMaster_{$column['numberKey']}";
 
-    $label = lfToBr(h($fdbData->getDataLabel($column, $hideQuality, $hidePrice, true)));
+    $label = lfToBr(h($fdbData->getDataLabel($column, true)));
 
     return <<<HTML
 <span id="$fieldName">$label</span>
@@ -118,11 +111,11 @@ HTML;
                         <?= Fmf020Define::getHiddenAsFilterColumns($item, true); ?>
                     </td>
                     <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?>">
-                        <div><?= $getSpan($fdbShohin, $item, $hideQuality, $hidePrice) ?></div>
+                        <div><?= $getSpan($fdbShohin, $item) ?></div>
                     </td>
                     <?php if ($fdbShohin->isExistMaster()): ?>
                         <td class="fdb-cell-master">
-                            <div><?= $getSpanOfMaster($fdbShohin, $item, $hideQuality, $hidePrice); ?></div>
+                            <div><?= $getSpanOfMaster($fdbShohin, $item); ?></div>
                         </td>
                     <?php endif; ?>
                 </tr>
@@ -159,16 +152,16 @@ HTML;
                                     </div>
                                 <?php else: ?>
                                     <?php /* ITFコード：単一ラベル表示 */ ?>
-                                    <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
+                                    <div><?= $getSpan($fdbItf, $item) ?></div>
                                 <?php endif; ?>
                             <?php else: ?>
                                 <?php /* 通常：単一ラベル表示 */ ?>
-                                <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
+                                <div><?= $getSpan($fdbItf, $item) ?></div>
                             <?php endif; ?>
                         </td>
                         <?php if ($fdbItf->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $getSpanOfMaster($fdbItf, $item, $hideQuality, $hidePrice); ?></div>
+                                <div><?= $getSpanOfMaster($fdbItf, $item); ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -206,16 +199,16 @@ HTML;
                                     </div>
                                 <?php else: ?>
                                     <?php /* 内訳商品のメーカープライベートコード：単一ラベル表示 */ ?>
-                                    <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
+                                    <div><?= $getSpan($fdbUchiwake, $item) ?></div>
                                 <?php endif; ?>
                             <?php else: ?>
                                 <?php /* 通常：単一ラベル表示 */ ?>
-                                <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
+                                <div><?= $getSpan($fdbUchiwake, $item) ?></div>
                             <?php endif; ?>
                         </td>
                         <?php if ($fdbUchiwake->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $getSpanOfMaster($fdbUchiwake, $item, $hideQuality, $hidePrice); ?></div>
+                                <div><?= $getSpanOfMaster($fdbUchiwake, $item); ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -244,11 +237,11 @@ HTML;
                         </td>
                         <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
                             <?php /* 通常：単一ラベル表示 */ ?>
-                            <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
+                            <div><?= $getSpan($fdbImage, $item) ?></div>
                         </td>
                         <?php if ($fdbImage->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $getSpanOfMaster($fdbImage, $item, $hideQuality, $hidePrice); ?></div>
+                                <div><?= $getSpanOfMaster($fdbImage, $item); ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -402,11 +395,11 @@ HTML;
                             </td>
                             <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?>">
                                 <?php /* 通常：単一ラベル表示 */ ?>
-                                <div><?= $getSpan($fdbShohin, $item, $hideQuality, $hidePrice) ?></div>
+                                <div><?= $getSpan($fdbShohin, $item) ?></div>
                             </td>
                             <?php if ($fdbShohin->isExistMaster()): ?>
                                 <td class="fdb-cell-master">
-                                    <div><?= $getSpanOfMaster($fdbShohin, $item, $hideQuality, $hidePrice); ?></div>
+                                    <div><?= $getSpanOfMaster($fdbShohin, $item); ?></div>
                                 </td>
                             <?php endif; ?>
                         </tr>
@@ -458,11 +451,11 @@ HTML;
                                 </td>
                                 <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
                                     <?php /* 通常：単一ラベル表示 */ ?>
-                                    <div><?= $getSpan($fdbItf, $item, $hideQuality, $hidePrice) ?></div>
+                                    <div><?= $getSpan($fdbItf, $item) ?></div>
                                 </td>
                                 <?php if ($fdbItf->isExistMaster()): ?>
                                     <td class="fdb-cell-master">
-                                        <div><?= $getSpanOfMaster($fdbItf, $item, $hideQuality, $hidePrice); ?></div>
+                                        <div><?= $getSpanOfMaster($fdbItf, $item); ?></div>
                                     </td>
                                 <?php endif; ?>
                             </tr>
@@ -515,11 +508,11 @@ HTML;
                                 </td>
                                 <td class="<?= h($fdbUchiwake->getClassForDiffData($item)) ?>">
                                     <?php /* 通常：単一ラベル表示 */ ?>
-                                    <div><?= $getSpan($fdbUchiwake, $item, $hideQuality, $hidePrice) ?></div>
+                                    <div><?= $getSpan($fdbUchiwake, $item) ?></div>
                                 </td>
                                 <?php if ($fdbUchiwake->isExistMaster()): ?>
                                     <td class="fdb-cell-master">
-                                        <div><?= $getSpanOfMaster($fdbUchiwake, $item, $hideQuality, $hidePrice); ?></div>
+                                        <div><?= $getSpanOfMaster($fdbUchiwake, $item); ?></div>
                                     </td>
                                 <?php endif; ?>
                             </tr>
@@ -641,11 +634,11 @@ HTML;
                                     <?php /* FDB画像情報の表示 */ ?>
                                     <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
                                         <?php /* 通常：単一ラベル表示 */ ?>
-                                        <div><?= $getSpan($fdbImage, $item, $hideQuality, $hidePrice) ?></div>
+                                        <div><?= $getSpan($fdbImage, $item) ?></div>
                                     </td>
                                     <?php if ($fdbImage->isExistMaster()): ?>
                                         <td class="fdb-cell-master">
-                                            <div><?= $getSpanOfMaster($fdbImage, $item, $hideQuality, $hidePrice); ?></div>
+                                            <div><?= $getSpanOfMaster($fdbImage, $item); ?></div>
                                         </td>
                                     <?php endif; ?>
                                 <?php endif; ?>

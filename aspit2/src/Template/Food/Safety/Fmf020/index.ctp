@@ -53,6 +53,7 @@ use App\View\AspitFoodView;
 <li id="commandLoadDataBack" class="text-button command-button display-none">入力内容の<br>修正</li>
 <li id="commandLoadDataNext" class="text-button command-button command-important display-none">次へ</li>
 <li id="commandUpdate" class="text-button command-button command-important display-none">登録</li>
+<li id="commandUpdatePublish" class="text-button command-button command-important display-none">登録</li>
 <li id="commandUpdateShonin" class="text-button command-button command-important display-none">承認</li>
 <li id="commandLoadRejectLayer" class="text-button command-button display-none">却下</li>
 <?php if ($isPopup): ?>
