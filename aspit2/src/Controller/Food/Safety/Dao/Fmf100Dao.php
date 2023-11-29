@@ -1147,31 +1147,25 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WM_FDB商品情報]
-WHERE ([商品情報業者CD], [メーカーコード], [メーカープライベートコード], [共通商品コード]) NOT IN (
+WITH WORK AS (
   SELECT
-    TMP.[商品情報業者CD] as TMP_商品情報業者CD,
-    TMP.[メーカーコード] as TMP_メーカーコード,
-    TMP.[メーカープライベートコード] as TMP_メーカープライベートコード,
-    TMP.[共通商品コード] as TMP_共通商品コード
-  FROM (
-      SELECT
-        [商品情報業者CD],
-        [メーカーコード],
-        [メーカープライベートコード],
-        [共通商品コード]
-      FROM [WM_FDB商品情報]
-      GROUP BY [商品情報業者CD], [メーカーコード], [メーカープライベートコード], [共通商品コード]
-  ) AS TMP
+    ROW_NUMBER() OVER (
+     PARTITION BY [企業登録ﾌﾗｸﾞ], [商品名], [商品情報業者CD],  [メーカーコード], [メーカープライベートコード], [共通商品コード]
+      ORDER BY [メーカーコード], [メーカープライベートコード], [共通商品コード]
+     ) AS RN
+  FROM [WM_FDB商品情報]
+  WHERE [WM_FDB商品情報].[AspitID] = :aspitId
+    AND [WM_FDB商品情報].[作成日時] = :createDateTime
 )
-AND [WM_FDB商品情報].[作成日時] = :createDateTime
-AND [WM_FDB商品情報].[AspitID] = :aspitId
+DELETE
+FROM WORK
+WHERE RN > 1
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
         //更新処理
         $stmt->executeSql();
 
@@ -1204,9 +1198,9 @@ FROM
             , [共通商品コード]
             , ROW_NUMBER() OVER (
                 ORDER BY
-                    [企業登録ﾌﾗｸﾞ]
-                    , [業者CD]
-                    , [業者食材CD]
+                    [メーカーコード]
+                    , [メーカープライベートコード]
+                    , [共通商品コード]
             ) AS 行番号
         FROM
             [WM_FDB商品情報]
