@@ -414,6 +414,39 @@ SQL;
     //region 設定情報の取得
 
     /**
+     * [MNT_FDBモジュール管理].[モジュール区分]の取得処理。
+     *
+     * ・PB商品登録用を優先する。
+     *
+     * @return string モジュール区分
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectModuleKubun(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 [MNT_FDBモジュール管理].[モジュール区分]
+ FROM [MNT_FDBモジュール管理] WITH(NOLOCK)
+ INNER JOIN [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+ ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [MNT_FDBモジュール管理].[ﾒﾆｭｰ番号]
+ WHERE [M_ﾒﾆｭｰ管理].[企業CD] = :workComCode
+ AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = :logonUserId
+ AND [MNT_FDBモジュール管理].モジュール区分 IN (1, 2)
+ ORDER BY [MNT_FDBモジュール管理].[モジュール区分]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        //存在チェック
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '';
+        }
+    }
+
+    /**
      * [M_FDB商品情報基本].[承認機能利用フラグ]=1の存在チェック処理。
      *
      * @return bool 存在する場合true
@@ -485,7 +518,7 @@ SQL;
     public function selectFdbInfoItem(string $masterKeyCode, array $requestData, array $makerInfo): Fmf020FdbData
     {
         //・FDB情報テーブルを取得（入力画面のときデフォルト値を設定）
-        $fdbData = new Fmf020FdbData($masterKeyCode, ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ? $makerInfo : []));
+        $fdbData = new Fmf020FdbData($requestData, $masterKeyCode, ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ? $makerInfo : []));
         //１．M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理の取得
         $fdbData->setCategoryList($this->selectFdbCategoryList($masterKeyCode));
         //２．M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄの取得
@@ -1221,10 +1254,11 @@ SQL;
     /**
      * 承認ルートリスト（商品更新時）の取得処理。
      *
+     * @param array $requestData 画面からのリクエストデータ
      * @return array 承認ルートリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShoninRouteListAsNew(): array
+    public function selectShoninRouteListAsNew(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1235,15 +1269,24 @@ SELECT
  WHERE [利用者区分] = :workUserType
  AND [企業CD] = :workComCode
 SQL;
+        if ($requestData['moduleKubun'] === '1') {
+            $sql .= " AND ISNULL(承認依頼先ユーザID, '') > '' ";
+        } else {
+            $sql .= " AND ISNULL(承認依頼先ユーザID, '') = '' ";
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+
+        //・リスト作成
+        $list = ['' => '選択してください'];
+        if ($requestData['moduleKubun'] !== '1') {
+            //PB以外は「承認機能を使用しない」を選択可
+            $list += ['0' => '承認機能を使用しない'];
+        }
         //key-value取得
-        return [
-                ''  => '選択してください',
-                '0' => '承認機能を使用しない',
-            ] + $stmt->selectKeyValueData();
+        return $list + $stmt->selectKeyValueData();
     }
 
     /**
@@ -3511,11 +3554,11 @@ SQL;
                 $toTableType = self::FDB_TABLE_TYPE_MAIN;
             }
 
+            $fromCriteria['shiiresakiCode'] = $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode();
+            $fromCriteria['aspitMakerCode'] = $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0';
             //・マスタに登録する前に履歴を登録する
             if ($toTableType === self::FDB_TABLE_TYPE_MAIN) {
                 //履歴テーブル登録
-                $fromCriteria['shiiresakiCode'] = $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode();
-                $fromCriteria['aspitMakerCode'] = $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0';
                 $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
             }
 
@@ -5320,7 +5363,7 @@ SQL;
                 $values += [
                     ":shiiresakiCode_$suffix",
                     ":kigyoCode_$suffix",
-                    "0",    //業者CD=0固定
+                    ":gyoshaCode_$suffix",
                     ":makerCode_$suffix",
                     ":makerPrivateCode_$suffix",
                     ":commonShohinCode_$suffix",
@@ -5334,6 +5377,7 @@ SQL;
                 }
                 $parameterInfoList->addIntValue("shiiresakiCode_$suffix", $criteria['shiiresakiCode']);
                 $parameterInfoList->addIntValue("kigyoCode_$suffix", $record['kigyoCode']);
+                $parameterInfoList->addIntValue("gyoshaCode_$suffix", $criteria['gyoshaCode']);
                 $parameterInfoList->addStrValue("makerCode_$suffix", $criteria['makerCode']);
                 $parameterInfoList->addStrValue("makerPrivateCode_$suffix", $criteria['makerPrivateCode']);
                 $parameterInfoList->addStrValue("commonShohinCode_$suffix", $criteria['commonShohinCode']);

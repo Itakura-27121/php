@@ -14,6 +14,9 @@ use App\Common\Utility\DateTimeUtility;
 class Fmf020FdbData
 {
     //region フィールド
+    /** @var array 制御パラメータリスト */
+    private $paramList;
+
     /** @var string ﾏｽﾀ識別CD */
     private $masterKeyCode;
     /** @var string 固定項目のヘッダタイトル */
@@ -46,11 +49,20 @@ class Fmf020FdbData
     /**
      * コンストラクタ。
      *
+     * @param array  $requestData   画面からのリクエストデータ
      * @param string $masterKeyCode ﾏｽﾀ識別CD
      * @param array  $makerInfo     メーカー情報
      */
-    public function __construct(string $masterKeyCode, array $makerInfo)
+    public function __construct(array $requestData, string $masterKeyCode, array $makerInfo)
     {
+        $this->paramList = [
+            'isUpdate'    => $requestData['isUpdate'],
+            'isMaker'     => $requestData['isMaker'],
+            'hideQuality' => $requestData['hideQualityFlg'],
+            'hidePrice'   => $requestData['hidePriceFlg'],
+            'moduleKubun' => $requestData['moduleKubun'],
+        ];
+
         $this->masterKeyCode = $masterKeyCode;
         switch ($masterKeyCode) {
             case MasterKeyCode::SHOHIN:
@@ -71,16 +83,33 @@ class Fmf020FdbData
 
         //・デフォルト値を設定
         if (!empty($makerInfo)) {
-            if ($masterKeyCode === MasterKeyCode::ITF) {
-                $this->fdbDataList = [
-                    "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                    "{$masterKeyCode}_0_3" => $makerInfo['ﾒｰｶｰCD'],
-                ];
-            } else {
-                $this->fdbDataList = [
-                    "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                    "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
-                ];
+            switch ($masterKeyCode) {
+                case MasterKeyCode::SHOHIN:
+                    $this->fdbDataList += [
+                        "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                        "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
+                    ];
+                    if ($this->paramList['moduleKubun'] > '') {
+                        $this->fdbDataList += [
+                            "{$masterKeyCode}_1_51" => $this->paramList['moduleKubun'],
+                        ];
+                    }
+                    break;
+                case MasterKeyCode::ITF:
+                    $this->fdbDataList = [
+                        "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                        "{$masterKeyCode}_0_3" => $makerInfo['ﾒｰｶｰCD'],
+                    ];
+                    break;
+                case MasterKeyCode::UCHIWAKE:
+                case MasterKeyCode::IMAGE:
+                    $this->fdbDataList = [
+                        "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
+                        "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
+                    ];
+                    break;
+                default:
+                    break;
             }
         }
     }
@@ -443,12 +472,10 @@ class Fmf020FdbData
     /**
      * 項目連番の非活性判定処理
      *
-     * @param array $column   [M_FDBﾏｽﾀ項目名管理]
-     * @param bool  $isUpdate 更新フラグ
-     * @param bool  $isMaker  メーカーログイン判定
+     * @param array $column [M_FDBﾏｽﾀ項目名管理]
      * @return bool true:活性／false:非活性
      */
-    public function isDisabled(array $column, bool $isUpdate, bool $isMaker): bool
+    public function isDisabled(array $column): bool
     {
         $disabled = false;
         $number = $column['項目連番'];
@@ -473,7 +500,7 @@ class Fmf020FdbData
         }
 
         //・更新の場合、キー項目が非活性
-        if ($isUpdate) {
+        if ($this->paramList['isUpdate']) {
             if ($this->masterKeyCode === MasterKeyCode::ITF) {
                 $disabled = in_array($number, [2, 3, 4, 5]);
             } else {
@@ -486,7 +513,7 @@ class Fmf020FdbData
         }
 
         //・メーカーログインの場合、メーカー情報が非活性
-        if ($isMaker) {
+        if ($this->paramList['isMaker']) {
             switch ($this->masterKeyCode) {
                 case MasterKeyCode::SHOHIN:
                     $disabled = in_array($number, [1, 2, 73, 74]);
@@ -497,6 +524,17 @@ class Fmf020FdbData
                 default:
                     $disabled = in_array($number, [1, 2]);
                     break;
+            }
+            //非活性が確定したので以降の処理は不要。
+            if ($disabled) {
+                return true;
+            }
+        }
+
+        //・モジュール区分有りの場合、PB/NB分類コードが非活性
+        if ($this->paramList['moduleKubun'] > '') {
+            if ($this->masterKeyCode === MasterKeyCode::SHOHIN) {
+                $disabled = $number == 51;
             }
             //非活性が確定したので以降の処理は不要。
             if ($disabled) {
@@ -572,16 +610,15 @@ class Fmf020FdbData
     /**
      * FDB情報（表示用）を取得
      *
-     * @param array $column      [M_FDBﾏｽﾀ項目名管理]
-     * @param bool  $hideQuality 品質非公開ﾌﾗｸﾞ
-     * @param bool  $hidePrice   価格非公開ﾌﾗｸﾞ
-     * @param bool  $isMaster    マスタデータを取得
+     * @param array $column   [M_FDBﾏｽﾀ項目名管理]
+     * @param bool  $isMaster マスタデータを取得
      * @return string 項目名のFDB情報
      */
-    public function getDataLabel(array $column, bool $hideQuality, bool $hidePrice, bool $isMaster = false): string
+    public function getDataLabel(array $column, bool $isMaster = false): string
     {
         //・非公開フラグによる表示
-        if ($hideQuality && $column['品質公開項目'] === '1' || $hidePrice && $column['価格公開項目'] === '1') {
+        if ($this->paramList['hideQuality'] && $column['品質公開項目'] === '1'
+            || $this->paramList['hidePrice'] && $column['価格公開項目'] === '1') {
             if ($column['非公開項目'] === '1') {
                 return '非公開';
             } else {
@@ -767,17 +804,15 @@ class Fmf020FdbData
      * - key   :{ﾏｽﾀ識別CD}_{ｶﾃｺﾞﾘｰCD}_{項目連番}
      * - value :登録値（ラベル）
      *
-     * @param bool $hideQuality 品質非公開ﾌﾗｸﾞ
-     * @param bool $hidePrice   価格非公開ﾌﾗｸﾞ
      * @return array
      */
-    public function getFdbDataLabelList(bool $hideQuality, bool $hidePrice): array
+    public function getFdbDataLabelList(): array
     {
         $data = [];
         foreach (($this->fdbFixedList + $this->fdbTabList) as $item) {
             $data[] = [
                 'key'   => $item['numberKey'],
-                'value' => $this->getDataLabel($item, $hideQuality, $hidePrice),
+                'value' => $this->getDataLabel($item),
             ];
         }
         return $data;

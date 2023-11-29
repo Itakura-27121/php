@@ -24,11 +24,6 @@ use App\View\AspitFoodView;
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
-$isUpdate = boolval($requestData['isUpdate']);
-$isMaker = boolval($requestData['isMaker']);
-$hideQuality = boolval($requestData['hideQualityFlg']);
-$hidePrice = boolval($requestData['hidePriceFlg']);
-
 /**
  * [M_FDBﾏｽﾀ項目名管理].[必須項目]を元に必須アイコンを返却する
  *
@@ -45,13 +40,11 @@ $getRequiredIcon = function (array $column): string {
 /**
  * [M_FDBﾏｽﾀ項目名管理].[要素]を元にinput要素を返却する
  *
- * @param Fmf020FdbData $fdbData  FDB情報アイテムクラス
- * @param array         $column   [M_FDBﾏｽﾀ項目名管理]
- * @param bool          $isUpdate 更新フラグ
- * @param bool          $isMaker  メーカーログイン判定
+ * @param Fmf020FdbData $fdbData FDB情報アイテムクラス
+ * @param array         $column  [M_FDBﾏｽﾀ項目名管理]
  * @return string input要素(HTML)
  */
-$getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, bool $isMaker): string {
+$getInput = function (Fmf020FdbData $fdbData, array $column): string {
 
     //・キー
     $key = $column['numberKey'];
@@ -61,7 +54,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
 
     $html = '';
     //・非活性の項目はhidden値を追加
-    $isDisabled = $fdbData->isDisabled($column, $isUpdate, $isMaker);
+    $isDisabled = $fdbData->isDisabled($column);
     if ($isDisabled) {
         $html .= $this->AspitFood->hidden($fieldName, ['value' => $fdbData->getData($key)]);
         //hiddenを追加するのでinput要素のIDを変更
@@ -115,18 +108,16 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, bool $isUpdate, boo
 /**
  * [M_FDBﾏｽﾀ項目名管理].[要素]を元にspan要素を返却する
  *
- * @param Fmf020FdbData $fdbData     FDB情報アイテムクラス
- * @param array         $column      [M_FDBﾏｽﾀ項目名管理]
- * @param bool          $hideQuality 更新フラグ
- * @param bool          $hidePrice   メーカーログイン判定
+ * @param Fmf020FdbData $fdbData FDB情報アイテムクラス
+ * @param array         $column  [M_FDBﾏｽﾀ項目名管理]
  * @return string span要素(HTML)
  */
-$getSpanOfMaster = function (Fmf020FdbData $fdbData, array $column, bool $hideQuality, bool $hidePrice): string {
+$getSpanOfMaster = function (Fmf020FdbData $fdbData, array $column): string {
 
     //・要素ID
     $fieldName = "fdbSpanMaster_{$column['numberKey']}";
 
-    $label = lfToBr(h($fdbData->getDataLabel($column, $hideQuality, $hidePrice, true)));
+    $label = lfToBr(h($fdbData->getDataLabel($column, true)));
 
     return <<<HTML
 <span id="$fieldName">$label</span>
@@ -166,13 +157,13 @@ HTML;
                 </td>
                 <td class="<?= h($fdbShohin->getClassForDiffData($item)) ?>">
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
+                        <div><?= $getInput($fdbShohin, $item); ?></div>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
                 <?php if ($fdbShohin->isExistMaster()): ?>
                     <td class="fdb-cell-master">
-                        <div><?= $getSpanOfMaster($fdbShohin, $item, $hideQuality, $hidePrice); ?></div>
+                        <div><?= $getSpanOfMaster($fdbShohin, $item); ?></div>
                     </td>
                 <?php endif; ?>
             </tr>
@@ -200,7 +191,7 @@ HTML;
                 </td>
                 <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
+                        <div><?= $getInput($fdbItf, $item); ?></div>
                         <?php if ($item['項目連番'] === '1'): ?>
                             <?php
                             //・ITFコード
@@ -226,7 +217,7 @@ HTML;
                 </td>
                 <?php if ($fdbItf->isExistMaster()): ?>
                     <td class="fdb-cell-master">
-                        <div><?= $getSpanOfMaster($fdbItf, $item, $hideQuality, $hidePrice); ?></div>
+                        <div><?= $getSpanOfMaster($fdbItf, $item); ?></div>
                     </td>
                 <?php endif; ?>
             </tr>
@@ -254,7 +245,7 @@ HTML;
                 </td>
                 <td class="<?= h($fdbUchiwake->getClassForDiffData($item)) ?>">
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
+                        <div><?= $getInput($fdbUchiwake, $item); ?></div>
                         <?php if ($item['項目連番'] === '5'): ?>
                             <?php
                             //・内訳商品のメーカープライベートコード
@@ -280,7 +271,7 @@ HTML;
                 </td>
                 <?php if ($fdbUchiwake->isExistMaster()): ?>
                     <td class="fdb-cell-master">
-                        <div><?= $getSpanOfMaster($fdbUchiwake, $item, $hideQuality, $hidePrice); ?></div>
+                        <div><?= $getSpanOfMaster($fdbUchiwake, $item); ?></div>
                     </td>
                 <?php endif; ?>
             </tr>
@@ -308,13 +299,13 @@ HTML;
                 </td>
                 <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
                     <div class="input-fdb-column flexbox-flex-start">
-                        <div><?= $getInput($fdbImage, $item, $isUpdate, $isMaker); ?></div>
+                        <div><?= $getInput($fdbImage, $item); ?></div>
                         <span><?= h($item['注釈']); ?></span>
                     </div>
                 </td>
                 <?php if ($fdbImage->isExistMaster()): ?>
                     <td class="fdb-cell-master">
-                        <div><?= $getSpanOfMaster($fdbImage, $item, $hideQuality, $hidePrice); ?></div>
+                        <div><?= $getSpanOfMaster($fdbImage, $item); ?></div>
                     </td>
                 <?php endif; ?>
             </tr>
@@ -491,7 +482,7 @@ HTML;
                                         表入力
                                     </div>
                                 <?php endif; ?>
-                                <div><?= $getInput($fdbShohin, $item, $isUpdate, $isMaker); ?></div>
+                                <div><?= $getInput($fdbShohin, $item); ?></div>
                                 <?php if ($item['項目連番'] === '13'): ?>
                                     <?php /* ＪＩＣＦＳコード（標準分類） */ ?>
                                     <div class="image-button" id="jicfsSearchSingle">
@@ -503,7 +494,7 @@ HTML;
                         </td>
                         <?php if ($fdbShohin->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $getSpanOfMaster($fdbShohin, $item, $hideQuality, $hidePrice); ?></div>
+                                <div><?= $getSpanOfMaster($fdbShohin, $item); ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -559,13 +550,13 @@ HTML;
                         </td>
                         <td class="<?= h($fdbItf->getClassForDiffData($item)) ?>">
                             <div class="input-fdb-column flexbox-flex-start">
-                                <div><?= $getInput($fdbItf, $item, $isUpdate, $isMaker); ?></div>
+                                <div><?= $getInput($fdbItf, $item); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
                         <?php if ($fdbItf->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $getSpanOfMaster($fdbItf, $item, $hideQuality, $hidePrice); ?></div>
+                                <div><?= $getSpanOfMaster($fdbItf, $item); ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -621,13 +612,13 @@ HTML;
                         </td>
                         <td class="<?= h($fdbUchiwake->getClassForDiffData($item)) ?>">
                             <div class="input-fdb-column flexbox-flex-start">
-                                <div><?= $getInput($fdbUchiwake, $item, $isUpdate, $isMaker); ?></div>
+                                <div><?= $getInput($fdbUchiwake, $item); ?></div>
                                 <span><?= h($item['注釈']); ?></span>
                             </div>
                         </td>
                         <?php if ($fdbUchiwake->isExistMaster()): ?>
                             <td class="fdb-cell-master">
-                                <div><?= $getSpanOfMaster($fdbUchiwake, $item, $hideQuality, $hidePrice); ?></div>
+                                <div><?= $getSpanOfMaster($fdbUchiwake, $item); ?></div>
                             </td>
                         <?php endif; ?>
                     </tr>
@@ -762,13 +753,13 @@ HTML;
                             <?php /* FDB画像情報の表示 */ ?>
                             <td class="<?= h($fdbImage->getClassForDiffData($item)) ?>">
                                 <div class="input-fdb-column flexbox-flex-start">
-                                    <div><?= $getInput($fdbImage, $item, $isUpdate, $isMaker); ?></div>
+                                    <div><?= $getInput($fdbImage, $item); ?></div>
                                     <span><?= h($item['注釈']); ?></span>
                                 </div>
                             </td>
                             <?php if ($fdbImage->isExistMaster()): ?>
                                 <td class="fdb-cell-master">
-                                    <div><?= $getSpanOfMaster($fdbImage, $item, $hideQuality, $hidePrice); ?></div>
+                                    <div><?= $getSpanOfMaster($fdbImage, $item); ?></div>
                                 </td>
                             <?php endif; ?>
                         <?php endif; ?>

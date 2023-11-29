@@ -65,6 +65,7 @@
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
+ * @property {Object} moduleKubun
  */
 
 /**
@@ -1150,11 +1151,11 @@ function asInitialize_loadData() {
 
 /**
  * コマンドリストの初期化処理
- * TODO:見直す
  */
 function asInitialize_commandList() {
     const xMode = $(requestForm.mode).val();
     const xIsMaker = $(requestForm.isMaker).val();
+    const xModuleKubun = "" + $(requestForm.moduleKubun).val();
     const xCurrentStep = $(inputForm.currentStep).val();
 
     const $commandUpdate = $("#commandUpdate");
@@ -1166,7 +1167,9 @@ function asInitialize_commandList() {
             $("#commandOpenWindowTmf310").removeClass("display-none");
             $("#commandLoadHistoryLayer").removeClass("display-none");
             $("#commandLoadOutputLayer").removeClass("display-none");
-            $("#commandLoadPublish").removeClass("display-none");
+            if (xModuleKubun !== "1") {
+                $("#commandLoadPublish").removeClass("display-none");
+            }
             if (xMode !== MODE_REFER) {
                 $("#commandLoadDataCopy").removeClass("display-none");
                 $("#commandUpdateConfirm").removeClass("display-none");
@@ -1181,7 +1184,7 @@ function asInitialize_commandList() {
                 $("#commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
             } else {
                 $("#commandLoadDataBack").removeClass("display-none");
-                if (xIsMaker) {
+                if (xIsMaker && xModuleKubun !== "1") {
                     $("#commandLoadDataNext").removeClass("display-none");
                 } else {
                     $commandUpdate.removeClass("display-none");
@@ -1210,6 +1213,7 @@ function asInitialize_stepContainer() {
     const $step4 = $("#step4");
     const xMode = $(requestForm.mode).val();
     const xIsMaker = $(requestForm.isMaker).val();
+    const xModuleKubun = "" + $(requestForm.moduleKubun).val();
     const xIsUpdate = $(inputForm.isUpdate).val();
     const xViewType = $(inputForm.viewType).val();
     const xCurrentStep = $(inputForm.currentStep).val();
@@ -1244,7 +1248,7 @@ function asInitialize_stepContainer() {
                 const str = xIsUpdate ? "更新" : "登録";
                 $step1.text("（１）商品情報の入力");
                 $step2.text("（２）入力内容の確認");
-                if (xIsMaker) {
+                if (xIsMaker && xModuleKubun !== "1") {
                     $step3.text("（３）公開設定");
                     $step4.text("（４）" + str + "完了");
                 } else {

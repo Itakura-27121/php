@@ -199,6 +199,9 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・承認機能利用フラグ
             $requestData['existShoninUseFlg'] = $dao->selectExistShoninUseFlg();
 
+            //・モジュール区分
+            $requestData['moduleKubun'] = $dao->selectModuleKubun();
+
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
 
@@ -378,7 +381,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                         $shoninRouteCodeList = $dao->selectShoninRouteList($requestData['approvedRequestId']);
                     } else {
                         //商品情報更新時は、M_FDB承認ルートを元に取得
-                        $shoninRouteCodeList = $dao->selectShoninRouteListAsNew();
+                        $shoninRouteCodeList = $dao->selectShoninRouteListAsNew($requestData);
                     }
                 }
             }
@@ -471,7 +474,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
                 $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
                 //ラベル表示する場合
-                $dataList = $fdbData->getFdbDataLabelList(boolval($requestData['hideQualityFlg']), boolval($requestData['hidePriceFlg']));
+                $dataList = $fdbData->getFdbDataLabelList();
             } else {
                 //input要素にセットする場合
                 $dataList = $fdbData->getFdbDataList();
@@ -572,9 +575,6 @@ class Fmf020Controller extends BaseAspitSafetyController
                     case 'retry':
                         //-- 入力内容を修正
                         return [Fmf020Define::VIEW_TYPE_INPUT, 1];
-                    case 'updatePublish':
-                        //-- 登録（公開設定）
-                        return [Fmf020Define::VIEW_TYPE_COMPLETE, 2];
                     case 'complete':
                         //-- 登録
                         return [Fmf020Define::VIEW_TYPE_COMPLETE, 4];
@@ -1186,8 +1186,8 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
         $requestData += [
-            'checkKigyo'      => [],
-            'checkGyosha'     => [],
+            'checkKigyo'  => [],
+            'checkGyosha' => [],
         ];
 
         //・更新処理
