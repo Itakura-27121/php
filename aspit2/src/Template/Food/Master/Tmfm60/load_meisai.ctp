@@ -31,21 +31,22 @@ use App\View\AspitFoodView;
             </div>
         </div>
     </div>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', ''); ?>
+    <?php if (($requestData['searchUser_filterType']) != "2"): ?>
         <div id="modifyRiyoArea" class="flexbox-flex-start" >
-            <div>
+            <?php if (($requestData['searchUser_filterType']) != "0"): ?>
                 <div id="actionUseStart" class="text-button action-button">
                     利用開始
                 </div>
-            </div>
-            <div>
+            <?php else: ?>
                 <div id="actionUseStop" class="text-button action-button">
                     利用停止
                 </div>
-            </div>
+            <?php endif; ?>
         </div>
+    <?php endif; ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', ''); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -66,10 +67,10 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択フラグ']]); ?>
                     </td>
                     <td class="user-code">
-                        <span id="<?= h($row['プロトタイプCD']); ?>" class="link-text">ﾕｰｻﾞCD</span>
+                        <span class="link-text" data-user-code="<?= h($row['プロトタイプCD']); ?>"><?= h($row['プロトタイプCD']); ?></span>
                     </td>
                     <td class="user-name">
-                        <span id="<?= h($row['ﾕｰｻﾞ名']); ?>" class="link-text"><?= h($row['ﾕｰｻﾞ名']); ?></span>
+                        <span class="link-text" data-user-code="<?= h($row['プロトタイプCD']); ?>"><?= h($row['ﾕｰｻﾞ名']); ?></span>
                     </td>
                     <td class="mail-address">
                         <?= h($row['ﾒｰﾙｱﾄﾞﾚｽ']); ?>
@@ -115,7 +116,6 @@ use App\View\AspitFoodView;
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
-    <?= $this->AspitFood->hidden('selectRecodeUserCode', ['val' => '']); ?>
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between">

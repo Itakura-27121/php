@@ -148,7 +148,6 @@ class Tmfm60Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'selectRecodeUserCode' => '',
         ];
         $dao = new Tmfm60Dao($this);
         $pagingData = new PagingItem();
@@ -254,10 +253,10 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['createDateTime' => '','userCode' => ''];
         $dao = new Tmfm60Dao($this);
         $createDateTime = $requestData['createDateTime'];
-        $selectorUserCode = $requestData["selectRecodeUserCode"];
+        $selectorUserCode = $requestData["userCode"];
         $settingList = [];
         $userData = [];
 
