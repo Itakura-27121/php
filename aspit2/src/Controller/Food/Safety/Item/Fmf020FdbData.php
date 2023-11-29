@@ -51,9 +51,8 @@ class Fmf020FdbData
      *
      * @param array  $requestData   画面からのリクエストデータ
      * @param string $masterKeyCode ﾏｽﾀ識別CD
-     * @param array  $makerInfo     メーカー情報
      */
-    public function __construct(array $requestData, string $masterKeyCode, array $makerInfo)
+    public function __construct(array $requestData, string $masterKeyCode)
     {
         $this->paramList = [
             'isUpdate'    => $requestData['isUpdate'],
@@ -79,38 +78,6 @@ class Fmf020FdbData
                 break;
             default:
                 $this->fixedHeaderLabel = '';
-        }
-
-        //・デフォルト値を設定
-        if (!empty($makerInfo)) {
-            switch ($masterKeyCode) {
-                case MasterKeyCode::SHOHIN:
-                    $this->fdbDataList += [
-                        "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                        "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
-                    ];
-                    if ($this->paramList['moduleKubun'] > '') {
-                        $this->fdbDataList += [
-                            "{$masterKeyCode}_1_51" => $this->paramList['moduleKubun'],
-                        ];
-                    }
-                    break;
-                case MasterKeyCode::ITF:
-                    $this->fdbDataList = [
-                        "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                        "{$masterKeyCode}_0_3" => $makerInfo['ﾒｰｶｰCD'],
-                    ];
-                    break;
-                case MasterKeyCode::UCHIWAKE:
-                case MasterKeyCode::IMAGE:
-                    $this->fdbDataList = [
-                        "{$masterKeyCode}_0_1" => $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分'],
-                        "{$masterKeyCode}_0_2" => $makerInfo['ﾒｰｶｰCD'],
-                    ];
-                    break;
-                default:
-                    break;
-            }
         }
     }
     //endregion

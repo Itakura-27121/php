@@ -22,7 +22,6 @@ use App\Common\Item\AspitItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Safety\Fmf020Controller;
-use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\Controller\Food\Safety\Item\Fmf020FdbData;
 
 
@@ -432,7 +431,7 @@ SELECT TOP 1 [MNT_FDBモジュール管理].[モジュール区分]
  WHERE [M_ﾒﾆｭｰ管理].[企業CD] = :workComCode
  AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = :logonUserId
  AND [MNT_FDBモジュール管理].モジュール区分 IN (1, 2)
- ORDER BY [MNT_FDBモジュール管理].[モジュール区分]
+ ORDER BY [MNT_FDBモジュール管理].[モジュール区分] DESC
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -517,8 +516,8 @@ SQL;
      */
     public function selectFdbInfoItem(string $masterKeyCode, array $requestData, array $makerInfo): Fmf020FdbData
     {
-        //・FDB情報テーブルを取得（入力画面のときデフォルト値を設定）
-        $fdbData = new Fmf020FdbData($requestData, $masterKeyCode, ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT ? $makerInfo : []));
+        //・FDB情報テーブルを取得
+        $fdbData = new Fmf020FdbData($requestData, $masterKeyCode);
         //１．M_FDBﾏｽﾀｶﾃｺﾞﾘｰ管理の取得
         $fdbData->setCategoryList($this->selectFdbCategoryList($masterKeyCode));
         //２．M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄの取得
@@ -783,7 +782,7 @@ PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
-        if ($makerInfo['isMaker']) {
+        if ($makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ']) {
             //メーカー判定時、ASPITメーカーCDで抽出
             $stmt->bindIntValue('workUserType_1', UserType::MAKER);
             $stmt->bindIntValue('workComCode_1', $makerInfo['ASPITﾒｰｶｰCD']);
@@ -1269,7 +1268,7 @@ SELECT
  WHERE [利用者区分] = :workUserType
  AND [企業CD] = :workComCode
 SQL;
-        if ($requestData['moduleKubun'] === '1') {
+        if ($requestData['moduleKubun'] === '2') {
             $sql .= " AND ISNULL(承認依頼先ユーザID, '') > '' ";
         } else {
             $sql .= " AND ISNULL(承認依頼先ユーザID, '') = '' ";
@@ -1281,7 +1280,7 @@ SQL;
 
         //・リスト作成
         $list = ['' => '選択してください'];
-        if ($requestData['moduleKubun'] !== '1') {
+        if ($requestData['moduleKubun'] !== '2') {
             //PB以外は「承認機能を使用しない」を選択可
             $list += ['0' => '承認機能を使用しない'];
         }
@@ -2460,7 +2459,10 @@ SQL;
         $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
 
         //・基本テーブルを登録（直前の登録処理で参照元が存在しない場合の対応）
-        $this->insertWorkDefaultFdbData($toCriteria, $makerInfo, $createDateTime);
+        $defaultCriteria = $toCriteria + [
+                'moduleKubun' => $requestData['moduleKubun'],
+            ];
+        $this->insertWorkDefaultFdbData($defaultCriteria, $makerInfo);
 
         //・WM_FDB一時保存情報の登録
         if ($fromTableType === self::FDB_TABLE_TYPE_TEMP) {
@@ -2483,12 +2485,11 @@ SQL;
     /**
      * FDB情報ワーク（M_FDB商品情報_商品基本他）のレコード登録処理。
      *
-     * @param array  $criteria       抽出条件
-     * @param array  $makerInfo      メーカー情報
-     * @param string $createDateTime 作成日時
+     * @param array $criteria  抽出条件
+     * @param array $makerInfo メーカー情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkDefaultFdbData(array $criteria, array $makerInfo, string $createDateTime)
+    private function insertWorkDefaultFdbData(array $criteria, array $makerInfo)
     {
         $aspitSession = $this->getAspitSession();
 
@@ -2496,8 +2497,8 @@ SQL;
         $sql = <<<SQL
 MERGE INTO [WM_FDB商品情報_商品基本他] AS WM USING (
  SELECT
- :createDateTime_00 AS [作成日時]
-,:aspitId_00 AS [AspitId]
+ :createDateTime_1 AS [作成日時]
+,:aspitId_1 AS [AspitId]
  ) AS SUB ON (
  SUB.[作成日時] = WM.[作成日時]
  AND SUB.[AspitId] = WM.[AspitId]
@@ -2513,11 +2514,12 @@ MERGE INTO [WM_FDB商品情報_商品基本他] AS WM USING (
 ,[共通商品コード]
 ,[メーカー名（正式メーカー名）]
 ,[メーカー名（正式メーカーカナ名）]
+,[PB/NB分類コード]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 ) VALUES (
- :createDateTime_01
-,:aspitId_01
+ :createDateTime_2
+,:aspitId_2
 ,:makerCodeKubun
 ,:gyoshaCode
 ,:makerCode
@@ -2525,23 +2527,25 @@ MERGE INTO [WM_FDB商品情報_商品基本他] AS WM USING (
 ,''
 ,:makerName
 ,:makerKanaName
+,:moduleKubun
 ,:userId
 ,:updateDateTime
 );
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime_00', $createDateTime);
-        $stmt->bindStrValue('aspitId_00', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime_01', $createDateTime);
-        $stmt->bindStrValue('aspitId_01', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_1', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_2', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
         $stmt->bindStrValue('makerCodeKubun', $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分']);
-        $stmt->bindIntValue('gyoshaCode', $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode());
+        $stmt->bindIntValue('gyoshaCode', $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] ? '0' : $aspitSession->workComCode());
         $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
         $stmt->bindStrValue('makerName', $makerInfo['ﾒｰｶｰ名称']);
         $stmt->bindStrValue('makerKanaName', $makerInfo['ﾒｰｶｰｶﾅ名称']);
+        $stmt->bindStrValue('moduleKubun', $criteria['moduleKubun']);
         $stmt->bindStrValue('userId', $criteria['userId']);
-        $stmt->bindStrValue('updateDateTime', $createDateTime);
+        $stmt->bindStrValue('updateDateTime', $criteria['createDateTime']);
         //INSERT実行
         $stmt->executeSql();
     }

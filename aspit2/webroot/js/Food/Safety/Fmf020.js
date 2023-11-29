@@ -1155,7 +1155,7 @@ function asInitialize_loadData() {
 function asInitialize_commandList() {
     const xMode = $(requestForm.mode).val();
     const xIsMaker = $(requestForm.isMaker).val();
-    const xModuleKubun = "" + $(requestForm.moduleKubun).val();
+    const xIsPBModule = ("" + $(requestForm.moduleKubun).val()) === "2";
     const xCurrentStep = $(inputForm.currentStep).val();
 
     const $commandUpdate = $("#commandUpdate");
@@ -1167,7 +1167,7 @@ function asInitialize_commandList() {
             $("#commandOpenWindowTmf310").removeClass("display-none");
             $("#commandLoadHistoryLayer").removeClass("display-none");
             $("#commandLoadOutputLayer").removeClass("display-none");
-            if (xModuleKubun !== "1") {
+            if (!xIsPBModule) {
                 $("#commandLoadPublish").removeClass("display-none");
             }
             if (xMode !== MODE_REFER) {
@@ -1184,7 +1184,7 @@ function asInitialize_commandList() {
                 $("#commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
             } else {
                 $("#commandLoadDataBack").removeClass("display-none");
-                if (xIsMaker && xModuleKubun !== "1") {
+                if (xIsMaker && !xIsPBModule) {
                     $("#commandLoadDataNext").removeClass("display-none");
                 } else {
                     $commandUpdate.removeClass("display-none");
@@ -1213,7 +1213,7 @@ function asInitialize_stepContainer() {
     const $step4 = $("#step4");
     const xMode = $(requestForm.mode).val();
     const xIsMaker = $(requestForm.isMaker).val();
-    const xModuleKubun = "" + $(requestForm.moduleKubun).val();
+    const xIsPBModule = ("" + $(requestForm.moduleKubun).val()) === "2";
     const xIsUpdate = $(inputForm.isUpdate).val();
     const xViewType = $(inputForm.viewType).val();
     const xCurrentStep = $(inputForm.currentStep).val();
@@ -1248,7 +1248,7 @@ function asInitialize_stepContainer() {
                 const str = xIsUpdate ? "更新" : "登録";
                 $step1.text("（１）商品情報の入力");
                 $step2.text("（２）入力内容の確認");
-                if (xIsMaker && xModuleKubun !== "1") {
+                if (xIsMaker && !xIsPBModule) {
                     $step3.text("（３）公開設定");
                     $step4.text("（４）" + str + "完了");
                 } else {
