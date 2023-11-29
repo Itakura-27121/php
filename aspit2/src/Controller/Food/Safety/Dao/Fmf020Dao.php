@@ -3304,220 +3304,6 @@ SQL;
     }
 
     /**
-     * 公開設定ワークのレコード更新処理。
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $primaryKeys    主キー（業者CD, メーカーコード, プライベートコード, 共通商品コード）
-     * @param string $updateDateTime 更新日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateWorkPublish(array $requestData, array $primaryKeys, string $updateDateTime)
-    {
-        $aspitSession = $this->getAspitSession();
-
-        //・抽出条件、固定登録値
-        $criteria = $primaryKeys + [
-                'createDateTime' => $requestData['createDateTime'],
-                'aspitId'        => $this->getAspitID(),
-                'shiiresakiCode' => $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode(),
-                'aspitMakerCode' => $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0',
-                'userId'         => $this->selectMakerInfo($requestData['makerCode'])['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
-            ];
-
-        //・公開設定の更新
-        $this->updateWorkFdbPublishSetting($requestData['checkKigyo'], $criteria, $updateDateTime);
-        $this->updateWorkFdbMakerEntryIn($requestData['checkGyosha'], $criteria, $updateDateTime);
-    }
-
-    /**
-     * [WM_FDB公開商品設定]のレコード更新処理。
-     *
-     * @param array  $kigyoList      選択企業リスト
-     * @param array  $criteria       抽出条件
-     * @param string $updateDateTime 更新日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateWorkFdbPublishSetting(array $kigyoList, array $criteria, string $updateDateTime)
-    {
-        //・事前削除
-        $this->deleteWorkFdbDataPerTable('M_FDB公開商品設定', $criteria);
-
-        //・チェック無しなので登録なし
-        if (!$this->notEmpty($kigyoList)) {
-            return;
-        }
-
-        //※2100個以上のパラメータを渡すとエラーになるので調整する。
-        $recordList = [];
-        $count = count($kigyoList);
-        for ($idx = 0; $idx < $count; $idx++) {
-            $record = [
-                'kigyoCode' => $kigyoList[$idx],
-            ];
-            $recordList[] = $record;
-        }
-        $record220 = [];
-        $record220List = [];
-        foreach ($recordList as $record) {
-            $record220[] = $record;
-            if (count($record220) === 220) {
-                $record220List[] = $record220;
-                $record220 = [];
-            }
-        }
-        if ($record220) {
-            $record220List[] = $record220;
-        }
-
-        //SQL構築
-        $baseSql = <<<SQL
-INSERT INTO [WM_FDB公開商品設定] (
- [作成日時]
-,[AspitID]
-,[仕入先CD]
-,[企業CD]
-,[業者CD]
-,[メーカーコード]
-,[メーカープライベートコード]
-,[共通商品コード]
-,[ﾕｰｻﾞID]
-,[更新日付]
-) VALUES
- ('','',0,0,0,'','','','','')
-SQL;
-        foreach ($record220List as $record220) {
-            $parameterInfoList = new ParameterInfoList();
-            $valuesList = [];
-            foreach ($record220 as $key => $record) {
-                $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                $values = [
-                    ":createDateTime_$suffix",
-                    ":aspitId_$suffix",
-                    ":shiiresakiCode_$suffix",
-                    ":kigyoCode_$suffix",
-                    "0",    //業者CD=0固定
-                    ":makerCode_$suffix",
-                    ":makerPrivateCode_$suffix",
-                    ":commonShohinCode_$suffix",
-                    ":userId_$suffix",
-                    ":updateDateTime_$suffix",
-                ];
-                $valuesList[] = '(' . implode(',', $values) . ')';
-                $parameterInfoList->addStrValue("createDateTime_$suffix", $criteria['createDateTime']);
-                $parameterInfoList->addStrValue("aspitId_$suffix", $criteria['aspitId']);
-                $parameterInfoList->addIntValue("shiiresakiCode_$suffix", $criteria['shiiresakiCode']);
-                $parameterInfoList->addIntValue("kigyoCode_$suffix", $record['kigyoCode']);
-                $parameterInfoList->addStrValue("makerCode_$suffix", $criteria['makerCode']);
-                $parameterInfoList->addStrValue("makerPrivateCode_$suffix", $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue("commonShohinCode_$suffix", $criteria['commonShohinCode']);
-                $parameterInfoList->addStrValue("userId_$suffix", $criteria['userId']);
-                $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
-            }
-            $sql = str_replace("('','',0,0,0,'','','','','')", implode(',', $valuesList), $baseSql);
-
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindParameterInfoList($parameterInfoList);
-            $stmt->executeSql();
-        }
-    }
-
-    /**
-     * [WM_FDBﾒｰｶｰ登録商品_IN]のレコード更新処理。
-     *
-     * @param array  $gyoshaList     選択業者リスト
-     * @param array  $criteria       抽出条件
-     * @param string $updateDateTime 更新日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateWorkFdbMakerEntryIn(array $gyoshaList, array $criteria, string $updateDateTime)
-    {
-        //・事前削除
-        $this->deleteWorkFdbDataPerTable('M_FDBﾒｰｶｰ登録商品_IN', $criteria);
-
-        //・チェック無しなので登録なし
-        if (!$this->notEmpty($gyoshaList)) {
-            return;
-        }
-
-        //※2100個以上のパラメータを渡すとエラーになるので調整する。
-        $recordList = [];
-        $count = count($gyoshaList);
-        for ($idx = 0; $idx < $count; $idx++) {
-            $record = [
-                'gyoshaCode' => $gyoshaList[$idx],
-            ];
-            $recordList[] = $record;
-        }
-        $record220 = [];
-        $record220List = [];
-        foreach ($recordList as $record) {
-            $record220[] = $record;
-            if (count($record220) === 220) {
-                $record220List[] = $record220;
-                $record220 = [];
-            }
-        }
-        if ($record220) {
-            $record220List[] = $record220;
-        }
-
-        //SQL構築
-        $baseSql = <<<SQL
-INSERT INTO [WM_FDBﾒｰｶｰ登録商品_IN] (
- [作成日時]
-,[AspitID]
-,[ASPITﾒｰｶｰCD]
-,[メーカーコード]
-,[メーカープライベートコード]
-,[共通商品コード]
-,[指定業者CD]
-,[非公開ﾌﾗｸﾞ]
-,[FDB取込ﾌﾗｸﾞ]
-,[ﾕｰｻﾞID]
-,[更新日付]
-) VALUES
- ('','',0,'','','',0,0,0,'','')
-SQL;
-        foreach ($record220List as $record220) {
-            $parameterInfoList = new ParameterInfoList();
-            $valuesList = [];
-            foreach ($record220 as $key => $record) {
-                $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                $values = [
-                    ":createDateTime_$suffix",
-                    ":aspitId_$suffix",
-                    ":aspitMakerCode_$suffix",
-                    ":makerCode_$suffix",
-                    ":makerPrivateCode_$suffix",
-                    ":commonShohinCode_$suffix",
-                    ":gyoshaCode_$suffix",
-                    "0",    //非公開ﾌﾗｸﾞ
-                    "0",    //FDB取込ﾌﾗｸﾞ
-                    ":userId_$suffix",
-                    ":updateDateTime_$suffix",
-                ];
-                $valuesList[] = '(' . implode(',', $values) . ')';
-                $parameterInfoList->addStrValue("createDateTime_$suffix", $criteria['createDateTime']);
-                $parameterInfoList->addStrValue("aspitId_$suffix", $criteria['aspitId']);
-                $parameterInfoList->addIntValue("aspitMakerCode_$suffix", $criteria['aspitMakerCode']);
-                $parameterInfoList->addStrValue("makerCode_$suffix", $criteria['makerCode']);
-                $parameterInfoList->addStrValue("makerPrivateCode_$suffix", $criteria['makerPrivateCode']);
-                $parameterInfoList->addStrValue("commonShohinCode_$suffix", $criteria['commonShohinCode']);
-                $parameterInfoList->addIntValue("gyoshaCode_$suffix", $record['gyoshaCode']);
-                $parameterInfoList->addStrValue("userId_$suffix", $criteria['userId']);
-                $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
-            }
-            $sql = str_replace("('','',0,'','','',0,0,0,'','')", implode(',', $valuesList), $baseSql);
-
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindParameterInfoList($parameterInfoList);
-            $stmt->executeSql();
-        }
-    }
-
-    /**
      * FDB情報ワークのレコード削除処理。
      *
      * @param array $requestData 画面からのリクエストデータ
@@ -5429,9 +5215,7 @@ SQL;
 
     //region 公開設定の更新機能での利用を想定したメソッド
     /**
-     * 公開設定更新処理。
-     *
-     * TODO：コマンドボタンから公開設定を表示したときの更新処理
+     * 公開設定のレコード更新処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $makerInfo      メーカー情報
@@ -5440,12 +5224,282 @@ SQL;
      */
     public function updatePublish(array $requestData, array $makerInfo, string $updateDateTime)
     {
-        if ($requestData['isMaker']) {
-            //メーカー判定時の更新
+        $aspitSession = $this->getAspitSession();
+
+        //参照元：WM or M
+        $fdbTableType = $this->getFdbTableType($requestData);
+        $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData) + [
+                'shiiresakiCode' => $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode(),
+                'aspitMakerCode' => $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0',
+                'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
+            ];
+
+        //・公開設定の更新
+        $this->updateFdbPublishSetting($requestData['checkKigyo'], $fdbTableType, $criteria, $updateDateTime);
+        $this->updateFdbMakerEntryIn($requestData['checkGyosha'], $fdbTableType, $criteria, $updateDateTime);
+    }
+
+    /**
+     * FDB公開商品設定のレコード更新処理。
+     * 以下に登録する。
+     * ・[WM_FDB公開商品設定]
+     * ・[M_FDB公開商品設定]
+     *
+     * @param array  $kigyoList      選択企業リスト
+     * @param string $tableType      参照元テーブル区分
+     * @param array  $criteria       参照元抽出条件
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateFdbPublishSetting(array $kigyoList, string $tableType, array $criteria, string $updateDateTime)
+    {
+        $isWork = $tableType === self::FDB_TABLE_TYPE_WORK;
+
+        //・事前削除
+        if ($isWork) {
+            $this->deleteWorkFdbDataPerTable('M_FDB公開商品設定', $criteria);
         } else {
-            //仕入先時の更新
+            $this->deleteFdbPublishSetting($tableType, $criteria);
+        }
+
+        //・チェック無しなので登録なし
+        if (!$this->notEmpty($kigyoList)) {
+            return;
+        }
+
+        //※2100個以上のパラメータを渡すとエラーになるので調整する。
+        $recordList = [];
+        $count = count($kigyoList);
+        for ($idx = 0; $idx < $count; $idx++) {
+            $record = [
+                'kigyoCode' => $kigyoList[$idx],
+            ];
+            $recordList[] = $record;
+        }
+        $record220 = [];
+        $record220List = [];
+        foreach ($recordList as $record) {
+            $record220[] = $record;
+            if (count($record220) === 220) {
+                $record220List[] = $record220;
+                $record220 = [];
+            }
+        }
+        if ($record220) {
+            $record220List[] = $record220;
+        }
+
+        //SQL構築
+        if ($isWork) {
+            $baseSql = <<<SQL
+INSERT INTO [WM_FDB公開商品設定] (
+ [作成日時]
+,[AspitID]
+,[仕入先CD]
+,[企業CD]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES
+ ('','',0,0,0,'','','','','')
+SQL;
+        } else {
+            $baseSql = <<<SQL
+INSERT INTO [M_FDB公開商品設定] (
+ [仕入先CD]
+,[企業CD]
+,[業者CD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES
+ (0,0,0,'','','','','')
+SQL;
+        }
+
+        foreach ($record220List as $record220) {
+            $parameterInfoList = new ParameterInfoList();
+            $valuesList = [];
+            foreach ($record220 as $key => $record) {
+                $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
+                $values = [];
+                if ($isWork) {
+                    $values += [
+                        ":createDateTime_$suffix",
+                        ":aspitId_$suffix",
+                    ];
+                }
+                $values += [
+                    ":shiiresakiCode_$suffix",
+                    ":kigyoCode_$suffix",
+                    "0",    //業者CD=0固定
+                    ":makerCode_$suffix",
+                    ":makerPrivateCode_$suffix",
+                    ":commonShohinCode_$suffix",
+                    ":userId_$suffix",
+                    ":updateDateTime_$suffix",
+                ];
+                $valuesList[] = '(' . implode(',', $values) . ')';
+                if ($isWork) {
+                    $parameterInfoList->addStrValue("createDateTime_$suffix", $criteria['createDateTime']);
+                    $parameterInfoList->addStrValue("aspitId_$suffix", $criteria['aspitId']);
+                }
+                $parameterInfoList->addIntValue("shiiresakiCode_$suffix", $criteria['shiiresakiCode']);
+                $parameterInfoList->addIntValue("kigyoCode_$suffix", $record['kigyoCode']);
+                $parameterInfoList->addStrValue("makerCode_$suffix", $criteria['makerCode']);
+                $parameterInfoList->addStrValue("makerPrivateCode_$suffix", $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue("commonShohinCode_$suffix", $criteria['commonShohinCode']);
+                $parameterInfoList->addStrValue("userId_$suffix", $criteria['userId']);
+                $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
+            }
+            if ($isWork) {
+                $sql = str_replace("('','',0,0,0,'','','','','')", implode(',', $valuesList), $baseSql);
+            } else {
+                $sql = str_replace("(0,0,0,'','','','','')", implode(',', $valuesList), $baseSql);
+            }
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindParameterInfoList($parameterInfoList);
+            $stmt->executeSql();
         }
     }
+
+    /**
+     * [WM_FDBﾒｰｶｰ登録商品_IN]のレコード更新処理。
+     *
+     * @param array  $gyoshaList     選択業者リスト
+     * @param string $tableType      参照元テーブル区分
+     * @param array  $criteria       参照元抽出条件
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateFdbMakerEntryIn(array $gyoshaList, string $tableType, array $criteria, string $updateDateTime)
+    {
+        $isWork = $tableType === self::FDB_TABLE_TYPE_WORK;
+
+        //・事前削除
+        if ($isWork) {
+            $this->deleteWorkFdbDataPerTable('M_FDBﾒｰｶｰ登録商品_IN', $criteria);
+        } else {
+            $this->deleteFdbMakerEntryIn($tableType, $criteria);
+        }
+
+        //・チェック無しなので登録なし
+        if (!$this->notEmpty($gyoshaList)) {
+            return;
+        }
+
+        //※2100個以上のパラメータを渡すとエラーになるので調整する。
+        $recordList = [];
+        $count = count($gyoshaList);
+        for ($idx = 0; $idx < $count; $idx++) {
+            $record = [
+                'gyoshaCode' => $gyoshaList[$idx],
+            ];
+            $recordList[] = $record;
+        }
+        $record220 = [];
+        $record220List = [];
+        foreach ($recordList as $record) {
+            $record220[] = $record;
+            if (count($record220) === 220) {
+                $record220List[] = $record220;
+                $record220 = [];
+            }
+        }
+        if ($record220) {
+            $record220List[] = $record220;
+        }
+
+        //SQL構築
+        if ($isWork) {
+            $baseSql = <<<SQL
+INSERT INTO [WM_FDBﾒｰｶｰ登録商品_IN] (
+ [作成日時]
+,[AspitID]
+,[ASPITﾒｰｶｰCD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[指定業者CD]
+,[非公開ﾌﾗｸﾞ]
+,[FDB取込ﾌﾗｸﾞ]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES
+ ('','',0,'','','',0,0,0,'','')
+SQL;
+        } else {
+            $baseSql = <<<SQL
+INSERT INTO [M_FDBﾒｰｶｰ登録商品_IN] (
+ [ASPITﾒｰｶｰCD]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[指定業者CD]
+,[非公開ﾌﾗｸﾞ]
+,[FDB取込ﾌﾗｸﾞ]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES
+ (0,'','','',0,0,0,'','')
+SQL;
+        }
+        foreach ($record220List as $record220) {
+            $parameterInfoList = new ParameterInfoList();
+            $valuesList = [];
+            foreach ($record220 as $key => $record) {
+                $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
+                $values = [];
+                if ($isWork) {
+                    $values += [
+                        ":createDateTime_$suffix",
+                        ":aspitId_$suffix",
+                    ];
+                }
+                $values += [
+                    ":aspitMakerCode_$suffix",
+                    ":makerCode_$suffix",
+                    ":makerPrivateCode_$suffix",
+                    ":commonShohinCode_$suffix",
+                    ":gyoshaCode_$suffix",
+                    "0",    //非公開ﾌﾗｸﾞ
+                    "0",    //FDB取込ﾌﾗｸﾞ
+                    ":userId_$suffix",
+                    ":updateDateTime_$suffix",
+                ];
+                $valuesList[] = '(' . implode(',', $values) . ')';
+                if ($isWork) {
+                    $parameterInfoList->addStrValue("createDateTime_$suffix", $criteria['createDateTime']);
+                    $parameterInfoList->addStrValue("aspitId_$suffix", $criteria['aspitId']);
+                }
+                $parameterInfoList->addIntValue("aspitMakerCode_$suffix", $criteria['aspitMakerCode']);
+                $parameterInfoList->addStrValue("makerCode_$suffix", $criteria['makerCode']);
+                $parameterInfoList->addStrValue("makerPrivateCode_$suffix", $criteria['makerPrivateCode']);
+                $parameterInfoList->addStrValue("commonShohinCode_$suffix", $criteria['commonShohinCode']);
+                $parameterInfoList->addIntValue("gyoshaCode_$suffix", $record['gyoshaCode']);
+                $parameterInfoList->addStrValue("userId_$suffix", $criteria['userId']);
+                $parameterInfoList->addStrValue("updateDateTime_$suffix", $updateDateTime);
+            }
+            if ($isWork) {
+                $sql = str_replace("('','',0,'','','',0,0,0,'','')", implode(',', $valuesList), $baseSql);
+            } else {
+                $sql = str_replace("(0,'','','',0,0,0,'','')", implode(',', $valuesList), $baseSql);
+            }
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindParameterInfoList($parameterInfoList);
+            $stmt->executeSql();
+        }
+    }
+
     //endregion
 
     //region 承認機能での利用を想定したメソッド

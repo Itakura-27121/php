@@ -939,13 +939,13 @@ HTML;
 
         //・更新処理
         try {
-            //・登録予定の主キー
-            $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
-
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData, $primaryKeys) {
+            $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $dao->updateWorkPublish($requestData, $primaryKeys, $updateDateTime);
+                //・メーカー情報取得
+                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+                //公開設定ワーク更新
+                $dao->updatePublish($requestData, $makerInfo, $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Fmf020Controller->updateWorkPublish：公開設定ワーク更新処理成功');
@@ -1008,7 +1008,7 @@ HTML;
 
                 //・公開設定ワークの更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
-                    $dao->updateWorkPublish($requestData, $primaryKeys, $updateDateTime);
+                    $dao->updatePublish($requestData, $makerInfo, $updateDateTime);
                 }
                 //・ワークからマスタに登録
                 return $dao->updateRecordsByWork($requestData, $primaryKeys, $makerInfo, $updateDateTime);
@@ -1185,6 +1185,10 @@ HTML;
         //・変数初期化処理
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
+        $requestData += [
+            'checkKigyo'      => [],
+            'checkGyosha'     => [],
+        ];
 
         //・更新処理
         try {
