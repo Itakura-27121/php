@@ -987,7 +987,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         $requestData["breakdown"] = $requestData["breakdown"] . $fileType;
         $requestData["attached"] = $requestData["attached"] . $fileType;
         //項目名出力ﾌﾗｸﾞ
-        $requestData["itemName"] = ($requestData["itemName"]) ? 1 : 0;
+        $requestData["itemName"] = ($requestData["itemName"]) ? "1" : "0";
         //食材情報ﾌｧｲﾙ名が入力されている場合
         if ($requestData["shokuzai"] !== "") {
             $requestData["shokuzai"] = $requestData["shokuzai"] . $fileType;
