@@ -784,6 +784,12 @@ function asOnClick_loadDataNext() {
             if (!afValidate_updateWork()) {
                 return;
             }
+            //・却下チェック
+            if ($(inputForm.approvedRequestId).val() > "0") {
+                if (!confirm("現在進行中の承認依頼は却下され、\n新たな承認依頼が作成されます。よろしいですか？")) {
+                    return;
+                }
+            }
             //・FDB情報入力チェック
             dfd_validateFdbInput().then(() => {
                 //・ワーク更新、入力チェックバッチ呼び出し

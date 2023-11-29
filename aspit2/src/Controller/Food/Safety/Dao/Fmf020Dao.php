@@ -1712,39 +1712,39 @@ SQL;
         $columns = [];
         switch ($tableName) {
             case 'M_FDB商品情報_商品基本他':
-                $columns += [
+                $columns = array_merge($columns, [
                     '[確認ﾕｰｻﾞID]',
                     '[最新確認日付]',
-                ];
+                ]);
                 break;
             case 'M_FDB商品情報_品質詳細':
                 if ($includeImage) {
-                    $columns += [
+                    $columns = array_merge($columns, [
                         '[製造工程図]',
                         '[製造工程図_拡張子]',
                         '[品質規格と管理基準]',
                         '[品質規格と管理基準_拡張子]',
-                    ];
+                    ]);
                 }
                 break;
             case 'M_FDB画像情報':
                 if ($includeImage) {
-                    $columns += [
+                    $columns = array_merge($columns, [
                         '[画像ファイル]',
                         '[拡張子]',
-                    ];
+                    ]);
                 }
                 break;
             case 'M_FDBASPIT添付ファイル':
-                $columns += [
+                $columns = array_merge($columns, [
                     '[添付ファイルCD]',
                     '[添付ファイル備考]',
-                ];
+                ]);
                 if ($includeImage) {
-                    $columns += [
+                    $columns = array_merge($columns, [
                         '[添付ファイル]',
                         '[添付ファイル_拡張子]',
-                    ];
+                    ]);
                 }
                 break;
             default:
@@ -5370,12 +5370,12 @@ SQL;
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
                 $values = [];
                 if ($isWork) {
-                    $values += [
+                    $values = array_merge($values, [
                         ":createDateTime_$suffix",
                         ":aspitId_$suffix",
-                    ];
+                    ]);
                 }
-                $values += [
+                $values = array_merge($values, [
                     ":shiiresakiCode_$suffix",
                     ":kigyoCode_$suffix",
                     ":gyoshaCode_$suffix",
@@ -5384,7 +5384,7 @@ SQL;
                     ":commonShohinCode_$suffix",
                     ":userId_$suffix",
                     ":updateDateTime_$suffix",
-                ];
+                ]);
                 $valuesList[] = '(' . implode(',', $values) . ')';
                 if ($isWork) {
                     $parameterInfoList->addStrValue("createDateTime_$suffix", $criteria['createDateTime']);
@@ -5500,12 +5500,12 @@ SQL;
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
                 $values = [];
                 if ($isWork) {
-                    $values += [
+                    $values = array_merge($values, [
                         ":createDateTime_$suffix",
                         ":aspitId_$suffix",
-                    ];
+                    ]);
                 }
-                $values += [
+                $values = array_merge($values, [
                     ":aspitMakerCode_$suffix",
                     ":makerCode_$suffix",
                     ":makerPrivateCode_$suffix",
@@ -5515,7 +5515,7 @@ SQL;
                     "0",    //FDB取込ﾌﾗｸﾞ
                     ":userId_$suffix",
                     ":updateDateTime_$suffix",
-                ];
+                ]);
                 $valuesList[] = '(' . implode(',', $values) . ')';
                 if ($isWork) {
                     $parameterInfoList->addStrValue("createDateTime_$suffix", $criteria['createDateTime']);
