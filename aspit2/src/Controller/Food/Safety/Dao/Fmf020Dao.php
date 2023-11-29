@@ -5909,9 +5909,8 @@ SQL;
         return $count;
     }
 
-
     /**
-     * [M_FDB商品情報_商品基本他_承認前]の業者CD取得処理。
+     * [M_FDB商品情報_商品基本他_承認前]の[業者CD]取得処理。
      *
      * @param int $requestId 承認依頼ID
      * @return array キー項目
@@ -5922,8 +5921,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [承認担当利用者区分]
-,[業者CD]
+ [M_FDB商品情報_承認履歴].[承認担当利用者区分]
+,[M_FDB商品情報_商品基本他_承認前].[業者CD]
  FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
  INNER JOIN [M_FDB商品情報_商品基本他_承認前] WITH(NOLOCK)
  ON [M_FDB商品情報_商品基本他_承認前].[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
@@ -5964,12 +5963,14 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [仕入先CD]
- FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
- INNER JOIN [M_FDB公開商品設定_承認前] WITH(NOLOCK)
- ON [M_FDB公開商品設定_承認前].[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
- WHERE [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
- AND [M_FDB商品情報_承認履歴].[承認段階] = 0
+SELECT [M_FDB公開商品設定_承認前].[仕入先CD]
+ FROM [M_FDB公開商品設定_承認前] WITH(NOLOCK)
+ WHERE (
+     SELECT *
+     FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+     WHERE [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB公開商品設定_承認前].[承認依頼ID]
+     AND [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
+ )
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -5984,7 +5985,7 @@ SQL;
     }
 
     /**
-     * [M_FDBﾒｰｶｰ登録商品_IN_承認前]のキー項目取得処理。
+     * [M_FDBﾒｰｶｰ登録商品_IN_承認前]の[ASPITﾒｰｶｰCD]取得処理。
      *
      * @param int $requestId 承認依頼ID
      * @return string ASPITﾒｰｶｰCD
@@ -5994,17 +5995,19 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [ASPITﾒｰｶｰCD] AS [aspitMakerCode]
- FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
- INNER JOIN [M_FDBﾒｰｶｰ登録商品_IN_承認前] WITH(NOLOCK)
- ON [M_FDBﾒｰｶｰ登録商品_IN_承認前].[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
- WHERE [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
- AND [M_FDB商品情報_承認履歴].[承認段階] = 0
+SELECT [M_FDBﾒｰｶｰ登録商品_IN_承認前].[ASPITﾒｰｶｰCD]
+ FROM [M_FDBﾒｰｶｰ登録商品_IN_承認前] WITH(NOLOCK)
+ WHERE (
+     SELECT *
+     FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+     WHERE [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDBﾒｰｶｰ登録商品_IN_承認前].[承認依頼ID]
+     AND [M_FDB商品情報_承認履歴].[承認依頼ID] = :requestId
+ )
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('requestId', $requestId);
-        //１行の全項目取得
+        //単一項目取得
         try {
             return $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
