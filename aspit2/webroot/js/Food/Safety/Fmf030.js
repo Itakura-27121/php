@@ -496,10 +496,7 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (!confirm("商品関連付けマスタを終了してよろしいですか？")) {
-        return false;
-    }
-    return true;
+    return confirm("商品関連付けマスタを終了してよろしいですか？");
 }
 
 
@@ -512,11 +509,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    if ($("#fromTransName").val() !== "0" && vLayerLevel === 1) {
-        return false;
-    } else {
-        return true;
-    }
+    return !($("#fromTransName").val() !== "0" && vLayerLevel === 1);
 }
 
 //endregion
@@ -1692,25 +1685,29 @@ function as_loadLayerShohinRequest(vData) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_downloadPDF() {
-    if ($("#address").length) {
-        //送信先：最大長チェック(全角125文字)
-        if (!aspit.validateMaxLength($("#address"), "送信先", 250)) {
+    const address = $("#address");
+    const comment = $("#comment");
+    const sender = $("#sender");
+
+    if (address.length) {
+        // 送信先：最大長チェック(全角125文字)
+        if (!aspit.validateMaxLength(address, "送信先", 250)) {
             return false;
         }
     }
-    if ($("#comment").length) {
-        //コメント：最大長チェック(全角125文字)
-        if (!aspit.validateMaxLength($("#comment"), "コメント", 250)) {
+    if (comment.length) {
+        // コメント：最大長チェック(全角125文字)
+        if (!aspit.validateMaxLength(comment, "コメント", 250)) {
             return false;
         }
     }
-    if ($("#sender").length) {
-        //発信元	：最大長チェック(全角100文字)
-        if (!aspit.validateMaxLength($("#sender"), "発信元", 200)) {
+    if (sender.length) {
+        // 発信元：最大長チェック(全角100文字)
+        if (!aspit.validateMaxLength(sender, "発信元", 200)) {
             return false;
         }
     }
-    //チェックOK
+    // チェックOK
     return true;
 }
 
