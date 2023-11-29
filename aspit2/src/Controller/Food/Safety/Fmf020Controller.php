@@ -214,6 +214,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_UPDATE_CONFIRM', 'fmf020', 'updateConfirm');
             $this->addJsUrlParameter('URL_UPDATE_TEMPORARY', 'fmf020', 'updateTemporary');
             $this->addJsUrlParameter('URL_DELETE_RECORDS', 'fmf020', 'deleteRecords');
+            $this->addJsUrlParameter('URL_UPDATE_PUBLISH', 'fmf020', 'updatePublish');
             $this->addJsUrlParameter('URL_UPDATE_SHONIN', 'fmf020', 'updateShonin');
             $this->addJsUrlParameter('URL_UPDATE_REJECT', 'fmf020', 'updateReject');
             $this->addJsUrlParameter('URL_LOAD_LAYER_IMAGE', 'fmf020', 'loadLayerImage');
@@ -268,6 +269,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             'command'         => '',
             'createDateTime'  => '',
             'shoninRouteCode' => '',
+            'typeTypeOfRight' => '',
         ];
 
         //FDB情報アイテムクラス
@@ -306,7 +308,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 $workList = $dao->selectWMFdbInfo($requestData, $makerInfo);
             }
 
-            //・ワークの登録
+            //・入力画面表示時にワークの登録
             if ($nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
                 $createDateTime = $requestData['createDateTime'];
                 if ($createDateTime === '') {
@@ -350,20 +352,20 @@ class Fmf020Controller extends BaseAspitSafetyController
                 //-- 承認モードかつ確認画面, 更新時かつ入力画面
                 if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
                     || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
-                    $tableTypeOfRight = $dao->getFdbTableTypeOfRight($requestData);
+                    $requestData['typeTypeOfRight'] = $dao->getFdbTableTypeOfRight($requestData);
                 } else {
                     //参照無し
-                    $tableTypeOfRight = '';
+                    $requestData['typeTypeOfRight'] = '';
                 }
 
                 //・商品情報用アイテムクラスを取得
-                $fdbShohin = $dao->selectFdbInfoItem(MasterKeyCode::SHOHIN, $requestData, $makerInfo, $tableTypeOfRight);
+                $fdbShohin = $dao->selectFdbInfoItem(MasterKeyCode::SHOHIN, $requestData, $makerInfo);
                 //・ITF情報用アイテムクラスを取得
-                $fdbItf = $dao->selectFdbInfoItem(MasterKeyCode::ITF, $requestData, $makerInfo, $tableTypeOfRight);
+                $fdbItf = $dao->selectFdbInfoItem(MasterKeyCode::ITF, $requestData, $makerInfo);
                 //・内訳情報用アイテムクラスを取得
-                $fdbUchiwake = $dao->selectFdbInfoItem(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo, $tableTypeOfRight);
+                $fdbUchiwake = $dao->selectFdbInfoItem(MasterKeyCode::UCHIWAKE, $requestData, $makerInfo);
                 //・画像情報用アイテムクラスを取得
-                $fdbImage = $dao->selectFdbInfoItem(MasterKeyCode::IMAGE, $requestData, $makerInfo, $tableTypeOfRight);
+                $fdbImage = $dao->selectFdbInfoItem(MasterKeyCode::IMAGE, $requestData, $makerInfo);
 
                 //・ITFコードリスト、内訳商品のメーカープライベートコードリスト
                 $itfCodeList = $dao->selectItfCodeList($requestData);
@@ -381,8 +383,9 @@ class Fmf020Controller extends BaseAspitSafetyController
                 }
             }
 
-            //・一時保存データ読込画面の表示
+            //・公開設定画面の表示
             if ($nextViewType === Fmf020Define::VIEW_TYPE_PUBLISH) {
+                //・M_企業の抽出条件
                 $criteria = [
                     'tenpoKubun' => $this->getTenpoKubun(),
                     'baseDate'   => $this->getBaseDate(),
@@ -523,7 +526,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                         }
                     case 'publish':
                         //-- 公開設定
-                        return [Fmf020Define::VIEW_TYPE_PUBLISH, 1];
+                        return [Fmf020Define::VIEW_TYPE_PUBLISH];
                     case 'confirm':
                         //-- 確認
                         return [Fmf020Define::VIEW_TYPE_COMPLETE];
@@ -1162,6 +1165,42 @@ HTML;
             $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->deleteRecords：削除処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * 公開設定更新処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/updatePublish で呼ばれる。
+     */
+    public function updatePublish()
+    {
+        $this->logger->operation('公開設定更新処理');
+        $this->logger->debug('Fmf020Controller->updatePublish：公開設定更新処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
+
+                //・公開設定更新処理
+                $dao->updatePublish($requestData, $makerInfo, $updateDateTime);
+            }, $dao->getConnectionNo());
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Fmf020Controller->updatePublish：公開設定更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }

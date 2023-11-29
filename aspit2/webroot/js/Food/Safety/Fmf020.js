@@ -28,6 +28,7 @@
 /*global URL_UPDATE_CONFIRM: false */
 /*global URL_UPDATE_TEMPORARY: false */
 /*global URL_DELETE_RECORDS: false */
+/*global URL_UPDATE_PUBLISH: false */
 /*global URL_UPDATE_SHONIN: false */
 /*global URL_UPDATE_REJECT: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
@@ -215,6 +216,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandUpdate":
                 //登録（コマンドリスト）
                 asOnClick_updateRecord();
+                break;
+            case "commandUpdatePublish":
+                //公開設定：登録（コマンドリスト）
+                asOnClick_updatePublish();
                 break;
             case "commandUpdateShonin":
                 //承認（コマンドリスト）
@@ -1184,10 +1189,12 @@ function asInitialize_commandList() {
             }
             return;
         case VIEW_TYPE_PUBLISH: //公開設定画面
-            if (xCurrentStep !== "1") {
+            if (!xCurrentStep) {
+                $("#commandUpdatePublish").removeClass("display-none");
+            } else {
                 $("#commandLoadDataBack").removeClass("display-none");
+                $commandUpdate.removeClass("display-none");
             }
-            $commandUpdate.removeClass("display-none");
             return;
     }
 }
@@ -1244,12 +1251,6 @@ function asInitialize_stepContainer() {
                     $step3.text("（３）" + str + "完了");
                     _hideStep($step4);
                 }
-                break;
-            case VIEW_TYPE_PUBLISH: //公開設定画面
-                $step1.text("（１）公開設定");
-                $step2.text("（２）完了");
-                _hideStep($step3);
-                _hideStep($step4);
                 break;
             case VIEW_TYPE_CONFIRM: //承認画面
                 if (xMode === MODE_SHONIN) {
@@ -2552,6 +2553,52 @@ function as_deleteRecords(vData) {
             //・メッセージを表示して終了
             asShowMainMessage(json.resultMessage);
 
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
+    });
+}
+
+//endregion
+
+//region updatePublish用の関数（公開設定の更新処理）
+/**
+ * 登録ボタン押下時処理。
+ */
+function asOnClick_updatePublish() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+
+    isModified_dataForm = false;
+
+    //更新実行
+    as_updatePublish(aspit.getFormData(inputForm, null, null));
+}
+
+/**
+ * 公開設定の更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updatePublish(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updatePublish"
+        , url: URL_UPDATE_PUBLISH
+        , data: vData
+        , success: json => { // 正常系処理
+            //・更新処理エラー
+            asShowMainMessage(json.resultMessage);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
