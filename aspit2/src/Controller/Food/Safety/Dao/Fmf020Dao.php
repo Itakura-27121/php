@@ -1269,9 +1269,9 @@ SELECT
  AND [企業CD] = :workComCode
 SQL;
         if ($requestData['moduleKubun'] === '2') {
-            $sql .= " AND ISNULL(承認依頼先ユーザID, '') > '' ";
+            $sql .= " AND ISNULL([承認依頼先ユーザID], '') > '' ";
         } else {
-            $sql .= " AND ISNULL(承認依頼先ユーザID, '') = '' ";
+            $sql .= " AND ISNULL([承認依頼先ユーザID], '') = '' ";
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
