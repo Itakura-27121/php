@@ -18,7 +18,6 @@
 /*global layerForm_loadLayerShohinInfoSelect: false */
 /*global URL_BLANK: false */
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
  * 「商品関連付けマスタ」画面用JavaScriptファイル
@@ -44,6 +43,7 @@
  */
 
 //DateObj
+let targetDate;
 let targetDate_loadLayerShohinInfoSelect;
 
 //セレクトボックス用のDeferredインタフェース
@@ -62,7 +62,6 @@ let dfd_shiiresaki;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
     if ($("#fromTransName").val() !== "0") {
@@ -94,14 +93,6 @@ function afOnloadOnce() { // jshint ignore:line
                     break;
                 }
                 asOnClick_UpdateAutoRelation();
-                break;
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -330,15 +321,14 @@ function afOnloadOnce() { // jshint ignore:line
 
         let key;
         let itfCode;
-        let shohinName;
         if (event.target.id === "actionInsert_loadLayerItfCodeSelect") {
             key = $("#key_loadLayerItfCodeSelect").val();
             itfCode = $("select[name='itfCode_loadLayerItfCodeSelect']").val();
         } else {
             key = $(this).closest("tr").find("input[name='key_loadLayerShohinInfoSelect']").val();
             itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
-            shohinName = $("#shohinName_" + key).val();
         }
+        const shohinName = $("#shohinName_" + key).val();
         const makerCode = $("#makerCode_" + key).val();
         const makerPrivateCode = $("#makerPrivateCode_" + key).val();
         const janCode = $("#janCode_" + key).val();
@@ -412,7 +402,14 @@ function afOnloadOnce() { // jshint ignore:line
         let itfCode = $("#itfCode_loadLayerShohinInfoSelect_" + key).val();
         let itfCodeList = itfCode.split(",");
         if (itfCodeList.length > 1) {
-            alert("TODO ITFｺｰﾄﾞが複数存在するケースはITFｺｰﾄﾞ選択レイヤーを表示");
+            const xMergeData = [
+                {"name": "itfCode", "value": itfCode}
+                ,
+                {"name": "itfName", "value": $("#itfName_loadLayerShohinInfoSelect_" + key).val()}
+                ,
+                {"name": "key", "value": key}
+            ];
+            as_loadLayerItfCodeSelect(aspit.getFormData(null, xMergeData, null));
             return;
         }
 
@@ -475,10 +472,6 @@ function asInitialize(vResetFlg) {
     asToggleSearchBlock(true);
     asChangeShiiresakiShokuzaiCodeMethod();
 
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandDummy").removeClass("display-none");
-    }
     //セレクトボックス初期化処理
     if ($("table[data-role]").data("role") === "shiire") {
         dfd_kigyo()
@@ -503,7 +496,7 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    return true;
+    return confirm("商品関連付けマスタを終了してよろしいですか？");
 }
 
 
@@ -516,11 +509,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    if ($("#fromTransName").val() !== "0") {
-        return false;
-    } else {
-        return true;
-    }
+    return !($("#fromTransName").val() !== "0" && vLayerLevel === 1);
 }
 
 //endregion
@@ -923,7 +912,6 @@ function asOnClick_deleteRecords(obj) {
     }
 
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_deleteRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -953,8 +941,6 @@ function asOnClick_deleteRecords(obj) {
 function as_deleteRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -1192,14 +1178,9 @@ function asOnClick_loadLayerShohinInfoSelect(titleKey) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerShohinInfoSelect(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage_loadLayerShohinInfoSelect();
     $("#layerLevel1Container").empty();
@@ -1262,7 +1243,6 @@ function asOnClick_kickExeFmp080() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
     if (!afValidate_loadLayerShohinInfoSelect()) {
         return;
     }
@@ -1277,7 +1257,6 @@ function asOnClick_kickExeFmp080() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-//TODO kickExeで使う
 function afValidate_loadLayerShohinInfoSelect() {
     let $obj;
     //メーカー名：最大長チェック(全角25文字)
@@ -1357,27 +1336,18 @@ function as_kickExeFmp080(vData) {
 /**
  * waitFmp080の処理。
  *
- * ※帳票待ち合わせのサンプル。
- * ※このサンプルはpreviewFmp080が定義されていない場合、呼び出されません。
- *
- * @param {Object} jsonOfPdf
- * @typedef {Object} jsonOfPdf
- * @property {number} resultCode
- * @property {string} resultMessage
- * @property {string} batchId
- * @property {string} fileName
  */
-function as_waitFmp080(jsonOfPdf) {
-    if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
+function as_waitFmp080(jsonFmp080) {
+    if (jsonFmp080.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
         let xMergeData = [
-            {"name": "batchId", "value": jsonOfPdf.batchId}
+            {"name": "batchId", "value": jsonFmp080.batchId}
             ,
-            {"name": "shoriId", "value": jsonOfPdf.shoriId}
+            {"name": "shoriId", "value": jsonFmp080.shoriId}
             ,
-            {"name": "createDateTime", "value": jsonOfPdf.createDateTime}
+            {"name": "createDateTime", "value": jsonFmp080.createDateTime}
             ,
-            {"name": "pageLimit", "value": jsonOfPdf.pageLimit}
+            {"name": "pageLimit", "value": jsonFmp080.pageLimit}
         ];
         const xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
@@ -1392,7 +1362,7 @@ function as_waitFmp080(jsonOfPdf) {
                     case CODE_PROCESSING:
                         //待ち合わせ続行
                         window.setTimeout(() => {
-                            as_waitFmp080(jsonOfPdf);
+                            as_waitFmp080(jsonFmp080);
                         }, 5000);
                         break;
                     default:
@@ -1412,7 +1382,7 @@ function as_waitFmp080(jsonOfPdf) {
         });
     } else {
         //エラー
-        asShowMainMessage_loadLayerShohinInfoSelect(jsonOfPdf.resultMessage);
+        asShowMainMessage_loadLayerShohinInfoSelect(jsonFmp080.resultMessage);
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }
@@ -1478,7 +1448,6 @@ function asStartPagination_layerForm_loadLayerShohinInfoSelect(vObj, vPaginatorN
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerItfCodeSelect(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 2;
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -1716,25 +1685,29 @@ function as_loadLayerShohinRequest(vData) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_downloadPDF() {
-    if ($("#address").length) {
-        //送信先：最大長チェック(全角125文字)
-        if (!aspit.validateMaxLength($("#address"), "送信先", 250)) {
+    const address = $("#address");
+    const comment = $("#comment");
+    const sender = $("#sender");
+
+    if (address.length) {
+        // 送信先：最大長チェック(全角125文字)
+        if (!aspit.validateMaxLength(address, "送信先", 250)) {
             return false;
         }
     }
-    if ($("#comment").length) {
-        //コメント：最大長チェック(全角125文字)
-        if (!aspit.validateMaxLength($("#comment"), "コメント", 250)) {
+    if (comment.length) {
+        // コメント：最大長チェック(全角125文字)
+        if (!aspit.validateMaxLength(comment, "コメント", 250)) {
             return false;
         }
     }
-    if ($("#sender").length) {
-        //発信元	：最大長チェック(全角100文字)
-        if (!aspit.validateMaxLength($("#sender"), "発信元", 200)) {
+    if (sender.length) {
+        // 発信元：最大長チェック(全角100文字)
+        if (!aspit.validateMaxLength(sender, "発信元", 200)) {
             return false;
         }
     }
-    //チェックOK
+    // チェックOK
     return true;
 }
 

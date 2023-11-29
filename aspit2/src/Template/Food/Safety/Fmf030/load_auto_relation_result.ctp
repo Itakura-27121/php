@@ -18,7 +18,6 @@ use App\View\AspitFoodView;
  * @var array         $multipleItfCodeData
  * @version  Rev 23.9.26  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 中間
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 <div class="flexbox-center">
     <span id="messageText_AutoRelationResult" class="notice-message"></span>
