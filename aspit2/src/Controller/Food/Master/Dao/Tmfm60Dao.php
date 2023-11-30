@@ -66,11 +66,12 @@ class Tmfm60Dao extends BaseAspitFoodDao
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistTenpoList(array $criteria): bool
+    public function selectExistUserMaster(array $criteria): bool
     {
         //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
+
     }
 
     /**
@@ -823,7 +824,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

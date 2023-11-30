@@ -133,6 +133,7 @@ class Tmfm60Controller extends BaseAspitMasterController
      * ユーザ明細画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm60/loadMeisai で呼ばれる。
+     * @param $existCheckData
      */
     public function loadMeisai()
     {
@@ -146,6 +147,10 @@ class Tmfm60Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+        ];
+        $existCheckData = [];
+        $existCheckData += [
+            'existCheckFlag' => '',
         ];
         $dao = new Tmfm60Dao($this);
         $pagingData = new PagingItem();
@@ -181,7 +186,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             } else {
                 //選択チェックの対象件数を取得
                 $this->logger->debug('Tjf050Controller->loadMeisai：[WTM_仕入先ユーザ情報画面]選択チェック取得');
-                //$requestData['existCheckFlag'] = $dao->selectExistWorkTableCheckFlag($createDateTime, $pagingData);
+                //$existCheckData['existCheckFlag'] = $dao->selectExistWorkTableCheckFlag($createDateTime, $pagingData);
 
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -192,7 +197,7 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData','existCheckData'));
     }
 
     /**
