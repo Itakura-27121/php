@@ -128,6 +128,16 @@ HTML;
         <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
     </div>
 </div>
+
+<?php if ($fdbShohin->isExistMaster()): ?>
+    <div id="usageGuideArea_loadData">
+        <label class="fdb-cell-different"></label>
+        <span>：&nbsp;&nbsp; 承認待ちの変更内容</span>
+        <label class="fdb-cell-master"></label>
+        <span>：&nbsp;&nbsp; 現在の設定内容</span>
+    </div>
+<?php endif; ?>
+
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'inputForm', 'type' => 'post', 'name' => 'inputForm']); ?>
 <?php /* ▼▼▼ 固定項目 ▼▼▼ */ ?>
 <div id="criteriaFixedArea_loadData">
