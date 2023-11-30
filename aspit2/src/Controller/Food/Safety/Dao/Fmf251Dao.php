@@ -120,6 +120,7 @@ SQL;
         } else if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
             //企業本部ログインの場合、所属は店舗
             //承認依頼先は、表示なし
+        } else if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             //メーカーログインの場合、所属なし
             $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', '', $sql);
             $sql = str_replace(',承認担当.所属名称', '', $sql);
