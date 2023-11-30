@@ -66,11 +66,12 @@ class Tmfm60Dao extends BaseAspitFoodDao
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistTenpoList(array $criteria): bool
+    public function selectExistUserMaster(array $criteria): bool
     {
         //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
+
     }
 
     /**
@@ -486,6 +487,35 @@ SQL;
 
         return $pagingData;
     }
+
+    /**
+     * 選択チェック対象存在チェック処理
+     *
+     * @param string     $createDateTime 作成日時
+     * @param PagingItem $pagingData     ページネーション用
+     * @return bool 存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistWorkTableCheckFlag(string $createDateTime, PagingItem $pagingData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [WTJ_出荷確定一覧] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+  AND [ﾏｽﾀ単価反映ﾌﾗｸﾞ] = 1
+  AND NOT ([行番号] BETWEEN :rowNumberFrom AND :rowNumberTo)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
     //endregion
 
     //region updateメソッドでの利用を想定したサンプルメソッド
@@ -535,7 +565,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
+    public function updateRecords(string $createDateTime, string $updateDateTime,string $isStart): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -823,7 +853,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
