@@ -163,7 +163,8 @@ class Fmf220Controller extends BaseAspitSafetyController
     /**
      * 画面HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf220/loadShokuzai で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf220/loadShokuzai または
+     * URL:/ASPIT_BASE/food/safety/fmf220/loadInput で呼ばれる。
      */
     public function loadShokuzai()
     {
@@ -213,7 +214,7 @@ class Fmf220Controller extends BaseAspitSafetyController
                 }
                 // 関連商品情報のレコード取得
                 $FDBItemRelationData = $dao->selectFDBItemRelationData($requestData);
-                if ($requestData['commandId'] === '') {
+                if ($requestData['commandId'] === '' || $requestData['commandId'] === 'actionConfirmData') {
                     //更新時、配列キーとDB項目名を揃えて初期値から上書きを行う
                     $shokuzaiMasterData = self::getShokuzaiDataByRecordData($shokuzaiMasterData + $FDBItemRelationData);
                     $requestData = array_merge($requestData, $shokuzaiMasterData);
@@ -295,12 +296,11 @@ class Fmf220Controller extends BaseAspitSafetyController
                     break;
 
                 case self::UPDATE_SHOKUZAI:
-                    // 画面入力データに変更箇所が存在するかをチェックする
-                    $shokuzaiDataChangeFlg = $dao->selectExistChangedColumnShokuzaiData($requestData);
                     // 食材更新処理のトランザクション
-                    $rowCount = $this->transaction(function () use ($dao, $requestData, $updateDateTime, $shokuzaiDataChangeFlg) {
+                    $rowCount = $this->transaction(function () use ($dao, $requestData, $updateDateTime) {
                         $count = 0;
-                        if ($shokuzaiDataChangeFlg) {
+                        // 画面入力データに変更箇所が存在する場合は食材情報を更新する
+                        if ($dao->selectExistChangedColumnShokuzaiData($requestData)) {
                             // 食材のデータ更新
                             $count += $dao->updateShokuzaiRecord($requestData, $updateDateTime);
                         }
@@ -419,7 +419,7 @@ class Fmf220Controller extends BaseAspitSafetyController
             'handlingDateStart'         => date_create_immutable('today')->format(DateTimeUtility::DATE),
             'handlingDateEnd'           => '',
             'temperatureZone'           => 0 ,
-            'itemInfoKanriKubun'        => 0 ,
+            'itemInfoKanriKubun'        => 1 ,
             'JANCode'                   => '',
             'attachmentFileName1'       => '',
             'attachmentFileName2'       => '',
@@ -427,12 +427,17 @@ class Fmf220Controller extends BaseAspitSafetyController
             'attachmentFileId1'         => 0 ,
             'attachmentFileId2'         => 0 ,
             'attachmentFileId3'         => 0 ,
-            'shohinInfo_shohinName'         => '',
-            'shohinInfo_makerCode'          => '',
-            'shohinInfo_makerPrivateCode'   => '',
-            'shohinInfo_commonShohinCode'   => '',
-            'shohinInfo_ITFCode'            => '',
-            'shohinInfo_FDBFLG'             => '',
+            'txtShohinName'             => '',
+            'makerCode'                 => '',
+            'makerPrivateCode'          => '',
+            'commonShohinCode'          => '',
+            'ITFCode'                   => '',
+            'FDBFLG'                    => '',
+            'makerCodeOriginal'         => '',
+            'makerPrivateCodeOriginal'  => '',
+            'commonShohinCodeOriginal'  => '',
+            'ITFCodeOriginal'           => '',
+            'FDBFLGOriginal'            => '',
         ];
     }
 
@@ -463,12 +468,12 @@ class Fmf220Controller extends BaseAspitSafetyController
             'attachmentFileName2'       => $recordData['添付ﾌｧｲﾙ名称2'],
             'attachmentFileName3'       => $recordData['添付ﾌｧｲﾙ名称3'],
 
-            'shohinInfo_shohinName'         => $recordData['商品名称'],
-            'shohinInfo_makerCode'          => $recordData['メーカーコード'],
-            'shohinInfo_makerPrivateCode'   => $recordData['メーカープライベートコード'],
-            'shohinInfo_commonShohinCode'   => $recordData['共通商品コード'],
-            'shohinInfo_ITFCode'            => $recordData['ITFコード'],
-            'shohinInfo_FDBFLG'             => $recordData['FDBFLG'],
+            'txtShohinName'             => $recordData['商品名称'],
+            'makerCode'                 => $recordData['メーカーコード'],
+            'makerPrivateCode'          => $recordData['メーカープライベートコード'],
+            'commonShohinCode'          => $recordData['共通商品コード'],
+            'ITFCode'                   => $recordData['ITFコード'],
+            'FDBFLG'                    => $recordData['FDBFLG'],
         ];
     }
 
@@ -528,19 +533,19 @@ class Fmf220Controller extends BaseAspitSafetyController
     private
     static function checkRelationDataExecuteUpdate(array $requestData): bool
     {
-        if ($requestData['hidMakerCd'] !== $requestData['shohinInfo_makerCodeOriginal']) {
+        if ($requestData['hidMakerCd'] !== $requestData['makerCodeOriginal']) {
             return true;
         }
-        if ($requestData['hidMakerPCd'] !== $requestData['shohinInfo_makerPrivateCodeOriginal']) {
+        if ($requestData['hidMakerPCd'] !== $requestData['makerPrivateCodeOriginal']) {
             return true;
         }
-        if ($requestData['hidCoShohin'] !== $requestData['shohinInfo_commonShohinCodeOriginal']) {
+        if ($requestData['hidCoShohin'] !== $requestData['commonShohinCodeOriginal']) {
             return true;
         }
-        if ($requestData['hidFDBFLG'] !== $requestData['shohinInfo_FDBFLGOriginal']) {
+        if ($requestData['hidFDBFLG'] !== $requestData['FDBFLGOriginal']) {
             return true;
         }
-        if ($requestData['hidITFCode'] !== $requestData['shohinInfo_ITFCodeOriginal']) {
+        if ($requestData['hidITFCode'] !== $requestData['ITFCodeOriginal']) {
             return true;
         }
         return false;

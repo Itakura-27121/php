@@ -97,8 +97,9 @@
     display: none;
 }
 
-#shohinInfo_shohinName {
-    width: 40%;
+#txtShohinName {
+    width: 375px;
+    border: none;
 }
 
 /*endregion*/

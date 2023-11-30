@@ -152,6 +152,7 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandDuplicate":
                 // 「複写登録」コマンド
                 $commandId.val("commandDuplicate");
+                asDeleteRelationOriginal();
                 asPrepareLoadShokuzai();
                 break;
             case "commandShiiresakiDuplicate":
@@ -188,7 +189,9 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "delete_relation_button":
                 // 「関連削除」ボタン
-                afDeleteRelation(false);
+                if (confirm("関連食材の設定を破棄します。よろしいですか？")) {
+                    asDeleteRelation();
+                }
                 break;
             case "shokuzai_button":
                 // 「食材選択」ボタン
@@ -240,11 +243,19 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#handlingDateEnd_Y, #handlingDateEnd_M, #handlingDateEnd_D", handlingDateEnd.setWeekName);
     //商品情報管理区分
     $(document).on("change", "input[name=itemInfoKanriKubun]", function () {
+        const $infoKanriKubun = $("input[name=itemInfoKanriKubun]:checked");
+        if (aspit.notEmpty($("#hidMakerCd").val()) && $infoKanriKubun.val() === "1") {
+            if (confirm("関連食材の設定を破棄します。よろしいですか？")) {
+                asDeleteRelation();
+            } else {
+                $infoKanriKubun.val("0");
+            }
+        }
         asChangeItemInfoKanriKubun();
     });
     //入力チェック
     $(document).on("change", "input, select, textarea", function () {
-        asValidateInput($(this), "normal");
+        asValidateInput($(this));
     });
 
     /*--------------------
@@ -419,8 +430,18 @@ function afValidationCheck() {
     isModified_inputForm = false;
     //入力チェック処理
     $("input, select").not($("input[type='hidden']")).each(function () {
-        asValidateInput($(this), "next");
+        asValidateInput($(this));
     });
+
+    //商品情報管理区分の入力済チェック
+    if ($("input[name=itemInfoKanriKubun]:checked").val() === "0" && !aspit.notEmpty($("#hidMakerCd").val())) {
+        const xHtml = "<div class=\"validate-alert\">" +
+            "商品情報管理区分で「対象」を選択している場合は商品情報を選択してください。" + "</div>";
+        $("#relationShohinArea").append(xHtml);
+        $errorCount.val(($errorCount.val() - 0) + 1);
+    } else {
+        $errorCount.val(($errorCount.val() - 0) - 1);
+    }
 
     // 入力内容にエラーが存在する場合はメッセージを表示
     if (($errorCount.val() - 0) > 0) {
@@ -432,24 +453,27 @@ function afValidationCheck() {
 
 /**
  * 関連商品情報＞関連削除ボタンの処理
- *
- * @param vNotConfirmFlag true:confirmを出さない　false:confirmを出す
  */
-function afDeleteRelation(vNotConfirmFlag) {
-    if (vNotConfirmFlag || confirm("関連食材の設定を破棄します。よろしいですか？")) {
-        //関連商品情報をクリア
-        $("#shohinInfo_shohinName").val("");
-        $("#hidShohinName").val("");
-        $("#hidMakerCd").val("");
-        $("#hidMakerPCd").val("");
-        $("#hidCoShohin").val("");
-        $("#hidFDBFLG").val("");
-        $("#hidITFCode").val("");
-        return true;
-    } else {
-        //確認キャンセル時は何もしない
-        return false;
-    }
+function asDeleteRelation() {
+    //関連商品情報をクリア
+    $("#txtShohinName").val("");
+    $("#hidShohinName").val("");
+    $("#hidMakerCd").val("");
+    $("#hidMakerPCd").val("");
+    $("#hidCoShohin").val("");
+    $("#hidFDBFLG").val("");
+    $("#hidITFCode").val("");
+}
+
+/**
+ * 関連商品情報の変更比較用に格納された値の一括リセット処理
+ */
+function asDeleteRelationOriginal() {
+    $("#makerCodeOriginal").val("");
+    $("#makerPrivateCodeOriginal").val("");
+    $("#commonShohinCodeOriginal").val("");
+    $("#FDBFLGOriginal").val("");
+    $("#ITFCodeOriginal").val("");
 }
 
 /**
@@ -602,9 +626,8 @@ function asControlCommandButton() {
  * 入力内容を検証する。
  *
  * @param vObj {Object} 検証対象
- * @param vEventType {string} "normal":各changeイベント、"next":次のフェーズへの遷移前
  */
-function asValidateInput(vObj, vEventType) {
+function asValidateInput(vObj) {
     const xId = vObj.prop("id");
     let xValue = vObj.val();
     let xHtml = "";
@@ -651,6 +674,9 @@ function asValidateInput(vObj, vEventType) {
             if (!aspit.isValidMaxLength(xValue, 30)) {
                 addMessage("半角ｶﾅ30文字以内で入力してください。");
             }
+            if (!aspit.isValidHankaku(xValue)) {
+                addMessage("半角ｶﾅで入力してください。");
+            }
             if (xValue.indexOf(",") !== -1) {
                 addMessage("半角カンマは使用できません。");
             }
@@ -666,6 +692,9 @@ function asValidateInput(vObj, vEventType) {
         case "kikakuKana":
             if (!aspit.isValidMaxLength(xValue, 20)) {
                 addMessage("半角ｶﾅ20文字以内で入力してください。");
+            }
+            if (!aspit.isValidHankaku(xValue)) {
+                addMessage("半角ｶﾅで入力してください。");
             }
             if (xValue.indexOf(",") !== -1) {
                 addMessage("半角カンマは使用できません。");
@@ -722,11 +751,6 @@ function asValidateInput(vObj, vEventType) {
         if (!aspit.notEmpty(xValue)) {
             addMessage("入力してください。");
         }
-    }
-
-    if (vEventType === "next") {
-        // TODO:商品関連情報のチェック
-        // 商品情報管理区分=1の時に商品情報が画面に設定されているか
     }
 
     // エラーメッセージの表示
@@ -922,11 +946,8 @@ function asSetStepContainer() {
  */
 function asChangeItemInfoKanriKubun(){
     const xItemInfoKanriKubun = $("input[name=itemInfoKanriKubun]:checked").val();
-    // const $itemInfoContainer = $("#itemInfoContainer");
     const $shokuzai_button = $("#shokuzai_button");
     const $delete_relation_button = $("#delete_relation_button");
-
-    // TODO: 商品情報管理区分の区分値が0=対象？ごちゃごちゃしているので、最終的には既存食材マスタの区分値に揃えること。
     switch (xItemInfoKanriKubun) {
         case "1": // 対象外
             $shokuzai_button.addClass("display-none");
@@ -1029,7 +1050,7 @@ function openWindowTmf210() {
     openTmf210Form.handlingDateStart.value = $("#handlingDateStart").val();
     openTmf210Form.handlingDateEnd.value = $("#handlingDateEnd").val();
     openTmf210Form.temperatureZone.value = $("#temperatureZone").val();
-    openTmf210Form.itemInfoKanriKubun.value = $("#itemInfoKanriKubun").val();
+    openTmf210Form.itemInfoKanriKubun.value = "1";
     openTmf210Form.JANCode.value = $("#JANCode").val();
     openTmf210Form.attachmentFile1.value = $("#attachmentFileId1").val();
     openTmf210Form.attachmentFile2.value = $("#attachmentFileId2").val();
