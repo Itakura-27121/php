@@ -693,7 +693,6 @@ PARTS;
             if ($criteria['kigyoCode'] === '0') {
                 $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
                 $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
-                //TODO: ↑商品データ照会からしかあり得ない？引継ぎ値ある？
             }
             //単一項目取得用
             try {
@@ -3275,7 +3274,6 @@ SQL;
         //UPDATE実行
         $stmt->executeSql();
 
-        //TODO １回でできそう
         //・WM_FDB商品情報_アレルゲン他
         //SQL構築
         $sql = <<<SQL
@@ -3321,15 +3319,15 @@ SQL;
             //１行の全項目取得
             $data = $stmt->selectFirstRow();
             $sum = count($data);
-            $non = count(array_filter($data, function ($item) {
-                return $item === '0';
+            $off = count(array_filter($data, function ($item) {
+                return $item !== '1';
             }));
-            if ($sum === $non) {
+            if ($sum === $off) {
                 $kubun = '9'; //全て未入力
-            } else if ($non > 0) {
+            } else if ($off > 0) {
                 $kubun = '2'; //1つ以上未入力
             } else {
-                $kubun = '1';
+                $kubun = '1'; //全て
             }
 
             //SQL構築
