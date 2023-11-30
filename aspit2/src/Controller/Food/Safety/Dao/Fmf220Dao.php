@@ -131,10 +131,14 @@ SELECT
 FROM
     [M_FDB商品情報_商品基本他] WITH (NOLOCK)
     LEFT JOIN [M_FDB商品関連_仕入先自社管理食材] WITH (NOLOCK)
-        ON [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] = [M_FDB商品情報_商品基本他].[業者CD]
-        AND [M_FDB商品関連_仕入先自社管理食材].[メーカーコード] = [M_FDB商品情報_商品基本他].[メーカーコード]
-        AND [M_FDB商品関連_仕入先自社管理食材].[メーカープライベートコード] = [M_FDB商品情報_商品基本他].[メーカープライベートコード]
-        AND [M_FDB商品関連_仕入先自社管理食材].[共通商品コード] = [M_FDB商品情報_商品基本他].[共通商品コード]
+        ON [M_FDB商品情報_商品基本他].[業者CD] = CASE
+            WHEN [M_FDB商品関連_仕入先自社管理食材].[FDBFLG] = 1
+                THEN 0
+            ELSE [M_FDB商品関連_仕入先自社管理食材].[仕入先CD]
+            END
+        AND [M_FDB商品情報_商品基本他].[メーカーコード] = [M_FDB商品関連_仕入先自社管理食材].[メーカーコード]
+        AND [M_FDB商品情報_商品基本他].[メーカープライベートコード] = [M_FDB商品関連_仕入先自社管理食材].[メーカープライベートコード]
+        AND [M_FDB商品情報_商品基本他].[共通商品コード] = [M_FDB商品関連_仕入先自社管理食材].[共通商品コード]
 WHERE
     [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] = :shiiresakiCode
     AND [M_FDB商品関連_仕入先自社管理食材].[自社管理食材CD] = :jishaKanriShokuzaiCode
@@ -442,7 +446,8 @@ WHERE [業者CD] = :shiiresakiCode
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode',
+            $requestData['hidFDBFLG'] === '1' ? 0 : $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['hidMakerCd']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['hidMakerPCd']);
         $stmt->bindStrValue('commonShohinCode', $requestData['hidCoShohin']);
@@ -519,11 +524,11 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('shokuzaiCode', $requestData['shokuzaiCode']);
-        $stmt->bindStrValue('makerCode', $requestData['shohinInfo_makerCode']);
-        $stmt->bindStrValue('makerPrivateCode', $requestData['shohinInfo_makerPrivateCode']);
-        $stmt->bindStrValue('commonShohinCode', $requestData['shohinInfo_commonShohinCode']);
-        $stmt->bindStrValue('ITFCode', $requestData['shohinInfo_ITFCode']);
-        $stmt->bindIntValue('FDBFLG', $requestData['shohinInfo_FDBFLG']);
+        $stmt->bindStrValue('makerCode', $requestData['hidMakerCd']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['hidMakerPCd']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['hidCoShohin']);
+        $stmt->bindStrValue('ITFCode', $requestData['hidITFCode']);
+        $stmt->bindIntValue('FDBFLG', $requestData['hidFDBFLG']);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         return $stmt->executeSql();
