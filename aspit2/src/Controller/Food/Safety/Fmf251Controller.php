@@ -73,7 +73,6 @@ class Fmf251Controller extends BaseAspitSafetyController
 
             //・変数初期化処理
             $fmf251dao = new Fmf251Dao($this);
-            $shoninRouteData = [];
             $shoninStepData = [];
 
             if ($formData['initialShoninRouteCode'] === "") {
@@ -166,7 +165,9 @@ class Fmf251Controller extends BaseAspitSafetyController
             'shoninOrderKigyoCd' => ''
         ];
         $dao = new Fmf251Dao($this);
-        $createDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = date_create()->format(DateTimeUtility::DATE_TIME);
+        $resultCode = "";
+        $resultMessage = "";
 
         //・更新処理
         try {
@@ -185,30 +186,35 @@ class Fmf251Controller extends BaseAspitSafetyController
             }
 
             if ($validateFlag) {
+                //承認ルートを使用している承認依頼の存在チェック
+                if ($dao->selectExistsUseShoninOrder($requestData)) {
+                    $resultMessage = '対象の承認ルートは、承認依頼で使用中のため更新できません。';
+                } else {
+                    $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                        //チェックOK
+                        if (!$requestData["initialShoninRouteCode"]) {
+                            //更新実行:登録モード
+                            //[M_FDB承認ルート] の該当データを登録する
+                            $dao->insertShoninRoute($requestData, $createDateTime);
+                        } else {
+                            //更新実行:更新モード
+                            //[M_FDB承認ルート] の該当データを更新する
+                            $dao->updateShoninRoute($requestData, $createDateTime);
+                        }
 
-                $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                    //チェックOK
+                        //[M_FDB承認ルート詳細] の該当データを削除する
+                        $dao->deleteShoninRouteDetail($requestData);
+                        //[M_FDB承認ルート詳細] の該当データを登録する
+                        $dao->insertShoninRouteDetail($requestData, $createDateTime);
+
+                    }, $dao->getConnectionNo());
+
                     if (!$requestData["initialShoninRouteCode"]) {
-                        //更新実行:登録モード
-                        //[M_FDB承認ルート] の該当データを登録する
-                        $dao->insertShoninRoute($requestData, $createDateTime);
+                        $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
                     } else {
-                        //更新実行:更新モード
-                        //[M_FDB承認ルート] の該当データを更新する
-                        $dao->updateShoninRoute($requestData, $createDateTime);
+                        $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
                     }
 
-                    //[M_FDB承認ルート詳細] の該当データを削除する
-                    $dao->deleteShoninRouteDetail($requestData);
-                    //[M_FDB承認ルート詳細] の該当データを登録する
-                    $dao->insertShoninRouteDetail($requestData, $createDateTime);
-
-                }, $dao->getConnectionNo());
-
-                if (!$requestData["initialShoninRouteCode"]) {
-                    $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
-                } else {
-                    $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
                 }
 
             }
@@ -238,16 +244,23 @@ class Fmf251Controller extends BaseAspitSafetyController
         $dao = new Fmf251Dao($this);
 
         //・削除処理
+
         try {
-            $this->transaction(function () use ($dao, $requestData) {
-                //[M_FDB承認ルート] の該当データを更新する
-                $dao->deleteShoninRoute($requestData);
-                //[M_FDB承認ルート詳細] の該当データを削除する
-                $dao->deleteShoninRouteDetail($requestData);
-            }, $dao->getConnectionNo());
-            //削除成功
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+            //承認ルートを使用している承認依頼の存在チェック
+            if ($dao->selectExistsUseShoninOrder($requestData)) {
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '対象の承認ルートは、承認依頼で使用中のため削除できません。';
+            } else {
+                $this->transaction(function () use ($dao, $requestData) {
+                    //[M_FDB承認ルート] の該当データを更新する
+                    $dao->deleteShoninRoute($requestData);
+                    //[M_FDB承認ルート詳細] の該当データを削除する
+                    $dao->deleteShoninRouteDetail($requestData);
+                }, $dao->getConnectionNo());
+                //削除成功
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+            }
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();

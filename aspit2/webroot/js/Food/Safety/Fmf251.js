@@ -84,8 +84,7 @@ function afOnloadOnce() { // jshint ignore:line
             case "searchOtherUser_actionSearch":
                 //検索ボタン（ユーザ検索レイヤ固有版）
                 let xMergeData = [{
-                    "name": "search",
-                    "value": "1"
+                    "name": "search", "value": "1"
                 }];
                 asSearchOtherUserMeisai(aspit.getFormData(searchOtherUser_criteriaForm, xMergeData, null));
                 break;
@@ -139,8 +138,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
         }
         let xMergeData = [{
-            "name": "search",
-            "value": "0"
+            "name": "search", "value": "0"
         }];
         asSearchOtherUserMeisai(aspit.getFormData(searchOtherUser_meisaiForm, xMergeData, xName));
     });
@@ -345,19 +343,29 @@ function asClickShoninStepDeleteMethod() {
     let shoninStepAreaClass = ".shoninStepArea";
     const $shoninStepArea = $(shoninStepAreaClass);
     let $lastRow;
-    let shoninStep;
+    let deleteShoninStep;
+    let lastShoninStep;
 
-    //行削除
-    $(this).parents(shoninStepAreaClass).remove();
+    //削除行の承認段階
+    deleteShoninStep = $(this).parents(".step-body").find(".shoninStep").val();
+    if (deleteShoninStep !== "5") {
+        //行削除
+        $(this).parents(shoninStepAreaClass).remove();
+    }
 
     //最終行を取得
     $lastRow = $shoninStepArea.eq(-1);
-    //最終行に登録がない場合
-    if ($lastRow.find(".shonintantoUserId").val() !== "") {
-        shoninStep = $lastRow.find(".shoninStep").val();
+    //最終行の承認段階
+    lastShoninStep = $lastRow.find(".shoninStep").val();
+
+    //5段階目以外＋最終行に登録がある場合、または5段階目の削除の場合
+    if ($lastRow.find(".shonintantoUserId").val() !== "" && deleteShoninStep !== "5") {
+        //最終行をclone
         $lastRow.clone(true).insertBefore($lastRow);
-        asResetShoninStep(shoninStep - 1);
     }
+
+    //対象承認段階の表示初期化
+    asResetShoninStep(lastShoninStep - 1);
 
     //ID連番の再設定
     $(shoninStepAreaClass).each(function (index) {
@@ -614,20 +622,20 @@ function asSearchOtherUserMeisai(vData) {
     $("#searchOtherUser_meisaiContainer").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#searchOtherUser_meisaiContainer"
-        , name: "aspitSearchOtherUser.searchMeisai"
-        , url: searchOtherUser_criteriaForm.action
-        , data: vData
-        , success: function () {
+        selector: "#searchOtherUser_meisaiContainer",
+        name: "aspitSearchOtherUser.searchMeisai",
+        url: searchOtherUser_criteriaForm.action,
+        data: vData,
+        success: function () {
             //明細表示＆縦位置調整
             let $xLayerContainer = $("#layerLevel" + searchOtherUser_criteriaForm.layerLevel.value + "Container");
             aspit.adjustLayerVerticalPosition($xLayerContainer, vData["layerTop"]);
-        }
-        , error: function (responseText) {
+        },
+        error: function (responseText) {
             //Ajaxエラー
             $("body").empty().append(responseText);
-        }
-        , complete: function () {
+        },
+        complete: function () {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
