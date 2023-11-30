@@ -305,28 +305,15 @@ function afOnloadOnce() { // jshint ignore:line
                 asResetCriteria(MASTER_KEY_CODE_IMAGE);
                 break;
             default:
-                //TODO:classに変更　検討
-                if (!this.id.indexOf("actionLoadTempData")) {
-                    //一時保存データ読込画面：一時保存データ -> 読込ボタン
-                    asOnClick_loadDataTemp(this);
-                } else if (!this.id.indexOf("actionLoadWorkData")) {
-                    //一時保存データ読込画面：更新未完了データ -> 読込ボタン
-                    asOnClick_loadDataWork(this);
-                } else if (!this.id.indexOf("actionToggleCategory")) {
+                if (!this.id.indexOf("actionToggleCategory")) {
                     //カテゴリ開閉ボタン
                     asOnClick_toggleCategory(this);
-                } else if (!this.id.indexOf("actionLoadLayerTable")) {
-                    //商品情報：表入力ボタン
-                    asOnClick_loadLayerTable(this);
                 } else if (!this.id.indexOf("actionEnableImage")) {
                     //画像情報：登録ボタン
                     asOnClick_enableImage(this);
                 } else if (!this.id.indexOf("actionDisableImage")) {
                     //画像情報：削除ボタン
                     asOnClick_disableImage(this);
-                } else if (!this.id.indexOf("actionLoadLayerImage")) {
-                    //画像情報：画像登録
-                    asOnClick_loadImageLayer(this);
                 }
         }
         window.setTimeout(function () {
@@ -341,6 +328,17 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setCalenderCallChangeEvent();
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
+    /*--------------------
+     * 一時保存データ読込画面イベント割り当て
+     */
+    //一時保存データ：読込
+    $(document).on("click", ".action-load-data-temp", function () {
+        asOnClick_loadDataTemp(this);
+    });
+    //未更新データ：読込
+    $(document).on("click", ".action-load-data-work", function () {
+        asOnClick_loadDataWork(this);
+    });
     /*--------------------
      * 入力画面、確認画面イベント割り当て
      */
@@ -372,6 +370,14 @@ function afOnloadOnce() { // jshint ignore:line
     //内訳商品のメーカープライベートコードセレクト
     $(document).on("change", "#uchiwakeCodeList", function () {
         asOnChange_uchiwakeCodeList();
+    });
+    //表入力ボタン
+    $(document).on("click", ".action-load-layer-table", function () {
+        asOnClick_loadTableLayer(this);
+    });
+    //画像登録ボタン
+    $(document).on("click", ".action-load-layer-image", function () {
+        asOnClick_loadImageLayer(this);
     });
     //画像情報のファイルダウンロード
     $(document).on("click", ".download-fdb-file", function () {
@@ -1283,22 +1289,21 @@ function asInitialize_stepContainer() {
 
 /**
  * カテゴリの折り畳み初期化処理。
- * TODO:見直す
  */
 function asInitialize_categoryGroup() {
-    //先に表示項目絞り込みによる表示制御
+    //・先に表示項目絞り込みによる表示制御
     asControl_filterColumns();
-    //カテゴリ開閉による表示制御
-    af_categoryUniqueKeys("criteriaTabTable_shohin").forEach((xKey) => {
+    //・カテゴリ開閉による表示制御
+    af_categoryUniqueKeys($("#criteriaTabTable_shohin")).forEach((xKey) => {
         asToggle_categoryGroup(xKey, true);
     });
-    af_categoryUniqueKeys("criteriaTabTable_itf").forEach((xKey) => {
+    af_categoryUniqueKeys($("#criteriaTabTable_itf")).forEach((xKey) => {
         asToggle_categoryGroup(xKey, true);
     });
-    af_categoryUniqueKeys("criteriaTabTable_uchiwake").forEach((xKey) => {
+    af_categoryUniqueKeys($("#criteriaTabTable_uchiwake")).forEach((xKey) => {
         asToggle_categoryGroup(xKey, true);
     });
-    af_categoryUniqueKeys("criteriaTabTable_image").forEach((xKey) => {
+    af_categoryUniqueKeys($("#criteriaTabTable_image")).forEach((xKey) => {
         asToggle_categoryGroup(xKey, false);
     });
 }
@@ -1366,16 +1371,14 @@ function asInitialize_commonColumns() {
 /**
  * カテゴリを全て取得する
  *
- * ・ﾏｽﾀ識別CD_カテゴリCD の形式
- *
- * @param {string} vTableId 指定テーブルID（未指定時、全て対象）
+ * @param {Object} $table 指定テーブルオブジェクト（未指定時、全て対象）
  * @return {array} カテゴリリスト（[ﾏｽﾀ識別CD_カテゴリCD]）
  */
-function af_categoryUniqueKeys(vTableId) {
+function af_categoryUniqueKeys($table) {
     const p = [];
     let $keys;
-    if (vTableId) {
-        $keys = $("#" + vTableId).find(".category-unique-key");
+    if ($table !== undefined) {
+        $keys = $table.find(".category-unique-key");
     } else {
         $keys = $(".category-unique-key");
     }
@@ -3113,7 +3116,7 @@ function as_showFdbImage(vNumberKey, vShow) {
  *
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
-function asOnClick_loadLayerTable(vObj) {
+function asOnClick_loadTableLayer(vObj) {
     const $obj = $(vObj);
 
     /**

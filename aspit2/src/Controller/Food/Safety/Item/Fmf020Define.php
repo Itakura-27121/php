@@ -11,8 +11,6 @@ namespace App\Controller\Food\Safety\Item;
 /**
  * 「商品情報登録」画面用の定義情報管理用アイテムクラス。
  *
- * TODO: 各〇〇情報をアイテムクラス化する場合、そっちに移動する関数があると思う
- *
  * @category Item
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
@@ -60,7 +58,6 @@ class Fmf020Define
     /** 表示項目絞り込み：PITS標準項目 */
     const FILTER_PITS = '8';
     //endregion
-
 
     /**
      * 表示項目絞り込み用のをhidden要素を返却する
