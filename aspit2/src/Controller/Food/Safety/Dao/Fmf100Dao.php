@@ -190,7 +190,7 @@ SELECT
 ,[M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ]
   FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
   WHERE [M_FDBﾏｽﾀ項目名管理].[項目連番] <> 0
-  ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD], [M_FDBﾏｽﾀ項目名管理].[表示順]
+  ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[表示順]
 SQL;
         $excludeData = [];
         foreach ($alwaysListData as $value) {
@@ -229,7 +229,7 @@ SELECT
 FROM [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ] WITH(NOLOCK)
 WHERE [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[利用者区分] = :workUserType
 AND [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] <> 0
-ORDER BY [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番]
+ORDER BY [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[表示順]
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -2762,7 +2762,7 @@ PART;
             //DL表示順
             $replace =
                 ",CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '業者食材CD', '業者食材名称')"
-                . " AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD],[M_FDBﾏｽﾀ項目名管理].[表示順]) + 1 ELSE"
+                . " AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[表示順]) + 1 ELSE"
                 . " 0 END AS [DL表示順]";
             $sql = str_replace(',0 AS [DL表示順]', $replace, $sql);
             //常時表示ﾌﾗｸﾞ
@@ -2781,7 +2781,7 @@ PART;
             //DL表示順
             $replace =
                 ",CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '企業食材CD', '企業食材名称')"
-                . " AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD],[M_FDBﾏｽﾀ項目名管理].[表示順]) + 1 ELSE"
+                . " AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[表示順]) + 1 ELSE"
                 . " 0 END AS [DL表示順]";
 
             $sql = str_replace(',0 AS [DL表示順]', $replace, $sql);

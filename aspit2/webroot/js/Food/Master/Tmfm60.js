@@ -13,7 +13,7 @@
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
- * 「仕入先ユーザ登録」画面用JavaScriptファイル
+ * 「仕入先ユーザ情報」画面用JavaScriptファイル
  *
  * @version  Rev 23.11.20 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
@@ -26,13 +26,12 @@
  * @property {Object} userCodeFrom
  * @property {Object} userCodeTo
  * @property {Object} userCodeMethod
- */
-
-
-/**
- * （関数概要説明）
  *
- * @param    isStart {boolean} true：利用開始の場合、false：利用停止の場合
+ *
+ * 〇明細フォームの要素定義
+ * @typedef {Object} meisaiForm
+ * @property {Object} existCheckFlag
+ *
  */
 
 //DateObj
@@ -123,10 +122,11 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_loadMeisai();
     });
     $("#dummy_loadLayerInsert").click(function () {
-        asOnClick_loadLayerInsert();
+        asOnClick_loadLayerInsert_1();
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
-        asOnClick_insertRecord();
+        const updateWhether = $(this).data("updateWhether");
+        asOnClick_insertRecord(updateWhether);
     });
     /*--------------------
      * 検索フォームイベント割り当て
@@ -140,17 +140,9 @@ function afOnloadOnce() { // jshint ignore:line
      * 明細部イベント割り当て
      */
     //明細部：会員様コード・ユーザ名押下時
-    $(document).on("click", ".link-text", function () {
-        //switch (this.id) {
-        //    case "":
-                //会員様コード押下
-                asOnClick_loadLayerInsert_2(this.id);
-        //        break;
-            //case "user-name":
-                //ユーザ名押下
-            //    asOnClick_loadLayerInsert_2($("#").val());
-            //    break;
-        //}
+    $(document).on("click", "#detailTable_loadMeisai .link-text", function () {
+        const userCode = $(this).data("userCode");
+        asOnClick_loadLayerInsert_2(userCode);
     });
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
@@ -204,7 +196,7 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "仕入先ユーザ登録"))) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "仕入先ユーザ情報"))) {
             return false;
         }
     }
@@ -516,6 +508,8 @@ function as_loadMeisai_forAppend_error(code) {
 
 /**
  * updateRecordsボタン押下時処理。
+ *
+ * @param    isStart {boolean} true：利用開始の場合、false：利用停止の場合
  */
 function asOnClick_updateRecords(vIsStart) {
     asHideMainMessage();
@@ -530,28 +524,34 @@ function asOnClick_updateRecords(vIsStart) {
     isModified_meisaiForm = false;
 
     //更新実行
-    as_updateRecords(aspit.getFormData(meisaiForm, null, null));
+    const xMergeData = [{"name": "isStart", "value": vIsStart}];
+    as_updateRecords(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**
  * 更新対象データを検証する。
  *
+ * @param    isStart {boolean} true：利用開始の場合、false：利用停止の場合
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateRecords(vIsStart) {
-    let $obj;
-    //ユーザ名：コードチェック(最大225桁)
-    $obj = $("#checkFlag_loadMeisai");
-    //if ($obj.prop("checked",false)) {
+    //let xCheckExist = $(meisaiForm).find("input.check:checked").length > 0;
+    //let xHideExist = !!$(meisaiForm.existCheckFlag).val();
+    //if (!(xHideExist || xCheckExist)){
     //    alert("ユーザが選択されていません。");
     //    return false;
     //}
+    //ユーザ名：コードチェック(最大225桁)
     if (!vIsStart) {
-        alert("選択ユーザがあります。利用停止処理を行いますか。");
+        if (!confirm("選択ユーザがあります。利用停止処理を行いますか。")) {
+            return false;
+        }
         //チェックOK
         return true;
     }else {
-        alert("選択ユーザがあります。利用開始処理を行いますか。");
+        if (!confirm("選択ユーザがあります。利用開始処理を行いますか。")) {
+            return false;
+        }
         //チェックOK
         return true;
     }
@@ -613,20 +613,19 @@ function asOnClick_loadLayerInsert_1() {
 
 //endregion
 
-//region loadLayerInsert_2用の関数（登録用レイヤ）
+//region loadLayerInsert_2用の関数（更新用レイヤ）
 
 /**
  * loadLayerInsert_2ボタン押下時処理(リンクを押下)。
  */
-function asOnClick_loadLayerInsert_2(vId) {
+function asOnClick_loadLayerInsert_2(userCode) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    $("#selectRecodeUserCode").val(vId);
-
     //レイヤ表示
-    as_loadLayerInsert(aspit.getFormData(meisaiForm, null, null));
+    const xMergeData = [{"name": "userCode", "value": userCode}];
+    as_loadLayerInsert(aspit.getFormData(meisaiForm, xMergeData));
 }
 
 //endregion
@@ -636,15 +635,34 @@ function asOnClick_loadLayerInsert_2(vId) {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadLayerInsert() {
+function afValidate_loadLayerInsert(updateWhether) {
     let $obj;
-    //会員様コード：コードチェック(最大8桁)
-    $obj = $("#userCD_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "会員様コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "会員様コード", 8)) {
-        return false;
+    if (!updateWhether){
+        //会員様コード：コードチェック(最大8桁)
+        $obj = $("#userCD_loadLayerInsert");
+        if (!aspit.validateNotEmpty($obj, "会員様コード")) {
+            return false;
+        }
+        if (!aspit.validateNumericCode1($obj, "会員様コード", 8)) {
+            return false;
+        }
+        //パスワード：最小最大長チェック(6~8桁)
+        $obj = $("#password_loadLayerInsert");
+        if (!aspit.validateNotEmpty($obj, "パスワード")) {
+            return false;
+        }
+        if (!aspit.validateNumeric($obj, "パスワード", 8,0,6,8)) {
+            return false;
+        }
+
+        //パスワード日数：最大長チェック(最大3桁)
+        $obj = $("#pass-day_loadLayerInsert");
+        if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
+            return false;
+        }
+        if (!aspit.validateNumericCode1($obj, "パスワード日数", 3)) {
+            return false;
+        }
     }
 
     //ユーザ名：コードチェック(最大225桁)
@@ -653,24 +671,6 @@ function afValidate_loadLayerInsert() {
         return false;
     }
     if (!aspit.validateNumericCode1($obj, "ユーザ名", 225)) {
-        return false;
-    }
-
-    //パスワード：最小最大長チェック(6~8桁)
-    $obj = $("#password_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "パスワード")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "パスワード", 8,0,6,8)) {
-        return false;
-    }
-
-    //パスワード日数：最大長チェック(最大3桁)
-    $obj = $("#pass-day_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "パスワード日数", 3)) {
         return false;
     }
 
@@ -733,14 +733,14 @@ function as_loadLayerInsert(vData) {
 /**
  * insertRecordボタン押下時処理。
  */
-function asOnClick_insertRecord() {
+function asOnClick_insertRecord(updateWhether) {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_insertRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //TODO: 入力内容を検証する
-    if (!afValidate_insertRecord()) {
+    if (!afValidate_insertRecord(updateWhether)) {
         return;
     }
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
@@ -748,18 +748,18 @@ function asOnClick_insertRecord() {
     }
     isModified_meisaiForm = false;
 
-    //登録実行
-    //TODO: このサンプルではレイヤのフォーム情報を送信する
-    as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, null, null));
+    //登録更新実行
+    const xMergeData = [{"name": "updateWhether", "value": updateWhether}];
+    as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
 }
 
 /**
- * 登録対象データを検証する。
+ * 登録更新対象データを検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertRecord() {
-    if (!afValidate_loadLayerInsert()) {
+function afValidate_insertRecord(updateWhether) {
+    if (!afValidate_loadLayerInsert(updateWhether)) {
         return false;
     }
     //チェックOK

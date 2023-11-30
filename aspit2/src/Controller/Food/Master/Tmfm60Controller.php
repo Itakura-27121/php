@@ -29,8 +29,6 @@ use Exception;
  *
  * URL:/ASPIT_BASE/food/master/tmfm60/ と対応。
  *
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
  * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
  * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
  * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
@@ -135,6 +133,7 @@ class Tmfm60Controller extends BaseAspitMasterController
      * ユーザ明細画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm60/loadMeisai で呼ばれる。
+     * @param $existCheckData
      */
     public function loadMeisai()
     {
@@ -148,7 +147,10 @@ class Tmfm60Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'selectRecodeUserCode' => '',
+        ];
+        $existCheckData = [];
+        $existCheckData += [
+            'existCheckFlag' => '',
         ];
         $dao = new Tmfm60Dao($this);
         $pagingData = new PagingItem();
@@ -182,6 +184,10 @@ class Tmfm60Controller extends BaseAspitMasterController
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
+                //選択チェックの対象件数を取得
+                $this->logger->debug('Tjf050Controller->loadMeisai：[WTM_仕入先ユーザ情報画面]選択チェック取得');
+                //$existCheckData['existCheckFlag'] = $dao->selectExistWorkTableCheckFlag($createDateTime, $pagingData);
+
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
@@ -191,7 +197,7 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData','existCheckData'));
     }
 
     /**
@@ -210,6 +216,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmfm60Dao($this);
         $createDateTime = $requestData['createDateTime'];
+        $isStart = $requestData['isStart'];
 
         //・ユーザの利用可否切り替え更新処理
         //TODO: 業務要件に応じて実装してください。
@@ -217,9 +224,9 @@ class Tmfm60Controller extends BaseAspitMasterController
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($isStart, $dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                return $dao->updateRecords($createDateTime, $updateDateTime, $isStart);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -254,16 +261,14 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['createDateTime' => '','userCode' => ''];
         $dao = new Tmfm60Dao($this);
         $createDateTime = $requestData['createDateTime'];
-        $selectorUserCode = $requestData["selectRecodeUserCode"];
-        $settingList = [];
+        $selectorUserCode = $requestData["userCode"];
         $userData = [];
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
             if ($selectorUserCode <> ""){
                 //・ワークデータのレコードを取得
                 $userData = $dao->selectSettingList();
@@ -278,7 +283,7 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList','userData'));
+        $this->set(compact('resultCode', 'userData'));
     }
 
     /**
@@ -305,6 +310,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //M_ユーザまたはM_利用停止ユーザに登録更新
                 return $dao->insertRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 

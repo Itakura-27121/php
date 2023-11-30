@@ -10,7 +10,6 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
  * @var array         $userData
  * @version  Rev 23.11.20 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
@@ -95,11 +94,15 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->radio('availabilityMethod',  ['1' => '利用可能', '2' => '利用停止'],['val' => '1']); ?>
                         </td>
                     </tr>
-               <?php endif; ?>
+                <?php endif; ?>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert">
+                <?php if ($userData): ?>
+                    <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert" data-update-whether="true">
+                <?php else: ?>
+                    <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert" data-update-whether="false">
+                <?php endif; ?>
                     登録
                 </div>
             </div>
