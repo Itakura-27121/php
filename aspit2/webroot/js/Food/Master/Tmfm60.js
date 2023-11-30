@@ -125,7 +125,8 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_loadLayerInsert_1();
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
-        asOnClick_insertRecord();
+        const updateWhether = $(this).data("updateWhether");
+        asOnClick_insertRecord(updateWhether);
     });
     /*--------------------
      * 検索フォームイベント割り当て
@@ -634,15 +635,34 @@ function asOnClick_loadLayerInsert_2(userCode) {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadLayerInsert() {
+function afValidate_loadLayerInsert(updateWhether) {
     let $obj;
-    //会員様コード：コードチェック(最大8桁)
-    $obj = $("#userCD_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "会員様コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "会員様コード", 8)) {
-        return false;
+    if (!updateWhether){
+        //会員様コード：コードチェック(最大8桁)
+        $obj = $("#userCD_loadLayerInsert");
+        if (!aspit.validateNotEmpty($obj, "会員様コード")) {
+            return false;
+        }
+        if (!aspit.validateNumericCode1($obj, "会員様コード", 8)) {
+            return false;
+        }
+        //パスワード：最小最大長チェック(6~8桁)
+        $obj = $("#password_loadLayerInsert");
+        if (!aspit.validateNotEmpty($obj, "パスワード")) {
+            return false;
+        }
+        if (!aspit.validateNumeric($obj, "パスワード", 8,0,6,8)) {
+            return false;
+        }
+
+        //パスワード日数：最大長チェック(最大3桁)
+        $obj = $("#pass-day_loadLayerInsert");
+        if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
+            return false;
+        }
+        if (!aspit.validateNumericCode1($obj, "パスワード日数", 3)) {
+            return false;
+        }
     }
 
     //ユーザ名：コードチェック(最大225桁)
@@ -651,24 +671,6 @@ function afValidate_loadLayerInsert() {
         return false;
     }
     if (!aspit.validateNumericCode1($obj, "ユーザ名", 225)) {
-        return false;
-    }
-
-    //パスワード：最小最大長チェック(6~8桁)
-    $obj = $("#password_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "パスワード")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "パスワード", 8,0,6,8)) {
-        return false;
-    }
-
-    //パスワード日数：最大長チェック(最大3桁)
-    $obj = $("#pass-day_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "パスワード日数", 3)) {
         return false;
     }
 
@@ -731,14 +733,14 @@ function as_loadLayerInsert(vData) {
 /**
  * insertRecordボタン押下時処理。
  */
-function asOnClick_insertRecord() {
+function asOnClick_insertRecord(updateWhether) {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_insertRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //TODO: 入力内容を検証する
-    if (!afValidate_insertRecord()) {
+    if (!afValidate_insertRecord(updateWhether)) {
         return;
     }
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
@@ -747,8 +749,8 @@ function asOnClick_insertRecord() {
     isModified_meisaiForm = false;
 
     //登録更新実行
-    //TODO: このサンプルではレイヤのフォーム情報を送信する
-    as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, null, null));
+    const xMergeData = [{"name": "updateWhether", "value": updateWhether}];
+    as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
 }
 
 /**
@@ -756,8 +758,8 @@ function asOnClick_insertRecord() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertRecord() {
-    if (!afValidate_loadLayerInsert()) {
+function afValidate_insertRecord(updateWhether) {
+    if (!afValidate_loadLayerInsert(updateWhether)) {
         return false;
     }
     //チェックOK
