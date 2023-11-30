@@ -409,7 +409,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・ITFコード選択画面表示判定：業者食材CD有り（食材マスタからの遷移時）
-            if ($requestData['shiiresakiShokuzaiCode'] > '') {
+            if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
                 $requestData['showItfChoiceLayer'] = count($itfCodeList) > 1 ? '1' : '0';
             }
 
@@ -1015,6 +1015,17 @@ HTML;
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
                     $dao->updatePublish($requestData, $makerInfo, $updateDateTime);
                 }
+
+                if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
+                    //指定無し（ITFコードが1件以下）の場合、ITFコードを取得
+                    if (!$this->notEmpty($requestData['choiceItfCode'])) {
+                        $itfCodeList = $dao->selectItfCodeList($requestData);
+                        if ($this->notEmpty($itfCodeList)) {
+                            $requestData['choiceItfCode'] = array_values($itfCodeList)[0];
+                        }
+                    }
+                }
+
                 //・ワークからマスタに登録
                 return $dao->updateRecordsByWork($requestData, $primaryKeys, $makerInfo, $updateDateTime);
             }, $dao->getConnectionNo());
@@ -1459,6 +1470,11 @@ HTML;
 
         $itfCode = $requestData['itfCode'];
         $itfCodeList = $dao->selectItfCodeList($requestData);
+
+        //・先頭選択
+        if (!in_array($itfCode, array_values($itfCodeList))) {
+            $itfCode = array_values($itfCodeList)[0];
+        }
 
         $resultCode = CODE_SUCCESSFUL;
         //・画面固有View変数の初期化

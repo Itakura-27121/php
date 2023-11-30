@@ -3525,8 +3525,6 @@ SQL;
             $this->insertFdbShoninHistory((int)$approvedRequestId);
         }
 
-        //TODO: ・業者食材CDがあるとき、M_FDB商品関連_企業のMERGE
-
         //TODO: afUpdKosinbi() 変更がある場合に実行する処理
 
         //参照元：WM
@@ -3559,6 +3557,9 @@ SQL;
 
         //・FDB情報を複写
         $count = $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+
+        //・M_FDB商品関連_企業の登録
+        $this->mergeFdbRelationInfoKigyo($requestData, $primaryKeys, $updateDateTime);
 
         //・一時保存情報を削除
         $this->deleteTMPFdbInfo($createDateTime);
@@ -4777,6 +4778,84 @@ SQL;
         }
     }
 
+    /**
+     * [M_FDB商品関連_企業]のマージ処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $primaryKeys    主キー（業者CD, メーカーコード, プライベートコード, 共通商品コード）
+     * @param string $updateDateTime 更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function mergeFdbRelationInfoKigyo(array $requestData, array $primaryKeys, string $updateDateTime)
+    {
+        $aspitSession = $this->getAspitSession();
+
+        //・食材マスタから遷移時のみ登録する
+        if (!$this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
+            return;
+        }
+
+        //SQL構築
+        $sql = <<<SQL
+MERGE INTO [M_FDB商品関連_企業] USING (
+ SELECT
+ :shiiresakiCode AS [業者CD]
+,:kigyoCode AS [企業CD]
+,:shiiresakiShokuzaiCode AS [業者食材CD]
+ ) AS [SUB] ON (
+     [SUB].[業者CD] = [M_FDB商品関連_企業].[業者CD]
+ AND [SUB].[企業CD] = [M_FDB商品関連_企業].[企業CD]
+ AND [SUB].[業者食材CD] = [M_FDB商品関連_企業].[業者食材CD]
+ )
+ WHEN MATCHED THEN
+ UPDATE SET
+ [ITFコード] = :itfCode_1
+,[ﾕｰｻﾞID] = :userId_1
+,[更新日付] = :updateDateTime_1
+ WHEN NOT MATCHED THEN
+ INSERT (
+  [業者CD]
+ ,[企業CD]
+ ,[業者食材CD]
+ ,[メーカーコード]
+ ,[メーカープライベートコード]
+ ,[共通商品コード]
+ ,[ITFコード]
+ ,[FDBFLG]
+ ,[ﾕｰｻﾞID]
+ ,[更新日付]
+ ) VALUES (
+ [SUB].[業者CD]
+,[SUB].[企業CD]
+,[SUB].[業者食材CD]
+,:makerCode
+,:makerPrivateCode
+,:commonShohinCode
+,:itfCode_2
+,0
+,:userId_2
+,:updateDateTime_2
+ )
+;
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+        $stmt->bindStrValue('makerCode', $primaryKeys['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $primaryKeys['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $primaryKeys['commonShohinCode']);
+        $stmt->bindStrValue('itfCode_1', $requestData['choiceItfCode']);
+        $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
+        $stmt->bindStrValue('updateDateTime_1', $updateDateTime);
+        $stmt->bindStrValue('itfCode_2', $requestData['choiceItfCode']);
+        $stmt->bindStrValue('userId_2', $aspitSession->logonUserId());
+        $stmt->bindStrValue('updateDateTime_2', $updateDateTime);
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
     //endregion
 
     //region 確認機能での利用を想定したメソッド
@@ -4843,6 +4922,9 @@ SQL;
         $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData);
         //・FDB情報の削除
         $this->deleteFdbInfo($fdbTableType, $criteria);
+
+        //・M_FDB商品関連_企業の削除
+        $this->deleteFdbRelationInfoKigyo($requestData);
 
         //・公開設定の削除
         if ($requestData['isMaker']) {
@@ -5094,6 +5176,34 @@ PARTS;
         $stmt->executeSql();
     }
 
+    /**
+     * M_FDB商品関連_企業のレコード削除処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteFdbRelationInfoKigyo(array $requestData)
+    {
+        //・食材マスタから遷移時のみ削除する
+        if (!$this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
+            return;
+        }
+
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_FDB商品関連_企業]
+ WHERE [業者CD] = :shiiresakiCode
+ AND [企業CD] = :kigyoCode
+ AND [業者食材CD] = :shiiresakiShokuzaiCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $requestData['shiiresakiCode']);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('shiiresakiShokuzaiCode', $requestData['shiiresakiShokuzaiCode']);
+        //DELETE実行
+        $stmt->executeSql();
+    }
     //endregion
 
     //region 一時保存機能での利用を想定したメソッド
