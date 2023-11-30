@@ -1006,11 +1006,6 @@ HTML;
                     }
                 }
 
-                //・FDB情報ワークを更新
-                if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
-                    $dao->updateWorkRecords($requestData, $makerInfo, $updateDateTime);
-                }
-
                 //・公開設定ワークの更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
                     $dao->updatePublish($requestData, $makerInfo, $updateDateTime);
@@ -1025,6 +1020,9 @@ HTML;
                         }
                     }
                 }
+
+                //・マスタ反映前のワーク更新
+                $dao->updateWorkRecordsToPostUpdateRecords($requestData, $updateDateTime);
 
                 //・ワークからマスタに登録
                 return $dao->updateRecordsByWork($requestData, $primaryKeys, $makerInfo, $updateDateTime);
