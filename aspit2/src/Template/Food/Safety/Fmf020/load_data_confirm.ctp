@@ -155,9 +155,7 @@ HTML;
                                 <?php if (count($itfCodeList) > 1): ?>
                                     <?php /* ITFコード：セレクト表示 */ ?>
                                     <div>
-                                        <?= $this->AspitFood->select("select_{$item['numberKey']}", $itfCodeList, [
-                                            'id' => 'itfCodeList',
-                                        ]); ?>
+                                        <?= $this->AspitFood->select('itfCodeList', $itfCodeList); ?>
                                     </div>
                                 <?php else: ?>
                                     <?php /* ITFコード：単一ラベル表示 */ ?>
@@ -202,9 +200,7 @@ HTML;
                                 <?php if (count($uchiwakeCodeList) > 1): ?>
                                     <?php /* 内訳商品のメーカープライベートコード：セレクト表示 */ ?>
                                     <div>
-                                        <?= $this->AspitFood->select("select_{$item['numberKey']}", $uchiwakeCodeList, [
-                                            'id' => 'uchiwakeCodeList',
-                                        ]); ?>
+                                        <?= $this->AspitFood->select('uchiwakeCodeList', $uchiwakeCodeList); ?>
                                     </div>
                                 <?php else: ?>
                                     <?php /* 内訳商品のメーカープライベートコード：単一ラベル表示 */ ?>

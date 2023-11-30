@@ -214,29 +214,36 @@ td img.required-icon {
 
 /*region load_layer_reject用 */
 /* テーブル */
-#rejectTable_loadRejectLayer {
+#criteriaTable_loadRejectLayer {
     width: 720px;
     margin: 10px 0;
 }
 
-#rejectTable_loadRejectLayer td:nth-child(1) {
+#criteriaTable_loadRejectLayer td:nth-child(1) {
     width: 180px;
     min-width: 180px;
 }
 
 /* 却下ボタン */
 #actionReject_loadRejectLayer {
-    width: 100px;
-    height: 25px;
-    margin: 2px 2px 0 0;
-    padding: 2px;
-    border-radius: 5px;
-    text-align: center;
-    font-size: 10.5pt;
-    font-weight: bold;
     border-color: red;
     color: white;
     background-color: red;
+}
+
+/*endregion*/
+
+/*region load_layer_choice_itf用 */
+/* テーブル */
+#criteriaTable_loadItfChoiceLayer {
+    width: 300px;
+    min-width: 300px;
+    margin: 10px 0;
+}
+
+#criteriaTable_loadItfChoiceLayer td:nth-child(1) {
+    width: 120px;
+    min-width: 120px;
 }
 
 /*endregion*/

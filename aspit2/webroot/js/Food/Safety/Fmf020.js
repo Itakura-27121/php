@@ -33,6 +33,7 @@
 /*global URL_UPDATE_REJECT: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_LOAD_LAYER_TABLE: false */
+/*global URL_LOAD_LAYER_CHOICE_ITF: false */
 /*global URL_LOAD_LAYER_REJECT: false */
 /*global URL_LOAD_LAYER_OUTPUT: false */
 /*global URL_KICK_EXE_DOWNLOAD: false */
@@ -61,6 +62,7 @@
  * リクエストフォームの要素定義
  *
  * @typedef {Object} requestForm
+ * @property {Object} itfCode
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
@@ -73,15 +75,16 @@
  * ・リクエストデータの要素も一部含む
  *
  * @typedef {Object} inputForm
- * @property {Object} viewType
- * @property {Object} currentStep
- * @property {Object} hidDeleteItfCode
- * @property {Object} hidDeleteUchiwakeCode
- * @property {Object} createDateTime
  * @property {Object} makerCode
  * @property {Object} makerPrivateCode
  * @property {Object} commonShohinCode
  * @property {Object} approvedRequestId
+ * @property {Object} createDateTime
+ * @property {Object} hidDeleteItfCode
+ * @property {Object} hidDeleteUchiwakeCode
+ * @property {Object} viewType
+ * @property {Object} currentStep
+ * @property {Object} showItfChoiceLayer
  */
 
 /**
@@ -474,6 +477,10 @@ function afOnloadOnce() { // jshint ignore:line
     //表入力レイヤ：末尾カラム変更時
     $(document).on("change", "#detailTable_loadTableLayer td:nth-last-child(2) input", function () {
         asOnChange_lastNameInTableLayer();
+    });
+    //ITFコード選択レイヤ：選択
+    $(document).on("click", "#actionChoice_loadItfChoiceLayer", function () {
+        asOnClick_choiceInItfChoiceLayer();
     });
     //却下レイヤ：却下
     $(document).on("click", "#actionReject_loadRejectLayer", function () {
@@ -2315,13 +2322,16 @@ function asOnClick_updateRecord() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    //・ITFコード選択レイヤを表示する場合、処理中断
+    if (afShow_itfChoiceLayer()) {
+        return;
+    }
+
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
 
     isModified_dataForm = false;
-
-    //TODO: 登録ボタンを押したとき、業者食材CD有りの場合ITFコード選択画面を表示？
 
     //更新実行
     as_updateRecord(aspit.getFormData(inputForm, null, null));
@@ -2541,7 +2551,6 @@ function as_deleteRecords(vData) {
         , success: json => { // 正常系処理
             //・メッセージを表示して終了
             asShowMainMessage(json.resultMessage);
-
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -3172,17 +3181,15 @@ function as_loadLayerTable(vData) {
         , name: "as_loadLayerTable"
         , url: URL_LOAD_LAYER_TABLE
         , data: vData
-        , success: function () {
+        , success: () => {
+            //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
-        , error: function () {
+        , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
     });
 }
 
@@ -3348,6 +3355,101 @@ function as_updateKeyInTableLayer() {
 
 //endregion
 
+//region loadLayerChoiceItf用の関数（ITFコード選択レイヤ）
+/**
+ * ITFコード選択レイヤ表示処理。
+ *
+ * @return {boolean} レイヤ表示時true
+ */
+function afShow_itfChoiceLayer() {
+    //・ITFコード選択画面表示判定
+    if ($(inputForm.showItfChoiceLayer).val() === "1") {
+        const xMergeData = [
+            {"name": "createDateTime", "value": $(inputForm.createDateTime).val()},
+            {"name": "itfCode", "value": $(requestForm.itfCode).val()},
+        ];
+        //ITFコード選択レイヤ表示
+        as_loadLayerChoiceItf(aspit.getFormData(null, xMergeData, null));
+        return true;
+    }
+    //表示しない
+    return false;
+}
+
+/**
+ * ITFコード選択レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerChoiceItf(vData) {
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerChoiceItf"
+        , url: URL_LOAD_LAYER_CHOICE_ITF
+        , data: vData
+        , success: () => {
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel);
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => aspit.closeLoadingWait()// 共通後処理
+    });
+}
+
+
+/**
+ * ITFコード選択レイヤ：選択ボタン押下時処理。
+ */
+function asOnClick_choiceInItfChoiceLayer() {
+    const xLayerLevel = 1; //ITFコード選択レイヤ表示時と合わせる
+
+    //入力チェック
+    if (!afValidate_itfChoice()) {
+        return;
+    }
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+
+    isModified_dataForm = false;
+
+    const xMergeData = [
+        {"name": "choiceItfCode", "value": $("#itfCode_loadItfChoiceLayer").val()},
+    ];
+    //更新実行
+    as_updateRecord(aspit.getFormData(inputForm, xMergeData, null));
+
+    //レイヤを閉じる
+    aspit.closeLayer(xLayerLevel);
+}
+
+/**
+ * ITFコード選択レイヤ：入力値を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_itfChoice() {
+    //・ITFコード
+    const $obj = $("#itfCode_loadItfChoiceLayer");
+    //必須チェック
+    if (!aspit.validateSelected($obj, "ITFコード", [""])) {
+        return false;
+    }
+    //OK
+    return true;
+}
+
+//endregion
+
 //region loadLayerReject用の関数（却下レイヤ）
 /**
  * 却下ボタン押下時処理。
@@ -3375,17 +3477,15 @@ function as_loadLayerReject(vData) {
         , name: "as_loadLayerReject"
         , url: URL_LOAD_LAYER_REJECT
         , data: vData
-        , success: function () {
+        , success: () => {
+            //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
-        , error: function () {
+        , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
     });
 }
 
@@ -3495,17 +3595,15 @@ function as_loadLayerOutput(vData) {
         , name: "as_loadLayerOutput"
         , url: URL_LOAD_LAYER_OUTPUT
         , data: vData
-        , success: function () {
+        , success: () => {
+            //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
-        , error: function () {
+        , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
     });
 }
 
