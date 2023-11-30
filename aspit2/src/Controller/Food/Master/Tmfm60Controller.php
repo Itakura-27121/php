@@ -29,7 +29,6 @@ use Exception;
  *
  * URL:/ASPIT_BASE/food/master/tmfm60/ と対応。
  *
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
  * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
  * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
  * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
@@ -95,13 +94,13 @@ class Tmfm60Controller extends BaseAspitMasterController
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //[M_ユーザ]の存在チェック
-            //$dao = new Tmfm60Dao($this);
-            //$existUserMaster = $dao->selectExistUserMaster();
-            //if (!$existUserMaster) {
-            //    $this->viewBuilder()->setTemplate('error');
-            //    $this->set('resultMessage', "仕入先ユーザではありません");
-            //    return;
-            //}
+            $dao = new Tmfm60Dao($this);
+            $existUserMaster = $dao->selectExistUserMaster();
+            if (!$existUserMaster) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', "仕入先ユーザではありません");
+                return;
+            }
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
@@ -148,10 +147,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
         ];
-        $existCheckData = [];
-        $existCheckData += [
-            'existCheckFlag' => '',
-        ];
+        $existCheckData = false;
         $dao = new Tmfm60Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
@@ -224,7 +220,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($isStart, $dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime, $isStart) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateRecords($createDateTime, $updateDateTime, $isStart);
             }, $dao->getConnectionNo());
