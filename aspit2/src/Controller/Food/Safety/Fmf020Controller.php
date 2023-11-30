@@ -52,7 +52,7 @@ class Fmf020Controller extends BaseAspitSafetyController
     private $baseDate = NULL;
 
     /** 許可拡張子のリスト（G09、G10、G99) */
-    const EXTENSION_LIST_OTHER = ['.jpg', '.png', '.gif', '.eps', '.txt', '.doc', '.xls', '.ppt', '.pdf', '.lzh', '.zip'];
+    const EXTENSION_LIST_OTHER = ['.jpg', '.png', '.gif', '.eps', '.txt', '.doc', '.xls', '.xlsx', '.ppt', '.pdf', '.lzh', '.zip'];
     /** 許可拡張子のリスト */
     const EXTENSION_LIST = ['.jpg'];
     /** 画像扱い拡張子のリスト。 */
@@ -121,10 +121,12 @@ class Fmf020Controller extends BaseAspitSafetyController
                 case UserType::MAKER:
                     //・承認確認
                     //$requestData['mode'] = Fmf020Define::MODE_SHONIN;
-                    //$requestData['approvedRequestId'] = '1448';
+                    //$requestData['approvedRequestId'] = '1500';
                     //$requestData['makerCode'] = '5252611';
-                    //$requestData['makerPrivateCode'] = '111297899';
+                    //$requestData['makerPrivateCode'] = '111297900';
                     //$requestData['commonShohinCode'] = '0000000000000';
+                    //$requestData['itfCode'] = 'AAAAAAAAAAA';
+                    //$requestData['shiiresakiShokuzaiCode'] = 'AAAAAAAAAAA';
                     //・ITF確認
                     //$requestData['makerCode'] = '4901004';
                     //$requestData['makerPrivateCode'] = 'H2208';
@@ -222,6 +224,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_UPDATE_REJECT', 'fmf020', 'updateReject');
             $this->addJsUrlParameter('URL_LOAD_LAYER_IMAGE', 'fmf020', 'loadLayerImage');
             $this->addJsUrlParameter('URL_LOAD_LAYER_TABLE', 'fmf020', 'loadLayerTable');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_CHOICE_ITF', 'fmf020', 'loadLayerChoiceItf');
             $this->addJsUrlParameter('URL_LOAD_LAYER_REJECT', 'fmf020', 'loadLayerReject');
             $this->addJsUrlParameter('URL_LOAD_LAYER_OUTPUT', 'fmf020', 'loadLayerOutput');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'fmf020', 'kickExeDownload');
@@ -235,7 +238,6 @@ class Fmf020Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('VIEW_TYPE_INPUT', Fmf020Define::VIEW_TYPE_INPUT);
             $this->addJsStringParameter('VIEW_TYPE_CONFIRM', Fmf020Define::VIEW_TYPE_CONFIRM);
             $this->addJsStringParameter('VIEW_TYPE_PUBLISH', Fmf020Define::VIEW_TYPE_PUBLISH);
-            $this->addJsStringParameter('VIEW_TYPE_COMPLETE', Fmf020Define::VIEW_TYPE_COMPLETE);
             $this->addJsStringParameter('MASTER_KEY_CODE_SHOHIN', MasterKeyCode::SHOHIN);
             $this->addJsStringParameter('MASTER_KEY_CODE_ITF', MasterKeyCode::ITF);
             $this->addJsStringParameter('MASTER_KEY_CODE_UCHIWAKE', MasterKeyCode::UCHIWAKE);
@@ -267,12 +269,13 @@ class Fmf020Controller extends BaseAspitSafetyController
 
         $requestData = $this->request->getData();
         $requestData += [
-            'viewType'        => '',
-            'currentStep'     => 0,
-            'command'         => '',
-            'createDateTime'  => '',
-            'shoninRouteCode' => '',
-            'typeTypeOfRight' => '',
+            'viewType'           => '',
+            'currentStep'        => 0,
+            'command'            => '',
+            'createDateTime'     => '',
+            'shoninRouteCode'    => '',
+            'typeTypeOfRight'    => '',
+            'showItfChoiceLayer' => '0',
         ];
 
         //FDB情報アイテムクラス
@@ -400,6 +403,14 @@ class Fmf020Controller extends BaseAspitSafetyController
                 } else {
                     $publishList = $dao->selectFdbPublishList($requestData, $criteria, $makerInfo);
                 }
+
+                //・ITFコードリスト取得（ITFコード選択画面表示判定用）
+                $itfCodeList = $dao->selectItfCodeList($requestData);
+            }
+
+            //・ITFコード選択画面表示判定：業者食材CD有り（食材マスタからの遷移時）
+            if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
+                $requestData['showItfChoiceLayer'] = count($itfCodeList) > 1 ? '1' : '0';
             }
 
             //・表示するレイアウトを確定
@@ -470,15 +481,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・FDB情報を取得
             $fdbData = $dao->selectFdbInfoItem($requestData['masterKeyCode'], $requestData, $makerInfo);
 
-            if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER ||
-                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_CONFIRM ||
-                $requestData['viewType'] === Fmf020Define::VIEW_TYPE_COMPLETE) {
-                //ラベル表示する場合
-                $dataList = $fdbData->getFdbDataLabelList();
-            } else {
-                //input要素にセットする場合
-                $dataList = $fdbData->getFdbDataList();
-            }
+            //・Jsに渡す登録値リスト
+            $dataList = $fdbData->getFdbDataKeyValueList();
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage($resultCode);
@@ -977,6 +981,7 @@ HTML;
             'checkKigyo'      => [],
             'checkGyosha'     => [],
             'shoninRouteCode' => '0',
+            'choiceItfCode'   => '',
         ];
 
         $primaryKeys = [];
@@ -1010,6 +1015,17 @@ HTML;
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
                     $dao->updatePublish($requestData, $makerInfo, $updateDateTime);
                 }
+
+                if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
+                    //指定無し（ITFコードが1件以下）の場合、ITFコードを取得
+                    if (!$this->notEmpty($requestData['choiceItfCode'])) {
+                        $itfCodeList = $dao->selectItfCodeList($requestData);
+                        if ($this->notEmpty($itfCodeList)) {
+                            $requestData['choiceItfCode'] = array_values($itfCodeList)[0];
+                        }
+                    }
+                }
+
                 //・ワークからマスタに登録
                 return $dao->updateRecordsByWork($requestData, $primaryKeys, $makerInfo, $updateDateTime);
             }, $dao->getConnectionNo());
@@ -1244,6 +1260,12 @@ HTML;
             }, $dao->getConnectionNo());
 
             //TODO マスタに登録されたときなにかする？
+            //承認後（最終承認ではない）
+            //	・登録内容の確認
+            //承認後（最終承認
+            //	・登録内容の確認
+            //	・商品情報の関連付けを行う
+            //	なし
             $resultCode = CODE_SUCCESSFUL;
             if ($rowCount > 0) {
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
@@ -1425,6 +1447,38 @@ HTML;
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'resultMessage', 'title', 'numberKeyList', 'nameList', 'valueList', 'isSum', 'sum'));
+    }
+
+    /**
+     * ITFコード選択HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerChoiceItf で呼ばれる。
+     *
+     * @throws AspitException DBエラー発生時
+     */
+    public function loadLayerChoiceItf()
+    {
+        $this->logger->operation('ITFコード選択HTML読み込み処理');
+        $this->logger->debug('Fmf020Controller->loadLayerChoiceItf：ITFコード選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Fmf020Dao($this);
+        $requestData = $this->request->getData();
+        $requestData += [
+            'itfCode' => '',
+        ];
+
+        $itfCode = $requestData['itfCode'];
+        $itfCodeList = $dao->selectItfCodeList($requestData);
+
+        //・先頭選択
+        if (!in_array($itfCode, array_values($itfCodeList))) {
+            $itfCode = array_values($itfCodeList)[0];
+        }
+
+        $resultCode = CODE_SUCCESSFUL;
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'itfCode', 'itfCodeList'));
     }
 
     /**

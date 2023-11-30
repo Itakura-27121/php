@@ -33,6 +33,7 @@
 /*global URL_UPDATE_REJECT: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_LOAD_LAYER_TABLE: false */
+/*global URL_LOAD_LAYER_CHOICE_ITF: false */
 /*global URL_LOAD_LAYER_REJECT: false */
 /*global URL_LOAD_LAYER_OUTPUT: false */
 /*global URL_KICK_EXE_DOWNLOAD: false */
@@ -45,7 +46,6 @@
 /*global VIEW_TYPE_INPUT: false */
 /*global VIEW_TYPE_CONFIRM: false */
 /*global VIEW_TYPE_PUBLISH: false */
-/*global VIEW_TYPE_COMPLETE: false */
 
 /*global MASTER_KEY_CODE_SHOHIN: false */
 /*global MASTER_KEY_CODE_ITF: false */
@@ -62,6 +62,7 @@
  * リクエストフォームの要素定義
  *
  * @typedef {Object} requestForm
+ * @property {Object} itfCode
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
@@ -74,15 +75,16 @@
  * ・リクエストデータの要素も一部含む
  *
  * @typedef {Object} inputForm
- * @property {Object} viewType
- * @property {Object} currentStep
- * @property {Object} hidDeleteItfCode
- * @property {Object} hidDeleteUchiwakeCode
- * @property {Object} createDateTime
  * @property {Object} makerCode
  * @property {Object} makerPrivateCode
  * @property {Object} commonShohinCode
  * @property {Object} approvedRequestId
+ * @property {Object} createDateTime
+ * @property {Object} hidDeleteItfCode
+ * @property {Object} hidDeleteUchiwakeCode
+ * @property {Object} viewType
+ * @property {Object} currentStep
+ * @property {Object} showItfChoiceLayer
  */
 
 /**
@@ -476,6 +478,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#detailTable_loadTableLayer td:nth-last-child(2) input", function () {
         asOnChange_lastNameInTableLayer();
     });
+    //ITFコード選択レイヤ：選択
+    $(document).on("click", "#actionChoice_loadItfChoiceLayer", function () {
+        asOnClick_choiceInItfChoiceLayer();
+    });
     //却下レイヤ：却下
     $(document).on("click", "#actionReject_loadRejectLayer", function () {
         asOnClick_rejectInRejectLayer();
@@ -609,6 +615,10 @@ function asResetCriteria(vMasterKeyCode) {
     //・FDB項目を１つずつ設定
     for (let xIdx = 0; xIdx < $params.length; xIdx++) {
         $param = $params.eq(xIdx);
+        //・非活性項目はスキップ
+        if (af_isDisabledFdbInput($param.val())) {
+            continue;
+        }
         //・ﾏｽﾀ識別CDが異なる項目はスキップ
         if (("" + $param.data("key")) !== vMasterKeyCode) {
             continue;
@@ -781,6 +791,12 @@ function asOnClick_loadDataNext() {
             if (!afValidate_updateWork()) {
                 return;
             }
+            //・却下チェック
+            if ($(inputForm.approvedRequestId).val() > "0") {
+                if (!confirm("現在進行中の承認依頼は却下され、\n新たな承認依頼が作成されます。よろしいですか？")) {
+                    return;
+                }
+            }
             //・FDB情報入力チェック
             dfd_validateFdbInput().then(() => {
                 //・ワーク更新、入力チェックバッチ呼び出し
@@ -872,12 +888,11 @@ function dfd_validateFdbInput(vMasterKeyCode) {
      * @returns {boolean} 妥当な場合true
      */
     const _validateNumeric = (vKey, vName, vMasterKey, vCateKey) => {
-        const xDisabled = af_isDisabledFdbInput(vKey);
-        const $target = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
+        const $target = $("#" + af_getIdOfFdbInput(vKey));
         let xValue;
 
         //・非活性項目はOKとする
-        if (xDisabled) {
+        if (af_isDisabledFdbInput(vKey)) {
             return true;
         }
         xValue = $target.val();
@@ -902,14 +917,13 @@ function dfd_validateFdbInput(vMasterKeyCode) {
      * @returns {boolean} 妥当な場合true
      */
     const _validateDate = function (vKey, vName, vMasterKey, vCateKey) {
-        const xDisabled = af_isDisabledFdbInput(vKey);
-        const xIdPrefix = af_getIdOfFdbInput(vKey, xDisabled);
+        const xIdPrefix = af_getIdOfFdbInput(vKey);
         let $year;
         let $month;
         let $day;
 
         //・非活性項目はOKとする
-        if (xDisabled) {
+        if (af_isDisabledFdbInput(vKey)) {
             return true;
         }
         $year = $("#" + xIdPrefix + "_Y");
@@ -934,12 +948,11 @@ function dfd_validateFdbInput(vMasterKeyCode) {
      * @returns {boolean} 妥当な場合true
      */
     const _validateMaxLength = function (vKey, vName, vMaxLength, vMasterKey, vCateKey) {
-        const xDisabled = af_isDisabledFdbInput(vKey);
-        const $target = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
+        const $target = $("#" + af_getIdOfFdbInput(vKey));
         let xValue;
 
         //・非活性項目はOKとする
-        if (xDisabled) {
+        if (af_isDisabledFdbInput(vKey)) {
             return true;
         }
         xValue = aspit.convertByRule($target.val());
@@ -1319,30 +1332,35 @@ function asInitialize_calender() {
  */
 function asInitialize_commonColumns() {
     let xValue;
+    let xText;
 
     //メーカーコード区分
-    xValue = $("#" + af_getIdOfFdbInput("0_0_1", false)).val();
-    as_setFdbInput("1_0_2", xValue);
-    as_setFdbInput("2_0_1", xValue);
-    as_setFdbInput("3_0_1", xValue);
+    xValue = $("#" + af_getIdOfFdbInput("0_0_1")).val();
+    xText = $("#" + af_getIdOfFdbSpan("0_0_1")).text();
+    as_setFdbInput("1_0_2", xValue, xText);
+    as_setFdbInput("2_0_1", xValue, xText);
+    as_setFdbInput("3_0_1", xValue, xText);
 
     //メーカーコード
-    xValue = $("#" + af_getIdOfFdbInput("0_0_2", false)).val();
-    as_setFdbInput("1_0_3", xValue);
-    as_setFdbInput("2_0_2", xValue);
-    as_setFdbInput("3_0_2", xValue);
+    xValue = $("#" + af_getIdOfFdbInput("0_0_2")).val();
+    xText = $("#" + af_getIdOfFdbSpan("0_0_2")).text();
+    as_setFdbInput("1_0_3", xValue, xText);
+    as_setFdbInput("2_0_2", xValue, xText);
+    as_setFdbInput("3_0_2", xValue, xText);
 
     //メーカープライベートコード
-    xValue = $("#" + af_getIdOfFdbInput("0_0_3", false)).val();
-    as_setFdbInput("1_0_4", xValue);
-    as_setFdbInput("2_0_3", xValue);
-    as_setFdbInput("3_0_3", xValue);
+    xValue = $("#" + af_getIdOfFdbInput("0_0_3")).val();
+    xText = $("#" + af_getIdOfFdbSpan("0_0_3")).text();
+    as_setFdbInput("1_0_4", xValue, xText);
+    as_setFdbInput("2_0_3", xValue, xText);
+    as_setFdbInput("3_0_3", xValue, xText);
 
     //共通商品コード
-    xValue = $("#" + af_getIdOfFdbInput("0_0_4", false)).val();
-    as_setFdbInput("1_0_5", xValue);
-    as_setFdbInput("2_0_4", xValue);
-    as_setFdbInput("3_0_4", xValue);
+    xValue = $("#" + af_getIdOfFdbInput("0_0_4")).val();
+    xText = $("#" + af_getIdOfFdbSpan("0_0_4")).text();
+    as_setFdbInput("1_0_5", xValue, xText);
+    as_setFdbInput("2_0_4", xValue, xText);
+    as_setFdbInput("3_0_4", xValue, xText);
 }
 
 /**
@@ -1837,68 +1855,52 @@ function dfd_getFdbInfo(vData) {
  * @param {Object} vDataList FDB情報リスト
  */
 function as_changeFdbData(vDataList) {
-    switch ($(inputForm.viewType).val()) {
-        case VIEW_TYPE_REFER:
-        case VIEW_TYPE_CONFIRM:
-        case VIEW_TYPE_COMPLETE:
-            //ラベルを設定
-            vDataList.forEach((data) => {
-                $("#" + af_getIdOfFdbSpan(data.key)).text(data.value);
-            });
-            break;
-        default:
-            vDataList.forEach((data) => {
-                const $param = $("#fdbInputParam_" + data.key);
-                //・デフォルト値を変更
-                $param.data("defaultVal", data.value);
-                //・要素ごとに処理分岐
-                switch ($param.data("type")) {
-                    case "date":
-                        as_setFdbInputAsDate(data.key, data.value);
-                        break;
-                    case "select":
-                        as_setFdbInputAsSelect(data.key, data.value);
-                        break;
-                    default:
-                        as_setFdbInput(data.key, data.value);
-                        break;
-                }
-            });
-    }
+    vDataList.forEach((data) => {
+        const $param = $("#fdbInputParam_" + data.key);
+        //・デフォルト値を変更
+        $param.data("defaultVal", data.value);
+        //・要素ごとに処理分岐
+        switch ($param.data("type")) {
+            case "date":
+                as_setFdbInputAsDate(data.key, data.value, data.text);
+                break;
+            case "select":
+                as_setFdbInputAsSelect(data.key, data.value, data.text);
+                break;
+            default:
+                as_setFdbInput(data.key, data.value, data.text);
+                break;
+        }
+    });
 }
 
 /**
  * テキスト要素へのデータ設定処理。
  *
  * @param {string} vKey キー
- * @param {string} vValue 設定値
+ * @param {string} vValue value
+ * @param {string} vText text
  */
-function as_setFdbInput(vKey, vValue) {
-    const xDisabled = af_isDisabledFdbInput(vKey);
-    const $obj = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
-
-    //・非活性項目も更新
-    if (xDisabled) {
-        $("#fdb_" + vKey).val(vValue);
-    }
-    //・活性項目 or 非活性項目のhidden要素を更新
-    $obj.val(vValue);
+function as_setFdbInput(vKey, vValue, vText) {
+    //・input or hidden
+    $("#" + af_getIdOfFdbInput(vKey)).val(vValue);
+    //・span
+    $("#" + af_getIdOfFdbSpan(vKey)).text(vText);
 }
 
 /**
  * セレクトボックス要素へのデータ設定処理。
  *
  * @param {string} vKey キー
- * @param {string} vValue 設定値
+ * @param {string} vValue value
+ * @param {string} vText text
  */
-function as_setFdbInputAsSelect(vKey, vValue) {
-    const xDisabled = af_isDisabledFdbInput(vKey);
-    const $obj = $("#" + af_getIdOfFdbInput(vKey, xDisabled));
+function as_setFdbInputAsSelect(vKey, vValue, vText) {
+    const $obj = $("#" + af_getIdOfFdbInput(vKey));
 
-    //・非活性項目も更新
-    if (xDisabled) {
-        $("#fdb_" + vKey).val(vValue);
-    }
+    //・span
+    $("#" + af_getIdOfFdbSpan(vKey)).text(vText);
+
     //・活性項目 or 非活性項目のhidden要素を更新
     $obj.val(vValue);
     //・該当なしの場合、先頭選択
@@ -1911,21 +1913,20 @@ function as_setFdbInputAsSelect(vKey, vValue) {
  * 日付要素へのデータ設定処理。
  *
  * @param {string} vKey キー
- * @param {string} vValue 設定値
+ * @param {string} vValue value
+ * @param {string} vText text
  */
-function as_setFdbInputAsDate(vKey, vValue) {
-    const xDisabled = af_isDisabledFdbInput(vKey);
-    const xIdPrefix = af_getIdOfFdbInput(vKey, xDisabled);
+function as_setFdbInputAsDate(vKey, vValue, vText) {
+    const xIdPrefix = af_getIdOfFdbInput(vKey);
     let xMoment;
     let $date_Y;
     let $date_M;
     let $date_D;
     let xCalendar;
 
-    //・非活性項目も更新
-    if (xDisabled) {
-        $("#fdbInput_" + vKey).val(vValue);
-    }
+    //・span
+    $("#" + af_getIdOfFdbSpan(vKey)).text(vText);
+
     xMoment = moment(vValue, "YYYY/MM/DD");
     $date_Y = $("#" + xIdPrefix + "_Y");
     $date_M = $("#" + xIdPrefix + "_M");
@@ -1959,22 +1960,13 @@ function af_getIdOfFdbSpan(vKey) {
 /**
  * FDB項目のinput要素ID取得処理。
  *
+ * ・span要素表示時のhidden要素にも同じIDが割り当てられている。
+ *
  * @param {string} vKey ﾏｽﾀ識別CD_ｶﾃｺﾞﾘｰCD_項目連番
- * @param {boolean} vDisabled 非活性（未指定時、非活性判定する）
  * @return {string} inputId
  */
-function af_getIdOfFdbInput(vKey, vDisabled) {
-    let xDisabled;
-    if (vDisabled === undefined) {
-        xDisabled = af_isDisabledFdbInput(vKey);
-    } else {
-        xDisabled = vDisabled;
-    }
-    if (xDisabled) {
-        return "fdb_" + vKey;
-    } else {
-        return "fdbInput_" + vKey;
-    }
+function af_getIdOfFdbInput(vKey) {
+    return "fdbInput_" + vKey;
 }
 
 /**
@@ -1984,7 +1976,7 @@ function af_getIdOfFdbInput(vKey, vDisabled) {
  * @return {bool} 非活性の場合true
  */
 function af_isDisabledFdbInput(vKey) {
-    return !!$("#fdbInput_" + vKey + "[type='hidden']").length;
+    return !!$("#" + af_getIdOfFdbSpan(vKey)).length;
 }
 
 //endregion
@@ -2330,13 +2322,16 @@ function asOnClick_updateRecord() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    //・ITFコード選択レイヤを表示する場合、処理中断
+    if (afShow_itfChoiceLayer()) {
+        return;
+    }
+
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
 
     isModified_dataForm = false;
-
-    //TODO: 登録ボタンを押したとき、業者食材CD有りの場合ITFコード選択画面を表示？
 
     //更新実行
     as_updateRecord(aspit.getFormData(inputForm, null, null));
@@ -2556,7 +2551,6 @@ function as_deleteRecords(vData) {
         , success: json => { // 正常系処理
             //・メッセージを表示して終了
             asShowMainMessage(json.resultMessage);
-
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
@@ -3187,17 +3181,15 @@ function as_loadLayerTable(vData) {
         , name: "as_loadLayerTable"
         , url: URL_LOAD_LAYER_TABLE
         , data: vData
-        , success: function () {
+        , success: () => {
+            //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
-        , error: function () {
+        , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
     });
 }
 
@@ -3363,6 +3355,101 @@ function as_updateKeyInTableLayer() {
 
 //endregion
 
+//region loadLayerChoiceItf用の関数（ITFコード選択レイヤ）
+/**
+ * ITFコード選択レイヤ表示処理。
+ *
+ * @return {boolean} レイヤ表示時true
+ */
+function afShow_itfChoiceLayer() {
+    //・ITFコード選択画面表示判定
+    if ($(inputForm.showItfChoiceLayer).val() === "1") {
+        const xMergeData = [
+            {"name": "createDateTime", "value": $(inputForm.createDateTime).val()},
+            {"name": "itfCode", "value": $(requestForm.itfCode).val()},
+        ];
+        //ITFコード選択レイヤ表示
+        as_loadLayerChoiceItf(aspit.getFormData(null, xMergeData, null));
+        return true;
+    }
+    //表示しない
+    return false;
+}
+
+/**
+ * ITFコード選択レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerChoiceItf(vData) {
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerChoiceItf"
+        , url: URL_LOAD_LAYER_CHOICE_ITF
+        , data: vData
+        , success: () => {
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel);
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => aspit.closeLoadingWait()// 共通後処理
+    });
+}
+
+
+/**
+ * ITFコード選択レイヤ：選択ボタン押下時処理。
+ */
+function asOnClick_choiceInItfChoiceLayer() {
+    const xLayerLevel = 1; //ITFコード選択レイヤ表示時と合わせる
+
+    //入力チェック
+    if (!afValidate_itfChoice()) {
+        return;
+    }
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+
+    isModified_dataForm = false;
+
+    const xMergeData = [
+        {"name": "choiceItfCode", "value": $("#itfCode_loadItfChoiceLayer").val()},
+    ];
+    //更新実行
+    as_updateRecord(aspit.getFormData(inputForm, xMergeData, null));
+
+    //レイヤを閉じる
+    aspit.closeLayer(xLayerLevel);
+}
+
+/**
+ * ITFコード選択レイヤ：入力値を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_itfChoice() {
+    //・ITFコード
+    const $obj = $("#itfCode_loadItfChoiceLayer");
+    //必須チェック
+    if (!aspit.validateSelected($obj, "ITFコード", [""])) {
+        return false;
+    }
+    //OK
+    return true;
+}
+
+//endregion
+
 //region loadLayerReject用の関数（却下レイヤ）
 /**
  * 却下ボタン押下時処理。
@@ -3390,17 +3477,15 @@ function as_loadLayerReject(vData) {
         , name: "as_loadLayerReject"
         , url: URL_LOAD_LAYER_REJECT
         , data: vData
-        , success: function () {
+        , success: () => {
+            //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
-        , error: function () {
+        , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
     });
 }
 
@@ -3510,17 +3595,15 @@ function as_loadLayerOutput(vData) {
         , name: "as_loadLayerOutput"
         , url: URL_LOAD_LAYER_OUTPUT
         , data: vData
-        , success: function () {
+        , success: () => {
+            //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
-        , error: function () {
+        , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function () {
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , complete: () => aspit.closeLoadingWait() // 共通後処理
     });
 }
 

@@ -5,9 +5,6 @@
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 /* メインコンテンツ部分 */
 #resultContainer {
@@ -68,6 +65,26 @@
 /*endregion*/
 
 /*region load_data_input用 */
+/* 凡例 */
+#usageGuideArea_loadData {
+    margin: 20px 0;
+}
+
+#usageGuideArea_loadData > label {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+#usageGuideArea_loadData > label:before {
+    content: "\003000\003000\003000";
+}
+
+#usageGuideArea_loadData > span:not(:last-child) {
+    margin-right: 30px;
+}
+
+/* ヘッダエリア、固定項目エリア、タブ項目エリア */
 #criteriaHeaderArea_loadData,
 #criteriaFixedArea_loadData,
 #tabArea_loadData {
@@ -83,12 +100,7 @@
 
 #criteriaFixedArea_loadData .criteria-table tr td:nth-child(1),
 #criteriaTabArea_loadData .criteria-table tr td:nth-child(1) {
-    width: 224px;
-}
-
-#criteriaFixedArea_loadData .criteria-table tr td:nth-child(2),
-#criteriaTabArea_loadData .criteria-table tr td:nth-child(2) {
-    width: 750px;
+    width: 240px;
 }
 
 /* 表示項目の絞り込み*/
@@ -107,9 +119,14 @@
 }
 
 /* カテゴリヘッダ */
-.category-group-header div > span {
-    display: flex;
-    align-items: center;
+.category-group-header td {
+    position: relative;
+}
+
+.category-group-header td .header-sticky-area {
+    position: absolute;
+    right: 2px;
+    top: 4px;
 }
 
 /* 入力項目 */
@@ -197,29 +214,36 @@ td img.required-icon {
 
 /*region load_layer_reject用 */
 /* テーブル */
-#rejectTable_loadRejectLayer {
+#criteriaTable_loadRejectLayer {
     width: 720px;
     margin: 10px 0;
 }
 
-#rejectTable_loadRejectLayer td:nth-child(1) {
+#criteriaTable_loadRejectLayer td:nth-child(1) {
     width: 180px;
     min-width: 180px;
 }
 
 /* 却下ボタン */
 #actionReject_loadRejectLayer {
-    width: 100px;
-    height: 25px;
-    margin: 2px 2px 0 0;
-    padding: 2px;
-    border-radius: 5px;
-    text-align: center;
-    font-size: 10.5pt;
-    font-weight: bold;
     border-color: red;
     color: white;
     background-color: red;
+}
+
+/*endregion*/
+
+/*region load_layer_choice_itf用 */
+/* テーブル */
+#criteriaTable_loadItfChoiceLayer {
+    width: 300px;
+    min-width: 300px;
+    margin: 10px 0;
+}
+
+#criteriaTable_loadItfChoiceLayer td:nth-child(1) {
+    width: 120px;
+    min-width: 120px;
 }
 
 /*endregion*/
@@ -235,4 +259,5 @@ td img.required-icon {
 .fdb-cell-different {
     background-color: #ccffff;
 }
+
 /*endregion*/

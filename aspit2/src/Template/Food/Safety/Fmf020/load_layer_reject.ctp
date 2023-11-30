@@ -23,7 +23,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div id="detailArea_loadRejectLayer">
-        <table id="rejectTable_loadRejectLayer" class="criteria-table">
+        <table id="criteriaTable_loadRejectLayer" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">
                     却下理由
@@ -36,10 +36,12 @@ use App\View\AspitFoodView;
             </tr>
         </table>
     </div>
-    <div class="flexbox-flex-end">
+    <div class="flexbox-space-between">
+        <div></div>
         <div>
-            <div id="actionReject_loadRejectLayer" class="text-button">却下</div>
+            <div id="actionReject_loadRejectLayer" class="request-layer-action-button text-button">却下</div>
         </div>
+        <div></div>
     </div>
 </div>
 <input type="hidden" id="resultCode_loadRejectLayer" value="<?= h($resultCode) ?>"/>
