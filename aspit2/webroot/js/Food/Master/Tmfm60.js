@@ -673,6 +673,9 @@ function afValidate_loadLayerInsert(isUpdate) {
 
     //E_mail：コードチェック
     $obj = $("#e_mail_loadLayerInsert");
+    if (!aspit.isValidMailAddress($obj)) {
+        return false;
+    }
     if (!aspit.validateMaxLength($obj, "E_mail", 50)) {
         return false;
     }
