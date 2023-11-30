@@ -16,7 +16,6 @@ use App\View\AspitFoodView;
  * @var array         $fileInfo
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
-//TODO : shokuzaiFileUploadを参考にはしたが、[M_食材添付ﾌｧｲﾙ]を参照する作りになっているので要精査
 $uploadFilesUrl = $this->Url->build(['controller' => 'fmf020', 'action' => 'uploadFiles', 'prefix' => 'food/safety', '_base' => false]);
 ?>
 

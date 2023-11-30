@@ -119,9 +119,14 @@
 }
 
 /* カテゴリヘッダ */
-.category-group-header div > span {
-    display: flex;
-    align-items: center;
+.category-group-header td {
+    position: relative;
+}
+
+.category-group-header td .header-sticky-area {
+    position: absolute;
+    right: 2px;
+    top: 4px;
 }
 
 /* 入力項目 */

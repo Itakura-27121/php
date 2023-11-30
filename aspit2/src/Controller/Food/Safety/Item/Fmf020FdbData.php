@@ -169,20 +169,20 @@ class Fmf020FdbData
                     if ($category === 'G99') {
                         for ($idx = 1; $idx <= 3; $idx++) {
                             $this->fdbTabList[] = [
-                                'numberKey'   => "{$this->masterKeyCode}_{$category}_$idx",
-                                'categoryKey' => "{$this->masterKeyCode}_$category",
-                                '項目連番'    => "$idx",
-                                'ｶﾃｺﾞﾘｰCD'    => $category,
-                                '項目名'      => '添付ファイル' . mb_convert_kana($idx, 'N'),
+                                'numberKey'    => "{$this->masterKeyCode}_{$category}_$idx",
+                                'categoryKey'  => "{$this->masterKeyCode}_$category",
+                                '項目連番'     => "$idx",
+                                'ｶﾃｺﾞﾘｰCD'     => $category,
+                                '表示用項目名' => '添付ファイル' . mb_convert_kana($idx, 'N'),
                             ];
                         }
                     } else {
                         $this->fdbTabList[] = [
-                            'numberKey'   => "{$this->masterKeyCode}_{$category}_1",
-                            'categoryKey' => "{$this->masterKeyCode}_$category",
-                            '項目連番'    => '1',
-                            'ｶﾃｺﾞﾘｰCD'    => $category,
-                            '項目名'      => '画像ファイル',
+                            'numberKey'    => "{$this->masterKeyCode}_{$category}_1",
+                            'categoryKey'  => "{$this->masterKeyCode}_$category",
+                            '項目連番'     => '1',
+                            'ｶﾃｺﾞﾘｰCD'     => $category,
+                            '表示用項目名' => '画像ファイル',
                         ];
                         if ($category !== 'G09' && $category !== 'G10') {
                             foreach ($tempList as $item) {
@@ -329,7 +329,7 @@ class Fmf020FdbData
      */
     public function getColumnName(string $number): string
     {
-        return $this->fdbTabList[$number]['項目名'];
+        return $this->fdbTabList[$number]['表示用項目名'];
     }
 
     /**
@@ -565,7 +565,7 @@ class Fmf020FdbData
             $carry[$item['numberKey']] = [
                 'masterKeyCode' => $item['ﾏｽﾀ識別CD'],
                 'categoryCode'  => $item['ｶﾃｺﾞﾘｰCD'],
-                'name'          => $item['項目名'],
+                'name'          => $item['表示用項目名'],
                 'type'          => $type,
                 'maxLength'     => $length,
                 'defaultValue'  => $value,
