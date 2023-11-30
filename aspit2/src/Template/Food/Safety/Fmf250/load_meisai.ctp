@@ -64,6 +64,9 @@ use App\View\AspitFoodView;
                         <?php if ($row['4段階目']): ?>
                             <div>4段階目：<?= h($row['4段階目']) ?></div>
                         <?php endif; ?>
+                        <?php if ($row['5段階目']): ?>
+                            <div>5段階目：<?= h($row['5段階目']) ?></div>
+                        <?php endif; ?>
                     </td>
                     <?php if ($this->getAspitSession()->workUserType() !== UserType::HONBU): ?>
                         <td class="shoninOrder-user-name">

@@ -34,7 +34,7 @@ class Fmf251Dao extends BaseAspitFoodDao
     //region index等での利用を想定したサンプルメソッド群
 
     /**
-     * セッションキャッシュに保持するマスタ情報の取得処理
+     * 承認ルートの取得
      *
      * @param string $shoninRouteCode 対象の承認ルートCD
      * @throws AspitDatabaseException DBエラー発生時
@@ -120,7 +120,6 @@ SQL;
         } else if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
             //企業本部ログインの場合、所属は店舗
             //承認依頼先は、表示なし
-        } else if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             //メーカーログインの場合、所属なし
             $sql = str_replace(',担当所属.[店舗名称] AS 所属名称', '', $sql);
             $sql = str_replace(',承認担当.所属名称', '', $sql);
@@ -353,6 +352,49 @@ SQL;
         }
 
         return $rowCount;
+    }
+
+    /**
+     * 承認ルートを使用している承認依頼の存在チェック
+     * @param array $criteria 入力フォームの情報
+     * @return bool レコード有無
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectExistsUseShoninOrder(array $criteria): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_FDB承認ルート]
+LEFT JOIN [M_FDB商品情報_承認依頼]
+  ON [M_FDB商品情報_承認依頼].[企業承認ルートCD] = [M_FDB承認ルート].[承認ルートCD]
+  AND [M_FDB商品情報_承認依頼].[企業CD] = [M_FDB承認ルート].[企業CD]
+LEFT JOIN [M_FDB商品情報_承認履歴]
+  ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+  AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = :userType_1
+WHERE [M_FDB承認ルート].[承認ルートCD] = :shoninRouteCode
+  AND [M_FDB承認ルート].[企業CD] = :kigyoCode
+  AND [M_FDB承認ルート].[利用者区分] = :userType_2
+  AND [M_FDB商品情報_承認履歴].[承認ステータス] = 0
+SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            $sql = str_replace('[企業承認ルートCD]', '[仕入先承認ルートCD]', $sql);
+            $sql = str_replace('[M_FDB商品情報_承認依頼].[企業CD]', '[M_FDB商品情報_承認依頼].[仕入先CD]', $sql);
+        } else if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            $sql = str_replace('[企業承認ルートCD]', '[メーカー承認ルートCD]', $sql);
+            $sql = str_replace('[M_FDB商品情報_承認依頼].[企業CD]', '[M_FDB商品情報_承認依頼].[メーカーCD]', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('userType_1', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('userType_2', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('shoninRouteCode', $criteria['shoninRouteCode']);
+
+        //存在チェック
+        return $stmt->selectExistData();
     }
     //endregion
 }
