@@ -3497,7 +3497,7 @@ SQL;
                     '[新価格適用日]',
                     '[空容器保証金単価]',
                     '[空容器保証金単価切替日]',
-                    '[納価・条件情報の更新日]]',
+                    '[納価・条件情報の更新日]',
                     '[酒類識別区分]',
                     '[酒類分類]',
                     '[単品容量]',
@@ -3829,6 +3829,7 @@ SQL;
         $approvedRequestId = '0';
         if ($requestData['shoninRouteCode'] > '0') {
 
+            //TODO 承認ルートを選択してない場合も却下
             //・商品の更新時、既に承認依頼されている分を却下する
             if ($requestData['isUpdate']) {
                 //・最新の承認依頼IDを取得
@@ -3888,8 +3889,8 @@ SQL;
                 $toTableType = self::FDB_TABLE_TYPE_MAIN;
             }
 
-            $fromCriteria['shiiresakiCode'] = $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode();
-            $fromCriteria['aspitMakerCode'] = $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0';
+            $toCriteria['shiiresakiCode'] = $aspitSession->workUserType() === UserType::MAKER ? '0' : $aspitSession->workComCode();
+            $toCriteria['aspitMakerCode'] = $aspitSession->workUserType() === UserType::MAKER ? $aspitSession->workComCode() : '0';
             //・マスタに登録する前に履歴を登録する
             if ($toTableType === self::FDB_TABLE_TYPE_MAIN) {
                 //履歴テーブル登録
@@ -4746,34 +4747,34 @@ SQL;
         // ' 履歴登録： M_履歴_FDB公開商品設定
         // '---------------------------------------------------------------------------
         //-- 参照元の件数取得
-        //SQL構築
         $parameterInfoList = new ParameterInfoList();
+        //SQL構築
+        $tableName = $this->getReplacedTableName($fromTableType, 'M_FDB公開商品設定');
         $sql = 'SELECT [企業CD]';
+        $sql .= " FROM [$tableName] WITH(NOLOCK)";
         if ($fromTableType === self::FDB_TABLE_TYPE_SHONIN) {
-            $sql .= ' FROM [M_FDB公開商品設定_承認前] WITH(NOLOCK)';
             $sql .= ' WHERE [承認依頼ID] = :approvedRequestId';
+            $sql .= ' AND [仕入先CD] = :shiiresakiCode';
+            $sql .= ' AND [業者CD] = :gyoshaCode';
+            $sql .= ' AND [メーカーコード] = :makerCode';
+            $sql .= ' AND [メーカープライベートコード] = :makerPrivateCode';
+            $sql .= ' AND [共通商品コード] = :commonShohinCode';
             $parameterInfoList->addIntValue('approvedRequestId', $fromCriteria['approvedRequestId']);
+            $parameterInfoList->addIntValue('shiiresakiCode', $fromCriteria['shiiresakiCode']);
+            $parameterInfoList->addIntValue('gyoshaCode', $fromCriteria['gyoshaCode']);
+            $parameterInfoList->addStrValue('makerCode', $fromCriteria['makerCode']);
+            $parameterInfoList->addStrValue('makerPrivateCode', $fromCriteria['makerPrivateCode']);
+            $parameterInfoList->addStrValue('commonShohinCode', $fromCriteria['commonShohinCode']);
         } else {
-            $sql .= ' FROM [WM_FDB公開商品設定] WITH(NOLOCK)';
             $sql .= ' WHERE [作成日時] = :createDateTime';
             $sql .= ' AND [AspitID] = :aspitId';
             $parameterInfoList->addStrValue('createDateTime', $fromCriteria['createDateTime']);
             $parameterInfoList->addStrValue('aspitId', $fromCriteria['aspitId']);
         }
-        $sql .= ' AND [仕入先CD] = :shiiresakiCode';
         if ($isMakerLogin) {
             $sql .= ' AND [企業CD] = 0';
         }
-        $sql .= ' AND [業者CD] = :gyoshaCode';
-        $sql .= ' AND [メーカーコード] = :makerCode';
-        $sql .= ' AND [メーカープライベートコード] = :makerPrivateCode';
-        $sql .= ' AND [共通商品コード] = :commonShohinCode';
         $sql .= ' ORDER BY [企業CD]';
-        $parameterInfoList->addIntValue('shiiresakiCode', $fromCriteria['shiiresakiCode']);
-        $parameterInfoList->addIntValue('gyoshaCode', $fromCriteria['gyoshaCode']);
-        $parameterInfoList->addStrValue('makerCode', $fromCriteria['makerCode']);
-        $parameterInfoList->addStrValue('makerPrivateCode', $fromCriteria['makerPrivateCode']);
-        $parameterInfoList->addStrValue('commonShohinCode', $fromCriteria['commonShohinCode']);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
@@ -4917,29 +4918,29 @@ SQL;
         // ' 履歴登録： M_履歴_FDBﾒｰｶｰ登録商品
         // '---------------------------------------------------------------------------
         //-- 参照元の件数取得
+        $tableName = $this->getReplacedTableName($fromTableType, 'M_FDBﾒｰｶｰ登録商品_IN');
         //SQL構築
         $parameterInfoList = new ParameterInfoList();
         $sql = 'SELECT [指定業者CD]';
+        $sql .= " FROM [$tableName] WITH(NOLOCK)";
         if ($fromTableType === self::FDB_TABLE_TYPE_SHONIN) {
-            $sql .= ' FROM [M_FDBﾒｰｶｰ登録商品_IN_承認前] WITH(NOLOCK)';
             $sql .= ' WHERE [承認依頼ID] = :approvedRequestId';
+            $sql .= ' AND [ASPITﾒｰｶｰCD] = :aspitMakerCode';
+            $sql .= ' AND [メーカーコード] = :makerCode';
+            $sql .= ' AND [メーカープライベートコード] = :makerPrivateCode';
+            $sql .= ' AND [共通商品コード] = :commonShohinCode';
             $parameterInfoList->addIntValue('approvedRequestId', $fromCriteria['approvedRequestId']);
+            $parameterInfoList->addIntValue('aspitMakerCode', $fromCriteria['aspitMakerCode']);
+            $parameterInfoList->addStrValue('makerCode', $fromCriteria['makerCode']);
+            $parameterInfoList->addStrValue('makerPrivateCode', $fromCriteria['makerPrivateCode']);
+            $parameterInfoList->addStrValue('commonShohinCode', $fromCriteria['commonShohinCode']);
         } else {
-            $sql .= ' FROM [WM_FDBﾒｰｶｰ登録商品_IN] WITH(NOLOCK)';
             $sql .= ' WHERE [作成日時] = :createDateTime';
             $sql .= ' AND [AspitID] = :aspitId';
             $parameterInfoList->addStrValue('createDateTime', $fromCriteria['createDateTime']);
             $parameterInfoList->addStrValue('aspitId', $fromCriteria['aspitId']);
         }
-        $sql .= ' AND [ASPITﾒｰｶｰCD] = :aspitMakerCode';
-        $sql .= ' AND [メーカーコード] = :makerCode';
-        $sql .= ' AND [メーカープライベートコード] = :makerPrivateCode';
-        $sql .= ' AND [共通商品コード] = :commonShohinCode';
         $sql .= ' ORDER BY [指定業者CD]';
-        $parameterInfoList->addIntValue('aspitMakerCode', $fromCriteria['aspitMakerCode']);
-        $parameterInfoList->addStrValue('makerCode', $fromCriteria['makerCode']);
-        $parameterInfoList->addStrValue('makerPrivateCode', $fromCriteria['makerPrivateCode']);
-        $parameterInfoList->addStrValue('commonShohinCode', $fromCriteria['commonShohinCode']);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
@@ -6317,10 +6318,10 @@ SQL;
      */
     public function updateRecordsByLastApproved(array $requestData, array $makerInfo, string $updateDateTime): int
     {
+        //・FDB情報テーブルの更新を行う
         //参照元：承認前
         $fromTableType = self::FDB_TABLE_TYPE_SHONIN;
         $fromCriteria = $this->getFdbDataCriteria($fromTableType, $requestData);
-
         //登録先：企業 or 通常
         $keys = $this->selectComCodeByUnapproved((int)$requestData['approvedRequestId']);
         $toTableType = $keys['tableType'];
@@ -6333,19 +6334,23 @@ SQL;
             'userId'           => $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
             'createDateTime'   => $updateDateTime,
         ];
-
-        //・FDB情報の履歴テーブル登録
+        //履歴テーブルの登録
         $this->insertFdbDataHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
-
-        //・FDB情報を複写
+        //FDB情報の複写
         $count = $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
 
-        //登録先：企業
+        //・公開設定テーブルの更新を行う
+        //承認依頼時の仕入先CDとASPITメーカーCDを取得
+        $shiiresakiCode =  $this->selectShiiresakiCodeByUnapproved((int)$requestData['approvedRequestId']);
+        $aspitMakerCode =  $this->selectAspitMakerCodeByUnapproved((int)$requestData['approvedRequestId']);
+        //参照元：承認前
+        $fromCriteria['shiiresakiCode'] = $shiiresakiCode;
+        $fromCriteria['aspitMakerCode'] = $aspitMakerCode;
+        //登録先：通常
         $toTableType = self::FDB_TABLE_TYPE_MAIN;
-
-        //・公開設定の履歴テーブル登録
-        $toCriteria['shiiresakiCode'] = $this->selectShiiresakiCodeByUnapproved((int)$requestData['approvedRequestId']);
-        $toCriteria['aspitMakerCode'] = $this->selectAspitMakerCodeByUnapproved((int)$requestData['approvedRequestId']);
+        $toCriteria['shiiresakiCode'] = $shiiresakiCode;
+        $toCriteria['aspitMakerCode'] = $aspitMakerCode;
+        //公開設定の履歴テーブル登録
         $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
 
         //・公開設定を複写
@@ -6411,7 +6416,7 @@ SQL;
         $sql = <<<SQL
 SELECT [M_FDB公開商品設定_承認前].[仕入先CD]
  FROM [M_FDB公開商品設定_承認前] WITH(NOLOCK)
- WHERE (
+ WHERE EXISTS (
      SELECT *
      FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
      WHERE [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB公開商品設定_承認前].[承認依頼ID]
@@ -6443,7 +6448,7 @@ SQL;
         $sql = <<<SQL
 SELECT [M_FDBﾒｰｶｰ登録商品_IN_承認前].[ASPITﾒｰｶｰCD]
  FROM [M_FDBﾒｰｶｰ登録商品_IN_承認前] WITH(NOLOCK)
- WHERE (
+ WHERE EXISTS (
      SELECT *
      FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
      WHERE [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDBﾒｰｶｰ登録商品_IN_承認前].[承認依頼ID]

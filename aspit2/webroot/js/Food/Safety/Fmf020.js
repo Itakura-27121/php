@@ -793,6 +793,7 @@ function asOnClick_loadDataNext() {
     //・画面によって挙動を変える
     switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_INPUT: //入力画面
+            //TODO:FMF022を閉じる
             //・入力チェック
             if (!afValidate_updateWork()) {
                 return;
