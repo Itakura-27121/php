@@ -541,7 +541,7 @@ function afValidate_updateRecords(vIsStart) {
     //    alert("ユーザが選択されていません。");
     //    return false;
     //}
-    //ユーザ名：コードチェック(最大225桁)
+    //ユーザ名：更新許可チェック
     if (!vIsStart) {
         if (!confirm("選択ユーザがあります。利用停止処理を行いますか。")) {
             return false;
@@ -633,6 +633,7 @@ function asOnClick_loadLayerInsert_2(userCode) {
 /**
  * レイヤフォーム入力データを検証する。
  *
+ * @param {boolean}  isUpdate  true:更新処理、false:登録処理
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadLayerInsert(isUpdate) {
@@ -648,10 +649,12 @@ function afValidate_loadLayerInsert(isUpdate) {
         }
         //パスワード：最小最大長チェック(6~8桁)
         $obj = $("#password_loadLayerInsert");
-        if (!aspit.validateNotEmpty($obj, "パスワード")) {
+        if (!aspit.validateHankaku($obj, "パスワード", 8)) {
             return false;
         }
-        if ((!aspit.validateMaxLength($obj, "パスワード", 8)) || ($obj.val() < 6)) {
+        if (!(aspit.getStringCount($obj.val()) >= 6)) {
+            alert("パスワードには半角6文字以上で入力してください");
+            aspit.setFocus($obj);
             return false;
         }
 
@@ -671,7 +674,7 @@ function afValidate_loadLayerInsert(isUpdate) {
         return false;
     }
 
-    //E_mail：コードチェック
+    //E_mail：メールアドレス文字列チェック
     $obj = $("#e_mail_loadLayerInsert");
     if (!aspit.isValidMailAddress($obj)) {
         return false;
@@ -729,6 +732,8 @@ function as_loadLayerInsert(vData) {
 
 /**
  * insertRecordボタン押下時処理。
+ *
+ * @param {boolean}  isUpdate  true:更新処理、false:登録処理
  */
 function asOnClick_insertRecord(isUpdate) {
     asHideMainMessage();
@@ -753,6 +758,7 @@ function asOnClick_insertRecord(isUpdate) {
 /**
  * 登録更新対象データを検証する。
  *
+ * @param {boolean}  isUpdate  true:更新処理、false:登録処理
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_insertRecord(isUpdate) {
