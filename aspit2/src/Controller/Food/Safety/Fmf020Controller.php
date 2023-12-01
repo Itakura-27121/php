@@ -1040,7 +1040,6 @@ HTML;
             //・トランザクションテーブルの更新
             [$rowCount, $approvedRequestId] = $this->transaction(function () use ($dao, $requestData, $primaryKeys) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
 
                 //・新規登録時、存在チェック
@@ -1298,14 +1297,8 @@ HTML;
             $approvedRequestId = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
-
                 //・承認処理
-                $requestId = $dao->updateRecordsByShonin($requestData, $updateDateTime);
-                if ($requestId === '0') {
-                    //・最終承認後のマスタ登録
-                    $dao->updateRecordsByLastApproved($requestData, $makerInfo, $updateDateTime);
-                }
-                return $requestId;
+                return $dao->updateRecordsByShonin($requestData, $makerInfo, $updateDateTime);
             }, $dao->getConnectionNo());
 
             //・最終承認の場合、更新判定を更新

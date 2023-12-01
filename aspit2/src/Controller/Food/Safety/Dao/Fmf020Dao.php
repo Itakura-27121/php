@@ -3874,6 +3874,50 @@ SQL;
     //endregion
 
     //region 登録機能での利用を想定したメソッド
+    /**
+     * [M_FDB商品情報_商品基本他]の排他ロック処理
+     *
+     * @param string $tableType テーブル区分
+     * @param array  $criteria  抽出条件
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function lockFdbTable(string $tableType, array $criteria)
+    {
+        $tableName = $this->getReplacedTableName($tableType, 'M_FDB商品情報_商品基本他');
+
+        $parameterInfoList = new ParameterInfoList();
+        //SQL構築
+        $sql = 'SELECT *';
+        $sql .= " FROM [$tableName] WITH(ROWLOCK, UPDLOCK)";
+
+        //・参照テーブル毎の絞り込み条件
+        switch ($tableType) {
+            case self::FDB_TABLE_TYPE_SHONIN: //M_FDBxxx_承認前
+                $sql .= " WHERE [承認依頼ID] = :__approvedRequestId__";
+                $sql .= " AND [業者CD] = :__gyoshaCode__";
+                $parameterInfoList->addIntValue("__approvedRequestId__", $criteria['approvedRequestId']);
+                $parameterInfoList->addIntValue("__gyoshaCode__", $criteria['gyoshaCode']);
+                break;
+            case self::FDB_TABLE_TYPE_KIGYO: //M_FDBxxx_企業
+                $sql .= " WHERE [企業CD] = :__kigyoCode__";
+                $parameterInfoList->addIntValue("__kigyoCode__", $criteria['kigyoCode']);
+                break;
+            default: //M_FDBxxx
+                $sql .= " WHERE [業者CD] = :__gyoshaCode__";
+                $parameterInfoList->addIntValue("__gyoshaCode__", $criteria['gyoshaCode']);
+                break;
+        }
+        $sql .= " AND [メーカーコード] = :__makerCode__";
+        $sql .= " AND [メーカープライベートコード] = :__makerPrivateCode__";
+        $sql .= " AND [共通商品コード] = :__commonShohinCode__";
+        $parameterInfoList->addStrValue("__makerCode__", $criteria['makerCode']);
+        $parameterInfoList->addStrValue("__makerPrivateCode__", $criteria['makerPrivateCode']);
+        $parameterInfoList->addStrValue("__commonShohinCode__", $criteria['commonShohinCode']);
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        $stmt->selectExistData();
+    }
 
     /**
      * FDB情報マスタのレコード一括更新処理。
@@ -3890,6 +3934,22 @@ SQL;
         $aspitSession = $this->getAspitSession();
         $createDateTime = $requestData['createDateTime'];
 
+        //登録先：企業 or 通常
+        if ($requestData['kigyoCode'] > '0') {
+            $toTableType = self::FDB_TABLE_TYPE_KIGYO;
+            $toCriteria = $primaryKeys + ['kigyoCode' => $requestData['kigyoCode']];
+        } else {
+            $toTableType = self::FDB_TABLE_TYPE_MAIN;
+            $toCriteria = $primaryKeys;
+        }
+        //・排他ロック（承認依頼しない場合にテーブル更新がある）
+        if ($requestData['isUpdate'] && $requestData['shoninRouteCode'] === '0') {
+            $this->lockFdbTable($toTableType, $toCriteria);
+        }
+
+        // '-------------------------------------------
+        // ' 承認依頼～FDB情報の登録
+        // '-------------------------------------------
         //・商品の更新時、既に承認依頼されている分を却下する
         if ($requestData['isUpdate']) {
             //・最新の承認依頼IDを取得
@@ -3910,27 +3970,25 @@ SQL;
             $this->insertFdbShoninHistory((int)$approvedRequestId);
         }
 
+        // '-------------------------------------------
+        // ' FDB情報の登録
+        // '-------------------------------------------
         //参照元：WM
         $fromTableType = self::FDB_TABLE_TYPE_WORK;
         $fromCriteria = $primaryKeys + [
                 'createDateTime' => $createDateTime,
                 'aspitId'        => $this->getAspitID(),
             ];
-
         //登録先：承認前 or 企業 or 通常
-        if ($approvedRequestId > '0') {
+        // （テーブルロック時に取得したものを流用）
+        if ($requestData['shoninRouteCode'] > '0') {
             $toTableType = self::FDB_TABLE_TYPE_SHONIN;
-        } else if ($requestData['kigyoCode'] > '0') {
-            $toTableType = self::FDB_TABLE_TYPE_KIGYO;
-        } else {
-            $toTableType = self::FDB_TABLE_TYPE_MAIN;
         }
-        $toCriteria = $primaryKeys + [
-                'approvedRequestId' => $approvedRequestId,
-                'kigyoCode'         => $primaryKeys['gyoshaCode'],
-                'userId'            => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
-                'createDateTime'    => $updateDateTime,
-            ];
+        $toCriteria += [
+            'approvedRequestId' => $approvedRequestId,
+            'userId'            => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
+            'createDateTime'    => $updateDateTime,
+        ];
 
         //・マスタに登録する前に履歴を登録する
         if ($toTableType === self::FDB_TABLE_TYPE_MAIN || $toTableType === self::FDB_TABLE_TYPE_KIGYO) {
@@ -5310,6 +5368,10 @@ SQL;
         $fdbTableType = $this->getFdbTableType($requestData);
         //・抽出条件
         $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData);
+
+        //・テーブルロック
+        $this->lockFdbTable($fdbTableType, $criteria);
+
         //・FDB情報の削除
         $this->deleteFdbInfo($fdbTableType, $criteria);
 
@@ -6050,14 +6112,37 @@ SQL;
      * 承認処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $makerInfo      メーカー情報
      * @param string $updateDateTime 更新日時
      * @return string 承認依頼ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordsByShonin(array $requestData, string $updateDateTime): string
+    public function updateRecordsByShonin(array $requestData, array $makerInfo, string $updateDateTime): string
     {
         $approvedRequestId = (int)$requestData['approvedRequestId'];
 
+        //・次の承認依頼情報を取得
+        $nextInfo = $this->selectNextApprovedRequestInfo($approvedRequestId);
+
+        //・初回承認依頼時の 企業CD or 業者CD を取得
+        $unapprovedInfo = $this->selectComCodeByUnapproved($approvedRequestId);
+        $toTableType = $unapprovedInfo['tableType'];
+        $toCriteria = [
+            'kigyoCode'        => $unapprovedInfo['kigyoCode'] ?: '0',
+            'gyoshaCode'       => $unapprovedInfo['gyoshaCode'] ?: '0',
+            'makerCode'        => $requestData['makerCode'],
+            'makerPrivateCode' => $requestData['makerPrivateCode'],
+            'commonShohinCode' => $requestData['commonShohinCode'],
+        ];
+
+        //・排他ロック（最終承認時にテーブル更新がある）
+        if (!$nextInfo['isExist']) {
+            $this->lockFdbTable($toTableType, $toCriteria);
+        }
+
+        // '---------------------------------------------------
+        // ' 承認依頼の登録
+        // '---------------------------------------------------
         //・承認ルートCD指定時、M_FDB商品情報_承認依頼を更新
         if ($this->notEmpty($requestData['shoninRouteCode'])) {
             $this->updateFdbShoninRequest($approvedRequestId, $requestData['shoninRouteCode']);
@@ -6067,12 +6152,49 @@ SQL;
         $this->updateFdbShoninHistory($approvedRequestId, $updateDateTime, 1);
 
         //・M_FDB商品情報_承認履歴を登録
-        if ($this->insertFdbShoninHistory($approvedRequestId) > 0) {
+        if ($this->insertFdbShoninHistory($approvedRequestId, $nextInfo) > 0) {
+            //次の承認依頼先を登録した場合、処理中断
             return $requestData['approvedRequestId'];
-        } else {
-            //・最終承認時は'0'
-            return '0';
         }
+
+        // '---------------------------------------------------
+        // ' FDB情報の登録
+        // '---------------------------------------------------
+        //参照元：承認前
+        $fromTableType = self::FDB_TABLE_TYPE_SHONIN;
+        $fromCriteria = $this->getFdbDataCriteria($fromTableType, $requestData);
+        //登録先：企業 or 通常
+        // （テーブルロック時に取得したものを流用）
+        //$toTableType = ...
+        $toCriteria += [
+            'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
+            'createDateTime' => $updateDateTime,
+        ];
+        //履歴テーブルの登録
+        $this->insertFdbDataHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
+        //FDB情報の複写
+        $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+
+        //・公開設定テーブルの更新を行う
+        //承認依頼時の仕入先CDとASPITメーカーCDを取得
+        $shiiresakiCode = $this->selectShiiresakiCodeByUnapproved((int)$requestData['approvedRequestId']);
+        $aspitMakerCode = $this->selectAspitMakerCodeByUnapproved((int)$requestData['approvedRequestId']);
+        //参照元：承認前
+        $fromCriteria['shiiresakiCode'] = $shiiresakiCode;
+        $fromCriteria['aspitMakerCode'] = $aspitMakerCode;
+        //登録先：通常
+        $toTableType = self::FDB_TABLE_TYPE_MAIN;
+        $toCriteria['shiiresakiCode'] = $shiiresakiCode;
+        $toCriteria['aspitMakerCode'] = $aspitMakerCode;
+        //公開設定の履歴テーブル登録
+        $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
+
+        //・公開設定を複写
+        $this->updateFdbPublishSettingAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+        $this->updateFdbMakerEntryInAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+
+        //・最終承認時は'0'
+        return '0';
     }
 
     /**
@@ -6230,17 +6352,14 @@ SQL;
     }
 
     /**
-     * [M_FDB商品情報_承認履歴]の登録処理。
+     * 次の承認依頼先情報の取得処理。
      *
-     * @param int $approvedRequestId 承認依頼ID
-     * @return int 登録件数
+     * @param int $requestId 承認依頼ID
+     * @return array 次の承認依頼先情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertFdbShoninHistory(int $approvedRequestId): int
+    private function selectNextApprovedRequestInfo(int $requestId): array
     {
-        $aspitSession = $this->getAspitSession();
-
-        //・次の承認依頼先を取得する
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -6265,7 +6384,7 @@ SELECT
      FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
      INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
      ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
-     WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
+     WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :requestId
      ORDER BY
          CASE [M_FDB商品情報_承認履歴].[承認担当利用者区分] WHEN 3 THEN 1 WHEN 2 THEN 2 WHEN 6 THEN 3 ELSE NULL END
         ,[M_FDB商品情報_承認履歴].[承認段階] DESC
@@ -6281,18 +6400,43 @@ SELECT
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
+        $stmt->bindIntValue('requestId', $requestId);
         //１行の全項目取得
         try {
             $data = $stmt->selectFirstRow();
-            if ($data['次承認段階'] === '0' && $data['承認依頼先ユーザID'] === '') {
-                //次の承認が無いので登録しない
-                return 0;
-            }
+            return [
+                'kigyoCode' => $data['承認依頼先ユーザ企業CD'],
+                'step'      => $data['次承認段階'],
+                'isExist'   => $data['次承認段階'] !== '0' || $data['承認依頼先ユーザID'] !== '',
+            ];
         } catch (AspitNoRecordException $e) {
-            //次の承認が無いので登録しない
+            //次の承認依頼先が無い
+            return [
+                'isExist' => false,
+            ];
+        }
+    }
+
+    /**
+     * [M_FDB商品情報_承認履歴]の登録処理。
+     *
+     * @param int   $requestId 承認依頼ID
+     * @param array $nextInfo  次の承認依頼情報
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertFdbShoninHistory(int $requestId, array $nextInfo = []): int
+    {
+        //・次の承認依頼情報を取得
+        if (!$this->notEmpty($nextInfo)) {
+            $nextInfo = $this->selectNextApprovedRequestInfo($requestId);
+        }
+        //・次の承認が無いので登録しない
+        if (!$nextInfo['isExist']) {
             return 0;
         }
+
+        $aspitSession = $this->getAspitSession();
 
         //SQL構築
         $sql = <<<SQL
@@ -6313,24 +6457,24 @@ INSERT INTO [M_FDB商品情報_承認履歴] (
  FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
  INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
  ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
- WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :approvedRequestId
+ WHERE [M_FDB商品情報_承認依頼].[承認依頼ID] = :requestId
  ORDER BY
     CASE [M_FDB商品情報_承認履歴].[承認担当利用者区分] WHEN 3 THEN 1 WHEN 2 THEN 2 WHEN 6 THEN 3 ELSE NULL END
     ,[M_FDB商品情報_承認履歴].[承認段階] DESC
 SQL;
         //・次の承認段階がない場合、[承認段階]=1で登録
-        if ($data['次承認段階'] === '0') {
+        if ($nextInfo['step'] === '0') {
             $sql = str_replace('[M_FDB商品情報_承認履歴].[承認担当利用者区分] AS [承認担当利用者区分]', ':approvedUserType', $sql);
             $sql = str_replace('[M_FDB商品情報_承認履歴].[承認段階] + 1 AS [承認段階]', ':approvedStep', $sql);
             $sql = str_replace('[M_FDB商品情報_承認履歴].[承認担当企業CD] AS [承認担当企業CD]', ':approvedComCode', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('approvedRequestId', $approvedRequestId);
-        if ($data['次承認段階'] === '0') {
+        $stmt->bindIntValue('requestId', $requestId);
+        if ($nextInfo['step'] === '0') {
             $stmt->bindIntValue('approvedUserType', $aspitSession->workUserType() === UserType::MAKER ? UserType::SHIIRE : UserType::HONBU);
             $stmt->bindIntValue('approvedStep', 1);
-            $stmt->bindIntValue('approvedComCode', $data['承認依頼先ユーザ企業CD']);
+            $stmt->bindIntValue('approvedComCode', $nextInfo['kigyoCode']);
         }
         //INSERT実行
         return $stmt->executeSql();
@@ -6374,59 +6518,6 @@ SQL;
         $stmt->bindIntValue('requestId', $requestId);
         //UPDATE実行
         return $stmt->executeSql();
-    }
-
-    /**
-     * 最終承認のFDB情報レコード更新処理。
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $makerInfo      メーカー情報
-     * @param string $updateDateTime 更新日時
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateRecordsByLastApproved(array $requestData, array $makerInfo, string $updateDateTime): int
-    {
-        //・FDB情報テーブルの更新を行う
-        //参照元：承認前
-        $fromTableType = self::FDB_TABLE_TYPE_SHONIN;
-        $fromCriteria = $this->getFdbDataCriteria($fromTableType, $requestData);
-        //登録先：企業 or 通常
-        $keys = $this->selectComCodeByUnapproved((int)$requestData['approvedRequestId']);
-        $toTableType = $keys['tableType'];
-        $toCriteria = [
-            'kigyoCode'        => $keys['kigyoCode'] ?: '0',
-            'gyoshaCode'       => $keys['gyoshaCode'] ?: '0',
-            'makerCode'        => $requestData['makerCode'],
-            'makerPrivateCode' => $requestData['makerPrivateCode'],
-            'commonShohinCode' => $requestData['commonShohinCode'],
-            'userId'           => $makerInfo['関連ﾕｰｻﾞID'] ?: $this->getAspitSession()->logonUserId(),
-            'createDateTime'   => $updateDateTime,
-        ];
-        //履歴テーブルの登録
-        $this->insertFdbDataHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
-        //FDB情報の複写
-        $count = $this->updateFdbInfoAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
-
-        //・公開設定テーブルの更新を行う
-        //承認依頼時の仕入先CDとASPITメーカーCDを取得
-        $shiiresakiCode = $this->selectShiiresakiCodeByUnapproved((int)$requestData['approvedRequestId']);
-        $aspitMakerCode = $this->selectAspitMakerCodeByUnapproved((int)$requestData['approvedRequestId']);
-        //参照元：承認前
-        $fromCriteria['shiiresakiCode'] = $shiiresakiCode;
-        $fromCriteria['aspitMakerCode'] = $aspitMakerCode;
-        //登録先：通常
-        $toTableType = self::FDB_TABLE_TYPE_MAIN;
-        $toCriteria['shiiresakiCode'] = $shiiresakiCode;
-        $toCriteria['aspitMakerCode'] = $aspitMakerCode;
-        //公開設定の履歴テーブル登録
-        $this->insertFdbPublishHistory($fromTableType, $fromCriteria, $toTableType, $toCriteria, $updateDateTime);
-
-        //・公開設定を複写
-        $count += $this->updateFdbPublishSettingAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
-        $count += $this->updateFdbMakerEntryInAsCopy($fromTableType, $fromCriteria, $toTableType, $toCriteria);
-
-        return $count;
     }
 
     /**
@@ -6550,12 +6641,10 @@ SQL;
      */
     public function updateRecordsByReject(array $requestData, string $updateDateTime): int
     {
-        $criteria = [
-            'gyoshaCode'       => $requestData['gyoshaCode'],
-            'makerCode'        => $requestData['makerCode'],
-            'makerPrivateCode' => $requestData['makerPrivateCode'],
-            'commonShohinCode' => $requestData['commonShohinCode'],
-        ];
+        $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
+        $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData);
+        //・排他ロック
+        $this->lockFdbTable($fdbTableType, $criteria);
         //・却下処理
         return $this->updateFdbShohinHistoryByReject($requestData['approvedRequestId'], $criteria, $updateDateTime, $requestData['rejectReason']);
     }
@@ -6580,7 +6669,7 @@ SQL;
         //・承認前を削除
         if ($count > 0) {
             $fdbTableType = self::FDB_TABLE_TYPE_SHONIN;
-            $criteria += ['approvedRequestId' => $requestId];
+            $criteria['approvedRequestId'] = $requestId;
             //FDB情報を削除
             $this->deleteFdbInfo($fdbTableType, $criteria);
             //公開設定を削除
