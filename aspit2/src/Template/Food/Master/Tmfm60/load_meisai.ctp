@@ -67,24 +67,24 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択']]); ?>
                     </td>
                     <td class="user-code">
-                        <span class="link-text" data-user-code="<?= h($row['会員様コード']); ?>"><?= h($row['会員様コード']); ?></span>
+                        <span class="link-text" data-user-code="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞID']); ?></span>
                     </td>
                     <td class="user-name">
-                        <span class="link-text" data-user-code="<?= h($row['会員様コード']); ?>"><?= h($row['ユーザ名']); ?></span>
+                        <span class="link-text" data-user-code="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞ名']); ?></span>
                     </td>
                     <td class="mail-address">
-                        <?= h($row['メールアドレス']); ?>
+                        <?= h($row['ﾒｰﾙｱﾄﾞﾚｽ']); ?>
                     </td>
                     <td class="eigyosho-code">
-                        <?php if ($row['営業所CD'] != 0): ?>
-                            <?= h($row['営業所CD']); ?>
+                        <?php if ($row['店舗CD'] != 0): ?>
+                            <?= h($row['店舗CD']); ?>
                         <?php endif; ?>
                     </td>
                     <td class="eigyosho-name">
-                        <?php if ($row['営業所CD'] == 0): ?>
+                        <?php if ($row['店舗CD'] == 0): ?>
                             営業所なし
                         <?php else: ?>
-                            <?= h($row['営業所名']); ?>
+                            <?= h($row['店舗名称']); ?>
                         <?php endif; ?>
                     </td>
                 </tr>

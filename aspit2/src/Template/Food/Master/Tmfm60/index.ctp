@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
@@ -92,7 +93,14 @@ use App\View\AspitFoodView;
                 表示順
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->radio('displayOrder', ['1' => '会員様コード', '2' => 'ユーザ名', '3' => '営業所CD'], ['val' => 1]); ?>
+                <?php
+                $filterList = [
+                    ExistsFilter::EXISTS     => '利用可能ユーザ',
+                    ExistsFilter::NOT_EXISTS => '利用停止中ユーザ',
+                    ExistsFilter::ALL        => '全て',
+                ];
+                ?>
+                <?= $this->AspitFood->radio('searchUser_filterType', $filterList, ['val' => ExistsFilter::EXISTS]); ?>
             </td>
         </tr>
         <tr>
