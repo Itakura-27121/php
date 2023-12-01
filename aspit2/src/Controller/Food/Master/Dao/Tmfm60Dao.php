@@ -163,8 +163,8 @@ INSERT INTO [dbo].[WTM_仕入先ユーザ情報画面]
 ,[利用可否]
 )
 SELECT
- @createDateTime AS [作成日時]
-,@aspitId AS [AspitID]
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
 ,99999 AS [行番号]
 ,0 AS [選択]
 ,ユーザ.[ﾕｰｻﾞID] AS [ﾕｰｻﾞID]
@@ -483,7 +483,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [ ] WITH(NOLOCK)
+ FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_01
  AND [AspitID] = :aspitId_01
  AND [行番号] > 0

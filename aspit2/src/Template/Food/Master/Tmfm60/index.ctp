@@ -93,14 +93,7 @@ use App\View\AspitFoodView;
                 表示順
             </td>
             <td class="cell-criteria-field">
-                <?php
-                $filterList = [
-                    ExistsFilter::EXISTS     => '利用可能ユーザ',
-                    ExistsFilter::NOT_EXISTS => '利用停止中ユーザ',
-                    ExistsFilter::ALL        => '全て',
-                ];
-                ?>
-                <?= $this->AspitFood->radio('searchUser_filterType', $filterList, ['val' => ExistsFilter::EXISTS]); ?>
+                <?= $this->AspitFood->radio('displayOrder', ['1' => '会員様コード', '2' => 'ユーザ名', '3' => '営業所CD'], ['val' => 1]); ?>
             </td>
         </tr>
         <tr>
@@ -134,7 +127,14 @@ use App\View\AspitFoodView;
                 表示対象
             </td>
             <td class="cell-criteria-field" colspan="3">
-                <?= $this->AspitFood->radio('searchUser_filterType', ['0' => '利用可能ユーザ', '1' => '利用停止中ユーザ', '2' => '全て'], ['val' => 0]); ?>
+                <?php
+                $filterList = [
+                    ExistsFilter::EXISTS     => '利用可能ユーザ',
+                    ExistsFilter::NOT_EXISTS => '利用停止中ユーザ',
+                    ExistsFilter::ALL        => '全て',
+                ];
+                ?>
+                <?= $this->AspitFood->radio('searchUser_filterType', $filterList, ['val' => ExistsFilter::EXISTS]); ?>
             </td>
         </tr>
     </table>
