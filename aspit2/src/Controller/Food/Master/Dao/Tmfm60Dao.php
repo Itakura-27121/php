@@ -15,7 +15,9 @@ use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -56,21 +58,6 @@ class Tmfm60Dao extends BaseAspitFoodDao
     }
 
     //region index等での利用を想定したサンプルメソッド群
-
-    /**
-     * 仕入先ユーザチェック処理。
-     *
-     * @return bool
-     */
-    public function selectExistUserMaster(): bool
-    {
-        $userCheck = $this->getAspitSession()->workUserType();
-        //存在チェック
-        if ($userCheck != 2){
-            return false;
-        }
-        return true;
-    }
 
     //endregion
 
@@ -162,17 +149,17 @@ SQL;
     private function insertWorkByCriteria(string $createDateTime, array $criteria): int
     {
         //SQL構築
-        $sql = <<<SQL
-INSERT INTO [WTM_仕入先ユーザ情報画面]
+        $insertSql  = <<<SQL
+INSERT INTO [dbo].[WTM_仕入先ユーザ情報画面]
 ([作成日時]
 ,[AspitID]
 ,[行番号]
 ,[選択]
-,[会員様コード]
-,[ユーザ名]
-,[メールアドレス]
-,[営業所CD]
-,[営業所名]
+,[ﾕｰｻﾞID]
+,[ﾕｰｻﾞ名]
+,[ﾒｰﾙｱﾄﾞﾚｽ]
+,[店舗CD]
+,[店舗名称]
 ,[利用可否]
 )
 SELECT
@@ -180,29 +167,70 @@ SELECT
 ,:aspitId AS [AspitID]
 ,99999 AS [行番号]
 ,0 AS [選択]
-,[ﾕｰｻﾞID]
-,[ﾕｰｻﾞ名]
-,[メールアドレス]
-,[店舗CD]
-,[店舗名称]
-,0 AS [利用可否]
- FROM [M_ユーザ] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
-  AND [利用者区分] = 2
+,ユーザ.[ﾕｰｻﾞID] AS [ﾕｰｻﾞID]
+,ユーザ.[ﾕｰｻﾞ名] AS [ﾕｰｻﾞ名]
+,ユーザ.[ﾒｰﾙｱﾄﾞﾚｽ] AS [ﾒｰﾙｱﾄﾞﾚｽ]
+,ユーザ.[店舗CD] AS [店舗CD]
+,ユーザ.[店舗名称] AS [店舗名称]
+,ユーザ.[利用可否]
+ FROM (SELECT *,0 AS [利用可否] FROM [M_ユーザ] WHERE 1=0) AS ユーザ
 SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        //--------------------
+        // 表示順
+        //[行番号]の置換
+        //--------------------
+        $search = ',99999 AS [行番号]';
+        $sortColumns = [];
+        switch ($criteria['displayOrder']) {
+            default:
+            case '1':
+                //会員様コード
+                $sortColumns[] = '[利用可否] DESC';
+                $sortColumns[] = '[ﾕｰｻﾞID]';
+                break;
+            case '2':
+                //ユーザ名
+                $sortColumns[] = '[利用可否] DESC';
+                $sortColumns[] = '[ﾕｰｻﾞ名]';
+                $sortColumns[] = '[ﾕｰｻﾞID]';
+                break;
+            case '3':
+                //営業所CD
+                $sortColumns[] = '[店舗CD]';
+                $sortColumns[] = '[利用可否] DESC';
+                $sortColumns[] = '[ﾕｰｻﾞID]';
+                break;
+        }
+        $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
+        $insertSql  = str_replace($search, $replace, $insertSql);
+        $insertSql .= ' ORDER BY [行番号] ';
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
         // 残りの条件は後述
         //---------------------------------------------------------
 
-        // 表示対象（利用可能ユーザ・全て）
-        if ($criteria[searchUser_filterType] !== "1") {
-
+        //置換用のSQL構築
+        $sqlList = [];
+        if ($criteria['searchUser_filterType'] === ExistsFilter::EXISTS || $criteria['searchUser_filterType'] === ExistsFilter::ALL) {
+            //利用可能ユーザ
+            $sql = <<<SQL
+SELECT
+ [ﾕｰｻﾞID]
+,[ﾕｰｻﾞ名]
+,[ﾒｰﾙｱﾄﾞﾚｽ]
+,[店舗CD]
+,[店舗名称]
+,1 AS [利用可否]
+ FROM [M_ユーザ] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode_1
+  AND [利用者区分] = 2
+SQL;
+            $parameterInfoList->addIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
             //--------------------
             // 会員様コード（ﾕｰｻﾞID）
             //--------------------
@@ -257,62 +285,23 @@ SQL;
                         break;
                 }
             }
-            // 表示対象（利用可能ユーザ）
-            if ($criteria[searchUser_filterType] === "0"){
-                //--------------------
-                // 表示順
-                //--------------------
-                $sortColumns = [];
-                switch ($criteria['displayOrder']) {
-                    default:
-                    case '1':
-                        //会員様コード
-                        $sortColumns[] = '[M_ﾕｰｻﾞ].[ﾕｰｻﾞID]';
-                        break;
-                    case '2':
-                        //ユーザ名
-                        $sortColumns[] = '[M_ﾕｰｻﾞ].[ﾕｰｻﾞ名]';
-                        $sortColumns[] = '[M_ﾕｰｻﾞ].[ﾕｰｻﾞID]';
-                        break;
-                    case '3':
-                        //営業所CD
-                        $sortColumns[] = '[M_ﾕｰｻﾞ].[店舗CD]';
-                        $sortColumns[] = '[M_ﾕｰｻﾞ].[ﾕｰｻﾞID]';
-                        break;
-                }
-                $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
-                $sql = str_replace(',99999 AS [行番号]', $replace, $sql);
-
-                $sql .= ' ORDER BY [行番号] ';
-            }
+            $sqlList[] = $sql;
         }
-
-        // 表示対象（全て）
-        if ($criteria[searchUser_filterType] === "2"){
-            $sql .= ' UNION ';
-            $sql .= ' SELECT';
-            $sql .= ':createDateTime AS [作成日時]';
-            $sql .= ',:aspitId AS [AspitID]';
-            $sql .= ',99999 AS [行番号]';
-            $sql .= ',0 AS [選択]';
-            $sql .= ',[ﾕｰｻﾞID]';
-            $sql .= ',[ﾕｰｻﾞ名]';
-            $sql .= ',[メールアドレス]';
-            $sql .= ',[店舗CD]';
-            $sql .= ',[店舗名称]';
-            $sql .= ' ,1 ';
-            $sql .= '   FROM [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)';
-            $sql .= ' WHERE [企業CD] = :kigyoCode';
-            $sql .= '   AND [利用者区分] = 2';
-
-            $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-            $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-            $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
-
-        // 表示対象（利用停止中ユーザ・全て）
-        if ($criteria[searchUser_filterType] !== "0") {
-
+        if ($criteria['searchUser_filterType'] === ExistsFilter::NOT_EXISTS || $criteria['searchUser_filterType'] === ExistsFilter::ALL) {
+            //利用停止中ユーザ
+            $sql = <<<SQL
+SELECT
+ [ﾕｰｻﾞID]
+,[ﾕｰｻﾞ名]
+,[ﾒｰﾙｱﾄﾞﾚｽ]
+,[店舗CD]
+,[店舗名称]
+,0 AS [利用可否]
+ FROM [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode_2
+  AND [利用者区分] = 2
+SQL;
+            $parameterInfoList->addIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
             //--------------------
             // 会員様コード（ﾕｰｻﾞID）
             //--------------------
@@ -367,74 +356,19 @@ SQL;
                         break;
                 }
             }
-            // 表示対象（利用停止中ユーザ）
-            if ($criteria[searchUser_filterType] === "1"){
-                //--------------------
-                // 利用可否
-                //--------------------
-                $replace = ',1 AS [利用可否]';
-                $sql = str_replace(',0 AS [利用可否]', $replace, $sql);
-
-                //--------------------
-                // 表示順
-                //--------------------
-                $sortColumns = [];
-                switch ($criteria['displayOrder']) {
-                    default:
-                    case '1':
-                        //会員様コード
-                        $sortColumns[] = '[M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID]';
-                        break;
-                    case '2':
-                        //ユーザ名
-                        $sortColumns[] = '[M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞ名]';
-                        $sortColumns[] = '[M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID]';
-                        break;
-                    case '3':
-                        //営業所CD
-                        $sortColumns[] = '[M_利用停止ﾕｰｻﾞ].[店舗CD]';
-                        $sortColumns[] = '[M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID]';
-                        break;
-                }
-                $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
-                $sql = str_replace(',99999 AS [行番号]', $replace, $sql);
-
-                $sql .= ' ORDER BY [行番号] ';
-            }
-        }
-        if ($criteria[searchUser_filterType] === "2") {
-            //--------------------
-            // 表示順　未完成、表示対象全ての時の
-            //--------------------
-            $sortColumns = [];
-            switch ($criteria['displayOrder']) {
-                default:
-                case '1':
-                    //会員様コード
-                    $sortColumns[] = '[検索ﾕｰｻﾞ].[ﾕｰｻﾞID]';
-                    $sortColumns[] = '[検索ﾕｰｻﾞ].[利用可否]';
-                    break;
-                case '2':
-                    //ユーザ名
-                    $sortColumns[] = '[検索ﾕｰｻﾞ].[ﾕｰｻﾞ名]';
-                    $sortColumns[] = '[検索ﾕｰｻﾞ].[利用可否]';
-                    $sortColumns[] = '[検索ﾕｰｻﾞ].[ﾕｰｻﾞID]';
-                    break;
-                case '3':
-                    //営業所CD
-                    $sortColumns[] = '[検索ﾕｰｻﾞ].[店舗CD]';
-                    $sortColumns[] = '[検索ﾕｰｻﾞ].[利用可否]';
-                    $sortColumns[] = '[検索ﾕｰｻﾞ].[ﾕｰｻﾞID]';
-                    break;
-            }
-            $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
-            $sql = str_replace(',99999 AS [行番号]', $replace, $sql);
+            $sqlList[] = $sql;
         }
 
-            //プリペアドステートメント
-        $stmt = $this->prepare($sql);
+        //サブクエリの置換
+        $search = 'SELECT *,0 AS [利用可否] FROM [M_ユーザ] WHERE 1=0';
+        $replace = implode(' UNION ALL ', $sqlList);
+        $insertSql  = str_replace($search, $replace, $insertSql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($insertSql);
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
+
     }
 
     /**
@@ -534,11 +468,11 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * [WTM_仕入先ユーザ情報画面]レコード取得処理（ページネーションあり）。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
@@ -549,15 +483,15 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+ FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_01
+ AND [AspitID] = :aspitId_01
  AND [行番号] > 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_01', $createDateTime);
+        $stmt->bindStrValue('aspitId_01', $this->getAspitID());
         try {
             //集約結果取得
             $pagingData->total = $stmt->selectCaluculateFirst();
@@ -571,26 +505,24 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
+ [行番号]
+,[選択]
 ,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+,[ﾕｰｻﾞ名]
+,[ﾒｰﾙｱﾄﾞﾚｽ]
+,[店舗CD]
+,[店舗名称]
+,[利用可否]
+ FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_02
+ AND [AspitID] = :aspitId_02
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
  ORDER BY [行番号]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_02', $createDateTime);
+        $stmt->bindStrValue('aspitId_02', $this->getAspitID());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
@@ -677,61 +609,68 @@ SQL;
      * TODO: 使用しない場合サンプルメソッドは削除すること
      * TODO: ※MERGE文のサンプルとしてINSERTも書いておく。
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
      * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
+     * @param bool $isStart true：利用開始の場合、false：利用停止の場合
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $createDateTime, string $updateDateTime,string $isStart): int
+    public function updateRecords(string $createDateTime, string $updateDateTime,bool $isStart): int
     {
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING
-(SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[削除フラグ]
-,:logonUserId AS ﾕｰｻﾞID
-,:updateDateTime AS 更新日付
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-) AS TMP
- ON TMP.[プロトタイプCD] = [Z_プロトタイプ用].[プロトタイプCD]
- WHEN MATCHED AND [削除フラグ] = 1 THEN
- DELETE
- WHEN MATCHED AND [削除フラグ] = 0 THEN
- UPDATE SET
- [プロトタイプ名称] = TMP.[プロトタイプ名称]
-,[プロトタイプ区分] = TMP.[プロトタイプ区分]
-,[プロトタイプ数量] = TMP.[プロトタイプ数量]
-,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
-,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
- WHEN NOT MATCHED THEN
- INSERT
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
+INSERT INTO [M_ユーザ]
+([ﾕｰｻﾞID]
+,[企業CD]
+,[店舗CD]
+,[企業名称]
+,[店舗名称]
+,[ﾕｰｻﾞ名]
+,[ﾊﾟｽﾜｰﾄﾞ]
+,[利用者区分]
+,[ﾒｰﾙｱﾄﾞﾚｽ]
+,[IPｱﾄﾞﾚｽ]
+,[権限区分]
+,[SPﾕｰｻﾞ区分]
+,[ﾏｲﾒﾆｭｰ使用区分]
+,[ﾛｸﾞｲﾝ履歴使用区分]
+,[Email公開]
+,[お客様情報更新]
+,[urlcheck]
+,[CXDネクストSSO使用区分]
+,[CXDネクスト顧客CD]
+,[CXDネクスト店舗CD]
+,[更新日付])
+SELECT
+[WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
+,[M_利用停止ﾕｰｻﾞ].[企業CD]
+,[WTM_仕入先ユーザ情報画面].[営業所CD]
+,[M_利用停止ﾕｰｻﾞ].[企業名称]
+,[WTM_仕入先ユーザ情報画面].[営業所名]
+,[WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞ名]
+,[ﾊﾟｽﾜｰﾄﾞ]
+,[M_利用停止ﾕｰｻﾞ].[利用者区分]
+,[WTM_仕入先ユーザ情報画面].[ﾒｰﾙｱﾄﾞﾚｽ]
+,[M_利用停止ﾕｰｻﾞ].[IPｱﾄﾞﾚｽ]
+,[M_利用停止ﾕｰｻﾞ].[権限区分]
+,[M_利用停止ﾕｰｻﾞ].[SPﾕｰｻﾞ区分]
+,[M_利用停止ﾕｰｻﾞ].[ﾏｲﾒﾆｭｰ使用区分]
+,[M_利用停止ﾕｰｻﾞ].[ﾛｸﾞｲﾝ履歴使用区分]
+,[M_利用停止ﾕｰｻﾞ].[Email公開]
+,[M_利用停止ﾕｰｻﾞ].[お客様情報更新]
+,[M_利用停止ﾕｰｻﾞ].[urlcheck]
+,[CXDネクストSSO使用区分]
+,[CXDネクスト顧客CD]
+,[CXDネクスト店舗CD]
 ,[更新日付]
-)
- VALUES
-(TMP.[プロトタイプCD]
-,TMP.[プロトタイプ名称]
-,TMP.[プロトタイプ区分]
-,TMP.[プロトタイプ数量]
-,TMP.[プロトタイプ倍率]
-,TMP.[プロトタイプファイル名]
-,TMP.[ﾕｰｻﾞID]
-,TMP.[更新日付]
-);
+ FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
+ LEFT JION [M_利用停止ﾕｰｻﾞ]
+    ON [M_利用停止ﾕｰｻﾞ].[企業CD] = :kigyoCode
+    AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = :logonUserId
+    AND [M_利用停止ﾕｰｻﾞ].[利用者区分] = 2
+ WHERE [作成日時] = :createDateTime
+    AND [AspitID] = :aspitId
+    AND [選択] = :check_
 SQL;
 
         //プリペアドステートメント
@@ -740,6 +679,11 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+        if (!$isStart){
+            $replace = 'FROM [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)';
+            $stmt = str_replace('FROM [M_ユーザ] WITH(NOLOCK)', $replace, $stmt);
+        }
         //更新処理
         return $stmt->executeSql();
     }

@@ -541,20 +541,13 @@ function afValidate_updateRecords(vIsStart) {
     //    alert("ユーザが選択されていません。");
     //    return false;
     //}
-    //ユーザ名：更新許可チェック
-    if (!vIsStart) {
-        if (!confirm("選択ユーザがあります。利用停止処理を行いますか。")) {
-            return false;
-        }
-        //チェックOK
-        return true;
-    }else {
-        if (!confirm("選択ユーザがあります。利用開始処理を行いますか。")) {
-            return false;
-        }
-        //チェックOK
-        return true;
+    // 更新確認
+    const xActionName = isStart ? "利用開始処理" : "利用停止処理";
+    if (!confirm(`選択ユーザがあります。${xActionName}を行いますか。`)) {
+        return false;
     }
+//チェックOK
+    return true;
 }
 
 /**
@@ -676,7 +669,7 @@ function afValidate_loadLayerInsert(isUpdate) {
 
     //E_mail：メールアドレス文字列チェック
     $obj = $("#e_mail_loadLayerInsert");
-    if (!aspit.isValidMailAddress($obj)) {
+    if (!aspit.validateMailAddress($obj)) {
         return false;
     }
     if (!aspit.validateMaxLength($obj, "E_mail", 50)) {

@@ -38,9 +38,9 @@
 //DateObj
 //セレクトボックス用のDeferredインタフェース
 //編集フラグ
-var isModified_layerPatternSetting;
+let isModified_layerPatternSetting;
 //画面遷移用URL文字列
-var isPopupUrlString = IS_POPUP ? "?popup=1" : "";
+const isPopupUrlString = IS_POPUP ? "?popup=1" : "";
 
 //----- 共通定義の上書き
 /**
@@ -281,7 +281,7 @@ function asOnClickSearchExecute() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartMeisaiPagination(vObj, vPaginatorName) {
-    var xPrevValue = vObj.prevValue;
+    const xPrevValue = vObj.prevValue;
     //入力明細データを検証する
     if (!afValidateMeisaiForm()) {
         if (vObj.tagName.toLowerCase() === "select") {
@@ -300,9 +300,9 @@ function asStartMeisaiPagination(vObj, vPaginatorName) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateSearchForm() {
-    var $patternCodeFrom = $(searchForm.patternCodeFrom);
-    var $patternCodeTo = $(searchForm.patternCodeTo);
-    var $patternName = $(searchForm.patternName);
+    const $patternCodeFrom = $(searchForm.patternCodeFrom);
+    const $patternCodeTo = $(searchForm.patternCodeTo);
+    const $patternName = $(searchForm.patternName);
     //パターンコード：数値チェック(4,0)
     if (!aspit.validateNumericCode1($patternCodeFrom, "パターンコード(From)", 4)) {
         return false;
@@ -464,12 +464,12 @@ function asOnClickPatternName(vObj) {
  *
  */
 function asOnClick_loadTab(vMode) {
-    var xLoadTabNendo_1 = $("#loadTabNendo_1");
-    var xLoadTabNendo_2 = $("#loadTabNendo_2");
-    var xLoadTabNendo_3 = $("#loadTabNendo_3");
-    var xCriteriaTabContent_1 = $("#criteriaTabContent_1");
-    var xCriteriaTabContent_2 = $("#criteriaTabContent_2");
-    var xCriteriaTabContent_3 = $("#criteriaTabContent_3");
+    const xLoadTabNendo_1 = $("#loadTabNendo_1");
+    const xLoadTabNendo_2 = $("#loadTabNendo_2");
+    const xLoadTabNendo_3 = $("#loadTabNendo_3");
+    const xCriteriaTabContent_1 = $("#criteriaTabContent_1");
+    const xCriteriaTabContent_2 = $("#criteriaTabContent_2");
+    const xCriteriaTabContent_3 = $("#criteriaTabContent_3");
     xLoadTabNendo_1.removeClass("tab-on");
     xLoadTabNendo_2.removeClass("tab-on");
     xLoadTabNendo_3.removeClass("tab-on");
@@ -587,7 +587,7 @@ function asOnClickUpdateData() {
  */
 function afValidateUpdateDate() {
     //パターンコード
-    var $patternCode = $(patternForm.patternCode);
+    const $patternCode = $(patternForm.patternCode);
     if ($patternCode.prop("type") !== "hidden" && $patternCode.is(":visible")) {
         if (!aspit.validateNotEmpty($patternCode, "パターンコード")) {
             return false;
@@ -597,7 +597,7 @@ function afValidateUpdateDate() {
         }
     }
     //パターン名
-    var $patternName = $(patternForm.patternName);
+    const $patternName = $(patternForm.patternName);
     if (!aspit.validateMaxLength($patternName, "パターン名", 50)) {
         return false;
     }
@@ -605,7 +605,7 @@ function afValidateUpdateDate() {
         return false;
     }
     //日／労働時間(社員)
-    var $dayWorkTime_Shain = $("#dayWorkTime_Shain");
+    const $dayWorkTime_Shain = $("#dayWorkTime_Shain");
     if (!aspit.validateNotEmpty($dayWorkTime_Shain, "日／労働時間(社員)")) {
         return false;
     }
@@ -616,7 +616,7 @@ function afValidateUpdateDate() {
         return false;
     }
     //日／労働時間(ＰＡ)
-    var $dayWorkTime_PA = $("#dayWorkTime_PA");
+    const $dayWorkTime_PA = $("#dayWorkTime_PA");
     if (!aspit.validateNotEmpty($dayWorkTime_PA, "日／労働時間(ＰＡ)")) {
         return false;
     }
@@ -627,7 +627,7 @@ function afValidateUpdateDate() {
         return false;
     }
     //週／労働時間(社員)
-    var $weekWorkTime_Shain = $("#weekWorkTime_Shain");
+    const $weekWorkTime_Shain = $("#weekWorkTime_Shain");
     if (!aspit.validateNotEmpty($weekWorkTime_Shain, "週／労働時間(社員)")) {
         return false;
     }
@@ -638,7 +638,7 @@ function afValidateUpdateDate() {
         return false;
     }
     //週／労働時間(ＰＡ)
-    var $weekWorkTime_PA = $("#weekWorkTime_PA");
+    const $weekWorkTime_PA = $("#weekWorkTime_PA");
     if (!aspit.validateNotEmpty($weekWorkTime_PA, "週／労働時間(ＰＡ)")) {
         return false;
     }
@@ -649,7 +649,7 @@ function afValidateUpdateDate() {
         return false;
     }
     //週／労働時間／月・年換算用(社員)
-    var $monthWorkTime_Shain = $("#monthWorkTime_Shain");
+    const $monthWorkTime_Shain = $("#monthWorkTime_Shain");
     if (!aspit.validateNotEmpty($monthWorkTime_Shain, "週／労働時間／月・年換算用(社員)")) {
         return false;
     }
@@ -660,7 +660,7 @@ function afValidateUpdateDate() {
         return false;
     }
     //週／労働時間／月・年換算用(ＰＡ)
-    var $monthWorkTime_PA = $("#monthWorkTime_PA");
+    const $monthWorkTime_PA = $("#monthWorkTime_PA");
     if (!aspit.validateNotEmpty($monthWorkTime_PA, "週／労働時間／月・年換算用(ＰＡ)")) {
         return false;
     }
@@ -671,7 +671,7 @@ function afValidateUpdateDate() {
         return false;
     }
     //日／労働時間(留学生)
-    var $dayWorkTime_Foreign = $("#dayWorkTime_Foreign");
+    const $dayWorkTime_Foreign = $("#dayWorkTime_Foreign");
     if (!aspit.validateNotEmpty($dayWorkTime_Foreign, "日／労働時間(留学生)")) {
         return false;
     }
@@ -682,7 +682,7 @@ function afValidateUpdateDate() {
         return false;
     }
     //週／労働時間(留学生)
-    var $weekWorkTime_Foreign = $("#weekWorkTime_Foreign");
+    const $weekWorkTime_Foreign = $("#weekWorkTime_Foreign");
     if (!aspit.validateNotEmpty($weekWorkTime_Foreign, "週／労働時間(留学生)")) {
         return false;
     }
@@ -693,9 +693,10 @@ function afValidateUpdateDate() {
         return false;
     }
     //所定時間（社員）、所定時間（PA）
-    if ($("#nendo_1").val()) { //変形労働種別が月変形でない場合はundefinedなのでfalse
+    const $nendo_1 = $("#nendo_1");
+    if ($nendo_1.val()) { //変形労働種別が月変形でない場合はundefinedなのでfalse
         let xIdx1, xIdx2;
-        const xSuffixList = [$("#nendo_1").val(), $("#nendo_2").val(), $("#nendo_3").val()];
+        const xSuffixList = [$nendo_1.val(), $("#nendo_2").val(), $("#nendo_3").val()];
         for (xIdx1 = 0; xIdx1 <= 2; xIdx1++) {
             for (xIdx2 = 1; xIdx2 <= 12; xIdx2++) {
                 const xNenGetsudo = xSuffixList[xIdx1] + ("00" + xIdx2).slice(-2);
@@ -793,7 +794,7 @@ function asUpdateData(vData) {
  */
 function asOpenPatternSettingLayer(vData) {
     isModified_layerPatternSetting = false;
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -808,7 +809,7 @@ function asOpenPatternSettingLayer(vData) {
         , success: function () {
             aspit.openLayer(xLayerLevel, 10, 10);
             asOnClick_loadTab(2);
-            var $resultMessagePatternSettingLayer = $("#resultMessage_patternSettingLayer");
+            const $resultMessagePatternSettingLayer = $("#resultMessage_patternSettingLayer");
             if ($resultMessagePatternSettingLayer.val() !== "") {
                 //入力部・入力リセット非表示化
                 $("#actionResetPatternSettingLayer").hide();
@@ -832,7 +833,7 @@ function asOpenPatternSettingLayer(vData) {
  *
  */
 function asChangePatternCodeMethod() {
-    var $patternCodeRangeArea = $("#patternCodeRangeArea");
+    const $patternCodeRangeArea = $("#patternCodeRangeArea");
     switch ($(searchForm.patternCodeMethod).filter(":checked").val()) {
         case "1":
             //値指定
@@ -891,7 +892,7 @@ function asHidePatternSettingLayerMessage() {
  * 変形労働基本設定コマンドボタン押下時処理
  */
 function onClickCommandChangeWorkSetting() {
-    var $movePageForm = $("#movePageForm");
+    const $movePageForm = $("#movePageForm");
     $movePageForm.attr("action", "./tmfl20" + isPopupUrlString);
     $movePageForm.submit();
 }
@@ -900,7 +901,7 @@ function onClickCommandChangeWorkSetting() {
  * 変形労働パターン設定コマンドボタン押下時処理
  */
 function onClickCommandChangeWorkPatternSetting() {
-    var $movePageForm = $("#movePageForm");
+    const $movePageForm = $("#movePageForm");
     $movePageForm.attr("action", "./tmfl21" + isPopupUrlString);
     $movePageForm.submit();
 }
@@ -909,7 +910,7 @@ function onClickCommandChangeWorkPatternSetting() {
  * 変形労働パターン選択コマンドボタン押下時処理
  */
 function onClickCommandChangeWorkPatternSelect() {
-    var $movePageForm = $("#movePageForm");
+    const $movePageForm = $("#movePageForm");
     $movePageForm.attr("action", "./tmfl22" + isPopupUrlString);
     $movePageForm.submit();
 }
@@ -919,7 +920,7 @@ function onClickCommandChangeWorkPatternSelect() {
  *
  */
 function onClickCommandKintaiMaster() {
-    var $movePageForm = $("#movePageForm");
+    const $movePageForm = $("#movePageForm");
     $movePageForm.attr("action", "./tmf590" + isPopupUrlString);
     $movePageForm.submit();
 }
@@ -929,7 +930,7 @@ function onClickCommandKintaiMaster() {
  *
  */
 function onClickCommandWarningSetting() {
-    var $movePageForm = $("#movePageForm");
+    const $movePageForm = $("#movePageForm");
     $movePageForm.attr("action", "./tmfl30" + isPopupUrlString);
     $movePageForm.submit();
 }

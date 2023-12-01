@@ -125,7 +125,8 @@
 #detailTable_loadMeisaiShonin tbody tr td.status,
 #detailTable_loadMeisaiShonin tbody tr td.shoninStatus,
 #detailTable_loadMeisaiHistory tbody tr td.status,
-#detailTable_loadMeisaiHistory tbody tr td.shoninStatus {
+#detailTable_loadMeisaiHistory tbody tr td.shoninStatus,
+#detailTable_loadMeisaiHistory tbody tr td.rejectedReason {
     width: 120px;
 }
 
