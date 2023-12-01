@@ -153,11 +153,16 @@ class Fmf020Controller extends BaseAspitSafetyController
                     //$requestData['makerCode'] = '8232001';
                     //$requestData['makerPrivateCode'] = '0000000000000';
                     //$requestData['commonShohinCode'] = '0000000000000';
+                    //requestData['gyoshaCode'] = '52526';
+                    //$requestData['makerCode'] = '4901001';
+                    //$requestData['makerPrivateCode'] = '185003F000';
+                    //$requestData['commonShohinCode'] = '4901001019700';
                     break;
                 default:
                     //$requestData['shiiresakiCode'] = '52526';
                     //$requestData['shiiresakiShokuzaiCode'] = '0002-1';
             }
+
             //TODO ↑テストデータ
 
             //・承認モードは事前チェックを実施
@@ -200,7 +205,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・メーカーログイン判定（なりすましを加味）
-            $requestData['isMaker'] = $dao->selectMakerInfo($requestData['makerCode'])['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'];
+            $requestData['isMaker'] = ($dao->selectMakerInfo($requestData['makerCode'])['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1');
 
             //・商品情報の存在チェック
             $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);

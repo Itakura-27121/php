@@ -813,7 +813,7 @@ PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
-        if ($makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ']) {
+        if ($makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1') {
             //メーカー判定時、ASPITメーカーCDで抽出
             $stmt->bindIntValue('workUserType_1', UserType::MAKER);
             $stmt->bindIntValue('workComCode_1', $makerInfo['ASPITﾒｰｶｰCD']);
@@ -2586,7 +2586,7 @@ SQL;
         $stmt->bindStrValue('createDateTime_2', $criteria['createDateTime']);
         $stmt->bindStrValue('aspitId_2', $this->getAspitID());
         $stmt->bindStrValue('makerCodeKubun', $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分']);
-        $stmt->bindIntValue('gyoshaCode', $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] ? '0' : $aspitSession->workComCode());
+        $stmt->bindIntValue('gyoshaCode', $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $aspitSession->workComCode());
         $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
         $stmt->bindStrValue('makerName', $makerInfo['ﾒｰｶｰ名称']);
         $stmt->bindStrValue('makerKanaName', $makerInfo['ﾒｰｶｰｶﾅ名称']);

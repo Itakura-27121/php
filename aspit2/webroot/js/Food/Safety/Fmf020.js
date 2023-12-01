@@ -874,6 +874,88 @@ function afValidate_updateWork() {
 function dfd_validateFdbInput(vMasterKeyCode) {
 
     /**
+     * 小数点以下の桁数チェックを行い、超えた分を切り捨てる。
+     *
+     * @param {Object} $target 対象オブジェクト
+     * @param {string} vMasterKey ﾏｽﾀ識別CD
+     * @param {string} vNumber 項目連番
+     * @param {string} vName 判定対象の名称。
+     */
+    const _alertRoundDown = function ($target, vMasterKey, vNumber, vName) {
+        const xMasterKey = "" + vMasterKey;
+        const xNumber = vNumber - 0;
+        const xValue = $target.val();
+        let xLimitDigit = -1;
+        let xNumericData;
+        let xIntDigit;
+        let xDecDigit;
+
+        //項目連番ごとに切り捨てる桁数を取得
+        switch (xMasterKey) {
+            case MASTER_KEY_CODE_SHOHIN:
+                if ([10, 23, 32, 34, 35, 36, 38, 54, 88, 96, 112, 117, 125, 127, 149, 150, 151, 201, 208, 209, 210, 211, 216, 217, 218, 219, 220, 221, 222, 229, 235, 237, 241].includes(xNumber)) {
+                    xLimitDigit = 0;
+                } else if ([42, 113, 121, 148, 207, 212, 213, 223, 224, 225, 226, 227, 228, 232, 234, 242, 243, 244, 245, 246].includes(xNumber)) {
+                    xLimitDigit = 1;
+                } else if ([24, 40, 91, 95, 99, 101, 102, 103, 104, 105, 106, 107, 214, 215, 230, 231, 233, 236, 238, 239, 240, 361, 362].includes(xNumber)) {
+                    xLimitDigit = 2;
+                } else if ([202, 203, 204, 205, 247, 248, 249, 250, 251, 252].includes(xNumber)) {
+                    xLimitDigit = 3;
+                }
+                break;
+            case MASTER_KEY_CODE_ITF:
+                if ([16, 22, 25, 26, 27, 28, 30, 31, 41, 42, 43, 44, 45, 54, 55, 56, 57, 58, 59, 69, 70, 71, 72, 73, 74, 77, 78, 80, 81, 82, 83].includes(xNumber)) {
+                    xLimitDigit = 0;
+                } else if ([].includes(xNumber)) {
+                    xLimitDigit = 1;
+                } else if ([15, 19, 20].includes(xNumber)) {
+                    xLimitDigit = 2;
+                } else if ([].includes(xNumber)) {
+                    xLimitDigit = 3;
+                }
+                break;
+            case MASTER_KEY_CODE_UCHIWAKE:
+                if ([7].includes(xNumber)) {
+                    xLimitDigit = 0;
+                } else if ([].includes(xNumber)) {
+                    xLimitDigit = 1;
+                } else if ([].includes(xNumber)) {
+                    xLimitDigit = 2;
+                } else if ([].includes(xNumber)) {
+                    xLimitDigit = 3;
+                }
+                break;
+            case MASTER_KEY_CODE_IMAGE:
+                if ([6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 19, 20, 21].includes(xNumber)) {
+                    xLimitDigit = 0;
+                } else if ([].includes(xNumber)) {
+                    xLimitDigit = 1;
+                } else if ([].includes(xNumber)) {
+                    xLimitDigit = 2;
+                } else if ([].includes(xNumber)) {
+                    xLimitDigit = 3;
+                }
+                break;
+            default:
+                break;
+        }
+
+        //・切り捨て不要
+        if (xLimitDigit < 0) {
+            return;
+        }
+
+        //・桁数以下の文字を削除
+        xNumericData = aspit.getNumericData(xValue);
+        xIntDigit = xNumericData["intDigit"];
+        xDecDigit = xNumericData["decDigit"];
+        if (xDecDigit > xLimitDigit) {
+            $target.val(aspit.getSubstrByStringCount(xValue, 0, xIntDigit + (xLimitDigit > 0 ? (xLimitDigit + 1) : 0)));
+            alert(vName + " : 小数点第" + (xLimitDigit + 1) + "位以下は切り捨てられます。");
+        }
+    };
+
+    /**
      * エラー時のアラート表示など
      *
      * @param {object} $target フォーカス対象の要素
@@ -969,24 +1051,27 @@ function dfd_validateFdbInput(vMasterKeyCode) {
                 const xKey = $param.val();
                 const xMasterKeyCode = xKey.split("_")[0];
                 const xCategoryCode = xKey.split("_")[1];
-                let $obj;
-                let xErrMsg;
+                const xNumber = xKey.split("_")[2];
+                let $obj = $("#" + af_getIdOfFdbInput(xKey));
+                let xErrMsg = "";
 
-                $obj = $("#" + af_getIdOfFdbInput(xKey));
-                xErrMsg = "";
                 //・要素ごとの入力チェック
                 switch ($param.data("type")) {
                     case "text":    //テキスト
+                        //桁数チェック
                         xErrMsg = _validateMaxLength($obj, xColumnName, xMaxLength);
                         break;
                     case "numeric": //数値
+                        //数値チェック
                         xErrMsg = _validateNumeric($obj, xColumnName);
+                        //桁数チェック
                         if (xErrMsg === "") {
                             xErrMsg = _validateMaxLength($obj, xColumnName, xMaxLength);
                         }
                         break;
                     case "date":    //日付
                         $obj = $("#" + af_getIdOfFdbInput(xKey) + "_Y");
+                        //日付チェック
                         xErrMsg = _validateDate(xKey, xColumnName);
                         break;
                     default:
@@ -997,6 +1082,10 @@ function dfd_validateFdbInput(vMasterKeyCode) {
                     _alertError($obj, xErrMsg, xMasterKeyCode, xCategoryCode);
                     d.reject();
                 } else {
+                    //・切り捨て処理
+                    if ($param.data("type") === "numeric") {
+                        _alertRoundDown($obj, xMasterKeyCode, xNumber, xColumnName);
+                    }
                     //OK
                     d.resolve();
                 }
@@ -3142,7 +3231,8 @@ function asOnClick_loadTableLayer(vObj) {
      * @private
      */
     const _getInputData = (vIndex) => {
-        return aspit.convertByRule($("#fdbInput_" + _getNumberKey(vIndex)).val());
+        const xKey = _getNumberKey(vIndex);
+        return aspit.convertByRule($("#" + af_getIdOfFdbInput(xKey)).val());
     };
 
     const xMergeData = [
@@ -3218,7 +3308,7 @@ function asOnClick_inputFromTableLayer() {
                 return aspit.convertByRule(this.value);
             }).get().join("$");
             //・入力値反映
-            $("#fdbInput_" + xNumberKey).val(xValue);
+            $("#" + af_getIdOfFdbInput(xNumberKey)).val(xValue);
         }
     };
 
@@ -3869,9 +3959,9 @@ function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { 
     let $obj;
 
     if (xMasterKeyCode === MASTER_KEY_CODE_IMAGE) {
-        $obj = $("#" + af_getIdOfFdbInput(vMasterKeyCode + "_" + vSubKey + "_" + vColumnNumber));
+        $obj = $("#" + af_getIdOfFdbInput(xMasterKeyCode + "_" + vSubKey + "_" + vColumnNumber));
     } else {
-        $obj = $("#" + af_getIdOfFdbInput(vMasterKeyCode + "_" + vCategoryCode + "_" + vColumnNumber));
+        $obj = $("#" + af_getIdOfFdbInput(xMasterKeyCode + "_" + vCategoryCode + "_" + vColumnNumber));
     }
     switch (xMasterKeyCode) {
         case MASTER_KEY_CODE_ITF:
