@@ -373,7 +373,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                 }
 
                 //・承認前FDB情報の取得判定
-                //-- 参照元テーブル区分を取得（右側）を取得する場合, 完了画面
+                //-- 参照元テーブル区分（右側）を取得時, 完了画面
                 if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
                     $requestData['isGetUnapproved'] = '1';
                 } else {
