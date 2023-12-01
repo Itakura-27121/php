@@ -32,7 +32,9 @@
  *
  * @typedef {Object} searchForm
  * @typedef {Object} meisaiForm
- * @typedef {Object} openWindowFmf020Form
+ * @typedef {Object} openWindowFmf020FormNew
+ * @typedef {Object} openWindowFmf020FormGM
+ * @typedef {Object} openWindowFmf020FormKigyo
  * @typedef {Object} openWindowFmf051Form
  * @typedef {Object} openWindowFmf100Form
  * @property {Object} pageLimit
@@ -2566,24 +2568,40 @@ function asOnClick_openWindowFmf020(obj) {
         windowFmf051.close();
     }
     windowFmf020 = aspit.openWindow(URL_BLANK, "windowFmf020", 1250, 550);
-    openWindowFmf020Form.reset();
+    openWindowFmf020FormKigyo.reset();
+    openWindowFmf020FormGM.reset();
+    openWindowFmf020FormNew.reset();
     if (obj) {
         //商品リンク遷移
-        const key = $(obj).attr("data-key");
-        const $div = $("#link-parameter-" + key);
-        openWindowFmf020Form.mode.value = "1"; //Fmf020Define MODE_NORMAL
-        openWindowFmf020Form.kigyoCode.value = $div.find(".shokuzaiCode").val();
-        openWindowFmf020Form.gyoshaCode.value = $div.find(".shokuzaiCode").val();
-        openWindowFmf020Form.makerCode.value = $div.find(".shokuzaiCode").val();
-        openWindowFmf020Form.makerPrivateCode.value = $div.find(".shokuzaiCode").val();
-        openWindowFmf020Form.commonShohinCode.value = $div.find(".shokuzaiCode").val();
-        openWindowFmf020Form.hideQualityFlg.value = $div.find(".shokuzaiCode").val();
-        openWindowFmf020Form.hidePriceFlg.value = $div.find(".shokuzaiCode").val();
+        const xKey = $(obj).attr("data-key");
+        const $div = $("#link-parameter-" + xKey);
+        const xKigyoFlg = $div.find(".kigyoFlg").val();
+        if (xKigyoFlg === "1") {
+            // [M_FDB商品情報_商品基本他_企業]の商品情報への遷移
+            openWindowFmf020FormKigyo.mode.value = $div.find(".mode").val();
+            openWindowFmf020FormKigyo.kigyoCode.value = $div.find(".kigyoCode").val();
+            openWindowFmf020FormKigyo.makerCode.value = $div.find(".makerCode").val();
+            openWindowFmf020FormKigyo.makerPrivateCode.value = $div.find(".makerPrivateCode").val();
+            openWindowFmf020FormKigyo.commonShohinCode.value = $div.find(".commonShohinCode").val();
+            openWindowFmf020FormKigyo.hideQualityFlg.value = $div.find(".hideQualityFlg").val();
+            openWindowFmf020FormKigyo.hidePriceFlg.value = $div.find(".hidePriceFlg").val();
+            openWindowFmf020FormKigyo.submit();
+        } else {
+            // [M_FDB商品情報_商品基本他]の商品情報への遷移
+            openWindowFmf020FormKigyo.mode.value = $div.find(".mode").val();
+            openWindowFmf020FormGM.gyoshaCode.value = $div.find(".gyoshaCode").val();
+            openWindowFmf020FormGM.makerCode.value = $div.find(".makerCode").val();
+            openWindowFmf020FormGM.makerPrivateCode.value = $div.find(".makerPrivateCode").val();
+            openWindowFmf020FormGM.commonShohinCode.value = $div.find(".commonShohinCode").val();
+            openWindowFmf020FormGM.hideQualityFlg.value = $div.find(".hideQualityFlg").val();
+            openWindowFmf020FormGM.hidePriceFlg.value = $div.find(".hidePriceFlg").val();
+            openWindowFmf020FormGM.submit();
+        }
     } else {
-        //新規登録：Fmf020Define MODE_NORMAL
-        openWindowFmf020Form.mode.value = "1";
+        //新規登録コマンド
+        openWindowFmf020FormNew.submit();
     }
-    openWindowFmf020Form.submit();
+
 }
 
 //endregion

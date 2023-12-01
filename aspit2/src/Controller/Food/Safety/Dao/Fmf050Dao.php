@@ -1417,6 +1417,8 @@ SELECT
     , [画像ﾌｧｲﾙﾌﾗｸﾞ]
     , [企業登録ﾌﾗｸﾞ]
     , [FDBFLG]
+    , [品質非公開ﾌﾗｸﾞ]
+    , [価格非公開ﾌﾗｸﾞ]
     , [最新確認日付更新ﾌﾗｸﾞ]
     , [行番号]
  FROM [WM_FDB商品情報] WITH(NOLOCK)
@@ -2617,12 +2619,46 @@ SQL;
     //region 承認ルートパターンの取得処理 loadUploadLayerメソッドでの利用
 
     /**
-     * 承認ルートパターンの取得処理。
+     * モジュール判定処理。
      *
-     * @return array 基本ダウンロードパターンリスト
+     * @return string 0:通常モジュール 1:NBモジュール 2:PBモジュール
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectApprovalPattern(): array
+    public function selectModule(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    ISNULL(MAX([MNT_FDBモジュール管理].[モジュール区分]), 0) AS ﾓｼﾞｭｰﾙ区分
+FROM
+    [M_ﾒﾆｭｰ管理] WITH (NOLOCK)
+    INNER JOIN [MNT_FDBモジュール管理] WITH (NOLOCK)
+        ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [MNT_FDBモジュール管理].[ﾒﾆｭｰ番号]
+WHERE
+    [M_ﾒﾆｭｰ管理].[企業CD] = :workComCode
+    AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = :logonUserId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * 承認ルートパターンの取得処理。
+     *
+     * @return array 承認ルートパターンリスト
+     * @param string $modulePattern モジュールパターン
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectApprovalPattern(string $modulePattern): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -2635,6 +2671,16 @@ WHERE
     [利用者区分] = :workUserType
     AND [企業CD] = :workComCode
 SQL;
+        switch ($modulePattern) {
+            case '0': // 通常モジュール
+            case '1': // NBモジュール
+                $sql .= " AND ([承認依頼先ユーザID] IS NULL OR [承認依頼先ユーザID] = '')";
+                break;
+            case '2': // PBモジュール
+                $sql .= ' AND [承認依頼先ユーザID] IS NOT NULL';
+                $sql .= " AND [承認依頼先ユーザID] <> ''";
+                break;
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
