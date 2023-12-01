@@ -147,7 +147,7 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
             </tr>
-            <tr>
+            <tr class="itemShonin">
                 <td class="criteria-cell-label">
                     <label>最終処理ステータス</label>
                 </td>
@@ -167,6 +167,10 @@ use App\View\AspitFoodView;
                     <label>
                         <?= $this->AspitFood->checkbox('shoninWait_4', ['id' => 'shoninWait_4', 'checked' => '1']) ?>
                         四次承認待ち
+                    </label>
+                    <label>
+                        <?= $this->AspitFood->checkbox('shoninWait_5', ['id' => 'shoninWait_5', 'checked' => '1']) ?>
+                        五次承認待ち
                     </label>
                 </td>
             </tr>

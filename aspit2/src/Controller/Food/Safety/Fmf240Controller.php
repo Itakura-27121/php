@@ -100,6 +100,7 @@ class Fmf240Controller extends BaseAspitSafetyController
                 'shoninWait_2'            => 1,
                 'shoninWait_3'            => 1,
                 'shoninWait_4'            => 1,
+                'shoninWait_5'            => 1,
                 'notShonin'               => 0,
                 'radioShoninUser'         => 0,
                 'radioShoninUser_history' => 1,
@@ -169,7 +170,7 @@ class Fmf240Controller extends BaseAspitSafetyController
                 [
                     'code' => '0',
                     'name' => '全ての承認ルート',
-                    'step' => '4'
+                    'step' => '5'
                 ];
             array_unshift($selectShoninRoute, $selectShoninRouteDefault);
 
