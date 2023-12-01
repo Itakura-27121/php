@@ -127,7 +127,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     //$requestData['commonShohinCode'] = '0000000000000';
                     //$requestData['itfCode'] = 'AAAAAAAAAAA';
                     //$requestData['shiiresakiShokuzaiCode'] = 'AAAAAAAAAAA';
-                    //$requestData['approvedRequestId'] = '1528';
+                    //$requestData['approvedRequestId'] = '1529';
                     //$requestData['makerCode'] = '5252611';
                     //$requestData['makerPrivateCode'] = '2023120100001';
                     //$requestData['commonShohinCode'] = '0000000000000';
@@ -189,14 +189,8 @@ class Fmf020Controller extends BaseAspitSafetyController
                     return;
                 }
 
-                //ユーザチェック
-                if (!$dao->selectExistApprovedRequestByUser($requestData)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '現在のログインユーザでは承認が出来ません。');
-                    //画面固有：Fmf020.js の afOnloadOnce() での判定用
-                    $this->set('resultCode', CODE_DB_ERROR);
-                    return;
-                }
+                //承認機能利用可能チェック
+                $requestData['enableApprove'] = $dao->selectExistApprovedRequestByUser($requestData);
             } else {
                 //・承認前の承認依頼IDの取得
                 $requestData['approvedRequestId'] = $dao->selectApprovedRequestId($requestData);
@@ -515,6 +509,8 @@ class Fmf020Controller extends BaseAspitSafetyController
     /**
      * 次のVIEWタイプ取得処理。
      *
+     * ・ステップ：未指定の場合、画面のステップ領域が非表示になります。
+     *
      * @param array $requestData 画面からの引継ぎパラメータ
      * @param array $makerInfo   メーカー情報
      * @return array [VIEWタイプ定数, ステップ]
@@ -523,9 +519,10 @@ class Fmf020Controller extends BaseAspitSafetyController
     private function getNextViewType(array $requestData, array $makerInfo): array
     {
         $mode = $requestData['mode'];
-        $command = $requestData['command'];
         $isMaker = $requestData['isMaker'];
         $isUpdate = $requestData['isUpdate'];
+        $enableApprove = $requestData['enableApprove'];
+        $command = $requestData['command'];
 
         $dao = new Fmf020Dao($this);
 
@@ -607,7 +604,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     case Fmf020Define::MODE_REFER:
                         return [Fmf020Define::VIEW_TYPE_REFER];
                     case Fmf020Define::MODE_SHONIN:
-                        return [Fmf020Define::VIEW_TYPE_CONFIRM, 1];
+                        return [Fmf020Define::VIEW_TYPE_CONFIRM, ($enableApprove ? 1 : null)];
                     default:
                         if ($isUpdate) {
                             return [Fmf020Define::VIEW_TYPE_REFER];
@@ -634,8 +631,9 @@ class Fmf020Controller extends BaseAspitSafetyController
      */
     private function getResultMessage(array $requestData): string
     {
-        $viewType = $requestData['viewType'];
         $mode = $requestData['mode'];
+        $enableApprove = $requestData['enableApprove'];
+        $viewType = $requestData['viewType'];
         $command = $requestData['command'];
 
         //画面による分岐
@@ -653,11 +651,17 @@ HTML;
 HTML;
             case Fmf020Define::VIEW_TYPE_CONFIRM:
                 if ($mode === Fmf020Define::MODE_SHONIN) {
-                    return <<<HTML
+                    if ($enableApprove) {
+                        return <<<HTML
 各タブの内容を確認してください。
 すべて確認が完了したら、「承認」ボタンを押してください。
 承認不可の場合は「却下」ボタンを押してください。
 HTML;
+                    } else {
+                        return <<<HTML
+現在のログインユーザでは承認が出来ません。
+HTML;
+                    }
                 } else {
                     return <<<HTML
 以下の内容で登録します。

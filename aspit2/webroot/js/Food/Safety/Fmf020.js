@@ -66,6 +66,7 @@
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
+ * @property {Object} enableApprove
  * @property {Object} moduleKubun
  */
 
@@ -1175,6 +1176,7 @@ function asInitialize_loadData() {
 function asInitialize_commandList() {
     const xMode = $(requestForm.mode).val();
     const xIsMaker = $(requestForm.isMaker).val();
+    const xEnableApprove = $(requestForm.enableApprove).val();
     const xIsPBModule = ("" + $(requestForm.moduleKubun).val()) === "2";
     const xCurrentStep = $(inputForm.currentStep).val();
 
@@ -1201,7 +1203,9 @@ function asInitialize_commandList() {
             return;
         case VIEW_TYPE_CONFIRM: //確認画面
             if (xMode === MODE_SHONIN) {
-                $("#commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
+                if (xEnableApprove) {
+                    $("#commandUpdateShonin, #commandLoadRejectLayer").removeClass("display-none");
+                }
             } else {
                 $("#commandLoadDataBack").removeClass("display-none");
                 if (xIsMaker && !xIsPBModule) {
@@ -1231,7 +1235,6 @@ function asInitialize_stepContainer() {
     const $step2 = $("#step2");
     const $step3 = $("#step3");
     const $step4 = $("#step4");
-    const xMode = $(requestForm.mode).val();
     const xIsMaker = $(requestForm.isMaker).val();
     const xIsPBModule = ("" + $(requestForm.moduleKubun).val()) === "2";
     const xIsUpdate = $(inputForm.isUpdate).val();
@@ -1277,12 +1280,10 @@ function asInitialize_stepContainer() {
                 }
                 break;
             case VIEW_TYPE_CONFIRM: //承認画面
-                if (xMode === MODE_SHONIN) {
-                    $step1.text("（１）商品情報の確認");
-                    $step2.text("（２）完了");
-                    _hideStep($step3);
-                    _hideStep($step4);
-                }
+                $step1.text("（１）商品情報の確認");
+                $step2.text("（２）完了");
+                _hideStep($step3);
+                _hideStep($step4);
                 break;
         }
     }
