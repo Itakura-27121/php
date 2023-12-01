@@ -282,7 +282,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             'createDateTime'     => '',
             'shoninRouteCode'    => '',
             'typeTypeOfRight'    => '',
-            'showItfChoiceLayer' => '0',
+            'isGetUnapproved'    => '',
+            'showItfChoiceLayer' => '',
         ];
 
         //FDB情報アイテムクラス
@@ -371,6 +372,14 @@ class Fmf020Controller extends BaseAspitSafetyController
                     $requestData['typeTypeOfRight'] = '';
                 }
 
+                //・承認前FDB情報の取得判定
+                //-- 参照元テーブル区分を取得（右側）を取得する場合, 完了画面
+                if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
+                    $requestData['isGetUnapproved'] = '1';
+                } else {
+                    $requestData['isGetUnapproved'] = '';
+                }
+
                 //・商品情報用アイテムクラスを取得
                 $fdbShohin = $dao->selectFdbInfoItem(MasterKeyCode::SHOHIN, $requestData, $makerInfo);
                 //・ITF情報用アイテムクラスを取得
@@ -394,6 +403,11 @@ class Fmf020Controller extends BaseAspitSafetyController
                         $shoninRouteCodeList = $dao->selectShoninRouteListAsNew($requestData);
                     }
                 }
+
+                //・ITFコード選択画面表示判定：業者食材CD有り（食材マスタからの遷移時）
+                if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
+                    $requestData['showItfChoiceLayer'] = count($itfCodeList) > 1;
+                }
             }
 
             //・公開設定画面の表示
@@ -410,14 +424,6 @@ class Fmf020Controller extends BaseAspitSafetyController
                 } else {
                     $publishList = $dao->selectFdbPublishList($requestData, $criteria, $makerInfo);
                 }
-
-                //・ITFコードリスト取得（ITFコード選択画面表示判定用）
-                $itfCodeList = $dao->selectItfCodeList($requestData);
-            }
-
-            //・ITFコード選択画面表示判定：業者食材CD有り（食材マスタからの遷移時）
-            if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
-                $requestData['showItfChoiceLayer'] = count($itfCodeList) > 1 ? '1' : '0';
             }
 
             //・表示するレイアウトを確定

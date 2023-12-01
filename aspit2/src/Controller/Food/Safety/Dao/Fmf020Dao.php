@@ -1485,7 +1485,7 @@ SQL;
         }
 
         //・M_xxx_承認前 参照
-        if ($requestData['typeTypeOfRight'] > '' && $requestData['approvedRequestId'] > '0') {
+        if ($requestData['isGetUnapproved'] && $requestData['approvedRequestId'] > '0') {
             return self::FDB_TABLE_TYPE_SHONIN;
         }
 

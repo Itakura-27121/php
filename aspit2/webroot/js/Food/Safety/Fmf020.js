@@ -3379,7 +3379,7 @@ function as_updateKeyInTableLayer() {
  */
 function afShow_itfChoiceLayer() {
     //・ITFコード選択画面表示判定
-    if ($(inputForm.showItfChoiceLayer).val() === "1") {
+    if ($(inputForm.showItfChoiceLayer).val()) {
         const xMergeData = [
             {"name": "createDateTime", "value": $(inputForm.createDateTime).val()},
             {"name": "itfCode", "value": $(requestForm.itfCode).val()},
