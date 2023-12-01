@@ -563,12 +563,10 @@ class Fmf020FdbData
                     break;
             }
             $carry[$item['numberKey']] = [
-                'masterKeyCode' => $item['ﾏｽﾀ識別CD'],
-                'categoryCode'  => $item['ｶﾃｺﾞﾘｰCD'],
-                'name'          => $item['表示用項目名'],
-                'type'          => $type,
-                'maxLength'     => $length,
-                'defaultValue'  => $value,
+                'name'         => $item['表示用項目名'],
+                'type'         => $type,
+                'maxLength'    => $length,
+                'defaultValue' => $value,
             ];
             return $carry;
         }, []);

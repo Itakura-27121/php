@@ -612,9 +612,10 @@ function asResetCriteria(vMasterKeyCode) {
         };
     };
 
-    const $params = $(".fdb-input-additional-param");
+    const $params = $(".fdb-input-optional-param");
     let xPromise = $.Deferred().resolve().promise();
     let $param;
+    let xKey;
 
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -622,16 +623,17 @@ function asResetCriteria(vMasterKeyCode) {
     //・FDB項目を１つずつ設定
     for (let xIdx = 0; xIdx < $params.length; xIdx++) {
         $param = $params.eq(xIdx);
+        xKey = $param.val();
         //・非活性項目はスキップ
-        if (af_isDisabledFdbInput($param.val())) {
+        if (af_isDisabledFdbInput(xKey)) {
             continue;
         }
         //・ﾏｽﾀ識別CDが異なる項目はスキップ
-        if (("" + $param.data("key")) !== vMasterKeyCode) {
+        if (xKey.split("_")[0] !== vMasterKeyCode) {
             continue;
         }
         //・固定項目はスキップ
-        if (("" + $param.data("cate")) === "0") {
+        if (xKey.split("_")[1] === "0") {
             continue;
         }
         //・処理対象に追加
@@ -874,7 +876,7 @@ function dfd_validateFdbInput(vMasterKeyCode) {
     /**
      * エラー時のアラート表示など
      *
-     * @param {object} $target 判定対象の要素
+     * @param {object} $target フォーカス対象の要素
      * @param {string} vMsg メッセージ
      * @param {string} vMasterKey ﾏｽﾀ識別CD
      * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
@@ -889,30 +891,23 @@ function dfd_validateFdbInput(vMasterKeyCode) {
     /**
      * 指定されたテキスト要素の数値判定を行う。
      *
-     * @param {string} vKey 判定対象のキー
+     * @param {Object} $target 検証対象オブジェクト
      * @param {string} vName 判定対象の名称
-     * @param {string} vMasterKey ﾏｽﾀ識別CD
-     * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
-     * @returns {boolean} 妥当な場合true
+     * @returns {string} エラーメッセージ（チェックOKは空文字）
      */
-    const _validateNumeric = (vKey, vName, vMasterKey, vCateKey) => {
-        const $target = $("#" + af_getIdOfFdbInput(vKey));
-        let xValue;
+    const _validateNumeric = ($target, vName) => {
+        const xValue = $target.val();
 
-        //・非活性項目はOKとする
-        if (af_isDisabledFdbInput(vKey)) {
-            return true;
-        }
-        xValue = $target.val();
         if (xValue === "") {
-            return true;
+            //OK
+            return "";
         }
         if (!aspit.isValidNumeric(xValue)) {
-            _alertError($target, getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, vName), vMasterKey, vCateKey);
-            return false;
+            //NG
+            return getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, vName);
         }
         //OK
-        return true;
+        return "";
     };
 
     /**
@@ -920,60 +915,43 @@ function dfd_validateFdbInput(vMasterKeyCode) {
      *
      * @param {string} vKey 判定対象のキー
      * @param {string} vName 判定対象の名称
-     * @param {string} vMasterKey ﾏｽﾀ識別CD
-     * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
-     * @returns {boolean} 妥当な場合true
+     * @returns {string} エラーメッセージ（チェックOKは空文字）
      */
-    const _validateDate = function (vKey, vName, vMasterKey, vCateKey) {
+    const _validateDate = function (vKey, vName) {
         const xIdPrefix = af_getIdOfFdbInput(vKey);
-        let $year;
-        let $month;
-        let $day;
+        const $year = $("#" + xIdPrefix + "_Y");
+        const $month = $("#" + xIdPrefix + "_M");
+        const $day = $("#" + xIdPrefix + "_D");
 
-        //・非活性項目はOKとする
-        if (af_isDisabledFdbInput(vKey)) {
-            return true;
-        }
-        $year = $("#" + xIdPrefix + "_Y");
-        $month = $("#" + xIdPrefix + "_M");
-        $day = $("#" + xIdPrefix + "_D");
         if (!aspit.isValidDate($year.val(), $month.val(), $day.val())) {
-            _alertError($year, getAspitMessage(CODE_VALIDATE_NOT_A_DATE, vName), vMasterKey, vCateKey);
-            return false;
+            //NG
+            return getAspitMessage(CODE_VALIDATE_NOT_A_DATE, vName);
         }
         //OK
-        return true;
+        return "";
     };
 
     /**
      * 指定されたテキスト要素の最大長チェックを行う。
      *
-     * @param {string} vKey 判定対象のキー
+     * @param {Object} $target 検証対象オブジェクト
      * @param {string} vName 判定対象の名称。
      * @param {number} vMaxLength 最大長（※全角文字を2文字で数える）
-     * @param {string} vMasterKey ﾏｽﾀ識別CD
-     * @param {string} vCateKey ｶﾃｺﾞﾘｰCD
-     * @returns {boolean} 妥当な場合true
+     * @returns {string} エラーメッセージ（チェックOKは空文字）
      */
-    const _validateMaxLength = function (vKey, vName, vMaxLength, vMasterKey, vCateKey) {
-        const $target = $("#" + af_getIdOfFdbInput(vKey));
-        let xValue;
-
-        //・非活性項目はOKとする
-        if (af_isDisabledFdbInput(vKey)) {
-            return true;
-        }
-        xValue = aspit.convertByRule($target.val());
+    const _validateMaxLength = function ($target, vName, vMaxLength) {
+        const xValue = aspit.convertByRule($target.val());
         $target.val(xValue);
         if (xValue === "") {
-            return true;
+            //OK
+            return "";
         }
         if (!aspit.isValidMaxLength(xValue, vMaxLength)) {
-            _alertError($target, getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, vName, "全角" + ~~(vMaxLength / 2) + "文字"), vMasterKey, vCateKey);
-            return false;
+            //NG
+            return getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, vName, "全角" + ~~(vMaxLength / 2) + "文字");
         }
         //OK
-        return true;
+        return "";
     };
 
     /**
@@ -986,48 +964,52 @@ function dfd_validateFdbInput(vMasterKeyCode) {
         return () => {
             const d = $.Deferred();
             setTimeout(() => {
-                const xMasterKeyCode = "" + $param.data("key");
-                const xCategoryCode = "" + $param.data("cate");
                 const xColumnName = $param.data("name");
                 const xMaxLength = $param.data("maxLen");
                 const xKey = $param.val();
+                const xMasterKeyCode = xKey.split("_")[0];
+                const xCategoryCode = xKey.split("_")[1];
+                let $obj;
+                let xErrMsg;
+
+                $obj = $("#" + af_getIdOfFdbInput(xKey));
+                xErrMsg = "";
                 //・要素ごとの入力チェック
                 switch ($param.data("type")) {
                     case "text":    //テキスト
-                        if (!_validateMaxLength(xKey, xColumnName, xMaxLength, xMasterKeyCode, xCategoryCode)) {
-                            d.reject();
-                            return;
-                        }
+                        xErrMsg = _validateMaxLength($obj, xColumnName, xMaxLength);
                         break;
                     case "numeric": //数値
-                        if (!_validateNumeric(xKey, xColumnName, xMasterKeyCode, xCategoryCode)) {
-                            d.reject();
-                            return;
-                        }
-                        if (!_validateMaxLength(xKey, xColumnName, xMaxLength, xMasterKeyCode, xCategoryCode)) {
-                            d.reject();
-                            return;
+                        xErrMsg = _validateNumeric($obj, xColumnName);
+                        if (xErrMsg === "") {
+                            xErrMsg = _validateMaxLength($obj, xColumnName, xMaxLength);
                         }
                         break;
                     case "date":    //日付
-                        if (!_validateDate(xKey, xColumnName, xMasterKeyCode, xCategoryCode)) {
-                            d.reject();
-                            return;
-                        }
+                        $obj = $("#" + af_getIdOfFdbInput(xKey) + "_Y");
+                        xErrMsg = _validateDate(xKey, xColumnName);
                         break;
                     default:
                         break;
                 }
-                d.resolve();
+                if (xErrMsg !== "") {
+                    //NG
+                    _alertError($obj, xErrMsg, xMasterKeyCode, xCategoryCode);
+                    d.reject();
+                } else {
+                    //OK
+                    d.resolve();
+                }
             });
             return d.promise();
         };
     };
 
     const xIsAll = vMasterKeyCode === undefined;
-    const $params = $(".fdb-input-additional-param");
+    const $params = $(".fdb-input-optional-param");
     let xPromise = $.Deferred().resolve().promise();
     let $param;
+    let xKey;
 
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -1035,8 +1017,13 @@ function dfd_validateFdbInput(vMasterKeyCode) {
     //・FDB項目を１つずつチェック
     for (let xIdx = 0; xIdx < $params.length; xIdx++) {
         $param = $params.eq(xIdx);
+        xKey = $param.val();
+        //・非活性項目はスキップ
+        if (af_isDisabledFdbInput(xKey)) {
+            continue;
+        }
         //・ﾏｽﾀ識別CDが異なる項目はスキップ
-        if (!xIsAll && ("" + $param.data("key")) !== vMasterKeyCode) {
+        if (!xIsAll && xKey.split("_")[0] !== vMasterKeyCode) {
             continue;
         }
         //・処理対象に追加
