@@ -3,6 +3,7 @@
 /*global URL_PREVIEW: false */
 /*global URL_WAIT_PDF: false */
 /*global URL_GET_SETTING_LIST: false */
+// noinspection JSDeprecatedSymbols String.substr()に対する警告を抑止
 
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -35,6 +36,10 @@
 /*global IS_DISABLE_KAMOKU_SELECT: false */
 /*global IS_SHOW_ISAN_INFO: false */
 /*global isKigyo: false */
+/*global URL_BLANK: false */
+/*global gotoTjf040Form: false */
+/*global gotoTjf050Form: false */
+/*global gotoTjf060Form: false */
 
 /**
  * 「売上伝票」画面用JavaScriptファイル
@@ -42,6 +47,7 @@
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成 by 村井
  * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  */
 
 /**
@@ -90,31 +96,31 @@
  */
 
 //DateObj
-var nouhinDate;
-var uriageDate;
-var pickingDate;
-var usefulDate;
+let nouhinDate;
+let uriageDate;
+let pickingDate;
+let usefulDate;
 
 //編集フラグ
-var isModified_dataForm;
+let isModified_dataForm;
 
 //セレクトボックス用のDeferredインタフェース
-var dfd_kigyo;
-var dfd_tenpo;
-var dfd_bumon;
-var dfd_kamoku;
-var dfd_shiiresakiDeliveryPattern;
-var dfd_shiiresaki;
+let dfd_kigyo;
+let dfd_tenpo;
+let dfd_bumon;
+let dfd_kamoku;
+let dfd_shiiresakiDeliveryPattern;
+let dfd_shiiresaki;
 
 // ポップアップウィンドウ
-var windowTmfk20;
+let windowTmfk20;
 
 // マスタ値（企業変更で変動する）
-var fcKubun = FC_KUBUN;
-var isShowTenpoColumn = IS_SHOW_TENPO_COLUMN;
-var isSoftMeritUseful = IS_SOFT_MERIT_USEFUL;
-var usefulDateUseKubun = USEFUL_DATE_USE_KUBUN;
-var isDisable_kamokuSelect = IS_DISABLE_KAMOKU_SELECT;
+let fcKubun = FC_KUBUN;
+let isShowTenpoColumn = IS_SHOW_TENPO_COLUMN;
+let isSoftMeritUseful = IS_SOFT_MERIT_USEFUL;
+let usefulDateUseKubun = USEFUL_DATE_USE_KUBUN;
+let isDisable_kamokuSelect = IS_DISABLE_KAMOKU_SELECT;
 
 //region 共通定義の上書き関数
 
@@ -243,11 +249,11 @@ function afOnloadOnce() { // jshint ignore:line
                 usefulDate.openCalendar();
                 break;
             default:
-                var $button = $(this);
+                const $button = $(this);
                 if ($button.hasClass("image-calender")) {
-                    var xFieldPrefix = $button.data("fieldPrefix");
-                    var xDefaultDate = $("#" + xFieldPrefix).val();
-                    var xChoiceCallback = function (vFieldPrefix, vDate) {
+                    const xFieldPrefix = $button.data("fieldPrefix");
+                    const xDefaultDate = $("#" + xFieldPrefix).val();
+                    const xChoiceCallback = function (vFieldPrefix, vDate) {
                         $("#" + vFieldPrefix + "_MD").text(moment(vDate, "YYYY/MM/DD").format("MM/DD"));
                     };
                     aspit.openCalendarByPrefix(xFieldPrefix, "実施日", xChoiceCallback, xDefaultDate, MIN_YEAR, MAX_YEAR);
@@ -281,7 +287,7 @@ function afOnloadOnce() { // jshint ignore:line
         /*--------------------
          * 三角アイコン押下による伝票情報表示切替イベント割り当て
          */
-        var xGetToggleTarget = function (vObj) {
+        const xGetToggleTarget = function (vObj) {
             return $(vObj).parents("table").find(".criteria-cell-label-search").parent("tr:not(.not-show)");
         };
         aspit.addArrowButtonClickEvent(xGetToggleTarget);
@@ -290,11 +296,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    var $kigyo = $("#kigyo");
-    var $shiiresaki = $("#shiiresaki");
-    var $tenpo = $("#tenpo");
+    const $kigyo = $("#kigyo");
+    const $shiiresaki = $("#shiiresaki");
+    const $tenpo = $("#tenpo");
     //企業セレクト用
-    var kigyoCriteriaFactory;
+    let kigyoCriteriaFactory;
     if (isKigyo) {
         dfd_kigyo = aspit.createDummyDeferred();
     } else {
@@ -312,7 +318,7 @@ function afOnloadOnce() { // jshint ignore:line
         }
     }
     //仕入先セレクト用
-    var shiiresakiCriteriaFactory;
+    let shiiresakiCriteriaFactory;
     if (isKigyo) {
         if (!REQUEST_DATA_IS_MODIFY) {
             shiiresakiCriteriaFactory = function () {
@@ -330,11 +336,11 @@ function afOnloadOnce() { // jshint ignore:line
         dfd_shiiresaki = aspit.createDummyDeferred();
     }
     //店舗セレクト用
-    var tenpoCriteriaFactory;
+    let tenpoCriteriaFactory;
     if (!REQUEST_DATA_IS_MODIFY) {
         if (isKigyo) {
             tenpoCriteriaFactory = function () {
-                var xShiiresakiCode = $shiiresaki.val();
+                const xShiiresakiCode = $shiiresaki.val();
                 return {
                     "shiiresakiFilter": 1,
                     "shiiresakiCode": xShiiresakiCode,
@@ -343,7 +349,7 @@ function afOnloadOnce() { // jshint ignore:line
             };
         } else {
             tenpoCriteriaFactory = function () {
-                var xKigyoCode = $kigyo.val();
+                const xKigyoCode = $kigyo.val();
                 return {
                     "kigyoCode": xKigyoCode, "fixOnly": (xKigyoCode === "0"), "eigyoshoCode": $("#eigyosho").val()
                 };
@@ -357,18 +363,18 @@ function afOnloadOnce() { // jshint ignore:line
     }
     if (!REQUEST_DATA_IS_MODIFY) {
         //部門セレクト用
-        var bumonCriteriaFactory;
+        let bumonCriteriaFactory;
         if (isKigyo) {
             bumonCriteriaFactory = function () {
-                var xTenpoCode = $tenpo.val();
+                const xTenpoCode = $tenpo.val();
                 return {
                     "tenpoCode": xTenpoCode, "fixOnly": (xTenpoCode === "0")
                 };
             };
         } else {
             bumonCriteriaFactory = function () {
-                var xKigyoCode = $kigyo.val();
-                var xTenpoCode = $tenpo.val();
+                const xKigyoCode = $kigyo.val();
+                const xTenpoCode = $tenpo.val();
                 return {
                     "kigyoCode": xKigyoCode,
                     "tenpoCode": xTenpoCode,
@@ -385,7 +391,7 @@ function afOnloadOnce() { // jshint ignore:line
     }
     //科目セレクト用
     if (EDIT_KUBUN === 0 || EDIT_KUBUN === 1) {
-        var kamokuCriteriaFactory;
+        let kamokuCriteriaFactory;
         if (isKigyo) {
             kamokuCriteriaFactory = function () {
                 return {
@@ -395,7 +401,7 @@ function afOnloadOnce() { // jshint ignore:line
             };
         } else {
             kamokuCriteriaFactory = function () {
-                var xKigyoCode = $kigyo.val();
+                const xKigyoCode = $kigyo.val();
                 return {
                     "kigyoCode": xKigyoCode, "summaryKubun": "0",    //集計区分：  0:集計科目以外
                     "displayGyomuKubun": "0",   //表示業務区分：  0:全てで使用
@@ -412,12 +418,12 @@ function afOnloadOnce() { // jshint ignore:line
     }
     //配送パターンセレクト用
     if (EDIT_KUBUN === 0 || EDIT_KUBUN === 1) {
-        var shiiresakiDeliveryPatternCriteriaFactory;
+        let shiiresakiDeliveryPatternCriteriaFactory;
         if (isKigyo) {
             shiiresakiDeliveryPatternCriteriaFactory = function () {
-                var xShiiresakiCode = $shiiresaki.val();
-                var xFixOnly = xShiiresakiCode === "0";
-                var xCriteria = {
+                const xShiiresakiCode = $shiiresaki.val();
+                const xFixOnly = xShiiresakiCode === "0";
+                const xCriteria = {
                     "shiiresakiCode": xShiiresakiCode, "fixOnly": xFixOnly
                 };
                 if (xFixOnly) {
@@ -429,9 +435,9 @@ function afOnloadOnce() { // jshint ignore:line
             };
         } else {
             shiiresakiDeliveryPatternCriteriaFactory = function () {
-                var xKigyoCode = $kigyo.val();
-                var xFixOnly = xKigyoCode === "0";
-                var xCriteria = {
+                const xKigyoCode = $kigyo.val();
+                const xFixOnly = xKigyoCode === "0";
+                const xCriteria = {
                     "kigyoCode": xKigyoCode, "fixOnly": xFixOnly, "eigyoshoCode": $("#eigyosho").val()
                 };
                 if (xFixOnly) {
@@ -462,10 +468,10 @@ function afOnloadOnce() { // jshint ignore:line
         aspit.addSearchLayer("tenpo", "#tenpoSearchContainer", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);
         //食材追加レイヤ
         aspit.addTextSearchLayer("shiiresakiShokuzai", "#actionAddRow", 1, "#shiiresakiShokuzai", "#shiiresakiShokuzaiName", function () {
-            var hasBlank = false;
-            var $rows = $(".denpyo-meisai-row");
+            let hasBlank = false;
+            const $rows = $(".denpyo-meisai-row");
             $rows.each(function () {
-                var $row = $(this);
+                const $row = $(this);
                 if ($row.data("addFlag") === "") {
                     hasBlank = true;
                 }
@@ -475,7 +481,7 @@ function afOnloadOnce() { // jshint ignore:line
                 return false;
             }
             //・企業CD
-            var kigyoCode = 0;
+            let kigyoCode = 0;
             if (!isKigyo) {
                 if ($("#kigyo:enabled").length) {
                     kigyoCode = $kigyo.val() - 0;
@@ -487,7 +493,7 @@ function afOnloadOnce() { // jshint ignore:line
                 }
             }
             //・仕入先CD
-            var shiiresakiCode = 0;
+            let shiiresakiCode = 0;
             if (isKigyo) {
                 if ($("#shiiresaki:enabled").length) {
                     shiiresakiCode = $shiiresaki.val() - 0;
@@ -500,7 +506,7 @@ function afOnloadOnce() { // jshint ignore:line
 
             }
             //・店舗CD
-            var tenpoCode = 0;
+            let tenpoCode = 0;
             if ($tenpo.length) {
                 if ($("#tenpo:enabled").length) {
                     tenpoCode = $tenpo.val() - 0;
@@ -512,7 +518,7 @@ function afOnloadOnce() { // jshint ignore:line
                 return false;
             }
             //・配送パターンCD（※検索レイヤの初期値）
-            var deliveryPatternCode = 0;
+            let deliveryPatternCode = 0;
             if ($("#shiiresakiDeliveryPattern:enabled").length) {
                 deliveryPatternCode = $("#shiiresakiDeliveryPattern").val() - 0;
             }
@@ -520,15 +526,15 @@ function afOnloadOnce() { // jshint ignore:line
             if (!aspit.validateDateByPrefix("nouhinDate", $("#nouhinDateName").text(), true, false)) {
                 return false;
             }
-            var nouhinDate = aspit.getDateByPrefix("nouhinDate");
+            const nouhinDate = aspit.getDateByPrefix("nouhinDate");
 
             //・[M_大分類]が削除された食材を除外する場合1
-            var excludeDaibunruiDeleted = 0;
+            const excludeDaibunruiDeleted = 0;
 
             //・追加済み食材IDの取得
-            var addedShokuzaiIdList = [];
+            let addedShokuzaiIdList = [];
             $rows.each(function () {
-                var $row = $(this);
+                const $row = $(this);
                 if ($row.data("addFlag")) {
                     addedShokuzaiIdList = addedShokuzaiIdList.concat([$row.data("shokuzaiId")]);
                 }
@@ -547,11 +553,11 @@ function afOnloadOnce() { // jshint ignore:line
                     //--レイヤ内の『追加』ボタン押下時に呼び出される。
                     // ・明細部の空き行に選択された食材を追加すること
                     // ・明細部に空き行が無くなった場合、レイヤを閉じること
-                    var hasBlank = false;
-                    var added = false;
+                    let hasBlank = false;
+                    let added = false;
 
                     $rows.each(function () {
-                        var $row = $(this);
+                        const $row = $(this);
                         if ($row.data("addFlag") === "") {
                             if (added) {
                                 hasBlank = true;
@@ -708,8 +714,8 @@ function afOnloadOnce() { // jshint ignore:line
              *
              * @param {object} $input 対象テキスト
              */
-            var nextFocus = function ($input) {
-                var $list = $("#dataForm #denpyoMeisaiTable input[type='text']");
+            const nextFocus = function ($input) {
+                const $list = $("#dataForm #denpyoMeisaiTable input[type='text']");
                 if (!$input.length) {
                     //存在しないテキスト（末尾テキストで処理実行）の場合、先頭をフォーカス
                     aspit.setFocus($list.eq(0));
@@ -718,10 +724,10 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 //先頭から末尾のテキストを走査する
                 $list.each(function (index) {
-                    var $target = $(this);
+                    const $target = $(this);
                     if ($target.is($input)) {
                         //次のテキストにフォーカス
-                        var $nextTarget = $list.eq(index + 1);
+                        const $nextTarget = $list.eq(index + 1);
                         aspit.setFocus($nextTarget);
 
                         if (!$(":focus").is($nextTarget)) {
@@ -756,10 +762,10 @@ function afOnloadOnce() { // jshint ignore:line
             }
         }
         if (EDIT_KUBUN === 0) {
-            var $rows = $(".denpyo-meisai-row");
+            const $rows = $(".denpyo-meisai-row");
             $rows.each(function () {
-                var $row = $(this);
-                var rowIndex = $row.data("rowIndex");
+                const $row = $(this);
+                const rowIndex = $row.data("rowIndex");
                 if ($row.data("addFlag")) {
                     asInitializeSoftwareKeyboard_shukkaAmount(rowIndex);
                     asInitializeSoftwareKeyboard_honbuTanka(rowIndex);
@@ -777,8 +783,8 @@ function afOnloadOnce() { // jshint ignore:line
  * @param {number} vRowIndex 行INDEX
  */
 function asInitializeSoftwareKeyboard_shukkaAmount(vRowIndex) {
-    var $div = $("#shukkaAmountText_" + vRowIndex);
-    var $input = $("#shukkaAmount_" + vRowIndex);
+    const $div = $("#shukkaAmountText_" + vRowIndex);
+    const $input = $("#shukkaAmount_" + vRowIndex);
     if (!aspit.bindInputNumber($div, $input, "出荷数量", 7, 3, true, function () {
         isModified_dataForm = true;
         $input.change();
@@ -793,8 +799,8 @@ function asInitializeSoftwareKeyboard_shukkaAmount(vRowIndex) {
  * @param {number} vRowIndex 行INDEX
  */
 function asInitializeSoftwareKeyboard_honbuTanka(vRowIndex) {
-    var $div = $("#textHonbuTankaText_" + vRowIndex);
-    var $input = $("#textHonbuTanka_" + vRowIndex);
+    const $div = $("#textHonbuTankaText_" + vRowIndex);
+    const $input = $("#textHonbuTanka_" + vRowIndex);
     if (!aspit.bindInputNumber($div, $input, "単価", 7, 2, false, function () {
         isModified_dataForm = true;
         $input.change();
@@ -809,8 +815,8 @@ function asInitializeSoftwareKeyboard_honbuTanka(vRowIndex) {
  * @param {number} vRowIndex 行INDEX
  */
 function asInitializeSoftwareKeyboard_tenpoTanka(vRowIndex) {
-    var $div = $("#textTenpoTankaText_" + vRowIndex);
-    var $input = $("#textTenpoTanka_" + vRowIndex);
+    const $div = $("#textTenpoTankaText_" + vRowIndex);
+    const $input = $("#textTenpoTanka_" + vRowIndex);
     if (!aspit.bindInputNumber($div, $input, "店舗単価", 7, 2, false, function () {
         isModified_dataForm = true;
         $input.change();
@@ -915,11 +921,11 @@ function asChangeSelectBox_initialize() {
 /**
  * <body>タグの幅変更処理。
  *
- * ・明細テーブルが白地背景（requestContainar）をはみ出さないようにするための対策。
+ * ・明細テーブルが白地背景（requestContainer）をはみ出さないようにするための対策。
  */
 function asChangeBodyWidth() {
     if (!aspit.isSmartphone()) {
-        var $denpyoMeisaiTable = $("#denpyoMeisaiTable");
+        const $denpyoMeisaiTable = $("#denpyoMeisaiTable");
         //<body>に明細テーブルの幅を適用する。
         $("body").width($denpyoMeisaiTable.width() + $denpyoMeisaiTable.offset().left * 2.5);
     }
@@ -991,11 +997,11 @@ function afGet_headerKingakuIdList() {
  * ・自社伝票情報と違算情報に差異がある場合、文字色を変更する。
  */
 function asChangeIsanInfoClass() {
-    var xIdList = afGet_headerKingakuIdList();
-    for (var xIdx = 0; xIdx < xIdList.length; xIdx++) {
-        var xId = xIdList[xIdx];
-        var $jishaInfo = $("#" + xId);
-        var $isanInfo = $("#isan_" + xId);
+    const xIdList = afGet_headerKingakuIdList();
+    for (let xIdx = 0; xIdx < xIdList.length; xIdx++) {
+        const xId = xIdList[xIdx];
+        const $jishaInfo = $("#" + xId);
+        const $isanInfo = $("#isan_" + xId);
         if ($jishaInfo.text() !== $isanInfo.text()) {
             $isanInfo.addClass("isan-info-difference");
         }
@@ -1008,10 +1014,10 @@ function asChangeIsanInfoClass() {
  * ・売上日変更時に呼ばれる。
  */
 function asShowMessage_kaikakeShime() {
-    var $uriageName = $("#uriageDateName");
-    var xKaikakeShimeDate = $uriageName.data("kaikakeShimeDate");
-    var xUriageDate = aspit.getDateByPrefix("uriageDate");
-    var xIsAfter = false;
+    const $uriageName = $("#uriageDateName");
+    let xKaikakeShimeDate = $uriageName.data("kaikakeShimeDate");
+    const xUriageDate = aspit.getDateByPrefix("uriageDate");
+    let xIsAfter = false;
     if (xUriageDate !== "") {
         //売上日：正常
         xIsAfter = xKaikakeShimeDate >= xUriageDate;
@@ -1035,7 +1041,7 @@ function asShowMessage_kaikakeShime() {
  */
 function asToggleTaxRateBlock() {
     if (!aspit.isSmartphone()) {
-        var xIsCheck = $("input[name=taxRateDisplaySwitch]:checked").val();
+        const xIsCheck = $("input[name=taxRateDisplaySwitch]:checked").val();
         if (xIsCheck) {
             //一度、全行表示
             $(".tax-rate-display-switch").removeClass("display-none");
@@ -1055,7 +1061,7 @@ function asToggleTaxRateBlock() {
         }
     } else {
         //スマホでは常時表示なので、旧税率かどうかで判断
-        var xIsNotShow = afGet_isOldTaxRateAfterReduceTaxRateStart();
+        const xIsNotShow = afGet_isOldTaxRateAfterReduceTaxRateStart();
 
         //標準税率対象、軽減税率対象の表示切替
         $(".tax-rate-display-switch").toggleClass("display-none", xIsNotShow);
@@ -1072,18 +1078,18 @@ function asToggleTaxRateBlock() {
  * 「単価修正する」OFF時、変更したテキストがあればアラート表示する。
  */
 function asCheck_inputTanka() {
-    var $labelHonbuTanka;
-    var $textHonbuTanka;
-    var $labelTenpoTanka;
-    var $textTenpoTanka;
+    let $labelHonbuTanka;
+    let $textHonbuTanka;
+    let $labelTenpoTanka;
+    let $textTenpoTanka;
 
-    var $modifyTanka = $("#modifyTanka");
-    var xIsCheck = $modifyTanka.prop("checked");
-    var $rows = $(".denpyo-meisai-row");
+    const $modifyTanka = $("#modifyTanka");
+    let xIsCheck = $modifyTanka.prop("checked");
+    const $rows = $(".denpyo-meisai-row");
     //差異があるか検証
     if (!xIsCheck) {
         $rows.each(function () {
-            var $obj = $(this);
+            const $obj = $(this);
             if ($obj.data("addFlag")) {
                 $labelHonbuTanka = $obj.find(".label-honbu-tanka span");
                 $textHonbuTanka = $obj.find(".text-honbu-tanka input");
@@ -1105,8 +1111,12 @@ function asCheck_inputTanka() {
     xIsCheck = $modifyTanka.prop("checked");
     if (!xIsCheck) {
         $rows.each(function () {
-            var $obj = $(this);
-            var data = $obj.data();
+            const $obj = $(this);
+            const data = $obj.data();
+            /**
+             * @typedef {Object} data
+             * @property {boolean} addFlag
+             */
             if (data.addFlag) {
                 $labelHonbuTanka = $obj.find(".label-honbu-tanka span");
                 $textHonbuTanka = $obj.find(".text-honbu-tanka input");
@@ -1152,13 +1162,18 @@ function afIsEquals_inputTanka($label, $text) {
  * チェックボックス：「単価修正する」切替処理。
  */
 function asToggleModifyTanka() {
-    var xIsCheck = $("#modifyTanka").prop("checked");
-    var $rows = $(".denpyo-meisai-row");
+    const xIsCheck = $("#modifyTanka").prop("checked");
+    const $rows = $(".denpyo-meisai-row");
     $rows.each(function () {
-        var $row = $(this);
-        var data = $row.data();
+        const $row = $(this);
+        const data = $row.data();
+        /**
+         * @typedef {Object} data
+         * @property {boolean} addFlag
+         * @property {number} soubahin
+         */
         if (data.addFlag) {
-            var xIsShowText = (xIsCheck || data.soubahin === 2 && EDIT_KUBUN === 0);
+            const xIsShowText = (xIsCheck || data.soubahin === 2 && EDIT_KUBUN === 0);
             $row.find(".label-honbu-tanka").toggleClass("display-none", xIsShowText);
             $row.find(".text-honbu-tanka").toggleClass("display-none", !xIsShowText);
             $row.find(".label-tenpo-tanka").toggleClass("display-none", xIsShowText);
@@ -1178,12 +1193,17 @@ function asToggleModifyTanka() {
  * ・納品日セレクト変更時に呼ばれる。
  */
 function asChangeUseEndShokuzai() {
-    var xNouhinDate = REQUEST_DATA_IS_MODIFY ? $("#nouhinDate").val() : aspit.getDateByPrefix("nouhinDate");
-    var $rows = $(".denpyo-meisai-row");
+    const xNouhinDate = REQUEST_DATA_IS_MODIFY ? $("#nouhinDate").val() : aspit.getDateByPrefix("nouhinDate");
+    const $rows = $(".denpyo-meisai-row");
     $rows.each(function () {
-        var $row = $(this);
-        var data = $row.data();
-        var xIsEnd = false;
+        const $row = $(this);
+        const data = $row.data();
+        /**
+         * @typedef {Object} data
+         * @property {boolean} addFlag
+         * @property {string} useEndDate
+         */
+        let xIsEnd = false;
 
         if (data.addFlag) {
             if (xNouhinDate !== "") {
@@ -1204,9 +1224,9 @@ function asChangeUseEndShokuzai() {
  * @param {object} vObj 明細備考オブジェクト
  */
 function asChange_remarks(vObj) {
-    var $remarks = $(vObj);
+    const $remarks = $(vObj);
     if ($remarks.data("required")) {
-        var value = aspit.convertByRule($remarks.val());
+        const value = aspit.convertByRule($remarks.val());
         $remarks.val(value);
         $remarks.parent().toggleClass("table-cell-error", (value === ""));
     }
@@ -1218,7 +1238,7 @@ function asChange_remarks(vObj) {
  * ・納品日 < 新消費税開始日 <= 売上日の場合、項目を表示する。
  */
 function asShowOldTaxRateFlag() {
-    var xIsInside = afGet_isNewTaxStartDateBetweenNouhinDateToUriageDate();
+    const xIsInside = afGet_isNewTaxStartDateBetweenNouhinDateToUriageDate();
 
     //表示切替
     $(".old-tax-rate-flag").toggleClass("display-none", (REQUEST_DATA_DENPYO_KUBUN === "1" || !xIsInside));
@@ -1234,16 +1254,16 @@ function asShowOldTaxRateFlag() {
  * ・返品登録時のみ表示対象。（元伝票を指定しない登録：セレクト、指定する登録：ラベル）
  */
 function asShowReturnMotoYM() {
-    var $returnMotoYM = $("td.return-moto-ym");
-    var $inputReturnMotoYM = $("input[name=returnMotoYM]");
-    var xUriageDate = aspit.getDateByPrefix("uriageDate");
+    const $returnMotoYM = $("td.return-moto-ym");
+    const $inputReturnMotoYM = $("input[name=returnMotoYM]");
+    const xUriageDate = aspit.getDateByPrefix("uriageDate");
 
     //売上日 < 軽減税率開始日
-    var xIsBefore = afGet_isUriageDateIsBeforeReducedTaxRateStartDate();
+    const xIsBefore = afGet_isUriageDateIsBeforeReducedTaxRateStartDate();
 
     //表示される時点で売上日と同じになるように非表示中は値を更新する。
     if ($returnMotoYM.hasClass("display-none")) {
-        var xMoment = moment(xUriageDate);
+        const xMoment = moment(xUriageDate);
         $("#returnMotoYM_Y").val(xMoment.format("YYYY"));
         $("#returnMotoYM_M").val(xMoment.format("MM"));
         $inputReturnMotoYM.val(xMoment.format("YYYY/MM"));
@@ -1272,7 +1292,7 @@ function asShowReturnMotoYM() {
  */
 function asShowAfterReduceTaxRateColumn() {
     //表示判定：trueの場合非表示（軽減税率非対応）
-    var xIsNotShow;
+    let xIsNotShow;
 
     //▼軽減税率開始日で判断▼
     xIsNotShow = afGet_isOldTaxRateAfterReduceTaxRateStart();
@@ -1288,12 +1308,12 @@ function asShowAfterReduceTaxRateColumn() {
     if (!aspit.isSmartphone()) {
         $("#denpyoMeisaiTable td.tax-rate-name").toggleClass("display-none", xIsNotShow);
     } else {
-        var $taxRateName = $("table.denpyo-meisai-row td.tax-rate-name");
+        const $taxRateName = $("table.denpyo-meisai-row td.tax-rate-name");
         //隠れ項目表示切替の対象外にするクラスを全行追加
         $taxRateName.parent("tr").toggleClass("not-show", xIsNotShow);
         //隠れ項目表示中かどうか一行ずつ検証する
         $taxRateName.each(function () {
-            var $tr = $(this).parent("tr");
+            const $tr = $(this).parent("tr");
             if ($tr.parents("table").find("div.arrow-button").hasClass("arrow-down")) {
                 //隠れ項目表示中なら表示切替
                 $tr.toggleClass("display-none", xIsNotShow);
@@ -1316,11 +1336,11 @@ function asShowAfterReduceTaxRateColumn() {
  * @return {bool} 売上日が軽減税率開始日"より前"の場合true
  */
 function afGet_isUriageDateIsBeforeReducedTaxRateStartDate() {
-    var xIsBefore = true;
-    var xUriageDate = (EDIT_KUBUN === 0 || EDIT_KUBUN === 1 ? aspit.getDateByPrefix("uriageDate") : $("#uriageDate").val());
+    let xIsBefore = true;
+    const xUriageDate = (EDIT_KUBUN === 0 || EDIT_KUBUN === 1 ? aspit.getDateByPrefix("uriageDate") : $("#uriageDate").val());
     if (xUriageDate !== "") {
         //売上日：正常
-        var xReducedTaxRateStartDate = moment($("#oldTaxRateFlag").data("reducedTaxRateStartDate"));
+        const xReducedTaxRateStartDate = moment($("#oldTaxRateFlag").data("reducedTaxRateStartDate"));
 
         //売上日 < 軽減税率開始日
         xIsBefore = moment(xUriageDate).isBefore(xReducedTaxRateStartDate, "day");
@@ -1335,13 +1355,13 @@ function afGet_isUriageDateIsBeforeReducedTaxRateStartDate() {
  * @return {bool} 納品日が新消費税開始日"より前"かつ、売上日が新消費税開始日"以降"の場合True
  */
 function afGet_isNewTaxStartDateBetweenNouhinDateToUriageDate() {
-    var xIsInside = false;
+    let xIsInside = false;
 
-    var xNouhinDate = REQUEST_DATA_IS_MODIFY ? $("#nouhinDate").val() : aspit.getDateByPrefix("nouhinDate");
-    var xUriageDate = aspit.getDateByPrefix("uriageDate");
+    const xNouhinDate = REQUEST_DATA_IS_MODIFY ? $("#nouhinDate").val() : aspit.getDateByPrefix("nouhinDate");
+    const xUriageDate = aspit.getDateByPrefix("uriageDate");
     if (xNouhinDate !== "" && xUriageDate !== "") {
         //納品日、売上日：正常
-        var xNewTaxStartDate = moment($("#oldTaxRateFlag").data("newTaxStartDate"));
+        const xNewTaxStartDate = moment($("#oldTaxRateFlag").data("newTaxStartDate"));
 
         // 「納品日 < 新消費税開始日 <= 売上日」を満たす
         xIsInside = moment(xNouhinDate).isBefore(xNewTaxStartDate, "day") && !xNewTaxStartDate.isAfter(moment(xUriageDate), "day");
@@ -1358,12 +1378,12 @@ function afGet_isNewTaxStartDateBetweenNouhinDateToUriageDate() {
  * @return {bool} 売上月度が軽減税率開始月度"より前"の場合true
  */
 function afGet_isUriageGetsudoIsBeforeReducedTaxRateStartGetsudo() {
-    var xIsBefore = false;
-    var xUriageDate = (EDIT_KUBUN === 0 || EDIT_KUBUN === 1 ? aspit.getDateByPrefix("uriageDate") : $("#uriageDate").val());
+    let xIsBefore = false;
+    const xUriageDate = (EDIT_KUBUN === 0 || EDIT_KUBUN === 1 ? aspit.getDateByPrefix("uriageDate") : $("#uriageDate").val());
     if (xUriageDate !== "") {
         //売上日：正常
-        var xReducedTaxRateStartGetsudo = $("#oldTaxRateFlag").data("reducedTaxRateStartDate").substr(0, 7);
-        var xUriageGetsudo = aspit.getGetsudo(xUriageDate, $("#denpyoMeisaiHeader").data("shimeDay"), 1);
+        const xReducedTaxRateStartGetsudo = $("#oldTaxRateFlag").data("reducedTaxRateStartDate").substr(0, 7);
+        const xUriageGetsudo = aspit.getGetsudo(xUriageDate, $("#denpyoMeisaiHeader").data("shimeDay"), 1);
 
         //売上月度 < 軽減税率開始月度
         xIsBefore = xUriageGetsudo < xReducedTaxRateStartGetsudo;
@@ -1380,15 +1400,15 @@ function afGet_isUriageGetsudoIsBeforeReducedTaxRateStartGetsudo() {
  * @return {bool} 旧税率の場合True
  */
 function afGet_isOldTaxRateAfterReduceTaxRateStart() {
-    var $oldTaxRateFlag = $("#oldTaxRateFlag");
+    const $oldTaxRateFlag = $("#oldTaxRateFlag");
     //売上日 < 軽減税率開始日
-    var xIsBefore_date = afGet_isUriageDateIsBeforeReducedTaxRateStartDate();
-    var xIsChecked = false;
-    var xIsBefore_returnMotoYM = false;
+    const xIsBefore_date = afGet_isUriageDateIsBeforeReducedTaxRateStartDate();
+    let xIsChecked = false;
+    let xIsBefore_returnMotoYM = false;
     if (!xIsBefore_date) {
         if (REQUEST_DATA_DENPYO_KUBUN === "1") {
             //返品元年月 < 軽減税率開始年月
-            var xReducedTaxRateStartDate = moment($oldTaxRateFlag.data("reducedTaxRateStartDate"));
+            const xReducedTaxRateStartDate = moment($oldTaxRateFlag.data("reducedTaxRateStartDate"));
             if (afGet_returnMotoYM() < xReducedTaxRateStartDate.format("YYYY/MM")) {
                 xIsBefore_returnMotoYM = true;
             }
@@ -1411,8 +1431,8 @@ function afGet_isOldTaxRateAfterReduceTaxRateStart() {
  * @return {string} 返品元年月
  */
 function afGet_returnMotoYM() {
-    var $inputReturnMotoYM = $("input[name=returnMotoYM]");
-    var xReturnMotoYM = "";
+    const $inputReturnMotoYM = $("input[name=returnMotoYM]");
+    let xReturnMotoYM = "";
     if (!$inputReturnMotoYM.parent().hasClass("display-none")) {
         if (!$inputReturnMotoYM.prev().is("span")) {
             //セレクト表示
@@ -1432,9 +1452,9 @@ function afGet_returnMotoYM() {
  * @param {object} vObj 備考セレクト
  */
 function asChange_headerRemarks(vObj) {
-    var $remarksText = $(vObj).next();
+    const $remarksText = $(vObj).next();
     if ($remarksText.val() !== "") {
-        var xPrevValue = vObj.prevValue;
+        const xPrevValue = vObj.prevValue;
         if (!confirm("備考欄が上書きされますが、よろしいですか？")) {
             vObj.value = xPrevValue;
             vObj.prevValue = xPrevValue;
@@ -1450,9 +1470,9 @@ function asChange_headerRemarks(vObj) {
  *
  */
 function asToggleIsanInfo() {
-    var $isanShowButton = $(".isan-show-button");
-    var $isanShowButtonToggleText = $("#isanShowButtonToggleText");
-    var xIsShowIsan = $isanShowButton.hasClass("isan-showing");
+    const $isanShowButton = $(".isan-show-button");
+    const $isanShowButtonToggleText = $("#isanShowButtonToggleText");
+    const xIsShowIsan = $isanShowButton.hasClass("isan-showing");
     //文言変更
     $isanShowButtonToggleText.text(xIsShowIsan ? "表示" : "非表示");
     //表示中クラスの切替
@@ -1466,7 +1486,7 @@ function asToggleIsanInfo() {
         $(".tenpo-money-line-top, .tenpo-money-line").addClass("display-none");
     }
 
-    var xIsCheck = $("input[name=taxRateDisplaySwitch]:checked").val();
+    const xIsCheck = $("input[name=taxRateDisplaySwitch]:checked").val();
     if (!xIsCheck) {
         //標準税率・軽減税率行は表示しない
         $(".tax-rate-display-switch").addClass("display-none");
@@ -1523,8 +1543,8 @@ function asChange_kigyo(vObj) {
     }
 
     aspit.openLoadingWait();
-    var $kigyo = $(vObj);
-    var $tenpo = $("#tenpo");
+    const $kigyo = $(vObj);
+    const $tenpo = $("#tenpo");
     jQuery.when(dfd_tenpo().then(function () {
         asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), "0", $tenpo.val(), vObj);
         dfd_bumon();
@@ -1545,8 +1565,8 @@ function asChange_shiiresaki(vObj) {
     }
 
     aspit.openLoadingWait();
-    var $shiiresaki = $("#shiiresaki");
-    var $tenpo = $("#tenpo");
+    const $shiiresaki = $("#shiiresaki");
+    const $tenpo = $("#tenpo");
     jQuery.when(dfd_tenpo().then(function () {
         asGet_settingListByKigyoAndShiiresakiAndTenpo("0", $shiiresaki.val(), $tenpo.val(), vObj);
         dfd_bumon();
@@ -1568,9 +1588,10 @@ function asChange_tenpo(vObj) {
     }
 
     aspit.openLoadingWait();
-    var $kigyo = $("#kigyo");
-    var $shiiresaki = $("#shiiresaki");
-    var $tenpo = $(vObj);
+    const $kigyo = $("#kigyo");
+    const $shiiresaki = $("#shiiresaki");
+    const $tenpo = $(vObj);
+    // noinspection JSVoidFunctionReturnValueUsed asGet_settingListByKigyoAndShiiresakiAndTenpo()がreturn Voidだという警告を抑止する TODO: 製造完了までに改善できるか調べる
     jQuery.when(asGet_settingListByKigyoAndShiiresakiAndTenpo($kigyo.val(), $shiiresaki.val(), $tenpo.val(), vObj), dfd_bumon()).fail(function () {
         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         aspit.closeLoadingWait();
@@ -1586,10 +1607,10 @@ function asChange_tenpo(vObj) {
  * @return {bool} 処理続行時true
  */
 function afCheck_resetDenpyo(vObj) {
-    var $rows = $(".denpyo-meisai-row");
-    var xIsExist = false;
+    const $rows = $(".denpyo-meisai-row");
+    let xIsExist = false;
     $rows.each(function () {
-        var $row = $(this);
+        const $row = $(this);
         if ($row.data("addFlag")) {
             xIsExist = true;
             return false;
@@ -1597,7 +1618,7 @@ function afCheck_resetDenpyo(vObj) {
     });
     if (xIsExist) {
         //一行でも追加済行がある
-        var xPrevValue = vObj.prevValue;
+        const xPrevValue = vObj.prevValue;
         if (!confirm("伝票詳細情報をクリアします。よろしいですか？")) {
             //選択値を変更前にもどす
             vObj.value = xPrevValue;
@@ -1608,7 +1629,7 @@ function afCheck_resetDenpyo(vObj) {
         $("#denpyoHeader2Table span").empty();
         //明細削除処理
         $rows.each(function () {
-            var $row = $(this);
+            const $row = $(this);
             as_resetTargetRow($row);
         });
         asChangeUseEndShokuzai();
@@ -1632,7 +1653,7 @@ function afCheck_resetDenpyo(vObj) {
  * @param {object} vObj            企業or仕入先or店舗セレクト
  */
 function asGet_settingListByKigyoAndShiiresakiAndTenpo(vKigyoCode, vShiiresakiCode, vTenpoCode, vObj) {
-    var xMergeData = [{"name": "kigyoCode", "value": vKigyoCode}, {"name": "shiiresakiCode", "value": vShiiresakiCode}, {
+    const xMergeData = [{"name": "kigyoCode", "value": vKigyoCode}, {"name": "shiiresakiCode", "value": vShiiresakiCode}, {
         "name": "tenpoCode",
         "value": vTenpoCode
     }, {"name": "isModify", "value": REQUEST_DATA_IS_MODIFY}];
@@ -1670,15 +1691,15 @@ function asGet_settingListByKigyoAndShiiresakiAndTenpo(vKigyoCode, vShiiresakiCo
  * @param {object} vObj        企業or仕入先or店舗セレクト
  */
 function asShowCriteria(vSettingList, vObj) {
-    var xObj;
-    var xArrValue;
-    var xArrKey;
+    let xObj;
+    let xArrValue;
+    let xArrKey;
 
-    var xNoDisplayFlag;
+    let xNoDisplayFlag;
     if (vObj.id === "kigyo" || vObj.id === "shiiresaki") {
         //企業セレクト変更時の処理
         //設定値の格納
-        var $denpyoMeisaiHeader = $("#denpyoMeisaiHeader");
+        const $denpyoMeisaiHeader = $("#denpyoMeisaiHeader");
         $denpyoMeisaiHeader.data("masterTankaAutoReflectKubun", vSettingList["masterTankaAutoReflectKubun"]);
         $denpyoMeisaiHeader.data("existHacchuControl", vSettingList["existHacchuControl"]);
         $denpyoMeisaiHeader.data("shimeDay", vSettingList["shimeDay"]);
@@ -1703,7 +1724,7 @@ function asShowCriteria(vSettingList, vObj) {
         xNoDisplayFlag = (vSettingList["remarksList"].length === 0);
         //--セレクトの中身を初期化
         $("#remarksList option").remove();
-        var $select = $("#remarksList");
+        const $select = $("#remarksList");
         if (!xNoDisplayFlag) {
             //オブジェクトで返ってくるので、キーとデータを配列化
             xObj = vSettingList["remarksList"];
@@ -1712,9 +1733,9 @@ function asShowCriteria(vSettingList, vObj) {
             //初期化：先頭は空白をセット
             xArrValue.unshift("");
             xArrKey.unshift("");
-            for (var xIdx = 0; xIdx < xArrKey.length; xIdx++) {
-                var xKey = xArrKey[xIdx];
-                var xText = xArrValue[xIdx];
+            for (let xIdx = 0; xIdx < xArrKey.length; xIdx++) {
+                const xKey = xArrKey[xIdx];
+                const xText = xArrValue[xIdx];
                 $("<option>").attr("value", xKey).addClass("data").text(xText).appendTo($select);
             }
         }
@@ -1724,9 +1745,9 @@ function asShowCriteria(vSettingList, vObj) {
         xNoDisplayFlag = (usefulDateUseKubun === 0);
         $(".useful-date").toggleClass("display-none", xNoDisplayFlag);
         $(".dummy-useful-date").toggleClass("display-none", !xNoDisplayFlag);
-        var $usefulDate_Y = $("#usefulDate_Y");
-        var $usefulDate_M = $("#usefulDate_M");
-        var $usefulDate_D = $("#usefulDate_D");
+        const $usefulDate_Y = $("#usefulDate_Y");
+        const $usefulDate_M = $("#usefulDate_M");
+        const $usefulDate_D = $("#usefulDate_D");
         if (vSettingList["default_usefulDay"] === "") {
             //初期値：指定なし
             $usefulDate_Y.val("");
@@ -1734,8 +1755,8 @@ function asShowCriteria(vSettingList, vObj) {
             $usefulDate_D.val("");
         } else {
             //初期値：納品日 + 使用日初期値
-            var xNouhinDate = moment(aspit.getDateByPrefix("nouhinDate"));
-            var xUsefulDate = xNouhinDate.add(+vSettingList["default_usefulDay"], "day");
+            const xNouhinDate = moment(aspit.getDateByPrefix("nouhinDate"));
+            const xUsefulDate = xNouhinDate.add(+vSettingList["default_usefulDay"], "day");
             $usefulDate_Y.val(xUsefulDate.format("YYYY"));
             $usefulDate_M.val(xUsefulDate.format("MM"));
             $usefulDate_D.val(xUsefulDate.format("DD"));
@@ -1755,13 +1776,13 @@ function asShowCriteria(vSettingList, vObj) {
             xObj = vSettingList["provideTimeList"];
             xArrValue = _.values(xObj);
             xArrKey = _.keys(xObj);
-            var $rows = $(".denpyo-meisai-row");
+            const $rows = $(".denpyo-meisai-row");
             $rows.each(function () {
-                var $row = $(this);
-                var $select = $row.find(".provide-time select");
-                for (var xIdx = 0; xIdx < xArrKey.length; xIdx++) {
-                    var xKey = xArrKey[xIdx];
-                    var xText = xArrValue[xIdx];
+                const $row = $(this);
+                const $select = $row.find(".provide-time select");
+                for (let xIdx = 0; xIdx < xArrKey.length; xIdx++) {
+                    const xKey = xArrKey[xIdx];
+                    const xText = xArrValue[xIdx];
                     $("<option>").attr("value", xKey).addClass("data").text(xText).appendTo($select);
                 }
             });
@@ -1797,12 +1818,20 @@ function asShowCriteria(vSettingList, vObj) {
  * @param {object} vSelectedData 選択されたデータ
  * @param {object} vObj 追加対象行オブジェクト
  * @return {bool} 追加できた場合true
+ * @typedef {Object} vSelectedData
+ * @property {string} taxKubunForSwitch
+ * @property {string} hacchuIrisu
+ * @property {number} shokuchiKubun
+ * @property {string} honbuBaika
+ * @property {string} tenpoBaika
+ * @property {string} gyoshaShokuzaiCode
+ * @property {string} kamokuName
  */
 function af_addMeisaiRow(vSelectedData, vObj) {
     aspit.log(vSelectedData, "as_addMeisaiRow");
-    var $targetRow = $(vObj);
-    var fromShokuzaiSearch = ("shokuzaiId" in vSelectedData);
-    var xDataForAddMeisai = [];
+    const $targetRow = $(vObj);
+    const fromShokuzaiSearch = ("shokuzaiId" in vSelectedData);
+    let xDataForAddMeisai = [];
     if (fromShokuzaiSearch) {
         //食材選択レイヤ由来のデータをベースにキー名変換など
         xDataForAddMeisai = vSelectedData;
@@ -1819,12 +1848,12 @@ function af_addMeisaiRow(vSelectedData, vObj) {
 
     //科目違い伝票登録否認区分 = 1 (認めない）のとき・・・科目CDのチェックを行う
     if (isDisable_kamokuSelect) {
-        var $rows = $(".denpyo-meisai-row");
-        var $firstRow = $rows.filter(":first");
+        const $rows = $(".denpyo-meisai-row");
+        const $firstRow = $rows.filter(":first");
         if ($firstRow.data("rowIndex") !== $targetRow.data("rowIndex")) {
             //１行目の科目と選択食材の科目が違う場合はメッセージ出力して終了
             if ($firstRow.data("kamokuCode") !== xDataForAddMeisai.kamokuCode) {
-                var xMessage = "選択した食材ＣＤ " + xDataForAddMeisai.gyoshaShokuzaiCode + " は科目が１行目と異なります。\n（１行目：" + $firstRow.data("kamokuName") + "　" + ($rows.index(vObj) + 1) + "行目：" + xDataForAddMeisai.kamokuName + "）\n伝票には１行目と同じ科目の食材のみ登録できます。\n" + xDataForAddMeisai.kamokuName + "は別伝票で登録して下さい。";
+                const xMessage = "選択した食材ＣＤ " + xDataForAddMeisai.gyoshaShokuzaiCode + " は科目が１行目と異なります。\n（１行目：" + $firstRow.data("kamokuName") + "　" + ($rows.index(vObj) + 1) + "行目：" + xDataForAddMeisai.kamokuName + "）\n伝票には１行目と同じ科目の食材のみ登録できます。\n" + xDataForAddMeisai.kamokuName + "は別伝票で登録して下さい。";
                 $("#" + xDataForAddMeisai["stateId"]).addClass("display-none");
                 alert(xMessage);
                 //追加NG
@@ -1841,9 +1870,9 @@ function af_addMeisaiRow(vSelectedData, vObj) {
     $targetRow.data("kamokuCode", xDataForAddMeisai.kamokuCode);
     $targetRow.data("kamokuName", xDataForAddMeisai.kamokuName);
     //列情報の取得
-    var xColList = as_addMeisaiRow_createColList();
-    for (var xIdx = 0; xIdx < xColList.length; xIdx++) {
-        var xColDef = xColList[xIdx];
+    const xColList = as_addMeisaiRow_createColList();
+    for (let xIdx = 0; xIdx < xColList.length; xIdx++) {
+        const xColDef = xColList[xIdx];
         as_addMeisaiRow_insertData(xDataForAddMeisai, xColDef, $targetRow);
     }
     isModified_dataForm = true;
@@ -1877,12 +1906,42 @@ function as_addMeisaiRow_createColList() {
  * @param {object}  vDataForAddMeisaiRow 明細行追加用データ
  * @param {string}  colDef               列情報文字列
  * @param {object}  $targetRow              　 追加対象行オブジェクト
+ * @typedef {Object} vDataForAddMeisaiRow
+ * @property {number} shokuchi
+ * @property {string} gyoshaShokuzaiName
+ * @property {string} tankaUnitName
+ * @property {string} honbuBaikaOldKigyo
+ * @property {string} honbuBaikaNewKigyo
+ * @property {string} honbuBaikaOldGyosha
+ * @property {string} honbuBaikaNewGyosha
+ * @property {string} honbuBaikaOldKigyoBefore
+ * @property {string} honbuBaikaNewKigyoBefore
+ * @property {string} honbuBaikaOldGyoshaBefore
+ * @property {string} honbuBaikaNewGyoshaBefore
+ * @property {string} tenpoTankaKubunOldKigyo
+ * @property {string} tenpoTankaKubunNewKigyo
+ * @property {string} tenpoTankaKubunOldGyosha
+ * @property {string} tenpoTankaKubunNewGyosha
+ * @property {string} tenpoBaikaOldKigyo
+ * @property {string} tenpoBaikaNewKigyo
+ * @property {string} tenpoBaikaOldGyosha
+ * @property {string} tenpoBaikaNewGyosha
+ * @property {string} tenpoBaikaOldKigyoBefore
+ * @property {string} tenpoBaikaNewKigyoBefore
+ * @property {string} tenpoBaikaOldGyoshaBefore
+ * @property {string} tenpoBaikaNewGyoshaBefore
+ * @property {string} useVmTanka
+ * @property {string} upRate
+ * @property {string} upKingaku
+ * @property {string} tenpoBaikaForCalculate
+ * @property {string} tenpoTankaKubunForCalculate
+ * @property {string} hacchuUnitName
  */
 function as_addMeisaiRow_insertData(vDataForAddMeisaiRow, colDef, $targetRow) {
-    var rowIndex = $targetRow.data("rowIndex");
-    var $input;
-    var $div;
-    var $td;
+    const rowIndex = $targetRow.data("rowIndex");
+    let $input;
+    let $div;
+    let $td;
     switch (colDef) {
         case "食材名":
             $td = $targetRow.find(".shokuzai-name");
@@ -1997,7 +2056,7 @@ function as_addMeisaiRow_insertData(vDataForAddMeisaiRow, colDef, $targetRow) {
             $targetRow.find(".shokuzai-code").text(vDataForAddMeisaiRow.gyoshaShokuzaiCode);
             break;
         case "出荷明細備考":
-            var $remarks = $targetRow.find(".remarks");
+            const $remarks = $targetRow.find(".remarks");
             $input = $remarks.find("input");
             $input.data("required", 0).val(vDataForAddMeisaiRow.remarks);
             if (vDataForAddMeisaiRow.denpyoMeisaiInputTargetKubun > 0) {
@@ -2016,7 +2075,7 @@ function as_addMeisaiRow_insertData(vDataForAddMeisaiRow, colDef, $targetRow) {
         case "実施日":
             //初期値はヘッダの納品日
             $div = $targetRow.find(".conduct-date div");
-            var xNouhinDate = moment(aspit.getDateByPrefix("nouhinDate"));
+            const xNouhinDate = moment(aspit.getDateByPrefix("nouhinDate"));
             $div.find("span").text(xNouhinDate.format("MM/DD"));
             $div.find("input").val(xNouhinDate.format("YYYY/MM/DD"));
             $div.removeClass("display-none");
@@ -2041,8 +2100,8 @@ function as_addMeisaiRow_insertData(vDataForAddMeisaiRow, colDef, $targetRow) {
  * @param {object} obj       押下ボタンオブジェクト
  */
 function asOnClick_deleteRow(obj) {
-    var rowIndex = $(obj).data("rowIndex");
-    var $targetRow = $("#denpyoMeisaiRow_" + rowIndex);
+    const rowIndex = $(obj).data("rowIndex");
+    const $targetRow = $("#denpyoMeisaiRow_" + rowIndex);
     if ($targetRow.data("addFlag")) {
         if (!confirm("明細行を削除します。よろしいですか？")) {
             return;
@@ -2053,7 +2112,7 @@ function asOnClick_deleteRow(obj) {
     }
 
     //・選択行のコピー
-    var $cloneRow = $targetRow.clone();
+    const $cloneRow = $targetRow.clone();
     //・選択行の削除
     $targetRow.remove();
     //・コピー行の初期化・追加
@@ -2070,11 +2129,11 @@ function asOnClick_deleteRow(obj) {
  * 行削除押下時の選択行を初期化する処理。
  *
  * @param {object} $row 行（<tr>）のjQueryオブジェクト
- * @return 初期化済（<tr>）のjQueryオブジェクト
+ * @return {object} 初期化済（<tr>）のjQueryオブジェクト
  */
 function as_resetTargetRow($row) {
-    var $input;
-    var $td;
+    let $input;
+    let $td;
     $row.data("addFlag", "").data("shokuzaiId", "").data("soubahin", "").data("useEndDate", "").data("kamokuCode", "").data("kamokuName", "");
     //食材名
     $td = $row.find(".shokuzai-name");
@@ -2091,7 +2150,7 @@ function as_resetTargetRow($row) {
     if (aspit.isPc()) {
         $row.find(".shukka-amount input").addClass("display-none").val("");
     } else {
-        $div = $row.find(".shukka-amount div.software-keyboard-area");
+        const $div = $row.find(".shukka-amount div.software-keyboard-area");
         $div.addClass("display-none");
         $div.find("div").text("");
         $div.find("input").val("");
@@ -2102,7 +2161,7 @@ function as_resetTargetRow($row) {
     if (aspit.isPc()) {
         $input = $row.find(".text-honbu-tanka input");
     } else {
-        $div = $row.find(".text-honbu-tanka div.software-keyboard-area");
+        const $div = $row.find(".text-honbu-tanka div.software-keyboard-area");
         $div.addClass("display-none");
         $div.find("div").text("");
         $input = $div.find("input");
@@ -2132,7 +2191,7 @@ function as_resetTargetRow($row) {
     if (aspit.isPc()) {
         $input = $row.find(".text-tenpo-tanka input");
     } else {
-        $div = $row.find(".text-tenpo-tanka div.software-keyboard-area");
+        const $div = $row.find(".text-tenpo-tanka div.software-keyboard-area");
         $div.addClass("display-none");
         $div.find("div").text("");
         $input = $div.find("input");
@@ -2185,7 +2244,7 @@ function as_resetTargetRow($row) {
     $input.addClass("display-none").val("");
     $input.data("required", 0);
     //実施日
-    var $div = $row.find(".conduct-date div");
+    const $div = $row.find(".conduct-date div");
     $div.addClass("display-none");
     $div.find("span").text("");
     $div.find("input").val("");
@@ -2212,13 +2271,13 @@ function asOnClick_UpdateTankaByMaster() {
     }
     isModified_dataForm = true;
 
-    var $rows = $(".denpyo-meisai-row");
+    const $rows = $(".denpyo-meisai-row");
     $rows.each(function () {
-        var $row = $(this);
-        var data = $row.data();
+        const $row = $(this);
+        const data = $row.data();
         if (data.addFlag && data.soubahin !== 2) {
-            var $span;
-            var $input;
+            let $span;
+            let $input;
             //本部マスタ単価の比較、反映
             $span = $row.find(".label-honbu-tanka span");
             $input = $row.find(".text-honbu-tanka input");
@@ -2244,9 +2303,9 @@ function asOnClick_UpdateTankaByMaster() {
  * @param {object} $input <input>オブジェクト
  */
 function asCopy_masterTanka($span, $input) {
-    var masterValue = +aspit.removeComma($input.data("masterValue"));
-    var xText = +aspit.removeComma($span.text());
-    var xValue = +aspit.removeComma($input.val());
+    const masterValue = +aspit.removeComma($input.data("masterValue"));
+    const xText = +aspit.removeComma($span.text());
+    const xValue = +aspit.removeComma($input.val());
     //ラベルとマスタ単価を比較
     if (xText !== masterValue) {
         $span.addClass("master-tanka-difference");
@@ -2270,7 +2329,7 @@ function asCopy_masterTanka($span, $input) {
         }
     }
     //マスタ単価を反映
-    var xTemp = aspit.numberFormat(masterValue, 2);
+    const xTemp = aspit.numberFormat(masterValue, 2);
     $span.text(xTemp);
     $input.val(xTemp);
     if (!aspit.isPc()) {
@@ -2290,11 +2349,11 @@ function asOnClick_resetDenpyo() {
     isModified_dataForm = true;
 
     //追加済行のみ処理を行う
-    var $rows = $(".denpyo-meisai-row");
+    const $rows = $(".denpyo-meisai-row");
     $rows.each(function () {
-        var $row = $(this);
+        const $row = $(this);
         if ($row.data("addFlag")) {
-            var $shukkaAmount = $row.find(".shukka-amount input");
+            const $shukkaAmount = $row.find(".shukka-amount input");
             //数量に0セット
             $shukkaAmount.val("0.000");
         }
@@ -2309,7 +2368,7 @@ function asOnClick_resetDenpyo() {
  */
 function asOnClick_ClearIsan() {
     //確認メッセージ
-    var xColList = ["売上日"];
+    let xColList = ["売上日"];
     if (REQUEST_DATA_DENPYO_KUBUN === "1") {
         if (!afGet_isUriageDateIsBeforeReducedTaxRateStartDate()) {
             xColList = xColList.concat(["返品元年月"]);
@@ -2334,8 +2393,8 @@ function asOnClick_ClearIsan() {
     //〇違算情報で上書きする
     //売上日：精算仕入日を表示
     //・S_仕入伝票HF.精算仕入日がセレクトにない年で登録されている場合、年の変更は行わない（登録値としてあり得ない？）
-    var xSeisanShiireDate = moment($("#uriageDateName").data("seisanShiireDate"));
-    var $yearOption = $("#uriageDate_Y option[value=" + xSeisanShiireDate.format("YYYY") + "]");
+    const xSeisanShiireDate = moment($("#uriageDateName").data("seisanShiireDate"));
+    const $yearOption = $("#uriageDate_Y option[value=" + xSeisanShiireDate.format("YYYY") + "]");
     if ($yearOption.length) {
         $yearOption.prop("selected", true);
     }
@@ -2344,15 +2403,15 @@ function asOnClick_ClearIsan() {
     $("#uriageDate_Y").change();
 
     //科目CD
-    var $kamoku = $("#kamoku");
+    const $kamoku = $("#kamoku");
     $kamoku.val($kamoku.data("shiireKamokuCode"));
 
     if (REQUEST_DATA_DENPYO_KUBUN === "1") {
-        var $inputReturnMotoYM = $("input[name=returnMotoYM]");
+        const $inputReturnMotoYM = $("input[name=returnMotoYM]");
         //違算情報で更新した値で判定
         if (!afGet_isUriageDateIsBeforeReducedTaxRateStartDate()) {
             //返品元年月
-            var xShiireYM = moment($("#shiire_returnMotoYM").val() + "/01");
+            const xShiireYM = moment($("#shiire_returnMotoYM").val() + "/01");
             //セレクト表示の場合
             $("#henpinMotoYM_Y").val(xShiireYM.format("YYYY"));
             $("#henpinMotoYM_M").val(xShiireYM.format("MM"));
@@ -2362,31 +2421,31 @@ function asOnClick_ClearIsan() {
         //違算情報で更新した値で判定
         if (afGet_isNewTaxStartDateBetweenNouhinDateToUriageDate()) {
             //旧税率ﾌﾗｸﾞ
-            var $oldTaxRateFlag = $("#oldTaxRateFlag");
+            const $oldTaxRateFlag = $("#oldTaxRateFlag");
             $oldTaxRateFlag.prop("checked", (+$oldTaxRateFlag.data("shiireVal") === 1));
         }
     }
 
     //へッダ：合計金額
-    var xIdList = afGet_headerKingakuIdList();
-    for (xIdx = 0; xIdx < xIdList.length; xIdx++) {
-        var xId = xIdList[xIdx];
-        var $shukkaInfo = $("#" + xId);
-        var $isanInfo = $("#isan_" + xId);
+    const xIdList = afGet_headerKingakuIdList();
+    for (let xIdx = 0; xIdx < xIdList.length; xIdx++) {
+        const xId = xIdList[xIdx];
+        const $shukkaInfo = $("#" + xId);
+        const $isanInfo = $("#isan_" + xId);
         $shukkaInfo.text($isanInfo.text());
     }
 
     //明細：数量、単価、店舗単価
-    var $rows = $(".denpyo-meisai-row");
-    var $isan_rows = $(".isan-info-meisai-row");
-    var rowCount = $rows.length;
-    for (var xIdx = 0; xIdx < rowCount; xIdx++) {
-        var $row = $rows.eq(xIdx);
-        var $isan_row = $isan_rows.eq(xIdx);
+    const $rows = $(".denpyo-meisai-row");
+    const $isan_rows = $(".isan-info-meisai-row");
+    const rowCount = $rows.length;
+    for (let xIdx = 0; xIdx < rowCount; xIdx++) {
+        const $row = $rows.eq(xIdx);
+        const $isan_row = $isan_rows.eq(xIdx);
         if ($row.data("addFlag")) {
-            var $shukkaAmount = $row.find(".shukka-amount input");
-            var $textHonbuTanka = $row.find(".text-honbu-tanka input");
-            var $textTenpoTanka = $row.find(".text-tenpo-tanka input");
+            const $shukkaAmount = $row.find(".shukka-amount input");
+            const $textHonbuTanka = $row.find(".text-honbu-tanka input");
+            const $textTenpoTanka = $row.find(".text-tenpo-tanka input");
             $shukkaAmount.val($isan_row.find(".shukka-amount span").text());
             $textHonbuTanka.val($isan_row.find(".honbu-tanka span").text());
             $textTenpoTanka.val($isan_row.find(".tenpo-tanka span").text());
@@ -2410,12 +2469,12 @@ function asOnClick_ClearIsan() {
  * @param {object} vObj テキストオブジェクト
  */
 function asChange_shukkaAmount(vObj) {
-    var rowIndex = $(vObj).data("rowIndex");
+    const rowIndex = $(vObj).data("rowIndex");
     //出荷数量、本部単価、店舗単価のフォーマット
     afFormat_shukkaAmount(rowIndex);
     afFormat_tanka(rowIndex);
     if (!afFormat_tenpoTanka(rowIndex)) {
-        var $textTenpoTanka = $("#textTenpoTanka_" + rowIndex);
+        const $textTenpoTanka = $("#textTenpoTanka_" + rowIndex);
         $textTenpoTanka.val($textTenpoTanka.data("defaultValue"));
     }
     //伝票金額計算
@@ -2428,14 +2487,14 @@ function asChange_shukkaAmount(vObj) {
  * @param {object} vObj テキストオブジェクト
  */
 function asChange_honbuTanka(vObj) {
-    var data = $(vObj).data();
-    var rowIndex = data.rowIndex;
+    const data = $(vObj).data();
+    const rowIndex = data.rowIndex;
     //出荷数量、本部単価、店舗単価のフォーマット
     afFormat_shukkaAmount(rowIndex);
     if (afFormat_tanka(rowIndex)) {
-        var $textTenpoTanka = $("#textTenpoTanka_" + rowIndex);
-        var tenpoData = $textTenpoTanka.data();
-        var xHonbuBaika = $(vObj).val();
+        const $textTenpoTanka = $("#textTenpoTanka_" + rowIndex);
+        const tenpoData = $textTenpoTanka.data();
+        const xHonbuBaika = $(vObj).val();
 
         if (data.shokuchi === 1) {
             //店舗単価テキストに同値をセットするための処理
@@ -2443,7 +2502,7 @@ function asChange_honbuTanka(vObj) {
         }
 
         //・店舗売価の設定：店舗適用区分 = 2 の場合、店舗単価の初期値が返却されるようにする。calculateTenpoTanka()参照。
-        var xTenpoBaika = aspit.removeComma(+tenpoData.tenpoTankaKubunForCalculate < 2 ? tenpoData.tenpoBaikaForCalculate : tenpoData.defaultValue);
+        const xTenpoBaika = aspit.removeComma(+tenpoData.tenpoTankaKubunForCalculate < 2 ? tenpoData.tenpoBaikaForCalculate : tenpoData.defaultValue);
 
         //店舗単価の再計算
         $textTenpoTanka.val(calculateTenpoTanka(xHonbuBaika, tenpoData.tenpoTankaKubunForCalculate, xTenpoBaika, tenpoData));
@@ -2459,7 +2518,7 @@ function asChange_honbuTanka(vObj) {
  * @param {object} vObj テキストオブジェクト
  */
 function asChange_tenpoTanka(vObj) {
-    var rowIndex = $(vObj).data("rowIndex");
+    const rowIndex = $(vObj).data("rowIndex");
     //出荷数量、店舗単価のフォーマット処理
     afFormat_tanka(rowIndex);
     afFormat_tenpoTanka(rowIndex);
@@ -2472,18 +2531,24 @@ function asChange_tenpoTanka(vObj) {
  * 消費税計算処理：自社伝票情報用
  */
 function calculateKingakuAndTax() {
-    var $rows = $(".denpyo-meisai-row");
+    const $rows = $(".denpyo-meisai-row");
 
-    var xParameterMap = afCreateParameterMapForHeader();
+    const xParameterMap = afCreateParameterMapForHeader();
+    /**
+     * @typedef {object} xParameterMap
+     * @property {string} taxCalcMethodSwitchGetsudo
+     * @property {string} shimeDay
+     * @property {string} baseDate
+     */
 
     xParameterMap.meisai = [];
     $rows.each(function () {
-        var $row = $(this);
-        var data = $row.data();
+        const $row = $(this);
+        const data = $row.data();
         if (data.addFlag) {
-            var rowIndex = data.rowIndex;
-            var xMeisai = {};
-            var $textHonbuTanka = $("#textHonbuTanka_" + rowIndex);
+            const rowIndex = data.rowIndex;
+            const xMeisai = {};
+            const $textHonbuTanka = $("#textHonbuTanka_" + rowIndex);
             xMeisai.shiireAmount = afForceConvertToNumber($("#shukkaAmount_" + rowIndex).val());
             xMeisai.tanka = afForceConvertToNumber($textHonbuTanka.val());
             xMeisai.tenpoTanka = afForceConvertToNumber($("#textTenpoTanka_" + rowIndex).val());
@@ -2497,13 +2562,13 @@ function calculateKingakuAndTax() {
     // 〇金額計算処理
     // ※詳しい計算式については、『Caluclator.js -> aspit.calculateTax()』参照。
     //==============================================================================
-    var xResultData = aspit.calculateTax(xParameterMap);
+    const xResultData = aspit.calculateTax(xParameterMap);
 
     //表示中の金額をクリア
     $("#denpyoHeader2Table tr:not(.isan-info-header-row) span").empty();
 
     //売上月度 < 軽減税率開始月度
-    var xIsBefore = afGet_isUriageGetsudoIsBeforeReducedTaxRateStartGetsudo();
+    const xIsBefore = afGet_isUriageGetsudoIsBeforeReducedTaxRateStartGetsudo();
 
     //出力結果（HF）
     $("#kingakuExcludeTax").text(aspit.numberFormat(xResultData.kingakuExcludeTax));
@@ -2532,14 +2597,14 @@ function calculateKingakuAndTax() {
     //・ヘッダ：標準 or 軽減税率合計を空白表示するかのチェック
     // - 明細上に標準税率の食材が一つもない → 標準税率対象行を空白表示
     // - 明細上に軽減税率の食材が一つもない → 軽減税率対象行を空白表示
-    var xShowStandard = false;
-    var xShowReduced = false;
+    let xShowStandard = false;
+    let xShowReduced = false;
     $rows.each(function () {
-        var $row = $(this);
-        var data = $row.data();
+        const $row = $(this);
+        const data = $row.data();
         if (data.addFlag) {
-            var rowIndex = data.rowIndex;
-            var $textHonbuTanka = $("#textHonbuTanka_" + rowIndex);
+            const rowIndex = data.rowIndex;
+            const $textHonbuTanka = $("#textHonbuTanka_" + rowIndex);
             if (+$textHonbuTanka.data("tax") !== 2) {
                 switch (+$textHonbuTanka.data("taxRate")) {
                     case 0:
@@ -2559,9 +2624,9 @@ function calculateKingakuAndTax() {
      * 指定した税率金額行を空白にする。
      * @param {string} vTaxRateName
      */
-    var xDeleteKingaku = function (vTaxRateName) {
-        var xIdList = ["kingakuIncludeTax", "kingakuExcludeTax", "tax", "tenpoKingakuIncludeTax", "tenpoKingakuExcludeTax", "tenpoTax"];
-        for (var xIdx = 0; xIdx < xIdList.length; xIdx++) {
+    const xDeleteKingaku = function (vTaxRateName) {
+        const xIdList = ["kingakuIncludeTax", "kingakuExcludeTax", "tax", "tenpoKingakuIncludeTax", "tenpoKingakuExcludeTax", "tenpoTax"];
+        for (let xIdx = 0; xIdx < xIdList.length; xIdx++) {
             $("#" + vTaxRateName + "_" + xIdList[xIdx]).text("");
         }
     };
@@ -2574,20 +2639,24 @@ function calculateKingakuAndTax() {
 
     //出力結果（MF）
     //消費税計算方法切替月度から月度開始日（終了日）を取得する
-    var xTaxCalcMethodSwitchGetsudo = aspit.getGetsudoDate(xParameterMap.taxCalcMethodSwitchGetsudo, xParameterMap.shimeDay, 1);
-    var baseDate = new moment(xParameterMap.baseDate);
-    var taxCalcMethodSwitchDate = new moment(xTaxCalcMethodSwitchGetsudo["from"]);
-    var xIsInvoice = !baseDate.isBefore(taxCalcMethodSwitchDate);
-    var denpyoMeisaiHeaderData = $("#denpyoMeisaiHeader").data();
+    const xTaxCalcMethodSwitchGetsudo = aspit.getGetsudoDate(xParameterMap.taxCalcMethodSwitchGetsudo, xParameterMap.shimeDay, 1);
+    const baseDate = new moment(xParameterMap.baseDate);
+    const taxCalcMethodSwitchDate = new moment(xTaxCalcMethodSwitchGetsudo["from"]);
+    const xIsInvoice = !baseDate.isBefore(taxCalcMethodSwitchDate);
+    const denpyoMeisaiHeaderData = $("#denpyoMeisaiHeader").data();
+    /**
+     * @typedef {object} denpyoMeisaiHeaderData
+     * @property {string} taxCalculateMethod
+     */
 
-    var xIdx = 0;
+    let xIdx = 0;
     $rows.each(function () {
-        var $row = $(this);
-        var data = $row.data();
+        const $row = $(this);
+        const data = $row.data();
         if (data.addFlag) {
-            var $textHonbuTanka = $row.find(".honbu-tanka input");
-            var $invoiceHonbuTanka = $row.find(".invoice-honbu-tanka span");
-            var $invoiceTenpoTanka = $row.find(".invoice-tenpo-tanka span");
+            const $textHonbuTanka = $row.find(".honbu-tanka input");
+            const $invoiceHonbuTanka = $row.find(".invoice-honbu-tanka span");
+            const $invoiceTenpoTanka = $row.find(".invoice-tenpo-tanka span");
             $invoiceHonbuTanka.text("");
             $invoiceTenpoTanka.text("");
             if (xIsInvoice) {
@@ -2622,9 +2691,9 @@ function calculateKingakuAndTax() {
  * 消費税計算処理：違算情報用
  */
 function calculateKingakuAndTax_isanInfo() {
-    var $rows = $(".isan-info-meisai-row");
+    const $rows = $(".isan-info-meisai-row");
 
-    var xParameterMap = afCreateParameterMapForHeader();
+    const xParameterMap = afCreateParameterMapForHeader();
 
     //仕入伝票の旧税率ﾌﾗｸﾞで判断
     xParameterMap.oldTaxRateFlag = $("#oldTaxRateFlag").data("shiireVal").toString();
@@ -2633,9 +2702,9 @@ function calculateKingakuAndTax_isanInfo() {
 
     xParameterMap.meisai = [];
     $rows.each(function () {
-        var $row = $(this);
-        var data = $row.data();
-        var xMeisai = {};
+        const $row = $(this);
+        const data = $row.data();
+        const xMeisai = {};
         xMeisai.shiireAmount = afForceConvertToNumber($row.find(".shukka-amount span").text());
         xMeisai.tanka = afForceConvertToNumber($row.find(".honbu-tanka span").text());
         xMeisai.tenpoTanka = afForceConvertToNumber($row.find(".tenpo-tanka span").text());
@@ -2645,11 +2714,11 @@ function calculateKingakuAndTax_isanInfo() {
     });
 
     //金額計算処理
-    var xResultData = aspit.calculateTax(xParameterMap);
+    const xResultData = aspit.calculateTax(xParameterMap);
     $("#denpyoHeader2Table tr.isan-info-header-row span").empty();
 
     //売上月度 < 軽減税率開始月度
-    var xIsBefore = afGet_isUriageGetsudoIsBeforeReducedTaxRateStartGetsudo();
+    const xIsBefore = afGet_isUriageGetsudoIsBeforeReducedTaxRateStartGetsudo();
 
     //出力結果（HF）
     $("#isan_kingakuExcludeTax").text(aspit.numberFormat(xResultData.kingakuExcludeTax));
@@ -2674,9 +2743,9 @@ function calculateKingakuAndTax_isanInfo() {
         $("#isan_reduced_tenpoTax").text(aspit.numberFormat(xResultData.reduced.tenpoTax));
         $("#isan_reduced_tenpoKingakuIncludeTax").text(aspit.numberFormat(xResultData.reduced.tenpoKingakuIncludeTax_sotozeiTarget + xResultData.reduced.tenpoKingakuIncludeTax_uchizeiTarget));
     }
-    var xIdx = 0;
+    let xIdx = 0;
     $rows.each(function () {
-        var $row = $(this);
+        const $row = $(this);
         //金額表示
         $row.find(".honbu-kingaku span").text(aspit.numberFormat(xResultData.meisai[xIdx].kingaku));
         $row.find(".tenpo-kingaku span").text(aspit.numberFormat(xResultData.meisai[xIdx].tenpoKingaku));
@@ -2691,12 +2760,25 @@ function calculateKingakuAndTax_isanInfo() {
  * @return 生成後のオブジェクト
  */
 function afCreateParameterMapForHeader() {
-    var xUriageDate = (EDIT_KUBUN === 0 || EDIT_KUBUN === 1 ? aspit.getDateByPrefix("uriageDate") : $("#uriageDate").val());
-    var $oldTaxRateFlag = $("#oldTaxRateFlag");
-    var oldTaxRateFlagData = $oldTaxRateFlag.data();
-    var denpyoMeisaiHeaderData = $("#denpyoMeisaiHeader").data();
+    let xUriageDate = (EDIT_KUBUN === 0 || EDIT_KUBUN === 1 ? aspit.getDateByPrefix("uriageDate") : $("#uriageDate").val());
+    const $oldTaxRateFlag = $("#oldTaxRateFlag");
+    const oldTaxRateFlagData = $oldTaxRateFlag.data();
+    const denpyoMeisaiHeaderData = $("#denpyoMeisaiHeader").data();
+    /**
+     * @typedef {object} denpyoMeisaiHeaderData
+     * @property {number} taxHasuDigit
+     * @property {number} taxHasuShori
+     * @property {number} sumHasuDigit
+     * @property {number} sumHasuShori
+     * @property {string} taxCalculateSwitchGetsudo
+     * @property {string} newTaxStartDate
+     * @property {number} oldReducedTaxRate
+     * @property {number} newReducedTaxRate
+     * @property {number} oldTaxRate
+     * @property {number} newTaxRate
+     */
 
-    var xParameterMap = {};
+    const xParameterMap = {};
     xParameterMap.taxCalc_hasuShoriDigitKubun = denpyoMeisaiHeaderData.taxHasuDigit;
     xParameterMap.taxCalc_hasuShoriMethod = denpyoMeisaiHeaderData.taxHasuShori;
     xParameterMap.summary_hasuShoriDigitKubun = denpyoMeisaiHeaderData.sumHasuDigit;
@@ -2710,8 +2792,8 @@ function afCreateParameterMapForHeader() {
     xParameterMap.taxCalcMethod = denpyoMeisaiHeaderData.taxCalculateMethod;
     xParameterMap.oldTaxRateFlag = ($oldTaxRateFlag.prop("checked") ? "1" : "0");
     //消費税率・標準税率の制御
-    var xReducedTaxRateStartDate = moment(xParameterMap.reducedTaxRateStartDate);
-    var xNewTaxStartDate = moment(oldTaxRateFlagData.newTaxStartDate);
+    const xReducedTaxRateStartDate = moment(xParameterMap.reducedTaxRateStartDate);
+    const xNewTaxStartDate = moment(oldTaxRateFlagData.newTaxStartDate);
     xUriageDate = moment(xUriageDate);
     if (xUriageDate.isBefore(xReducedTaxRateStartDate)) {
         xParameterMap.reducedTaxRate = oldTaxRateFlagData.oldReducedTaxRate;
@@ -2736,7 +2818,7 @@ function afCreateParameterMapForHeader() {
  * @return {number} 変換後の数値
  */
 function afForceConvertToNumber(vValue) {
-    var xValue = aspit.removeComma(vValue);
+    const xValue = aspit.removeComma(vValue);
     if (isFinite(xValue)) {
         return +xValue;
     } else {
@@ -2753,9 +2835,9 @@ function afForceConvertToNumber(vValue) {
  * @return {boolean} true:フォーマット成功、false:失敗
  */
 function afFormat_shukkaAmount(vIdx) {
-    var $shukkaAmount = $("#shukkaAmount_" + vIdx);
-    var xTemp = aspit.convertByRule($shukkaAmount.val(), {"removeComma": true});
-    var xValue = aspit.numberFormat(xTemp, 3);
+    const $shukkaAmount = $("#shukkaAmount_" + vIdx);
+    const xTemp = aspit.convertByRule($shukkaAmount.val(), {"removeComma": true});
+    const xValue = aspit.numberFormat(xTemp, 3);
     if (xValue === "NaN" || xTemp === "") {
         //更新しない
         return false;
@@ -2777,10 +2859,10 @@ function afFormat_shukkaAmount(vIdx) {
  * @return {boolean} true:フォーマット成功、false:失敗
  */
 function afFormat_tanka(vIdx) {
-    var $honbuTanka = $("#textHonbuTanka_" + vIdx);
-    var xTemp = aspit.convertByRule($honbuTanka.val(), {"removeComma": true});
-    var xValue = "";
-    var xIsCheck = $("#modifyTanka").prop("checked");
+    const $honbuTanka = $("#textHonbuTanka_" + vIdx);
+    let xTemp = aspit.convertByRule($honbuTanka.val(), {"removeComma": true});
+    let xValue = "";
+    const xIsCheck = $("#modifyTanka").prop("checked");
     if (xIsCheck || $honbuTanka.data("soubahin") === 2) {
         if (aspit.isPc() && xTemp === "") {
             xTemp = $honbuTanka.data("defaultValue");
@@ -2808,15 +2890,15 @@ function afFormat_tanka(vIdx) {
  * @return {boolean} true:フォーマット成功、false:失敗
  */
 function afFormat_tenpoTanka(vIdx) {
-    var $tenpoTanka = $("#textTenpoTanka_" + vIdx);
+    const $tenpoTanka = $("#textTenpoTanka_" + vIdx);
     if (fcKubun === 0) {
         //店舗単価を使用しない場合、本部単価と同等
         $tenpoTanka.val($("#textHonbuTanka_" + vIdx).val());
     }
 
-    var xTemp = aspit.convertByRule($tenpoTanka.val(), {"removeComma": true});
-    var xValue = "";
-    var xIsCheck = $("#modifyTanka").prop("checked");
+    const xTemp = aspit.convertByRule($tenpoTanka.val(), {"removeComma": true});
+    let xValue = "";
+    const xIsCheck = $("#modifyTanka").prop("checked");
     if (xIsCheck || $tenpoTanka.data("soubahin") === 2) {
         xValue = aspit.numberFormat(xTemp, 2);
         if (xValue === "NaN" || xTemp === "") {
@@ -2857,14 +2939,14 @@ function asOnClick_update() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    var xNouhinDate = REQUEST_DATA_IS_MODIFY ? $("#nouhinDate").val() : aspit.getDateByPrefix("nouhinDate");
+    const xNouhinDate = REQUEST_DATA_IS_MODIFY ? $("#nouhinDate").val() : aspit.getDateByPrefix("nouhinDate");
     if (xNouhinDate !== aspit.getDateByPrefix("uriageDate")) {
         if (!confirm($("#nouhinDateName").text() + "と" + $("#uriageDateName").text() + "が異なりますがよろしいですか？")) {
             return;
         }
     }
 
-    var $oldTaxRateFlag = $("#oldTaxRateFlag");
+    const $oldTaxRateFlag = $("#oldTaxRateFlag");
     if (REQUEST_DATA_DENPYO_KUBUN === "0" && $oldTaxRateFlag.prop("checked")) {
         //日付は、[M_ｺﾝﾄﾛｰﾙ].[新消費税開始日]の前日
         if (!confirm($oldTaxRateFlag.data("newTaxStartDatePrevDay") + "以前の消費税率を適用します。よろしいですか？")) {
@@ -2882,8 +2964,8 @@ function asOnClick_update() {
  * 確定コマンドボタン押下時の入力チェック
  */
 function afValidate_update() {
-    var $obj;
-    var xKingaku;
+    let $obj;
+    let xKingaku;
     //---------------------------------------------------
     // ヘッダー部
     //---------------------------------------------------
@@ -2936,13 +3018,13 @@ function afValidate_update() {
 
     //-【使用日】-----------------------------------------
     if (usefulDateUseKubun !== 0) {
-        var xIsRequired = (usefulDateUseKubun === 2);
+        const xIsRequired = (usefulDateUseKubun === 2);
         if (!aspit.validateDateByPrefix("usefulDate", "使用日", xIsRequired, false)) {
             return false;
         }
         //納品日以降の設定かチェック
-        var xNouhinDate = moment(REQUEST_DATA_IS_MODIFY ? $("#nouhinDate").val() : aspit.getDateByPrefix("nouhinDate"));
-        var xUsefulDate = moment(aspit.getDateByPrefix("usefulDate"));
+        const xNouhinDate = moment(REQUEST_DATA_IS_MODIFY ? $("#nouhinDate").val() : aspit.getDateByPrefix("nouhinDate"));
+        const xUsefulDate = moment(aspit.getDateByPrefix("usefulDate"));
         if (xUsefulDate.isBefore(xNouhinDate, "day")) {
             alert("使用日には納品日以降を設定してください。");
             return false;
@@ -2951,7 +3033,7 @@ function afValidate_update() {
 
     //・ヘッダ備考：最大長チェック（100）
     if (!$("#denpyoHeader3Table").hasClass("display-none")) {
-        var $headerRemarks = $("#header_remarks");
+        const $headerRemarks = $("#header_remarks");
         if (!aspit.validateMaxLength($headerRemarks, "備考", 100)) {
             return false;
         }
@@ -2972,23 +3054,29 @@ function afValidate_update() {
     //---------------------------------------------------
     // 明細部
     //---------------------------------------------------
-    var denpyoMeisaiHeaderData = $("#denpyoMeisaiHeader").data();
-    var data;
-    var xValue;
-    var xTemp;
-    var honbuTanka;
-    var tankaList;
-    var minValue;
+    const denpyoMeisaiHeaderData = $("#denpyoMeisaiHeader").data();
+    /**
+     * @typedef {object} denpyoMeisaiHeaderData
+     * @property {boolean} existHacchuControl
+     * @property {number} masterTankaAutoReflectKubun
+     * @property {object} shiireValue
+     */
+    let data;
+    let xValue;
+    let xTemp;
+    let honbuTanka;
+    let tankaList;
+    let minValue;
 
-    var xExistFlag = false;
-    var xIsNotAllZero = false;
+    let xExistFlag = false;
+    let xIsNotAllZero = false;
 
-    var $rows = $(".denpyo-meisai-row");
-    var $rows_isan = $(".isan-info-meisai-row");
-    var rowCount = $rows.length;
-    for (var xIdx = 0; xIdx < rowCount; xIdx++) {
-        var $row = $rows.eq(xIdx);              //自社伝票情報
-        var $row_isan = $rows_isan.eq(xIdx);    //企業検品情報
+    const $rows = $(".denpyo-meisai-row");
+    const $rows_isan = $(".isan-info-meisai-row");
+    const rowCount = $rows.length;
+    for (let xIdx = 0; xIdx < rowCount; xIdx++) {
+        const $row = $rows.eq(xIdx);              //自社伝票情報
+        const $row_isan = $rows_isan.eq(xIdx);    //企業検品情報
         if ($row.data("addFlag")) {
             xExistFlag = true;
 
@@ -3183,7 +3271,7 @@ function afValidate_update() {
  * @param {number} vKingaku 金額
  */
 function afValidateRangeKingaku(vKingaku) {
-    var xKingaku = aspit.removeComma(vKingaku) - 0;
+    const xKingaku = aspit.removeComma(vKingaku) - 0;
     if ((xKingaku > 99999999) || (xKingaku < -99999999)) {
         alert(getAspitMessage(CODE_MEISAI_KINGAKU_LIMIT_OVER));
         return false;
@@ -3200,10 +3288,10 @@ function afValidateRangeKingaku(vKingaku) {
  * @return {boolean} ＯＫの場合true
  */
 function afValidateCompareTankaList($obj, name, tankaList) {
-    var textTanka = +aspit.removeComma($obj.val());
-    var exists = false;
-    for (var key in tankaList) {
-        var tanka = +aspit.removeComma(tankaList[key]);
+    const textTanka = +aspit.removeComma($obj.val());
+    let exists = false;
+    for (let key in tankaList) {
+        const tanka = +aspit.removeComma(tankaList[key]);
         if (textTanka === tanka) {
             exists = true;
             break;
@@ -3227,8 +3315,8 @@ function afValidateCompareTankaList($obj, name, tankaList) {
  * @return {number} 店舗単価
  */
 function calculateTenpoTanka(honbuBaika, tenpoTankaKubun, tenpoBaika, data) {
-    var xHonbuBaika = aspit.removeComma(honbuBaika);
-    var xTenpoBaika = aspit.removeComma(tenpoBaika);
+    const xHonbuBaika = aspit.removeComma(honbuBaika);
+    const xTenpoBaika = aspit.removeComma(tenpoBaika);
     return aspit.calculateTenpoTanka(xHonbuBaika, tenpoTankaKubun, xTenpoBaika, data.useVmTanka, data.upRate, data.upKingaku, data.hasuDigit, data.hasuMethod);
 }
 
@@ -3246,13 +3334,7 @@ function as_update(vData) {
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_update", url: URL_UPDATE, data: vData, success: function (json) { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultType
-             * @property {string} resultMessage
-             * @property {number} denpyoNumber
-             */
-            var xResultType = json.resultType;
+            const xResultType = json.resultType;
             switch (xResultType) {
                 case "alert":
                     //---------------------------------------------
@@ -3265,7 +3347,7 @@ function as_update(vData) {
                         return;
                     } else {
                         //更新続行（科目チェック済み）
-                        var xMergeData = [{"name": "kamokuCheckedFlag", "value": "1"}];
+                        const xMergeData = [{"name": "kamokuCheckedFlag", "value": "1"}];
                         as_update(aspit.getFormData(dataForm, xMergeData, null));
                     }
                     break;
@@ -3298,6 +3380,11 @@ function as_update(vData) {
                     //未出荷一覧をリロード（表示ページ維持）
                     if (REQUEST_DATA_MOTO_PROGRAM_ID === "tjf040" && REQUEST_DATA_IS_MODIFY) {
                         if (parent.opener) {
+                            /**
+                             * @typedef {object} parent.opener
+                             * @property {function} asStartPagination_loadMeisai
+                             * @property {function} asOnClick_loadMeisai
+                             */
                             if (!aspit.isSmartphone()) {
                                 parent.opener.meisaiForm.createDateTime.value = "";
                                 parent.opener.asStartPagination_loadMeisai(parent.opener.meisaiForm.page, "page");
@@ -3456,19 +3543,19 @@ function asOnClickPreviewPdf() {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    var xMergeData = [{"name": "kigyoCode", "value": isKigyo ? "" : $("#kigyo").val()}, {
+    const xMergeData = [{"name": "kigyoCode", "value": isKigyo ? "" : $("#kigyo").val()}, {
         "name": "shiiresakiCode",
         "value": isKigyo ? $("#shiiresaki").val() : ""
     }, {"name": "denpyoNumber", "value": $("#denpyoNumber").val()}, {"name": "uriageDate", "value": aspit.getDateByPrefix("uriageDate")}];
-    var xData = aspit.getFormData(null, xMergeData, null);
+    const xData = aspit.getFormData(null, xMergeData, null);
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "asOnClickPreviewPdf", url: URL_PREVIEW, data: xData, success: function (jsonOfPdf) { // 正常系処理
-            var xWaitData = aspit.getFormData(null, [{"name": "batchId", "value": jsonOfPdf.batchId}, {
+            const xWaitData = aspit.getFormData(null, [{"name": "batchId", "value": jsonOfPdf.batchId}, {
                 "name": "fileName",
                 "value": jsonOfPdf.fileName
             }, {"name": "shoriId", "value": jsonOfPdf.shoriId}, {"name": "createDateTime", "value": jsonOfPdf.createDateTime}], null);
-            var xParameterMap = {
+            const xParameterMap = {
                 name: "asWaitPreviewPdf", url: URL_WAIT_PDF, interval: 5000, data: xWaitData, success: function (json) {
                     aspit.showPdfByPreviewLog(json.shoriId, "納品明細書", undefined, undefined, undefined, false);
                     //処理待ち画像非表示化
