@@ -58,31 +58,18 @@ class Tmfm60Dao extends BaseAspitFoodDao
     //region index等での利用を想定したサンプルメソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
+     * 仕入先ユーザチェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array $criteria 検索条件
      * @return bool
-     * @throws AspitException DBエラー発生時
      */
     public function selectExistUserMaster(): bool
     {
-        //SQL構築
-        $sql = <<<SQL
-SELECT *
-FROM [M_ﾕｰｻﾞ] WITH(NOLOCK)
-WHERE [企業CD] = :kigyoCode
-  AND [ﾕｰｻﾞID] = :logonUserId
-  AND [利用者区分] = 2
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $userCheck = $this->getAspitSession()->workUserType();
         //存在チェック
-        return $stmt->selectExistData();
-
+        if ($userCheck != 2){
+            return false;
+        }
+        return true;
     }
 
     //endregion
@@ -192,20 +179,18 @@ SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,[行番号]
-,0
+,99999 AS [行番号]
 ,[ﾕｰｻﾞID]
 ,[ﾕｰｻﾞ名]
 ,[メールアドレス]
 ,[営業所CD]
 ,[営業所名]
-,0
+,0 AS [利用可否]
  FROM [M_ユーザ] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
   AND [ﾕｰｻﾞID] = :logonUserId
   AND [利用者区分] = 2
-
 SQL;
-        //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
@@ -218,58 +203,205 @@ SQL;
         //---------------------------------------------------------
 
         //--------------------
-        // 会員様コード（ﾕｰｻﾞID）
+        // 利用可否（利用可能ユーザ・全て）
         //--------------------
-        switch ($criteria['userCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['userCodeFrom'])) {
-                    $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] = :userCodeFrom';
-                    $parameterInfoList->addIntValue('userCodeFrom', $criteria['userCodeFrom']);
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['userCodeFrom'])) {
-                    $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] >= :userCodeFrom';
-                    $parameterInfoList->addIntValue('userCodeFrom', $criteria['userCodeFrom']);
-                }
-                if ($this->notEmpty($criteria['userCodeTo'])) {
-                    $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] <= :userCodeTo';
-                    $parameterInfoList->addIntValue('userCodeTo', $criteria['userCodeTo']);
-                }
-                break;
-        }
+        if ($criteria[searchUser_filterType] !== 1) {
 
-        //--------------------
-        // ユーザ名
-        //--------------------
-        if ($criteria['userName'] !== '') {
-            if ($criteria['userNameMethod'] === NameMethod::EXACT_MATCH) {
-                //ユーザ名：完全一致
-                $sql .= " AND ([M_ユーザ].[ﾕｰｻﾞ名] = :userName_1)";
-            } else {
-                $sql .= " AND ([M_ユーザ].[ﾕｰｻﾞ名] LIKE :userName_1)";
-            }
-            switch ($criteria['userNameMethod']) {
-                case NameMethod::FUZZY_SEARCH:
-                    //ユーザ名：部分一致
-                    $parameterInfoList->bindStrValue('userName_1', '%' . $criteria['userName'] . '%');
+            //--------------------
+            // 会員様コード（ﾕｰｻﾞID）
+            //--------------------
+            switch ($criteria['userCodeMethod']) {
+                case CodeMethod::VALUE:
+                    if ($this->notEmpty($criteria['userCodeFrom'])) {
+                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] = :userCodeFrom';
+                        $parameterInfoList->addIntValue('userCodeFrom', $criteria['userCodeFrom']);
+                    }
                     break;
-                case NameMethod::EXACT_MATCH:
+                case CodeMethod::RANGE:
+                    if ($this->notEmpty($criteria['userCodeFrom'])) {
+                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] >= :userCodeFrom';
+                        $parameterInfoList->addIntValue('userCodeFrom', $criteria['userCodeFrom']);
+                    }
+                    if ($this->notEmpty($criteria['userCodeTo'])) {
+                        $sql .= ' AND [M_ユーザ].[ﾕｰｻﾞID] <= :userCodeTo';
+                        $parameterInfoList->addIntValue('userCodeTo', $criteria['userCodeTo']);
+                    }
+                    break;
+            }
+
+            //--------------------
+            // ユーザ名
+            //--------------------
+            if ($criteria['userName'] !== '') {
+                if ($criteria['userNameMethod'] === NameMethod::EXACT_MATCH) {
                     //ユーザ名：完全一致
-                    $parameterInfoList->bindStrValue('userName_1', $criteria['userName']);
+                    $sql .= " AND ([M_ユーザ].[ﾕｰｻﾞ名] = :userName_1)";
+                } else {
+                    $sql .= " AND ([M_ユーザ].[ﾕｰｻﾞ名] LIKE :userName_1)";
+                }
+                switch ($criteria['userNameMethod']) {
+                    case NameMethod::FUZZY_SEARCH:
+                        //ユーザ名：部分一致
+                        $userNameLike = $this->formatToFuzzySearch($criteria['userName']);
+                        $parameterInfoList->addStrValue('userName_1', $userNameLike);
+                        break;
+                    case NameMethod::EXACT_MATCH:
+                        //ユーザ名：完全一致
+                        $parameterInfoList->addStrValue('userName_1', $criteria['userName']);
+                        break;
+                    case NameMethod::FORWARD_MATCH:
+                        //ユーザ名：前方一致
+                        $userNameLike = $this->formatToForwardMatch($criteria['userName']);
+                        $parameterInfoList->addStrValue('userName_1', $userNameLike);
+                        break;
+                    case NameMethod::BACKWARD_MATCH:
+                        //ユーザ名：後方一致
+                        $userNameLike = $this->formatToBackwardMatch($criteria['userName']);
+                        $parameterInfoList->addStrValue('userName_1', $userNameLike);
+                        break;
+                }
+            }
+            if ($criteria[searchUser_filterType] === 0){
+                //--------------------
+                // 表示順
+                //--------------------
+                $sortColumns = [];
+                switch ($criteria['displayOrder']) {
+                    default:
+                    case '1':
+                        //会員様コード
+                        $sortColumns[] = '[M_ﾕｰｻﾞ].[ﾕｰｻﾞID]';
+                        break;
+                    case '2':
+                        //ユーザ名
+                        $sortColumns[] = '[M_ﾕｰｻﾞ].[ﾕｰｻﾞ名]';
+                        $sortColumns[] = '[M_ﾕｰｻﾞ].[ﾕｰｻﾞID]';
+                        break;
+                    case '3':
+                        //営業所CD
+                        $sortColumns[] = '[M_ﾕｰｻﾞ].[店舗CD]';
+                        $sortColumns[] = '[M_ﾕｰｻﾞ].[ﾕｰｻﾞID]';
+                        break;
+                }
+                $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS 行番号';
+                $sql = str_replace(',99999 AS 行番号', $replace, $sql);
+            }
+        }
+        //--------------------
+        // 利用可否（全て）
+        //--------------------
+        if ($criteria[searchUser_filterType] === 2){
+            $sql .= ' UNION ';
+        }
+        //--------------------
+        // 利用可否（利用可能ユーザ・全て）
+        //--------------------
+        if ($criteria[searchUser_filterType] !== 0) {
+            if ($criteria[searchUser_filterType] === 2){
+                $sql .= 'SELECT';
+                $sql .= ':createDateTime AS [作成日時]';
+                $sql .= ',:aspitId AS [AspitID]';
+                $sql .= ',ROW_NUMBER() OVER (ORDER BY [ﾕｰｻﾞID],[ﾕｰｻﾞ名],[店舗CD]) AS 行番号';
+                $sql .= ',0';
+                $sql .= ',[ﾕｰｻﾞID]';
+                $sql .= ',[ﾕｰｻﾞ名]';
+                $sql .= ',[メールアドレス]';
+                $sql .= ',[店舗CD]';
+                $sql .= ',[店舗名]';
+                $sql .= ' ,1 ';
+                $sql .= ' FROM [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)';
+                $sql .= 'WHERE [企業CD] = :kigyoCode';
+                $sql .= 'AND [ﾕｰｻﾞID] = :logonUserId';
+                $sql .= 'AND [利用者区分] = 2';
+
+                $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+                $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+                $parameterInfoList->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+                $parameterInfoList->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+            }
+
+            //--------------------
+            // 会員様コード（ﾕｰｻﾞID）
+            //--------------------
+            switch ($criteria['userCodeMethod']) {
+                case CodeMethod::VALUE:
+                    if ($this->notEmpty($criteria['userCodeFrom'])) {
+                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = :userCodeFrom';
+                        $parameterInfoList->addIntValue('userCodeFrom', $criteria['userCodeFrom']);
+                    }
                     break;
-                case NameMethod::FORWARD_MATCH:
-                    //ユーザ名：前方一致
-                    $parameterInfoList->bindStrValue('userName_1', $criteria['userName'] . '%');
+                case CodeMethod::RANGE:
+                    if ($this->notEmpty($criteria['userCodeFrom'])) {
+                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] >= :userCodeFrom';
+                        $parameterInfoList->addIntValue('userCodeFrom', $criteria['userCodeFrom']);
+                    }
+                    if ($this->notEmpty($criteria['userCodeTo'])) {
+                        $sql .= ' AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] <= :userCodeTo';
+                        $parameterInfoList->addIntValue('userCodeTo', $criteria['userCodeTo']);
+                    }
                     break;
-                case NameMethod::BACKWARD_MATCH:
-                    //ユーザ名：後方一致
-                    $parameterInfoList->bindStrValue('userName_1', '%' . $criteria['userName']);
-                    break;
+            }
+
+            //--------------------
+            // ユーザ名
+            //--------------------
+            if ($criteria['userName'] !== '') {
+                if ($criteria['userNameMethod'] === NameMethod::EXACT_MATCH) {
+                    //ユーザ名：完全一致
+                    $sql .= " AND ([M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞ名] = :userName_1)";
+                } else {
+                    $sql .= " AND ([M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞ名] LIKE :userName_1)";
+                }
+                switch ($criteria['userNameMethod']) {
+                    case NameMethod::FUZZY_SEARCH:
+                        //ユーザ名：部分一致
+                        $userNameLike = $this->formatToFuzzySearch($criteria['userName']);
+                        $parameterInfoList->addStrValue('userName_1', $userNameLike);
+                        break;
+                    case NameMethod::EXACT_MATCH:
+                        //ユーザ名：完全一致
+                        $parameterInfoList->addStrValue('userName_1', $criteria['userName']);
+                        break;
+                    case NameMethod::FORWARD_MATCH:
+                        //ユーザ名：前方一致
+                        $userNameLike = $this->formatToForwardMatch($criteria['userName']);
+                        $parameterInfoList->addStrValue('userName_1', $userNameLike);
+                        break;
+                    case NameMethod::BACKWARD_MATCH:
+                        //ユーザ名：後方一致
+                        $userNameLike = $this->formatToBackwardMatch($criteria['userName']);
+                        $parameterInfoList->addStrValue('userName_1', $userNameLike);
+                        break;
+                }
+            }
+            if ($criteria[searchUser_filterType] === 1){
+                //--------------------
+                // 表示順
+                //--------------------
+                $sortColumns = [];
+                switch ($criteria['displayOrder']) {
+                    default:
+                    case '1':
+                        //会員様コード
+                        $sortColumns[] = '[M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID]';
+                        break;
+                    case '2':
+                        //ユーザ名
+                        $sortColumns[] = '[M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞ名]';
+                        $sortColumns[] = '[M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID]';
+                        break;
+                    case '3':
+                        //営業所CD
+                        $sortColumns[] = '[M_利用停止ﾕｰｻﾞ].[店舗CD]';
+                        $sortColumns[] = '[M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID]';
+                        break;
+                }
+                $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS 行番号';
+                $sql = str_replace(',99999 AS 行番号', $replace, $sql);
             }
         }
 
-        //プリペアドステートメント
+            //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
