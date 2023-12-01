@@ -29,7 +29,6 @@ use Exception;
  *
  * URL:/ASPIT_BASE/food/master/tmfm60/ と対応。
  *
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
  * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
  * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
  * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
@@ -95,17 +94,13 @@ class Tmfm60Controller extends BaseAspitMasterController
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //[M_ユーザ]の存在チェック
-            //$dao = new Tmfm60Dao($this);
-            //$existUserMaster = $dao->selectExistUserMaster();
-            //if (!$existUserMaster) {
-            //    $this->viewBuilder()->setTemplate('error');
-            //    $this->set('resultMessage', "仕入先ユーザではありません");
-            //    return;
-            //}
-
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            $dao = new Tmfm60Dao($this);
+            $existUserMaster = $dao->selectExistUserMaster();
+            if (!$existUserMaster) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', "仕入先ユーザではありません");
+                return;
+            }
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -114,14 +109,9 @@ class Tmfm60Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_INSERT', 'tmfm60', 'loadLayerInsert');
             $this->addJsUrlParameter('URL_INSERT_RECORD', 'tmfm60', 'insertRecord');
 
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
-
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfm60Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -148,10 +138,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         $requestData += [
             'createDateTime' => '',
         ];
-        $existCheckData = [];
-        $existCheckData += [
-            'existCheckFlag' => '',
-        ];
+        $existCheckData = false;
         $dao = new Tmfm60Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
@@ -224,7 +211,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($isStart, $dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime, $isStart) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateRecords($createDateTime, $updateDateTime, $isStart);
             }, $dao->getConnectionNo());

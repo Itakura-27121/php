@@ -125,8 +125,8 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_loadLayerInsert_1();
     });
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
-        const updateWhether = $(this).data("updateWhether");
-        asOnClick_insertRecord(updateWhether);
+        const isUpdate = $(this).data("isUpdate");
+        asOnClick_insertRecord(isUpdate);
     });
     /*--------------------
      * 検索フォームイベント割り当て
@@ -541,7 +541,7 @@ function afValidate_updateRecords(vIsStart) {
     //    alert("ユーザが選択されていません。");
     //    return false;
     //}
-    //ユーザ名：コードチェック(最大225桁)
+    //ユーザ名：更新許可チェック
     if (!vIsStart) {
         if (!confirm("選択ユーザがあります。利用停止処理を行いますか。")) {
             return false;
@@ -633,11 +633,12 @@ function asOnClick_loadLayerInsert_2(userCode) {
 /**
  * レイヤフォーム入力データを検証する。
  *
+ * @param {boolean}  isUpdate  true:更新処理、false:登録処理
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadLayerInsert(updateWhether) {
+function afValidate_loadLayerInsert(isUpdate) {
     let $obj;
-    if (!updateWhether){
+    if (!isUpdate){
         //会員様コード：コードチェック(最大8桁)
         $obj = $("#userCD_loadLayerInsert");
         if (!aspit.validateNotEmpty($obj, "会員様コード")) {
@@ -648,10 +649,12 @@ function afValidate_loadLayerInsert(updateWhether) {
         }
         //パスワード：最小最大長チェック(6~8桁)
         $obj = $("#password_loadLayerInsert");
-        if (!aspit.validateNotEmpty($obj, "パスワード")) {
+        if (!aspit.validateHankaku($obj, "パスワード", 8)) {
             return false;
         }
-        if (!aspit.validateNumeric($obj, "パスワード", 8,0,6,8)) {
+        if (!(aspit.getStringCount($obj.val()) >= 6)) {
+            alert("パスワードには半角6文字以上で入力してください");
+            aspit.setFocus($obj);
             return false;
         }
 
@@ -660,26 +663,23 @@ function afValidate_loadLayerInsert(updateWhether) {
         if (!aspit.validateNotEmpty($obj, "パスワード日数")) {
             return false;
         }
-        if (!aspit.validateNumericCode1($obj, "パスワード日数", 3)) {
+        if (!aspit.validateNumeric($obj, "パスワード日数", 3)) {
             return false;
         }
     }
 
     //ユーザ名：コードチェック(最大225桁)
     $obj = $("#username_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "ユーザ名")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "ユーザ名", 225)) {
+    if (!aspit.validateMaxLength($obj, "ユーザ名", 225)) {
         return false;
     }
 
-    //E_mail：コードチェック
+    //E_mail：メールアドレス文字列チェック
     $obj = $("#e_mail_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "E_mail")) {
+    if (!aspit.isValidMailAddress($obj)) {
         return false;
     }
-    if (!aspit.validateNumericCode1($obj, "E_mail", 50)) {
+    if (!aspit.validateMaxLength($obj, "E_mail", 50)) {
         return false;
     }
 
@@ -732,15 +732,17 @@ function as_loadLayerInsert(vData) {
 
 /**
  * insertRecordボタン押下時処理。
+ *
+ * @param {boolean}  isUpdate  true:更新処理、false:登録処理
  */
-function asOnClick_insertRecord(updateWhether) {
+function asOnClick_insertRecord(isUpdate) {
     asHideMainMessage();
     //TODO：aspit.scrollTop() と afValidate_insertRecord() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //TODO: 入力内容を検証する
-    if (!afValidate_insertRecord(updateWhether)) {
+    if (!afValidate_insertRecord(isUpdate)) {
         return;
     }
     if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
@@ -749,17 +751,18 @@ function asOnClick_insertRecord(updateWhether) {
     isModified_meisaiForm = false;
 
     //登録更新実行
-    const xMergeData = [{"name": "updateWhether", "value": updateWhether}];
+    const xMergeData = [{"name": "isUpdate", "value": isUpdate}];
     as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, xMergeData, null));
 }
 
 /**
  * 登録更新対象データを検証する。
  *
+ * @param {boolean}  isUpdate  true:更新処理、false:登録処理
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertRecord(updateWhether) {
-    if (!afValidate_loadLayerInsert(updateWhether)) {
+function afValidate_insertRecord(isUpdate) {
+    if (!afValidate_loadLayerInsert(isUpdate)) {
         return false;
     }
     //チェックOK

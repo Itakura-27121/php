@@ -99,9 +99,9 @@ use App\View\AspitFoodView;
             </table>
             <div class="flexbox-flex-end">
                 <?php if ($userData): ?>
-                    <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert" data-update-whether="true">
+                    <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert" data-is-update="true">
                 <?php else: ?>
-                    <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert" data-update-whether="false">
+                    <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert" data-is-update="false">
                 <?php endif; ?>
                     登録
                 </div>
