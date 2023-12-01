@@ -260,4 +260,9 @@ td img.required-icon {
     background-color: #ccffff;
 }
 
+/* エラー項目 */
+.fdb-cell-error {
+    background-color: #FFC0CB;
+}
+
 /*endregion*/

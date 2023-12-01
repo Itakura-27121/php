@@ -140,7 +140,7 @@
 let dateObjList = [];
 
 //編集フラグ
-let isModified_dataForm;
+let isModified_inputForm;
 
 //region 共通定義の上書き関数
 
@@ -384,9 +384,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".download-fdb-file", function () {
         as_downloadFdbFile(this);
     });
-    //データフォーム：編集フラグの有効可
-    $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true; //TODO
+    //inputForm：編集フラグの有効可
+    $(document).on("change", "#inputForm input, #inputForm select, #inputForm textarea", function () {
+        isModified_inputForm = true;
     });
     /*--------------------
      * 入力部品の個別イベント割り当て
@@ -519,7 +519,7 @@ function asInitialize() { // jshint ignore:line
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_dataForm) {
+    if (isModified_inputForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "商品情報登録"))) {
             return false;
         }
@@ -812,11 +812,17 @@ function asOnClick_loadDataNext() {
             }
             //・FDB情報入力チェック
             dfd_validateFdbInput().then(() => {
+
+                isModified_inputForm = true;
+
                 //・ワーク更新、入力チェックバッチ呼び出し
                 as_updateWorkRecords(aspit.getFormData(inputForm, null, null));
             });
             return;
         case VIEW_TYPE_CONFIRM: //確認画面
+
+            isModified_inputForm = true;
+
             const xMergeData = [
                 {"name": "command", "value": "next"}
             ];
@@ -1077,6 +1083,9 @@ function dfd_validateFdbInput(vMasterKeyCode) {
                     default:
                         break;
                 }
+
+                //背景色を戻す
+                $obj.removeClass("fdb-cell-error");
                 if (xErrMsg !== "") {
                     //NG
                     _alertError($obj, xErrMsg, xMasterKeyCode, xCategoryCode);
@@ -1166,6 +1175,7 @@ function asFocusErrorColumn($target, vMasterKey, vCateKey) {
         $target.closest("tr").removeClass("filter-column-off").removeClass("display-none");
         $target.closest("table").prev("div.all-hide-message").remove();
     }
+    $target.closest("td").addClass("fdb-cell-error");
     aspit.setFocus($target);
 }
 
@@ -1256,7 +1266,6 @@ function asInitialize_commandList() {
     const xIsPBModule = ("" + $(requestForm.moduleKubun).val()) === "2";
     const xCurrentStep = $(inputForm.currentStep).val();
 
-    const $commandUpdate = $("#commandUpdate");
     //コマンドボタンの表示制御
     switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_REFER: //参照画面
@@ -1287,7 +1296,7 @@ function asInitialize_commandList() {
                 if (xIsMaker && !xIsPBModule) {
                     $("#commandLoadDataNext").removeClass("display-none");
                 } else {
-                    $commandUpdate.removeClass("display-none");
+                    $("#commandUpdate").removeClass("display-none");
                 }
             }
             return;
@@ -1295,8 +1304,7 @@ function asInitialize_commandList() {
             if (!xCurrentStep) {
                 $("#commandUpdatePublish").removeClass("display-none");
             } else {
-                $("#commandLoadDataBack").removeClass("display-none");
-                $commandUpdate.removeClass("display-none");
+                $("#commandUpdate, #commandLoadDataBack").removeClass("display-none");
             }
             return;
     }
@@ -1417,6 +1425,11 @@ function asInitialize_commonColumns() {
     let xValue;
     let xText;
 
+    //・入力画面のみ
+    if ($(inputForm.viewType).val() !== VIEW_TYPE_INPUT) {
+        return;
+    }
+
     //メーカーコード区分
     xValue = $("#" + af_getIdOfFdbInput("0_0_1")).val();
     xText = $("#" + af_getIdOfFdbSpan("0_0_1")).text();
@@ -1491,6 +1504,9 @@ function asOnClick_toggleCategory(vObj) {
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
 function asOnClick_enableImage(vObj) {
+
+    isModified_inputForm = true;
+
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_IMAGE},
         {"name": "imageKubun", "value": $(vObj).data("imageKubun")},
@@ -1515,6 +1531,8 @@ function asOnClick_disableImage(vObj) {
         return;
     }
 
+    isModified_inputForm = true;
+
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_IMAGE},
         {"name": "imageKubun", "value": $(vObj).data("imageKubun")},
@@ -1526,9 +1544,9 @@ function asOnClick_disableImage(vObj) {
                 asToggle_categoryToggleIcon(vCategory);
                 asToggle_categoryGroup(vCategory, false);
                 //・画像を更新
-                as_showFdbImage((vCategory + "_1"), false);
-                as_showFdbImage((vCategory + "_2"), false);
-                as_showFdbImage((vCategory + "_3"), false);
+                as_showFdbImage((vCategory + "_1"), false); //添付ファイル１（画像ファイル）
+                as_showFdbImage((vCategory + "_2"), false); //添付ファイル２
+                as_showFdbImage((vCategory + "_3"), false); //添付ファイル３
                 //完了時処理
                 as_updateRecord_complete();
             };
@@ -1624,7 +1642,6 @@ function asOnClick_uncheckAllFilter() {
 
 /**
  * 表示項目の絞り込み：選択した内容で表示項目を絞り込む 押下時処理
- *
  */
 function asOnClick_filterColumns() {
     asControl_filterColumns();
@@ -1632,7 +1649,6 @@ function asOnClick_filterColumns() {
 
 /**
  * 表示項目の絞り込み：チェック状態と合致するカテゴリ表示制御処理
- *
  */
 function asControl_filterColumns() {
     const $groups = $(".category-group-column");
@@ -1725,6 +1741,9 @@ function asOnClick_addItf() {
 
     //・入力チェック -> ワーク更新 -> ITFコードセレクト更新
     dfd_validateFdbInput(MASTER_KEY_CODE_ITF).then(() => {
+
+        isModified_inputForm = true;
+
         const xMergeData = [
             {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
         ];
@@ -1747,6 +1766,8 @@ function asOnClick_deleteItf() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
+
+    isModified_inputForm = true;
 
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_ITF},
@@ -1778,6 +1799,9 @@ function asOnClick_addUchiwake() {
 
     //・入力チェック -> ワーク更新 -> 内訳商品のメーカープライベートコードセレクト更新
     dfd_validateFdbInput(MASTER_KEY_CODE_UCHIWAKE).then(() => {
+
+        isModified_inputForm = true;
+
         const xMergeData = [
             {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
         ];
@@ -1800,6 +1824,8 @@ function asOnClick_deleteUchiwake() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
+
+    isModified_inputForm = true;
 
     const xMergeData = [
         {"name": "masterKeyCode", "value": MASTER_KEY_CODE_UCHIWAKE},
@@ -2419,7 +2445,7 @@ function asOnClick_updateRecord() {
         return;
     }
 
-    isModified_dataForm = false;
+    isModified_inputForm = false;
 
     //更新実行
     as_updateRecord(aspit.getFormData(inputForm, null, null));
@@ -2495,6 +2521,8 @@ function asOnClick_updateConfirm() {
         return;
     }
 
+    isModified_inputForm = false;
+
     //更新実行
     as_updateConfirm(aspit.getFormData(requestForm, null, null));
 }
@@ -2551,7 +2579,7 @@ function asOnClick_updateTemporary() {
         return;
     }
 
-    isModified_dataForm = false;
+    isModified_inputForm = false;
 
     //更新実行
     as_updateTemporary(aspit.getFormData(inputForm, null, null));
@@ -2620,6 +2648,8 @@ function asOnClick_deleteRecord() {
         return;
     }
 
+    isModified_inputForm = false;
+
     //更新実行
     as_deleteRecords(aspit.getFormData(requestForm, null, null));
 }
@@ -2656,7 +2686,7 @@ function as_deleteRecords(vData) {
 
 //region updatePublish用の関数（公開設定の更新処理）
 /**
- * 登録ボタン押下時処理。
+ * 公開設定：登録ボタン押下時処理。
  */
 function asOnClick_updatePublish() {
     asHideMainMessage();
@@ -2667,7 +2697,7 @@ function asOnClick_updatePublish() {
         return;
     }
 
-    isModified_dataForm = false;
+    isModified_inputForm = false;
 
     //更新実行
     as_updatePublish(aspit.getFormData(inputForm, null, null));
@@ -2718,7 +2748,7 @@ function asOnClick_updateShonin() {
         return;
     }
 
-    isModified_dataForm = false;
+    isModified_inputForm = false;
 
     //更新実行
     as_updateShonin(aspit.getFormData(inputForm, null, null));
@@ -3520,7 +3550,7 @@ function asOnClick_choiceInItfChoiceLayer() {
         return;
     }
 
-    isModified_dataForm = false;
+    isModified_inputForm = false;
 
     const xMergeData = [
         {"name": "choiceItfCode", "value": $("#itfCode_loadItfChoiceLayer").val()},
@@ -3603,6 +3633,8 @@ function asOnClick_rejectInRejectLayer() {
     if (!confirm("却下してよろしいですか？")) {
         return;
     }
+
+    isModified_inputForm = false;
 
     const xMergeData = [
         {"name": "rejectReason", "value": $("#rejectReason_loadRejectLayer").val()},
@@ -3986,8 +4018,6 @@ function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { 
     }
     //・フォーカス
     asFocusErrorColumn($obj, xMasterKeyCode, vCategoryCode);
-
-    //TODO: 指定された項目のセルの背景色を変更
 }
 
 //endregion
