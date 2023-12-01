@@ -64,22 +64,28 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="check">
-                        <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択フラグ']]); ?>
+                        <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択']]); ?>
                     </td>
                     <td class="user-code">
-                        <span class="link-text" data-user-code="<?= h($row['プロトタイプCD']); ?>"><?= h($row['プロトタイプCD']); ?></span>
+                        <span class="link-text" data-user-code="<?= h($row['会員様コード']); ?>"><?= h($row['会員様コード']); ?></span>
                     </td>
                     <td class="user-name">
-                        <span class="link-text" data-user-code="<?= h($row['プロトタイプCD']); ?>"><?= h($row['ﾕｰｻﾞ名']); ?></span>
+                        <span class="link-text" data-user-code="<?= h($row['会員様コード']); ?>"><?= h($row['ユーザ名']); ?></span>
                     </td>
                     <td class="mail-address">
-                        <?= h($row['ﾒｰﾙｱﾄﾞﾚｽ']); ?>
+                        <?= h($row['メールアドレス']); ?>
                     </td>
                     <td class="eigyosho-code">
-                        <?= h($row['営業所CD']); ?>
+                        <?php if ($row['営業所CD'] != 0): ?>
+                            <?= h($row['営業所CD']); ?>
+                        <?php endif; ?>
                     </td>
                     <td class="eigyosho-name">
-                        <?= h($row['営業所名']); ?>
+                        <?php if ($row['営業所CD'] == 0): ?>
+                            営業所なし
+                        <?php else: ?>
+                            <?= h($row['営業所名']); ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

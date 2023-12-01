@@ -370,6 +370,12 @@ SQL;
             // 表示対象（利用停止中ユーザ）
             if ($criteria[searchUser_filterType] === "1"){
                 //--------------------
+                // 取得ﾃｰﾌﾞﾙ変更
+                //--------------------
+                $replace = 'FROM [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)';
+                $sql = str_replace('FROM [M_ユーザ] WITH(NOLOCK)', $replace, $sql);
+
+                //--------------------
                 // 利用可否
                 //--------------------
                 $replace = ',1 AS [利用可否]';
@@ -534,11 +540,11 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * [WTM_仕入先ユーザ情報画面]レコード取得処理（ページネーションあり）。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
@@ -549,7 +555,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] > 0
@@ -571,17 +577,15 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ [行番号]
+,[選択]
+,[会員様コード]
+,[ユーザ名]
+,[メールアドレス]
+,[営業所CD]
+,[営業所名]
+,[利用可否]
+ FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
