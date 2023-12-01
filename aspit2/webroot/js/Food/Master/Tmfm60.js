@@ -542,7 +542,7 @@ function afValidate_updateRecords(vIsStart) {
     //    return false;
     //}
     // 更新確認
-    const xActionName = isStart ? "利用開始処理" : "利用停止処理";
+    const xActionName = vIsStart ? "利用開始処理" : "利用停止処理";
     if (!confirm(`選択ユーザがあります。${xActionName}を行いますか。`)) {
         return false;
     }

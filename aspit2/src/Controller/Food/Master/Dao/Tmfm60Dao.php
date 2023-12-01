@@ -7,11 +7,9 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -21,12 +19,10 @@ use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
-use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
 
@@ -107,8 +103,6 @@ SQL;
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
         $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
-        //行番号の更新
-        $this->updateWorkRowNumber($createDateTime);
         return $rowCount;
     }
 
@@ -149,7 +143,7 @@ SQL;
     private function insertWorkByCriteria(string $createDateTime, array $criteria): int
     {
         //SQL構築
-        $insertSql  = <<<SQL
+        $insertSql = <<<SQL
 INSERT INTO [dbo].[WTM_仕入先ユーザ情報画面]
 ([作成日時]
 ,[AspitID]
@@ -206,7 +200,7 @@ SQL;
                 break;
         }
         $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
-        $insertSql  = str_replace($search, $replace, $insertSql);
+        $insertSql = str_replace($search, $replace, $insertSql);
         $insertSql .= ' ORDER BY [行番号] ';
 
         //---------------------------------------------------------
@@ -362,7 +356,7 @@ SQL;
         //サブクエリの置換
         $search = 'SELECT *,0 AS [利用可否] FROM [M_ユーザ] WHERE 1=0';
         $replace = implode(' UNION ALL ', $sqlList);
-        $insertSql  = str_replace($search, $replace, $insertSql);
+        $insertSql = str_replace($search, $replace, $insertSql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($insertSql);
@@ -372,49 +366,11 @@ SQL;
     }
 
     /**
-     * ワークテーブルの行番号更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateWorkRowNumber(string $createDateTime)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [行番号] = TMP.行番号
- FROM
-(SELECT
- [WZ_PHPプロトタイプ用].[作成日時]
-,[WZ_PHPプロトタイプ用].[AspitID]
-,[WZ_PHPプロトタイプ用].[プロトタイプCD]
-,ROW_NUMBER() OVER (ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]) AS 行番号
- FROM [WZ_PHPプロトタイプ用]
- WHERE [WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [WZ_PHPプロトタイプ用].[AspitID] = :aspitId
-) AS TMP
- WHERE TMP.[作成日時] = [WZ_PHPプロトタイプ用].[作成日時]
- AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
- AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //更新処理
-        $stmt->executeSql();
-    }
-
-    /**
      * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -422,30 +378,17 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
+UPDATE [WTM_仕入先ユーザ情報画面] SET
+ [選択] = :isCheck
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
 SQL;
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
             for ($key = 0; $key <= $maxKey; $key++) {
                 //行番号の情報があるレコードを１行ずつ更新する
-                //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
                 $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
+                    'checkFlag_' . $key       => '0',
                 ];
 
                 if ($this->notEmpty($requestData['code_' . $key])) {
@@ -453,13 +396,7 @@ SQL;
                     $stmt = $this->prepare($sql);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
+                    $stmt->bindIntValue('isCheck', $requestData['checkFlag_' . $key]);
                     //更新処理
                     $stmt->executeSql();
                 }
@@ -470,7 +407,6 @@ SQL;
     /**
      * [WTM_仕入先ユーザ情報画面]レコード取得処理（ページネーションあり）。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string     $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
@@ -484,14 +420,14 @@ SQL;
 SELECT
  COUNT(*) AS 件数
  FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime_01
- AND [AspitID] = :aspitId_01
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
  AND [行番号] > 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime_01', $createDateTime);
-        $stmt->bindStrValue('aspitId_01', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         try {
             //集約結果取得
             $pagingData->total = $stmt->selectCaluculateFirst();
@@ -550,10 +486,10 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT *
-FROM [WTJ_出荷確定一覧] WITH(NOLOCK)
+FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
-  AND [ﾏｽﾀ単価反映ﾌﾗｸﾞ] = 1
+  AND [選択] = 1
   AND NOT ([行番号] BETWEEN :rowNumberFrom AND :rowNumberTo)
 SQL;
         //プリペアドステートメント
@@ -570,54 +506,44 @@ SQL;
     //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
-     * [Z_プロトタイプ設定]のレコード更新処理。
+     * ユーザの利用可否切り替え更新処理
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ設定].[更新日付]
+     * @@param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
+     * @param string $updateDateTime [M_ユーザ].[更新日付]
+     * @param string $isStart true：利用開始の場合、false：利用停止の場合
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecord(array $requestData, string $updateDateTime): int
+    public function updateRecords(string $createDateTime, string $updateDateTime,string $isStart): int
     {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [Z_プロトタイプ設定] SET
- [名称検索可否] = :enableSearchName
-,[数量最小値] = :minAmount
-,[数量最大値] = :maxAmount
-,[ﾕｰｻﾞID] = :logonUserId
-,[更新日付] = :updateDateTime
- WHERE [ID] = 1
-SQL;
+        if ($isStart === "true"){
+            //[M_ユーザ]更新処理
+            $this->updateStartUserRecords($createDateTime, $updateDateTime);
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindBoolValue('enableSearchName', $requestData['enableSearchName'] === EnableFilter::ENABLE);
-        $stmt->bindIntValue('minAmount', $requestData['minAmount']);
-        $stmt->bindIntValue('maxAmount', $requestData['maxAmount']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
+            //[M_利用停止ﾕｰｻﾞ]削除処理
+            $rowCount = $this->deleteStartUserRecords($createDateTime);
+        }else{
+            //[M_利用停止ﾕｰｻﾞ]更新処理
+            $this->updateStopUserRecords($createDateTime, $updateDateTime);
+
+            //[M_ユーザ]削除処理
+            $rowCount =$this->deleteStopUserRecords($createDateTime);
+        }
+        return $rowCount;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]による[Z_プロトタイプ用]のレコード更新・削除処理。
+     * [WTM_仕入先ユーザ情報画面]による[M_ユーザ]のレコード更新
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: ※MERGE文のサンプルとしてINSERTも書いておく。
      *
      * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @param bool $isStart true：利用開始の場合、false：利用停止の場合
-     * @return int
+     * @param string $updateDateTime [M_ユーザ].[更新日付]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $createDateTime, string $updateDateTime,bool $isStart): int
+    public function updateStartUserRecords(string $createDateTime, string $updateDateTime)
     {
         //SQL構築
+        //[M_ユーザ]を登録するにあたり、[WTM_仕入先ユーザ情報画面]不足している項目を[M_利用停止ﾕｰｻﾞ]から取得
         $sql = <<<SQL
 INSERT INTO [M_ユーザ]
 ([ﾕｰｻﾞID]
@@ -643,48 +569,180 @@ INSERT INTO [M_ユーザ]
 ,[更新日付])
 SELECT
 [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
-,[M_利用停止ﾕｰｻﾞ].[企業CD]
-,[WTM_仕入先ユーザ情報画面].[営業所CD]
-,[M_利用停止ﾕｰｻﾞ].[企業名称]
-,[WTM_仕入先ユーザ情報画面].[営業所名]
+,[企業CD]
+,[WTM_仕入先ユーザ情報画面].[店舗CD]
+,[企業名称]
+,[WTM_仕入先ユーザ情報画面].[店舗名称]
 ,[WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞ名]
 ,[ﾊﾟｽﾜｰﾄﾞ]
-,[M_利用停止ﾕｰｻﾞ].[利用者区分]
+,[利用者区分]
 ,[WTM_仕入先ユーザ情報画面].[ﾒｰﾙｱﾄﾞﾚｽ]
-,[M_利用停止ﾕｰｻﾞ].[IPｱﾄﾞﾚｽ]
-,[M_利用停止ﾕｰｻﾞ].[権限区分]
-,[M_利用停止ﾕｰｻﾞ].[SPﾕｰｻﾞ区分]
-,[M_利用停止ﾕｰｻﾞ].[ﾏｲﾒﾆｭｰ使用区分]
-,[M_利用停止ﾕｰｻﾞ].[ﾛｸﾞｲﾝ履歴使用区分]
-,[M_利用停止ﾕｰｻﾞ].[Email公開]
-,[M_利用停止ﾕｰｻﾞ].[お客様情報更新]
-,[M_利用停止ﾕｰｻﾞ].[urlcheck]
+,[IPｱﾄﾞﾚｽ]
+,[権限区分]
+,[SPﾕｰｻﾞ区分]
+,[ﾏｲﾒﾆｭｰ使用区分]
+,[ﾛｸﾞｲﾝ履歴使用区分]
+,[Email公開]
+,[お客様情報更新]
+,[urlcheck]
 ,[CXDネクストSSO使用区分]
 ,[CXDネクスト顧客CD]
 ,[CXDネクスト店舗CD]
-,[更新日付]
+,:updateDateTime
  FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
- LEFT JION [M_利用停止ﾕｰｻﾞ]
+ LEFT JOIN [M_利用停止ﾕｰｻﾞ]
     ON [M_利用停止ﾕｰｻﾞ].[企業CD] = :kigyoCode
-    AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = :logonUserId
+    AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
+    AND [M_利用停止ﾕｰｻﾞ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
     AND [M_利用停止ﾕｰｻﾞ].[利用者区分] = 2
  WHERE [作成日時] = :createDateTime
     AND [AspitID] = :aspitId
-    AND [選択] = :check_
+    AND [選択] = 1
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
-        if (!$isStart){
-            $replace = 'FROM [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)';
-            $stmt = str_replace('FROM [M_ユーザ] WITH(NOLOCK)', $replace, $stmt);
-        }
         //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_利用停止ﾕｰｻﾞ]削除
+     *
+     * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteStartUserRecords(string $createDateTime):int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE [停止ﾕｰｻﾞ] FROM [M_利用停止ﾕｰｻﾞ] AS [停止ﾕｰｻﾞ]
+       INNER JOIN [WTM_仕入先ユーザ情報画面]
+                ON [停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
+                AND [停止ﾕｰｻﾞ].[企業CD] = :kigyoCode
+                AND [停止ﾕｰｻﾞ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
+ WHERE [WTM_仕入先ユーザ情報画面].[作成日時] = :createDateTime
+ AND [WTM_仕入先ユーザ情報画面].[AspitID] = :aspitId
+ AND [WTM_仕入先ユーザ情報画面].[選択] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [WTM_仕入先ユーザ情報画面]による[M_利用停止ﾕｰｻﾞ]のレコード更新
+     *
+     *
+     * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
+     * @param string $updateDateTime [M_利用停止ﾕｰｻﾞ].[更新日付]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateStopUserRecords(string $createDateTime, string $updateDateTime)
+    {
+        //SQL構築
+        //[M_利用停止ﾕｰｻﾞ]を登録するにあたり、[WTM_仕入先ユーザ情報画面]不足している項目を[M_ユーザﾞ]から取得
+        $sql = <<<SQL
+INSERT INTO [M_利用停止ﾕｰｻﾞ]
+([ﾕｰｻﾞID]
+,[企業CD]
+,[店舗CD]
+,[企業名称]
+,[店舗名称]
+,[ﾕｰｻﾞ名]
+,[ﾊﾟｽﾜｰﾄﾞ]
+,[利用者区分]
+,[ﾒｰﾙｱﾄﾞﾚｽ]
+,[IPｱﾄﾞﾚｽ]
+,[権限区分]
+,[SPﾕｰｻﾞ区分]
+,[ﾏｲﾒﾆｭｰ使用区分]
+,[ﾛｸﾞｲﾝ履歴使用区分]
+,[Email公開]
+,[お客様情報更新]
+,[urlcheck]
+,[CXDネクストSSO使用区分]
+,[CXDネクスト顧客CD]
+,[CXDネクスト店舗CD]
+,[更新日付])
+SELECT
+[WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
+,[企業CD]
+,[WTM_仕入先ユーザ情報画面].[店舗CD]
+,[企業名称]
+,[WTM_仕入先ユーザ情報画面].[店舗名称]
+,[WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞ名]
+,[ﾊﾟｽﾜｰﾄﾞ]
+,[利用者区分]
+,[WTM_仕入先ユーザ情報画面].[ﾒｰﾙｱﾄﾞﾚｽ]
+,[IPｱﾄﾞﾚｽ]
+,[権限区分]
+,[SPﾕｰｻﾞ区分]
+,[ﾏｲﾒﾆｭｰ使用区分]
+,[ﾛｸﾞｲﾝ履歴使用区分]
+,[Email公開]
+,[お客様情報更新]
+,[urlcheck]
+,[CXDネクストSSO使用区分]
+,[CXDネクスト顧客CD]
+,[CXDネクスト店舗CD]
+,:updateDateTime
+ FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
+ LEFT JOIN [M_ユーザ]
+    ON [M_ユーザ].[企業CD] = :kigyoCode
+    AND [M_ユーザ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
+    AND [M_ユーザ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
+    AND [M_ユーザ].[利用者区分] = 2
+ WHERE [作成日時] = :createDateTime
+    AND [AspitID] = :aspitId
+    AND [選択] = 1
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+        //更新処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_ユーザ]削除
+     *
+     * @param string $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+        private function deleteStopUserRecords(string $createDateTime): int
+        {
+        //SQL構築
+        $sql = <<<SQL
+DELETE [ユーザ] FROM [M_ユーザ] AS [ユーザ]
+       INNER JOIN [WTM_仕入先ユーザ情報画面]
+                ON [ユーザ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
+                AND [ユーザ].[企業CD] = :kigyoCode
+                AND [ユーザ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
+ WHERE [WTM_仕入先ユーザ情報画面].[作成日時] = :createDateTime
+ AND [WTM_仕入先ユーザ情報画面].[AspitID] = :aspitId
+ AND [WTM_仕入先ユーザ情報画面].[選択] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
         return $stmt->executeSql();
     }
     //endregion

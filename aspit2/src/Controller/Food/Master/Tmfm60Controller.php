@@ -174,7 +174,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             } else {
                 //選択チェックの対象件数を取得
                 $this->logger->debug('Tjf050Controller->loadMeisai：[WTM_仕入先ユーザ情報画面]選択チェック取得');
-                //$existCheckData['existCheckFlag'] = $dao->selectExistWorkTableCheckFlag($createDateTime, $pagingData);
+                $existCheckData['existCheckFlag'] = $dao->selectExistWorkTableCheckFlag($createDateTime, $pagingData);
 
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -209,12 +209,13 @@ class Tmfm60Controller extends BaseAspitMasterController
         //・ユーザの利用可否切り替え更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
+            //・ワークデータ更新
+            $this->logger->debug('Tmfm60Controller->loadMeisai：[WTM_仕入先ユーザ情報画面]ワークデータ更新');
+            $dao->updateWorkByRequestData($createDateTime, $requestData);
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $createDateTime, $isStart) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime, $isStart);
+                return $dao->updateRecords($createDateTime, $updateDateTime,$isStart);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
