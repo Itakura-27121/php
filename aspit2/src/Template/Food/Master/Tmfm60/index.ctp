@@ -23,7 +23,6 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
  * @var int           $pageLimit
  * @version  Rev 23.11.20 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
@@ -115,7 +114,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                名称
+                ユーザ名
             </td>
             <td class="cell-criteria-field" colspan="3">
                 <?= $this->AspitFood->text('userName', 20, ['class' => 'user-name']) ?>
