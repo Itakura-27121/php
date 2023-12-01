@@ -121,12 +121,16 @@ class Fmf020Controller extends BaseAspitSafetyController
                 case UserType::MAKER:
                     //・承認確認
                     //$requestData['mode'] = Fmf020Define::MODE_SHONIN;
-                    //$requestData['approvedRequestId'] = '1500';
+                    //$requestData['approvedRequestId'] = '1527';
                     //$requestData['makerCode'] = '5252611';
                     //$requestData['makerPrivateCode'] = '111297900';
                     //$requestData['commonShohinCode'] = '0000000000000';
                     //$requestData['itfCode'] = 'AAAAAAAAAAA';
                     //$requestData['shiiresakiShokuzaiCode'] = 'AAAAAAAAAAA';
+                    //$requestData['approvedRequestId'] = '1528';
+                    //$requestData['makerCode'] = '5252611';
+                    //$requestData['makerPrivateCode'] = '2023120100001';
+                    //$requestData['commonShohinCode'] = '0000000000000';
                     //・ITF確認
                     //$requestData['makerCode'] = '4901004';
                     //$requestData['makerPrivateCode'] = 'H2208';
@@ -158,6 +162,15 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・承認モードは事前チェックを実施
             if ($requestData['mode'] === Fmf020Define::MODE_SHONIN) {
+                //存在チェック
+                if (!$dao->selectExistFdbDataUnapproved($requestData)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', 'ご指定の商品は存在しません。');
+                    //画面固有：Fmf020.js の afOnloadOnce() での判定用
+                    $this->set('resultCode', CODE_DB_ERROR);
+                    return;
+                }
+
                 //却下チェック
                 if ($dao->selectExistRejected($requestData)) {
                     $this->viewBuilder()->setTemplate('error');
@@ -987,6 +1000,8 @@ HTML;
         $primaryKeys = [];
         $approvedRequestId = 0;
 
+        $isUpdate = $requestData['isUpdate'];
+
         //・更新処理
         try {
             //・登録予定の主キー
@@ -1028,6 +1043,11 @@ HTML;
                 return $dao->updateRecordsByWork($requestData, $primaryKeys, $makerInfo, $updateDateTime);
             }, $dao->getConnectionNo());
 
+            //・承認依頼なしの場合、更新判定を更新
+            if ($approvedRequestId === '0') {
+                $isUpdate = '1'; //trueの扱い
+            }
+
             if ($rowCount > 0) {
                 $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
@@ -1043,7 +1063,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'primaryKeys', 'approvedRequestId'));
+        $this->set(compact('resultCode', 'resultMessage', 'primaryKeys', 'approvedRequestId', 'isUpdate'));
     }
 
     /**
@@ -1240,43 +1260,38 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
+        $isUpdate = $requestData['isUpdate'];
+
         //・更新処理
         try {
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+            $approvedRequestId = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
 
                 //・承認処理
-                $count = $dao->updateRecordsByShonin($requestData, $updateDateTime);
-                if ($count > 0) {
-                    return 0;
+                $requestId = $dao->updateRecordsByShonin($requestData, $updateDateTime);
+                if ($requestId === '0') {
+                    //・最終承認後のマスタ登録
+                    $dao->updateRecordsByLastApproved($requestData, $makerInfo, $updateDateTime);
                 }
-
-                //・最終承認後のマスタ登録
-                return $dao->updateRecordsByLastApproved($requestData, $makerInfo, $updateDateTime);
+                return $requestId;
             }, $dao->getConnectionNo());
 
-            //TODO マスタに登録されたときなにかする？
-            //承認後（最終承認ではない）
-            //	・登録内容の確認
-            //承認後（最終承認
-            //	・登録内容の確認
-            //	・商品情報の関連付けを行う
-            //	なし
-            $resultCode = CODE_SUCCESSFUL;
-            if ($rowCount > 0) {
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            //・最終承認の場合、更新判定を更新
+            if ($approvedRequestId === '0') {
+                $isUpdate = '1'; //trueの扱い
             }
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateShonin：承認処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'isUpdate'));
     }
 
     /**

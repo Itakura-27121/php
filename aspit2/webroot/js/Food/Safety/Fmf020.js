@@ -793,7 +793,10 @@ function asOnClick_loadDataNext() {
     //・画面によって挙動を変える
     switch ($(inputForm.viewType).val()) {
         case VIEW_TYPE_INPUT: //入力画面
-            //TODO:FMF022を閉じる
+            //FMF022を閉じる
+            if (windowFmf022 != null && !windowFmf022.closed) {
+                windowFmf022.close();
+            }
             //・入力チェック
             if (!afValidate_updateWork()) {
                 return;
@@ -832,9 +835,6 @@ function asOnClick_loadDataRefer() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //・参照画面を表示した時の状態にする
-    $(inputForm.isUpdate).val("1");
 
     //FDB情報表示
     as_loadData(aspit.getFormData(inputForm, null, null));
@@ -2361,6 +2361,7 @@ function as_updateRecord(vData) {
              * @typedef {Object} json
              * @property {Object} primaryKeys
              * @property {number} approvedRequestId
+             * @property {boolean} isUpdate
              */
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //・次回の取得データを登録したキーにする
@@ -2371,6 +2372,9 @@ function as_updateRecord(vData) {
 
                 //・登録完了したので作成日時を初期化
                 $(inputForm.createDateTime).val("");
+
+                //・更新判定を更新
+                $(inputForm.isUpdate).val(json.isUpdate);
 
                 const xMergeData = [
                     {"name": "command", "value": "complete"},
@@ -2676,7 +2680,14 @@ function as_updateShonin(vData) {
         , url: URL_UPDATE_SHONIN
         , data: vData
         , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {boolean} isUpdate
+             */
             if (json.resultCode === CODE_SUCCESSFUL) {
+                //・更新判定を更新
+                $(inputForm.isUpdate).val(json.isUpdate);
+
                 const xMergeData = [
                     {"name": "command", "value": "shonin"}
                 ];
