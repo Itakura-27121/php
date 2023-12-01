@@ -94,8 +94,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             $dao = new Tmfm60Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
-            //[M_ユーザ]の存在チェック
-            $dao = new Tmfm60Dao($this);
+            //存在チェック
             if ($this->getAspitSession()->workUserType() !== UserType::SHIIRE) {
                 //仕入先でない場合
                 $this->viewBuilder()->setTemplate('error');
@@ -255,14 +254,15 @@ class Tmfm60Controller extends BaseAspitMasterController
         $createDateTime = $requestData['createDateTime'];
         $selectorUserCode = $requestData["userCode"];
         $userData = [];
+        $shiireName = "";
 
         try {
             //TODO: 画面表示に必要な情報の取得
             if ($selectorUserCode <> ""){
                 //・ワークデータのレコードを取得
-                $userData = $dao->selectSettingList();
-                //$userData = $dao->selectSearchMeisai($createDateTime,$selectorUserCode);
+                $userData = $dao->selectSearchLayerInsert($createDateTime,$selectorUserCode);
             }
+            $shiireName = $this->getAspitSession()->workComName();
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -272,7 +272,7 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'userData'));
+        $this->set(compact('resultCode', 'userData','shiireName'));
     }
 
     /**

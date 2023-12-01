@@ -801,6 +801,49 @@ SQL;
 
     //region previewメソッドでの利用を想定したサンプルメソッド
     /**
+     * [WTM_仕入先ユーザ情報画面]レコード取得処理(load_layer_inser.ctp)
+     *
+     *
+     * @param string     $createDateTime [WTM_仕入先ユーザ情報画面].[作成日時]
+     * @param string $selectorUserCode    画面選択ﾕｰｻﾞID
+     * @return array 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSearchLayerInsert(string $createDateTime, String $selectorUserCode): array
+    {
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+SELECT
+ [行番号]
+,[選択]
+,[ﾕｰｻﾞID]
+,[ﾕｰｻﾞ名]
+,[ﾒｰﾙｱﾄﾞﾚｽ]
+,[店舗CD]
+,[店舗名称]
+,[利用可否]
+ FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_02
+ AND [AspitID] = :aspitId_02
+ AND [ﾕｰｻﾞID] = :selectorUserCode
+ ORDER BY [行番号]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_02', $createDateTime);
+        $stmt->bindStrValue('aspitId_02', $this->getAspitID());
+        $stmt->bindIntValue('selectorUserCode', $selectorUserCode);
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+
+        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
+        //foreach ($data as &$row) {
+        //    $row['加工情報'] = 1;
+        //}
+
+        return $data;
+    }
+    /**
      * [SVJ_納品明細書_通常伝票]作成処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
