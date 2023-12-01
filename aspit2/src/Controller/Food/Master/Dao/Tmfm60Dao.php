@@ -200,9 +200,7 @@ SQL;
         // 残りの条件は後述
         //---------------------------------------------------------
 
-        //--------------------
-        // 利用可否（利用可能ユーザ・全て）
-        //--------------------
+        // 表示対象（利用可能ユーザ・全て）
         if ($criteria[searchUser_filterType] !== "1") {
 
             //--------------------
@@ -259,6 +257,7 @@ SQL;
                         break;
                 }
             }
+            // 表示対象（利用可能ユーザ）
             if ($criteria[searchUser_filterType] === "0"){
                 //--------------------
                 // 表示順
@@ -283,14 +282,15 @@ SQL;
                 }
                 $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
                 $sql = str_replace(',99999 AS [行番号]', $replace, $sql);
+
+                $sql .= ' ORDER BY [行番号] ';
             }
         }
-        //--------------------
-        // 利用可否（全て）
-        //--------------------
+
+        // 表示対象（全て）
         if ($criteria[searchUser_filterType] === "2"){
             $sql .= ' UNION ';
-            $sql .= 'SELECT';
+            $sql .= ' SELECT';
             $sql .= ':createDateTime AS [作成日時]';
             $sql .= ',:aspitId AS [AspitID]';
             $sql .= ',99999 AS [行番号]';
@@ -301,17 +301,16 @@ SQL;
             $sql .= ',[店舗CD]';
             $sql .= ',[店舗名称]';
             $sql .= ' ,1 ';
-            $sql .= ' FROM [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)';
-            $sql .= 'WHERE [企業CD] = :kigyoCode';
-            $sql .= 'AND [利用者区分] = 2';
+            $sql .= '   FROM [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)';
+            $sql .= ' WHERE [企業CD] = :kigyoCode';
+            $sql .= '   AND [利用者区分] = 2';
 
             $parameterInfoList->addStrValue('createDateTime', $createDateTime);
             $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
             $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         }
-        //--------------------
-        // 利用可否（利用停止中ユーザ・全て）
-        //--------------------
+
+        // 表示対象（利用停止中ユーザ・全て）
         if ($criteria[searchUser_filterType] !== "0") {
 
             //--------------------
@@ -368,7 +367,14 @@ SQL;
                         break;
                 }
             }
+            // 表示対象（利用停止中ユーザ）
             if ($criteria[searchUser_filterType] === "1"){
+                //--------------------
+                // 利用可否
+                //--------------------
+                $replace = ',1 AS [利用可否]';
+                $sql = str_replace(',0 AS [利用可否]', $replace, $sql);
+
                 //--------------------
                 // 表示順
                 //--------------------
@@ -393,12 +399,36 @@ SQL;
                 $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
                 $sql = str_replace(',99999 AS [行番号]', $replace, $sql);
 
-                //--------------------
-                // 利用可否
-                //--------------------
-                $replace = ',1 AS [利用可否]';
-                $sql = str_replace(',0 AS [利用可否]', $replace, $sql);
+                $sql .= ' ORDER BY [行番号] ';
             }
+        }
+        if ($criteria[searchUser_filterType] === "2") {
+            //--------------------
+            // 表示順　未完成、表示対象全ての時の
+            //--------------------
+            $sortColumns = [];
+            switch ($criteria['displayOrder']) {
+                default:
+                case '1':
+                    //会員様コード
+                    $sortColumns[] = '[検索ﾕｰｻﾞ].[ﾕｰｻﾞID]';
+                    $sortColumns[] = '[検索ﾕｰｻﾞ].[利用可否]';
+                    break;
+                case '2':
+                    //ユーザ名
+                    $sortColumns[] = '[検索ﾕｰｻﾞ].[ﾕｰｻﾞ名]';
+                    $sortColumns[] = '[検索ﾕｰｻﾞ].[利用可否]';
+                    $sortColumns[] = '[検索ﾕｰｻﾞ].[ﾕｰｻﾞID]';
+                    break;
+                case '3':
+                    //営業所CD
+                    $sortColumns[] = '[検索ﾕｰｻﾞ].[店舗CD]';
+                    $sortColumns[] = '[検索ﾕｰｻﾞ].[利用可否]';
+                    $sortColumns[] = '[検索ﾕｰｻﾞ].[ﾕｰｻﾞID]';
+                    break;
+            }
+            $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
+            $sql = str_replace(',99999 AS [行番号]', $replace, $sql);
         }
 
             //プリペアドステートメント
