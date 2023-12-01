@@ -121,12 +121,16 @@ class Fmf020Controller extends BaseAspitSafetyController
                 case UserType::MAKER:
                     //・承認確認
                     //$requestData['mode'] = Fmf020Define::MODE_SHONIN;
-                    //$requestData['approvedRequestId'] = '1500';
+                    //$requestData['approvedRequestId'] = '1527';
                     //$requestData['makerCode'] = '5252611';
                     //$requestData['makerPrivateCode'] = '111297900';
                     //$requestData['commonShohinCode'] = '0000000000000';
                     //$requestData['itfCode'] = 'AAAAAAAAAAA';
                     //$requestData['shiiresakiShokuzaiCode'] = 'AAAAAAAAAAA';
+                    //$requestData['approvedRequestId'] = '1529';
+                    //$requestData['makerCode'] = '5252611';
+                    //$requestData['makerPrivateCode'] = '2023120100001';
+                    //$requestData['commonShohinCode'] = '0000000000000';
                     //・ITF確認
                     //$requestData['makerCode'] = '4901004';
                     //$requestData['makerPrivateCode'] = 'H2208';
@@ -149,15 +153,29 @@ class Fmf020Controller extends BaseAspitSafetyController
                     //$requestData['makerCode'] = '8232001';
                     //$requestData['makerPrivateCode'] = '0000000000000';
                     //$requestData['commonShohinCode'] = '0000000000000';
+                    //requestData['gyoshaCode'] = '52526';
+                    //$requestData['makerCode'] = '4901001';
+                    //$requestData['makerPrivateCode'] = '185003F000';
+                    //$requestData['commonShohinCode'] = '4901001019700';
                     break;
                 default:
                     //$requestData['shiiresakiCode'] = '52526';
                     //$requestData['shiiresakiShokuzaiCode'] = '0002-1';
             }
+
             //TODO ↑テストデータ
 
             //・承認モードは事前チェックを実施
             if ($requestData['mode'] === Fmf020Define::MODE_SHONIN) {
+                //存在チェック
+                if (!$dao->selectExistFdbDataUnapproved($requestData)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', 'ご指定の商品は存在しません。');
+                    //画面固有：Fmf020.js の afOnloadOnce() での判定用
+                    $this->set('resultCode', CODE_DB_ERROR);
+                    return;
+                }
+
                 //却下チェック
                 if ($dao->selectExistRejected($requestData)) {
                     $this->viewBuilder()->setTemplate('error');
@@ -176,14 +194,8 @@ class Fmf020Controller extends BaseAspitSafetyController
                     return;
                 }
 
-                //ユーザチェック
-                if (!$dao->selectExistApprovedRequestByUser($requestData)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '現在のログインユーザでは承認が出来ません。');
-                    //画面固有：Fmf020.js の afOnloadOnce() での判定用
-                    $this->set('resultCode', CODE_DB_ERROR);
-                    return;
-                }
+                //承認機能利用可能チェック
+                $requestData['enableApprove'] = $dao->selectExistApprovedRequestByUser($requestData);
             } else {
                 //・承認前の承認依頼IDの取得
                 $requestData['approvedRequestId'] = $dao->selectApprovedRequestId($requestData);
@@ -193,7 +205,7 @@ class Fmf020Controller extends BaseAspitSafetyController
             }
 
             //・メーカーログイン判定（なりすましを加味）
-            $requestData['isMaker'] = $dao->selectMakerInfo($requestData['makerCode'])['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'];
+            $requestData['isMaker'] = ($dao->selectMakerInfo($requestData['makerCode'])['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1');
 
             //・商品情報の存在チェック
             $requestData['isUpdate'] = $dao->selectExistFdbInfo($requestData);
@@ -275,7 +287,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             'createDateTime'     => '',
             'shoninRouteCode'    => '',
             'typeTypeOfRight'    => '',
-            'showItfChoiceLayer' => '0',
+            'isGetUnapproved'    => '',
+            'showItfChoiceLayer' => '',
         ];
 
         //FDB情報アイテムクラス
@@ -364,6 +377,14 @@ class Fmf020Controller extends BaseAspitSafetyController
                     $requestData['typeTypeOfRight'] = '';
                 }
 
+                //・承認前FDB情報の取得判定
+                //-- 参照元テーブル区分（右側）を取得時, 完了画面
+                if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
+                    $requestData['isGetUnapproved'] = '1';
+                } else {
+                    $requestData['isGetUnapproved'] = '';
+                }
+
                 //・商品情報用アイテムクラスを取得
                 $fdbShohin = $dao->selectFdbInfoItem(MasterKeyCode::SHOHIN, $requestData, $makerInfo);
                 //・ITF情報用アイテムクラスを取得
@@ -387,6 +408,11 @@ class Fmf020Controller extends BaseAspitSafetyController
                         $shoninRouteCodeList = $dao->selectShoninRouteListAsNew($requestData);
                     }
                 }
+
+                //・ITFコード選択画面表示判定：業者食材CD有り（食材マスタからの遷移時）
+                if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
+                    $requestData['showItfChoiceLayer'] = count($itfCodeList) > 1;
+                }
             }
 
             //・公開設定画面の表示
@@ -403,14 +429,6 @@ class Fmf020Controller extends BaseAspitSafetyController
                 } else {
                     $publishList = $dao->selectFdbPublishList($requestData, $criteria, $makerInfo);
                 }
-
-                //・ITFコードリスト取得（ITFコード選択画面表示判定用）
-                $itfCodeList = $dao->selectItfCodeList($requestData);
-            }
-
-            //・ITFコード選択画面表示判定：業者食材CD有り（食材マスタからの遷移時）
-            if ($this->notEmpty($requestData['shiiresakiShokuzaiCode'])) {
-                $requestData['showItfChoiceLayer'] = count($itfCodeList) > 1 ? '1' : '0';
             }
 
             //・表示するレイアウトを確定
@@ -502,6 +520,8 @@ class Fmf020Controller extends BaseAspitSafetyController
     /**
      * 次のVIEWタイプ取得処理。
      *
+     * ・ステップ：未指定の場合、画面のステップ領域が非表示になります。
+     *
      * @param array $requestData 画面からの引継ぎパラメータ
      * @param array $makerInfo   メーカー情報
      * @return array [VIEWタイプ定数, ステップ]
@@ -510,9 +530,10 @@ class Fmf020Controller extends BaseAspitSafetyController
     private function getNextViewType(array $requestData, array $makerInfo): array
     {
         $mode = $requestData['mode'];
-        $command = $requestData['command'];
         $isMaker = $requestData['isMaker'];
         $isUpdate = $requestData['isUpdate'];
+        $enableApprove = $requestData['enableApprove'];
+        $command = $requestData['command'];
 
         $dao = new Fmf020Dao($this);
 
@@ -594,7 +615,7 @@ class Fmf020Controller extends BaseAspitSafetyController
                     case Fmf020Define::MODE_REFER:
                         return [Fmf020Define::VIEW_TYPE_REFER];
                     case Fmf020Define::MODE_SHONIN:
-                        return [Fmf020Define::VIEW_TYPE_CONFIRM, 1];
+                        return [Fmf020Define::VIEW_TYPE_CONFIRM, ($enableApprove ? 1 : null)];
                     default:
                         if ($isUpdate) {
                             return [Fmf020Define::VIEW_TYPE_REFER];
@@ -621,8 +642,9 @@ class Fmf020Controller extends BaseAspitSafetyController
      */
     private function getResultMessage(array $requestData): string
     {
-        $viewType = $requestData['viewType'];
         $mode = $requestData['mode'];
+        $enableApprove = $requestData['enableApprove'];
+        $viewType = $requestData['viewType'];
         $command = $requestData['command'];
 
         //画面による分岐
@@ -640,11 +662,17 @@ HTML;
 HTML;
             case Fmf020Define::VIEW_TYPE_CONFIRM:
                 if ($mode === Fmf020Define::MODE_SHONIN) {
-                    return <<<HTML
+                    if ($enableApprove) {
+                        return <<<HTML
 各タブの内容を確認してください。
 すべて確認が完了したら、「承認」ボタンを押してください。
 承認不可の場合は「却下」ボタンを押してください。
 HTML;
+                    } else {
+                        return <<<HTML
+現在のログインユーザでは承認が出来ません。
+HTML;
+                    }
                 } else {
                     return <<<HTML
 以下の内容で登録します。
@@ -987,6 +1015,8 @@ HTML;
         $primaryKeys = [];
         $approvedRequestId = 0;
 
+        $isUpdate = $requestData['isUpdate'];
+
         //・更新処理
         try {
             //・登録予定の主キー
@@ -1006,11 +1036,6 @@ HTML;
                     }
                 }
 
-                //・FDB情報ワークを更新
-                if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_INPUT) {
-                    $dao->updateWorkRecords($requestData, $makerInfo, $updateDateTime);
-                }
-
                 //・公開設定ワークの更新
                 if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_PUBLISH) {
                     $dao->updatePublish($requestData, $makerInfo, $updateDateTime);
@@ -1026,9 +1051,17 @@ HTML;
                     }
                 }
 
+                //・マスタ反映前のワーク更新
+                $dao->updateWorkRecordsToPostUpdateRecords($requestData, $updateDateTime);
+
                 //・ワークからマスタに登録
                 return $dao->updateRecordsByWork($requestData, $primaryKeys, $makerInfo, $updateDateTime);
             }, $dao->getConnectionNo());
+
+            //・承認依頼なしの場合、更新判定を更新
+            if ($approvedRequestId === '0') {
+                $isUpdate = '1'; //trueの扱い
+            }
 
             if ($rowCount > 0) {
                 $this->logger->debug('Fmf020Controller->updateRecord：更新処理成功');
@@ -1045,7 +1078,7 @@ HTML;
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'primaryKeys', 'approvedRequestId'));
+        $this->set(compact('resultCode', 'resultMessage', 'primaryKeys', 'approvedRequestId', 'isUpdate'));
     }
 
     /**
@@ -1242,43 +1275,38 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
 
+        $isUpdate = $requestData['isUpdate'];
+
         //・更新処理
         try {
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+            $approvedRequestId = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $makerInfo = $dao->selectMakerInfo($requestData['makerCode']);
 
                 //・承認処理
-                $count = $dao->updateRecordsByShonin($requestData, $updateDateTime);
-                if ($count > 0) {
-                    return 0;
+                $requestId = $dao->updateRecordsByShonin($requestData, $updateDateTime);
+                if ($requestId === '0') {
+                    //・最終承認後のマスタ登録
+                    $dao->updateRecordsByLastApproved($requestData, $makerInfo, $updateDateTime);
                 }
-
-                //・最終承認後のマスタ登録
-                return $dao->updateRecordsByLastApproved($requestData, $makerInfo, $updateDateTime);
+                return $requestId;
             }, $dao->getConnectionNo());
 
-            //TODO マスタに登録されたときなにかする？
-            //承認後（最終承認ではない）
-            //	・登録内容の確認
-            //承認後（最終承認
-            //	・登録内容の確認
-            //	・商品情報の関連付けを行う
-            //	なし
-            $resultCode = CODE_SUCCESSFUL;
-            if ($rowCount > 0) {
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            //・最終承認の場合、更新判定を更新
+            if ($approvedRequestId === '0') {
+                $isUpdate = '1'; //trueの扱い
             }
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
         } catch (AspitException $e) {
             $this->logger->error('Fmf020Controller->updateShonin：承認処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'isUpdate'));
     }
 
     /**

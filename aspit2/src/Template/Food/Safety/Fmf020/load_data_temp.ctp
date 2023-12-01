@@ -50,7 +50,7 @@ use App\View\AspitFoodView;
                 <?php foreach ($tempList as $key => $row): ?>
                     <tr>
                         <td class="td-load">
-                            <div id="actionLoadTempData_<?= h($key) ?>" class="normal-button text-button"
+                            <div class="action-load-data-temp normal-button text-button"
                                  data-create-date-time="<?= h($row['作成日時']) ?>"
                                  data-gyosha-code="<?= h($row['業者CD']) ?>"
                                  data-kigyo-code="<?= h($row['企業CD']) ?>"
@@ -105,7 +105,7 @@ use App\View\AspitFoodView;
                 <?php foreach ($workList as $key => $row): ?>
                     <tr>
                         <td class="td-load">
-                            <div id="actionLoadWorkData_<?= h($key) ?>" class="normal-button text-button"
+                            <div class="action-load-data-work normal-button text-button"
                                  data-create-date-time="<?= h($row['作成日時']) ?>"
                                  data-aspit-id="<?= h($row['AspitID']) ?>"
                                  data-gyosha-code="<?= h($row['業者CD']) ?>"

@@ -443,7 +443,8 @@ HTML;
                             <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbShohin->getColspanOfCategory()) ?>">
                                 <?= h($groupContents) ?>
                                 <div class="header-sticky-area">
-                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
+                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button"
+                                         data-category="<?= h($categoryKey) ?>">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
@@ -468,8 +469,7 @@ HTML;
                                 $dataList = $fdbShohin->getDataAsTableLayer($item);
                                 ?>
                                 <?php if (count($dataList) > 0): ?>
-                                    <div id="actionLoadLayerTable_<?= h($item['numberKey']) ?>"
-                                         class="input-additional-button text-button base-color-button"
+                                    <div class="action-load-layer-table input-additional-button text-button base-color-button"
                                          data-title="<?= h($dataList['title']) ?>"
                                          data-name1="<?= h($dataList['name1']) ?>"
                                          data-name2="<?= h($dataList['name2']) ?>"
@@ -531,7 +531,8 @@ HTML;
                             <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbItf->getColspanOfCategory()) ?>">
                                 <?= h($groupContents) ?>
                                 <div class="header-sticky-area">
-                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
+                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button"
+                                         data-category="<?= h($categoryKey) ?>">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
@@ -593,7 +594,8 @@ HTML;
                             <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbUchiwake->getColspanOfCategory()) ?>">
                                 <?= h($groupContents) ?>
                                 <div class="header-sticky-area">
-                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button" data-category="<?= h($categoryKey) ?>">
+                                    <div id="actionToggleCategory_<?= h($categoryKey) ?>" class="image-button"
+                                         data-category="<?= h($categoryKey) ?>">
                                         <?= $this->AspitFood->toggleIcons("categoryToggleIcon_$categoryKey"); ?>
                                     </div>
                                 </div>
@@ -714,8 +716,7 @@ HTML;
                                         ]) ?>
                                     </div>
                                     <div>
-                                        <div id="actionLoadLayerImage_<?= h($item['numberKey']) ?>"
-                                             class="input-additional-button text-button base-color-button"
+                                        <div class="action-load-layer-image input-additional-button text-button base-color-button"
                                              data-number-key="<?= h($item['numberKey']) ?>"
                                              data-image-kubun="<?= h($imageInfo['imageKubun']) ?>"
                                              data-file-code="<?= h($imageInfo['fileCode']) ?>">
@@ -791,9 +792,7 @@ HTML;
 $params = $fdbShohin->getFdbInputParams() + $fdbItf->getFdbInputParams() + $fdbUchiwake->getFdbInputParams() + $fdbImage->getFdbInputParams();
 ?>
 <?php foreach ($params as $numberKey => $item): ?>
-    <input type="hidden" id="fdbInputParam_<?= h($numberKey) ?>" class="fdb-input-additional-param" value="<?= h($numberKey) ?>"
-           data-key="<?= h($item['masterKeyCode']) ?>"
-           data-cate="<?= h($item['categoryCode']) ?>"
+    <input type="hidden" id="fdbInputParam_<?= h($numberKey) ?>" class="fdb-input-optional-param" value="<?= h($numberKey) ?>"
            data-name="<?= h($item['name']) ?>"
            data-type="<?= h($item['type']) ?>"
            data-max-len="<?= h($item['maxLength']) ?>"
