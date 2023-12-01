@@ -1085,11 +1085,6 @@ function afValidate_loadMeisaiHistory() {
     const $textStandard = $(searchForm.textStandard);
     let xArray;
 
-    //最終処理ステータス
-    if ($("input[name^=shoninWait_]:checked").size() === 0) {
-        alert("最終処理ステータスを選択してください");
-        return false;
-    }
     //メーカープライベートコード
     switch (makerPrivateCodeMethod) {
         case "1":

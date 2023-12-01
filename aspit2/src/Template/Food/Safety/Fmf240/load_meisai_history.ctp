@@ -29,6 +29,7 @@ use App\View\AspitFoodView;
                 <td class="date">処理日時</td>
                 <td class="userId">処理ユーザID</td>
                 <td class="shoninStatus">承認ステータス</td>
+                <td class="rejectedReason">却下理由</td>
                 <td class="shoninRoute">承認ルート</td>
                 <td class="comName">メーカー名</td>
                 <td class="shohinName">商品名</td>
@@ -56,6 +57,9 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="shoninStatus">
                         <span><?= h($row['承認ステータス_表示']) ?></span>
+                    </td>
+                    <td class="rejectedReason">
+                        <span><?= h($row['承認ステータス']) === '9' ? h($row['却下理由']) : '' ?></span>
                     </td>
                     <td class="shoninRoute">
                         <span><?= h($row['承認ルート名']) ?></span>

@@ -499,9 +499,6 @@ SQL;
                         $shoninStatus = $row['承認段階'] . '次承認待ち';
                     }
                     break;
-                case 1:
-                    $shoninStatus = '承認済';
-                    break;
                 case 9:
                     $shoninStatus = '却下';
                     break;
@@ -541,7 +538,6 @@ SQL;
      */
     private function insertWorkTable_forHistory(string $createDateTime, array $criteria): void
     {
-
         $stmt = $this->getStmt_insertWorkTableByHistory($createDateTime, $criteria);
         //登録処理実行
         $stmt->executeSql();
@@ -632,6 +628,7 @@ SELECT
 ,[WM_FDB商品情報承認一覧].[ステータス]
 ,[WM_FDB商品情報承認一覧].[承認ステータス]
 ,[WM_FDB商品情報承認一覧].[承認段階]
+,[WM_FDB商品情報承認一覧].[自社承認済ﾌﾗｸﾞ]
 ,[WM_FDB商品情報承認一覧].[処理日時]
 ,[WM_FDB商品情報承認一覧].[承認依頼元CD]
 ,[WM_FDB商品情報承認一覧].[承認依頼元名]
@@ -647,6 +644,8 @@ SELECT
   WHEN [WM_FDB商品情報承認一覧].[商品情報取得フラグ] = 2 THEN ISNULL([M_FDB画像情報].[拡張子],'')
 END AS 画像情報取得フラグ
 ,[WM_FDB商品情報承認一覧].[商品情報取得フラグ]
+,[WM_FDB商品情報承認一覧].[前回メール送信日時]
+,[WM_FDB商品情報承認一覧].[却下理由]
   FROM [WM_FDB商品情報承認一覧] WITH(NOLOCK)
   LEFT JOIN [M_FDB画像情報_承認前]
     ON [WM_FDB商品情報承認一覧].[承認依頼ID] = [M_FDB画像情報_承認前].[承認依頼ID]
@@ -699,7 +698,11 @@ SQL;
 
             switch ($row['承認ステータス']) {
                 case 1:
-                    $shoninStatus = $row['承認段階'] . '次承認済';
+                    if ($row['自社承認済ﾌﾗｸﾞ'] === "0") {
+                        $shoninStatus = $row['承認段階'] . '次承認済';
+                    } else {
+                        $shoninStatus = '承認済';
+                    }
                     break;
                 case 9:
                     $shoninStatus = '却下';
@@ -915,7 +918,7 @@ SQL;
 
         //最終承認ステータス
         $shoninWait = [];
-        for ($i = 1; $i <= 4; $i++) {
+        for ($i = 1; $i <= 5; $i++) {
             if ($criteria['shoninWait_' . $i]) {
                 if ($i === 1) {
                     $shoninWait[] = 0;
@@ -1086,6 +1089,7 @@ SQL;
     ,[ステータス]
     ,[承認ステータス]
     ,[承認段階]
+    ,[自社承認済ﾌﾗｸﾞ]
     ,[処理日時]
     ,[承認依頼元CD]
     ,[承認依頼元名]
@@ -1098,6 +1102,8 @@ SQL;
     ,[メーカープライベートコード]
     ,[共通商品コード]
     ,[商品情報取得フラグ]
+    ,[前回メール送信日時]
+    ,[却下理由]
     ,[行番号]
 )
 SELECT
@@ -1110,6 +1116,7 @@ SELECT
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[ステータス]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認段階]
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[自社承認済ﾌﾗｸﾞ]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[処理日時]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_承認依頼元CD]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認依頼_承認依頼元名]
@@ -1122,6 +1129,8 @@ SELECT
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[メーカープライベートコード]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[共通商品コード]
     ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[商品情報取得フラグ]
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[前回メール送信日時]
+    ,[WK_商品情報承認一覧ﾃﾞｰﾀ取得].[却下理由]
     ,99999 AS 行番号
 FROM
 (SELECT
@@ -1132,6 +1141,9 @@ FROM
     ,[M_FDB商品情報_承認履歴].[ステータス] AS ステータス
     ,[M_FDB商品情報_承認履歴].[承認ステータス] AS 承認ステータス
     ,[M_FDB商品情報_承認履歴].[承認段階] AS 承認段階
+    ,CASE
+        WHEN 次承認段階.[承認段階] IS NULL THEN 1 ELSE 0
+    END AS 自社承認済ﾌﾗｸﾞ
     ,[M_FDB商品情報_承認履歴].[処理日時] AS 処理日時
     ,[M_FDB商品情報_承認履歴].[処理ユーザ企業CD] AS 処理ユーザ企業CD
     ,CASE
@@ -1147,87 +1159,88 @@ FROM
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 2 THEN [M_ﾒｰｶｰ].[ﾒｰｶｰ名称]
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_仕入先].[仕入先名称]
     END AS 承認依頼_承認依頼元名
+    ,[M_FDB商品情報_承認履歴].[前回メール送信日時] AS 前回メール送信日時
+    ,[M_FDB商品情報_承認履歴].[却下理由] AS 却下理由
     ,[M_FDB承認ルート].[承認ルートCD] AS 承認ルートCD
     ,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名
     ,[M_FDB承認ルート].[企業CD] AS 承認ルート企業CD
     ,CASE
-        WHEN
-            次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
+        WHEN 次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
             CASE
                 WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN [M_FDB商品情報_商品基本他_企業].[メーカー名（正式メーカー名）] ELSE [M_FDB商品情報_商品基本他].[メーカー名（正式メーカー名）]
             END
-        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカー名（正式メーカー名）]
-        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[メーカー名（正式メーカー名）]
+        WHEN 次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカー名（正式メーカー名）]
+        WHEN 次承認段階.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[メーカー名（正式メーカー名）]
     END AS メーカー名
     ,CASE
         WHEN
-            次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
+            次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
             CASE
                 WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN [M_FDB商品情報_商品基本他_企業].[商品名・長] ELSE [M_FDB商品情報_商品基本他].[商品名・長]
             END
-        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[商品名・長]
-        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[商品名・長]
+        WHEN 次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[商品名・長]
+        WHEN 次承認段階.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[商品名・長]
     END AS 商品名
     ,CASE
         WHEN
-            次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
+            次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
             CASE
                 WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN [M_FDB商品情報_商品基本他_企業].[企業CD] ELSE [M_FDB商品情報_商品基本他].[業者CD]
             END
-        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[業者CD]
-        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[業者CD]
+        WHEN 次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[業者CD]
+        WHEN 次承認段階.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[業者CD]
     END AS 業者CD
     ,CASE
         WHEN
-            次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
+            次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
             CASE
                 WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN [M_FDB商品情報_商品基本他_企業].[メーカーコード] ELSE [M_FDB商品情報_商品基本他].[メーカーコード]
             END
-        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカーコード]
-        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
+        WHEN 次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカーコード]
+        WHEN 次承認段階.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
     END AS メーカーコード
     ,CASE
         WHEN
-            次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
+            次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
             CASE
                 WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN [M_FDB商品情報_商品基本他_企業].[メーカープライベートコード] ELSE [M_FDB商品情報_商品基本他].[メーカープライベートコード]
             END
-        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカープライベートコード]
-        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
+        WHEN 次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[メーカープライベートコード]
+        WHEN 次承認段階.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
     END AS メーカープライベートコード
     ,CASE
         WHEN
-            次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
+            次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
             CASE
                 WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN [M_FDB商品情報_商品基本他_企業].[共通商品コード] ELSE [M_FDB商品情報_商品基本他].[共通商品コード]
             END
-        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[共通商品コード]
-        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
+        WHEN 次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_商品基本他].[共通商品コード]
+        WHEN 次承認段階.[承認段階] IS NOT NULL THEN [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
     END AS 共通商品コード
     ,CASE
         WHEN
-            次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
+            次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
             CASE
                 WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN [M_FDB商品情報_表示1_企業].[一括表示：内容量] ELSE [M_FDB商品情報_表示1].[一括表示：内容量]
             END
-        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_表示1].[一括表示：内容量]
-        WHEN 次段階承認.[承認段階] IS NOT NULL THEN [M_FDB商品情報_表示1_承認前].[一括表示：内容量]
+        WHEN 次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN [M_FDB商品情報_表示1].[一括表示：内容量]
+        WHEN 次承認段階.[承認段階] IS NOT NULL THEN [M_FDB商品情報_表示1_承認前].[一括表示：内容量]
     END AS 規格
     ,[M_FDB承認ルート詳細].[承認ユーザID] AS 承認ユーザID
     ,CASE
         WHEN
-            次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
+            次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN
             CASE
                 WHEN [M_FDB商品情報_承認依頼].[仕入先CD] IS NULL THEN 1 ELSE 2
             END
-        WHEN 次段階承認.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN 1
-        WHEN 次段階承認.[承認段階] IS NOT NULL THEN 0
+        WHEN 次承認段階.[承認段階] IS NULL AND [M_FDB商品情報_承認履歴].[承認担当利用者区分] <> 3 THEN 1
+        WHEN 次承認段階.[承認段階] IS NOT NULL THEN 0
     END AS 商品情報取得フラグ
 FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
-    LEFT JOIN [M_FDB商品情報_承認履歴] AS 次段階承認
-     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = 次段階承認.[承認依頼ID]
-     AND 次段階承認.[承認ステータス] <> 1
-     AND 次段階承認.[承認段階] <> 0
+    LEFT JOIN [M_FDB商品情報_承認履歴] AS 次承認段階
+     ON [M_FDB商品情報_承認履歴].[承認依頼ID] = 次承認段階.[承認依頼ID]
+     AND 次承認段階.[承認ステータス] <> 1
+     AND 次承認段階.[承認段階] <> 0
     INNER JOIN [M_FDB商品情報_承認依頼] WITH(NOLOCK)
       ON [M_FDB商品情報_承認履歴].[承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
     INNER JOIN [M_FDB承認ルート] WITH(NOLOCK)
@@ -1303,17 +1316,6 @@ SQL;
             $parameterInfoList->addStrValue('shoninStatus', $criteria['shoninStatus']);
         } else {
             $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認ステータス] <> 0";
-        }
-
-        //最終承認ステータス
-        $shoninWait = [];
-        for ($i = 1; $i <= 4; $i++) {
-            if ($criteria['shoninWait_' . $i]) {
-                $shoninWait[] = $i;
-            }
-        }
-        if (count($shoninWait) > 0) {
-            $sql .= " AND [WK_商品情報承認一覧ﾃﾞｰﾀ取得].[承認段階] IN ( " . implode(',', $shoninWait) . ")";
         }
 
         //承認担当
@@ -1543,7 +1545,7 @@ SQL;
         //ステータス（最終処理ステータス + 未承認：商品情報承認タブのみ　or ステータス（履歴）：承認履歴タブのみ）
         $shoninWait = [];
         $criteria = "";
-        for ($i = 0; $i <= 4; $i++) {
+        for ($i = 0; $i <= 5; $i++) {
             if ($requestData['shoninWait_' . $i]) {
                 $shoninWait[] = $i . "次承認待ち";
             }
