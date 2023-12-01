@@ -178,24 +178,22 @@ INSERT INTO [WTM_仕入先ユーザ情報画面]
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,[行番号]
 ,99999 AS [行番号]
+,0 AS [選択]
 ,[ﾕｰｻﾞID]
 ,[ﾕｰｻﾞ名]
 ,[メールアドレス]
-,[営業所CD]
-,[営業所名]
+,[店舗CD]
+,[店舗名称]
 ,0 AS [利用可否]
  FROM [M_ユーザ] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
-  AND [ﾕｰｻﾞID] = :logonUserId
   AND [利用者区分] = 2
 SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -205,7 +203,7 @@ SQL;
         //--------------------
         // 利用可否（利用可能ユーザ・全て）
         //--------------------
-        if ($criteria[searchUser_filterType] !== 1) {
+        if ($criteria[searchUser_filterType] !== "1") {
 
             //--------------------
             // 会員様コード（ﾕｰｻﾞID）
@@ -261,7 +259,7 @@ SQL;
                         break;
                 }
             }
-            if ($criteria[searchUser_filterType] === 0){
+            if ($criteria[searchUser_filterType] === "0"){
                 //--------------------
                 // 表示順
                 //--------------------
@@ -283,42 +281,38 @@ SQL;
                         $sortColumns[] = '[M_ﾕｰｻﾞ].[ﾕｰｻﾞID]';
                         break;
                 }
-                $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS 行番号';
-                $sql = str_replace(',99999 AS 行番号', $replace, $sql);
+                $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
+                $sql = str_replace(',99999 AS [行番号]', $replace, $sql);
             }
         }
         //--------------------
         // 利用可否（全て）
         //--------------------
-        if ($criteria[searchUser_filterType] === 2){
+        if ($criteria[searchUser_filterType] === "2"){
             $sql .= ' UNION ';
+            $sql .= 'SELECT';
+            $sql .= ':createDateTime AS [作成日時]';
+            $sql .= ',:aspitId AS [AspitID]';
+            $sql .= ',99999 AS [行番号]';
+            $sql .= ',0 AS [選択]';
+            $sql .= ',[ﾕｰｻﾞID]';
+            $sql .= ',[ﾕｰｻﾞ名]';
+            $sql .= ',[メールアドレス]';
+            $sql .= ',[店舗CD]';
+            $sql .= ',[店舗名称]';
+            $sql .= ' ,1 ';
+            $sql .= ' FROM [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)';
+            $sql .= 'WHERE [企業CD] = :kigyoCode';
+            $sql .= 'AND [利用者区分] = 2';
+
+            $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+            $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+            $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         }
         //--------------------
-        // 利用可否（利用可能ユーザ・全て）
+        // 利用可否（利用停止中ユーザ・全て）
         //--------------------
-        if ($criteria[searchUser_filterType] !== 0) {
-            if ($criteria[searchUser_filterType] === 2){
-                $sql .= 'SELECT';
-                $sql .= ':createDateTime AS [作成日時]';
-                $sql .= ',:aspitId AS [AspitID]';
-                $sql .= ',ROW_NUMBER() OVER (ORDER BY [ﾕｰｻﾞID],[ﾕｰｻﾞ名],[店舗CD]) AS 行番号';
-                $sql .= ',0';
-                $sql .= ',[ﾕｰｻﾞID]';
-                $sql .= ',[ﾕｰｻﾞ名]';
-                $sql .= ',[メールアドレス]';
-                $sql .= ',[店舗CD]';
-                $sql .= ',[店舗名]';
-                $sql .= ' ,1 ';
-                $sql .= ' FROM [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)';
-                $sql .= 'WHERE [企業CD] = :kigyoCode';
-                $sql .= 'AND [ﾕｰｻﾞID] = :logonUserId';
-                $sql .= 'AND [利用者区分] = 2';
-
-                $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-                $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-                $parameterInfoList->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-                $parameterInfoList->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-            }
+        if ($criteria[searchUser_filterType] !== "0") {
 
             //--------------------
             // 会員様コード（ﾕｰｻﾞID）
@@ -374,7 +368,7 @@ SQL;
                         break;
                 }
             }
-            if ($criteria[searchUser_filterType] === 1){
+            if ($criteria[searchUser_filterType] === "1"){
                 //--------------------
                 // 表示順
                 //--------------------
@@ -396,8 +390,14 @@ SQL;
                         $sortColumns[] = '[M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID]';
                         break;
                 }
-                $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS 行番号';
-                $sql = str_replace(',99999 AS 行番号', $replace, $sql);
+                $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS [行番号]';
+                $sql = str_replace(',99999 AS [行番号]', $replace, $sql);
+
+                //--------------------
+                // 利用可否
+                //--------------------
+                $replace = ',1 AS [利用可否]';
+                $sql = str_replace(',0 AS [利用可否]', $replace, $sql);
             }
         }
 
