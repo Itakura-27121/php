@@ -1444,6 +1444,13 @@ function asInitialize_commonColumns() {
     as_setFdbInput("1_0_5", xValue, xText);
     as_setFdbInput("2_0_4", xValue, xText);
     as_setFdbInput("3_0_4", xValue, xText);
+
+    //販売対象国コード
+    $("#" + af_getIdOfFdbInput("0_1_61")).change();
+    //原産国コード
+    $("#" + af_getIdOfFdbInput("0_3_313")).change();
+    //消費税区分
+    $("#" + af_getIdOfFdbInput("0_11_90")).change();
 }
 
 /**
