@@ -1,6 +1,10 @@
 <?php
 /**
  * Aspit
+ *
+ * @noinspection PhpConditionAlreadyCheckedInspection 結果が常にtrueになるという警告は抑止しておく
+ * @noinspection PhpArrayWriteIsNotUsedInspection 配列の要素に使われない要素があるという警告を抑止しておく
+ * @noinspection PhpUnnecessaryCurlyVarSyntaxInspection 波括弧が不要という警告は該当箇所が多すぎるので警告を抑止しておく
  */
 declare(strict_types=1);
 
@@ -42,6 +46,7 @@ use App\Controller\Food\Juchu\Item\Tjf060RequestData;
  * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.5.31  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
  * @version  Rev 23.11.8  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 鈴木隆士
+ * @version  Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  */
 class Tjf060Dao extends JuchuDao
 {
@@ -135,7 +140,7 @@ class Tjf060Dao extends JuchuDao
             '仕入_返品元年月'     => '',
             '備考'                => '',
             '企業備考'            => '',
-            '更新日付'            => date_create('now')->format(DateTimeUtility::DATE_TIME),
+            '更新日付'            => date_create()->format(DateTimeUtility::DATE_TIME),
             'ﾏｽﾀ単価自動反映区分' => '0',
             '伝票制御区分'        => '',
             '違算ﾌﾗｸﾞ'            => '0',
@@ -507,11 +512,14 @@ REPLACE;
      * @param string $tenpoCode         店舗CD
      * @return array 明細情報
      * @throws AspitDatabaseException
+     * @noinspection PhpIfWithCommonPartsInspection 共通部分があるという警告を抑止
+     * @noinspection SqlConstantExpression 定数の比較に対する警告の抑止
+     * @noinspection MssqlBuiltin 「ISNULL() の第 2 引数が暗黙的に切り捨てられています」という警告を抑止
      */
     private function selectMeisaiData(bool $fromTjf040, string $kigyoCode, string $shiiresakiCode, string $kigyoDenpyoNumber, string $tenpoCode): array
     {
         //作成日時（ワークテーブル参照用）
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         //０．ワークテーブルの事前削除
         $sql = <<<SQL
@@ -984,7 +992,7 @@ SELECT
  ,ISNULL([MNT_提供時間].[提供時間名称], '') AS [提供時間名称]
 FROM [W_一時保存_伝票データ] AS WORK WITH(NOLOCK)
 LEFT JOIN
-  (SELECT 0 AS 食材ID, 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 業者食材名称, '' AS 開始日, '' AS 終了日, '' AS 取扱終了日, 0 AS 仕入先CD, '' AS 規格,0 AS 発注入数, '' AS 単価単位, '' AS 発注単位, 0 AS 相場品区分, 0 AS 諸口区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価,  0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 店舗売価, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断, '' AS 新消費税区分開始日, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, 0 AS 伝票明細入力対象区分)
+  (SELECT 0 AS 食材ID, 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 業者食材名称, '' AS 開始日, '' AS 終了日, '' AS 取扱終了日, 0 AS 仕入先CD, '' AS 規格,0 AS 発注入数, '' AS 単価単位, '' AS 発注単位, 0 AS 相場品区分, 0 AS 諸口区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価,  0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 店舗売価, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断, '' AS 新消費税区分開始日, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, 0 AS 伝票明細入力対象区分, 0 AS 店舗毎単価使用区分, 0 AS 適用開始日_店舗毎, 0 AS 適用終了日_店舗毎, 0 AS 新単価開始日_店舗毎, 0 AS 本部新売価_店舗毎, 0 AS 本部旧売価_店舗毎, 0 AS 店舗売価_店舗毎, 0 AS 業者本部旧売価_店舗毎, 0 AS 業者本部新売価_店舗毎, 0 AS 前回本部旧売価_店舗毎, 0 AS 前回本部新売価_店舗毎, 0 AS 業者前回本部旧売価_店舗毎, 0 AS 業者前回本部新売価_店舗毎, 0 AS 店舗新単価適用区分_店舗毎, 0 AS 店舗旧単価適用区分_店舗毎, 0 AS 業者店舗旧単価適用区分_店舗毎, 0 AS 業者店舗新単価適用区分_店舗毎, 0 AS 業者店舗旧売価_店舗毎, 0 AS 業者店舗新売価_店舗毎, 0 AS 前回店舗旧売価_店舗毎, 0 AS 前回店舗新売価_店舗毎, 0 AS 業者前回店舗旧売価_店舗毎, 0 AS 業者前回店舗新売価_店舗毎)
 AS [店舗使用食材一覧]
   ON [店舗使用食材一覧].[企業CD] = WORK.[企業CD]
   AND [店舗使用食材一覧].[店舗CD] = WORK.[店舗CD]
@@ -1036,7 +1044,7 @@ SQL;
             'baika'      => true,
             'perTenpo'   => true,
         ]);
-        $sql = str_replace("SELECT 0 AS 食材ID, 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 業者食材名称, '' AS 開始日, '' AS 終了日, '' AS 取扱終了日, 0 AS 仕入先CD, '' AS 規格,0 AS 発注入数, '' AS 単価単位, '' AS 発注単位, 0 AS 相場品区分, 0 AS 諸口区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価,  0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 店舗売価, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断, '' AS 新消費税区分開始日, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, 0 AS 伝票明細入力対象区分", $tenpoUsableShokuzaiSubQuery, $sql);
+        $sql = str_replace("SELECT 0 AS 食材ID, 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 業者食材名称, '' AS 開始日, '' AS 終了日, '' AS 取扱終了日, 0 AS 仕入先CD, '' AS 規格,0 AS 発注入数, '' AS 単価単位, '' AS 発注単位, 0 AS 相場品区分, 0 AS 諸口区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価,  0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 店舗売価, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断, '' AS 新消費税区分開始日, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, 0 AS 伝票明細入力対象区分, 0 AS 店舗毎単価使用区分, 0 AS 適用開始日_店舗毎, 0 AS 適用終了日_店舗毎, 0 AS 新単価開始日_店舗毎, 0 AS 本部新売価_店舗毎, 0 AS 本部旧売価_店舗毎, 0 AS 店舗売価_店舗毎, 0 AS 業者本部旧売価_店舗毎, 0 AS 業者本部新売価_店舗毎, 0 AS 前回本部旧売価_店舗毎, 0 AS 前回本部新売価_店舗毎, 0 AS 業者前回本部旧売価_店舗毎, 0 AS 業者前回本部新売価_店舗毎, 0 AS 店舗新単価適用区分_店舗毎, 0 AS 店舗旧単価適用区分_店舗毎, 0 AS 業者店舗旧単価適用区分_店舗毎, 0 AS 業者店舗新単価適用区分_店舗毎, 0 AS 業者店舗旧売価_店舗毎, 0 AS 業者店舗新売価_店舗毎, 0 AS 前回店舗旧売価_店舗毎, 0 AS 前回店舗新売価_店舗毎, 0 AS 業者前回店舗旧売価_店舗毎, 0 AS 業者前回店舗新売価_店舗毎", $tenpoUsableShokuzaiSubQuery, $sql);
         $sql = str_replace('店舗売価_店舗毎', $this->getTenpoBaikaPerTenpoByCode($kigyoCode, $tenpoCode, '店舗使用食材一覧', 'WORK.[仕入日]'), $sql);
 
         //プリペアドステートメント
@@ -1728,7 +1736,7 @@ SQL;
     private function selectShokuzaiDataList(Tjf060RequestData $requestData): array
     {
         //WJ_売上伝票_明細単価情報の登録
-        $createDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = date_create()->format(DateTimeUtility::DATE_TIME);
         $this->insertTankaInformation($requestData, $createDateTime);
 
         //SQL構築
@@ -3122,6 +3130,7 @@ SQL;
      * @param Tjf060RequestData $requestData 画面引継値
      * @return int 処理件数
      * @throws AspitDatabaseException DBエラー発生時。
+     * @noinspection SqlConstantExpression 定数の比較に対する警告の抑止
      */
     private function updateUriageDenpyo(Tjf060RequestData $requestData): int
     {
@@ -3727,6 +3736,7 @@ SQL;
      * @param Tjf060RequestData $requestData 画面引継値
      * @return int 処理件数
      * @throws AspitDatabaseException DBエラー発生時。
+     * @noinspection SqlConstantExpression 定数の警告に対する抑止
      */
     private function updateNyushukkaYoteiDenpyo(Tjf060RequestData $requestData): int
     {
@@ -4150,7 +4160,7 @@ SQL;
     /**
      * ストアド [PW_違算チェック_複数伝票] の実行処理
      *
-     * @param string 作成日時
+     * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function executePWIsanCheckMultipleDenpyo(string $createDateTime)
