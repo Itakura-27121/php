@@ -3176,7 +3176,14 @@ function as_loadImageLayer(vData) {
         , name: "as_loadImageLayer"
         , url: URL_LOAD_LAYER_IMAGE
         , data: vData
-        , success: () => asInitialize_loadImageLayer() //レイヤ初期処理
+        , success: () => {
+            if ($("#resultCode_loadImageLayer").val() - 0 === CODE_SUCCESSFUL) {
+                //レイヤ初期処理
+                asInitialize_loadImageLayer();
+            } else {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            }
+        }
         , error: () => { //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
@@ -3764,7 +3771,7 @@ function as_loadLayerOutput(vData) {
         , url: URL_LOAD_LAYER_OUTPUT
         , data: vData
         , success: () => {
-            if ($("#resultCode_loadOutputLayer").val() === CODE_SUCCESSFUL) {
+            if ($("#resultCode_loadOutputLayer").val() - 0 === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {

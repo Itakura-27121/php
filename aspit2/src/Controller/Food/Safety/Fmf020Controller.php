@@ -1576,8 +1576,6 @@ HTML;
      * 画像登録レイヤHTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf020/loadLayerImage で呼ばれる。
-     *
-     * @throws AspitException DBエラー発生時
      */
     public function loadLayerImage()
     {
@@ -1602,11 +1600,19 @@ HTML;
             $accept = implode(',', self::EXTENSION_LIST);
         }
 
-        //・画像ファイル情報の取得
-        $fileInfo = $dao->selectFdbFileInfo($requestData);
+        $fileInfo = [];
+        try {
+            //・画像ファイル情報の取得
+            $fileInfo = $dao->selectFdbFileInfo($requestData);
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Fmf020Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
 
         //・View変数の初期化
-        $this->set(compact('requestData', 'accept', 'limitSizeMB', 'fileInfo'));
+        $this->set(compact('resultCode', 'requestData', 'accept', 'limitSizeMB', 'fileInfo'));
     }
 
     /**

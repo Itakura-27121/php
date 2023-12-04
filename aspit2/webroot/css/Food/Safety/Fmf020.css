@@ -6,6 +6,7 @@
  */
 
 /*region index用 */
+
 /* メインコンテンツ部分 */
 #resultContainer {
     margin-top: 20px;
@@ -14,13 +15,15 @@
 
 /*endregion*/
 
-/*region load_data_temp用 */
-/* 一時保存データ・更新未完了データ */
+/*region 一時保存データ読込画面用 */
+
+/* メッセージ領域 */
 #tempMessageContainer_loadTempData,
 #workMessageContainer_loadTempData {
     margin: 32px 0 16px;
 }
 
+/* テーブル用 */
 .temp-list-table tbody tr td.td-load,
 .temp-list-table tbody tr td.td-delete {
     width: 56px;
@@ -65,7 +68,8 @@
 
 /*endregion*/
 
-/*region load_data用 */
+/*region 入力画面, 確認画面用 */
+
 /* メッセージ領域 */
 #messageContainer_loadData {
     padding: 16px;
@@ -195,11 +199,14 @@ td img.required-icon {
 
 /*endregion*/
 
-/* region load_layer_publish用*/
+/* region 公開設定画面用*/
+
+/* テーブル領域 */
 #publishListContainer_loadPublishData {
     width: 80%;
 }
 
+/* テーブル用 */
 #publishTable_loadPublishData .td-check {
     width: 28px;
     min-width: 28px;
@@ -208,7 +215,8 @@ td img.required-icon {
 
 /*endregion*/
 
-/* region load_layer_table用*/
+/* region 表入力レイヤ用*/
+
 /* テーブル用 */
 #detailTable_loadTableLayer tbody tr td.td-key {
     width: 32px;
@@ -244,8 +252,9 @@ td img.required-icon {
 
 /*endregion*/
 
-/*region load_layer_reject用 */
-/* テーブル */
+/*region 却下レイヤ用 */
+
+/* テーブル用 */
 #criteriaTable_loadRejectLayer {
     width: 720px;
     margin: 10px 0;
@@ -265,7 +274,8 @@ td img.required-icon {
 
 /*endregion*/
 
-/*region load_layer_choice_itf用 */
+/*region ITFコード選択レイヤ用 */
+
 /* テーブル */
 #criteriaTable_loadItfChoiceLayer {
     width: 300px;
@@ -280,7 +290,8 @@ td img.required-icon {
 
 /*endregion*/
 
-/*region load_layer_output用 */
+/*region 規格書レイヤ用 */
+
 /* メイン領域 */
 #detailArea_loadOutputLayer {
     margin: 12px 0;
@@ -288,7 +299,7 @@ td img.required-icon {
 
 /*endregion*/
 
-/*region color */
+/*region 色定義 */
 
 /* マスタ情報 */
 .fdb-cell-master {
