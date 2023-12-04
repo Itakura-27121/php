@@ -699,9 +699,12 @@ HTML;
                         <?php if (!empty($imageInfo)): ?>
                             <?php /* ファイルの表示 */ ?>
                             <td>
-                                <div class="flexbox-flex-start">
+                                <div class="fdb-image-area flexbox-flex-start">
                                     <div id="fdbImageContent_<?= h($item['numberKey']) ?>"
                                          class="<?= h($imageInfo['exist'] ? '' : 'display-none') ?>">
+                                        <?= $this->AspitFood->fdbImageWork($imageInfo['createDateTime'], $imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode'], [
+                                            'id' => 'fdbImage_' . $item['numberKey']
+                                        ]) ?>
                                         <span class="link-text download-fdb-file"
                                               data-create-date-time="<?= h($imageInfo['createDateTime']) ?>"
                                               data-gyosha-code="<?= h($imageInfo['gyoshaCode']) ?>"
@@ -711,9 +714,6 @@ HTML;
                                               data-image-kubun="<?= h($imageInfo['imageKubun']) ?>"
                                               data-file-code="<?= h($imageInfo['fileCode']) ?>"
                                               data-table-type="<?= h($imageInfo['tableType']) ?>">ダウンロード</span>
-                                        <?= $this->AspitFood->fdbImageWork($imageInfo['createDateTime'], $imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode'], [
-                                            'id' => 'fdbImage_' . $item['numberKey']
-                                        ]) ?>
                                     </div>
                                     <div>
                                         <div class="action-load-layer-image input-additional-button text-button base-color-button"
@@ -731,7 +731,12 @@ HTML;
                                 $imageInfo = $fdbImage->getDataAsImageInfo($item['numberKey'], true);
                                 ?>
                                 <td class="fdb-cell-master">
-                                    <div class="<?= h($imageInfo['exist'] ? '' : 'display-none') ?>">
+                                    <div class="fdb-image-area flexbox-flex-start <?= h($imageInfo['exist'] ? '' : 'display-none') ?>">
+                                        <?php if ($imageInfo['tableType'] === '2'): ?>
+                                            <?= $this->AspitFood->fdbImageKigyo($imageInfo['kigyoCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
+                                        <?php else: ?>
+                                            <?= $this->AspitFood->fdbImage($imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
+                                        <?php endif; ?>
                                         <span class="link-text download-fdb-file"
                                               data-gyosha-code="<?= h($imageInfo['gyoshaCode']) ?>"
                                               data-kigyo-code="<?= h($imageInfo['kigyoCode']) ?>"
@@ -741,11 +746,6 @@ HTML;
                                               data-image-kubun="<?= h($imageInfo['imageKubun']) ?>"
                                               data-file-code="<?= h($imageInfo['fileCode']) ?>"
                                               data-table-type="<?= h($imageInfo['tableType']) ?>">ダウンロード</span>
-                                        <?php if ($imageInfo['tableType'] === '2'): ?>
-                                            <?= $this->AspitFood->fdbImageKigyo($imageInfo['kigyoCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
-                                        <?php else: ?>
-                                            <?= $this->AspitFood->fdbImage($imageInfo['gyoshaCode'], $imageInfo['makerCode'], $imageInfo['makerPrivateCode'], $imageInfo['commonShohinCode'], $imageInfo['imageKubun'], $imageInfo['fileCode']) ?>
-                                        <?php endif; ?>
                                     </div>
                                 </td>
                             <?php endif; ?>
