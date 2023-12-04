@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var array         $valueList
  * @var bool          $isSum
  * @var int           $sum
+ * @var string        $delimiter
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  */
 
@@ -60,7 +61,7 @@ $names = array_map(function ($name) {
                     <?php foreach ($nameList as $column => $name): ?>
                         <?php
                         $data = $values[$column];
-                        $id = "tableInput_{$data['number']}_$key";
+                        $id = "tableInput_{$data['key']}_$key";
                         ?>
                         <td class="td-name table-layer-tbody-<?= h($numberKeyList[$column]) ?>">
                             <?php if (count($data['codeList']) > 0): //セレクトボックス表示 ?>
@@ -83,6 +84,7 @@ $names = array_map(function ($name) {
         <input type="hidden" id="tableLayerTheadName1" value="<?= h($numberKeyList['name1']) ?>"/>
         <input type="hidden" id="tableLayerTheadName2" value="<?= h($numberKeyList['name2']) ?>"/>
         <input type="hidden" id="tableLayerTheadName3" value="<?= h($numberKeyList['name3']) ?>"/>
+        <input type="hidden" id="tableLayerDelimiter" value="<?= h($delimiter) ?>"/>
 
         <?php //▼▼▼ 行追加用テンプレート ▼▼▼?>
         <table id="templateTable_loadTableLayer" class="display-none">
@@ -96,7 +98,7 @@ $names = array_map(function ($name) {
                     <?php
                     $data = $values[$column];
                     //「tempKey」部分は行追加時にJsで置換されます。
-                    $id = "tableInput_{$data['number']}_tempKey";
+                    $id = "tableInput_{$data['key']}_tempKey";
                     ?>
                     <td class="td-name table-layer-tbody-<?= h($numberKeyList[$column]) ?>">
                         <?php if (count($data['codeList']) > 0): //セレクトボックス表示 ?>

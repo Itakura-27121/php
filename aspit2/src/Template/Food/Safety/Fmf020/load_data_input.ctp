@@ -471,14 +471,12 @@ HTML;
                                 <?php if (count($dataList) > 0): ?>
                                     <div class="action-load-layer-table input-additional-button text-button base-color-button"
                                          data-title="<?= h($dataList['title']) ?>"
+                                         data-key1="<?= h($dataList['key1']) ?>"
+                                         data-key2="<?= h($dataList['key2']) ?>"
+                                         data-key3="<?= h($dataList['key3']) ?>"
                                          data-name1="<?= h($dataList['name1']) ?>"
                                          data-name2="<?= h($dataList['name2']) ?>"
                                          data-name3="<?= h($dataList['name3']) ?>"
-                                         data-master-key-code="<?= h($fdbShohin->getMasterKeyCode()) ?>"
-                                         data-category="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>"
-                                         data-number1="<?= h($dataList['number1']) ?>"
-                                         data-number2="<?= h($dataList['number2']) ?>"
-                                         data-number3="<?= h($dataList['number3']) ?>"
                                          data-is-sum="<?= h($dataList['isSum']) ?>">
                                         表入力
                                     </div>

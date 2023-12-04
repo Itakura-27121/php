@@ -3246,47 +3246,26 @@ function asOnClick_loadTableLayer(vObj) {
     const $obj = $(vObj);
 
     /**
-     * 項目連番キーの取得
-     * ・ numberKey と合わせること
-     *
-     * @param {string} vIndex 番号
-     * @return {array} 項目連番キー（numberKey）
-     * @private
-     */
-    const _getNumberKey = (vIndex) => {
-        return [
-            $obj.data("masterKeyCode"),
-            $obj.data("category"),
-            $obj.data("number" + vIndex),
-        ].join("_");
-    };
-
-    /**
      * 入力値の取得
-     * @param {string} vIndex 番号
+     * @param {string} vKey 'numberKey'
      * @return {string} 入力値
      * @private
      */
-    const _getInputData = (vIndex) => {
-        const xKey = _getNumberKey(vIndex);
-        return aspit.convertByRule($("#" + af_getIdOfFdbInput(xKey)).val());
+    const _getInputData = (vKey) => {
+        return aspit.convertByRule($("#" + af_getIdOfFdbInput(vKey)).val());
     };
 
     const xMergeData = [
         {"name": "title", "value": $obj.data("title")},
+        {"name": "key1", "value": $obj.data("key1")},
+        {"name": "key2", "value": $obj.data("key2")},
+        {"name": "key3", "value": $obj.data("key3")},
         {"name": "name1", "value": $obj.data("name1")},
         {"name": "name2", "value": $obj.data("name2")},
         {"name": "name3", "value": $obj.data("name3")},
-        {"name": "masterKeyCode", "value": $obj.data("masterKeyCode")},
-        {"name": "number1", "value": $obj.data("number1")},
-        {"name": "number2", "value": $obj.data("number2")},
-        {"name": "number3", "value": $obj.data("number3")},
-        {"name": "numberKey1", "value": _getNumberKey("1")},
-        {"name": "numberKey2", "value": _getNumberKey("2")},
-        {"name": "numberKey3", "value": _getNumberKey("3")},
-        {"name": "value1", "value": _getInputData("1")},
-        {"name": "value2", "value": _getInputData("2")},
-        {"name": "value3", "value": _getInputData("3")},
+        {"name": "value1", "value": _getInputData($obj.data("key1"))},
+        {"name": "value2", "value": _getInputData($obj.data("key2"))},
+        {"name": "value3", "value": _getInputData($obj.data("key3"))},
         {"name": "isSum", "value": +$obj.data("isSum")},
     ];
     //レイヤ表示
@@ -3332,22 +3311,25 @@ function asOnClick_inputFromTableLayer() {
     const xNumberKey1 = $("#tableLayerTheadName1").val();
     const xNumberKey2 = $("#tableLayerTheadName2").val();
     const xNumberKey3 = $("#tableLayerTheadName3").val();
+    const xDelimiter = $("#tableLayerDelimiter").val();
 
     /**
      * 親画面の項目連番に入力値を反映
      * @param {string} xNumberKey 項目連番キー
      * @private
      */
-    const _setFdbInput = (xNumberKey) => {
-        if (xNumberKey > "") {
-            //・列ごとに入力値を取得、「$」で結合
-            const xValue = $("#detailTable_loadTableLayer").find(".table-layer-tbody-" + xNumberKey).find("input, select").map(function () {
-                return aspit.convertByRule(this.value);
-            }).get().join("$");
-            //・入力値反映
-            $("#" + af_getIdOfFdbInput(xNumberKey)).val(xValue);
-        }
-    };
+    const _setFdbInput = ((vDelimiter) => {
+        return (vNumberKey) => {
+            if (vNumberKey > "") {
+                //・列ごとに入力値を取得、「$」で結合
+                const xValue = $("#detailTable_loadTableLayer").find(".table-layer-tbody-" + vNumberKey).find("input, select").map(function () {
+                    return aspit.convertByRule(this.value);
+                }).get().join(vDelimiter);
+                //・入力値反映
+                $("#" + af_getIdOfFdbInput(vNumberKey)).val(xValue);
+            }
+        };
+    })(xDelimiter);
 
     //・未入力の行を削除
     $("#detailTable_loadTableLayer tbody tr").each((index, elem) => {

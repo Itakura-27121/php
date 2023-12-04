@@ -51,6 +51,8 @@ class Fmf020Controller extends BaseAspitSafetyController
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
+    /** 表入力レイヤ：区切り文字 */
+    const TABLE_INPUT_DELIMITER = '$';
     /** 許可拡張子のリスト（G09、G10、G99) */
     const EXTENSION_LIST_OTHER = ['.jpg', '.png', '.gif', '.eps', '.txt', '.doc', '.xls', '.xlsx', '.ppt', '.pdf', '.lzh', '.zip'];
     /** 許可拡張子のリスト */
@@ -163,7 +165,6 @@ class Fmf020Controller extends BaseAspitSafetyController
                     //$requestData['shiiresakiCode'] = '52526';
                     //$requestData['shiiresakiShokuzaiCode'] = '0002-1';
             }
-
             //TODO ↑テストデータ
 
             //・モード毎の事前チェックを実施
@@ -1375,25 +1376,22 @@ HTML;
         $dao = new Fmf020Dao($this);
         $requestData = $this->request->getData();
         $requestData += [
-            'title'         => '',
-            'name1'         => '',
-            'name2'         => '',
-            'name3'         => '',
-            'masterKeyCode' => '',
-            'number1'       => '',
-            'number2'       => '',
-            'number3'       => '',
-            'numberKey1'    => '',
-            'numberKey2'    => '',
-            'numberKey3'    => '',
-            'value1'        => '',
-            'value2'        => '',
-            'value3'        => '',
-            'isSum'         => 0,
+            'title'  => '',
+            'key1'   => '',
+            'key2'   => '',
+            'key3'   => '',
+            'name1'  => '',
+            'name2'  => '',
+            'name3'  => '',
+            'value1' => '',
+            'value2' => '',
+            'value3' => '',
+            'isSum'  => 0,
         ];
         $title = $requestData['title'];
         $isSum = $requestData['isSum'];
         $sum = 0;
+        $delimiter = self::TABLE_INPUT_DELIMITER;
 
         //・列と項目連番を紐づけ（hidden値に埋め込む）
         $numberKeyList = [];
@@ -1402,7 +1400,6 @@ HTML;
         //・列と行ごとの入力値
         $valueList = [];
         try {
-            $masterKeyCode = $requestData['masterKeyCode'];
             $valueList1 = [];
             $codeList1 = [];
             $valueList2 = [];
@@ -1410,48 +1407,51 @@ HTML;
             $valueList3 = [];
             $codeList3 = [];
             //カラム１
-            if ($requestData['number1'] > '') {
-                $numberKeyList['name1'] = $requestData['numberKey1'];
+            if ($requestData['key1'] > '') {
+                $numberKeyList['name1'] = $requestData['key1'];
                 $nameList['name1'] = $requestData['name1'];
-                $valueList1 = explode('$', $requestData['value1']);
-                $codeList1 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number1']);
+                $keys = explode('_', $requestData['key1']);
+                $codeList1 = $dao->selectFdbCodeListByNumber($keys[0], $keys[2]);
+                $valueList1 = explode(self::TABLE_INPUT_DELIMITER, $requestData['value1']);
             }
             //カラム２
-            if ($requestData['number2'] > '') {
-                $numberKeyList['name2'] = $requestData['numberKey2'];
+            if ($requestData['key2'] > '') {
+                $numberKeyList['name2'] = $requestData['key2'];
                 $nameList['name2'] = $requestData['name2'];
-                $valueList2 = explode('$', $requestData['value2']);
-                $codeList2 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number2']);
+                $keys = explode('_', $requestData['key2']);
+                $codeList2 = $dao->selectFdbCodeListByNumber($keys[0], $keys[2]);
+                $valueList2 = explode(self::TABLE_INPUT_DELIMITER, $requestData['value2']);
             }
             //カラム３
-            if ($requestData['number3'] > '') {
-                $numberKeyList['name3'] = $requestData['numberKey3'];
+            if ($requestData['key3'] > '') {
+                $numberKeyList['name3'] = $requestData['key3'];
                 $nameList['name3'] = $requestData['name3'];
-                $valueList3 = explode('$', $requestData['value3']);
-                $codeList3 = $dao->selectFdbCodeListByNumber($masterKeyCode, $requestData['number3']);
+                $keys = explode('_', $requestData['key3']);
+                $codeList3 = $dao->selectFdbCodeListByNumber($keys[0], $keys[2]);
+                $valueList3 = explode(self::TABLE_INPUT_DELIMITER, $requestData['value3']);
             }
 
             //カラム１～３の最大値までリストを生成
             $count = max(count($valueList1), count($valueList2), count($valueList3));
             for ($i = 0; $i < $count; $i++) {
                 $values = ['name1' => [], 'name2' => [], 'name3' => [],];
-                if ($requestData['number1'] > '') {
+                if ($requestData['key1'] > '') {
                     $values['name1'] = [
-                        'number'   => $requestData['number1'],
+                        'key'      => $requestData['key1'],
                         'value'    => $valueList1[$i] ?: '',
                         'codeList' => $codeList1,
                     ];
                 }
-                if ($requestData['number2'] > '') {
+                if ($requestData['key2'] > '') {
                     $values['name2'] = [
-                        'number'   => $requestData['number2'],
+                        'key'      => $requestData['key2'],
                         'value'    => $valueList2[$i] ?: '',
                         'codeList' => $codeList2,
                     ];
                 }
-                if ($requestData['number3'] > '') {
+                if ($requestData['key3'] > '') {
                     $values['name3'] = [
-                        'number'   => $requestData['number3'],
+                        'key'      => $requestData['key3'],
                         'value'    => $valueList3[$i] ?: '',
                         'codeList' => $codeList3,
                     ];
@@ -1464,9 +1464,9 @@ HTML;
 
             //末尾カラムを合算
             if ($isSum) {
-                if ($requestData['number3'] > '') {
+                if ($requestData['key3'] > '') {
                     $sum = array_sum($valueList3);
-                } else if ($requestData['number2'] > '') {
+                } else if ($requestData['key2'] > '') {
                     $sum = array_sum($valueList2);
                 } else {
                     $sum = array_sum($valueList1);
@@ -1482,7 +1482,7 @@ HTML;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'title', 'numberKeyList', 'nameList', 'valueList', 'isSum', 'sum'));
+        $this->set(compact('resultCode', 'resultMessage', 'title', 'numberKeyList', 'nameList', 'valueList', 'isSum', 'sum', 'delimiter'));
     }
 
     /**
