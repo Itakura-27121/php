@@ -517,13 +517,13 @@ SQL;
     public function updateRecords(string $createDateTime, string $updateDateTime,string $isStart): int
     {
         if ($isStart === "true"){
-            //[M_ユーザ]更新処理
+            //[M_ユーザ]登録処理
             $this->updateStartUserRecords($createDateTime, $updateDateTime);
 
             //[M_利用停止ﾕｰｻﾞ]削除処理
             $rowCount = $this->deleteStartUserRecords($createDateTime);
         }else{
-            //[M_利用停止ﾕｰｻﾞ]更新処理
+            //[M_利用停止ﾕｰｻﾞ]登録処理
             $this->updateStopUserRecords($createDateTime, $updateDateTime);
 
             //[M_ユーザ]削除処理
@@ -569,28 +569,28 @@ INSERT INTO [M_ユーザ]
 ,[更新日付])
 SELECT
 [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
-,[企業CD]
+,[M_利用停止ﾕｰｻﾞ].[企業CD]
 ,[WTM_仕入先ユーザ情報画面].[店舗CD]
-,[企業名称]
+,[M_利用停止ﾕｰｻﾞ].[企業名称]
 ,[WTM_仕入先ユーザ情報画面].[店舗名称]
 ,[WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞ名]
-,[ﾊﾟｽﾜｰﾄﾞ]
-,[利用者区分]
+,[M_利用停止ﾕｰｻﾞ].[ﾊﾟｽﾜｰﾄﾞ]
+,[M_利用停止ﾕｰｻﾞ].[利用者区分]
 ,[WTM_仕入先ユーザ情報画面].[ﾒｰﾙｱﾄﾞﾚｽ]
-,[IPｱﾄﾞﾚｽ]
-,[権限区分]
-,[SPﾕｰｻﾞ区分]
-,[ﾏｲﾒﾆｭｰ使用区分]
-,[ﾛｸﾞｲﾝ履歴使用区分]
-,[Email公開]
-,[お客様情報更新]
-,[urlcheck]
-,[CXDネクストSSO使用区分]
-,[CXDネクスト顧客CD]
-,[CXDネクスト店舗CD]
-,:updateDateTime
+,[M_利用停止ﾕｰｻﾞ].[IPｱﾄﾞﾚｽ]
+,[M_利用停止ﾕｰｻﾞ].[権限区分]
+,[M_利用停止ﾕｰｻﾞ].[SPﾕｰｻﾞ区分]
+,[M_利用停止ﾕｰｻﾞ].[ﾏｲﾒﾆｭｰ使用区分]
+,[M_利用停止ﾕｰｻﾞ].[ﾛｸﾞｲﾝ履歴使用区分]
+,[M_利用停止ﾕｰｻﾞ].[Email公開]
+,[M_利用停止ﾕｰｻﾞ].[お客様情報更新]
+,[M_利用停止ﾕｰｻﾞ].[urlcheck]
+,[M_利用停止ﾕｰｻﾞ].[CXDネクストSSO使用区分]
+,[M_利用停止ﾕｰｻﾞ].[CXDネクスト顧客CD]
+,[M_利用停止ﾕｰｻﾞ].[CXDネクスト店舗CD]
+,:updateDateTime AS [更新日付]
  FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
- LEFT JOIN [M_利用停止ﾕｰｻﾞ]
+ INNER JOIN [M_利用停止ﾕｰｻﾞ]
     ON [M_利用停止ﾕｰｻﾞ].[企業CD] = :kigyoCode
     AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
     AND [M_利用停止ﾕｰｻﾞ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
@@ -621,14 +621,16 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-DELETE [停止ﾕｰｻﾞ] FROM [M_利用停止ﾕｰｻﾞ] AS [停止ﾕｰｻﾞ]
-       INNER JOIN [WTM_仕入先ユーザ情報画面]
-                ON [停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
-                AND [停止ﾕｰｻﾞ].[企業CD] = :kigyoCode
-                AND [停止ﾕｰｻﾞ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
+DELETE FROM [M_利用停止ﾕｰｻﾞ]
+ WHERE EXISTS
+(SELECT * FROM [WTM_仕入先ユーザ情報画面]
  WHERE [WTM_仕入先ユーザ情報画面].[作成日時] = :createDateTime
  AND [WTM_仕入先ユーザ情報画面].[AspitID] = :aspitId
  AND [WTM_仕入先ユーザ情報画面].[選択] = 1
+ AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
+ AND [M_利用停止ﾕｰｻﾞ].[企業CD] = :kigyoCode
+ AND [M_利用停止ﾕｰｻﾞ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
+)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -676,28 +678,28 @@ INSERT INTO [M_利用停止ﾕｰｻﾞ]
 ,[更新日付])
 SELECT
 [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
-,[企業CD]
+,[M_ユーザ].[企業CD]
 ,[WTM_仕入先ユーザ情報画面].[店舗CD]
-,[企業名称]
+,[M_ユーザ].[企業名称]
 ,[WTM_仕入先ユーザ情報画面].[店舗名称]
 ,[WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞ名]
-,[ﾊﾟｽﾜｰﾄﾞ]
-,[利用者区分]
+,[M_ユーザ].[ﾊﾟｽﾜｰﾄﾞ]
+,[M_ユーザ].[利用者区分]
 ,[WTM_仕入先ユーザ情報画面].[ﾒｰﾙｱﾄﾞﾚｽ]
-,[IPｱﾄﾞﾚｽ]
-,[権限区分]
-,[SPﾕｰｻﾞ区分]
-,[ﾏｲﾒﾆｭｰ使用区分]
-,[ﾛｸﾞｲﾝ履歴使用区分]
-,[Email公開]
-,[お客様情報更新]
-,[urlcheck]
-,[CXDネクストSSO使用区分]
-,[CXDネクスト顧客CD]
-,[CXDネクスト店舗CD]
-,:updateDateTime
+,[M_ユーザ].[IPｱﾄﾞﾚｽ]
+,[M_ユーザ].[権限区分]
+,[M_ユーザ].[SPﾕｰｻﾞ区分]
+,[M_ユーザ].[ﾏｲﾒﾆｭｰ使用区分]
+,[M_ユーザ].[ﾛｸﾞｲﾝ履歴使用区分]
+,[M_ユーザ].[Email公開]
+,[M_ユーザ].[お客様情報更新]
+,[M_ユーザ].[urlcheck]
+,[M_ユーザ].[CXDネクストSSO使用区分]
+,[M_ユーザ].[CXDネクスト顧客CD]
+,[M_ユーザ].[CXDネクスト店舗CD]
+,:updateDateTime AS [更新日付]
  FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
- LEFT JOIN [M_ユーザ]
+ INNER JOIN [M_ユーザ]
     ON [M_ユーザ].[企業CD] = :kigyoCode
     AND [M_ユーザ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
     AND [M_ユーザ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
@@ -728,14 +730,16 @@ SQL;
         {
         //SQL構築
         $sql = <<<SQL
-DELETE [ユーザ] FROM [M_ユーザ] AS [ユーザ]
-       INNER JOIN [WTM_仕入先ユーザ情報画面]
-                ON [ユーザ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
-                AND [ユーザ].[企業CD] = :kigyoCode
-                AND [ユーザ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
+DELETE FROM [M_ユーザ]
+ WHERE EXISTS
+(SELECT * FROM [WTM_仕入先ユーザ情報画面]
  WHERE [WTM_仕入先ユーザ情報画面].[作成日時] = :createDateTime
  AND [WTM_仕入先ユーザ情報画面].[AspitID] = :aspitId
  AND [WTM_仕入先ユーザ情報画面].[選択] = 1
+ AND [M_ユーザ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
+ AND [M_ユーザ].[企業CD] = :kigyoCode
+ AND [M_ユーザ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
+)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -752,12 +756,55 @@ SQL;
      * [M_ユーザ]のレコード登録処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
+     * @param string $updateDateTime [WTM_仕入先ユーザ情報画面].[更新日付]
+     * @param string $isUpdate true:更新処理、false:登録処理
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime): int
+    public function insertRecord(array $requestData, string $updateDateTime, string $isUpdate)
     {
+        //[M_ユーザ]登録処理
+        $this->insertUserRecord($requestData, $updateDateTime);
+
+        //M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.PDAﾒﾆｭｰ区分取得処理
+        $pdaMenu = $this->insertUserRecord($requestData, $updateDateTime);
+        if ( $pdaMenu == "0"){
+
+        }elseif ($pdaMenu == "1"){
+        }
+        return $rowCount;
+    }
+
+    /**
+     * [M_ユーザ]のレコード登録処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [WTM_仕入先ユーザ情報画面].[更新日付]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertUserRecord(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ COUNT(*) AS 件数
+ FROM [M_ユーザ] WITH(NOLOCK)
+ WHERE [ユーザID] = :userCode
+    AND [企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('userCode', $requestData['userCode']);
+
+        try {
+            //集約結果取得
+            $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [M_ユーザ]
@@ -839,26 +886,25 @@ SELECT
     ON [M_ユーザ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
     AND [M_ユーザ].[企業CD] = :kigyoCode
     AND [M_ユーザ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
- WHERE [作成日時] = :createDateTime_02
- AND [AspitID] = :aspitId_02
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
  AND [ﾕｰｻﾞID] = :selectorUserCode
  ORDER BY [行番号]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindStrValue('createDateTime_02', $createDateTime);
-        $stmt->bindStrValue('aspitId_02', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('selectorUserCode', $selectorUserCode);
-        //複数項目取得
-        $data = $stmt->selectArrayData();
 
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
-
-        return $data;
+        //１行の全項目取得
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //ワークの参照なのでありえない
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
     /**
      * [M_仕入先営業所]レコード取得処理(load_layer_inser.ctp)
@@ -879,11 +925,9 @@ SELECT
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        //複数項目取得
-        $data = $stmt->selectArrayData();
-
-        return $data;
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //１項目の全行取得
+        return $stmt->selectFirstCol();
     }
     /**
      * [SVJ_納品明細書_通常伝票]作成処理。

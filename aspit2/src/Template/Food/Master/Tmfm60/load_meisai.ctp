@@ -53,7 +53,7 @@ use App\View\AspitFoodView;
             <thead>
             <tr>
                 <td class="check">選択</td>
-                <td class="usercoad">会員様コード</td>
+                <td class="userid">会員様コード</td>
                 <td class="username">ユーザ名</td>
                 <td class="e_mail">メールアドレス</td>
                 <td class="eigyosho-coad">営業所CD</td>
@@ -66,11 +66,11 @@ use App\View\AspitFoodView;
                     <td class="check">
                         <?= $this->AspitFood->checkbox('checkFlag_' . $key, ['class' => 'check', 'checked' => $row['選択']]); ?>
                     </td>
-                    <td class="user-code">
-                        <span class="link-text" data-user-code="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞID']); ?></span>
+                    <td class="user-id">
+                        <span class="link-text" data-user-id="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞID']); ?></span>
                     </td>
                     <td class="user-name">
-                        <span class="link-text" data-user-code="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞ名']); ?></span>
+                        <span class="link-text" data-user-id="<?= h($row['ﾕｰｻﾞID']); ?>"><?= h($row['ﾕｰｻﾞ名']); ?></span>
                     </td>
                     <td class="mail-address">
                         <?= h($row['ﾒｰﾙｱﾄﾞﾚｽ']); ?>

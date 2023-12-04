@@ -49,9 +49,9 @@ use App\View\AspitFoodView;
                         <td class="criteria-cell-label">営業所名</td>
                         <td class="cell-criteria-field">
                             <?php if ($userData): ?>
-                                <?= h($userData['0']['店舗名称']); ?>
+                                <?= h($userData['店舗名称']); ?>
                             <?php else: ?>
-                                <?= $this->AspitFood->text('user-code', 8, ['id' => 'userCd_loadLayerInsert', 'class' => 'numeric-8','val' => h($eigyouName)]); ?>
+                                <?= $this->AspitFood->text('tenpo-name', 8, ['id' => 'TenpoName_loadLayerInsert', 'class' => 'numeric-8','val' => h($eigyouName)]); ?>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -59,9 +59,9 @@ use App\View\AspitFoodView;
                         <td class="criteria-cell-label">会員様コード</td>
                         <td class="cell-criteria-field">
                             <?php if ($userData): ?>
-                                <?= h($userData['0']['ﾕｰｻﾞID']); ?>
+                                <?= h($userData['ﾕｰｻﾞID']); ?>
                             <?php else: ?>
-                                <?= $this->AspitFood->text('user-code', 8, ['id' => 'userCD_loadLayerInsert', 'class' => 'numeric-8']); ?>
+                                <?= $this->AspitFood->text('user-id', 8, ['id' => 'userid_loadLayerInsert', 'class' => 'numeric-8']); ?>
                             <?php endif; ?>
                         </td>
                     </tr>
