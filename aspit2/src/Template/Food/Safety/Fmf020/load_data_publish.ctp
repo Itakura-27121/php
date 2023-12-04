@@ -29,15 +29,13 @@ use App\View\AspitFoodView;
         <table class="criteria-table">
             <tr class="category-group-header">
                 <td class="criteria-cell-label">
-                    <div class="flexbox-space-between">
-                        <span>公開設定</span>
-                        <div class="flexbox-flex-end">
-                            <div id="actionCheckAllPublish" class="category-additional-button text-button">
-                                全選択
-                            </div>
-                            <div id="actionUncheckAllPublish" class="category-additional-button text-button">
-                                選択解除
-                            </div>
+                    <span>公開設定</span>
+                    <div class="header-sticky-area flexbox-flex-start">
+                        <div id="actionCheckAllPublish" class="category-additional-button text-button">
+                            全選択
+                        </div>
+                        <div id="actionUncheckAllPublish" class="category-additional-button text-button">
+                            選択解除
                         </div>
                     </div>
                 </td>
@@ -58,7 +56,7 @@ use App\View\AspitFoodView;
                         </tr>
                     <?php endif; ?>
                     <tr>
-                        <td class="table-cell-center">
+                        <td class="td-check">
                             <?php if ($item['isShiire']): ?>
                                 <?= $this->AspitFood->checkbox('checkGyosha[]',
                                     ['value' => $item['code'], 'checked' => $item['checked'], 'disabled' => $item['disabled']]); ?>

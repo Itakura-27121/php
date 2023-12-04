@@ -64,7 +64,12 @@
 
 /*endregion*/
 
-/*region load_data_input用 */
+/*region load_data用 */
+/* メッセージ領域 */
+#messageContainer_loadData {
+    padding: 16px;
+}
+
 /* 凡例 */
 #usageGuideArea_loadData {
     margin: 20px 0;
@@ -185,6 +190,19 @@ td img.required-icon {
 
 .fdb-image-area span {
     margin-right: 6px;
+}
+
+/*endregion*/
+
+/* region load_layer_publish用*/
+#publishListContainer_loadPublishData {
+    width: 80%;
+}
+
+#publishTable_loadPublishData .td-check {
+    width: 28px;
+    min-width: 28px;
+    text-align: center;
 }
 
 /*endregion*/
