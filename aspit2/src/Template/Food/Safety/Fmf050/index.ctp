@@ -4,6 +4,7 @@ use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 use App\Common\Enum\UserType;
+use App\Controller\Food\Safety\Item\Fmf020Define;
 
 /**
  * 「商品データ照会」の検索条件画面のCTPファイル。
@@ -26,7 +27,7 @@ use App\Common\Enum\UserType;
  * @var array         $settingList
  * @var array         $searchFormData
  * @var int           $pageLimit
- * @var array         searchFormData
+ * @var array         $searchFormData
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  */
 ?>
@@ -707,19 +708,34 @@ use App\Common\Enum\UserType;
 <input type="hidden" name="popup" value="1">
 <?= $this->AspitFood->formEnd(); ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf020Form', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
+<?php /* 商品リンク遷移用フォーム(_企業) */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf020FormKigyo', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <input type="hidden" name="mode">
 <input type="hidden" name="kigyoCode">
+<input type="hidden" name="makerCode">
+<input type="hidden" name="makerPrivateCode">
+<input type="hidden" name="commonShohinCode">
+<input type="hidden" name="hideQualityFlg">
+<input type="hidden" name="hidePriceFlg">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php /* 商品リンク遷移用フォーム(業者・メーカー) */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf020FormGM', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<input type="hidden" name="mode">
 <input type="hidden" name="gyoshaCode">
 <input type="hidden" name="makerCode">
 <input type="hidden" name="makerPrivateCode">
 <input type="hidden" name="commonShohinCode">
-<input type="hidden" name="itfCode">
-<input type="hidden" name="shiiresakiCode">
-<input type="hidden" name="shiiresakiShokuzaiCode">
 <input type="hidden" name="hideQualityFlg">
 <input type="hidden" name="hidePriceFlg">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php /* 新規登録コマンド用フォーム */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf020FormNew', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<input type="hidden" name="mode" value="<?=Fmf020Define::MODE_NORMAL?>">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>

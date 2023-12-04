@@ -3,13 +3,13 @@
 use App\Common\Enum\UserType;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
+use App\Controller\Food\Safety\Item\Fmf020Define;
 
 /**
  * 「商品データ照会」のサンプル明細画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
- * @var $bsColor
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var PagingItem    $pagingData
@@ -174,26 +174,40 @@ use App\View\AspitFoodView;
             <?php /*▼▼▼ 商品情報登録画面起動用の隠しパラメータ ▼▼▼*/ ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <div id="link-parameter-<?= $key; ?>">
-                    <?= $this->AspitFood->hidden('', ['class' => 'kigyoCode', 'value' =>
-                        $workUserType === UserType::HONBU || UserType::TENPO ? $this->getAspitSession()->workComCode() : '']); ?>
-                    <?php
-                    switch ($workUserType) {
-                        case UserType::SHIIRE:
-                            $gyoshaCode = $this->getAspitSession()->workComCode();
-                            break;
-                        case UserType::MAKER:
-                            $gyoshaCode = '0';
-                            break;
-                        default:
-                            $gyoshaCode = '';
-                    }
-                    ?>
-                    <?= $this->AspitFood->hidden('', ['class' => 'gyoshaCode', 'value' => $gyoshaCode]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'kigyoCode', 'value' => $this->getAspitSession()->workComCode()]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'gyoshaCode', 'value' => $row['商品情報業者CD']]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'makerCode', 'value' => $row['メーカーコード']]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'makerPrivateCode', 'value' => $row['メーカープライベートコード']]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'commonShohinCode', 'value' => $row['共通商品コード']]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'hideQualityFlg', 'value' => $row['品質非公開ﾌﾗｸﾞ']]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'hidePriceFlg', 'value' => $row['価格非公開ﾌﾗｸﾞ']]); ?>
+                    <?php
+                    // 遷移モード
+                    $shohinTransitionMode = Fmf020Define::MODE_REFER;
+                    // 「_企業」のテーブル判定
+                    $kigyoTableFlg = "0";
+                    switch ($workUserType):
+                        case UserType::HONBU:
+                            if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '1'):
+                                $shohinTransitionMode = Fmf020Define::MODE_NORMAL;
+                                $kigyoTableFlg = "1";
+                            endif;
+                            break;
+                        case UserType::TENPO:
+                            // 店舗ログオンの場合は更新モードにならない
+                            break;
+                        case UserType::SHIIRE:
+                            if ($row['FDBFLG'] === '0' && $row['企業登録ﾌﾗｸﾞ'] === '0'):
+                                $shohinTransitionMode = Fmf020Define::MODE_NORMAL;
+                            endif;
+                            break;
+                        case UserType::MAKER:
+                            $shohinTransitionMode = Fmf020Define::MODE_NORMAL;
+                            break;
+                    endswitch;
+                    ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'mode', 'value' => $shohinTransitionMode]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'kigyoFlg', 'value' => $kigyoTableFlg]); ?>
                 </div>
             <?php endforeach; ?>
         </div>

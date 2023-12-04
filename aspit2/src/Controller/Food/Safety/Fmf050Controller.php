@@ -388,12 +388,12 @@ class Fmf050Controller extends BaseAspitSafetyController
                 default:
                     //・バッチ起動時に異常終了
                     $status = LStatusCode::NG;
-                    //・ダウンロードログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    //・検索実行ログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
                     $dao->updateSearchLogStatus_ProcessingToFailed($createDateTime);
                     break;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf050Controller->waitDownload：ダウンロード待ち合わせ処理エラー', $e);
+            $this->logger->error('Fmf050Controller->waitLoadMeisai：検索実行待ち合わせ処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
             $status = LStatusCode::NG;
@@ -605,14 +605,22 @@ class Fmf050Controller extends BaseAspitSafetyController
         //・iFrame専用の共通初期化処理を実施
         $this->initializeForIFrame();
 
-        $approvalRoute = [
-            ''  => '選択してください',
-            0   => '承認機能を使用しない'
-            ];
+        $approvalRoute = ['' => '選択してください'];
         $dao = new Fmf050Dao($this);
 
         try {
-            $approvalRoute += $dao->selectApprovalPattern();
+            //モジュール判定
+            $modulePattern = $dao->selectModule();
+            switch ($modulePattern) {
+                case '0': // 通常モジュール
+                case '1': // NBモジュール
+                    $approvalRoute += [0 => '承認機能を使用しない'];
+                    break;
+                case '2': // PBモジュール
+                    // 「承認機能を使用しない」の追加無し
+                    break;
+            }
+            $approvalRoute += $dao->selectApprovalPattern($modulePattern);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Fmf050Controller->waitDownload：承認ルート取得処理エラー', $e);
         }
