@@ -9,6 +9,7 @@
 /*global URL_LOAD_LAYER_DESCRIPTION: false */
 /*global URL_LOAD_SETTING_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
+/*global SEARCH_RECORD_LIMIT: false */
 
 /**
  * 「内部設定画面」画面用JavaScriptファイル
@@ -706,6 +707,10 @@ function as_loadSettingMeisai(vData) {
                 case CODE_NO_RECORD:
                     // メッセージ表示
                     asShowMainMessage_loadLayerSettingMeisai(getAspitMessage(CODE_NO_RECORD));
+                    break;
+                case CODE_SEARCHED_RECORD_LIMIT_OVER:
+                    // メッセージ表示
+                    asShowMainMessage_loadLayerSettingMeisai(getAspitMessage(CODE_SEARCHED_RECORD_LIMIT_OVER, SEARCH_RECORD_LIMIT));
                     break;
             }
         }
