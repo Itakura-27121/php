@@ -303,7 +303,7 @@ class Tmfm60Controller extends BaseAspitMasterController
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData, $isUpdate) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                //M_ユーザ登録
+                //登録更新
                 return $dao->insertRecord($requestData, $updateDateTime, $isUpdate);
             }, $dao->getConnectionNo());
 

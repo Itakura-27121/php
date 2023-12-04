@@ -535,13 +535,13 @@ function asOnClick_updateRecords(vIsStart) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateRecords(vIsStart) {
-    //TODO 後で消す
-    //let xCheckExist = $(meisaiForm).find("input.check:checked").length > 0;
-    //let xHideExist = !!$(meisaiForm.existCheckFlag).val();
-    //if (!(xHideExist || xCheckExist)){
-    //    alert("ユーザが選択されていません。");
-    //    return false;
-    //}
+    let xCheckExist = $(meisaiForm).find("input.check:checked").length > 0;
+    let xHideExist = !!$(meisaiForm.existCheckFlag).val();
+    if (!(xHideExist || xCheckExist)){
+        alert("ユーザが選択されていません。");
+        return false;
+    }
+    
     // 更新確認
     const xActionName = vIsStart ? "利用開始処理" : "利用停止処理";
     if (!confirm(`選択ユーザがあります。${xActionName}を行いますか。`)) {

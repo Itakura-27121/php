@@ -763,14 +763,26 @@ SQL;
      */
     public function insertRecord(array $requestData, string $updateDateTime, string $isUpdate)
     {
-        //[M_ユーザ]登録処理
-        $this->insertUserRecord($requestData, $updateDateTime);
+        if ($isUpdate){
+            //[M_ユーザ]登録処理
+            $this->insertUserRecord($requestData, $updateDateTime);
 
-        //M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.PDAﾒﾆｭｰ区分取得処理
-        $pdaMenu = $this->insertUserRecord($requestData, $updateDateTime);
-        if ( $pdaMenu == "0"){
+            //M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.PDAﾒﾆｭｰ区分取得処理
+            $pdaMenu = $this->selectModuleRecord($requestData);
+            if ( $pdaMenu == "0"){
+                //M_ﾒﾆｭｰ管理登録
+                $this->insertMenuRecord($requestData, $updateDateTime);
+            }elseif ($pdaMenu == "1"){
+                //M_PDAﾒﾆｭｰ管理登録
+                $this->insertPDAMenuRecord($requestData, $updateDateTime);
+            }
+            //有効期限設定時
+            if ($requestData['pass-dayMethod'] == "2"){
+                //M_ﾕｰｻﾞ権限登録
+                $this->insertUserAuthorityRecord($requestData, $updateDateTime);
+            }
+        }else{
 
-        }elseif ($pdaMenu == "1"){
         }
         return $rowCount;
     }
@@ -854,6 +866,188 @@ SQL;
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
         return $stmt->executeSql();
+    }
+
+    /**
+     * M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.PDAﾒﾆｭｰ区分取得処理
+     *
+     * @param  array $requestData 画面からのリクエストデータ
+     * @return string PDAﾒﾆｭｰ区分
+     */
+    public function selectModuleRecord(array $requestData): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+	[PDAﾒﾆｭｰ区分]
+FROM
+	[M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ]
+WHERE
+	[ﾒﾆｭｰ番号] IN(SELECT [ﾒﾆｭｰ番号] FROM [M_ﾒﾆｭｰ管理] WHERE [企業CD] = :kigyoCode AND [ユーザID] = :userId)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('userId', $this->$requestData['userId']);
+
+        //１項目取得
+        return $stmt->selectFirstData();
+    }
+    /**
+     * [M_ﾒﾆｭｰ管理]のレコード登録処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [WTM_仕入先ユーザ情報画面].[更新日付]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertMenuRecord(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_ﾒﾆｭｰ管理]
+([企業CD]
+,[ﾕｰｻﾞID]
+,[ﾒﾆｭｰ番号]
+,[更新ﾕｰｻﾞID]
+,[更新日付]
+)
+ SELECT
+[企業CD]
+,:userId
+,[ﾒﾆｭｰ番号]
+,:logonUserId AS [更新ﾕｰｻﾞID]
+,:updateDateTime AS [更新日付]
+FROM [M_ﾒﾆｭｰ管理]
+WHERE [企業CD] = :kigyoCode
+    AND [ﾕｰｻﾞID] = :logonUserId_01
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userId', $this->$requestData['userId']);
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('logonUserId_01', $this->getAspitSession()->logonUserId());
+        //登録処理
+        return $stmt->executeSql();
+    }
+    /**
+     * [M_PDAﾒﾆｭｰ管理]のレコード登録処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [WTM_仕入先ユーザ情報画面].[更新日付]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertPDAMenuRecord(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_PDAﾒﾆｭｰ管理]
+([企業CD]
+,[ﾕｰｻﾞID]
+,[ﾒﾆｭｰ番号]
+,[更新ﾕｰｻﾞID]
+,[更新日付]
+)
+ SELECT
+[企業CD]
+,:userId
+,[ﾒﾆｭｰ番号]
+,:logonUserId AS [更新ﾕｰｻﾞID]
+,:updateDateTime AS [更新日付]
+FROM [M_PDAﾒﾆｭｰ管理]
+WHERE [企業CD] = :kigyoCode
+    AND [ﾕｰｻﾞID] = :logonUserId_01
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userId', $this->$requestData['userId']);
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('logonUserId_01', $this->getAspitSession()->logonUserId());
+        //登録処理
+        return $stmt->executeSql();
+    }
+    /**
+     * [M_ﾕｰｻﾞ権限]のレコード登録処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [WTM_仕入先ユーザ情報画面].[更新日付]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertUserAuthorityRecord(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_ﾕｰｻﾞ権限]
+([企業CD]
+,[ﾕｰｻﾞID]
+,[権限区分]
+,[ﾊﾟｽﾜｰﾄﾞ区分]
+,[ﾊﾟｽﾜｰﾄﾞ期限]
+,[ﾊﾟｽﾜｰﾄﾞ期限警告]
+,[ﾊﾟｽﾜｰﾄﾞ]
+,[更新日付]
+)
+ SELECT
+[M_ﾕｰｻﾞ権限].[企業CD]
+,:userId AS [ﾕｰｻﾞID]
+,[M_ﾕｰｻﾞ権限].[権限区分]
+,[M_ﾕｰｻﾞ権限].[ﾊﾟｽﾜｰﾄﾞ区分]
+,:passDay AS [ﾊﾟｽﾜｰﾄﾞ期限]
+,[M_ﾕｰｻﾞ権限].[ﾊﾟｽﾜｰﾄﾞ期限警告]
+,:password AS [ﾊﾟｽﾜｰﾄﾞ]
+,:updateDateTime AS [更新日付]
+FROM [M_ﾕｰｻﾞ権限]
+WHERE [企業CD] = :kigyoCode
+    AND [ﾕｰｻﾞID] = :logonUserId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userId', $this->$requestData['userId']);
+        $stmt->bindStrValue('password', $this->$requestData['password']);
+        $stmt->bindIntValue('passDay', $this->$requestData['passDay']);
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        //登録処理
+        return $stmt->executeSql();
+    }
+    /**
+     * 請求モジュールを含むか判定処理
+     *
+     * @param  array $requestData 画面からのリクエストデータ
+     * @return string PDAﾒﾆｭｰ区分
+     */
+    public function selectSeikyuModuleRecord(array $requestData): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 [企業CD]
+FROM [M_ﾒﾆｭｰ管理]
+ WHERE [企業CD] = :kigyoCode
+ AND [ﾕｰｻﾞID] = :userId
+ AND EXISTS
+	(SELECT *
+	FROM [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
+	 WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号] = [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]
+	 AND [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = 29
+	)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('userId', $this->$requestData['userId']);
+
+        //１項目取得
+        return $stmt->selectFirstData();
     }
     //endregion
 
