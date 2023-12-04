@@ -132,9 +132,8 @@ class Fmf020FdbData
         $newList = [];
         //一意のキーを設定（項目連番、カテゴリCD）
         foreach ($list as $item) {
-            $numberKey = "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}";
-            $newList[$numberKey] = $item + [
-                    'numberKey'   => $numberKey,
+            $newList[$item['項目連番']] = $item + [
+                    'numberKey'   => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}_{$item['項目連番']}",
                     'categoryKey' => "{$item['ﾏｽﾀ識別CD']}_{$item['ｶﾃｺﾞﾘｰCD']}",
                 ];
         }
@@ -169,9 +168,8 @@ class Fmf020FdbData
                 foreach (array_keys(Fmf020FdbData::getCategoryInImage()) as $category) {
                     if ($category === 'G99') {
                         for ($idx = 1; $idx <= 3; $idx++) {
-                            $numberKey = "{$this->masterKeyCode}_{$category}_$idx";
-                            $this->fdbTabList[$numberKey] = [
-                                'numberKey'    => $numberKey,
+                            $this->fdbTabList["$idx"] = [
+                                'numberKey'    => "{$this->masterKeyCode}_{$category}_$idx",
                                 'categoryKey'  => "{$this->masterKeyCode}_$category",
                                 '項目連番'     => "$idx",
                                 'ｶﾃｺﾞﾘｰCD'     => $category,
@@ -179,20 +177,19 @@ class Fmf020FdbData
                             ];
                         }
                     } else {
-                        $numberKey = "{$this->masterKeyCode}_{$category}_1";
-                        $this->fdbTabList[$numberKey] = [
-                            'numberKey'    => $numberKey,
+                        $number = '1';
+                        $this->fdbTabList[$number] = [
+                            'numberKey'    => "{$this->masterKeyCode}_{$category}_$number",
                             'categoryKey'  => "{$this->masterKeyCode}_$category",
-                            '項目連番'     => '1',
+                            '項目連番'     => $number,
                             'ｶﾃｺﾞﾘｰCD'     => $category,
                             '表示用項目名' => '画像ファイル',
                         ];
                         if ($category !== 'G09' && $category !== 'G10') {
                             foreach ($tempList as $item) {
-                                $numberKey = "{$this->masterKeyCode}_{$category}_{$item['項目連番']}";
                                 //ｶﾃｺﾞﾘｰCDを画像区分で上書きする
-                                $this->fdbTabList[$numberKey] = array_merge($item, [
-                                    'numberKey'   => $numberKey,
+                                $this->fdbTabList[$item['項目連番']] = array_merge($item, [
+                                    'numberKey'   => "{$this->masterKeyCode}_{$category}_{$item['項目連番']}",
                                     'categoryKey' => "{$this->masterKeyCode}_$category",
                                     'ｶﾃｺﾞﾘｰCD'    => $category
                                 ]);
@@ -217,19 +214,24 @@ class Fmf020FdbData
         //・左側データ設定
         //・右側データ設定
         foreach (array_merge(array_keys($leftList), array_keys($rightList)) as $numberKey) {
-            $column = $this->fdbFixedList[$numberKey];
+            $number =  explode('_', $numberKey)[2];
+            $column = $this->fdbFixedList[$number];
             if (empty($column)) {
-                $column = $this->fdbTabList[$numberKey];
+                $column = $this->fdbTabList[$number];
                 if (empty($column)) {
                     continue;
                 }
             }
             if ($column['型区分'] === '0') {
                 $this->fdbDataList[$numberKey] = floatval(number_format($leftList[$numberKey], 4));
-                $this->fdbDataListMaster[$numberKey] = floatval(number_format($rightList[$numberKey], 4));
+                if (!empty($rightList)) {
+                    $this->fdbDataListMaster[$numberKey] = floatval(number_format($rightList[$numberKey], 4));
+                }
             } else {
                 $this->fdbDataList[$numberKey] = $leftList[$numberKey];
-                $this->fdbDataListMaster[$numberKey] = $rightList[$numberKey];
+                if (!empty($rightList)) {
+                    $this->fdbDataListMaster[$numberKey] = $rightList[$numberKey];
+                }
             }
         }
 
