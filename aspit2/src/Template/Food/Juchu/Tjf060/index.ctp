@@ -37,12 +37,16 @@ use App\View\AspitFoodView;
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 修正(ロジック実装) by 村井
  * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  */
 
 //タイトルの変更
 $mainTitle = $requestMode->mainTitle();
 //タイトルのクラスの設定
 $mainTitleClass = $requestMode->getTitleClass();
+
+//保留している要素：Rev 19.5.9時点で非表示とされそのままの項目：警告回避のため定数を用意した
+const IS_PENDING = true;
 
 /**
  * 指定値の差異の判定処理。
@@ -53,7 +57,7 @@ $mainTitleClass = $requestMode->getTitleClass();
  * @param string $value2 指定値2
  * @return string 差異がある場合、色変更クラス
  */
-$getIsanInfoClass = function ($value1, $value2) {
+$getIsanInfoClass = function (string $value1, string $value2) {
     return ($value1 !== $value2 ? 'isan-info-difference' : '');
 };
 ?>
@@ -231,7 +235,7 @@ $getIsanInfoClass = function ($value1, $value2) {
                 <td class="cell-criteria-field return-moto-ym display-none">
                     <?php if ($requestMode->isEditHeader()): ?>
                         <?php $returnMotoDate = ($requestMode->isModify() && $headerData['返品元年月'] !== '' ? $headerData['返品元年月'] . '/01' : $rangeYearList['uriage']['date']); ?>
-                        <?= $this->AspitFood->nengetsu('returnMotoYM', $rangeYearList['returnMoto']['minYear'], $rangeYearList['returnMoto']['maxYear'], $returnMotoDate, []); ?>
+                        <?= $this->AspitFood->nengetsu('returnMotoYM', $rangeYearList['returnMoto']['minYear'], $rangeYearList['returnMoto']['maxYear'], $returnMotoDate); ?>
                     <?php else: ?>
                         <?php $returnMotoYM = date_create($headerData['返品元年月'] !== '' ? $headerData['返品元年月'] . '/01' : $rangeYearList['uriage']['date']); ?>
                         <span><?= h($returnMotoYM->format('Y年m月')); ?></span>
@@ -293,7 +297,7 @@ $getIsanInfoClass = function ($value1, $value2) {
                     <?= h(Tjf060RequestData::formatDate($rangeYearList['nouhin']['date'])); ?>
                     <?= $this->AspitFood->hidden('nouhinDate', ['val' => $rangeYearList['nouhin']['date']]); ?>
                 <?php else: ?>
-                    <?= $this->AspitFood->nengappi('nouhinDate', $rangeYearList['nouhin']['minYear'], $rangeYearList['nouhin']['maxYear'], $rangeYearList['nouhin']['date'], []); ?>
+                    <?= $this->AspitFood->nengappi('nouhinDate', $rangeYearList['nouhin']['minYear'], $rangeYearList['nouhin']['maxYear'], $rangeYearList['nouhin']['date']); ?>
                 <?php endif; ?>
             </td>
             <?php if ($requestMode->isModify()): ?>
@@ -323,7 +327,7 @@ $getIsanInfoClass = function ($value1, $value2) {
                 data-seisan-shiire-date="<?= $headerData['仕入_精算仕入日']; ?>"><?= h($fixedSettingList['replaceUriageDate']); ?></td>
             <td class="cell-criteria-field" colspan="3">
                 <?php if ($requestMode->isEditHeader()): ?>
-                    <?= $this->AspitFood->nengappi('uriageDate', $rangeYearList['uriage']['minYear'], $rangeYearList['uriage']['maxYear'], $rangeYearList['uriage']['date'], []); ?>
+                    <?= $this->AspitFood->nengappi('uriageDate', $rangeYearList['uriage']['minYear'], $rangeYearList['uriage']['maxYear'], $rangeYearList['uriage']['date']); ?>
                 <?php else: ?>
                     <?= h(Tjf060RequestData::formatDate($rangeYearList['uriage']['date'])); ?>
                     <?= $this->AspitFood->hidden('uriageDate', ['val' => $rangeYearList['uriage']['date']]); ?>
@@ -471,7 +475,7 @@ $getIsanInfoClass = function ($value1, $value2) {
                 <span id="standard_tax"></span>
             </td>
         </tr>
-        <?php if ($isShowIsanInfo && false): /* ▼▼▼　違算行 ▼▼▼（表示要望発生の懸念があるので、Rev 19.5.9時点では非表示状態で保留）　*/ ?>
+        <?php if ($isShowIsanInfo && !IS_PENDING): /* ▼▼▼　違算行 ▼▼▼（表示要望発生の懸念があるので、Rev 19.5.9時点では非表示状態で保留）　*/ ?>
             <tr class="tax-rate-display-switch isan-info-header-row display-none">
                 <td class="criteria-cell-label-by-tax-rate">伝票合計金額(税込)</td>
                 <td class="cell-criteria-field table-cell-right">
@@ -501,7 +505,7 @@ $getIsanInfoClass = function ($value1, $value2) {
                 <span id="standard_tenpoTax"></span>
             </td>
         </tr>
-        <?php if ($isShowIsanInfo && false): /* ▼▼▼　違算行 ▼▼▼（表示要望発生の懸念があるので、Rev 19.5.9時点では非表示状態で保留）　*/ ?>
+        <?php if ($isShowIsanInfo && !IS_PENDING): /* ▼▼▼　違算行 ▼▼▼（表示要望発生の懸念があるので、Rev 19.5.9時点では非表示状態で保留）　*/ ?>
             <tr class="tax-rate-display-switch tenpo-money-line isan-info-header-row display-none">
                 <td class="criteria-cell-label-by-tax-rate">店舗伝票合計金額(税込)</td>
                 <td class="cell-criteria-field table-cell-right">
@@ -534,7 +538,7 @@ $getIsanInfoClass = function ($value1, $value2) {
                 <span id="reduced_tax"></span>
             </td>
         </tr>
-        <?php if ($isShowIsanInfo && false): /* ▼▼▼　違算行 ▼▼▼（表示要望発生の懸念があるので、Rev 19.5.9時点では非表示状態で保留）　*/ ?>
+        <?php if ($isShowIsanInfo && !IS_PENDING): /* ▼▼▼　違算行 ▼▼▼（表示要望発生の懸念があるので、Rev 19.5.9時点では非表示状態で保留）　*/ ?>
             <tr class="tax-rate-display-switch isan-info-header-row display-none">
                 <td class="criteria-cell-label-by-tax-rate">伝票合計金額(税込)</td>
                 <td class="cell-criteria-field table-cell-right">
@@ -564,7 +568,7 @@ $getIsanInfoClass = function ($value1, $value2) {
                 <span id="reduced_tenpoTax"></span>
             </td>
         </tr>
-        <?php if ($isShowIsanInfo && false): /* ▼▼▼　違算行 ▼▼▼（表示要望発生の懸念があるので、Rev 19.5.9時点では非表示状態で保留）　*/ ?>
+        <?php if ($isShowIsanInfo && !IS_PENDING): /* ▼▼▼　違算行 ▼▼▼（表示要望発生の懸念があるので、Rev 19.5.9時点では非表示状態で保留）　*/ ?>
             <tr class="tax-rate-display-switch tenpo-money-line isan-info-header-row display-none">
                 <td class="criteria-cell-label-by-tax-rate">店舗伝票合計金額(税込)</td>
                 <td class="cell-criteria-field table-cell-right">
@@ -650,8 +654,8 @@ $getIsanInfoClass = function ($value1, $value2) {
                     <div id="actionAddRow" class="action-button text-button">
                         追加食材選択
                         <?php $this->addSearchLayerList('shiiresakiShokuzai'); ?>
-                        <?= $this->AspitFood->hidden('shiiresakiShokuzai', []); ?>
-                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiName', []); ?>
+                        <?= $this->AspitFood->hidden('shiiresakiShokuzai'); ?>
+                        <?= $this->AspitFood->hidden('shiiresakiShokuzaiName'); ?>
                     </div>
                 </td>
             <?php else: //ダミー ?>
@@ -971,7 +975,7 @@ $getIsanInfoClass = function ($value1, $value2) {
                     </td>
                     <td class="honbu-kingaku">
                         <span
-                            class="<?= $getIsanInfoClass($meisaiData['仕入_仕入金額'], $meisaiData['金額']); ?>"><?= $meisaiData['仕入_仕入金額'] !== '' ? number_format($meisaiData['仕入_仕入金額'], 0) : ''; ?></span>
+                            class="<?= $getIsanInfoClass($meisaiData['仕入_仕入金額'], $meisaiData['金額']); ?>"><?= $meisaiData['仕入_仕入金額'] !== '' ? number_format($meisaiData['仕入_仕入金額']) : ''; ?></span>
                     </td>
                     <td class="tenpo-tanka <?= h($tenpoColumnClass); ?>">
                         <span
@@ -979,7 +983,7 @@ $getIsanInfoClass = function ($value1, $value2) {
                     </td>
                     <td class="tenpo-kingaku <?= h($tenpoColumnClass); ?>">
                         <span
-                            class="<?= $getIsanInfoClass($meisaiData['仕入_店舗仕入金額'], $meisaiData['店舗金額']); ?>"><?= $meisaiData['仕入_店舗仕入金額'] !== '' ? number_format($meisaiData['仕入_店舗仕入金額'], 0) : ''; ?></span>
+                            class="<?= $getIsanInfoClass($meisaiData['仕入_店舗仕入金額'], $meisaiData['店舗金額']); ?>"><?= $meisaiData['仕入_店舗仕入金額'] !== '' ? number_format($meisaiData['仕入_店舗仕入金額']) : ''; ?></span>
                     </td>
                     <td></td>
                     <td></td>

@@ -1595,7 +1595,6 @@ function asOnClick_openWindowTmf210(obj) {
 function asOnClick_returnTrans(vData) {
     window.opener.inputForm.txtShohinName.value = vData.shohinName;
     window.opener.inputForm.hidShohinName.value = vData.shohinName;
-    window.opener.inputForm.hidShohinName.value = vData.makerPrivateCode;
     window.opener.inputForm.hidMakerCd.value = vData.makerCode;
     window.opener.inputForm.hidMakerPCd.value = vData.makerPrivateCode;
     window.opener.inputForm.hidCoShohin.value = vData.commonShohinCode;

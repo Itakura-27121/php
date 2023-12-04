@@ -36,6 +36,7 @@ use Cake\Http\Response;
  * @version  Rev 20.8.12  No.156 イートアンド様ホールディングス化に伴う分社化対応（s-1067） by 松尾
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version  Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  */
 class Tjf060Controller extends BaseAspitJuchuController
 {
@@ -67,7 +68,7 @@ class Tjf060Controller extends BaseAspitJuchuController
      *
      * @return string 伝票区分
      */
-    public function getDenpyoKubunByRequest(): string
+    private function getDenpyoKubunByRequest(): string
     {
         $denpyoKubun = null;
         if ($this->request->is('get')) {
@@ -118,7 +119,7 @@ class Tjf060Controller extends BaseAspitJuchuController
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, $name));
                 return;
-            };
+            }
 
             //固定値設定リストの取得
             $fixedSettingList = $dao->selectFixedSettingList();
@@ -195,7 +196,7 @@ class Tjf060Controller extends BaseAspitJuchuController
                     $usefulDay = $variableSettingList['default_usefulDay'];
                     if ($usefulDay !== '') {
                         //（日）納品日 + 使用日初期値
-                        $headerData['使用日'] = date_create($headerData['納品日'])->modify("+{$usefulDay} day")->format(DateTimeUtility::DATE);
+                        $headerData['使用日'] = date_create($headerData['納品日'])->modify("+$usefulDay day")->format(DateTimeUtility::DATE);
                     }
                 }
             }
@@ -232,10 +233,10 @@ class Tjf060Controller extends BaseAspitJuchuController
             //＝＝＝＝＝＝＝＝＝＝＝＝＝
             // 各種判定処理　
             //＝＝＝＝＝＝＝＝＝＝＝＝＝
+            $resultMessage = '';
+            $editKubun = Tjf060RequestData::EDIT_KUBUN_SUCCESS;
             if ($requestMode->isModify() && !$requestMode->isReturnOrDiffer()) {
                 //-- 訂正可否チェック
-                $resultMessage = '';
-                $editKubun = Tjf060RequestData::EDIT_KUBUN_SUCCESS;
                 if ($variableSettingList['kaikakeShimeDate'] >= $rangeYearList['uriage']['date'] && $headerData['検品ﾌﾗｸﾞ'] === '1') {
                     $kaikakeShimeDate = $variableSettingList['kaikakeShimeDate'];
                     if (substr($kaikakeShimeDate, 8, 2) === '99') {
@@ -293,8 +294,6 @@ class Tjf060Controller extends BaseAspitJuchuController
 
             } else {
                 //新規伝票の場合または訂正モードでの返品・差分伝票登録の場合は判定無しで固定
-                $resultMessage = '';
-                $editKubun = Tjf060RequestData::EDIT_KUBUN_SUCCESS;
                 $requestMode->setEditKubun(Tjf060RequestData::EDIT_KUBUN_SUCCESS);
                 $isShowIsanInfo = false;
                 $isShowResetDenpyo = false;
@@ -367,6 +366,7 @@ class Tjf060Controller extends BaseAspitJuchuController
                 'isModify'       => '0'
             ];
         $aspitSession = $this->getAspitSession();
+        $variableSettingList = [];
         if ($aspitSession->workUserType() === UserType::HONBU) {
             $requestData['kigyoCode'] = $aspitSession->workComCode();
         } else {
@@ -388,7 +388,7 @@ class Tjf060Controller extends BaseAspitJuchuController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'variableSettingList'));
     }
@@ -502,7 +502,7 @@ class Tjf060Controller extends BaseAspitJuchuController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却（resultTypeの各値については Tjf060Dao->validateShokuzaiData() のコメント参照）
         $denpyoNumber = $tjf060RequestData->denpyoNumber();
         $this->set(compact('resultType', 'resultMessage', 'denpyoNumber'));
@@ -537,7 +537,7 @@ class Tjf060Controller extends BaseAspitJuchuController
             $reducedTaxRateStartGetsudoDate = $this->getGetsudoDateByDate($fixedSettingList['reducedTaxRateStartDate'], $variableSettingList['shimeDay']);
             $reducedTaxRateStartFlag = $requestData['uriageDate'] >= $reducedTaxRateStartGetsudoDate['from'];
 
-            $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
             //ワークの削除登録
             $dao->insertWorkForPdf($createDateTime, $requestData, $reducedTaxRateStartFlag);
             if ($reducedTaxRateStartFlag) {
@@ -563,7 +563,7 @@ class Tjf060Controller extends BaseAspitJuchuController
             //L_プレビューログFの登録（帳票表示用）
             $result['shoriId'] = $dao->insertPreviewLogF($createDateTime, $result['fileName']);
         } catch (AspitException $e) {
-            $this->logger->error('Tjf060Controller->preview：帳票出力要求失敗：' . strval($e));
+            $this->logger->error('Tjf060Controller->preview：帳票出力要求失敗：' . $e);
             $result = [
                 'resultCode'    => $e->getCode(),
                 'resultMessage' => $e->getMessage(),
@@ -572,14 +572,14 @@ class Tjf060Controller extends BaseAspitJuchuController
                 'shoriId'       => '',
             ];
             //返却形式をJSON指定
-            $this->response->type('json');
+            $this->response->withType('json');
             //結果返却
             $this->set($result);
             return;
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $result += ['createDateTime' => $createDateTime];
         $this->set($result);
@@ -614,7 +614,7 @@ class Tjf060Controller extends BaseAspitJuchuController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withType('json');
         //結果返却
         $this->set($result);
     }
@@ -625,7 +625,7 @@ class Tjf060Controller extends BaseAspitJuchuController
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event)
+    public function beforeRender(Event $event): ?Response
     {
         //・テーマを指定
         if ($this->isSmartphone()) {
