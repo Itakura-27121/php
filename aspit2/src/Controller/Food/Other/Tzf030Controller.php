@@ -39,6 +39,8 @@ class Tzf030Controller extends BaseAspitOtherController
     const PAGE_LIMIT_DEFAULT = 10;
     /** DB接続先区分 勤怠DB */
     public const DB_CONNECTION_KINTAI = '2';
+    /** 検索結果表示件数上限値 */
+    const SEARCH_RECORD_LIMIT = 1000;
     //endregion
 
     /** @var string 閉店基点日。 */
@@ -98,6 +100,7 @@ class Tzf030Controller extends BaseAspitOtherController
             $this->addJsUrlParameter('URL_LOAD_SETTING_MEISAI_FOR_APPEND', 'tzf030', 'loadSettingMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DESCRIPTION', 'tzf030', 'loadLayerDescription');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tzf030', 'updateRecords');
+            $this->addJsNumberParameter('SEARCH_RECORD_LIMIT', self::SEARCH_RECORD_LIMIT);
 
             //・画面固有View変数の初期化
             $this->set(compact('moduleList', 'pageLimit'));
@@ -301,6 +304,9 @@ class Tzf030Controller extends BaseAspitOtherController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
+        } catch (AspitRecordLimitOverException $e) {
+            $this->logger->error('Tzf030Controller->loadSettingMeisai：検索結果最大件数超過エラー', $e);
+            $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
         } catch (AspitDatabaseException|AspitException $e) {
             $this->logger->error('Tzf030Controller->loadSettingMeisai：データ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
