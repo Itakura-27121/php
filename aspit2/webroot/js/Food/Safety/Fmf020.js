@@ -334,20 +334,12 @@ function afOnloadOnce() { // jshint ignore:line
      * 一時保存データ読込画面イベント割り当て
      */
     //一時保存データ：読込
-    $(document).on("click", ".action-load-data-temp", function () {
+    $(document).on("click", ".temp-list-table .action-load-data", function () {
         asOnClick_loadDataTemp(this);
     });
     //一時保存データ：削除
-    $(document).on("click", ".action-delete-temp", function () {
+    $(document).on("click", ".temp-list-table .action-delete", function () {
         asOnClick_deleteTemp(this);
-    });
-    //未更新データ：読込
-    $(document).on("click", ".action-load-data-work", function () {
-        asOnClick_loadDataWork(this);
-    });
-    //未更新データ：削除
-    $(document).on("click", ".action-delete-work", function () {
-        asOnClick_deleteWork(this);
     });
     /*--------------------
      * 入力画面、確認画面イベント割り当て
@@ -686,7 +678,7 @@ function asOnClick_loadDataNew() {
 }
 
 /**
- * 一時保存データ読込：読込ボタン（一時保存）押下時処理。
+ * 一時保存データ読込：読込ボタン押下時処理。
  *
  * @param {object} vObj 押下されたボタンのオブジェクト
  */
@@ -695,11 +687,12 @@ function asOnClick_loadDataTemp(vObj) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    const $obj = $(vObj);
+    const $obj = $(vObj).closest("tr").find(".fdb-temporary-param");
     const xMergeData = [
         {"name": "command", "value": "load"},
-        {"name": "tempLoad_loadType", "value": "temp"}, //サーバ側で取得先制御用 TMP or WM
+        {"name": "tempLoad_loadType", "value": $obj.data("loadType")}, //サーバ側で取得先制御用 TMP or WM
         {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
+        {"name": "aspitId", "value": $obj.data("aspitId")},
         {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
         {"name": "kigyoCode", "value": $obj.data("kigyoCode")},
         {"name": "makerCode", "value": $obj.data("makerCode")},
@@ -724,65 +717,13 @@ function asOnClick_deleteTemp(vObj) {
         return;
     }
 
-    const $obj = $(vObj);
+    const $obj = $(vObj).closest("tr").find(".fdb-temporary-param");
     const xMergeData = [
-        {"name": "tempLoad_loadType", "value": "temp"}, //サーバ側で取得先制御用 TMP or WM
+        {"name": "tempLoad_loadType", "value": $obj.data("loadType")}, //サーバ側で取得先制御用 TMP or WM
         {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
+        {"name": "aspitId", "value": $obj.data("aspitId")},
         {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
         {"name": "kigyoCode", "value": $obj.data("kigyoCode")},
-        {"name": "makerCode", "value": $obj.data("makerCode")},
-        {"name": "makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "commonShohinCode", "value": $obj.data("commonShohinCode")},
-    ];
-    //一時保存削除
-    as_deleteTempRecord(aspit.getFormData(inputForm, xMergeData, null));
-}
-
-/**
- * 一時保存データ読込：読込ボタン（未更新）押下時処理。
- *
- * @param {object} vObj 押下されたボタンのオブジェクト
- */
-function asOnClick_loadDataWork(vObj) {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    const $obj = $(vObj);
-    const xMergeData = [
-        {"name": "command", "value": "load"},
-        {"name": "tempLoad_loadType", "value": "work"}, //サーバ側で取得先制御用 TMP or WM
-        {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
-        {"name": "aspitId", "value": $obj.data("aspitId")},
-        {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
-        {"name": "makerCode", "value": $obj.data("makerCode")},
-        {"name": "makerPrivateCode", "value": $obj.data("makerPrivateCode")},
-        {"name": "commonShohinCode", "value": $obj.data("commonShohinCode")},
-    ];
-    //FDB情報表示
-    as_loadData(aspit.getFormData(inputForm, xMergeData, null));
-}
-
-/**
- * 一時保存データ読込：削除ボタン（未更新）押下時処理。
- *
- * @param {object} vObj 押下されたボタンのオブジェクト
- */
-function asOnClick_deleteWork(vObj) {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
-        return;
-    }
-
-    const $obj = $(vObj);
-    const xMergeData = [
-        {"name": "tempLoad_loadType", "value": "work"}, //サーバ側で取得先制御用 TMP or WM
-        {"name": "createDateTime_TMP", "value": $obj.data("createDateTime")},
-        {"name": "aspitId", "value": $obj.data("aspitId")},
-        {"name": "gyoshaCode", "value": $obj.data("gyoshaCode")},
         {"name": "makerCode", "value": $obj.data("makerCode")},
         {"name": "makerPrivateCode", "value": $obj.data("makerPrivateCode")},
         {"name": "commonShohinCode", "value": $obj.data("commonShohinCode")},

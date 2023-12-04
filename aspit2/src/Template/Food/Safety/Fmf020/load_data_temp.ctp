@@ -51,24 +51,18 @@ use App\View\AspitFoodView;
                 <?php foreach ($tempList as $key => $row): ?>
                     <tr>
                         <td class="td-load">
-                            <div class="action-load-data-temp normal-button text-button"
-                                 data-create-date-time="<?= h($row['作成日時']) ?>"
-                                 data-gyosha-code="<?= h($row['業者CD']) ?>"
-                                 data-kigyo-code="<?= h($row['企業CD']) ?>"
-                                 data-maker-code="<?= h($row['メーカーコード']) ?>"
-                                 data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
-                                 data-common-shohin-code="<?= h($row['共通商品コード']) ?>">読込
-                            </div>
+                            <div class="action-load-data normal-button text-button">読込</div>
+                            <input type="hidden" class="fdb-temporary-param"
+                                   data-load-type="temp"
+                                   data-create-date-time="<?= h($row['作成日時']) ?>"
+                                   data-gyosha-code="<?= h($row['業者CD']) ?>"
+                                   data-kigyo-code="<?= h($row['企業CD']) ?>"
+                                   data-maker-code="<?= h($row['メーカーコード']) ?>"
+                                   data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
+                                   data-common-shohin-code="<?= h($row['共通商品コード']) ?>"/>
                         </td>
                         <td class="td-delete">
-                            <div class="action-delete-temp normal-button text-button"
-                                 data-create-date-time="<?= h($row['作成日時']) ?>"
-                                 data-gyosha-code="<?= h($row['業者CD']) ?>"
-                                 data-kigyo-code="<?= h($row['企業CD']) ?>"
-                                 data-maker-code="<?= h($row['メーカーコード']) ?>"
-                                 data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
-                                 data-common-shohin-code="<?= h($row['共通商品コード']) ?>">削除
-                            </div>
+                            <div class="action-delete normal-button text-button">削除</div>
                         </td>
                         <td class="td-date"><?= h($row['作成日時']); ?></td>
                         <td class="td-code"><?= h($row['メーカーコード']); ?></td>
@@ -117,24 +111,18 @@ use App\View\AspitFoodView;
                 <?php foreach ($workList as $key => $row): ?>
                     <tr>
                         <td class="td-load">
-                            <div class="action-load-data-work normal-button text-button"
-                                 data-create-date-time="<?= h($row['作成日時']) ?>"
-                                 data-aspit-id="<?= h($row['AspitID']) ?>"
-                                 data-gyosha-code="<?= h($row['業者CD']) ?>"
-                                 data-maker-code="<?= h($row['メーカーコード']) ?>"
-                                 data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
-                                 data-common-shohin-code="<?= h($row['共通商品コード']) ?>">読込
-                            </div>
+                            <div class="action-load-data normal-button text-button">読込</div>
+                            <input type="hidden" class="fdb-temporary-param"
+                                   data-load-type="work"
+                                   data-create-date-time="<?= h($row['作成日時']) ?>"
+                                   data-aspit-id="<?= h($row['AspitID']) ?>"
+                                   data-gyosha-code="<?= h($row['業者CD']) ?>"
+                                   data-maker-code="<?= h($row['メーカーコード']) ?>"
+                                   data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
+                                   data-common-shohin-code="<?= h($row['共通商品コード']) ?>"/>
                         </td>
                         <td class="td-delete">
-                            <div class="action-delete-work normal-button text-button"
-                                 data-create-date-time="<?= h($row['作成日時']) ?>"
-                                 data-aspit-id="<?= h($row['AspitID']) ?>"
-                                 data-gyosha-code="<?= h($row['業者CD']) ?>"
-                                 data-maker-code="<?= h($row['メーカーコード']) ?>"
-                                 data-maker-private-code="<?= h($row['メーカープライベートコード']) ?>"
-                                 data-common-shohin-code="<?= h($row['共通商品コード']) ?>">削除
-                            </div>
+                            <div class="action-delete normal-button text-button">削除</div>
                         </td>
                         <td class="td-date"><?= h($row['作成日時']); ?></td>
                         <td class="td-code"><?= h($row['メーカーコード']); ?></td>
