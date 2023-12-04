@@ -254,6 +254,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         $createDateTime = $requestData['createDateTime'];
         $selectorUserCode = $requestData["userCode"];
         $userData = [];
+        $eigyouName = "";
         $shiireName = "";
 
         try {
@@ -261,6 +262,8 @@ class Tmfm60Controller extends BaseAspitMasterController
             if ($selectorUserCode <> ""){
                 //・ワークデータのレコードを取得
                 $userData = $dao->selectSearchLayerInsert($createDateTime,$selectorUserCode);
+            }else{
+                $eigyouName = $dao->selectEigyouName();
             }
             $shiireName = $this->getAspitSession()->workComName();
 
@@ -272,7 +275,7 @@ class Tmfm60Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'userData','shiireName'));
+        $this->set(compact('resultCode', 'userData','shiireName', 'eigyouName'));
     }
 
     /**
@@ -290,6 +293,7 @@ class Tmfm60Controller extends BaseAspitMasterController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfm60Dao($this);
+        $isUpdate = $requestData['isUpdate'];
 
         //・ユーザの登録/更新処理
         //TODO: 業務要件に応じて実装してください。
@@ -297,10 +301,15 @@ class Tmfm60Controller extends BaseAspitMasterController
             //・トランザクションテーブルへの登録
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao, $requestData) {
+            $this->transaction(function () use ($dao, $requestData, $isUpdate) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                //M_ユーザまたはM_利用停止ユーザに登録更新
-                return $dao->insertRecord($requestData, $updateDateTime);
+                if ($isUpdate){
+                    //M_ユーザ登録
+                    return $dao->insertRecord($requestData, $updateDateTime);
+                }else{
+                    //M_ユーザまたはM_利用停止ユーザに更新
+                    return $dao->insertRecord($requestData, $updateDateTime);
+                }
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm60Controller->insertRecord：ユーザの登録/更新処理成功');

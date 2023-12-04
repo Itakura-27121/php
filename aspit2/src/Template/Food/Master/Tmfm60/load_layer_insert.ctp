@@ -12,6 +12,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $userData
  * @var string        $shiireName
+ * @var array         $eigyouName
  * @version  Rev 23.11.20 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -50,7 +51,7 @@ use App\View\AspitFoodView;
                             <?php if ($userData): ?>
                                 <?= h($userData['0']['店舗名称']); ?>
                             <?php else: ?>
-                                <?= $this->AspitFood->text('user-code', 8, ['id' => 'userCd_loadLayerInsert', 'class' => 'numeric-8']); ?>
+                                <?= $this->AspitFood->text('user-code', 8, ['id' => 'userCd_loadLayerInsert', 'class' => 'numeric-8','val' => h($eigyouName)]); ?>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -75,8 +76,8 @@ use App\View\AspitFoodView;
                         <td class="cell-criteria-field">
                             <?php if ($userData): ?>
                                 <?= h(['パスワード']); ?>
-                                <?= $this->AspitFood->radio('pass-dayMethod',  ['1' => '無期限', '2' => '有効期限設定'],['val' => '1']); ?>
-                                <?= $this->AspitFood->text('pass-day', 8, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true]); ?>
+                                <?= $this->AspitFood->radio('pass-dayMethod',  ['1' => '無期限', '2' => '有効期限設定'],['val' => '1', 'readonly' => true]); ?>
+                                <?= $this->AspitFood->text('pass-day', 8, ['id' => 'pass-day_loadLayerInsert', 'class' => 'numeric-8', 'disabled' => true, 'readonly' => true]); ?>
                             <?php else: ?>
                                 <?= $this->AspitFood->text('password', 8, ['id' => 'password_loadLayerInsert', 'class' => 'numeric-8']); ?>
                                 <?= $this->AspitFood->radio('pass-dayMethod',  ['1' => '無期限', '2' => '有効期限設定'],['val' => '1']); ?>

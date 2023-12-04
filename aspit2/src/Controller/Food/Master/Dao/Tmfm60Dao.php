@@ -749,9 +749,7 @@ SQL;
 
     //region insertメソッドでの利用を想定したサンプルメソッド
     /**
-     * [Z_プロトタイプ用]のレコード登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [M_ユーザ]のレコード登録処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
@@ -762,14 +760,27 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
+INSERT INTO [M_ユーザ]
+([ﾕｰｻﾞID]
+,[企業CD]
+,[店舗CD]
+,[企業名称]
+,[店舗名称]
+,[ﾕｰｻﾞ名]
+,[ﾊﾟｽﾜｰﾄﾞ]
+,[利用者区分]
+,[ﾒｰﾙｱﾄﾞﾚｽ]
+,[IPｱﾄﾞﾚｽ]
+,[権限区分]
+,[SPﾕｰｻﾞ区分]
+,[ﾏｲﾒﾆｭｰ使用区分]
+,[ﾛｸﾞｲﾝ履歴使用区分]
+,[Email公開]
+,[お客様情報更新]
+,[urlcheck]
+,[CXDネクストSSO使用区分]
+,[CXDネクスト顧客CD]
+,[CXDネクスト店舗CD]
 ,[更新日付]
 )
  VALUES
@@ -814,15 +825,20 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [行番号]
-,[選択]
-,[ﾕｰｻﾞID]
-,[ﾕｰｻﾞ名]
-,[ﾒｰﾙｱﾄﾞﾚｽ]
-,[店舗CD]
-,[店舗名称]
-,[利用可否]
+ [WTM_仕入先ユーザ情報画面].[行番号]
+,[WTM_仕入先ユーザ情報画面].[選択]
+,[WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
+,[WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞ名]
+,[WTM_仕入先ユーザ情報画面].[ﾒｰﾙｱﾄﾞﾚｽ]
+,[WTM_仕入先ユーザ情報画面].[店舗CD]
+,[WTM_仕入先ユーザ情報画面].[店舗名称]
+,[WTM_仕入先ユーザ情報画面].[利用可否]
+,[M_ユーザ].[ﾊﾟｽﾜｰﾄﾞ]
  FROM [WTM_仕入先ユーザ情報画面] WITH(NOLOCK)
+ LEFT JOIN [M_ユーザ]
+    ON [M_ユーザ].[ﾕｰｻﾞID] = [WTM_仕入先ユーザ情報画面].[ﾕｰｻﾞID]
+    AND [M_ユーザ].[企業CD] = :kigyoCode
+    AND [M_ユーザ].[店舗CD] = [WTM_仕入先ユーザ情報画面].[店舗CD]
  WHERE [作成日時] = :createDateTime_02
  AND [AspitID] = :aspitId_02
  AND [ﾕｰｻﾞID] = :selectorUserCode
@@ -830,6 +846,7 @@ SELECT
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('createDateTime_02', $createDateTime);
         $stmt->bindStrValue('aspitId_02', $this->getAspitID());
         $stmt->bindIntValue('selectorUserCode', $selectorUserCode);
@@ -840,6 +857,31 @@ SQL;
         //foreach ($data as &$row) {
         //    $row['加工情報'] = 1;
         //}
+
+        return $data;
+    }
+    /**
+     * [M_仕入先営業所]レコード取得処理(load_layer_inser.ctp)
+     *
+     *
+     * @return array 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectEigyouName(): array
+    {
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+SELECT
+ [営業所名称]
+ FROM [M_仕入先営業所] WITH(NOLOCK)
+ WHERE [仕入先] = :kigyoCode
+ ORDER BY [営業所CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //複数項目取得
+        $data = $stmt->selectArrayData();
 
         return $data;
     }
