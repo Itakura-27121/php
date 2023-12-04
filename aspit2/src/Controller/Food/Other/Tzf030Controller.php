@@ -301,11 +301,12 @@ class Tzf030Controller extends BaseAspitOtherController
                 $resultCode = CODE_DB_ERROR;
             } elseif ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
-            } elseif ($pagingData->total > self::SEARCH_RECORD_LIMIT) {
-                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
+        } catch (AspitRecordLimitOverException $e) {
+            $this->logger->error('Tzf030Controller->loadSettingMeisai：検索結果最大件数超過エラー', $e);
+            $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
         } catch (AspitDatabaseException|AspitException $e) {
             $this->logger->error('Tzf030Controller->loadSettingMeisai：データ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
