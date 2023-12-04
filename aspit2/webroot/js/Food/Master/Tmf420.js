@@ -15,7 +15,8 @@
 /*global MAX_YEAR: false */
 /*global SEARCH_RESULT_LIMIT: false */
 /*global openTmf430Form: false */
-/*global openTmfk20Form: false */
+/*global popupFormFmf020Kigyo: false */
+/*global popupFormFmf020GM: false */
 
 
 /**
@@ -23,6 +24,7 @@
  *
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 23.12.4  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 
 /**
@@ -61,15 +63,17 @@
  * @property {Object} hidGyoshaShokuzaiCd
  * @property {Object} hidShokuzaiId
  *
- * @typedef {Object} openTmfk20Form
- * @property {Object} GyosyaCd
- * @property {Object} MakerCd
- * @property {Object} MakerPrvCd
- * @property {Object} CmGoodsCd
- * @property {Object} hidITFCode
- * @property {Object} OwnRegistFlg
- * @property {Object} hidflgSecretHin
- * @property {Object} hidflgSecretKak
+ * @typedef {Object} popupFormFmf020Kigyo
+ * @typedef {Object} popupFormFmf020GM
+ * @property {Object} mode
+ * @property {Object} kigyoCode
+ * @property {Object} gyoshaCode
+ * @property {Object} makerCode
+ * @property {Object} makerPrivateCode
+ * @property {Object} commonShohinCode
+ * @property {Object} itfCode
+ * @property {Object} hideQualityFlg
+ * @property {Object} hidePriceFlg
  *
  */
 
@@ -1225,16 +1229,30 @@ function openWindowFmf020(obj) {
         windowFmf020.close();
     }
     windowFmf020 = aspit.openWindow(URL_BLANK, "windowFmf020", 1250, 550);
-    openTmfk20Form.reset();
-    openTmfk20Form.GyosyaCd.value = $(obj).data("gyosha-code");
-    openTmfk20Form.MakerCd.value = $(obj).data("maker-code");
-    openTmfk20Form.MakerPrvCd.value = $(obj).data("maker-private-code");
-    openTmfk20Form.CmGoodsCd.value = $(obj).data("common-code");
-    openTmfk20Form.hidITFCode.value = $(obj).data("itf-code");
-    openTmfk20Form.OwnRegistFlg.value = $(obj).data("registration-flag");
-    openTmfk20Form.hidflgSecretHin.value = $(obj).data("secret-quality-flag");
-    openTmfk20Form.hidflgSecretKak.value = $(obj).data("secret-price-flag");
-    openTmfk20Form.submit();
+    const xRegisterFlg = $(obj).data("registration-flag");
+    popupFormFmf020Kigyo.reset();
+    popupFormFmf020GM.reset();
+    if (xRegisterFlg === 1) {
+        // [M_FDB商品情報_商品基本他_企業]の商品情報への遷移
+        popupFormFmf020Kigyo.kigyoCode.value = $(obj).data("kigyo-code");
+        popupFormFmf020Kigyo.makerCode.value = $(obj).data("maker-code");
+        popupFormFmf020Kigyo.makerPrivateCode.value = $(obj).data("maker-private-code");
+        popupFormFmf020Kigyo.commonShohinCode.value = $(obj).data("common-code");
+        popupFormFmf020Kigyo.itfCode.value = $(obj).data("itf-code");
+        popupFormFmf020Kigyo.hideQualityFlg.value = $(obj).data("secret-quality-flag");
+        popupFormFmf020Kigyo.hidePriceFlg.value = $(obj).data("secret-price-flag");
+        popupFormFmf020Kigyo.submit();
+    } else {
+        // [M_FDB商品情報_商品基本他]の商品情報への遷移
+        popupFormFmf020GM.gyoshaCode.value = $(obj).data("gyosha-code");
+        popupFormFmf020GM.makerCode.value = $(obj).data("maker-code");
+        popupFormFmf020GM.makerPrivateCode.value = $(obj).data("maker-private-code");
+        popupFormFmf020GM.commonShohinCode.value = $(obj).data("common-code");
+        popupFormFmf020GM.itfCode.value = $(obj).data("itf-code");
+        popupFormFmf020GM.hideQualityFlg.value = $(obj).data("secret-quality-flag");
+        popupFormFmf020GM.hidePriceFlg.value = $(obj).data("secret-price-flag");
+        popupFormFmf020GM.submit();
+    }
 }
 
 //endregion

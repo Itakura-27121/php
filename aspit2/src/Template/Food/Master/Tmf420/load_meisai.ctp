@@ -23,6 +23,7 @@ use App\View\AspitFoodView;
  *
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 23.12.4  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 
 //大分類セレクトの<option>
@@ -242,6 +243,7 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                             <?php if ($isFDBData): ?>
                                 <div class="flexbox-center">
                                     <div class="fdb-link request-action-button text-button"
+                                         data-kigyo-code="<?= h($this->getAspitSession()->workComCode()); ?>"
                                          data-gyosha-code="<?= h($row['FDBFLG'] ? 0 : $row['FDB業者コード']); ?>"
                                          data-maker-code="<?= h($row['メーカーコード']); ?>"
                                          data-maker-private-code="<?= h($row['メーカープライベートコード']); ?>"
