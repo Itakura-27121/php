@@ -6,6 +6,7 @@ use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode as ShoriMode;
 use App\Common\Enum\PageLimit;
 use App\Common\Utility\AspitPath;
 use App\Controller\Food\Master\Item\Tmf420StatusDefine;
+use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\View\AspitFoodView;
 
 /**
@@ -38,6 +39,7 @@ use App\View\AspitFoodView;
  *
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 23.12.4  No.98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  */
 
 //テーブルの縦横固定が必要なため、fixed_midashi.jsを利用
@@ -475,34 +477,32 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <input type="hidden" name="hidTankaFlg" value="0">
 <?= $this->AspitFood->formEnd(); ?>
 
-
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmfk20Form', 'type' => 'post', 'target' => 'windowFmf020', 'url' => AspitPath::getBaseUrlOfAsp() . '/Safetyfood/fm/fmf020/default.asp']); ?>
-<!--suppress SpellCheckingInspection 画面遷移用なのでスペルチェックの例外 -->
-<input type="hidden" name="GyosyaCd">
-<!--suppress SpellCheckingInspection 画面遷移用なのでスペルチェックの例外 -->
-<input type="hidden" name="HyojiFlg" value="2">
-<input type="hidden" name="MakerCd">
-<input type="hidden" name="MakerPrvCd">
-<input type="hidden" name="CmGoodsCd">
-<input type="hidden" name="hidITFCode">
-<!--suppress SpellCheckingInspection 画面遷移用なのでスペルチェックの例外 -->
-<input type="hidden" name="OwnRegistFlg">
-<!--suppress SpellCheckingInspection 画面遷移用なのでスペルチェックの例外 -->
-<input type="hidden" name="hidflgSecretHin">
-<!--suppress SpellCheckingInspection 画面遷移用なのでスペルチェックの例外 -->
-<input type="hidden" name="hidflgSecretKak">
+<?php /* 商品リンク遷移用フォーム(_企業) */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'popupFormFmf020Kigyo', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<?php /* 商品は参照のみ */ ?>
+<input type="hidden" name="mode" value="<?=Fmf020Define::MODE_REFER?>">
+<input type="hidden" name="kigyoCode">
+<input type="hidden" name="makerCode">
+<input type="hidden" name="makerPrivateCode">
+<input type="hidden" name="commonShohinCode">
+<input type="hidden" name="itfCode">
+<input type="hidden" name="hideQualityFlg">
+<input type="hidden" name="hidePriceFlg">
 <?= $this->AspitFood->formEnd(); ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormFDB', 'type' => 'post', 'target' => 'popupFDB',
-                                        'url' => $this->Url->build(['controller' => 'Safetyfood/fm/fmf020/', 'action' => 'default.asp', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('FDBCode', ['id' => 'FDBCode']); ?>
-<?= $this->AspitFood->hidden('FDBMakerCD', ['id' => 'FDBMakerCD']); ?>
-<?= $this->AspitFood->hidden('FDBMakerPrivateCD', ['id' => 'FDBMakerPrivateCD']); ?>
-<?= $this->AspitFood->hidden('FDBITFCode', ['id' => 'FDBITFCode']); ?>
-<?= $this->AspitFood->hidden('FDBSubmitFlag', ['id' => 'FDBSubmitFlag']); ?>
-<?= $this->AspitFood->hidden('qualityCloseFlag', ['id' => 'qualityCloseFlag']); ?>
-<?= $this->AspitFood->hidden('priceCloseFlag', ['id' => 'priceCloseFlag']); ?>
-<?= $this->AspitFood->hidden('shokuzaiCode', ['id' => 'shokuzaiCode']); ?>
+<?php /* 商品リンク遷移用フォーム(業者・メーカー) */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'popupFormFmf020GM', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<?php /* 商品は参照のみ */ ?>
+<input type="hidden" name="mode" value="<?=Fmf020Define::MODE_REFER?>">
+<input type="hidden" name="gyoshaCode">
+<input type="hidden" name="makerCode">
+<input type="hidden" name="makerPrivateCode">
+<input type="hidden" name="commonShohinCode">
+<input type="hidden" name="itfCode">
+<input type="hidden" name="hideQualityFlg">
+<input type="hidden" name="hidePriceFlg">
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* ▼▼▼ ダウンロード用フォーム ▼▼▼ */ ?>
