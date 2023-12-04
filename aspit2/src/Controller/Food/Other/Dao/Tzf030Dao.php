@@ -13,8 +13,10 @@ use App\Common\Enum\Food\CodeMethod;
 use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitRecordLimitOverException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Other\Tzf030Controller;
 use PDO;
 
 /**
@@ -205,6 +207,7 @@ SQL;
      * @param array $requestData      検索条件（画面項目）
      * @return array 検索結果
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitRecordLimitOverException 検索結果最大件数超過時
      */
     public function selectUpdateItemList(array $searchItem, array $searchMeisaiItem, array $requestData): array
     {
@@ -289,7 +292,8 @@ SQL;
             $i++;
         }
 
-        $sql = 'SELECT ROW_NUMBER() OVER(ORDER BY ' . implode(',', $searchList) . ') AS 行番号, ' . implode(' , ', $selectList);
+        $limitPlus1 = Tzf030Controller::SEARCH_RECORD_LIMIT + 1;
+        $sql = 'SELECT TOP ' . $limitPlus1 . ' ROW_NUMBER() OVER(ORDER BY ' . implode(',', $searchList) . ') AS 行番号, ' . implode(' , ', $selectList);
         $sql .= ' FROM ' . $searchTable;
         $sql .= ' LEFT OUTER JOIN ' . $updateTable;
         $sql .= ' ON ' . implode(' AND ', $onList);
@@ -302,7 +306,11 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         //全項目取得
-        return $stmt->selectArrayData();
+        $result = $stmt->selectArrayData();
+        if (count($result) > Tzf030Controller::SEARCH_RECORD_LIMIT) {
+            throw new AspitRecordLimitOverException(Tzf030Controller::SEARCH_RECORD_LIMIT);
+        }
+        return $result;
     }
 
     /**

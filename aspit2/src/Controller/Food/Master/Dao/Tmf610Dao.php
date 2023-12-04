@@ -917,17 +917,25 @@ SQL;
     public function insertTargetEmployee(array $criteria, string $employeeSql)
     {
         //SQL構築
-        $sql = 'INSERT ';
-        $sql = $sql . ' INTO W_抽出条件_選択社員([作成日時], [AspitID], [選択企業CD], [選択社員CD]) ';
-        $sql = $sql . 'SELECT DISTINCT ';
-        $sql = $sql . '  :createDateTime ';
-        $sql = $sql . '  , :aspitId ';
-        $sql = $sql . '  , TMP_従業員.企業CD ';
-        $sql = $sql . '  , TMP_従業員.従業員コード';
-        $sql = $sql . '  FROM ( ';
+        $sql = 'MERGE';
+        $sql = $sql . ' INTO W_抽出条件_選択社員 AS W_抽出条件_選択社員';
+        $sql = $sql . '   USING(';
+        $sql = $sql . '     SELECT DISTINCT';
+        $sql = $sql . '       :createDateTime';
+        $sql = $sql . '       , :aspitId';
+        $sql = $sql . '       , TMP_従業員.企業CD';
+        $sql = $sql . '       , TMP_従業員.従業員コード';
+        $sql = $sql . '     FROM (';
         $sql = $sql . $employeeSql;
-        $sql = $sql . '  )AS TMP_従業員 ';
-        $sql = $sql . '  GROUP BY TMP_従業員.企業CD, TMP_従業員.従業員コード ';
+        $sql = $sql . '     )AS TMP_従業員';
+        $sql = $sql . '     GROUP BY TMP_従業員.企業CD, TMP_従業員.従業員コード';
+        $sql = $sql . '   ) AS NEW ([作成日時], [AspitID], [選択企業CD], [選択社員CD])';
+        $sql = $sql . '     ON W_抽出条件_選択社員.[作成日時] = NEW.[作成日時]';
+        $sql = $sql . '     AND W_抽出条件_選択社員.[AspitID] = NEW.[AspitID]';
+        $sql = $sql . '     AND W_抽出条件_選択社員.[選択企業CD] = NEW.[選択企業CD]';
+        $sql = $sql . '     AND W_抽出条件_選択社員.[選択社員CD] = NEW.[選択社員CD] WHEN NOT MATCHED THEN';
+        $sql = $sql . ' INSERT ([作成日時], [AspitID], [選択企業CD], [選択社員CD])';
+        $sql = $sql . ' VALUES ([作成日時], [AspitID], [選択企業CD], [選択社員CD]) OPTION (RECOMPILE);';
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
