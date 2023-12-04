@@ -5368,33 +5368,51 @@ SQL;
     /**
      * FDB情報のレコード一括削除処理。
      *
-     * @param array $requestData 画面からのリクエストデータ
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteRecords(array $requestData)
+    public function deleteRecords(array $requestData, string $updateDateTime)
     {
-        //・参照元テーブルの取得
-        $fdbTableType = $this->getFdbTableType($requestData);
-        //・抽出条件
-        $criteria = $this->getFdbDataCriteria($fdbTableType, $requestData);
+        //・参照元：企業 or 通常
+        $mainTableType = $this->getFdbTableType($requestData);
+        $mainCriteria = $this->getFdbDataCriteria($mainTableType, $requestData);
 
-        //・排他ロック
-        $this->lockFdbTable($fdbTableType, $criteria);
+        //・承認前テーブルの却下のために最新の承認依頼IDを取得
+        $unapprovedCriteria = [];
+        $latestId = $this->selectApprovedRequestId($requestData);
+        if ($latestId > '0') {
+            $unapprovedCriteria = array_merge($mainCriteria, [
+                'gyoshaCode'        => $this->selectComCodeByUnapproved((int)$latestId)['comCode'],
+                'approvedRequestId' => $latestId,
+            ]);
+        }
+
+        //１．マスタの排他ロック
+        $this->lockFdbTable($mainTableType, $mainCriteria);
+        //２．承認前の排他ロック（既に承認依頼されている場合、承認前テーブル削除がある）
+        if ($latestId > '0') {
+            $this->lockFdbTable(self::FDB_TABLE_TYPE_SHONIN, $unapprovedCriteria);
+        }
 
         //・FDB情報の削除
-        $this->deleteFdbInfo($fdbTableType, $criteria);
+        $this->deleteFdbInfo($mainTableType, $mainCriteria);
+        //・FDB情報の削除（承認前テーブル）
+        if ($latestId > '0') {
+            $this->updateFdbShohinHistoryByReject($latestId, $unapprovedCriteria, $updateDateTime, '承認中に行われた商品情報の変更操作により自動的に却下されました');
+        }
 
         //・M_FDB商品関連_企業の削除
         $this->deleteFdbRelationInfoKigyo($requestData);
 
         //・公開設定の削除
         if ($requestData['isMaker']) {
-            if ($fdbTableType === self::FDB_TABLE_TYPE_KIGYO) {
-                $fdbTableType = self::FDB_TABLE_TYPE_MAIN;
+            if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
+                $mainTableType = self::FDB_TABLE_TYPE_MAIN;
             }
             //・削除処理
-            $this->deleteFdbPublishSetting($fdbTableType, $criteria);
-            $this->deleteFdbMakerEntryIn($fdbTableType, $criteria);
+            $this->deleteFdbPublishSetting($mainTableType, $mainCriteria);
+            $this->deleteFdbMakerEntryIn($mainTableType, $mainCriteria);
         }
     }
 
@@ -6137,8 +6155,8 @@ SQL;
         $unapprovedInfo = $this->selectComCodeByUnapproved($approvedRequestId);
         $toTableType = $unapprovedInfo['tableType'];
         $toCriteria = [
-            'kigyoCode'        => $unapprovedInfo['kigyoCode'] ?: '0',
-            'gyoshaCode'       => $unapprovedInfo['gyoshaCode'] ?: '0',
+            'kigyoCode'        => $unapprovedInfo['comCode'] ?: '0',
+            'gyoshaCode'       => $unapprovedInfo['comCode'] ?: '0',
             'makerCode'        => $requestData['makerCode'],
             'makerPrivateCode' => $requestData['makerPrivateCode'],
             'commonShohinCode' => $requestData['commonShohinCode'],
@@ -6555,17 +6573,10 @@ SQL;
         //１行の全項目取得
         try {
             $data = $stmt->selectFirstRow();
-            if ($data['承認担当利用者区分'] === UserType::HONBU) {
-                return [
-                    'tableType' => self::FDB_TABLE_TYPE_KIGYO,
-                    'kigyoCode' => $data['業者CD'],
-                ];
-            } else {
-                return [
-                    'tableType'  => self::FDB_TABLE_TYPE_MAIN,
-                    'gyoshaCode' => $data['業者CD'],
-                ];
-            }
+            return [
+                'tableType' => $data['承認担当利用者区分'] === UserType::HONBU ? self::FDB_TABLE_TYPE_KIGYO : self::FDB_TABLE_TYPE_MAIN,
+                'comCode'   => $data['業者CD'],
+            ];
         } catch (AspitNoRecordException $e) {
             //承認前の取得無し
             return [];

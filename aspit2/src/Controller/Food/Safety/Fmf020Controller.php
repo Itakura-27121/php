@@ -334,6 +334,23 @@ class Fmf020Controller extends BaseAspitSafetyController
             //・次のVIEWタイプとステップを取得する
             [$nextViewType, $nextStep] = $this->getNextViewType($requestData, $makerInfo);
 
+            //・画面右側の商品情報の参照元テーブルを特定する。
+            //-- 承認モードかつ確認画面 or 更新時かつ入力画面
+            if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
+                || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
+                $requestData['typeTypeOfRight'] = $dao->getFdbTableTypeOfRight($requestData);
+            } else {
+                //参照無し
+                $requestData['typeTypeOfRight'] = '';
+            }
+            //・承認前テーブルを参照元とするかどうか判定する
+            //-- 画面右側の商品情報取得時 or 完了画面
+            if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
+                $requestData['isGetUnapproved'] = '1';
+            } else {
+                $requestData['isGetUnapproved'] = '';
+            }
+
             //・一時保存データ読込画面の表示
             if ($nextViewType === Fmf020Define::VIEW_TYPE_TEMP) {
                 //-- 一時保存データの取得
@@ -380,24 +397,6 @@ class Fmf020Controller extends BaseAspitSafetyController
                         'checkFilter_none'         => '',
                         'checkFilter_pits'         => '',
                     ];
-                }
-
-                //・参照元テーブル区分を取得（右側）
-                //-- 承認モードかつ確認画面, 更新時かつ入力画面
-                if ($requestData['mode'] === Fmf020Define::MODE_SHONIN && $nextViewType === Fmf020Define::VIEW_TYPE_CONFIRM
-                    || $requestData['isUpdate'] && $nextViewType === Fmf020Define::VIEW_TYPE_INPUT) {
-                    $requestData['typeTypeOfRight'] = $dao->getFdbTableTypeOfRight($requestData);
-                } else {
-                    //参照無し
-                    $requestData['typeTypeOfRight'] = '';
-                }
-
-                //・承認前FDB情報の取得判定
-                //-- 参照元テーブル区分（右側）を取得時, 完了画面
-                if ($requestData['typeTypeOfRight'] > '' || $nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE) {
-                    $requestData['isGetUnapproved'] = '1';
-                } else {
-                    $requestData['isGetUnapproved'] = '';
                 }
 
                 //・商品情報用アイテムクラスを取得
@@ -1221,8 +1220,9 @@ HTML;
         try {
             //・トランザクションテーブルの更新
             $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //・一括削除
-                $dao->deleteRecords($requestData);
+                $dao->deleteRecords($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
             $resultCode = CODE_DELETE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
